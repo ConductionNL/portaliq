@@ -590,8 +590,9 @@ class PortalBlockNotesTest extends TestCase {
 	/**
 	 * A widget prop may be a list of plain entries (board
 	 * commonground/PtInvoices "Je contract": the facts of nlOwnFacts with a
-	 * label per language and a render); deeper values and odd entries are
-	 * dropped, and at most twelve entries are kept.
+	 * label per language and a render, and words per value per language);
+	 * deeper values, lists and odd entries are dropped, and at most twelve
+	 * entries are kept.
 	 *
 	 * @return void
 	 *
@@ -617,6 +618,16 @@ class PortalBlockNotesTest extends TestCase {
 									'render' => 'date',
 									'deep'   => [['x']],
 								],
+								[
+									'field'                 => 'billingInterval',
+									'valueLabels'           => ['monthly' => 'per maand'],
+									'valueLabelsByLanguage' => [
+										'en'    => ['monthly' => 'monthly', 'deeper' => ['x' => 'y']],
+										'de'    => ['list'],
+										'fr'    => [],
+										'nl'    => ['bad key' => 'x'],
+									],
+								],
 								'not an entry',
 								['bad key' => 'x'],
 							],
@@ -635,6 +646,11 @@ class PortalBlockNotesTest extends TestCase {
 					'label'  => 'Sinds',
 					'labels' => ['en' => 'Since'],
 					'render' => 'date',
+				],
+				[
+					'field'                 => 'billingInterval',
+					'valueLabels'           => ['monthly' => 'per maand'],
+					'valueLabelsByLanguage' => ['en' => ['monthly' => 'monthly']],
 				],
 			],
 			actual: $props['fields']
@@ -769,4 +785,32 @@ class PortalBlockNotesTest extends TestCase {
 			actual: $notes[0]['counts']
 		);
 	}//end testANoteKeepsAWellFormedWithinCount()
+
+
+	/**
+	 * `display: widget` is kept on a note that is only its live widget (board
+	 * conduction/PtEnvironment "Onderhoudsvenster"); without text and widget
+	 * a note is still left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/block-note-widget-display/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-be-only-its-live-widget
+	 */
+	public function testAWidgetDisplayIsKeptOnANoteWithoutText(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'clientEnvironments',
+					'place'      => 'aside',
+					'display'    => 'widget',
+					'widget'     => [['widgetKey' => 'nlOwnMaintenance', 'props' => ['collection' => 'clientMaintenance', 'display' => 'card']]],
+				],
+				['collection' => 'clientEnvironments', 'place' => 'aside', 'display' => 'widget'],
+			]
+		);
+		$this->assertCount(expectedCount: 1, haystack: $notes);
+		$this->assertSame(expected: 'widget', actual: $notes[0]['display']);
+		$this->assertSame(expected: 'nlOwnMaintenance', actual: $notes[0]['widget'][0]['widgetKey']);
+		$this->assertArrayNotHasKey(key: 'text', array: $notes[0]);
+	}//end testAWidgetDisplayIsKeptOnANoteWithoutText()
 }//end class

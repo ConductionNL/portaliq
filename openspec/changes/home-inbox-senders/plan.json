@@ -1,0 +1,51 @@
+{
+  "change": "home-inbox-senders",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5116,
+  "feature_branch": "feature/5116/home-inbox-senders",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 `PortalOverview::DISPLAYS['inbox']` = list, senders; unit test.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 `senderInitials` in components/mijn/rows.js.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 InboxBlock `display: senders`: initials mark, sender + day, subject, first line; unread bold with a spoken \"Nieuw\"; \"Alle berichten\" in the head; token-driven look with plain fallbacks.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "1.4 mijn-conduction: inbox `display: senders`, `limit: 3`, tokens.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "1.5 node spec tests/home-inbox-senders.spec.mjs (in check:specs).",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "1.6 Render of the component's server-rendered HTML with its stylesheet and the mijn-conduction tokens next to the board card.",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "1.7 Overview collection `headLink` (Contribution\\HeadLink shared with DisplayKeys, PHPUnit) drawn beside a table heading in ContributionPage; mijn-conduction \"Alle tickets\" (nl + en).",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "2.1 Signed-in render on Mijn Conduction after release, the PUTs and the clientRef fix.",
+      "status": "pending"
+    }
+  ]
+}

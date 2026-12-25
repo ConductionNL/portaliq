@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.239.0"
+        "version": "0.254.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.239.0",
+                "version": "0.254.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.122.0",
+                "version": "0.137.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3776,8 +3776,8 @@
                             "listTitles": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}, "title": "List titles", "description": "List titles for the portal."},
                             "listUnread": {"type": "string", "maxLength": 80, "description": "The muted text beside the list's heading, with {count} and {unread} ({unread} ongelezen).", "title": "List unread"},
                             "listUnreads": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}, "title": "List unreads", "description": "List unreads for the portal."},
-                            "tabs": {"type": "array", "items": {"type": "string", "enum": ["all", "unread", "files"]}, "maxItems": 3, "description": "Which fixed tabs the list shows, in this order. Empty shows all three.", "title": "Tabs"},
-                            "tabNames": {"type": "object", "properties": {"all": {"type": "string", "maxLength": 80, "title": "All", "description": "All for the tab names of the portal."}, "unread": {"type": "string", "maxLength": 80, "title": "Unread", "description": "Unread for the tab names of the portal."}, "files": {"type": "string", "maxLength": 80, "title": "Files", "description": "Files for the tab names of the portal."}}, "additionalProperties": false, "description": "The portal's own name for a fixed tab (Alles, Ongelezen). Empty keeps Alle, Nieuw, Met bijlage.", "title": "Tab names"},
+                            "tabs": {"type": "array", "items": {"type": "string", "enum": ["all", "unread", "files", "archived"]}, "maxItems": 4, "description": "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).", "title": "Tabs"},
+                            "tabNames": {"type": "object", "properties": {"all": {"type": "string", "maxLength": 80, "title": "All", "description": "All for the tab names of the portal."}, "unread": {"type": "string", "maxLength": 80, "title": "Unread", "description": "Unread for the tab names of the portal."}, "files": {"type": "string", "maxLength": 80, "title": "Files", "description": "Files for the tab names of the portal."}, "archived": {"type": "string", "maxLength": 80, "title": "Archived", "description": "Archived for the tab names of the portal."}}, "additionalProperties": false, "description": "The portal's own name for a fixed tab (Alles, Ongelezen). Empty keeps Alle, Nieuw, Met bijlage.", "title": "Tab names"},
                             "tabNamesByLanguage": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}, "description": "tabNames per language tag.", "title": "Tab names by language"},
                             "recordTabs": {"type": "boolean", "description": "True: after the fixed tabs, one per record that has an unread message (its case number), showing that record's messages.", "title": "Record tabs"},
                             "tabCounts": {"type": "boolean", "description": "False: the tabs carry no count. Empty or true shows it.", "title": "Tab counts"},
@@ -3865,6 +3865,9 @@
                         "description": "What a designed header draws beside the signed-in person: accountMenu (the person chip opens a menu with the own area and signing out, instead of a separate sign-out link), notifications (route of the bell, which shows the inbox's unread count) and help (route of the help button).",
                         "properties": {
                             "accountMenu": { "type": "boolean", "default": false , "title": "Account menu", "description": "Account menu for the header tools of the portal."},
+                            "accountEntryFirst": { "type": "boolean", "default": false, "title": "Own area first in the account menu", "description": "With the account menu on: the own-area entry (accountLabel) comes first, before the portal's own menuItems (board conduction/PtChrome: Account, Team, Uitloggen). Unset, the menuItems come first, as before." },
+                            "organisationSwitch": { "type": "boolean", "default": false, "title": "Organisation switch in the account menu", "description": "With the account menu on: a person who is a contact at more than one client finds their organisations at the top of the account menu, the active one checked, and switches the one they read (board conduction/PtChrome). With one organisation nothing is drawn." },
+                            "languageMenu": { "type": "boolean", "default": false, "title": "Languages as one button", "description": "The header draws the portal's languages as one button with a globe and the current language's code beside the bell, which opens the language list; no row of language links (board conduction/PtChrome). Unset, the header keeps its language links." },
                             "languagesInMenu": { "type": "boolean", "default": false, "title": "Languages in the account menu", "description": "With the account menu on: a signed-in person finds the other languages in the account menu and the header draws no language switch (board conduction/PtHeader). Signed out the switch stays in the header." },
                             "notifications": { "type": "string" , "title": "Notifications", "description": "Notifications for the header tools of the portal."},
                             "help": { "type": "string" , "title": "Help text", "description": "Help text for the header tools of the portal."},
@@ -3873,10 +3876,27 @@
                             "organisation": { "type": "string", "title": "Organisation chip", "description": "Route the chip with the signed-in organisation opens: a building, the organisation's name and a chevron left of the languages (board commonground/PtHeader). Without it, or without an organisation in the session, there is no chip." }
                         }
                     },
+                    "support": {
+                        "title": "Support hours and outage line",
+                        "type": "object",
+                        "description": "When support answers and whom to call during an outage, shown on every page of the signed-in area. Both parts are optional; without either, no support block is drawn.",
+                        "properties": {
+                            "hours": { "type": "string", "title": "Support hours", "description": "When support answers, in the client's words.", "example": "ma-vr 08:30-17:00" },
+                            "outage": {
+                                "type": "object",
+                                "title": "Outage line",
+                                "description": "The line to use during an outage: its words and, optionally, where it leads (tel:, mailto:, https: or a path).",
+                                "properties": {
+                                    "text": { "type": "string", "title": "Outage line text", "description": "The words of the line, with the number to call.", "example": "Storingen dag en nacht: 085 303 6840" },
+                                    "href": { "type": "string", "title": "Outage line destination", "description": "Where the line leads, such as tel:+31853036840." }
+                                }
+                            }
+                        }
+                    },
                     "pageHeads": {
                         "title": "Words around an own-area page's title",
                         "type": "object",
-                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page, or with route instead of action a page of the site; tabs to sibling pages (tabs: [{route, label, labels}]); and a title and lede filled from the visitor's own rows (filledTitle, filledLede over rows: [{app, collection}]).",
+                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page, or with route instead of action a page of the site; tabs to sibling pages (tabs: [{route, label, labels}]); and an eyebrow, title and lede filled from the visitor's own rows (filledEyebrow, filledTitle, filledLede over rows: [{app, collection}]).",
                         "additionalProperties": {
                             "type": "object",
                             "properties": {
@@ -3885,15 +3905,23 @@
                                 "filledTitle": {
                                     "oneOf": [
                                         { "type": "string" },
-                                        { "type": "array", "items": { "type": "string" }, "maxItems": 3 }
+                                        { "type": "array", "items": { "type": "string" }, "maxItems": 4 }
                                     ],
                                     "title": "Title filled from own rows",
                                     "description": "A title template with {field} placeholders, filled from the first row of each collection under rows (an earlier collection wins a field both carry); a sentence naming an empty field is left out, and without any the page keeps its menu label. A list is tried in order: an alternative counts when all its sentences filled, the last one also in part. Board commonground/PtInvoices: [€ {valuePerInterval} per maand, {allPaid}; € {valuePerInterval} per maand]."
                                 },
+                                "filledEyebrow": {
+                                    "oneOf": [
+                                        { "type": "string" },
+                                        { "type": "array", "items": { "type": "string" }, "maxItems": 4 }
+                                    ],
+                                    "title": "Eyebrow filled from own rows",
+                                    "description": "An eyebrow template filled as filledTitle; without a filled sentence the plain eyebrow stays. Board conduction/PtEnvironment: Omgeving · {host}."
+                                },
                                 "filledLede": {
                                     "oneOf": [
                                         { "type": "string" },
-                                        { "type": "array", "items": { "type": "string" }, "maxItems": 3 }
+                                        { "type": "array", "items": { "type": "string" }, "maxItems": 4 }
                                     ],
                                     "title": "Lede filled from own rows",
                                     "description": "A lede template filled as filledTitle; without a filled sentence the plain lede stays."
@@ -3936,6 +3964,22 @@
                                                         "as": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" }
                                                     }
                                                 }
+                                            },
+                                            "sizes": {
+                                                "type": "array",
+                                                "title": "Lists of the first own row counted",
+                                                "description": "Up to three sizes: the number of items in the list field of the collection's first own row fills the placeholder named as, spelled out as a word up to twelve when spelled is true; an empty or missing list leaves the sentence naming it out. Board conduction/PtEnvironment: met {appCount} apps van Conduction.",
+                                                "maxItems": 3,
+                                                "items": {
+                                                    "type": "object",
+                                                    "required": ["field", "as"],
+                                                    "properties": {
+                                                        "field": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+                                                        "as": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+                                                        "spelled": { "type": "boolean" },
+                                                        "asOne": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$", "title": "Placeholder for one item", "description": "Filled instead of as when the list holds exactly one item, so the sentence can read in the singular: met {appOne} app van Conduction." }
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -3958,13 +4002,14 @@
                                 },
                                 "actions": {
                                     "title": "Buttons beside the title",
-                                    "description": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does), or without one the page of the site its route names; tone is the look: primary, secondary or danger.",
+                                    "description": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does), or without one the page of the site its route names, or the host a field of the visitor's own row holds (hostField); tone is the look: primary, secondary or danger.",
                                     "type": "array",
                                     "items": {
                                         "type": "object",
                                         "properties": {
                                             "action": { "type": "string", "title": "Call to action", "description": "The call to action of the page the button opens." },
                                             "route": { "type": "string", "title": "Route", "description": "Without an action: the page of the site the button opens, a path such as /bestellen.", "maxLength": 200, "pattern": "^/(?!/)[^\\s:]{0,199}$" },
+                                            "hostField": { "type": "string", "title": "Host field", "description": "Without an action or route: the field of the visitor's first own row (rows) that holds a host, such as host; the button opens https://<host> in a new tab, and is left out when the row has no valid host. Board conduction/PtEnvironment: Open de omgeving.", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
                                             "label": { "type": "string" },
                                             "labels": { "type": "object" },
                                             "tone": { "type": "string", "enum": ["primary", "secondary", "danger"] },
@@ -4623,9 +4668,10 @@
                                         "text",
                                         "rows",
                                         "terms",
-                                        "person"
+                                        "person",
+                                        "widget"
                                     ],
-                                    "description": "How a note draws its lines: as text (the default); as `rows`, each line a row whose words before ` | ` are its head and the words after it the line under it, such as who sees a case; or as `terms`, each line with ` | ` a small term over its value (Naam, then the name), the lines without one a sentence after them. `{viewer}` in a line is the signed-in person's name, with or without a record, `{address}` (without a record) their registered address from the BRP on one line, and `{bsn}` (without a record) their BSN masked to its last four digits (****3021; the whole BSN never reaches the browser); a line whose value is empty is left out; or as `person`, filled from the record: the first line with ` | ` is a person, drawn as a square tile with their initials beside the name (before ` | `) and its line (after it, left out when empty), the other lines a sentence under them; a note whose person is empty is not drawn (board kvk/PtStatus 'Behandeld door').",
+                                    "description": "How a note draws its lines: as text (the default); as `widget`, the note's live widget alone, without the note's own ground, edge or padding, for a widget that draws its own card (board conduction/PtEnvironment \"Onderhoudsvenster\"), where a note may then leave out its text; as `rows`, each line a row whose words before ` | ` are its head and the words after it the line under it, such as who sees a case; or as `terms`, each line with ` | ` a small term over its value (Naam, then the name), the lines without one a sentence after them. `{viewer}` in a line is the signed-in person's name, with or without a record, `{address}` (without a record) their registered address from the BRP on one line, and `{bsn}` (without a record) their BSN masked to its last four digits (****3021; the whole BSN never reaches the browser); a line whose value is empty is left out; or as `person`, filled from the record: the first line with ` | ` is a person, drawn as a square tile with their initials beside the name (before ` | `) and its line (after it, left out when empty), the other lines a sentence under them; a note whose person is empty is not drawn (board kvk/PtStatus 'Behandeld door').",
                                     "example": "rows"
                                 },
                                 "action": {
@@ -4669,8 +4715,7 @@
                                 }
                             },
                             "required": [
-                                "collection",
-                                "text"
+                                "collection"
                             ]
                         }
                     },
@@ -4996,6 +5041,8 @@
                                 "place": {"type": "string", "enum": ["top", "main", "aside"], "title": "Place", "description": "Place for the overview of the portal."},
                                 "limit": {"type": "integer", "minimum": 1, "maximum": 50, "title": "Limit", "description": "Limit for the overview of the portal."},
                                 "headLink": {"type": "object", "title": "Head link", "description": "A collection block: the link it draws beside its heading to the page it comes from, when the visitor is offered that page (board conduction/PtHome: Alle tickets beside Open tickets). `label` (at most 80 characters, through the portal's own words for other languages), `page` the page id it opens, `app` the app of that page when it is another app's.", "properties": {"label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The link's words."}, "page": {"type": "string", "maxLength": 80, "title": "Page", "description": "The id of the page it opens."}, "app": {"type": "string", "maxLength": 80, "title": "App", "description": "The app of that page, when it is another app's."}}},
+                                "lead": {"title": "Lead", "description": "A collection block: its own sentence above its table, in place of the collection's lead (board conduction/PtHome: 3 open. 1 wacht op jou. Reactietijd deze maand: 1u 40.). One lead or a list of at most four, each as a collection's lead (`where`, `one`, `many`, `none`), or an average sentence: `average` (`from` and `to`, two fields), optional `since` (a field and the period `month`) and `text` whose only place is `{average}`.", "oneOf": [{"type": "object"}, {"type": "array", "maxItems": 4, "items": {"type": "object"}}]},
+                                "leads": {"type": "object", "title": "Leads per language", "description": "A collection block: its own lead per page language, keyed by language code, in the shape of `lead`.", "additionalProperties": {"oneOf": [{"type": "object"}, {"type": "array", "maxItems": 4, "items": {"type": "object"}}]}},
                                 "omit": {"type": "array", "maxItems": 20, "description": "A detail block: the fields its card leaves out.", "items": {"type": "string", "maxLength": 64}, "title": "Omitted fields"},
                                 "only": {"type": "array", "maxItems": 20, "description": "A detail block: the only fields its card shows, when the board draws one or two facts of a record with many (Apps on the overview). Empty: every field.", "items": {"type": "string", "maxLength": 64}, "title": "Only fields"},
                                 "widget": {"type": "object", "title": "Widget", "description": "A widget block: the public live site widget it mounts (`widgetKey`, `nl` and a capital) with its plain `props` (Opslag en gebruikers on the overview mounts nlOwnUsage). The widget reads through its own subject-scoped read.", "required": ["widgetKey"], "properties": {"widgetKey": {"type": "string", "maxLength": 80, "title": "Widget key", "description": "The key of the public live site widget to mount, `nl` and a capital (nlOwnUsage)."}, "props": {"type": "object", "title": "Props", "description": "The plain props the widget gets, such as app, collection and extendHref."}}},
@@ -5166,6 +5213,7 @@
                                                     }
                                                 }
                                             },
+                                            "shareAsValue": {"type": "boolean", "title": "Share as value", "description": "When true, a figure with an against source shows its number as a whole percentage of it (92%) in place of its own value, such as storage in use of the contracted storage. Until the other value is known the figure keeps its own value."},
                                             "against": {
                                                 "title": "Measured against",
                                                 "description": "A second source the figure is measured against, such as the contracted seats or storage: app, collection, field (required), and optionally aggregate, format (bytes) and where, read like a field figure. Its value fills {against} and what remains (never below zero) fills {left} in noteFrom, both in its own format, and a state rule with share compares the figure's number as a percentage of it.",

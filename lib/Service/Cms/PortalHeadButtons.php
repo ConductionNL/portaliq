@@ -94,11 +94,12 @@ class PortalHeadButtons {
 
 	/**
 	 * What a head button opens: the call to action it names, else the page
-	 * of the site its route names; null when it names neither.
+	 * of the site its route names, else the host a field of the visitor's
+	 * own row holds; null when it names none.
 	 *
 	 * @param array<array-key, mixed> $one The button as stored.
 	 *
-	 * @return array<string, string>|null `['action' => name]`, `['route' => path]` or null.
+	 * @return array<string, string>|null `['action' => name]`, `['route' => path]`, `['hostField' => field]` or null.
 	 *
 	 * @spec openspec/changes/page-head-route-button/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
 	 */
@@ -111,6 +112,13 @@ class PortalHeadButtons {
 		$route = $this->headRoute(route: ($one['route'] ?? null));
 		if ($route !== '') {
 			return ['route' => $route];
+		}
+
+		// A field of the visitor's own row that holds a host (board
+		// conduction/PtEnvironment "Open de omgeving"); the site opens it.
+		$hostField = $this->trimmed(value: ($one['hostField'] ?? null));
+		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,63}$/', $hostField) === 1) {
+			return ['hostField' => $hostField];
 		}
 
 		return null;

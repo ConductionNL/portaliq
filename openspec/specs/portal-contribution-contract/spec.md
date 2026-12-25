@@ -3416,6 +3416,7 @@ A `collection` block MAY declare `display` as `rows`, `bars` or `chips`, and a `
 - `rows`: `dateField` (a date tile), `titleFields` (joined with " · "), `subtitleField`, `quoteField` (in quotes), `statusField` (a pill) with `statusTones` (value to `neutral`, `success`, `warning` or `error`) and `statusNoteField` (the line under the pill).
 - `bars`: `labelField`, `valueField` against `max` (default 10), the figure as text and the bar decorative; `captionField` and `noteField` with `noteLabel` read from the first row.
 - `chips`: `labelField`, `valuesField` (a list of marks), `averageField`, and `lowBelow`; a mark or average below it MUST be marked in words for assistive technology as well as in tint.
+- `availability`: rows of one day each (`date`, `uptimePercent`, `downMinutes`, `incidents`) drawn as the figure over the last `days` days (default 30, today included), one mark per day whose label names the day and its figure, and each incident in the period written out with its date and duration, so the tint of a mark is never the only signal.
 - `cards`: besides `titleFields` and `progress`, `subtitleFields`, `statusField` with `statusTones`, `noteField`, `soonField` with `soonLabel`, and `avatar`.
 
 #### Scenario: An absence list as dated rows
@@ -3428,6 +3429,12 @@ A `collection` block MAY declare `display` as `rows`, `bars` or `chips`, and a `
 - WHEN the manifest is normalised
 - THEN `subtitleField` is dropped and the rows draw without a sub line
 - @e2e exclude covered by CardStatusKeysEdgesTest::testAFieldTheCollectionDoesNotProjectDropsTheStatus (phpunit)
+
+#### Scenario: An environment's availability over 30 days
+- GIVEN a block with `display: availability` and `days: 30` over day rows of one environment, one of them 50 minutes down
+- WHEN the page renders
+- THEN it shows the figure over the 30 days, 30 marks and the line "50 min. storing op" with that day
+- @e2e exclude covered by DisplayKeysTest::testAnAvailabilityBlockKeepsItsPeriod (phpunit) and tests/site-school-displays.spec.mjs (node) — the marks are AvailabilityMarks, already covered by the nlOwnAvailability widget
 
 #### Scenario: A mark below the pass mark
 - GIVEN a `chips` block with `lowBelow: 5.5` and a mark of 4,7
@@ -4031,6 +4038,54 @@ today's greeting and date. The salutation is left untranslated by the browser, l
 #### Scenario: A portal without the greeting keys is unchanged
 - **GIVEN** a portal without `greetingSalutation` and `greetingDateLine`
 - **THEN** the overview reads "Goedemorgen, <first name>" under today's date, as before
+
+### Requirement: A fact may say a value in words
+
+A fact of the `nlOwnFacts` widget MAY name `valueLabels`, the words for a value
+its field holds, and per language `valueLabelsByLanguage.<lang>`, which win
+over the default words for that language. A value with words SHALL read as those
+words; a value without words, a non-text entry or an empty value SHALL stay as it
+is (board commonground/PtInvoices "Je contract": `billingInterval` `monthly`
+reads "per maand, opzegbaar per maand", `hostingLocation` `NL` reads "Nederland").
+
+#### Scenario: The contract's term in words
+@e2e exclude covered by tests/fact-value-labels.spec.mjs (node --test): monthly reads as the Dutch words, the English words on an English page.
+
+- **GIVEN** a fact on `billingInterval` with `valueLabels` `monthly: "per maand, opzegbaar per maand"`
+- **WHEN** the contract's `billingInterval` is `monthly`
+- **THEN** the fact reads "per maand, opzegbaar per maand"
+
+#### Scenario: A value without words
+@e2e exclude covered by tests/fact-value-labels.spec.mjs (node --test): quarterly stays quarterly.
+
+- **GIVEN** the same fact
+- **WHEN** the contract's `billingInterval` is `quarterly`
+- **THEN** the fact reads "quarterly"
+
+### Requirement: A record form may send to an endpoint action
+
+A call to action with `withRecord` on a record page SHALL open the form of an
+endpoint action that names a `rowField` among its `fields` the same way it opens
+a create action that names its `recordField`: the open record is preset in that
+field, and the form sends to the action's endpoint through the portal, with the
+files the action's `files` slot carries (board commonground/PtTickets: the answer
+on the open ticket with "Bestand toevoegen"). A create action keeps sending
+through the portal's own create.
+
+#### Scenario: The answer with a file on the open ticket
+@e2e exclude covered by tests/record-form-endpoint-action.spec.mjs (node --test): recordFieldOf answers an endpoint action's rowField.
+
+- **GIVEN** a record page of a ticket and an endpoint action `answerRequest` with `rowField` `request` and a `files` slot
+- **WHEN** its reply form opens under the conversation
+- **THEN** the form carries the ticket in `request`
+- **AND** it sends the answer and the files to the action's endpoint
+
+#### Scenario: An action without a record field
+@e2e exclude covered by tests/record-form-endpoint-action.spec.mjs (node --test): an update action, or an action without a string field, carries no record.
+
+- **GIVEN** an action that names neither a `recordField` (create) nor a `rowField` (endpoint)
+- **WHEN** a call to action with `withRecord` names it
+- **THEN** the form is not a record form and presets no record
 
 ### Requirement: A record head may carry buttons that open a call to action of the page
 
