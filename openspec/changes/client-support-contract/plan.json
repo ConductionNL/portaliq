@@ -1,0 +1,71 @@
+{
+  "change": "client-support-contract",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5104,
+  "feature_branch": "feature/5104/client-support-contract",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "0. pipelinq change for priority, target, paused clock, followers and \"mark as solved\" on `clientRequests` (design.md Q1). shillinq check of contract facts and UBL (Q2).",
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "title": "1. Ticket list with tabs, filters, export and the promise per row (REQ-CSP-001). Both client portals list pipelinq `organisationRequests` and `contracts`, scoped on the stamped `clientId`; tabs, export and the promise wa",
+      "status": "pending"
+    },
+    {
+      "id": 3,
+      "title": "2. Ticket page: conversation, timeline, details, reply with a file, mark as solved (REQ-CSP-002).",
+      "status": "pending"
+    },
+    {
+      "id": 4,
+      "title": "3. Clock as reported by pipelinq (REQ-CSP-003).",
+      "status": "pending"
+    },
+    {
+      "id": 5,
+      "title": "4. Service-level block for the month (REQ-CSP-004), after Q1.",
+      "status": "pending"
+    },
+    {
+      "id": 6,
+      "title": "5. Support hours and outage report from site configuration (REQ-CSP-005).",
+      "status": "pending"
+    },
+    {
+      "id": 7,
+      "title": "6. Contract block and contract documents with signing (REQ-CSP-006), after Q2 and Q3.",
+      "status": "pending"
+    },
+    {
+      "id": 8,
+      "title": "7. Invoices with PDF and UBL, yearly total and zip, cost per month with a table alternative, billing address (REQ-CSP-007).",
+      "status": "pending"
+    },
+    {
+      "id": 9,
+      "title": "8. Document folders (REQ-CSP-008).",
+      "status": "pending"
+    },
+    {
+      "id": 10,
+      "title": "9. Support hour budget (REQ-CSP-009), after Q4.",
+      "status": "pending"
+    },
+    {
+      "id": 11,
+      "title": "10. Contact people on the overview (REQ-CSP-010), after Q5.",
+      "status": "pending"
+    },
+    {
+      "id": 12,
+      "title": "11. Tests: PHPUnit for scoping and the folder grouping, Playwright per scenario; drop each `@e2e exclude` line as its test lands.",
+      "status": "pending"
+    }
+  ]
+}
