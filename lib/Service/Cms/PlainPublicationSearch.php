@@ -155,7 +155,7 @@ class PlainPublicationSearch {
 	 * The form half of the block: what it shows whether or not the read works.
 	 *
 	 * @param array<string, mixed>                                                      $props   The widget's props.
-	 * @param array{route: string, query: string, page: int, address: PlainAddress} $request The route, the `_search` term, the `_page` and the addresses.
+	 * @param array{route: string, query: string, page: int, address: PlainAddress} $request Route, `_search` term, `_page` and addresses.
 	 *
 	 * @return array<string, mixed>
 	 */
