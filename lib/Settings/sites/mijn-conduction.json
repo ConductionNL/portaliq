@@ -3760,7 +3760,7 @@
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"props": {
-							"text": "Je eigen gegevens en welke meldingen je krijgt. Wie uit je organisatie meedoet, regel je bij Team.",
+							"text": "Je eigen gegevens, hoe we je bereiken en in welke taal je het portaal ziet. Je team beheer je op de pagina Team.",
 							"lead": true
 						}
 					},
@@ -3880,7 +3880,7 @@
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"props": {
-							"text": "Your own details and which notifications you get. Who in your organisation takes part is managed under Team.",
+							"text": "Your own details, how we reach you and which language you see the portal in. You manage your team on the Team page.",
 							"lead": true
 						}
 					},
