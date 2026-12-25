@@ -134,7 +134,7 @@ class CmsEditorController extends Controller {
 		$normalised = '/'.ltrim((string)($route ?? ''), '/');
 		$mijn       = self::mijnPageOf(route: $normalised);
 		if ($mijn !== null) {
-			return $this->mijnContext(mijn: $mijn, editor: $editor, portal: (string)$resolved['slug']);
+			return $this->mijnContext(mijn: $mijn, visit: ['editor' => $editor, 'portal' => (string)$resolved['slug']]);
 		}
 
 		$pageId = $this->reader->identify(portal: (string)$resolved['slug'], route: $normalised);
@@ -146,20 +146,19 @@ class CmsEditorController extends Controller {
 	 * The editing context of a Mijn page: the page editor groups only, a portal
 	 * administrator who is not one is not offered it (mijn-pages-on-grid REQ-MPG-007).
 	 *
-	 * @param array{app: string, page: string} $mijn   The Mijn page the route names.
-	 * @param bool                             $editor Whether the visitor is a page editor.
-	 * @param string                           $portal The serving portal's slug.
+	 * @param array{app: string, page: string}      $mijn  The Mijn page the route names.
+	 * @param array{editor: bool, portal: string} $visit Whether the visitor is a page editor, and the serving portal's slug.
 	 *
 	 * @return JSONResponse The uncacheable context.
 	 */
-	private function mijnContext(array $mijn, bool $editor, string $portal): JSONResponse {
-		if ($editor === false) {
+	private function mijnContext(array $mijn, array $visit): JSONResponse {
+		if ($visit['editor'] === false) {
 			return $this->uncacheable(payload: ['canEdit' => false]);
 		}
 
 		$payload         = $this->context(pageId: null);
 		$payload['mijn'] = $mijn + [
-			'grid'    => $this->pageGrids?->forEditor(portal: $portal, app: $mijn['app'], page: $mijn['page']),
+			'grid'    => $this->pageGrids?->forEditor(portal: $visit['portal'], app: $mijn['app'], page: $mijn['page']),
 			'outline' => $this->outlines?->outline(app: $mijn['app'], page: $mijn['page']),
 		];
 		return $this->uncacheable(payload: $payload);

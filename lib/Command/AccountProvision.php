@@ -125,20 +125,21 @@ class AccountProvision extends Command {
 			return 1;
 		}
 
-		$answer = $this->provision(
-			uid: $uid,
-			portal: $portal,
-			audience: trim((string)$input->getOption('audience')),
-			email: $email,
-			verified: $verified
-		);
+		$account = [
+			'uid'      => $uid,
+			'portal'   => $portal,
+			'audience' => trim((string)$input->getOption('audience')),
+			'email'    => $email,
+			'verified' => $verified,
+		];
+		$answer  = $this->provision(account: $account);
 
 		if (is_string($answer) === true) {
 			$output->writeln($this->refusal(answer: $answer));
 			return 1;
 		}
 
-		$output->writeln($this->summary(isNew: $answer['isNew'], uid: $uid, portal: $portal, verified: $verified));
+		$output->writeln($this->summary(isNew: $answer['isNew'], account: $account));
 
 		return 0;
 	}//end execute()
@@ -146,24 +147,20 @@ class AccountProvision extends Command {
 	/**
 	 * Ask the provisioner for the account.
 	 *
-	 * @param string $uid      The Nextcloud user id.
-	 * @param string $portal   The portal id.
-	 * @param string $audience The audience.
-	 * @param string $email    The address, or ''.
-	 * @param bool   $verified Whether the address was vouched for.
+	 * @param array{uid: string, portal: string, audience: string, email: string, verified: bool} $account The Nextcloud user id, the portal id, the audience, the address (or '') and whether the address was vouched for.
 	 *
 	 * @return array{isNew: bool}|string The answer, or the refusal code.
 	 */
-	private function provision(string $uid, string $portal, string $audience, string $email, bool $verified): array|string {
+	private function provision(array $account): array|string {
 		return $this->provisioner->provision(
 			appId: self::PROVISIONED_BY,
-			uid: $uid,
-			portal: $portal,
-			audience: $audience,
+			uid: $account['uid'],
+			portal: $account['portal'],
+			audience: $account['audience'],
 			organisation: '',
-			email: $email,
-			displayName: (string)($this->users->get($uid)?->getDisplayName() ?? ''),
-			verifiedEmail: $verified
+			email: $account['email'],
+			displayName: (string)($this->users->get($account['uid'])?->getDisplayName() ?? ''),
+			verifiedEmail: $account['verified']
 		);
 	}//end provision()
 
@@ -181,14 +178,13 @@ class AccountProvision extends Command {
 	/**
 	 * Say what the provisioning did.
 	 *
-	 * @param bool   $isNew    Whether the account was created now.
-	 * @param string $uid      The Nextcloud user id.
-	 * @param string $portal   The portal id.
-	 * @param bool   $verified Whether the address was vouched for.
+	 * @param bool                                                                                  $isNew   Whether the account was created now.
+	 * @param array{uid: string, portal: string, audience: string, email: string, verified: bool} $account The account that was asked for.
 	 *
 	 * @return string The line to print.
 	 */
-	private function summary(bool $isNew, string $uid, string $portal, bool $verified): string {
+	private function summary(bool $isNew, array $account): string {
+		['uid' => $uid, 'portal' => $portal, 'verified' => $verified] = $account;
 		if ($isNew === false) {
 			return '"'.$uid.'" already has an active account on "'.$portal.'". Nothing was changed.';
 		}

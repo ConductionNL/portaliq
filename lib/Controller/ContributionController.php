@@ -644,21 +644,7 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		if ($this->messageScopeResolves(subject: $subject, collection: $collection, app: $match['app'], schema: $schema) === false) {
-			return $notFound;
-		}
-
-		$row = $this->inboxRow(register: $register, schema: $schema, id: $id, subject: $subject, match: $match);
-		if ($row === null) {
-			return $notFound;
-		}
-
-		$message = $this->inboxReader->oneMessage(
-			subject: $subject,
-			row: $row,
-			collection: $collection,
-			contribution: $this->contributionOf(subject: $subject, app: $match['app'])
-		);
+		$message = $this->inboxMessage(ref: ['register' => $register, 'schema' => $schema, 'id' => $id], inbox: ['subject' => $subject, 'match' => $match]);
 		if ($message === null) {
 			return $notFound;
 		}
@@ -667,34 +653,72 @@ class ContributionController extends Controller implements PortalProtected {
 	}//end message()
 
 	/**
+	 * One inbox message, as its inbox row is projected, or null when the row is not the subject's.
+	 *
+	 * @param array{register: string, schema: string, id: string}         $ref   The register and schema of the inbox collection, and the message id.
+	 * @param array{subject: array<string, mixed>, match: array<string, mixed>} $inbox The portal subject, and the authorised inbox collection with its app.
+	 *
+	 * @return array<string, mixed>|null The message, or null when it is not the subject's.
+	 */
+	private function inboxMessage(array $ref, array $inbox): ?array {
+		$row = $this->inboxRow(ref: $ref, inbox: $inbox);
+		if ($row === null) {
+			return null;
+		}
+
+		return $this->inboxReader->oneMessage(
+			subject: $inbox['subject'],
+			row: $row,
+			collection: $inbox['match']['collection'],
+			contribution: $this->contributionOf(subject: $inbox['subject'], app: $inbox['match']['app'])
+		);
+	}//end inboxMessage()
+
+	/**
 	 * One inbox row, read through the same scoped single-object read as
 	 * object(), narrowed by the collection's own filter as the inbox list is.
+	 * Null when the subject cannot be scoped to the collection, or the row is not theirs.
 	 *
-	 * @param string               $register The register of the inbox collection.
-	 * @param string               $schema   The schema of the inbox collection.
-	 * @param string               $id       The message id.
-	 * @param array<string, mixed> $subject  The portal subject.
-	 * @param array<string, mixed> $match    The authorised inbox collection and its app.
+	 * @param array{register: string, schema: string, id: string}         $ref   The register and schema of the inbox collection, and the message id.
+	 * @param array{subject: array<string, mixed>, match: array<string, mixed>} $inbox The portal subject, and the authorised inbox collection with its app.
 	 *
 	 * @return array<string, mixed>|null The row, or null when it is not the subject's.
 	 */
-	private function inboxRow(string $register, string $schema, string $id, array $subject, array $match): ?array {
-		$collection = $match['collection'];
+	private function inboxRow(array $ref, array $inbox): ?array {
+		['subject' => $subject, 'match' => $match] = $inbox;
+		if ($this->messageScopeResolves(subject: $subject, collection: $match['collection'], app: $match['app'], schema: $ref['schema']) === false) {
+			return null;
+		}
+
 		return $this->reader->readObject(
-			register: $register,
-			schema: $schema,
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			id: $id,
-			organisation: (string)($subject['organisation'] ?? ''),
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $match['app'],
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null),
-			filter: (array)($collection['filter'] ?? [])
+			...$this->inboxScope(subject: $subject, collection: $match['collection']),
+			register: $ref['register'],
+			schema: $ref['schema'],
+			id: $ref['id'],
+			contributingApp: $match['app']
 		);
 	}//end inboxRow()
+
+	/**
+	 * The scope arguments of an inbox collection's read: its scope field and claim, the subject's reference, organisation and audience, and the collection's own via, fields and filter.
+	 *
+	 * @param array<string, mixed> $subject    The portal subject.
+	 * @param array<string, mixed> $collection The inbox collection.
+	 *
+	 * @return array<string, mixed> The named arguments for readObject().
+	 */
+	private function inboxScope(array $subject, array $collection): array {
+		return [
+			'scopeField' => (string)($collection['scopeField'] ?? 'subjectRef'),
+			'subjectRef' => (string)($subject['subjectRef'] ?? ''),
+			'organisation' => (string)($subject['organisation'] ?? ''),
+			'scopeClaim' => (string)($collection['scopeClaim'] ?? ''),
+			'via' => ($collection['via'] ?? null),
+			'audience' => (string)($subject['audience'] ?? ''),
+			'fields' => ($collection['fields'] ?? null),
+			'filter' => (array)($collection['filter'] ?? []),
+		];
+	}//end inboxScope()
 
 	/**
 	 * Whether the session's trust meets the collection's minTrust.
