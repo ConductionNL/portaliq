@@ -114,7 +114,7 @@ class PlainPageRenderer implements PlainPageRendererInterface {
 		$asked = $this->queryOf(asked: $asked);
 		$route = '/' . trim($route, '/');
 		$slug  = (string)($portal['slug'] ?? '');
-		$view  = $this->frame(portal: $portal, route: $route, asked: $asked, address: $address);
+		$view  = $this->frame(portal: $portal, request: ['route' => $route, 'asked' => $asked, 'address' => $address]);
 		if ($slug === '') {
 			return $this->notFound(view: $view);
 		}
@@ -174,14 +174,13 @@ class PlainPageRenderer implements PlainPageRendererInterface {
 	/**
 	 * The parts of a plain page that do not depend on the page found.
 	 *
-	 * @param array<string, mixed>|null $portal  The portal, or null when none matched.
-	 * @param string                    $route   The route, with its leading slash.
-	 * @param PlainQuery                $asked   What the visitor asked.
-	 * @param PlainAddress              $address The plain-address builder.
+	 * @param array<string, mixed>|null                                        $portal  The portal, or null when none matched.
+	 * @param array{route: string, asked: PlainQuery, address: PlainAddress} $request Route (leading slash), what was asked, address builder.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function frame(?array $portal, string $route, PlainQuery $asked, PlainAddress $address): array {
+	private function frame(?array $portal, array $request): array {
+		['route' => $route, 'asked' => $asked, 'address' => $address] = $request;
 		return [
 			'status' => 200,
 			'portalTitle' => (string)($portal['title'] ?? ''),
@@ -204,15 +203,30 @@ class PlainPageRenderer implements PlainPageRendererInterface {
 	 */
 	private function statusOf(array $blocks): int {
 		foreach ($blocks as $block) {
-			$kind = (string)($block['kind'] ?? '');
-			$gone = (string)($block['state'] ?? '');
-			if (($kind === 'publication' && $gone === 'not-found') || ($kind === 'records' && ($block['mode'] ?? '') === 'record' && $gone === 'gone')) {
+			if ($this->isGone(block: $block) === true) {
 				return 404;
 			}
 		}
 
 		return 200;
 	}//end statusOf()
+
+	/**
+	 * Whether a block says its publication or record is not there.
+	 *
+	 * @param array<string, mixed> $block The block.
+	 *
+	 * @return bool
+	 */
+	private function isGone(array $block): bool {
+		$kind = (string)($block['kind'] ?? '');
+		$state = (string)($block['state'] ?? '');
+		if ($kind === 'publication') {
+			return $state === 'not-found';
+		}
+
+		return $kind === 'records' && ($block['mode'] ?? '') === 'record' && $state === 'gone';
+	}//end isGone()
 
 	/**
 	 * The page at a route, else its parent with the trailing segment.
