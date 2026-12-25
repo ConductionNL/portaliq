@@ -69,13 +69,6 @@
 				</button>
 			</div>
 		</form>
-		<p
-			v-if="composeSent"
-			class="utrecht-paragraph pq-inbox-compose__sent"
-			role="status"
-			data-testid="inbox-compose-sent">
-			{{ composeSent }}
-		</p>
 		<!-- One message on its own page (a-resident-opens-one-message). -->
 		<MessagePage
 			v-if="opened"
@@ -928,7 +921,12 @@ import { unreadIn } from '../../../shared/inboxUnread.js'
 import { deliveryLine } from '../../../shared/messageBox.js'
 import { inboxEmptyStateFor } from '../../components/inbox/emptyState.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
-import { endpointActionOf, missingField } from './compose.js'
+import {
+	composeDraft,
+	endpointActionOf,
+	forwardDraft,
+	missingField,
+} from './compose.js'
 import {
 	aboutOf,
 	actionOf,
@@ -1004,6 +1002,27 @@ function contributionList(all) {
 	return all?.contributions || []
 }
 
+/**
+ * The page's starting state; data() copies it, so no two pages share a list.
+ */
+const INBOX_STATE = {
+	loading: true,
+	searchQuery: '',
+	messages: [],
+	busyId: null,
+	downloadingId: null,
+	downloadFailedFor: null,
+	selected: [],
+	confirming: [],
+	deleting: false,
+	notice: '',
+	failed: false,
+	activeTab: 'all',
+	markingAll: false,
+	lastUnread: null,
+	chosenId: null,
+}
+
 // The word a fixed split-inbox tab carries when the portal names none.
 const SPLIT_TAB_WORDS = {
 	unread: 'New',
@@ -1041,25 +1060,7 @@ export default {
 	emits: PAGE_EMITS,
 
 	data() {
-		return {
-			compose: null,
-			composeSent: '',
-			loading: true,
-			searchQuery: '',
-			messages: [],
-			busyId: null,
-			downloadingId: null,
-			downloadFailedFor: null,
-			selected: [],
-			confirming: [],
-			deleting: false,
-			notice: '',
-			failed: false,
-			activeTab: 'all',
-			markingAll: false,
-			lastUnread: null,
-			chosenId: null,
-		}
+		return { ...structuredClone(INBOX_STATE), compose: null }
 	},
 
 	computed: {
@@ -1455,14 +1456,8 @@ export default {
 			if (!found) {
 				return
 			}
-			this.composeSent = ''
-			this.compose = {
-				...found,
-				subject: '',
-				text: '',
-				sending: false,
-				error: '',
-			}
+			this.notice = ''
+			this.compose = composeDraft(found)
 		},
 
 		/**
@@ -1473,30 +1468,46 @@ export default {
 		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
 		 */
 		async sendCompose() {
+			if (!this.canSendCompose()) {
+				return
+			}
 			const compose = this.compose
-			if (!compose || compose.sending || !this.api?.forwardAction) {
-				return
+			compose.error =
+				missingField(compose) === ''
+					? ''
+					: this.tr('Fill in a subject and a message.')
+			if (compose.error === '') {
+				await this.forwardCompose(compose)
 			}
-			if (missingField(compose) !== '') {
-				compose.error = this.tr('Fill in a subject and a message.')
-				return
-			}
-			compose.sending = true
-			compose.error = ''
-			const result = await this.api.forwardAction(
-				compose.app,
-				compose.action.id,
-				{
-					subject: compose.subject.trim(),
-					text: compose.text.trim(),
-				},
+		},
+
+		/**
+		 * @return {boolean} Whether a new message is open, not on its way yet, and can be forwarded.
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		canSendCompose() {
+			return Boolean(
+				this.compose && !this.compose.sending && this.api?.forwardAction,
 			)
+		},
+
+		/**
+		 * Forward a filled-in new message; on success say so in the page's
+		 * status line and reload the inbox, else say it could not be sent.
+		 *
+		 * @param {object} compose The open new message.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		async forwardCompose(compose) {
+			compose.sending = true
+			const result = await forwardDraft(this.api, compose)
 			compose.sending = false
 			if (!result?.ok) {
 				compose.error = this.tr('Your message could not be sent. Try again.')
 				return
 			}
-			this.composeSent =
+			this.notice =
 				compose.action.successMessage
 				|| this.tr('Your message has been sent.')
 			this.compose = null
