@@ -1,0 +1,36 @@
+{
+  "change": "client-portal-provisioned-accounts",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5103,
+  "feature_branch": "feature/5103/client-portal-provisioned-accounts",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. `verifiedEmail` on `NextcloudAccountProvisioner::provision` (default false; the app event never sets it). Verify: PHPUnit `NextcloudAccountProvisionerTest::testAnOperatorVouchedAddressIsWrittenVerified`.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. `occ portaliq:account:provision` with `--audience`, `--email`, `--verified-email`; refuses the flag without `--email`; exit 0 for a new or existing active account, 1 for a refusal. Verify: PHPUnit `AccountProvisionTes",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2b. The HTTP twin of the command: `POST /api/accounts/provision-user` (NextcloudAccountAdminController, behind `portal.provision`) and the Accounts page header action \"Give a Nextcloud user access\" (ProvisionUserDialog).",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "3. The conduction demo seed provisions its clients with the command (ConductionNL/workspace-demo `demos/conduction/snapshot/seed.sh`). Verify: `fatima.elidrissi` signs in on mijn-conduction and sees her organisation's ti",
+      "status": "pending"
+    },
+    {
+      "id": 5,
+      "title": "4. Archive the change. Verify: `openspec validate client-portal-provisioned-accounts --strict`.",
+      "status": "pending"
+    }
+  ]
+}
