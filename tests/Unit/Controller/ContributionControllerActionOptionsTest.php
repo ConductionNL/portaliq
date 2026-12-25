@@ -54,6 +54,7 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @covers \OCA\Portaliq\Controller\ContributionController
  * @uses \OCA\Portaliq\Contribution\ActionFieldOptions
  * @uses \OCA\Portaliq\Contribution\OptionsFromResolver
+ * @uses \OCA\Portaliq\Contribution\OptionSource
  * @uses \OCA\Portaliq\Contribution\SubjectCollectionRows
  * @uses \OCA\Portaliq\Service\Intake\ActionDraft
  * @uses \OCA\Portaliq\Service\Intake\ActionAnswerFields

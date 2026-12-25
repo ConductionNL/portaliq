@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Contribution\ActionFieldOptions
  * @uses \OCA\Portaliq\Contribution\OptionsFromResolver
+ * @uses \OCA\Portaliq\Contribution\OptionSource
  */
 class ActionFieldOptionsTest extends TestCase {
 
