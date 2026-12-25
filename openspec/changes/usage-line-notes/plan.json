@@ -1,0 +1,15 @@
+{
+  "change": "usage-line-notes",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5086,
+  "feature_branch": "feature/5086/usage-meter-notes",
+  "created": "2026-12-25",
+  "tasks": [
+    {"id": 1, "title": "1.1 usage.js: usageNote, warningNoted and notedLines", "status": "done"},
+    {"id": 2, "title": "1.2 NlOwnUsage draws the note under the bar; editor field notes", "status": "done"},
+    {"id": 3, "title": "1.3 mijn-commonground usage widget against the subscription, with the board's notes", "status": "done"},
+    {"id": 4, "title": "1.4 node spec tests/usage-line-notes.spec.mjs", "status": "done"}
+  ]
+}
