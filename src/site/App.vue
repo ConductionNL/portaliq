@@ -1107,6 +1107,9 @@ export default {
 			siteOrganisationType: () => this.site?.organisationTypeLabel || '',
 			// How often an open case page reads the case again; 0 reads it once.
 			siteCaseRefreshSeconds: () => Number(this.site?.caseRefreshSeconds) || 0,
+			// How the portal's forms are laid out when a form block names no
+			// presentation of its own (PtForm formPresentation).
+			siteFormPresentation: () => String(this.site?.formPresentation || ''),
 			// The own area's name and the contact page's route, for the
 			// actions of a form that is not available (FormNotAvailable).
 			siteAccountLabel: () =>
