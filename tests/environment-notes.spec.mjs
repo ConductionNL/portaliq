@@ -41,6 +41,15 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 			assert.deepEqual(
 				notes.map((note) => note.title),
 				[
+					// The board puts the domain and sign-in block first on
+					// mijn-commonground (PtEnvironment).
+					...(name === 'mijn-commonground'
+						? [
+								locale === 'nl'
+									? 'Domein en inloggen'
+									: 'Domain and sign-in',
+							]
+						: []),
 					locale === 'nl' ? 'Toegangsgegevens' : 'Access details',
 					'Back-ups',
 					...(name === 'mijn-conduction'
@@ -216,4 +225,22 @@ test('the contribution page draws the widgets of a note under a block', () => {
 		'utf8',
 	)
 	assert.match(page, /v-for="widget in blockNoteOf\(item\)\.widgets \|\| \[\]"/)
+})
+
+test('mijn-commonground shows the six domain and sign-in facts the board names', () => {
+	const note = site('mijn-commonground').blockNotes.find(
+		(entry) => entry.title === 'Domein en inloggen',
+	)
+	assert.equal(note.place, 'aside')
+	assert.deepEqual(
+		note.widget[0].props.fields.map((field) => field.field),
+		[
+			'host',
+			'otherHosts',
+			'certificateValidUntil',
+			'identityProvider',
+			'groupSync',
+			'secondFactorForAdmins',
+		],
+	)
 })

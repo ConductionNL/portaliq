@@ -2119,6 +2119,81 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
+				"title": "Domein en inloggen",
+				"widget": [
+					{
+						"widgetKey": "nlOwnFacts",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"fields": [
+								{
+									"field": "host",
+									"label": "Adres",
+									"labels": {
+										"en": "Address"
+									}
+								},
+								{
+									"field": "otherHosts",
+									"label": "Ook bereikbaar op",
+									"labels": {
+										"en": "Also reachable at"
+									}
+								},
+								{
+									"field": "certificateValidUntil",
+									"label": "Certificaat geldig tot",
+									"labels": {
+										"en": "Certificate valid until"
+									},
+									"render": "date"
+								},
+								{
+									"field": "identityProvider",
+									"label": "Inloggen",
+									"labels": {
+										"en": "Sign-in"
+									}
+								},
+								{
+									"field": "groupSync",
+									"label": "Groepen",
+									"labels": {
+										"en": "Groups"
+									}
+								},
+								{
+									"field": "secondFactorForAdmins",
+									"label": "Tweede stap",
+									"labels": {
+										"en": "Second step"
+									},
+									"valueLabels": {
+										"true": "verplicht voor beheerders",
+										"false": "niet verplicht"
+									},
+									"valueLabelsByLanguage": {
+										"en": {
+											"true": "required for administrators",
+											"false": "not required"
+										}
+									}
+								}
+							]
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Domain and sign-in"
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
 				"title": "Toegangsgegevens",
 				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
 				"link": {
@@ -2137,9 +2212,40 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
-				"display": "rows",
 				"title": "Back-ups",
-				"text": "Bewaard | 30 dagen, 12 weken, 12 maanden\nLocatie | tweede datacenter, Nederland",
+				"widget": [
+					{
+						"widgetKey": "nlOwnBackups",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentBackups",
+							"limit": 3
+						}
+					},
+					{
+						"widgetKey": "nlOwnFacts",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"fields": [
+								{
+									"field": "backupRetention",
+									"label": "Bewaard",
+									"labels": {
+										"en": "Kept"
+									}
+								},
+								{
+									"field": "backupLocation",
+									"label": "Locatie",
+									"labels": {
+										"en": "Location"
+									}
+								}
+							]
+						}
+					}
+				],
 				"link": {
 					"label": "Een bestand of map terugzetten",
 					"route": "/terugzetten"
@@ -2147,7 +2253,6 @@
 				"translations": {
 					"en": {
 						"title": "Back-ups",
-						"text": "Kept | 30 days, 12 weeks, 12 months\nLocation | second data centre, the Netherlands",
 						"label": "Restore a file or folder"
 					}
 				}
