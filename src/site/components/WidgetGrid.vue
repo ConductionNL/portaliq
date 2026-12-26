@@ -409,7 +409,12 @@ const HOST_PROPS = {
 
 	// The host names the portal, the session and the ways in; the author
 	// names the action and the wording (contactForm).
-	contactForm: (vm, props) => withSignIn(vm, withPortal(vm, props)),
+	// `attach` reads the visitor's own record, so a form that names one gets the
+	// shell's signed-in data (client-environment-status REQ-CES-010).
+	contactForm: (vm, props) => ({
+		...withSignIn(vm, withPortal(vm, props)),
+		mijn: props?.attach && vm.signedIn === true ? vm.mijn : null,
+	}),
 
 	// The report blocks file and read on THIS portal's report routes.
 	report: withPortal,
@@ -1015,6 +1020,7 @@ export default {
 				organisation: this.organisation,
 				languages: this.languages,
 				heroImage: this.heroImage,
+				mijn: this.mijn,
 				$props: this.$props,
 			}
 		},

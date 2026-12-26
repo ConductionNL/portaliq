@@ -108,13 +108,11 @@ the runbook link when there is one. Agreeing or asking to move it MUST go throug
 conduction/PtEnvironment, commonground/PtStart, commonground/PtEnvironment.
 
 #### Scenario: The client asks to move an update
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the update to Nextcloud 33.0.2 is planned for Saturday 20 December, 02.00
 - WHEN Sanne chooses to move it and gives a reason
 - THEN a ticket is opened for her organisation that names the update and her reason, and the window keeps its date until the operator changes it
 
 #### Scenario: The client agrees to an update
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the update is planned and waits for agreement
 - WHEN Sanne agrees
 - THEN her agreement is recorded on the ticket of that update, with her name and the time
@@ -127,7 +125,6 @@ ticket. Board: conduction/PtEnvironment ("Back-ups"), commonground/PtEnvironment
 "Een bestand of map terugzetten").
 
 #### Scenario: A restore becomes a ticket
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the last back-up ran last night at 02.14
 - WHEN Sanne asks to restore a folder and names it
 - THEN a ticket is opened for her organisation naming the folder and the back-up she chose
@@ -148,11 +145,11 @@ label, a date and a tone that marks an incident apart from a change. Board: cond
 
 The portal MUST show the address of the workplace, other addresses it answers on, when its
 certificate ends, the identity provider, how groups are synchronised and whether administrators need
-a second step. A change MUST be asked through a ticket. Board: commonground/PtEnvironment (tab
-"Domein en inloggen", "Instellingen wijzigen").
+a second step. A change MUST be asked through a ticket, and that ticket MUST carry the settings as they
+are when it is asked, read from the visitor's own environment record only. Board:
+commonground/PtEnvironment (tab "Domein en inloggen", "Instellingen wijzigen").
 
 #### Scenario: The client asks for a settings change
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the workplace answers on `werkplek.noorderwaard.nl`
 - WHEN Sanne asks to change the sign-in settings
 - THEN a ticket is opened for her organisation with the current settings attached
