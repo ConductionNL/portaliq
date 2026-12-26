@@ -8,6 +8,6 @@
 		{ "id": "1.3", "title": "Site draws the tab's number", "done": true },
 		{ "id": "1.4", "title": "Register schema and version bump", "done": true },
 		{ "id": "1.5", "title": "Tabs row on Mijn Conduction's environment and credentials heads", "done": true },
-		{ "id": "2.1", "title": "Render check at 1440 and 390 px", "done": false }
+		{ "id": "2.1", "title": "Render check at 1440 and 390 px", "done": true }
 	]
 }
