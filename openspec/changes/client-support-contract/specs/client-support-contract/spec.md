@@ -48,7 +48,7 @@ clock as the owning app reports it and MUST NOT compute it. Board: conduction/Pt
 oplossing binnen 2 dagen gepauzeerd"), conduction/PtTickets (progress bar per row).
 
 #### Scenario: The clock is paused
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/ticket-clock-paused.spec.mjs, which renders the meter with Mijn Conduction's own pause line
 - GIVEN ticket T-2026-0871 waits on the client since yesterday 16:12
 - WHEN Fatima opens it
 - THEN the promise reads paused, with the line that the clock stands still while the ticket waits on her
