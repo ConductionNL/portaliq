@@ -1483,7 +1483,13 @@
 				"place": "main",
 				"limit": 5,
 				"columns": [
-					"title",
+					{
+						"field": "title",
+						"label": "Ticket",
+						"labels": {
+							"en": "Ticket"
+						}
+					},
 					"status",
 					"agreement",
 					"handlerName"
@@ -1938,10 +1944,17 @@
 				"collection": "clientRequests",
 				"app": "pipelinq",
 				"page": "organisationRequests",
+				"place": "aside",
+				"display": "pairs",
 				"label": "Details",
 				"labels": {
 					"en": "Details"
 				},
+				"omit": [
+					"title",
+					"description",
+					"customerMessage"
+				],
 				"fieldOrder": [
 					"reference",
 					"status",
@@ -4048,15 +4061,33 @@
 								{
 									"label": "Alles",
 									"href": "/documenten",
-									"current": true
+									"current": true,
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracten",
-									"href": "/documenten/contracten"
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Facturen",
-									"href": "/documenten/facturen"
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -4080,6 +4111,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4133,6 +4165,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"date": "startDate",
@@ -4172,6 +4205,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4262,15 +4296,33 @@
 								{
 									"label": "All",
 									"href": "/documenten",
-									"current": true
+									"current": true,
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracts",
-									"href": "/documenten/contracten"
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Invoices",
-									"href": "/documenten/facturen"
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -4294,6 +4346,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4347,6 +4400,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"date": "startDate",
@@ -4386,6 +4440,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4475,16 +4530,34 @@
 							"links": [
 								{
 									"label": "Alles",
-									"href": "/documenten"
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracten",
 									"href": "/documenten/contracten",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Facturen",
-									"href": "/documenten/facturen"
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -4569,6 +4642,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"amount": "valuePerInterval",
@@ -4675,16 +4749,34 @@
 							"links": [
 								{
 									"label": "Alles",
-									"href": "/documenten"
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracten",
-									"href": "/documenten/contracten"
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Facturen",
 									"href": "/documenten/facturen",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -4708,6 +4800,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4865,16 +4958,34 @@
 							"links": [
 								{
 									"label": "All",
-									"href": "/documenten"
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracts",
 									"href": "/documenten/contracten",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Invoices",
-									"href": "/documenten/facturen"
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -4959,6 +5070,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"amount": "valuePerInterval",
@@ -5065,16 +5177,34 @@
 							"links": [
 								{
 									"label": "All",
-									"href": "/documenten"
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracts",
-									"href": "/documenten/contracten"
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Invoices",
 									"href": "/documenten/facturen",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -5098,6 +5228,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
