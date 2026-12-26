@@ -1288,6 +1288,9 @@
 					"widgetKey": "nlOwnUsage",
 					"props": {
 						"label": "Opslag en gebruikers",
+						"labels": {
+							"en": "Storage and users"
+						},
 						"app": "stackiq",
 						"collection": "clientEnvironments",
 						"contractApp": "shillinq",

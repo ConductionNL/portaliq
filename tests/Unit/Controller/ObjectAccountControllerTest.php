@@ -64,7 +64,7 @@ class ObjectAccountControllerTest extends TestCase {
 	/**
 	 * A new account says the holder gets the set-password mail; no password.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
 	 *
 	 * @return void
 	 */
@@ -83,7 +83,7 @@ class ObjectAccountControllerTest extends TestCase {
 	/**
 	 * A mail that did not leave answers 503 mail_not_sent.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
 	 *
 	 * @return void
 	 */
@@ -143,7 +143,7 @@ class ObjectAccountControllerTest extends TestCase {
 	/**
 	 * The client's portal is passed on to the service, not the setting.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
 	 *
 	 * @return void
 	 */
@@ -186,7 +186,7 @@ class ObjectAccountControllerTest extends TestCase {
 	/**
 	 * With an address, the availability answer carries the account's state.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 *
 	 * @return void
 	 */
@@ -204,7 +204,7 @@ class ObjectAccountControllerTest extends TestCase {
 	/**
 	 * Re-send: sent, each refusal with its status and sentence, and the right is required.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 *
 	 * @return void
 	 */
@@ -233,7 +233,7 @@ class ObjectAccountControllerTest extends TestCase {
 	/**
 	 * Nextcloud's rate limiter holds the re-send to ten an hour per clerk.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 *
 	 * @return void
 	 */
