@@ -30,7 +30,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Portaliq\Service\ObjectRowNormaliser;
-use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCA\Portaliq\Service\PortalObjectWriter;
 use OCA\Portaliq\Service\PortalRegisterContext;
 use OCA\Portaliq\Service\RowIdOf;
@@ -48,7 +47,6 @@ use Throwable;
  * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-the-install-must-prove-what-arrived
  */
 class ExampleSiteStore {
-	use ObjectServiceLookup;
 	use ObjectRowNormaliser;
 	use RowIdOf;
 
@@ -91,6 +89,29 @@ class ExampleSiteStore {
 	}//end __construct()
 
 	/**
+	 * OpenRegister's ObjectService, or null when it is not available.
+	 *
+	 * Read here, not through the shared lookup trait, so the container is read in this class.
+	 *
+	 * @return object|null
+	 *
+	 * @spec exclude Shared lookup helper; the @spec of each calling method covers the behaviour it reads or writes for.
+	 */
+	private function objectService(): ?object {
+		try {
+			$service = $this->container->get(self::OBJECT_SERVICE);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		if (is_object($service) === false) {
+			return null;
+		}
+
+		return $service;
+	}//end objectService()
+
+	/**
 	 * Whether OpenRegister can be reached at all.
 	 *
 	 * @return bool
@@ -107,7 +128,7 @@ class ExampleSiteStore {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-site-names-its-refusal/specs/example-site/spec.md#requirement-an-install-that-creates-nothing-must-say-why
+	 * @spec openspec/specs/example-site/spec.md#requirement-an-install-that-creates-nothing-must-say-why-req-exs-refusal-001
 	 */
 	public function refusal(): string {
 		return $this->refusal;
@@ -258,7 +279,7 @@ class ExampleSiteStore {
 	 *
 	 * @return bool True when OpenRegister saved it.
 	 *
-	 * @spec openspec/changes/example-site-reinstall-completes-portal/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed-req-exs-reinstall-001
 	 */
 	public function update(string $schema, string $id, array $row): bool {
 		$objectService = $this->objectService();
