@@ -397,7 +397,7 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testAChipKeepsOnlyPlainNames()
 
 	/**
-	 * No notes, or something else than a list, gives none; at most twelve are kept.
+	 * No notes, or something else than a list, gives none; at most MAX (24) are kept.
 	 *
 	 * @return void
 	 */
@@ -405,7 +405,7 @@ class PortalBlockNotesTest extends TestCase {
 		$notes = new PortalBlockNotes();
 		$this->assertSame(expected: [], actual: $notes->project(notes: null));
 		$this->assertSame(expected: [], actual: $notes->project(notes: ['a' => ['collection' => 'x', 'text' => 'y']]));
-		$many = array_fill(start_index: 0, count: 20, value: ['collection' => 'x', 'text' => 'y']);
+		$many = array_fill(start_index: 0, count: 30, value: ['collection' => 'x', 'text' => 'y']);
 		$this->assertCount(expectedCount: PortalBlockNotes::MAX, haystack: $notes->project(notes: $many));
 	}//end testNoneOrTooMany()
 
@@ -451,7 +451,7 @@ class PortalBlockNotesTest extends TestCase {
 		// Mijn-commonground stands its three cards in a row under the list (board
 		// commonground/PtTickets, notes-in-a-row-under-the-page).
 		$places = ['mijn-conduction' => 'aside', 'mijn-commonground' => 'foot'];
-		foreach (['mijn-conduction' => 'Je afspraken', 'mijn-commonground' => 'Reactietijden'] as $site => $agreements) {
+		foreach (['mijn-conduction' => 'Je afspraken', 'mijn-commonground' => 'Reactietijden deze maand'] as $site => $agreements) {
 			$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/'.$site.'.json'), true);
 			$notes = array_values(
 				array_filter(
@@ -536,6 +536,43 @@ class PortalBlockNotesTest extends TestCase {
 		$this->assertStringContainsString(needle: '(/gebruikers-en-groepen)', haystack: $notes[1]['text']);
 		$this->assertSame(expected: 'tint', actual: $notes[2]['tone']);
 	}//end testMijnCommongroundPutsTheCredentialsSideColumnBesideTheList()
+
+
+	/**
+	 * Mijn Conduction's access details carry the same side column (board
+	 * conduction/PtCredentials), with Conduction named as who sees the log and
+	 * the roles changed under Team.
+	 *
+	 * @return void
+	 */
+	public function testMijnConductionPutsTheCredentialsSideColumnBesideTheList(): void {
+		$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/mijn-conduction.json'), true);
+		$notes = array_values(
+			array_filter(
+				(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
+				static fn (array $note): bool => $note['collection'] === 'credentialHandovers'
+			)
+		);
+
+		$this->assertCount(expectedCount: 3, haystack: $notes);
+		foreach ($notes as $note) {
+			$this->assertSame(
+				expected: ['keepiq', 'credentialHandovers', 'collection', 'aside'],
+				actual: [$note['app'], $note['collection'], $note['type'], $note['place']],
+			);
+			$this->assertArrayHasKey(key: 'en', array: $note['translations']);
+			$this->assertDoesNotMatchRegularExpression(pattern: '/\b(u|uw)\b/i', string: $note['text']);
+		}
+
+		$this->assertSame(expected: ['Zo werkt het', 'rows', 'top'], actual: [$notes[0]['title'], $notes[0]['display'], $notes[0]['at']]);
+		$this->assertStringContainsString(needle: 'Wat Conduction ziet', haystack: $notes[0]['text']);
+		$this->assertStringContainsString(needle: '(/team)', haystack: $notes[1]['text']);
+		$this->assertSame(expected: 'tint', actual: $notes[2]['tone']);
+		$this->assertSame(
+			expected: 'Omgeving · {organisationName}',
+			actual: $file['portal']['pageHeads']['keepiq:credentialHandovers']['eyebrow'],
+		);
+	}//end testMijnConductionPutsTheCredentialsSideColumnBesideTheList()
 
 
 	/**
@@ -785,4 +822,32 @@ class PortalBlockNotesTest extends TestCase {
 			actual: $notes[0]['counts']
 		);
 	}//end testANoteKeepsAWellFormedWithinCount()
+
+
+	/**
+	 * `display: widget` is kept on a note that is only its live widget (board
+	 * conduction/PtEnvironment "Onderhoudsvenster"); without text and widget
+	 * a note is still left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/block-note-widget-display/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-be-only-its-live-widget
+	 */
+	public function testAWidgetDisplayIsKeptOnANoteWithoutText(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'clientEnvironments',
+					'place'      => 'aside',
+					'display'    => 'widget',
+					'widget'     => [['widgetKey' => 'nlOwnMaintenance', 'props' => ['collection' => 'clientMaintenance', 'display' => 'card']]],
+				],
+				['collection' => 'clientEnvironments', 'place' => 'aside', 'display' => 'widget'],
+			]
+		);
+		$this->assertCount(expectedCount: 1, haystack: $notes);
+		$this->assertSame(expected: 'widget', actual: $notes[0]['display']);
+		$this->assertSame(expected: 'nlOwnMaintenance', actual: $notes[0]['widget'][0]['widgetKey']);
+		$this->assertArrayNotHasKey(key: 'text', array: $notes[0]);
+	}//end testAWidgetDisplayIsKeptOnANoteWithoutText()
 }//end class
