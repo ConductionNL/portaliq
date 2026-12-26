@@ -12,29 +12,36 @@
 	a sign-in prompt and reads nothing (REQ-SNW-012).
 -->
 <template>
-	<section class="nl-own-record-list" data-testid="nl-own-record-list">
+	<section
+		class="nl-own-record-list"
+		:class="{ 'nl-own-record-list--card': card }"
+		data-testid="nl-own-record-list">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else>
-			<h2 v-if="label" class="utrecht-heading-2">
-				{{ label }}
-			</h2>
-			<p
-				v-if="shownLede"
-				class="utrecht-paragraph nl-own-record-list__lede"
-				data-testid="nl-own-record-list-lede">
-				{{ shownLede }}
-			</p>
-			<label
-				v-if="search && allRows.length > 0"
-				class="nl-own-record-list__search"
-				data-testid="nl-own-record-list-search">
-				<span class="sr-only">{{ tr('Search documents') }}</span>
-				<input
-					v-model="query"
-					type="search"
-					class="utrecht-textbox nl-own-record-list__search-field"
-					:placeholder="tr('Search documents')" />
-			</label>
+			<div class="nl-own-record-list__head">
+				<div class="nl-own-record-list__heading">
+					<h2 v-if="label" class="utrecht-heading-2">
+						{{ label }}
+					</h2>
+					<p
+						v-if="shownLede"
+						class="utrecht-paragraph nl-own-record-list__lede"
+						data-testid="nl-own-record-list-lede">
+						{{ shownLede }}
+					</p>
+				</div>
+				<label
+					v-if="search && allRows.length > 0"
+					class="nl-own-record-list__search"
+					data-testid="nl-own-record-list-search">
+					<span class="sr-only">{{ tr('Search documents') }}</span>
+					<input
+						v-model="query"
+						type="search"
+						class="utrecht-textbox nl-own-record-list__search-field"
+						:placeholder="tr('Search documents')" />
+				</label>
+			</div>
 			<p
 				v-if="allRows.length > 0 && rows.length === 0"
 				class="utrecht-paragraph"
@@ -223,6 +230,8 @@ export default {
 		sources: { type: Array, default: () => [] },
 		/** Whether a search field narrows the table (board conduction/PtDocuments 'Zoek in documenten'). */
 		search: { type: Boolean, default: false },
+		/** Whether the list sits on a white card, with the search on the right of the heading (board conduction/PtDocuments). */
+		card: { type: Boolean, default: false },
 		/** How many rows, at most. */
 		limit: { type: [Number, String], default: 50 },
 		/** The shell's signed-in data; handed down by the grid, never authored. */

@@ -6,3 +6,4 @@
 - [x] 2.1 `download` and `share` on a source; a row keeps only a site link or an https address (`actionUrl`).
 - [x] 2.2 The table draws an Actions column with Download and Share links when a row has one (nl, en, fr, de).
 - [x] 2.3 node spec tests/documents-size-column.spec.mjs covers the addresses and the column.
+- [x] 3.1 `card` on the own-record list: a white card with the search on the right of the heading; mijn-conduction's documents lists set it (board conduction/PtDocuments).
