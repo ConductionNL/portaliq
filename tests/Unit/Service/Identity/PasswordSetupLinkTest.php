@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The set-password link is Nextcloud's own lost-password link.
  *
- * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
  */
 class PasswordSetupLinkTest extends TestCase {
 
