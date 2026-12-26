@@ -447,10 +447,32 @@ function applyColumns({ changed, entry, locale }) {
 	if (columns.length > 0) {
 		changed.columns = columns
 	}
-	const words = blockValueLabelsIn(entry.valueLabels)
+	const words = languageWords(entry, locale)
 	if (words) {
 		changed.valueLabels = words
 	}
+}
+
+/**
+ * A block's words per value in the page language laid over its plain ones:
+ * `valueLabelsByLanguage.<lang>` wins, `valueLabels` fills the rest.
+ *
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language (`nl`, `en-GB`).
+ * @return {Record<string, Record<string, string>>|null} The words by field.
+ */
+function languageWords(entry, locale) {
+	const base = blockValueLabelsIn(entry.valueLabels)
+	const lang = String(locale || '').split('-')[0]
+	const own = blockValueLabelsIn(entry.valueLabelsByLanguage?.[lang])
+	if (!own) {
+		return base
+	}
+	const merged = { ...(base || {}) }
+	for (const [field, words] of Object.entries(own)) {
+		merged[field] = { ...(merged[field] || {}), ...words }
+	}
+	return merged
 }
 
 /**

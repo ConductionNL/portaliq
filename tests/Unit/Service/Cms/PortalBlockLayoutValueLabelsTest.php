@@ -66,4 +66,28 @@ class PortalBlockLayoutValueLabelsTest extends TestCase {
 		$this->assertSame(expected: [], actual: $labels->forEntry(entry: ['valueLabels' => 'P1']));
 		$this->assertSame(expected: [], actual: $labels->forEntry(entry: ['valueLabels' => ['priority' => ['urgent' => '']]]));
 	}//end testWithoutWordsNothingIsKept()
+
+	/**
+	 * A table keeps its words per language, and leaves out a language code or words that are malformed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tickets-page-english/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-word-its-values-per-language
+	 */
+	public function testWordsPerLanguageAreKept(): void {
+		$labels = new PortalBlockLayoutValueLabels();
+
+		$this->assertSame(
+			expected: [
+				'valueLabelsByLanguage' => ['en' => ['status' => ['new' => 'Received']]],
+			],
+			actual: $labels->forEntry(entry: ['valueLabelsByLanguage' => [
+				'en'      => ['status' => ['new' => ' Received ', 'odd' => ''], 'bad field' => ['a' => 'b']],
+				'English' => ['status' => ['new' => 'x']],
+				'nl'      => 'Open',
+			],
+			]),
+		);
+		$this->assertSame(expected: [], actual: $labels->forEntry(entry: ['valueLabelsByLanguage' => 'en']));
+	}//end testWordsPerLanguageAreKept()
 }//end class

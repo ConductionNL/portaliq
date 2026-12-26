@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Cms;
 
 use Closure;
+use OCA\Portaliq\Contribution\BlockLead;
 
 /**
  * Keeps a layout entry's type-specific keys in shape. Built by PortalBlockLayout.
@@ -293,7 +294,8 @@ final class PortalBlockLayoutTyped {
 			(new PortalBlockLayoutPaging())->forEntry(entry: $entry),
 			(new PortalBlockLayoutFoot())->forEntry(entry: $entry),
 			(new PortalBlockLayoutValueLabels())->forEntry(entry: $entry),
-			(new PortalBlockLayoutColumns())->forEntry(entry: $entry)
+			(new PortalBlockLayoutColumns())->forEntry(entry: $entry),
+			(new BlockLead())->keys(block: $entry)
 		);
 	}//end collectionTable()
 
