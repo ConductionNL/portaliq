@@ -97,3 +97,38 @@ test('a time is said in the page language', () => {
 	})
 	assert.equal(values.lastCheck, '09:12')
 })
+
+test('mijn-commonground declares the line of board commonground/PtStart', async () => {
+	const { readFile } = await import('node:fs/promises')
+	const { greetingLineFor } =
+		await import('../src/site/components/mijn/greeting.js')
+	const site = JSON.parse(
+		await readFile(
+			new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const portal = site.portal ?? site
+	const facts = lineFactsIn(portal.greetingLineFacts)
+	assert.deepEqual(Object.keys(facts), ['host', 'package', 'lastCheck'])
+	const line = greetingLineFor(
+		portal.greetingLine,
+		{ organisationName: 'Gemeente Noorderwaard' },
+		Object.keys(facts),
+	)
+	const values = lineFactValues(facts, {
+		rowsBySource: {
+			'stackiq:clientEnvironments': [
+				{ host: 'noorderwaard.commonground.nu', packageName: 'Gemeente' },
+			],
+			'stackiq:clientEnvironmentChecks': [
+				{ checkedAt: '2026-12-09T09:12:00Z' },
+			],
+		},
+		timeZone: 'UTC',
+	})
+	assert.equal(
+		lineWithRowFacts(line, values),
+		'DAWO van Gemeente Noorderwaard · noorderwaard.commonground.nu · pakket Gemeente · laatste controle 09.12 uur',
+	)
+})
