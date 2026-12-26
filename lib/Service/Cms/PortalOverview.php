@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Cms;
 
+use OCA\Portaliq\Contribution\BlockLead;
 use OCA\Portaliq\Contribution\HeadLink;
 
 /**
@@ -97,11 +98,12 @@ class PortalOverview {
 
 	/**
 	 * The keys under which a block type lists field names: what a detail card
-	 * leaves out or keeps alone, and the columns a collection table draws.
+	 * leaves out or keeps alone. A collection table's columns go through
+	 * {@see PortalBlockLayoutColumns}, so a column may carry its own heading.
 	 *
 	 * @var array<string, list<string>>
 	 */
-	private const FIELD_LISTS = ['detail' => ['omit', 'only'], 'collection' => ['columns']];
+	private const FIELD_LISTS = ['detail' => ['omit', 'only']];
 
 	/**
 	 * At most this long, each `opensRow.in` value.
@@ -270,12 +272,15 @@ class PortalOverview {
 
 	/**
 	 * What only a `collection` block carries besides its options: how its
-	 * rows read as a list or tiles, and the rows it keeps.
+	 * rows read as a list or tiles, the rows it keeps and the columns it draws.
 	 *
 	 * @param array<mixed> $block The declared block.
 	 * @param string       $type  Its type.
 	 *
-	 * @return array<string, mixed> `rows` and `where`, each only when valid.
+	 * @return array<string, mixed> `rows`, `where` and `columns`, each only when valid.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
+	 * @spec openspec/changes/overview-column-heading/specs/site-mijn-omgeving/spec.md#requirement-a-collection-table-on-the-overview-may-head-a-column-itself
 	 */
 	private function collectionKeys(array $block, string $type): array {
 		if ($type !== 'collection') {
@@ -288,14 +293,18 @@ class PortalOverview {
 			...$this->where(block: $block, type: $type),
 			// The link that opens the next step's row ("Bekijk het plan", board conduction/PtHome).
 			...$this->figures->wording(entry: $block, field: 'more'),
+			// Names pick the collection's columns; `{field, label, labels}` heads one itself (board conduction/PtHome "Ticket").
+			...(new PortalBlockLayoutColumns())->forEntry(entry: $block),
 			...(new HeadLink())->keys(block: $block),
+			...(new BlockLead())->keys(block: $block),
 		];
 	}//end collectionKeys()
 
 	/**
 	 * How a collection block drawn as a list or as tiles reads its rows (its
 	 * `rows`, as blockLayout takes them): title, line, status and tone
-	 * (board commonground/PtStart "Gezondheid van je omgeving").
+	 * (board commonground/PtStart "Gezondheid van je omgeving"). A table
+	 * keeps only the line under its first cell, as a blockLayout table does.
 	 *
 	 * @param array<mixed> $block   The declared block.
 	 * @param string       $display The block's valid display, '' without one.
@@ -303,14 +312,41 @@ class PortalOverview {
 	 * @return array<string, array<string, mixed>> `['rows' => keys]`, or empty.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-rows-as-tiles
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-table-on-the-overview-may-draw-a-line-under-its-first-cell
 	 */
 	private function rowsOf(array $block, string $display): array {
-		if (in_array($display, ['list', 'tiles', 'nextStep'], true) === false) {
+		if (in_array($display, ['list', 'tiles', 'nextStep'], true) === true) {
+			return $this->rows->forEntry(entry: $block);
+		}
+
+		if ($display !== 'table') {
 			return [];
 		}
 
-		return $this->rows->forEntry(entry: $block);
+		return $this->tableLine(block: $block);
 	}//end rowsOf()
+
+	/**
+	 * A table's `rows`: only the line under its first cell (board conduction/PtHome
+	 * "Open tickets": T-2026-0871 · OpenCatalogi under the subject).
+	 *
+	 * @param array<mixed> $block The declared block.
+	 *
+	 * @return array<string, array<string, mixed>> `['rows' => line keys]`, or empty.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-table-on-the-overview-may-draw-a-line-under-its-first-cell
+	 */
+	private function tableLine(array $block): array {
+		$line = array_intersect_key(
+			($this->rows->forEntry(entry: $block)['rows'] ?? []),
+			array_flip(['subtitleTemplate', 'subtitleTemplates'])
+		);
+		if ($line === []) {
+			return [];
+		}
+
+		return ['rows' => $line];
+	}//end tableLine()
 
 	/**
 	 * The rows a `collection` block keeps: those whose `field` holds one of
@@ -401,10 +437,7 @@ class PortalOverview {
 	 * ({@see self::FIELD_LISTS}): a `detail` block's `omit` (the fields its card
 	 * leaves off, so the overview shows the few facts its board draws) and its
 	 * `only` (the fields it keeps alone, when the board draws one or two facts of
-	 * a record with many, board commonground/PtStart 'Apps'), and a
-	 * `collection` block's `columns` (the collection's columns it draws, in
-	 * that order, so "Open tickets" shows the board's four while the tickets
-	 * page keeps them all, board conduction/PtHome).
+	 * a record with many, board commonground/PtStart 'Apps').
 	 *
 	 * @param array<string, mixed> $block The declared block.
 	 * @param string               $type  Its type.
@@ -412,7 +445,6 @@ class PortalOverview {
 	 * @return array<string, list<string>> `[key => names]`, each name once, or empty.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-opens-on-one-record
-	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
 	 */
 	private function fieldList(array $block, string $type): array {
 		$out = [];

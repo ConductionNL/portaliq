@@ -276,6 +276,18 @@ webpackConfig.optimization = {
 				enforce: true,
 				filename: appId + '-shared-vendor.js',
 			},
+			// The library now imports @nextcloud/dialogs as a peer from many
+			// async chunks. Without a group each inlined its own ~290 KB copy
+			// (28 chunks, +7 MB); one async chunk serves them all.
+			dialogs: {
+				name: appId + '-shared-dialogs',
+				test: /[\\/]node_modules[\\/]@nextcloud[\\/](dialogs|password-confirmation)[\\/]/,
+				chunks: 'async',
+				minChunks: 2,
+				priority: 25,
+				reuseExistingChunk: true,
+				enforce: true,
+			},
 		},
 	},
 }

@@ -180,15 +180,10 @@
 					:class="{ 'pq-account__head--actions': headButtons.length > 0 }">
 					<div class="pq-account__head-words">
 						<p
-							v-if="
-								!ownsHeading
-								&& !pageTitled
-								&& pageHead
-								&& pageHead.eyebrow
-							"
+							v-if="!ownsHeading && !pageTitled && headEyebrow"
 							class="pq-account__eyebrow"
 							data-testid="site-account-eyebrow">
-							{{ pageHead.eyebrow }}
+							{{ headEyebrow }}
 						</p>
 						<h1
 							v-if="!ownsHeading && !pageTitled"
@@ -210,7 +205,10 @@
 						data-testid="site-account-head-actions">
 						<button
 							v-for="button in headButtons"
-							:key="(button.action || button.route) + button.label"
+							:key="
+								(button.action || button.route || button.hostField)
+								+ button.label
+							"
 							type="button"
 							class="utrecht-button"
 							:class="[
@@ -303,9 +301,11 @@ import { sectionOf } from '../lib/help.js'
 import {
 	filledHead,
 	headIconPath,
+	hostHeadButtons,
 	listHeadOf,
 	pageHeadFor,
 	tabRowMenuRoute,
+	withHostButtons,
 } from '../lib/pageHead.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
 import { authenticationIn } from '../lib/signInText.js'
@@ -457,9 +457,14 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
 		ownedListHead() {
-			const head = this.ownsHeading && !this.pageTitled ? this.pageHead : null
+			const owned = this.ownsHeading && !this.pageTitled ? this.pageHead : null
+			const head = owned ? { ...owned, eyebrow: this.headEyebrow } : null
 			return head
-				? listHeadOf(head, this.headLede, this.headFilled.title)
+				? listHeadOf(
+						withHostButtons(head, this.headRowsRead),
+						this.headLede,
+						this.headFilled.title,
+					)
 				: null
 		},
 
@@ -474,7 +479,10 @@ export default {
 			if (this.ownsHeading || this.pageTitled) {
 				return []
 			}
-			return this.pageHead?.actions || []
+			// A button that opens a host of the visitor's own row (board
+			// conduction/PtEnvironment "Open de omgeving") is left out until
+			// that row holds one.
+			return hostHeadButtons(this.pageHead?.actions, this.headRowsRead)
 		},
 
 		/**
@@ -488,9 +496,22 @@ export default {
 		},
 
 		/**
+		 * @return {{organisationName: string, personName: string}} What a page head's eyebrow may name.
+		 * @spec openspec/changes/account-eyebrow-person-name/tasks.md#task-1
+		 */
+		eyebrowNames() {
+			const session = this.session || {}
+			return {
+				organisationName: session.organisationName || '',
+				personName: session.displayName || session.name || '',
+			}
+		},
+
+		/**
 		 * The portal's eyebrow and lede for the page on screen (pageHeads), or null.
 		 *
 		 * @return {{eyebrow: string, lede: string}|null} The words.
+		 * @spec openspec/changes/account-eyebrow-person-name/tasks.md#task-1
 		 */
 		pageHead() {
 			const head = pageHeadFor(this.portal?.pageHeads, this.entry, this.locale)
@@ -499,10 +520,7 @@ export default {
 			return head && head.eyebrow
 				? {
 						...head,
-						eyebrow: eyebrowLine(
-							head.eyebrow,
-							this.session?.organisationName || '',
-						),
+						eyebrow: eyebrowLine(head.eyebrow, this.eyebrowNames),
 					}
 				: head
 		},
@@ -526,6 +544,17 @@ export default {
 		 */
 		headTitle() {
 			return this.headFilled.title || this.entry?.label || ''
+		},
+
+		/**
+		 * The eyebrow: the head's filled eyebrow (board conduction/PtEnvironment
+		 * "Omgeving · zuiddrecht.conduction.cloud"), else its plain one, else ''.
+		 *
+		 * @return {string} The eyebrow.
+		 * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-eyebrow-from-the-visitors-own-rows
+		 */
+		headEyebrow() {
+			return this.headFilled.eyebrow || this.pageHead?.eyebrow || ''
 		},
 
 		/**
@@ -869,7 +898,20 @@ export default {
 			return siteHref(route)
 		},
 
+		/**
+		 * A button beside the title opens what it names: the host of the
+		 * visitor's own row in a new tab (hostField), a call to action of the
+		 * page, or a page of the site.
+		 *
+		 * @param {{href?: string, action?: string, route?: string}} button The button pressed.
+		 * @return {void}
+		 * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-the-host-the-visitors-own-row-holds
+		 */
 		pressHeadButton(button) {
+			if (button.href) {
+				window.open(button.href, '_blank', 'noopener,noreferrer')
+				return
+			}
 			if (button.action) {
 				this.openHeadAction(button.action)
 				return

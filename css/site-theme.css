@@ -1216,6 +1216,105 @@ body:has(.pq-site) {
 	block-size: 16px;
 }
 
+/* The organisation switch at the top of the account menu (board conduction/PtChrome). */
+.pq-header-tools__organisations {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-header-tools__menu-list .pq-header-tools__organisation {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.pq-header-tools__organisation-initials {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 28px;
+	block-size: 28px;
+	border-radius: var(--nldesign-website-border-radius, 6px);
+	background-color: var(--nldesign-color-background-hover, Canvas);
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+.pq-header-tools__organisation-name {
+	flex: 1;
+}
+
+.pq-header-tools__organisation[aria-checked='true'] {
+	font-weight: 600;
+}
+
+.pq-header-tools__organisation-check {
+	flex: none;
+	inline-size: 18px;
+	block-size: 18px;
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
+.pq-header-tools__separator {
+	margin-block: 4px;
+	border-block-start: 1px solid var(--nldesign-color-border, GrayText);
+}
+
+/* The languages as one button beside the bell (board conduction/PtChrome): a
+   globe, the current code and a chevron; the list opens under it. */
+.pq-language-menu {
+	position: relative;
+}
+
+.pq-language-menu__button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-block-size: 44px;
+	padding-inline: 10px;
+	border: 0;
+	border-radius: var(--nldesign-website-border-radius, 6px);
+	background: transparent;
+	color: var(--nldesign-color-primary, currentcolor);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.pq-language-menu__button:hover {
+	background-color: var(--nldesign-color-background-hover, Canvas);
+}
+
+.pq-language-menu__globe {
+	inline-size: 20px;
+	block-size: 20px;
+}
+
+.pq-language-menu__chevron {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+.pq-language-menu .pq-language-menu__list a {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.pq-language-menu .pq-language-menu__list a[aria-checked='true'] {
+	font-weight: 600;
+}
+
+.pq-language-menu__check {
+	flex: none;
+	inline-size: 18px;
+	block-size: 18px;
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
 /* The signed-in organisation of board commonground/PtHeader: a building, the
    client's name and a chevron, left of the languages. On a phone only the
    building stays; the name is in the link's accessible name. */
@@ -7057,6 +7156,93 @@ button.pq-password-signin__lost {
 	visibility: visible;
 }
 
+/* The file type of a document row (nlOwnRecordList source `kind`; board
+   conduction/PtDocuments: a 36 by 41 house mark with 'PDF' in front of the
+   document name, the name and its meta stacked beside it). The mark takes the
+   portal's shape (--nldesign-website-house-mark-clip-path; none draws a plain
+   block) and the link colour. */
+.nl-own-record-list__named--kind {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+}
+
+.nl-own-record-list__words {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.nl-own-record-list__kind {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2.25rem;
+	block-size: 2.5625rem;
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
+	font-family: var(--nldesign-website-eyebrow-font-family, monospace);
+	font-size: 10px;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	color: var(--utrecht-document-background-color, Canvas);
+	background-color: var(--utrecht-link-color, LinkText);
+}
+
+/* The document name is the row's header cell for assistive technology, but
+   it reads as the name the board draws (conduction/PtDocuments '{{ d.name }}':
+   the body face at 500, not the mono uppercase of the column heads). */
+.pq-site .nl-own-record-list__name {
+	font-family: inherit;
+	font-size: inherit;
+	font-weight: 500;
+	letter-spacing: normal;
+	line-height: inherit;
+	text-transform: none;
+	color: inherit;
+}
+
+/* On a phone each document row stacks as a card (board
+   conduction/PtDocumentsPhone: the mark and name, then folder, date and
+   status beneath each other), so the four columns never push the page wider
+   than the screen. The column heads stay in the table for assistive
+   technology, out of sight. */
+@media (max-width: 600px) {
+	.pq-site .nl-own-record-list__table,
+	.pq-site .nl-own-record-list__table tbody,
+	.pq-site .nl-own-record-list__table tr,
+	.pq-site .nl-own-record-list__table .nl-own-record-list__name,
+	.pq-site .nl-own-record-list__table .utrecht-table__cell {
+		display: block;
+		inline-size: auto;
+		block-size: auto;
+	}
+
+	.pq-site .nl-own-record-list__table thead {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.pq-site .nl-own-record-list__table tr {
+		padding-block: 12px;
+		border-block-end: 1px solid var(--nldesign-color-border, currentcolor);
+	}
+
+	.pq-site .nl-own-record-list__table .nl-own-record-list__name,
+	.pq-site .nl-own-record-list__table .utrecht-table__cell {
+		padding: 2px 0;
+		border: 0;
+	}
+
+	.pq-site .nl-own-record-list__table .utrecht-table__cell:empty {
+		display: none;
+	}
+}
+
 /* The search over the own-record list (nlOwnRecordList `search`; board
    conduction/PtDocuments 'Zoek in documenten' above the table). */
 .nl-own-record-list__search {
@@ -7219,8 +7405,22 @@ button.pq-password-signin__lost {
 
 .pq-inbox-split__head {
 	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+}
+
+/* The sender, title and from line stack on the left; the head's actions
+   (Archiveer) stand at the right of them (board conduction/PtMessages). */
+.pq-inbox-split__head-text {
+	display: flex;
+	flex: 1 1 auto;
 	flex-direction: column;
 	gap: 10px;
+	min-inline-size: 0;
+}
+
+.pq-inbox-split__archive {
+	flex: none;
 }
 
 .pq-inbox-split__from.utrecht-paragraph,

@@ -13,6 +13,62 @@
 -->
 <template>
 	<div class="pq-inbox-page" :class="{ 'pq-inbox-page--split': split }">
+		<!-- A new message (board conduction/PtMessages "Nieuw bericht"): the
+		     endpoint action the page-head button names, as a form. -->
+		<form
+			v-if="compose"
+			class="pq-inbox-compose"
+			data-testid="inbox-compose"
+			novalidate
+			@submit.prevent="sendCompose">
+			<h2 class="utrecht-heading-3">
+				{{ compose.action.label || tr('New message') }}
+			</h2>
+			<label class="utrecht-form-label" for="pq-inbox-compose-subject">{{
+				tr('Subject')
+			}}</label>
+			<input
+				id="pq-inbox-compose-subject"
+				v-model="compose.subject"
+				class="utrecht-textbox"
+				type="text"
+				maxlength="255"
+				required
+				data-testid="inbox-compose-subject" />
+			<label class="utrecht-form-label" for="pq-inbox-compose-text">{{
+				tr('Your message')
+			}}</label>
+			<textarea
+				id="pq-inbox-compose-text"
+				v-model="compose.text"
+				class="utrecht-textarea"
+				rows="5"
+				maxlength="5000"
+				required
+				data-testid="inbox-compose-text" />
+			<p
+				v-if="compose.error"
+				class="utrecht-paragraph pq-inbox-compose__error"
+				role="alert"
+				data-testid="inbox-compose-error">
+				{{ compose.error }}
+			</p>
+			<div class="pq-inbox-compose__actions">
+				<button
+					type="submit"
+					class="utrecht-button utrecht-button--primary-action"
+					:disabled="compose.sending"
+					data-testid="inbox-compose-send">
+					{{ compose.action.submitLabel || tr('Send message') }}
+				</button>
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--subtle"
+					@click="compose = null">
+					{{ tr('Cancel') }}
+				</button>
+			</div>
+		</form>
 		<!-- One message on its own page (a-resident-opens-one-message). -->
 		<MessagePage
 			v-if="opened"
@@ -53,6 +109,9 @@
 			<InboxEmptyState
 				v-if="messages.length === 0 && emptyState"
 				:state="emptyState"
+				:portalSlug="String((portal && portal.slug) || '')"
+				:mijn="emptyAsideContext"
+				:locale="lang"
 				@navigate="go" />
 			<p v-else-if="messages.length === 0" class="utrecht-paragraph pq-empty">
 				<em>{{ tr('No messages.') }}</em>
@@ -320,48 +379,67 @@
 					aria-labelledby="pq-inbox-split-title"
 					data-testid="inbox-split-open">
 					<div class="pq-inbox-split__head">
-						<p
-							v-if="
-								!splitFromLine
-								&& (chosen.senderRole || chosen._source?.label)
-							"
-							class="utrecht-paragraph pq-inbox-split__from">
-							<span
-								v-if="splitConfig.senderMark"
-								class="pq-inbox-split__mark"
-								aria-hidden="true"
-								>{{ splitConfig.senderMark }}</span
-							>{{ chosen.senderRole || chosen._source.label }}
-						</p>
-						<h2 id="pq-inbox-split-title" class="pq-inbox-split__title">
-							{{ chosen.subject || '' }}
-						</h2>
-						<p
-							v-if="splitFromLine"
-							class="utrecht-paragraph pq-inbox-split__from-line"
-							data-testid="inbox-split-from-line">
-							<span>{{ fromLineText(chosen) }}</span
-							><template v-if="aboutOf(chosen)">
-								· {{ tr('belongs to') }}
-								<a
-									v-if="openRouteOf(chosen)"
-									class="utrecht-link"
-									:href="hrefOf(openRouteOf(chosen))"
-									data-testid="inbox-split-about-link"
-									@click="onOpenClick($event, chosen.recordLink)"
-									>{{ aboutLine(chosen) }}</a
-								><span v-else>{{ aboutLine(chosen) }}</span>
-							</template>
-						</p>
-						<p
-							v-else-if="chosen.receivedAt"
-							class="utrecht-paragraph pq-inbox-split__received">
+						<div class="pq-inbox-split__head-text">
+							<p
+								v-if="
+									!splitFromLine
+									&& (chosen.senderRole || chosen._source?.label)
+								"
+								class="utrecht-paragraph pq-inbox-split__from">
+								<span
+									v-if="splitConfig.senderMark"
+									class="pq-inbox-split__mark"
+									aria-hidden="true"
+									>{{ splitConfig.senderMark }}</span
+								>{{ chosen.senderRole || chosen._source.label }}
+							</p>
+							<h2
+								id="pq-inbox-split-title"
+								class="pq-inbox-split__title">
+								{{ chosen.subject || '' }}
+							</h2>
+							<p
+								v-if="splitFromLine"
+								class="utrecht-paragraph pq-inbox-split__from-line"
+								data-testid="inbox-split-from-line">
+								<span>{{ fromLineText(chosen) }}</span
+								><template v-if="aboutOf(chosen)">
+									· {{ tr('belongs to') }}
+									<a
+										v-if="openRouteOf(chosen)"
+										class="utrecht-link"
+										:href="hrefOf(openRouteOf(chosen))"
+										data-testid="inbox-split-about-link"
+										@click="
+											onOpenClick($event, chosen.recordLink)
+										"
+										>{{ aboutLine(chosen) }}</a
+									><span v-else>{{ aboutLine(chosen) }}</span>
+								</template>
+							</p>
+							<p
+								v-else-if="chosen.receivedAt"
+								class="utrecht-paragraph pq-inbox-split__received">
+								{{
+									tr('Received {moment}', {
+										moment: moment(chosen.receivedAt),
+									})
+								}}
+							</p>
+						</div>
+						<button
+							v-if="chosen._source?.archivable === true"
+							type="button"
+							class="utrecht-button utrecht-button--subtle pq-inbox-split__archive"
+							:disabled="busyId === idOf(chosen)"
+							data-testid="inbox-split-archive"
+							@click="setArchived(chosen, chosen.archived !== true)">
 							{{
-								tr('Received {moment}', {
-									moment: moment(chosen.receivedAt),
-								})
+								chosen.archived === true
+									? tr('Take out of the archive')
+									: tr('Archive')
 							}}
-						</p>
+						</button>
 					</div>
 					<div
 						v-if="
@@ -844,8 +922,15 @@ import { deliveryLine } from '../../../shared/messageBox.js'
 import { inboxEmptyStateFor } from '../../components/inbox/emptyState.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
 import {
+	composeDraft,
+	endpointActionOf,
+	forwardDraft,
+	missingField,
+} from './compose.js'
+import {
 	aboutOf,
 	actionOf,
+	archiveCall,
 	attachmentsOf,
 	bodyParts,
 	bodyWithoutOpenLink,
@@ -876,6 +961,7 @@ import {
 	sessionStore,
 	splitTabs,
 	TASKS_ROUTE,
+	withArchived,
 	withCounts,
 	withoutMessages,
 } from './inbox.js'
@@ -903,6 +989,47 @@ function pageOrigin() {
 /**
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
  */
+/**
+ * The contributions as a list, whether the aggregate or the list is given.
+ *
+ * @param {object|Array<object>|null} all The contributions aggregate or list.
+ * @return {Array<object>} The contributions.
+ */
+function contributionList(all) {
+	if (Array.isArray(all)) {
+		return all
+	}
+	return all?.contributions || []
+}
+
+/**
+ * The page's starting state; data() copies it, so no two pages share a list.
+ */
+const INBOX_STATE = {
+	loading: true,
+	searchQuery: '',
+	messages: [],
+	busyId: null,
+	downloadingId: null,
+	downloadFailedFor: null,
+	selected: [],
+	confirming: [],
+	deleting: false,
+	notice: '',
+	failed: false,
+	activeTab: 'all',
+	markingAll: false,
+	lastUnread: null,
+	chosenId: null,
+}
+
+// The word a fixed split-inbox tab carries when the portal names none.
+const SPLIT_TAB_WORDS = {
+	unread: 'New',
+	files: 'With attachment',
+	archived: 'Archived',
+}
+
 export default {
 	name: 'InboxPage',
 
@@ -933,23 +1060,7 @@ export default {
 	emits: PAGE_EMITS,
 
 	data() {
-		return {
-			loading: true,
-			searchQuery: '',
-			messages: [],
-			busyId: null,
-			downloadingId: null,
-			downloadFailedFor: null,
-			selected: [],
-			confirming: [],
-			deleting: false,
-			notice: '',
-			failed: false,
-			activeTab: 'all',
-			markingAll: false,
-			lastUnread: null,
-			chosenId: null,
-		}
+		return { ...structuredClone(INBOX_STATE), compose: null }
 	},
 
 	computed: {
@@ -1044,6 +1155,26 @@ export default {
 		 */
 		split() {
 			return this.splitConfig !== null
+		},
+
+		/**
+		 * The signed-in context the empty inbox's side widget reads through, or
+		 * null without a session.
+		 *
+		 * @return {object|null} `{api, contributions, nav, t, locale}`.
+		 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-the-empty-inbox-may-place-a-live-widget-beside-it
+		 */
+		emptyAsideContext() {
+			if (!this.session || !this.emptyState?.aside) {
+				return null
+			}
+			return {
+				api: this.api,
+				contributions: contributionList(this.contributions),
+				nav: this.nav,
+				t: this.t,
+				locale: this.lang,
+			}
 		},
 
 		/**
@@ -1312,6 +1443,78 @@ export default {
 
 	methods: {
 		/**
+		 * A page-head button opens the call to action it names
+		 * (AccountArea.openHeadAction): here a new message, when the
+		 * contributions declare it as an endpoint action.
+		 *
+		 * @param {string} action The action id.
+		 * @return {void}
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		openFromAction(action) {
+			const found = endpointActionOf(this.contributions, action)
+			if (!found) {
+				return
+			}
+			this.notice = ''
+			this.compose = composeDraft(found)
+		},
+
+		/**
+		 * Send the new message through portaliq's endpoint forward, then
+		 * reload the inbox so the conversation shows.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		async sendCompose() {
+			if (!this.canSendCompose()) {
+				return
+			}
+			const compose = this.compose
+			compose.error =
+				missingField(compose) === ''
+					? ''
+					: this.tr('Fill in a subject and a message.')
+			if (compose.error === '') {
+				await this.forwardCompose(compose)
+			}
+		},
+
+		/**
+		 * @return {boolean} Whether a new message is open, not on its way yet, and can be forwarded.
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		canSendCompose() {
+			return Boolean(
+				this.compose && !this.compose.sending && this.api?.forwardAction,
+			)
+		},
+
+		/**
+		 * Forward a filled-in new message; on success say so in the page's
+		 * status line and reload the inbox, else say it could not be sent.
+		 *
+		 * @param {object} compose The open new message.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		async forwardCompose(compose) {
+			compose.sending = true
+			const result = await forwardDraft(this.api, compose)
+			compose.sending = false
+			if (!result?.ok) {
+				compose.error = this.tr('Your message could not be sent. Try again.')
+				return
+			}
+			this.notice =
+				compose.action.successMessage
+				|| this.tr('Your message has been sent.')
+			this.compose = null
+			await this.load()
+		},
+
+		/**
 		 * The portal's own name for a fixed tab (`tabNames`, per language in
 		 * `tabNamesByLanguage`), or ''.
 		 *
@@ -1406,10 +1609,7 @@ export default {
 			if (named !== '') {
 				return named
 			}
-			if (tab.kind === 'unread') {
-				return this.tr('New')
-			}
-			return tab.kind === 'files' ? this.tr('With attachment') : this.tr('All')
+			return this.tr(SPLIT_TAB_WORDS[tab.kind] || 'All')
 		},
 
 		/**
@@ -1843,6 +2043,29 @@ export default {
 			if (result?.ok) {
 				this.messages = markedRead(this.messages, id)
 				this.$emit('unread', this.unread)
+			}
+		},
+
+		/**
+		 * Archive the open message, or take it out of the archive again
+		 * (board conduction/PtMessages "Archiveer"). A refused write keeps it where it was.
+		 *
+		 * @param {object} message The message.
+		 * @param {boolean} archived True to archive, false to take it back.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+		 */
+		async setArchived(message, archived) {
+			const id = rowId(message)
+			const call = archiveCall(message, archived)
+			if (!id || call === null || this.busyId === id) {
+				return
+			}
+			this.busyId = id
+			const result = await this.api.request(call.method, call.path)
+			this.busyId = null
+			if (result?.ok) {
+				this.messages = withArchived(this.messages, { id, archived })
 			}
 		},
 

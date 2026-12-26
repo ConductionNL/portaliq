@@ -6,6 +6,7 @@
 - [ ] 3. Clock as reported by pipelinq (REQ-CSP-003).
 - [ ] 4. Service-level block for the month (REQ-CSP-004), after Q1.
 - [ ] 5. Support hours and outage report from site configuration (REQ-CSP-005).
+  - [x] 5a. Support hours and outage line shown on every signed-in page (portaliq#5151). Reporting an outage stays open (portaliq#5104, needs a ticket priority).
 - [ ] 6. Contract block and contract documents with signing (REQ-CSP-006), after Q2 and Q3.
 - [ ] 7. Invoices with PDF and UBL, yearly total and zip, cost per month with a table alternative, billing address (REQ-CSP-007).
 - [ ] 8. Document folders (REQ-CSP-008).

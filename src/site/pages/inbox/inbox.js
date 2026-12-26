@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@ import {
 	OPEN_STORAGE_KEY,
 	parseOpenFragment,
 } from '../../../shared/openRecord.js'
+import { inboxMessagePath } from '../../../shared/portalApi.js'
 import { routeForNav } from '../../../shared/portalNav.js'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { DAY_AND_MINUTE } from '../../lib/dayAndMinute.js'
@@ -220,6 +221,33 @@ export function markedRead(messages, id) {
  */
 export function markedUnread(messages, id) {
 	return (messages || []).map((m) => (rowId(m) === id ? { ...m, read: false } : m))
+}
+
+/**
+ * The messages with one of them archived, or taken out of the archive.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @param {{id: string, archived: boolean}} change The message and its new archive state.
+ * @return {Array<object>} The messages.
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+ */
+export function withArchived(messages, { id, archived }) {
+	return (messages || []).map((m) => (rowId(m) === id ? { ...m, archived } : m))
+}
+
+/**
+ * The call that archives a message, or takes it out of the archive again,
+ * through the portal api's own `request`; null when the row cannot be
+ * addressed.
+ *
+ * @param {object} message The message row.
+ * @param {boolean} archived True to archive, false to take it back.
+ * @return {{method: string, path: string}|null} The verb and the path.
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+ */
+export function archiveCall(message, archived) {
+	const path = inboxMessagePath(message, '/archive')
+	return path === null ? null : { method: archived ? 'PUT' : 'DELETE', path }
 }
 
 /**
@@ -1059,7 +1087,10 @@ function tabValueOf(message) {
  * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
  */
 export function messagesOnTab(messages, key) {
-	const list = messages || []
+	// An archived message shows on the archived tab only (board conduction/PtMessages).
+	const list = (messages || []).filter(
+		(m) => (m?.archived === true) === (key === 'archived'),
+	)
 	if (key === 'unread') {
 		return list.filter((m) => m?.read !== true)
 	}
@@ -1292,6 +1323,11 @@ function wantedTabKeys(config, counts) {
 }
 
 /**
+ * The fixed tabs a split inbox may show, each counted in `splitTabs`.
+ */
+const SPLIT_TAB_KEYS = ['all', 'unread', 'files', 'archived']
+
+/**
  * The tabs of the inbox drawn as a list beside the open message (board
  * kvk/PtMessages): all, new and with an attachment, each with its count. A
  * portal may name which of those it shows (`tabs`) and add one per record
@@ -1305,11 +1341,9 @@ function wantedTabKeys(config, counts) {
  */
 export function splitTabs(messages, config = null) {
 	const list = messages || []
-	const counts = {
-		all: list.length,
-		unread: list.filter((m) => m?.read !== true).length,
-		files: messagesOnTab(list, 'files').length,
-	}
+	const counts = Object.fromEntries(
+		SPLIT_TAB_KEYS.map((key) => [key, messagesOnTab(list, key).length]),
+	)
 	const tabs = wantedTabKeys(config, counts).map((key) => ({
 		key,
 		kind: key,

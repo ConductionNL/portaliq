@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,14 @@ export default {
 	nl: {
 		'All messages': 'Alle berichten',
 		'With attachment': 'Met bijlage',
+		'New message': 'Nieuw bericht',
+		Subject: 'Onderwerp',
+		'Your message': 'Je bericht',
+		'Send message': 'Bericht versturen',
+		'Fill in a subject and a message.': 'Vul een onderwerp en een bericht in.',
+		'Your message could not be sent. Try again.':
+			'Je bericht kon niet worden verstuurd. Probeer het opnieuw.',
+		'Your message has been sent.': 'Je bericht is verstuurd.',
 		'belongs to': 'hoort bij',
 		'Waiting for you': 'Wacht op jou',
 		'Received {moment}': 'Ontvangen {moment}',
@@ -67,6 +75,9 @@ export default {
 		'Loading…': 'Laden…',
 		'Mark as read': 'Markeren als gelezen',
 		'Mark as unread': 'Markeer als ongelezen',
+		Archive: 'Archiveer',
+		Archived: 'Gearchiveerd',
+		'Take out of the archive': 'Haal uit het archief',
 		'Read receipt requested': 'Leesbevestiging gevraagd',
 		'Maximum file size: {size} MB.': 'Maximale bestandsgrootte: {size} MB.',
 		Messages: 'Berichten',
@@ -208,6 +219,14 @@ export default {
 	en: {
 		'All messages': 'All messages',
 		'With attachment': 'With attachment',
+		'New message': 'New message',
+		Subject: 'Subject',
+		'Your message': 'Your message',
+		'Send message': 'Send message',
+		'Fill in a subject and a message.': 'Fill in a subject and a message.',
+		'Your message could not be sent. Try again.':
+			'Your message could not be sent. Try again.',
+		'Your message has been sent.': 'Your message has been sent.',
 		'belongs to': 'belongs to',
 		'Waiting for you': 'Waiting for you',
 		'Received {moment}': 'Received {moment}',
@@ -262,6 +281,9 @@ export default {
 		'Loading…': 'Loading…',
 		'Mark as read': 'Mark as read',
 		'Mark as unread': 'Mark as unread',
+		Archive: 'Archive',
+		Archived: 'Archived',
+		'Take out of the archive': 'Take out of the archive',
 		'Read receipt requested': 'Read receipt requested',
 		'Maximum file size: {size} MB.': 'Maximum file size: {size} MB.',
 		Messages: 'Messages',
