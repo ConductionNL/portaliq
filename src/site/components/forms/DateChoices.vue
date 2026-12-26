@@ -27,11 +27,8 @@
 		</ChoiceCard>
 		<ChoiceOpener
 			:id="`${id}-other`"
-			:name="id"
+			v-bind="group"
 			:checked="otherOpen"
-			:required="required"
-			:invalid="invalid"
-			:disabled="disabled"
 			:textId="`${id}-other-text`"
 			:controls="`${id}-date`"
 			:label="otherDayLabel"
@@ -99,7 +96,7 @@
 import ChoiceCard from './ChoiceCard.vue'
 import ChoiceOpener from './ChoiceOpener.vue'
 import DateInputGroup from './DateInputGroup.vue'
-import { namedDays } from './fields.js'
+import { choiceGroup, namedDays } from './fields.js'
 
 import '@utrecht/radio-button-css/dist/index.css'
 
@@ -171,6 +168,15 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The name and states every radio of the group shares.
+		 *
+		 * @return {{name: string, required: boolean, invalid: boolean, disabled: boolean}} The attributes.
+		 */
+		group() {
+			return choiceGroup(this)
+		},
+
 		/**
 		 * The named days, today first.
 		 *

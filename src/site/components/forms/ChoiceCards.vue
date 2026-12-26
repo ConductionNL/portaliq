@@ -38,11 +38,8 @@
 		<ChoiceOpener
 			v-if="hasOther"
 			:id="split.cards.length === 0 ? id : `${id}-other`"
-			:name="id"
+			v-bind="group"
 			:checked="otherOpen"
-			:required="required"
-			:invalid="invalid"
-			:disabled="disabled"
 			:textId="`${id}-other-text`"
 			:controls="`${id}-rest`"
 			:label="otherLabel"
@@ -78,7 +75,7 @@
 <script>
 import ChoiceCard from './ChoiceCard.vue'
 import ChoiceOpener from './ChoiceOpener.vue'
-import { choiceSplit } from './fields.js'
+import { choiceGroup, choiceSplit } from './fields.js'
 
 import '@utrecht/radio-button-css/dist/index.css'
 import '@utrecht/select-css/dist/index.css'
@@ -130,6 +127,15 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The name and states every radio of the group shares.
+		 *
+		 * @return {{name: string, required: boolean, invalid: boolean, disabled: boolean}} The attributes.
+		 */
+		group() {
+			return choiceGroup(this)
+		},
+
 		/**
 		 * The cards and the options behind the "other" card.
 		 *
