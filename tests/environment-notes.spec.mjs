@@ -200,6 +200,9 @@ test('mijn-conduction puts storage and users under the environment (board conduc
 			['nlOwnUsage', 'nlOwnAvailability', 'nlOwnApps'],
 		)
 		assert.equal(note.widgets[0].props.collection, 'clientEnvironments')
+		// Storage and users read their limits from the client's subscription, as on mijn-commonground.
+		assert.equal(note.widgets[0].props.contractApp, 'shillinq')
+		assert.equal(note.widgets[0].props.licencesField, 'contractedSeats')
 		assert.equal(
 			note.widgets[1].props.collection,
 			'clientEnvironmentAvailability',

@@ -2370,7 +2370,11 @@
 						"widgetKey": "nlOwnUsage",
 						"props": {
 							"app": "stackiq",
-							"collection": "clientEnvironments"
+							"collection": "clientEnvironments",
+							"contractApp": "shillinq",
+							"contractCollection": "subscriptions",
+							"storageField": "contractedStorageBytes",
+							"licencesField": "contractedSeats"
 						}
 					},
 					{
