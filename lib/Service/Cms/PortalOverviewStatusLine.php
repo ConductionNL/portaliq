@@ -166,18 +166,28 @@ class PortalOverviewStatusLine {
 			return null;
 		}
 
-		$one     = ['source' => $source];
+		return array_merge(['source' => $source], $this->options(clause: $clause), ['when' => $when]);
+	}//end clause()
+
+	/**
+	 * A clause's well-formed options: its `inMonth` date field and `silentWhenEmpty`, each only when set.
+	 *
+	 * @param array<string, mixed> $clause The declared clause.
+	 *
+	 * @return array<string, mixed> The options it keeps.
+	 */
+	private function options(array $clause): array {
+		$options = [];
 		$inMonth = ($clause['inMonth'] ?? '');
 		if (is_string($inMonth) === true && preg_match(self::FIELD_PATTERN, $inMonth) === 1) {
-			$one['inMonth'] = $inMonth;
+			$options['inMonth'] = $inMonth;
 		}
 
 		// A clause that counts problems says nothing while its collection holds no rows at all.
 		if (($clause['silentWhenEmpty'] ?? false) === true) {
-			$one['silentWhenEmpty'] = true;
+			$options['silentWhenEmpty'] = true;
 		}
 
-		$one['when'] = $when;
-		return $one;
-	}//end clause()
+		return $options;
+	}//end options()
 }//end class
