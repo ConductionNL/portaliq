@@ -300,6 +300,10 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// draws; the line display keeps Utrecht's paragraph. Layout and theme
 		// tokens only.
 		'nlOwnMaintenance',
+		// overview-strip-card (board conduction/PtHome "Strippenkaart"): what is
+		// left over what was bought as a large figure with a share bar, which no
+		// Utrecht component draws. Layout and theme tokens only.
+		'nlOwnBalance',
 	]
 
 	for (const { key, source } of components()) {
