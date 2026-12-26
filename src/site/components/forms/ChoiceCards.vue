@@ -131,6 +131,8 @@ export default {
 		 * The name and states every radio of the group shares.
 		 *
 		 * @return {{name: string, required: boolean, invalid: boolean, disabled: boolean}} The attributes.
+		 *
+		 * @spec openspec/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		group() {
 			return choiceGroup(this)

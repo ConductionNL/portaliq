@@ -81,13 +81,8 @@ function groupValues(rows, field) {
  * @return {Array<any>} One value, or none.
  */
 function scalarValues(value) {
-	if (
-		value === undefined
-		|| value === null
-		|| value === ''
-		|| Array.isArray(value)
-		|| typeof value === 'object'
-	) {
+	// null and lists are objects too.
+	if (value === undefined || value === '' || typeof value === 'object') {
 		return []
 	}
 	return [value]
