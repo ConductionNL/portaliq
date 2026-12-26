@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.261.0"
+        "version": "0.262.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.261.0",
+                "version": "0.262.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -851,6 +851,100 @@
                 "agentAuthoredBy": "hermiq:marketing-editor",
                 "createdAt": "2026-09-01T10:12:00+00:00",
                 "updatedAt": "2026-09-02T08:47:00+00:00"
+            },
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "traffic"
+                },
+                "name": "Bezoekersrapport",
+                "slug": "traffic",
+                "app": "portaliq",
+                "description": "The traffic figures of one portal over a period, read from its daily roll-ups (portalTrafficDaily) for all sessions: page views, sessions, visitors, engaged sessions, the bounce rate and page views per day. Counted with the read rights of whoever renders it. The ranked lists (pages, sources, not found, errors) and the outcomes wait on engine top-N and grouping over a list of objects; see openspec/changes/traffic-report-template.",
+                "dataSource": {
+                    "register": "portaliq",
+                    "schema": "portalTrafficDaily",
+                    "filters": {
+                        "portal": {
+                            "$param": "portal"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "portal",
+                        "type": "string",
+                        "required": true
+                    }
+                ],
+                "dateField": "date",
+                "formats": [
+                    "json",
+                    "csv",
+                    "xlsx",
+                    "ods",
+                    "html",
+                    "pdf"
+                ],
+                "sections": [
+                    {
+                        "key": "days",
+                        "title": "Dagen",
+                        "type": "total",
+                        "metric": "count"
+                    },
+                    {
+                        "key": "pageViews",
+                        "title": "Paginaweergaven",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "pageViews"
+                    },
+                    {
+                        "key": "sessions",
+                        "title": "Sessies",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "sessions"
+                    },
+                    {
+                        "key": "visitors",
+                        "title": "Bezoekers",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "visitors"
+                    },
+                    {
+                        "key": "engagedSessions",
+                        "title": "Betrokken sessies",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "engagedSessions"
+                    },
+                    {
+                        "key": "bounceRate",
+                        "title": "Bouncepercentage",
+                        "type": "metric",
+                        "expression": "(SUM(sessions) - SUM(engagedSessions)) / SUM(sessions)",
+                        "decimals": 3
+                    },
+                    {
+                        "key": "conversionRate",
+                        "title": "Conversiepercentage",
+                        "type": "metric",
+                        "expression": "SUMPRODUCT(conversionRate, sessions) / SUM(sessions)",
+                        "decimals": 3
+                    },
+                    {
+                        "key": "pageViewsPerDay",
+                        "title": "Paginaweergaven per dag",
+                        "type": "series",
+                        "interval": "day",
+                        "metric": "sum",
+                        "field": "pageViews"
+                    }
+                ]
             }
         ],
         "schemas": {
