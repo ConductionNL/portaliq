@@ -203,6 +203,7 @@
 			"search": true,
 			"itemAvatar": "hex",
 			"itemHead": "sender",
+			"itemPreview": true,
 			"endActions": false,
 			"empty": {
 				"title": "Je hebt nog geen berichten",

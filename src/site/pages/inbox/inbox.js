@@ -1564,6 +1564,37 @@ export function listHead(message, moment) {
 }
 
 /**
+ * The longest preview line under a listed conversation, in characters. The
+ * row cuts it off with an ellipsis where it runs out of room.
+ */
+export const PREVIEW_LENGTH = 160
+
+/**
+ * The preview line under a listed conversation's subject when the portal asks
+ * for one (inboxSplit.itemPreview, board conduction/PtMessages): the start of
+ * its text on one line, without list marks, at most PREVIEW_LENGTH characters.
+ * '' when the message has no text.
+ *
+ * @param {string} text The message's shown text.
+ * @return {string} The preview.
+ * @spec openspec/changes/inbox-split-item-preview/tasks.md#t2
+ */
+export function listPreview(text) {
+	if (typeof text !== 'string') {
+		return ''
+	}
+	const line = text
+		.split(/\r?\n/)
+		.map((part) => part.replace(/^\s*(?:[-*\u2022]|\d+[.)])\s+/, '').trim())
+		.filter((part) => part !== '')
+		.join(' ')
+		.replace(/\s+/g, ' ')
+	return line.length > PREVIEW_LENGTH
+		? line.slice(0, PREVIEW_LENGTH - 1).trimEnd() + '\u2026'
+		: line
+}
+
+/**
  * Who a listed message is from: its sender's role, else the label of the app
  * it came from, trimmed; '' when neither is filled.
  *
