@@ -10,7 +10,7 @@
     {
       "id": 1,
       "title": "1.1 `PortalBlockLayoutHistory::conversation()` keeps `askNotices` (status => `{text, texts?}`, at most twelve, plain text).",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": 2,
