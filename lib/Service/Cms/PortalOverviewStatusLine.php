@@ -167,17 +167,27 @@ class PortalOverviewStatusLine {
 			return null;
 		}
 
-		$one     = ['source' => $source];
+		return ['source' => $source] + $this->options(clause: $clause) + ['when' => $when];
+	}//end clause()
+
+	/**
+	 * A clause's optional keys: a well-formed `inMonth` and a `silentWhenEmpty` that is true.
+	 *
+	 * @param array<string, mixed> $clause The declared clause.
+	 *
+	 * @return array<string, mixed> The kept keys.
+	 */
+	private function options(array $clause): array {
+		$out     = [];
 		$inMonth = ($clause['inMonth'] ?? '');
 		if (is_string($inMonth) === true && preg_match(self::FIELD_PATTERN, $inMonth) === 1) {
-			$one['inMonth'] = $inMonth;
+			$out['inMonth'] = $inMonth;
 		}
 
 		if (($clause['silentWhenEmpty'] ?? false) === true) {
-			$one['silentWhenEmpty'] = true;
+			$out['silentWhenEmpty'] = true;
 		}
 
-		$one['when'] = $when;
-		return $one;
-	}//end clause()
+		return $out;
+	}//end options()
 }//end class

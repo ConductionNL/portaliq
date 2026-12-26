@@ -61,10 +61,23 @@ function clauseIn(clause, locale) {
 	if (!source || when.length === 0) {
 		return null
 	}
-	const inMonth = typeof clause.inMonth === 'string' ? clause.inMonth : ''
-	return clause.silentWhenEmpty === true
-		? { source, inMonth, when, silentWhenEmpty: true }
-		: { source, inMonth, when }
+	return { source, inMonth: inMonthOfClause(clause), when, ...silenceOf(clause) }
+}
+
+/**
+ * @param {object} clause A declared clause.
+ * @return {string} Its `inMonth` date field, '' without one.
+ */
+function inMonthOfClause(clause) {
+	return typeof clause.inMonth === 'string' ? clause.inMonth : ''
+}
+
+/**
+ * @param {object} clause A declared clause.
+ * @return {object} `{silentWhenEmpty: true}` when it says so, else nothing.
+ */
+function silenceOf(clause) {
+	return clause.silentWhenEmpty === true ? { silentWhenEmpty: true } : {}
 }
 
 /**

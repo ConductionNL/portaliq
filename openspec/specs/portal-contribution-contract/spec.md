@@ -5238,6 +5238,29 @@ render SHALL apply on the detail card of a row.
 - **THEN** the cell is empty and the detail card leaves the field out
 - @e2e exclude covered by tests/meter-cell-scenarios.spec.mjs 'an empty agreement leaves the cell empty and the card without the field' (node)
 
+### Requirement: A meter may name its agreed term
+
+A meter value MAY carry `kind` and `duration`. On a card the portal SHALL name
+the term over the bar when the kind is `resolution`, `firstResponse` or
+`acknowledgement` and the duration is an ISO 8601 duration of one unit (days,
+hours or minutes), in the reader language. Under a paused meter on a card the
+portal SHALL say that the clock stands still while it waits on the reader. A
+compact meter in a table cell SHALL draw neither.
+
+#### Scenario: A ticket that waits on the customer
+
+- **GIVEN** an agreement `{kind: resolution, duration: P2D, progress: 55, paused: true}`
+- **WHEN** the ticket card draws it in Dutch
+- **THEN** it reads "oplossing binnen 2 dagen" over the bar, "55%, gepauzeerd" under it and "De klok staat stil zolang het op jou wacht."
+- @e2e exclude covered by tests/meter-render.spec.mjs 'a meter names its agreed term and what a pause means, in the reader language (board conduction/PtTicket)' (node)
+
+#### Scenario: A term the portal cannot word
+
+- **GIVEN** an agreement with duration `P1DT2H`
+- **WHEN** the card draws it
+- **THEN** no term words are drawn and the bar reads as before
+- @e2e exclude covered by tests/meter-render.spec.mjs 'a meter names its agreed term and what a pause means, in the reader language (board conduction/PtTicket)' (node)
+
 ### Requirement: A user column may show the person's initials beside the name
 
 A collection column MAY declare `render: user`, a field that holds a person's
@@ -5513,6 +5536,45 @@ MUST leave out anything else.
 - THEN the details read "Status" with "Wacht op jou" (board conduction/PtTicket), and "Waiting for you" on an English page
 - AND a status value the portal does not word keeps pipelinq's label
 
+### Requirement: a collection table block may name its own words per value
+
+A portal's `collection` blockLayout entry MAY carry `valueLabels`, a map from field name to a map
+from stored value to word. The portal MUST draw those words for those values in that table only,
+laid over the words the app declares for the column and for the field config, so the cell, its
+badge, the filter choices and the card read the same word. Values the block does not name keep the
+app's words. The server MUST keep only plain field names (letters, digits and underscores, not
+starting with a digit) with non-blank string words, at most twenty fields of fifty values each,
+and MUST leave out anything else.
+
+#### Scenario: the tickets table on Mijn Conduction reads priorities as P1 to P4
+@e2e exclude covered by PortalBlockLayoutValueLabelsTest::testTheTicketsTableReadsPrioritiesAsP1ToP4 (phpunit) and tests/block-layout.spec.mjs 'a table block lays its own words per value over the app's' (node): the entry keeps the words and the table's column and field config read them.
+- GIVEN mijn-conduction's tickets entry names `priority` words `urgent` P1, `high` P2, `normal` P3 and `low` P4
+- AND pipelinq names those values Urgent, Hoog, Normaal and Laag
+- WHEN a client opens Tickets
+- THEN a ticket of priority `high` reads P2 in the table
+- AND another portal's tickets table still reads Hoog
+
+#### Scenario: bad words are left out
+- GIVEN an entry whose `valueLabels` names a field with a space in its name, a field whose words are a string, and a blank word
+- WHEN the portal keeps the entry
+- THEN none of those is kept
+
+### Requirement: a detail block may name its own words per value
+
+A portal's `detail` blockLayout entry MAY carry `valueLabels` in the same shape and with the same
+limits as a collection table's. The detail card MUST read those words for those values, laid over
+the words the app declares for the field config and for the column of that field, so a record page
+reads the same value as the portal chooses to word it there. Values the block does not name keep the
+app's words, also when the app words the field only on its column.
+
+#### Scenario: the ticket details on Mijn Conduction read the priority as the board words it
+@e2e exclude covered by PortalBlockLayoutTest::testADetailEntryMayNameItsOwnWordsPerValue (phpunit) and tests/block-layout.spec.mjs 'a detail block carries its own words per value onto the card' (node): the entry keeps the words, the laid-out block carries them and the card's field words read them.
+- GIVEN mijn-conduction's ticket detail entry names `priority` word `high` as "P2, verstoring zonder uitval"
+- AND pipelinq names that value Hoog on its column
+- WHEN a client opens a ticket of priority `high`
+- THEN the details read "Prioriteit: P2, verstoring zonder uitval"
+- AND a value the entry does not name still reads pipelinq's word
+
 ### Requirement: A table block column may open its row with one word
 
 A collection table block's own column MAY have `render` `open` with a `word`
@@ -5534,6 +5596,26 @@ and the CSV export SHALL leave the column out.
 - **GIVEN** a block column `{field: id, render: open}` without a word
 - **WHEN** the portal lays out the table
 - **THEN** the column reads as text and no button is drawn
+
+### Requirement: The apps block may draw as a grid of tiles
+
+The apps widget MAY have `display: "grid"`. It SHALL then draw the block's
+heading and link like the card, and each installed app as a tile with its mark
+over its name, in as many columns as the set names (four when it names none),
+with the lede line under the tiles. The card and the plain list SHALL stay as
+they are.
+
+#### Scenario: Mijn commonground.nu shows its apps as tiles
+
+- **GIVEN** mijn-commonground's Apps widget with `display: "grid"` and the link "Beheren"
+- **WHEN** Sanne opens the overview at `/mijn` signed in with eight apps on her environment
+- **THEN** "Apps" shows eight tiles in two rows of four, each a mark over the app's name, and "Beheren" beside the heading
+
+#### Scenario: Without grid the block is unchanged
+
+- **GIVEN** an apps widget with `display: "card"` or no display
+- **WHEN** a resident opens the overview
+- **THEN** the apps show as the card's rows or the plain list, as before
 
 ## Non-Functional Requirements
 
@@ -5650,3 +5732,27 @@ SHALL leave its sentence out; when none is left the portal SHALL write no line.
 - **GIVEN** the same tabs
 - **WHEN** the page has loaded one open ticket and none awaiting the client
 - **THEN** the line reads "1 open."
+
+### Requirement: An action MAY name its save-for-later button
+
+An action that keeps a `draft` MAY declare `draftLabel`, a string. The normaliser
+MUST keep `draftLabel` only when it is a string and MUST drop it otherwise; an
+attached action MUST carry it to the record's form. The site form MUST show the
+action's `draftLabel` on its "save for later" button when it is not blank, and
+portaliq's own words otherwise.
+
+#### Scenario: The trainer's form says "Bewaren voor later"
+
+- **GIVEN** learniq's `createWerkprocesAssessment` declares `draft` and `draftLabel` "Keep for later", which learniq translates to "Bewaren voor later"
+- **WHEN** the trainer opens the form on the esdoornveen portal
+- **THEN** the button that keeps her answers reads "Bewaren voor later"
+
+@e2e exclude covered by `node --test tests/site-form-drafts.spec.mjs`; the live walk is learniq's mbo-trainer-flows spec
+
+#### Scenario: Without a draftLabel the button keeps portaliq's words
+
+- **GIVEN** an action with `draft` and no `draftLabel`
+- **WHEN** the form opens
+- **THEN** the button reads "Opslaan en later verdergaan"
+
+@e2e exclude covered by `node --test tests/site-form-drafts.spec.mjs`
