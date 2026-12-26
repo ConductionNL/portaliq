@@ -104,7 +104,11 @@ class ExampleSiteStore {
 			return null;
 		}
 
-		return (is_object($service) === true) ? $service : null;
+		if (is_object($service) === false) {
+			return null;
+		}
+
+		return $service;
 	}//end objectService()
 
 	/**
