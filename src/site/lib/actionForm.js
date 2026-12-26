@@ -304,7 +304,7 @@ export function actionFormIn(raw, locale) {
 /**
  * The form's `aside` in the page language: a summary of answers (title and the
  * fields to list) and a "what happens next" list (title and lines). Null when it
- * holds neither.
+ * holds neither. `next.lines` is a list, or a list per language.
  *
  * @param {unknown} raw The form's `aside`.
  * @param {string} locale The page language.
@@ -322,8 +322,8 @@ export function asideIn(raw, locale) {
 		}
 	}
 	if (isObj(raw.next)) {
-		const own = isObj(raw.next.lineses) ? langWords(raw.next.lineses, locale) : null
-		const lines = listOf(Array.isArray(own) ? own : raw.next.lines)
+		const stored = raw.next.lines
+		const lines = listOf(isObj(stored) && !Array.isArray(stored) ? langWords(stored, locale) : stored)
 			.filter((line) => typeof line === 'string' && line.trim() !== '')
 			.map((line) => line.trim())
 		if (lines.length > 0) {

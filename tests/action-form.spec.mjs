@@ -221,7 +221,7 @@ test('Mijn Conduction walks the new-ticket form in the board steps', () => {
 test('an aside keeps its summary fields and next lines in the page language', () => {
 	const raw = {
 		summary: { title: 'Je aanvraag', titles: { en: 'Your request' }, fields: ['category', 'title', 'bad id'] },
-		next: { title: 'Wat gebeurt er nu', lines: ['Je consultant belt je.'], lineses: { en: ['Your consultant calls you.'] } },
+		next: { title: 'Wat gebeurt er nu', lines: { nl: ['Je consultant belt je.'], en: ['Your consultant calls you.'] } },
 	}
 	assert.deepEqual(asideIn(raw, 'en'), {
 		summary: { title: 'Your request', fields: ['category', 'title'] },
@@ -229,6 +229,7 @@ test('an aside keeps its summary fields and next lines in the page language', ()
 	})
 	assert.deepEqual(asideIn(raw, 'nl').next.lines, ['Je consultant belt je.'])
 	assert.equal(asideIn({ summary: { fields: [] }, next: { lines: [' '] } }, 'nl'), null)
+	assert.equal(asideIn({ next: { lines: { en: ['Only English.'] } } }, 'nl'), null)
 })
 
 test('a summary naming an undeclared field shows nothing for it', () => {
