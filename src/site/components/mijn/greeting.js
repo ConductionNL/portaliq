@@ -204,10 +204,12 @@ function ownText(map, lang) {
  *
  * @param {string} template The portal's `greetingLine`.
  * @param {object|null} session The session.
+ * @param {Array<string>} [rowFacts] Placeholder names the client's rows fill (`greetingLineFacts`), left in the line as they are.
  * @return {string} The line, or ''.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
+ * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
  */
-export function greetingLineFor(template, session) {
+export function greetingLineFor(template, session, rowFacts = []) {
 	const text = typeof template === 'string' ? template.trim() : ''
 	if (text === '') {
 		return ''
@@ -215,6 +217,10 @@ export function greetingLineFor(template, session) {
 	const facts = factsOf(session)
 	let missing = false
 	const line = text.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (match, name) => {
+		// A fact from the client's rows is filled by the greeting itself.
+		if (rowFacts.includes(name)) {
+			return match
+		}
 		const value = Object.hasOwn(facts, name)
 			? String(facts[name] ?? '').trim()
 			: ''

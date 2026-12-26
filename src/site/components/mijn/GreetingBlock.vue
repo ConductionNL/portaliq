@@ -193,6 +193,7 @@ import {
 	portalTextIn,
 	salutationOf,
 } from './greeting.js'
+import { lineFactsIn, lineFactValues, lineWithRowFacts } from './lineFacts.js'
 import { siteHref } from './siteHref.js'
 import { statusLineIn, statusLineOf, statusLineSources } from './statusLine.js'
 import { mijnTranslator } from './translator.js'
@@ -230,6 +231,8 @@ export default {
 		dateCapitalised: { type: Boolean, default: true },
 		/** The placeholder names whose values the line sets in bold (`greetingLineStrong`). */
 		lineStrong: { type: Array, default: () => [] },
+		/** The portal's `greetingLineFacts`: placeholders of the line filled from the client's rows. */
+		lineFacts: { type: Object, default: null },
 		/** The organisation button under the line, `{label, route}`, already filled; null draws none. */
 		organisation: { type: Object, default: null },
 		/** The portal's `greetingSalutation`: greet by the session's salutation ("Welkom, mevrouw Van Dam") when it has one. */
@@ -390,7 +393,53 @@ export default {
 				locale: this.locale,
 				now: this.now || new Date(),
 			})
-			return [this.line, status].filter((part) => part !== '').join(' ')
+			return [this.lineWithFacts, status]
+				.filter((part) => part !== '')
+				.join(' ')
+		},
+
+		/**
+		 * The portal's facts from the client's rows, well formed.
+		 *
+		 * @return {object} The facts per placeholder name.
+		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 */
+		rowFacts() {
+			return lineFactsIn(this.lineFacts)
+		},
+
+		/**
+		 * The portal's line with its row facts filled in ("· pakket Gemeente ·");
+		 * a part whose fact has no value yet is left out.
+		 *
+		 * @return {string} The line, or ''.
+		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 */
+		lineWithFacts() {
+			if (Object.keys(this.rowFacts).length === 0) {
+				return this.line
+			}
+			return lineWithRowFacts(
+				this.line,
+				lineFactValues(this.rowFacts, {
+					rowsBySource: this.statusRows,
+					locale: this.locale,
+				}),
+			)
+		},
+
+		/**
+		 * What the block reads from the client's rows: the status line's
+		 * clauses and the line's row facts.
+		 *
+		 * @return {Array<Array<object>>} Everything with a source, per sentence.
+		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 */
+		statusReads() {
+			const facts = Object.values(this.rowFacts)
+			return facts.length > 0
+				? [...this.statusSentences, facts]
+				: this.statusSentences
 		},
 
 		/**
@@ -418,7 +467,7 @@ export default {
 	},
 
 	watch: {
-		statusSentences: { handler: 'loadStatus', immediate: true },
+		statusReads: { handler: 'loadStatus', immediate: true },
 	},
 
 	methods: {
@@ -434,7 +483,7 @@ export default {
 				return
 			}
 			await Promise.all(
-				statusLineSources(this.statusSentences).map(async (source) => {
+				statusLineSources(this.statusReads).map(async (source) => {
 					const collection = figureCollectionOf(source, this.contributions)
 					if (!collection) {
 						return

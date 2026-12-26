@@ -410,6 +410,7 @@
 						:salutation="portal?.greetingSalutation === true"
 						:dateLine="portal?.greetingDateLine || 'today'"
 						:lineStrong="portal?.greetingLineStrong || []"
+						:lineFacts="portal?.greetingLineFacts || null"
 						:organisation="greetingOrganisation"
 						:api="api"
 						:contributions="
@@ -1758,6 +1759,7 @@ export default {
 					this.lang,
 				),
 				this.session,
+				Object.keys(this.portal?.greetingLineFacts || {}),
 			)
 		},
 
