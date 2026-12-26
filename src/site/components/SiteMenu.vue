@@ -284,6 +284,31 @@ export default {
 }
 
 /*
+ * AN OPEN DROPDOWN HIDES WHAT IT COVERS. The design system paints the
+ * dropdown with `--conduction-primary-top-nav-dropdown-background-color`, else
+ * the bar's own background token. No portal sets either, so it came out
+ * transparent: on Mijn Conduction the Tickets dropdown (Tickets, Nieuw
+ * ticket, App of omgeving aanvragen) was drawn straight over the intro of
+ * /tickets/nieuw, both texts legible through each other (portaliq#5367). The
+ * page's own background is the last fallback, a shadow sets it off from the
+ * page, and the items keep to one line instead of wrapping at the design
+ * system's 200px.
+ */
+.pq-menu__sublist {
+	z-index: 10;
+	max-width: none;
+	min-inline-size: max-content;
+	background-color: var(
+		--conduction-primary-top-nav-dropdown-background-color,
+		var(
+			--conduction-primary-top-nav-background-color,
+			var(--utrecht-document-background-color, Canvas)
+		)
+	);
+	box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+}
+
+/*
  * A COUNT SITS BESIDE ITS NAME. The design system draws the link and its
  * label as blocks, so a badge after the label wrapped under it and lifted
  * the name out of line with the other items (Tickets 3, board

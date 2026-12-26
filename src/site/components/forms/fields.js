@@ -972,3 +972,19 @@ export function showsRadios(field) {
 export function isTick(field) {
 	return Boolean(field) && field.type === 'checkbox'
 }
+
+/**
+ * The fields a form asks: the shown fields, less those the page already
+ * gave (`preset`). A one-page form and every step of a stepped form ask the
+ * same way, so a preset field is filled in and never drawn as an input.
+ *
+ * @param {string[]} fields The fields of the form or of its current step.
+ * @param {(field: string) => boolean} isShown Whether the action shows the field.
+ * @param {object} preset The values the page gives, by field.
+ * @return {string[]} The fields to draw.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+ */
+export function askedFields(fields, isShown, preset) {
+	const given = preset && typeof preset === 'object' ? preset : {}
+	return (fields || []).filter((field) => isShown(field) && !(field in given))
+}
