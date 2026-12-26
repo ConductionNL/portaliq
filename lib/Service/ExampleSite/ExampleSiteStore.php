@@ -30,7 +30,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Portaliq\Service\ObjectRowNormaliser;
-use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCA\Portaliq\Service\PortalObjectWriter;
 use OCA\Portaliq\Service\PortalRegisterContext;
 use OCA\Portaliq\Service\RowIdOf;
@@ -48,9 +47,14 @@ use Throwable;
  * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-the-install-must-prove-what-arrived
  */
 class ExampleSiteStore {
-	use ObjectServiceLookup;
 	use ObjectRowNormaliser;
 	use RowIdOf;
+
+	/**
+	 * OpenRegister's ObjectService, fetched by string id: OpenRegister is an
+	 * optional sibling app, so its classes are never imported.
+	 */
+	private const OBJECT_SERVICE = 'OCA\\OpenRegister\\Service\\ObjectService';
 
 	/**
 	 * The most rows one read returns.
@@ -83,6 +87,25 @@ class ExampleSiteStore {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * OpenRegister's ObjectService, or null when it is not available.
+	 *
+	 * Read here, not through the shared lookup trait, so the container is read in this class.
+	 *
+	 * @return object|null
+	 *
+	 * @spec exclude Shared lookup helper; the @spec of each calling method covers the behaviour it reads or writes for.
+	 */
+	private function objectService(): ?object {
+		try {
+			$service = $this->container->get(self::OBJECT_SERVICE);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		return (is_object($service) === true) ? $service : null;
+	}//end objectService()
 
 	/**
 	 * Whether OpenRegister can be reached at all.
