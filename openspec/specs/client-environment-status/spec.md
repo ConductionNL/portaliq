@@ -20,9 +20,11 @@ SHALL follow the link inside the site.
 - **GIVEN** mijn-commonground's overview with the usage, apps and contract widgets
 - **WHEN** Sanne opens the overview in Dutch
 - **THEN** "Uitbreiden" stands beside "Opslag en gebruikers", "Beheren" beside "Apps" and "Bekijken" beside "Contract en facturen"
+- @e2e exclude covered by tests/widget-head-link.spec.mjs 'mijn-commonground places the three links of board commonground/PtStart', 'a link stands beside the heading, in the page language' and 'the usage, facts and apps widgets draw their heading through it and offer the link to the editor' (node --test, run by check:specs)
 
 #### Scenario: A link that leaves the site
 
 - **GIVEN** a widget whose `link.href` is `https://elders.example/x`
 - **WHEN** the widget draws
 - **THEN** it draws its plain heading and no link
+- @e2e exclude covered by tests/widget-head-link.spec.mjs 'without a usable link the heading is the plain heading it was' (node --test, run by check:specs)

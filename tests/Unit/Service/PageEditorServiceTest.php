@@ -617,6 +617,30 @@ class PageEditorServiceTest extends TestCase {
 
 
 	/**
+	 * An editor outside the staff group reads the drafts they edit: saving
+	 * the setting puts the group in the read rule of page, media, menu,
+	 * portalNotice and sharedBlock, and takes a group removed from the
+	 * setting out of all five.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-ui/spec.md#requirement-only-staff-may-open-portaliqs-nextcloud-app-and-read-its-register
+	 */
+	public function testAnEditorGroupReadsTheFiveDraftSchemasAndAFormerOneDoesNot(): void {
+		$this->stored   = json_encode(['oude-redactie']);
+		$this->seedRead = ['portaliq-medewerkers', 'oude-redactie'];
+
+		$this->service(isAdmin: true)->setEditorGroups(['nieuwe-redactie']);
+
+		foreach (['page', 'media', 'menu', 'portalNotice', 'sharedBlock'] as $slug) {
+			$read = ($this->writtenBySlug[$slug]['read'] ?? []);
+			$this->assertContains(needle: 'nieuwe-redactie', haystack: $read, message: $slug);
+			$this->assertNotContains(needle: 'oude-redactie', haystack: $read, message: $slug);
+		}
+	}//end testAnEditorGroupReadsTheFiveDraftSchemasAndAFormerOneDoesNot()
+
+
+	/**
 	 * Clearing the setting writes empty rules, which grant to nobody.
 	 *
 	 * An empty rule list is not the same as no rule list: OpenRegister reads a
