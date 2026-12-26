@@ -109,7 +109,7 @@ class AttachedActionResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-draft-label/tasks.md#T1
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-name-its-save-for-later-button
 	 */
 	public function testTheListingCarriesTheStepFlow(): void {
 		$flow = [
