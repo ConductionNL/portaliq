@@ -285,7 +285,10 @@ final class PortalBlockLayoutTyped {
 	 */
 	private function collectionTable(array $entry): array {
 		// The list stays beside an opened record (board commonground/PtTickets).
-		$beside = (($entry['besideRecord'] ?? null) === true) ? ['besideRecord' => true] : [];
+		$beside = [];
+		if (($entry['besideRecord'] ?? null) === true) {
+			$beside = ['besideRecord' => true];
+		}
 
 		return array_merge(
 			$beside,
