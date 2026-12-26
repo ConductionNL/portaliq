@@ -1,0 +1,28 @@
+# client-environment-status Specification
+
+## Purpose
+
+The Mijn omgeving widgets show a client the state of its own environment. This spec holds the widget requirements that arrived through archived changes.
+
+## Requirements
+
+### Requirement: A Mijn omgeving widget may draw a link beside its heading
+
+The usage (`nlOwnUsage`), facts (`nlOwnFacts`) and apps (`nlOwnApps`) widgets
+MAY take `link: {label, labels?, href}`. When the label is not empty and the
+href is a path in the site, the widget SHALL draw the link beside its heading,
+its words read in the page language (`labels[language]` before `label`).
+Otherwise the widget SHALL draw its plain heading and no link. A plain click
+SHALL follow the link inside the site.
+
+#### Scenario: Board commonground/PtStart
+
+- **GIVEN** mijn-commonground's overview with the usage, apps and contract widgets
+- **WHEN** Sanne opens the overview in Dutch
+- **THEN** "Uitbreiden" stands beside "Opslag en gebruikers", "Beheren" beside "Apps" and "Bekijken" beside "Contract en facturen"
+
+#### Scenario: A link that leaves the site
+
+- **GIVEN** a widget whose `link.href` is `https://elders.example/x`
+- **WHEN** the widget draws
+- **THEN** it draws its plain heading and no link
