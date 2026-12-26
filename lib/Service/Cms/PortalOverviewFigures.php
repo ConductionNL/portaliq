@@ -121,8 +121,7 @@ class PortalOverviewFigures {
 				$one['source'] = $source;
 			}
 
-			$link = (new PortalSitePath())->field(value: ($figure['href'] ?? null));
-			$out[] = [...$one, ...$link, ...(new PortalFigureMeasures())->project(figures: $this, figure: $figure)];
+			$out[] = [...$one, ...(new PortalFigureMeasures())->project(figures: $this, figure: $figure)];
 			if (count($out) >= self::MAX_FIGURES) {
 				break;
 			}
@@ -162,6 +161,7 @@ class PortalOverviewFigures {
 			...$this->wording(entry: $figure, field: 'noteFrom'),
 			...$this->wording(entry: $figure, field: 'noteCounted'),
 			...$this->wording(entry: $figure, field: 'state'),
+			...(new PortalSitePath())->field(value: ($figure['href'] ?? null)),
 		];
 	}//end wordings()
 

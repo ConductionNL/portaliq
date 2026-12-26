@@ -156,6 +156,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {{route: string}} link The figure's link.
 		 * @return {void}
+		 * @spec openspec/changes/figure-link/specs/site-mijn-omgeving/spec.md#requirement-a-key-figure-may-open-the-page-it-summarises
 		 */
 		follow(event, link) {
 			if (staysInSite(event, link)) {
