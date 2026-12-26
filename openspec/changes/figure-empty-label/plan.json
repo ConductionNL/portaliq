@@ -1,0 +1,13 @@
+{
+  "change": "figure-empty-label",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5287,
+  "feature_branch": "feature/5287/figure-empty-label",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1.1 FiguresBlock.vue hides the label only on a figure that shows a state chip", "status": "done"},
+    {"id": 2, "title": "1.2 node spec for the empty figure and the stated figure", "status": "done"}
+  ]
+}
