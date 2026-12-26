@@ -35,6 +35,52 @@ app).
 
 ## Requirements
 
+### Requirement: A row's sub line may name a day only when it is today or tomorrow
+
+A place in a row's sub line (`subtitleTemplate`, `subtitleTemplates`) MAY end
+in `:soon`. When its value is a day that is today or tomorrow, the portal SHALL
+write the page language's word for it ("vandaag", "morgen"). For any other day,
+or a value that is no day, the part of the sub line that holds the place SHALL
+be left out, as for any empty place.
+
+#### Scenario: The answer is due today
+
+- **GIVEN** an open-tickets list whose sub line reads "{reference} · {handlerName} werkt eraan · {agreement.dueAt:soon} antwoord"
+- **AND** ticket T-2026-0412, handled by Joris, whose answer is due today at 17:00
+- **WHEN** the list shows it on a Dutch page
+- **THEN** its sub line reads "T-2026-0412 · Joris werkt eraan · vandaag antwoord"
+
+#### Scenario: The answer is due later
+
+- **GIVEN** the same list and ticket T-2026-0420, handled by Joris, whose answer is due in two days
+- **WHEN** the list shows it
+- **THEN** its sub line reads "T-2026-0420 · Joris werkt eraan"
+
+### Requirement: A collection table may write a foot line under its rows
+
+A collection table MAY declare `foot` with `sentence` (per language in
+`sentences`), in which `{count}` stands for the rows the table shows after its
+limit and `{all}` for the rows its tab, search and filters hold, and with
+`sumField`, a field of the rows, and `sumLabel` (per language in
+`sumLabels`). The portal SHALL write under the table one line: the sentence on
+the left and, when a sum field is declared and at least one held row carries a
+number in it, the label and the total of that field over the held rows as an
+amount in euros on the right. Without such a row the portal SHALL leave the
+total out rather than write a zero. A foot without a sentence and without a
+well formed sum field SHALL be ignored.
+
+#### Scenario: The invoices of a client
+
+- **GIVEN** an invoices table with foot sentence `{count} van {all} facturen`, sum field `grossAmount` and sum label `Totaal`
+- **WHEN** the table holds four invoices of € 1.000,10, € 920,20, € 11.000,00 and € 5,00 and shows the first three
+- **THEN** the line under the table reads "3 van 4 facturen" on the left and "Totaal: € 12.925,30" on the right
+
+#### Scenario: No amount to add up
+
+- **GIVEN** the same foot
+- **WHEN** no held invoice carries a gross amount
+- **THEN** the line reads only "3 van 4 facturen", without a total
+
 ### Requirement: Multi-audience provider discovery
 
 `PortalContributionRegistry` MUST prefer a duck-typed `getAudiences(): array`
@@ -5449,51 +5495,21 @@ SHALL fill placeholders in that line as in the rest of the note.
 - **THEN** the row reads "Oplossing P2" and "< 2 dagen", with no line under them and no bar
 - @e2e exclude covered by tests/rows-note-line.spec.mjs 'a row leaves its line out when its count measured nothing, and draws no bar' (node)
 
-### Requirement: A row's sub line may name a day only when it is today or tomorrow
+### Requirement: a record head may name its own words per value
 
-A place in a row's sub line (`subtitleTemplate`, `subtitleTemplates`) MAY end
-in `:soon`. When its value is a day that is today or tomorrow, the portal SHALL
-write the page language's word for it ("vandaag", "morgen"). For any other day,
-or a value that is no day, the part of the sub line that holds the place SHALL
-be left out, as for any empty place.
+A `recordHeads` entry MAY carry `valueLabels`, a map from field name to a map from stored value to
+word, and each of its `translations` MAY carry its own `valueLabels`, laid over the base words field
+by field. The site MUST fill the head's meta line, intro and trail's last crumb with the word for a
+labelled value in the page language; a value without a word MUST read as stored, and the record
+itself MUST NOT change. The server MUST keep them in the shape a table block's `valueLabels` keeps.
 
-#### Scenario: The answer is due today
-
-- **GIVEN** an open-tickets list whose sub line reads "{reference} · {handlerName} werkt eraan · {agreement.dueAt:soon} antwoord"
-- **AND** ticket T-2026-0412, handled by Joris, whose answer is due today at 17:00
-- **WHEN** the list shows it on a Dutch page
-- **THEN** its sub line reads "T-2026-0412 · Joris werkt eraan · vandaag antwoord"
-
-#### Scenario: The answer is due later
-
-- **GIVEN** the same list and ticket T-2026-0420, handled by Joris, whose answer is due in two days
-- **WHEN** the list shows it
-- **THEN** its sub line reads "T-2026-0420 · Joris werkt eraan"
-
-### Requirement: A collection table may write a foot line under its rows
-
-A collection table MAY declare `foot` with `sentence` (per language in
-`sentences`), in which `{count}` stands for the rows the table shows after its
-limit and `{all}` for the rows its tab, search and filters hold, and with
-`sumField`, a field of the rows, and `sumLabel` (per language in
-`sumLabels`). The portal SHALL write under the table one line: the sentence on
-the left and, when a sum field is declared and at least one held row carries a
-number in it, the label and the total of that field over the held rows as an
-amount in euros on the right. Without such a row the portal SHALL leave the
-total out rather than write a zero. A foot without a sentence and without a
-well formed sum field SHALL be ignored.
-
-#### Scenario: The invoices of a client
-
-- **GIVEN** an invoices table with foot sentence `{count} van {all} facturen`, sum field `grossAmount` and sum label `Totaal`
-- **WHEN** the table holds four invoices of € 1.000,10, € 920,20, € 11.000,00 and € 5,00 and shows the first three
-- **THEN** the line under the table reads "3 van 4 facturen" on the left and "Totaal: € 12.925,30" on the right
-
-#### Scenario: No amount to add up
-
-- **GIVEN** the same foot
-- **WHEN** no held invoice carries a gross amount
-- **THEN** the line reads only "3 van 4 facturen", without a total
+#### Scenario: the environment head on mijn.commonground.nu reads the hosting location in words
+@e2e exclude covered by tests/environment-notes.spec.mjs 'Mijn commonground.nu words the stored hosting location in the page language' (node) and PortalRecordHeadsTest::testValueLabelsAreHeldToTheirShape (phpunit)
+- GIVEN mijn-commonground's `clientEnvironments` head words `hostingLocation` `NL` as Nederland, in English the Netherlands
+- WHEN a client opens an environment hosted in `NL`
+- THEN the meta line reads "Nextcloud 33.0.1 · Nederland · pakket Gemeente"
+- AND in English "Nextcloud 33.0.1 · the Netherlands · Gemeente package"
+- AND an environment hosted in `BE`, which the head does not word, reads "BE"
 
 ### Requirement: a detail block may word and render its own fields
 
