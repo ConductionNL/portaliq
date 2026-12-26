@@ -9,7 +9,7 @@
   - [x] 5a. Support hours and outage line shown on every signed-in page (portaliq#5151). Reporting an outage stays open (portaliq#5104, needs a ticket priority).
 - [ ] 6. Contract block and contract documents with signing (REQ-CSP-006), after Q2 and Q3.
 - [ ] 7. Invoices with PDF and UBL, yearly total and zip, cost per month with a table alternative, billing address (REQ-CSP-007).
-- [ ] 8. Document folders (REQ-CSP-008).
+- [x] 8. Document folders (REQ-CSP-008).
 - [ ] 9. Support hour budget (REQ-CSP-009), after Q4.
-- [ ] 10. Contact people on the overview (REQ-CSP-010), after Q5.
+- [x] 10. Contact people on the overview (REQ-CSP-010), after Q5.
 - [ ] 11. Tests: PHPUnit for scoping and the folder grouping, Playwright per scenario; drop each `@e2e exclude` line as its test lands.

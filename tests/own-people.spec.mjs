@@ -232,3 +232,42 @@ test('without the portal tokens the people block keeps its plain look', () => {
 	assert.match(style, /--nldesign-website-own-people-note-border, none/)
 	assert.match(style, /--nldesign-website-own-people-note-mark-display, none/)
 })
+
+// @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-who-helps-them-req-csp-010
+test('the overview names the contact with his hours and how to reach him (REQ-CSP-010)', () => {
+	const people = peopleOf({
+		name: 'Gemeente Noorderwaard',
+		portalTeam: [
+			{
+				name: 'Joris Bakker',
+				role: 'Je aanspreekpunt',
+				actionLabel: 'Nieuw ticket',
+				actionHref: '/tickets/nieuw',
+			},
+		],
+	})
+	assert.equal(people[0].actionLabel, 'Nieuw ticket')
+	assert.equal(people[0].href, '/tickets/nieuw')
+
+	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const contact = commonground.portal.overview.find(
+		(entry) => entry.widget?.widgetKey === 'nlOwnPeople',
+	).widget.props
+	const nl = mijnTranslator((key) => key, 'nl')
+	assert.equal(
+		contactLine(people, contact.sentence, nl).text,
+		'Joris Bakker is je aanspreekpunt',
+		'Sanne reads his name',
+	)
+	assert.match(contact.note, /8 tot 18 uur/, 'and his hours')
+	assert.match(contact.note, /ticket/, 'and how to reach him')
+	assert.equal(contact.collection, 'clientOrganisation', 'from her own organisation only')
+
+	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const team = conduction.portal.overview.find(
+		(entry) => entry.widget?.widgetKey === 'nlOwnPeople',
+	).widget.props
+	assert.equal(team.label, 'Je team bij Conduction')
+	assert.match(team.note, /8:30 tot 17:30/)
+	assert.equal(team.field, 'portalTeam')
+})

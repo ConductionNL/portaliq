@@ -134,7 +134,7 @@ contracts, service levels, privacy, invoices, reports), list them newest first w
 date, size and state, and say how to ask for a missing document. Board: conduction/PtDocuments.
 
 #### Scenario: Open one folder
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude built by client-documents-overview (REQ-CDO-006); covered by tests/own-record-list.spec.mjs and tests/e2e/mijn-zuidwaard-invoices.spec.ts
 - GIVEN 38 documents, 24 of them invoices
 - WHEN Fatima opens the folder Facturen
 - THEN she sees the 24 invoices, newest first
@@ -159,7 +159,7 @@ Conduction"), conduction/PtHomeMkb ("Je support bij Conduction"), commonground/P
 Bakker is je aanspreekpunt").
 
 #### Scenario: The contact person on the overview
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/own-people.spec.mjs; the render follows the commonground demo check
 - GIVEN Joris Bakker is the contact for Gemeente Noorderwaard
 - WHEN Sanne opens the overview
 - THEN she reads his name, his hours and how to reach him
