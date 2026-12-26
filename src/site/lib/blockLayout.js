@@ -1157,7 +1157,7 @@ function pickedColumn(declared, want) {
  * @return {Record<string, Record<string, string>>|null} The words by field.
  * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
  */
-export function blockValueLabelsIn(raw, locale = '') {
+export function blockValueLabelsIn(raw, locale) {
 	if (!isPlainObject(raw)) {
 		return null
 	}

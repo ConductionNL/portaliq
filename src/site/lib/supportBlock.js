@@ -42,21 +42,31 @@ function outageOf(line) {
 }
 
 /**
+ * The site's support laid over with its words in the page language
+ * (`support.translations[lang]`), else the portal's own words.
+ *
+ * @param {object|null|undefined} support The public site's `support`.
+ * @param {string} locale The page language.
+ * @return {object|null|undefined} The support, with the language's hours and outage text.
+ * @spec openspec/changes/commonground-tickets-english/specs/portal-contribution-contract/spec.md
+ */
+export function supportInLanguage(support, locale) {
+	const words = objectOr(objectOr(objectOr(support).translations)[String(locale).slice(0, 2).toLowerCase()])
+	const outage = { ...objectOr(objectOr(support).outage), ...objectOr(words.outage) }
+	return { ...objectOr(support), ...words, outage }
+}
+
+/**
  * What the block shows, or null when the site configures neither part.
  *
  * @param {object|null|undefined} support The public site's `support`.
  * @param {boolean} signedIn Whether a client is signed in.
- * @param {string} [locale] The page language; the site's `support.translations[lang]` words the hours and the outage line in it.
  * @return {{hours: string, outage: {text: string, href: string}|null}|null} The block.
  * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
  */
-export function supportBlockOf(support, signedIn, locale = '') {
+export function supportBlockOf(support, signedIn) {
 	const own = objectOr(signedIn ? support : null)
-	const words = objectOr(objectOr(own.translations)[String(locale).slice(0, 2).toLowerCase()])
-	const hours = textOf(words.hours) || textOf(own.hours)
-	const outage = outageOf({
-		...objectOr(own.outage),
-		text: textOf(objectOr(words.outage).text) || objectOr(own.outage).text,
-	})
+	const hours = textOf(own.hours)
+	const outage = outageOf(own.outage)
 	return hours || outage ? { hours, outage } : null
 }

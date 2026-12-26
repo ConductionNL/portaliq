@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { supportBlockOf } from '../src/site/lib/supportBlock.js'
+import { supportBlockOf, supportInLanguage } from '../src/site/lib/supportBlock.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -66,13 +66,13 @@ test('the site words the hours and the outage line per language', () => {
 		outage: { text: 'Storingen: 24 uur per dag', href: 'mailto:a@b.nl' },
 		translations: { en: { hours: 'Working days 8:00 to 18:00', outage: { text: 'Outages: 24 hours a day' } } },
 	}
-	assert.deepEqual(supportBlockOf(support, true, 'en'), {
+	assert.deepEqual(supportBlockOf(supportInLanguage(support, 'en'), true), {
 		hours: 'Working days 8:00 to 18:00',
 		outage: { text: 'Outages: 24 hours a day', href: 'mailto:a@b.nl' },
 	})
-	assert.deepEqual(supportBlockOf(support, true, 'nl'), {
+	assert.deepEqual(supportBlockOf(supportInLanguage(support, 'nl'), true), {
 		hours: 'Werkdagen 8.00 tot 18.00 uur',
 		outage: { text: 'Storingen: 24 uur per dag', href: 'mailto:a@b.nl' },
 	})
-	assert.equal(supportBlockOf(support, true).hours, 'Werkdagen 8.00 tot 18.00 uur')
+	assert.equal(supportBlockOf(supportInLanguage(support), true).hours, 'Werkdagen 8.00 tot 18.00 uur')
 })

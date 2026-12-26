@@ -846,7 +846,7 @@ import {
 	showsGeneratedSearch,
 } from './lib/siteSearch.js'
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
-import { supportBlockOf } from './lib/supportBlock.js'
+import { supportBlockOf, supportInLanguage } from './lib/supportBlock.js'
 import { isSurveyRoute, surveyAnchor } from './lib/surveyRoute.js'
 import { hasWayInLink, waysInFrom } from './lib/waysInBoot.js'
 import {
@@ -2425,7 +2425,7 @@ export default {
 		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
 		 */
 		supportBlock() {
-			return supportBlockOf(this.site?.support, this.session !== null, this.locale)
+			return supportBlockOf(supportInLanguage(this.site?.support, this.locale), this.session !== null)
 		},
 
 		/**
