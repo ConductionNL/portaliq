@@ -148,14 +148,7 @@ class InitializeSettings implements IRepairStep {
 	 */
 	private function reportImport(IOutput $output, array $result): void {
 		if ($result['success'] === true) {
-			$version = ($result['version'] ?? 'unknown');
-			$output->info(
-				'Portaliq configuration imported successfully (version: ' . $version . ')'
-			);
-			$this->logger->info(
-				'Portaliq: configuration imported',
-				['version' => $version, 'message' => ($result['message'] ?? '')]
-			);
+			$this->reportImported(output: $output, result: $result);
 			return;
 		}
 
@@ -164,6 +157,28 @@ class InitializeSettings implements IRepairStep {
 			'Portaliq configuration import issue: ' . $message
 		);
 	}//end reportImport()
+
+	/**
+	 * Tell the operator the import landed, and record its result in the
+	 * server log at info level.
+	 *
+	 * @param IOutput              $output The output interface for progress reporting.
+	 * @param array<string, mixed> $result The successful import's result.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/configuration-initialization/spec.md#REQ-INIT-002
+	 */
+	private function reportImported(IOutput $output, array $result): void {
+		$version = ($result['version'] ?? 'unknown');
+		$output->info(
+			'Portaliq configuration imported successfully (version: ' . $version . ')'
+		);
+		$this->logger->info(
+			'Portaliq: configuration imported',
+			['version' => $version, 'message' => ($result['message'] ?? '')]
+		);
+	}//end reportImported()
 
 	/**
 	 * Generate a dedicated `jwt_signing_secret` for the portal auth edge, only
