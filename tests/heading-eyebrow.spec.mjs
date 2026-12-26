@@ -45,7 +45,7 @@ test('Mijn Conduction heads its team page with the board eyebrow in both languag
 					.eyebrow,
 		)
 	assert.deepEqual(heads.sort(), [
-		'Account and team · {organisationName}',
-		'Account en team · {organisationName}',
+		'Team · {organisationName}',
+		'Team · {organisationName}',
 	])
 })

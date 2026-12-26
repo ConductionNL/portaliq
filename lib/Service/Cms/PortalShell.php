@@ -141,9 +141,9 @@ class PortalShell {
 			// (board rijkshuisstijl/PtOverview: 'Laatst ingelogd op ...', 'Welkom, mevrouw Van Dam').
 			'greetingSalutation' => (($portal['greetingSalutation'] ?? false) === true),
 			'greetingDateLine' => self::greetingDateLine(portal: $portal),
-			// The line's values in bold and the organisation button under it
-			// (greeting-intro-and-organisation-chooser, board kvk/PtHome).
-			'greetingLineStrong' => $this->placeholderNames(names: ($portal['greetingLineStrong'] ?? null)),
+			// The line's values in bold (greeting-intro-and-organisation-chooser, board kvk/PtHome)
+			// and its facts from the client's rows (greeting-line-row-facts, board commonground/PtStart).
+			...(new PortalGreetingLineParts())->project(portal: $portal),
 			'greetingOrganisation' => $overview['greetingOrganisation'],
 			// The counted sentence after that line, counted by the site over the overview's cases.
 			'greetingCounts' => $overview['greetingCounts'],
@@ -452,31 +452,6 @@ class PortalShell {
 	public function publicRegions(array $portal): array|stdClass {
 		return $this->regions->forJson(regions: $this->regions(portal: $portal));
 	}//end publicRegions()
-
-	/**
-	 * The placeholder names a portal sets in bold in the greeting line: names
-	 * as the line's braces take them, each once, at most ten.
-	 *
-	 * @param mixed $names The portal's `greetingLineStrong`.
-	 *
-	 * @return array<int, string>
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
-	 */
-	private function placeholderNames(mixed $names): array {
-		if (is_array($names) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($names as $name) {
-			if (is_string($name) === true && preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $name) === 1 && in_array($name, $out, true) === false) {
-				$out[] = $name;
-			}
-		}
-
-		return array_slice($out, 0, 10);
-	}//end placeholderNames()
 
 	/**
 	 * The greeting line per language: keys are language tags (`en`, `en-GB`),

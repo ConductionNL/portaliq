@@ -1,0 +1,14 @@
+{
+  "change": "inbox-new-message",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5225,
+  "feature_branch": "feature/5225/inbox-new-message",
+  "created": "2026-12-25",
+  "tasks": [
+    {"id": 1, "title": "1.1 compose.js endpointActionOf and missingField; InboxPage openFromAction, sendCompose and the form", "status": "done"},
+    {"id": 2, "title": "1.2 mijn-conduction pageHeads.inbox.actions Nieuw bericht (sendMessage)", "status": "done"},
+    {"id": 3, "title": "2.1 Render signed in at 1440 and 390 next to the board", "status": "todo"}
+  ]
+}
