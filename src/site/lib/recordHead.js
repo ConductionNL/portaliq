@@ -550,6 +550,21 @@ export function headButtons(head, locale, actions, rowActions = []) {
 }
 
 /**
+ * The row action a head button runs, named with the button's own label in the
+ * page language, so the step it opens is headed as the button reads ("Mark as
+ * resolved" in English, not the action's Dutch "Zet op opgelost").
+ *
+ * @param {object} button The head button, as `headButtons` draws it.
+ * @param {object} action The row action it runs.
+ * @return {object} The action, with the button's label when it has one.
+ * @spec openspec/changes/head-step-language/specs/portal-contribution-contract/spec.md#requirement-the-step-a-record-head-button-opens-is-headed-in-the-page-language
+ */
+export function headStepAction(button, action) {
+	const label = typeof button?.label === 'string' ? button.label.trim() : ''
+	return label === '' ? action : { ...action, label }
+}
+
+/**
  * The head's buttons as `headButtons` draws them, with the open record for
  * a link button's address (board commonground/PtEnvironment).
  *
