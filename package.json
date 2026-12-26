@@ -301,6 +301,7 @@
     "check:start-tiles": "node --test tests/start-tiles.spec.mjs",
     "check:mijn-widgets": "node --test tests/mijn-widgets.spec.mjs",
     "check:contract-card": "node --test tests/contract-card.spec.mjs",
+    "check:contract-page-board": "node --test tests/contract-page-board.spec.mjs",
     "check:site-regions": "node --test tests/site-regions.spec.mjs",
     "check:page-layout-entry": "node --test tests/page-layout-entry.spec.mjs",
     "check:page-editor": "node --test tests/page-editor.spec.mjs",

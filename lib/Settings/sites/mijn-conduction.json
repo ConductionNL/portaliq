@@ -2073,6 +2073,79 @@
 				"app": "stackiq",
 				"page": "environment",
 				"place": "aside"
+			},
+			{
+				"type": "detail",
+				"collection": "clientContracts",
+				"app": "pipelinq",
+				"page": "contracts",
+				"label": "In het kort",
+				"labels": {
+					"en": "At a glance"
+				},
+				"fieldOrder": [
+					"startDate",
+					"endDate",
+					"responseTimeHours",
+					"availability",
+					"valuePerInterval",
+					"paymentTermDays"
+				],
+				"fieldWords": {
+					"startDate": {
+						"label": "Looptijd vanaf",
+						"labels": {
+							"en": "Term from"
+						},
+						"render": "date"
+					},
+					"endDate": {
+						"label": "Looptijd tot",
+						"labels": {
+							"en": "Term until"
+						},
+						"render": "date"
+					},
+					"responseTimeHours": {
+						"label": "Reactietijd (uur)",
+						"labels": {
+							"en": "Response time (hours)"
+						}
+					},
+					"availability": {
+						"label": "Beschikbaarheid (%)",
+						"labels": {
+							"en": "Availability (%)"
+						}
+					},
+					"valuePerInterval": {
+						"label": "Prijs per maand",
+						"labels": {
+							"en": "Price per month"
+						}
+					},
+					"paymentTermDays": {
+						"label": "Betaaltermijn (dagen)",
+						"labels": {
+							"en": "Payment term (days)"
+						}
+					}
+				},
+				"place": "main",
+				"omit": [
+					"title",
+					"contractNumber",
+					"status",
+					"signers",
+					"preparedBy",
+					"preparedByName",
+					"preparedAt",
+					"pageCount",
+					"signedAt",
+					"signedBy",
+					"slaPolicyRef",
+					"billingInterval"
+				]
 			}
 		],
 		"blockNotes": [
@@ -2635,6 +2708,65 @@
 					}
 				],
 				"trailCurrent": "{reference}",
+				"back": false
+			},
+			{
+				"collection": "clientContracts",
+				"app": "pipelinq",
+				"hint": false,
+				"badgeFields": [
+					"status"
+				],
+				"badgeLabels": {
+					"status": {
+						"draft": {
+							"nl": "Concept",
+							"en": "Draft"
+						},
+						"active": {
+							"nl": "Lopend",
+							"en": "Running"
+						},
+						"expiring": {
+							"nl": "Loopt af",
+							"en": "Ending"
+						},
+						"renewed": {
+							"nl": "Verlengd",
+							"en": "Renewed"
+						},
+						"churned": {
+							"nl": "Afgelopen",
+							"en": "Ended"
+						}
+					}
+				},
+				"intro": "Opgesteld door {preparedByName} op {preparedAt}.",
+				"moments": [
+					"preparedAt"
+				],
+				"translations": {
+					"en": {
+						"intro": "Prepared by {preparedByName} on {preparedAt}."
+					}
+				},
+				"trail": [
+					{
+						"label": "Documenten",
+						"labels": {
+							"en": "Documents"
+						},
+						"route": "/documenten"
+					},
+					{
+						"label": "Contracten",
+						"labels": {
+							"en": "Contracts"
+						},
+						"route": "/documenten/contracten"
+					}
+				],
+				"trailCurrent": "{contractNumber}",
 				"back": false
 			}
 		]
