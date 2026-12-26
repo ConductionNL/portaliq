@@ -129,7 +129,7 @@ class PortalBlockLayoutColumns {
 	 *
 	 * @return array<string, mixed> The column.
 	 *
-	 * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
 	 */
 	private function openWord(array $column, array $item): array {
 		if (($column['render'] ?? null) !== 'open') {
