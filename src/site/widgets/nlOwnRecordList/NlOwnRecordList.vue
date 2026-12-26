@@ -100,6 +100,14 @@
 										@click="open($event, row)"
 										>{{ row.title }}</a
 									>
+									<a
+										v-else-if="row.paper"
+										class="utrecht-link"
+										href="#"
+										data-testid="own-record-list-paper"
+										@click.prevent="download(row)"
+										>{{ row.title }}</a
+									>
 									<span v-else>{{ row.title }}</span>
 									<span
 										v-if="row.meta"
@@ -159,17 +167,19 @@
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { staysInSite } from '../../components/mijn/links.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
-import { ownCollection, ownRows, ownShell } from '../ownData.js'
+import { ownCollection, ownRows, ownShell, rowId } from '../ownData.js'
 import {
 	authoredSources,
 	countedLede,
 	emptyState,
 	hasAmounts,
 	hasSizes,
+	papersOf,
 	recordCount,
 	recordRows,
 	rowLimit,
 	rowsMatching,
+	sourceKey,
 } from './records.js'
 
 import '@utrecht/link-css/dist/index.css'
@@ -193,7 +203,7 @@ export default {
 		empty: { type: [String, Object], default: '' },
 		/** What an empty table offers: `{label, labels?, href}`. */
 		emptyAction: { type: Object, default: null },
-		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?}`. */
+		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?, documents?}`; `documents` names a group (such as `SLA`) and lists the papers of that group on each row instead of the rows. */
 		sources: { type: Array, default: () => [] },
 		/** Whether a search field narrows the table (board conduction/PtDocuments 'Zoek in documenten'). */
 		search: { type: Boolean, default: false },
@@ -210,7 +220,13 @@ export default {
 	emits: ['navigate'],
 
 	data() {
-		return { store: {}, loading: false, failed: false, query: '' }
+		return {
+			store: {},
+			collections: {},
+			loading: false,
+			failed: false,
+			query: '',
+		}
 	},
 
 	computed: {
@@ -346,6 +362,7 @@ export default {
 			this.loading = true
 			this.failed = false
 			const store = {}
+			const collections = {}
 			let failed = false
 			for (const source of this.ownSources) {
 				const collection = ownCollection(
@@ -356,13 +373,68 @@ export default {
 				if (!collection) {
 					continue
 				}
-				const rows = await ownRows(this.mijn, collection)
+				const rows = source.documents
+					? await this.papers(collection, source.documents)
+					: await ownRows(this.mijn, collection)
 				failed = failed || rows === null
-				store[`${source.app}:${source.collection}`] = rows || []
+				store[sourceKey(source)] = rows || []
+				collections[sourceKey(source)] = collection
 			}
+			this.collections = collections
 			this.store = store
 			this.loading = false
 			this.failed = failed
+		},
+
+		/**
+		 * The papers of one group on the visitor's own rows of a collection
+		 * that lists documents per row, such as the SLA on each contract.
+		 *
+		 * @param {object} collection The collection.
+		 * @param {string} group The group the source names.
+		 * @return {Promise<Array<object>|null>} The papers, null when a read failed.
+		 * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+		 */
+		async papers(collection, group) {
+			const rows = await ownRows(this.mijn, collection)
+			const api = this.mijn?.api
+			if (rows === null || !api?.fetchCollectionDocuments) {
+				return null
+			}
+			const answers = []
+			for (const row of rows) {
+				const owner = rowId(row)
+				if (!owner) {
+					continue
+				}
+				const answer = await api.fetchCollectionDocuments(collection, owner)
+				if (answer === null) {
+					return null
+				}
+				answers.push({ owner, documents: answer.documents })
+			}
+			return papersOf(answers, group)
+		},
+
+		/**
+		 * Open a paper through the row it hangs on.
+		 *
+		 * @param {{key: string, paper: {owner: string, entry: object}}} row The row.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+		 */
+		async download(row) {
+			const source = Object.keys(this.collections).find((key) =>
+				row.key.startsWith(`${key}:`),
+			)
+			const collection = source ? this.collections[source] : null
+			if (collection && this.mijn?.api?.downloadCollectionDocument) {
+				await this.mijn.api.downloadCollectionDocument(
+					collection,
+					row.paper.owner,
+					row.paper.entry,
+				)
+			}
 		},
 
 		/**

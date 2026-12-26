@@ -78,6 +78,7 @@ export function authoredSources(sources, locale = '') {
 			folder: textInLanguage(entry, 'folder', 'folders', language),
 			prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
 			kind: kindIn(entry.kind),
+			documents: textIn(entry.documents),
 			...sourceFields(entry),
 			statuses: statusLabels(entry.statuses, language),
 			href: link ? link.href : '',
@@ -235,7 +236,7 @@ export function rowLimit(limit) {
  * @return {Array<object>} The source's entries, each with its time.
  */
 function sourceEntries(source, store, locale) {
-	const key = `${source.app}:${source.collection}`
+	const key = sourceKey(source)
 	const objects = Array.isArray(store?.[key]) ? store[key] : []
 	return objects
 		.map((row, index) => recordEntry(source, key, row, index, locale))
@@ -265,13 +266,59 @@ function recordEntry(source, key, row, index, locale) {
 	}
 	const dateValue = dateValueOf(source, row)
 	return {
-		key: `${key}:${rowId(row) || index}`,
+		key: `${key}:${row.paperOf ? `${row.paperOf}:` : ''}${rowId(row) || index}`,
 		title: titleOf(source, name),
 		...rowLines(source, row, locale),
 		time: timeOf(dateValue),
-		href: source.href,
-		route: source.route,
+		href: source.documents ? '' : source.href,
+		route: source.documents ? '' : source.route,
+		...(source.documents && row.paperOf
+			? {
+					paper: {
+						owner: row.paperOf,
+						entry: { id: row.id, title: row.title },
+					},
+				}
+			: {}),
 	}
+}
+
+/**
+ * Where a source's rows are kept: `<app>:<collection>`, or, for a source
+ * that lists the papers of its rows, `<app>:<collection>#<group>`, so the
+ * contracts and their SLA papers can both be sources of one table.
+ *
+ * @param {{app: string, collection: string, documents?: string}} source One source.
+ * @return {string} The key.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+export function sourceKey(source) {
+	const key = `${source.app}:${source.collection}`
+	return source.documents ? `${key}#${source.documents}` : key
+}
+
+/**
+ * The papers of one group from the documents each row of a collection
+ * lists, each marked with the row it hangs on so it can be opened again
+ * through that row. A paper of another group is left out.
+ *
+ * @param {Array<{owner: string, documents: Array<object>}>} answers The documents per row.
+ * @param {string} group The group the source names, e.g. `SLA`.
+ * @return {Array<object>} The papers.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+export function papersOf(answers, group) {
+	return (Array.isArray(answers) ? answers : []).flatMap((answer) =>
+		(Array.isArray(answer?.documents) ? answer.documents : [])
+			.filter(
+				(paper) =>
+					paper
+					&& typeof paper === 'object'
+					&& paper.group === group
+					&& textIn(paper.id) !== '',
+			)
+			.map((paper) => ({ ...paper, paperOf: answer.owner })),
+	)
 }
 
 /**
