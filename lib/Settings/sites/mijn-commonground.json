@@ -1566,6 +1566,26 @@
 				"labels": {
 					"en": "Your tickets"
 				},
+				"display": "list",
+				"rows": {
+					"titleTemplate": "{title}",
+					"subtitleTemplate": "{occurredAt:relative} · {reference} · door {reporterName}",
+					"statusField": "status",
+					"statusTones": {
+						"new": "neutral",
+						"open": "neutral",
+						"in_progress": "neutral",
+						"awaiting_customer": "warning",
+						"resolved": "success",
+						"closed": "neutral"
+					},
+					"numbered": true,
+					"translations": {
+						"en": {
+							"subtitleTemplate": "{occurredAt:relative} · {reference} · by {reporterName}"
+						}
+					}
+				},
 				"tabs": {
 					"field": "status",
 					"items": [
