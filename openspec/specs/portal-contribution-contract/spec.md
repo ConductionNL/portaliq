@@ -5471,6 +5471,21 @@ and the CSV export SHALL leave the column out.
 - **WHEN** the portal lays out the table
 - **THEN** the column reads as text and no button is drawn
 
+### Requirement: a behind-button form whose action the page head carries draws no button of its own
+
+When an action block keeps its form behind a button (`behindButton`) and a button of the page's
+head names the same call to action, the portal MUST NOT draw the block's own button: the head
+button opens the form, and cancelling the form closes it. A behind-button block whose action no
+head button names keeps its own button.
+
+#### Scenario: Nieuw ticket shows once on the Tickets page
+
+- **GIVEN** Mijn Conduction's Tickets page head carries "Nieuw ticket" (action `createRequest`)
+- **AND** the page's `createRequest` form is kept behind a button
+- **WHEN** a client opens Tickets
+- **THEN** "Nieuw ticket" shows beside the title only, not again under the tickets card
+- **AND** pressing it opens the form
+
 ## Non-Functional Requirements
 
 - **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
