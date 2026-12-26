@@ -413,6 +413,27 @@ export default {
 	margin-block: 0.75rem 0;
 }
 
+/* On a phone the name and use keep the row's width; the version and the
+   state move to a second line, under the name. */
+@media (max-width: 480px) {
+	.pq-apps--card .pq-apps__row {
+		flex-wrap: wrap;
+		row-gap: 0.25rem;
+	}
+
+	.pq-apps--card .pq-apps__words {
+		flex-basis: calc(
+			100% - var(--nldesign-website-own-apps-mark-size, 2.25rem) - 0.75rem
+		);
+	}
+
+	.pq-apps--card .pq-apps__installed {
+		margin-inline-start: calc(
+			var(--nldesign-website-own-apps-mark-size, 2.25rem) + 0.75rem
+		);
+	}
+}
+
 .pq-apps--grid {
 	display: grid;
 	grid-template-columns: repeat(

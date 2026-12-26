@@ -58,3 +58,8 @@ test('the card heading is read in the page language, the plain label stays the f
 	// Dutch has no entry in `labels`, so the widget falls back to `label`.
 	assert.equal(localText({ en: 'Your environment' }, 'nl'), '')
 })
+
+test('on a phone the card row wraps, the version and state under the name', () => {
+	assert.match(style, /@media \(max-width: 480px\) \{\n\t\.pq-apps--card \.pq-apps__row \{\n\t\tflex-wrap: wrap;/)
+	assert.match(style, /\.pq-apps--card \.pq-apps__installed \{\n\t\tmargin-inline-start: calc\(/)
+})
