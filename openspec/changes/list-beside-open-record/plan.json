@@ -1,0 +1,17 @@
+{
+  "change": "list-beside-open-record",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5372,
+  "feature_branch": "feature/5372/list-beside-open-record",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "OpenSpec change", "status": "done"},
+    {"id": 2, "title": "Shell keeps the option on a collection entry", "status": "done"},
+    {"id": 3, "title": "Site draws the list in the side column while a record is open", "status": "done"},
+    {"id": 4, "title": "Configure it on mijn-commonground's tickets page", "status": "done"},
+    {"id": 5, "title": "Tests for each scenario", "status": "done"},
+    {"id": 6, "title": "Render check on the sandbox stack", "status": "pending"}
+  ]
+}

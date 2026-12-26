@@ -1565,6 +1565,7 @@
 				"app": "pipelinq",
 				"page": "organisationRequests",
 				"order": 1,
+				"besideRecord": true,
 				"label": "Je tickets",
 				"labels": {
 					"en": "Your tickets"

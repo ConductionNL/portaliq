@@ -1419,6 +1419,7 @@ import {
 	rowsInTab,
 	rowsMatching,
 	rowsWhere,
+	staysBesideRecord,
 	tabCounts,
 	tabsLine,
 	valueLabelsWorded,
@@ -1976,7 +1977,11 @@ export default {
 					...freeWidgetParts(this.pageGrid),
 				])
 			}
-			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
+			return pageParts(
+				this.visibleBlocks,
+				this.asideNotes.length > 0,
+				this.recordId !== '',
+			)
 		},
 
 		/**
@@ -2443,7 +2448,10 @@ export default {
 					(item) => withList(item) || item.kind === 'richText',
 				)
 			}
-			const open = this.blocks.filter((item) => !withList(item))
+			// A list with `besideRecord` stays, beside the open record (board commonground/PtTickets).
+			const open = this.blocks.filter(
+				(item) => !withList(item) || staysBesideRecord(item),
+			)
 			return readUnderMandate(this.activeRecord)
 				? withoutRecordWrites(open)
 				: open

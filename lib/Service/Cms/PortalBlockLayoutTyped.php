@@ -284,7 +284,11 @@ final class PortalBlockLayoutTyped {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
 	private function collectionTable(array $entry): array {
+		// The list stays beside an opened record (board commonground/PtTickets).
+		$beside = (($entry['besideRecord'] ?? null) === true) ? ['besideRecord' => true] : [];
+
 		return array_merge(
+			$beside,
 			(new PortalBlockLayoutRows())->forEntry(entry: $entry),
 			(new PortalBlockLayoutTabs())->forEntry(entry: $entry),
 			(new PortalBlockLayoutSearch())->forEntry(entry: $entry),
