@@ -117,13 +117,18 @@ class InitializeSettings implements IRepairStep {
 	 * Import the configuration and report how it went. A throw is caught and
 	 * logged, so the surrounding repair pass keeps running.
 	 *
+	 * The import is forced: without it OpenRegister skips a register whose
+	 * version did not move, so a changed register can stay unapplied while the
+	 * step reports success. The step only runs on install and upgrade, so the
+	 * extra import costs little.
+	 *
 	 * @param IOutput $output The output interface for progress reporting.
 	 *
 	 * @return void
 	 */
 	private function importConfiguration(IOutput $output): void {
 		try {
-			$this->reportImport(output: $output, result: $this->settingsService->loadConfiguration(force: false));
+			$this->reportImport(output: $output, result: $this->settingsService->loadConfiguration(force: true));
 		} catch (\Throwable $e) {
 			$output->warning('Could not auto-configure Portaliq: ' . $e->getMessage());
 			$this->logger->error(
@@ -146,6 +151,10 @@ class InitializeSettings implements IRepairStep {
 			$version = ($result['version'] ?? 'unknown');
 			$output->info(
 				'Portaliq configuration imported successfully (version: ' . $version . ')'
+			);
+			$this->logger->info(
+				'Portaliq: configuration imported',
+				['version' => $version, 'message' => ($result['message'] ?? '')]
 			);
 			return;
 		}
