@@ -1345,9 +1345,14 @@
 					"titleTemplate": "{title}",
 					"subtitleTemplate": "{reference} · {handlerName} werkt eraan · {agreement.dueAt:soon} antwoord",
 					"subtitleTemplates": {
+						"team": "{reference} · vraag van {reporterName}",
 						"new": "{reference} · vraag van {reporterName}",
 						"awaiting_customer": "{reference} · wacht op jouw akkoord sinds {@self.updated:relative}"
 					},
+					"subtitleTemplateFields": [
+						"reporterKind",
+						"status"
+					],
 					"statusField": "status",
 					"statusTones": {
 						"new": "neutral",
@@ -1360,6 +1365,7 @@
 						"en": {
 							"subtitleTemplate": "{reference} · {handlerName} is on it · answer {agreement.dueAt:soon}",
 							"subtitleTemplates": {
+								"team": "{reference} · asked by {reporterName}",
 								"new": "{reference} · asked by {reporterName}",
 								"awaiting_customer": "{reference} · waiting for your approval since {@self.updated:relative}"
 							}

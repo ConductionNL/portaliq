@@ -475,6 +475,11 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: 'array', actual: self::$register['components']['schemas']['portal']['properties']['overview']['items']['properties']['figures']['items']['properties']['counts']['type']);
 		// 0.239.0 (portal 0.122.0): `inboxSplit.empty`, what an empty inbox shows (inbox-empty-state, board conduction/PtMessagesEmpty). Additive; past main's 0.238.0.
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['empty']['type']);
+		// 0.261.0 (portal 0.144.0): a list's `rows.subtitleTemplateFields`, the fields whose value picks a `subtitleTemplates` entry, first match wins (rows-subtitle-by-fields, board commonground/PtStart 'vraag van Team Communicatie'). Additive; past main's 0.260.0.
+		foreach (['overview', 'blockLayout'] as $holder) {
+			$rowsProps = self::$register['components']['schemas']['portal']['properties'][$holder]['items']['properties']['rows']['properties'];
+			$this->assertSame(expected: 'array', actual: $rowsProps['subtitleTemplateFields']['type']);
+		}
 		// 0.244.0 (portal 0.127.0): pageHeads rows `sizes`, the number of items in a list field of the first own row (page-head-list-sizes, board conduction/PtEnvironment 'met zeven apps'). Additive; above every version the open portaliq PRs claim (0.243.0 on #4991).
 		$this->assertSame(expected: ['field', 'as'], actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['sizes']['items']['required']);
 		// 0.243.0 (portal 0.126.0): pageHeads `filledEyebrow`, the eyebrow filled from own rows (page-head-eyebrow-from-rows, board conduction/PtEnvironment 'Omgeving · zuiddrecht.conduction.cloud'). Additive; above every version the open portaliq PRs claim (0.242.0 on #4985).

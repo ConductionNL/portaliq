@@ -123,4 +123,26 @@ final class PortalBlockLayoutRowsTest extends TestCase {
 		$this->assertSame(['statusField' => 'status'], $rows->project(['statusField' => 'status', 'numbered' => 'yes']));
 		$this->assertSame(['statusField' => 'status'], $rows->project(['statusField' => 'status', 'numbered' => false]));
 	}//end testNumberedIsKeptOnlyAsTrue()
+
+	/**
+	 * `subtitleTemplateFields` keeps field names in order, each once, at most
+	 * four; anything else is left out (board commonground/PtStart 'vraag van
+	 * Team Communicatie').
+	 *
+	 * @return void
+	 */
+	public function testSubtitleTemplateFieldsKeepFieldNamesInOrder(): void {
+		$rows = new PortalBlockLayoutRows();
+		$this->assertSame(
+			expected: ['subtitleTemplateFields' => ['reporterKind', 'status'], 'statusField' => 'status'],
+			actual: $rows->project(rows: ['statusField' => 'status', 'subtitleTemplateFields' => [' reporterKind ', 'status', 'reporterKind', '1bad', 7]])
+		);
+		$this->assertSame(
+			expected: ['a', 'b', 'c', 'd'],
+			actual: $rows->project(rows: ['subtitleTemplateFields' => ['a', 'b', 'c', 'd', 'e']])['subtitleTemplateFields']
+		);
+		$this->assertSame(expected: [], actual: $rows->project(rows: ['subtitleTemplateFields' => ['x' => 'status']]));
+		$this->assertSame(expected: [], actual: $rows->project(rows: ['subtitleTemplateFields' => 'status']));
+		$this->assertSame(expected: [], actual: $rows->project(rows: ['subtitleTemplateFields' => ['1bad', ' ', 7]]));
+	}//end testSubtitleTemplateFieldsKeepFieldNamesInOrder()
 }//end class

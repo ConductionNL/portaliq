@@ -89,6 +89,7 @@
     "check:table-font-size": "node --test tests/table-font-size.spec.mjs",
     "check:sentence-relative-day": "node --test tests/sentence-relative-day.spec.mjs",
     "check:sentence-soon-day": "node --test tests/sentence-soon-day.spec.mjs",
+    "check:rows-subtitle-by-fields": "node --test tests/rows-subtitle-by-fields.spec.mjs",
     "check:fact-from-second-source": "node --test tests/fact-from-second-source.spec.mjs",
     "check:figure-measured-against": "node --test tests/figure-measured-against.spec.mjs",
     "check:figure-share-as-value": "node --test tests/figure-share-as-value.spec.mjs",

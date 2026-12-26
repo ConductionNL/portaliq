@@ -5118,6 +5118,16 @@
                                                 "maxLength": 200
                                             }
                                         },
+                                        "subtitleTemplateFields": {
+                                            "title": "Subtitle template fields",
+                                            "description": "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status).",
+                                            "type": "array",
+                                            "maxItems": 4,
+                                            "items": {
+                                                "type": "string",
+                                                "maxLength": 80
+                                            }
+                                        },
                                         "amountField": {
                                             "title": "Amount field",
                                             "description": "Amount field for the rows of the portal.",
@@ -5529,6 +5539,16 @@
                                             "additionalProperties": {
                                                 "type": "string",
                                                 "maxLength": 200
+                                            }
+                                        },
+                                        "subtitleTemplateFields": {
+                                            "title": "Subtitle template fields",
+                                            "description": "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status).",
+                                            "type": "array",
+                                            "maxItems": 4,
+                                            "items": {
+                                                "type": "string",
+                                                "maxLength": 80
                                             }
                                         },
                                         "amountField": {
