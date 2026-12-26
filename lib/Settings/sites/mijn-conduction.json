@@ -247,6 +247,7 @@
 		"headerTools": {
 			"accountMenu": true,
 			"accountEntryFirst": true,
+			"accountRoute": "/account",
 			"languageMenu": true,
 			"organisationSwitch": true,
 			"notifications": "/mijn/inbox",
@@ -3541,10 +3542,6 @@
 								{
 									"label": "Organisatie",
 									"href": "#mc-team-organisation"
-								},
-								{
-									"label": "Je account",
-									"href": "/account"
 								}
 							]
 						}
@@ -3689,10 +3686,6 @@
 								{
 									"label": "Organisation",
 									"href": "#mc-team-en-organisation"
-								},
-								{
-									"label": "Your account",
-									"href": "/account"
 								}
 							]
 						}

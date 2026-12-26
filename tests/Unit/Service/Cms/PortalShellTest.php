@@ -376,6 +376,24 @@ class PortalShellTest extends TestCase {
 	}//end testTheOwnAreaFirstHoldsOnlyWithTheAccountMenu()
 
 	/**
+	 * The route of the account menu's first entry holds only with the menu and only as a route.
+	 *
+	 * @return void
+	 */
+	public function testTheAccountRouteHoldsOnlyWithTheAccountMenuAndAsARoute(): void {
+		$shell = new PortalShell();
+
+		$tools = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'accountRoute' => '/account']])['headerTools'];
+		$this->assertSame(expected: '/account', actual: $tools['accountRoute']);
+
+		$noMenu = $shell->project(portal: ['headerTools' => ['accountRoute' => '/account']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'accountRoute', array: $noMenu);
+
+		$notRoute = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'accountRoute' => 'account']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'accountRoute', array: $notRoute);
+	}//end testTheAccountRouteHoldsOnlyWithTheAccountMenuAndAsARoute()
+
+	/**
 	 * The languages as one globe button reach the site only as true (board conduction/PtChrome).
 	 *
 	 * @return void

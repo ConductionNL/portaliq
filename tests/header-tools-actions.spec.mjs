@@ -204,6 +204,18 @@ test('accountEntryFirst only holds with the account menu, and the menu draws the
 	assert.match(tools, /v-if="accountLink && !accountEntryFirst"/)
 })
 
+// Board conduction/PtChrome: Account in the user menu opens the account page.
+test('accountRoute only holds with the account menu as a route, and mijn-conduction points Account at /account', () => {
+	assert.equal(headerToolsOf({ accountMenu: true, accountRoute: '/account' }, {}).accountRoute, '/account')
+	assert.equal(headerToolsOf({ accountRoute: '/account' }, {}).accountRoute, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true, accountRoute: 'account' }, {}).accountRoute, undefined)
+	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	assert.equal(headerToolsOf(conduction.headerTools, {}).accountRoute, '/account')
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	assert.match(tools, /this\.\$emit\('navigate', this\.accountRoute \|\| this\.accountLink\.route\)/)
+	assert.match(tools, /this\.hrefFor\(this\.accountRoute\)/)
+})
+
 // Board conduction/PtChrome: the language choice is one globe button beside the bell.
 test('languageMenu only holds as true, and mijn-conduction asks for it', () => {
 	assert.equal(headerToolsOf({ languageMenu: true }, {}).languageMenu, true)

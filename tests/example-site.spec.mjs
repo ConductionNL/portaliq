@@ -374,6 +374,14 @@ function headerLinksOf(portal) {
 			href: item.route,
 			where: `account menu item "${item.route}"`,
 		}))
+	// The account menu's first entry, when the portal names its route
+	// (headerTools.accountRoute, board conduction/PtChrome: Account).
+	if (typeof portal.headerTools?.accountRoute === 'string') {
+		menuItems.push({
+			href: portal.headerTools.accountRoute,
+			where: 'account menu entry',
+		})
+	}
 	if (!portal.headerSearch) {
 		return menuItems
 	}
