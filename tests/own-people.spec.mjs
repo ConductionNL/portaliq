@@ -249,7 +249,9 @@ test('the overview names the contact with his hours and how to reach him (REQ-CS
 	assert.equal(people[0].actionLabel, 'Nieuw ticket')
 	assert.equal(people[0].href, '/tickets/nieuw')
 
-	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const commonground = JSON.parse(
+		read('lib/Settings/sites/mijn-commonground.json'),
+	)
 	const contact = commonground.portal.overview.find(
 		(entry) => entry.widget?.widgetKey === 'nlOwnPeople',
 	).widget.props
@@ -261,7 +263,11 @@ test('the overview names the contact with his hours and how to reach him (REQ-CS
 	)
 	assert.match(contact.note, /8 tot 18 uur/, 'and his hours')
 	assert.match(contact.note, /ticket/, 'and how to reach him')
-	assert.equal(contact.collection, 'clientOrganisation', 'from her own organisation only')
+	assert.equal(
+		contact.collection,
+		'clientOrganisation',
+		'from her own organisation only',
+	)
 
 	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
 	const team = conduction.portal.overview.find(
