@@ -56,13 +56,11 @@
 
 <script>
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
-import { textLanguage } from '../../../shared/readingLanguage.js'
-import { MIJN_LANGUAGES } from '../../components/mijn/languages.js'
 import { staysInSite } from '../../components/mijn/links.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import { cardLink } from '../nlOwnApps/apps.js'
 import ownRowsMixin from '../ownRowsMixin.js'
-import { balanceCard, inLanguage } from './balance.js'
+import { balanceCard, inLanguage, pageLanguage } from './balance.js'
 
 import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
@@ -100,7 +98,7 @@ export default {
 		 * @spec openspec/changes/overview-strip-card/specs/site-mijn-omgeving/spec.md#requirement-the-overview-may-show-a-balance-of-the-visitors-own-record
 		 */
 		language() {
-			return textLanguage(this.mijn?.locale || this.locale, MIJN_LANGUAGES)
+			return pageLanguage(this.mijn, this.locale)
 		},
 
 		/**
@@ -108,7 +106,7 @@ export default {
 		 * @spec openspec/changes/overview-strip-card/specs/site-mijn-omgeving/spec.md#requirement-the-overview-may-show-a-balance-of-the-visitors-own-record
 		 */
 		heading() {
-			return inLanguage(this.label, this.labels, this.language)
+			return inLanguage({ plain: this.label, all: this.labels }, this.language)
 		},
 
 		/**
@@ -116,17 +114,17 @@ export default {
 		 * @spec openspec/changes/overview-strip-card/specs/site-mijn-omgeving/spec.md#requirement-the-overview-may-show-a-balance-of-the-visitors-own-record
 		 */
 		card() {
-			return balanceCard(
-				this.rows,
-				{
-					valueField: this.valueField,
-					totalField: this.totalField,
-					untilField: this.untilField,
-					unit: inLanguage(this.unit, this.units, this.language),
-				},
-				this.tr,
-				this.mijn?.locale || this.locale,
-			)
+			return balanceCard(this.rows, {
+				valueField: this.valueField,
+				totalField: this.totalField,
+				untilField: this.untilField,
+				unit: inLanguage(
+					{ plain: this.unit, all: this.units },
+					this.language,
+				),
+				tr: this.tr,
+				locale: this.mijn?.locale || this.locale,
+			})
 		},
 
 		/**

@@ -10,8 +10,15 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
-const { balanceCard, balanceRow, figureText, inLanguage, untilText } =
-	await import('../src/site/widgets/nlOwnBalance/balance.js')
+const {
+	balanceCard,
+	balanceFigures,
+	balanceRow,
+	figureText,
+	inLanguage,
+	pageLanguage,
+	untilText,
+} = await import('../src/site/widgets/nlOwnBalance/balance.js')
 const { default: strings } = await import('../src/site/components/mijn/strings.js')
 
 /**
@@ -30,6 +37,31 @@ function trIn(lang) {
 	}
 }
 
+/**
+ * The card for rows under a placement, in a language.
+ *
+ * @param {Array<object>|null} rows The rows.
+ * @param {object} config The placement.
+ * @param {Function} tr The translator.
+ * @param {string} locale The page language.
+ * @return {object|null} The card.
+ */
+function cardOf(rows, config, tr, locale) {
+	return balanceCard(rows, { ...config, tr, locale })
+}
+
+/**
+ * A text in a language from its plain value and per-language map.
+ *
+ * @param {string} plain The fallback.
+ * @param {object|null} all The texts per language.
+ * @param {string} language The language.
+ * @return {string} The text.
+ */
+function langOf(plain, all, language) {
+	return inLanguage({ plain, all }, language)
+}
+
 const config = {
 	valueField: 'remainingHours',
 	totalField: 'purchasedHours',
@@ -43,7 +75,7 @@ const pool = {
 }
 
 test('the card reads as the board in Dutch', () => {
-	const card = balanceCard([pool], { ...config, unit: 'uur' }, trIn('nl'), 'nl')
+	const card = cardOf([pool], { ...config, unit: 'uur' }, trIn('nl'), 'nl')
 	assert.equal(card.figure, '14,5 / 40 uur')
 	assert.equal(card.used, '25,5 uur gebruikt')
 	assert.equal(card.until, 'geldig tot 1 sep 2027')
@@ -51,7 +83,7 @@ test('the card reads as the board in Dutch', () => {
 })
 
 test('the card reads English with the English unit', () => {
-	const card = balanceCard([pool], { ...config, unit: 'hours' }, trIn('en'), 'en')
+	const card = cardOf([pool], { ...config, unit: 'hours' }, trIn('en'), 'en')
 	assert.equal(card.figure, '14.5 / 40 hours')
 	assert.equal(card.used, '25.5 hours used')
 	// en-GB writes September as "Sep" or "Sept" depending on the ICU version.
@@ -60,21 +92,13 @@ test('the card reads English with the English unit', () => {
 })
 
 test('no balance draws no card', () => {
-	assert.equal(balanceCard([], config, trIn('nl'), 'nl'), null)
-	assert.equal(balanceCard(null, config, trIn('nl'), 'nl'), null)
+	assert.equal(cardOf([], config, trIn('nl'), 'nl'), null)
+	assert.equal(cardOf(null, config, trIn('nl'), 'nl'), null)
 	assert.equal(
-		balanceCard(
-			[{ purchasedHours: 0, remainingHours: 0 }],
-			config,
-			trIn('nl'),
-			'nl',
-		),
+		cardOf([{ purchasedHours: 0, remainingHours: 0 }], config, trIn('nl'), 'nl'),
 		null,
 	)
-	assert.equal(
-		balanceCard([{ purchasedHours: 'x' }], config, trIn('nl'), 'nl'),
-		null,
-	)
+	assert.equal(cardOf([{ purchasedHours: 'x' }], config, trIn('nl'), 'nl'), null)
 })
 
 test('the first row with a positive total is the one shown', () => {
@@ -83,12 +107,12 @@ test('the first row with a positive total is the one shown', () => {
 })
 
 test('a missing value counts as untouched, and the share stays between 0 and 1', () => {
-	const fresh = balanceCard([{ purchasedHours: 40 }], config, trIn('nl'), 'nl')
+	const fresh = cardOf([{ purchasedHours: 40 }], config, trIn('nl'), 'nl')
 	assert.equal(fresh.figure, '40 / 40')
 	assert.equal(fresh.used, '0 gebruikt')
 	assert.equal(fresh.share, 1)
 	assert.equal(fresh.until, '')
-	const over = balanceCard(
+	const over = cardOf(
 		[{ purchasedHours: 10, remainingHours: -3 }],
 		config,
 		trIn('nl'),
@@ -96,7 +120,7 @@ test('a missing value counts as untouched, and the share stays between 0 and 1',
 	)
 	assert.equal(over.share, 0)
 	assert.equal(over.figure, '0 / 10')
-	const above = balanceCard(
+	const above = cardOf(
 		[{ purchasedHours: 10, remainingHours: 12 }],
 		config,
 		trIn('nl'),
@@ -106,7 +130,7 @@ test('a missing value counts as untouched, and the share stays between 0 and 1',
 })
 
 test('a dotted path reads a nested field', () => {
-	const card = balanceCard(
+	const card = cardOf(
 		[
 			{
 				purchasedHours: 8,
@@ -127,10 +151,10 @@ test('figures carry at most one decimal', () => {
 })
 
 test('text in the page language falls back to the plain value', () => {
-	assert.equal(inLanguage('uur', { en: 'hours' }, 'en'), 'hours')
-	assert.equal(inLanguage('uur', { en: 'hours' }, 'en-GB'), 'hours')
-	assert.equal(inLanguage('uur', { en: ' ' }, 'en'), 'uur')
-	assert.equal(inLanguage('uur', null, 'de'), 'uur')
+	assert.equal(langOf('uur', { en: 'hours' }, 'en'), 'hours')
+	assert.equal(langOf('uur', { en: 'hours' }, 'en-GB'), 'hours')
+	assert.equal(langOf('uur', { en: ' ' }, 'en'), 'uur')
+	assert.equal(langOf('uur', null, 'de'), 'uur')
 })
 
 test('mijn-conduction places the strip card between Volgende stap and Berichten', () => {
@@ -149,4 +173,26 @@ test('mijn-conduction places the strip card between Volgende stap and Berichten'
 	assert.equal(props.collection, 'myStripCards')
 	assert.equal(props.units.en, 'hours')
 	assert.equal(props.untilField, 'bundles.0.validUntil')
+})
+
+test('the figures hold what is left between nothing and the total', () => {
+	const fields = { valueField: 'left', totalField: 'total' }
+	assert.deepEqual(balanceFigures({ left: 3, total: 8 }, fields), {
+		left: 3,
+		total: 8,
+	})
+	assert.deepEqual(balanceFigures({ total: 8 }, fields), { left: 8, total: 8 })
+	assert.deepEqual(balanceFigures({ left: -1, total: 8 }, fields), {
+		left: 0,
+		total: 8,
+	})
+	assert.deepEqual(balanceFigures({ left: 9, total: 8 }, fields), {
+		left: 8,
+		total: 8,
+	})
+})
+
+test("the widget reads in the shell's language, else the page's", () => {
+	assert.equal(pageLanguage({ locale: 'en' }, 'nl'), 'en')
+	assert.equal(pageLanguage(null, 'de'), 'de')
 })

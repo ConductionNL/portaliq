@@ -12,7 +12,9 @@
 //
 // @spec openspec/changes/overview-strip-card/specs/site-mijn-omgeving/spec.md#requirement-the-overview-may-show-a-balance-of-the-visitors-own-record
 
+import { textLanguage } from '../../../shared/readingLanguage.js'
 import { dateLocale, toDate } from '../../components/mijn/dates.js'
+import { MIJN_LANGUAGES } from '../../components/mijn/languages.js'
 
 /**
  * A row's value at a dotted path (`bundles.0.validUntil`).
@@ -22,14 +24,15 @@ import { dateLocale, toDate } from '../../components/mijn/dates.js'
  * @return {unknown} The value, or undefined.
  */
 function valueAt(row, path) {
-	let value = row
-	for (const part of String(path || '').split('.')) {
-		if (value === null || typeof value !== 'object' || part === '') {
-			return undefined
-		}
-		value = value[part]
-	}
-	return value
+	return String(path || '')
+		.split('.')
+		.reduce(
+			(value, part) =>
+				value !== null && typeof value === 'object'
+					? value[part]
+					: undefined,
+			row,
+		)
 }
 
 /**
@@ -39,25 +42,32 @@ function valueAt(row, path) {
  * @return {number|null} The number, or null when it is none.
  */
 function numberOf(value) {
-	if (value === null || value === undefined || value === '') {
-		return null
-	}
-	const number = Number(value)
+	const number = value === null || value === '' ? Number.NaN : Number(value)
 	return Number.isFinite(number) ? number : null
 }
 
 /**
- * The text in the page language from a plain value and its per-language map.
+ * The language the widget reads in: the shell's, else the page's.
  *
- * @param {string} plain The fallback.
- * @param {object|null} all The texts per language (`{en: 'hours'}`).
+ * @param {object|null} mijn The shell's signed-in data.
+ * @param {string} locale The page language.
+ * @return {string} The language.
+ */
+export function pageLanguage(mijn, locale) {
+	return textLanguage(mijn?.locale || locale, MIJN_LANGUAGES)
+}
+
+/**
+ * The text in a language from a plain value and its per-language map.
+ *
+ * @param {{plain: string, all: object|null}} texts The fallback and the texts per language (`{en: 'hours'}`).
  * @param {string} language The page language.
  * @return {string} The text.
  */
-export function inLanguage(plain, all, language) {
-	const map = all && typeof all === 'object' ? all : {}
+export function inLanguage(texts, language) {
+	const map = texts.all || {}
 	const own = map[language] ?? map[String(language || '').split('-')[0]]
-	return typeof own === 'string' && own.trim() !== '' ? own.trim() : plain || ''
+	return String(own ?? '').trim() || texts.plain || ''
 }
 
 /**
@@ -68,13 +78,8 @@ export function inLanguage(plain, all, language) {
  * @return {object|null} The row, or null without one.
  */
 export function balanceRow(rows, totalField) {
-	for (const row of Array.isArray(rows) ? rows : []) {
-		const total = numberOf(valueAt(row, totalField))
-		if (total !== null && total > 0) {
-			return row
-		}
-	}
-	return null
+	const list = Array.isArray(rows) ? rows : []
+	return list.find((row) => numberOf(valueAt(row, totalField)) > 0) || null
 }
 
 /**
@@ -102,42 +107,45 @@ export function untilText(value, locale) {
 	if (!date) {
 		return ''
 	}
-	const lang = dateLocale(locale)
-	const month = new Intl.DateTimeFormat(lang, { month: 'short' })
+	const month = new Intl.DateTimeFormat(dateLocale(locale), { month: 'short' })
 		.format(date)
 		.replace(/\.$/, '')
 	return `${date.getDate()} ${month} ${date.getFullYear()}`
 }
 
 /**
+ * What is left and the total of a row, the left part held between 0 and the total.
+ *
+ * @param {object} row The row.
+ * @param {{valueField: string, totalField: string}} fields The placement's fields.
+ * @return {{left: number, total: number}} The figures; a missing value counts as nothing used.
+ */
+export function balanceFigures(row, fields) {
+	const total = numberOf(valueAt(row, fields.totalField))
+	const left = numberOf(valueAt(row, fields.valueField)) ?? total
+	return { left: Math.min(Math.max(left, 0), total), total }
+}
+
+/**
  * The card's figures, or null when the visitor has no balance to show.
  *
  * @param {Array<object>} rows The visitor's own rows.
- * @param {object} config The placement: `valueField`, `totalField`, `untilField`, `unit`.
- * @param {(key: string, vars?: object) => string} tr The translator.
- * @param {string} locale The page language.
+ * @param {{valueField: string, totalField: string, untilField: string, unit: string, tr: (key: string, vars?: object) => string, locale: string}} view The placement, translator and page language.
  * @return {{figure: string, share: number, used: string, until: string}|null} The card.
  */
-export function balanceCard(rows, config, tr, locale) {
-	const row = balanceRow(rows, config.totalField)
+export function balanceCard(rows, view) {
+	const row = balanceRow(rows, view.totalField)
 	if (!row) {
 		return null
 	}
-	const total = numberOf(valueAt(row, config.totalField))
-	const left = Math.min(
-		Math.max(numberOf(valueAt(row, config.valueField)) ?? total, 0),
-		total,
-	)
-	const unit = config.unit ? ` ${config.unit}` : ''
-	const until = config.untilField
-		? untilText(valueAt(row, config.untilField), locale)
-		: ''
+	const { left, total } = balanceFigures(row, view)
+	const unit = view.unit ? ` ${view.unit}` : ''
+	const figure = (value) => `${figureText(value, view.locale)}${unit}`
+	const until = untilText(valueAt(row, view.untilField), view.locale)
 	return {
-		figure: `${figureText(left, locale)} / ${figureText(total, locale)}${unit}`,
+		figure: `${figureText(left, view.locale)} / ${figure(total)}`,
 		share: left / total,
-		used: tr('{amount} used', {
-			amount: `${figureText(total - left, locale)}${unit}`,
-		}),
-		until: until ? tr('valid until {date}', { date: until }) : '',
+		used: view.tr('{amount} used', { amount: figure(total - left) }),
+		until: until ? view.tr('valid until {date}', { date: until }) : '',
 	}
 }
