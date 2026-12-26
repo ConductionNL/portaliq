@@ -11,7 +11,10 @@
 // while the number is `from` or more and `below` the other bound; `{count}`
 // in the state is that number). A clause whose rows are unknown, could not
 // be read or match no rule says nothing; a sentence without a clause is left
-// out. Plain functions, so node tests them.
+// out. A clause with `silentWhenEmpty` also says nothing while its collection
+// holds no rows at all, before `where` and `inMonth` keep any: a count of
+// failed checks is 0 both when every check passed and when there is no check.
+// Plain functions, so node tests them.
 //
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
 import { figureAmountOf, sourceOf, stateRuleFor, stateRulesIn } from './figures.js'
@@ -59,7 +62,9 @@ function clauseIn(clause, locale) {
 		return null
 	}
 	const inMonth = typeof clause.inMonth === 'string' ? clause.inMonth : ''
-	return { source, inMonth, when }
+	return clause.silentWhenEmpty === true
+		? { source, inMonth, when, silentWhenEmpty: true }
+		: { source, inMonth, when }
 }
 
 /**
@@ -144,9 +149,9 @@ function inMonthOf(value, now) {
  * @return {string} The clause.
  */
 function clauseText(clause, { rowsBySource, now }) {
-	const { source, inMonth, when } = clause
+	const { source, inMonth, when, silentWhenEmpty } = clause
 	const rows = (rowsBySource || {})[`${source.app}:${source.collection}`]
-	if (!Array.isArray(rows)) {
+	if (!Array.isArray(rows) || (silentWhenEmpty === true && rows.length === 0)) {
 		return ''
 	}
 	const dated = rows.filter(
