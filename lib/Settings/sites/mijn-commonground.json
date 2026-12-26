@@ -1004,23 +1004,28 @@
 				"headingState": {
 					"source": {
 						"app": "stackiq",
-						"collection": "clientEnvironmentAvailability",
-						"field": "uptimePercent",
-						"aggregate": "mean"
+						"collection": "clientEnvironmentChecks",
+						"where": {
+							"field": "state",
+							"in": [
+								"failed",
+								"warning"
+							]
+						}
 					},
 					"when": [
 						{
-							"from": 99.5,
+							"below": 1,
 							"state": "alles werkt",
 							"states": {
 								"en": "everything works"
 							}
 						},
 						{
-							"below": 99.5,
-							"state": "er is een storing",
+							"from": 1,
+							"state": "niet alles werkt",
 							"states": {
-								"en": "there is an outage"
+								"en": "not everything works"
 							}
 						}
 					]
@@ -1550,8 +1555,12 @@
 							"placeholders": {
 								"en": "Write your reply."
 							},
-							"help": "Je antwoord gaat naar je behandelaar. Iedereen met de rol Beheerder leest mee.",
+							"help": "Je antwoord gaat naar {handlerName}. Iedereen met de rol Beheerder leest mee.",
 							"helps": {
+								"en": "Your reply goes to {handlerName}. Everyone with the Administrator role reads along."
+							},
+							"fallbackHelp": "Je antwoord gaat naar je behandelaar. Iedereen met de rol Beheerder leest mee.",
+							"fallbackHelps": {
 								"en": "Your reply goes to your handler. Everyone with the Administrator role reads along."
 							}
 						}
@@ -2168,8 +2177,46 @@
 				"collection": "clientRequests",
 				"app": "pipelinq",
 				"hint": false,
-				"meta": "{reference}",
-				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
+				"eyebrow": "Tickets",
+				"meta": "{reference} · aangemaakt {occurredAt} door {reporterName} · behandelaar {handlerName}",
+				"badgeFields": [
+					"status",
+					"category"
+				],
+				"badgeLabels": {
+					"status": {
+						"new": {
+							"nl": "Nieuw",
+							"en": "New"
+						},
+						"open": {
+							"nl": "Open",
+							"en": "Open"
+						},
+						"in_progress": {
+							"nl": "In behandeling",
+							"en": "In progress"
+						},
+						"awaiting_customer": {
+							"nl": "Wacht op jou",
+							"en": "Waiting for you"
+						},
+						"resolved": {
+							"nl": "Opgelost",
+							"en": "Resolved"
+						},
+						"closed": {
+							"nl": "Gesloten",
+							"en": "Closed"
+						}
+					},
+					"category": {
+						"omgeving": {
+							"nl": "Omgeving",
+							"en": "Environment"
+						}
+					}
+				},
 				"buttons": [
 					{
 						"action": "resolveRequest",
@@ -2193,7 +2240,8 @@
 				],
 				"translations": {
 					"en": {
-						"intro": "Reported on {occurredAt}. Handled by {handlerName}."
+						"eyebrow": "Tickets",
+						"meta": "{reference} · created {occurredAt} by {reporterName} · handler {handlerName}"
 					}
 				}
 			},
