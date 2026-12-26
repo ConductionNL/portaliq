@@ -48,7 +48,7 @@ final class HeadLink {
 	 *
 	 * @return array<string, array<string, string>> `['headLink' => {label, page, app?}]`, or empty.
 	 *
-	 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
 	 */
 	public function keys(array $block): array {
 		$link = ($block['headLink'] ?? null);
