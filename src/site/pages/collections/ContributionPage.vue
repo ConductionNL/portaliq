@@ -4040,7 +4040,7 @@ export default {
 		 *
 		 * @param {object} item The page block.
 		 * @return {{label: string, route: string, href: string}|null}
-		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
 		 */
 		tableHeadLinkOf(item) {
 			const head = headLinkEntry(
@@ -4061,7 +4061,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {{route: string}} link The head link.
 		 * @return {void}
-		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
 		 */
 		followTableHeadLink(event, link) {
 			if (
