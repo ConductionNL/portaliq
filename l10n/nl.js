@@ -9027,7 +9027,11 @@ OC.L10N.register(
         "Staff organisation per language": "Organisatie van medewerkers per taal",
         "`staffOrganisation` per language, keyed by language code.": "`staffOrganisation` per taal, met de taalcode als sleutel.",
         "Archived for the tab names of the portal.": "Gearchiveerd voor de tabnamen van het portaal.",
-        "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).": "Welke vaste tabs de lijst toont, in deze volgorde. Leeg toont alles, ongelezen en bestanden. archived toont de berichten die de inwoner archiveerde, die elk ander tabblad weglaat (bord conduction/PtMessages Gearchiveerd)."
+        "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).": "Welke vaste tabs de lijst toont, in deze volgorde. Leeg toont alles, ongelezen en bestanden. archived toont de berichten die de inwoner archiveerde, die elk ander tabblad weglaat (bord conduction/PtMessages Gearchiveerd).",
+        "Link to the row": "Link naar de rij",
+        "Links to the row per language": "Links naar de rij per taal",
+        "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\".": "Bij een collectieblok dat als `nextStep` getekend wordt: de link onder de kaart die de rij opent, zoals \"Bekijk het plan\".",
+        "The link under a next-step card per page language, keyed by language code.": "De link onder een kaart met de volgende stap per paginataal, met de taalcode als sleutel."
     },
     "nplurals=2; plural=(n != 1);"
 )

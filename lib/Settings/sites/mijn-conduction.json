@@ -1630,7 +1630,9 @@
 						"collection": "clientOrganisation",
 						"field": "portalTeam",
 						"note": "Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.",
-						"empty": "Je team staat hier zodra we het voor je hebben samengesteld."
+						"empty": "Je team staat hier zodra we het voor je hebben samengesteld.",
+						"mark": "hex",
+						"titleSize": "card"
 					}
 				}
 			}

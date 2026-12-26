@@ -140,6 +140,30 @@ test('the heading, the line and the empty sentence go through the page translato
 	}
 })
 
+test('a portal may draw the initials in its hexagon, the lead in the dark tone, and size the heading as a card', () => {
+	const vue = read('src/site/widgets/nlOwnPeople/NlOwnPeople.vue')
+	assert.match(vue, /'pq-people__initials--hex': mark === 'hex'/)
+	assert.match(vue, /'pq-people__initials--lead':\s+mark === 'hex' && index === 0/)
+	assert.match(vue, /default: 'round'/)
+	assert.match(vue, /'pq-people__title--card': titleSize === 'card'/)
+	assert.match(
+		vue,
+		/\.pq-people__initials--hex \{[^}]*clip-path: var\(--nldesign-website-house-mark-clip-path, none\)/,
+	)
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const props = site.portal.overview.find(
+		(entry) => entry.widget?.widgetKey === 'nlOwnPeople',
+	).widget.props
+	assert.equal(props.mark, 'hex')
+	assert.equal(props.titleSize, 'card')
+	const commonground = read('lib/Settings/sites/mijn-commonground.json')
+	assert.doesNotMatch(
+		commonground,
+		/"mark": "hex"/,
+		'the hexagon is Conduction only',
+	)
+})
+
 // @spec openspec/changes/own-people-line/specs/site-mijn-omgeving/spec.md#requirement-the-people-block-may-draw-its-first-person-as-one-line
 test('the line display draws the first person in the authored sentence', () => {
 	const people = peopleOf({

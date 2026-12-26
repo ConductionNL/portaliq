@@ -4905,7 +4905,11 @@
         "Staff organisation per language": "Staff organisation per language",
         "`staffOrganisation` per language, keyed by language code.": "`staffOrganisation` per language, keyed by language code.",
         "Archived for the tab names of the portal.": "Archived for the tab names of the portal.",
-        "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).": "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd)."
+        "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).": "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).",
+        "Link to the row": "Link to the row",
+        "Links to the row per language": "Links to the row per language",
+        "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\".": "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\".",
+        "The link under a next-step card per page language, keyed by language code.": "The link under a next-step card per page language, keyed by language code."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
