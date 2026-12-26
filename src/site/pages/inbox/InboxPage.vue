@@ -505,6 +505,7 @@
 							:class="{
 								'pq-inbox-split__said--avatar':
 									avatarOf(post) !== '',
+								'pq-inbox-split__said--own': isOwnPost(post),
 							}"
 							data-testid="inbox-split-post">
 							<span
@@ -1762,6 +1763,18 @@ export default {
 		 */
 		postHead(message) {
 			return postHeadOf(message)
+		},
+
+		/**
+		 * Whether a post in the open thread is the client's own: its app says
+		 * the message came in from the client (`direction` inbound).
+		 *
+		 * @param {object} message A post.
+		 * @return {boolean} True for the client's own post.
+		 * @spec openspec/changes/inbox-own-posts/tasks.md#t2
+		 */
+		isOwnPost(message) {
+			return message?.direction === 'inbound'
 		},
 
 		/**

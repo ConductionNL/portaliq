@@ -7304,6 +7304,18 @@ button.pq-password-signin__lost {
 	list-style: none;
 }
 
+/* The client's own post (direction inbound, board conduction/PtMessages): a
+   pale badge and a pale bubble; the organisation's posts keep the primary
+   colour. */
+.pq-inbox-split__said--own .pq-inbox-split__avatar {
+	background-color: var(--nldesign-color-primary-light, Canvas);
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
+.pq-inbox-split__said--own .pq-inbox-split__body--bubble {
+	background-color: var(--nldesign-color-primary-light, Canvas);
+}
+
 /* A post's head: the name in bold with the role after it, the moment on the right. */
 .pq-inbox-split__post-head {
 	display: flex;
