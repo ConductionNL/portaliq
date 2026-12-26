@@ -72,7 +72,7 @@ class PortalOverviewStatusLine {
 	 *
 	 * @return array<string, mixed> `['statusLine' => [...], 'headingState' => [...]]`, either or neither.
 	 *
-	 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+	 * @spec openspec/changes/archive/2026-12-26-greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
 	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
 	 */
 	public function project(array $block): array {

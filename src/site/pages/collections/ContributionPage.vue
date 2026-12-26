@@ -1693,7 +1693,7 @@ export default {
 		 * the head (board conduction/PtTickets).
 		 *
 		 * @return {Array<string>} The actions.
-		 * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+		 * @spec openspec/changes/archive/2026-12-26-list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
 		 */
 		pageHeadActions() {
 			const own = this.listHeadButtons

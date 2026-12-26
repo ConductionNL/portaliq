@@ -439,3 +439,138 @@ A greeting block MAY declare `statusLine`: at most three sentences, each a list 
 - WHEN the overview opens
 - THEN the line reads "2 tickets wachten op je antwoord."
 - @e2e exclude covered by `node --test tests/mijn-figure-states.spec.mjs`
+
+### Requirement: An empty figure keeps its label visible
+
+In a figures block with `stateFirst: true`, a figure SHALL hide its label visually only when it shows a state chip. A figure without a state chip, such as a figure that shows its empty value, SHALL show its label visibly before its value, so the card says which figure it is.
+
+#### Scenario: An empty figure shows its label in a stateFirst block
+@e2e exclude covered by tests/figure-state-first.spec.mjs 'an empty figure is not marked stated, so its label stays visible' (node)
+- GIVEN mijn-commonground's figures block sets `stateFirst`
+- AND the Gebruikers figure's source cannot be read
+- WHEN the overview shows it
+- THEN the card shows the label "Gebruikers" above "Nog niet bekend"
+
+#### Scenario: A figure with a state still opens with its chip
+@e2e exclude covered by tests/figure-state-first.spec.mjs 'a figure with a state chip is marked stated, so only its label hides' (node)
+- GIVEN mijn-commonground's figures block sets `stateFirst`
+- AND the Gebruikers figure reads 412 users
+- WHEN the overview shows it
+- THEN the card opens with the chip "412 actief"
+- AND the label "Gebruikers" is hidden visually but read by a screen reader
+
+### Requirement: A figure may show its share of what it is measured against
+
+A key figure with an `against` source MAY set `shareAsValue: true`. The figure SHALL then show its number as a whole percentage of the other value, written in the page language, in place of its own value. While the other value is unknown or zero, the figure SHALL keep its own value. Without an `against` source the option SHALL be ignored.
+
+#### Scenario: Storage reads as a share of the contracted storage
+
+- GIVEN the Opslag figure reads 1.84 TB in use, is measured against 2 TB contracted and sets `shareAsValue`
+- WHEN the overview shows it
+- THEN its value reads "92%"
+- AND its note reads "van 2 TB opslag in gebruik"
+- AND its chip reads "Bijna vol"
+
+#### Scenario: The other value is not known yet
+
+- GIVEN the same figure while the contracted storage cannot be read
+- WHEN the overview shows it
+- THEN its value reads "1,84 TB" and its plain note stands
+
+#### Scenario: The option needs an against source
+
+- GIVEN a figure that sets `shareAsValue` without an `against` source
+- WHEN the portal's overview is stored
+- THEN the option is left out
+
+### Requirement: A figures block may open each figure with its state
+
+A figures overview block MAY set `stateFirst: true`. Each figure SHALL then show its state chip first, on its own line, followed by its value and its note. The figure's label SHALL stay in the markup before its value, so assistive technology reads it, and SHALL be hidden visually only. Without the option the block SHALL draw as before. Any value other than `true`, or the option on another block type, SHALL be left out when the overview is stored.
+
+#### Scenario: The users figure reads as on the board
+
+- GIVEN mijn-commonground's figures block sets `stateFirst` and the Gebruikers figure reads 412 users
+- WHEN the overview shows it
+- THEN the card opens with the chip "412 actief", then "412", then its note
+- AND the label "Gebruikers" is not visible but is read first by a screen reader
+
+#### Scenario: A block without the option keeps the label beside the chip
+
+- GIVEN a figures block without `stateFirst`
+- WHEN the overview shows it
+- THEN each figure shows its label with the chip beside it, as before
+
+#### Scenario: The option is kept only as true on a figures block
+
+- GIVEN a figures block that sets `stateFirst` to "yes", and a greeting block that sets it to true
+- WHEN the portal's overview is stored
+- THEN neither block keeps the option
+
+### Requirement: A figure's state may follow its value
+
+A key figure MAY declare `stateRules`, an ordered list of at most four rules,
+each with a `state` (per language in `states`), an optional inclusive lower
+bound `from`, an optional exclusive upper bound `below` and an optional `tone`
+of `ok`, `info`, `warn` or `bad`. While the figure has a real value the portal
+SHALL show as its state the first rule whose bounds hold the figure's number,
+with `{value}` replaced by the shown value and the chip coloured by the rule's
+tone. Without a matching rule the portal SHALL show the figure's fixed `state`.
+An empty figure SHALL show no state. A rule without a state SHALL be ignored.
+
+#### Scenario: Storage nearly full
+
+- **GIVEN** a figure with rules `from 90: Bijna vol (warn)` and `below 90: Ruim genoeg (ok)`
+- **WHEN** its value is 92%
+- **THEN** its chip reads "Bijna vol" in the warning tone
+
+#### Scenario: The count in the state
+
+- **GIVEN** a users figure with the rule `from 1: {value} actief (ok)`
+- **WHEN** it counts 412 users
+- **THEN** its chip reads "412 actief"
+
+#### Scenario: No value, no state
+
+- **GIVEN** the same storage figure
+- **WHEN** its source holds no number
+- **THEN** it shows its calm empty value and no chip
+
+### Requirement: A greeting may say a state after the name
+
+A greeting overview block MAY declare `headingState`: one clause in the shape of a status-line clause, with a `source`, an optional `inMonth` date field and `when` rules in the shape of a figure's `stateRules`. The greeting SHALL say the state of the first rule that holds for the clause's number after the greeting, behind a comma. While the rows are unknown, cannot be read or match no rule, the greeting SHALL stand alone. A `headingState` without a readable source or without a rule SHALL be left out when the overview is stored.
+
+#### Scenario: The greeting says that everything works
+
+- GIVEN mijn-commonground's greeting declares a heading state from the mean availability of the client's environments, "alles werkt" from 99.5
+- AND the client's environments are available 99.9% of the time
+- WHEN Sanne opens the overview in the morning
+- THEN the heading reads "Goedemorgen Sanne, alles werkt"
+
+#### Scenario: A state that cannot be read says nothing
+
+- GIVEN a greeting with a heading state whose collection could not be read
+- WHEN the overview shows it
+- THEN the heading reads "Goedemorgen Sanne"
+
+#### Scenario: A heading state without a rule is left out
+
+- GIVEN a greeting block whose `headingState` has a source but no `when` rules
+- WHEN the portal's overview is stored
+- THEN the block keeps no `headingState`
+
+### Requirement: A greeting line may say facts from the client's rows
+
+A portal MAY declare `greetingLineFacts`: per placeholder name a `source` in the shape of a key figure's, the `field` of the first row to say and an optional `format` (`time`). The greeting line SHALL fill each such placeholder with that field of the first row that has a value. A part of the line between " · " that names a row fact without a value SHALL be left out. A declaration without a source, without a field or with a name that is no placeholder name SHALL be left out.
+
+#### Scenario: The line names the host, the package and the last check
+
+- GIVEN mijn-commonground's line "DAWO van {organisationName} · {host} · pakket {package} · laatste controle {lastCheck} uur" with row facts for host, package and lastCheck
+- AND Sanne's environment runs on noorderwaard.commonground.nu, her package is Gemeente and the last check was at 09.12
+- WHEN the overview shows the greeting
+- THEN the line reads "DAWO van Gemeente Noorderwaard · noorderwaard.commonground.nu · pakket Gemeente · laatste controle 09.12 uur"
+
+#### Scenario: A fact without a value leaves only its part out
+
+- GIVEN the same line, and the checks could not be read
+- WHEN the overview shows the greeting
+- THEN the line reads "DAWO van Gemeente Noorderwaard · noorderwaard.commonground.nu · pakket Gemeente"

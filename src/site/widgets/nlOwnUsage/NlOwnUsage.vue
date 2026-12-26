@@ -148,7 +148,7 @@ export default {
 		/**
 		 * @return {Array<object>} The storage and users lines.
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-storage-and-licences-in-use-against-the-contract-req-ces-006
-		 * @spec openspec/changes/usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
+		 * @spec openspec/changes/archive/2026-12-26-usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
 		 */
 		lines() {
 			const environment = usageEnvironment(this.rows, this.routeParam)

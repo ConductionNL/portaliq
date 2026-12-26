@@ -71,7 +71,7 @@ function clauseIn(clause, locale) {
  * @param {unknown} clause The block's `headingState`.
  * @param {string} locale The page language.
  * @return {object|null} The clause.
- * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+ * @spec openspec/changes/archive/2026-12-26-greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
  */
 export function headingStateIn(clause, locale) {
 	return clauseIn(clause, locale)
@@ -84,7 +84,7 @@ export function headingStateIn(clause, locale) {
  * @param {object|null} clause The clause from {@link headingStateIn}.
  * @param {{rowsBySource: object, now?: Date}} context Rows per `app:collection` and now.
  * @return {string} The state.
- * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+ * @spec openspec/changes/archive/2026-12-26-greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
  */
 export function headingStateOf(clause, { rowsBySource, now = new Date() }) {
 	return clause ? clauseText(clause, { rowsBySource, now }) : ''

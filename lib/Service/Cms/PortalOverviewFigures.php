@@ -386,7 +386,7 @@ class PortalOverviewFigures {
 	 * @return array<string, mixed>|null The block.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
-	 * @spec openspec/changes/figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
+	 * @spec openspec/changes/archive/2026-12-26-figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
 	 */
 	public function onBlock(array $one, array $block): ?array {
 		$one['figures'] = $this->project(figures: ($block['figures'] ?? null));

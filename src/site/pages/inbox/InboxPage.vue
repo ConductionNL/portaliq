@@ -1066,7 +1066,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} This page's origin, to tell links into the site from others.
-		 * @spec openspec/changes/inbox-split-search/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-26-inbox-split-search/tasks.md#t2
 		 */
 		origin() {
 			return pageOrigin()
@@ -1618,7 +1618,7 @@ export default {
 		 *
 		 * @param {object} message The message.
 		 * @return {string} The sender's initials, or ''.
-		 * @spec openspec/changes/inbox-split-avatars/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-26-inbox-split-avatars/tasks.md#t2
 		 */
 		avatarOf(message) {
 			return ['round', 'hex'].includes(this.splitConfig?.itemAvatar)
@@ -1632,7 +1632,7 @@ export default {
 		 *
 		 * @param {object} message The message.
 		 * @return {{sender: string, moment: string}|null} The head, or null.
-		 * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-26-inbox-split-item-head/tasks.md#t2
 		 */
 		headOf(message) {
 			return this.splitConfig?.itemHead === 'sender'

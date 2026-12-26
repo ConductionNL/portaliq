@@ -84,7 +84,7 @@ class PortalOverviewStatusLineTest extends TestCase {
 		$this->assertCount(expectedCount: PortalOverviewStatusLine::MAX_CLAUSES, haystack: $line['statusLine'][0]);
 	}//end testSentencesAndClausesStopAtTheMost()
 	/**
-	 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+	 * @spec openspec/changes/archive/2026-12-26-greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
 	 */
 	public function testTheGreetingKeepsAWellFormedHeadingState(): void {
 		$source = ['app' => 'stackiq', 'collection' => 'clientEnvironmentAvailability', 'field' => 'uptimePercent', 'aggregate' => 'mean'];
@@ -99,7 +99,7 @@ class PortalOverviewStatusLineTest extends TestCase {
 	}//end testTheGreetingKeepsAWellFormedHeadingState()
 
 	/**
-	 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+	 * @spec openspec/changes/archive/2026-12-26-greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
 	 */
 	public function testAHeadingStateWithoutARuleIsLeftOut(): void {
 		$out = (new PortalOverviewStatusLine())->project(
