@@ -10,11 +10,19 @@
 	without a source, or whose source cannot be read, shows the portal's calm
 	empty value, never an error and never a zero it cannot vouch for. Display
 	`overEdge` draws the row over the lower edge of the greeting band above.
+	A block with `stateFirst` opens each figure with its state chip, then its
+	value and note, and keeps the label for screen readers only (board
+	commonground/PtStart); the reading order stays label, value, state, note.
+	A figure without a chip (an empty value) keeps its label visible, since
+	nothing else on the card would say what it is.
 -->
 <template>
 	<section
 		class="pq-figures"
-		:class="{ 'pq-figures--over-edge': block.display === 'overEdge' }"
+		:class="{
+			'pq-figures--over-edge': block.display === 'overEdge',
+			'pq-figures--state-first': block.stateFirst === true,
+		}"
 		:aria-label="label || null"
 		data-testid="mijn-figures">
 		<dl class="pq-figures__row">
@@ -22,7 +30,10 @@
 				v-for="figure in shown"
 				:key="figure.key"
 				class="pq-figures__figure"
-				:class="{ 'pq-figures__figure--empty': !figure.known }"
+				:class="{
+					'pq-figures__figure--empty': !figure.known,
+					'pq-figures__figure--stated': Boolean(figure.state),
+				}"
 				:data-figure="figure.key"
 				data-testid="mijn-figure">
 				<dt class="pq-figures__label">
@@ -63,12 +74,14 @@ import {
 
 /**
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+ * @spec openspec/changes/figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
+ * @spec openspec/changes/figure-empty-label/specs/site-mijn-omgeving/spec.md#requirement-an-empty-figure-keeps-its-label-visible
  */
 export default {
 	name: 'FiguresBlock',
 
 	props: {
-		/** The block: `figures`, `display`, `label`, `labels`. */
+		/** The block: `figures`, `display`, `stateFirst`, `label`, `labels`. */
 		block: { type: Object, required: true },
 		/** The contributions, to find each source's collection. */
 		contributions: { type: Array, default: () => [] },
@@ -351,6 +364,22 @@ export default {
 		var(--nldesign-color-text-muted, var(--utrecht-color-grey-40, #4b5563))
 	);
 	font-size: var(--utrecht-typography-scale-sm, 0.875rem);
+}
+
+/* stateFirst (board commonground/PtStart): the chip opens the card on its
+   own line, the label stays in the reading order for screen readers only.
+   A figure without a chip keeps its label visible (figure-empty-label). */
+.pq-figures--state-first .pq-figures__state {
+	order: -1;
+}
+
+.pq-figures--state-first .pq-figures__figure--stated .pq-figures__label {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 @media (max-width: 40em) {

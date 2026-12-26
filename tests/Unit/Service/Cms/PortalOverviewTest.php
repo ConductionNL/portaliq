@@ -171,6 +171,35 @@ class PortalOverviewTest extends TestCase {
 	}//end testGreetingKeepsAKnownDisplay()
 
 	/**
+	 * A figures block keeps `stateFirst` only as true; a non-boolean value, or the flag on another block, is dropped.
+	 *
+	 * @spec openspec/changes/figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
+	 *
+	 * @return void
+	 */
+	public function testAFiguresBlockKeepsStateFirstOnlyAsTrue(): void {
+		$figure = [['key' => 'users', 'label' => 'Gebruikers']];
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'figures', 'stateFirst' => true, 'figures' => $figure],
+				['type' => 'figures', 'stateFirst' => 'yes', 'figures' => $figure],
+				['type' => 'figures', 'stateFirst' => false, 'figures' => $figure],
+				['type' => 'greeting', 'stateFirst' => true],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'figures', 'figures' => $figure, 'stateFirst' => true],
+				['type' => 'figures', 'figures' => $figure],
+				['type' => 'figures', 'figures' => $figure],
+				['type' => 'greeting'],
+			],
+			actual: $blocks
+		);
+	}//end testAFiguresBlockKeepsStateFirstOnlyAsTrue()
+
+	/**
 	 * A greeting band keeps a known pattern (the hexagon raster of board conduction/PtHome); an unknown one, or a pattern on another block, is dropped.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
@@ -507,6 +536,48 @@ class PortalOverviewTest extends TestCase {
 			actual: $blocks
 		);
 	}//end testACollectionBlockPicksItsColumns()
+
+	/**
+	 * A collection table on the overview may head a column itself, in each
+	 * language; a column without a plain field name is dropped (board conduction/PtHome "Ticket").
+	 *
+	 * @spec openspec/changes/overview-column-heading/specs/site-mijn-omgeving/spec.md#requirement-a-collection-table-on-the-overview-may-head-a-column-itself
+	 *
+	 * @return void
+	 */
+	public function testACollectionBlockHeadsAColumnItself(): void {
+		$tickets = ['app' => 'pipelinq', 'collection' => 'clientRequests'];
+		$blocks  = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'    => 'collection',
+					...$tickets,
+					'columns' => [
+						['field' => 'title', 'label' => 'Ticket', 'labels' => ['en' => 'Ticket']],
+						'status',
+						['field' => 'bad name', 'label' => 'x'],
+						['label' => 'no field'],
+						'handlerName',
+					],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'    => 'collection',
+					...$tickets,
+					'columns' => [
+						['field' => 'title', 'label' => 'Ticket', 'labels' => ['en' => 'Ticket']],
+						'status',
+						'handlerName',
+					],
+				],
+			],
+			actual: $blocks
+		);
+	}//end testACollectionBlockHeadsAColumnItself()
 
 	public function testAtMostMaxBlocksAndFiguresReachTheSite(): void {
 		$figures = array_fill(0, 10, ['label' => 'x']);

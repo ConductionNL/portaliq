@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Holds a collection table's columns to a fixed shape.
  *
- * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
  */
 class PortalBlockLayoutColumns {
 
@@ -65,7 +65,7 @@ class PortalBlockLayoutColumns {
 	 *
 	 * @return array<string, array<int, string|array<string, mixed>>> `['columns' => ...]`, or empty.
 	 *
-	 * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
 	 */
 	public function forEntry(array $entry): array {
 		$stored = ($entry['columns'] ?? null);
@@ -129,7 +129,7 @@ class PortalBlockLayoutColumns {
 	 *
 	 * @return array<string, mixed> The column.
 	 *
-	 * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
 	 */
 	private function openWord(array $column, array $item): array {
 		if (($column['render'] ?? null) !== 'open') {
