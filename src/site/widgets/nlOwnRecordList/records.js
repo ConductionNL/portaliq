@@ -165,6 +165,7 @@ function statusLabels(statuses, language) {
  *
  * @param {unknown} statuses The authored `statuses`, value to label.
  * @return {Object<string, string>} The tone per status value.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-documents-status-may-show-in-its-tone-req-cdo-010
  */
 function statusTones(statuses) {
 	const tones = {}

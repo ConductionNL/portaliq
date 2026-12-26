@@ -436,7 +436,7 @@ test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
 	}
 })
 
-test('a status may name its tone, drawn as a coloured mark beside the word; an unknown tone stays plain words', () => {
+test('a status may name its tone, drawn as a coloured mark beside the word; an unknown tone stays plain words (REQ-CDO-010)', () => {
 	const [source] = authoredSources([
 		{
 			app: 'shillinq',

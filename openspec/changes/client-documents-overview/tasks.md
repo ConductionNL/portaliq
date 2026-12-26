@@ -39,3 +39,6 @@
 - [x] 13. A source may name `kind` (the file type, at most six letters or digits); each of its rows
   shows it as a badge in front of the name, and mijn-conduction's contracts and invoices say PDF
   (REQ-CDO-009). Guarded by `tests/own-record-list.spec.mjs`.
+- [x] 14. A status word may name a tone; its rows show the status as a data badge in that tone, and
+  mijn-conduction's invoices and contracts name theirs (REQ-CDO-010). Guarded by
+  `tests/own-record-list.spec.mjs`.
