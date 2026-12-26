@@ -5485,6 +5485,7 @@ head button names keeps its own button.
 - **WHEN** a client opens Tickets
 - **THEN** "Nieuw ticket" shows beside the title only, not again under the tickets card
 - **AND** pressing it opens the form
+- @e2e exclude covered by tests/page-heads.spec.mjs 'the head opens a behind-button form whose action it carries' (node): the rule, the ActionBlock template condition and Mijn Conduction's head and layout entry
 
 ## Non-Functional Requirements
 
