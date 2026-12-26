@@ -439,7 +439,7 @@ test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
 	}
 })
 
-test('a papers source lists the papers of every row by their folder, its own folders only (REQ-CDO-007)', () => {
+test('a papers source lists the papers of every row by their folder, its own folders only (REQ-CDO-011)', () => {
 	const sources = authoredSources(
 		[
 			{ app: 'pipelinq', collection: 'clientContracts', papers: true, groups: ['SLA', 'Privacy'] },
@@ -481,7 +481,7 @@ test('a papers source lists the papers of every row by their folder, its own fol
 	assert.deepEqual(authoredSources([{ app: 'pipelinq', collection: 'clientContracts' }]), [], 'a rows source still needs a title field')
 })
 
-test('the papers of a row are read through its own documents route; one failed read fails the source (REQ-CDO-007)', async () => {
+test('the papers of a row are read through its own documents route; one failed read fails the source (REQ-CDO-011)', async () => {
 	const asked = []
 	const shell = (answers) => ({
 		locale: 'nl',
@@ -520,7 +520,7 @@ test('the papers of a row are read through its own documents route; one failed r
 	assert.equal(await ownPapers({ api: {}, contributions: [] }, { collection, rows }), null)
 })
 
-test('a paper row opens its download through its own row, never a link (REQ-CDO-007)', async () => {
+test('a paper row opens its download through its own row, never a link (REQ-CDO-011)', async () => {
 	const { loadSfc } = await import('./support/render-sfc.mjs')
 	const component = await loadSfc('src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue')
 	const downloads = []

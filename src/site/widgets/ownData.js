@@ -168,7 +168,7 @@ async function fetchedRows(shell, collection) {
  * @param {object|null} mijn The shell's data.
  * @param {{collection: object|null, rows: Array<object>}} read A collection `ownCollection` found and its rows.
  * @return {Promise<Array<object>|null>} The papers, or null.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-007
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-011
  */
 export async function ownPapers(mijn, read) {
 	const shell = papersShell(mijn, read.collection)

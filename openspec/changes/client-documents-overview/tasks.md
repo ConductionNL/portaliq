@@ -7,7 +7,7 @@
   group (REQ-CDO-001, REQ-CDO-002).
 - [x] 3. Decide design.md Q1 (pipelinq contract attachments, scoped on clientId; 16 Dec 2026): the source of SLA, processing agreement and report documents.
 - [ ] 4. Once pipelinq exposes the contract attachments collection: the SLA, Privacy and Rapportages folders as sources of the same table.
-  - [x] 4.1 A `papers: true` source lists each row's papers by their folder (`group`, kept `groups`), read and opened through the row's own documents route (REQ-CDO-007). Unit tested in `tests/own-record-list.spec.mjs`. pipelinq side: pipelinq#5586 (`clientContracts` documents provider `contractDocuments`).
+  - [x] 4.1 A `papers: true` source lists each row's papers by their folder (`group`, kept `groups`), read and opened through the row's own documents route (REQ-CDO-011). Unit tested in `tests/own-record-list.spec.mjs`. pipelinq side: pipelinq#5586 (`clientContracts` documents provider `contractDocuments`).
   - [ ] 4.2 After pipelinq#5586 is released: mijn-conduction `/documenten` (nl, en) adds `{app: pipelinq, collection: clientContracts, papers: true, groups: [SLA, Privacy, Rapportages]}` and the SLA, Privacy and Rapportages folders (pages `/documenten/sla`, `/documenten/privacy`, `/documenten/rapportages`); update the REQ-CDO-002 test, which still asserts no SLA.
 - [ ] 5. Render check in the conduction demo: Documenten as fatima, nl and en.
 - [x] 6. The table counts its documents in the line under the heading (`{count}`), and an empty

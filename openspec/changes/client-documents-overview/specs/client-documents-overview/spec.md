@@ -103,7 +103,7 @@ MAY open Mijn zaken on mijn-conduction, which has no cases. Board: conduction/Pt
 - THEN she sees the page Facturen with her invoices only, and Facturen is marked in the card
 - AND she never sees the page 'Mijn zaken'
 
-### Requirement: The documents page lists the papers of a collection's rows (REQ-CDO-007)
+### Requirement: The documents page lists the papers of a collection's rows (REQ-CDO-011)
 
 A source of the table MAY declare `papers: true`. Such a source MUST list, instead of the
 collection's rows, the papers each row's app lists for it, read through the per-object documents

@@ -350,7 +350,7 @@ export default {
 		 *
 		 * @param {object} source The source.
 		 * @return {Promise<Array<object>|null|undefined>} The rows.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-007
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-011
 		 */
 		async readSource(source) {
 			const collection = ownCollection(
@@ -393,7 +393,7 @@ export default {
 		 *
 		 * @param {{app: string, collection: string, rowId: string, entry: object}} paper The paper.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-007
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-011
 		 */
 		async download(paper) {
 			const api = ownShell(this.mijn)?.api

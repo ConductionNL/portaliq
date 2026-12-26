@@ -98,7 +98,7 @@ function linkOf(href) {
  *
  * @param {object} entry One authored source.
  * @return {object} `{papers, groups}`, plus `title` and `date` for a papers source.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-007
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-011
  */
 function papersOf(entry) {
 	if (entry.papers !== true) {
@@ -164,7 +164,7 @@ function hasTitle(entry) {
 /**
  * @param {unknown} groups The authored `groups` of a papers source.
  * @return {Array<string>} The folders the source keeps, [] for every folder.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-007
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-011
  */
 function groupsIn(groups) {
 	return Array.isArray(groups)
@@ -178,7 +178,7 @@ function groupsIn(groups) {
  *
  * @param {{app: string, collection: string, papers?: boolean}} source The source.
  * @return {string} The key.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-007
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-011
  */
 export function sourceKey(source) {
 	const key = `${source.app}:${source.collection}`
