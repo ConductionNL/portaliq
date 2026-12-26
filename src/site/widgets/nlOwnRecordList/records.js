@@ -268,6 +268,8 @@ function rowLines(source, row, locale) {
 		amount: amountOf(source, row, locale),
 		date: termText(dateText(dateValueOf(source, row), locale), end),
 		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
+		state: statusOf(source, row),
+		until: end,
 	}
 }
 
@@ -549,4 +551,41 @@ export function tableColumns(columns, withAmounts, locale = '') {
 		reads: COLUMN_FIELDS[field],
 		heading: '',
 	}))
+}
+
+/**
+ * The banner above the table for the first row in the highlight's status
+ * (board conduction/PtContracts: "SLA Plus 2027 wacht op je handtekening",
+ * "Lees en teken"); null without such a row or without a title.
+ *
+ * @param {unknown} highlight The authored highlight: `{status, title, titles?, text?, texts?, action?, actions?}`.
+ * @param {Array<{state?: string, title: string, until?: string, href?: string, route?: string}>} rows The table's rows, in order.
+ * @param {string} [locale] The page language.
+ * @return {{title: string, text: string, action: string, href: string, route: string}|null} The banner.
+ * @spec openspec/changes/contracts-list-board/specs/client-documents-overview/spec.md#requirement-the-own-record-list-may-raise-a-banner-for-a-row-in-a-given-status
+ */
+export function highlightOf(highlight, rows, locale = '') {
+	if (!highlight || typeof highlight !== 'object' || !highlight.status) {
+		return null
+	}
+	const row = (Array.isArray(rows) ? rows : []).find(
+		(entry) => entry.state === highlight.status,
+	)
+	if (!row) {
+		return null
+	}
+	const language = textLanguage(locale, MIJN_LANGUAGES)
+	const fill = (text) =>
+		text.replace(/\{title\}/g, row.title).replace(/\{until\}/g, row.until || '')
+	const title = fill(textInLanguage(highlight, 'title', 'titles', language))
+	if (title === '') {
+		return null
+	}
+	return {
+		title,
+		text: fill(textInLanguage(highlight, 'text', 'texts', language)),
+		action: textInLanguage(highlight, 'action', 'actions', language),
+		href: row.href || '',
+		route: row.route || '',
+	}
 }

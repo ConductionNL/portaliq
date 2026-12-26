@@ -15,6 +15,26 @@
 	<section class="nl-own-record-list" data-testid="nl-own-record-list">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else>
+			<div
+				v-if="banner"
+				class="utrecht-alert utrecht-alert--warning nl-own-record-list__highlight"
+				role="status"
+				data-testid="nl-own-record-list-highlight">
+				<p class="utrecht-paragraph nl-own-record-list__highlight-title">
+					<strong>{{ banner.title }}</strong>
+				</p>
+				<p v-if="banner.text" class="utrecht-paragraph">
+					{{ banner.text }}
+				</p>
+				<a
+					v-if="banner.action && banner.href"
+					class="utrecht-button-link utrecht-button-link--primary-action"
+					:href="banner.href"
+					data-testid="nl-own-record-list-highlight-action"
+					@click="open($event, banner)"
+					>{{ banner.action }}</a
+				>
+			</div>
 			<h2 v-if="label" class="utrecht-heading-2">
 				{{ label }}
 			</h2>
@@ -149,6 +169,7 @@ import {
 	countedLede,
 	emptyState,
 	hasAmounts,
+	highlightOf,
 	recordCount,
 	recordRows,
 	rowLimit,
@@ -156,6 +177,8 @@ import {
 	tableColumns,
 } from './records.js'
 
+import '@utrecht/alert-css/dist/index.css'
+import '@utrecht/button-link-css/dist/index.css'
 import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
 import '@utrecht/table-css/dist/index.css'
@@ -183,6 +206,8 @@ export default {
 		search: { type: Boolean, default: false },
 		/** The table's columns, in order: `{field, label?, labels?}` with field title, folder, date, term, amount, status or action; the present columns when empty. */
 		columns: { type: Array, default: () => [] },
+		/** A banner for the first row in a status: `{status, title, titles?, text?, texts?, action?, actions?}`; `{title}` and `{until}` read that row. */
+		highlight: { type: Object, default: null },
 		/** How many rows, at most. */
 		limit: { type: [Number, String], default: 50 },
 		/** The shell's signed-in data; handed down by the grid, never authored. */
@@ -252,6 +277,15 @@ export default {
 		 */
 		withAmounts() {
 			return hasAmounts(this.rows)
+		},
+
+		/**
+		 * The banner for the first row in the highlight's status (board conduction/PtContracts).
+		 *
+		 * @return {object|null} The banner.
+		 */
+		banner() {
+			return highlightOf(this.highlight, this.allRows, this.pageLocale)
 		},
 
 		/**

@@ -4468,6 +4468,17 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"highlight": {
+								"status": "sent",
+								"title": "{title} wacht op je handtekening",
+								"titles": {
+									"en": "{title} waits for your signature"
+								},
+								"action": "Lees en teken",
+								"actions": {
+									"en": "Read and sign"
+								}
+							},
 							"label": "Te tekenen",
 							"lede": "{count} offertes. Een getekende offerte is je contract.",
 							"sources": [
@@ -4882,6 +4893,17 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"highlight": {
+								"status": "sent",
+								"title": "{title} wacht op je handtekening",
+								"titles": {
+									"en": "{title} waits for your signature"
+								},
+								"action": "Lees en teken",
+								"actions": {
+									"en": "Read and sign"
+								}
+							},
 							"label": "Quotes to sign",
 							"lede": "{count} quotes. A signed quote is your contract.",
 							"sources": [

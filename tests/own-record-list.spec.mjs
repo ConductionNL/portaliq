@@ -16,6 +16,7 @@ import {
 	countedLede,
 	emptyState,
 	hasAmounts,
+	highlightOf,
 	recordCount,
 	recordRows,
 	rowLimit,
@@ -554,4 +555,41 @@ test('contracts-list-board: without columns the table keeps its present columns'
 		['title', 'folder', 'date', 'amount', 'status'],
 	)
 	assert.ok(tableColumns([], true, 'nl').every((column) => column.heading === ''))
+})
+
+test('contracts-list-board: a banner names the first row in the highlight status, and none without one', () => {
+	const highlight = {
+		status: 'sent',
+		title: '{title} wacht op je handtekening',
+		titles: { en: '{title} waits for your signature' },
+		text: 'Teken voor {until}.',
+		action: 'Lees en teken',
+		actions: { en: 'Read and sign' },
+	}
+	const rows = [
+		{
+			state: 'accepted',
+			title: 'Offerte 1',
+			until: '',
+			href: '/mijn/q/1',
+			route: '',
+		},
+		{
+			state: 'sent',
+			title: 'SLA Plus 2027',
+			until: '31 december 2026',
+			href: '/mijn/q/2',
+			route: '',
+		},
+	]
+	assert.deepEqual(highlightOf(highlight, rows, 'nl'), {
+		title: 'SLA Plus 2027 wacht op je handtekening',
+		text: 'Teken voor 31 december 2026.',
+		action: 'Lees en teken',
+		href: '/mijn/q/2',
+		route: '',
+	})
+	assert.equal(highlightOf(highlight, rows, 'en').action, 'Read and sign')
+	assert.equal(highlightOf(highlight, rows.slice(0, 1), 'nl'), null)
+	assert.equal(highlightOf(null, rows, 'nl'), null)
 })

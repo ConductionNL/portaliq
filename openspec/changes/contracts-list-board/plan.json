@@ -15,17 +15,17 @@
     {
       "id": 2,
       "title": "`nlOwnRecordList` reads a `highlight` option and shows a banner for the first row in that status",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": 3,
       "title": "Unit tests for both options, including the list without them",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": 4,
       "title": "mijn-conduction pages 14 and 16 use the banner and the board's five columns; register and schema versions bumped past main's",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": 5,
