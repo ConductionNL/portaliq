@@ -33,8 +33,9 @@ const CHIP_TONES = ['neutral', 'success', 'warning', 'error', 'info']
  * kept only when it is one this widget writes (`currency`, `date`).
  * `itemLabel`, `itemCount`, `itemAmount` and `itemState` name fields of the
  * items of a list value; `itemState` is written in the words of `valueLabels`
- * ("Getekend" for a signer who signed, board conduction/PtContractSign) (board commonground/PtInvoices "Je contract": a contract's
- * lines, "Licenties pakket Gemeente  420 x € 3,00"). `suffix` (per language in
+ * ("Getekend" for a signer who signed, board conduction/PtContractSign). A
+ * count and an amount read as in board commonground/PtInvoices "Je contract":
+ * a contract's lines, "Licenties pakket Gemeente  420 × € 3,00 = € 1.260,00". `suffix` (per language in
  * `suffixes`) follows a non-empty value ("€ 1.340,00 zonder btw"), `prefix`
  * (per language in `prefixes`) goes before it ("getekend 3 mrt 2026").
  * `from` (`{app, collection}`) reads the fact from the newest of the
@@ -468,7 +469,8 @@ export function factChip(row, fact, collection = null) {
 /**
  * One description list item per item of a list value: the item's
  * `itemLabel` field as the label, its `itemAmount` as euros and its
- * `itemCount` before it when that is not 1 ("420 x € 3,00"). An item
+ * `itemCount` before it and the line's total after it when that is not 1
+ * ("420 × € 3,00 = € 1.260,00"). An item
  * without a label or a value is left out, as a fact with an empty value; a value that is not a list draws nothing.
  *
  * @param {unknown} value The list value.
@@ -519,12 +521,21 @@ function itemState(entry, fact) {
 }
 
 /**
+ * An item's value as board commonground/PtInvoices writes a contract line:
+ * the count, "×", the amount and "=" the line's total when the count is not
+ * 1 ("420 × € 3,00 = € 1.260,00"), the amount alone for a count of 1, the
+ * count alone without an amount.
+ *
  * @param {object} entry The list item.
  * @param {{itemCount?: string, itemAmount?: string}} fact The fact.
  * @param {string} locale The page language.
- * @return {string} "420 x € 3,00", "€ 80,00", "420" or ''.
+ * @return {string} "420 × € 3,00 = € 1.260,00", "€ 80,00", "420" or ''.
+ * @spec openspec/changes/fact-item-line-total/specs/portal-contribution-contract/spec.md#requirement-a-list-item-with-a-count-and-an-amount-states-its-total
  */
 function itemValue(entry, fact, locale) {
+	const price = fact.itemAmount
+		? numberOfValue(entry[fact.itemAmount])
+		: Number.NaN
 	const amount = fact.itemAmount
 		? renderedFact(entry[fact.itemAmount], 'currency', locale)
 		: ''
@@ -535,7 +546,19 @@ function itemValue(entry, fact, locale) {
 	const countText = new Intl.NumberFormat(
 		formatTag(locale, MIJN_LANGUAGES),
 	).format(count)
-	return amount !== '' ? `${countText} x ${amount}` : countText
+	if (amount === '') {
+		return countText
+	}
+	if (!Number.isFinite(price)) {
+		return `${countText} × ${amount}`
+	}
+	// Whole cents, so 420 × 3,10 reads € 1.302,00 and not a float's tail.
+	const total = renderedFact(
+		Math.round(count * price * 100) / 100,
+		'currency',
+		locale,
+	)
+	return `${countText} × ${amount} = ${total}`
 }
 
 /**

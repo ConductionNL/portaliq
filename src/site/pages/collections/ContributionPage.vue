@@ -1413,6 +1413,7 @@ import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
+	blockColumnsIn,
 	cellLineIn,
 	columnsPicked,
 	openingRow,
@@ -3382,7 +3383,8 @@ export default {
 		 */
 		tableCollectionOf(item) {
 			const picked = valueLabelsWorded(
-				columnsPicked(item.collection, item.block.columns),
+				// An overview block keeps its headings per language: read them first.
+				columnsPicked(item.collection, blockColumnsIn(item.block.columns, this.lang)),
 				item.block.valueLabels,
 			)
 			const text = blockEmptyText(item.block, this.locale)
@@ -3547,7 +3549,7 @@ export default {
 		 *
 		 * @param {object} item The table block.
 		 * @return {string}
-		 * @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
 		 */
 		tabsLineOf(item) {
 			return tabsLine(this.tabsOf(item), {
