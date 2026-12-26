@@ -5,4 +5,4 @@
 - [x] 1.3 Register schema: `recordHeads[].valueLabels`.
 - [x] 1.4 mijn-commonground environment head: hosting location NL, DE, EU in nl and en.
 - [ ] 2.1 Render the environment page signed in at 1440 and 390 next to board commonground/PtEnvironment.
-- [ ] 3.1 Archive this change.
+- [x] 3.1 Archive this change.

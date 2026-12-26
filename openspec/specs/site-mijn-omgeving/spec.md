@@ -424,6 +424,36 @@ over pipelinq's `clientOrganisation.portalTeam`.
 - WHEN the client reads `/mijn` in English
 - THEN the card says "Your team at Conduction" and the English line
 
+### Requirement: A figure may be measured against a second source
+
+A key figure MAY declare `against`, a second source with an `app`, a
+`collection` and a `field` (and optionally `aggregate`, `format` and `where`),
+read like a field figure. Once both the figure's number and the other value
+are known, the portal SHALL fill `{against}` in the figure's `noteFrom` with
+the other value in its own format and `{left}` with what remains of it, never
+below zero. A state rule with `share: true` SHALL hold its `from` and `below`
+against the figure's number as a percentage of the other value. While the
+other value is unknown, unreadable or zero, the plain `note` SHALL stand and
+no share rule SHALL hold. Each collection SHALL be read once per block.
+
+#### Scenario: Storage measured against the contracted storage
+
+- **GIVEN** a storage figure of 1,84 TB measured against a subscription of 2 TB, with the note "van {against}" and the share rule `from 90: Bijna vol (warn)`
+- **WHEN** the block shows it
+- **THEN** its note reads "van 2 TB" and its chip reads "Bijna vol" in the warning tone
+
+#### Scenario: Seats left
+
+- **GIVEN** a users figure of 412 measured against 420 seats, with the note "{left} licenties vrij"
+- **WHEN** the block shows it
+- **THEN** its note reads "8 licenties vrij"
+
+#### Scenario: The other source is unknown
+
+- **GIVEN** the same storage figure while the subscription cannot be read
+- **WHEN** the block shows it
+- **THEN** its note is its plain note and no share rule holds
+
 ### Requirement: A greeting says a status line from the client's rows
 
 A greeting block MAY declare `statusLine`: at most three sentences, each a list of at most four clauses. A clause names a `source` as a key figure does (with `where`), MAY name `inMonth`, a date field that keeps only the rows whose date falls in the current month, and lists `when` rules in the shape of a figure's `stateRules` (figure-state-from-value): a `state`, per language in `states`, said while the clause's number is `from` or more and `below` the other bound; `{count}` in the state is that number. The server MUST drop a clause without a source or a rule with a state and a sentence without a clause. The site MUST read each source once, MUST say each clause as the text of its first rule that holds and MUST say nothing for a clause whose rows are unknown, could not be read or match no rule. It MUST join a sentence's clauses as a list, capitalise and close it (Dutch writes a leading "één" as "Eén"), and MUST show the sentences after the portal's own line under the greeting.
