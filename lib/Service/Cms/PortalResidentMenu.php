@@ -156,13 +156,24 @@ class PortalResidentMenu {
 		$out = [];
 		foreach ($titles as $locale => $title) {
 			$text = $this->text(value: $title);
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
+			if (self::isLocale(locale: $locale) === true && $text !== '') {
 				$out[$locale] = $text;
 			}
 		}
 
 		return $out;
 	}//end titles()
+
+	/**
+	 * Whether a key is a language code such as `nl` or `en-GB`.
+	 *
+	 * @param mixed $locale The key.
+	 *
+	 * @return bool
+	 */
+	private static function isLocale(mixed $locale): bool {
+		return is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1;
+	}//end isLocale()
 
 	/**
 	 * The item names of one group, at most 20, and its plain links

@@ -95,7 +95,7 @@ class PortalRecordHeads {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-head-of-an-open-record
 	 */
 	public function project(mixed $heads): array {
-		if (is_array($heads) === false || array_is_list($heads) === false) {
+		if (self::isHeadList(heads: $heads) === false) {
 			return [];
 		}
 
@@ -113,6 +113,17 @@ class PortalRecordHeads {
 
 		return $out;
 	}//end project()
+
+	/**
+	 * Whether the stored `recordHeads` is a list.
+	 *
+	 * @param mixed $heads The portal's `recordHeads`.
+	 *
+	 * @return bool
+	 */
+	private static function isHeadList(mixed $heads): bool {
+		return is_array($heads) === true && array_is_list($heads) === true;
+	}//end isHeadList()
 
 	/**
 	 * One head, or null when it names no collection or shows nothing.
