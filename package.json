@@ -54,7 +54,7 @@
     "check:site-reload": "node --test tests/site-reload.spec.mjs",
     "check:page-ground-surfaces": "node --test tests/page-ground-surfaces.spec.mjs",
     "check:list-status-words": "node --test tests/list-status-words.spec.mjs",
-    "check:own-record-list": "node --test tests/own-record-list.spec.mjs",
+    "check:own-record-list": "node --test tests/own-record-list.spec.mjs tests/own-record-list-papers.spec.mjs",
     "check:documents-size-column": "node --test tests/documents-size-column.spec.mjs",
     "check:table-own-columns": "node --test tests/table-own-columns.spec.mjs",
     "check:table-open-column": "node --test tests/table-open-column.spec.mjs",

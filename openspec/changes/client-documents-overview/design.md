@@ -32,8 +32,9 @@ short proposal records each missing source.
 - **Q1 decided (coordinator, 16 Dec 2026).** The SLA and processing agreement are pipelinq contract
   attachments, exposed to the portal as a collection scoped on the stamped `clientId`. Reports come
   later from stackiq. Nothing else is exposed. Reason: it keeps data exposure scoped to the client's
-  own records and reuses an existing app as configuration. Until pipelinq exposes that collection,
-  the SLA, Privacy and Rapportages folders stay off the page.
+  own records and reuses an existing app as configuration. pipelinq exposes it as the `documents` of
+  its `clientContracts` collection, grouped by folder; a source with `documents: "<group>"` lists them
+  (task 4).
 
 ## Open questions
 
