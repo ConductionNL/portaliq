@@ -60,7 +60,7 @@ test('a list without a state keeps its count and amount rows', () => {
 		'nl',
 	)
 	const [row] = listItems([{ d: 'Licenties', q: 2, a: 3 }], fact, 'nl')
-	assert.match(row.value.replace(/\s/gu, ' '), /^2 x € 3,00$/u)
+	assert.match(row.value.replace(/\s/gu, ' '), /^2 × € 3,00 = € 6,00$/u)
 })
 
 test('the contract head names its trail and its moment', () => {
