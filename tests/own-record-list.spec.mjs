@@ -436,6 +436,33 @@ test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
 	}
 })
 
+test('on a phone each row reads as a card with its column names (board conduction/PtDocumentsPhone)', () => {
+	const widget = readFileSync(
+		new URL(
+			'../src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue',
+			import.meta.url,
+		),
+		'utf8',
+	)
+	for (const column of ['Folder', 'Date', 'Amount', 'Size', 'Status']) {
+		assert.match(
+			widget,
+			new RegExp(`:data-label="tr\\('${column}'\\)"`),
+			`the ${column} cell names its column for the card layout`,
+		)
+		for (const lang of ['nl', 'en', 'fr', 'de']) {
+			assert.ok(strings[lang][column], `${lang} ${column}`)
+		}
+	}
+	assert.match(widget, /container: nl-own-record-list \/ inline-size;/)
+	const narrow = widget.split(
+		'@container nl-own-record-list (max-width: 37.5rem)',
+	)[1]
+	assert.ok(narrow, 'a narrow-box rule exists')
+	assert.match(narrow, /\.utrecht-table__header \{[^}]*clip-path: inset\(50%\)/)
+	assert.match(narrow, /content: attr\(data-label\);/)
+})
+
 test('a source with an end field shows the term, start to end, and still sorts by the start (PtContracts)', () => {
 	const sources = authoredSources([{ ...SOURCES[0], until: 'endDate' }], 'nl')
 	const store = {
