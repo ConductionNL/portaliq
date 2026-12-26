@@ -107,7 +107,7 @@ class ExampleSiteStore {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-site-names-its-refusal/specs/example-site/spec.md#requirement-an-install-that-creates-nothing-must-say-why
+	 * @spec openspec/specs/example-site/spec.md#requirement-an-install-that-creates-nothing-must-say-why-req-exs-refusal-001
 	 */
 	public function refusal(): string {
 		return $this->refusal;
