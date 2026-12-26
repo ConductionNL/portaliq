@@ -14,6 +14,7 @@ import { test } from 'node:test'
 import {
 	asideNotesFor,
 	blockNoteFor,
+	noteForRecord,
 } from '../src/site/components/mijn/blockNotes.js'
 import { filledHead, recordHeadFor } from '../src/site/lib/recordHead.js'
 
@@ -194,9 +195,23 @@ test('mijn-conduction puts storage and users under the environment (board conduc
 			locale === 'nl' ? 'Opslag en gebruikers' : 'Storage and users',
 		)
 		assert.doesNotMatch(note.text, /—/)
-		assert.equal(note.widgets.length, 1)
-		assert.equal(note.widgets[0].widgetKey, 'nlOwnUsage')
+		// Storage and users, then the 30-day availability and the apps, as the board draws them.
+		assert.deepEqual(
+			note.widgets.map((widget) => widget.widgetKey),
+			['nlOwnUsage', 'nlOwnAvailability', 'nlOwnApps'],
+		)
 		assert.equal(note.widgets[0].props.collection, 'clientEnvironments')
+		// Storage and users read their limits from the client's subscription, as on mijn-commonground.
+		assert.equal(note.widgets[0].props.contractApp, 'shillinq')
+		assert.equal(note.widgets[0].props.licencesField, 'contractedSeats')
+		assert.equal(
+			note.widgets[1].props.collection,
+			'clientEnvironmentAvailability',
+		)
+		// The availability heading is an English key the widget translates, at card-heading size.
+		assert.equal(note.widgets[1].props.label, 'Availability, last 30 days')
+		assert.equal(note.widgets[1].props.display, 'card')
+		assert.equal(note.widgets[2].props.appsField, 'apps')
 	}
 	// The side column keeps only its own notes.
 	assert.equal(
@@ -216,4 +231,22 @@ test('the contribution page draws the widgets of a note under a block', () => {
 		'utf8',
 	)
 	assert.match(page, /v-for="widget in blockNoteOf\(item\)\.widgets \|\| \[\]"/)
+})
+
+test('a widget-only note with display widget survives the viewer fill (board conduction/PtEnvironment "Onderhoudsvenster")', () => {
+	const own = site('mijn-conduction').blockNotes
+	const notes = asideNotesFor(own, where, 'nl').map((note) =>
+		noteForRecord(note, null, {
+			locale: 'nl',
+			viewer: 'Fatima el Idrissi',
+			mandates: [],
+		}),
+	)
+	assert.equal(notes.includes(null), false)
+	const card = notes.find((note) =>
+		(note.widgets || []).some(
+			(widget) => widget.widgetKey === 'nlOwnMaintenance',
+		),
+	)
+	assert.ok(card, 'the maintenance card note is drawn')
 })

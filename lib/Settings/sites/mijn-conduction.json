@@ -2383,7 +2383,39 @@
 						"widgetKey": "nlOwnUsage",
 						"props": {
 							"app": "stackiq",
-							"collection": "clientEnvironments"
+							"collection": "clientEnvironments",
+							"contractApp": "shillinq",
+							"contractCollection": "subscriptions",
+							"storageField": "contractedStorageBytes",
+							"licencesField": "contractedSeats"
+						}
+					},
+					{
+						"widgetKey": "nlOwnAvailability",
+						"props": {
+							"label": "Availability, last 30 days",
+							"app": "stackiq",
+							"collection": "clientEnvironmentAvailability",
+							"days": 30,
+							"display": "card"
+						}
+					},
+					{
+						"widgetKey": "nlOwnApps",
+						"props": {
+							"label": "Apps",
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"appsField": "apps",
+							"display": "card",
+							"lede": {
+								"nl": "Updates plannen we met jou, nooit zomaar.",
+								"en": "We plan updates with you, never out of the blue."
+							},
+							"empty": {
+								"nl": "Je apps staan hier zodra we je omgeving hebben ingericht.",
+								"en": "Your apps show here as soon as we have set up your environment."
+							}
 						}
 					}
 				],

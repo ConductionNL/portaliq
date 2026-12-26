@@ -1342,6 +1342,10 @@ function noteForViewer(note, { values, locale }) {
 	if (!DISPLAYS.includes(note.display) && !fills) {
 		return note
 	}
+	// A note that is only its widgets has no text lines to keep.
+	if (text.trim() === '' && noteWidgetsOf(note).length > 0) {
+		return note
+	}
 	const kept = keptLines(text, { values, locale })
 	const out = bareNote(note)
 	if (kept.length === 0) {

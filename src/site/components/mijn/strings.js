@@ -103,6 +103,7 @@ export default {
 		Unknown: 'Onbekend',
 		// client-environment-status task 2: the availability block (REQ-CES-004)
 		'Availability per day': 'Beschikbaarheid per dag',
+		'Availability, last 30 days': 'Beschikbaarheid, laatste 30 dagen',
 		'Outage on {date}': 'Storing op {date}',
 		'{minutes} min. down on {date}': '{minutes} min. storing op {date}',
 		// client-environment-status task 2: the changes block (REQ-CES-009)
@@ -408,6 +409,7 @@ export default {
 		Unknown: 'Unknown',
 		// client-environment-status task 2: the availability block (REQ-CES-004)
 		'Availability per day': 'Availability per day',
+		'Availability, last 30 days': 'Availability, last 30 days',
 		'Outage on {date}': 'Outage on {date}',
 		'{minutes} min. down on {date}': '{minutes} min. down on {date}',
 		// client-environment-status task 2: the changes block (REQ-CES-009)
@@ -706,6 +708,7 @@ export default {
 		Unknown: 'Inconnu',
 		// client-environment-status task 2: the availability block (REQ-CES-004)
 		'Availability per day': 'Disponibilité par jour',
+		'Availability, last 30 days': 'Disponibilité, 30 derniers jours',
 		'Outage on {date}': 'Panne le {date}',
 		'{minutes} min. down on {date}': '{minutes} min. de panne le {date}',
 		// client-environment-status task 2: the changes block (REQ-CES-009)
@@ -1012,6 +1015,7 @@ export default {
 		Unknown: 'Unbekannt',
 		// client-environment-status task 2: the availability block (REQ-CES-004)
 		'Availability per day': 'Verfügbarkeit pro Tag',
+		'Availability, last 30 days': 'Verfügbarkeit, letzte 30 Tage',
 		'Outage on {date}': 'Störung am {date}',
 		'{minutes} min. down on {date}': '{minutes} Min. Störung am {date}',
 		// client-environment-status task 2: the changes block (REQ-CES-009)
