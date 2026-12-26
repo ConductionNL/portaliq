@@ -134,7 +134,8 @@ class PortalBlockNotes {
 			$this->placing(note: $note),
 			$figures->filling(note: $note),
 			array_filter(['widget' => $widget]),
-			$figures->counting(note: $note)
+			$figures->counting(note: $note),
+			(new BlockNotePreset())->project(note: $note, one: $one)
 		);
 
 		$translations = $this->translations(translations: ($note['translations'] ?? null));

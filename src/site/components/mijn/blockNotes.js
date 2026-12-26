@@ -516,8 +516,44 @@ function noteIn(note, locale) {
 	if (chip) {
 		shaped.chip = chip
 	}
+	const preset = shaped.action ? notePresetOf(note) : null
+	if (preset) {
+		shaped.preset = preset
+	}
 	const lines = lineList(words.text)
 	return lines.length > 1 ? { ...shaped, lines } : shaped
+}
+
+/** A field name a preset may fill in. */
+const PRESET_FIELD = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
+
+/**
+ * The fields a note's button fills in when it opens its call to action
+ * (board conduction/PtTickets: "Meld een storing" opens "Nieuw ticket" with
+ * `requestType: storing`), or null without one: at most five fields, each a
+ * plain name with a short text. The form fills in only the fields its action
+ * asks.
+ *
+ * @param {object|undefined} note The note.
+ * @return {object|null} The preset.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
+ */
+export function notePresetOf(note) {
+	const preset = note?.preset
+	if (!isNoteObject(preset) || Array.isArray(preset)) {
+		return null
+	}
+	const kept = Object.entries(preset)
+		.filter(
+			([field, value]) =>
+				PRESET_FIELD.test(field)
+				&& typeof value === 'string'
+				&& value.trim() !== ''
+				&& value.length <= 200,
+		)
+		.slice(0, 5)
+		.map(([field, value]) => [field, value.trim()])
+	return kept.length > 0 ? Object.fromEntries(kept) : null
 }
 
 /** An app's name, a collection id and a field name a chip may read. */

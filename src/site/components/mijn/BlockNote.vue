@@ -215,7 +215,7 @@
 						: 'utrecht-button--secondary-action'
 				"
 				data-testid="mijn-block-note-action"
-				@click="$emit('action', note.action)">
+				@click="$emit('action', note.action, note.preset || null)">
 				{{ note.label }}
 			</button>
 		</p>

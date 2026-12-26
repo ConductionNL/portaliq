@@ -4687,6 +4687,22 @@
                                     "description": "A note without a link route: its label draws as an outlined button that opens the call to action of the page with this action, as a record head button for that action does. Without such a head button on the page the note draws no button.",
                                     "example": "replyToMessage"
                                 },
+                                "preset": {
+                                    "title": "Preset",
+                                    "type": "object",
+                                    "maxProperties": 5,
+                                    "propertyNames": {
+                                        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                                    },
+                                    "additionalProperties": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                    },
+                                    "description": "A note whose button opens a call to action: the fields that form opens with, filled in (board conduction/PtTickets: \"Meld een storing\" opens the new ticket with requestType storing). The form fills in only the fields its action asks; a note without an action keeps none.",
+                                    "example": {
+                                        "requestType": "storing"
+                                    }
+                                },
                                 "widget": {
                                     "title": "Widget",
                                     "type": "array",

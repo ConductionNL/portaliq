@@ -2269,6 +2269,9 @@
 					"label": "Meld een storing"
 				},
 				"action": "createRequest",
+				"preset": {
+					"requestType": "storing"
+				},
 				"tone": "inverse",
 				"icon": "Alert",
 				"translations": {
