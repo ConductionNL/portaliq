@@ -1385,6 +1385,19 @@ export function withBlockLayout(page, layout, app, locale) {
 }
 
 /**
+ * Whether a resolved block stays on the page while a record of its list is
+ * open: a list that asks to stand beside the open record (`besideRecord`,
+ * board commonground/PtTickets). Every other list block steps aside then.
+ *
+ * @param {object} item The resolved block.
+ * @return {boolean} True when the block stays beside the open record.
+ * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+ */
+export function staysBesideRecord(item) {
+	return item?.kind === 'table' && item?.block?.besideRecord === true
+}
+
+/**
  * Where a resolved block stands: its `place`, else `main`; the side column
  * while a record is open when the block asks for it (`besideRecord`, the
  * ticket list beside the opened ticket, board commonground/PtTickets).

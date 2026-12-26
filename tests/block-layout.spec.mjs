@@ -20,6 +20,7 @@ import {
 	pageParts,
 	placeOf,
 	rowIsDone,
+	staysBesideRecord,
 	stepsCount,
 	stepsShown,
 	valueLabelsWorded,
@@ -988,4 +989,11 @@ test('a portal without the option is unchanged, and the option is kept on a coll
 	assert.deepEqual(pageParts(items, false, true), [{ place: 'all', items }])
 	const detail = withBlockLayout(TICKETS, [{ type: 'detail', collection: 'clientRequests', besideRecord: true }], 'pipelinq', 'nl')
 	assert.equal(detail.blocks[1].besideRecord, undefined)
+})
+
+test('only a list that asks for it stays on the page while a record is open', () => {
+	assert.equal(staysBesideRecord({ kind: 'table', block: { besideRecord: true } }), true)
+	assert.equal(staysBesideRecord({ kind: 'table', block: {} }), false)
+	assert.equal(staysBesideRecord({ kind: 'detail', block: { besideRecord: true } }), false)
+	assert.equal(staysBesideRecord(null), false)
 })
