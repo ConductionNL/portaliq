@@ -5,7 +5,8 @@
  *
  * The key figures of a `figures` block in a portal-declared overview, held to
  * a fixed shape: each a label, a calm empty value, a note and a state (each
- * optionally per language) and an optional source, the collection of an app
+ * optionally per language), an optional `href` (a path in the site the figure
+ * opens) and an optional source, the collection of an app
  * it reads: a count, a filtered count (`where`) or one field of the first
  * row. A figure without a label is left out; a source without app or
  * collection is dropped, so the figure shows its empty value. Also holds the
@@ -51,6 +52,11 @@ class PortalOverviewFigures {
 	 * The longest text, in characters.
 	 */
 	private const TEXT_LENGTH = 120;
+
+	/**
+	 * The longest path a figure may open, in characters.
+	 */
+	private const PATH_LENGTH = 200;
 
 	/**
 	 * The longest identifier (app, collection, field, key), in characters.
@@ -120,6 +126,11 @@ class PortalOverviewFigures {
 				$one['source'] = $source;
 			}
 
+			$href = $this->path(value: ($figure['href'] ?? null));
+			if ($href !== '') {
+				$one['href'] = $href;
+			}
+
 			$out[] = [...$one, ...(new PortalFigureMeasures())->project(figures: $this, figure: $figure)];
 			if (count($out) >= self::MAX_FIGURES) {
 				break;
@@ -128,6 +139,29 @@ class PortalOverviewFigures {
 
 		return $out;
 	}//end project()
+
+	/**
+	 * A path in the site a figure opens: one `/` then the path, with no
+	 * whitespace, control character or backslash, so `javascript:` and
+	 * `https://elsewhere.example` and `//elsewhere.example` are all dropped.
+	 *
+	 * @param mixed $value The figure's `href`.
+	 *
+	 * @return string The path, or '' when it is not a path in the site.
+	 *
+	 * @spec openspec/changes/figure-link/specs/site-mijn-omgeving/spec.md#requirement-a-key-figure-may-open-the-page-it-summarises
+	 */
+	private function path(mixed $value): string {
+		if (is_string($value) === false || strlen($value) > self::PATH_LENGTH) {
+			return '';
+		}
+
+		if (preg_match(pattern: '~^/(?!/)[^\s\\\\\x00-\x1f\x7f]*$~D', subject: $value) !== 1) {
+			return '';
+		}
+
+		return $value;
+	}//end path()
 
 	/**
 	 * A figure's `key`, when it has a valid one.

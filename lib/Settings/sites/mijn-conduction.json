@@ -1293,6 +1293,7 @@
 				"figures": [
 					{
 						"key": "uptime",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Omgeving",
 						"labels": {
 							"en": "Environment"
@@ -1334,6 +1335,7 @@
 					},
 					{
 						"key": "tickets",
+						"href": "/mijn/pipelinq/organisationRequests",
 						"label": "Tickets",
 						"labels": {
 							"en": "Tickets"
@@ -1362,6 +1364,7 @@
 					},
 					{
 						"key": "invoices",
+						"href": "/mijn/shillinq/salesInvoices",
 						"label": "Facturen",
 						"labels": {
 							"en": "Invoices"
@@ -1403,6 +1406,7 @@
 					},
 					{
 						"key": "nextUpdate",
+						"href": "/mijn/stackiq/clientMaintenance",
 						"label": "Volgende update",
 						"labels": {
 							"en": "Next update"

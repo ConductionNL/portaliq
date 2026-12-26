@@ -9,6 +9,8 @@
 //
 // @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
 
+import { authoredLink } from './links.js'
+
 /** The empty value when the portal names none. */
 export const DEFAULT_EMPTY = '–'
 
@@ -377,7 +379,7 @@ export function figuresIn(figures, locale) {
  *
  * @param {object} figure The figure as declared.
  * @param {{i: number, locale: string}} at Its place in the block and the page language.
- * @return {object} `{key, label, empty, note, noteFrom, emptyNote, state, source, against?, shareAsValue?}`.
+ * @return {object} `{key, label, empty, note, noteFrom, emptyNote, state, source, link, against?, shareAsValue?}`.
  */
 function figureIn(figure, at) {
 	const { i, locale } = at
@@ -395,9 +397,25 @@ function figureIn(figure, at) {
 		state: text('state', 'states'),
 		stateRules: stateRulesIn(figure?.stateRules, locale),
 		source: sourceOf(figure?.source),
+		link: figureLinkOf(figure?.href),
 		against: againstOf(figure?.against),
 		...shareAsValueOf(figure),
 	}
+}
+
+/**
+ * The page a figure opens: a path in the site, made the site's own address.
+ * Anything that is not a path (`javascript:`, another site, a bare word) is
+ * no link, and the figure stays plain text.
+ *
+ * @param {unknown} href The figure's declared `href`.
+ * @return {{href: string, route: string}|null} The address and its route, or null.
+ * @spec openspec/changes/figure-link/specs/site-mijn-omgeving/spec.md#requirement-a-key-figure-may-open-the-page-it-summarises
+ */
+export function figureLinkOf(href) {
+	return typeof href === 'string' && /^\/(?!\/)\S*$/.test(href.trim())
+		? authoredLink(href.trim())
+		: null
 }
 
 /**
