@@ -16,8 +16,8 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { metaOf } from '../src/site/widgets/nlLinkList/meta.js'
 import { listFooter } from '../src/site/widgets/nlLinkList/footer.js'
+import { metaOf } from '../src/site/widgets/nlLinkList/meta.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SFC = readFileSync(join(ROOT, 'src/site/widgets/nlLinkList/NlLinkList.vue'), 'utf8')
