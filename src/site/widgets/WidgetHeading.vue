@@ -59,7 +59,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The heading in the page language, else the plain `label`.
-		 * @spec openspec/changes/widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
+		 * @spec openspec/changes/archive/2026-12-26-widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
 		 */
 		heading() {
 			const all = this.labels || {}
