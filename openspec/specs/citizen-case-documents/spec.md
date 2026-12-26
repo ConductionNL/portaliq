@@ -52,6 +52,7 @@ Entries the case app marks with `kind` `decision` SHALL be listed first on the c
 - **GIVEN** a decided case with a decision letter and three other documents
 - **WHEN** the resident opens the case
 - **THEN** the decision letter is first, under "Decision", with the decision date
+- @e2e exclude covered by CitizenCaseDocumentsTest::testProviderDocumentsListDecisionsNewestFirstThenOthersThenUploads (phpunit, the server's order) and tests/case-documents-screen.spec.mjs 'site: the decisions stand first under "Decision", in the newest-first order the server gives, each with its date' (node --test, run by check:specs)
 
 ### Requirement: The resident's own uploads stay visible, and nothing else from the folder (REQ-CDC-004)
 

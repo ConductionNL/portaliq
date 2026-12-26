@@ -77,6 +77,7 @@ restate the precondition of every other e2e in this repo.
 - THEN it MUST render one `<CnAppRoot>` and pass `manifest`, `customComponents`,
   `pageTypes` and `registry` through unchanged
 - AND it MUST NOT render page markup of its own beyond the named slots
+- @e2e exclude covered by tests/app-shell.spec.mjs 'the shell renders one CnAppRoot and passes manifest, components, page types and registry through unchanged' (node --test, run by check:specs)
 
 #### Scenario: A detail page opens the object sidebar
 
@@ -84,6 +85,7 @@ restate the precondition of every other e2e in this repo.
 - WHEN it sets `active` to `true` and populates the object identifiers
 - THEN the shell's single `<CnObjectSidebar>` MUST render with those values
 - AND no second sidebar instance may be created for the same app shell
+- @e2e exclude covered by tests/app-shell.spec.mjs 'a detail page that opens the channel gets the one sidebar, with its object' (node --test, run by check:specs)
 
 ### Requirement: The dashboard shows traffic and availability of all portals together (REQ-DFP-001)
 
