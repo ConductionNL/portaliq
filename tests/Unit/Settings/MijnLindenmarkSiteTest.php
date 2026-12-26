@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/example-site-mijn-lindenmark/specs/example-site/spec.md#requirement-portaliq-ships-a-citizen-portal-example-site-for-la-frankendesk-req-exs-ml-001
+ * @spec openspec/specs/example-site/spec.md#requirement-portaliq-ships-a-citizen-portal-example-site-for-la-frankendesk-req-exs-ml-001
  */
 
 declare(strict_types=1);
