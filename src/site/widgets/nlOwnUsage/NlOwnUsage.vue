@@ -21,6 +21,7 @@
 		<template v-else-if="lines.length > 0">
 			<WidgetHeading
 				:label="label"
+				:labels="labels"
 				:link="link"
 				:language="language"
 				@navigate="$emit('navigate', $event)" />
@@ -139,7 +140,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The page language the heading link is read in.
-		 * @spec openspec/changes/widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
+		 * @spec openspec/changes/archive/2026-12-26-widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
 		 */
 		language() {
 			return textLanguage(this.mijn?.locale || this.locale, MIJN_LANGUAGES)
