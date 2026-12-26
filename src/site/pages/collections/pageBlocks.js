@@ -383,7 +383,30 @@ export function cardActionOf(found) {
 		label: stringOrEmpty(card.label),
 		text: stringOrEmpty(card.textTemplate),
 		buttonTemplate: card.buttonTemplate,
+		secondary: secondaryOf(card.secondary, found.rowActions || []),
 	}
+}
+
+/**
+ * The card's second action ("Liever niet tekenen? Weiger met deze reden"),
+ * resolved among the collection's row actions, or null.
+ *
+ * @param {object|undefined} declared The card's `secondary`.
+ * @param {Array<object>} rowActions The collection's resolved row actions.
+ * @return {object|null} `{action, label, button}`.
+ * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-a-records-action-card-may-offer-a-second-action-req-csa-003
+ */
+function secondaryOf(declared, rowActions) {
+	if (!declared || typeof declared.action !== 'string' || typeof declared.button !== 'string') {
+		return null
+	}
+	const action = rowActions.find(
+		(a) => a && a.id === declared.action && isEndpointRowAction(a),
+	)
+	if (!action) {
+		return null
+	}
+	return { action, label: stringOrEmpty(declared.label), button: declared.button }
 }
 
 /**

@@ -218,6 +218,23 @@
 					{{ actionNote }}
 				</span>
 			</div>
+			<!-- A second action under the button, as a line and a quiet button
+			     (board conduction/PtContractSign 'Liever niet tekenen?'). -->
+			<div
+				v-if="offeredSecondary"
+				class="pq-detail__action-row"
+				data-testid="detail-card-action-secondary">
+				<span v-if="offeredSecondary.label" class="pq-detail__action-text">
+					{{ offeredSecondary.label }}
+				</span>
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--subtle"
+					data-testid="detail-card-action-secondary-button"
+					@click="$emit('action', offeredSecondary.action, detailRow)">
+					{{ offeredSecondary.button }}
+				</button>
+			</div>
 		</section>
 
 		<!-- Notes the collection declares under the record, filled from it
@@ -536,6 +553,14 @@ export default {
 		 * @return {object|null} `{action, label, text, button}`.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
 		 */
+		offeredSecondary() {
+			const second = this.offeredCard && this.cardAction && this.cardAction.secondary
+			if (!second || !second.action || !offersRowAction(second.action, this.detailRow)) {
+				return null
+			}
+			return second
+		},
+
 		offeredCard() {
 			const card = this.cardAction
 			if (

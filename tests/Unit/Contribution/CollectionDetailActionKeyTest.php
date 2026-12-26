@@ -65,6 +65,34 @@ class CollectionDetailActionKeyTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testASecondActionStaysUnderTheCard(): void {
+		$declared = self::PAY + ['secondary' => ['action' => 'refuseContract', 'label' => 'Liever niet tekenen?', 'button' => 'Weiger met deze reden']];
+
+		$card = (new CollectionDetailActionKey())->normalise(collection: ['fields' => ['grossAmount'], 'detailAction' => $declared])['detailAction'];
+
+		$this->assertSame(
+			expected: ['action' => 'refuseContract', 'button' => 'Weiger met deze reden', 'label' => 'Liever niet tekenen?'],
+			actual: $card['secondary']
+		);
+	}//end testASecondActionStaysUnderTheCard()
+
+	public function testAMalformedSecondActionGoesAndTheCardStays(): void {
+		$key = new CollectionDetailActionKey();
+		foreach ([
+			['action' => 'refuse it', 'button' => 'Weiger'],
+			['action' => 'refuseContract', 'button' => 'Weiger {reason}'],
+			['action' => 'refuseContract'],
+			'refuseContract',
+		] as $secondary) {
+			$card = $key->normalise(collection: ['fields' => ['grossAmount'], 'detailAction' => self::PAY + ['secondary' => $secondary]])['detailAction'];
+			$this->assertSame('pay', $card['action']);
+			$this->assertArrayNotHasKey('secondary', $card);
+		}
+
+		$noLine = $key->normalise(collection: ['fields' => ['grossAmount'], 'detailAction' => self::PAY + ['secondary' => ['action' => 'refuseContract', 'button' => 'Weiger', 'label' => 'Waarom {x}?']]]);
+		$this->assertSame(['action' => 'refuseContract', 'button' => 'Weiger'], $noLine['detailAction']['secondary']);
+	}//end testAMalformedSecondActionGoesAndTheCardStays()
+
 	public function testAMalformedCardGoes(): void {
 		$key = new CollectionDetailActionKey();
 		foreach ([

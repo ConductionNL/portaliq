@@ -86,9 +86,46 @@ class CollectionDetailActionKey {
 		}
 
 		$card['buttonTemplate'] = trim($button);
-		$collection[self::KEY]  = $card;
+		$secondary = $this->secondary(declared: ($declared['secondary'] ?? null));
+		if ($secondary !== null) {
+			$card['secondary'] = $secondary;
+		}
+
+		$collection[self::KEY] = $card;
 		return $collection;
 	}//end normalise()
+
+	/**
+	 * A second row action offered under the card's button as a line and a
+	 * quiet button ("Liever niet tekenen? Weiger met deze reden", board
+	 * conduction/PtContractSign): an action id and a button text, both
+	 * without places, and an optional line. Null when malformed.
+	 *
+	 * @param mixed $declared The declared `secondary`.
+	 *
+	 * @return array<string, string>|null
+	 *
+	 * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-a-records-action-card-may-offer-a-second-action-req-csa-003
+	 */
+	private function secondary(mixed $declared): ?array {
+		if (is_array($declared) === false) {
+			return null;
+		}
+
+		$action = ($declared['action'] ?? null);
+		$button = $this->plainText(value: ($declared['button'] ?? ''));
+		if (is_string($action) === false || preg_match('/^[A-Za-z0-9_.-]{1,100}$/', $action) !== 1 || $button === null) {
+			return null;
+		}
+
+		$out   = ['action' => $action, 'button' => $button];
+		$label = $this->plainText(value: ($declared['label'] ?? ''));
+		if ($label !== null) {
+			$out['label'] = $label;
+		}
+
+		return $out;
+	}//end secondary()
 
 	/**
 	 * A short plain text, trimmed, or null when the value is not one: empty,

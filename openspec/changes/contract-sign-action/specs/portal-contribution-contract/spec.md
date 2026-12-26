@@ -73,3 +73,25 @@ contract, where Conduction sees it.
 - **GIVEN** board conduction/PtContractSign (and its Phone board)
 - **WHEN** the contract page is opened at 1440 and at 390 px, in Dutch and in English
 - **THEN** the "Ondertekenen" block matches the board, with the line naming the organisation the customer signs for
+
+### Requirement: A record's action card may offer a second action (REQ-CSA-003)
+
+A collection's `detailAction` MAY declare `secondary`: a row action id, a button text and an optional
+line, none with places. The portal SHALL draw it under the card's button as the line and a quiet button
+that runs that row action as a table row's button does, only when the action resolves among the
+collection's row actions and the record offers it. A malformed `secondary` SHALL be dropped and the card
+SHALL stay.
+
+#### Scenario: Liever niet tekenen
+@e2e exclude Normaliser and render contract; pinned by CollectionDetailActionKeyTest and tests/detail-card-action.spec.mjs
+
+- **GIVEN** a contract card for `signContract` with `secondary` `refuseContract`, line "Liever niet tekenen?" and button "Weiger met deze reden"
+- **WHEN** a contract that awaits signature is opened
+- **THEN** under "Onderteken" the card shows "Liever niet tekenen?" and the button "Weiger met deze reden", which opens the refuse form
+
+#### Scenario: A second action that does not resolve
+@e2e exclude Normaliser contract; pinned by CollectionDetailActionKeyTest and tests/detail-card-action.spec.mjs
+
+- **GIVEN** a `secondary` naming an action the collection does not offer, or one whose button has places
+- **WHEN** the manifest is normalised and the card drawn
+- **THEN** the card shows without the second action
