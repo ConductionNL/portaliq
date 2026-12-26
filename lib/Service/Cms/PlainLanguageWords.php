@@ -55,7 +55,7 @@ final class PlainLanguageWords {
 	public function read(array $given): ?array {
 		$words = [];
 		foreach ($given as $lang => $text) {
-			if (is_string($lang) === false || preg_match(self::LANGUAGE, $lang) !== 1 || is_string($text) === false) {
+			if (self::isWord(lang: $lang, text: $text) === false) {
 				return null;
 			}
 
@@ -68,4 +68,16 @@ final class PlainLanguageWords {
 
 		return $words;
 	}//end read()
+
+	/**
+	 * Whether a key and value are a language code and its words.
+	 *
+	 * @param mixed $lang The key.
+	 * @param mixed $text The value.
+	 *
+	 * @return bool True for a language code with a text.
+	 */
+	private static function isWord(mixed $lang, mixed $text): bool {
+		return is_string($lang) === true && preg_match(self::LANGUAGE, $lang) === 1 && is_string($text) === true;
+	}//end isWord()
 }//end class
