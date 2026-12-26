@@ -30,31 +30,15 @@ namespace OCA\Portaliq\Service;
 trait PortalRowIdentity {
 	/**
 	 * Collect a row's identifier candidates (`id` / `uuid`, flat or in the
-	 * `@self` envelope) for the ownership id match.
+	 * `@self` envelope) for the ownership id match; the reader uses the same
+	 * candidates through PortalRowRefs.
 	 *
 	 * @param array<string, mixed> $row The normalised row.
 	 *
 	 * @return array<int, string>
 	 */
 	private function rowIds(array $row): array {
-		$self = ($row['@self'] ?? null);
-		$candidates = [
-			($row['id'] ?? null),
-			($row['uuid'] ?? null),
-		];
-		if (is_array($self) === true) {
-			$candidates[] = ($self['id'] ?? null);
-			$candidates[] = ($self['uuid'] ?? null);
-		}
-
-		$ids = [];
-		foreach ($candidates as $candidate) {
-			if ((is_string($candidate) === true || is_int($candidate) === true) && (string)$candidate !== '') {
-				$ids[] = (string)$candidate;
-			}
-		}
-
-		return $ids;
+		return (new PortalRowRefs())->rowIds(row: $row);
 	}//end rowIds()
 
 	/**
