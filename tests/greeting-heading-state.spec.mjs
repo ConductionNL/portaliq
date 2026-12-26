@@ -10,6 +10,7 @@
 //   node --test tests/greeting-heading-state.spec.mjs
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
 	headingStateIn,
@@ -72,4 +73,35 @@ test('its collection is read like a status-line source', () => {
 	assert.deepEqual(statusLineSources([[clause]]), [
 		{ app: 'stackiq', collection: 'clientEnvironmentAvailability' },
 	])
+})
+
+// The Noorderwaard overview greets from the service checks (client-environment-status, REQ-CES-003).
+const site = JSON.parse(
+	readFileSync(new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url), 'utf8'),
+)
+const greeting = site.portal.overview.find((block) => block.type === 'greeting')
+const checksKey = 'stackiq:clientEnvironmentChecks'
+
+test('the greeting says everything works when every check passed', () => {
+	const clause = headingStateIn(greeting.headingState, 'en')
+	const rows = [{ service: 'mail', state: 'ok' }, { service: 'backup', state: 'ok' }]
+	assert.equal(
+		headingStateOf(clause, { rowsBySource: { [checksKey]: rows } }),
+		'everything works',
+	)
+})
+
+test('the greeting says so when a check failed', () => {
+	const clause = headingStateIn(greeting.headingState, 'nl')
+	const rows = [{ service: 'mail', state: 'failed' }, { service: 'backup', state: 'ok' }]
+	assert.equal(
+		headingStateOf(clause, { rowsBySource: { [checksKey]: rows } }),
+		'niet alles werkt',
+	)
+})
+
+test('the greeting says nothing when the health source does not answer', () => {
+	const clause = headingStateIn(greeting.headingState, 'en')
+	assert.equal(headingStateOf(clause, { rowsBySource: { [checksKey]: 'failed' } }), '')
+	assert.equal(headingStateOf(clause, { rowsBySource: { [checksKey]: null } }), '')
 })
