@@ -15,7 +15,7 @@
 <template>
 	<div
 		v-if="!signedIn || failed || card"
-		class="nl-own-balance pq-own-surface"
+		class="nl-own-balance"
 		data-testid="nl-own-balance">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<p

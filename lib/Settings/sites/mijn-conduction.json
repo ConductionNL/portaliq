@@ -1623,7 +1623,7 @@
 						"collection": "myStripCards",
 						"valueField": "remainingHours",
 						"totalField": "purchasedHours",
-						"untilField": "periodEnd",
+						"untilField": "bundles.0.validUntil",
 						"unit": "uur",
 						"units": {
 							"en": "hours"

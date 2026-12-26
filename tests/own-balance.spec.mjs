@@ -148,4 +148,5 @@ test('mijn-conduction places the strip card between Volgende stap and Berichten'
 	assert.equal(props.app, 'shillinq')
 	assert.equal(props.collection, 'myStripCards')
 	assert.equal(props.units.en, 'hours')
+	assert.equal(props.untilField, 'bundles.0.validUntil')
 })
