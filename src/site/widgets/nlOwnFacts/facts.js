@@ -448,23 +448,33 @@ export function factItems(row, facts, locale = '', sources = {}) {
  * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  */
 export function factChip(row, fact, collection = null) {
-	if (!fact.chip) {
-		return null
-	}
-	const value = factText(row?.[fact.chip])
+	const value = fact.chip ? factText(row?.[fact.chip]) : ''
 	if (value === '') {
 		return null
 	}
+	const tone = fact.chipTones?.[value]
+	return {
+		text: chipWord(value, fact, collection),
+		tone: CHIP_TONES.includes(tone) ? tone : 'neutral',
+	}
+}
+
+/**
+ * The words a chip value reads as: the fact's own, else the collection's, else the value.
+ *
+ * @param {string} value The row's value.
+ * @param {{chip?: string, valueLabels?: object}} fact The fact.
+ * @param {object|null} collection The collection the row belongs to.
+ * @return {string} The words.
+ */
+function chipWord(value, fact, collection) {
 	const words = {
 		...collection?.fieldConfigs?.[fact.chip]?.valueLabels,
 		...fact.valueLabels,
 	}
-	const text =
-		typeof words?.[value] === 'string' && words[value].trim() !== ''
-			? words[value].trim()
-			: value
-	const tone = fact.chipTones?.[value]
-	return { text, tone: CHIP_TONES.includes(tone) ? tone : 'neutral' }
+	return typeof words[value] === 'string' && words[value].trim() !== ''
+		? words[value].trim()
+		: value
 }
 
 /**
