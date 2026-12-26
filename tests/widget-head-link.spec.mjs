@@ -73,7 +73,7 @@ test('the usage, facts and apps widgets draw their heading through it and offer 
 		const source = read(`src/site/widgets/${widget}`)
 		assert.match(
 			source,
-			/<WidgetHeading\s+:label="label"\s+:link="link"/,
+			/<WidgetHeading\s+:label="label"\s+:labels="labels"\s+:link="link"/,
 			widget,
 		)
 		assert.match(source, /link: \{ type: Object, default: null \}/, widget)
@@ -98,4 +98,19 @@ test('mijn-commonground places the three links of board commonground/PtStart', (
 		assert.match(link.href, /^\/(?!\/)/)
 		assert.ok(link.labels.en)
 	}
+})
+
+test('a heading in the page language replaces the plain label', async () => {
+	const en = await renderSfc(HEADING, {
+		label: 'Opslag en gebruikers',
+		labels: { en: 'Storage and users' },
+		language: 'en',
+	})
+	assert.match(en, />\s*Storage and users\s*</)
+	const nl = await renderSfc(HEADING, {
+		label: 'Opslag en gebruikers',
+		labels: { en: 'Storage and users' },
+		language: 'nl',
+	})
+	assert.match(nl, />\s*Opslag en gebruikers\s*</)
 })
