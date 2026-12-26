@@ -264,23 +264,81 @@ function recordEntry(source, key, row, index, locale) {
 	if (name === '') {
 		return null
 	}
-	const dateValue = dateValueOf(source, row)
 	return {
-		key: `${key}:${row.paperOf ? `${row.paperOf}:` : ''}${rowId(row) || index}`,
+		key: entryKey(key, row, index),
 		title: titleOf(source, name),
 		...rowLines(source, row, locale),
-		time: timeOf(dateValue),
-		href: source.documents ? '' : source.href,
-		route: source.documents ? '' : source.route,
-		...(source.documents && row.paperOf
-			? {
-					paper: {
-						owner: row.paperOf,
-						entry: { id: row.id, title: row.title },
-					},
-				}
-			: {}),
+		time: timeOf(dateValueOf(source, row)),
+		...linkOf(source, row),
 	}
+}
+
+/**
+ * @param {string} key The source's key.
+ * @param {object} row The stored row.
+ * @param {number} index Its place in the source.
+ * @return {string} The row's key, unique across the papers of several rows.
+ */
+function entryKey(key, row, index) {
+	const owner = row.paperOf ? `${row.paperOf}:` : ''
+	return `${key}:${owner}${rowId(row) || index}`
+}
+
+/**
+ * How a row opens: a plain source links to its page, a papers source
+ * opens the paper through the row it hangs on.
+ *
+ * @param {object} source The source the row came from.
+ * @param {object} row The stored row.
+ * @return {{href: string, route: string, paper?: object}} The link.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+function linkOf(source, row) {
+	if (!source.documents) {
+		return { href: source.href, route: source.route }
+	}
+	if (!row.paperOf) {
+		return { href: '', route: '' }
+	}
+	return {
+		href: '',
+		route: '',
+		paper: { owner: row.paperOf, entry: { id: row.id, title: row.title } },
+	}
+}
+
+/**
+ * The papers of one group on the given rows, read through the portal api
+ * one row at a time; null when the api cannot list documents or a read failed.
+ *
+ * @param {object|null} api The portal api.
+ * @param {object} collection The collection.
+ * @param {Array<object>|null} rows The visitor's own rows.
+ * @param {string} group The group the source names.
+ * @return {Promise<Array<object>|null>} The papers.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+export async function readPapers(api, collection, rows, group) {
+	if (!Array.isArray(rows) || !listsDocuments(api)) {
+		return null
+	}
+	const answers = []
+	for (const owner of rows.map(rowId).filter(Boolean)) {
+		const answer = await api.fetchCollectionDocuments(collection, owner)
+		if (answer === null) {
+			return null
+		}
+		answers.push({ owner, documents: answer.documents })
+	}
+	return papersOf(answers, group)
+}
+
+/**
+ * @param {object|null} api The portal api.
+ * @return {boolean} Whether it can list a row's documents.
+ */
+function listsDocuments(api) {
+	return typeof api?.fetchCollectionDocuments === 'function'
 }
 
 /**

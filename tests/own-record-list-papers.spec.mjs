@@ -12,6 +12,7 @@ import test from 'node:test'
 import {
 	authoredSources,
 	papersOf,
+	readPapers,
 	recordCount,
 	recordRows,
 	sourceKey,
@@ -116,4 +117,24 @@ test('a plain source still links its rows and carries no paper', () => {
 	)
 	assert.equal(rows[0].href, '/mijn/pipelinq/clientContracts')
 	assert.equal(rows[0].paper, undefined)
+})
+
+test('readPapers reads each row once and fails as a whole when one read fails', async () => {
+	const asked = []
+	const api = {
+		async fetchCollectionDocuments(collection, owner) {
+			asked.push(owner)
+			return answers.find((answer) => answer.owner === owner) || null
+		},
+	}
+	const rows = [{ id: 'contract-1' }, { id: 'contract-2' }]
+	const papers = await readPapers(api, { id: 'clientContracts' }, rows, 'SLA')
+	assert.deepEqual(asked, ['contract-1', 'contract-2'])
+	assert.deepEqual(
+		papers.map((paper) => paper.id),
+		['f-1', 'f-4'],
+	)
+	assert.equal(await readPapers(api, {}, [{ id: 'contract-9' }], 'SLA'), null)
+	assert.equal(await readPapers(null, {}, rows, 'SLA'), null)
+	assert.equal(await readPapers(api, {}, null, 'SLA'), null)
 })

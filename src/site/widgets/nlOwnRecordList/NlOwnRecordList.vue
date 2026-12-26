@@ -167,14 +167,14 @@
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { staysInSite } from '../../components/mijn/links.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
-import { ownCollection, ownRows, ownShell, rowId } from '../ownData.js'
+import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import {
 	authoredSources,
 	countedLede,
 	emptyState,
 	hasAmounts,
 	hasSizes,
-	papersOf,
+	readPapers,
 	recordCount,
 	recordRows,
 	rowLimit,
@@ -189,6 +189,29 @@ import '@utrecht/table-css/dist/index.css'
 /**
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
+/**
+ * Read one source: its rows, or the papers of its group on its rows.
+ *
+ * @param {object|null} mijn The shell's signed-in data.
+ * @param {object} source One source.
+ * @return {Promise<{key: string, collection: object, rows: Array<object>|null}|null>} The read, null when the visitor's contributions do not declare it.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+async function readSource(mijn, source) {
+	const collection = ownCollection(mijn, source.app, source.collection)
+	if (!collection) {
+		return null
+	}
+	const rows = await ownRows(mijn, collection)
+	return {
+		key: sourceKey(source),
+		collection,
+		rows: source.documents
+			? await readPapers(mijn?.api, collection, rows, source.documents)
+			: rows,
+	}
+}
+
 export default {
 	name: 'NlOwnRecordList',
 
@@ -361,59 +384,19 @@ export default {
 			}
 			this.loading = true
 			this.failed = false
-			const store = {}
-			const collections = {}
-			let failed = false
+			const reads = []
 			for (const source of this.ownSources) {
-				const collection = ownCollection(
-					this.mijn,
-					source.app,
-					source.collection,
-				)
-				if (!collection) {
-					continue
-				}
-				const rows = source.documents
-					? await this.papers(collection, source.documents)
-					: await ownRows(this.mijn, collection)
-				failed = failed || rows === null
-				store[sourceKey(source)] = rows || []
-				collections[sourceKey(source)] = collection
+				reads.push(await readSource(this.mijn, source))
 			}
-			this.collections = collections
-			this.store = store
+			const done = reads.filter(Boolean)
+			this.collections = Object.fromEntries(
+				done.map((read) => [read.key, read.collection]),
+			)
+			this.store = Object.fromEntries(
+				done.map((read) => [read.key, read.rows || []]),
+			)
+			this.failed = done.some((read) => read.rows === null)
 			this.loading = false
-			this.failed = failed
-		},
-
-		/**
-		 * The papers of one group on the visitor's own rows of a collection
-		 * that lists documents per row, such as the SLA on each contract.
-		 *
-		 * @param {object} collection The collection.
-		 * @param {string} group The group the source names.
-		 * @return {Promise<Array<object>|null>} The papers, null when a read failed.
-		 * @spec openspec/changes/client-documents-overview/tasks.md#task-4
-		 */
-		async papers(collection, group) {
-			const rows = await ownRows(this.mijn, collection)
-			const api = this.mijn?.api
-			if (rows === null || !api?.fetchCollectionDocuments) {
-				return null
-			}
-			const answers = []
-			for (const row of rows) {
-				const owner = rowId(row)
-				if (!owner) {
-					continue
-				}
-				const answer = await api.fetchCollectionDocuments(collection, owner)
-				if (answer === null) {
-					return null
-				}
-				answers.push({ owner, documents: answer.documents })
-			}
-			return papersOf(answers, group)
 		},
 
 		/**
