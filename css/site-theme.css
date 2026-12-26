@@ -7346,6 +7346,16 @@ button.pq-password-signin__lost {
 	white-space: nowrap;
 }
 
+/* The preview line under a listed conversation's subject
+   (inboxSplit.itemPreview; board conduction/PtMessages): one line, cut off. */
+.pq-inbox-split__item-preview {
+	overflow: hidden;
+	color: var(--_pq-split-muted);
+	font-size: 14px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 .pq-inbox-split__item--unread .pq-inbox-split__item-title {
 	font-weight: 700;
 }
