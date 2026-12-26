@@ -23,6 +23,14 @@ import {
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
+/** The contract card's facts block of the mijn-commonground site. */
+function contractFacts() {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	return site.portal.overview.find(
+		(block) => block.widget?.widgetKey === 'nlOwnFacts',
+	)
+}
+
 const contract = {
 	title: 'Gemeente, 420 licenties',
 	valuePerInterval: 1340,
@@ -135,6 +143,30 @@ test('a chip without words or a tone keeps the value and the neutral tone', () =
 	assert.equal(factChip({ lifecycleState: 'paid' }, {}), null)
 })
 
+test('a chip takes the fact\'s own words for the page language over the collection\'s', () => {
+	const fact = {
+		chip: 'lifecycleState',
+		chipTones: { paid: 'success' },
+		valueLabels: { paid: 'Paid' },
+	}
+	assert.deepEqual(
+		factChip({ lifecycleState: 'paid' }, fact, salesInvoices),
+		{ text: 'Paid', tone: 'success' },
+	)
+	assert.equal(
+		factChip({ lifecycleState: 'overdue' }, fact, salesInvoices).text,
+		'Te laat',
+	)
+})
+
+test('mijn-commonground words the latest invoice chip in English', () => {
+	const facts = contractFacts()
+	const latest = facts.widget.props.fields.find((f) => f.label === 'Laatste factuur')
+	for (const state of Object.keys(latest.chipTones)) {
+		assert.ok(latest.valueLabelsByLanguage.en[state], state)
+	}
+})
+
 test('the widget reads each second source and draws the chip as a data badge', () => {
 	const widget = read('src/site/widgets/nlOwnFacts/NlOwnFacts.vue')
 	assert.match(widget, /factSources\(this\.facts\)/)
@@ -143,10 +175,7 @@ test('the widget reads each second source and draws the chip as a data badge', (
 })
 
 test('mijn-commonground names the newest invoice on its contract card', () => {
-	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
-	const facts = site.portal.overview.find(
-		(block) => block.widget?.widgetKey === 'nlOwnFacts',
-	)
+	const facts = contractFacts()
 	const latest = facts.widget.props.fields.find(
 		(f) => f.label === 'Laatste factuur',
 	)

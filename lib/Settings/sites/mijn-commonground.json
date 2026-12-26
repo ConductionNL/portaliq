@@ -1482,6 +1482,14 @@
 									"collection": "salesInvoices"
 								},
 								"chip": "lifecycleState",
+								"valueLabelsByLanguage": {
+									"en": {
+										"paid": "Paid",
+										"issued": "Issued",
+										"disputed": "Disputed",
+										"overdue": "Overdue"
+									}
+								},
 								"chipTones": {
 									"paid": "success",
 									"issued": "warning",

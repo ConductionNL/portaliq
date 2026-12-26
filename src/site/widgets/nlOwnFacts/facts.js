@@ -436,7 +436,8 @@ export function factItems(row, facts, locale = '', sources = {}) {
 
 /**
  * The chip after a fact's value: the word of the row's `chip` field in the
- * collection's `fieldConfigs.<chip>.valueLabels`, else the value itself, in
+ * fact's own `valueLabels` (in the page language) over the collection's
+ * `fieldConfigs.<chip>.valueLabels`, else the value itself, in
  * the tone `chipTones` gives that value (neutral otherwise); null when the
  * fact names no chip or the row holds no value for it.
  *
@@ -454,7 +455,10 @@ export function factChip(row, fact, collection = null) {
 	if (value === '') {
 		return null
 	}
-	const words = collection?.fieldConfigs?.[fact.chip]?.valueLabels
+	const words = {
+		...collection?.fieldConfigs?.[fact.chip]?.valueLabels,
+		...fact.valueLabels,
+	}
 	const text =
 		typeof words?.[value] === 'string' && words[value].trim() !== ''
 			? words[value].trim()
