@@ -106,6 +106,12 @@
 										class="utrecht-paragraph nl-own-record-list__meta">
 										{{ row.meta }}
 									</span>
+									<span
+										v-if="row.when"
+										class="utrecht-paragraph nl-own-record-list__meta"
+										data-testid="nl-own-record-list-when">
+										{{ row.when }}
+									</span>
 								</span>
 							</span>
 						</th>

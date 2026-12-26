@@ -3464,7 +3464,7 @@
 		{
 			"route": "/team",
 			"title": "Team van je organisatie",
-			"summary": "Wie van je organisatie toegang heeft tot het portaal, met rol en licenties.",
+			"summary": "Wie uit je organisatie het portaal gebruikt, met rol en wat die mag.",
 			"status": "published",
 			"locale": "nl",
 			"body": {
@@ -3516,20 +3516,16 @@
 						"gridWidth": 3,
 						"gridHeight": 4,
 						"props": {
-							"heading": "Instellingen",
+							"heading": "Op deze pagina",
 							"display": "side",
 							"links": [
 								{
-									"label": "Mijn account",
-									"href": "#mc-team-account"
-								},
-								{
-									"label": "Team",
+									"label": "Mensen",
 									"href": "#mc-team-03"
 								},
 								{
-									"label": "Meldingen",
-									"href": "#mc-team-notices"
+									"label": "Rollen",
+									"href": "#nl-own-team-roles"
 								},
 								{
 									"label": "Organisatie",
@@ -3543,44 +3539,23 @@
 						}
 					},
 					{
-						"id": "mc-team-account",
-						"widgetKey": "nlOwnAccount",
-						"gridX": 3,
-						"gridY": 2,
-						"gridWidth": 9,
-						"gridHeight": 3,
-						"props": {
-							"label": "Je account"
-						}
-					},
-					{
 						"id": "mc-team-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 3,
-						"gridY": 5,
+						"gridY": 2,
 						"gridWidth": 9,
-						"gridHeight": 6,
+						"gridHeight": 8,
 						"props": {
-							"label": "Team"
-						}
-					},
-					{
-						"id": "mc-team-notices",
-						"widgetKey": "nlOwnNotices",
-						"gridX": 3,
-						"gridY": 11,
-						"gridWidth": 5,
-						"gridHeight": 3,
-						"props": {
-							"label": "Meldingen"
+							"label": "Team",
+							"roles": true
 						}
 					},
 					{
 						"id": "mc-team-organisation",
 						"widgetKey": "nlOwnFacts",
-						"gridX": 8,
-						"gridY": 11,
-						"gridWidth": 4,
+						"gridX": 3,
+						"gridY": 10,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Organisatie",
@@ -3612,7 +3587,7 @@
 		{
 			"route": "/team",
 			"title": "Your organisation's team",
-			"summary": "Who in your organisation has access to the portal, with role and seats.",
+			"summary": "Who in your organisation uses the portal, with their role and what it may do.",
 			"status": "published",
 			"locale": "en",
 			"body": {
@@ -3664,20 +3639,16 @@
 						"gridWidth": 3,
 						"gridHeight": 4,
 						"props": {
-							"heading": "Settings",
+							"heading": "On this page",
 							"display": "side",
 							"links": [
 								{
-									"label": "My account",
-									"href": "#mc-team-en-account"
-								},
-								{
-									"label": "Team",
+									"label": "People",
 									"href": "#mc-team-en-03"
 								},
 								{
-									"label": "Notifications",
-									"href": "#mc-team-en-notices"
+									"label": "Roles",
+									"href": "#nl-own-team-roles"
 								},
 								{
 									"label": "Organisation",
@@ -3691,44 +3662,23 @@
 						}
 					},
 					{
-						"id": "mc-team-en-account",
-						"widgetKey": "nlOwnAccount",
-						"gridX": 3,
-						"gridY": 2,
-						"gridWidth": 9,
-						"gridHeight": 3,
-						"props": {
-							"label": "Your account"
-						}
-					},
-					{
 						"id": "mc-team-en-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 3,
-						"gridY": 5,
+						"gridY": 2,
 						"gridWidth": 9,
-						"gridHeight": 6,
+						"gridHeight": 8,
 						"props": {
-							"label": "Team"
-						}
-					},
-					{
-						"id": "mc-team-en-notices",
-						"widgetKey": "nlOwnNotices",
-						"gridX": 3,
-						"gridY": 11,
-						"gridWidth": 5,
-						"gridHeight": 3,
-						"props": {
-							"label": "Notifications"
+							"label": "Team",
+							"roles": true
 						}
 					},
 					{
 						"id": "mc-team-en-organisation",
 						"widgetKey": "nlOwnFacts",
-						"gridX": 8,
-						"gridY": 11,
-						"gridWidth": 4,
+						"gridX": 3,
+						"gridY": 10,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Organisation",
@@ -4117,12 +4067,26 @@
 											"label": "Open",
 											"labels": {
 												"en": "Open"
+											},
+											"when": {
+												"text": "Vervalt {date}",
+												"texts": {
+													"en": "Due {date}"
+												},
+												"field": "dueDate"
 											}
 										},
 										"overdue": {
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
+											},
+											"when": {
+												"text": "Vervallen op {date}",
+												"texts": {
+													"en": "Was due {date}"
+												},
+												"field": "dueDate"
 											}
 										},
 										"paid": {
@@ -4352,12 +4316,26 @@
 											"label": "Open",
 											"labels": {
 												"en": "Open"
+											},
+											"when": {
+												"text": "Vervalt {date}",
+												"texts": {
+													"en": "Due {date}"
+												},
+												"field": "dueDate"
 											}
 										},
 										"overdue": {
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
+											},
+											"when": {
+												"text": "Vervallen op {date}",
+												"texts": {
+													"en": "Was due {date}"
+												},
+												"field": "dueDate"
 											}
 										},
 										"paid": {

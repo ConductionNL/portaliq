@@ -436,6 +436,76 @@ test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
 	}
 })
 
+test('a status may carry a date line under the row title (board conduction/PtDocuments)', () => {
+	const sources = authoredSources(
+		[
+			{
+				app: 'shillinq',
+				collection: 'salesInvoices',
+				title: 'invoiceNumber',
+				status: 'lifecycleState',
+				date: 'invoiceDate',
+				statuses: {
+					issued: {
+						label: 'Open',
+						when: {
+							field: 'dueDate',
+							text: 'Vervalt {date}',
+							texts: { en: 'Due {date}' },
+						},
+					},
+					paid: { label: 'Betaald' },
+					overdue: {
+						label: 'Te laat',
+						when: { field: 'dueDate', text: 'zonder datum' },
+					},
+				},
+			},
+		],
+		'en',
+	)
+	const store = {
+		'shillinq:salesInvoices': [
+			{
+				id: 'a',
+				invoiceNumber: '2026-118',
+				lifecycleState: 'issued',
+				invoiceDate: '2026-12-01',
+				dueDate: '2026-12-20',
+			},
+			{
+				id: 'b',
+				invoiceNumber: '2026-107',
+				lifecycleState: 'paid',
+				invoiceDate: '2026-11-01',
+				dueDate: '2026-11-20',
+			},
+			{
+				id: 'c',
+				invoiceNumber: '2026-090',
+				lifecycleState: 'overdue',
+				invoiceDate: '2026-10-01',
+				dueDate: '2026-10-20',
+			},
+			{
+				id: 'd',
+				invoiceNumber: '2026-080',
+				lifecycleState: 'issued',
+				invoiceDate: '2026-09-01',
+			},
+		],
+	}
+	const rows = recordRows(sources, store, 'en')
+	assert.equal(rows.length, 4)
+	// An open invoice reads its due date in the page language.
+	assert.match(rows[0].when, /^Due .*20/)
+	// A status without a line, a line without {date}, or a row without the date: no line.
+	assert.deepEqual(
+		rows.slice(1).map((row) => row.when),
+		['', '', ''],
+	)
+})
+
 test('a source with an end field shows the term, start to end, and still sorts by the start (PtContracts)', () => {
 	const sources = authoredSources([{ ...SOURCES[0], until: 'endDate' }], 'nl')
 	const store = {
