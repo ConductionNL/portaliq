@@ -4,7 +4,7 @@
 // A portal may place notes in a row of cards under the page (`place: foot`,
 // board commonground/PtTickets).
 //
-// @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

@@ -140,7 +140,7 @@ test('the heading, the line and the empty sentence go through the page translato
 	}
 })
 
-// @spec openspec/changes/own-people-line/specs/site-mijn-omgeving/spec.md#requirement-the-people-block-may-draw-its-first-person-as-one-line
+// @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-people-block-may-draw-its-first-person-as-one-line
 test('the line display draws the first person in the authored sentence', () => {
 	const people = peopleOf({
 		portalTeam: [
@@ -186,7 +186,7 @@ test('mijn-commonground draws its contact as one line under a diamond mark', () 
 	assert.match(vue, /--nldesign-website-own-people-initials-clip-path, none/)
 })
 
-// @spec openspec/changes/own-people-board-marks/specs/site-mijn-omgeving/spec.md#requirement-the-people-block-may-take-the-portals-own-marks-and-sizes
+// @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-people-block-may-take-the-portals-own-marks-and-sizes
 test('mijn-conduction draws its team as board conduction/PtHome draws it', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
 	const tokens = site.portal.tokens
