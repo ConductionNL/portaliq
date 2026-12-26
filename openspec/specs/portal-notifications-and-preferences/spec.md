@@ -692,3 +692,74 @@ open message. Without these keys the split inbox MUST draw as before.
 #### Scenario: The kvk split inbox is unchanged
 - **WHEN** the kvk site sets `inboxSplit` without layout keys
 - **THEN** its tabs read Alle, Nieuw and Met bijlage with their counts, and its open message keeps its head, buttons and read button
+
+### Requirement: A split inbox may show the sender's initials before each conversation
+
+A portal's `inboxSplit` MAY set `itemAvatar` to `round` or `hex`; any other
+value MUST draw nothing. With it, each listed conversation that has a sender
+MUST start with a decorative badge (hidden from assistive technology) holding
+the sender's initials: the first letter of the first word and of the last
+word, in capitals, punctuation left out; the badge of an unread conversation stands in the
+portal's primary colour and that of a read one is pale. The open conversation MUST show the same badge beside its text. A conversation without a sender
+MUST draw no badge.
+
+#### Scenario: The list shows the sender's initials in a hexagon
+
+- **GIVEN** mijn-conduction's inbox with `inboxSplit.itemAvatar: "hex"`
+- **WHEN** a conversation from "Noor de Vries" is listed
+- **THEN** it starts with a hexagonal badge reading "NV"
+- **AND** a conversation from "Conduction support" reads "CS"
+- **AND** the open conversation shows the same badge beside its text
+
+#### Scenario: Without the option no badge is drawn
+
+- **GIVEN** a portal whose `inboxSplit` has no `itemAvatar`, or an unknown one
+- **WHEN** its inbox lists conversations
+- **THEN** no badge is drawn and the rows keep their earlier layout
+
+### Requirement: A split inbox may head each conversation with its sender and moment
+
+A portal's `inboxSplit` MAY set `itemHead` to `sender`; any other value MUST
+keep the subject as the first line. With it, each listed conversation MUST
+start with a head line holding its sender (the sender's role, else the source
+app's label) on the left and when it came in on the right, with the subject
+under it; the grey line under the subject MUST then hold only the record, so
+the sender and moment are not written twice. A conversation with neither a
+sender nor a moment MUST draw no head line.
+
+#### Scenario: The list heads a conversation with its sender and moment
+
+- **GIVEN** mijn-conduction's inbox with `inboxSplit.itemHead: "sender"`
+- **WHEN** a conversation from "Noor de Vries" about "T-2026-0871" that came in today at 10:12 is listed
+- **THEN** its first line reads "Noor de Vries" on the left and "vandaag 10:12" on the right
+- **AND** the subject stands under it
+- **AND** the grey line reads only "T-2026-0871"
+
+#### Scenario: Without the option the subject comes first
+
+- **GIVEN** a portal whose `inboxSplit` has no `itemHead`, or an unknown one
+- **WHEN** its inbox lists conversations
+- **THEN** no head line is drawn and the rows keep their earlier layout
+
+### Requirement: A split inbox may search its conversations
+
+A portal's `inboxSplit` MAY set `search: true` (only a boolean true counts).
+With it, the split inbox MUST draw a labelled search field above its tabs, and
+the listed conversations MUST be those on the chosen tab whose subject, sender,
+record or text holds every word typed, ignoring case and accents. An empty
+search MUST keep every conversation of the tab. With a search that matches
+nothing the list MUST say so in its own sentence. Without `search` no field is
+drawn.
+
+#### Scenario: An empty search keeps every conversation
+
+- **GIVEN** mijn-conduction's inbox with `inboxSplit.search: true` and seven conversations
+- **WHEN** the client has typed nothing, or only spaces
+- **THEN** all seven conversations are listed, newest first
+
+#### Scenario: A search keeps the conversations that hold every word
+
+- **GIVEN** the same inbox
+- **WHEN** the client types "support 0871"
+- **THEN** only the conversation from Conduction support about ticket T-2026-0871 is listed
+- **AND** typing "zoe" also finds a conversation from "Zoë Smit"

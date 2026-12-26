@@ -11,7 +11,7 @@
 // Usage:
 //   node --test tests/usage-line-notes.spec.mjs
 //
-// @spec openspec/changes/usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
+// @spec openspec/changes/archive/2026-12-26-usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

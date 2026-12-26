@@ -114,7 +114,7 @@ final class PortalBlockLayoutRowsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/list-row-numbers/specs/portal-contribution-contract/spec.md#requirement-a-list-may-number-its-rows
+	 * @spec openspec/changes/archive/2026-12-26-list-row-numbers/specs/portal-contribution-contract/spec.md#requirement-a-list-may-number-its-rows
 	 */
 	public function testNumberedIsKeptOnlyAsTrue(): void {
 		$rows = new PortalBlockLayoutRows();

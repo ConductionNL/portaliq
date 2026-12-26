@@ -842,7 +842,7 @@ export function headOpensBehindButton(block, headActions) {
  * @param {string} lede The head's lede, filled where the head fills it.
  * @param {string} [title] The head's filled title, or ''.
  * @return {{eyebrow: string, lede: string, title: string, actions: Array<object>}} The list head.
- * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+ * @spec openspec/changes/archive/2026-12-26-list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
  * @spec openspec/changes/page-head-row-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-count-the-visitors-own-rows-per-state
  */
 export function listHeadOf(head, lede, title = '') {
@@ -860,7 +860,7 @@ export function listHeadOf(head, lede, title = '') {
  *
  * @param {{actions?: Array<object>}|null} listHead The list head.
  * @return {Array<object>} The buttons.
- * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+ * @spec openspec/changes/archive/2026-12-26-list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
  */
 export function drawableHeadButtons(listHead) {
 	const actions = Array.isArray(listHead?.actions) ? listHead.actions : []

@@ -319,7 +319,7 @@ export default {
 		 * commonground/PtStart: "Goedemorgen Sanne, alles werkt").
 		 *
 		 * @return {object|null} The clause, or null without one.
-		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 * @spec openspec/changes/archive/2026-12-26-greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
 		 */
 		headingState() {
 			return headingStateIn(this.block?.headingState, this.locale)
@@ -431,7 +431,7 @@ export default {
 		 * The portal's facts from the client's rows, well formed.
 		 *
 		 * @return {object} The facts per placeholder name.
-		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 * @spec openspec/changes/archive/2026-12-26-greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
 		 */
 		rowFacts() {
 			return lineFactsIn(this.lineFacts)
@@ -442,7 +442,7 @@ export default {
 		 * a part whose fact has no value yet is left out.
 		 *
 		 * @return {string} The line, or ''.
-		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 * @spec openspec/changes/archive/2026-12-26-greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
 		 */
 		lineWithFacts() {
 			if (Object.keys(this.rowFacts).length === 0) {
@@ -462,8 +462,8 @@ export default {
 		 * clauses, the heading state and the line's row facts.
 		 *
 		 * @return {Array<Array<object>>} Everything with a source, per sentence.
-		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
-		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 * @spec openspec/changes/archive/2026-12-26-greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 * @spec openspec/changes/archive/2026-12-26-greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
 		 */
 		statusReads() {
 			const reads = [...this.statusSentences]

@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * greeting-line-row-facts: a portal's greeting line facts reach the site
  * well formed only (a placeholder name, a source and a field).
  *
- * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+ * @spec openspec/changes/archive/2026-12-26-greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
  */
 class PortalGreetingLineFactsTest extends TestCase {
 
