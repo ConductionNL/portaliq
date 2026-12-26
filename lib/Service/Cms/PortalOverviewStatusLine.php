@@ -98,6 +98,22 @@ class PortalOverviewStatusLine {
 			return [];
 		}
 
+		$out = $this->sentences(sentences: $sentences);
+		if ($out === []) {
+			return [];
+		}
+
+		return ['statusLine' => $out];
+	}//end statusLine()
+
+	/**
+	 * The sentences that can stand, at most MAX_SENTENCES.
+	 *
+	 * @param list<mixed> $sentences The declared sentences.
+	 *
+	 * @return list<list<array<string, mixed>>> The sentences.
+	 */
+	private function sentences(array $sentences): array {
 		$out = [];
 		foreach (array_slice($sentences, 0, self::MAX_SENTENCES) as $clauses) {
 			$sentence = $this->sentence(clauses: $clauses);
@@ -106,12 +122,8 @@ class PortalOverviewStatusLine {
 			}
 		}
 
-		if ($out === []) {
-			return [];
-		}
-
-		return ['statusLine' => $out];
-	}//end statusLine()
+		return $out;
+	}//end sentences()
 
 	/**
 	 * One sentence: its clauses that can stand.
