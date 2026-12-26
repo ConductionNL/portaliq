@@ -2165,8 +2165,46 @@
 				"collection": "clientRequests",
 				"app": "pipelinq",
 				"hint": false,
-				"meta": "{reference}",
-				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
+				"eyebrow": "Tickets",
+				"meta": "{reference} · aangemaakt {occurredAt} door {reporterName} · behandelaar {handlerName}",
+				"badgeFields": [
+					"status",
+					"category"
+				],
+				"badgeLabels": {
+					"status": {
+						"new": {
+							"nl": "Nieuw",
+							"en": "New"
+						},
+						"open": {
+							"nl": "Open",
+							"en": "Open"
+						},
+						"in_progress": {
+							"nl": "In behandeling",
+							"en": "In progress"
+						},
+						"awaiting_customer": {
+							"nl": "Wacht op jou",
+							"en": "Waiting for you"
+						},
+						"resolved": {
+							"nl": "Opgelost",
+							"en": "Resolved"
+						},
+						"closed": {
+							"nl": "Gesloten",
+							"en": "Closed"
+						}
+					},
+					"category": {
+						"omgeving": {
+							"nl": "Omgeving",
+							"en": "Environment"
+						}
+					}
+				},
 				"buttons": [
 					{
 						"action": "resolveRequest",
@@ -2190,7 +2228,8 @@
 				],
 				"translations": {
 					"en": {
-						"intro": "Reported on {occurredAt}. Handled by {handlerName}."
+						"eyebrow": "Tickets",
+						"meta": "{reference} · created {occurredAt} by {reporterName} · handler {handlerName}"
 					}
 				}
 			},
