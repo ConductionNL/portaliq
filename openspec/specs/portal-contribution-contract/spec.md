@@ -5449,28 +5449,6 @@ SHALL fill placeholders in that line as in the rest of the note.
 - **THEN** the row reads "Oplossing P2" and "< 2 dagen", with no line under them and no bar
 - @e2e exclude covered by tests/rows-note-line.spec.mjs 'a row leaves its line out when its count measured nothing, and draws no bar' (node)
 
-### Requirement: Tabs may write a counted line over a table
-
-A tab of a collection table MAY declare `sentence` (per language in
-`sentences`) with `{count}` for the number of loaded rows it holds. The portal
-SHALL write over the tabs one line made of the sentence of every tab that has
-one and holds at least one row, in the tabs' order. A tab that holds no row
-SHALL leave its sentence out; when none is left the portal SHALL write no line.
-
-#### Scenario: Open and waiting tickets
-
-- **GIVEN** a tickets table with tab Open (`{count} open.`) and tab Wacht op jou (`{count} wacht op je antwoord.`)
-- **WHEN** the page has loaded three open tickets and one awaiting the client
-- **THEN** the line over the tabs reads "3 open. 1 wacht op je antwoord."
-- @e2e exclude covered by tests/tabs-counted-line.spec.mjs 'the line counts the tabs that carry a sentence, in their order' (node)
-
-#### Scenario: Nothing waits for the client
-
-- **GIVEN** the same tabs
-- **WHEN** the page has loaded one open ticket and none awaiting the client
-- **THEN** the line reads "1 open."
-- @e2e exclude covered by tests/tabs-counted-line.spec.mjs 'a tab that holds no row leaves its sentence out' (node)
-
 ### Requirement: A table block column may open its row with one word
 
 A collection table block's own column MAY have `render` `open` with a `word`
@@ -5602,9 +5580,11 @@ SHALL leave its sentence out; when none is left the portal SHALL write no line.
 - **GIVEN** a tickets table with tab Open (`{count} open.`) and tab Wacht op jou (`{count} wacht op je antwoord.`)
 - **WHEN** the page has loaded three open tickets and one awaiting the client
 - **THEN** the line over the tabs reads "3 open. 1 wacht op je antwoord."
+- @e2e exclude covered by tests/tabs-counted-line.spec.mjs 'the line counts the tabs that carry a sentence, in their order' (node)
 
 #### Scenario: Nothing waits for the client
 
 - **GIVEN** the same tabs
 - **WHEN** the page has loaded one open ticket and none awaiting the client
 - **THEN** the line reads "1 open."
+- @e2e exclude covered by tests/tabs-counted-line.spec.mjs 'a tab that holds no row leaves its sentence out' (node)
