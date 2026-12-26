@@ -242,7 +242,7 @@ class ActionConfigNormaliser {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/action-draft-label/tasks.md#T1
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-name-its-save-for-later-button
 	 */
 	private function normaliseTextKeys(array $action): array {
 		foreach (['submitLabel', 'successMessage', 'draftLabel'] as $textKey) {
