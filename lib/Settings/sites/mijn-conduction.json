@@ -20,6 +20,17 @@
 			"inbox": {
 				"eyebrow": "Berichten · {organisationName}",
 				"lede": "Gesprekken met je team bij Conduction. Tickets hebben hun eigen gesprek.",
+				"actions": [
+					{
+						"action": "sendMessage",
+						"label": "Nieuw bericht",
+						"labels": {
+							"en": "New message"
+						},
+						"tone": "primary",
+						"icon": "Plus"
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Messages · {organisationName}",
@@ -198,9 +209,9 @@
 				"titles": {
 					"en": "You have no messages yet"
 				},
-				"lede": "Hier zie je je gesprekken met je team bij Conduction. Een ticket houdt zijn eigen gesprek.",
+				"lede": "Hier staan straks je gesprekken met je team bij Conduction. Stel een vraag of plan iets in. Over een ticket praat je verder in het ticket zelf.",
 				"ledes": {
-					"en": "Your conversations with your team at Conduction show here. A ticket keeps its own conversation."
+					"en": "Your conversations with your team at Conduction will show here. Ask a question or plan something. You talk about a ticket in the ticket itself."
 				},
 				"iconPath": "M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M20,16H6L4,18V4H20",
 				"actions": [
@@ -1472,7 +1483,13 @@
 				"place": "main",
 				"limit": 5,
 				"columns": [
-					"title",
+					{
+						"field": "title",
+						"label": "Ticket",
+						"labels": {
+							"en": "Ticket"
+						}
+					},
 					"status",
 					"agreement",
 					"handlerName"
@@ -1748,7 +1765,13 @@
 					}
 				},
 				"columns": [
-					"title",
+					{
+						"field": "title",
+						"label": "Ticket",
+						"labels": {
+							"en": "Ticket"
+						}
+					},
 					"priority",
 					"status",
 					"agreement",
@@ -2878,7 +2901,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Vraag een app of omgeving aan",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Aanvraag · {organisationName}"
 						}
 					},
 					{
@@ -2951,7 +2975,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Ask for an app or environment",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Request · {organisationName}"
 						}
 					},
 					{
@@ -3024,7 +3049,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Nieuw ticket",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Nieuw ticket · {organisationName}"
 						}
 					},
 					{
@@ -3165,7 +3191,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "New ticket",
-							"level": 1
+							"level": 1,
+							"eyebrow": "New ticket · {organisationName}"
 						}
 					},
 					{
@@ -3451,9 +3478,9 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Account en team",
+							"text": "Team",
 							"level": 1,
-							"eyebrow": "Account en team · {organisationName}"
+							"eyebrow": "Team · {organisationName}"
 						}
 					},
 					{
@@ -3477,7 +3504,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Wie uit jouw organisatie het portaal gebruikt en wat ze mogen. Alleen een beheerder nodigt uit en kent rollen toe.",
+							"text": "Wie uit jouw organisatie het portaal gebruikt en wat ze mogen. Alleen een beheerder ziet deze pagina. Je eigen gegevens staan onder Account.",
 							"lead": true
 						}
 					},
@@ -3599,9 +3626,9 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Account and team",
+							"text": "Team",
 							"level": 1,
-							"eyebrow": "Account and team · {organisationName}"
+							"eyebrow": "Team · {organisationName}"
 						}
 					},
 					{
@@ -3625,7 +3652,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Who in your organisation uses the portal and what they may do. Only an administrator invites people and assigns roles.",
+							"text": "Who in your organisation uses the portal and what they may do. Only an administrator sees this page. Your own details are under Account.",
 							"lead": true
 						}
 					},
@@ -3747,9 +3774,9 @@
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"props": {
-							"text": "Je account",
+							"text": "Account",
 							"level": 1,
-							"eyebrow": "Account · {organisationName}"
+							"eyebrow": "Account · {personName}"
 						}
 					},
 					{
@@ -3760,7 +3787,7 @@
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"props": {
-							"text": "Je eigen gegevens en welke meldingen je krijgt. Wie uit je organisatie meedoet, regel je bij Team.",
+							"text": "Je eigen gegevens, hoe we je bereiken en in welke taal je het portaal ziet. Je team beheer je op de pagina Team.",
 							"lead": true
 						}
 					},
@@ -3790,12 +3817,16 @@
 								{
 									"label": "Beveiliging",
 									"href": "#mc-account-security"
-								},
-								{
-									"label": "Team",
+								}
+							],
+							"footer": {
+								"caption": "Je organisatie",
+								"text": "{organisationName}",
+								"link": {
+									"label": "Naar Team",
 									"href": "/team"
 								}
-							]
+							}
 						}
 					},
 					{
@@ -3867,9 +3898,9 @@
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"props": {
-							"text": "Your account",
+							"text": "Account",
 							"level": 1,
-							"eyebrow": "Account · {organisationName}"
+							"eyebrow": "Account · {personName}"
 						}
 					},
 					{
@@ -3880,7 +3911,7 @@
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"props": {
-							"text": "Your own details and which notifications you get. Who in your organisation takes part is managed under Team.",
+							"text": "Your own details, how we reach you and which language you see the portal in. You manage your team on the Team page.",
 							"lead": true
 						}
 					},
@@ -3910,12 +3941,16 @@
 								{
 									"label": "Security",
 									"href": "#mc-account-en-security"
-								},
-								{
-									"label": "Team",
+								}
+							],
+							"footer": {
+								"caption": "Your organisation",
+								"text": "{organisationName}",
+								"link": {
+									"label": "Go to Team",
 									"href": "/team"
 								}
-							]
+							}
 						}
 					},
 					{
@@ -4019,15 +4054,33 @@
 								{
 									"label": "Alles",
 									"href": "/documenten",
-									"current": true
+									"current": true,
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracten",
-									"href": "/documenten/contracten"
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Facturen",
-									"href": "/documenten/facturen"
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -4051,6 +4104,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4104,6 +4158,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"date": "startDate",
@@ -4143,6 +4198,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4233,15 +4289,33 @@
 								{
 									"label": "All",
 									"href": "/documenten",
-									"current": true
+									"current": true,
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracts",
-									"href": "/documenten/contracten"
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Invoices",
-									"href": "/documenten/facturen"
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -4265,6 +4339,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4318,6 +4393,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"date": "startDate",
@@ -4357,6 +4433,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4446,16 +4523,34 @@
 							"links": [
 								{
 									"label": "Alles",
-									"href": "/documenten"
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracten",
 									"href": "/documenten/contracten",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Facturen",
-									"href": "/documenten/facturen"
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -4540,6 +4635,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"amount": "valuePerInterval",
@@ -4599,12 +4695,25 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Facturen",
 							"level": 1,
 							"eyebrow": "Documenten · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-facturen-change",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Factuurgegevens wijzigen",
+							"href": "/tickets/nieuw",
+							"kind": "primary"
 						}
 					},
 					{
@@ -4633,16 +4742,34 @@
 							"links": [
 								{
 									"label": "Alles",
-									"href": "/documenten"
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracten",
-									"href": "/documenten/contracten"
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Facturen",
 									"href": "/documenten/facturen",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -4666,6 +4793,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4823,16 +4951,34 @@
 							"links": [
 								{
 									"label": "All",
-									"href": "/documenten"
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracts",
 									"href": "/documenten/contracten",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Invoices",
-									"href": "/documenten/facturen"
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -4917,6 +5063,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"amount": "valuePerInterval",
@@ -4976,12 +5123,25 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Invoices",
 							"level": 1,
 							"eyebrow": "Documents · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-change",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Change invoice details",
+							"href": "/tickets/nieuw",
+							"kind": "primary"
 						}
 					},
 					{
@@ -5010,16 +5170,34 @@
 							"links": [
 								{
 									"label": "All",
-									"href": "/documenten"
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracts",
-									"href": "/documenten/contracten"
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Invoices",
 									"href": "/documenten/facturen",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -5043,6 +5221,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {

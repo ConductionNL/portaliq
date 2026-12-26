@@ -198,7 +198,7 @@ test('an own-area eyebrow names the signed-in organisation as the boards draw it
 	)
 	assert.match(
 		vue,
-		/eyebrowLine\(\s*head\.eyebrow,\s*this\.session\?\.organisationName/,
+		/organisationName: session\.organisationName[\s\S]*eyebrowLine\(head\.eyebrow, this\.eyebrowNames\)/,
 	)
 	const conduction = JSON.parse(
 		readFileSync(
