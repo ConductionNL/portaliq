@@ -5651,6 +5651,160 @@ SHALL leave its sentence out; when none is left the portal SHALL write no line.
 - **WHEN** the page has loaded one open ticket and none awaiting the client
 - **THEN** the line reads "1 open."
 
+### Requirement: A side-column note may draw several live widgets
+
+A portal's `blockNotes` entry MAY give `widget` as a list of at most three
+public site widgets. The note MUST draw them in the given order under its
+title. Entries that are not a public widget MUST be dropped; entries past the
+third MUST be dropped.
+
+#### Scenario: state and maintenance in one card
+
+- **GIVEN** mijn-commonground's note 'Storingen en onderhoud' with widgets `nlOwnHealth` then `nlOwnMaintenance`
+- **WHEN** Sanne opens the tickets page
+- **THEN** the card shows the state of her environment and under it the next planned maintenance
+
+#### Scenario: an ill-formed entry in the list
+
+- **GIVEN** a note whose widget list holds `mijnCases` between two public widgets
+- **THEN** the note draws the two public widgets only
+- @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAListOfAtMostThreeWidgets (phpunit)
+
+### Requirement: A side-column note may show the next planned maintenance
+
+The public widget `nlOwnMaintenance` MUST show the earliest maintenance window
+of the visitor's own environment whose status is planned and that is not yet
+over, in one line: the moment, what changes (the Nextcloud update's version,
+else the window's title) and the downtime. Without such a window it MUST say
+that no maintenance is planned. It MUST read only the visitor's own rows
+through the subject-scoped read; signed out it MUST read nothing.
+
+#### Scenario: the next update
+
+- **GIVEN** a planned window on Sunday 20 December at 02.00 updating Nextcloud to 33.0.2 with 10 minutes downtime
+- **WHEN** the page is in Dutch
+- **THEN** the line reads 'Gepland: zo 20 dec 02.00 uur, update naar 33.0.2, 10 minuten.'
+- @e2e exclude covered by tests/own-maintenance.spec.mjs 'the line reads as the board in Dutch and English' (node)
+
+#### Scenario: nothing planned
+
+- **GIVEN** only completed or cancelled windows
+- **THEN** the line reads 'Geen onderhoud gepland.'
+- @e2e exclude covered by tests/own-maintenance.spec.mjs 'no window says nothing is planned' (node)
+
+### Requirement: A tinted side-column note is tinted on every page
+
+A block note with `tone: tint` placed in the side column SHALL draw on the
+set's tint (`--nldesign-website-note-tint-background`, else the record page's
+aside tint, else the subtle ground) on a collection page as on a record page.
+
+#### Scenario: The billing address beside the invoices
+
+- **GIVEN** mijn-commonground's Factuuradres note with `tone: tint` and the token `#fef3d7`
+- **WHEN** a signed-in client opens Facturen
+- **THEN** the Factuuradres card beside the invoices is pale yellow and the e-mail address stays inside it
+
+### Requirement: A side-column note may draw a live widget
+
+A portal's `blockNotes` entry MAY name a `widget`: a public site widget by its
+`widgetKey` with plain `props`. In the side column the note MUST draw that
+widget under its title, above its text, and MAY then leave out its text. A key
+that is not a public widget MUST draw nothing.
+
+#### Scenario: the environment's state beside the tickets
+
+- **GIVEN** mijn-commonground's note 'Storingen en onderhoud' on pipelinq's `clientRequests` with widget `nlOwnHealth` (`summaryOnly: true`)
+- **WHEN** Sanne opens the tickets page
+- **THEN** the side column shows 'Storingen en onderhoud' with the one-line state of her own environment under it
+
+#### Scenario: an editor-only key
+
+- **GIVEN** a note whose widget names `mijnCases`
+- **THEN** the note draws no widget, and without a text it is not drawn
+- @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAPublicWidgetWithPlainProps (phpunit)
+
+#### Scenario: props that are not plain values
+
+- **GIVEN** a note widget whose props hold a list
+- **THEN** the server keeps the widget without that prop
+- @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAPublicWidgetWithPlainProps (phpunit)
+
+### Requirement: A fact may draw one row per item of a list
+
+A fact of the own-facts widget MAY declare `itemLabel`, and with it
+`itemCount` and `itemAmount`, naming fields of the items of a list value. The
+portal SHALL then draw one description list row per item, labelled with the
+item's `itemLabel` field, valued with its `itemAmount` as euros in the page
+language preceded by its `itemCount` and " × " and followed by " = " and the
+line's total when that count is not 1 (change `fact-item-line-total`), or the
+count alone without an amount. It SHALL leave out an item without a label
+or a value, and draw nothing for a value that is not a list.
+
+#### Scenario: A contract's lines
+
+- **GIVEN** a contract with lines Licenties pakket Gemeente (420 at 3) and 2 TB extra opslag (1 at 80)
+- **WHEN** the "Je contract" card is drawn on a Dutch page
+- **THEN** it shows "Licenties pakket Gemeente  420 × € 3,00 = € 1.260,00" and "2 TB extra opslag  € 80,00" under Pakket
+
+#### Scenario: An item without a label
+
+- **GIVEN** a list item whose label field is empty
+- **WHEN** the facts are drawn
+- **THEN** that item draws no row
+
+### Requirement: A fact may follow its value with a suffix per language
+
+A fact of the own-facts widget MAY declare `suffix`, per language in
+`suffixes`. The portal SHALL write it after a non-empty value, separated by a
+space ("€ 1.340,00 zonder btw"), and SHALL draw no row for an empty value.
+
+#### Scenario: The amount per month without VAT
+
+- **GIVEN** the "Per maand" fact with render currency and suffix "zonder btw" (en "excl. VAT")
+- **WHEN** the card is drawn on a Dutch page and on an English page
+- **THEN** it reads "€ 1.340,00 zonder btw" and "€1,340.00 excl. VAT"
+
+### Requirement: A foot line may name the year of its rows
+
+When a collection table's layout entry declares a `foot` with a well formed
+`yearField`, the portal SHALL fill `{year}` in the foot's sentence and sum
+label with the year of the newest value of that field among the rows the
+table holds for its tab, search and filters. When no held row gives a year,
+the sentence or sum label that asks for `{year}` SHALL be left out whole. A
+foot without a `yearField` SHALL read as before.
+
+#### Scenario: The invoices of a client
+- **GIVEN** mijn-commonground lays its invoices table out with a foot "{count} van {all} facturen in {year}", sum label "Totaal {year}" and year field `invoiceDate`
+- **AND** the client's newest invoice is dated in 2026
+- **WHEN** a client opens the invoices page
+- **THEN** under the table stands "7 van 10 facturen in 2026" and "Totaal 2026: € 12.920,00"
+
+#### Scenario: Rows without a date
+- **GIVEN** a foot whose sentence holds `{year}`
+- **AND** no held row carries a date in its year field
+- **WHEN** the table is drawn
+- **THEN** the sentence is left out and the total stands without its label
+
+### Requirement: A foot line with a total stands for the collection's own sums
+
+When a collection table's layout entry declares a `foot` with a well formed
+`sumField`, the portal SHALL draw that table without the collection's own
+`sums`, so the table says its total once. A foot without a sum field SHALL
+leave the collection's sums as they are. The collection's other keys (its
+lead, columns and empty text) SHALL stay.
+
+#### Scenario: The invoices of a client
+- **GIVEN** shillinq's salesInvoices declares sums "Betaald tot nu toe" and "Nog te betalen"
+- **AND** mijn-commonground lays its invoices table out with a foot summing `netAmount` as "Totaal"
+- **WHEN** a client opens the invoices page
+- **THEN** under the table stands only the foot line "9 van 9 facturen · Totaal: € 12.060,00"
+- **AND** the lead "Eén factuur staat open" still stands over the table
+
+#### Scenario: A foot that only counts
+- **GIVEN** a table whose foot has a sentence and no sum field
+- **WHEN** the table is drawn
+- **THEN** the collection's own sums stand under its rows as before
+
 ### Requirement: An action MAY name its save-for-later button
 
 An action that keeps a `draft` MAY declare `draftLabel`, a string. The normaliser

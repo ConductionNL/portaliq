@@ -495,7 +495,7 @@ test('the page opens a form behind a button from a note, and the block opens it'
 
 // A side-column note may draw a live widget under its title (board
 // commonground/PtTickets "Storingen en onderhoud": the environment's state).
-// @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+// @spec openspec/changes/archive/2026-12-26-aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
 test('an aside note keeps a public widget, by key and props', async () => {
 	const { asideNotesFor, noteWidgetOf } = await import('../src/site/components/mijn/blockNotes.js')
 	const note = {
@@ -559,7 +559,7 @@ test('a side note hands its live widgets the signed-in data', () => {
 // A side-column note may draw several live widgets in order (board
 // commonground/PtTickets "Storingen en onderhoud": the state, then the next
 // planned maintenance).
-// @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+// @spec openspec/changes/archive/2026-12-26-aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
 test('an aside note keeps a list of at most three widgets, in order', async () => {
 	const { asideNotesFor, noteWidgetsOf } = await import('../src/site/components/mijn/blockNotes.js')
 	const health = { widgetKey: 'nlOwnHealth', props: { summaryOnly: true } }

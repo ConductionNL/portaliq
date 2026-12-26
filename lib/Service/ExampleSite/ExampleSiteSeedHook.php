@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-site-seed-hook/specs/example-site/spec.md#requirement-the-example-set-installs-the-example-site
+ * @spec openspec/changes/archive/2026-12-26-example-site-seed-hook/specs/example-site/spec.md#requirement-the-example-set-installs-the-example-site
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use RuntimeException;
 /**
  * Installs (apply) and removes (revert) a shipped example site for an example set.
  *
- * @spec openspec/changes/example-site-seed-hook/specs/example-site/spec.md#requirement-the-example-set-installs-the-example-site
+ * @spec openspec/changes/archive/2026-12-26-example-site-seed-hook/specs/example-site/spec.md#requirement-the-example-set-installs-the-example-site
  */
 class ExampleSiteSeedHook {
 	/**
@@ -64,7 +64,7 @@ class ExampleSiteSeedHook {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The hook contract passes options to every hook.
 	 *
-	 * @spec openspec/changes/example-site-seed-hook/specs/example-site/spec.md#requirement-the-example-set-installs-the-example-site
+	 * @spec openspec/changes/archive/2026-12-26-example-site-seed-hook/specs/example-site/spec.md#requirement-the-example-set-installs-the-example-site
 	 */
 	public function apply(string $seed, array $options=[]): array {
 		$site = $this->catalogue->byId(id: $seed);
@@ -93,7 +93,7 @@ class ExampleSiteSeedHook {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-site-seed-hook/specs/example-site/spec.md#requirement-the-example-set-installs-the-example-site
+	 * @spec openspec/changes/archive/2026-12-26-example-site-seed-hook/specs/example-site/spec.md#requirement-the-example-set-installs-the-example-site
 	 */
 	public function revert(string $seed, array $made): void {
 		$this->remover->remove(site: (string) ($made['site'] ?? $seed), slug: (string) ($made['portal'] ?? $seed));

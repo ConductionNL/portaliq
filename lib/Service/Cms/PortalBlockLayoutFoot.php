@@ -51,7 +51,7 @@ class PortalBlockLayoutFoot {
 	 * @return array<string, array<string, mixed>> `['foot' => ...]`, or empty.
 	 *
 	 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
-	 * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+	 * @spec openspec/changes/archive/2026-12-26-foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
 	 */
 	public function forEntry(array $entry): array {
 		$foot = ($entry['foot'] ?? null);

@@ -5,7 +5,7 @@
 // board commonground/PtInvoices "7 van 10 facturen in 2026" and
 // "Totaal 2026: € 12.920,00").
 //
-// @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+// @spec openspec/changes/archive/2026-12-26-foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
