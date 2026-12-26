@@ -254,7 +254,11 @@ test('head step: the step a head button opens is headed in the page language (Co
 			},
 		],
 	}
-	const action = { id: 'resolveRequest', type: 'endpoint', label: 'Zet op opgelost' }
+	const action = {
+		id: 'resolveRequest',
+		type: 'endpoint',
+		label: 'Zet op opgelost',
+	}
 	const [en] = headButtons(head, 'en', [], ['resolveRequest'])
 	assert.equal(headStepAction(en, action).label, 'Mark as resolved')
 	assert.equal(headStepAction(en, action).id, 'resolveRequest')
@@ -265,7 +269,10 @@ test('head step: the step a head button opens is headed in the page language (Co
 	// A button without a label keeps the action's own.
 	assert.equal(headStepAction({ label: '' }, action), action)
 	// The head reads the step's heading from the action it is handed.
-	assert.match(read('src/site/pages/collections/ContributionPage.vue'), /action: headStepAction\(button, action\)/)
+	assert.match(
+		read('src/site/pages/collections/ContributionPage.vue'),
+		/action: headStepAction\(button, action\)/,
+	)
 })
 
 test('an action attached to the open record runs from the head and leaves the detail card (board conduction/PtTicket)', () => {
