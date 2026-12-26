@@ -535,7 +535,7 @@ const CHIP_NAMES = {
  *
  * @param {object|undefined} note The note.
  * @return {{app: string, collection: string, field: string}|null} The chip.
- * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
  */
 export function noteChipOf(note) {
 	const chip = note?.chip
@@ -557,7 +557,7 @@ export function noteChipOf(note) {
  * @param {Array<object>|null} rows The visitor's own rows.
  * @param {string} field The field.
  * @return {string} The word, at most 40 characters.
- * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
  */
 export function chipWord(rows, field) {
 	for (const row of Array.isArray(rows) ? rows : []) {
