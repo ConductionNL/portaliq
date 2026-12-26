@@ -81,6 +81,14 @@ class PortalFormValidatorTest extends TestCase {
 	}//end testAMultiAnswerWithOneEntryIsAnswered()
 
 
+	/**
+	 * On submit only the declared fields are accepted, so an extra name in the
+	 * visitor's body never reaches the destination.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#scenario-a-field-not-declared-on-the-form-is-dropped-never-persisted
+	 */
 	public function testAFieldTheFormDoesNotDeclareNeverReachesTheAnswers(): void {
 		$validator = $this->validator();
 
