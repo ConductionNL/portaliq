@@ -119,7 +119,7 @@ export default {
 
 		/**
 		 * @return {object} The collections of the facts' second sources, by source key, as the visitor's contributions declare them.
-		 * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+		 * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
 		 */
 		sourceCollections() {
 			return Object.fromEntries(
@@ -189,7 +189,7 @@ export default {
 		 * Read the second sources again when the shell's contributions arrive or change.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+		 * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
 		 */
 		sourceCollections() {
 			this.loadSources()
@@ -206,7 +206,7 @@ export default {
 		 * subject-scoped read; a source that cannot be read draws nothing.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+		 * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
 		 */
 		async loadSources() {
 			if (!this.signedIn) {
