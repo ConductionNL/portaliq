@@ -25,6 +25,7 @@ import {
 	askBlockOf,
 	askFormFor,
 	conversationMoment,
+	filesOf,
 	helpForRecord,
 	initialsOf,
 	messagesInOrder,
@@ -574,6 +575,54 @@ test('the page puts an open reply form under the messages, a closed ask above th
 	// The open reply form is named by its field: no heading, no cancel.
 	assert.match(action, /<h2\s+v-if="!alwaysOpen"\s+ref="formHeading"/)
 	assert.match(action, /:cancellable="!alwaysOpen"/)
+})
+
+test('a message names the files it came with as chips under its text (board conduction/PtTicket)', async () => {
+	assert.deepEqual(
+		filesOf({ files: ['schermafbeelding.png', ' ', 7, null, ' log.zip '] }),
+		['schermafbeelding.png', 'log.zip'],
+	)
+	assert.deepEqual(filesOf({ files: 'los.txt' }), [])
+	assert.deepEqual(filesOf(null), [])
+
+	for (const display of ['conversation', undefined]) {
+		const html = await renderSfc('src/site/components/mijn/MessagesBlock.vue', {
+			block: { type: 'messages', collection: 'mijnZaken', display },
+			collection: ZAKEN,
+			record: { id: 'case-1' },
+			locale: 'nl',
+			initialAnswer: {
+				label: 'Berichten',
+				messages: [
+					{
+						id: 'o',
+						body: 'Het blijft hangen.',
+						receivedAt: '2026-12-09T10:20:00+00:00',
+						fromResident: true,
+						senderName: 'Fatima el Idrissi',
+						read: true,
+						files: ['schermafbeelding-indexeren.png'],
+					},
+					{
+						id: 'a',
+						body: 'Ik zie het ook.',
+						receivedAt: '2026-12-09T11:05:00+00:00',
+						fromResident: false,
+						senderName: 'Jules Bakker',
+						read: true,
+					},
+				],
+			},
+		})
+
+		assert.equal((html.match(/data-testid="case-message-files"/g) || []).length, 1, `one file list (${display})`)
+		assert.match(html, /aria-label="Bijlagen"/)
+		assert.match(html, /class="pq-messages-block__file"[^>]*>[\s\S]*schermafbeelding-indexeren\.png/)
+		assert.ok(
+			html.indexOf('Het blijft hangen.') < html.indexOf('schermafbeelding-indexeren.png'),
+			'the chip stands under the text',
+		)
+	}
 })
 
 test('a staff post without an organisation of its own reads the block\'s staff words', () => {

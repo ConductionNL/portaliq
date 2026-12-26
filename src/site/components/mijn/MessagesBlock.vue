@@ -107,6 +107,28 @@
 							class="utrecht-paragraph pq-messages-block__body">
 							{{ message.body }}
 						</p>
+						<ul
+							v-if="filesOf(message).length > 0"
+							class="pq-messages-block__files"
+							:aria-label="tr('Attachments')"
+							data-testid="case-message-files">
+							<li
+								v-for="name in filesOf(message)"
+								:key="name"
+								class="pq-messages-block__file">
+								<svg
+									class="pq-messages-block__file-mark"
+									width="14"
+									height="14"
+									viewBox="0 0 24 24"
+									aria-hidden="true"
+									focusable="false">
+									<path
+										d="M16.5,6V17.5A4,4 0 0,1 12.5,21.5A4,4 0 0,1 8.5,17.5V5A2.5,2.5 0 0,1 11,2.5A2.5,2.5 0 0,1 13.5,5V15.5A1,1 0 0,1 12.5,16.5A1,1 0 0,1 11.5,15.5V6H10V15.5A2.5,2.5 0 0,0 12.5,18A2.5,2.5 0 0,0 15,15.5V5A4,4 0 0,0 11,1A4,4 0 0,0 7,5V17.5A5.5,5.5 0 0,0 12.5,23A5.5,5.5 0 0,0 18,17.5V6H16.5Z" />
+								</svg>
+								{{ name }}
+							</li>
+						</ul>
 					</div>
 				</li>
 			</template>
@@ -146,6 +168,28 @@
 					class="utrecht-paragraph pq-messages-block__body">
 					{{ message.body }}
 				</p>
+				<ul
+					v-if="filesOf(message).length > 0"
+					class="pq-messages-block__files"
+					:aria-label="tr('Attachments')"
+					data-testid="case-message-files">
+					<li
+						v-for="name in filesOf(message)"
+						:key="name"
+						class="pq-messages-block__file">
+						<svg
+							class="pq-messages-block__file-mark"
+							width="14"
+							height="14"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							focusable="false">
+							<path
+								d="M16.5,6V17.5A4,4 0 0,1 12.5,21.5A4,4 0 0,1 8.5,17.5V5A2.5,2.5 0 0,1 11,2.5A2.5,2.5 0 0,1 13.5,5V15.5A1,1 0 0,1 12.5,16.5A1,1 0 0,1 11.5,15.5V6H10V15.5A2.5,2.5 0 0,0 12.5,18A2.5,2.5 0 0,0 15,15.5V5A4,4 0 0,0 11,1A4,4 0 0,0 7,5V17.5A5.5,5.5 0 0,0 12.5,23A5.5,5.5 0 0,0 18,17.5V6H16.5Z" />
+						</svg>
+						{{ name }}
+					</li>
+				</ul>
 			</li>
 		</ol>
 	</section>
@@ -157,6 +201,7 @@ import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import {
 	conversationMoment,
+	filesOf,
 	initialsOf,
 	messagesInOrder,
 	organisationOf,
@@ -301,6 +346,7 @@ export default {
 
 		senderOf,
 		initialsOf,
+		filesOf,
 
 		/**
 		 * @param {string} value The moment.
@@ -505,5 +551,36 @@ export default {
 .pq-messages-block__body {
 	margin-block: var(--utrecht-space-block-2xs, 0.25rem);
 	white-space: pre-line;
+}
+/* The files a message came with, as chips under its text (board conduction/PtTicket). */
+.pq-messages-block__files {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--utrecht-space-inline-xs, 0.375rem);
+	margin: var(--utrecht-space-block-xs, 0.5rem) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-messages-block__file {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--utrecht-space-inline-xs, 0.375rem);
+	min-block-size: 1.75rem;
+	padding-inline: var(--utrecht-space-inline-sm, 0.625rem);
+	border-radius: 999px;
+	background-color: var(
+		--nldesign-website-messages-file-background,
+		var(--utrecht-color-grey-90, Canvas)
+	);
+	color: var(--nldesign-website-messages-file-color, CanvasText);
+	font-size: 0.8125em;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.pq-messages-block__file-mark {
+	flex: none;
+	fill: currentColor;
 }
 </style>
