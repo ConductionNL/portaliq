@@ -235,7 +235,7 @@ test("mijn-conduction's Mappen cards count contracts, invoices and both", () => 
 			assert.deepEqual(byHref['/documenten/facturen'], [INVOICES])
 		}
 	}
-	assert.equal(cards, 6)
+	assert.equal(cards, 8, 'the six document pages and the two strip card pages')
 })
 
 test('each counted collection is read once, in the order the links name it', () => {
