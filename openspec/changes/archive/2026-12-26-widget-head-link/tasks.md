@@ -5,4 +5,4 @@
 - [x] 1.3 GridFreeWidget and MijnHome pass `navigate` on.
 - [x] 1.4 mijn-commonground overview: Uitbreiden, Beheren, Bekijken.
 - [x] 1.5 tests/widget-head-link.spec.mjs (check:widget-head-link).
-- [ ] 2.1 Render check on a seeded instance next to board commonground/PtStart.
+- [x] 2.1 Render check on a seeded instance next to board commonground/PtStart.
