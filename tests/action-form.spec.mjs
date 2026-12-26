@@ -243,3 +243,18 @@ test('the form carries its aside only when there is one', () => {
 	assert.equal('aside' in actionFormIn({ steps }, 'nl'), false)
 	assert.deepEqual(actionFormIn({ steps, aside: { next: { lines: ['Klaar.'] } } }, 'nl').aside, { next: { title: '', lines: ['Klaar.'] } })
 })
+
+test('the action carries the aside, narrowed to declared fields, for the form to draw', () => {
+	const form = actionFormIn({
+		steps: [{ id: 'wat', title: 'Wat wil je', fields: ['category'] }],
+		aside: { summary: { title: 'Je aanvraag', fields: ['category', 'budget'] }, next: { lines: ['Je consultant belt je.'] } },
+	}, 'nl')
+	const drawn = withActionForm(ACTION, form)
+	assert.deepEqual(drawn.aside, {
+		summary: { title: 'Je aanvraag', fields: ['category'] },
+		next: { title: '', lines: ['Je consultant belt je.'] },
+	})
+	assert.equal('aside' in ACTION, false)
+	const plain = actionFormIn({ steps: [{ id: 'wat', title: 'Wat wil je', fields: ['category'] }] }, 'nl')
+	assert.equal('aside' in withActionForm(ACTION, plain), false)
+})

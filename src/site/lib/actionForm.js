@@ -378,7 +378,8 @@ function offered(action, field) {
  * fields the action declares, and its field configs with the portal's words.
  * Choice cards relabel and describe only option values the action offers, in
  * the portal's order; the action's other options stay out of the cards. The
- * action itself is not changed; without a form it comes back as it is.
+ * form's aside rides along as `aside`, its summary narrowed to declared fields.
+ * The action itself is not changed; without a form it comes back as it is.
  *
  * @param {object|null} action The contribution's action.
  * @param {{steps: Array<object>, fields: Record<string, object>}|null|undefined} form The block's form.
@@ -393,6 +394,10 @@ export function withActionForm(action, form) {
 	const steps = stepsOf(form, declared)
 	if (steps.some((step) => step.review !== true)) {
 		out.steps = steps
+	}
+	const aside = asideFor(action, form.aside)
+	if (aside) {
+		out.aside = aside
 	}
 	return Object.assign(out, wordedFields(action, form))
 }
