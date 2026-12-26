@@ -1304,26 +1304,41 @@ export function conversationsOf(messages) {
  * @spec openspec/changes/inbox-thread-title/tasks.md#t2
  */
 export function openingOf(messages, message) {
-	if (message === null || typeof message !== 'object') {
-		return null
+	if (!openedByAnother(message) || !Array.isArray(messages)) {
+		return message || null
 	}
 	const key = conversationKeyOf(message)
-	if (
-		key === ''
-		|| trimmedText(message.thread) === ''
-		|| !Array.isArray(messages)
-	) {
-		return message
-	}
-	const same = messages.filter((m) => m && conversationKeyOf(m) === key)
-	const opener = same.find((m) => trimmedText(m.thread) === '')
-	if (opener) {
-		return opener
-	}
-	return same.reduce(
-		(first, m) => (receivedMs(m) < receivedMs(first) ? m : first),
-		message,
+	const same = messages.filter((m) => conversationKeyOf(m) === key)
+	return (
+		same.find((m) => trimmedText(m.thread) === '')
+		|| same.reduce(earlier, message)
 	)
+}
+
+/**
+ * Whether a message is a reply in a conversation another message opened.
+ *
+ * @param {object|null} message A listed message.
+ * @return {boolean} True when it names a thread and has a conversation key.
+ */
+function openedByAnother(message) {
+	return (
+		message !== null
+		&& typeof message === 'object'
+		&& trimmedText(message.thread) !== ''
+		&& conversationKeyOf(message) !== ''
+	)
+}
+
+/**
+ * The earlier of two messages by when they came in, the first on a tie.
+ *
+ * @param {object} first The earliest so far.
+ * @param {object} m The next message.
+ * @return {object} The earlier one.
+ */
+function earlier(first, m) {
+	return receivedMs(m) < receivedMs(first) ? m : first
 }
 
 /**
