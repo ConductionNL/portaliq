@@ -410,6 +410,7 @@
 						:salutation="portal?.greetingSalutation === true"
 						:dateLine="portal?.greetingDateLine || 'today'"
 						:lineStrong="portal?.greetingLineStrong || []"
+						:lineFacts="portal?.greetingLineFacts || null"
 						:organisation="greetingOrganisation"
 						:api="api"
 						:contributions="
@@ -1397,7 +1398,7 @@ import {
 import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
 import {
 	greetingCountsFor,
-	greetingLineFor,
+	greetingLineKeeping,
 	greetingOrganisationFor,
 	portalTextIn,
 } from '../../components/mijn/greeting.js'
@@ -1408,6 +1409,7 @@ import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
+	blockColumnsIn,
 	cellLineIn,
 	columnsPicked,
 	openingRow,
@@ -1751,13 +1753,16 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
 		 */
 		greetingLine() {
-			return greetingLineFor(
+			return greetingLineKeeping(
 				portalTextIn(
 					this.portal?.greetingLine,
 					this.portal?.greetingLines,
 					this.lang,
 				),
-				this.session,
+				{
+					session: this.session,
+					rowFacts: Object.keys(this.portal?.greetingLineFacts || {}),
+				},
 			)
 		},
 
@@ -3374,7 +3379,8 @@ export default {
 		 */
 		tableCollectionOf(item) {
 			const picked = valueLabelsWorded(
-				columnsPicked(item.collection, item.block.columns),
+				// An overview block keeps its headings per language: read them first.
+				columnsPicked(item.collection, blockColumnsIn(item.block.columns, this.lang)),
 				item.block.valueLabels,
 			)
 			const text = blockEmptyText(item.block, this.locale)
