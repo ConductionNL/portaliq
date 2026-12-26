@@ -1,7 +1,9 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
+ */
+
+/**
  * What the sign and the decline dialogs share: the row they act on, the
  * translator, the answer in words, and forwarding the row action.
  *

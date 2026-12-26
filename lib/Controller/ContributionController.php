@@ -838,7 +838,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @param array<string, mixed> $subject    The portal subject.
 	 * @param array<string, mixed> $collection The inbox collection.
 	 *
-	 * @return array<string, mixed> The named arguments for readObject().
+	 * @return array{scopeField: string, subjectRef: string, organisation: string, scopeClaim: string, via: mixed, audience: string, fields: mixed, filter: array<mixed>} The named arguments for readObject().
 	 */
 	private function inboxScope(array $subject, array $collection): array {
 		return [

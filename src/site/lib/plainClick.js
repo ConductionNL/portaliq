@@ -1,7 +1,9 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
+ */
+
+/**
  * A link click the site handles itself: a plain left click. A click with
  * Ctrl, Cmd or Shift, or with another button, stays the browser's (a new
  * tab or window).
