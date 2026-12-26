@@ -10,17 +10,17 @@
 		data-testid="support-block">
 		<p v-if="block.hours" class="pq-support__hours" data-testid="support-hours">
 			<strong>{{ t('Support hours') }}</strong>
-			{{ block.hours }}
+			{{ t(block.hours) }}
 		</p>
 		<p
 			v-if="block.outage"
 			class="pq-support__outage"
 			data-testid="support-outage">
 			<a v-if="block.outage.href" :href="block.outage.href">{{
-				block.outage.text
+				t(block.outage.text)
 			}}</a>
 			<template v-else>
-				{{ block.outage.text }}
+				{{ t(block.outage.text) }}
 			</template>
 		</p>
 	</section>

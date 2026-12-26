@@ -59,3 +59,9 @@ test('the block words are in every site language bundle', () => {
 test('an outage destination nobody can follow is dropped', () => {
 	assert.equal(supportBlockOf({ outage: { text: 'Bel', href: 'javascript:x' } }, true).outage.href, '')
 })
+
+test('the hours and the outage line go through the translator, so a portal words them per language', () => {
+	const view = read('src/site/components/SupportBlock.vue')
+	assert.match(view, /\{\{ t\(block\.hours\) \}\}/)
+	assert.equal((view.match(/t\(block\.outage\.text\)/g) || []).length, 2)
+})
