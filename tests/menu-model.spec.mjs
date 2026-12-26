@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,7 +20,12 @@ import {
 
 function items() {
 	return [
-		{ name: 'Zaken', link: '/zaken', order: 5, items: [{ name: 'Open', link: '/zaken/open' }] },
+		{
+			name: 'Zaken',
+			link: '/zaken',
+			order: 5,
+			items: [{ name: 'Open', link: '/zaken/open' }],
+		},
 		{ name: 'Home', link: '/', order: 1 },
 		{ name: 'Contact', link: '/contact', order: 9 },
 	]
@@ -28,8 +33,14 @@ function items() {
 
 test('items come back in stored order, renumbered 0..n, sub-menu intact', () => {
 	const sorted = sortedMenuItems(items())
-	assert.deepEqual(sorted.map((i) => i.name), ['Home', 'Zaken', 'Contact'])
-	assert.deepEqual(sorted.map((i) => i.order), [0, 1, 2])
+	assert.deepEqual(
+		sorted.map((i) => i.name),
+		['Home', 'Zaken', 'Contact'],
+	)
+	assert.deepEqual(
+		sorted.map((i) => i.order),
+		[0, 1, 2],
+	)
 	assert.deepEqual(sorted[1].items, [{ name: 'Open', link: '/zaken/open' }])
 })
 
@@ -42,11 +53,17 @@ test('no items read as an empty menu, and the input is not mutated', () => {
 
 test('an item without an order sorts first', () => {
 	const sorted = sortedMenuItems([{ name: 'B', order: 3 }, { name: 'A' }])
-	assert.deepEqual(sorted.map((i) => i.name), ['A', 'B'])
+	assert.deepEqual(
+		sorted.map((i) => i.name),
+		['A', 'B'],
+	)
 })
 
 test('adding trims name and link and appends at the end', () => {
-	const next = addMenuItem(sortedMenuItems(items()), { name: '  Nieuws ', link: ' /nieuws ' })
+	const next = addMenuItem(sortedMenuItems(items()), {
+		name: '  Nieuws ',
+		link: ' /nieuws ',
+	})
 	assert.equal(next.length, 4)
 	assert.deepEqual(next[3], { name: 'Nieuws', link: '/nieuws', order: 3 })
 })
@@ -56,7 +73,9 @@ test('adding without a link stores an empty link; without a name it throws', () 
 	for (const name of ['', '   ', undefined, null]) {
 		assert.throws(() => addMenuItem([], { name, link: '/x' }), /needs a name/)
 	}
-	assert.deepEqual(addMenuItem(undefined, { name: 'X', link: '/x' }), [{ name: 'X', link: '/x', order: 0 }])
+	assert.deepEqual(addMenuItem(undefined, { name: 'X', link: '/x' }), [
+		{ name: 'X', link: '/x', order: 0 },
+	])
 })
 
 test('renaming changes one item, trims, and refuses an empty name', () => {
@@ -71,12 +90,27 @@ test('renaming changes one item, trims, and refuses an empty name', () => {
 test('moving swaps neighbours and renumbers; at an end the item stays', () => {
 	const base = sortedMenuItems(items())
 	const down = moveMenuItem(base, 0, 1)
-	assert.deepEqual(down.map((i) => i.name), ['Zaken', 'Home', 'Contact'])
-	assert.deepEqual(down.map((i) => i.order), [0, 1, 2])
+	assert.deepEqual(
+		down.map((i) => i.name),
+		['Zaken', 'Home', 'Contact'],
+	)
+	assert.deepEqual(
+		down.map((i) => i.order),
+		[0, 1, 2],
+	)
 	const up = moveMenuItem(base, 2, -1)
-	assert.deepEqual(up.map((i) => i.name), ['Home', 'Contact', 'Zaken'])
-	assert.deepEqual(moveMenuItem(base, 0, -1).map((i) => i.name), ['Home', 'Zaken', 'Contact'])
-	assert.deepEqual(moveMenuItem(base, 2, 1).map((i) => i.name), ['Home', 'Zaken', 'Contact'])
+	assert.deepEqual(
+		up.map((i) => i.name),
+		['Home', 'Contact', 'Zaken'],
+	)
+	assert.deepEqual(
+		moveMenuItem(base, 0, -1).map((i) => i.name),
+		['Home', 'Zaken', 'Contact'],
+	)
+	assert.deepEqual(
+		moveMenuItem(base, 2, 1).map((i) => i.name),
+		['Home', 'Zaken', 'Contact'],
+	)
 })
 
 test('a sub-menu travels with its moved item', () => {
@@ -87,15 +121,40 @@ test('a sub-menu travels with its moved item', () => {
 
 test('removing drops the item with its sub-menu and renumbers', () => {
 	const next = removeMenuItem(sortedMenuItems(items()), 1)
-	assert.deepEqual(next.map((i) => i.name), ['Home', 'Contact'])
-	assert.deepEqual(next.map((i) => i.order), [0, 1])
+	assert.deepEqual(
+		next.map((i) => i.name),
+		['Home', 'Contact'],
+	)
+	assert.deepEqual(
+		next.map((i) => i.order),
+		[0, 1],
+	)
 	assert.equal(JSON.stringify(next).includes('Open'), false)
-	assert.equal(removeMenuItem(sortedMenuItems(items()), 7).length, 3, 'an unknown index removes nothing')
+	assert.equal(
+		removeMenuItem(sortedMenuItems(items()), 7).length,
+		3,
+		'an unknown index removes nothing',
+	)
 })
 
 test('the stored menu drops the envelope, id and version and keeps the rest', () => {
-	const menu = { '@self': { updated: 't' }, id: 'm1', version: '2', name: 'Hoofdmenu', items: [] }
-	const payload = menuPayload(menu, [{ name: 'B', order: 4 }, { name: 'A', order: 2 }])
-	assert.deepEqual(payload, { name: 'Hoofdmenu', items: [{ name: 'B', order: 0 }, { name: 'A', order: 1 }] })
+	const menu = {
+		'@self': { updated: 't' },
+		id: 'm1',
+		version: '2',
+		name: 'Hoofdmenu',
+		items: [],
+	}
+	const payload = menuPayload(menu, [
+		{ name: 'B', order: 4 },
+		{ name: 'A', order: 2 },
+	])
+	assert.deepEqual(payload, {
+		name: 'Hoofdmenu',
+		items: [
+			{ name: 'B', order: 0 },
+			{ name: 'A', order: 1 },
+		],
+	})
 	assert.equal('@self' in menu, true, 'the menu as read is left alone')
 })
