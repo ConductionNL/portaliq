@@ -5,4 +5,4 @@
 - [x] 1.3 PortalNoteWidget keeps a map prop; PortalOverviewTest.
 - [x] 1.4 mijn-conduction overview: Je omgeving as the card; hexagon tokens.
 - [x] 1.5 tests/environment-apps-card.spec.mjs (check:environment-apps-card).
-- [ ] 2.1 Render check on a seeded instance next to board conduction/PtHome.
+- [x] 2.1 Render check on a seeded instance next to board conduction/PtHome. Done 26 Dec 2026 on the reference stack (Nextcloud 35, conduction example set): see the PR.
