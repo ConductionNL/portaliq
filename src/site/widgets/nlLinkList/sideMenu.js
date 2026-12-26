@@ -65,3 +65,82 @@ function ownLabel(link, language) {
 		link && link.labels && typeof link.labels === 'object' ? link.labels : {}
 	return typeof labels[language] === 'string' ? labels[language].trim() : ''
 }
+
+/**
+ * The collections a link counts (board conduction/PtDocuments, the number
+ * beside each folder in "Mappen"): `count` names one `{app, collection}` or
+ * a list of them; anything without both names is left out.
+ *
+ * @param {object} link The authored link.
+ * @return {Array<{app: string, collection: string}>} The sources, none when the link counts nothing.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+ */
+export function linkCountSources(link) {
+	const named = link && link.count
+	const list = Array.isArray(named) ? named : named ? [named] : []
+	return list
+		.filter((source) => source && typeof source === 'object')
+		.map((source) => ({
+			app: String(source.app || '').trim(),
+			collection: String(source.collection || '').trim(),
+		}))
+		.filter((source) => source.app !== '' && source.collection !== '')
+}
+
+/**
+ * The number a link shows: the rows of every collection it counts, summed.
+ * Null while a collection is not read yet, failed or is not offered, so a
+ * folder never shows a number that is too low.
+ *
+ * @param {Array<{app: string, collection: string}>} sources The link's sources.
+ * @param {object} store Rows per `app:collection` as read, null for a failed read.
+ * @return {number|null} The count, or null when it cannot be told.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+ */
+export function linkCount(sources, store) {
+	if (!Array.isArray(sources) || sources.length === 0) {
+		return null
+	}
+	const counts = sources.map((source) => storedRows(store, source))
+	if (counts.some((rows) => !Array.isArray(rows))) {
+		return null
+	}
+	return counts.reduce((total, rows) => total + rows.length, 0)
+}
+
+/**
+ * The key a collection's rows are stored under.
+ *
+ * @param {{app: string, collection: string}} source A counted collection.
+ * @return {string} The `app:collection` key.
+ */
+export function countKey(source) {
+	return `${source.app}:${source.collection}`
+}
+
+/**
+ * The rows read for one collection.
+ *
+ * @param {object} store Rows per `app:collection` as read, null for a failed read.
+ * @param {{app: string, collection: string}} source A counted collection.
+ * @return {Array|null|undefined} The rows, null for a failed read, undefined when not read.
+ */
+function storedRows(store, source) {
+	return store ? store[countKey(source)] : undefined
+}
+
+/**
+ * Every collection the links count, each once, in the order they first appear.
+ *
+ * @param {Array} links The link list's links.
+ * @return {Array<{app: string, collection: string}>} The distinct sources.
+ */
+export function distinctCountSources(links) {
+	const seen = new Map()
+	for (const link of Array.isArray(links) ? links : []) {
+		for (const source of linkCountSources(link)) {
+			seen.set(countKey(source), source)
+		}
+	}
+	return [...seen.values()]
+}
