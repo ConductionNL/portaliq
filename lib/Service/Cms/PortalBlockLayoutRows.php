@@ -148,6 +148,23 @@ class PortalBlockLayoutRows {
 			$out['subtitleTemplates'] = $own;
 		}
 
+		// The chip's word per stored status, per language through `translations` (board commonground/PtStart).
+		// @spec openspec/changes/list-status-words-per-language/specs/portal-contribution-contract/spec.md#requirement-a-list-block-may-word-its-status-chips-per-language
+		$labels = $this->byStatus(
+			values: ($words['statusLabels'] ?? null),
+			keep: function (mixed $text): ?string {
+				$word = $this->text(value: $text);
+				if ($word === '' || mb_strlen($word) > 60) {
+					return null;
+				}
+
+				return $word;
+			}
+		);
+		if ($labels !== []) {
+			$out['statusLabels'] = $labels;
+		}
+
 		return $out;
 	}//end sentences()
 
