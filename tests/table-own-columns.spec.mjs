@@ -202,11 +202,11 @@ test('an own column on the overview reads its heading in the page language', () 
 	const tickets = { columns: [{ field: 'title', label: 'Onderwerp' }, { field: 'status', label: 'Status' }] }
 	const columns = [{ field: 'title', label: 'Onderwerp NL', labels: { en: 'Subject EN' } }, 'status']
 	assert.deepEqual(
-		columnsPicked(tickets, columns, 'en').columns.map((column) => column.label),
+		columnsPicked(tickets, blockColumnsIn(columns, 'en')).columns.map((column) => column.label),
 		['Subject EN', 'Status'],
 	)
 	assert.deepEqual(
-		columnsPicked(tickets, columns, 'nl').columns.map((column) => column.label),
+		columnsPicked(tickets, blockColumnsIn(columns, 'nl')).columns.map((column) => column.label),
 		['Onderwerp NL', 'Status'],
 	)
 	assert.deepEqual(

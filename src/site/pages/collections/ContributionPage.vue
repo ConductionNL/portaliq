@@ -1409,6 +1409,7 @@ import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
+	blockColumnsIn,
 	cellLineIn,
 	columnsPicked,
 	openingRow,
@@ -3378,7 +3379,8 @@ export default {
 		 */
 		tableCollectionOf(item) {
 			const picked = valueLabelsWorded(
-				columnsPicked(item.collection, item.block.columns, this.lang),
+				// An overview block keeps its headings per language: read them first.
+				columnsPicked(item.collection, blockColumnsIn(item.block.columns, this.lang)),
 				item.block.valueLabels,
 			)
 			const text = blockEmptyText(item.block, this.locale)

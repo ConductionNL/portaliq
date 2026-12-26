@@ -1110,13 +1110,12 @@ function ownColumnLabel(item, locale) {
  *
  * @param {object|null} collection The collection, with its `columns`.
  * @param {unknown} columns The block's `columns`.
- * @param {string} [locale] The page language, for a column's own heading.
  * @return {object|null} The collection, or a copy with the picked columns.
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
  * @spec openspec/changes/overview-column-heading/specs/site-mijn-omgeving/spec.md#requirement-a-collection-table-on-the-overview-may-head-a-column-itself
  */
-export function columnsPicked(collection, columns, locale = '') {
-	const wanted = blockColumnsIn(columns, locale)
+export function columnsPicked(collection, columns) {
+	const wanted = blockColumnsIn(columns)
 	if (!collection || wanted.length === 0 || !Array.isArray(collection.columns)) {
 		return collection
 	}
