@@ -17,6 +17,7 @@ import {
 	headOpensBehindButton,
 	headRows,
 	headTabs,
+	hostHeadButtons,
 	listHeadOf,
 	pageHeadFor,
 	sizeWord,
@@ -196,7 +197,7 @@ test('an own-area eyebrow names the signed-in organisation as the boards draw it
 	)
 	assert.match(
 		vue,
-		/eyebrowLine\(\s*head\.eyebrow,\s*this\.session\?\.organisationName/,
+		/organisationName: session\.organisationName[\s\S]*eyebrowLine\(head\.eyebrow, this\.eyebrowNames\)/,
 	)
 	const conduction = JSON.parse(
 		readFileSync(
@@ -680,7 +681,10 @@ test('a page that owns its heading titles its list with the filled title, else t
 		/\{\{ listHead\.title \|\| \(entry \? entry\.label : ''\) \}\}/,
 	)
 	const area = read('src/site/components/AccountArea.vue')
-	assert.match(area, /listHeadOf\(head, this\.headLede, this\.headFilled\.title\)/)
+	assert.match(
+		area,
+		/listHeadOf\(\s*withHostButtons\(head, this\.headRowsRead\),\s*this\.headLede,\s*this\.headFilled\.title/,
+	)
 })
 
 test('mijn-commonground titles its tickets page with the open and waiting counts', () => {
@@ -711,7 +715,7 @@ test('a page that owns its heading draws the portal head around its list title (
 	assert.match(page, /@click="pressListHeadButton\(button\)"/)
 	assert.match(
 		page,
-		/pressListHeadButton\(button\) \{\s*if \(button\.action\) \{\s*this\.openFromAction\(button\.action\)/,
+		/pressListHeadButton\(button\) \{\s*if \(button\.href\) \{[^}]*\}\s*if \(button\.action\) \{\s*this\.openFromAction\(button\.action\)/,
 	)
 	// Its buttons count as the head's: the table's export and the form
 	// behind a button are not drawn a second time.
@@ -930,10 +934,33 @@ test("a head button opens the host the visitor's own row holds (board conduction
 		headHostHref(button, [[{ host: 'cloud.example.nl:8443' }]]),
 		'https://cloud.example.nl:8443',
 	)
+	assert.equal(
+		headHostHref(button, [
+			[{ host: 'https://zuiddrecht.conduction.cloud/apps/files' }],
+		]),
+		'https://zuiddrecht.conduction.cloud/apps/files',
+	)
+	assert.deepEqual(
+		hostHeadButtons(
+			[button, { action: 'x', label: 'X' }],
+			[[{ host: 'a.nl' }]],
+		).map((one) => one.href),
+		['https://a.nl', undefined],
+	)
+	assert.equal(hostHeadButtons([button], [[{ host: 'javascript:x' }]]).length, 0)
+	assert.equal(
+		drawableHeadButtons({
+			actions: hostHeadButtons([button], [[{ host: 'a.nl' }]]),
+		}).length,
+		1,
+	)
 	for (const host of [
 		'',
 		'javascript:alert(1)',
-		'https://x.nl',
+		'http://x.nl',
+		'data:text/html,hi',
+		'https://user:pw@x.nl',
+		'//x.nl',
 		'a.nl/path',
 		'a b.nl',
 		'-a.nl',

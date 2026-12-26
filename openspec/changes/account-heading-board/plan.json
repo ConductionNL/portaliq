@@ -1,0 +1,13 @@
+{
+  "change": "account-heading-board",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5229,
+  "feature_branch": "feature/5229/account-heading-matches-board",
+  "created": "2026-12-25",
+  "tasks": [
+    {"id": 1, "title": "1. Head the nl and en account pages \"Account\".", "status": "done"},
+    {"id": 2, "title": "2. Compare the render at 1440 and 390 px with the board.", "status": "pending"}
+  ]
+}

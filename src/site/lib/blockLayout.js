@@ -497,6 +497,26 @@ function applyAction({ changed, entry, locale }) {
 }
 
 /**
+ * Copies each named text of a layout entry, in the page language, onto the
+ * block being laid out when it holds text.
+ *
+ * @param {object} changed The block being laid out, changed in place.
+ * @param {object} from Where the words come from: the layout `entry`, the page `locale` and the single `keys` (each may have a per-language twin `<key>s`).
+ * @param {object} from.entry The layout entry.
+ * @param {string} from.locale The page language.
+ * @param {Array<string>} from.keys The single keys.
+ * @return {void}
+ */
+function copyWords(changed, { entry, locale, keys }) {
+	for (const one of keys) {
+		const text = labelIn(entry, { locale, one })
+		if (text !== '') {
+			changed[one] = text
+		}
+	}
+}
+
+/**
  * A messages block whose reply form stays open under the conversation, with
  * its own label and field words (`askForm`) in the page language, and that
  * may read oldest first like a conversation (`oldestFirst: true`).
@@ -514,10 +534,8 @@ function applyMessages({ changed, entry, locale }) {
 	if (entry.oldestFirst === true) {
 		changed.oldestFirst = true
 	}
-	const askLabel = labelIn(entry, { locale, one: 'askLabel' })
-	if (askLabel !== '') {
-		changed.askLabel = askLabel
-	}
+	// The reply form's label, and the words beside a staff post's name when the app names no organisation.
+	copyWords(changed, { entry, locale, keys: ['askLabel', 'staffOrganisation'] })
 	// The reply form's own words per field (the placeholder in 'Je antwoord').
 	const askForm = actionFormIn(entry.askForm, locale)
 	if (askForm) {
@@ -1042,7 +1060,7 @@ function ownColumnOf(item, locale) {
  * @param {object} column The column kept so far.
  * @param {string} word The column's word in the page language, or ''.
  * @return {object} The column.
- * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
  */
 function withOpenWord(column, word) {
 	if (column.render !== 'open') {
@@ -1063,7 +1081,7 @@ function withOpenWord(column, word) {
  * @param {object} item The stored column.
  * @param {string} locale The page language.
  * @return {string} The word, or ''.
- * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
  */
 function ownColumnWord(item, locale) {
 	const own = isPlainObject(item.words) ? item.words[locale] : undefined
@@ -1094,6 +1112,7 @@ function ownColumnLabel(item, locale) {
  * @param {unknown} columns The block's `columns`.
  * @return {object|null} The collection, or a copy with the picked columns.
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
+ * @spec openspec/changes/overview-column-heading/specs/site-mijn-omgeving/spec.md#requirement-a-collection-table-on-the-overview-may-head-a-column-itself
  */
 export function columnsPicked(collection, columns) {
 	const wanted = blockColumnsIn(columns)

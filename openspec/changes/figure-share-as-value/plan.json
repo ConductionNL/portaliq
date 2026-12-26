@@ -1,0 +1,15 @@
+{
+  "change": "figure-share-as-value",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5086,
+  "feature_branch": "feature/5086/figure-share-as-value",
+  "created": "2026-12-25",
+  "tasks": [
+    {"id": 1, "title": "1.1 figuresIn keeps shareAsValue; figureShownOf shows the share", "status": "done"},
+    {"id": 2, "title": "1.2 PortalFigureAgainst keeps shareAsValue; register and portal schema bumped", "status": "done"},
+    {"id": 3, "title": "1.3 mijn-commonground Opslag sets it", "status": "done"},
+    {"id": 4, "title": "1.4 node spec, updated site spec, PHPUnit case", "status": "done"}
+  ]
+}

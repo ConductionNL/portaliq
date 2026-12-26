@@ -106,7 +106,9 @@ MAY open Mijn zaken on mijn-conduction, which has no cases. Board: conduction/Pt
 ### Requirement: The invoices page states the client's payment agreement (REQ-CDO-008)
 
 The Facturen page MUST show, beside the invoices, a 'Betaalafspraken' card with the client's own
-payment term in days after the invoice date (shillinq `myBilling.paymentTermDays`), and the
+payment term in days after the invoice date (shillinq `myBilling.paymentTermDays`), how its
+invoices arrive and the address they go to (`myBilling.deliveryMethod` in the site's words,
+`myBilling.invoiceEmail`), and the
 purchase-order number and contract number of the client's newest contract (pipelinq
 `clientContracts`). A value the client's rows do not hold MUST be left out, never written in the
 site. Under it a card MUST offer to ask a question about an invoice through a ticket. Board:
@@ -118,3 +120,43 @@ conduction/PtInvoices.
 - WHEN she opens Documenten > Facturen
 - THEN the card 'Betaalafspraken' reads 'Termijn 30 dagen na de factuurdatum' and 'Contract CON-2024-031'
 - AND the card 'Klopt er iets niet?' opens the tickets page to ask about an invoice
+
+#### Scenario: Fatima sees how her invoices arrive and where to
+@e2e exclude render check in the conduction demo first; tests/invoice-payment-terms.spec.mjs covers the facts and their words
+- GIVEN Fatima's organisation receives e-invoices through Peppol at crediteuren@zuiddrecht.nl
+- WHEN she opens Documenten > Facturen
+- THEN the card 'Betaalafspraken' reads 'Factuur E-factuur (UBL) via Peppol' and 'Naar crediteuren@zuiddrecht.nl'
+
+### Requirement: Each folder counts its documents (REQ-CDO-007)
+
+A link in the 'Mappen' card MAY name the collections it counts (`count`: one `{app, collection}` or
+a list). Signed in, the link MUST show the number of rows those collections hold for the visitor,
+summed, as a pill at the end of the row ('Alles 9', 'Contracten 4', 'Facturen 5'). While a
+collection is not read, failed or is not offered, the link MUST show no number rather than a number
+that is too low. Signed out no link shows a number, and a link list without a counting link never
+receives the signed-in data. Board: conduction/PtDocuments.
+
+#### Scenario: The folders count the documents
+@e2e exclude render check in the conduction demo first; tests/link-list-side-menu.spec.mjs covers the counts
+- GIVEN Fatima's organisation has 4 contracts and 5 invoices
+- WHEN she opens Documenten
+- THEN the 'Mappen' card reads 'Alles 9', 'Contracten 4' and 'Facturen 5'
+
+#### Scenario: A folder whose collection cannot be read shows no number
+@e2e exclude a failed read cannot be made in the demo; tests/link-list-side-menu.spec.mjs covers it
+- GIVEN the invoices cannot be read
+- WHEN Fatima opens Documenten
+- THEN 'Contracten 4' still shows its number and 'Alles' and 'Facturen' show none
+
+### Requirement: Each document row names its file type (REQ-CDO-009)
+A source of the documents table MAY name the file type its documents download as (`kind`, at most
+six letters or digits, such as `PDF`). Every row of that source MUST show that type as a short badge
+in front of its name. A source without a valid `kind` MUST show no badge, so a row never claims a
+type nobody configured. mijn-conduction's contracts and invoices download as PDF. Board:
+conduction/PtDocuments.
+
+#### Scenario: A contract row shows PDF
+@e2e exclude render check in the conduction demo first; tests/own-record-list.spec.mjs covers the badge
+- GIVEN Fatima is on Documenten and her contract source names `kind: PDF`
+- WHEN the table shows her contract CON-2024-031
+- THEN the row shows the badge PDF in front of the contract's name

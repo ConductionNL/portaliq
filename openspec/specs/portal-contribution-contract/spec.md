@@ -3416,6 +3416,7 @@ A `collection` block MAY declare `display` as `rows`, `bars` or `chips`, and a `
 - `rows`: `dateField` (a date tile), `titleFields` (joined with " · "), `subtitleField`, `quoteField` (in quotes), `statusField` (a pill) with `statusTones` (value to `neutral`, `success`, `warning` or `error`) and `statusNoteField` (the line under the pill).
 - `bars`: `labelField`, `valueField` against `max` (default 10), the figure as text and the bar decorative; `captionField` and `noteField` with `noteLabel` read from the first row.
 - `chips`: `labelField`, `valuesField` (a list of marks), `averageField`, and `lowBelow`; a mark or average below it MUST be marked in words for assistive technology as well as in tint.
+- `availability`: rows of one day each (`date`, `uptimePercent`, `downMinutes`, `incidents`) drawn as the figure over the last `days` days (default 30, today included), one mark per day whose label names the day and its figure, and each incident in the period written out with its date and duration, so the tint of a mark is never the only signal.
 - `cards`: besides `titleFields` and `progress`, `subtitleFields`, `statusField` with `statusTones`, `noteField`, `soonField` with `soonLabel`, and `avatar`.
 
 #### Scenario: An absence list as dated rows
@@ -3428,6 +3429,12 @@ A `collection` block MAY declare `display` as `rows`, `bars` or `chips`, and a `
 - WHEN the manifest is normalised
 - THEN `subtitleField` is dropped and the rows draw without a sub line
 - @e2e exclude covered by CardStatusKeysEdgesTest::testAFieldTheCollectionDoesNotProjectDropsTheStatus (phpunit)
+
+#### Scenario: An environment's availability over 30 days
+- GIVEN a block with `display: availability` and `days: 30` over day rows of one environment, one of them 50 minutes down
+- WHEN the page renders
+- THEN it shows the figure over the 30 days, 30 marks and the line "50 min. storing op" with that day
+- @e2e exclude covered by DisplayKeysTest::testAnAvailabilityBlockKeepsItsPeriod (phpunit) and tests/site-school-displays.spec.mjs (node) — the marks are AvailabilityMarks, already covered by the nlOwnAvailability widget
 
 #### Scenario: A mark below the pass mark
 - GIVEN a `chips` block with `lowBelow: 5.5` and a mark of 4,7
@@ -5441,6 +5448,28 @@ SHALL fill placeholders in that line as in the rest of the note.
 - **WHEN** a contact opens the ticket list in Dutch (board conduction/PtTickets)
 - **THEN** the row reads "Oplossing P2" and "< 2 dagen", with no line under them and no bar
 - @e2e exclude covered by tests/rows-note-line.spec.mjs 'a row leaves its line out when its count measured nothing, and draws no bar' (node)
+
+### Requirement: A table block column may open its row with one word
+
+A collection table block's own column MAY have `render` `open` with a `word`
+(per language in `words`, at most 40 characters). The portal SHALL draw that
+word in every row as a button that opens the row, as the row's first cell
+does, named for a screen reader with the word and the row's first cell. The
+column's heading SHALL be for screen readers only. Without a word the column
+SHALL read as text, a table that cannot open its rows SHALL draw no button,
+and the CSV export SHALL leave the column out.
+
+#### Scenario: An invoice opens from its papers cell
+
+- **GIVEN** an invoices table block whose last column is `{field: id, label: Documenten, render: open, word: "pdf · UBL"}`
+- **WHEN** the resident presses "pdf · UBL" on invoice F-2026-0412
+- **THEN** the invoice opens with its papers, and a screen reader names the button "pdf · UBL, F-2026-0412"
+
+#### Scenario: An open column without a word
+
+- **GIVEN** a block column `{field: id, render: open}` without a word
+- **WHEN** the portal lays out the table
+- **THEN** the column reads as text and no button is drawn
 
 ## Non-Functional Requirements
 
