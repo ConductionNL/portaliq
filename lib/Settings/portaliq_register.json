@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.261.0"
+        "version": "0.262.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.261.0",
+                "version": "0.262.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.144.0",
+                "version": "0.145.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3890,7 +3890,8 @@
                                     "text": { "type": "string", "title": "Outage line text", "description": "The words of the line, with the number to call.", "example": "Storingen dag en nacht: 085 303 6840" },
                                     "href": { "type": "string", "title": "Outage line destination", "description": "Where the line leads, such as tel:+31853036840." }
                                 }
-                            }
+                            },
+                            "translations": { "type": "object", "title": "Support per language", "description": "The support hours and outage line in another language of the site, by language code, such as en: hours and outage in the same shape. A part it leaves out keeps the site's own. A page in that language reads it.", "additionalProperties": { "type": "object" }, "example": { "en": { "hours": "Working days 8.00 to 18.00" } } }
                         }
                     },
                     "pageHeads": {
