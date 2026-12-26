@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\Security\VerificationToken\IVerificationToken;
 /**
  * Makes a Nextcloud set-password link for a user.
  *
- * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
  */
 class PasswordSetupLink {
 
@@ -65,7 +65,7 @@ class PasswordSetupLink {
 	 * @return string The absolute link, or '' when the user has no address
 	 *                (Nextcloud's form ties the token to the address).
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
 	 */
 	public function linkFor(IUser $user): string {
 		$email = (string)($user->getEMailAddress() ?? '');
