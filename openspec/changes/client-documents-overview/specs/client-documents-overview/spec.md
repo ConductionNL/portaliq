@@ -103,6 +103,30 @@ MAY open Mijn zaken on mijn-conduction, which has no cases. Board: conduction/Pt
 - THEN she sees the page Facturen with her invoices only, and Facturen is marked in the card
 - AND she never sees the page 'Mijn zaken'
 
+### Requirement: A document row downloads its file from the table (REQ-CDO-011)
+
+A source of the documents table MAY set `download: true`. Each of its rows with an id MUST then
+offer a download button in an 'Acties' column at the row's end, labelled 'Download <title>' for a
+screen reader. The button MUST read the papers through the collection's own documents route, which
+lists them only after it proved the row is the visitor's, and MUST save the first paper listed. A
+row without a paper MUST say 'Nog geen bestand.' and a read or download that fails MUST say
+'Downloaden lukte niet.', both beside the button. The column MUST NOT be drawn when no row on the
+page offers a download, and a source of a collection that declares no `documents` MUST NOT set
+`download`. Board: conduction/PtDocuments ('Acties').
+
+#### Scenario: An invoice downloads from the documents table
+@e2e exclude render check in the conduction demo first; tests/own-record-list.spec.mjs covers the download
+- GIVEN Fatima of Gemeente Zuiddrecht has invoice 2026-118 with its pdf released
+- WHEN she presses the download button on the row 'Factuur 2026-118' on Documenten
+- THEN the invoice's pdf is saved
+- AND the contract rows of the same table have no download button
+
+#### Scenario: An invoice without a file says so
+@e2e exclude render check in the conduction demo first; tests/own-record-list.spec.mjs covers the download
+- GIVEN invoice 2026-119 has no released paper yet
+- WHEN Fatima presses its download button
+- THEN the row says 'Nog geen bestand.' and nothing is saved
+
 ### Requirement: The invoices page states the client's payment agreement (REQ-CDO-008)
 
 The Facturen page MUST show, beside the invoices, a 'Betaalafspraken' card with the client's own

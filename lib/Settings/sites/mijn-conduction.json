@@ -4133,7 +4133,8 @@
 										}
 									},
 									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"amount": "grossAmount",
+									"download": true
 								}
 							],
 							"empty": "Er staat nog geen factuur voor je klaar."
@@ -4227,7 +4228,8 @@
 										}
 									},
 									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"amount": "grossAmount",
+									"download": true
 								}
 							],
 							"empty": "Hier staan je contracten en facturen zodra we er een voor je klaarzetten.",
@@ -4368,7 +4370,8 @@
 										}
 									},
 									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"amount": "grossAmount",
+									"download": true
 								}
 							],
 							"empty": "There is no invoice for you yet."
@@ -4462,7 +4465,8 @@
 										}
 									},
 									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"amount": "grossAmount",
+									"download": true
 								}
 							],
 							"empty": "Your contracts and invoices show up here as soon as we put one ready for you.",
@@ -4822,7 +4826,8 @@
 										}
 									},
 									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"amount": "grossAmount",
+									"download": true
 								}
 							],
 							"empty": "Er staat nog geen factuur voor je klaar.",
@@ -5250,7 +5255,8 @@
 										}
 									},
 									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"amount": "grossAmount",
+									"download": true
 								}
 							],
 							"empty": "There is no invoice for you yet.",

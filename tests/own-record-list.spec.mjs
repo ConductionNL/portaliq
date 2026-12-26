@@ -14,8 +14,10 @@ import strings from '../src/site/components/mijn/strings.js'
 import {
 	authoredSources,
 	countedLede,
+	downloadRowFile,
 	emptyState,
 	hasAmounts,
+	hasDownloads,
 	kindIn,
 	recordCount,
 	recordRows,
@@ -434,6 +436,188 @@ test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
 	for (const table of tables) {
 		assert.equal(table.props.search, true)
 	}
+})
+
+// client-documents-overview REQ-CDO-011: the download per row (board
+// conduction/PtDocuments 'Acties').
+
+test('only a source that sets download gives its rows a download', () => {
+	const sources = authoredSources(
+		[SOURCES[0], { ...SOURCES[1], download: true }],
+		'nl',
+	)
+	assert.equal(sources[0].download, false)
+	assert.equal(sources[1].download, true)
+	const rows = recordRows(sources, STORE, 'nl')
+	for (const row of rows) {
+		if (row.folder === 'Facturen') {
+			assert.equal(row.download.app, 'shillinq')
+			assert.equal(row.download.collection, 'salesInvoices')
+			assert.ok(row.download.id !== '')
+		} else {
+			assert.equal(row.download, null)
+		}
+	}
+	assert.equal(hasDownloads(rows), true)
+})
+
+test('a download that is not exactly true gives no download, and no rows no column', () => {
+	const sources = authoredSources([{ ...SOURCES[1], download: 'yes' }], 'nl')
+	assert.equal(sources[0].download, false)
+	const rows = recordRows(sources, STORE, 'nl')
+	assert.equal(hasDownloads(rows), false)
+	assert.equal(hasDownloads(undefined), false)
+})
+
+test('a row without an id offers no download', () => {
+	const sources = authoredSources([{ ...SOURCES[1], download: true }], 'nl')
+	const rows = recordRows(
+		sources,
+		{ 'shillinq:salesInvoices': [{ invoiceNumber: '2026-200' }] },
+		'nl',
+	)
+	assert.equal(rows.length, 1)
+	assert.equal(rows[0].download, null)
+})
+
+/**
+ * @param {object} answers What the fake api answers.
+ * @return {object} A fake api that records its calls.
+ */
+function fakeApi(answers) {
+	const calls = []
+	return {
+		calls,
+		async fetchCollectionDocuments(collection, id) {
+			calls.push(['list', collection.id, id])
+			if (answers.listThrows) {
+				throw new Error('down')
+			}
+			return answers.list
+		},
+		async downloadCollectionDocument(collection, id, entry) {
+			calls.push(['save', collection.id, id, entry.id])
+			return answers.save
+		},
+	}
+}
+
+const INVOICES = { id: 'salesInvoices', register: 'r', schema: 's' }
+
+test('a download saves the first paper the row lists', async () => {
+	const api = fakeApi({
+		list: { documents: [{ title: 'no id' }, { id: 'p1' }, { id: 'p2' }] },
+		save: { ok: true },
+	})
+	assert.equal(await downloadRowFile(api, INVOICES, 'inv-1'), 'saved')
+	assert.deepEqual(api.calls, [
+		['list', 'salesInvoices', 'inv-1'],
+		['save', 'salesInvoices', 'inv-1', 'p1'],
+	])
+})
+
+test('a row without a paper says none and saves nothing', async () => {
+	const api = fakeApi({ list: { documents: [] }, save: { ok: true } })
+	assert.equal(await downloadRowFile(api, INVOICES, 'inv-2'), 'none')
+	assert.equal(api.calls.length, 1)
+})
+
+test('a refused read, a failed save or a missing api says failed', async () => {
+	assert.equal(
+		await downloadRowFile(fakeApi({ list: null }), INVOICES, 'x'),
+		'failed',
+	)
+	assert.equal(
+		await downloadRowFile(fakeApi({ listThrows: true }), INVOICES, 'x'),
+		'failed',
+	)
+	assert.equal(
+		await downloadRowFile(
+			fakeApi({
+				list: { documents: [{ id: 'p' }] },
+				save: { ok: false, status: 503 },
+			}),
+			INVOICES,
+			'x',
+		),
+		'failed',
+	)
+	assert.equal(await downloadRowFile({}, INVOICES, 'x'), 'failed')
+	assert.equal(
+		await downloadRowFile(fakeApi({ list: { documents: [] } }), null, 'x'),
+		'failed',
+	)
+})
+
+test('the download words are carried in every page language', () => {
+	for (const lang of ['nl', 'en', 'fr', 'de']) {
+		for (const key of [
+			'Actions',
+			'Download {title}',
+			'No file yet.',
+			'Download failed.',
+		]) {
+			assert.ok(strings[lang][key], `${lang} ${key}`)
+		}
+	}
+	assert.equal(strings.nl.Actions, 'Acties')
+	assert.equal(strings.nl['No file yet.'], 'Nog geen bestand.')
+})
+
+test('mijn-conduction downloads invoices only, from a collection that declares documents', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const sources = site.pages
+		.flatMap((page) => page.body?.widgets || [])
+		.filter((widget) => widget.widgetKey === 'nlOwnRecordList')
+		.flatMap((widget) => widget.props.sources || [])
+	const downloading = sources.filter((source) => source.download === true)
+	assert.ok(downloading.length > 0)
+	for (const source of downloading) {
+		assert.equal(`${source.app}:${source.collection}`, 'shillinq:salesInvoices')
+	}
+})
+
+test('the download button reads the row through its own collection and words the outcome', async () => {
+	const { loadSfc } = await import('./support/render-sfc.mjs')
+	const component = await loadSfc(
+		'src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue',
+	)
+	const listed = []
+	const mijn = {
+		locale: 'nl',
+		api: {
+			async fetchCollection() {
+				return []
+			},
+			async fetchCollectionDocuments(collection, id) {
+				listed.push([collection.id, id])
+				return { documents: [] }
+			},
+			async downloadCollectionDocument() {
+				return { ok: true }
+			},
+		},
+		contributions: [{ app: 'shillinq', collections: [{ id: 'salesInvoices' }] }],
+	}
+	const self = { mijn, busy: '', notes: {}, pageLocale: 'nl' }
+	self.tr = component.computed.tr.call(self)
+	self.downloadNote = component.methods.downloadNote.bind(self)
+	const row = {
+		key: 'shillinq:salesInvoices:i1',
+		download: { app: 'shillinq', collection: 'salesInvoices', id: 'i1' },
+	}
+	await component.methods.download.call(self, row)
+	assert.deepEqual(listed, [['salesInvoices', 'i1']])
+	assert.equal(self.notes[row.key], 'Nog geen bestand.')
+	assert.equal(self.busy, '')
+
+	await component.methods.download.call(self, { key: 'x', download: null })
+	assert.equal(listed.length, 1, 'a row without a download reads nothing')
 })
 
 test('a source with an end field shows the term, start to end, and still sorts by the start (PtContracts)', () => {
