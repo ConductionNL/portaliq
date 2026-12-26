@@ -5644,9 +5644,11 @@ SHALL leave its sentence out; when none is left the portal SHALL write no line.
 - **GIVEN** a tickets table with tab Open (`{count} open.`) and tab Wacht op jou (`{count} wacht op je antwoord.`)
 - **WHEN** the page has loaded three open tickets and one awaiting the client
 - **THEN** the line over the tabs reads "3 open. 1 wacht op je antwoord."
+- @e2e exclude covered by tests/tabs-counted-line.spec.mjs 'the line counts the tabs that carry a sentence, in their order' (node)
 
 #### Scenario: Nothing waits for the client
 
 - **GIVEN** the same tabs
 - **WHEN** the page has loaded one open ticket and none awaiting the client
 - **THEN** the line reads "1 open."
+- @e2e exclude covered by tests/tabs-counted-line.spec.mjs 'a tab that holds no row leaves its sentence out' (node)
