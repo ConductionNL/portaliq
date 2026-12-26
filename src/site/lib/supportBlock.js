@@ -46,12 +46,29 @@ function outageOf(line) {
  *
  * @param {object|null|undefined} support The public site's `support`.
  * @param {boolean} signedIn Whether a client is signed in.
+ * @param {string} [locale] The page language; its `translations` words win.
  * @return {{hours: string, outage: {text: string, href: string}|null}|null} The block.
  * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
  */
-export function supportBlockOf(support, signedIn) {
+export function supportBlockOf(support, signedIn, locale = '') {
 	const own = objectOr(signedIn ? support : null)
-	const hours = textOf(own.hours)
-	const outage = outageOf(own.outage)
+	const words = wordsIn(own.translations, locale)
+	const hours = textOf(words.hours) || textOf(own.hours)
+	const outage = outageOf(words.outage) || outageOf(own.outage)
 	return hours || outage ? { hours, outage } : null
+}
+
+/**
+ * The block's words in the page language: `translations[locale]`, else that
+ * of its language (`en` for `en-GB`), else none.
+ *
+ * @param {unknown} translations The site's `support.translations`.
+ * @param {string} locale The page language.
+ * @return {object} The words of that language, or an empty object.
+ * @spec openspec/changes/own-widgets-keep-heading-when-empty/specs/client-support-contract/spec.md#requirement-the-support-line-may-speak-each-language-of-the-site
+ */
+function wordsIn(translations, locale) {
+	const all = objectOr(translations)
+	const lang = String(locale || '')
+	return objectOr(all[lang] || all[lang.split('-')[0]])
 }

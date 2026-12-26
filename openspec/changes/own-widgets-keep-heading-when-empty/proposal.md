@@ -8,6 +8,8 @@ facts widget (`nlOwnFacts`) drew their heading only when they had lines. The vis
 block was empty. The health, apps and tickets blocks on the same page already keep their heading.
 
 ## What changes
+- The support line above the footer may carry `translations[locale]`, projected by the server and read in
+  the page language by the signed-in area; mijn-commonground gives it English words.
 - `nlOwnUsage` and `nlOwnFacts` draw their heading, with its link, in every signed-in state: with lines,
   with nothing to show yet and when the read failed. Signed out they still show only the sign-in prompt.
 - No change to what they read or to the words of the empty and failed lines.

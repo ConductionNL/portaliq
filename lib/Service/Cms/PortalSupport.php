@@ -33,9 +33,9 @@ class PortalSupport {
 	/**
 	 * The support block, or null when the portal names neither part.
 	 *
-	 * @param mixed $support The authored `support`: `{hours, outage: {text, href?}}`.
+	 * @param mixed $support The authored `support`: `{hours, outage: {text, href?}, translations?}`.
 	 *
-	 * @return array{hours: string, outage: array{text: string, href: string}|null}|null The block.
+	 * @return array{hours: string, outage: array{text: string, href: string}|null, translations?: array<string, array<string, mixed>>}|null The block.
 	 *
 	 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
 	 */
@@ -50,11 +50,62 @@ class PortalSupport {
 			return null;
 		}
 
-		return [
+		$block = [
 			'hours'  => $hours,
 			'outage' => $outage,
 		];
+
+		$translations = $this->translations(translations: ($support['translations'] ?? null));
+		if ($translations !== []) {
+			$block['translations'] = $translations;
+		}
+
+		return $block;
 	}//end project()
+
+	/**
+	 * The words of each other language (`translations[locale]`), projected as
+	 * the block itself: hours and the outage line, only the parts it names.
+	 * A language without words, or a key that is not a language, is left out.
+	 *
+	 * @param mixed $translations The authored `translations`.
+	 *
+	 * @return array<string, array{hours?: string, outage?: array{text: string, href: string}}> The words per language.
+	 *
+	 * @spec openspec/changes/own-widgets-keep-heading-when-empty/specs/client-support-contract/spec.md#requirement-the-support-line-may-speak-each-language-of-the-site
+	 */
+	private function translations(mixed $translations): array {
+		if (is_array($translations) === false) {
+			return [];
+		}
+
+		$words = [];
+		foreach ($translations as $locale => $block) {
+			if (is_string($locale) === false
+				|| preg_match('/^[a-z]{2}(-[A-Z]{2})?$/', $locale) !== 1
+				|| is_array($block) === false
+			) {
+				continue;
+			}
+
+			$one    = [];
+			$hours  = $this->text(value: ($block['hours'] ?? ''));
+			$outage = $this->outage(outage: ($block['outage'] ?? null));
+			if ($hours !== '') {
+				$one['hours'] = $hours;
+			}
+
+			if ($outage !== null) {
+				$one['outage'] = $outage;
+			}
+
+			if ($one !== []) {
+				$words[$locale] = $one;
+			}
+		}//end foreach
+
+		return $words;
+	}//end translations()
 
 	/**
 	 * The outage line: its words, and a destination only when a visitor can follow it.

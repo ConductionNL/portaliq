@@ -17,10 +17,13 @@ import { supportBlockOf } from '../src/site/lib/supportBlock.js'
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
 test('the support hours and outage line come from the site', () => {
-	const block = supportBlockOf({
-		hours: ' ma-vr 08:30-17:00 ',
-		outage: { text: 'Storing? Bel 085 303 6840', href: 'tel:+31853036840' },
-	}, true)
+	const block = supportBlockOf(
+		{
+			hours: ' ma-vr 08:30-17:00 ',
+			outage: { text: 'Storing? Bel 085 303 6840', href: 'tel:+31853036840' },
+		},
+		true,
+	)
 	assert.deepEqual(block, {
 		hours: 'ma-vr 08:30-17:00',
 		outage: { text: 'Storing? Bel 085 303 6840', href: 'tel:+31853036840' },
@@ -38,14 +41,23 @@ test('a signed-out visitor sees no support block', () => {
 })
 
 test('only the hours, or only the outage line, still draws the block', () => {
-	assert.deepEqual(supportBlockOf({ hours: 'ma-vr' }, true), { hours: 'ma-vr', outage: null })
-	assert.deepEqual(supportBlockOf({ outage: { text: 'Bel ons' } }, true), { hours: '', outage: { text: 'Bel ons', href: '' } })
+	assert.deepEqual(supportBlockOf({ hours: 'ma-vr' }, true), {
+		hours: 'ma-vr',
+		outage: null,
+	})
+	assert.deepEqual(supportBlockOf({ outage: { text: 'Bel ons' } }, true), {
+		hours: '',
+		outage: { text: 'Bel ons', href: '' },
+	})
 })
 
 test('the shell draws the block outside the footer and the code holds no hours', () => {
 	const app = read('src/site/App.vue')
 	assert.match(app, /<SupportBlock/)
-	assert.doesNotMatch(read('src/site/components/SupportBlock.vue'), /\d{1,2}[:.]\d{2}/)
+	assert.doesNotMatch(
+		read('src/site/components/SupportBlock.vue'),
+		/\d{1,2}[:.]\d{2}/,
+	)
 })
 
 test('the block words are in every site language bundle', () => {
@@ -57,5 +69,55 @@ test('the block words are in every site language bundle', () => {
 })
 
 test('an outage destination nobody can follow is dropped', () => {
-	assert.equal(supportBlockOf({ outage: { text: 'Bel', href: 'javascript:x' } }, true).outage.href, '')
+	assert.equal(
+		supportBlockOf({ outage: { text: 'Bel', href: 'javascript:x' } }, true)
+			.outage.href,
+		'',
+	)
+})
+
+test('the support line speaks the page language when the site gives its words', () => {
+	const support = {
+		hours: 'Werkdagen 8.00 tot 18.00 uur',
+		outage: {
+			text: 'Storingen: 24 uur per dag',
+			href: 'mailto:support@example.nl',
+		},
+		translations: {
+			en: {
+				hours: 'Working days 8.00 to 18.00',
+				outage: {
+					text: 'Outages: 24 hours a day',
+					href: 'mailto:support@example.nl',
+				},
+			},
+		},
+	}
+	assert.deepEqual(supportBlockOf(support, true, 'en-GB'), {
+		hours: 'Working days 8.00 to 18.00',
+		outage: {
+			text: 'Outages: 24 hours a day',
+			href: 'mailto:support@example.nl',
+		},
+	})
+	assert.equal(
+		supportBlockOf(support, true, 'nl').hours,
+		'Werkdagen 8.00 tot 18.00 uur',
+	)
+	assert.equal(
+		supportBlockOf(
+			{ ...support, translations: { en: { hours: 'Weekdays' } } },
+			true,
+			'en',
+		).outage.text,
+		'Storingen: 24 uur per dag',
+	)
+})
+
+test('mijn-commonground gives its support line English words', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	assert.equal(
+		supportBlockOf(site.portal.support, true, 'en').hours,
+		'Working days 8.00 to 18.00',
+	)
 })
