@@ -205,15 +205,15 @@ test('accountEntryFirst only holds with the account menu, and the menu draws the
 })
 
 // Board conduction/PtChrome: Account in the user menu opens the account page.
-test('accountRoute only holds with the account menu as a route, and mijn-conduction points Account at /account', () => {
-	assert.equal(headerToolsOf({ accountMenu: true, accountRoute: '/account' }, {}).accountRoute, '/account')
-	assert.equal(headerToolsOf({ accountRoute: '/account' }, {}).accountRoute, undefined)
-	assert.equal(headerToolsOf({ accountMenu: true, accountRoute: 'account' }, {}).accountRoute, undefined)
+test('accountEntryRoute only holds with the account menu as a route, and mijn-conduction points Account at /account', () => {
+	assert.equal(headerToolsOf({ accountMenu: true, accountEntryRoute: '/account' }, {}).accountEntryRoute, '/account')
+	assert.equal(headerToolsOf({ accountEntryRoute: '/account' }, {}).accountEntryRoute, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true, accountEntryRoute: 'account' }, {}).accountEntryRoute, undefined)
 	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
-	assert.equal(headerToolsOf(conduction.headerTools, {}).accountRoute, '/account')
+	assert.equal(headerToolsOf(conduction.headerTools, {}).accountEntryRoute, '/account')
 	const tools = read('src/site/components/chrome/HeaderTools.vue')
-	assert.match(tools, /this\.\$emit\('navigate', this\.accountRoute \|\| this\.accountLink\.route\)/)
-	assert.match(tools, /this\.hrefFor\(this\.accountRoute\)/)
+	assert.match(tools, /this\.accountEntryRoute \|\| this\.accountLink\.route/)
+	assert.match(tools, /this\.hrefFor\(this\.accountEntryRoute\)/)
 })
 
 // Board conduction/PtChrome: the language choice is one globe button beside the bell.

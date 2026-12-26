@@ -383,14 +383,14 @@ class PortalShellTest extends TestCase {
 	public function testTheAccountRouteHoldsOnlyWithTheAccountMenuAndAsARoute(): void {
 		$shell = new PortalShell();
 
-		$tools = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'accountRoute' => '/account']])['headerTools'];
-		$this->assertSame(expected: '/account', actual: $tools['accountRoute']);
+		$tools = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'accountEntryRoute' => '/account']])['headerTools'];
+		$this->assertSame(expected: '/account', actual: $tools['accountEntryRoute']);
 
-		$noMenu = $shell->project(portal: ['headerTools' => ['accountRoute' => '/account']])['headerTools'];
-		$this->assertArrayNotHasKey(key: 'accountRoute', array: $noMenu);
+		$noMenu = $shell->project(portal: ['headerTools' => ['accountEntryRoute' => '/account']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'accountEntryRoute', array: $noMenu);
 
-		$notRoute = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'accountRoute' => 'account']])['headerTools'];
-		$this->assertArrayNotHasKey(key: 'accountRoute', array: $notRoute);
+		$notRoute = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'accountEntryRoute' => 'account']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'accountEntryRoute', array: $notRoute);
 	}//end testTheAccountRouteHoldsOnlyWithTheAccountMenuAndAsARoute()
 
 	/**

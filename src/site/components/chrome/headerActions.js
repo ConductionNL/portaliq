@@ -106,9 +106,9 @@ function optionalToolsOf(config, ctx) {
 			? { accountEntryFirst: true }
 			: {}),
 		...(config.accountMenu === true
-		&& typeof config.accountRoute === 'string'
-		&& config.accountRoute.startsWith('/')
-			? { accountRoute: config.accountRoute }
+		&& typeof config.accountEntryRoute === 'string'
+		&& config.accountEntryRoute.startsWith('/')
+			? { accountEntryRoute: config.accountEntryRoute }
 			: {}),
 		...(config.languageMenu === true ? { languageMenu: true } : {}),
 		...(config.accountMenu === true && config.organisationSwitch === true

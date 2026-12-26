@@ -641,7 +641,7 @@ class PortalShell {
 		$out = ['accountMenu' => (($tools['accountMenu'] ?? false) === true)];
 		$kinds = ['notifications', 'help', 'organisation'];
 		if ($out['accountMenu'] === true) {
-			$kinds[] = 'accountRoute';
+			$kinds[] = 'accountEntryRoute';
 		}
 
 		foreach ($kinds as $kind) {

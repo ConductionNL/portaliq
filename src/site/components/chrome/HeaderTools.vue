@@ -416,8 +416,10 @@ export default {
 		accountMenu: { type: Boolean, default: false },
 		/** Whether the own area comes first in the menu, before the menu's own entries. */
 		accountEntryFirst: { type: Boolean, default: false },
-		/** The route the own-area entry opens instead of the own area (headerTools.accountRoute); empty keeps the own area. */
-		accountRoute: { type: String, default: '' },
+
+		/** The route the own-area entry opens instead of the own area (headerTools.accountEntryRoute); empty keeps the own area. */
+		accountEntryRoute: { type: String, default: '' },
+
 		/** `[{route, label}]` from headerToolsOf(): the menu's own entries before the own area. */
 		menuItems: { type: Array, default: () => [] },
 		/** The other languages as menu links (`{locale, label, href}`), when the account menu lists them. */
@@ -474,9 +476,10 @@ export default {
 							{
 								key: 'own-area',
 								own: true,
-								href: this.accountRoute
-									? this.hrefFor(this.accountRoute)
+								href: this.accountEntryRoute
+									? this.hrefFor(this.accountEntryRoute)
 									: this.accountLink.href,
+
 								label: this.accountLink.label,
 							},
 						]
@@ -514,7 +517,10 @@ export default {
 		 */
 		openAccountLink() {
 			this.accountMenuOpen = false
-			this.$emit('navigate', this.accountRoute || this.accountLink.route)
+			this.$emit(
+				'navigate',
+				this.accountEntryRoute || this.accountLink.route,
+			)
 		},
 
 		/**

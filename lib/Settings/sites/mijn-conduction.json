@@ -247,7 +247,7 @@
 		"headerTools": {
 			"accountMenu": true,
 			"accountEntryFirst": true,
-			"accountRoute": "/account",
+			"accountEntryRoute": "/account",
 			"languageMenu": true,
 			"organisationSwitch": true,
 			"notifications": "/mijn/inbox",
