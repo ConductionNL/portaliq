@@ -1957,12 +1957,6 @@ export default {
 		},
 
 		/**
-		 * The visible blocks in the parts they stand in (top, main, aside).
-		 *
-		 * @return {Array<{place: string, items: Array<object>}>}
-		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
-		 */
-		/**
 		 * Every item of the page, in reading order.
 		 *
 		 * @return {Array<object>}
@@ -1972,6 +1966,14 @@ export default {
 			return this.parts.flatMap((part) => part.items || [])
 		},
 
+		/**
+		 * The visible blocks in the parts they stand in (top, main, aside); a
+		 * `besideRecord` list stands in the side column while a record is open.
+		 *
+		 * @return {Array<{place: string, items: Array<object>}>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+		 */
 		parts() {
 			if (this.pageGrid) {
 				return inReadingOrder([
