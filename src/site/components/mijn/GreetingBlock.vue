@@ -193,6 +193,7 @@ import {
 	portalTextIn,
 	salutationOf,
 } from './greeting.js'
+import { lineFactsIn, lineFactValues, lineWithRowFacts } from './lineFacts.js'
 import { siteHref } from './siteHref.js'
 import {
 	headingStateIn,
@@ -236,6 +237,8 @@ export default {
 		dateCapitalised: { type: Boolean, default: true },
 		/** The placeholder names whose values the line sets in bold (`greetingLineStrong`). */
 		lineStrong: { type: Array, default: () => [] },
+		/** The portal's `greetingLineFacts`: placeholders of the line filled from the client's rows. */
+		lineFacts: { type: Object, default: null },
 		/** The organisation button under the line, `{label, route}`, already filled; null draws none. */
 		organisation: { type: Object, default: null },
 		/** The portal's `greetingSalutation`: greet by the session's salutation ("Welkom, mevrouw Van Dam") when it has one. */
@@ -320,19 +323,6 @@ export default {
 		 */
 		headingState() {
 			return headingStateIn(this.block?.headingState, this.locale)
-		},
-
-		/**
-		 * What the block reads from the client's rows: the status line's
-		 * sentences and the heading state as one more.
-		 *
-		 * @return {Array<Array<object>>} The clauses to read, per sentence.
-		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
-		 */
-		statusReads() {
-			return this.headingState
-				? [...this.statusSentences, [this.headingState]]
-				: this.statusSentences
 		},
 
 		/**
@@ -432,7 +422,59 @@ export default {
 				locale: this.locale,
 				now: this.now || new Date(),
 			})
-			return [this.line, status].filter((part) => part !== '').join(' ')
+			return [this.lineWithFacts, status]
+				.filter((part) => part !== '')
+				.join(' ')
+		},
+
+		/**
+		 * The portal's facts from the client's rows, well formed.
+		 *
+		 * @return {object} The facts per placeholder name.
+		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 */
+		rowFacts() {
+			return lineFactsIn(this.lineFacts)
+		},
+
+		/**
+		 * The portal's line with its row facts filled in ("· pakket Gemeente ·");
+		 * a part whose fact has no value yet is left out.
+		 *
+		 * @return {string} The line, or ''.
+		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 */
+		lineWithFacts() {
+			if (Object.keys(this.rowFacts).length === 0) {
+				return this.line
+			}
+			return lineWithRowFacts(
+				this.line,
+				lineFactValues(this.rowFacts, {
+					rowsBySource: this.statusRows,
+					locale: this.locale,
+				}),
+			)
+		},
+
+		/**
+		 * What the block reads from the client's rows: the status line's
+		 * clauses, the heading state and the line's row facts.
+		 *
+		 * @return {Array<Array<object>>} Everything with a source, per sentence.
+		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 */
+		statusReads() {
+			const reads = [...this.statusSentences]
+			if (this.headingState) {
+				reads.push([this.headingState])
+			}
+			const facts = Object.values(this.rowFacts)
+			if (facts.length > 0) {
+				reads.push(facts)
+			}
+			return reads
 		},
 
 		/**
@@ -483,7 +525,8 @@ export default {
 		},
 
 		/**
-		 * Read one collection the status line or the heading state names; a
+		 * Read one collection the status line, the heading state or the
+		 * line's facts name; a
 		 * collection no app contributes stays unsaid.
 		 *
 		 * @param {{app: string, collection: string}} source The source.
@@ -495,10 +538,12 @@ export default {
 			if (!collection) {
 				return
 			}
+			// Await before spreading: the collections load in parallel, and a
+			// spread taken before the await would drop the rows of another.
+			const rows = await this.statusRowsOf(collection)
 			this.statusRows = {
 				...this.statusRows,
-				[`${source.app}:${source.collection}`]:
-					await this.statusRowsOf(collection),
+				[`${source.app}:${source.collection}`]: rows,
 			}
 		},
 

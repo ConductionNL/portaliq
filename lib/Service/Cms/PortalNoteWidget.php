@@ -257,23 +257,29 @@ class PortalNoteWidget {
 	}//end words()
 
 	/**
-	 * One value of a words map: a string cut to length, a map of strings while
-	 * the depth allows one, else null.
+	 * One value of a words map: a string cut to length, a number or a yes/no
+	 * as it is (`warns: false`), a map of strings while the depth allows one,
+	 * and below that only the same words per language (`notes: {en: ...}`,
+	 * usage-meter-notes), else null.
 	 *
 	 * @param mixed $value    The value.
 	 * @param int   $mapDepth How many levels of maps may still stand here.
 	 *
-	 * @return string|array<string, string|array<string, string>>|null The word, or null to drop it.
+	 * @return string|int|float|bool|array<string, mixed>|null The word, or null to drop it.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
 	 */
-	private function word(mixed $value, int $mapDepth): string|array|null {
-		if (is_string($value) === true) {
-			return mb_substr(trim($value), 0, self::LENGTH);
+	private function word(mixed $value, int $mapDepth): string|int|float|bool|array|null {
+		if (is_scalar($value) === true) {
+			return $this->plain(value: $value);
 		}
 
-		if ($mapDepth < 1 || is_array($value) === false) {
+		if (is_array($value) === false) {
 			return null;
+		}
+
+		if ($mapDepth < 1) {
+			return (new PlainLanguageWords())->read(given: $value);
 		}
 
 		return $this->innerWords(given: $value, mapDepth: ($mapDepth - 1));
