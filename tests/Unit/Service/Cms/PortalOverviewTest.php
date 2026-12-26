@@ -537,6 +537,48 @@ class PortalOverviewTest extends TestCase {
 		);
 	}//end testACollectionBlockPicksItsColumns()
 
+	/**
+	 * A collection table on the overview may head a column itself, in each
+	 * language; a column without a plain field name is dropped (board conduction/PtHome "Ticket").
+	 *
+	 * @spec openspec/changes/overview-column-heading/specs/site-mijn-omgeving/spec.md#requirement-a-collection-table-on-the-overview-may-head-a-column-itself
+	 *
+	 * @return void
+	 */
+	public function testACollectionBlockHeadsAColumnItself(): void {
+		$tickets = ['app' => 'pipelinq', 'collection' => 'clientRequests'];
+		$blocks  = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'    => 'collection',
+					...$tickets,
+					'columns' => [
+						['field' => 'title', 'label' => 'Ticket', 'labels' => ['en' => 'Ticket']],
+						'status',
+						['field' => 'bad name', 'label' => 'x'],
+						['label' => 'no field'],
+						'handlerName',
+					],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'    => 'collection',
+					...$tickets,
+					'columns' => [
+						['field' => 'title', 'label' => 'Ticket', 'labels' => ['en' => 'Ticket']],
+						'status',
+						'handlerName',
+					],
+				],
+			],
+			actual: $blocks
+		);
+	}//end testACollectionBlockHeadsAColumnItself()
+
 	public function testAtMostMaxBlocksAndFiguresReachTheSite(): void {
 		$figures = array_fill(0, 10, ['label' => 'x']);
 		$blocks  = (new PortalOverview())->project(overview: array_fill(0, 30, ['type' => 'figures', 'figures' => $figures]));

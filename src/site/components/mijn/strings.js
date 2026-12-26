@@ -79,6 +79,7 @@ export default {
 		Folder: 'Map',
 		Date: 'Datum',
 		Amount: 'Bedrag',
+		Size: 'Grootte',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Zoek in documenten',
 		'No documents match your search.':
@@ -393,6 +394,7 @@ export default {
 		Folder: 'Folder',
 		Date: 'Date',
 		Amount: 'Amount',
+		Size: 'Size',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Search documents',
 		'No documents match your search.': 'No documents match your search.',
@@ -698,6 +700,7 @@ export default {
 		Folder: 'Dossier',
 		Date: 'Date',
 		Amount: 'Montant',
+		Size: 'Taille',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Rechercher dans les documents',
 		'No documents match your search.':
@@ -1011,6 +1014,7 @@ export default {
 		Folder: 'Ordner',
 		Date: 'Datum',
 		Amount: 'Betrag',
+		Size: 'Größe',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'In Dokumenten suchen',
 		'No documents match your search.':

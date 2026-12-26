@@ -600,7 +600,7 @@ export default {
 		 * @param {object} row The row.
 		 * @param {object} column The open column.
 		 * @return {string}
-		 * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
 		 */
 		openLabel(row, column) {
 			const first = this.columns[0]
