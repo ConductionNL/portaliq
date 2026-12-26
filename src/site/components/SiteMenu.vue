@@ -96,6 +96,14 @@
 							@click.prevent="select(child.link)">
 							<div class="ac-c-navigation__label">
 								{{ child.name }}
+								<!-- The portal's one-line description under the
+								     name (board conduction/PtChrome flyout). -->
+								<span
+									v-if="child.description"
+									class="pq-menu__description"
+									data-testid="site-menu-description"
+									>{{ child.description }}</span
+								>
 							</div>
 							<span
 								v-if="child.badge"
@@ -107,6 +115,14 @@
 								}}</span>
 							</span>
 						</a>
+					</li>
+					<!-- The portal's counted line under the dropdown (board
+					     conduction/PtChrome: "3 open, 1 waiting for you"). -->
+					<li
+						v-if="item.summary"
+						class="pq-menu__summary"
+						data-testid="site-menu-summary">
+						{{ item.summary }}
 					</li>
 				</ul>
 			</li>
@@ -323,5 +339,22 @@ export default {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/* The counted line at the foot of a dropdown (PtChrome). */
+.pq-menu__summary {
+	border-block-start: 1px solid var(--color-border, #dcdcdc);
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	font-size: 0.875em;
+	padding: 0.5em 1em;
+}
+
+/* The one-line description under a dropdown item's name (PtChrome). */
+.pq-menu__description {
+	display: block;
+	margin-block-start: 2px;
+	font-size: 0.875em;
+	font-weight: normal;
+	color: var(--nldesign-color-text-muted, var(--color-text-maxcontrast, #545454));
 }
 </style>

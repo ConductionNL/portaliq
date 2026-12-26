@@ -990,6 +990,16 @@
 					]
 				}
 			],
+			"descriptions": {
+				"pipelinq:organisationRequests": {
+					"nl": "Je meldingen, vragen en wensen volgen",
+					"en": "Follow your reports, questions and wishes"
+				},
+				"/aanvragen": {
+					"nl": "Een nieuwe app of omgeving bij ons aanvragen",
+					"en": "Ask us for a new app or environment"
+				}
+			},
 			"labels": {
 				"pipelinq:organisationRequests": {
 					"nl": "Tickets",
@@ -1018,6 +1028,19 @@
 				"keepiq:credentialHandovers": {
 					"nl": "Toegangsgegevens",
 					"en": "Access details"
+				}
+			},
+			"summaries": {
+				"pipelinq:organisationRequests": {
+					"counts": {
+						"waiting": {
+							"status": ["awaiting_customer"]
+						}
+					},
+					"texts": {
+						"nl": "{count} open, {waiting} wachten op jou",
+						"en": "{count} open, {waiting} waiting for you"
+					}
 				}
 			},
 			"badges": {

@@ -48,7 +48,8 @@ class PortalResidentMenu {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, badges?, onlyDeclared?, inHeader?, actingForInHeader?}`.
+	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, descriptions?, badges?, summaries?,
+	 *                              onlyDeclared?, inHeader?, actingForInHeader?}`.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
 	 *
@@ -72,8 +73,8 @@ class PortalResidentMenu {
 				'leaveOut'  => $this->leaveOut(declared: ($menu['leaveOut'] ?? [])),
 				// A contributed page under the portal's own name, per language.
 				'labels'    => $this->labels(declared: ($menu['labels'] ?? null)),
-				// A count beside a contributed page whose app declares none.
-				'badges'    => (new ResidentMenuBadges())->project(declared: ($menu['badges'] ?? null)),
+				// Item descriptions and counts, and the counted line under a dropdown (PtChrome).
+				...$this->itemExtras(menu: $menu),
 			],
 			static fn ($part): bool => $part !== '' && $part !== []
 		);
@@ -307,4 +308,21 @@ class PortalResidentMenu {
 
 		return trim((string)$value);
 	}//end text()
+
+	/**
+	 * What a portal adds to the menu's items: a one-line description under a
+	 * dropdown item, a count beside a contributed page whose app declares
+	 * none, and the counted line under a dropdown (board conduction/PtChrome).
+	 *
+	 * @param array<array-key, mixed> $menu The portal's `residentMenu`.
+	 *
+	 * @return array{descriptions: array<string, mixed>, badges: array<string, mixed>, summaries: array<string, mixed>}
+	 */
+	private function itemExtras(array $menu): array {
+		return [
+			'descriptions' => (new ResidentMenuDescriptions())->project(declared: ($menu['descriptions'] ?? null)),
+			'badges'       => (new ResidentMenuBadges())->project(declared: ($menu['badges'] ?? null)),
+			'summaries'    => (new ResidentMenuSummaries())->project(declared: ($menu['summaries'] ?? null)),
+		];
+	}//end itemExtras()
 }//end class

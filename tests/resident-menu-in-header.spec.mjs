@@ -17,7 +17,9 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import {
 	badgeRows,
+	descriptionOf,
 	residentBarMenu,
+	summaryOf,
 	withPortalBadges,
 } from '../src/site/lib/residentMenu.js'
 
@@ -94,15 +96,25 @@ test('a larger group leads to its first item and opens the rest', () => {
 test('a larger group title carries the sum of its items counts (board conduction/PtHeader)', () => {
 	const one = residentBarMenu(GROUPS, 'x').items[2]
 	assert.equal(one.badge, '1')
-	assert.equal(one.badgeLabel, '1', 'one counted item reads its own label, here none')
+	assert.equal(
+		one.badgeLabel,
+		'1',
+		'one counted item reads its own label, here none',
+	)
 	const [tickets] = residentBarMenu(
 		[
 			{
 				key: 't',
 				title: 'Tickets',
 				items: [
-					item('a', 'Tickets', '/mijn/a', { badge: '3', badgeLabel: '3 open' }),
-					item('b', 'Aanvragen', '/mijn/b', { badge: '2', badgeLabel: '2 open' }),
+					item('a', 'Tickets', '/mijn/a', {
+						badge: '3',
+						badgeLabel: '3 open',
+					}),
+					item('b', 'Aanvragen', '/mijn/b', {
+						badge: '2',
+						badgeLabel: '2 open',
+					}),
 					item('c', 'Nieuw', '/aanvragen'),
 				],
 			},
@@ -112,7 +124,13 @@ test('a larger group title carries the sum of its items counts (board conduction
 	assert.equal(tickets.badge, '5')
 	assert.equal(tickets.badgeLabel, '5')
 	const [quiet] = residentBarMenu(
-		[{ key: 'q', title: 'Documenten', items: [item('a', 'A', '/a'), item('b', 'B', '/b')] }],
+		[
+			{
+				key: 'q',
+				title: 'Documenten',
+				items: [item('a', 'A', '/a'), item('b', 'B', '/b')],
+			},
+		],
 		'x',
 	).items
 	assert.equal(quiet.badge, undefined, 'no counted item, no count on the title')
@@ -141,11 +159,27 @@ test('a portal counts a contributed page its app gives no count (residentMenu.ba
 	}
 	const out = withPortalBadges(contributions, badges)
 	assert.deepEqual(out[0].pages[0].badge, badges['pipelinq:organisationRequests'])
-	assert.notEqual(out[0].pages[0].badge, badges['pipelinq:organisationRequests'], 'a copy')
+	assert.notEqual(
+		out[0].pages[0].badge,
+		badges['pipelinq:organisationRequests'],
+		'a copy',
+	)
 	assert.equal(out[0].pages[1].badge, undefined, 'no collection, no count')
-	assert.deepEqual(out[0].pages[2].badge, { collection: 'own' }, 'the app badge wins')
-	assert.equal(out[1], contributions[1], 'another app with the same page id is untouched')
-	assert.equal(contributions[0].pages[0].badge, undefined, 'the input is not changed')
+	assert.deepEqual(
+		out[0].pages[2].badge,
+		{ collection: 'own' },
+		'the app badge wins',
+	)
+	assert.equal(
+		out[1],
+		contributions[1],
+		'another app with the same page id is untouched',
+	)
+	assert.equal(
+		contributions[0].pages[0].badge,
+		undefined,
+		'the input is not changed',
+	)
 	assert.equal(withPortalBadges(contributions, null), contributions)
 	assert.equal(withPortalBadges(null, badges), null)
 
@@ -164,7 +198,8 @@ test('a portal counts a contributed page its app gives no count (residentMenu.ba
 test('both client portals count the open tickets beside Tickets', () => {
 	for (const site of ['mijn-conduction', 'mijn-commonground']) {
 		const config = JSON.parse(read('lib/Settings/sites', `${site}.json`))
-		const badge = config.portal.residentMenu.badges['pipelinq:organisationRequests']
+		const badge =
+			config.portal.residentMenu.badges['pipelinq:organisationRequests']
 		assert.equal(badge.collection, 'clientRequests', site)
 		assert.deepEqual(
 			badge.where.status,
@@ -177,7 +212,9 @@ test('both client portals count the open tickets beside Tickets', () => {
 test('the shell applies the portal counts to the menu and to the rows it loads', () => {
 	const app = read('src/site/App.vue')
 	assert.equal(
-		app.match(/withPortalBadges\(\n\t+(this\.account\.contributions\.contributions|contributions\?\.contributions),\n\t+this\.site\?\.residentMenu\?\.badges,/g)?.length,
+		app.match(
+			/withPortalBadges\(\n\t+(this\.account\.contributions\.contributions|contributions\?\.contributions),\n\t+this\.site\?\.residentMenu\?\.badges,/g,
+		)?.length,
 		2,
 	)
 	const menu = read('src/site/components/SiteMenu.vue')
@@ -218,12 +255,22 @@ test('MijnOverheid (voorbeeld) draws its resident menu in the bar', () => {
 
 test('the shell puts the acting-for chooser in the header and the overview leaves its bar out', () => {
 	const app = read('src/site/App.vue')
-	assert.match(app, /site\?\.residentMenu\?\.actingForInHeader === true\n\t+&& Boolean\(this\.session\)/)
-	assert.match(app, /<template v-if="actingForInHeader" #account>\n\t+<ActingForBar\n\t+compact/)
+	assert.match(
+		app,
+		/site\?\.residentMenu\?\.actingForInHeader === true\n\t+&& Boolean\(this\.session\)/,
+	)
+	assert.match(
+		app,
+		/<template v-if="actingForInHeader" #account>\n\t+<ActingForBar\n\t+compact/,
+	)
 	// A designed header draws the chooser too, with or without a utility line
 	// (board frankendesk/PtHeader), not only the plain one.
 	const header = read('src/site/components/BrandHeader.vue')
-	assert.equal(header.match(/<slot v-if="session" name="account" \/>\n\t+<HeaderTools/g)?.length, 2)
+	assert.equal(
+		header.match(/<slot v-if="session" name="account" \/>\n\t+<HeaderTools/g)
+			?.length,
+		2,
+	)
 	const area = read('src/site/components/AccountArea.vue')
 	assert.match(area, /<ActingForBar\n\t+v-if="isHome && !actingForInHeader"/)
 	assert.match(area, /this\.portal\?\.residentMenu\?\.actingForInHeader === true/)
@@ -240,11 +287,142 @@ test('the overview marks only its own page, not the pages below it', () => {
 })
 
 test('a counted bar item draws its count beside its name, on one row', () => {
-	const menu = readFileSync(join(ROOT, 'src', 'site', 'components', 'SiteMenu.vue'), 'utf8')
+	const menu = readFileSync(
+		join(ROOT, 'src', 'site', 'components', 'SiteMenu.vue'),
+		'utf8',
+	)
 	// Both the bar item and a dropdown child mark themselves when they carry a count.
-	assert.equal((menu.match(/'pq-menu__link--counted': (item|child)\.badge/g) || []).length, 2)
+	assert.equal(
+		(menu.match(/'pq-menu__link--counted': (item|child)\.badge/g) || []).length,
+		2,
+	)
 	const rule = menu.match(/\.pq-menu__link--counted \{([^}]*)\}/)
 	assert.ok(rule, 'the counted link has its own rule')
 	assert.match(rule[1], /display: flex;/)
 	assert.match(rule[1], /align-items: center;/)
+})
+
+test("a dropdown item carries the portal's one-line description in the page language (PtChrome)", () => {
+	const describe = {
+		locale: 'en-GB',
+		descriptions: {
+			cases: { nl: 'Je lopende zaken', en: 'Your open cases' },
+			'/mijn/taken': { nl: 'Wat je nog moet doen' },
+		},
+	}
+	const menu = residentBarMenu(GROUPS, { title: 'Mijn omgeving', ...describe })
+	const group = menu.items.find((entry) => Array.isArray(entry.items))
+	const [cases, tasks] = group.items
+	assert.equal(cases.description, 'Your open cases')
+	// No English text for tasks: no description rather than another language.
+	assert.equal(Object.hasOwn(tasks, 'description'), false)
+	assert.equal(
+		descriptionOf(
+			{ key: 'x', link: '/mijn/taken' },
+			{ ...describe, locale: 'nl' },
+		),
+		'Wat je nog moet doen',
+	)
+	assert.equal(descriptionOf({ key: 'cases' }, null), '')
+	// Without descriptions the menu is as before.
+	assert.deepEqual(
+		residentBarMenu(GROUPS, 'Mijn omgeving'),
+		residentBarMenu(GROUPS, { title: 'Mijn omgeving', descriptions: {} }),
+	)
+})
+
+test("the dropdown draws the description under the child's name", () => {
+	const vue = read('src', 'site', 'components', 'SiteMenu.vue')
+	assert.match(
+		vue,
+		/v-if="child\.description"[\s\S]*data-testid="site-menu-description"/,
+	)
+	const app = read('src', 'site', 'App.vue')
+	assert.match(app, /descriptions: menu\.descriptions/)
+})
+
+test('mijn-conduction describes its Tickets dropdown in nl and en', () => {
+	const site = JSON.parse(read('lib', 'Settings', 'sites', 'mijn-conduction.json'))
+	const descriptions = site.portal.residentMenu.descriptions
+	for (const name of ['pipelinq:organisationRequests', '/aanvragen']) {
+		assert.ok(descriptions[name].nl, name)
+		assert.ok(descriptions[name].en, name)
+	}
+})
+
+test('a dropdown carries the portal summary line of its counted item (PtChrome)', () => {
+	const groups = [
+		{
+			key: 'g1',
+			title: 'Tickets',
+			items: [
+				item('pipelinq:organisationRequests', 'Tickets', '/mijn/tickets'),
+				item('/aanvragen', 'Aanvragen', '/aanvragen'),
+			],
+		},
+	]
+	const describe = {
+		locale: 'en-GB',
+		badges: {
+			'pipelinq:organisationRequests': {
+				collection: 'clientRequests',
+				where: { status: ['open', 'awaiting_customer'] },
+			},
+		},
+		summaries: {
+			'pipelinq:organisationRequests': {
+				counts: { waiting: { status: ['awaiting_customer'] } },
+				texts: {
+					nl: '{count} open, {waiting} wachten op jou',
+					en: '{count} open, {waiting} waiting for you {other}',
+				},
+			},
+		},
+		recordRows: {
+			'pipelinq:clientRequests': [
+				{ status: 'open' },
+				{ status: 'open' },
+				{ status: 'awaiting_customer' },
+				{ status: 'resolved' },
+			],
+		},
+	}
+	const [tickets] = residentBarMenu(groups, {
+		title: 'Mijn omgeving',
+		...describe,
+	}).items
+	assert.equal(tickets.summary, '3 open, 1 waiting for you {other}')
+	assert.equal(
+		summaryOf(groups[0].items, { ...describe, locale: 'nl' }),
+		'3 open, 1 wachten op jou',
+	)
+	// Nothing counted, no other language, or no summaries: no line.
+	assert.equal(summaryOf(groups[0].items, { ...describe, recordRows: {} }), '')
+	assert.equal(summaryOf(groups[0].items, { ...describe, locale: 'de' }), '')
+	assert.equal(summaryOf(groups[0].items, null), '')
+	assert.equal(
+		Object.hasOwn(
+			residentBarMenu(groups, {
+				title: 'Mijn omgeving',
+				...describe,
+				summaries: {},
+			}).items[0],
+			'summary',
+		),
+		false,
+	)
+})
+
+test('the dropdown draws the summary line and mijn-conduction declares it', () => {
+	const vue = read('src', 'site', 'components', 'SiteMenu.vue')
+	assert.match(vue, /v-if="item\.summary"[\s\S]*data-testid="site-menu-summary"/)
+	const app = read('src', 'site', 'App.vue')
+	assert.match(app, /summaries: menu\.summaries/)
+	const site = JSON.parse(read('lib', 'Settings', 'sites', 'mijn-conduction.json'))
+	const summary =
+		site.portal.residentMenu.summaries['pipelinq:organisationRequests']
+	assert.ok(site.portal.residentMenu.badges['pipelinq:organisationRequests'])
+	assert.match(summary.texts.nl, /\{count\}.*\{waiting\}/)
+	assert.match(summary.texts.en, /\{count\}.*\{waiting\}/)
+	assert.deepEqual(summary.counts.waiting, { status: ['awaiting_customer'] })
 })

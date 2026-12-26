@@ -1957,6 +1957,27 @@ export default {
 		},
 
 		/**
+		 * The bar menu's name with what its dropdowns read: the portal's
+		 * item descriptions and counted lines, the counts and rows those
+		 * read, and the page language (board conduction/PtChrome).
+		 *
+		 * @return {object} `{title, descriptions, summaries, badges, recordRows, locale}`.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		barMenuNamed() {
+			const menu = this.site?.residentMenu || {}
+			return {
+				title: this.accountLabel || this.t('My area'),
+				descriptions: menu.descriptions,
+				summaries: menu.summaries,
+				badges: menu.badges,
+				recordRows: this.recordRows,
+				locale: this.locale,
+			}
+		},
+
+		/**
 		 * The resident menu as one bar menu for the header, null unless the
 		 * portal draws it there (board rijkshuisstijl/PtHeader).
 		 *
@@ -1974,7 +1995,7 @@ export default {
 			}
 			return lib.residentBarMenu(
 				lib.residentMenuGroups(this.nav, this.residentMenuSource),
-				this.accountLabel || this.t('My area'),
+				this.barMenuNamed,
 			)
 		},
 

@@ -203,6 +203,77 @@ class PortalResidentMenuTest extends TestCase {
 	}//end testAPortalNamesAContributedPageItsOwnWay()
 
 	/**
+	 * A portal's descriptions of dropdown items keep only item names and
+	 * in-site routes with a usable text per language code (board conduction/PtChrome).
+	 *
+	 * @return void
+	 */
+	public function testAPortalDescribesADropdownItem(): void {
+		$project = (new PortalResidentMenu())->project(
+			portal: [
+				'residentMenu' => [
+					'descriptions' => [
+						'pipelinq:organisationRequests' => ['nl' => ' Je meldingen ', 'en' => 'Your reports', 'english' => 'Bad'],
+						'/aanvragen'                    => ['nl' => 'Een app aanvragen'],
+						'//evil.example'                => ['nl' => 'Weg'],
+						'bad name!'                     => ['nl' => 'Iets'],
+						'inbox'                         => 'Post',
+					],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: [
+				'pipelinq:organisationRequests' => ['nl' => 'Je meldingen', 'en' => 'Your reports'],
+				'/aanvragen'                    => ['nl' => 'Een app aanvragen'],
+			],
+			actual: $project['descriptions']
+		);
+		$this->assertArrayNotHasKey(key: 'descriptions', array: (new PortalResidentMenu())->project(portal: ['residentMenu' => ['descriptions' => 'x']]));
+	}//end testAPortalDescribesADropdownItem()
+
+	/**
+	 * A portal's dropdown summaries keep only `app:page` names with a text per
+	 * language and named counts of plain values (board conduction/PtChrome).
+	 *
+	 * @return void
+	 */
+	public function testAPortalSummarisesADropdown(): void {
+		$project = (new PortalResidentMenu())->project(
+			portal: [
+				'residentMenu' => [
+					'summaries' => [
+						'pipelinq:organisationRequests' => [
+							'texts'  => ['nl' => ' {count} open, {waiting} wachten op jou ', 'english' => 'Bad'],
+							'counts' => [
+								'waiting'  => ['status' => ['awaiting_customer', ['nested']]],
+								'count'    => ['status' => ['open']],
+								'bad name' => ['status' => ['open']],
+								'empty'    => ['status' => []],
+							],
+						],
+						'pipelinq:contracts'            => ['texts' => ['nl' => '{count} te tekenen']],
+						'/aanvragen'                    => ['texts' => ['nl' => 'Geen item']],
+						'pipelinq:noText'               => ['counts' => ['waiting' => ['status' => ['x']]]],
+						'pipelinq:notAMap'              => 'x',
+					],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: [
+				'pipelinq:organisationRequests' => [
+					'texts'  => ['nl' => '{count} open, {waiting} wachten op jou'],
+					'counts' => ['waiting' => ['status' => ['awaiting_customer']]],
+				],
+				'pipelinq:contracts'            => ['texts' => ['nl' => '{count} te tekenen']],
+			],
+			actual: $project['summaries']
+		);
+		$this->assertArrayNotHasKey(key: 'summaries', array: (new PortalResidentMenu())->project(portal: ['residentMenu' => ['summaries' => 'x']]));
+	}//end testAPortalSummarisesADropdown()
+
+	/**
 	 * A portal's counts of contributed pages keep only `app:page` names with
 	 * a usable collection, a `where` of plain values and a plain label.
 	 *

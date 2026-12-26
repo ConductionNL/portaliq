@@ -6542,6 +6542,43 @@
                                     }
                                 }
                             },
+                            "descriptions": {
+                                "title": "Item descriptions",
+                                "type": "object",
+                                "description": "A one-line description under an item of the menu's dropdowns, by item name (app:page or a section) or, for a plain link, by its route (/aanvragen); each a text per language code. An item without one shows only its name.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    }
+                                },
+                                "example": {
+                                    "pipelinq:organisationRequests": {
+                                        "nl": "Je meldingen en vragen",
+                                        "en": "Your reports and questions"
+                                    }
+                                }
+                            },
+                            "summaries": {
+                                "title": "Dropdown summaries",
+                                "type": "object",
+                                "description": "A counted line at the foot of a menu dropdown, by the counted item it summarises (app:page, with a count under badges): a text per language code (texts) where {count} is the item's counted rows and each named count (counts) is the rows its field values keep. The first summarised item in a dropdown with counted rows draws the line; without counted rows there is no line.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "required": ["texts"],
+                                    "properties": {
+                                        "texts": {"type": "object", "additionalProperties": {"type": "string"}},
+                                        "counts": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}}
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "example": {
+                                    "pipelinq:organisationRequests": {
+                                        "counts": {"waiting": {"status": ["awaiting_customer"]}},
+                                        "texts": {"nl": "{count} open, {waiting} wachten op jou", "en": "{count} open, {waiting} waiting for you"}
+                                    }
+                                }
+                            },
                             "badges": {
                                 "title": "Item counts",
                                 "type": "object",

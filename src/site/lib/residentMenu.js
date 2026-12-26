@@ -1336,14 +1336,15 @@ export function pageGroupOf(entry) {
  * group of more opens its items as a dropdown and leads to the first.
  *
  * @param {Array<{key: string, title: string, items: Array<object>}>} groups The groups.
- * @param {string} title The menu's accessible name.
+ * @param {string|{title: string, descriptions?: object, summaries?: object, badges?: object, recordRows?: object, locale?: string}} named The menu's accessible name, or that `title` with the portal's one-line descriptions of dropdown items (`residentMenu.descriptions`), its counted lines under a dropdown (`residentMenu.summaries`), the counts and rows those read, and the page language.
  * @return {{title: string, items: Array<object>}|null} The menu, or null without groups.
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
  */
-export function residentBarMenu(groups, title) {
+export function residentBarMenu(groups, named) {
+	const { title, ...describe } = namedMenu(named)
 	const items = listOf(groups)
 		.filter((group) => Array.isArray(group.items) && group.items.length > 0)
-		.map(barEntry)
+		.map((group) => barEntry(group, describe))
 	// An entry whose address holds a sibling's ("/mijn" above "/mijn/inbox")
 	// is that sibling's neighbour in the bar, not its section: it marks only
 	// its own page.
@@ -1353,6 +1354,17 @@ export function residentBarMenu(groups, title) {
 		}
 	}
 	return items.length > 0 ? { title, items } : null
+}
+
+/**
+ * A bar menu's name and what its dropdowns read, from a plain title or an
+ * object that carries one.
+ *
+ * @param {string|object|null|undefined} named The title, or `{title, ...}`.
+ * @return {object} `{title, ...}`.
+ */
+function namedMenu(named) {
+	return typeof named === 'string' ? { title: named } : named || {}
 }
 
 /**
@@ -1369,16 +1381,55 @@ function badgeFields(item) {
  * One item of a group as a dropdown item of the bar.
  *
  * @param {object} item The item.
+ * @param {{descriptions?: object, locale?: string}|null} [describe] The descriptions and the page language.
  * @return {object} The dropdown item.
  */
-function barSubItem(item) {
+function barSubItem(item, describe = null) {
+	const description = descriptionOf(item, describe)
 	return {
 		key: item.key,
 		name: item.name,
 		link: item.link,
 		href: item.href,
+		...(description === '' ? {} : { description }),
 		...badgeFields(item),
 	}
+}
+
+/**
+ * The portal's one-line description of a dropdown item in the page language
+ * (`residentMenu.descriptions`), by the item's name (`app:page`, a section)
+ * or, for a plain link, its route; '' when it names none (board
+ * conduction/PtChrome: the Tickets flyout).
+ *
+ * @param {{key?: string, link?: string}} item The item.
+ * @param {{descriptions?: object, locale?: string}|null} describe The descriptions and the page language.
+ * @return {string} The description, or ''.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+ */
+export function descriptionOf(item, describe) {
+	const descriptions = describe?.descriptions
+	if (!descriptions || typeof descriptions !== 'object' || !item) {
+		return ''
+	}
+	const langs = langsOf(describe.locale)
+	const texts = [item.key, item.link]
+		.filter(
+			(name) => typeof name === 'string' && Object.hasOwn(descriptions, name),
+		)
+		.map((name) => nameIn(descriptions[name], langs))
+	return texts.find((text) => text !== '') || ''
+}
+
+/**
+ * The page language and its base, the order a text is looked up in.
+ *
+ * @param {string|undefined} locale The page language.
+ * @return {Array<string>} The languages.
+ */
+function langsOf(locale) {
+	const lang = String(locale || '')
+	return [lang, lang.split('-')[0]]
 }
 
 /**
@@ -1402,18 +1453,95 @@ function groupTotalBadge(items) {
  * One group as an entry of the bar.
  *
  * @param {{key: string, title: string, items: Array<object>}} group The group.
+ * @param {{descriptions?: object, locale?: string}|null} [describe] The dropdown items' descriptions and the page language.
  * @return {object} The entry.
  */
-function barEntry(group) {
+function barEntry(group, describe = null) {
 	const entry = entryOf(group)
 	if (group.items.length === 1) {
 		return { ...entry, ...badgeFields(group.items[0]) }
 	}
+	const summary = summaryOf(group.items, describe)
 	return {
 		...entry,
-		items: group.items.map(barSubItem),
+		items: group.items.map((item) => barSubItem(item, describe)),
 		...groupTotalBadge(group.items),
+		...(summary === '' ? {} : { summary }),
 	}
+}
+
+/**
+ * The counted line under a dropdown (`residentMenu.summaries`, board
+ * conduction/PtChrome: "3 open, 1 waiting for you"): the text of the first
+ * item the portal summarises that has counted rows, in the page language,
+ * with `{count}` the counted rows and each named count the rows its `where`
+ * keeps; '' when none applies or nothing is counted.
+ *
+ * @param {Array<object>} items The group's items.
+ * @param {{summaries?: object, badges?: object, recordRows?: object, locale?: string}|null} describe The summaries, the portal's counts, the loaded rows and the page language.
+ * @return {string} The line, or ''.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+ */
+export function summaryOf(items, describe) {
+	const summaries = describe?.summaries
+	if (!summaries || typeof summaries !== 'object' || !Array.isArray(items)) {
+		return ''
+	}
+	const item = items.find((one) => summarisedRows(one?.key, describe).length > 0)
+	return item ? summaryLine(item.key, describe) : ''
+}
+
+/**
+ * The line of one summarised item that has counted rows.
+ *
+ * @param {string} key The item's name (`app:page`).
+ * @param {{summaries: object, locale?: string}} describe The summaries, counts, rows and page language.
+ * @return {string} The line, or '' without a text in the page language.
+ */
+function summaryLine(key, describe) {
+	const { texts, counts } = describe.summaries[key]
+	const text = nameIn(texts, langsOf(describe.locale))
+	const rows = summarisedRows(key, describe)
+	return text === '' ? '' : filledSummary(text, { rows, counts })
+}
+
+/**
+ * The rows a summarised item counts: those of the portal's count beside it
+ * (`residentMenu.badges`), as the shell loaded them; none when the item is
+ * not summarised or not counted.
+ *
+ * @param {string|undefined} key The item's name (`app:page`).
+ * @param {{summaries: object, badges?: object, recordRows?: object}} describe The summaries, counts and loaded rows.
+ * @return {Array<object>} The rows.
+ */
+function summarisedRows(key, describe) {
+	const badge = describe.badges?.[key]
+	if (
+		typeof key !== 'string'
+		|| !Object.hasOwn(describe.summaries, key)
+		|| !badge
+	) {
+		return []
+	}
+	const entry = { contribution: { app: key.split(':')[0] }, page: { badge } }
+	return badgeRows(entry, describe.recordRows) || []
+}
+
+/**
+ * A summary's text with its counts filled in.
+ *
+ * @param {string} text The text.
+ * @param {{rows: Array<object>, counts?: Record<string, object>}} counted The counted rows and the named counts, each a `where`.
+ * @return {string} The line.
+ */
+function filledSummary(text, { rows, counts }) {
+	const values = { count: rows.length }
+	for (const [name, where] of Object.entries(counts || {})) {
+		values[name] = rowsWhere(rows, where).length
+	}
+	return text.replace(/\{([A-Za-z]+)\}/g, (whole, name) =>
+		Object.hasOwn(values, name) ? String(values[name]) : whole,
+	)
 }
 
 /**
