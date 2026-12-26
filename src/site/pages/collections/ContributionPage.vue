@@ -358,7 +358,8 @@
 							:widget="widget"
 							:portal="String((portal && portal.slug) || '')"
 							:mijn="mijnContext"
-							:locale="locale" />
+							:locale="locale"
+							:record="String(recordId || '')" />
 					</BlockNote>
 				</template>
 				<template v-for="item in part.items" :key="item.index">
@@ -1258,7 +1259,8 @@
 							:widget="widget"
 							:portal="String((portal && portal.slug) || '')"
 							:mijn="mijnContext"
-							:locale="locale" />
+							:locale="locale"
+							:record="String(recordId || '')" />
 					</BlockNote>
 				</template>
 				<!-- The portal's notes for the side column ("Uw rechten"), under
@@ -1280,7 +1282,8 @@
 							:widget="widget"
 							:portal="String((portal && portal.slug) || '')"
 							:mijn="mijnContext"
-							:locale="locale" />
+							:locale="locale"
+							:record="String(recordId || '')" />
 					</BlockNote>
 				</template>
 			</div>
@@ -1306,7 +1309,8 @@
 					:widget="widget"
 					:portal="String((portal && portal.slug) || '')"
 					:mijn="mijnContext"
-					:locale="locale" />
+					:locale="locale"
+					:record="String(recordId || '')" />
 			</BlockNote>
 		</div>
 		<!-- The portal's links under the record (recordHeads `foot`, board

@@ -10,6 +10,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import {
+	asideNotesFor,
+	noteForRecord,
+} from '../src/site/components/mijn/blockNotes.js'
 import { authoredFacts, listItems } from '../src/site/widgets/nlOwnFacts/facts.js'
 
 const portal = JSON.parse(
@@ -90,4 +94,38 @@ test('"In het kort" lists the terms in the board order, in both languages', () =
 			`${field} has an English label`,
 		)
 	}
+})
+
+const contractsPage = {
+	app: 'pipelinq',
+	blocks: [{ type: 'collection', collection: 'clientContracts' }],
+}
+
+function whoSignsNote() {
+	return asideNotesFor(portal.blockNotes, contractsPage, 'nl').find(
+		(note) => note.title === 'Wie tekent',
+	)
+}
+
+test('"Wie tekent" draws its facts widget beside an open contract', () => {
+	const note = noteForRecord(
+		whoSignsNote(),
+		{ id: 'c-1', signers },
+		{ locale: 'nl' },
+	)
+	assert.equal(note.widgets.length, 1)
+	assert.equal(note.widgets[0].widgetKey, 'nlOwnFacts')
+	assert.equal(note.widgets[0].props.ofOpenRecord, true)
+	assert.equal(note.widgets[0].props.fields[0].itemState, 'state')
+})
+
+test('"Wie tekent" draws nothing while no contract is open', () => {
+	assert.equal(noteForRecord(whoSignsNote(), null, { locale: 'nl' }), null)
+})
+
+test('"Wie tekent" is titled in English on an English page', () => {
+	const [note] = asideNotesFor(portal.blockNotes, contractsPage, 'en').filter(
+		(candidate) => candidate.title === 'Who signs',
+	)
+	assert.ok(note)
 })

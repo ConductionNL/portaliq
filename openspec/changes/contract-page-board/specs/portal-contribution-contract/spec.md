@@ -38,3 +38,21 @@ from the contract's own data.
 - **GIVEN** a contract with response time, availability, price and payment term
 - **WHEN** the customer opens it
 - **THEN** "In het kort" lists the term, response time, availability, price per month and payment term in that order
+
+### Requirement: A note filled from the open record may draw live widgets of that record
+
+A side-column note filled from the open record (`fromRecord`) MAY name live widgets. The portal SHALL
+draw it only while a record is open. An own-facts widget in it that sets `ofOpenRecord` SHALL read the
+open record's row; without that flag a widget keeps reading the first row, as before.
+
+#### Scenario: Who signs on an open contract
+
+- **GIVEN** the note "Wie tekent" with an own-facts widget over the contract's signers
+- **WHEN** a customer opens a contract
+- **THEN** the side column lists that contract's signers with their state
+
+#### Scenario: No contract open
+
+- **GIVEN** the contracts list with no contract open
+- **WHEN** the page is drawn
+- **THEN** the note "Wie tekent" is not drawn

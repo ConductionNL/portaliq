@@ -2594,6 +2594,46 @@
 						"title": "Latest changes"
 					}
 				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientContracts",
+				"type": "collection",
+				"place": "aside",
+				"fromRecord": true,
+				"title": "Wie tekent",
+				"translations": {
+					"en": {
+						"title": "Who signs"
+					}
+				},
+				"widget": [
+					{
+						"widgetKey": "nlOwnFacts",
+						"props": {
+							"ofOpenRecord": true,
+							"app": "pipelinq",
+							"collection": "clientContracts",
+							"fields": [
+								{
+									"field": "signers",
+									"itemLabel": "name",
+									"itemState": "state",
+									"valueLabels": {
+										"signed": "Getekend",
+										"waiting": "Wacht op handtekening"
+									},
+									"valueLabelsByLanguage": {
+										"en": {
+											"signed": "Signed",
+											"waiting": "Waiting for signature"
+										}
+									}
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"recordHeads": [

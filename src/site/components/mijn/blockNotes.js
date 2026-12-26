@@ -1203,10 +1203,12 @@ function recordNote(note, fill) {
 	const { values, locale } = fill
 	const lines = filledLines(note, fill)
 	const figure = note.figure ? filledLine(note.figure, { values, locale }) : null
-	if (lines.length === 0 && !figure) {
+	const widgets = Array.isArray(note.widgets) ? note.widgets : []
+	if (lines.length === 0 && !figure && widgets.length === 0) {
 		return null
 	}
 	const out = recordNoteBase(note, lines)
+	addWidgets(out, widgets)
 	addRecordNoteFields(out, { ...fill, note, figure })
 	return drawable(note, withLineShape(out, { display: note.display, lines }))
 }
