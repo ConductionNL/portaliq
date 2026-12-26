@@ -1,0 +1,13 @@
+{
+  "change": "portal-reply-file",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5348,
+  "feature_branch": "feature/5348/portal-reply-file",
+  "created": "2026-12-26",
+  "tasks": [
+    { "id": 1, "title": "**T1**: the conversation's askForm names attachmentIds with its words", "status": "done" },
+    { "id": 2, "title": "**T2**: Signed-in render check", "status": "pending" }
+  ]
+}

@@ -4,7 +4,7 @@
 // Board commonground/PtStart "Apps": the apps of the client's environment as
 // tiles, a mark over each name, four in a row, a link beside the heading.
 //
-// @spec openspec/changes/own-apps-grid/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-grid-of-tiles
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-apps-block-may-draw-as-a-grid-of-tiles
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
