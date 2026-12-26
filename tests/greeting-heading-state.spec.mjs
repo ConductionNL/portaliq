@@ -105,3 +105,16 @@ test('the greeting says nothing when the health source does not answer', () => {
 	assert.equal(headingStateOf(clause, { rowsBySource: { [checksKey]: 'failed' } }), '')
 	assert.equal(headingStateOf(clause, { rowsBySource: { [checksKey]: null } }), '')
 })
+
+test('the greeting says nothing while the environment has no checks at all', () => {
+	const clause = headingStateIn(greeting.headingState, 'en')
+	assert.equal(headingStateOf(clause, { rowsBySource: { [checksKey]: [] } }), '')
+})
+
+test('a clause without silentWhenEmpty still words a count over no rows', () => {
+	const clause = headingStateIn(
+		{ source: { app: 'pipelinq', collection: 'clientRequests' }, when: [{ below: 1, state: 'nothing waits' }] },
+		'en',
+	)
+	assert.equal(headingStateOf(clause, { rowsBySource: { 'pipelinq:clientRequests': [] } }), 'nothing waits')
+})

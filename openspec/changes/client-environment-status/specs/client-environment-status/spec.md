@@ -53,6 +53,11 @@ commonground/PtStart ("Gezondheid van je omgeving", "laatste controle").
 - WHEN Sanne opens the overview
 - THEN the summary names mail as the service that does not work, and the mail row shows the failing tone
 
+#### Scenario: No checks yet
+- GIVEN Noorderwaard's environment has no service check at all yet
+- WHEN Sanne opens the overview
+- THEN the greeting stands alone and claims neither that everything works nor that something fails
+
 ### Requirement: The client sees availability over a period (REQ-CES-004)
 
 The environment page MUST show the availability over the last 30 days as a percentage and one mark

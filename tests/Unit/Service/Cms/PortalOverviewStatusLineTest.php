@@ -108,4 +108,22 @@ class PortalOverviewStatusLineTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $out);
 	}//end testAHeadingStateWithoutARuleIsLeftOut()
+	/**
+	 * A clause that counts problems may stay silent over an empty collection; only `true` is kept.
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-health-of-each-service-and-when-it-was-last-checked-req-ces-003
+	 */
+	public function testAHeadingStateKeepsSilentWhenEmptyOnlyWhenTrue(): void {
+		$source = ['app' => 'stackiq', 'collection' => 'clientEnvironmentChecks'];
+		$when   = [['below' => 1, 'state' => 'alles werkt']];
+		$kept   = (new PortalOverviewStatusLine())->project(
+			block: ['headingState' => ['source' => $source, 'silentWhenEmpty' => true, 'when' => $when]]
+		);
+		$this->assertSame(expected: true, actual: $kept['headingState']['silentWhenEmpty']);
+
+		$dropped = (new PortalOverviewStatusLine())->project(
+			block: ['headingState' => ['source' => $source, 'silentWhenEmpty' => 'yes', 'when' => $when]]
+		);
+		$this->assertArrayNotHasKey(key: 'silentWhenEmpty', array: $dropped['headingState']);
+	}//end testAHeadingStateKeepsSilentWhenEmptyOnlyWhenTrue()
 }//end class
