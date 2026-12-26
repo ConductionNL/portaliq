@@ -17,6 +17,12 @@
 			<h2 v-if="label" class="nl-own-notices__head">
 				{{ label }}
 			</h2>
+			<p
+				v-if="intro"
+				class="nl-own-notices__intro"
+				data-testid="nl-own-notices-intro">
+				{{ intro }}
+			</p>
 			<div
 				v-for="row in rows"
 				:key="row.key"
@@ -71,6 +77,8 @@ export default {
 	props: {
 		/** The card's heading. */
 		label: { type: String, default: '' },
+		/** One line under the heading, in the portal's own words (board conduction/PtAccount). */
+		intro: { type: String, default: '' },
 		/** The signed-in shell's data, handed down after the authored props. */
 		mijn: { type: Object, default: null },
 		/** The ways in a signed-out visitor is offered. */
@@ -212,6 +220,11 @@ export default {
 	margin: 0 0 6px;
 	font-size: 16px;
 	font-weight: 700;
+}
+
+.nl-own-notices__intro {
+	margin: 0 0 12px;
+	font-size: 14px;
 }
 
 .nl-own-notices__row {
