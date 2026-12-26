@@ -1040,6 +1040,15 @@ export default {
 	padding-block-start: var(--nldesign-website-account-padding-block-start, 24px);
 }
 
+/* Below the designed layout's 1280px the shell keeps the page's side margin,
+   so the title, head buttons, tabs and search field start where the header
+   does and never touch the screen edge. From 1280px up the site theme sets it. */
+@media (max-width: 1279px) {
+	.container.pq-account {
+		padding-inline: var(--nldesign-website-page-gutter, 16px);
+	}
+}
+
 /* The menu beside the content from tablet width up; on a phone the menu
    stands above it and folds behind its button (ResidentMenu.vue). */
 .pq-account--with-menu {
