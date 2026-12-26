@@ -53,12 +53,6 @@ class ExampleSiteStore {
 	use RowIdOf;
 
 	/**
-	 * OpenRegister's ObjectService, fetched by string id: OpenRegister is an
-	 * optional sibling app, so its classes are never imported.
-	 */
-	private const OBJECT_SERVICE = 'OCA\\OpenRegister\\Service\\ObjectService';
-
-	/**
 	 * The most rows one read returns.
 	 */
 	private const PAGE_SIZE = 500;
