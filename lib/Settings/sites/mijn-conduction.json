@@ -20,6 +20,17 @@
 			"inbox": {
 				"eyebrow": "Berichten · {organisationName}",
 				"lede": "Gesprekken met je team bij Conduction. Tickets hebben hun eigen gesprek.",
+				"actions": [
+					{
+						"action": "sendMessage",
+						"label": "Nieuw bericht",
+						"labels": {
+							"en": "New message"
+						},
+						"tone": "primary",
+						"icon": "Plus"
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Messages · {organisationName}",
@@ -198,9 +209,9 @@
 				"titles": {
 					"en": "You have no messages yet"
 				},
-				"lede": "Hier zie je je gesprekken met je team bij Conduction. Een ticket houdt zijn eigen gesprek.",
+				"lede": "Hier staan straks je gesprekken met je team bij Conduction. Stel een vraag of plan iets in. Over een ticket praat je verder in het ticket zelf.",
 				"ledes": {
-					"en": "Your conversations with your team at Conduction show here. A ticket keeps its own conversation."
+					"en": "Your conversations with your team at Conduction will show here. Ask a question or plan something. You talk about a ticket in the ticket itself."
 				},
 				"iconPath": "M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M20,16H6L4,18V4H20",
 				"actions": [
@@ -2878,7 +2889,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Vraag een app of omgeving aan",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Aanvraag · {organisationName}"
 						}
 					},
 					{
@@ -2951,7 +2963,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Ask for an app or environment",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Request · {organisationName}"
 						}
 					},
 					{
@@ -3024,7 +3037,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Nieuw ticket",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Nieuw ticket · {organisationName}"
 						}
 					},
 					{
@@ -3165,7 +3179,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "New ticket",
-							"level": 1
+							"level": 1,
+							"eyebrow": "New ticket · {organisationName}"
 						}
 					},
 					{
@@ -3747,7 +3762,7 @@
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"props": {
-							"text": "Je account",
+							"text": "Account",
 							"level": 1,
 							"eyebrow": "Account · {organisationName}"
 						}
@@ -3760,7 +3775,7 @@
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"props": {
-							"text": "Je eigen gegevens en welke meldingen je krijgt. Wie uit je organisatie meedoet, regel je bij Team.",
+							"text": "Je eigen gegevens, hoe we je bereiken en in welke taal je het portaal ziet. Je team beheer je op de pagina Team.",
 							"lead": true
 						}
 					},
@@ -3867,7 +3882,7 @@
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"props": {
-							"text": "Your account",
+							"text": "Account",
 							"level": 1,
 							"eyebrow": "Account · {organisationName}"
 						}
@@ -3880,7 +3895,7 @@
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"props": {
-							"text": "Your own details and which notifications you get. Who in your organisation takes part is managed under Team.",
+							"text": "Your own details, how we reach you and which language you see the portal in. You manage your team on the Team page.",
 							"lead": true
 						}
 					},
@@ -4599,12 +4614,25 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Facturen",
 							"level": 1,
 							"eyebrow": "Documenten · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-facturen-change",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Factuurgegevens wijzigen",
+							"href": "/tickets/nieuw",
+							"kind": "primary"
 						}
 					},
 					{
@@ -4976,12 +5004,25 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Invoices",
 							"level": 1,
 							"eyebrow": "Documents · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-change",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Change invoice details",
+							"href": "/tickets/nieuw",
+							"kind": "primary"
 						}
 					},
 					{
