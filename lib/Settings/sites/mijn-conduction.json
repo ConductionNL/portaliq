@@ -1483,7 +1483,13 @@
 				"place": "main",
 				"limit": 5,
 				"columns": [
-					"title",
+					{
+						"field": "title",
+						"label": "Ticket",
+						"labels": {
+							"en": "Ticket"
+						}
+					},
 					"status",
 					"agreement",
 					"handlerName"
@@ -4098,6 +4104,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4151,6 +4158,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"date": "startDate",
@@ -4190,6 +4198,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4330,6 +4339,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4383,6 +4393,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"date": "startDate",
@@ -4422,6 +4433,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4623,6 +4635,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"amount": "valuePerInterval",
@@ -4780,6 +4793,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -5049,6 +5063,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"amount": "valuePerInterval",
@@ -5206,6 +5221,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {

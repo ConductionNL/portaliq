@@ -212,7 +212,9 @@ import { linkFacts } from './facts.js'
 import { listFooter } from './footer.js'
 import { gridColumns, groupsInView, linkTopics, topicList } from './linkIndex.js'
 import {
+	countKey,
 	currentLinkIndex,
+	distinctCountSources,
 	linkCount,
 	linkCountSources,
 	linkLabel,
@@ -315,6 +317,8 @@ export default {
 			topic: '',
 			/** Rows per `app:collection` the links count, null for a failed read. */
 			countStore: {},
+			/** The number of the latest count read; an older one is dropped. */
+			countLoad: 0,
 		}
 	},
 
@@ -514,29 +518,37 @@ export default {
 		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
 		 */
 		async loadCounts() {
+			// A later call (a sign-out, another visitor) wins over a read
+			// still under way, so a count never outlives its visitor.
+			const load = ++this.countLoad
 			if (ownShell(this.mijn) === null) {
 				this.countStore = {}
 				return
 			}
 			const store = {}
-			const links = Array.isArray(this.links) ? this.links : []
-			for (const link of links) {
-				for (const source of linkCountSources(link)) {
-					const key = `${source.app}:${source.collection}`
-					if (key in store) {
-						continue
-					}
-					const collection = ownCollection(
-						this.mijn,
-						source.app,
-						source.collection,
-					)
-					store[key] = collection
-						? await ownRows(this.mijn, collection)
-						: null
+			for (const source of distinctCountSources(this.links)) {
+				store[countKey(source)] = await this.readCount(source)
+				if (load !== this.countLoad) {
+					return
 				}
 			}
 			this.countStore = store
+		},
+
+		/**
+		 * The rows of one counted collection, or null when it is not offered.
+		 *
+		 * @param {{app: string, collection: string}} source A counted collection.
+		 * @return {Promise<Array|null>} The rows, or null.
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 */
+		async readCount(source) {
+			const collection = ownCollection(
+				this.mijn,
+				source.app,
+				source.collection,
+			)
+			return collection ? ownRows(this.mijn, collection) : null
 		},
 
 		/**

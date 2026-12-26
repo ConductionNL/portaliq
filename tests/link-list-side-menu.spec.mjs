@@ -18,8 +18,10 @@ import { fileURLToPath } from 'node:url'
 import { countsLinks } from '../src/site/lib/blockProps.js'
 import { metaOf } from '../src/site/widgets/nlLinkList/meta.js'
 import {
+	countKey,
 	currentLinkIndex,
 	DISPLAYS,
+	distinctCountSources,
 	linkCount,
 	linkCountSources,
 	linkLabel,
@@ -203,6 +205,11 @@ test('only a link list with a counting link gets the signed-in data', () => {
 		SFC,
 		/count: linkCount\(linkCountSources\(link\), this\.countStore\)/,
 	)
+	assert.match(
+		SFC,
+		/if \(load !== this\.countLoad\) \{\s*return\s*\}/,
+		'a count read overtaken by a later one is dropped',
+	)
 })
 
 test("mijn-conduction's Mappen cards count contracts, invoices and both", () => {
@@ -229,4 +236,16 @@ test("mijn-conduction's Mappen cards count contracts, invoices and both", () => 
 		}
 	}
 	assert.equal(cards, 6)
+})
+
+test('each counted collection is read once, in the order the links name it', () => {
+	const links = [
+		{ count: [CONTRACTS, INVOICES] },
+		{ count: CONTRACTS },
+		{ count: INVOICES },
+		{ label: 'no count' },
+	]
+	assert.deepEqual(distinctCountSources(links), [CONTRACTS, INVOICES])
+	assert.deepEqual(distinctCountSources(null), [])
+	assert.equal(countKey(CONTRACTS), 'pipelinq:clientContracts')
 })
