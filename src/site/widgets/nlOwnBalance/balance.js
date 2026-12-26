@@ -65,9 +65,19 @@ export function pageLanguage(mijn, locale) {
  * @return {string} The text.
  */
 export function inLanguage(texts, language) {
-	const map = texts.all || {}
-	const own = map[language] ?? map[String(language || '').split('-')[0]]
-	return String(own ?? '').trim() || texts.plain || ''
+	return ownText(texts.all || {}, language) || texts.plain || ''
+}
+
+/**
+ * The trimmed text a map holds for a language or its base language (`en` for `en-GB`).
+ *
+ * @param {object} map The texts per language.
+ * @param {string} language The language.
+ * @return {string} The text, or ''.
+ */
+function ownText(map, language) {
+	const own = map[language] ?? map[String(language).split('-')[0]]
+	return String(own ?? '').trim()
 }
 
 /**
