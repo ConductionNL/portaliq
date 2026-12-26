@@ -18,8 +18,12 @@
 	<div class="nl-own-availability" data-testid="nl-own-availability">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else-if="figure !== null">
-			<h2 v-if="label" class="utrecht-heading-2">
-				{{ label }}
+			<h2
+				v-if="label"
+				:class="
+					display === 'card' ? 'utrecht-heading-3' : 'utrecht-heading-2'
+				">
+				{{ tr(label) }}
 			</h2>
 			<AvailabilityMarks
 				:figure="percent(figure)"
@@ -74,6 +78,8 @@ export default {
 		days: { type: [Number, String], default: 30 },
 		/** Show the percentage only, as the overview tile does. */
 		summaryOnly: { type: Boolean, default: false },
+		/** `card` draws the heading as board conduction/PtEnvironment does, at card-heading size; '' keeps the page heading. */
+		display: { type: String, default: '' },
 	},
 
 	computed: {

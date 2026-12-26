@@ -2376,10 +2376,11 @@
 					{
 						"widgetKey": "nlOwnAvailability",
 						"props": {
-							"label": "Beschikbaarheid, laatste 30 dagen",
+							"label": "Availability, last 30 days",
 							"app": "stackiq",
 							"collection": "clientEnvironmentAvailability",
-							"days": 30
+							"days": 30,
+							"display": "card"
 						}
 					},
 					{

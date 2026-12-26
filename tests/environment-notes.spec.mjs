@@ -204,6 +204,9 @@ test('mijn-conduction puts storage and users under the environment (board conduc
 			note.widgets[1].props.collection,
 			'clientEnvironmentAvailability',
 		)
+		// The availability heading is an English key the widget translates, at card-heading size.
+		assert.equal(note.widgets[1].props.label, 'Availability, last 30 days')
+		assert.equal(note.widgets[1].props.display, 'card')
 		assert.equal(note.widgets[2].props.appsField, 'apps')
 	}
 	// The side column keeps only its own notes.
