@@ -10,7 +10,7 @@
 // organisation is never among them, and a source the visitor's contributions
 // do not declare is skipped rather than read.
 
-import { textLanguage } from '../../../shared/readingLanguage.js'
+import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
 import { MIJN_LANGUAGES } from '../../components/mijn/languages.js'
 import { authoredLink } from '../../components/mijn/links.js'
 import { renderedFact } from '../nlOwnFacts/facts.js'
@@ -62,7 +62,7 @@ function textInLanguage(entry, key, plural, language) {
  *
  * @param {unknown} sources The placement's `sources` prop.
  * @param {string} [locale] The page language.
- * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, kind: string, meta: string, amount: string, date: string, until: string, status: string, statuses: object, href: string, route: string}>} The sources.
+ * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, kind: string, meta: string, amount: string, size: string, date: string, until: string, status: string, statuses: object, href: string, route: string}>} The sources.
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function authoredSources(sources, locale = '') {
@@ -94,7 +94,15 @@ export function authoredSources(sources, locale = '') {
  */
 function sourceFields(entry) {
 	const fields = {}
-	for (const name of ['title', 'meta', 'amount', 'date', 'until', 'status']) {
+	for (const name of [
+		'title',
+		'meta',
+		'amount',
+		'size',
+		'date',
+		'until',
+		'status',
+	]) {
 		fields[name] = fieldIn(entry[name])
 	}
 	return fields
@@ -272,7 +280,7 @@ function recordEntry(source, key, row, index, locale) {
  * @param {object} source The source the row came from.
  * @param {object} row The stored row.
  * @param {string} locale The page language, for the amount.
- * @return {{meta: string, kind: string, folder: string, amount: string, date: string, status: string}} The lines.
+ * @return {{meta: string, kind: string, folder: string, amount: string, size: string, date: string, status: string}} The lines.
  */
 function rowLines(source, row, locale) {
 	const end = dateText(untilValueOf(source, row), locale)
@@ -281,6 +289,7 @@ function rowLines(source, row, locale) {
 		kind: source.kind || '',
 		folder: source.folder,
 		amount: amountOf(source, row, locale),
+		size: source.size ? formatSize(row[source.size], locale) : '',
 		date: termText(dateText(dateValueOf(source, row), locale), end),
 		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
 	}
@@ -316,6 +325,76 @@ function amountOf(source, row, locale) {
 	return value === '' || value === null || value === undefined
 		? ''
 		: renderedFact(value, 'currency', locale)
+}
+
+/**
+ * A file size as the board's GROOTTE column writes it: a number of bytes in
+ * KB or MB with one decimal in the page language ("1,2 MB"), text as it is.
+ *
+ * @param {unknown} value The size field's value, in bytes or as words.
+ * @param {string} locale The page language.
+ * @return {string} The size, '' when there is none.
+ * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-its-size-req-cdo-010
+ */
+export function formatSize(value, locale = '') {
+	const words = sizeWords(value)
+	if (words !== '') {
+		return words
+	}
+	const bytes = sizeBytes(value)
+	return bytes === null ? '' : sizeText(bytes, locale)
+}
+
+/** The size units, largest first; the last one takes everything below a KB. */
+const SIZE_UNITS = [
+	['GB', 1024 ** 3],
+	['MB', 1024 ** 2],
+	['KB', 1024],
+	['B', 1],
+]
+
+/**
+ * @param {unknown} value The size field's value.
+ * @return {string} The value as words when it is text that is not a number, else ''.
+ */
+function sizeWords(value) {
+	const text = typeof value === 'string' ? value.trim() : ''
+	return text !== '' && Number.isNaN(Number(text)) ? text : ''
+}
+
+/**
+ * @param {unknown} value The size field's value.
+ * @return {number|null} The bytes, null when the value is not a size.
+ */
+function sizeBytes(value) {
+	const bytes = value === '' || value === null ? Number.NaN : Number(value)
+	return Number.isFinite(bytes) && bytes >= 0 ? bytes : null
+}
+
+/**
+ * @param {number} bytes The size in bytes.
+ * @param {string} locale The page language.
+ * @return {string} The size as "1,2 MB".
+ */
+function sizeText(bytes, locale) {
+	const [unit, step] =
+		SIZE_UNITS.find(([, least]) => bytes >= least) || SIZE_UNITS[3]
+	const number = new Intl.NumberFormat(formatTag(locale, MIJN_LANGUAGES), {
+		maximumFractionDigits: step === 1 ? 0 : 1,
+	}).format(bytes / step)
+	return `${number} ${unit}`
+}
+
+/**
+ * Whether any row has a size, so the table only draws that column when it
+ * says something.
+ *
+ * @param {Array<{size: string}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a size.
+ * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-its-size-req-cdo-010
+ */
+export function hasSizes(rows) {
+	return Array.isArray(rows) && rows.some((row) => row.size !== '')
 }
 
 /**
