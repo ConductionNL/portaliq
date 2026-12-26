@@ -12,11 +12,11 @@
 -->
 <template>
 	<div
-		v-if="label && headLink"
+		v-if="heading && headLink"
 		class="pq-widget-head"
 		data-testid="widget-heading">
 		<h2 class="utrecht-heading-2 pq-widget-head__label">
-			{{ label }}
+			{{ heading }}
 		</h2>
 		<a
 			class="utrecht-link pq-widget-head__link"
@@ -26,8 +26,8 @@
 			>{{ headLink.label }}</a
 		>
 	</div>
-	<h2 v-else-if="label" class="utrecht-heading-2">
-		{{ label }}
+	<h2 v-else-if="heading" class="utrecht-heading-2">
+		{{ heading }}
 	</h2>
 </template>
 
@@ -46,6 +46,8 @@ export default {
 	props: {
 		/** The widget's heading, or '' for none. */
 		label: { type: String, default: '' },
+		/** The heading per language: `{en: '...'}`; `label` is the fallback. */
+		labels: { type: Object, default: null },
 		/** The placement's link beside the heading: `{label, labels?, href}`, href a path in the site. */
 		link: { type: Object, default: null },
 		/** The page language the link's words are read in. */
@@ -55,6 +57,19 @@ export default {
 	emits: ['navigate'],
 
 	computed: {
+		/**
+		 * @return {string} The heading in the page language, else the plain `label`.
+		 * @spec openspec/changes/archive/2026-12-26-widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
+		 */
+		heading() {
+			const all = this.labels || {}
+			const own =
+				all[this.language] || all[String(this.language).split('-')[0]]
+			return typeof own === 'string' && own.trim() !== ''
+				? own.trim()
+				: this.label
+		},
+
 		/**
 		 * @return {{label: string, href: string, route: string}|null} The link, or null without words or a path in the site.
 		 * @spec openspec/changes/archive/2026-12-26-widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading

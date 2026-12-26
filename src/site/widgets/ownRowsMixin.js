@@ -13,6 +13,8 @@ export default {
 	props: {
 		/** The heading. */
 		label: { type: String, default: '' },
+		/** The heading per language (`{en: 'Storage and users'}`); `label` stays the fallback. */
+		labels: { type: Object, default: null },
 		/** The app whose collection the widget shows. */
 		app: { type: String, default: '' },
 		/** The collection's id in that app's contribution. */

@@ -56,6 +56,7 @@ citizen's. Outside the window the request SHALL be read-only.
 - **GIVEN** an amended answer
 - **WHEN** a case worker opens the case
 - **THEN** the earlier answer and the amendment are both visible with their times
+- @e2e exclude covered by CitizenWriteRecorderTest::testTheRecordNamesTheIdentityTheMandateAndBothAnswers and ::testAnAmendmentIsAppendedNotWrittenOver (phpunit); the case worker's screen that shows the history is dossiq's
 
 ### Requirement: The citizen adds a document to their running case (REQ-CWOC-003)
 
@@ -89,6 +90,7 @@ task SHALL NOT be answerable twice.
 - **WHEN** the citizen answers it in the portal
 - **THEN** the answer reaches the process that raised it and the task reads answered
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
+- @e2e exclude covered by PortalTaskProxyControllerTest::testAnswersAndUploadsAreNormalisedForTheForward and ::testACompletionStampMarksTheTaskAnswered (phpunit)
 
 #### Scenario: A task is answered once
 - **GIVEN** an answered task
@@ -115,6 +117,7 @@ a rule can fire on it.
 - **WHEN** the citizen amends their request
 - **THEN** the rule fires once, with the case and the identity
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
+- @e2e exclude covered by CitizenWriteRecorderTest::testTheEventIsRaisedOnceWithTheCaseAndTheIdentity and PortalTaskProxyControllerTest::testAClientAnswerRaisesTheCitizenWriteEvent (phpunit)
 
 #### Scenario: A staff write is not a portal write
 - **GIVEN** the same rule
