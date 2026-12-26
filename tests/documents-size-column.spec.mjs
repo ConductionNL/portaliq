@@ -10,8 +10,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import strings from '../src/site/components/mijn/strings.js'
 import {
+	actionUrl,
 	authoredSources,
 	formatSize,
+	hasActions,
 	hasSizes,
 	recordRows,
 } from '../src/site/widgets/nlOwnRecordList/records.js'
@@ -72,6 +74,52 @@ test('the column heading is worded in every language', () => {
 	for (const [language, words] of Object.entries(strings)) {
 		if (words && typeof words === 'object' && 'Amount' in words) {
 			assert.ok(words.Size, `${language} words Size`)
+		}
+	}
+})
+
+test('a download or share address is a site link or an https address', () => {
+	const row = { a: '/files/1', b: 'https://example.org/x', c: 'javascript:alert(1)', d: '//evil.test', e: 5 }
+	assert.equal(actionUrl('a', row), '/files/1')
+	assert.equal(actionUrl('b', row), 'https://example.org/x')
+	assert.equal(actionUrl('c', row), '')
+	assert.equal(actionUrl('d', row), '')
+	assert.equal(actionUrl('e', row), '')
+	assert.equal(actionUrl('', row), '')
+	assert.equal(actionUrl('missing', row), '')
+})
+
+test('each row carries its download and share address and the column shows only with one', () => {
+	const [kept] = authoredSources(
+		[{ ...source, download: 'file', share: 'link' }],
+		'nl',
+	)
+	assert.equal(kept.download, 'file')
+	const rows = recordRows(
+		[kept],
+		{
+			'pipelinq:files': [
+				{ id: 'f-1', name: 'Plan', file: '/f/1', link: 'https://x.test/s' },
+				{ id: 'f-2', name: 'Notitie', file: 'ftp://x' },
+			],
+		},
+		'nl',
+	)
+	const byTitle = Object.fromEntries(rows.map((row) => [row.title, row]))
+	assert.equal(byTitle.Plan.download, '/f/1')
+	assert.equal(byTitle.Plan.share, 'https://x.test/s')
+	assert.equal(byTitle.Notitie.download, '')
+	assert.equal(hasActions(rows), true)
+	assert.equal(hasActions([byTitle.Notitie]), false)
+	assert.equal(hasActions([]), false)
+})
+
+test('the action words exist in every language', () => {
+	for (const [language, words] of Object.entries(strings)) {
+		if (words && typeof words === 'object' && 'Amount' in words) {
+			for (const key of ['Actions', 'Download', 'Share']) {
+				assert.ok(words[key], `${language} words ${key}`)
+			}
 		}
 	}
 })

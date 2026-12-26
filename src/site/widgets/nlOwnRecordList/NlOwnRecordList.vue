@@ -70,6 +70,12 @@
 						<th scope="col" class="utrecht-table__header-cell">
 							{{ tr('Status') }}
 						</th>
+						<th
+							v-if="withActions"
+							scope="col"
+							class="utrecht-table__header-cell">
+							{{ tr('Actions') }}
+						</th>
 					</tr>
 				</thead>
 				<tbody class="utrecht-table__body">
@@ -126,6 +132,25 @@
 						<td class="utrecht-table__cell">
 							{{ row.status }}
 						</td>
+						<td
+							v-if="withActions"
+							class="utrecht-table__cell nl-own-record-list__actions">
+							<a
+								v-if="row.download"
+								class="utrecht-link"
+								:href="row.download"
+								download
+								data-testid="nl-own-record-list-download"
+								>{{ tr('Download') }}</a
+							>
+							<a
+								v-if="row.share"
+								class="utrecht-link"
+								:href="row.share"
+								data-testid="nl-own-record-list-share"
+								>{{ tr('Share') }}</a
+							>
+						</td>
 					</tr>
 				</tbody>
 			</table>
@@ -164,6 +189,7 @@ import {
 	authoredSources,
 	countedLede,
 	emptyState,
+	hasActions,
 	hasAmounts,
 	hasSizes,
 	recordCount,
@@ -274,6 +300,14 @@ export default {
 		 */
 		withSizes() {
 			return hasSizes(this.rows)
+		},
+
+		/**
+		 * @return {boolean} Whether the table draws a download and share column.
+		 * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
+		 */
+		withActions() {
+			return hasActions(this.rows)
 		},
 
 		/**

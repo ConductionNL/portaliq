@@ -7167,6 +7167,12 @@ button.pq-password-signin__lost {
 	align-items: center;
 }
 
+.nl-own-record-list__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
 .nl-own-record-list__words {
 	display: flex;
 	flex-direction: column;
