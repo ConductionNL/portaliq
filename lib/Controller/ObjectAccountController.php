@@ -93,8 +93,8 @@ class ObjectAccountController extends Controller {
 	 *
 	 * @return JSONResponse `{available, portal}`, plus `state` (`none`, `invited`, `active`) for an address.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 */
 	#[NoAdminRequired]
 	public function availability(string $portal='', string $email=''): JSONResponse {
@@ -116,7 +116,7 @@ class ObjectAccountController extends Controller {
 	 *
 	 * @return JSONResponse `{state: invited, message}`, or a refusal.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 10, period: 3600)]
