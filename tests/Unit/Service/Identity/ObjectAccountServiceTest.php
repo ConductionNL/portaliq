@@ -267,7 +267,7 @@ class ObjectAccountServiceTest extends TestCase {
 	/**
 	 * An existing user who never signed in gets the set-password mail too.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
 	 *
 	 * @return void
 	 */
@@ -288,7 +288,7 @@ class ObjectAccountServiceTest extends TestCase {
 	/**
 	 * The mail does not leave: mail_not_sent, and the account stays for a re-send.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
 	 *
 	 * @return void
 	 */
@@ -579,7 +579,7 @@ class ObjectAccountServiceTest extends TestCase {
 	/**
 	 * The state follows the account in the portal's tenant and the first sign-in.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 *
 	 * @return void
 	 */
@@ -593,7 +593,7 @@ class ObjectAccountServiceTest extends TestCase {
 	/**
 	 * A signed-in account is active; another tenant's account is none.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 *
 	 * @return void
 	 */
@@ -609,7 +609,7 @@ class ObjectAccountServiceTest extends TestCase {
 	/**
 	 * Re-send mails an invited account, refuses an active one and an unknown one.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 *
 	 * @return void
 	 */
@@ -632,7 +632,7 @@ class ObjectAccountServiceTest extends TestCase {
 	/**
 	 * A re-send whose mail does not leave answers mail_not_sent.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 *
 	 * @return void
 	 */

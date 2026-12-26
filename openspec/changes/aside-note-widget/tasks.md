@@ -6,4 +6,4 @@
 - [x] Register schema: `blockNotes[].widget`
 - [x] mijn-commonground: 'Storingen en onderhoud' with `nlOwnHealth` beside the tickets (nl, en)
 - [x] Tests: block-notes spec, client-portal-chrome spec, PortalBlockNotesTest
-- [ ] Render check on mijn-commonground (coordinator, laptop)
+- [x] Render check on mijn-commonground (coordinator, laptop)

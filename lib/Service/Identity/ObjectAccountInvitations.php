@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IUser;
 /**
  * The state and the invitation mail of an object account.
  *
- * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
  */
 class ObjectAccountInvitations {
 	/**
@@ -62,7 +62,7 @@ class ObjectAccountInvitations {
 	 *
 	 * @return string `none`, `invited` or `active`.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 */
 	public function stateOf(array $portal, IUser $user): string {
 		$account = $this->accounts->findBySubjectRef($user->getUID());
@@ -89,7 +89,7 @@ class ObjectAccountInvitations {
 	 *
 	 * @return string `invited`, `active` (signed in before) or `mail_not_sent`.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
 	 */
 	public function invite(IUser $user, array $portal): string {
 		if ($this->invitation->isPending(user: $user) === false) {
@@ -112,7 +112,7 @@ class ObjectAccountInvitations {
 	 *
 	 * @return string `sent`, or `unknown_account`, `already_active`, `mail_not_sent`.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 */
 	public function resendTo(array $portal, IUser $user): string {
 		$state = $this->stateOf(portal: $portal, user: $user);

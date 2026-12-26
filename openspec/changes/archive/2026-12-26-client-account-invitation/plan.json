@@ -35,7 +35,7 @@
     {
       "id": 6,
       "title": "6. Merge order: this change first, then pipelinq `client-portal-account`. Verify: both PR bodies say so.",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 7,
