@@ -1975,6 +1975,26 @@
 				"collection": "salesInvoices",
 				"type": "collection",
 				"place": "aside",
+				"display": "widget",
+				"widget": [
+					{
+						"widgetKey": "nlOwnPapers",
+						"props": {
+							"label": "Documenten",
+							"labels": {
+								"en": "Documents"
+							},
+							"app": "pipelinq",
+							"collection": "clientContracts"
+						}
+					}
+				]
+			},
+			{
+				"app": "shillinq",
+				"collection": "salesInvoices",
+				"type": "collection",
+				"place": "aside",
 				"title": "Factuuradres",
 				"text": "Hier sturen we je facturen heen.",
 				"tone": "tint",
