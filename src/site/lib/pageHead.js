@@ -20,6 +20,38 @@ export const HEAD_ACTION_TONES = ['primary', 'secondary', 'danger']
 const HEAD_ACTION_ICON = /^[A-Z][A-Za-z0-9]{0,63}$/
 
 /**
+ * Gives the head's words its rows when a tab shows a count of them.
+ *
+ * @param {object} words The head's words, filled in place.
+ * @param {Array<{count?: string}>} tabs The head's tabs.
+ * @param {{rows?: unknown}} head The head as stored.
+ * @return {void}
+ * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
+ */
+function withTabCountRows(words, tabs, head) {
+	if (words.rows || !tabs.some((tab) => tab.count)) {
+		return
+	}
+	const rows = headRows(head.rows)
+	if (rows.length > 0) {
+		words.rows = rows
+	}
+}
+
+/**
+ * The tab with its count name when it is a well-formed one.
+ *
+ * @param {object} tab The tab.
+ * @param {unknown} count The count name as stored.
+ * @return {object} The tab, with `count` when well formed.
+ * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
+ */
+function withTabCount(tab, count) {
+	const name = String(count ?? '').trim()
+	return HEAD_TAB_COUNT.test(name) ? { ...tab, count: name } : tab
+}
+
+/**
  * The portal's head for a page: keyed by the entry's special section
  * (`inbox`, `details`) or its `app:page` key, in the page language
  * (`translations[locale]`, or its language, wins per word).
@@ -29,6 +61,7 @@ const HEAD_ACTION_ICON = /^[A-Z][A-Za-z0-9]{0,63}$/
  * @param {string} locale The page language.
  * @return {{eyebrow: string, lede: string, actions?: Array<{action: string, label: string, tone: string, icon?: string}>}|null}
  *   The words (and buttons, only when there are any), or null when the portal gives none.
+ * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
  */
 export function pageHeadFor(heads, entry, locale) {
 	const head = headOf(heads, entry)
@@ -51,12 +84,7 @@ export function pageHeadFor(heads, entry, locale) {
 	Object.assign(words, filled)
 	// A tab that shows a count needs the head's rows read, also when the head
 	// fills no words from them (page-head-tab-count).
-	if (!words.rows && tabs.some((tab) => tab.count)) {
-		const rows = headRows(head.rows)
-		if (rows.length > 0) {
-			words.rows = rows
-		}
-	}
+	withTabCountRows(words, tabs, head)
 	return words.eyebrow
 		|| words.lede
 		|| actions.length > 0
@@ -554,11 +582,7 @@ export function headTabs(tabs, locale, entry) {
 				label: String(label || '').trim(),
 				current: route !== '' && route === here,
 			}
-			const count = String(one.count ?? '').trim()
-			if (HEAD_TAB_COUNT.test(count)) {
-				tab.count = count
-			}
-			return tab
+			return withTabCount(tab, one.count)
 		})
 		.filter((one) => one.route !== '' && one.label !== '')
 		.slice(0, HEAD_TABS_MAX)

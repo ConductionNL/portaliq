@@ -497,6 +497,7 @@ export default {
 		 * commonground/PtInvoices), or none.
 		 *
 		 * @return {Array<{route: string, label: string, current: boolean}>}
+		 * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
 		 */
 		headTabs() {
 			return countedTabs(
