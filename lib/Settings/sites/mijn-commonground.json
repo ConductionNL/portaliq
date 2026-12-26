@@ -1288,6 +1288,9 @@
 					"widgetKey": "nlOwnUsage",
 					"props": {
 						"label": "Opslag en gebruikers",
+						"labels": {
+							"en": "Storage and users"
+						},
 						"app": "stackiq",
 						"collection": "clientEnvironments",
 						"contractApp": "shillinq",
@@ -2042,12 +2045,24 @@
 				"type": "collection",
 				"place": "foot",
 				"display": "rows",
-				"title": "Reactietijden",
-				"text": "Afspraak | 4 uur op werkdagen\nStoring | 15 minuten, dag en nacht",
+				"title": "Reactietijden deze maand",
+				"text": "Eerste antwoord | {replyTime} gemiddeld\nAfspraak | 4 uur op werkdagen\nStoring | 15 minuten, dag en nacht",
+				"counts": {
+					"replyTime": {
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"average": {
+							"from": "occurredAt",
+							"to": "firstResponseAt"
+						}
+					}
+				},
 				"translations": {
 					"en": {
-						"title": "Response times",
-						"text": "Agreement | 4 hours on working days\nOutage | 15 minutes, day and night"
+						"title": "Response times this month",
+						"text": "First answer | {replyTime} on average\nAgreement | 4 hours on working days\nOutage | 15 minutes, day and night"
 					}
 				}
 			},
