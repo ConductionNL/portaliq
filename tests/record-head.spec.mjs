@@ -17,6 +17,7 @@ import {
 	headButtons,
 	headButtonsFor,
 	headLinks,
+	headStepAction,
 	recordHeadFor,
 	trailCurrentOf,
 	withoutHeadActions,
@@ -239,6 +240,38 @@ test('head buttons: a row action the open record offers runs on the record (boar
 	assert.deepEqual(
 		headButtons(head, 'nl', ['replyToRequest']).map((b) => b.row),
 		[false],
+	)
+})
+
+test('head step: the step a head button opens is headed in the page language (ConductionNL/portaliq#5343)', () => {
+	const head = {
+		collection: 'clientRequests',
+		buttons: [
+			{
+				action: 'resolveRequest',
+				label: 'Zet op opgelost',
+				translations: { en: { label: 'Mark as resolved' } },
+			},
+		],
+	}
+	const action = {
+		id: 'resolveRequest',
+		type: 'endpoint',
+		label: 'Zet op opgelost',
+	}
+	const [en] = headButtons(head, 'en', [], ['resolveRequest'])
+	assert.equal(headStepAction(en, action).label, 'Mark as resolved')
+	assert.equal(headStepAction(en, action).id, 'resolveRequest')
+	const [nl] = headButtons(head, 'nl', [], ['resolveRequest'])
+	assert.equal(headStepAction(nl, action).label, 'Zet op opgelost')
+	// The action itself is left as it is.
+	assert.equal(action.label, 'Zet op opgelost')
+	// A button without a label keeps the action's own.
+	assert.equal(headStepAction({ label: '' }, action), action)
+	// The head reads the step's heading from the action it is handed.
+	assert.match(
+		read('src/site/pages/collections/ContributionPage.vue'),
+		/action: headStepAction\(button, action\)/,
 	)
 })
 
