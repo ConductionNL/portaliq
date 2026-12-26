@@ -175,10 +175,6 @@
 			}
 		},
 		"inboxSplit": {
-			"intro": "Gesprekken met je team bij Conduction. Tickets hebben hun eigen gesprek.",
-			"intros": {
-				"en": "Conversations with your team at Conduction. Tickets have their own conversation."
-			},
 			"tabs": [
 				"all",
 				"unread",

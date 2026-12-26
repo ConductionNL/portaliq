@@ -1,0 +1,14 @@
+{
+  "change": "inbox-lede-once",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5225,
+  "feature_branch": "feature/5225/inbox-lede-once",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1. Leave the inbox split's intro out of mijn-conduction.", "status": "done"},
+    {"id": 2, "title": "2. The node test asserts the line sits in the page head only.", "status": "done"},
+    {"id": 3, "title": "3. Compare the signed-in render with board PtMessages.", "status": "done"}
+  ]
+}
