@@ -273,7 +273,7 @@ export function notesAt(notes, where) {
  *
  * @param {object} note The note.
  * @return {{id: string, widgetKey: string, props: object}|null} The placement.
- * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
  */
 export function noteWidgetOf(note) {
 	return placementOf(note?.widget)
@@ -287,7 +287,7 @@ export function noteWidgetOf(note) {
  *
  * @param {object} note The note.
  * @return {Array<{id: string, widgetKey: string, props: object}>} The placements.
- * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
  */
 export function noteWidgetsOf(note) {
 	const given = note?.widget
