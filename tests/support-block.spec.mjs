@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { supportBlockOf } from '../src/site/lib/supportBlock.js'
+import { supportBlockOf, supportInLanguage } from '../src/site/lib/supportBlock.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -58,4 +58,21 @@ test('the block words are in every site language bundle', () => {
 
 test('an outage destination nobody can follow is dropped', () => {
 	assert.equal(supportBlockOf({ outage: { text: 'Bel', href: 'javascript:x' } }, true).outage.href, '')
+})
+
+test('the site words the hours and the outage line per language', () => {
+	const support = {
+		hours: 'Werkdagen 8.00 tot 18.00 uur',
+		outage: { text: 'Storingen: 24 uur per dag', href: 'mailto:a@b.nl' },
+		translations: { en: { hours: 'Working days 8:00 to 18:00', outage: { text: 'Outages: 24 hours a day' } } },
+	}
+	assert.deepEqual(supportBlockOf(supportInLanguage(support, 'en'), true), {
+		hours: 'Working days 8:00 to 18:00',
+		outage: { text: 'Outages: 24 hours a day', href: 'mailto:a@b.nl' },
+	})
+	assert.deepEqual(supportBlockOf(supportInLanguage(support, 'nl'), true), {
+		hours: 'Werkdagen 8.00 tot 18.00 uur',
+		outage: { text: 'Storingen: 24 uur per dag', href: 'mailto:a@b.nl' },
+	})
+	assert.equal(supportBlockOf(supportInLanguage(support), true).hours, 'Werkdagen 8.00 tot 18.00 uur')
 })

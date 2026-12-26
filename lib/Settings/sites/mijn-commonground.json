@@ -945,6 +945,14 @@
 			"outage": {
 				"text": "Storingen: 24 uur per dag, support@commonground.nu",
 				"href": "mailto:support@commonground.nu"
+			},
+			"translations": {
+				"en": {
+					"hours": "Working days 8:00 to 18:00",
+					"outage": {
+						"text": "Outages: 24 hours a day, support@commonground.nu"
+					}
+				}
 			}
 		},
 		"footer": {
@@ -1619,7 +1627,186 @@
 						"en": "Search by number or subject"
 					}
 				},
-				"heading": false
+				"heading": false,
+				"columns": [
+					{
+						"field": "title",
+						"label": "Onderwerp",
+						"labels": {
+							"en": "Subject"
+						}
+					},
+					{
+						"field": "category",
+						"label": "Categorie",
+						"labels": {
+							"en": "Category"
+						}
+					},
+					{
+						"field": "priority",
+						"label": "Prioriteit",
+						"labels": {
+							"en": "Priority"
+						}
+					},
+					{
+						"field": "status",
+						"label": "Status",
+						"labels": {
+							"en": "Status"
+						}
+					},
+					{
+						"field": "occurredAt",
+						"label": "Ingediend",
+						"labels": {
+							"en": "Submitted"
+						}
+					},
+					{
+						"field": "agreement",
+						"label": "Afspraak",
+						"labels": {
+							"en": "Agreement"
+						}
+					},
+					{
+						"field": "@self.updated",
+						"label": "Laatste update",
+						"labels": {
+							"en": "Last update"
+						}
+					},
+					{
+						"field": "handlerName",
+						"label": "Behandelaar",
+						"labels": {
+							"en": "Handler"
+						}
+					}
+				],
+				"valueLabels": {
+					"status": {
+						"new": {
+							"nl": "Ontvangen",
+							"en": "Received"
+						},
+						"open": {
+							"nl": "open",
+							"en": "Open"
+						},
+						"in_progress": {
+							"nl": "In behandeling",
+							"en": "In progress"
+						},
+						"awaiting_customer": {
+							"nl": "Wacht op je reactie",
+							"en": "Waiting for your reply"
+						},
+						"resolved": {
+							"nl": "Opgelost",
+							"en": "Resolved"
+						},
+						"completed": {
+							"nl": "Afgerond",
+							"en": "Completed"
+						},
+						"rejected": {
+							"nl": "Afgewezen",
+							"en": "Rejected"
+						},
+						"converted": {
+							"nl": "Omgezet in een zaak",
+							"en": "Converted into a case"
+						},
+						"closed": {
+							"nl": "Gesloten",
+							"en": "Closed"
+						}
+					},
+					"priority": {
+						"low": {
+							"nl": "Laag",
+							"en": "Low"
+						},
+						"normal": {
+							"nl": "Normaal",
+							"en": "Normal"
+						},
+						"high": {
+							"nl": "Hoog",
+							"en": "High"
+						},
+						"urgent": {
+							"nl": "Urgent",
+							"en": "Urgent"
+						}
+					},
+					"category": {
+						"omgeving": {
+							"nl": "Omgeving",
+							"en": "Environment"
+						},
+						"werkplek": {
+							"nl": "Werkplek",
+							"en": "Workplace"
+						},
+						"contract": {
+							"nl": "Contract",
+							"en": "Contract"
+						}
+					}
+				},
+				"leads": {
+					"en": [
+						{
+							"where": {
+								"field": "status",
+								"values": [
+									"new",
+									"open",
+									"in_progress",
+									"awaiting_customer"
+								]
+							},
+							"one": "1 open.",
+							"many": "{count} open."
+						},
+						{
+							"where": {
+								"field": "status",
+								"values": [
+									"awaiting_customer"
+								]
+							},
+							"one": "1 is waiting for your answer.",
+							"many": "{count} are waiting for your answer."
+						},
+						{
+							"where": [
+								{
+									"field": "status",
+									"values": [
+										"new",
+										"open",
+										"in_progress",
+										"awaiting_customer"
+									]
+								},
+								{
+									"field": "agreement.state",
+									"values": [
+										"breached"
+									]
+								}
+							],
+							"none": "Everything within the agreed time.",
+							"one": "1 ticket past the agreed time.",
+							"many": "{count} tickets past the agreed time."
+						}
+					]
+				}
 			},
 			{
 				"type": "action",

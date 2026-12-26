@@ -921,6 +921,9 @@ test('a table block lays its own words per value over the app\'s', () => {
 	assert.equal(valueLabelsWorded(collection, { priority: { urgent: ' ' } }), collection)
 	assert.equal(valueLabelsWorded(null, words), null)
 	assert.equal(blockValueLabelsIn(['P1']), null)
+	const perLanguage = { status: { open: { nl: 'Open', en: 'Open' }, awaiting_customer: { nl: 'Wacht op jou', en: 'Waiting for you' }, new: 'Nieuw' } }
+	assert.deepEqual(blockValueLabelsIn(perLanguage, 'en'), { status: { open: 'Open', awaiting_customer: 'Waiting for you', new: 'Nieuw' } })
+	assert.deepEqual(blockValueLabelsIn(perLanguage, 'nl'), { status: { open: 'Open', awaiting_customer: 'Wacht op jou', new: 'Nieuw' } })
 })
 
 test('a layout entry carries its words per value onto the table block', () => {

@@ -1,0 +1,13 @@
+{
+  "change": "commonground-tickets-english",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5347,
+  "feature_branch": "feature/5347/commonground-tickets-english",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1. Per-language value words, support line and site words", "status": "done"},
+    {"id": 2, "title": "2. Render the tickets page in English and Dutch", "status": "pending"}
+  ]
+}
