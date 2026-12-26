@@ -261,13 +261,18 @@ test.describe('the storage of the environment', () => {
 	test('Storage is almost full', async ({ page, request }) => {
 		// @e2e client-environment-status::storage-is-almost-full
 		await openOverview(page, request, { storageUsed: 1.84 * TB })
-		const usage = page.getByTestId('nl-own-usage')
-		const storage = usage.getByTestId('nl-own-usage-row').first()
+		// The wrapper (GridFreeWidget) gives the widget's root its own test id,
+		// so the block is found by its rows; the extend link is the heading's.
+		const usage = page
+			.getByTestId('mijn-home-declared-widget')
+			.filter({ has: page.getByTestId('nl-own-usage-row') })
+		const storage = usage
+			.getByTestId('nl-own-usage-row')
+			.filter({ hasText: 'Opslag' })
 		await expect(storage).toContainText('92%')
 		await expect(storage).toHaveClass(/pq-usage__row--warning/)
-		await expect(storage.getByTestId('nl-own-usage-extend')).toHaveAttribute(
-			'href',
-			/bestellen/,
-		)
+		await expect(
+			usage.getByRole('link', { name: 'Uitbreiden' }),
+		).toHaveAttribute('href', /bestellen/)
 	})
 })

@@ -420,8 +420,10 @@ fi
 # OpenRegister does not know reads and writes nothing (REQ-PAO-002): dev-login
 # still mints a token, but the next `GET /portal/api/session` answers 401 and
 # every signed-in spec fails on a missing sign-out button. The site's dev-login
-# button signs in as `dev-org`, the specs mostly as `e2e-org`.
-for ORG_SLUG in dev-org e2e-org; do
+# button signs in as `dev-org`, the specs mostly as `e2e-org`. Mijn commonground
+# is bound to `conduction` (lib/Settings/sites/mijn-commonground.json), so its
+# overview spec signs in as that one.
+for ORG_SLUG in dev-org e2e-org conduction; do
 	ORG_CODE="$(curl -sS -o /dev/null -w '%{http_code}' -u "${USER_NAME}:${USER_PASS}" \
 		-X POST -H 'Content-Type: application/json' -H 'OCS-APIRequest: true' \
 		--data "{\"name\":\"${ORG_SLUG}\",\"slug\":\"${ORG_SLUG}\",\"description\":\"E2E fixture organisation\"}" \

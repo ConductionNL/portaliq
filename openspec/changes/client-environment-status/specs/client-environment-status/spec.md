@@ -42,13 +42,11 @@ The overview MUST sum this up in one line ("alles werkt" or what does not). Boar
 commonground/PtStart ("Gezondheid van je omgeving", "laatste controle").
 
 #### Scenario: Everything works
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN every check of Noorderwaard's environment passed at 09.12
 - WHEN Sanne opens the overview
 - THEN the greeting says everything works, and each service shows its passing state and text
 
 #### Scenario: One service fails
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the mail check of the environment failed at its last run
 - WHEN Sanne opens the overview
 - THEN the summary names mail as the service that does not work, and the mail row shows the failing tone
@@ -95,7 +93,6 @@ more (`client-plan-order`). Board: conduction/PtEnvironment ("Opslag", "Gebruike
 commonground/PtStart ("Opslag en gebruikers", "Bijna vol", "Uitbreiden").
 
 #### Scenario: Storage is almost full
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN 1,84 TB of 2 TB in use
 - WHEN Sanne opens the overview
 - THEN the storage block shows 92% in the warning tone with a link to extend
@@ -164,7 +161,6 @@ MUST say the information is not available right now and MUST NOT show example, d
 values as current. When an earlier read succeeded, the block MAY show that read with its time.
 
 #### Scenario: Monitoring does not answer
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the health source does not answer
 - WHEN Sanne opens the overview
 - THEN the health block says it cannot show the state right now, and no service is shown as working
