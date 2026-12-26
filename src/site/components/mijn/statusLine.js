@@ -13,7 +13,7 @@
 // be read or match no rule says nothing; a sentence without a clause is left
 // out. Plain functions, so node tests them.
 //
-// @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+// @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
 import { figureAmountOf, sourceOf, stateRuleFor, stateRulesIn } from './figures.js'
 import { sentenceOf } from './greeting.js'
 
@@ -30,7 +30,7 @@ const MAX_CLAUSES = 4
  * @param {unknown} sentences The block's `statusLine`.
  * @param {string} locale The page language.
  * @return {Array<Array<{source: object, inMonth: string, when: Array<object>}>>} The sentences.
- * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
  */
 export function statusLineIn(sentences, locale) {
 	return (Array.isArray(sentences) ? sentences : [])
@@ -181,7 +181,7 @@ function opening(clauses, lang) {
  * @param {Array<Array<object>>} sentences The sentences from {@link statusLineIn}.
  * @param {{rowsBySource: object, locale: string, now?: Date}} context Rows per `app:collection` (null while unknown, 'failed' on a failed read), the page language and now.
  * @return {string} The line.
- * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
  */
 export function statusLineOf(sentences, { rowsBySource, locale, now = new Date() }) {
 	const lang = String(locale || 'nl').split('-')[0] || 'nl'

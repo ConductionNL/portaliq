@@ -167,7 +167,7 @@ class NextcloudSignIn {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
 	 */
 	public function forBrowser(string $accept, array $site): ?array {
 		if (str_contains($accept, 'application/json') === true) {
@@ -190,7 +190,7 @@ class NextcloudSignIn {
 	 *
 	 * @return Response
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
 	 */
 	public function refusal(JSONResponse $refusal, ?array $site): Response {
 		if ($site === null || ($refusal->getData()['error'] ?? '') !== 'no_portal_account') {

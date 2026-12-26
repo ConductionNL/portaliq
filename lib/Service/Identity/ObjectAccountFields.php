@@ -75,7 +75,7 @@ class ObjectAccountFields {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-records-own-address-is-a-verified-address-req-pis-obj-008
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-records-own-address-is-a-verified-address-req-pis-obj-008
 	 */
 	public function holdsAddress(array $object, string $email): bool {
 		$value = $this->readPath(object: $object, path: 'email');
