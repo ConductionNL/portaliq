@@ -28,7 +28,7 @@
   'Acties' column that saves the first paper the collection's documents route lists for the row,
   with 'Nog geen bestand.' and 'Downloaden lukte niet.' beside it; mijn-conduction's invoice
   sources set it (shillinq `salesInvoices` declares `documents`; pipelinq `clientContracts` does not
-  yet) (REQ-CDO-010, board conduction/PtDocuments). Unit tested in `tests/own-record-list.spec.mjs`.
+  yet) (REQ-CDO-011, board conduction/PtDocuments). Unit tested in `tests/own-record-list.spec.mjs`.
 - [x] 11. The Facturen page (nl, en) gets a 'Betaalafspraken' card (`nlOwnFacts` over shillinq
   `myBilling`: term in days after the invoice date; purchase order and contract number from the
   newest pipelinq `clientContracts` row) and a 'Klopt er iets niet?' card that opens the tickets page

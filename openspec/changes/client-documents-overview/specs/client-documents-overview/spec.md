@@ -103,7 +103,7 @@ MAY open Mijn zaken on mijn-conduction, which has no cases. Board: conduction/Pt
 - THEN she sees the page Facturen with her invoices only, and Facturen is marked in the card
 - AND she never sees the page 'Mijn zaken'
 
-### Requirement: A document row downloads its file from the table (REQ-CDO-010)
+### Requirement: A document row downloads its file from the table (REQ-CDO-011)
 
 A source of the documents table MAY set `download: true`. Each of its rows with an id MUST then
 offer a download button in an 'Acties' column at the row's end, labelled 'Download <title>' for a
