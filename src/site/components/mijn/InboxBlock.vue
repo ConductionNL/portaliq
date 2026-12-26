@@ -404,7 +404,7 @@ export default {
 		 * conduction/PtHome "Berichten").
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
 		 */
 		senders() {
 			return this.block?.display === 'senders'

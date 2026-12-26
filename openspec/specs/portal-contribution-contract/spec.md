@@ -5238,6 +5238,29 @@ render SHALL apply on the detail card of a row.
 - **THEN** the cell is empty and the detail card leaves the field out
 - @e2e exclude covered by tests/meter-cell-scenarios.spec.mjs 'an empty agreement leaves the cell empty and the card without the field' (node)
 
+### Requirement: A meter may name its agreed term
+
+A meter value MAY carry `kind` and `duration`. On a card the portal SHALL name
+the term over the bar when the kind is `resolution`, `firstResponse` or
+`acknowledgement` and the duration is an ISO 8601 duration of one unit (days,
+hours or minutes), in the reader language. Under a paused meter on a card the
+portal SHALL say that the clock stands still while it waits on the reader. A
+compact meter in a table cell SHALL draw neither.
+
+#### Scenario: A ticket that waits on the customer
+
+- **GIVEN** an agreement `{kind: resolution, duration: P2D, progress: 55, paused: true}`
+- **WHEN** the ticket card draws it in Dutch
+- **THEN** it reads "oplossing binnen 2 dagen" over the bar, "55%, gepauzeerd" under it and "De klok staat stil zolang het op jou wacht."
+- @e2e exclude covered by tests/meter-render.spec.mjs 'a meter names its agreed term and what a pause means, in the reader language (board conduction/PtTicket)' (node)
+
+#### Scenario: A term the portal cannot word
+
+- **GIVEN** an agreement with duration `P1DT2H`
+- **WHEN** the card draws it
+- **THEN** no term words are drawn and the bar reads as before
+- @e2e exclude covered by tests/meter-render.spec.mjs 'a meter names its agreed term and what a pause means, in the reader language (board conduction/PtTicket)' (node)
+
 ### Requirement: A user column may show the person's initials beside the name
 
 A collection column MAY declare `render: user`, a field that holds a person's
@@ -5574,6 +5597,26 @@ and the CSV export SHALL leave the column out.
 - **WHEN** the portal lays out the table
 - **THEN** the column reads as text and no button is drawn
 
+### Requirement: The apps block may draw as a grid of tiles
+
+The apps widget MAY have `display: "grid"`. It SHALL then draw the block's
+heading and link like the card, and each installed app as a tile with its mark
+over its name, in as many columns as the set names (four when it names none),
+with the lede line under the tiles. The card and the plain list SHALL stay as
+they are.
+
+#### Scenario: Mijn commonground.nu shows its apps as tiles
+
+- **GIVEN** mijn-commonground's Apps widget with `display: "grid"` and the link "Beheren"
+- **WHEN** Sanne opens the overview at `/mijn` signed in with eight apps on her environment
+- **THEN** "Apps" shows eight tiles in two rows of four, each a mark over the app's name, and "Beheren" beside the heading
+
+#### Scenario: Without grid the block is unchanged
+
+- **GIVEN** an apps widget with `display: "card"` or no display
+- **WHEN** a resident opens the overview
+- **THEN** the apps show as the card's rows or the plain list, as before
+
 ## Non-Functional Requirements
 
 - **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
@@ -5644,6 +5687,52 @@ and the CSV export SHALL leave the column out.
   ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
   it archives.
 
+### Requirement: The next maintenance may draw as a card with what it means and what to do
+
+The `nlOwnMaintenance` widget MAY take `display: "card"`. It SHALL then draw
+its heading as an eyebrow, the next planned window's subject (`Nextcloud
+{version}` for a core update, else the window's title) with its moment written
+out as the title, and what the window means: how long the environment is
+unreachable (`downtimeMinutes`) and, once `testedOnTestEnvironmentAt` lies in
+the past, that the test environment already had the update. It SHALL draw the
+authored `actions` as buttons, the first as the main one, each only with its
+words in the page language and a site path or an http(s) address. Without a
+planned window it SHALL keep the calm line. Board commonground/PtStart
+"Volgende update" places it in the overview aside.
+
+#### Scenario: the municipality sees the next update and can move it
+
+- GIVEN a planned window on Saturday 19 December at 02.00 updating Nextcloud to 33.0.2 with 10 minutes downtime, tested on the test environment the week before
+- WHEN a contact of Gemeente Noorderwaard opens `/mijn` on mijn-commonground
+- THEN the aside shows "Volgende update", "Nextcloud 33.0.2, zaterdag 19 december, 02.00 uur", "Je omgeving is 10 minuten niet bereikbaar. Je testomgeving kreeg de update al: kijk of je koppelingen nog werken." and the buttons "Wat verandert er" and "Verplaatsen"
+- @e2e exclude covered by tests/own-maintenance.spec.mjs 'the card display names the update and its moment, then what it means (board commonground/PtStart)' (node)
+
+#### Scenario: an unsafe link is dropped
+
+- GIVEN a card action whose `href` is `javascript:alert(1)`
+- WHEN the widget draws the card
+- THEN that button does not show
+- @e2e exclude covered by tests/own-maintenance.spec.mjs 'the card links keep their words in the page language and only a safe address' (node)
+
+
+### Requirement: A portal may walk an action's form in its own steps and words
+
+A `blockLayout` entry on an `action` block MAY carry `form` with steps and field
+words. The site SHALL apply it only to fields and option values the action
+declares, and SHALL NOT add a field or an option value.
+
+#### Scenario: The new-ticket form walks the board's steps
+
+- GIVEN mijn-conduction's entry for pipelinq `createRequest` carries a form with steps Wat wil je, Details, Bevestig
+- WHEN a client opens 'Nieuw ticket'
+- THEN the form asks the request kind as choice cards first, then the subject and description, then shows a review
+
+#### Scenario: A form naming an undeclared field changes nothing for it
+
+- GIVEN a form whose step names a field the action does not declare
+- WHEN the site lays the form over the action
+- THEN that field is left out of the step and no field config is added for it
+
 ### Requirement: A collection table block may draw a column of its own
 
 A collection table block's `columns` MAY hold, next to field names that pick
@@ -5683,12 +5772,14 @@ SHALL leave its sentence out; when none is left the portal SHALL write no line.
 - **GIVEN** a tickets table with tab Open (`{count} open.`) and tab Wacht op jou (`{count} wacht op je antwoord.`)
 - **WHEN** the page has loaded three open tickets and one awaiting the client
 - **THEN** the line over the tabs reads "3 open. 1 wacht op je antwoord."
+- @e2e exclude covered by tests/tabs-counted-line.spec.mjs 'the line counts the tabs that carry a sentence, in their order' (node)
 
 #### Scenario: Nothing waits for the client
 
 - **GIVEN** the same tabs
 - **WHEN** the page has loaded one open ticket and none awaiting the client
 - **THEN** the line reads "1 open."
+- @e2e exclude covered by tests/tabs-counted-line.spec.mjs 'a tab that holds no row leaves its sentence out' (node)
 
 ### Requirement: An action MAY name its save-for-later button
 
