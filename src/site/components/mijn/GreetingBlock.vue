@@ -181,8 +181,15 @@ import {
 	portalTextIn,
 	salutationOf,
 } from './greeting.js'
+import { lineFactsIn, lineFactValues, lineWithRowFacts } from './lineFacts.js'
 import { siteHref } from './siteHref.js'
-import { statusLineIn, statusLineOf, statusLineSources } from './statusLine.js'
+import {
+	headingStateIn,
+	headingStateOf,
+	statusLineIn,
+	statusLineOf,
+	statusLineSources,
+} from './statusLine.js'
 import { mijnTranslator } from './translator.js'
 
 /**
@@ -218,6 +225,8 @@ export default {
 		dateCapitalised: { type: Boolean, default: true },
 		/** The placeholder names whose values the line sets in bold (`greetingLineStrong`). */
 		lineStrong: { type: Array, default: () => [] },
+		/** The portal's `greetingLineFacts`: placeholders of the line filled from the client's rows. */
+		lineFacts: { type: Object, default: null },
 		/** The organisation button under the line, `{label, route}`, already filled; null draws none. */
 		organisation: { type: Object, default: null },
 		/** The portal's `greetingSalutation`: greet by the session's salutation ("Welkom, mevrouw Van Dam") when it has one. */
@@ -274,11 +283,34 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		words() {
+			const state = headingStateOf(this.headingState, {
+				rowsBySource: this.statusRows,
+				now: this.now || new Date(),
+			})
+			return state === '' ? this.greeting : `${this.greeting}, ${state}`
+		},
+
+		/**
+		 * @return {string} "Goedemorgen, Fatima", without a heading state.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 */
+		greeting() {
 			return greetingFor(this.session, this.now || new Date(), this.tr, {
 				comma: this.comma,
 				salutation: this.salutation,
 				locale: this.locale,
 			})
+		},
+
+		/**
+		 * The block's state after the greeting, in the page language (board
+		 * commonground/PtStart: "Goedemorgen Sanne, alles werkt").
+		 *
+		 * @return {object|null} The clause, or null without one.
+		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 */
+		headingState() {
+			return headingStateIn(this.block?.headingState, this.locale)
 		},
 
 		/**
@@ -378,7 +410,59 @@ export default {
 				locale: this.locale,
 				now: this.now || new Date(),
 			})
-			return [this.line, status].filter((part) => part !== '').join(' ')
+			return [this.lineWithFacts, status]
+				.filter((part) => part !== '')
+				.join(' ')
+		},
+
+		/**
+		 * The portal's facts from the client's rows, well formed.
+		 *
+		 * @return {object} The facts per placeholder name.
+		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 */
+		rowFacts() {
+			return lineFactsIn(this.lineFacts)
+		},
+
+		/**
+		 * The portal's line with its row facts filled in ("· pakket Gemeente ·");
+		 * a part whose fact has no value yet is left out.
+		 *
+		 * @return {string} The line, or ''.
+		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 */
+		lineWithFacts() {
+			if (Object.keys(this.rowFacts).length === 0) {
+				return this.line
+			}
+			return lineWithRowFacts(
+				this.line,
+				lineFactValues(this.rowFacts, {
+					rowsBySource: this.statusRows,
+					locale: this.locale,
+				}),
+			)
+		},
+
+		/**
+		 * What the block reads from the client's rows: the status line's
+		 * clauses, the heading state and the line's row facts.
+		 *
+		 * @return {Array<Array<object>>} Everything with a source, per sentence.
+		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 */
+		statusReads() {
+			const reads = [...this.statusSentences]
+			if (this.headingState) {
+				reads.push([this.headingState])
+			}
+			const facts = Object.values(this.rowFacts)
+			if (facts.length > 0) {
+				reads.push(facts)
+			}
+			return reads
 		},
 
 		/**
@@ -406,7 +490,7 @@ export default {
 	},
 
 	watch: {
-		statusSentences: { handler: 'loadStatus', immediate: true },
+		statusReads: { handler: 'loadStatus', immediate: true },
 	},
 
 	methods: {
@@ -422,27 +506,48 @@ export default {
 				return
 			}
 			await Promise.all(
-				statusLineSources(this.statusSentences).map(async (source) => {
-					const collection = figureCollectionOf(source, this.contributions)
-					if (!collection) {
-						return
-					}
-					let answer
-					try {
-						answer = await this.api.fetchCollection(collection, {
-							orNull: true,
-						})
-					} catch {
-						answer = null
-					}
-					this.statusRows = {
-						...this.statusRows,
-						[`${source.app}:${source.collection}`]: Array.isArray(answer)
-							? answer
-							: 'failed',
-					}
-				}),
+				statusLineSources(this.statusReads).map((source) =>
+					this.loadStatusSource(source),
+				),
 			)
+		},
+
+		/**
+		 * Read one collection the status line, the heading state or the
+		 * line's facts name; a
+		 * collection no app contributes stays unsaid.
+		 *
+		 * @param {{app: string, collection: string}} source The source.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		async loadStatusSource(source) {
+			const collection = figureCollectionOf(source, this.contributions)
+			if (!collection) {
+				return
+			}
+			// Await before spreading: the collections load in parallel, and a
+			// spread taken before the await would drop the rows of another.
+			const rows = await this.statusRowsOf(collection)
+			this.statusRows = {
+				...this.statusRows,
+				[`${source.app}:${source.collection}`]: rows,
+			}
+		},
+
+		/**
+		 * @param {object} collection The collection to read.
+		 * @return {Promise<Array<object>|string>} Its rows, or 'failed' when the api cannot read it.
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		async statusRowsOf(collection) {
+			let answer
+			try {
+				answer = await this.api.fetchCollection(collection, { orNull: true })
+			} catch {
+				answer = null
+			}
+			return Array.isArray(answer) ? answer : 'failed'
 		},
 
 		/**

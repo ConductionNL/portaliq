@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.258.0"
+        "version": "0.260.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.258.0",
+                "version": "0.260.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.141.0",
+                "version": "0.143.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4066,6 +4066,12 @@
                         ],
                         "default": "today"
                     },
+                    "greetingLineFacts": {
+                        "title": "Facts from the client's rows in the line under the greeting",
+                        "type": "object",
+                        "description": "Per placeholder of the line under the greeting (at most four), the collection (source, as a key figure's) and the field of the first row to say, with format time for hours and minutes. A part of the line between the dots whose fact has no value is left out (board commonground/PtStart).",
+                        "maxProperties": 4
+                    },
                     "greetingLineStrong": {
                         "title": "Bold values in the line under the greeting",
                         "type": "array",
@@ -5036,7 +5042,7 @@
                                 "eyebrow": {"type": "string", "maxLength": 120, "title": "Line over the greeting", "description": "A greeting block: the short line over the greeting instead of today's date, with what the signed-in account says in braces, as the line under the greeting takes them (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). A line with a value missing is not shown and the date stands. The previous sign-in, when the portal names it, goes first.", "example": "{organisationName}"},
                                 "eyebrows": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 120}, "title": "Line over the greeting per language", "description": "A greeting block: that line in another language of the site, by language code, with the same braces."},
                                 "motif": {"type": "string", "enum": ["hex-mesh"], "title": "Pattern on the greeting band", "description": "A greeting block shown as a band: the pattern drawn at the band's end edge. hex-mesh is the Conduction hexagon raster (board conduction/PtHome), in the band's deeper tone; without it the band is plain."},
-                                "statusLine": {"type": "array", "maxItems": 3, "title": "Status line under the greeting", "description": "A greeting block: sentences said under the greeting from the client's own rows (board conduction/PtHome: Je omgeving draait. Eén ticket wacht op je antwoord en één factuur vervalt deze maand.). Each sentence lists at most four clauses; a clause reads a collection like a key figure (source with where), may keep only the rows whose date field falls in the current month (inMonth), and says the state of its first when rule that holds, in the shape of a figure's stateRules. A clause that cannot be read or matches no rule says nothing.", "items": {"type": "array", "maxItems": 4, "title": "Sentence", "description": "The clauses of one sentence, joined as a list.", "items": {"type": "object", "title": "Clause", "description": "One clause of the status line.", "properties": {"source": {"type": "object", "title": "Source", "description": "The collection the clause reads, as a key figure's source (app, collection, field, aggregate, where)."}, "inMonth": {"type": "string", "maxLength": 200, "title": "In this month", "description": "A date field; only rows whose date falls in the current month count."}, "when": {"type": "array", "maxItems": 4, "title": "When", "description": "Ordered rules; the first that holds says its state.", "items": {"type": "object", "properties": {"state": {"type": "string", "maxLength": 80, "title": "State", "description": "The clause this rule says; {count} is the clause's number."}, "states": {"type": "object", "title": "States", "description": "The clause per language."}, "from": {"type": "number", "title": "From", "description": "The rule holds only when the clause's number is at least this."}, "below": {"type": "number", "title": "Below", "description": "The rule holds only when the clause's number is less than this."}}}}}}}},
+                                "headingState": {"type": "object", "title": "State after the greeting", "description": "A greeting block: one clause in the shape of a status-line clause (source, inMonth, when), said after the greeting (board commonground/PtStart: Goedemorgen Sanne, alles werkt). A state that cannot be read or matches no rule says nothing, and the greeting stands alone."}, "statusLine": {"type": "array", "maxItems": 3, "title": "Status line under the greeting", "description": "A greeting block: sentences said under the greeting from the client's own rows (board conduction/PtHome: Je omgeving draait. Eén ticket wacht op je antwoord en één factuur vervalt deze maand.). Each sentence lists at most four clauses; a clause reads a collection like a key figure (source with where), may keep only the rows whose date field falls in the current month (inMonth), and says the state of its first when rule that holds, in the shape of a figure's stateRules. A clause that cannot be read or matches no rule says nothing.", "items": {"type": "array", "maxItems": 4, "title": "Sentence", "description": "The clauses of one sentence, joined as a list.", "items": {"type": "object", "title": "Clause", "description": "One clause of the status line.", "properties": {"source": {"type": "object", "title": "Source", "description": "The collection the clause reads, as a key figure's source (app, collection, field, aggregate, where)."}, "inMonth": {"type": "string", "maxLength": 200, "title": "In this month", "description": "A date field; only rows whose date falls in the current month count."}, "when": {"type": "array", "maxItems": 4, "title": "When", "description": "Ordered rules; the first that holds says its state.", "items": {"type": "object", "properties": {"state": {"type": "string", "maxLength": 80, "title": "State", "description": "The clause this rule says; {count} is the clause's number."}, "states": {"type": "object", "title": "States", "description": "The clause per language."}, "from": {"type": "number", "title": "From", "description": "The rule holds only when the clause's number is at least this."}, "below": {"type": "number", "title": "Below", "description": "The rule holds only when the clause's number is less than this."}}}}}}}},
                                 "display": {"type": "string", "maxLength": 40, "title": "Display", "description": "Display for the overview of the portal."},
                                 "stateFirst": {"type": "boolean", "title": "State first", "description": "A figures block only. When true, each figure opens with its state chip, then its value and note, and its label is kept for screen readers only (board commonground/PtStart)."},
                                 "place": {"type": "string", "enum": ["top", "main", "aside"], "title": "Place", "description": "Place for the overview of the portal."},
