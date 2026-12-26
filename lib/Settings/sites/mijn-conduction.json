@@ -1483,7 +1483,13 @@
 				"place": "main",
 				"limit": 5,
 				"columns": [
-					"title",
+					{
+						"field": "title",
+						"label": "Ticket",
+						"labels": {
+							"en": "Ticket"
+						}
+					},
 					"status",
 					"agreement",
 					"handlerName"

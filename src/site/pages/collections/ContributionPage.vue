@@ -3378,7 +3378,7 @@ export default {
 		 */
 		tableCollectionOf(item) {
 			const picked = valueLabelsWorded(
-				columnsPicked(item.collection, item.block.columns),
+				columnsPicked(item.collection, item.block.columns, this.lang),
 				item.block.valueLabels,
 			)
 			const text = blockEmptyText(item.block, this.locale)

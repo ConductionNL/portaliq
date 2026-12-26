@@ -194,3 +194,24 @@ test('mijn-commonground draws its invoices as on board commonground/PtInvoices',
 		'the total adds the amounts without VAT, as the column reads',
 	)
 })
+
+// Board conduction/PtHome: the overview's "Open tickets" heads its first
+// column itself. A declared overview block keeps its translations, so the
+// heading is read in the page language here.
+test('an own column on the overview reads its heading in the page language', () => {
+	const tickets = { columns: [{ field: 'title', label: 'Onderwerp' }, { field: 'status', label: 'Status' }] }
+	const columns = [{ field: 'title', label: 'Onderwerp NL', labels: { en: 'Subject EN' } }, 'status']
+	assert.deepEqual(
+		columnsPicked(tickets, columns, 'en').columns.map((column) => column.label),
+		['Subject EN', 'Status'],
+	)
+	assert.deepEqual(
+		columnsPicked(tickets, columns, 'nl').columns.map((column) => column.label),
+		['Onderwerp NL', 'Status'],
+	)
+	assert.deepEqual(
+		columnsPicked(tickets, columns).columns.map((column) => column.label),
+		['Onderwerp NL', 'Status'],
+		'without a language the stored heading is used, as before',
+	)
+})
