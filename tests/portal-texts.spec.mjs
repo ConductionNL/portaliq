@@ -234,3 +234,12 @@ test('a je-portal words every u-string of the shared catalogue and the account p
 		)
 	}
 })
+
+test('Mijn Conduction words the form\'s required-fields line with je, a u-portal keeps u', () => {
+	const REQUIRED = 'A field without "optional" must be filled in.'
+	const nl = createTranslator('nl')
+	const conduction = withPortalTexts(nl, site('mijn-conduction').portal.texts, 'nl')
+	assert.equal(conduction(REQUIRED), 'Een veld zonder "niet verplicht" moet je invullen.')
+	const zuiddrecht = withPortalTexts(nl, site('zuiddrecht').portal.texts, 'nl')
+	assert.equal(zuiddrecht(REQUIRED), 'Een veld zonder "niet verplicht" moet u invullen.')
+})

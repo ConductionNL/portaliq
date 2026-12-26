@@ -734,7 +734,8 @@
 				"You cannot change the request. Is something wrong? Then refuse, and let the applicant know what should be different.": "Je kunt de aanvraag niet wijzigen. Klopt er iets niet? Weiger dan, en laat de aanvrager weten wat er anders moet.",
 				"If you refuse, we let the applicant know. We then do not handle the request.": "Weiger je, dan laten wij de aanvrager dat weten. Wij nemen de aanvraag dan niet in behandeling.",
 				"You are asked to co-sign a request. You sign in with your own DigiD. Then you see the request and decide.": "Je wordt gevraagd een aanvraag mede te ondertekenen. Je logt in met je eigen DigiD. Daarna zie je de aanvraag en beslis je.",
-				"You come here through the link in the e-mail we sent you. You do not need to enter a code.": "Je komt hier via de link in de e-mail die je van ons kreeg. Je hoeft geen code in te voeren."
+				"You come here through the link in the e-mail we sent you. You do not need to enter a code.": "Je komt hier via de link in de e-mail die je van ons kreeg. Je hoeft geen code in te voeren.",
+				"A field without \"optional\" must be filled in.": "Een veld zonder \"niet verplicht\" moet je invullen."
 			}
 		},
 		"regions": {
