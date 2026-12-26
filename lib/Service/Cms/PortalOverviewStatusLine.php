@@ -10,7 +10,8 @@
  * (as a key figure's), an optional `inMonth` date field and `when` rules
  * in the shape of a figure's `stateRules`: a `state` (per language in
  * `states`) said while the clause's number is `from` or more and `below`
- * the other bound.
+ * the other bound. A clause may carry `silentWhenEmpty: true`: it then says
+ * nothing while its collection holds no rows at all.
  *
  * @category Service
  * @package  OCA\Portaliq\Service\Cms
@@ -170,6 +171,10 @@ class PortalOverviewStatusLine {
 		$inMonth = ($clause['inMonth'] ?? '');
 		if (is_string($inMonth) === true && preg_match(self::FIELD_PATTERN, $inMonth) === 1) {
 			$one['inMonth'] = $inMonth;
+		}
+
+		if (($clause['silentWhenEmpty'] ?? false) === true) {
+			$one['silentWhenEmpty'] = true;
 		}
 
 		$one['when'] = $when;
