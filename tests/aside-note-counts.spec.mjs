@@ -4,7 +4,7 @@
 // A side-column note may count the rows of its collection on the page
 // (`counts`, board conduction/PtTickets "Deze maand").
 //
-// @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

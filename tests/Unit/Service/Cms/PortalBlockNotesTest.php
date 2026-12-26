@@ -735,7 +735,7 @@ class PortalBlockNotesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
 	 */
 	public function testANoteKeepsItsWellFormedCounts(): void {
 		$notes = (new PortalBlockNotes())->project(

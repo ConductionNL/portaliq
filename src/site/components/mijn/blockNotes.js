@@ -1568,7 +1568,7 @@ const PERIODS = ['month']
  *
  * @param {object|null|undefined} counts The note's `counts`.
  * @return {Record<string, object>|null} The counts, or null when none is left.
- * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
  */
 export function countsOf(counts) {
 	if (!isObjectMap(counts)) {
@@ -1644,7 +1644,7 @@ const COUNT_PARTS = {
  *
  * @param {object|null|undefined} spec The count's specification.
  * @return {object|null} The count's kept parts, or null.
- * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
  */
 function countOf(spec) {
 	if (!spec || typeof spec !== 'object') {
@@ -1938,7 +1938,7 @@ function filledRow(row, fill) {
  * @param {Date} [today] Today.
  * @param {string} [locale] The site language, for an `average` count's words.
  * @return {object|null} The note to draw, or null.
- * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
  */
 export function noteWithCounts(note, rows, today = new Date(), locale = '') {
 	if (!note?.counts) {
