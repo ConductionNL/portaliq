@@ -226,7 +226,7 @@ class TrafficAggregationService implements TrafficAggregationServiceInterface {
 		];
 
 		if ($since !== '') {
-			foreach (($this->eventDaysSince(since: $since)[$slug] ?? []) as $day => $unused) {
+			foreach (array_keys($this->eventDaysSince(since: $since)[$slug] ?? []) as $day) {
 				$days[$day] = true;
 			}
 		}
