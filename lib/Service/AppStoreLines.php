@@ -107,20 +107,27 @@ class AppStoreLines {
 			return $line + ['availableVersion' => null, 'availableVersionState' => 'unknown', 'updateVersion' => null];
 		}
 
-		$installed = (string)($line[$config['installedKey']] ?? '');
-		$state     = 'current';
-		if ($installed !== '' && version_compare($available, $installed, '>') === true) {
-			$state = 'update';
-		}
-
-		// The release to update to, only when it is newer than the installed one,
-		// so a column reads it as 'geen' for a current app (board
-		// conduction/PtEnvironment 'Beschikbaar').
-		$update = null;
-		if ($state === 'update') {
-			$update = $available;
-		}
-
-		return $line + ['availableVersion' => $available, 'availableVersionState' => $state, 'updateVersion' => $update];
+		return $line + self::availableMarks(available: $available, installed: (string)($line[$config['installedKey']] ?? ''));
 	}//end marked()
+
+	/**
+	 * The marks of an app the store knows: its newest release, whether that is an
+	 * update, and the release to update to.
+	 *
+	 * The release to update to is set only when it is newer than the installed one,
+	 * so a column reads it as 'geen' for a current app (board
+	 * conduction/PtEnvironment 'Beschikbaar').
+	 *
+	 * @param string $available The store's newest release.
+	 * @param string $installed The installed version, '' when unknown.
+	 *
+	 * @return array{availableVersion: string, availableVersionState: string, updateVersion: string|null} The marks.
+	 */
+	private static function availableMarks(string $available, string $installed): array {
+		if ($installed !== '' && version_compare($available, $installed, '>') === true) {
+			return ['availableVersion' => $available, 'availableVersionState' => 'update', 'updateVersion' => $available];
+		}
+
+		return ['availableVersion' => $available, 'availableVersionState' => 'current', 'updateVersion' => null];
+	}//end availableMarks()
 }//end class

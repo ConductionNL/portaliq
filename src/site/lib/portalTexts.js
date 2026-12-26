@@ -154,7 +154,19 @@ function wordedFieldConfig(config, word) {
 	if (!isObject(config)) {
 		return config
 	}
-	const changed = { ...config }
+	return { ...config, ...wordedTexts(config, word), ...wordedColumns(config, word) }
+}
+
+/**
+ * The portal's words for a config's own texts: `label`, `valueLabels` and
+ * `emptyText`, each only where the config has it.
+ *
+ * @param {object} config The column or field config.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The worded texts.
+ */
+function wordedTexts(config, word) {
+	const changed = {}
 	if (typeof config.label === 'string') {
 		changed.label = word(config.label)
 	}
@@ -164,13 +176,21 @@ function wordedFieldConfig(config, word) {
 	if (typeof config.emptyText === 'string') {
 		changed.emptyText = word(config.emptyText)
 	}
-	// The columns of a field of lines (format: lines) are worded the same way.
-	if (Array.isArray(config.columns)) {
-		changed.columns = config.columns.map((column) =>
-			wordedFieldConfig(column, word),
-		)
-	}
 	return changed
+}
+
+/**
+ * The columns of a field of lines (format: lines), worded the same way.
+ *
+ * @param {object} config The column or field config.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} `{ columns }`, or nothing when the config has no columns.
+ */
+function wordedColumns(config, word) {
+	if (!Array.isArray(config.columns)) {
+		return {}
+	}
+	return { columns: config.columns.map((column) => wordedFieldConfig(column, word)) }
 }
 
 /**

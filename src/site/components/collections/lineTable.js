@@ -103,12 +103,25 @@ function lineCell(context) {
 		if (column.render !== 'chip') {
 			return cellText(value, column.render, context)
 		}
-		const label = column.valueLabels?.[chipKey(value)]
-		if (typeof label === 'string' && label !== '') {
-			return label
-		}
-		return typeof value === 'boolean' ? '' : formatCell(value, 'text', context)
+		return chipText(value, column.valueLabels, context)
 	}
+}
+
+/**
+ * How a chip cell reads: its declared word for the value, else the value; a
+ * boolean without a word reads empty.
+ *
+ * @param {unknown} value The value.
+ * @param {object|undefined} valueLabels The words per value.
+ * @param {{locale: string, t: (key: string) => string}} context How to write it.
+ * @return {string}
+ */
+function chipText(value, valueLabels, context) {
+	const label = valueLabels?.[chipKey(value)]
+	if (typeof label === 'string' && label !== '') {
+		return label
+	}
+	return typeof value === 'boolean' ? '' : formatCell(value, 'text', context)
 }
 
 /**
