@@ -1445,6 +1445,9 @@
 					"widgetKey": "nlOwnApps",
 					"props": {
 						"label": "Je omgeving",
+						"labels": {
+							"en": "Your environment"
+						},
 						"app": "stackiq",
 						"collection": "clientEnvironments",
 						"appsField": "apps",

@@ -28,8 +28,8 @@
 			     app a mark, its name and use, its version and its state. -->
 			<div class="pq-apps__head">
 				<div>
-					<h2 v-if="label" class="utrecht-heading-3 pq-apps__label">
-						{{ label }}
+					<h2 v-if="cardLabel" class="utrecht-heading-3 pq-apps__label">
+						{{ cardLabel }}
 					</h2>
 					<p
 						v-if="ledeText && display === 'card'"
@@ -192,6 +192,13 @@ export default {
 	emits: ['navigate'],
 
 	computed: {
+		/**
+		 * @return {string} The card's heading in the page language (`labels`), else the plain `label`.
+		 */
+		cardLabel() {
+			return localText(this.labels, this.language) || this.label
+		},
+
 		/**
 		 * @return {Array<object>} The installed apps as rows.
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-each-app-with-its-version-and-what-is-next-req-ces-005
