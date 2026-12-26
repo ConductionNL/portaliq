@@ -21,6 +21,7 @@
 		<template v-else-if="lines.length > 0">
 			<WidgetHeading
 				:label="label"
+				:labels="labels"
 				:link="link"
 				:language="language"
 				@navigate="$emit('navigate', $event)" />
