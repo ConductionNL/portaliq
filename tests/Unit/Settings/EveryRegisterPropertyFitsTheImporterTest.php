@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
  * the version row moves. This test refuses such a file in CI. The lists come
  * from tests/Unit/Settings/fixtures/openregister-property-vocabulary.json.
  *
- * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
  */
 class EveryRegisterPropertyFitsTheImporterTest extends TestCase {
 	/**

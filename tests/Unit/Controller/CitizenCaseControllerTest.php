@@ -1406,7 +1406,7 @@ class CitizenCaseControllerTest extends TestCase {
 	 * request. The status is the case app's, the reason travels with it, a
 	 * second withdrawal is refused, and a refusal writes nothing.
 	 *
-	 * @spec openspec/changes/withdrawing-your-own-case-from-the-portal/specs/withdrawing-your-own-case/spec.md
+	 * @spec openspec/specs/withdrawing-your-own-case/spec.md
 	 */
 	public function testAWithdrawalLandsOnTheStatusTheCaseTypeDeclares(): void {
 		$controller = $this->controller(

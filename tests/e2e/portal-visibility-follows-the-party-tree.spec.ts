@@ -35,7 +35,7 @@
  *
  *     NEXTCLOUD_URL=http://localhost:8080 npx playwright test portal-visibility-follows
  *
- * @spec openspec/changes/portal-visibility-follows-the-party-tree/specs/portal-visibility-and-the-party-tree/spec.md
+ * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

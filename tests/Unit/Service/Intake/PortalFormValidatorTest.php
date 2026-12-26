@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  * against the form it was rendered from, the error is on the field, and
  * nothing a client invented survives into the answers a create would see.
  *
- * @spec openspec/changes/portal-intake-form-as-an-object/specs/portal-intake-form/spec.md
+ * @spec openspec/specs/portal-intake-form/spec.md
  */
 class PortalFormValidatorTest extends TestCase {
 

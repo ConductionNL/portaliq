@@ -362,7 +362,7 @@ class CitizenWriteRecorderTest extends TestCase {
 	 * and an ordinary write records neither, so the two are told apart in the
 	 * record rather than guessed at later.
 	 *
-	 * @spec openspec/changes/portal-visibility-follows-the-party-tree/specs/portal-visibility-and-the-party-tree/spec.md
+	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md
 	 */
 	public function testAWriteForAnEntityBelowTheMandateRecordsBoth(): void {
 		$recorder = new CitizenWriteRecorder(

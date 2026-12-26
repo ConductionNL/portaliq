@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * used for nothing until the link in it is followed, and a removal takes the
  * account and its claims while the case stays with the municipality.
  *
- * @spec openspec/changes/portal-identity-and-the-organisations-cases/specs/portal-identity-and-the-organisations-cases/spec.md
+ * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
  */
 class PortalSelfServiceServiceTest extends TestCase {
 	use PortalIdentityStoreTrait;
