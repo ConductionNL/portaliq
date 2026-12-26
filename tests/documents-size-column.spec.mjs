@@ -84,6 +84,7 @@ test('a download or share address is a site link or an https address', () => {
 	assert.equal(actionUrl('b', row), 'https://example.org/x')
 	assert.equal(actionUrl('c', row), '')
 	assert.equal(actionUrl('d', row), '')
+	assert.equal(actionUrl('f', { f: '/\\evil.test' }), '')
 	assert.equal(actionUrl('e', row), '')
 	assert.equal(actionUrl('', row), '')
 	assert.equal(actionUrl('missing', row), '')

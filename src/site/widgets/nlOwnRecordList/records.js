@@ -404,7 +404,8 @@ export function actionUrl(field, row) {
 		return ''
 	}
 	const url = value.trim()
-	return /^(https:\/\/|\/(?!\/))/u.test(url) ? url : ''
+	// A browser reads a slash and a backslash like two slashes (another host), so that is refused too.
+	return /^(https:\/\/|\/(?![/\\]))/u.test(url) ? url : ''
 }
 
 /**
