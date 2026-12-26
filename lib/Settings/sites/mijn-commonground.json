@@ -1563,6 +1563,12 @@
 							"fallbackHelps": {
 								"en": "Your reply goes to your handler. Everyone with the Administrator role reads along."
 							}
+						},
+						"attachmentIds": {
+							"label": "Bestand toevoegen",
+							"labels": {
+								"en": "Add a file"
+							}
 						}
 					}
 				},
