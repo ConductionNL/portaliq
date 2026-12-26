@@ -32,11 +32,8 @@ const NAME = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
  * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
  */
 export function lineFactsIn(declared) {
-	if (!declared || typeof declared !== 'object' || Array.isArray(declared)) {
-		return {}
-	}
 	const out = {}
-	for (const [name, fact] of Object.entries(declared).slice(0, MAX_FACTS)) {
+	for (const [name, fact] of entriesOf(declared)) {
 		const one = factIn(name, fact)
 		if (one) {
 			out[name] = one
@@ -46,13 +43,31 @@ export function lineFactsIn(declared) {
 }
 
 /**
+ * @param {unknown} declared The portal's `greetingLineFacts`.
+ * @return {Array<[string, unknown]>} Its first entries, none for anything but an object.
+ */
+function entriesOf(declared) {
+	const isMap =
+		declared !== null && typeof declared === 'object' && !Array.isArray(declared)
+	return isMap ? Object.entries(declared).slice(0, MAX_FACTS) : []
+}
+
+/**
+ * @param {unknown} fact A fact's declaration.
+ * @return {string} Its field, '' without one.
+ */
+function fieldOf(fact) {
+	return typeof fact?.field === 'string' ? fact.field.trim() : ''
+}
+
+/**
  * @param {string} name The placeholder name.
  * @param {unknown} fact Its declaration.
  * @return {{source: object, field: string, format: string}|null} The fact, or null.
  */
 function factIn(name, fact) {
 	const source = NAME.test(name) ? sourceOf(fact?.source) : null
-	const field = typeof fact?.field === 'string' ? fact.field.trim() : ''
+	const field = fieldOf(fact)
 	if (!source || field === '') {
 		return null
 	}
@@ -109,10 +124,18 @@ function valueIn(row, field) {
  * @param {{locale?: string, timeZone?: string}} context The page language and the time zone.
  * @return {string} The text, '' for a time that is no date.
  */
-function formatted(value, format, { locale = 'nl', timeZone = undefined }) {
-	if (format !== 'time') {
-		return value
-	}
+function formatted(value, format, context) {
+	return format === 'time' ? timeOf(value, context) : value
+}
+
+/**
+ * A time as hours and minutes in the page language ("09.12" in Dutch).
+ *
+ * @param {string} value The value.
+ * @param {{locale?: string, timeZone?: string}} context The page language and the time zone.
+ * @return {string} The time, '' for a value that is no date.
+ */
+function timeOf(value, { locale = 'nl', timeZone = undefined }) {
 	const at = new Date(value)
 	if (Number.isNaN(at.getTime())) {
 		return ''

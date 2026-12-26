@@ -94,21 +94,62 @@ class PortalGreetingLineFacts {
 	 * @return array<string, mixed>|null The fact.
 	 */
 	private function fact(string $name, mixed $fact): ?array {
-		if (preg_match(self::NAME_PATTERN, $name) !== 1 || is_array($fact) === false) {
+		if (self::isFact(name: $name, fact: $fact) === false) {
 			return null;
 		}
 
 		$source = $this->figures->source(source: ($fact['source'] ?? null));
-		$field  = ($fact['field'] ?? '');
-		if ($source === null || is_string($field) === false || preg_match(self::FIELD_PATTERN, $field) !== 1) {
+		$field  = self::field(fact: $fact);
+		if ($source === null || $field === null) {
 			return null;
 		}
 
-		$one = ['source' => $source, 'field' => $field];
+		return ['source' => $source, 'field' => $field, ...self::format(fact: $fact)];
+	}//end fact()
+
+	/**
+	 * A fact's format: `time`, or none.
+	 *
+	 * @param array<mixed> $fact The declared fact.
+	 *
+	 * @return array<string, string> `['format' => 'time']`, or [].
+	 */
+	private static function format(array $fact): array {
 		if (($fact['format'] ?? '') === 'time') {
-			$one['format'] = 'time';
+			return ['format' => 'time'];
 		}
 
-		return $one;
-	}//end fact()
+		return [];
+	}//end format()
+
+	/**
+	 * Whether a declaration has a placeholder name and is an object.
+	 *
+	 * @param string $name The placeholder name.
+	 * @param mixed  $fact The declared fact.
+	 *
+	 * @return bool True when it may be a fact.
+	 *
+	 * @psalm-assert-if-true array<mixed> $fact
+	 * @phpstan-assert-if-true array<mixed> $fact
+	 */
+	private static function isFact(string $name, mixed $fact): bool {
+		return preg_match(self::NAME_PATTERN, $name) === 1 && is_array($fact) === true;
+	}//end isFact()
+
+	/**
+	 * A fact's row field, or null when it is no field name.
+	 *
+	 * @param array<mixed> $fact The declared fact.
+	 *
+	 * @return string|null The field.
+	 */
+	private static function field(array $fact): ?string {
+		$field = ($fact['field'] ?? '');
+		if (is_string($field) === false || preg_match(self::FIELD_PATTERN, $field) !== 1) {
+			return null;
+		}
+
+		return $field;
+	}//end field()
 }//end class

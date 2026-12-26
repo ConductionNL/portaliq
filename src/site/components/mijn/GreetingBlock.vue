@@ -483,27 +483,45 @@ export default {
 				return
 			}
 			await Promise.all(
-				statusLineSources(this.statusReads).map(async (source) => {
-					const collection = figureCollectionOf(source, this.contributions)
-					if (!collection) {
-						return
-					}
-					let answer
-					try {
-						answer = await this.api.fetchCollection(collection, {
-							orNull: true,
-						})
-					} catch {
-						answer = null
-					}
-					this.statusRows = {
-						...this.statusRows,
-						[`${source.app}:${source.collection}`]: Array.isArray(answer)
-							? answer
-							: 'failed',
-					}
-				}),
+				statusLineSources(this.statusReads).map((source) =>
+					this.loadStatusSource(source),
+				),
 			)
+		},
+
+		/**
+		 * Read one collection the status line or the line's facts name; a
+		 * collection no app contributes stays unsaid.
+		 *
+		 * @param {{app: string, collection: string}} source The source.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		async loadStatusSource(source) {
+			const collection = figureCollectionOf(source, this.contributions)
+			if (!collection) {
+				return
+			}
+			this.statusRows = {
+				...this.statusRows,
+				[`${source.app}:${source.collection}`]:
+					await this.statusRowsOf(collection),
+			}
+		},
+
+		/**
+		 * @param {object} collection The collection to read.
+		 * @return {Promise<Array<object>|string>} Its rows, or 'failed' when the api cannot read it.
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		async statusRowsOf(collection) {
+			let answer
+			try {
+				answer = await this.api.fetchCollection(collection, { orNull: true })
+			} catch {
+				answer = null
+			}
+			return Array.isArray(answer) ? answer : 'failed'
 		},
 
 		/**
