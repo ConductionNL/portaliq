@@ -496,9 +496,22 @@ export default {
 		},
 
 		/**
+		 * @return {{organisationName: string, personName: string}} What a page head's eyebrow may name.
+		 * @spec openspec/changes/account-eyebrow-person-name/tasks.md#task-1
+		 */
+		eyebrowNames() {
+			const session = this.session || {}
+			return {
+				organisationName: session.organisationName || '',
+				personName: session.displayName || session.name || '',
+			}
+		},
+
+		/**
 		 * The portal's eyebrow and lede for the page on screen (pageHeads), or null.
 		 *
 		 * @return {{eyebrow: string, lede: string}|null} The words.
+		 * @spec openspec/changes/account-eyebrow-person-name/tasks.md#task-1
 		 */
 		pageHead() {
 			const head = pageHeadFor(this.portal?.pageHeads, this.entry, this.locale)
@@ -507,11 +520,7 @@ export default {
 			return head && head.eyebrow
 				? {
 						...head,
-						eyebrow: eyebrowLine(head.eyebrow, {
-							organisationName: this.session?.organisationName || '',
-							personName:
-								this.session?.displayName || this.session?.name || '',
-						}),
+						eyebrow: eyebrowLine(head.eyebrow, this.eyebrowNames),
 					}
 				: head
 		},
