@@ -512,14 +512,7 @@ function noteIn(note, locale) {
 	addRecordFields(shaped, { note, words })
 	addDisplayFields(shaped, note)
 	addEmptyAndEmphasis(shaped, { note, words })
-	const chip = noteChipOf(note)
-	if (chip) {
-		shaped.chip = chip
-	}
-	const preset = shaped.action ? notePresetOf(note) : null
-	if (preset) {
-		shaped.preset = preset
-	}
+	addChipAndPreset(shaped, note)
 	const lines = lineList(words.text)
 	return lines.length > 1 ? { ...shaped, lines } : shaped
 }
@@ -544,16 +537,45 @@ export function notePresetOf(note) {
 		return null
 	}
 	const kept = Object.entries(preset)
-		.filter(
-			([field, value]) =>
-				PRESET_FIELD.test(field)
-				&& typeof value === 'string'
-				&& value.trim() !== ''
-				&& value.length <= 200,
-		)
+		.filter(isPresetEntry)
 		.slice(0, 5)
 		.map(([field, value]) => [field, value.trim()])
 	return kept.length > 0 ? Object.fromEntries(kept) : null
+}
+
+/**
+ * Whether a preset entry is a plain field name with a short text.
+ *
+ * @param {Array} entry The field and its value.
+ * @return {boolean}
+ */
+function isPresetEntry(entry) {
+	const [field, value] = entry
+	return (
+		PRESET_FIELD.test(field)
+		&& typeof value === 'string'
+		&& value.trim() !== ''
+		&& value.length <= 200
+	)
+}
+
+/**
+ * Add the note's chip and, for a note whose button opens an action, its
+ * preset (changes the shaped note in place).
+ *
+ * @param {object} shaped The note being shaped.
+ * @param {object} note The note.
+ * @return {void}
+ */
+function addChipAndPreset(shaped, note) {
+	const chip = noteChipOf(note)
+	if (chip) {
+		shaped.chip = chip
+	}
+	const preset = shaped.action ? notePresetOf(note) : null
+	if (preset) {
+		shaped.preset = preset
+	}
 }
 
 /** An app's name, a collection id and a field name a chip may read. */

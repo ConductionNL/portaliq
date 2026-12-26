@@ -45,42 +45,62 @@ final class BlockNotePreset {
 	 * The note's `preset`: field names with the text each is filled in with
 	 * when the note's button opens its call to action (board
 	 * conduction/PtTickets: "Meld een storing" opens "Nieuw ticket" with
-	 * `requestType: storing`). Kept only for a note whose button opens an
-	 * action; a field that is not a name or a value that is not a short text
-	 * is left out, and at most five fields are kept. The form itself fills in
-	 * only the fields its action asks.
+	 * `requestType: storing`). Kept only for a note that names an action; a
+	 * field that is not a name or a value that is not a short text is left
+	 * out, and at most five fields are kept. The form itself fills in only
+	 * the fields its action asks.
 	 *
 	 * @param array<string, mixed> $note The note as stored.
-	 * @param array<string, mixed> $one  The note so far; it has `action` when its button opens one.
 	 *
 	 * @return array<string, array<string, string>> The preset, only when it keeps a field.
 	 *
 	 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
 	 */
-	public function project(array $note, array $one): array {
+	public function project(array $note): array {
 		$preset = ($note['preset'] ?? null);
-		if (isset($one['action']) === false || is_array($preset) === false) {
+		if (is_array($preset) === false || $this->opensAction(note: $note) === false) {
 			return [];
 		}
 
-		$kept = [];
-		foreach ($preset as $field => $value) {
-			if (count($kept) === self::MAX_FIELDS) {
-				break;
-			}
-
-			$text = $this->value(field: $field, value: $value);
-			if ($text !== null) {
-				$kept[$field] = $text;
-			}
-		}
-
+		$kept = $this->kept(preset: $preset);
 		if ($kept === []) {
 			return [];
 		}
 
 		return ['preset' => $kept];
 	}//end project()
+
+	/**
+	 * Whether the note names an action its button opens.
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 *
+	 * @return bool
+	 */
+	private function opensAction(array $note): bool {
+		$action = ($note['action'] ?? null);
+
+		return is_string($action) === true && preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $action) === 1;
+	}//end opensAction()
+
+	/**
+	 * The well-formed fields of a preset, at most five, in their order.
+	 *
+	 * @param array<mixed, mixed> $preset The preset as stored.
+	 *
+	 * @return array<string, string> The fields kept.
+	 */
+	private function kept(array $preset): array {
+		$kept = [];
+		foreach ($preset as $field => $value) {
+			$text = $this->value(field: $field, value: $value);
+			if ($text !== null) {
+				$kept[$field] = $text;
+			}
+		}
+
+		return array_slice($kept, 0, self::MAX_FIELDS, true);
+	}//end kept()
 
 	/**
 	 * One preset field's text, or null when the field is not a plain name or
@@ -92,13 +112,15 @@ final class BlockNotePreset {
 	 * @return string|null The text, without markup, or null.
 	 */
 	private function value(int|string $field, mixed $value): ?string {
-		if (is_string($field) === false || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $field) !== 1
-			|| is_string($value) === false
-		) {
+		if (is_string($field) === false || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $field) !== 1) {
 			return null;
 		}
 
-		$text = trim(strip_tags($value));
+		$text = '';
+		if (is_string($value) === true) {
+			$text = trim(strip_tags($value));
+		}
+
 		if ($text === '' || mb_strlen($text) > self::MAX_LENGTH) {
 			return null;
 		}

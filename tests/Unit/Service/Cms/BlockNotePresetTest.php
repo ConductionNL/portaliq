@@ -38,8 +38,7 @@ class BlockNotePresetTest extends TestCase {
 	 */
 	public function testANoteThatOpensAnActionKeepsItsPreset(): void {
 		$out = (new BlockNotePreset())->project(
-			note: ['preset' => ['requestType' => ' storing ']],
-			one: ['action' => 'createRequest'],
+			note: ['action' => 'createRequest', 'preset' => ['requestType' => ' storing ']],
 		);
 
 		$this->assertSame(expected: ['preset' => ['requestType' => 'storing']], actual: $out);
@@ -55,9 +54,10 @@ class BlockNotePresetTest extends TestCase {
 
 		$this->assertSame(
 			expected: [],
-			actual: $preset->project(note: ['preset' => ['requestType' => 'storing']], one: ['route' => '/tickets']),
+			actual: $preset->project(note: ['route' => '/tickets', 'preset' => ['requestType' => 'storing']]),
 		);
-		$this->assertSame(expected: [], actual: $preset->project(note: ['preset' => 'storing'], one: ['action' => 'createRequest']));
+		$this->assertSame(expected: [], actual: $preset->project(note: ['action' => 'bad action', 'preset' => ['requestType' => 'storing']]));
+		$this->assertSame(expected: [], actual: $preset->project(note: ['action' => 'createRequest', 'preset' => 'storing']));
 	}//end testANoteWithoutAnActionKeepsNoPreset()
 
 	/**
@@ -70,6 +70,7 @@ class BlockNotePresetTest extends TestCase {
 		$preset = new BlockNotePreset();
 		$out    = $preset->project(
 			note: [
+				'action' => 'createRequest',
 				'preset' => [
 					'requestType' => 'storing',
 					'bad field'   => 'x',
@@ -83,7 +84,6 @@ class BlockNotePresetTest extends TestCase {
 					'e'           => '5',
 				],
 			],
-			one: ['action' => 'createRequest'],
 		);
 
 		$this->assertSame(
@@ -92,7 +92,7 @@ class BlockNotePresetTest extends TestCase {
 		);
 		$this->assertSame(
 			expected: [],
-			actual: $preset->project(note: ['preset' => ['bad field' => 'x']], one: ['action' => 'createRequest']),
+			actual: $preset->project(note: ['action' => 'createRequest', 'preset' => ['bad field' => 'x']]),
 		);
 	}//end testIllFormedFieldsAreLeftOut()
 

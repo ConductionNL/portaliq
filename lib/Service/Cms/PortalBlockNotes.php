@@ -134,8 +134,7 @@ class PortalBlockNotes {
 			$this->placing(note: $note),
 			$figures->filling(note: $note),
 			array_filter(['widget' => $widget]),
-			$figures->counting(note: $note),
-			(new BlockNotePreset())->project(note: $note, one: $one)
+			$figures->counting(note: $note)
 		);
 
 		$translations = $this->translations(translations: ($note['translations'] ?? null));
@@ -191,9 +190,10 @@ class PortalBlockNotes {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
 	private function placing(array $note): array {
-		$chip = (new BlockNoteChip())->project(note: $note);
+		$chip   = (new BlockNoteChip())->project(note: $note);
+		$preset = (new BlockNotePreset())->project(note: $note);
 
-		return $this->kind(note: $note) + $this->look(note: $note) + $this->icon(note: $note) + $this->position(note: $note) + $chip;
+		return $this->kind(note: $note) + $this->look(note: $note) + $this->icon(note: $note) + $this->position(note: $note) + $chip + $preset;
 	}//end placing()
 
 	/**
