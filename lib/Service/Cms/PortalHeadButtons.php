@@ -101,7 +101,7 @@ class PortalHeadButtons {
 	 *
 	 * @return array<string, string>|null `['action' => name]`, `['route' => path]`, `['hostField' => field]` or null.
 	 *
-	 * @spec openspec/changes/page-head-route-button/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
 	 */
 	private function headTarget(array $one): ?array {
 		$action = $this->trimmed(value: ($one['action'] ?? null));
@@ -181,7 +181,7 @@ class PortalHeadButtons {
 	 *
 	 * @return string The route, or empty.
 	 *
-	 * @spec openspec/changes/page-head-route-button/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
 	 */
 	private function headRoute(mixed $route): string {
 		$route = $this->trimmed(value: $route);

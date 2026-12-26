@@ -886,7 +886,7 @@ export default {
 		 *
 		 * @param {{action: string, route?: string}} button The head button.
 		 * @return {void}
-		 * @spec openspec/changes/page-head-route-button/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
 		 */
 		/**
 		 * A tab's real address, so it opens in a new tab as well.
