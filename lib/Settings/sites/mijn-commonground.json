@@ -1000,6 +1000,30 @@
 				"eyebrow": "Overzicht",
 				"eyebrows": {
 					"en": "Overview"
+				},
+				"headingState": {
+					"source": {
+						"app": "stackiq",
+						"collection": "clientEnvironmentAvailability",
+						"field": "uptimePercent",
+						"aggregate": "mean"
+					},
+					"when": [
+						{
+							"from": 99.5,
+							"state": "alles werkt",
+							"states": {
+								"en": "everything works"
+							}
+						},
+						{
+							"below": 99.5,
+							"state": "er is een storing",
+							"states": {
+								"en": "there is an outage"
+							}
+						}
+					]
 				}
 			},
 			{
@@ -2206,9 +2230,34 @@
 				}
 			}
 		],
-		"greetingLine": "DAWO van {organisationName}",
+		"greetingComma": false,
+		"greetingLine": "DAWO van {organisationName} · {host} · pakket {package} · laatste controle {lastCheck} uur",
 		"greetingLines": {
-			"en": "DAWO of {organisationName}"
+			"en": "DAWO of {organisationName} · {host} · {package} package · last check {lastCheck}"
+		},
+		"greetingLineFacts": {
+			"host": {
+				"source": {
+					"app": "stackiq",
+					"collection": "clientEnvironments"
+				},
+				"field": "host"
+			},
+			"package": {
+				"source": {
+					"app": "stackiq",
+					"collection": "clientEnvironments"
+				},
+				"field": "packageName"
+			},
+			"lastCheck": {
+				"source": {
+					"app": "stackiq",
+					"collection": "clientEnvironmentChecks"
+				},
+				"field": "checkedAt",
+				"format": "time"
+			}
 		},
 		"greetingActions": [
 			{
