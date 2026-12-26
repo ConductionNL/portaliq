@@ -1555,7 +1555,7 @@ export function tabCounts(tabs, rows) {
  * @param {Array<{sentence?: string, count: number}>} counted The tabs with their counts (tabCounts).
  * @param {{clear?: object|null, field?: string, rows?: Array<object>}} [closing] The tabs' `clear`, their field and the rows they count.
  * @return {string} The line.
- * @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
  */
 export function tabsLine(counted, closing = {}) {
 	const tabs = Array.isArray(counted) ? counted : []
