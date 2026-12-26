@@ -285,3 +285,27 @@ test('the portal api reads and chooses organisations, an unreadable list draws n
 		globalThis.fetch = realFetch
 	}
 })
+
+// Board conduction/PtHomePhone: on a phone the menu is an icon on the logo row, beside the languages and the bell.
+test('compactMenu only holds as true, and mijn-conduction asks for it', () => {
+	assert.equal(headerToolsOf({ compactMenu: true }, {}).compactMenu, true)
+	assert.equal(headerToolsOf({ compactMenu: 'yes' }, {}).compactMenu, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true }, {}).compactMenu, undefined)
+	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
+	assert.equal(headerToolsOf(conduction.headerTools, {}).compactMenu, true)
+	assert.equal(headerToolsOf(commonground.headerTools, {}).compactMenu, undefined)
+})
+
+test('with compactMenu the phone header puts an icon-only menu button on the logo row', () => {
+	const header = read('src/site/components/BrandHeader.vue')
+	assert.equal((header.match(/:compactMenu="headerTools\.compactMenu === true"/g) || []).length, 2)
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	assert.match(tools, /:class="\{ 'pq-header-tools--compact-menu': compactMenu \}"/)
+	assert.match(tools, /<span class="pq-header-tools__menu-label">\{\{ menuLabel \}\}<\/span>/)
+	const css = read('css/site-theme.css')
+	const phone = css.slice(css.indexOf('THE COMPACT PHONE MENU'))
+	assert.ok(phone.length > 0 && css.indexOf('THE COMPACT PHONE MENU') > 0)
+	assert.match(phone, /'logo account menu'/)
+	assert.match(phone, /\.pq-header-tools--compact-menu\s+\.pq-header-tools__menu-label \{[\s\S]*?clip-path: inset\(50%\)/)
+})

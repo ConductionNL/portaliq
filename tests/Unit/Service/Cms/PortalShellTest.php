@@ -413,6 +413,25 @@ class PortalShellTest extends TestCase {
 	}//end testTheOrganisationSwitchHoldsOnlyWithTheAccountMenu()
 
 	/**
+	 * The phone's menu as an icon on the logo row reaches the site only as true, with or without the
+	 * account menu (board conduction/PtHomePhone).
+	 *
+	 * @return void
+	 */
+	public function testTheCompactMenuHoldsOnlyAsTrue(): void {
+		$shell = new PortalShell();
+
+		$tools = $shell->project(portal: ['headerTools' => ['compactMenu' => true]])['headerTools'];
+		$this->assertTrue(condition: $tools['compactMenu']);
+
+		$notTrue = $shell->project(portal: ['headerTools' => ['compactMenu' => 'yes']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'compactMenu', array: $notTrue);
+
+		$unset = $shell->project(portal: ['headerTools' => ['accountMenu' => true]])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'compactMenu', array: $unset);
+	}//end testTheCompactMenuHoldsOnlyAsTrue()
+
+	/**
 	 * The page heads keep trimmed eyebrows and ledes per page key, and their translations.
 	 *
 	 * @return void

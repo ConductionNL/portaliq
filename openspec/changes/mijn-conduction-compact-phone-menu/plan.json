@@ -1,0 +1,15 @@
+{
+  "change": "mijn-conduction-compact-phone-menu",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5223,
+  "feature_branch": "feature/5223/mijn-conduction-compact-phone-menu",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1. headerTools.compactMenu in the portal schema, PortalShell and headerToolsOf, passed only as true.", "status": "done"},
+    {"id": 2, "title": "2. HeaderTools draws the menu as an icon on the logo row on a phone when the flag is on.", "status": "done"},
+    {"id": 3, "title": "3. mijn-conduction asks for it.", "status": "done"},
+    {"id": 4, "title": "4. Compare the signed-in render at 390 px with board PtHomePhone.", "status": "pending"}
+  ]
+}

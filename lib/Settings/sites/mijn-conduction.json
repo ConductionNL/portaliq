@@ -242,6 +242,7 @@
 		},
 		"headerTools": {
 			"accountMenu": true,
+			"compactMenu": true,
 			"accountEntryFirst": true,
 			"languageMenu": true,
 			"organisationSwitch": true,
