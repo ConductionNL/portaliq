@@ -1432,6 +1432,7 @@ export default {
 		 *
 		 * @param {object|null} opened The message the route opens.
 		 * @return {void}
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
 		 */
 		opened(opened) {
 			// One task at a time: opening a message closes a new message.
