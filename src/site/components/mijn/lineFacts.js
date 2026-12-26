@@ -92,7 +92,10 @@ export function lineFactValues(facts, context) {
 			? rows.find((one) => valueIn(one, fact.field) !== '')
 			: null
 		out[name] = row
-			? formatted(valueIn(row, fact.field), fact.format, context)
+			? formatted(valueIn(row, fact.field), {
+					...context,
+					format: fact.format,
+				})
 			: ''
 	}
 	return out
@@ -120,12 +123,11 @@ function valueIn(row, field) {
  * Dutch), anything else as it is.
  *
  * @param {string} value The value.
- * @param {string} format The fact's format.
- * @param {{locale?: string, timeZone?: string}} context The page language and the time zone.
+ * @param {{format: string, locale?: string, timeZone?: string}} context The fact's format, the page language and the time zone.
  * @return {string} The text, '' for a time that is no date.
  */
-function formatted(value, format, context) {
-	return format === 'time' ? timeOf(value, context) : value
+function formatted(value, context) {
+	return context.format === 'time' ? timeOf(value, context) : value
 }
 
 /**

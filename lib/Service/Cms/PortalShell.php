@@ -141,11 +141,9 @@ class PortalShell {
 			// (board rijkshuisstijl/PtOverview: 'Laatst ingelogd op ...', 'Welkom, mevrouw Van Dam').
 			'greetingSalutation' => (($portal['greetingSalutation'] ?? false) === true),
 			'greetingDateLine' => self::greetingDateLine(portal: $portal),
-			// The line's values in bold and the organisation button under it
-			// (greeting-intro-and-organisation-chooser, board kvk/PtHome).
-			'greetingLineStrong' => $this->placeholderNames(names: ($portal['greetingLineStrong'] ?? null)),
-			// The line's facts from the client's rows (greeting-line-row-facts, board commonground/PtStart).
-			'greetingLineFacts' => (new PortalGreetingLineFacts())->project(facts: ($portal['greetingLineFacts'] ?? null)),
+			// The line's values in bold (greeting-intro-and-organisation-chooser, board kvk/PtHome)
+			// and its facts from the client's rows (greeting-line-row-facts, board commonground/PtStart).
+			...$this->greetingLineParts(portal: $portal),
 			'greetingOrganisation' => $overview['greetingOrganisation'],
 			// The counted sentence after that line, counted by the site over the overview's cases.
 			'greetingCounts' => $overview['greetingCounts'],
@@ -454,6 +452,23 @@ class PortalShell {
 	public function publicRegions(array $portal): array|stdClass {
 		return $this->regions->forJson(regions: $this->regions(portal: $portal));
 	}//end publicRegions()
+
+	/**
+	 * The parts of the greeting line beyond its words: the placeholders set
+	 * in bold and the facts read from the client's rows.
+	 *
+	 * @param array<string, mixed> $portal The portal.
+	 *
+	 * @return array{greetingLineStrong: array<int, string>, greetingLineFacts: array<string, array<string, mixed>>}
+	 *
+	 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+	 */
+	private function greetingLineParts(array $portal): array {
+		return [
+			'greetingLineStrong' => $this->placeholderNames(names: ($portal['greetingLineStrong'] ?? null)),
+			'greetingLineFacts'  => (new PortalGreetingLineFacts())->project(facts: ($portal['greetingLineFacts'] ?? null)),
+		];
+	}//end greetingLineParts()
 
 	/**
 	 * The placeholder names a portal sets in bold in the greeting line: names

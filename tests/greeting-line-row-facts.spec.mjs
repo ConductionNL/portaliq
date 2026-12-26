@@ -100,7 +100,7 @@ test('a time is said in the page language', () => {
 
 test('mijn-commonground declares the line of board commonground/PtStart', async () => {
 	const { readFile } = await import('node:fs/promises')
-	const { greetingLineFor } =
+	const { greetingLineKeeping } =
 		await import('../src/site/components/mijn/greeting.js')
 	const site = JSON.parse(
 		await readFile(
@@ -111,11 +111,10 @@ test('mijn-commonground declares the line of board commonground/PtStart', async 
 	const portal = site.portal ?? site
 	const facts = lineFactsIn(portal.greetingLineFacts)
 	assert.deepEqual(Object.keys(facts), ['host', 'package', 'lastCheck'])
-	const line = greetingLineFor(
-		portal.greetingLine,
-		{ organisationName: 'Gemeente Noorderwaard' },
-		Object.keys(facts),
-	)
+	const line = greetingLineKeeping(portal.greetingLine, {
+		session: { organisationName: 'Gemeente Noorderwaard' },
+		rowFacts: Object.keys(facts),
+	})
 	const values = lineFactValues(facts, {
 		rowsBySource: {
 			'stackiq:clientEnvironments': [

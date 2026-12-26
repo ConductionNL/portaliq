@@ -1398,7 +1398,7 @@ import {
 import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
 import {
 	greetingCountsFor,
-	greetingLineFor,
+	greetingLineKeeping,
 	greetingOrganisationFor,
 	portalTextIn,
 } from '../../components/mijn/greeting.js'
@@ -1752,14 +1752,16 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
 		 */
 		greetingLine() {
-			return greetingLineFor(
+			return greetingLineKeeping(
 				portalTextIn(
 					this.portal?.greetingLine,
 					this.portal?.greetingLines,
 					this.lang,
 				),
-				this.session,
-				Object.keys(this.portal?.greetingLineFacts || {}),
+				{
+					session: this.session,
+					rowFacts: Object.keys(this.portal?.greetingLineFacts || {}),
+				},
 			)
 		},
 
