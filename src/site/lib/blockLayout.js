@@ -1001,7 +1001,7 @@ const OWN_COLUMN_RENDERS = new Set([
  * @param {unknown} raw The block's `columns`.
  * @param {string} [locale] The page language.
  * @return {Array<string|object>} The columns.
- * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
  */
 export function blockColumnsIn(raw, locale = '') {
 	if (!Array.isArray(raw)) {
@@ -1556,7 +1556,7 @@ export function tabCounts(tabs, rows) {
  * @param {Array<{sentence?: string, count: number}>} counted The tabs with their counts (tabCounts).
  * @param {{clear?: object|null, field?: string, rows?: Array<object>}} [closing] The tabs' `clear`, their field and the rows they count.
  * @return {string} The line.
- * @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
  */
 export function tabsLine(counted, closing = {}) {
 	const tabs = Array.isArray(counted) ? counted : []

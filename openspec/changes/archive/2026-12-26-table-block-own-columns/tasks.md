@@ -5,4 +5,4 @@
 - [x] 1.3 `PortalBlockLayoutColumns` keeps `columns`; register schema documents the object form.
 - [x] 1.4 mijn-commonground: salesInvoices columns Factuur, Periode, Omschrijving, Bedrag (zonder btw), Status; foot over netAmount.
 - [x] 1.5 node spec tests/table-own-columns.spec.mjs (check:table-own-columns) and PortalBlockLayoutColumnsTest.
-- [ ] 2.1 Render check on the conduction demo (mijn-commonground invoices page, signed in, with invoices).
+- [x] 2.1 Render check on the conduction demo (mijn-commonground invoices page, signed in, with invoices).
