@@ -11,6 +11,7 @@
 // @spec openspec/changes/environment-handover-list/specs/client-environment-status/spec.md#requirement-the-access-details-card-lists-the-open-handovers
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
 	handoverLines,
@@ -86,4 +87,25 @@ test('without handovers there is no count and no line', () => {
 
 test('the limit caps the lines', () => {
 	assert.equal(handoverLines(openHandovers(ROWS), 1, tr, day).length, 1)
+})
+
+test('mijn-conduction draws the card heading in the list, so the count sits beside it', () => {
+	const notes = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	).portal.blockNotes
+	const card = notes.find((note) =>
+		[note.widget]
+			.flat()
+			.some((widget) => widget?.widgetKey === 'nlOwnHandovers'),
+	)
+	const [list] = [card.widget].flat()
+	assert.equal(card.title, undefined)
+	assert.equal(card.translations.en.title, undefined)
+	assert.equal(list.props.label, 'Access details')
+	assert.equal(list.props.headingLevel, 3)
+	assert.equal(list.props.collection, 'credentialHandovers')
+	assert.equal(card.link.route, '/mijn/keepiq/credentialHandovers')
 })

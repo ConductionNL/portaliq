@@ -2425,12 +2425,13 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
-				"title": "Toegangsgegevens",
 				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
 				"widget": [
 					{
 						"widgetKey": "nlOwnHandovers",
 						"props": {
+							"label": "Access details",
+							"headingLevel": 3,
 							"app": "keepiq",
 							"collection": "credentialHandovers",
 							"limit": 3
@@ -2443,7 +2444,6 @@
 				},
 				"translations": {
 					"en": {
-						"title": "Access details",
 						"text": "You only get keys and passwords here, never by mail or chat.",
 						"label": "View your access details"
 					}
