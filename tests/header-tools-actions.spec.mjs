@@ -149,7 +149,8 @@ test('mijn-commonground moves its details from the tabs into the account menu', 
 	assert.ok(portal.residentMenu.leaveOut.includes('account'))
 	assert.ok(!portal.residentMenu.groups.some((g) => g.title === 'Je gegevens'))
 	const vue = read('src/site/components/chrome/HeaderTools.vue')
-	assert.match(vue, /v-for="item in menuItems"[\s\S]*role="menuitem"/)
+	assert.match(vue, /v-for="entry in leadingEntries"[\s\S]*role="menuitem"/)
+	assert.match(vue, /this\.menuItems\.map\(/)
 })
 
 // Board conduction/PtHeader: no language switch beside the bell; signed in,
@@ -161,10 +162,12 @@ test('languagesInMenu only holds with the account menu', () => {
 	assert.equal(headerToolsOf({ accountMenu: true }, {}).languagesInMenu, undefined)
 })
 
-test('mijn-conduction lists its languages in the account menu, mijn-commonground keeps its switch', () => {
+// Board conduction/PtChrome (portaliq#4973) moved mijn-conduction's languages
+// back into the header beside the bell, so neither site lists them in the menu.
+test('mijn-conduction and mijn-commonground keep their language switch in the header', () => {
 	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
 	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
-	assert.equal(headerToolsOf(conduction.headerTools, {}).languagesInMenu, true)
+	assert.equal(headerToolsOf(conduction.headerTools, {}).languagesInMenu, undefined)
 	assert.equal(headerToolsOf(commonground.headerTools, {}).languagesInMenu, undefined)
 })
 
@@ -187,4 +190,98 @@ test('a set may hang the menu after the logo on a wide header (board conduction/
 	)
 	const tokens = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.tokens
 	assert.equal(tokens['--nldesign-website-nav-margin-inline-end'], 'auto')
+})
+
+// Board conduction/PtChrome: the user menu reads Account, Team, Uitloggen.
+test('accountEntryFirst only holds with the account menu, and the menu draws the own area first', () => {
+	assert.equal(headerToolsOf({ accountMenu: true, accountEntryFirst: true }, {}).accountEntryFirst, true)
+	assert.equal(headerToolsOf({ accountEntryFirst: true }, {}).accountEntryFirst, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true, accountEntryFirst: 'yes' }, {}).accountEntryFirst, undefined)
+	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	assert.equal(headerToolsOf(conduction.headerTools, {}).accountEntryFirst, true)
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	assert.match(tools, /leadingEntries\(\) \{[\s\S]*?this\.accountLink && this\.accountEntryFirst[\s\S]*?return \[\.\.\.own, \.\.\.items\]/)
+	assert.match(tools, /v-if="accountLink && !accountEntryFirst"/)
+})
+
+// Board conduction/PtChrome: the language choice is one globe button beside the bell.
+test('languageMenu only holds as true, and mijn-conduction asks for it', () => {
+	assert.equal(headerToolsOf({ languageMenu: true }, {}).languageMenu, true)
+	assert.equal(headerToolsOf({ languageMenu: 'yes' }, {}).languageMenu, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true }, {}).languageMenu, undefined)
+	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
+	assert.equal(headerToolsOf(conduction.headerTools, {}).languageMenu, true)
+	assert.equal(headerToolsOf(commonground.headerTools, {}).languageMenu, undefined)
+})
+
+test('with languageMenu the header draws the globe button beside the bell and no language links', () => {
+	const header = read('src/site/components/BrandHeader.vue')
+	assert.match(header, /headerShowsLanguages\(\) \{[\s\S]*?this\.headerTools\.languageMenu !== true/)
+	assert.equal((header.match(/:languageMenu="languageMenuEntries"/g) || []).length, 2)
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	const session = tools.indexOf('class="pq-header-tools__session"')
+	const button = tools.indexOf('<LanguageMenu', session)
+	const bell = tools.indexOf('v-for="action in actions"')
+	assert.ok(session > 0 && button > session && button < bell)
+	assert.match(tools, /v-if="!session && languageMenu\.length > 1"/)
+	const menu = read('src/site/components/chrome/LanguageMenu.vue')
+	assert.match(menu, /aria-haspopup="menu"[\s\S]*:aria-expanded="String\(open\)"[\s\S]*:aria-label="buttonLabel"/)
+	assert.match(menu, /role="menuitemradio"[\s\S]*:aria-checked="String\(isCurrent\(entry\)\)"[\s\S]*:hreflang="entry\.locale"[\s\S]*:lang="entry\.locale"/)
+	assert.match(menu, /@keydown\.esc="close"/)
+})
+
+// Board conduction/PtChrome: a person at several clients switches the organisation in the account menu.
+test('organisationSwitch only holds with the account menu, and mijn-conduction asks for it', () => {
+	assert.equal(headerToolsOf({ accountMenu: true, organisationSwitch: true }, {}).organisationSwitch, true)
+	assert.equal(headerToolsOf({ organisationSwitch: true }, {}).organisationSwitch, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true, organisationSwitch: 'yes' }, {}).organisationSwitch, undefined)
+	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	assert.equal(headerToolsOf(conduction.headerTools, {}).organisationSwitch, true)
+})
+
+test('the account menu starts with the organisations as radio items, only with two or more', () => {
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	const group = tools.indexOf('v-if="organisations.length > 1"')
+	const ownArea = tools.indexOf('v-for="entry in leadingEntries"')
+	assert.ok(group > 0 && group < ownArea)
+	assert.match(tools, /role="group"\s+:aria-label="organisationLabel"/)
+	assert.match(tools, /role="menuitemradio"[\s\S]*?:aria-checked="\s*String\(organisation\.active === true\)\s*"/)
+	assert.match(tools, /<li role="separator"/)
+	assert.match(tools, /chooseOrganisation\(organisation\) \{[\s\S]*?if \(organisation\.active !== true\) \{\s*this\.\$emit\('chooseOrganisation', organisation\.clientId\)/)
+	const header = read('src/site/components/BrandHeader.vue')
+	assert.equal((header.match(/:organisations="switchOrganisations"/g) || []).length, 2)
+	assert.match(header, /switchOrganisations\(\) \{\s*return this\.headerTools\.organisationSwitch === true/)
+	const app = read('src/site/App.vue')
+	assert.match(app, /@chooseOrganisation="chooseOrganisation"/)
+	assert.match(app, /return chooseOrganisationAt\(this\.organisationApi, clientId\)/)
+	const lib = read('src/site/lib/organisationSwitch.js')
+	assert.match(lib, /if \(api && \(await api\.chooseOrganisation\(clientId\)\)\) \{\s*window\.location\.reload\(\)/)
+})
+
+test('the portal api reads and chooses organisations, an unreadable list draws nothing', async () => {
+	const { createOrganisationApi } = await import('../src/shared/portalApi.js')
+	const calls = []
+	const realFetch = globalThis.fetch
+	globalThis.fetch = async (url, init = {}) => {
+		calls.push({ url: String(url), method: init.method || 'GET', body: init.body })
+		if (String(url).endsWith('/organisations')) {
+			return new Response(JSON.stringify({ organisations: [{ clientId: 'c1', organisationName: 'Conduction', active: true }, { clientId: 'c2', organisationName: 'Noorderwaard', active: false }] }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+		}
+		return new Response('{}', { status: String(url).includes('/active') && JSON.parse(init.body).clientId === 'c2' ? 200 : 403 })
+	}
+	try {
+		const api = createOrganisationApi({ apiBase: '/portal/api' })
+		const list = await api.listOrganisations()
+		assert.equal(list.length, 2)
+		assert.equal(await api.chooseOrganisation('c2'), true)
+		assert.equal(await api.chooseOrganisation('other'), false)
+		const put = calls.find((c) => c.method === 'PUT')
+		assert.match(put.url, /\/organisations\/active$/)
+		assert.deepEqual(JSON.parse(put.body), { clientId: 'c2' })
+		globalThis.fetch = async () => new Response('', { status: 500 })
+		assert.deepEqual(await api.listOrganisations(), [])
+	} finally {
+		globalThis.fetch = realFetch
+	}
 })

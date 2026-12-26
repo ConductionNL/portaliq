@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -78,6 +78,11 @@ export const metaOf = {
 			name: 'allLabel',
 			kind: 'string',
 			label: 'Tekst van de knop die alles toont',
+		},
+		{
+			name: 'footer',
+			kind: 'json',
+			label: 'Onder de links: caption, text ({organisationName} is de organisatie) en link (label, href); captions, texts en labels per taal',
 		},
 	],
 	defaultSize: { gridWidth: 4, gridHeight: 3 },

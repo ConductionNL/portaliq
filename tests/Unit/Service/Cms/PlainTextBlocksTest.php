@@ -159,6 +159,21 @@ class PlainTextBlocksTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/changes/link-list-footer/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-a-footer-under-its-links
+	 */
+	public function testLinksBlockListsTheFooterLinkLast(): void {
+		$address = new PlainAddress('/site', '');
+		$result = $this->blocks->linksBlock([
+			'display' => 'side',
+			'links' => [['href' => '/documenten', 'label' => 'Documenten']],
+			'footer' => ['caption' => 'Je organisatie', 'text' => '{organisationName}', 'link' => ['label' => 'Naar Team', 'href' => '/team']],
+		], $address);
+
+		$this->assertSame(['Documenten', 'Naar Team'], array_column($result['links'], 'label'));
+		$this->assertNull($this->blocks->linksBlock(['footer' => ['caption' => 'Je organisatie']], $address));
+	}
+
 	public function testLinksBlockNullWithoutLinks(): void {
 		$address = new PlainAddress('/site', '');
 		$this->assertNull($this->blocks->linksBlock(['links' => null], $address));

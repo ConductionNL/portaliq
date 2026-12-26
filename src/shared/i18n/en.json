@@ -631,6 +631,7 @@
 	"Approved at": "Approved at",
 	"Unlisted": "Unlisted",
 	"Language": "Language",
+	"Organisation": "Organisation",
 	"Legal links": "Legal links",
 	"Plain summary level": "Plain summary level",
 	"Public URL": "Public URL",
@@ -692,5 +693,7 @@
 	"Notifications": "Notifications",
 	"Notifications, {count} new": "Notifications, {count} new",
 	"Help": "Help",
-	"Menu of {name}": "Menu of {name}"
+	"Menu of {name}": "Menu of {name}",
+	"Support hours": "Support hours",
+	"Support": "Support"
 }

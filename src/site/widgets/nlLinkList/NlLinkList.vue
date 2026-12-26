@@ -178,6 +178,27 @@
 					</ul>
 				</li>
 			</ul>
+			<!-- Under the links: a caption, a line that may name the signed-in
+			     organisation and one link (board conduction/PtAccount: "Je
+			     organisatie", the name, "Naar Team"). -->
+			<div
+				v-if="footerShown"
+				class="nl-link-list__footer"
+				data-testid="nl-link-list-footer">
+				<span v-if="footerShown.caption" class="nl-link-list__footer-caption">{{
+					footerShown.caption
+				}}</span>
+				<strong v-if="footerShown.text" class="nl-link-list__footer-text">{{
+					footerShown.text
+				}}</strong>
+				<a
+					v-if="footerShown.link"
+					class="utrecht-link nl-link-list__footer-link"
+					:href="footerShown.link.href"
+					@click="open($event, footerShown.link)"
+					>{{ footerShown.link.label }}</a
+				>
+			</div>
 		</template>
 	</component>
 </template>
@@ -188,6 +209,7 @@ import { pageLocale } from '../../pages/inbox/translate.js'
 import { listLines } from '../nlList/lines.js'
 import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import { linkFacts } from './facts.js'
+import { listFooter } from './footer.js'
 import { gridColumns, groupsInView, linkTopics, topicList } from './linkIndex.js'
 import {
 	currentLinkIndex,
@@ -208,6 +230,10 @@ let instances = 0
 
 export default {
 	name: 'NlLinkList',
+
+	inject: {
+		siteOrganisationName: { default: () => () => '' },
+	},
 
 	props: {
 		/** The heading above the list. */
@@ -260,6 +286,13 @@ export default {
 		 * names a `count`; never authored. Signed out no link shows a number.
 		 */
 		mijn: { type: Object, default: null },
+		/**
+		 * A part under the links: `{caption, text, link}`, with the words per
+		 * page language in `captions`, `texts` and the link's `labels`. The
+		 * text may name the signed-in organisation with `{organisationName}`
+		 * (board conduction/PtAccount: "Je organisatie", the name, "Naar Team").
+		 */
+		footer: { type: Object, default: null },
 	},
 
 	emits: ['navigate'],
@@ -286,6 +319,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {object|null} The footer with its words in the page language, or null.
+		 * @spec openspec/changes/link-list-footer/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-a-footer-under-its-links
+		 */
+		footerShown() {
+			return listFooter(this.footer, {
+				language: pageLocale(),
+				organisation: this.siteOrganisationName(),
+			})
+		},
+
 		/**
 		 * @return {Array<{title: string, text: string}>} The lines with text.
 		 * @spec openspec/specs/site-look/spec.md#requirement-a-link-list-may-hold-lines-that-are-no-links
@@ -719,6 +763,73 @@ export default {
 	background: var(--nldesign-color-primary-light, transparent);
 	box-shadow: inset 3px 0 0 var(--nldesign-color-primary, currentcolor);
 	font-weight: 700;
+}
+
+/* The part under the links (board conduction/PtAccount: "Je organisatie",
+   the name, "Naar Team"), set off by a rule. */
+.nl-link-list__footer {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+	margin-block-start: 0.625rem;
+	padding: 0.75rem 0.75rem 0.25rem;
+	border-block-start: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(
+				--nldesign-color-border-dark,
+				var(--utrecht-color-grey-80, currentcolor)
+			)
+		);
+}
+
+.nl-link-list__footer-caption {
+	font-size: 0.6875rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.nl-link-list__footer-text {
+	font-size: 0.875rem;
+	color: var(--nldesign-color-text, inherit);
+}
+
+.nl-link-list__footer-link {
+	font-size: 0.875rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+/* On a phone the side menu is a row of tabs that scrolls sideways (boards
+   conduction/PtTeamPhone, PtDocumentsPhone and PtAccountPhone): one line,
+   no wrapping, and the bar of the current page moves under it. 48rem is
+   where the widget grid puts the menu above the content. */
+@media (max-width: 48rem) {
+	.nl-link-list--side {
+		padding: 0.375rem;
+	}
+
+	.nl-link-list--side .utrecht-link-list {
+		display: flex;
+		gap: 0.25rem;
+		overflow-x: auto;
+		white-space: nowrap;
+	}
+
+	.nl-link-list--side .utrecht-link-list__item {
+		flex: none;
+	}
+
+	.nl-link-list--side .utrecht-link-list__link {
+		min-block-size: 2.25rem;
+		font-size: 0.875rem;
+		white-space: nowrap;
+	}
+
+	.nl-link-list--side .utrecht-link-list__link[aria-current='page'] {
+		border-radius: 0.375rem;
+		box-shadow: inset 0 -3px 0 var(--nldesign-color-primary, currentcolor);
+	}
 }
 
 .nl-link-list--inverse .utrecht-link-list__description {

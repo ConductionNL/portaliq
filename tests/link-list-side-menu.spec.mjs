@@ -86,6 +86,30 @@ test('the side menu draws as the board does: card, full-width rows, bar on the c
 	)
 })
 
+test('on a phone the side menu is one scrolling row of tabs, the bar under the current page', () => {
+	const phone = SFC.match(
+		/@media \(max-width: 48rem\) \{\s*\.nl-link-list--side \{[\s\S]*?\n\}\n/,
+	)
+	assert.ok(phone, 'a 48rem rule for the side menu')
+	const rule = phone[0]
+	assert.match(
+		rule,
+		/\.nl-link-list--side \.utrecht-link-list \{[^}]*display: flex;[^}]*overflow-x: auto;/s,
+	)
+	assert.match(
+		rule,
+		/\.nl-link-list--side \.utrecht-link-list__item \{[^}]*flex: none;/s,
+	)
+	assert.match(
+		rule,
+		/\.nl-link-list--side \.utrecht-link-list__link \{[^}]*white-space: nowrap;/s,
+	)
+	assert.match(
+		rule,
+		/\[aria-current='page'\] \{[^}]*box-shadow: inset 0 -3px 0 var\(--nldesign-color-primary/s,
+	)
+})
+
 test('the editor offers side and the current marker', () => {
 	const display = metaOf.fields.find((field) => field.name === 'display')
 	const links = metaOf.fields.find((field) => field.name === 'links')

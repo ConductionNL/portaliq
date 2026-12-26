@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  * token was read nowhere; the surfaces that sat transparent on a white page
  * each take a token, unset keeps them as they were.
  */
+
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
@@ -82,6 +83,11 @@ test('overview blocks in the two columns may be cards, by tokens only', () => {
 	}
 	// The block is the surface: a table inside draws no card of its own.
 	assert.match(rule, /--nldesign-website-collection-table-border-width: 0px;/)
+	// Nor the card round the tickets page's filters and table (PtHome 'Open
+	// tickets' drew it as a second frame inside the overview card).
+	assert.match(rule, /--nldesign-website-collection-card-border-width: 0px;/)
+	assert.match(rule, /--nldesign-website-collection-card-padding: 0px;/)
+	assert.match(rule, /--nldesign-website-collection-card-background: transparent;/)
 	assert.doesNotMatch(rule, /#[0-9a-f]{3,8}\b|rgb\(/i)
 	for (const site of ['mijn-conduction', 'mijn-commonground']) {
 		const tokens = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal

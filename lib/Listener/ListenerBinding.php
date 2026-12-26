@@ -39,6 +39,13 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 final class ListenerBinding {
 
 	/**
+	 * The register every portaliq schema lives in.
+	 *
+	 * @var array<int,string>
+	 */
+	public const OWN_REGISTER = ['portaliq'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRegistrationContext $context The registration context.
@@ -63,4 +70,32 @@ final class ListenerBinding {
 			$this->context->registerEventListener($event, $listener);
 		}
 	}//end listen()
+
+	/**
+	 * Register the listener on each event for writes in portaliq's own register only.
+	 *
+	 * Each registration goes through OpenRegister's filtered subscription, so a
+	 * write in another register never constructs the listener. Portaliq sorts
+	 * after openregister, so OpenRegister's autoloader is on during this
+	 * register() phase. Without that class the listener falls back to a plain
+	 * registration: correct, but unfiltered.
+	 *
+	 * @param array<int,string> $events   The event classes.
+	 * @param string            $listener The listener class.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Structural composition root, no functional requirement.
+	 */
+	public function listenInOwnRegister(array $events, string $listener): void {
+		$subscriber = '\\OCA\\OpenRegister\\Event\\ObjectEventSubscription';
+		if (class_exists($subscriber) === false || is_callable([$subscriber, 'register']) === false) {
+			$this->listen(events: $events, listener: $listener);
+			return;
+		}
+
+		foreach ($events as $event) {
+			$subscriber::register(context: $this->context, event: $event, listener: $listener, registers: self::OWN_REGISTER);
+		}
+	}//end listenInOwnRegister()
 }//end class
