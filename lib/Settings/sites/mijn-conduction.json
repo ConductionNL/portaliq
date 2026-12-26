@@ -3024,7 +3024,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Nieuw ticket",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Nieuw ticket · {organisationName}"
 						}
 					},
 					{
@@ -3165,7 +3166,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "New ticket",
-							"level": 1
+							"level": 1,
+							"eyebrow": "New ticket · {organisationName}"
 						}
 					},
 					{
@@ -4599,12 +4601,25 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Facturen",
 							"level": 1,
 							"eyebrow": "Documenten · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-facturen-change",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Factuurgegevens wijzigen",
+							"href": "/tickets/nieuw",
+							"kind": "primary"
 						}
 					},
 					{
@@ -4976,12 +4991,25 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Invoices",
 							"level": 1,
 							"eyebrow": "Documents · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-change",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Change invoice details",
+							"href": "/tickets/nieuw",
+							"kind": "primary"
 						}
 					},
 					{

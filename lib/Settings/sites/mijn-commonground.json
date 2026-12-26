@@ -1198,6 +1198,19 @@
 						"notes": {
 							"en": "open tickets"
 						},
+						"noteCounted": "open tickets, {waitingCount} wacht op jou",
+						"noteCounteds": {
+							"en": "open tickets, {waitingCount} waiting on you"
+						},
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"awaiting_customer"
+								],
+								"as": "waitingCount"
+							}
+						],
 						"source": {
 							"app": "pipelinq",
 							"collection": "clientRequests",
