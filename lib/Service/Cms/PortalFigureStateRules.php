@@ -124,7 +124,7 @@ class PortalFigureStateRules {
 	 *
 	 * @return array<string, mixed> The marks.
 	 *
-	 * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
 	 */
 	private function marks(array $rule): array {
 		$out  = [];

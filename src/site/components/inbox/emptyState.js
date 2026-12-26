@@ -15,7 +15,7 @@ import { greetingActionsFor, portalTextIn } from '../mijn/greeting.js'
  * @param {object|null} empty The portal's `inboxSplit.empty`, as the shell projects it.
  * @param {string} locale The page language.
  * @return {{title: string, lede: string, iconPath: string, actions: Array<{label: string, route: string, primary: boolean}>, aside: {id: string, widgetKey: string, props: object}|null}|null} The empty state.
- * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
  */
 export function inboxEmptyStateFor(empty, locale) {
 	if (!empty || typeof empty !== 'object') {
