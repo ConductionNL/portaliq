@@ -99,7 +99,7 @@ test('mijn-commonground puts its three ticket notes in the row, in the board ord
 		.map((note) => note.title)
 	assert.deepEqual(titles, [
 		'Storingen en onderhoud',
-		'Reactietijden',
+		'Reactietijden deze maand',
 		'Zelf oplossen',
 	])
 })

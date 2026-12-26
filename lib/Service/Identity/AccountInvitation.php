@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\IUser;
 /**
  * Mails a user the set-password link for a portal.
  *
- * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
  */
 class AccountInvitation {
 	/**
@@ -56,7 +56,7 @@ class AccountInvitation {
 	 * @return bool True when the mail left; false when the user has no
 	 *              address or the mail did not leave.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
 	 */
 	public function send(IUser $user, array $portal): bool {
 		$link = $this->links->linkFor(user: $user);
@@ -80,7 +80,7 @@ class AccountInvitation {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
 	 */
 	public function isPending(IUser $user): bool {
 		return $user->getLastLogin() === 0;

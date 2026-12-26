@@ -449,3 +449,45 @@ muted line. Board conduction/PtHome "Je team bij Conduction" sets them.
 - **WHEN** a visitor opens its people block
 - **THEN** the heading, the marks and the line look as before
 - @e2e exclude covered by tests/own-people.spec.mjs 'without the portal tokens the people block keeps its plain look' (node)
+
+### Requirement: The people block may draw its first person as one line
+
+The `nlOwnPeople` widget MAY take `display: "line"`. It SHALL then draw only
+the first person the list field names, as the sentence `sentence` with `{name}`
+and `{role}` filled from that person, beside the person's initials, with the
+`note` under it. The sentence SHALL go through the page translator, so the
+portal's own words give it another language; without a sentence the line SHALL
+be the name alone. The heading SHALL stay in the page for screen readers only.
+The initials mark SHALL take its shape, size and colours from the portal's
+`--nldesign-website-own-people-initials-*` tokens and stay round without them.
+Board commonground/PtStart "Je aanspreekpunt" places it in the overview aside.
+
+#### Scenario: the municipality reads its contact in one line
+
+- **GIVEN** a contact of Gemeente Noorderwaard whose client record names Joris Bakker in `portalTeam`
+- **WHEN** they open `/mijn` on mijn-commonground
+- **THEN** the aside shows JB in a diamond and "Joris Bakker is je aanspreekpunt" with the service hours under it
+- @e2e exclude covered by tests/own-people.spec.mjs 'the line display draws the first person in the authored sentence' (node)
+
+#### Scenario: the line reads in English
+
+- **GIVEN** the portal's words (`texts.en`) give "{name} is je aanspreekpunt" as "{name} is your contact"
+- **WHEN** the page is in English
+- **THEN** the line reads "Joris Bakker is your contact"
+- @e2e exclude covered by tests/own-people.spec.mjs 'the line display draws the first person in the authored sentence' (node)
+
+### Requirement: A greeting says a status line from the client's rows
+
+A greeting block MAY declare `statusLine`: at most three sentences, each a list of at most four clauses. A clause names a `source` as a key figure does (with `where`), MAY name `inMonth`, a date field that keeps only the rows whose date falls in the current month, and lists `when` rules in the shape of a figure's `stateRules` (figure-state-from-value): a `state`, per language in `states`, said while the clause's number is `from` or more and `below` the other bound; `{count}` in the state is that number. The server MUST drop a clause without a source or a rule with a state and a sentence without a clause. The site MUST read each source once, MUST say each clause as the text of its first rule that holds and MUST say nothing for a clause whose rows are unknown, could not be read or match no rule. It MUST join a sentence's clauses as a list, capitalise and close it (Dutch writes a leading "één" as "Eén"), and MUST show the sentences after the portal's own line under the greeting.
+
+#### Scenario: Fatima's environment runs and two things wait on her
+- GIVEN mijn-conduction's greeting declares the environment, tickets and invoices clauses
+- WHEN the mean uptime is 99,96%, one open ticket waits on the client and one issued invoice falls due this month
+- THEN the line under the greeting reads "Je omgeving draait. Eén ticket wacht op je antwoord en één factuur vervalt deze maand."
+- @e2e exclude covered by `node --test tests/mijn-figure-states.spec.mjs`
+
+#### Scenario: A source that cannot be read says nothing
+- GIVEN the availability collection cannot be read and two tickets wait on the client
+- WHEN the overview opens
+- THEN the line reads "2 tickets wachten op je antwoord."
+- @e2e exclude covered by `node --test tests/mijn-figure-states.spec.mjs`
