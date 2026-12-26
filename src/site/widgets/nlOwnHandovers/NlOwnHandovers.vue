@@ -21,6 +21,7 @@
 				<component
 					:is="`h${level}`"
 					v-if="label"
+					class="pq-handovers__title"
 					:class="`utrecht-heading-${level}`">
 					{{ tr(label) }}
 				</component>
@@ -139,6 +140,20 @@ export default {
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.75rem;
+}
+
+/* As a side card's own title, the heading takes the size the other side
+   notes' titles take (BlockNote's aside title, boards conduction/PtEnvironment
+   16/19.2), not the page heading-3 size. Unset, it reads the utrecht class. */
+.pq-handovers__title.utrecht-heading-3 {
+	font-size: var(
+		--nldesign-website-note-aside-title-font-size,
+		var(--utrecht-heading-3-font-size, revert)
+	);
+	line-height: var(
+		--nldesign-website-note-aside-title-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
 }
 
 .pq-handovers__count {
