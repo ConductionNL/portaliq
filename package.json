@@ -172,6 +172,7 @@
     "check:site-news-event": "node --test tests/site-news-event.spec.mjs",
     "check:site-public-detail": "node --test tests/site-public-detail.spec.mjs",
     "check:site-lookup-answer": "node --test tests/site-lookup-answer.spec.mjs",
+    "check:source-license-headers": "node --test tests/source-license-headers.spec.mjs",
     "check:case-actions-row-inputs": "node --test tests/case-actions-row-inputs.spec.mjs",
     "check:case-page-next-step": "node --test tests/case-page-next-step.spec.mjs",
     "check:case-page-follows-the-status": "node --test tests/case-page-follows-the-status.spec.mjs",
