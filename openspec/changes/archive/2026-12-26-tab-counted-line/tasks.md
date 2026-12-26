@@ -5,4 +5,4 @@
 - [x] 1.3 `PortalBlockLayoutTabs` keeps `sentence` / `sentences`; register schema documents them.
 - [x] 1.4 mijn-conduction: Open and Wacht op jou sentences (nl + en); tickets page head without its static lede.
 - [x] 1.5 node spec tests/tabs-counted-line.spec.mjs (check:tabs-counted-line) and PortalBlockLayoutTabsTest.
-- [ ] 2.1 Render check on the conduction demo (mijn-conduction tickets page, signed in, with tickets).
+- [x] 2.1 Render check on the conduction demo (mijn-conduction tickets page, signed in, with tickets).
