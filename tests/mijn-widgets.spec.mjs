@@ -924,6 +924,20 @@ test('the own team block lists the people with role, last activity and seats in 
 	assert.deepEqual(own.map((line) => line.self), [true, false])
 })
 
+test('the own team block counts the people per role (board conduction/PtTeam)', async () => {
+	const { roleSummary, teamLines } = await import('../src/site/widgets/nlOwnTeam/team.js')
+	const tr = (key) => key
+	const lines = teamLines({ people: [
+		{ subjectRef: 'a', name: 'A', role: 'administrator' },
+		{ subjectRef: 'b', name: 'B', role: 'member' },
+		{ subjectRef: 'c', name: 'C', role: 'member' },
+		{ subjectRef: 'd', name: 'D', role: 'unknown' },
+	] }, tr, 'en')
+	assert.deepEqual(roleSummary(lines, tr).map((r) => [r.key, r.label, r.count]), [['administrator', 'Administrator', 1], ['member', 'Member', 3]])
+	assert.equal(roleSummary(lines, tr)[0].text, 'Everything, the team too')
+	assert.deepEqual(roleSummary([], tr).map((r) => r.count), [0, 0])
+})
+
 test('the own team block marks a person with their initials (board conduction/PtTeam)', async () => {
 	const { initialsOf } = await import('../src/site/widgets/nlOwnTeam/team.js')
 	assert.equal(initialsOf('Fatima el Idrissi'), 'FI')

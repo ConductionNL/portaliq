@@ -97,6 +97,23 @@ function teamLine(person, index, tr, locale) {
 }
 
 /**
+ * The roles block of board conduction/PtTeam: one line per role the portal
+ * knows, with what the role may and how many of the people hold it.
+ *
+ * @param {Array<{roleKey: string}>} lines The team lines, from teamLines.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {Array<{key: string, label: string, text: string, count: number}>} Administrator first, then member.
+ */
+export function roleSummary(lines, tr) {
+	return Object.keys(ROLE_LABELS).map((key) => ({
+		key,
+		label: tr(ROLE_LABELS[key]),
+		text: tr(ROLE_MAY[key]),
+		count: lines.filter((line) => line.roleKey === key).length,
+	}))
+}
+
+/**
  * @param {object|null} team The reader's answer.
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @return {string} "3 of 5 seats in use", or "3 seats in use" when the limit is unknown, or ''.
