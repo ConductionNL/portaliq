@@ -18,18 +18,22 @@
 	<div class="nl-own-availability" data-testid="nl-own-availability">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else-if="figure !== null">
-			<h2
-				v-if="label"
-				:class="
-					display === 'card' ? 'utrecht-heading-3' : 'utrecht-heading-2'
-				">
+			<h2 v-if="label && display !== 'card'" class="utrecht-heading-2">
 				{{ tr(label) }}
 			</h2>
 			<AvailabilityMarks
 				:figure="percent(figure)"
 				:marks="summaryOnly ? [] : marks"
 				:incidents="summaryOnly ? [] : incidentItems"
-				:marksLabel="tr('Availability per day')" />
+				:marksLabel="tr('Availability per day')"
+				:card="display === 'card'"
+				:range="range">
+				<template #heading>
+					<h2 v-if="label" class="utrecht-heading-3">
+						{{ tr(label) }}
+					</h2>
+				</template>
+			</AvailabilityMarks>
 		</template>
 		<p
 			v-else-if="failed || rows.length > 0"
@@ -137,6 +141,25 @@ export default {
 				(day) => longDate(day, this.pageLocale),
 				this.tr,
 			)
+		},
+
+		/**
+		 * @return {{from: string, to: string, fromText: string, toText: string}|null} The period's first and last day, for the card.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-availability-over-a-period-req-ces-004
+		 */
+		range() {
+			const days = this.period
+			if (days.length === 0) {
+				return null
+			}
+			const from = days[0]
+			const to = days[days.length - 1]
+			return {
+				from,
+				to,
+				fromText: longDate(from, this.pageLocale),
+				toText: longDate(to, this.pageLocale),
+			}
 		},
 
 		/**
