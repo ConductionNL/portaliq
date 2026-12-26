@@ -197,7 +197,7 @@ class ObjectAccountService {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 */
 	public function state(string $portal, string $email): string {
 		$holder = $this->holderOn(portal: $portal, email: $email);
@@ -216,7 +216,7 @@ class ObjectAccountService {
 	 *
 	 * @return string `sent`, or `unknown_account`, `already_active`, `mail_not_sent`.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 */
 	public function resend(string $portal, string $email): string {
 		$holder = $this->holderOn(portal: $portal, email: $email);
@@ -308,7 +308,7 @@ class ObjectAccountService {
 	 *
 	 * @return string The slug, or '' when it is not published.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
 	 */
 	public function availablePortal(string $slug=''): string {
 		$slug = trim($slug);
@@ -351,7 +351,7 @@ class ObjectAccountService {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 */
 	public function publishedPortal(string $slug): ?array {
 		foreach ($this->portals->allPublishedPortals() as $portal) {

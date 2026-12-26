@@ -5,4 +5,4 @@
 - [x] 1.3 Register schema: `blockLayout[].fieldWords`.
 - [x] 1.4 mijn-conduction ticket details: `occurredAt` reads "Gemeld 9 december, 11:20".
 - [x] 2.1 Render the ticket page signed in at 1440 and 390 next to board conduction/PtTicket (Details: Gemeld 21 december, 07:55).
-- [ ] 3.1 Archive this change.
+- [x] 3.1 Archive this change.
