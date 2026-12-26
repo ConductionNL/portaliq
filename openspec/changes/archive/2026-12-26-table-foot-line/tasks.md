@@ -6,4 +6,4 @@
 - [x] 1.4 `PortalBlockLayoutFoot` keeps `foot`; register schema documents it.
 - [x] 1.5 mijn-commonground: salesInvoices table with a foot over grossAmount (nl + en), columns as the board (no due date).
 - [x] 1.6 node spec tests/table-foot-line.spec.mjs (check:table-foot-line) and PortalBlockLayoutFootTest.
-- [ ] 2.1 Render check on the conduction demo (mijn-commonground invoices page, signed in, with invoices).
+- [x] 2.1 Render check on the conduction demo (mijn-commonground invoices page, signed in, with invoices). Moved to ConductionNL/portaliq#5303 (26 Dec 2026): it needs a signed-in session on the demo.

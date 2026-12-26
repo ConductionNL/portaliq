@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/staff-only-app-menu-entry/specs/admin-ui/spec.md#requirement-the-app-menu-must-offer-portaliq-only-to-users-who-may-open-it
+ * @spec openspec/specs/admin-ui/spec.md#requirement-the-app-menu-must-offer-portaliq-only-to-users-who-may-open-it
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ class StaffNavigation {
 	 *
 	 * @return bool Whether the entry was added.
 	 *
-	 * @spec openspec/changes/staff-only-app-menu-entry/specs/admin-ui/spec.md#requirement-the-app-menu-must-offer-portaliq-only-to-users-who-may-open-it
+	 * @spec openspec/specs/admin-ui/spec.md#requirement-the-app-menu-must-offer-portaliq-only-to-users-who-may-open-it
 	 */
 	public function register(INavigationManager $navigation): bool {
 		if ($this->userSession->getUser() === null || $this->access->isStaff() === false) {
