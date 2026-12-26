@@ -5,6 +5,6 @@
 - [x] 3. Account state per address (`none`, `invited`, `active`) on the availability answer (`?email=`), and `POST /api/accounts/for-object/resend` behind `portal.provision`, ten an hour per clerk (`#[UserRateLimit]`), refusals `unknown_account` 404, `already_active` 400, `mail_not_sent` 503 (`ObjectAccountService::state` / `resend`). Verify: PHPUnit `ObjectAccountServiceTest`, `ObjectAccountControllerTest`.
 - [x] 4. Refusal sentences in en and nl in `l10n/source`; `npm run l10n:build`. Verify: `npm run check:l10n-js`.
 - [x] 5. The session route sends a browser without a portal account to the portal's page with `#signin=no-access`; the site's sign-in header shows the no-access sentence naming the portal (en, nl, de, fr); a caller that asks for JSON keeps `no_portal_account`. Verify: PHPUnit `SessionControllerTest`, node spec `tests/no-portal-access.spec.mjs`; a screenshot is still owed (laptop, or the next run with a stack).
-- [ ] 6. Merge order: this change first, then pipelinq `client-portal-account`. Verify: both PR bodies say so.
+- [x] 6. Merge order: this change first, then pipelinq `client-portal-account`. Verify: both PR bodies say so.
 
 - [x] 7. `ObjectAccountService` passes `verifiedEmail` when the object holds the address (`ObjectAccountFields::holdsAddress`), so `ClientContactLink` keeps the client claims at sign-in (REQ-PIS-OBJ-008, found end to end on 18 Dec). Verify: PHPUnit `ObjectAccountServiceTest` (held and typed address).
