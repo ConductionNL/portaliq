@@ -19,6 +19,9 @@ export const HEAD_ACTION_TONES = ['primary', 'secondary', 'danger']
 /** A head button's icon: a Material Design Icons name, as a note's icon. */
 const HEAD_ACTION_ICON = /^[A-Z][A-Za-z0-9]{0,63}$/
 
+/** The name of a head-row count a tab shows beside its words. */
+const HEAD_TAB_COUNT = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
+
 /**
  * Gives the head's words its rows when a tab shows a count of them.
  *
@@ -545,9 +548,6 @@ export function headActions(actions, locale) {
 
 /** At most this many tabs under a head. */
 const HEAD_TABS_MAX = 6
-
-/** The name of a head-row count a tab shows beside its words. */
-const HEAD_TAB_COUNT = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
 
 /**
  * The head's tabs in the page language (board commonground/PtInvoices
