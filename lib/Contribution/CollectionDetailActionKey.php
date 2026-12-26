@@ -77,12 +77,19 @@ class CollectionDetailActionKey {
 			return $collection;
 		}
 
-		$card = ['action' => $action];
-		foreach (['label', 'textTemplate'] as $key) {
-			$value = $this->plainText(value: ($declared[$key] ?? ''));
-			if ($value !== null) {
-				$card[$key] = $value;
-			}
+		$card  = ['action' => $action];
+		$label = $this->plainText(value: ($declared['label'] ?? ''));
+		if ($label !== null) {
+			$card['label'] = $label;
+		}
+
+		// The line may name projected fields, as the button does ("Je tekent
+		// namens {clientName}", board conduction/PtContractSign, REQ-CSA-004).
+		$text = ($declared['textTemplate'] ?? null);
+		if (is_string($text) === true && mb_strlen($text) <= self::MAX_LABEL_LENGTH
+			&& (new CollectionDetailNotesKey())->isText(text: $text, projected: ($collection['fields'] ?? null)) === true
+		) {
+			$card['textTemplate'] = trim($text);
 		}
 
 		$card['buttonTemplate'] = trim($button);

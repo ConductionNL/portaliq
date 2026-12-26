@@ -93,6 +93,17 @@ class CollectionDetailActionKeyTest extends TestCase {
 		$this->assertSame(['action' => 'refuseContract', 'button' => 'Weiger'], $noLine['detailAction']['secondary']);
 	}//end testAMalformedSecondActionGoesAndTheCardStays()
 
+	public function testTheLineMayNameAProjectedField(): void {
+		$key = new CollectionDetailActionKey();
+
+		$card = $key->normalise(collection: ['fields' => ['grossAmount', 'clientName'], 'detailAction' => ['textTemplate' => 'Je tekent namens {clientName}.'] + self::PAY])['detailAction'];
+		$this->assertSame('Je tekent namens {clientName}.', $card['textTemplate']);
+
+		$hidden = $key->normalise(collection: ['fields' => ['grossAmount'], 'detailAction' => ['textTemplate' => 'Je tekent namens {bsn}.'] + self::PAY])['detailAction'];
+		$this->assertArrayNotHasKey('textTemplate', $hidden, 'a place naming a field the collection does not project drops the line');
+		$this->assertSame('pay', $hidden['action']);
+	}//end testTheLineMayNameAProjectedField()
+
 	public function testAMalformedCardGoes(): void {
 		$key = new CollectionDetailActionKey();
 		foreach ([

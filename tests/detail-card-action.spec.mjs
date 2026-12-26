@@ -150,3 +150,16 @@ test('the card draws the second action as a line and a quiet button (REQ-CSA-003
 	assert.match(html, /Liever niet tekenen\?/)
 	assert.match(html, />\s*Weiger met deze reden\s*</)
 })
+
+test('the card line fills the record fields it names (REQ-CSA-004)', async () => {
+	const named = { ...detailAction, textTemplate: 'Je tekent namens {invoiceNumber}.' }
+	const html = await renderSfc('src/site/components/collections/DetailCard.vue', {
+		collection: { ...collection, detailAction: named },
+		row: open,
+		cardAction: cardActionOf({ collection: { detailAction: named }, rowActions: [pay] }),
+		t: (key) => key,
+		locale: 'nl-NL',
+	})
+	assert.match(html, /Je tekent namens 2026-0944\./)
+	assert.doesNotMatch(html, /\{invoiceNumber\}/)
+})

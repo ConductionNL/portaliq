@@ -587,7 +587,12 @@ export default {
 			return {
 				action: card.action,
 				label: card.label || '',
-				text: card.text || '',
+				// The line may name the record's fields, as the button does.
+				text: filled(card.text || '', this.detailRow, {
+					locale: this.locale,
+					t: this.t,
+				}),
+
 				button,
 			}
 		},

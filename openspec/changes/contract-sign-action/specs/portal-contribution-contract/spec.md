@@ -95,3 +95,16 @@ SHALL stay.
 - **GIVEN** a `secondary` naming an action the collection does not offer, or one whose button has places
 - **WHEN** the manifest is normalised and the card drawn
 - **THEN** the card shows without the second action
+
+### Requirement: A record's action card line may name the record's fields (REQ-CSA-004)
+
+A `detailAction`'s `textTemplate` MAY name fields the collection projects, in the places a note's text
+uses. The portal SHALL fill them from the open record. A line that names a field the collection does not
+project SHALL be dropped and the card SHALL stay.
+
+#### Scenario: The organisation the customer signs for
+@e2e exclude Normaliser and render contract; pinned by CollectionDetailActionKeyTest and tests/detail-card-action.spec.mjs
+
+- **GIVEN** a contract card whose line reads "Je tekent namens {clientName}." and a collection that projects `clientName`
+- **WHEN** a contract of Gemeente Zuiddrecht is opened
+- **THEN** the line reads "Je tekent namens Gemeente Zuiddrecht."
