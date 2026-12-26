@@ -1,0 +1,13 @@
+{
+	"change": "page-head-tab-count",
+	"tracking_issue": 5294,
+	"feature_branch": "feature/5294/environment-tabs-row",
+	"tasks": [
+		{ "id": "1.1", "title": "List which tab targets exist on the portal today", "done": true },
+		{ "id": "1.2", "title": "PortalHeadButtons keeps a tab's count", "done": true },
+		{ "id": "1.3", "title": "Site draws the tab's number", "done": true },
+		{ "id": "1.4", "title": "Register schema and version bump", "done": true },
+		{ "id": "1.5", "title": "Tabs row on Mijn Conduction's environment and credentials heads", "done": true },
+		{ "id": "2.1", "title": "Render check at 1440 and 390 px", "done": false }
+	]
+}

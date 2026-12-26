@@ -108,4 +108,25 @@ class PortalHeadButtonsTest extends TestCase {
 		$this->assertSame(expected: '/tab-6', actual: $out[5]['route']);
 		$this->assertSame(expected: [], actual: (new PortalHeadButtons())->tabs(tabs: null));
 	}//end testTabsKeepRouteAndWordsAtMostSix()
+
+	/**
+	 * A tab keeps the name of the head-row count it shows, only a well-formed one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
+	 */
+	public function testTabsKeepAWellFormedCountName(): void {
+		$out = (new PortalHeadButtons())->tabs(
+			tabs: [
+				['route' => '/mijn/keepiq/credentialHandovers', 'label' => 'Toegangsgegevens', 'count' => ' openHandovers '],
+				['route' => '/mijn/x', 'label' => 'X', 'count' => 'not a name'],
+				['route' => '/mijn/y', 'label' => 'Y', 'count' => ['openHandovers']],
+			]
+		);
+
+		$this->assertSame(expected: 'openHandovers', actual: $out[0]['count']);
+		$this->assertArrayNotHasKey(key: 'count', array: $out[1]);
+		$this->assertArrayNotHasKey(key: 'count', array: $out[2]);
+	}//end testTabsKeepAWellFormedCountName()
 }//end class

@@ -254,6 +254,12 @@
 						:aria-current="tab.current ? 'page' : null"
 						@click.prevent="$emit('navigate', tab.route)">
 						{{ tab.label }}
+						<span
+							v-if="tab.number"
+							class="pq-account__tab-count"
+							data-testid="site-account-head-tab-count"
+							>{{ tab.number }}</span
+						>
 					</a>
 				</nav>
 				<PageHelp
@@ -299,6 +305,7 @@ import {
 } from '../../shared/portalNav.js'
 import { sectionOf } from '../lib/help.js'
 import {
+	countedTabs,
 	filledHead,
 	headIconPath,
 	hostHeadButtons,
@@ -492,7 +499,11 @@ export default {
 		 * @return {Array<{route: string, label: string, current: boolean}>}
 		 */
 		headTabs() {
-			return this.pageHead?.tabs || []
+			return countedTabs(
+				this.pageHead?.tabs || [],
+				this.pageHead,
+				this.headRowsRead,
+			)
 		},
 
 		/**

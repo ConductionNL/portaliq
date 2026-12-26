@@ -49,6 +49,14 @@ export function pageHeadFor(heads, entry, locale) {
 	const raw = (key) => own[key] ?? head[key] ?? ''
 	const filled = filledWords(raw, head.rows)
 	Object.assign(words, filled)
+	// A tab that shows a count needs the head's rows read, also when the head
+	// fills no words from them (page-head-tab-count).
+	if (!words.rows && tabs.some((tab) => tab.count)) {
+		const rows = headRows(head.rows)
+		if (rows.length > 0) {
+			words.rows = rows
+		}
+	}
 	return words.eyebrow
 		|| words.lede
 		|| actions.length > 0
@@ -510,6 +518,9 @@ export function headActions(actions, locale) {
 /** At most this many tabs under a head. */
 const HEAD_TABS_MAX = 6
 
+/** The name of a head-row count a tab shows beside its words. */
+const HEAD_TAB_COUNT = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
+
 /**
  * The head's tabs in the page language (board commonground/PtInvoices
  * "Facturen", "Contract en afspraken"): links to sibling pages of the site,
@@ -520,8 +531,11 @@ const HEAD_TABS_MAX = 6
  * @param {unknown} tabs The head's `tabs`.
  * @param {string} locale The page language.
  * @param {{key?: string, special?: string}|null} entry The page's navigation entry.
- * @return {Array<{route: string, label: string, current: boolean}>} The tabs.
+ * A tab may name a count of the head's rows (`count`) it shows beside its words.
+ *
+ * @return {Array<{route: string, label: string, current: boolean, count?: string}>} The tabs.
  * @spec openspec/changes/page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-draw-tabs-to-its-sibling-pages
+ * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
  */
 export function headTabs(tabs, locale, entry) {
 	if (!Array.isArray(tabs)) {
@@ -535,14 +549,42 @@ export function headTabs(tabs, locale, entry) {
 			const labels = isObject(one.labels) ? one.labels : {}
 			const label = labels[lang] || labels[lang.split('-')[0]] || one.label
 			const route = headRoute(one.route)
-			return {
+			const tab = {
 				route,
 				label: String(label || '').trim(),
 				current: route !== '' && route === here,
 			}
+			const count = String(one.count ?? '').trim()
+			if (HEAD_TAB_COUNT.test(count)) {
+				tab.count = count
+			}
+			return tab
 		})
 		.filter((one) => one.route !== '' && one.label !== '')
 		.slice(0, HEAD_TABS_MAX)
+}
+
+/**
+ * The numbers a page head's tabs show beside their words (board
+ * conduction/PtEnvironment, "Toegangsgegevens 2"): per tab that names a count
+ * of the head's rows (`count`, the `as` of one of the head rows' `counts`
+ * rules), that number as text; a count of nought or one that is not read yet
+ * shows nothing.
+ *
+ * @param {Array<{route: string, label: string, current: boolean, count?: string}>} tabs The head's tabs.
+ * @param {object|null} head The page head, with its rows.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per head row.
+ * @return {Array<{route: string, label: string, current: boolean, number?: string}>} The tabs, each with its number when it has one.
+ * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
+ */
+export function countedTabs(tabs, head, rowsPerCollection) {
+	const counts = countWords(
+		Array.isArray(head?.rows) ? head.rows : [],
+		rowsPerCollection,
+	)
+	return (Array.isArray(tabs) ? tabs : []).map(({ count, ...tab }) =>
+		count && counts[count] ? { ...tab, number: counts[count] } : tab,
+	)
 }
 
 /**
