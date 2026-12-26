@@ -25,7 +25,7 @@ class PortalInboxEmptyStateTest extends TestCase
 	/**
 	 * The sentence, the line under it, the mark and two in-site buttons are kept, per language.
 	 *
-	 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
 	 *
 	 * @return void
 	 */
@@ -65,7 +65,7 @@ class PortalInboxEmptyStateTest extends TestCase
 	/**
 	 * A public live widget beside the empty inbox is kept with its props; an editor-only key draws nothing.
 	 *
-	 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-the-empty-inbox-may-place-a-live-widget-beside-it
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-empty-inbox-may-place-a-live-widget-beside-it
 	 *
 	 * @return void
 	 */
@@ -89,7 +89,7 @@ class PortalInboxEmptyStateTest extends TestCase
 	/**
 	 * Without a sentence there is no empty state; a mark that is not a path and a route off the site are dropped.
 	 *
-	 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
 	 *
 	 * @return void
 	 */
@@ -112,7 +112,7 @@ class PortalInboxEmptyStateTest extends TestCase
 	/**
 	 * The inbox layout carries the empty state, null when the portal words none.
 	 *
-	 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
 	 *
 	 * @return void
 	 */
