@@ -38,6 +38,20 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalOrganisationCard {
 
 	/**
+	 * The shared text and link fields.
+	 *
+	 * @var PortalSiteText
+	 */
+	private readonly PortalSiteText $siteText;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->siteText = new PortalSiteText();
+	}//end __construct()
+
+	/**
 	 * At most this many rows.
 	 */
 	public const MAX_ROWS = 12;
@@ -71,33 +85,68 @@ class PortalOrganisationCard {
 			return [];
 		}
 
-		$title = $this->text(value: ($card['title'] ?? ''), length: self::LABEL_LENGTH);
+		$title = $this->siteText->text(value: ($card['title'] ?? ''), length: self::LABEL_LENGTH);
 		$rows  = $this->rows(rows: ($card['rows'] ?? null));
 		if ($title === '' || $rows === []) {
 			return [];
 		}
 
-		$placement = '';
-		if (($card['placement'] ?? '') === 'aside') {
-			$placement = 'aside';
-		}
+		return $this->parts(card: $card, rows: $rows);
+	}//end project()
 
+	/**
+	 * The card's parts that are set, in the order the site has always read.
+	 *
+	 * @param array<string, mixed>             $card The portal's `organisationCard`.
+	 * @param array<int, array<string, mixed>> $rows The card's rows.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function parts(array $card, array $rows): array {
 		// Only the parts that are set, in the order the site has always read.
 		return array_filter(
 			[
-				'title'     => $title,
-				'titles'    => $this->perLanguage(values: ($card['titles'] ?? null), length: self::LABEL_LENGTH),
-				'placement' => $placement,
-				'intro'     => $this->text(value: ($card['intro'] ?? ''), length: self::NOTE_LENGTH),
-				'intros'    => $this->perLanguage(values: ($card['intros'] ?? null), length: self::NOTE_LENGTH),
-				'link'      => $this->link(link: ($card['link'] ?? null)),
-				'rows'      => $rows,
-				'note'      => $this->text(value: ($card['note'] ?? ''), length: self::NOTE_LENGTH),
-				'notes'     => $this->perLanguage(values: ($card['notes'] ?? null), length: self::NOTE_LENGTH),
+				...$this->headParts(card: $card),
+				'link'  => $this->siteText->link(link: ($card['link'] ?? null)),
+				'rows'  => $rows,
+				'note'  => $this->siteText->text(value: ($card['note'] ?? ''), length: self::NOTE_LENGTH),
+				'notes' => $this->siteText->perLanguage(values: ($card['notes'] ?? null), length: self::NOTE_LENGTH),
 			],
 			fn (mixed $part): bool => $part !== '' && $part !== []
 		);
-	}//end project()
+	}//end parts()
+
+	/**
+	 * The card's head: its titles, placement and intros, unfiltered.
+	 *
+	 * @param array<string, mixed> $card The portal's `organisationCard`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function headParts(array $card): array {
+		return [
+			'title'     => $this->siteText->text(value: ($card['title'] ?? ''), length: self::LABEL_LENGTH),
+			'titles'    => $this->siteText->perLanguage(values: ($card['titles'] ?? null), length: self::LABEL_LENGTH),
+			'placement' => $this->placement(card: $card),
+			'intro'     => $this->siteText->text(value: ($card['intro'] ?? ''), length: self::NOTE_LENGTH),
+			'intros'    => $this->siteText->perLanguage(values: ($card['intros'] ?? null), length: self::NOTE_LENGTH),
+		];
+	}//end headParts()
+
+	/**
+	 * `aside` when the card sits in the side column, else empty.
+	 *
+	 * @param array<string, mixed> $card The portal's `organisationCard`.
+	 *
+	 * @return string
+	 */
+	private function placement(array $card): string {
+		if (($card['placement'] ?? '') === 'aside') {
+			return 'aside';
+		}
+
+		return '';
+	}//end placement()
 
 	/**
 	 * The rows with a label and a claim name, at most {@see self::MAX_ROWS}.
@@ -117,21 +166,9 @@ class PortalOrganisationCard {
 				continue;
 			}
 
-			$label = $this->text(value: ($row['label'] ?? ''), length: self::LABEL_LENGTH);
-			$fact  = $this->text(value: ($row['fact'] ?? ''), length: 64);
-			if ($label === '' || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $fact) !== 1) {
+			$one = $this->row(row: $row);
+			if ($one === null) {
 				continue;
-			}
-
-			$one    = ['label' => $label, 'fact' => $fact];
-			$labels = $this->perLanguage(values: ($row['labels'] ?? null), length: self::LABEL_LENGTH);
-			if ($labels !== []) {
-				$one['labels'] = $labels;
-			}
-
-			$change = $this->link(link: ($row['change'] ?? null));
-			if ($change !== []) {
-				$one['change'] = $change;
 			}
 
 			$out[] = $one;
@@ -144,70 +181,36 @@ class PortalOrganisationCard {
 	}//end rows()
 
 	/**
-	 * A link to a page of the site: `{label, labels?, route}`, or [] without a
-	 * label or without a route that starts with a slash.
+	 * One row: its label, claim name, per-language labels and change link, or null when it has no valid label and claim.
 	 *
-	 * @param mixed $link The link.
+	 * @param array<string, mixed> $row The authored row.
 	 *
-	 * @return array<string, mixed> The link.
+	 * @return array<string, mixed>|null
 	 */
-	private function link(mixed $link): array {
-		if (is_array($link) === false) {
-			return [];
+	private function row(array $row): ?array {
+		$label = $this->siteText->text(value: ($row['label'] ?? ''), length: self::LABEL_LENGTH);
+		$fact  = $this->siteText->text(value: ($row['fact'] ?? ''), length: 64);
+		if ($label === '' || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $fact) !== 1) {
+			return null;
 		}
 
-		$label = $this->text(value: ($link['label'] ?? ''), length: self::LABEL_LENGTH);
-		$route = $this->text(value: ($link['route'] ?? ''), length: 200);
-		if ($label === '' || preg_match('#^/[^\s]*$#', $route) !== 1 || str_starts_with($route, '//') === true) {
-			return [];
-		}
-
-		$out    = ['label' => $label, 'route' => $route];
-		$labels = $this->perLanguage(values: ($link['labels'] ?? null), length: self::LABEL_LENGTH);
-		if ($labels !== []) {
-			$out['labels'] = $labels;
-		}
-
-		return $out;
-	}//end link()
+		return ['label' => $label, 'fact' => $fact, ...$this->rowExtras(row: $row)];
+	}//end row()
 
 	/**
-	 * Text per language: keys are language tags, values plain text.
+	 * A row's per-language labels and change link, each only when set.
 	 *
-	 * @param mixed $values The map.
-	 * @param int   $length The longest value.
+	 * @param array<string, mixed> $row The authored row.
 	 *
-	 * @return array<string, string> The texts.
+	 * @return array<string, mixed>
 	 */
-	private function perLanguage(mixed $values, int $length): array {
-		if (is_array($values) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($values as $locale => $value) {
-			$text = $this->text(value: $value, length: $length);
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
-				$out[$locale] = $text;
-			}
-		}
-
-		return $out;
-	}//end perLanguage()
-
-	/**
-	 * A scalar as trimmed text of at most $length characters, else ''.
-	 *
-	 * @param mixed $value  The value.
-	 * @param int   $length The longest text.
-	 *
-	 * @return string The text.
-	 */
-	private function text(mixed $value, int $length): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return mb_substr(trim((string)$value), 0, $length);
-	}//end text()
+	private function rowExtras(array $row): array {
+		return array_filter(
+			[
+				'labels' => $this->siteText->perLanguage(values: ($row['labels'] ?? null), length: self::LABEL_LENGTH),
+				'change' => $this->siteText->link(link: ($row['change'] ?? null)),
+			],
+			fn (mixed $part): bool => $part !== []
+		);
+	}//end rowExtras()
 }//end class

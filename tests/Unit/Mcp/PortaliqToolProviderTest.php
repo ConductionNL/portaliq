@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Mcp;
 
+use OCA\Portaliq\Mcp\PortaliqToolCatalogue;
 use OCA\Portaliq\Mcp\PortaliqToolProvider;
 use OCA\Portaliq\Mcp\StaffObjectStore;
 use OCA\Portaliq\Service\AuditTrailService;
@@ -46,6 +47,7 @@ use RuntimeException;
  * The catalogue, its governance annotations, and each tool's guard and call.
  */
 #[CoversClass(PortaliqToolProvider::class)]
+#[UsesClass(PortaliqToolCatalogue::class)]
 #[UsesClass(PortalRegionResolver::class)]
 #[UsesClass(AuditTrailService::class)]
 class PortaliqToolProviderTest extends TestCase {

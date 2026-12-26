@@ -109,6 +109,8 @@ class AccountProvision extends Command {
 	 * @param OutputInterface $output The command output.
 	 *
 	 * @return int 0 or 1; see the class.
+	 *
+	 * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$portal   = trim((string)$input->getArgument('portal'));
@@ -123,35 +125,76 @@ class AccountProvision extends Command {
 			return 1;
 		}
 
-		$answer = $this->provisioner->provision(
-			appId: self::PROVISIONED_BY,
-			uid: $uid,
-			portal: $portal,
-			audience: trim((string)$input->getOption('audience')),
-			organisation: '',
-			email: $email,
-			displayName: (string)($this->users->get($uid)?->getDisplayName() ?? ''),
-			verifiedEmail: $verified
-		);
+		$account = [
+			'uid'      => $uid,
+			'portal'   => $portal,
+			'audience' => trim((string)$input->getOption('audience')),
+			'email'    => $email,
+			'verified' => $verified,
+		];
+		$answer  = $this->provision(account: $account);
 
 		if (is_string($answer) === true) {
-			$output->writeln('<error>'.(self::REFUSALS[$answer] ?? 'The account could not be provisioned ('.$answer.').').'</error>');
+			$output->writeln($this->refusal(answer: $answer));
 			return 1;
 		}
 
-		if ($answer['isNew'] === false) {
-			$output->writeln('"'.$uid.'" already has an active account on "'.$portal.'". Nothing was changed.');
-			return 0;
+		$output->writeln($this->summary(isNew: $answer['isNew'], account: $account));
+
+		return 0;
+	}//end execute()
+
+	/**
+	 * Ask the provisioner for the account.
+	 *
+	 * @param array{uid: string, portal: string, audience: string, email: string, verified: bool} $account The Nextcloud user id, the portal id,
+	 *        the audience, the address (or '') and whether the address was vouched for.
+	 *
+	 * @return array{isNew: bool}|string The answer, or the refusal code.
+	 */
+	private function provision(array $account): array|string {
+		return $this->provisioner->provision(
+			appId: self::PROVISIONED_BY,
+			uid: $account['uid'],
+			portal: $account['portal'],
+			audience: $account['audience'],
+			organisation: '',
+			email: $account['email'],
+			displayName: (string)($this->users->get($account['uid'])?->getDisplayName() ?? ''),
+			verifiedEmail: $account['verified']
+		);
+	}//end provision()
+
+	/**
+	 * The error line for a refused provisioning.
+	 *
+	 * @param string $answer The refusal code.
+	 *
+	 * @return string The line to print.
+	 */
+	private function refusal(string $answer): string {
+		return '<error>'.(self::REFUSALS[$answer] ?? 'The account could not be provisioned ('.$answer.').').'</error>';
+	}//end refusal()
+
+	/**
+	 * Say what the provisioning did.
+	 *
+	 * @param bool                                                                                  $isNew   Whether the account was created now.
+	 * @param array{uid: string, portal: string, audience: string, email: string, verified: bool} $account The account that was asked for.
+	 *
+	 * @return string The line to print.
+	 */
+	private function summary(bool $isNew, array $account): string {
+		['uid' => $uid, 'portal' => $portal, 'verified' => $verified] = $account;
+		if ($isNew === false) {
+			return '"'.$uid.'" already has an active account on "'.$portal.'". Nothing was changed.';
 		}
 
 		$created = 'Created the active account of "'.$uid.'" on "'.$portal.'"';
 		if ($verified === true) {
-			$output->writeln($created.' with a verified address.');
-			return 0;
+			return $created.' with a verified address.';
 		}
 
-		$output->writeln($created.'.');
-
-		return 0;
-	}//end execute()
+		return $created.'.';
+	}//end summary()
 }//end class

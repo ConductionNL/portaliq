@@ -138,24 +138,41 @@ class PortalResolver implements PortalResolverInterface {
 			return null;
 		}
 
-		foreach ($sites as $site) {
-			if (($site['slug'] ?? null) === $portalSlug) {
-				// The fallback is what lets a caller attribute events to a
-				// portal it does not serve, so a portal that knows its own
-				// domains can refuse it. Measured 2026-09-22 on the
-				// ConductionNl portal: of 162 stored events, 29 came from
-				// `localhost:4173` and were counted as real visits, because
-				// naming the slug was enough.
-				if ($this->slugFallbackAllowed(site: $site) === false) {
-					return null;
-				}
+		return $this->bySlugFallback(sites: $sites, slug: $portalSlug);
+	}//end resolveForCollector()
 
-				return $site;
+	/**
+	 * The published portal a collector names by slug, when that portal allows
+	 * the slug fallback.
+	 *
+	 * The fallback is what lets a caller attribute events to a portal it does
+	 * not serve, so a portal that knows its own domains can refuse it.
+	 * Measured 2026-09-22 on the ConductionNl portal: of 162 stored events, 29
+	 * came from `localhost:4173` and were counted as real visits, because
+	 * naming the slug was enough.
+	 *
+	 * @param array<int, array<string, mixed>> $sites The published portals.
+	 * @param string                           $slug  The slug the caller named.
+	 *
+	 * @return array|null The portal, or null when none matches or it refuses.
+	 *
+	 * @spec openspec/changes/archive/2026-11-04-portal-traffic-analytics/specs/portal-traffic-analytics/spec.md#requirement-the-collector-must-survive-being-a-public-endpoint
+	 */
+	private function bySlugFallback(array $sites, string $slug): ?array {
+		foreach ($sites as $site) {
+			if (($site['slug'] ?? null) !== $slug) {
+				continue;
 			}
+
+			if ($this->slugFallbackAllowed(site: $site) === false) {
+				return null;
+			}
+
+			return $site;
 		}
 
 		return null;
-	}//end resolveForCollector()
+	}//end bySlugFallback()
 
 	/**
 	 * Resolve the portal an `?org=` value names — an ALIAS, never a key.

@@ -494,16 +494,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 		}
 
 		$organisation = (string)($subject['organisation'] ?? '');
-		foreach ($this->actionsOf(planId: $id, organisation: $organisation) as $action) {
-			$this->writer->deleteObject(
-				register: self::REGISTER,
-				schema: 'portalAction',
-				scopeField: 'plan',
-				subjectRef: $id,
-				organisation: $organisation,
-				id: $this->idOf(row: $action)
-			);
-		}
+		$this->deleteActions(planId: $id, organisation: $organisation);
 
 		$deleted = $this->writer->deleteObject(
 			register: self::REGISTER,
@@ -519,6 +510,27 @@ class PortalPlanService implements PortalPlanServiceInterface {
 
 		return self::OK;
 	}//end delete()
+
+	/**
+	 * Delete every action of a plan.
+	 *
+	 * @param string $planId       The plan.
+	 * @param string $organisation The tenant.
+	 *
+	 * @return void
+	 */
+	private function deleteActions(string $planId, string $organisation): void {
+		foreach ($this->actionsOf(planId: $planId, organisation: $organisation) as $action) {
+			$this->writer->deleteObject(
+				register: self::REGISTER,
+				schema: 'portalAction',
+				scopeField: 'plan',
+				subjectRef: $planId,
+				organisation: $organisation,
+				id: $this->idOf(row: $action)
+			);
+		}
+	}//end deleteActions()
 
 	/**
 	 * Add an action to a plan. Any participant may.

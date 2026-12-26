@@ -143,7 +143,7 @@ class PortalDomainVerifier implements PortalDomainVerifierInterface {
 	 * @return array{0: array<int, array<string, mixed>>, 1: bool} The domains, and whether a token was added.
 	 */
 	private function tokened(array $portal): array {
-		$domains = $this->domains(portal: $portal);
+		$domains = (new PortalDomainEntries())->named(portal: $portal);
 		$changed = false;
 		foreach ($domains as $i => $domain) {
 			if (trim((string)($domain['verificationToken'] ?? '')) === '') {
@@ -198,7 +198,7 @@ class PortalDomainVerifier implements PortalDomainVerifierInterface {
 		}
 
 		$portal  = $this->portal(slug: $slug);
-		$domains = $this->domains(portal: $portal ?? []);
+		$domains = (new PortalDomainEntries())->named(portal: $portal ?? []);
 		foreach ($domains as $i => $domain) {
 			if (strtolower((string)$domain['hostname']) !== strtolower($hostname)) {
 				continue;
@@ -317,11 +317,27 @@ class PortalDomainVerifier implements PortalDomainVerifierInterface {
 			return null;
 		}
 
-		$domains = $this->domains(portal: $portal);
+		[$domains, $result, $changed] = $this->recheckedDomains(domains: (new PortalDomainEntries())->named(portal: $portal));
+		if ($changed === true && $this->save(portal: $portal, domains: $domains) === false) {
+			return null;
+		}
+
+		return $result;
+	}//end reverify()
+
+	/**
+	 * Re-check every domain that was verified through its record.
+	 *
+	 * @param array<int, array<string, mixed>> $domains The portal's domain entries.
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<string, array<int, string>>, 2: bool} The entries,
+	 *                                                                    what was found, whether anything changed.
+	 */
+	private function recheckedDomains(array $domains): array {
 		$result  = ['unbound' => [], 'missing' => []];
 		$changed = false;
 		foreach ($domains as $i => $domain) {
-			if (($domain['verified'] ?? false) !== true || trim((string)($domain['verificationToken'] ?? '')) === '') {
+			if ((new PortalDomainEntries())->isRecheckable(domain: $domain) === false) {
 				continue;
 			}
 
@@ -333,12 +349,8 @@ class PortalDomainVerifier implements PortalDomainVerifierInterface {
 			$changed = ($changed === true || $domains[$i] !== $domain);
 		}
 
-		if ($changed === true && $this->save(portal: $portal, domains: $domains) === false) {
-			return null;
-		}
-
-		return $result;
-	}//end reverify()
+		return [$domains, $result, $changed];
+	}//end recheckedDomains()
 
 	/**
 	 * One verified domain after a re-check, and what the re-check found.
@@ -403,29 +415,6 @@ class PortalDomainVerifier implements PortalDomainVerifierInterface {
 
 		return null;
 	}//end portal()
-
-	/**
-	 * The portal's domain entries that name a host.
-	 *
-	 * @param array<string, mixed> $portal The portal row.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function domains(array $portal): array {
-		$out = [];
-		foreach ((array)($portal['domains'] ?? []) as $domain) {
-			$host = null;
-			if (is_array($domain) === true) {
-				$host = ($domain['hostname'] ?? null);
-			}
-
-			if (is_string($host) === true && preg_match('/^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$/', $host) === 1) {
-				$out[] = $domain;
-			}
-		}
-
-		return $out;
-	}//end domains()
 
 	/**
 	 * Write the domains back.

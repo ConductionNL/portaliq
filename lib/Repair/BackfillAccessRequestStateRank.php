@@ -44,6 +44,8 @@ use Throwable;
  * @spec openspec/changes/access-requests-open-first/specs/portal-identity/spec.md#requirement-open-access-requests-come-first
  */
 class BackfillAccessRequestStateRank implements IRepairStep {
+	use PagedSchemaRead;
+
 	/**
 	 * The access request schema.
 	 */
@@ -68,6 +70,11 @@ class BackfillAccessRequestStateRank implements IRepairStep {
 	 * A bound on the pages read.
 	 */
 	private const MAX_PAGES = 10000;
+
+	/**
+	 * Logged when the schema cannot be read.
+	 */
+	private const EMPTY_PAGE_LOG = 'Portaliq: no access requests to rank';
 
 	/**
 	 * Constructor.
@@ -115,9 +122,9 @@ class BackfillAccessRequestStateRank implements IRepairStep {
 		do {
 			$pages++;
 			$page    = $this->page(objectService: $objectService, offset: $offset);
-			$read    = count($page);
+			$read    = $page['read'];
 			$offset += $read;
-			foreach ($page as $row) {
+			foreach ($page['rows'] as $row) {
 				if ($this->stamp(objectService: $objectService, row: $row) === true) {
 					$stamped++;
 				}
@@ -164,41 +171,6 @@ class BackfillAccessRequestStateRank implements IRepairStep {
 
 		return true;
 	}//end stamp()
-
-	/**
-	 * One page of access requests, or none when the schema is absent.
-	 *
-	 * @param object $objectService OpenRegister's object service.
-	 * @param int $offset Items to skip.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private function page(object $objectService, int $offset): array {
-		try {
-			if ($this->context->apply(objectService: $objectService, schemaSlug: self::SCHEMA) === false) {
-				return [];
-			}
-
-			$rows = $objectService->findAll(config: ['limit' => self::PAGE, 'offset' => $offset], _rbac: false, _multitenancy: false);
-		} catch (Throwable $e) {
-			$this->logger->info('Portaliq: no access requests to rank', ['reason' => $e->getMessage()]);
-
-			return [];
-		}
-
-		$out = [];
-		foreach ((array)$rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === true) {
-				$out[] = $row;
-			}
-		}
-
-		return $out;
-	}//end page()
 
 	/**
 	 * OpenRegister's object service, or null when it is not installed.

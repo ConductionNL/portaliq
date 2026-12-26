@@ -36,6 +36,19 @@ use SensitiveParameter;
  * Joins the waiting account a secret opened.
  *
  * @spec openspec/specs/portal-identity-space/spec.md
+ *
+ * @psalm-type SecretSpend = array{
+ *     context: WaitingClaimContext,
+ *     rules: UnboundAccount|null,
+ *     secret: string,
+ *     waitingId: string,
+ *     moving: bool
+ * }
+ * @psalm-type SpentJoin = array{
+ *     context: WaitingClaimContext,
+ *     rules: UnboundAccount|null,
+ *     byLink: bool
+ * }
  */
 class WaitingAccountClaim {
 	/**
@@ -111,37 +124,82 @@ class WaitingAccountClaim {
 			return WaitingAccountInvitation::NOT_VALID;
 		}
 
-		if ($this->spend(id: $waitingId) === false) {
+		$context = new WaitingClaimContext(account: $account, waiting: $waiting, subject: $subject, moment: $moment, lookup: $lookup);
+
+		return $this->spendAndJoin(join: $join, claim: compact('context', 'rules', 'secret', 'waitingId', 'moving'));
+	}//end claim()
+
+	/**
+	 * Spend the secret, then join; a person moved to the invitation's audience is recorded.
+	 *
+	 * @param WaitingAccountJoin $join  The join.
+	 * @param SecretSpend        $claim The claim, the move rules, the secret, the waiting account and whether the account
+	 *                                  moves audience.
+	 *
+	 * @return string CLAIMED or NOT_VALID.
+	 */
+	private function spendAndJoin(WaitingAccountJoin $join, #[SensitiveParameter] array $claim): string {
+		if ($this->spend(id: $claim['waitingId']) === false) {
 			return WaitingAccountInvitation::NOT_VALID;
 		}
 
 		// A link was mailed to the invited address, so following it proves the
 		// address; a code came on paper and proves only the letter. The
 		// address then arrives unverified (security review L2).
-		$byLink = $this->secrets->isCode(secret: $secret) === false;
-		$joined = $join->joinWaiting(
-			account: $account,
-			waiting: $waiting,
-			reason: WaitingAccountInvitation::VOID_REASON,
-			addressProven: $byLink,
-			unbound: $rules
-		);
-		if ($joined === null) {
+		$byLink = $this->secrets->isCode(secret: $claim['secret']) === false;
+		$spent  = ['context' => $claim['context'], 'rules' => $claim['rules'], 'byLink' => $byLink];
+		if ($this->joinSpent(join: $join, spent: $spent) === false) {
 			return WaitingAccountInvitation::NOT_VALID;
 		}
 
-		if ($moving === true) {
-			$this->moves->record(
-				account: $account,
-				accountId: (string)$lookup->identifierOf(row: $account),
-				waiting: $waiting,
-				jti: (string)($subject['jti'] ?? ''),
-				moment: $moment
-			);
+		if ($claim['moving'] === true) {
+			$this->recordMove(context: $claim['context']);
 		}
 
 		return WaitingAccountInvitation::CLAIMED;
-	}//end claim()
+	}//end spendAndJoin()
+
+	/**
+	 * Join the waiting account the secret was spent on.
+	 *
+	 * @param WaitingAccountJoin $join  The join.
+	 * @param SpentJoin          $spent The claim, the rules (null when no move may happen) and whether the mailed link,
+	 *                                  not a paper code, opened it.
+	 *
+	 * @return bool Whether the account joined.
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md
+	 */
+	private function joinSpent(WaitingAccountJoin $join, array $spent): bool {
+		$joined = $join->joinWaiting(
+			account: $spent['context']->account,
+			waiting: $spent['context']->waiting,
+			reason: WaitingAccountInvitation::VOID_REASON,
+			addressProven: $spent['byLink'],
+			unbound: $spent['rules']
+		);
+
+		return $joined !== null;
+	}//end joinSpent()
+
+	/**
+	 * Leave the traces of an audience move.
+	 *
+	 * @param WaitingClaimContext $context The claim.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md
+	 */
+	private function recordMove(WaitingClaimContext $context): void {
+		$this->moves->record(
+			account: $context->account,
+			accountId: (string)$context->lookup->identifierOf(row: $context->account),
+			waiting: $context->waiting,
+			jti: (string)($context->subject['jti'] ?? ''),
+			moment: $context->moment
+		);
+	}//end recordMove()
 
 	/**
 	 * The rules an account is held to when it would take on the invitation's

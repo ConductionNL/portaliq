@@ -86,11 +86,9 @@
 				data-testid="site-header-action"
 				:data-kind="action.kind"
 				@click.prevent="$emit('navigate', action.route)">
-				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-					<path
-						:d="action.kind === 'help' ? HELP : BELL"
-						fill="currentColor" />
-				</svg>
+				<PathGlyph
+					:d="action.kind === 'help' ? HELP : BELL"
+					fill="currentColor" />
 				<span
 					v-if="action.count"
 					class="pq-header-tools__count"
@@ -139,13 +137,10 @@
 						>,
 						{{ accountMenuLabel.replace('{name}', person.name) }}</span
 					>
-					<svg
+					<PathGlyph
 						class="pq-header-tools__chevron"
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-						focusable="false">
-						<path :d="CHEVRON" fill="currentColor" />
-					</svg>
+						:d="CHEVRON"
+						fill="currentColor" />
 				</button>
 				<ul
 					v-show="accountMenuOpen"
@@ -366,6 +361,7 @@
 </template>
 
 <script>
+import PathGlyph from '../PathGlyph.vue'
 import SearchSuggestions from '../SearchSuggestions.vue'
 import LanguageMenu from './LanguageMenu.vue'
 import { suggestionRoute } from '../../lib/searchSuggestions.js'
@@ -383,7 +379,7 @@ import '@utrecht/button-link-css/dist/index.css'
 export default {
 	name: 'HeaderTools',
 
-	components: { LanguageMenu, SearchSuggestions },
+	components: { LanguageMenu, PathGlyph, SearchSuggestions },
 
 	props: {
 		/** `{enabled, placeholder}` from headerSearchOf(). */

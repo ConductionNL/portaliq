@@ -82,14 +82,11 @@
 							@click.prevent="select(item.link)">
 							<!-- The page's icon, decorative: the label says it all
 							     (site-mijn-omgeving-components REQ-SMO-006). -->
-							<svg
+							<PathGlyph
 								v-if="iconPath(item)"
 								class="pq-resident-menu__icon"
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false">
-								<path :d="iconPath(item)" fill="currentColor" />
-							</svg>
+								:d="iconPath(item)"
+								fill="currentColor" />
 							<span
 								class="denhaag-sidenav__link-label pq-resident-menu__label"
 								>{{ item.name
@@ -118,6 +115,7 @@
 </template>
 
 <script>
+import PathGlyph from './PathGlyph.vue'
 /**
  * The resident's own menu (`/mijn` pages only).
  *
@@ -125,6 +123,8 @@
  */
 export default {
 	name: 'ResidentMenu',
+
+	components: { PathGlyph },
 
 	props: {
 		/** The groups, from residentMenuGroups(). */

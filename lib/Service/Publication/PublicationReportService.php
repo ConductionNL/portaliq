@@ -181,17 +181,10 @@ class PublicationReportService {
 		$report = $this->writer->createAnonymousObject(
 			register: self::REGISTER,
 			schema: self::SCHEMA,
-			data: [
-				'portal'           => $slug,
-				'publication'      => $publicationId,
-				'publicationTitle' => mb_substr(self::text(value: ($read['body']['title'] ?? '')), 0, 255),
-				'document'         => mb_substr(trim(self::text(value: ($input['document'] ?? ''))), 0, 255),
-				'description'      => $description,
-				'contactEmail'     => $email,
-				'reportOwner'      => $this->ownerOf(portal: $portal),
-				'status'           => 'new',
-				'receivedAt'       => $this->now()->format(DateTimeInterface::ATOM),
-			]
+			data: $this->reportData(
+				portal: $portal,
+				submitted: ['input' => $input, 'publication' => ['id' => $publicationId, 'title' => self::text(value: ($read['body']['title'] ?? ''))]]
+			)
 		);
 		if ($report === null) {
 			return ['outcome' => self::FAILED];
@@ -201,6 +194,31 @@ class PublicationReportService {
 
 		return ['outcome' => self::OK, 'report' => $report];
 	}//end submit()
+
+	/**
+	 * The stored fields of one report: only the declared ones, never an address or user agent.
+	 *
+	 * @param array<string, mixed> $portal    The portal the report came from.
+	 * @param array<string, mixed> $submitted The `input` fields and the `publication` (its `id` and `title`).
+	 *
+	 * @return array<string, string>
+	 */
+	private function reportData(array $portal, array $submitted): array {
+		$input       = $submitted['input'];
+		$publication = $submitted['publication'];
+
+		return [
+			'portal'           => self::text(value: ($portal['slug'] ?? '')),
+			'publication'      => $publication['id'],
+			'publicationTitle' => mb_substr($publication['title'], 0, 255),
+			'document'         => mb_substr(trim(self::text(value: ($input['document'] ?? ''))), 0, 255),
+			'description'      => trim(self::text(value: ($input['description'] ?? ''))),
+			'contactEmail'     => trim(self::text(value: ($input['contactEmail'] ?? ''))),
+			'reportOwner'      => $this->ownerOf(portal: $portal),
+			'status'           => 'new',
+			'receivedAt'       => $this->now()->format(DateTimeInterface::ATOM),
+		];
+	}//end reportData()
 
 	/**
 	 * The user ids a report reaches: the owner when it is a user, else every

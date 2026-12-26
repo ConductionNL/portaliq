@@ -456,12 +456,13 @@ test('the ministry portal links in gebreke stellen and intrekken in Uw rechten, 
 })
 
 test('a line\'s action opens what the case screen offers, also without its withdraw button', () => {
-	const note = read('src/site/components/mijn/BlockNote.vue')
+	const note = read('src/site/components/mijn/NoteInlineParts.vue')
 	assert.match(note, /part\.action && offers\(part\.action\)/)
+	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<NoteInlineParts\s+:parts="parts"\s+:actions="actions"/)
 	assert.match(note, /\$emit\('action', part\.action\)/)
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /@offers="caseOffers = \$event"/)
-	assert.match(page, /:actions="openableActions"/)
+	assert.match(page, /actions: this\.openableActions/)
 	assert.match(page, /this\.caseOffers\?\.\[action\]/)
 	const screen = read('src/site/components/e/CitizenCase.vue')
 	// The confirmation hangs on what may be withdrawn, not on the drawn button.
@@ -538,7 +539,10 @@ test('mijn-commonground puts the environment state under the tickets', () => {
 
 test('the side column hands the note its widget', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	assert.match(page, /<GridFreeWidget\s+v-for="widget in note\.widgets \|\| \[\]"/)
+	assert.equal((page.match(/<AsideNoteList\n/g) || []).length, 2)
+	const list = read('src/site/pages/collections/AsideNoteList.vue')
+	assert.match(list, /<GridFreeWidget\s+v-for="widget in note\.widgets \|\| \[\]"/)
+	assert.match(list, /:mijn="mijn"/)
 	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<slot \/>/)
 })
 
@@ -547,11 +551,19 @@ test('the side column hands the note its widget', () => {
 // "Log in om dit te zien." there (board commonground/PtStart "Storingen en onderhoud").
 test('a side note hands its live widgets the signed-in data', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	// Four live-widget placements (side column above and under, the foot row,
-	// a note under a block), the two side-column notes themselves for a chip
-	// read from the visitor's own row (aside-note-chip), and one more.
-	assert.equal((page.match(/:mijn="mijnContext"/g) || []).length, 7)
-	assert.match(page, /mijnContext\(\) \{\n\t\t\tif \(!this\.session \|\| !this\.api\) \{\n\t\t\t\treturn null/)
+	// A free widget, the widgets of a note under a block and of a foot-row note;
+	// the two aside lists through their shared props.
+	assert.equal((page.match(/:mijn="mijnContext"/g) || []).length, 3)
+	assert.equal((page.match(/v-bind="asideListProps"/g) || []).length, 2)
+	assert.match(page, /mijn: this\.mijnContext/)
+	// The side-column notes themselves read the visitor's own row for a chip
+	// (aside-note-chip), and so do their widgets.
+	const asideList = read('src/site/pages/collections/AsideNoteList.vue')
+	assert.equal((asideList.match(/:mijn="mijn"/g) || []).length, 2)
+	// The row-action dialog under a block takes one set of props, whichever block it sits under.
+	assert.equal((page.match(/v-bind="rowActionStepProps\(item\)"/g) || []).length, 2)
+	assert.match(page, /rowActionStepProps\(item\) \{\n\t\t\treturn \{\n\t\t\t\tpending: this\.pending,\n\t\t\t\tviewAction: item\.viewAction,/)
+	assert.match(page, /mijnContext\(\) \{\n\t\t\treturn mijnContextOf\(this\)/)
 	const free = read('src/site/pages/collections/GridFreeWidget.vue')
 	assert.match(free, /SIGNED_IN_WIDGETS\.includes\(this\.widget\.widgetKey\)\n\t+\? \{ \.\.\.props, mijn: this\.mijn/)
 })
@@ -607,4 +619,23 @@ test('Mijn commonground.nu tickets: "Zelf oplossen" is three links to pages the 
 	}
 	assert.equal(lineWords(note.text.split('\n')[0]), 'Een bestand terugzetten uit de back-up')
 	assert.equal(lineWords(note.translations.en.text.split('\n')[2]), 'Turn an app on or off')
+})
+
+// A note's lines and its one-line text draw their links the same way: an
+// in-site link, a button for a call to action the page offers, else words.
+test('a note draws its inline links and offered actions, in its lines and its text', async () => {
+	const { renderSfc } = await import('./support/render-sfc.mjs')
+	const plain = (html) => html.replace(/<!--[\s\S]*?-->/g, '')
+	const lines = plain(await renderSfc('src/site/components/mijn/BlockNote.vue', {
+		note: { title: 'Uw rechten', lines: ['Lees [de regels](/regels).', 'U kunt [intrekken](action:withdraw).'] },
+		actions: ['withdraw'],
+	}))
+	assert.match(lines, /<a class="utrecht-link" href="[^"]*regels[^"]*" data-testid="mijn-block-note-inline-link">de regels<\/a>/)
+	assert.match(lines, /data-testid="mijn-block-note-inline-action">\s*intrekken\s*<\/button>/)
+	const text = plain(await renderSfc('src/site/components/mijn/BlockNote.vue', {
+		note: { title: 'Uw rechten', text: 'U kunt [intrekken](action:withdraw) of [lezen](/regels).' },
+		actions: [],
+	}))
+	assert.doesNotMatch(text, /mijn-block-note-inline-action/, 'an action the page does not offer reads as words')
+	assert.match(text, /U kunt intrekken of <a class="utrecht-link"[^>]*data-testid="mijn-block-note-inline-link">lezen<\/a>/)
 })

@@ -966,29 +966,21 @@ export function createOrganisationApi(config, store = {}) {
  * @param store
  */
 export function createPortalApi(config, store = {}) {
+	const transport = portalTransport(config, store)
+	// The addresses and headers, then the calls that use them.
 	const {
 		base,
-		portalHeader,
-		authHeaders,
-		get,
-		send,
-		answer,
-		attachOnce,
 		appRoot,
 		draftUrl,
 		col,
 		mandateQuery,
-		citizenCase,
 		citizenCaseUrl,
 		rowActionUrl,
-		saveDocument,
-		saveDownload,
-		fetchList,
-		readSourced,
-		jsonInit,
-		caseRefusal,
-		writeToken,
-	} = portalTransport(config, store)
+	} = transport
+	const { portalHeader, authHeaders, jsonInit, caseRefusal, writeToken } =
+		transport
+	const { get, send, answer, attachOnce, fetchList, readSourced } = transport
+	const { citizenCase, saveDocument, saveDownload } = transport
 
 	/**
 	 * Post a forwarded action and relay the answer: multipart when it has

@@ -224,13 +224,9 @@
 						class="pq-detail__document-card"
 						data-testid="publication-document">
 						<span class="pq-detail__document-head">
-							<svg
+							<PathGlyph
 								class="pq-detail__document-mark"
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false">
-								<path d="M6 3h9l4 4v14H6zM14 3v5h5" />
-							</svg>
+								d="M6 3h9l4 4v14H6zM14 3v5h5" />
 							<span class="pq-detail__document-words">
 								<span class="pq-detail__document-name">{{
 									document.title
@@ -252,81 +248,16 @@
 							:href="document.href"
 							download
 							rel="noopener noreferrer">
-							<svg
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false">
-								<path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-							</svg>
+							<PathGlyph d="M12 4v11M7 10l5 5 5-5M5 20h14" />
 							{{ t('Download')
 							}}<span class="sr-only">{{ ` ${document.title}` }}</span>
 						</a>
-						<span
-							v-if="
-								documentPage(document)
-								|| document.view
-								|| document.metadataUrl
-								|| document.diwooUrl
-							"
-							class="pq-detail__document-links">
-							<!-- The document's own page (REQ-PDC-002). -->
-							<a
-								v-if="documentPage(document)"
-								class="utrecht-link"
-								:href="documentHref(document)"
-								data-testid="publication-document-page"
-								@click.prevent="
-									$emit('navigate', documentPage(document))
-								">
-								{{ t('Details')
-								}}<span class="sr-only">{{
-									` ${document.title}`
-								}}</span>
-							</a>
-							<!-- Opens in the browser's viewer (REQ-PDC-001). -->
-							<a
-								v-if="document.view"
-								class="utrecht-link"
-								:href="document.view"
-								target="_blank"
-								rel="noopener noreferrer"
-								data-testid="publication-document-view">
-								{{ t('View')
-								}}<span class="sr-only">{{
-									` ${document.title}, ${t('opens in a new tab')}`
-								}}</span>
-							</a>
-							<!-- Only the metadata links the read carries (REQ-PDC-004). -->
-							<a
-								v-if="document.metadataUrl"
-								class="utrecht-link"
-								:href="document.metadataUrl"
-								:aria-label="
-									t('Metadata of {title} as JSON', {
-										title: document.title,
-									})
-								"
-								data-testid="publication-document-metadata">
-								{{ t('Metadata (JSON)') }}
-							</a>
-							<a
-								v-if="document.diwooUrl"
-								class="utrecht-link"
-								:href="document.diwooUrl"
-								:aria-label="
-									t('Metadata of {title} as DiWoo XML', {
-										title: document.title,
-									})
-								"
-								data-testid="publication-document-diwoo">
-								{{ t('Metadata (DiWoo XML)') }}
-							</a>
-						</span>
+						<PublicationDocumentLinks
+							v-bind="documentLinks(document)"
+							@navigate="$emit('navigate', $event)" />
 						<SaveToDossier
 							v-if="signedIn && document.id"
-							:publication="subjectId"
-							:attachment="document.id"
-							:subject="document.title" />
+							v-bind="documentSave(document)" />
 					</li>
 				</ul>
 				<ul v-else class="pq-detail__document-list">
@@ -352,72 +283,12 @@
 									.join(', ')
 							}})
 						</span>
-						<span
-							v-if="
-								documentPage(document)
-								|| document.view
-								|| document.metadataUrl
-								|| document.diwooUrl
-							"
-							class="pq-detail__document-links">
-							<!-- The document's own page (REQ-PDC-002). -->
-							<a
-								v-if="documentPage(document)"
-								class="utrecht-link"
-								:href="documentHref(document)"
-								data-testid="publication-document-page"
-								@click.prevent="
-									$emit('navigate', documentPage(document))
-								">
-								{{ t('Details')
-								}}<span class="sr-only">{{
-									` ${document.title}`
-								}}</span>
-							</a>
-							<!-- Opens in the browser's viewer (REQ-PDC-001). -->
-							<a
-								v-if="document.view"
-								class="utrecht-link"
-								:href="document.view"
-								target="_blank"
-								rel="noopener noreferrer"
-								data-testid="publication-document-view">
-								{{ t('View')
-								}}<span class="sr-only">{{
-									` ${document.title}, ${t('opens in a new tab')}`
-								}}</span>
-							</a>
-							<!-- Only the metadata links the read carries (REQ-PDC-004). -->
-							<a
-								v-if="document.metadataUrl"
-								class="utrecht-link"
-								:href="document.metadataUrl"
-								:aria-label="
-									t('Metadata of {title} as JSON', {
-										title: document.title,
-									})
-								"
-								data-testid="publication-document-metadata">
-								{{ t('Metadata (JSON)') }}
-							</a>
-							<a
-								v-if="document.diwooUrl"
-								class="utrecht-link"
-								:href="document.diwooUrl"
-								:aria-label="
-									t('Metadata of {title} as DiWoo XML', {
-										title: document.title,
-									})
-								"
-								data-testid="publication-document-diwoo">
-								{{ t('Metadata (DiWoo XML)') }}
-							</a>
-						</span>
+						<PublicationDocumentLinks
+							v-bind="documentLinks(document)"
+							@navigate="$emit('navigate', $event)" />
 						<SaveToDossier
 							v-if="signedIn && document.id"
-							:publication="subjectId"
-							:attachment="document.id"
-							:subject="document.title" />
+							v-bind="documentSave(document)" />
 					</li>
 				</ul>
 			</section>
@@ -486,7 +357,9 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import PathGlyph from './PathGlyph.vue'
 import PublicationAllDetails from './PublicationAllDetails.vue'
+import PublicationDocumentLinks from './PublicationDocumentLinks.vue'
 import { createTranslator } from '../../shared/i18n/index.js'
 import { readsEnglish } from '../../shared/readingLanguage.js'
 import { adoptSessionToken } from '../lib/authApi.js'
@@ -545,7 +418,9 @@ export default {
 	name: 'PublicationDetailBlock',
 
 	components: {
+		PathGlyph,
 		PublicationAllDetails,
+		PublicationDocumentLinks,
 		SaveToDossier: defineAsyncComponent(() => import('./SaveToDossier.vue')),
 		PublicationReport: defineAsyncComponent(
 			() => import('./PublicationReport.vue'),
@@ -1060,6 +935,40 @@ export default {
 		 */
 		documentPage(document) {
 			return documentPageRoute(this.subjectId, (document || {}).id)
+		},
+
+		/**
+		 * The props of a document's own links: its page, in-site and as an href.
+		 *
+		 * @param {object} document One row of `documents`.
+		 * @return {{document: object, locale: string, page: string, href: string}} The props.
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-public-document-has-a-page-of-its-own-req-pdc-002
+		 */
+		documentLinks(document) {
+			const page = this.documentPage(document)
+			return {
+				document,
+				locale: this.locale,
+				page,
+				href: page ? this.documentHref(document) : '',
+			}
+		},
+
+		/**
+		 * The props of a document's save button: the publication, the file and its name.
+		 *
+		 * @param {object} document One row of `documents`.
+		 * @return {{publication: string, attachment: string, subject: string}} The props.
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-resident-must-be-able-to-keep-a-publication-or-one-document-in-a-dossier-req-wje-002
+		 */
+		documentSave(document) {
+			return {
+				publication: this.subjectId,
+				attachment: document.id,
+				subject: document.title,
+			}
 		},
 
 		/**

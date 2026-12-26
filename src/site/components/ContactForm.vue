@@ -82,8 +82,7 @@ import {
 	storeSessionToken,
 } from '../lib/authApi.js'
 import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
-import { linkAddress } from '../lib/shellData.js'
-import { addressOfRoute } from '../lib/siteAddress.js'
+import { blockLinkAddress } from '../lib/siteLink.js'
 import formStrings from '../pages/c/strings.js'
 import { pageLocale, withBundles } from '../pages/inbox/translate.js'
 
@@ -236,16 +235,7 @@ export default {
 		 * @spec openspec/specs/site-contact/spec.md#requirement-the-example-contact-page-follows-the-contact-board-req-scn-003
 		 */
 		questionsHref() {
-			if (typeof window === 'undefined') {
-				return this.questionsRoute
-			}
-			return linkAddress(this.questionsRoute, (route) =>
-				addressOfRoute(
-					route,
-					window.location.href,
-					runtimeConfig(),
-				).toString(),
-			)
+			return blockLinkAddress(this.questionsRoute)
 		},
 	},
 

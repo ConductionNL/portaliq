@@ -228,42 +228,90 @@ class PortalPageGrids {
 	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-grid-must-arrange-only-the-blocks-the-contribution-offers-req-mpg-004
 	 */
 	public static function arranged(array $body, array $page, string $app): array {
-		$blocks  = array_values(array_filter((array)($page['blocks'] ?? []), 'is_array'));
-		$pageId  = (string)($page['id'] ?? '');
 		$used    = [];
 		$widgets = [];
 		foreach ((array)($body['widgets'] ?? []) as $widget) {
-			$kept = self::kept(widget: $widget, blocks: $blocks, app: $app, pageId: $pageId, used: $used);
+			$kept = self::kept(widget: $widget, page: $page, app: $app, used: $used);
 			if ($kept !== null) {
 				$widgets[] = $kept;
 			}
 		}
 
+		return ['type' => 'grid', 'widgets' => self::withAdded(widgets: $widgets, where: ['page' => $page, 'app' => $app, 'used' => $used])];
+	}//end arranged()
+
+	/**
+	 * The kept widgets, then a full-width widget under them for each offered block no widget took.
+	 *
+	 * @param array<int, array<string, mixed>>                                      $widgets The kept widgets.
+	 * @param array{page: array<string, mixed>, app: string, used: array<int, bool>} $where   The page the resident
+	 *        gets, the contributing app and the block indexes already placed.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function withAdded(array $widgets, array $where): array {
+		$bottom = self::bottomOf(widgets: $widgets);
+		$pageId = (string)($where['page']['id'] ?? '');
+		foreach (self::blocksOf(page: $where['page']) as $index => $block) {
+			if (isset($where['used'][$index]) === true || (string)($block['type'] ?? '') === '') {
+				continue;
+			}
+
+			$reference = (new GridBlockReference())->reference(block: $block, app: $where['app'], pageId: $pageId);
+			$widgets[] = self::addedWidget(at: ['index' => $index, 'type' => (string)$block['type'], 'bottom' => $bottom], reference: $reference);
+			$bottom   += self::ADDED_HEIGHT;
+		}
+
+		return $widgets;
+	}//end withAdded()
+
+	/**
+	 * The first free row under the kept widgets.
+	 *
+	 * @param array<int, array<string, mixed>> $widgets The kept widgets.
+	 *
+	 * @return int
+	 */
+	private static function bottomOf(array $widgets): int {
 		$bottom = 0;
 		foreach ($widgets as $widget) {
 			$bottom = max($bottom, (int)($widget['gridY'] ?? 0) + (int)($widget['gridHeight'] ?? 0));
 		}
 
-		foreach ($blocks as $index => $block) {
-			if (isset($used[$index]) === true || (string)($block['type'] ?? '') === '') {
-				continue;
-			}
+		return $bottom;
+	}//end bottomOf()
 
-			$widgets[] = [
-				'id'         => 'added-'.($index + 1),
-				'widgetKey'  => 'mijn'.ucfirst((string)$block['type']),
-				'gridX'      => 0,
-				'gridY'      => $bottom,
-				'gridWidth'  => self::COLUMNS,
-				'gridHeight' => self::ADDED_HEIGHT,
-				'props'      => ['block' => (new GridBlockReference())->reference(block: $block, app: $app, pageId: $pageId)],
-				'added'      => true,
-			];
-			$bottom += self::ADDED_HEIGHT;
-		}
+	/**
+	 * The blocks of a page that are objects.
+	 *
+	 * @param array<string, mixed> $page The page the resident gets.
+	 *
+	 * @return array<int, array>
+	 */
+	private static function blocksOf(array $page): array {
+		return array_values(array_filter((array)($page['blocks'] ?? []), 'is_array'));
+	}//end blocksOf()
 
-		return ['type' => 'grid', 'widgets' => $widgets];
-	}//end arranged()
+	/**
+	 * A full-width widget for an offered block no stored widget took.
+	 *
+	 * @param array{index: int, type: string, bottom: int} $at        The block's index and type, and the row it starts on.
+	 * @param array<string, mixed>                         $reference The block's reference.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function addedWidget(array $at, array $reference): array {
+		return [
+			'id'         => 'added-'.($at['index'] + 1),
+			'widgetKey'  => 'mijn'.ucfirst($at['type']),
+			'gridX'      => 0,
+			'gridY'      => $at['bottom'],
+			'gridWidth'  => self::COLUMNS,
+			'gridHeight' => self::ADDED_HEIGHT,
+			'props'      => ['block' => $reference],
+			'added'      => true,
+		];
+	}//end addedWidget()
 
 	/**
 	 * One widget in its stored shape when it may stand, else null. A widget that
@@ -271,28 +319,24 @@ class PortalPageGrids {
 	 * holds and no earlier widget took; a `mijn` widget without a block never does.
 	 *
 	 * @param mixed                $widget The stored widget.
-	 * @param array<int, array>    $blocks The page's blocks.
+	 * @param array<string, mixed> $page   The page the resident gets.
 	 * @param string               $app    The contributing app.
-	 * @param string               $pageId The page id.
 	 * @param array<int, bool>     $used   The block indexes already placed, updated.
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private static function kept(mixed $widget, array $blocks, string $app, string $pageId, array &$used): ?array {
+	private static function kept(mixed $widget, array $page, string $app, array &$used): ?array {
 		if (is_array($widget) === false || is_string($widget['widgetKey'] ?? null) === false) {
 			return null;
 		}
 
 		$ref = ($widget['props']['block'] ?? null);
 		if (is_array($ref) === false) {
-			if (str_starts_with($widget['widgetKey'], 'mijn') === true) {
-				return null;
-			}
-
-			return array_intersect_key($widget, array_flip(self::WIDGET_KEYS));
+			return self::unreferenced(widget: $widget);
 		}
 
-		foreach ($blocks as $index => $block) {
+		$pageId = (string)($page['id'] ?? '');
+		foreach (self::blocksOf(page: $page) as $index => $block) {
 			if (isset($used[$index]) === false && (new GridBlockReference())->matches(ref: $ref, block: $block, app: $app, pageId: $pageId) === true) {
 				$used[$index] = true;
 				return array_intersect_key($widget, array_flip(self::WIDGET_KEYS));
@@ -301,4 +345,19 @@ class PortalPageGrids {
 
 		return null;
 	}//end kept()
+
+	/**
+	 * A widget that names no block, in its stored shape; a `mijn` widget never stands without one.
+	 *
+	 * @param array<string, mixed> $widget The stored widget, with a string `widgetKey`.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function unreferenced(array $widget): ?array {
+		if (str_starts_with($widget['widgetKey'], 'mijn') === true) {
+			return null;
+		}
+
+		return array_intersect_key($widget, array_flip(self::WIDGET_KEYS));
+	}//end unreferenced()
 }//end class

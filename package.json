@@ -289,6 +289,8 @@
     "check:media-library": "node --test tests/media-library.spec.mjs",
     "check:site-shell-blocks": "node --test tests/site-shell-blocks.spec.mjs",
     "check:site-grid": "node --test tests/site-grid.spec.mjs",
+    "check:grid-listeners": "node --test tests/grid-listeners.spec.mjs",
+    "check:brand-header-bindings": "node --test tests/brand-header-bindings.spec.mjs",
     "check:widget-registry": "node --test tests/widget-registry.spec.mjs",
     "check:site-school-blocks": "node --test tests/site-school-blocks.spec.mjs",
     "check:site-school-displays": "node --test tests/site-school-displays.spec.mjs",

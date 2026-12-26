@@ -35,11 +35,29 @@ use stdClass;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) -- The total is the sum of small private steps; each method stays under the method thresholds.
  */
 class PortalShell {
-
 	/**
-	 * The notice kinds a resident chooses for (portal-notifications-and-preferences).
+	 * The overview shell's parts the shell passes on unchanged, in the order the site reads them:
+	 * the greeting's buttons, organisation and counted sentence (greeting-actions-from-the-portal);
+	 * the company's facts card (example-site-mijn-kvk T03); the facts the company checks and the side
+	 * column's blocks (overview-facts-check-and-aside, board kvk/PtHome); the portal's notes under an
+	 * app's block and their layout; the portal's own overview on /mijn (portal-declared-overview); and
+	 * the head over an open record (status badge, meta line, intro).
+	 *
+	 * @var list<string>
 	 */
-	private const NOTICE_KINDS = ['case.updated', 'message.created', 'news'];
+	private const OVERVIEW_KEYS = [
+		'greetingActions',
+		'greetingOrganisation',
+		'greetingCounts',
+		'organisationCard',
+		'factsCheck',
+		'overviewAside',
+		'blockNotes',
+		'blockLayout',
+		'overview',
+		'recordHeads',
+	];
+
 
 	/**
 	 * The header shapes a portal may choose. The first is the default.
@@ -69,6 +87,8 @@ class PortalShell {
 	 * @param PortalFooter          $footerContent   The footer's content.
 	 * @param PortalTexts           $texts           The portal's own wording of the site's strings.
 	 * @param PortalOverviewShell   $overviewShell   The overview, greeting, details and block fields.
+	 * @param PortalGreetingShell   $greeting        The greeting, account label and details intro fields.
+	 * @param PortalInboxShell      $inbox           The inbox fields and the notice kinds My details sums up.
 	 * @param PortalSupport         $supportContent  The support hours and the outage line.
 	 */
 	public function __construct(
@@ -79,6 +99,8 @@ class PortalShell {
 		private readonly PortalFooter $footerContent=new PortalFooter(),
 		private readonly PortalTexts $texts=new PortalTexts(),
 		private readonly PortalOverviewShell $overviewShell=new PortalOverviewShell(),
+		private readonly PortalGreetingShell $greeting=new PortalGreetingShell(),
+		private readonly PortalInboxShell $inbox=new PortalInboxShell(),
 		private readonly PortalSupport $supportContent=new PortalSupport(),
 	) {
 	}//end __construct()
@@ -103,63 +125,63 @@ class PortalShell {
 		$overview = $this->overviewShell->project(portal: $portal);
 
 		return [
+			...$this->headerPart(portal: $portal),
+			...$this->overviewPart(overview: $overview, portal: $portal),
+			...$this->ownAreaPart(overview: $overview, portal: $portal),
+		];
+	}//end project()
+
+	/**
+	 * The header, its search and the greeting.
+	 *
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function headerPart(array $portal): array {
+		return [
 			'authentication' => $this->authentication(portal: $portal),
 			// The header's shape, and its shape while signed in (board commonground/PtTickets).
 			...$this->headerVariants(portal: $portal),
 			// Names or short codes in the header's language switch (site-french-and-german T05).
 			'languageSwitch' => $this->languageSwitch(portal: $portal),
-			// Filter chips above the messages (board zuidwaard/PtMessages).
-			'inboxTabs'      => (($portal['inboxTabs'] ?? false) === true),
-			// Sender and record on one line under the text (board warmtepompacademie/Berichten).
-			'inboxFromLine'  => (($portal['inboxFromLine'] ?? false) === true),
-			// The messages as a list beside the open message (board kvk/PtMessages); null keeps the cards.
-			'inboxSplit'     => $this->inboxSplit(split: ($portal['inboxSplit'] ?? null)),
+			...$this->inbox->project(portal: $portal),
 			'headerSearch'   => $this->headerSearch(portal: $portal),
-			'accountLabel'   => $this->text(value: ($portal['accountLabel'] ?? '')),
-			// That label in the site's other languages (board kvk/PtStart: "Inloggen", "Log in").
-			'accountLabels'  => $this->greetingLines(lines: ($portal['accountLabels'] ?? null)),
-			// The line under the overview's greeting, with the company's claims as {placeholders}
-			// (greeting-line-names-the-account); the site fills it from the session.
-			'greetingLine'   => mb_substr($this->text(value: ($portal['greetingLine'] ?? '')), 0, 300),
-			// That line in the site's other languages (greeting-line-in-the-page-language).
-			'greetingLines'  => $this->greetingLines(lines: ($portal['greetingLines'] ?? null)),
-			// The sentence under the heading of My details, per language (board zuidwaard/PtAccount).
-			'detailsIntro'   => mb_substr($this->text(value: ($portal['detailsIntro'] ?? '')), 0, 300),
-			'detailsIntros'  => $this->greetingLines(lines: ($portal['detailsIntros'] ?? null)),
-			// The portal's own cards at the end of My details, such as privacy (board zuidwaard/PtAccount).
-			'detailsCards' => $overview['detailsCards'],
-			// My details drawn from the account's linked record (board kvk/PtCompany); null keeps the page as it is.
-			'detailsRecord'  => self::plainTree(value: ($portal['detailsRecord'] ?? null), depth: 0),
-			// The notice kinds My details sums up in one line (board zuidwaard/PtAccount: Berichten en meldingen).
-			'detailsNotices' => $this->detailsNotices(notices: ($portal['detailsNotices'] ?? null)),
-			// The buttons beside that greeting (greeting-actions-from-the-portal).
-			'greetingActions' => $overview['greetingActions'],
-			// How the greeting and its date are written (greeting-punctuation-and-date-case, board kvk/PtHome).
-			'greetingComma'  => (($portal['greetingComma'] ?? true) !== false),
-			'greetingDateCapitalised' => (($portal['greetingDateCapitalised'] ?? true) !== false),
-			// Greet by the session's salutation and name the previous sign-in over it
-			// (board rijkshuisstijl/PtOverview: 'Laatst ingelogd op ...', 'Welkom, mevrouw Van Dam').
-			'greetingSalutation' => (($portal['greetingSalutation'] ?? false) === true),
-			'greetingDateLine' => self::greetingDateLine(portal: $portal),
-			// The line's values in bold (greeting-intro-and-organisation-chooser, board kvk/PtHome)
-			// and its facts from the client's rows (greeting-line-row-facts, board commonground/PtStart).
-			...(new PortalGreetingLineParts())->project(portal: $portal),
-			'greetingOrganisation' => $overview['greetingOrganisation'],
-			// The counted sentence after that line, counted by the site over the overview's cases.
-			'greetingCounts' => $overview['greetingCounts'],
-			// The company's facts on the overview, filled from the session (example-site-mijn-kvk T03).
-			'organisationCard' => $overview['organisationCard'],
-			// The facts the company checks, each with its change link, and the side column's own blocks
-			// (overview-facts-check-and-aside, board kvk/PtHome).
-			'factsCheck' => $overview['factsCheck'],
-			'overviewAside' => $overview['overviewAside'],
-			// The portal's own notes under a block an app contributes (an offer, a contract).
-			'blockNotes' => $overview['blockNotes'],
-			'blockLayout' => $overview['blockLayout'],
-			// The portal's own overview on /mijn: greeting band, figures and app blocks (portal-declared-overview).
-			'overview' => $overview['overview'],
-			// The portal's own head over an open record: status badge, meta line, intro.
-			'recordHeads' => $overview['recordHeads'],
+			...$this->greeting->project(portal: $portal),
+		];
+	}//end headerPart()
+
+	/**
+	 * What the overview shell contributes, and the details record.
+	 *
+	 * @param array<string, mixed> $overview The overview shell's projection.
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function overviewPart(array $overview, array $portal): array {
+		$passed = array_map(static fn (string $key): mixed => $overview[$key], self::OVERVIEW_KEYS);
+		return array_merge(
+			[
+				// The portal's own cards at the end of My details, such as privacy (board zuidwaard/PtAccount).
+				'detailsCards'  => $overview['detailsCards'],
+				// My details drawn from the account's linked record (board kvk/PtCompany); null keeps the page as it is.
+				'detailsRecord' => self::plainTree(value: ($portal['detailsRecord'] ?? null), depth: 0),
+			],
+			array_combine(self::OVERVIEW_KEYS, $passed)
+		);
+	}//end overviewPart()
+
+	/**
+	 * The own area's trail, tools, menu, footer, regions and words.
+	 *
+	 * @param array<string, mixed> $overview The overview shell's projection.
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function ownAreaPart(array $overview, array $portal): array {
+		return [
 			'breadcrumb'     => $this->breadcrumb(portal: $portal),
 			// The own area without a trail, and a portal whose `/` opens the own area.
 			...self::ownAreaFlags(portal: $portal),
@@ -179,7 +201,7 @@ class PortalShell {
 			// The portal's own words for the site's strings, per language (a je-portal's "je").
 			'texts'          => $this->texts->project(texts: ($portal['texts'] ?? null)),
 		];
-	}//end project()
+	}//end ownAreaPart()
 
 	/**
 	 * The footer and, beside it, when support answers and whom to call in an
@@ -197,22 +219,6 @@ class PortalShell {
 			'support' => $this->supportContent->project(support: ($portal['support'] ?? null)),
 		];
 	}//end footerBlocks()
-
-	/**
-	 * Which line the greeting's date shows: the previous sign-in, or today.
-	 *
-	 * @param array<string, mixed> $portal The portal record.
-	 *
-	 * @return string `lastLogin` or `today`.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
-	 */
-	private static function greetingDateLine(array $portal): string {
-		return match ($portal['greetingDateLine'] ?? '') {
-			'lastLogin' => 'lastLogin',
-			default     => 'today',
-		};
-	}//end greetingDateLine()
 
 	/**
 	 * How Mijn zaken draws its list: `{display: rows}` or `{display: folders}`
@@ -418,27 +424,50 @@ class PortalShell {
 		foreach ($known as $region => $widgets) {
 			$served[$region] = [];
 			foreach ($widgets as $index => $widget) {
-				$props = ($widget['props'] ?? []);
-				if (is_array($props) === false) {
-					$props = [];
-				}
-
-				unset($props['style'], $props['class']);
-				$served[$region][] = [
-					'id'         => $this->text(value: ($widget['id'] ?? $region.'-'.$index)),
-					'widgetKey'  => $this->text(value: ($widget['widgetKey'] ?? '')),
-					'slot'       => $region,
-					'gridX'      => (int)($widget['gridX'] ?? 0),
-					'gridY'      => (int)($widget['gridY'] ?? $index),
-					'gridWidth'  => (int)($widget['gridWidth'] ?? 12),
-					'gridHeight' => (int)($widget['gridHeight'] ?? 1),
-					'props'      => $props,
-				];
+				$served[$region][] = $this->servedWidget(widget: (array)$widget, place: ['region' => (string)$region, 'index' => (int)$index]);
 			}
 		}
 
 		return $served;
 	}//end regions()
+
+	/**
+	 * One region widget as served: its grid cell and its props without style and class.
+	 *
+	 * @param array<string, mixed>              $widget The stored widget.
+	 * @param array{region: string, index: int} $place  The region it sits in and its place there.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function servedWidget(array $widget, array $place): array {
+		return [
+			'id'         => $this->text(value: ($widget['id'] ?? $place['region'].'-'.$place['index'])),
+			'widgetKey'  => $this->text(value: ($widget['widgetKey'] ?? '')),
+			'slot'       => $place['region'],
+			'gridX'      => (int)($widget['gridX'] ?? 0),
+			'gridY'      => (int)($widget['gridY'] ?? $place['index']),
+			'gridWidth'  => (int)($widget['gridWidth'] ?? 12),
+			'gridHeight' => (int)($widget['gridHeight'] ?? 1),
+			'props'      => $this->servedProps(widget: $widget),
+		];
+	}//end servedWidget()
+
+	/**
+	 * A stored widget's props without style and class.
+	 *
+	 * @param array<string, mixed> $widget The stored widget.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function servedProps(array $widget): array {
+		$props = ($widget['props'] ?? []);
+		if (is_array($props) === false) {
+			return [];
+		}
+
+		unset($props['style'], $props['class']);
+		return $props;
+	}//end servedProps()
 
 	/**
 	 * The portal's regions for the JSON response: an empty map stays `{}`.
@@ -452,33 +481,6 @@ class PortalShell {
 	public function publicRegions(array $portal): array|stdClass {
 		return $this->regions->forJson(regions: $this->regions(portal: $portal));
 	}//end publicRegions()
-
-	/**
-	 * The greeting line per language: keys are language tags (`en`, `en-GB`),
-	 * values the line with its braces, at most 300 characters; anything else
-	 * is left out.
-	 *
-	 * @param mixed $lines The portal's `greetingLines`.
-	 *
-	 * @return array<string, string>
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
-	 */
-	private function greetingLines(mixed $lines): array {
-		if (is_array($lines) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($lines as $locale => $line) {
-			$text = mb_substr($this->text(value: $line), 0, 300);
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
-				$out[$locale] = $text;
-			}
-		}
-
-		return $out;
-	}//end greetingLines()
 
 	/**
 	 * A config tree as plain data: objects and lists of at most 40 entries,
@@ -506,6 +508,22 @@ class PortalShell {
 			return null;
 		}
 
+		if ($depth === 0 && array_is_list($value) === true) {
+			return null;
+		}
+
+		return self::plainBranch(value: $value, depth: $depth);
+	}//end plainTree()
+
+	/**
+	 * The plain entries of an array, one level deeper, capped at 40.
+	 *
+	 * @param array<mixed> $value The array.
+	 * @param int          $depth How deep the array sits.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function plainBranch(array $value, int $depth): array {
 		$out = [];
 		foreach (array_slice($value, 0, 40, true) as $key => $item) {
 			$kept = self::plainTree(value: $item, depth: $depth + 1);
@@ -514,99 +532,8 @@ class PortalShell {
 			}
 		}
 
-		if ($depth === 0 && array_is_list($value) === true) {
-			return null;
-		}
-
 		return $out;
-	}//end plainTree()
-
-	/**
-	 * The inbox drawn as a list beside the open message, or null for the
-	 * list of cards: its texts trimmed and capped, per language.
-	 *
-	 * @param mixed $split The portal's `inboxSplit`.
-	 *
-	 * @return array<string, mixed>|null `intro`, `listNote`, `detailNote`, `senderMark`, `detailNoteIconPath` and their language maps.
-	 *
-	 * @spec openspec/changes/archive/2026-12-06-inbox-split/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-show-its-messages-as-a-list-beside-the-open-message
-	 */
-	private function inboxSplit(mixed $split): ?array {
-		if (is_array($split) === false) {
-			return null;
-		}
-
-		$out = [];
-		foreach (['intro', 'listNote', 'detailNote'] as $key) {
-			$out[$key]       = mb_substr($this->text(value: ($split[$key] ?? '')), 0, 300);
-			$out[$key.'s']   = $this->greetingLines(lines: ($split[$key.'s'] ?? null));
-		}
-
-		$out['senderMark'] = mb_substr($this->text(value: ($split['senderMark'] ?? '')), 0, 8);
-
-		// A mark before the note: an SVG path only, anything else draws none.
-		// inbox-message-details: marks on the file, the download buttons and
-		// the notice settings, each an SVG path only.
-		foreach (['detailNoteIconPath', 'fileIconPath', 'downloadIconPath', 'settingsIconPath'] as $key) {
-			$out[$key] = $this->svgPath(value: ($split[$key] ?? ''));
-		}
-
-		// Inbox-mark-unread: opt-in, off unless the portal says true.
-		$out['readOnOpen'] = (($split['readOnOpen'] ?? false) === true);
-		$out['markUnread'] = (($split['markUnread'] ?? false) === true);
-		// Inbox-open-file: an Open button beside Download, opt-in.
-		$out['openFiles'] = (($split['openFiles'] ?? false) === true);
-		// Inbox-message-details: the letter's download again at the end, and
-		// the attachment's buttons at the set's compact height; opt-in.
-		$out['downloadAtEnd']      = (($split['downloadAtEnd'] ?? false) === true);
-		$out['compactFileButtons'] = (($split['compactFileButtons'] ?? false) === true);
-
-		// The list head, tabs and open message layout (inbox-split-record-filters).
-		return $out + (new PortalInboxSplitLayout())->project(split: $split);
-	}//end inboxSplit()
-
-	/**
-	 * An SVG path on a 24 px grid, or '' for anything else.
-	 *
-	 * @param mixed $value The configured path.
-	 *
-	 * @return string The path, capped at 2000 characters, or ''.
-	 *
-	 * @spec openspec/changes/archive/2026-12-06-inbox-message-details/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-mark-its-file-download-and-settings-with-an-icon
-	 */
-	private function svgPath(mixed $value): string {
-		$icon = substr($this->text(value: $value), 0, 2000);
-		if (preg_match('/^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]+$/', $icon) === 1) {
-			return $icon;
-		}
-
-		return '';
-	}//end svgPath()
-
-	/**
-	 * The notice kinds My details sums up, in the portal's order: only kinds
-	 * the resident can choose for, each once.
-	 *
-	 * @param mixed $notices The portal's `detailsNotices`.
-	 *
-	 * @return array<int, string> The kinds; empty shows no summary.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-sum-up-the-residents-notice-choices-on-my-details
-	 */
-	private function detailsNotices(mixed $notices): array {
-		if (is_array($notices) === false || array_is_list($notices) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($notices as $kind) {
-			if (in_array($kind, self::NOTICE_KINDS, true) === true && in_array($kind, $out, true) === false) {
-				$out[] = $kind;
-			}
-		}
-
-		return $out;
-	}//end detailsNotices()
+	}//end plainBranch()
 
 	/**
 	 * A scalar as trimmed text; anything else as empty.

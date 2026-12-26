@@ -64,6 +64,7 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 	use ActsForTheOrganisation;
 	use ObjectRowNormaliser;
 	use ObjectServiceLookup;
+	use PortalRowIdentity;
 	use PortalScopeMatch;
 	use TextPropertiesAsText;
 
@@ -131,8 +132,7 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 		string $organisation,
 		array $data,
 	): ?array {
-		$this->lastFailure = '';
-		$this->lastRefusedByOwner = false;
+		$this->forgetOutcome();
 		$objectService = $this->actingObjectService(organisation: $organisation);
 		if ($objectService === null) {
 			return null;
@@ -288,9 +288,8 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 		string $id,
 		array|\Closure $data,
 	): ?array {
-		$this->lastFailure = '';
-		$this->lastRefusedByOwner = false;
-		$objectService     = $this->updateService(id: $id, organisation: $organisation);
+		$this->forgetOutcome();
+		$objectService = $this->updateService(id: $id, organisation: $organisation);
 		if ($objectService === null) {
 			return null;
 		}
@@ -313,42 +312,81 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 		// A callable decides the fields from the row just verified as the
 		// subject's own, so a write that depends on the stored value (the
 		// first read moment) cannot race a second read.
-		if ($data instanceof \Closure) {
-			$data = (array)$data($existing);
-		}
+		$data = $this->fieldsOf(data: $data, existing: $existing);
 
-		// (2)-(4) Merge the fields onto the verified row, keeping the stored
-		// organisation and re-stamping the scope field.
 		$merged = $this->mergedUpdate(existing: $existing, data: $data, scopeField: $scopeField, subjectRef: $subjectRef);
-
-		// A text property the store read back as a structure goes back as
-		// text, or the store refuses the whole row
-		// (case-write-keeps-text-properties-as-text).
-		$merged = $this->textPropertiesAsText(
-			schema: $this->schemaReader?->readSchema(slug: $schema),
-			row: $merged,
-			written: $data
+		$saved  = $this->saveMerged(
+			objectService: $objectService,
+			write: [
+				...compact('register', 'schema', 'id'),
+				'row' => $this->rowAsWritten(schema: $schema, merge: ['row' => $merged, 'written' => $data]),
+			]
 		);
-
-		// (5) Save with the id preserved (`uuid`) so OR UPDATES this row.
-		try {
-			$saved = $this->insideWriteContext(write: static fn () => $objectService->saveObject(
-				object: $merged,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $id
-				),
-				_rbac: false,
-				_multitenancy: false
-			));
-		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: OR update failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
-			$this->recordFailure(failure: $e);
+		if ($saved === null) {
 			return null;
 		}
 
 		return $this->normalise(row: $saved);
 	}//end updateObject()
+
+	/**
+	 * A merged row as the store takes it back: a text property the store read
+	 * back as a structure goes back as text, or the store refuses the whole
+	 * row (case-write-keeps-text-properties-as-text).
+	 *
+	 * @param string               $schema The schema the row is saved under.
+	 * @param array<string, mixed> $merge  The merged `row` and the `written` fields the client wrote.
+	 *
+	 * @return array<string, mixed> The row to save.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-update-must-send-a-stored-text-property-back-as-text
+	 */
+	private function rowAsWritten(string $schema, array $merge): array {
+		return $this->textPropertiesAsText(
+			schema: $this->schemaReader?->readSchema(slug: $schema),
+			row: $merge['row'],
+			written: $merge['written']
+		);
+	}//end rowAsWritten()
+
+	/**
+	 * Save a merged row under the id it came from, so OR updates that row.
+	 *
+	 * @param object               $objectService The service the write goes through.
+	 * @param array<string, mixed> $write         The register, schema and id the row is saved under (id kept so OR updates it), and the `row`.
+	 *
+	 * @return mixed The saved row, or null when the store refused it.
+	 *
+	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T2
+	 */
+	private function saveMerged(object $objectService, array $write): mixed {
+		try {
+			return $this->insideWriteContext(write: static fn () => $objectService->saveObject(
+				object: $write['row'],
+				options: self::saveOptions(write: $write),
+				_rbac: false,
+				_multitenancy: false
+			));
+		} catch (Throwable $e) {
+			$this->logger->warning('Portaliq: OR update failed', ['schema' => $write['schema'], 'reason' => $e->getMessage()]);
+			$this->recordFailure(failure: $e);
+			return null;
+		}
+	}//end saveMerged()
+
+	/**
+	 * The options that save a row over the one with its id.
+	 *
+	 * @param array<string, mixed> $write The register, schema and id the row is saved under.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private static function saveOptions(array $write): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $write['register'], schema: $write['schema']),
+			uuid: $write['id']
+		);
+	}//end saveOptions()
 
 	/**
 	 * The ObjectService an update writes through, acting for the tenant, or
@@ -414,6 +452,32 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 
 		return $merged;
 	}//end mergedUpdate()
+
+	/**
+	 * The fields to write: the array as given, or what the closure decides from the verified row.
+	 *
+	 * @param array<string, mixed>|\Closure $data     The fields, or a closure that returns them.
+	 * @param array<string, mixed>          $existing The row just verified as the subject's own.
+	 *
+	 * @return array<string, mixed> The fields to merge.
+	 */
+	private function fieldsOf(array|\Closure $data, array $existing): array {
+		if ($data instanceof \Closure) {
+			return (array)$data($existing);
+		}
+
+		return $data;
+	}//end fieldsOf()
+
+	/**
+	 * Clear what the last write reported, so a read of it never describes an earlier call.
+	 *
+	 * @return void
+	 */
+	private function forgetOutcome(): void {
+		$this->lastFailure        = '';
+		$this->lastRefusedByOwner = false;
+	}//end forgetOutcome()
 
 	/**
 	 * Why the last create or update was refused, as the store said it, or ''
@@ -752,49 +816,6 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 
 		return $subjectRef;
 	}//end createStamp()
-
-	/**
-	 * Collect a row's identifier candidates (`id` / `uuid`, flat or in the
-	 * `@self` envelope) for the ownership id match.
-	 *
-	 * @param array<string, mixed> $row The normalised row.
-	 *
-	 * @return array<int, string>
-	 */
-	private function rowIds(array $row): array {
-		$self = ($row['@self'] ?? null);
-		$candidates = [
-			($row['id'] ?? null),
-			($row['uuid'] ?? null),
-		];
-		if (is_array($self) === true) {
-			$candidates[] = ($self['id'] ?? null);
-			$candidates[] = ($self['uuid'] ?? null);
-		}
-
-		$ids = [];
-		foreach ($candidates as $candidate) {
-			if ((is_string($candidate) === true || is_int($candidate) === true) && (string)$candidate !== '') {
-				$ids[] = (string)$candidate;
-			}
-		}
-
-		return $ids;
-	}//end rowIds()
-
-	/**
-	 * The per-row tenant check shared with the reader: enforced only when both
-	 * the subject and the row carry an organisation.
-	 *
-	 * @param array<string, mixed> $row The normalised row.
-	 * @param string $organisation The expected tenant (empty = skip).
-	 *
-	 * @return bool
-	 */
-	private function organisationMatches(array $row, string $organisation): bool {
-		$rowOrganisation = (string)($row['organisation'] ?? '');
-		return $organisation === '' || $rowOrganisation === '' || $rowOrganisation === $organisation;
-	}//end organisationMatches()
 
 	/**
 	 * Run an OpenRegister write inside the write context, so the change

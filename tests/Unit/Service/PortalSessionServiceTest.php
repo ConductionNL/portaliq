@@ -400,6 +400,15 @@ class PortalSessionServiceTest extends TestCase {
 
 	}//end testASessionRecordsTheDeviceItWasSignedInOn()
 
+	public function testAMintedSessionIsWrittenUnderItsOwnSubjectAndOrganisation(): void {
+		$store = [];
+		$created = [];
+		$this->service(store: $store, created: $created)->issueSession('s1', 'client', 'org-7');
+
+		$this->assertSame([['scopeField' => '', 'subjectRef' => 's1', 'organisation' => 'org-7']], $created);
+
+	}//end testAMintedSessionIsWrittenUnderItsOwnSubjectAndOrganisation()
+
 	public function testASessionRecordsItsWayInAndARotationKeepsIt(): void {
 		$store = [];
 		$service = $this->service(store: $store);
@@ -997,6 +1006,27 @@ class PortalSessionServiceTest extends TestCase {
 
 	}//end testAReferenceSessionReadsOnlyAsAReferenceSession()
 
+	/**
+	 * The row a reference session leaves behind is low trust, client audience and unrevoked.
+	 *
+	 * @return void
+	 */
+	public function testAReferenceSessionRowIsLowTrustClientAndUnrevoked(): void {
+		$store = [];
+		$service = $this->service(store: $store);
+
+		$issued = $service->issueReferenceSession(linkId: 'link-1', caseReference: 'Z-1', organisation: 'gemeente-x', register: 'dossiq', schema: 'case');
+		$row = array_values($store)[0];
+
+		$this->assertSame('low', $row['trustLevel']);
+		$this->assertSame('client', $row['audience']);
+		$this->assertFalse($row['revoked']);
+		$this->assertSame($issued['jti'], $row['jti']);
+		$this->assertSame('gemeente-x', $row['organisation']);
+		$this->assertSame($row['issuedAt'], $row['authTime']);
+
+	}//end testAReferenceSessionRowIsLowTrustClientAndUnrevoked()
+
 	public function testAPortalSessionIsNotAReferenceSession(): void {
 		$store = [];
 		$service = $this->service(store: $store);
@@ -1414,6 +1444,7 @@ class PortalSessionServiceTest extends TestCase {
 	 * @param string|null $idlePreview Override `session_idle_preview_enabled`; null keeps its default.
 	 * @param string|null $updateMode 'throw' or 'null' makes every row update fail that way; null writes.
 	 * @param string|null $resolverSecret The bearer resolver's own secret; null shares $secret.
+	 * @param array $created Receives the scope arguments of every row the writer was asked to create.
 	 *
 	 * @return PortalSessionService
 	 */
@@ -1430,6 +1461,7 @@ class PortalSessionServiceTest extends TestCase {
 		?IRequest $request = null,
 		?string $updateMode = null,
 		?string $resolverSecret = null,
+		array &$created = [],
 	): PortalSessionService {
 		// The signing secret lives in IAppConfig, flagged sensitive (review S4);
 		// IConfig answers the other session settings only.
@@ -1459,7 +1491,8 @@ class PortalSessionServiceTest extends TestCase {
 
 		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->method('createObject')->willReturnCallback(
-			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, array $data) use (&$store, $onCreate) {
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, array $data) use (&$store, &$created, $onCreate) {
+				$created[] = ['scopeField' => $scopeField, 'subjectRef' => $subjectRef, 'organisation' => $organisation];
 				$uuid = 'uuid-' . (count($store) + 1);
 				$data['uuid'] = $uuid;
 				$store[$uuid] = $data;

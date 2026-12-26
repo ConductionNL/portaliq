@@ -108,16 +108,7 @@ class WaitingAccountSecret {
 			return null;
 		}
 
-		// A code is told from a link's secret by its shape: twelve characters
-		// of the code alphabet, however the person typed them.
-		$field = 'claimTokenHash';
-		$hash  = hash('sha256', $secret);
-		$code  = $this->codes->normalise(typed: $secret);
-		if ($code !== '') {
-			$field = 'claimCodeHash';
-			$hash  = $this->codeHash(code: $code);
-		}
-
+		[$field, $hash] = $this->lookupKey(secret: $secret);
 		if ($hash === '') {
 			return null;
 		}
@@ -131,10 +122,45 @@ class WaitingAccountSecret {
 			limit: 5
 		);
 
+		return $this->liveRow(rows: $rows, key: [$field, $hash], organisation: $organisation, moment: $moment);
+	}//end find()
+
+	/**
+	 * The hash column and hash a secret is looked up under: a code by its keyed hash, a link's secret by its plain one.
+	 *
+	 * @param string $secret The secret as typed or linked.
+	 *
+	 * @return array{0: string, 1: string} The column and the hash, '' for a code the instance cannot key.
+	 */
+	private function lookupKey(#[SensitiveParameter] string $secret): array {
+		// A code is told from a link's secret by its shape: twelve characters
+		// of the code alphabet, however the person typed them.
+		$field = 'claimTokenHash';
+		$hash  = hash('sha256', $secret);
+		$code  = $this->codes->normalise(typed: $secret);
+		if ($code !== '') {
+			$field = 'claimCodeHash';
+			$hash  = $this->codeHash(code: $code);
+		}
+
+		return [$field, $hash];
+	}//end lookupKey()
+
+	/**
+	 * The first row that is a waiting account for the key and has not expired, or null.
+	 *
+	 * @param array<int, mixed>  $rows         What the reader returned.
+	 * @param array{0: string, 1: string} $key The hash column and hash.
+	 * @param string             $organisation The tenant.
+	 * @param DateTimeImmutable  $moment       The moment.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function liveRow(array $rows, array $key, string $organisation, DateTimeImmutable $moment): ?array {
 		foreach ($rows as $row) {
 			// The reader's filter is trusted for the query, not for the
 			// answer: every row is checked again.
-			if (is_array($row) === false || $this->isWaitingRow(row: $row, field: $field, hash: $hash, organisation: $organisation) === false) {
+			if (is_array($row) === false || $this->isWaitingRow(row: $row, field: $key[0], hash: $key[1], organisation: $organisation) === false) {
 				continue;
 			}
 
@@ -147,7 +173,7 @@ class WaitingAccountSecret {
 		}
 
 		return null;
-	}//end find()
+	}//end liveRow()
 
 	/**
 	 * The keyed hash a code is stored under, or '' when the instance has no

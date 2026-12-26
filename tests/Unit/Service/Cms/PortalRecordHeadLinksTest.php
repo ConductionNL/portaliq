@@ -10,7 +10,9 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use OCA\Portaliq\Service\Cms\PortalRecordHeadLinks;
+use OCA\Portaliq\Service\Cms\PortalSiteText;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,6 +20,7 @@ use PHPUnit\Framework\TestCase;
  * MAX_LINKS of them, and nothing that is not a link object.
  */
 #[CoversClass(PortalRecordHeadLinks::class)]
+#[UsesClass(PortalSiteText::class)]
 class PortalRecordHeadLinksTest extends TestCase {
 
 	/**

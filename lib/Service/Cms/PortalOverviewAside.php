@@ -36,6 +36,20 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalOverviewAside {
 
 	/**
+	 * The shared text and link fields.
+	 *
+	 * @var PortalSiteText
+	 */
+	private readonly PortalSiteText $siteText;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->siteText = new PortalSiteText();
+	}//end __construct()
+
+	/**
 	 * At most this many blocks.
 	 */
 	public const MAX_BLOCKS = 4;
@@ -94,103 +108,68 @@ class PortalOverviewAside {
 			return null;
 		}
 
-		$title = $this->text(value: ($block['title'] ?? ''), length: self::LABEL_LENGTH);
-		$text  = $this->text(value: ($block['text'] ?? ''), length: self::TEXT_LENGTH);
+		$title = $this->siteText->text(value: ($block['title'] ?? ''), length: self::LABEL_LENGTH);
+		$text  = $this->siteText->text(value: ($block['text'] ?? ''), length: self::TEXT_LENGTH);
 		if ($title === '' || $text === '') {
 			return null;
 		}
 
-		// An optional icon before the title, by its Material Design Icons
-		// name ("ShieldCheck"); the site draws only names it knows.
-		$icon = $block['icon'] ?? '';
-		if (is_string($icon) === false || preg_match('/^[A-Z][A-Za-z0-9]{1,48}$/', $icon) !== 1) {
-			$icon = '';
-		}
-
-		$tone = '';
-		if (($block['tone'] ?? '') === 'tint') {
-			$tone = 'tint';
-		}
-
-		// Only the parts that are set, in the order the site has always read.
-		return array_filter(
-			[
-				'title'  => $title,
-				'text'   => $text,
-				'titles' => $this->perLanguage(values: ($block['titles'] ?? null), length: self::LABEL_LENGTH),
-				'texts'  => $this->perLanguage(values: ($block['texts'] ?? null), length: self::TEXT_LENGTH),
-				'tone'   => $tone,
-				'icon'   => $icon,
-				'link'   => $this->link(link: ($block['link'] ?? null)),
-			],
-			fn (mixed $part): bool => $part !== '' && $part !== []
-		);
+		return $this->parts(block: $block, words: ['title' => $title, 'text' => $text]);
 	}//end block()
 
 	/**
-	 * A link to a page of the site: `{label, labels?, route}`, or [].
+	 * The block's parts that are set, in the order the site has always read.
 	 *
-	 * @param mixed $link The link.
+	 * @param array<string, mixed>                $block The block as stored.
+	 * @param array{title: string, text: string} $words The block's title and text.
 	 *
-	 * @return array<string, mixed> The link.
+	 * @return array<string, mixed>
 	 */
-	private function link(mixed $link): array {
-		if (is_array($link) === false) {
-			return [];
-		}
-
-		$label = $this->text(value: ($link['label'] ?? ''), length: self::LABEL_LENGTH);
-		$route = $this->text(value: ($link['route'] ?? ''), length: 200);
-		if ($label === '' || preg_match('#^/[^\s]*$#', $route) !== 1 || str_starts_with($route, '//') === true) {
-			return [];
-		}
-
-		$out    = ['label' => $label, 'route' => $route];
-		$labels = $this->perLanguage(values: ($link['labels'] ?? null), length: self::LABEL_LENGTH);
-		if ($labels !== []) {
-			$out['labels'] = $labels;
-		}
-
-		return $out;
-	}//end link()
+	private function parts(array $block, array $words): array {
+		// Only the parts that are set, in the order the site has always read.
+		return array_filter(
+			[
+				'title'  => $words['title'],
+				'text'   => $words['text'],
+				'titles' => $this->siteText->perLanguage(values: ($block['titles'] ?? null), length: self::LABEL_LENGTH),
+				'texts'  => $this->siteText->perLanguage(values: ($block['texts'] ?? null), length: self::TEXT_LENGTH),
+				'tone'   => $this->tone(block: $block),
+				'icon'   => $this->icon(block: $block),
+				'link'   => $this->siteText->link(link: ($block['link'] ?? null)),
+			],
+			fn (mixed $part): bool => $part !== '' && $part !== []
+		);
+	}//end parts()
 
 	/**
-	 * Text per language: keys are language tags, values plain text.
+	 * The block's tone: 'tint', or '' for the plain block.
 	 *
-	 * @param mixed $values The map.
-	 * @param int   $length The longest value.
+	 * @param array<string, mixed> $block The block as stored.
 	 *
-	 * @return array<string, string> The texts.
+	 * @return string The tone.
 	 */
-	private function perLanguage(mixed $values, int $length): array {
-		if (is_array($values) === false) {
-			return [];
+	private function tone(array $block): string {
+		if (($block['tone'] ?? '') === 'tint') {
+			return 'tint';
 		}
 
-		$out = [];
-		foreach ($values as $locale => $value) {
-			$text = $this->text(value: $value, length: $length);
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
-				$out[$locale] = $text;
-			}
-		}
-
-		return $out;
-	}//end perLanguage()
+		return '';
+	}//end tone()
 
 	/**
-	 * A scalar as trimmed text of at most $length characters, else ''.
+	 * An optional icon before the title, by its Material Design Icons name
+	 * ("ShieldCheck"); the site draws only names it knows.
 	 *
-	 * @param mixed $value  The value.
-	 * @param int   $length The longest text.
+	 * @param array<string, mixed> $block The block as stored.
 	 *
-	 * @return string The text.
+	 * @return string The icon name, or '' when there is none or it is not a name.
 	 */
-	private function text(mixed $value, int $length): string {
-		if (is_scalar($value) === false) {
+	private function icon(array $block): string {
+		$icon = $block['icon'] ?? '';
+		if (is_string($icon) === false || preg_match('/^[A-Z][A-Za-z0-9]{1,48}$/', $icon) !== 1) {
 			return '';
 		}
 
-		return mb_substr(trim((string)$value), 0, $length);
-	}//end text()
+		return $icon;
+	}//end icon()
 }//end class

@@ -150,22 +150,10 @@ class PlainTextBlocks {
 				continue;
 			}
 
-			$raw = $this->text(value: $link['href'] ?? null);
-			$href = $address->authored(link: $raw);
-			if ($href === '') {
-				continue;
+			$row = $this->linkRow(link: $link, address: $address);
+			if ($row !== null) {
+				$links[] = $row;
 			}
-
-			$label = $this->text(value: $link['label'] ?? null);
-			if ($label === '') {
-				$label = $raw;
-			}
-
-			$links[] = [
-				'label' => $label,
-				'href' => $href,
-				'description' => $this->text(value: $link['description'] ?? null),
-			];
 		}
 
 		if ($links === []) {
@@ -179,6 +167,45 @@ class PlainTextBlocks {
 			'links' => $links,
 		];
 	}//end linksBlock()
+
+	/**
+	 * One authored link as a row, or null when its address cannot be drawn.
+	 *
+	 * @param array<string, mixed> $link    The authored link.
+	 * @param PlainAddress         $address The address resolver.
+	 *
+	 * @return array<string, string>|null
+	 */
+	private function linkRow(array $link, PlainAddress $address): ?array {
+		$raw  = $this->text(value: $link['href'] ?? null);
+		$href = $address->authored(link: $raw);
+		if ($href === '') {
+			return null;
+		}
+
+		return [
+			'label'       => $this->linkLabel(link: $link, fallback: $raw),
+			'href'        => $href,
+			'description' => $this->text(value: $link['description'] ?? null),
+		];
+	}//end linkRow()
+
+	/**
+	 * The label of an authored link: its own, else the fallback.
+	 *
+	 * @param array<string, mixed> $link     The authored link.
+	 * @param string               $fallback What to show when the link has no label.
+	 *
+	 * @return string
+	 */
+	private function linkLabel(array $link, string $fallback): string {
+		$label = $this->text(value: $link['label'] ?? null);
+		if ($label === '') {
+			return $fallback;
+		}
+
+		return $label;
+	}//end linkLabel()
 
 	/**
 	 * The authored links of a link list: its own links, then the links of

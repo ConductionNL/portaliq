@@ -139,18 +139,57 @@ class CollectionListKeys {
 		}
 
 		$values = ($when['in'] ?? null);
-		if (is_array($values) === false || $values === [] || count($values) > self::MAX_WHEN_VALUES) {
+		if ($this->isValueList(values: $values) === false) {
 			return [];
-		}
-
-		foreach ($values as $value) {
-			if (is_string($value) === false && is_int($value) === false && is_float($value) === false) {
-				return [];
-			}
 		}
 
 		return ['rowsWhen' => ['field' => $when['field'], 'in' => array_values($values)]];
 	}//end rowsWhen()
+
+	/**
+	 * Whether a `rowsWhen.in` is a list of 1 to MAX_WHEN_VALUES strings or numbers.
+	 *
+	 * @param mixed $values The declared values.
+	 *
+	 * @return bool
+	 */
+	private function isValueList(mixed $values): bool {
+		if ($this->isBoundedList(values: $values) === false) {
+			return false;
+		}
+
+		foreach ($values as $value) {
+			if ($this->isWhenValue(value: $value) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end isValueList()
+
+	/**
+	 * Whether `rowsWhen.in` is a list of 1 to MAX_WHEN_VALUES entries.
+	 *
+	 * @param mixed $values The declared values.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array $values
+	 */
+	private function isBoundedList(mixed $values): bool {
+		return is_array($values) === true && $values !== [] && count($values) <= self::MAX_WHEN_VALUES;
+	}//end isBoundedList()
+
+	/**
+	 * Whether one `rowsWhen.in` value is a string or a number.
+	 *
+	 * @param mixed $value The declared value.
+	 *
+	 * @return bool
+	 */
+	private function isWhenValue(mixed $value): bool {
+		return is_scalar($value) === true && is_bool($value) === false;
+	}//end isWhenValue()
 
 	/**
 	 * The block's own heading, trimmed, when it is a short non-blank string.

@@ -35,6 +35,7 @@ use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Service\Mail\MailTemplateRenderer;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use OCP\Mail\IEMailTemplate;
 use OCP\Mail\IMailer;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -45,8 +46,6 @@ use Throwable;
  * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 class FormCosignMailer {
-	private const DEFAULT_LANGUAGE = 'nl';
-
 	/**
 	 * Constructor.
 	 *
@@ -82,22 +81,7 @@ class FormCosignMailer {
 		$l10n     = $this->l10nFor(site: $site);
 		$day      = self::dayOf(value: $request['deadline']);
 		$link     = $request['link'];
-		$formName = $request['formName'];
-		$text     = $this->text(
-			site: $site,
-			key: 'form-cosign-invite',
-			values: [
-				'portal' => trim((string)($site['title'] ?? '')),
-				'code' => $request['code'],
-				'deadline' => $day,
-				'formName' => $formName,
-				'link' => $link,
-			],
-			default: [
-				'subject' => $l10n->t('Would you co-sign a request?'),
-				'body' => $l10n->t('You are asked to co-sign the request "%1$s". We only handle the request after that.', [$formName]),
-			]
-		);
+		$text     = $this->inviteText(site: $site, invite: ['request' => $request, 'l10n' => $l10n, 'day' => $day]);
 
 		$name     = trim((string)($invitee['name'] ?? ''));
 		$greeting = '';
@@ -117,6 +101,46 @@ class FormCosignMailer {
 			]
 		);
 	}//end invite()
+
+	/**
+	 * The invitation's subject and body.
+	 *
+	 * @param array<string, mixed>                                              $site   The portal.
+	 * @param array{request: array<string, string>, l10n: IL10N, day: string} $invite Request, language and deadline day.
+	 *
+	 * @return array{subject: string, body: string}
+	 */
+	private function inviteText(array $site, array $invite): array {
+		$request = $invite['request'];
+
+		return $this->text(
+			site: $site,
+			key: 'form-cosign-invite',
+			values: [
+				'portal' => trim((string)($site['title'] ?? '')),
+				'code' => $request['code'],
+				'deadline' => $invite['day'],
+				'formName' => $request['formName'],
+				'link' => $request['link'],
+			],
+			default: $this->inviteDefault(l10n: $invite['l10n'], formName: $request['formName'])
+		);
+	}//end inviteText()
+
+	/**
+	 * The invitation's default subject and body.
+	 *
+	 * @param IL10N  $l10n     The portal's language.
+	 * @param string $formName The form's name.
+	 *
+	 * @return array{subject: string, body: string}
+	 */
+	private function inviteDefault(IL10N $l10n, string $formName): array {
+		return [
+			'subject' => $l10n->t('Would you co-sign a request?'),
+			'body' => $l10n->t('You are asked to co-sign the request "%1$s". We only handle the request after that.', [$formName]),
+		];
+	}//end inviteDefault()
 
 	/**
 	 * The subject and body: the portal's own text when it wrote one, else the default.
@@ -156,28 +180,8 @@ class FormCosignMailer {
 	 * @return bool True when the mail server took it.
 	 */
 	private function deliver(string $email, array $text, array $layout): bool {
-		$greeting = (string)($layout['greeting'] ?? '');
-		$button   = (array)($layout['button'] ?? []);
 		try {
-			$mail = $this->mailer->createEMailTemplate((string)$layout['template'], []);
-			$mail->setSubject($text['subject']);
-			$mail->addHeader();
-			$mail->addHeading((string)$layout['heading']);
-			if ($greeting !== '') {
-				$mail->addBodyText($greeting);
-			}
-
-			$mail->addBodyText($text['body']);
-			foreach ((array)$layout['lines'] as $line) {
-				$mail->addBodyText((string)$line);
-			}
-
-			if ((string)($button['link'] ?? '') !== '') {
-				$mail->addBodyButton((string)($button['label'] ?? ''), (string)$button['link']);
-			}
-
-			$mail->addFooter();
-
+			$mail = $this->template(text: $text, layout: $layout);
 			$message = $this->mailer->createMessage();
 			$message->setTo([$email]);
 			$message->useTemplate($mail);
@@ -190,6 +194,50 @@ class FormCosignMailer {
 			return false;
 		}
 	}//end deliver()
+
+	/**
+	 * The mail: header, heading, greeting, body, lines, button and footer.
+	 *
+	 * @param array{subject: string, body: string} $text   The subject and body.
+	 * @param array<string, mixed>                 $layout The heading, lines, template, greeting and button.
+	 *
+	 * @return IEMailTemplate
+	 */
+	private function template(array $text, array $layout): IEMailTemplate {
+		$greeting = (string)($layout['greeting'] ?? '');
+		$mail = $this->mailer->createEMailTemplate((string)$layout['template'], []);
+		$mail->setSubject($text['subject']);
+		$mail->addHeader();
+		$mail->addHeading((string)$layout['heading']);
+		if ($greeting !== '') {
+			$mail->addBodyText($greeting);
+		}
+
+		$mail->addBodyText($text['body']);
+		$this->addClosing(mail: $mail, layout: $layout);
+		$mail->addFooter();
+
+		return $mail;
+	}//end template()
+
+	/**
+	 * Add the layout's extra lines and its button to the mail.
+	 *
+	 * @param IEMailTemplate       $mail   The mail.
+	 * @param array<string, mixed> $layout The heading, lines, template, greeting and button.
+	 *
+	 * @return void
+	 */
+	private function addClosing(IEMailTemplate $mail, array $layout): void {
+		$button = (array)($layout['button'] ?? []);
+		foreach ((array)$layout['lines'] as $line) {
+			$mail->addBodyText((string)$line);
+		}
+
+		if ((string)($button['link'] ?? '') !== '') {
+			$mail->addBodyButton((string)($button['label'] ?? ''), (string)$button['link']);
+		}
+	}//end addClosing()
 
 	/**
 	 * The day of an ISO 8601 moment, `Y-m-d`; the value itself when it does not parse.
@@ -214,12 +262,6 @@ class FormCosignMailer {
 	 * @return IL10N
 	 */
 	private function l10nFor(array $site): IL10N {
-		$locales  = (array)($site['locales'] ?? []);
-		$language = self::DEFAULT_LANGUAGE;
-		if (is_string($locales[0] ?? null) === true && $locales[0] !== '') {
-			$language = $locales[0];
-		}
-
-		return $this->l10nFactory->get(AppIdentity::APP_ID, $language);
+		return (new FormSiteLanguage(l10nFactory: $this->l10nFactory))->l10n(site: $site);
 	}//end l10nFor()
 }//end class

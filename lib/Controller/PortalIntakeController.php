@@ -33,29 +33,24 @@ namespace OCA\Portaliq\Controller;
 use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\DestinationIntakeInterface;
-use OCA\Portaliq\Kernel\Contracts\DestinationLookupInterface;
 use OCA\Portaliq\Kernel\Contracts\FormConfirmationMailerInterface;
 use OCA\Portaliq\Kernel\Contracts\FormStatementsInterface;
 use OCA\Portaliq\Kernel\Contracts\OnBehalfFillingInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalActionForwarderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAddressLookupInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalApplicantPrefillInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalCatalogueReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalChallengeServiceInterface;
 use OCA\Portaliq\Contribution\SessionPartyField;
 use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalDeepLinkBuilderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalEmailVerificationInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFamilyMembersInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalFeeInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFormAvailabilityInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFormBindingResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFormCalculatorInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFormDecisionInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFormFetchInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFormValidatorInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalIntakePaymentsInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSubmissionChecksInterface;
@@ -67,9 +62,7 @@ use OCA\Portaliq\Service\Intake\IntakeFormCompanions;
 use OCA\Portaliq\Service\Intake\IntakeRefusals;
 use OCA\Portaliq\Service\Intake\CaseCosign;
 use OCA\Portaliq\Service\Intake\PortalIntakeConfirmation;
-use OCA\Portaliq\Service\Intake\PortalIntakePayments;
 use OCA\Portaliq\Service\Intake\PortalSubmissionChecks;
-use OCA\Portaliq\Service\Intake\PublishedFormFee;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -97,14 +90,6 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @var PortalSubmissionChecksInterface
 	 */
 	private readonly PortalSubmissionChecksInterface $checks;
-
-	/**
-	 * Takes the payment for a submission and reads its state.
-	 *
-	 * @var PortalIntakePaymentsInterface
-	 */
-	private readonly PortalIntakePaymentsInterface $payments;
-
 
 	/**
 	 * Delivers a prepared submission and answers the resident.
@@ -159,13 +144,9 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @param FormConfirmationMailerInterface|null $confirmationMail Mails the resident the reference and a summary.
 	 * @param PortalFormCalculatorInterface|null $calculator Works out the form's calculated fields again on submit.
 	 * @param PortalFormDecisionInterface|null $decision Asks the rule engine for the decisions a form's steps declare.
-	 * @param PortalFeeInterface|null $fees Checks a fee and the address a resident may be sent to pay at.
 	 * @param PortalContributionRegistryInterface|null $registry Finds the case app's pay action in the subject's own manifest.
-	 * @param PortalActionForwarderInterface|null $forwarder Forwards the pay action with a server-built body.
-	 * @param PortalDeepLinkBuilderInterface|null $deepLinks Builds the address the resident returns to.
 	 * @param PortalEmailVerificationInterface|null $emailVerification Checks the proof that an e-mail address was verified.
 	 * @param DestinationIntakeInterface|null $intake Submits the answers into the binding's destination (decision 179).
-	 * @param DestinationLookupInterface|null $lookup Finds the object a reference belongs to.
 	 * @param PortalFormAvailabilityInterface|null $availability Whether a form takes submissions now (REQ-FGV-001).
 	 * @param OnBehalfFillingInterface|null $onBehalf The desk employee who fills a form in for a resident (resident-identity-in-forms T06).
 	 * @param PortalFormFetchInterface|null $fetches Runs the fetches a form step declares through integriq (data-lookups-and-checks-in-forms T05).
@@ -189,13 +170,9 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		?FormConfirmationMailerInterface $confirmationMail = null,
 		?PortalFormCalculatorInterface $calculator = null,
 		?PortalFormDecisionInterface $decision = null,
-		?PortalFeeInterface $fees = null,
 		?PortalContributionRegistryInterface $registry = null,
-		?PortalActionForwarderInterface $forwarder = null,
-		?PortalDeepLinkBuilderInterface $deepLinks = null,
 		?PortalEmailVerificationInterface $emailVerification = null,
 		?DestinationIntakeInterface $intake = null,
-		private readonly ?DestinationLookupInterface $lookup = null,
 		private readonly ?PortalFormAvailabilityInterface $availability = null,
 		?OnBehalfFillingInterface $onBehalf = null,
 		?PortalFormFetchInterface $fetches = null,
@@ -212,20 +189,6 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			decision: $decision,
 			emailVerification: $emailVerification,
 			fetches: $fetches
-		);
-		$formFees = $fees;
-		if ($fees !== null) {
-			$formFees = new PublishedFormFee(fees: $fees, forms: $bindings);
-		}
-
-		$this->payments     = new PortalIntakePayments(
-			lookup: $lookup,
-			// The pay route charges the published form's own fee when it
-			// serves one, as the form page showed (intake-pay-on-submit T09).
-			fees: $formFees,
-			registry: $registry,
-			forwarder: $forwarder,
-			deepLinks: $deepLinks
 		);
 		$this->refusals     = new IntakeRefusals(bindings: $bindings, prefill: $prefill, availability: $availability);
 		$this->delivery     = new IntakeDelivery(
@@ -430,34 +393,83 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		}
 
 		[$render, $subject, $desk] = $admitted;
-		$proof = ['nonce' => $nonce, 'solution' => $solution, 'expiresAt' => $expiresAt, 'signature' => $signature];
-		if ($this->companions->challengeFailed(site: $site, render: $render, answers: $answers, proof: $proof) === true) {
+
+		return $this->accept(
+			form: ['site' => $site, 'binding' => $binding, 'render' => $render, 'route' => $route],
+			sent: [
+				'subject'        => $subject,
+				'desk'           => $desk,
+				'answers'        => $answers,
+				'statements'     => $statements,
+				'verifiedEmails' => $verifiedEmails,
+				'proof'          => ['nonce' => $nonce, 'solution' => $solution, 'expiresAt' => $expiresAt, 'signature' => $signature],
+			]
+		);
+	}//end submit()
+
+	/**
+	 * Check the challenge and the answers of an admitted submission and deliver it.
+	 *
+	 * @param array<string, mixed> $form The form: `site`, `binding`, `render` and `route`.
+	 * @param array<string, mixed> $sent What was sent: the `subject` and the desk employee's server values `desk`, the `answers`,
+	 *        `statements`, `verifiedEmails` and the challenge `proof`.
+	 *
+	 * @return JSONResponse The reference, the per-field errors, or a refusal.
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md
+	 */
+	private function accept(array $form, array $sent): JSONResponse {
+		if ($this->companions->challengeFailed(site: $form['site'], render: $form['render'], answers: $sent['answers'], proof: $sent['proof']) === true) {
 			return new JSONResponse(['error' => 'challenge_failed'], Http::STATUS_FORBIDDEN);
 		}
 
-		$prepared = $this->checks->prepare(
-			render: $render,
-			site: $site,
-			route: $route,
-			answers: $answers,
-			subject: $subject,
-			statements: $statements,
-			verifiedEmails: $verifiedEmails
-		);
+		$prepared = $this->prepared(form: $form, sent: $sent);
 		if ($prepared instanceof JSONResponse) {
 			return $prepared;
 		}
 
+		return $this->deliver(form: $form, sent: $sent + ['prepared' => $prepared]);
+	}//end accept()
+
+	/**
+	 * Check the answers of a submission whose challenge held.
+	 *
+	 * @param array<string, mixed> $form The form: `site`, `binding`, `render` and `route`.
+	 * @param array<string, mixed> $sent What was sent, as accept() takes it.
+	 *
+	 * @return array<string, mixed>|JSONResponse The prepared submission, or the per-field errors.
+	 */
+	private function prepared(array $form, array $sent): array|JSONResponse {
+		return $this->checks->prepare(
+			render: $form['render'],
+			site: $form['site'],
+			route: $form['route'],
+			answers: $sent['answers'],
+			subject: $sent['subject'],
+			statements: $sent['statements'],
+			verifiedEmails: $sent['verifiedEmails']
+		);
+	}//end prepared()
+
+	/**
+	 * Hand a prepared submission to the form's delivery.
+	 *
+	 * @param array<string, mixed> $form The form: `site`, `binding`, `render` and `route`.
+	 * @param array<string, mixed> $sent What was sent, as accept() takes it, plus the `prepared` submission.
+	 *
+	 * @return JSONResponse The reference or a refusal.
+	 */
+	private function deliver(array $form, array $sent): JSONResponse {
 		return $this->delivery->deliver(
-			binding: $binding,
-			render: $render,
-			prepared: $prepared,
-			subject: $subject,
-			site: $site,
-			extra: $desk,
+			binding: $form['binding'],
+			render: $form['render'],
+			prepared: $sent['prepared'],
+			subject: $sent['subject'],
+			site: $form['site'],
+			extra: $sent['desk'],
 			request: ['origin' => (string)$this->request->getHeader('Origin'), 'idempotencyKey' => (string)$this->request->getHeader('Idempotency-Key')]
 		);
-	}//end submit()
+	}//end deliver()
 
 	/**
 	 * Whether the form takes this submission at all: available, submittable here,
@@ -574,123 +586,6 @@ class PortalIntakeController extends Controller implements PortalProtected {
 
 		return $this->checks->decideStep(render: $render, step: $step, answers: $answers);
 	}//end decide()
-
-	/**
-	 * The resident's partner and children to choose from, DigiD only.
-	 *
-	 * Reads the BSN from the session's own account, never from the request.
-	 * A visitor without a DigiD session, and a BRP that cannot be asked, get
-	 * the same answer: nothing to choose from here.
-	 *
-	 * The request may carry `sameAddressOnly` (default true): keep only members living at the
-	 * resident's address. It is read from the request, not bound, so the method takes no flag.
-	 *
-	 * @return JSONResponse `{members: [...], address?: string}`, 401 without a session, 404 when nothing can be offered.
-	 *
-	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
-	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
-	 */
-	#[PublicPage]
-	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 20, period: 60)]
-	public function family(): JSONResponse {
-		$subject = $this->subject();
-		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		$answer = $this->applicant->familyAnswer(
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			sameAddressOnly: $this->sameAddressOnly()
-		);
-		if ($answer === null) {
-			return new JSONResponse(['error' => 'family_unavailable'], Http::STATUS_NOT_FOUND);
-		}
-
-		return new JSONResponse($answer);
-	}//end family()
-
-	/**
-	 * The request's `sameAddressOnly`, cast as the framework casts a bound
-	 * bool; absent means only the resident's own address.
-	 *
-	 * @return bool
-	 */
-	private function sameAddressOnly(): bool {
-		$raw = $this->request->getParam('sameAddressOnly');
-
-		return $raw === null || ($raw !== 'false' && (bool)$raw === true);
-	}//end sameAddressOnly()
-
-	/**
-	 * What became of a submission.
-	 *
-	 * @param string $reference The reference the citizen was given.
-	 * @param string $portal The portal's slug, as the site renderer names it inside Nextcloud; empty resolves the portal from the host.
-	 *
-	 * @return JSONResponse The real state, including a create that failed.
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
-	 */
-	#[PublicPage]
-	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 60, period: 60)]
-	public function status(string $reference, string $portal = ''): JSONResponse {
-		$site = $this->site(portal: $portal);
-		if ($site === null) {
-			return new JSONResponse(['error' => 'portal_not_found'], Http::STATUS_NOT_FOUND);
-		}
-
-		// The object the request created, with the payment state it holds;
-		// an earlier reference resolves through the object's externalReference.
-		// For the signed-in owner the case app is asked the payment state live
-		// (pay-returns-to-the-form-page T04).
-		$slug    = (string)($site['slug'] ?? '');
-		$subject = $this->subject();
-		$status  = $this->payments->statusWithPayment(
-			reference: $reference,
-			portal: $slug,
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			subject: $subject
-		);
-		if ($status === null) {
-			return new JSONResponse(['error' => 'reference_not_found'], Http::STATUS_NOT_FOUND);
-		}
-
-		return new JSONResponse($status);
-	}//end status()
-
-	/**
-	 * Take the payment for a submission: forward the case app's pay action
-	 * with an amount the portal built, and answer the checkout address.
-	 *
-	 * Order of refusals: 401 without a session, 404 unless the submission is
-	 * the subject's own, 409 when the case type declares no fee or the
-	 * request is paid, 403 when the declared pay action is not in the
-	 * subject's own manifest, 502 for an answer without a usable checkout on
-	 * a declared host. Nothing is forwarded on the first four.
-	 *
-	 * @param string $reference   The submission's reference.
-	 * @param string $portal      The portal's slug.
-	 * @param string $returnRoute The site route of the page the resident pays from, or ''.
-	 *
-	 * @return JSONResponse `{checkoutUrl}` or the refusal.
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
-	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t01
-	 */
-	#[PublicPage]
-	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 10, period: 60)]
-	public function pay(string $reference, string $portal = '', string $returnRoute = ''): JSONResponse {
-		$subject = $this->subject();
-		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		return $this->payments->start(subject: $subject, site: $this->site(portal: $portal), reference: $reference, returnRoute: $returnRoute);
-	}//end pay()
 
 	/**
 	 * The subject behind the bearer, or null.

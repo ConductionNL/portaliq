@@ -76,21 +76,46 @@ class PortalRegisteredDetailsLinks implements PortalRegisteredDetailsLinksInterf
 			return $links;
 		}
 
+		$routes = $this->publishedRoutes(slug: $slug);
+		$route  = fn (string $key): string => ($routes[(string)($bound[$key] ?? '')] ?? '');
+
+		$links['correction'] = $this->link(slug: $slug, route: $route('correctionFormBinding'));
+		if ($kind === 'person') {
+			$links['addressInvestigation'] = $this->link(slug: $slug, route: $route('addressInvestigationFormBinding'));
+		}
+
+		return $links;
+	}//end forPortal()
+
+	/**
+	 * The in-site route of each published form binding of a portal, by binding id.
+	 *
+	 * @param string $slug The portal slug.
+	 *
+	 * @return array<string, string> Route by binding id.
+	 */
+	private function publishedRoutes(string $slug): array {
 		$routes = [];
 		foreach ($this->bindings->publishedBindings(portal: $slug) as $binding) {
-			$id = (string)(($binding['@self'] ?? [])['id'] ?? $binding['id'] ?? $binding['uuid'] ?? '');
+			$id = $this->bindingId(binding: $binding);
 			if ($id !== '' && (string)($binding['route'] ?? '') !== '') {
 				$routes[$id] = (string)$binding['route'];
 			}
 		}
 
-		$links['correction'] = $this->link(slug: $slug, route: ($routes[(string)($bound['correctionFormBinding'] ?? '')] ?? ''));
-		if ($kind === 'person') {
-			$links['addressInvestigation'] = $this->link(slug: $slug, route: ($routes[(string)($bound['addressInvestigationFormBinding'] ?? '')] ?? ''));
-		}
+		return $routes;
+	}//end publishedRoutes()
 
-		return $links;
-	}//end forPortal()
+	/**
+	 * A binding's id: its `@self` id, else `id`, else `uuid`.
+	 *
+	 * @param array<string, mixed> $binding The binding.
+	 *
+	 * @return string The id, or ''.
+	 */
+	private function bindingId(array $binding): string {
+		return (string)(($binding['@self'] ?? [])['id'] ?? $binding['id'] ?? $binding['uuid'] ?? '');
+	}//end bindingId()
 
 	/**
 	 * The site link to one route of one portal, or null for no route.

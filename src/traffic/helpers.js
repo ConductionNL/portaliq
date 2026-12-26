@@ -1000,3 +1000,33 @@ function queryPairs(url) {
 function withQuery(path, pairs) {
 	return pairs.length > 0 ? path + '?' + pairs.join('&') : path
 }
+
+/**
+ * Call `then` after every pushState and replaceState of the window's
+ * history, for a client side router that never fires popstate on its own
+ * navigation: the traffic client counts a page view, the recorder a
+ * navigation. The original call runs first and its result is returned.
+ *
+ * @param {Window}   win  The window.
+ * @param {function(): void} then What to run, in a timeout, after the change.
+ * @return {void}
+ *
+ * @spec openspec/specs/portal-traffic-reporting/spec.md#requirement-a-page-view-must-be-reported-by-the-client-never-inferred-from-a-server-side-read
+ */
+export function onHistoryChange(win, then) {
+	const history = win.history
+	if (!history) {
+		return
+	}
+	;['pushState', 'replaceState'].forEach((method) => {
+		const original = history[method]
+		if (typeof original !== 'function') {
+			return
+		}
+		history[method] = function () {
+			const result = original.apply(this, arguments)
+			win.setTimeout(then, 0)
+			return result
+		}
+	})
+}

@@ -53,21 +53,36 @@ function valuesOf(arg, answers) {
 	}
 	const group = GROUP_ARGUMENT.exec(arg)
 	if (group) {
-		return (Array.isArray(answers[group[1]]) ? answers[group[1]] : [])
-			.filter((item) => item && Object.hasOwn(item, group[2]))
-			.map((item) => item[group[2]])
+		return groupValues(answers[group[1]], group[2])
 	}
 	if (isNumeric(arg)) {
 		return [Number(arg)]
 	}
-	const value = answers[arg]
-	if (
-		value === undefined
-		|| value === null
-		|| value === ''
-		|| Array.isArray(value)
-		|| typeof value === 'object'
-	) {
+	return scalarValues(answers[arg])
+}
+
+/**
+ * The values of one field across the rows of a repeating group.
+ *
+ * @param {*} rows The group's answer.
+ * @param {string} field The field name.
+ * @return {Array<any>} The values of the rows that carry the field.
+ */
+function groupValues(rows, field) {
+	return (Array.isArray(rows) ? rows : [])
+		.filter((item) => item && Object.hasOwn(item, field))
+		.map((item) => item[field])
+}
+
+/**
+ * A single answer as a list: empty for no answer, a list or an object.
+ *
+ * @param {*} value The answer.
+ * @return {Array<any>} One value, or none.
+ */
+function scalarValues(value) {
+	// null and lists are objects too.
+	if (value === undefined || value === '' || typeof value === 'object') {
 		return []
 	}
 	return [value]

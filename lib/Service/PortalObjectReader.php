@@ -216,14 +216,9 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 
 		$verified = $this->scopedRows(
 			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			scopeField: $scopeField,
-			via: $via,
-			scopeValue: $scopeValue,
-			organisation: $organisation,
-			limit: $limit,
-			filter: $filter
+			target: ['register' => $register, 'schema' => $schema, 'scopeField' => $scopeField],
+			subject: ['scopeValue' => $scopeValue, 'organisation' => $organisation],
+			read: ['via' => $via, 'limit' => $limit, 'filter' => $filter]
 		);
 
 		// Field projection runs AFTER per-row verification, BEFORE returning —
@@ -240,56 +235,23 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * (`match: 'scopeField'`) join can match the outer rows on it (v2.2).
 	 *
 	 * @param object $objectService The acting OR object service.
-	 * @param string $register The OpenRegister register slug/id.
-	 * @param string $schema The schema slug.
-	 * @param string $scopeField The row field carrying the scope value.
-	 * @param mixed $via Optional one-hop join declaration.
-	 * @param string $scopeValue The resolved scoping value.
-	 * @param string $organisation The tenant to constrain to (may be empty).
-	 * @param int $limit Maximum rows to return.
-	 * @param array $filter The declared narrowing filter.
+	 * @param array{register: string, schema: string, scopeField: string} $target The register and schema read,
+	 *        and the row field carrying the scope value.
+	 * @param array{scopeValue: string, organisation: string} $subject The resolved scoping value and the tenant
+	 *        to constrain to (may be empty).
+	 * @param array{via: mixed, limit: int, filter: array<string, mixed>} $read The optional one-hop join declaration,
+	 *        the maximum rows and the declared narrowing filter.
 	 *
 	 * @return array<int, array<string, mixed>> The verified rows (possibly empty).
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-reverse-scope-join/tasks.md#T1
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- same contract fields as readCollection.
 	 */
-	private function scopedRows(
-		object $objectService,
-		string $register,
-		string $schema,
-		string $scopeField,
-		mixed $via,
-		string $scopeValue,
-		string $organisation,
-		int $limit,
-		array $filter,
-	): array {
-		if ($via !== null) {
-			return $this->readViaCollection(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				scopeField: $scopeField,
-				via: $via,
-				scopeValue: $scopeValue,
-				organisation: $organisation,
-				limit: $limit,
-				filter: $filter
-			);
+	private function scopedRows(object $objectService, array $target, array $subject, array $read): array {
+		if ($read['via'] !== null) {
+			return $this->readViaCollection(objectService: $objectService, target: $target, subject: $subject, read: $read);
 		}
 
-		return $this->readDirectCollection(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			scopeField: $scopeField,
-			scopeValue: $scopeValue,
-			organisation: $organisation,
-			limit: $limit,
-			filter: $filter
-		);
+		return $this->readDirectCollection(objectService: $objectService, target: $target, subject: $subject, read: $read);
 	}//end scopedRows()
 
 	/**
@@ -337,28 +299,22 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * then the per-row verification every portal read uses.
 	 *
 	 * @param object $objectService The acting OR object service.
-	 * @param string $register The OpenRegister register slug/id.
-	 * @param string $schema The schema slug.
-	 * @param string $scopeField The row field carrying the scope value.
-	 * @param string $scopeValue The resolved scoping value.
-	 * @param string $organisation The tenant to constrain to (may be empty).
-	 * @param int $limit Maximum rows to return.
-	 * @param array $filter The declared narrowing filter.
+	 * @param array{register: string, schema: string, scopeField: string} $target The register and schema read,
+	 *        and the row field carrying the scope value.
+	 * @param array{scopeValue: string, organisation: string} $subject The resolved scoping value and the tenant
+	 *        to constrain to (may be empty).
+	 * @param array{limit: int, filter: array<string, mixed>} $read The maximum rows and the declared narrowing
+	 *        filter.
 	 *
 	 * @return array<int, array<string, mixed>> The verified rows (possibly empty).
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T05
 	 */
-	private function readDirectCollection(
-		object $objectService,
-		string $register,
-		string $schema,
-		string $scopeField,
-		string $scopeValue,
-		string $organisation,
-		int $limit,
-		array $filter,
-	): array {
+	private function readDirectCollection(object $objectService, array $target, array $subject, array $read): array {
+		['register' => $register, 'schema' => $schema, 'scopeField' => $scopeField] = $target;
+		['scopeValue' => $scopeValue, 'organisation' => $organisation] = $subject;
+		['limit' => $limit, 'filter' => $filter] = $read;
+
 		$config = $this->directReadConfig(filter: $filter, scope: [$scopeField, $scopeValue], page: [$limit, 0]);
 
 		// NOTE: `organisation` is deliberately NOT an OR filter — it is a
@@ -673,44 +629,71 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 		mixed $fields = null,
 		array $filter = [],
 	): ?array {
-		$objectService = $this->actingServiceForId(id: $id, organisation: $organisation);
-		if ($objectService === null) {
-			return null;
-		}
-
-		// Resolve the scoping value the SAME way readCollection does: an
-		// absent/malformed claim fails closed to null (→ 404), never an
-		// unscoped fetch.
-		$scopeValue = $this->scopeValueFor(
-			objectService: $objectService,
-			subjectRef: $subjectRef,
-			scopeClaim: $scopeClaim,
-			contributingApp: $contributingApp,
-			audience: $audience,
+		// An absent or malformed claim fails closed to null (→ 404), never an unscoped fetch.
+		$scope = $this->readScope(
+			who: compact('id', 'subjectRef', 'scopeClaim', 'contributingApp', 'audience'),
 			organisation: $organisation
 		);
-		if ($scopeValue === null) {
+		if ($scope === null) {
 			return null;
 		}
 
+		[$objectService, $scopeValue] = $scope;
 		$row = $this->fetchById(objectService: $objectService, register: $register, schema: $schema, id: $id);
 		$row = $this->withinFilter(row: $row, filter: $filter, scopeField: $scopeField);
-		if ($row === null) {
-			return null;
-		}
 
 		$verified = $this->verifiedObject(
-			objectService: $objectService,
-			scopeField: $scopeField,
-			via: $via,
-			scopeValue: $scopeValue,
-			organisation: $organisation,
-			schema: $schema,
+			scope: compact('objectService', 'scopeField', 'via', 'scopeValue', 'organisation', 'schema'),
 			row: $row
 		);
 
 		return $this->projectedRow(row: $verified, fields: $fields);
 	}//end readObject()
+
+	/**
+	 * The acting service and the scoping value for a read by id, resolved the same way readCollection does.
+	 *
+	 * @param array<string, string> $who The id, subjectRef, scopeClaim, contributingApp and audience of the read.
+	 * @param string                $organisation The tenant to constrain to (may be empty).
+	 *
+	 * @return array{0: object, 1: mixed}|null The service and the scope value, or null (→ 404).
+	 *
+	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T1
+	 */
+	private function readScope(array $who, string $organisation): ?array {
+		$objectService = $this->actingServiceForId(id: $who['id'], organisation: $organisation);
+		$scopeValue    = $this->scopeValueIn(objectService: $objectService, who: $who + ['organisation' => $organisation]);
+		if ($scopeValue === null) {
+			return null;
+		}
+
+		return [$objectService, $scopeValue];
+	}//end readScope()
+
+	/**
+	 * The scoping value for a read, or null when there is no acting service or no scope.
+	 *
+	 * @param object|null           $objectService The acting service, or null.
+	 * @param array<string, string> $who           The identity fields of the read plus its organisation.
+	 *
+	 * @return mixed The scope value, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T1
+	 */
+	private function scopeValueIn(object|null $objectService, array $who): mixed {
+		if ($objectService === null) {
+			return null;
+		}
+
+		return $this->scopeValueFor(
+			objectService: $objectService,
+			subjectRef: $who['subjectRef'],
+			scopeClaim: $who['scopeClaim'],
+			contributingApp: $who['contributingApp'],
+			audience: $who['audience'],
+			organisation: $who['organisation']
+		);
+	}//end scopeValueIn()
 
 	/**
 	 * The verified row shaped down to the field whitelist, or null when nothing was verified.
@@ -758,45 +741,53 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * row runs through the SAME per-row ownership check every portal read
 	 * uses, so a foreign-owned row is dropped.
 	 *
-	 * @param object $objectService The acting OR object service.
-	 * @param string $scopeField The row field carrying the scope value.
-	 * @param mixed $via Optional one-hop join declaration.
-	 * @param string $scopeValue The resolved scoping value.
-	 * @param string $organisation The tenant to constrain to.
-	 * @param string $schema The schema slug.
-	 * @param array<string, mixed> $row The fetched row.
+	 * @param array<string, mixed>      $scope The objectService, scopeField, via, scopeValue, organisation and schema of the read.
+	 * @param array<string, mixed>|null $row   The fetched row, or null when none passed the filter.
 	 *
 	 * @return array<string, mixed>|null The verified row, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T1
 	 */
-	private function verifiedObject(
-		object $objectService,
-		string $scopeField,
-		mixed $via,
-		string $scopeValue,
-		string $organisation,
-		string $schema,
-		array $row,
-	): ?array {
-		if ($via !== null) {
+	private function verifiedObject(array $scope, ?array $row): ?array {
+		if ($row === null) {
+			return null;
+		}
+
+		if ($scope['via'] !== null) {
 			return $this->verifyViaObject(
-				objectService: $objectService,
-				scopeField: $scopeField,
-				via: $via,
-				scopeValue: $scopeValue,
-				organisation: $organisation,
+				objectService: $scope['objectService'],
+				scopeField: $scope['scopeField'],
+				via: $scope['via'],
+				scopeValue: $scope['scopeValue'],
+				organisation: $scope['organisation'],
 				row: $row
 			);
 		}
 
-		$verified = $this->verifyScope(rows: [$row], scopeField: $scopeField, subjectRef: $scopeValue, organisation: $organisation, schema: $schema);
-		if (count($verified) === 0) {
-			return null;
-		}
-
-		return $verified[0];
+		return $this->firstVerified(scope: $scope, row: $row);
 	}//end verifiedObject()
+
+	/**
+	 * The row when it passes the direct ownership check, else null.
+	 *
+	 * @param array<string, mixed> $scope The scope of the read.
+	 * @param array<string, mixed> $row   The fetched row.
+	 *
+	 * @return array<string, mixed>|null The row, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T1
+	 */
+	private function firstVerified(array $scope, array $row): ?array {
+		$verified = $this->verifyScope(
+			rows: [$row],
+			scopeField: $scope['scopeField'],
+			subjectRef: $scope['scopeValue'],
+			organisation: $scope['organisation'],
+			schema: $scope['schema']
+		);
+
+		return $verified[0] ?? null;
+	}//end firstVerified()
 
 	/**
 	 * The row when it satisfies the collection's declared filter, else null:
@@ -1325,35 +1316,24 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * subject-ref property).
 	 *
 	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param string $register The target register.
-	 * @param string $schema The target schema.
-	 * @param string $scopeField The collection's own scope field (reverse match).
-	 * @param mixed $via The raw via declaration (validated here).
-	 * @param string $scopeValue The subject's scoping value.
-	 * @param string $organisation The subject's tenant (may be empty).
-	 * @param int $limit Maximum target rows to return.
-	 * @param array<string, mixed> $filter The collection's declared narrowing filter.
+	 * @param array{register: string, schema: string, scopeField: string} $target The target register and schema,
+	 *        and the collection's own scope field (reverse match).
+	 * @param array{scopeValue: string, organisation: string} $subject The subject's scoping value and tenant
+	 *        (may be empty).
+	 * @param array{via: mixed, limit: int, filter: array<string, mixed>} $read The raw via declaration (validated
+	 *        here), the maximum target rows and the collection's declared narrowing filter.
 	 *
 	 * @return array<int, array<string, mixed>> The verified target rows.
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T6
 	 * @spec openspec/changes/archive/2026-09-07-reverse-scope-join/tasks.md#T1
 	 * @spec openspec/changes/archive/2026-10-07-via-read-scoped-query/tasks.md#T1
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- the parameters map
-	 * 1:1 onto the declarative collection fields, identical to readCollection.
 	 */
-	private function readViaCollection(
-		object $objectService,
-		string $register,
-		string $schema,
-		string $scopeField,
-		mixed $via,
-		string $scopeValue,
-		string $organisation,
-		int $limit,
-		array $filter=[],
-	): array {
+	private function readViaCollection(object $objectService, array $target, array $subject, array $read): array {
+		['register' => $register, 'schema' => $schema, 'scopeField' => $scopeField] = $target;
+		['scopeValue' => $scopeValue, 'organisation' => $organisation] = $subject;
+		['via' => $via, 'limit' => $limit, 'filter' => $filter] = $read;
+
 		if ($this->viaReadable(via: $via, register: $register, schema: $schema, scopeValue: $scopeValue) === false) {
 			return [];
 		}

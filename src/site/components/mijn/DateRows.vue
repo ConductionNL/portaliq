@@ -24,9 +24,7 @@
 		<!-- With `headLink` a link to another page stands beside the heading
 		     ("Facturen" above a project's money). -->
 		<div v-if="label && headLink" class="pq-date-rows__head">
-			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
-				{{ label }}
-			</component>
+			<LevelHeading :id="headingId" :level="level" :text="label" />
 			<a
 				class="utrecht-link pq-date-rows__head-link"
 				:href="headLink.href"
@@ -35,13 +33,11 @@
 				>{{ headLink.label }}</a
 			>
 		</div>
-		<component
-			:is="`h${level}`"
+		<LevelHeading
 			v-else-if="label"
 			:id="headingId"
-			class="utrecht-heading-3">
-			{{ label }}
-		</component>
+			:level="level"
+			:text="label" />
 		<Skeleton v-if="loading && entries.length === 0" :label="tr('Loading')" />
 		<EmptyState
 			v-else-if="entries.length === 0"
@@ -197,12 +193,13 @@
 import DataBadge from './DataBadge.vue'
 import DateTile from './DateTile.vue'
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import Skeleton from './Skeleton.vue'
 import { unavailableReason } from '../../../shared/rowAction.js'
 import { rowIdOf } from '../collections/cells.js'
+import { displayBlock } from './displayBlock.js'
 import { dateRows, overlineOf, rowActionLabel, switchOf } from './displays.js'
 import { statusNoteInWords } from './rows.js'
-import { mijnTranslator } from './translator.js'
 
 let counter = 0
 
@@ -212,25 +209,11 @@ let counter = 0
 export default {
 	name: 'DateRows',
 
-	components: { DataBadge, DateTile, EmptyState, Skeleton },
+	components: { LevelHeading, DataBadge, DateTile, EmptyState, Skeleton },
+
+	mixins: [displayBlock],
 
 	props: {
-		/** The rows, already windowed and sorted by the page. */
-		rows: { type: Array, required: true },
-		/** The block, with its display keys. */
-		block: { type: Object, required: true },
-		/** The collection, for its value labels. */
-		collection: { type: Object, default: null },
-		/** The heading. */
-		label: { type: String, default: '' },
-		/** The heading level. */
-		level: { type: Number, default: 2 },
-		/** Whether the rows are still loading. */
-		loading: { type: Boolean, default: false },
-		/** The site translator. */
-		t: { type: Function, default: null },
-		/** The page language. */
-		locale: { type: String, default: 'nl' },
 		/** Today; a test pins it. */
 		now: { type: Date, default: () => new Date() },
 		/** The block's row actions (endpoint actions and updates). */
@@ -253,14 +236,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * @return {Function} The translator.
-		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
-		 */
-		tr() {
-			return mijnTranslator(this.t, this.locale)
-		},
-
 		/**
 		 * @return {Array<object>} The rows to draw.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards

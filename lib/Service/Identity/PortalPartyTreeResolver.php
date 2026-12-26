@@ -177,6 +177,21 @@ class PortalPartyTreeResolver implements PortalPartyTreeResolverInterface {
 			return ['nodes' => [], 'refused' => true, 'bound' => $bound];
 		}
 
+		$out = $this->levelledNodes(nodes: $nodes, of: ['identity' => $identity, 'root' => $root]);
+
+		return ['nodes' => $out, 'refused' => false, 'bound' => $bound];
+	}//end treeFor()
+
+	/**
+	 * The tree's nodes as identifier, name and level, each organisation once.
+	 *
+	 * @param array<int|string, mixed>             $nodes The nodes the source returned.
+	 * @param array{identity: string, root: string} $of    The identity field and the entity the mandate names.
+	 *
+	 * @return array<int, array{identifier: string, name: string|null, level: int}>
+	 */
+	private function levelledNodes(array $nodes, array $of): array {
+		['identity' => $identity, 'root' => $root] = $of;
 		$out = [];
 		$seen = [];
 		foreach ($nodes as $node) {
@@ -186,20 +201,28 @@ class PortalPartyTreeResolver implements PortalPartyTreeResolverInterface {
 			}
 
 			$seen[$identifier] = true;
-			$name = null;
-			if (isset($node['name']) === true) {
-				$name = (string)$node['name'];
-			}
-
-			$out[] = [
-				'identifier' => $identifier,
-				'name' => $name,
-				'level' => ((int)($node['level'] ?? 0) + 1),
-			];
+			$out[] = $this->nodeEntry(node: (array)$node, identifier: $identifier);
 		}
 
-		return ['nodes' => $out, 'refused' => false, 'bound' => $bound];
-	}//end treeFor()
+		return $out;
+	}//end levelledNodes()
+
+	/**
+	 * One node as identifier, name and level.
+	 *
+	 * @param array<string, mixed> $node       The node.
+	 * @param string               $identifier The node's identifier.
+	 *
+	 * @return array{identifier: string, name: string|null, level: int}
+	 */
+	private function nodeEntry(array $node, string $identifier): array {
+		$name = null;
+		if (isset($node['name']) === true) {
+			$name = (string)$node['name'];
+		}
+
+		return ['identifier' => $identifier, 'name' => $name, 'level' => ((int)($node['level'] ?? 0) + 1)];
+	}//end nodeEntry()
 
 	/**
 	 * A held mandate with the organisations it reaches, when it reaches down.

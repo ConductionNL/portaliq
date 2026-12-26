@@ -25,6 +25,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Portaliq\Service\Cms\PortalDomainVerifier
+ * @uses   \OCA\Portaliq\Service\Cms\PortalDomainEntries
  */
 class PortalDomainVerifierEdgeTest extends TestCase {
 

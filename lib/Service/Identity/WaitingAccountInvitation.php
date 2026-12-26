@@ -218,23 +218,34 @@ class WaitingAccountInvitation implements WaitingAccountInvitationInterface {
 			return null;
 		}
 
-		$codes = new InvitationCode();
-		$uuid  = $lookup->identifierOf(row: $account);
-		$code  = $codes->mint(random: $this->random);
-		$hash  = $this->secrets->codeHash(code: $code);
-		if ($uuid === null || $code === '' || $hash === '') {
-			return null;
-		}
-
+		$codes     = new InvitationCode();
+		$code      = $codes->mint(random: $this->random);
 		$expiresAt = ($now ?? new DateTimeImmutable())->add(new DateInterval(self::TTL))->format(DATE_ATOM);
-		// One live secret at a time: a new code ends an earlier link.
-		$written = $this->write(id: $uuid, data: ['claimCodeHash' => $hash, 'claimTokenHash' => '', 'claimExpiresAt' => $expiresAt]);
-		if ($written === false) {
+		$stored    = $this->storeCode(issue: ['id' => $lookup->identifierOf(row: $account), 'code' => $code, 'expiresAt' => $expiresAt]);
+		if ($stored === false) {
 			return null;
 		}
 
 		return ['code' => $codes->shown(code: $code), 'expiresAt' => $expiresAt];
 	}//end issueCode()
+
+	/**
+	 * Store the hash of a freshly minted code on its waiting account.
+	 *
+	 * One live secret at a time: a new code ends an earlier link.
+	 *
+	 * @param array{id: string|null, code: string, expiresAt: string} $issue The account's identifier, the code and its expiry.
+	 *
+	 * @return bool False when there is nothing to store it on or the write failed.
+	 */
+	private function storeCode(array $issue): bool {
+		$hash = $this->secrets->codeHash(code: $issue['code']);
+		if ($issue['id'] === null || $issue['code'] === '' || $hash === '') {
+			return false;
+		}
+
+		return $this->write(id: $issue['id'], data: ['claimCodeHash' => $hash, 'claimTokenHash' => '', 'claimExpiresAt' => $issue['expiresAt']]);
+	}//end storeCode()
 
 	/**
 	 * Redeem a secret for the person who is signed in.
@@ -312,19 +323,65 @@ class WaitingAccountInvitation implements WaitingAccountInvitationInterface {
 			return self::LOCKED;
 		}
 
-		$organisation = (string)$account['organisation'];
-		$waitingId    = $lookup->identifierOf(row: ($this->secrets->find(secret: $secret, organisation: $organisation, moment: $moment) ?? []));
+		$found     = $this->secrets->find(secret: $secret, organisation: (string)$account['organisation'], moment: $moment);
+		$waitingId = $lookup->identifierOf(row: ($found ?? []));
 		if ($waitingId === null) {
 			$this->attempts->fail(account: $account, accountId: $accountId, jti: $jti, now: $moment);
 			return self::NOT_VALID;
 		}
 
+		$result = $this->claimLocked(account: $account, waitingId: $waitingId, secret: $secret, moment: $moment, lookup: $lookup, subject: $subject);
+		return $this->settled(result: $result, account: $account, accountId: $accountId, waitingId: $waitingId, jti: $jti);
+	}//end redeemLocked()
+
+	/**
+	 * A claim's answer; a claimed account also clears the failed attempts and audits the takeover.
+	 *
+	 * @param string               $result    What the claim answered.
+	 * @param array<string, mixed> $account   The caller's account.
+	 * @param string               $accountId The caller's account id.
+	 * @param string               $waitingId The waiting account.
+	 * @param string               $jti       The session's token id.
+	 *
+	 * @return string The answer.
+	 */
+	private function settled(string $result, array $account, string $accountId, string $waitingId, string $jti): string {
+		if ($result !== self::CLAIMED) {
+			return $result;
+		}
+
+		$this->attempts->clear(account: $account, accountId: $accountId);
+		$this->recordTakeover(account: $account, waitingId: $waitingId, jti: $jti);
+
+		return self::CLAIMED;
+	}//end settled()
+
+	/**
+	 * Claim the waiting account under its lock, released whatever happens; BUSY when another request holds it.
+	 *
+	 * @param array<string, mixed> $account   The caller's account.
+	 * @param string               $waitingId The waiting account the secret opened.
+	 * @param string               $secret    The secret, trimmed.
+	 * @param DateTimeImmutable    $moment    The moment.
+	 * @param PortalAccountLookup  $lookup    The account finder.
+	 * @param array<string, mixed> $subject   The session.
+	 *
+	 * @return string BUSY, or what the claim answers: CLAIMED, NOT_VALID or CONFLICT.
+	 */
+	private function claimLocked(
+		array $account,
+		string $waitingId,
+		#[SensitiveParameter] string $secret,
+		DateTimeImmutable $moment,
+		PortalAccountLookup $lookup,
+		array $subject,
+	): string {
 		if ($this->lock->acquire(accountId: $waitingId) === false) {
 			return self::BUSY;
 		}
 
 		try {
-			$result = $this->claims->claim(
+			return $this->claims->claim(
 				account: $account,
 				waitingId: $waitingId,
 				secret: $secret,
@@ -335,25 +392,28 @@ class WaitingAccountInvitation implements WaitingAccountInvitationInterface {
 		} finally {
 			$this->lock->release(accountId: $waitingId);
 		}
+	}//end claimLocked()
 
-		if ($result !== self::CLAIMED) {
-			return $result;
-		}
-
-		$this->attempts->clear(account: $account, accountId: $accountId);
-		// Who took over which waiting account, in which session, and when.
+	/**
+	 * Audit who took over which waiting account, in which session, and when.
+	 *
+	 * @param array<string, mixed> $account   The caller's account.
+	 * @param string               $waitingId The waiting account taken over.
+	 * @param string               $jti       The session's token id.
+	 *
+	 * @return void
+	 */
+	private function recordTakeover(array $account, string $waitingId, string $jti): void {
 		$this->auditor->record(
 			verb: self::AUDIT_VERB,
 			subjectRef: (string)$account['subjectRef'],
-			organisation: $organisation,
+			organisation: (string)$account['organisation'],
 			register: self::REGISTER,
 			schema: self::SCHEMA,
 			id: $waitingId,
 			jti: $jti
 		);
-
-		return self::CLAIMED;
-	}//end redeemLocked()
+	}//end recordTakeover()
 
 	/**
 	 * The audience the session's own account holds now, or '' when it has

@@ -82,10 +82,34 @@ final class FormStepFetch {
 	 * @return array<string, mixed>|null
 	 */
 	private function fetch(mixed $fetch, array $known): ?array {
-		if (is_array($fetch) === false
-			|| $this->isToken(value: ($fetch['id'] ?? null)) === false
-			|| $this->isToken(value: ($fetch['source'] ?? null)) === false
-		) {
+		$clean = $this->shape(fetch: $fetch, known: $known);
+		if ($clean === null) {
+			return null;
+		}
+
+		$check = $this->check(check: ($fetch['check'] ?? null));
+		if ($check !== null) {
+			$clean['check'] = $check;
+		}
+
+		if ($clean['outputs'] === [] && $check === null) {
+			// A fetch that fills nothing and shows nothing has no reason to run.
+			return null;
+		}
+
+		return $clean;
+	}//end fetch()
+
+	/**
+	 * The id, source, inputs and outputs of a fetch, or null when one is malformed.
+	 *
+	 * @param mixed              $fetch The declared fetch.
+	 * @param array<int, string> $known The field names the form has.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function shape(mixed $fetch, array $known): ?array {
+		if ($this->isDeclared(fetch: $fetch) === false) {
 			return null;
 		}
 
@@ -95,19 +119,21 @@ final class FormStepFetch {
 			return null;
 		}
 
-		$clean = ['id' => $fetch['id'], 'source' => $fetch['source'], 'inputs' => $inputs, 'outputs' => $outputs];
-		$check = $this->check(check: ($fetch['check'] ?? null));
-		if ($check !== null) {
-			$clean['check'] = $check;
-		}
+		return ['id' => $fetch['id'], 'source' => $fetch['source'], 'inputs' => $inputs, 'outputs' => $outputs];
+	}//end shape()
 
-		if ($outputs === [] && $check === null) {
-			// A fetch that fills nothing and shows nothing has no reason to run.
-			return null;
-		}
-
-		return $clean;
-	}//end fetch()
+	/**
+	 * Whether a fetch is a map naming its id and its source as tokens.
+	 *
+	 * @param mixed $fetch The declared fetch.
+	 *
+	 * @return bool
+	 */
+	private function isDeclared(mixed $fetch): bool {
+		return is_array($fetch) === true
+			&& $this->isToken(value: ($fetch['id'] ?? null)) === true
+			&& $this->isToken(value: ($fetch['source'] ?? null)) === true;
+	}//end isDeclared()
 
 	/**
 	 * A map of integriq names to form fields, or null when one is malformed

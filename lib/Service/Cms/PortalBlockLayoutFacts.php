@@ -76,44 +76,48 @@ class PortalBlockLayoutFacts {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 	 */
 	public function forEntry(array $entry): array {
-		$out   = [];
-		$order = $this->order(order: ($entry['fieldOrder'] ?? null));
-		if ($order !== []) {
-			$out['fieldOrder'] = $order;
-		}
+		$out = [
+			'fieldOrder'  => $this->order(order: ($entry['fieldOrder'] ?? null)),
+			'joinFacts'   => $this->joins(joins: ($entry['joinFacts'] ?? null)),
+			'kindRoutes'  => $this->kindRoutes(routes: ($entry['kindRoutes'] ?? null)),
+			'apartFields' => $this->apart(fields: ($entry['apartFields'] ?? null)),
+			'fieldWords'  => (new PortalBlockLayoutFieldWords())->forWords(words: ($entry['fieldWords'] ?? null)),
+		];
 
-		$joins = [];
-		if (is_array($entry['joinFacts'] ?? null) === true) {
-			foreach ($entry['joinFacts'] as $join) {
-				$kept = $this->join(join: $join);
-				if ($kept !== []) {
-					$joins[] = $kept;
-				}
-			}
-		}
-
-		if ($joins !== []) {
-			$out['joinFacts'] = array_slice($joins, 0, self::MAX_JOINS);
-		}
-
-		$routes = $this->kindRoutes(routes: ($entry['kindRoutes'] ?? null));
-		if ($routes !== []) {
-			$out['kindRoutes'] = $routes;
-		}
-
-		$apart = $this->order(order: ($entry['apartFields'] ?? null));
-		$apart = array_values(array_filter($apart, static fn (string $name): bool => str_contains($name, ':') === false));
-		if ($apart !== []) {
-			$out['apartFields'] = $apart;
-		}
-
-		$words = (new PortalBlockLayoutFieldWords())->forWords(words: ($entry['fieldWords'] ?? null));
-		if ($words !== []) {
-			$out['fieldWords'] = $words;
-		}
-
-		return $out;
+		return array_filter($out, static fn (array $kept): bool => $kept !== []);
 	}//end forEntry()
+
+	/**
+	 * The kept joins, at most MAX_JOINS.
+	 *
+	 * @param mixed $joins The joinFacts as stored.
+	 *
+	 * @return array<int, array<string, mixed>> The kept joins.
+	 */
+	private function joins(mixed $joins): array {
+		if (is_array($joins) === false) {
+			return [];
+		}
+
+		$kept = array_filter(
+			array_map(fn (mixed $join): array => $this->join(join: $join), array_values($joins)),
+			static fn (array $one): bool => $one !== []
+		);
+
+		return array_slice(array_values($kept), 0, self::MAX_JOINS);
+	}//end joins()
+
+	/**
+	 * The fields drawn apart, without a colon in their name.
+	 *
+	 * @param mixed $fields The apartFields as stored.
+	 *
+	 * @return array<int, string> The kept names.
+	 */
+	private function apart(mixed $fields): array {
+		$names = $this->order(order: $fields);
+		return array_values(array_filter($names, static fn (string $name): bool => str_contains($name, ':') === false));
+	}//end apart()
 
 	/**
 	 * Where a link-rows field's rows lead, per kind: a kind word and an
@@ -182,33 +186,60 @@ class PortalBlockLayoutFacts {
 	 * @return array<string, mixed> The join, or empty.
 	 */
 	private function join(mixed $join): array {
-		if (is_array($join) === false || is_array($join['facts'] ?? null) === false) {
+		$out = $this->joinCore(join: $join);
+		if ($out === []) {
 			return [];
 		}
 
-		$field    = $this->text(value: ($join['field'] ?? ''));
-		$label    = $this->text(value: ($join['label'] ?? ''));
-		$template = $this->text(value: ($join['template'] ?? ''));
-		$facts    = array_values(array_unique(array_filter(array_map(fn (mixed $fact): string => $this->text(value: $fact), $join['facts']))));
-		if (preg_match(self::FIELD, $field) !== 1 || $label === '' || str_contains($template, '{1}') === false
-			|| count($facts) < 2 || count($facts) > self::MAX_JOINED
-		) {
-			return [];
-		}
-
-		$out    = ['field' => $field, 'facts' => $facts, 'label' => $label, 'template' => $template];
-		$labels = $this->perLanguage(texts: ($join['labels'] ?? null), must: '');
-		if ($labels !== []) {
-			$out['labels'] = $labels;
-		}
-
-		$templates = $this->perLanguage(texts: ($join['templates'] ?? null), must: '{1}');
-		if ($templates !== []) {
-			$out['templates'] = $templates;
+		foreach (['labels' => '', 'templates' => '{1}'] as $key => $must) {
+			$texts = $this->perLanguage(texts: ($join[$key] ?? null), must: $must);
+			if ($texts !== []) {
+				$out[$key] = $texts;
+			}
 		}
 
 		return $out;
 	}//end join()
+
+	/**
+	 * The field, facts, label and template of a join, or empty when one is missing or out of range.
+	 *
+	 * @param mixed $join The join as stored.
+	 *
+	 * @return array<string, mixed> The core of the join, or empty.
+	 */
+	private function joinCore(mixed $join): array {
+		if (is_array($join) === false || is_array($join['facts'] ?? null) === false) {
+			return [];
+		}
+
+		$core = [
+			'field'    => $this->text(value: ($join['field'] ?? '')),
+			'facts'    => array_values(array_unique(array_filter(array_map(fn (mixed $fact): string => $this->text(value: $fact), $join['facts'])))),
+			'label'    => $this->text(value: ($join['label'] ?? '')),
+			'template' => $this->text(value: ($join['template'] ?? '')),
+		];
+		if ($this->isJoinable(core: $core) === false) {
+			return [];
+		}
+
+		return $core;
+	}//end joinCore()
+
+	/**
+	 * Whether a join core names a field, a label, a `{1}` template and two to four facts.
+	 *
+	 * @param array<string, mixed> $core The field, facts, label and template.
+	 *
+	 * @return bool
+	 */
+	private function isJoinable(array $core): bool {
+		return preg_match(self::FIELD, $core['field']) === 1
+			&& $core['label'] !== ''
+			&& str_contains($core['template'], '{1}') === true
+			&& count($core['facts']) >= 2
+			&& count($core['facts']) <= self::MAX_JOINED;
+	}//end isJoinable()
 
 	/**
 	 * Texts per language ('en', 'en-GB'), each kept only when it holds `$must`.

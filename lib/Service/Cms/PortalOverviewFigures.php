@@ -43,11 +43,6 @@ class PortalOverviewFigures {
 	public const MAX_FIGURES = 6;
 
 	/**
-	 * At most this many values in a figure's `where.in`.
-	 */
-	private const MAX_WHERE_VALUES = 20;
-
-	/**
 	 * The longest text, in characters.
 	 */
 	private const TEXT_LENGTH = 120;
@@ -56,27 +51,6 @@ class PortalOverviewFigures {
 	 * The longest identifier (app, collection, field, key), in characters.
 	 */
 	private const ID_LENGTH = 64;
-
-	/**
-	 * How a field figure folds the rows: `mean` averages a number field,
-	 * `sum` adds it up, `soonest` takes the earliest date still to come.
-	 */
-	private const AGGREGATES = ['mean', 'sum', 'soonest'];
-
-	/**
-	 * How a field figure writes its value: `bytes` as kB, MB, GB or TB.
-	 */
-	private const FORMATS = ['bytes'];
-
-	/**
-	 * The most decimals a `mean` or `sum` figure shows.
-	 */
-	private const MAX_DECIMALS = 3;
-
-	/**
-	 * The longest prefix ('€ ') or suffix ('%') around a `mean` or `sum` figure, in characters.
-	 */
-	private const SUFFIX_LENGTH = 8;
 
 	/**
 	 * A figures block's figures, well formed: a figure without a label is
@@ -99,28 +73,12 @@ class PortalOverviewFigures {
 				continue;
 			}
 
-			$label = $this->wording(entry: $figure, field: 'label');
-			if ($label === []) {
+			$one = $this->figure(figure: $figure);
+			if ($one === null) {
 				continue;
 			}
 
-			$one = [
-				...$this->keyed(figure: $figure),
-				...$label,
-				...$this->wordings(figure: $figure),
-			];
-
-			$rules = (new PortalFigureStateRules())->project(rules: ($figure['stateRules'] ?? null));
-			if ($rules !== []) {
-				$one['stateRules'] = $rules;
-			}
-
-			$source = $this->source(source: ($figure['source'] ?? null));
-			if ($source !== null) {
-				$one['source'] = $source;
-			}
-
-			$out[] = [...$one, ...(new PortalFigureMeasures())->project(figures: $this, figure: $figure)];
+			$out[] = $one;
 			if (count($out) >= self::MAX_FIGURES) {
 				break;
 			}
@@ -128,6 +86,45 @@ class PortalOverviewFigures {
 
 		return $out;
 	}//end project()
+
+	/**
+	 * One figure with its words, state rules, source and comparison, or null when it has no label.
+	 *
+	 * @param array<string, mixed> $figure The figure.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function figure(array $figure): ?array {
+		$label = $this->wording(entry: $figure, field: 'label');
+		if ($label === []) {
+			return null;
+		}
+
+		return [
+			...$this->keyed(figure: $figure),
+			...$label,
+			...$this->wordings(figure: $figure),
+			...$this->rulesAndSource(figure: $figure),
+			...(new PortalFigureMeasures())->project(figures: $this, figure: $figure),
+		];
+	}//end figure()
+
+	/**
+	 * A figure's `stateRules` and `source`, each only when it holds something.
+	 *
+	 * @param array<string, mixed> $figure The figure.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function rulesAndSource(array $figure): array {
+		return array_filter(
+			[
+				'stateRules' => (new PortalFigureStateRules())->project(rules: ($figure['stateRules'] ?? null)),
+				'source'     => $this->source(source: ($figure['source'] ?? null)),
+			],
+			fn (mixed $part): bool => $part !== [] && $part !== null
+		);
+	}//end rulesAndSource()
 
 	/**
 	 * A figure's `key`, when it has a valid one.
@@ -166,8 +163,6 @@ class PortalOverviewFigures {
 	/**
 	 * A figure's source, `{app, collection, field?, aggregate?, decimals?,
 	 * suffix?, format?, where?}`, or null without app or collection.
-	 * `aggregate` (mean, soonest) and `format` (bytes) only stand beside a
-	 * field.
 	 *
 	 * @param mixed $source The figure's `source`.
 	 *
@@ -176,134 +171,8 @@ class PortalOverviewFigures {
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
 	 */
 	public function source(mixed $source): ?array {
-		if (is_array($source) === false) {
-			return null;
-		}
-
-		$app        = $this->identifier(value: ($source['app'] ?? ''));
-		$collection = $this->identifier(value: ($source['collection'] ?? ''));
-		if ($app === '' || $collection === '') {
-			return null;
-		}
-
-		$out   = ['app' => $app, 'collection' => $collection, ...$this->fieldPart(source: $source)];
-		$where = $this->where(source: $source);
-		if ($where !== []) {
-			$out['where'] = $where;
-		}
-
-		return $out;
+		return (new PortalFigureSource(figures: $this))->project(source: $source);
 	}//end source()
-
-	/**
-	 * A source's field, with its fold and format, or [] without a field.
-	 *
-	 * @param array<mixed> $source The figure's `source`.
-	 *
-	 * @return array<string, mixed> The field part.
-	 */
-	private function fieldPart(array $source): array {
-		$field = $this->identifier(value: ($source['field'] ?? ''));
-		if ($field === '') {
-			return [];
-		}
-
-		$out    = ['field' => $field, ...$this->aggregate(source: $source)];
-		$format = $this->identifier(value: ($source['format'] ?? ''));
-		if (in_array($format, self::FORMATS, true) === true) {
-			$out['format'] = $format;
-		}
-
-		return $out;
-	}//end fieldPart()
-
-	/**
-	 * A source's `where`, `{field, in: [...]}`, or [] when it is not one.
-	 *
-	 * @param array<mixed> $source The figure's `source`.
-	 *
-	 * @return array<string, mixed> The filter.
-	 */
-	private function where(array $source): array {
-		$where = ($source['where'] ?? null);
-		if (is_array($where) === false || is_array(($where['in'] ?? null)) === false) {
-			return [];
-		}
-
-		$field  = $this->identifier(value: ($where['field'] ?? ''));
-		$values = $this->whereValues(values: $where['in']);
-		if ($field === '' || $values === []) {
-			return [];
-		}
-
-		return ['field' => $field, 'in' => $values];
-	}//end where()
-
-	/**
-	 * A `where`'s `in` values as non-empty texts, capped at the most a filter takes.
-	 *
-	 * @param array<mixed> $values The `in` values.
-	 *
-	 * @return list<string> The values.
-	 */
-	private function whereValues(array $values): array {
-		$texts = array_map(fn (mixed $value): string => $this->text(value: $value), $values);
-		$texts = array_values(array_filter($texts, static fn (string $value): bool => $value !== ''));
-
-		return array_slice($texts, 0, self::MAX_WHERE_VALUES);
-	}//end whereValues()
-
-	/**
-	 * A field figure's fold: `{aggregate, decimals?, prefix?, suffix?}`, or
-	 * [] when it names none the portal knows. `decimals`, `prefix` and
-	 * `suffix` only go with a number fold (`mean`, `sum`).
-	 *
-	 * @param array<mixed> $source The figure's `source`.
-	 *
-	 * @return array<string, mixed> The fold.
-	 *
-	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
-	 */
-	private function aggregate(array $source): array {
-		$aggregate = $this->identifier(value: ($source['aggregate'] ?? ''));
-		if (in_array($aggregate, self::AGGREGATES, true) === false) {
-			return [];
-		}
-
-		$out = ['aggregate' => $aggregate];
-		if ($aggregate === 'soonest') {
-			return $out;
-		}
-
-		$decimals = ($source['decimals'] ?? null);
-		if (is_int($decimals) === true) {
-			$out['decimals'] = max(0, min(self::MAX_DECIMALS, $decimals));
-		}
-
-		return [...$out, ...$this->affixes(source: $source)];
-	}//end aggregate()
-
-	/**
-	 * A number fold's `prefix` and `suffix`, each only when it is a text,
-	 * with the spacing as authored ('€ ' keeps its space before the number).
-	 *
-	 * @param array<mixed> $source The figure's `source`.
-	 *
-	 * @return array<string, string> The affixes.
-	 *
-	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
-	 */
-	private function affixes(array $source): array {
-		$out = [];
-		foreach (['prefix', 'suffix'] as $key) {
-			$value = ($source[$key] ?? '');
-			if ($this->text(value: $value) !== '') {
-				$out[$key] = mb_substr((string)$value, 0, self::SUFFIX_LENGTH);
-			}
-		}
-
-		return $out;
-	}//end affixes()
 
 	/**
 	 * A text and its wording per language: `{<field>, <field>s}`, the plural
@@ -368,8 +237,10 @@ class PortalOverviewFigures {
 	 * @param mixed $value The value.
 	 *
 	 * @return string The text.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
 	 */
-	private function text(mixed $value): string {
+	public function text(mixed $value): string {
 		if (is_scalar($value) === false || is_bool($value) === true) {
 			return '';
 		}

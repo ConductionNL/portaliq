@@ -150,6 +150,7 @@ import {
 	surveyAnswers,
 	unansweredRequired,
 } from '../lib/surveyAnswer.js'
+import { publicAnswerPage } from './publicAnswerPage.js'
 
 /**
  * The public page behind a survey invitation link (openregister
@@ -167,24 +168,17 @@ export default {
 
 	components: { ChoiceCards, ErrorSummary, FieldShell },
 
+	mixins: [publicAnswerPage],
+
 	props: {
 		/** The link's anchor from the route, or '' for a malformed one. */
 		anchor: { type: String, default: '' },
-		/** The translator. */
-		t: { type: Function, required: true },
-		/** `fetch`, or a stand-in in a test. */
-		fetchImpl: { type: Function, default: null },
-		/** The Nextcloud instance root OpenRegister is reached under. */
-		instanceRoot: { type: String, default: '/index.php' },
-		/** The answer to start from, for a server render or a test. */
-		initialAnswer: { type: Object, default: null },
 	},
 
 	emits: ['loaded'],
 
 	data() {
 		return {
-			answer: this.initialAnswer,
 			values: {},
 			errors: {},
 			sending: false,
@@ -256,27 +250,7 @@ export default {
 		},
 	},
 
-	/**
-	 * Read the survey unless an answer was handed in.
-	 *
-	 * @return {void}
-	 */
-	mounted() {
-		if (this.answer === null) {
-			this.load()
-		}
-	},
-
 	methods: {
-		/**
-		 * The fetch to use.
-		 *
-		 * @return {(url: string, init: object) => Promise<object>}
-		 */
-		fetcher() {
-			return this.fetchImpl || ((url, init) => window.fetch(url, init))
-		},
-
 		/**
 		 * Read the survey and tell the shell its title.
 		 *

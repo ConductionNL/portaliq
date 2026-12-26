@@ -36,6 +36,7 @@
  * `tests/widget-registry.spec.mjs` fails on a collision.
  */
 
+import { PALETTE_GROUPS } from '../../lib/widgetPalette.js'
 import { loaders } from './loaders.js'
 import { metaOf as accordionMeta } from './nlAccordion/meta.js'
 import { metaOf as actionGroupMeta } from './nlActionGroup/meta.js'
@@ -206,18 +207,13 @@ export const metas = {
 
 /**
  * The groups the palette shows, in the order REQ-SNW-001 fixes, with the
- * heading an editor reads above each one.
+ * heading an editor reads above each one. The list itself lives in
+ * src/lib/widgetPalette.js, which the palette reads before any widget of a
+ * group is registered.
  *
  * @type {Array<{group: string, label: string}>}
  */
-export const WIDGET_GROUPS = [
-	{ group: 'content', label: 'Inhoud' },
-	{ group: 'nav', label: 'Navigatie' },
-	{ group: 'forms', label: 'Formulieren' },
-	{ group: 'feedback', label: 'Terugkoppeling' },
-	{ group: 'mijn', label: 'Mijn omgeving' },
-	{ group: 'layout', label: 'Opmaak' },
-]
+export const WIDGET_GROUPS = PALETTE_GROUPS
 
 /**
  * @param {object} meta The candidate.

@@ -27,6 +27,7 @@ namespace OCA\Portaliq\Service\Intake;
 
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Service\Mail\MailTemplateRenderer;
+use OCP\IL10N;
 use OCP\L10N\IFactory;
 use OCP\Mail\IMailer;
 use Psr\Log\LoggerInterface;
@@ -72,24 +73,8 @@ class FormFailureDigestMail {
 	 */
 	public function send(string $address, array $portal, array $forms): bool {
 		$name  = trim((string)($portal['title'] ?? $portal['slug'] ?? ''));
-		$count = (string)array_sum(array_map(static fn (array $form): int => count($form['codes']), $forms));
 		$l     = $this->l10n->get(AppIdentity::APP_ID, (string)(((array)($portal['locales'] ?? []))[0] ?? 'nl'));
-		$text  = [
-			'subject' => $l->t('Form submits that failed: %1$s', [$name]),
-			'body' => $l->t(
-				'%1$s submits on %2$s did not reach their destination in the past 24 hours. The residents kept their answers and saw the error code.',
-				[$count, $name]
-			),
-		];
-		if ($this->renderer !== null) {
-			$text = $this->renderer->render(
-				portal: (string)($portal['slug'] ?? ''),
-				key: self::TEMPLATE,
-				values: ['portal' => $name, 'count' => $count],
-				subject: $text['subject'],
-				body: $text['body']
-			);
-		}
+		$text  = $this->wording(portal: $portal, digest: ['forms' => $forms, 'name' => $name, 'l10n' => $l]);
 
 		try {
 			$mail = $this->mailer->createEMailTemplate('portaliq.form.failuredigest', []);
@@ -113,6 +98,50 @@ class FormFailureDigestMail {
 			return false;
 		}
 	}//end send()
+
+	/**
+	 * The digest's subject and body, in the portal's language and through its mail template when it has one.
+	 *
+	 * @param array<string, mixed> $portal The portal.
+	 * @param array{forms: array<string, mixed>, name: string, l10n: IL10N} $digest The failed forms per route, the portal's name and language.
+	 *
+	 * @return array{subject: string, body: string}
+	 */
+	private function wording(array $portal, array $digest): array {
+		$count = (string)array_sum(array_map(static fn (array $form): int => count($form['codes']), $digest['forms']));
+		$text = $this->defaultWording(digest: $digest, count: $count);
+		if ($this->renderer === null) {
+			return $text;
+		}
+
+		return $this->renderer->render(
+			portal: (string)($portal['slug'] ?? ''),
+			key: self::TEMPLATE,
+			values: ['portal' => $digest['name'], 'count' => $count],
+			subject: $text['subject'],
+			body: $text['body']
+		);
+	}//end wording()
+
+	/**
+	 * The digest's own subject and body, before the portal's mail template.
+	 *
+	 * @param array{forms: array<string, mixed>, name: string, l10n: IL10N} $digest The failed forms per route, the portal's name and language.
+	 * @param string $count The number of failed submits.
+	 *
+	 * @return array{subject: string, body: string}
+	 */
+	private function defaultWording(array $digest, string $count): array {
+		$l = $digest['l10n'];
+
+		return [
+			'subject' => $l->t('Form submits that failed: %1$s', [$digest['name']]),
+			'body' => $l->t(
+				'%1$s submits on %2$s did not reach their destination in the past 24 hours. The residents kept their answers and saw the error code.',
+				[$count, $digest['name']]
+			),
+		];
+	}//end defaultWording()
 
 	/**
 	 * One line per form: its name, its address, how often it failed and the codes.
