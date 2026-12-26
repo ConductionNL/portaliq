@@ -108,15 +108,51 @@ class PortalBlockLayoutTabsTest extends TestCase {
 	}//end testATabKeepsAWarningToneForItsCount()
 
 	/**
+	 * A tab keeps its own field when it names a plain one (board
+	 * commonground/PtTickets: "Storingen en onderhoud" reads the request
+	 * type); a bad or empty field is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tab-own-field/specs/portal-contribution-contract/spec.md#requirement-a-tab-may-read-its-own-field
+	 */
+	public function testATabKeepsItsOwnField(): void {
+		$out = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'collection',
+					'collection' => 'clientRequests',
+					'tabs'       => [
+						'field' => 'status',
+						'items' => [
+							['id' => 'open', 'label' => 'Open', 'in' => ['open']],
+							['id' => 'outages', 'label' => 'Storingen', 'field' => 'requestType', 'in' => ['storing']],
+							['id' => 'bad', 'label' => 'Bad', 'field' => 'agreement.state'],
+							['id' => 'empty', 'label' => 'Empty', 'field' => ''],
+						],
+					],
+				],
+			]
+		);
+
+		$items = $out[0]['tabs']['items'];
+		$this->assertSame(expected: 'status', actual: $out[0]['tabs']['field']);
+		$this->assertArrayNotHasKey(key: 'field', array: $items[0]);
+		$this->assertSame(expected: 'requestType', actual: $items[1]['field']);
+		$this->assertArrayNotHasKey(key: 'field', array: $items[2]);
+		$this->assertArrayNotHasKey(key: 'field', array: $items[3]);
+	}//end testATabKeepsItsOwnField()
+
+	/**
 	 * Both client portals' ticket pages keep their tabs and their form behind 'Nieuw ticket'.
 	 *
 	 * @return void
 	 */
 	public function testTheClientPortalsKeepTheirTicketLayout(): void {
-		// Board conduction/PtTickets draws four tabs, commonground/PtTickets three.
+		// Board conduction/PtTickets draws four tabs, commonground/PtTickets four too.
 		$boards = [
 			'mijn-conduction'   => ['Open', 'Wacht op jou', 'Opgelost', 'Alles'],
-			'mijn-commonground' => ['Open', 'Wacht op jou', 'Gesloten'],
+			'mijn-commonground' => ['Open', 'Wacht op jou', 'Gesloten', 'Storingen en onderhoud'],
 		];
 		foreach ($boards as $site => $labels) {
 			$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/'.$site.'.json';

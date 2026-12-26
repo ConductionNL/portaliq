@@ -1603,6 +1603,17 @@
 								"resolved",
 								"closed"
 							]
+						},
+						{
+							"id": "outages",
+							"label": "Storingen en onderhoud",
+							"labels": {
+								"en": "Outages and maintenance"
+							},
+							"field": "requestType",
+							"in": [
+								"storing"
+							]
 						}
 					]
 				},

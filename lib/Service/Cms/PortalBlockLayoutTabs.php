@@ -169,8 +169,26 @@ class PortalBlockLayoutTabs {
 			$out['in'] = $values;
 		}
 
-		return array_merge($out, $this->sentence(item: $item), $this->tone(item: $item));
+		return array_merge($out, $this->ownField(item: $item), $this->sentence(item: $item), $this->tone(item: $item));
 	}//end tab()
+
+	/**
+	 * The tab's own field, when it reads another field than the other tabs
+	 * (board commonground/PtTickets: "Storingen en onderhoud" reads the
+	 * request type where the other tabs read the status).
+	 *
+	 * @param mixed $item The tab.
+	 *
+	 * @return array{field?: string} The field, or nothing.
+	 */
+	private function ownField(mixed $item): array {
+		$field = $this->text(value: (((array) $item)['field'] ?? ''));
+		if (preg_match(self::NAME, $field) === 1) {
+			return ['field' => $field];
+		}
+
+		return [];
+	}//end ownField()
 
 	/**
 	 * A tab's count tone: `warning` draws the count in the set's warning colour

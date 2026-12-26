@@ -80,6 +80,7 @@
     "check:block-notes": "node --test tests/block-notes.spec.mjs",
     "check:aside-note-counts": "node --test tests/aside-note-counts.spec.mjs",
     "check:tabs-counted-line": "node --test tests/tabs-counted-line.spec.mjs",
+    "check:tab-own-field": "node --test tests/tab-own-field.spec.mjs",
     "check:table-foot-line": "node --test tests/table-foot-line.spec.mjs",
     "check:foot-total-said-once": "node --test tests/foot-total-said-once.spec.mjs",
     "check:foot-line-year": "node --test tests/foot-line-year.spec.mjs",
