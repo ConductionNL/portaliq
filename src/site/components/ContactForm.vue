@@ -77,6 +77,7 @@
 import SchemaForm from './c/SchemaForm.vue'
 import { createPortalApi } from '../../shared/portalApi.js'
 import {
+	attachedRow,
 	attachedText,
 	authoredAttachment,
 	withAttached,
@@ -338,7 +339,11 @@ export default {
 				attachment.collection,
 			)
 			const rows = (await ownRows(this.mijn, collection)) || []
-			this.attached = attachedText(rows[0] || null, attachment, locale)
+			this.attached = attachedText(
+				attachedRow(rows, attachment),
+				attachment,
+				locale,
+			)
 		},
 	},
 }

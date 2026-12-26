@@ -16,11 +16,13 @@ const YES_NO = {
  * The attachment a placement names, kept to what can be read: an app and a
  * collection, the fields to copy (each a field name, or `{field, label,
  * labels}`) and the form field the text goes into (`into`, default
- * `description`). Anything else answers null.
+ * `description`). `next` names a date field: the record attached is then the
+ * one whose date is the first still to come (the next planned update),
+ * else the first record. Anything else answers null.
  *
  * @param {unknown} attach The placement's `attach` prop.
  * @param {string} [locale] The page language, for `labels` and `headings`.
- * @return {{app: string, collection: string, into: string, heading: string, fields: Array<{field: string, label: string}>}|null} The attachment.
+ * @return {{app: string, collection: string, into: string, next: string, heading: string, fields: Array<{field: string, label: string}>}|null} The attachment.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
  */
 export function authoredAttachment(attach, locale = '') {
@@ -46,10 +48,13 @@ export function authoredAttachment(attach, locale = '') {
 		typeof attach.into === 'string' && attach.into !== ''
 			? attach.into
 			: 'description'
+	const next =
+		typeof attach.next === 'string' && attach.next !== '' ? attach.next : ''
 	return {
 		app,
 		collection,
 		into,
+		next,
 		heading: inLanguage(attach.heading, attach.headings, locale),
 		fields,
 	}
@@ -164,4 +169,32 @@ export function withAttached(initial, text, into = 'description') {
 			? `${base[into]}\n\n`
 			: ''
 	return { ...base, [into]: `${own}${text}` }
+}
+
+/**
+ * The record a form attaches: with `next`, the one whose date in that field
+ * is the first at or after now; else, or when none is, the first record.
+ *
+ * @param {Array<object>|null} rows The visitor's own rows.
+ * @param {object|null} attachment What `authoredAttachment` kept.
+ * @param {number} [now] The time to compare with, in milliseconds.
+ * @return {object|null} The record, or null.
+ * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-next-maintenance-window-and-can-agree-or-ask-to-move-it-req-ces-007
+ */
+export function attachedRow(rows, attachment, now = Date.now()) {
+	const list = Array.isArray(rows)
+		? rows.filter((row) => row && typeof row === 'object')
+		: []
+	if (list.length === 0) {
+		return null
+	}
+	const field = attachment?.next || ''
+	if (field === '') {
+		return list[0]
+	}
+	const upcoming = list
+		.map((row) => ({ row, at: Date.parse(row[field]) }))
+		.filter((entry) => Number.isFinite(entry.at) && entry.at >= now)
+		.sort((a, b) => a.at - b.at)
+	return upcoming.length > 0 ? upcoming[0].row : list[0]
 }

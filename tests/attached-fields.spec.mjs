@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+	attachedRow,
 	attachedText,
 	authoredAttachment,
 	withAttached,
@@ -98,4 +99,34 @@ test('an attachment without an app, a collection or a field is no attachment', (
 		}).into,
 		'description',
 	)
+})
+
+test('with next, the attached record is the first planned update still to come', () => {
+	const attachment = authoredAttachment({
+		app: 'stackiq',
+		collection: 'clientMaintenance',
+		next: 'startsAt',
+		fields: ['title'],
+	})
+	const now = Date.parse('2026-12-15T12:00:00Z')
+	const rows = [
+		{ title: 'Nextcloud 32.0.4', startsAt: '2026-11-22T02:00:00Z' },
+		{ title: 'Nextcloud 33.0.3', startsAt: '2027-01-17T02:00:00Z' },
+		{ title: 'Nextcloud 33.0.2', startsAt: '2026-12-20T02:00:00Z' },
+	]
+	assert.equal(attachedRow(rows, attachment, now).title, 'Nextcloud 33.0.2')
+	assert.equal(
+		attachedRow([rows[0]], attachment, now).title,
+		'Nextcloud 32.0.4',
+		'none to come: the first record',
+	)
+	assert.equal(
+		attachedRow(
+			rows,
+			authoredAttachment({ app: 'a', collection: 'b', fields: ['title'] }),
+			now,
+		).title,
+		'Nextcloud 32.0.4',
+	)
+	assert.equal(attachedRow([], attachment, now), null)
 })
