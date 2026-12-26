@@ -3,3 +3,7 @@
 - [x] 1.1 `size` on a source; `formatSize` writes bytes as KB, MB or GB in the page language.
 - [x] 1.2 The table draws a Size column when a row has one (nl, en, fr, de).
 - [x] 1.3 node spec tests/documents-size-column.spec.mjs (check:documents-size-column).
+- [x] 2.1 `download` and `share` on a source; a row keeps only a site link or an https address (`actionUrl`).
+- [x] 2.2 The table draws an Actions column with Download and Share links when a row has one (nl, en, fr, de).
+- [x] 2.3 node spec tests/documents-size-column.spec.mjs covers the addresses and the column.
+- [x] 3.1 `card` on the own-record list: a white card with the search on the right of the heading; mijn-conduction's documents lists set it (board conduction/PtDocuments).

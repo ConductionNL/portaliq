@@ -80,6 +80,9 @@ export default {
 		Date: 'Datum',
 		Amount: 'Bedrag',
 		Size: 'Grootte',
+		Actions: 'Acties',
+		Download: 'Download',
+		Share: 'Delen',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Zoek in documenten',
 		'No documents match your search.':
@@ -386,6 +389,9 @@ export default {
 		Date: 'Date',
 		Amount: 'Amount',
 		Size: 'Size',
+		Actions: 'Actions',
+		Download: 'Download',
+		Share: 'Share',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Search documents',
 		'No documents match your search.': 'No documents match your search.',
@@ -683,6 +689,9 @@ export default {
 		Date: 'Date',
 		Amount: 'Montant',
 		Size: 'Taille',
+		Actions: 'Actions',
+		Download: 'Télécharger',
+		Share: 'Partager',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Rechercher dans les documents',
 		'No documents match your search.':
@@ -988,6 +997,9 @@ export default {
 		Date: 'Datum',
 		Amount: 'Betrag',
 		Size: 'Größe',
+		Actions: 'Aktionen',
+		Download: 'Herunterladen',
+		Share: 'Teilen',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'In Dokumenten suchen',
 		'No documents match your search.':

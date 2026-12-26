@@ -12,29 +12,36 @@
 	a sign-in prompt and reads nothing (REQ-SNW-012).
 -->
 <template>
-	<section class="nl-own-record-list" data-testid="nl-own-record-list">
+	<section
+		class="nl-own-record-list"
+		:class="{ 'nl-own-record-list--card': card }"
+		data-testid="nl-own-record-list">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else>
-			<h2 v-if="label" class="utrecht-heading-2">
-				{{ label }}
-			</h2>
-			<p
-				v-if="shownLede"
-				class="utrecht-paragraph nl-own-record-list__lede"
-				data-testid="nl-own-record-list-lede">
-				{{ shownLede }}
-			</p>
-			<label
-				v-if="search && allRows.length > 0"
-				class="nl-own-record-list__search"
-				data-testid="nl-own-record-list-search">
-				<span class="sr-only">{{ tr('Search documents') }}</span>
-				<input
-					v-model="query"
-					type="search"
-					class="utrecht-textbox nl-own-record-list__search-field"
-					:placeholder="tr('Search documents')" />
-			</label>
+			<div class="nl-own-record-list__head">
+				<div class="nl-own-record-list__heading">
+					<h2 v-if="label" class="utrecht-heading-2">
+						{{ label }}
+					</h2>
+					<p
+						v-if="shownLede"
+						class="utrecht-paragraph nl-own-record-list__lede"
+						data-testid="nl-own-record-list-lede">
+						{{ shownLede }}
+					</p>
+				</div>
+				<label
+					v-if="search && allRows.length > 0"
+					class="nl-own-record-list__search"
+					data-testid="nl-own-record-list-search">
+					<span class="sr-only">{{ tr('Search documents') }}</span>
+					<input
+						v-model="query"
+						type="search"
+						class="utrecht-textbox nl-own-record-list__search-field"
+						:placeholder="tr('Search documents')" />
+				</label>
+			</div>
 			<p
 				v-if="allRows.length > 0 && rows.length === 0"
 				class="utrecht-paragraph"
@@ -69,6 +76,12 @@
 						</th>
 						<th scope="col" class="utrecht-table__header-cell">
 							{{ tr('Status') }}
+						</th>
+						<th
+							v-if="withActions"
+							scope="col"
+							class="utrecht-table__header-cell">
+							{{ tr('Actions') }}
 						</th>
 					</tr>
 				</thead>
@@ -126,6 +139,25 @@
 						<td class="utrecht-table__cell">
 							{{ row.status }}
 						</td>
+						<td
+							v-if="withActions"
+							class="utrecht-table__cell nl-own-record-list__actions">
+							<a
+								v-if="row.download"
+								class="utrecht-link"
+								:href="row.download"
+								download
+								data-testid="nl-own-record-list-download"
+								>{{ tr('Download') }}</a
+							>
+							<a
+								v-if="row.share"
+								class="utrecht-link"
+								:href="row.share"
+								data-testid="nl-own-record-list-share"
+								>{{ tr('Share') }}</a
+							>
+						</td>
 					</tr>
 				</tbody>
 			</table>
@@ -164,6 +196,7 @@ import {
 	authoredSources,
 	countedLede,
 	emptyState,
+	hasActions,
 	hasAmounts,
 	hasSizes,
 	recordCount,
@@ -197,6 +230,8 @@ export default {
 		sources: { type: Array, default: () => [] },
 		/** Whether a search field narrows the table (board conduction/PtDocuments 'Zoek in documenten'). */
 		search: { type: Boolean, default: false },
+		/** Whether the list sits on a white card, with the search on the right of the heading (board conduction/PtDocuments). */
+		card: { type: Boolean, default: false },
 		/** How many rows, at most. */
 		limit: { type: [Number, String], default: 50 },
 		/** The shell's signed-in data; handed down by the grid, never authored. */
@@ -274,6 +309,14 @@ export default {
 		 */
 		withSizes() {
 			return hasSizes(this.rows)
+		},
+
+		/**
+		 * @return {boolean} Whether the table draws a download and share column.
+		 * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
+		 */
+		withActions() {
+			return hasActions(this.rows)
 		},
 
 		/**

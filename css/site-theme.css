@@ -7167,6 +7167,12 @@ button.pq-password-signin__lost {
 	align-items: center;
 }
 
+.nl-own-record-list__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
 .nl-own-record-list__words {
 	display: flex;
 	flex-direction: column;
@@ -7248,6 +7254,32 @@ button.pq-password-signin__lost {
 .nl-own-record-list__search {
 	display: block;
 	margin-block: 8px 12px;
+}
+
+/* Heading and search share a row; the search sits on the right when there is room. */
+.nl-own-record-list__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 24px;
+	align-items: flex-end;
+	justify-content: space-between;
+}
+
+.nl-own-record-list__head .nl-own-record-list__search {
+	margin-inline-start: auto;
+}
+
+/* A card list: a white card (board conduction/PtDocuments 'Alle documenten',
+   Mappen and the open invoices). */
+.nl-own-record-list--card {
+	box-sizing: border-box;
+	padding: 20px 24px;
+	border: 1px solid var(--nldesign-color-border, transparent);
+	border-radius: var(
+		--nldesign-website-card-border-radius,
+		var(--nldesign-border-radius-medium, 8px)
+	);
+	background-color: var(--nldesign-website-card-background-color, Canvas);
 }
 
 .nl-own-record-list__search-field {
