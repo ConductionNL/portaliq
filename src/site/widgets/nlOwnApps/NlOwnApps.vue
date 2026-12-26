@@ -364,6 +364,14 @@ export default {
 	padding-block: var(--nldesign-website-own-apps-row-padding-block, 0.75rem);
 }
 
+/* On a phone a card row wraps, so a long state ("Gepland 31 december 2026")
+   moves under the app's name rather than past the screen's edge. */
+@media (max-width: 30rem) {
+	.pq-apps--card .pq-apps__row {
+		flex-wrap: wrap;
+	}
+}
+
 .pq-apps__mark {
 	display: inline-flex;
 	flex: 0 0 auto;

@@ -194,9 +194,17 @@ test('mijn-conduction puts storage and users under the environment (board conduc
 			locale === 'nl' ? 'Opslag en gebruikers' : 'Storage and users',
 		)
 		assert.doesNotMatch(note.text, /—/)
-		assert.equal(note.widgets.length, 1)
-		assert.equal(note.widgets[0].widgetKey, 'nlOwnUsage')
+		// Storage and users, then the 30-day availability and the apps, as the board draws them.
+		assert.deepEqual(
+			note.widgets.map((widget) => widget.widgetKey),
+			['nlOwnUsage', 'nlOwnAvailability', 'nlOwnApps'],
+		)
 		assert.equal(note.widgets[0].props.collection, 'clientEnvironments')
+		assert.equal(
+			note.widgets[1].props.collection,
+			'clientEnvironmentAvailability',
+		)
+		assert.equal(note.widgets[2].props.appsField, 'apps')
 	}
 	// The side column keeps only its own notes.
 	assert.equal(
