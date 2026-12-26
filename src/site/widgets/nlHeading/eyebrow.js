@@ -32,12 +32,11 @@ function valuesOf(names) {
  * One placeholder filled in, or left out with the separator before it.
  *
  * @param {string} text The line so far.
- * @param {string} key The placeholder's name.
- * @param {string} value Its value, or ''.
+ * @param {[string, string]} entry The placeholder's name and its value, or ''.
  * @return {string} The line.
  * @spec openspec/changes/account-eyebrow-person-name/tasks.md#task-1
  */
-function fill(text, key, value) {
+function fill(text, [key, value]) {
 	const token = `{${key}}`
 	if (value !== '') {
 		return text.replaceAll(token, value)
@@ -60,10 +59,7 @@ export function eyebrowLine(template, names) {
 		return ''
 	}
 	const values = valuesOf(names)
-	const filled = PLACEHOLDERS.reduce(
-		(line, key) => fill(line, key, values[key]),
-		text,
-	)
+	const filled = Object.entries(values).reduce(fill, text)
 	// A placeholder left out at the start leaves its separator behind it.
 	return filled
 		.replace(/\s+/g, ' ')
