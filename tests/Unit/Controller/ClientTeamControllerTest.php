@@ -169,6 +169,23 @@ class ClientTeamControllerTest extends TestCase {
 		$this->assertSame(['result' => ClientTeamService::INVITED], $response->getData());
 	}
 
+	/**
+	 * A member who posts an invitation straight to the server is refused, and nothing is written.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#scenario-a-colleague-without-the-role-cannot-invite
+	 */
+	public function testAMemberWhoPostsAnInvitationIsRefusedAndNothingIsWritten(): void {
+		$member = $this->account('m1', 'member');
+		$this->signedInAs($member, [$this->account('a1', 'administrator'), $member]);
+		$this->roster->method('openInvitations')->willReturn(0);
+		$this->config->method('getValueInt')->willReturn(10);
+		$this->roster->expects($this->never())->method('invite');
+		$this->invitations->expects($this->never())->method('issue');
+		$this->mailer->expects($this->never())->method('send');
+		$this->audit->expects($this->never())->method('record');
+		$this->assertSame(403, $this->controller->invite('b.kok@zuiddrecht.nl', 'member')->getStatus());
+	}
+
 	public function testWithoutASeatLimitNobodyIsInvited(): void {
 		$admin = $this->account('a1', 'administrator');
 		$this->signedInAs($admin, [$admin]);

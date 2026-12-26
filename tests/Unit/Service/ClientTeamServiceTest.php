@@ -67,6 +67,28 @@ class ClientTeamServiceTest extends TestCase {
 		$this->assertSame(ClientTeamService::CHANGED, $result);
 	}
 
+	/**
+	 * The audit entry of a role change names who changed it, whose role it was, and the old and new role.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#scenario-an-administrators-change-is-in-the-audit-trail
+	 */
+	public function testARoleChangeIsAuditedWithWhoWhomAndBothRoles(): void {
+		$this->roster->method('setRole')->willReturn(true);
+		$this->audit->expects($this->once())->method('record')->with(
+			'update',
+			'a1',
+			'zuiddrecht',
+			'portaliq',
+			'portalAccount',
+			'm1',
+			$this->anything(),
+			$this->anything(),
+			['clientRole.from' => 'member', 'clientRole.to' => 'administrator']
+		);
+		$result = $this->service->changeRole($this->admin(), 'zuiddrecht', [$this->admin(), $this->member()], 'm1', 'administrator');
+		$this->assertSame(ClientTeamService::CHANGED, $result);
+	}
+
 	public function testAFailedWriteIsNotAudited(): void {
 		$this->roster->method('setRole')->willReturn(false);
 		$this->audit->expects($this->never())->method('record');
