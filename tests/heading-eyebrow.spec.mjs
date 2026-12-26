@@ -45,7 +45,50 @@ test('Mijn Conduction heads its team page with the board eyebrow in both languag
 					.eyebrow,
 		)
 	assert.deepEqual(heads.sort(), [
-		'Account and team · {organisationName}',
-		'Account en team · {organisationName}',
+		'Team · {organisationName}',
+		'Team · {organisationName}',
 	])
+})
+
+test('the eyebrow names the signed-in person, or leaves that part out', () => {
+	assert.equal(
+		eyebrowLine('Account · {personName}', {
+			organisationName: 'Conduction',
+			personName: ' Fatima el Idrissi ',
+		}),
+		'Account · Fatima el Idrissi',
+	)
+	assert.equal(
+		eyebrowLine('Account · {personName}', { organisationName: 'Conduction' }),
+		'Account',
+	)
+	assert.equal(
+		eyebrowLine('{personName} · {organisationName}', {
+			organisationName: 'Conduction',
+			personName: '',
+		}),
+		'Conduction',
+	)
+	assert.equal(
+		eyebrowLine('Account · {personName}', { personName: "Jan $& Piet $'" }),
+		"Account · Jan $& Piet $'",
+		'a name is written as it is, never read as a replacement pattern',
+	)
+	assert.match(read('src/site/App.vue'), /sitePersonName:/)
+	assert.match(
+		read('src/site/widgets/nlHeading/NlHeading.vue'),
+		/sitePersonName/,
+	)
+})
+
+test('Mijn Conduction names the person above its account page in both languages', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const heads = (site.pages || [])
+		.filter((page) => page.route === '/account')
+		.map(
+			(page) =>
+				page.body.widgets.find((w) => w.widgetKey === 'nlHeading').props
+					.eyebrow,
+		)
+	assert.deepEqual(heads, ['Account · {personName}', 'Account · {personName}'])
 })
