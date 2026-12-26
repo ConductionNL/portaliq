@@ -265,10 +265,11 @@ class PortalIntakeStatusController extends Controller implements PortalProtected
 	 * @return array<string, mixed>|null
 	 */
 	private function site(string $portal = ''): ?array {
-		if ($portal === '') {
-			return $this->portals->resolve(request: $this->request, portalSlug: null);
+		$slug = null;
+		if ($portal !== '') {
+			$slug = $portal;
 		}
 
-		return $this->portals->resolve(request: $this->request, portalSlug: $portal);
+		return $this->portals->resolve(request: $this->request, portalSlug: $slug);
 	}//end site()
 }//end class
