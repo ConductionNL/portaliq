@@ -159,6 +159,7 @@ for (const [site, keys] of [
 			'shillinq:salesInvoices',
 			'pipelinq:organisationRequests',
 			'stackiq:clientEnvironments',
+			'keepiq:credentialHandovers',
 		],
 	],
 	[
