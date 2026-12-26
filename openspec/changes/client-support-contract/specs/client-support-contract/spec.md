@@ -15,7 +15,7 @@ out. Board: conduction/PtTickets, commonground/PtTickets.
 - THEN the ticket shows "Wacht op jou" in the warning tone, and the tab "Wacht op jou" counts 1
 
 #### Scenario: Another organisation's tickets are not listed
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude a server-side scope, not a browser journey: pipelinq's PortalContributionProviderTest::testClientCollectionsAreOrgScoped declares clientRequests scoped on `client` by the `clientId` claim, and portaliq's PortalObjectReaderViaQueryTest::testADeclaredFilterOnTheScopeFieldCannotWidenTheVia shows a filter cannot widen that scope
 - GIVEN tickets of Gemeente Noorderwaard exist
 - WHEN Fatima opens the tickets page
 - THEN none of them is listed or counted
