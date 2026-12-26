@@ -1391,6 +1391,31 @@ export function postHeadOf(message) {
 }
 
 /**
+ * The people taking part in the open thread, each once, in the order they
+ * first wrote: the chips under the conversation's title (inboxSplit
+ * .threadParticipants, board conduction/PtMessages: "Noor de Vries",
+ * "Fatima el Idrissi", "Bram Kok"). A name is a post's head name; a post
+ * without one adds nothing.
+ *
+ * @param {Array<object>} posts The thread's posts, oldest first.
+ * @return {Array<string>} The names, first writer first.
+ * @spec openspec/changes/inbox-thread-participants/tasks.md#t2
+ */
+export function threadParticipantsOf(posts) {
+	if (!Array.isArray(posts)) {
+		return []
+	}
+	const names = []
+	for (const post of posts) {
+		const name = postHeadOf(post).name
+		if (name !== '' && !names.includes(name)) {
+			names.push(name)
+		}
+	}
+	return names
+}
+
+/**
  * The configured tab keys that exist, the defaults when none do.
  *
  * @param {object|null} config The portal's `inboxSplit`, or null.

@@ -7507,6 +7507,30 @@ button.pq-password-signin__lost {
 	line-height: 1.2;
 }
 
+/* Who takes part in the open thread: one pill per person under the title
+   (inboxSplit.threadParticipants, board conduction/PtMessages). */
+.pq-inbox-split__participants {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-inbox-split__participant {
+	display: inline-flex;
+	align-items: center;
+	height: 24px;
+	padding: 0 10px;
+	border-radius: 999px;
+	background-color: var(--nldesign-color-primary-light, Canvas);
+	color: var(--nldesign-color-primary, currentcolor);
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
 .pq-inbox-split__actions {
 	display: flex;
 	flex-wrap: wrap;

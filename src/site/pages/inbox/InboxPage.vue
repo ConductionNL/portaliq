@@ -406,6 +406,19 @@
 								class="pq-inbox-split__title">
 								{{ chosen.subject || '' }}
 							</h2>
+							<!-- Who takes part in the thread, each once (inboxSplit.threadParticipants, board conduction/PtMessages). -->
+							<ul
+								v-if="threadParticipants.length > 0"
+								class="pq-inbox-split__participants"
+								:aria-label="tr('Participants')"
+								data-testid="inbox-split-participants">
+								<li
+									v-for="name in threadParticipants"
+									:key="name"
+									class="pq-inbox-split__participant">
+									{{ name }}
+								</li>
+							</ul>
 							<p
 								v-if="splitFromLine"
 								class="utrecht-paragraph pq-inbox-split__from-line"
@@ -1026,6 +1039,7 @@ import {
 	sessionStore,
 	splitTabs,
 	TASKS_ROUTE,
+	threadParticipantsOf,
 	threadPostsOf,
 	withArchived,
 	withCounts,
@@ -1416,6 +1430,19 @@ export default {
 			return (
 				this.splitConfig?.threadPosts === true && this.threadPosts.length > 1
 			)
+		},
+
+		/**
+		 * @return {Array<string>} The names of the chips under the open
+		 *                         conversation's title (inboxSplit
+		 *                         .threadParticipants), empty when off.
+		 * @spec openspec/changes/inbox-thread-participants/tasks.md#t2
+		 */
+		threadParticipants() {
+			if (this.splitConfig?.threadParticipants !== true) {
+				return []
+			}
+			return threadParticipantsOf(this.threadPosts)
 		},
 
 		/**
