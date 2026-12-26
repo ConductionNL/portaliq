@@ -1001,7 +1001,7 @@ const OWN_COLUMN_RENDERS = new Set([
  * @param {unknown} raw The block's `columns`.
  * @param {string} [locale] The page language.
  * @return {Array<string|object>} The columns.
- * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
  */
 export function blockColumnsIn(raw, locale = '') {
 	if (!Array.isArray(raw)) {
