@@ -5449,6 +5449,22 @@ SHALL fill placeholders in that line as in the rest of the note.
 - **THEN** the row reads "Oplossing P2" and "< 2 dagen", with no line under them and no bar
 - @e2e exclude covered by tests/rows-note-line.spec.mjs 'a row leaves its line out when its count measured nothing, and draws no bar' (node)
 
+### Requirement: a record head may name its own words per value
+
+A `recordHeads` entry MAY carry `valueLabels`, a map from field name to a map from stored value to
+word, and each of its `translations` MAY carry its own `valueLabels`, laid over the base words field
+by field. The site MUST fill the head's meta line, intro and trail's last crumb with the word for a
+labelled value in the page language; a value without a word MUST read as stored, and the record
+itself MUST NOT change. The server MUST keep them in the shape a table block's `valueLabels` keeps.
+
+#### Scenario: the environment head on mijn.commonground.nu reads the hosting location in words
+@e2e exclude covered by tests/environment-notes.spec.mjs 'Mijn commonground.nu words the stored hosting location in the page language' (node) and PortalRecordHeadsTest::testValueLabelsAreHeldToTheirShape (phpunit)
+- GIVEN mijn-commonground's `clientEnvironments` head words `hostingLocation` `NL` as Nederland, in English the Netherlands
+- WHEN a client opens an environment hosted in `NL`
+- THEN the meta line reads "Nextcloud 33.0.1 · Nederland · pakket Gemeente"
+- AND in English "Nextcloud 33.0.1 · the Netherlands · Gemeente package"
+- AND an environment hosted in `BE`, which the head does not word, reads "BE"
+
 ### Requirement: a detail block may word and render its own fields
 
 A portal's `detail` blockLayout entry MAY carry `fieldWords`, a map from field name to that field's
@@ -5723,3 +5739,27 @@ through the subject-scoped read; signed out it MUST read nothing.
 - **GIVEN** only completed or cancelled windows
 - **THEN** the line reads 'Geen onderhoud gepland.'
 - @e2e exclude covered by tests/own-maintenance.spec.mjs 'no window says nothing is planned' (node)
+
+### Requirement: An action MAY name its save-for-later button
+
+An action that keeps a `draft` MAY declare `draftLabel`, a string. The normaliser
+MUST keep `draftLabel` only when it is a string and MUST drop it otherwise; an
+attached action MUST carry it to the record's form. The site form MUST show the
+action's `draftLabel` on its "save for later" button when it is not blank, and
+portaliq's own words otherwise.
+
+#### Scenario: The trainer's form says "Bewaren voor later"
+
+- **GIVEN** learniq's `createWerkprocesAssessment` declares `draft` and `draftLabel` "Keep for later", which learniq translates to "Bewaren voor later"
+- **WHEN** the trainer opens the form on the esdoornveen portal
+- **THEN** the button that keeps her answers reads "Bewaren voor later"
+
+@e2e exclude covered by `node --test tests/site-form-drafts.spec.mjs`; the live walk is learniq's mbo-trainer-flows spec
+
+#### Scenario: Without a draftLabel the button keeps portaliq's words
+
+- **GIVEN** an action with `draft` and no `draftLabel`
+- **WHEN** the form opens
+- **THEN** the button reads "Opslaan en later verdergaan"
+
+@e2e exclude covered by `node --test tests/site-form-drafts.spec.mjs`
