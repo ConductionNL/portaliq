@@ -13,6 +13,62 @@
 -->
 <template>
 	<div class="pq-inbox-page" :class="{ 'pq-inbox-page--split': split }">
+		<!-- A new message (board conduction/PtMessages "Nieuw bericht"): the
+		     endpoint action the page-head button names, as a form. -->
+		<form
+			v-if="compose"
+			class="pq-inbox-compose"
+			data-testid="inbox-compose"
+			novalidate
+			@submit.prevent="sendCompose">
+			<h2 class="utrecht-heading-3">
+				{{ compose.action.label || tr('New message') }}
+			</h2>
+			<label class="utrecht-form-label" for="pq-inbox-compose-subject">{{
+				tr('Subject')
+			}}</label>
+			<input
+				id="pq-inbox-compose-subject"
+				v-model="compose.subject"
+				class="utrecht-textbox"
+				type="text"
+				maxlength="255"
+				required
+				data-testid="inbox-compose-subject" />
+			<label class="utrecht-form-label" for="pq-inbox-compose-text">{{
+				tr('Your message')
+			}}</label>
+			<textarea
+				id="pq-inbox-compose-text"
+				v-model="compose.text"
+				class="utrecht-textarea"
+				rows="5"
+				maxlength="5000"
+				required
+				data-testid="inbox-compose-text" />
+			<p
+				v-if="compose.error"
+				class="utrecht-paragraph pq-inbox-compose__error"
+				role="alert"
+				data-testid="inbox-compose-error">
+				{{ compose.error }}
+			</p>
+			<div class="pq-inbox-compose__actions">
+				<button
+					type="submit"
+					class="utrecht-button utrecht-button--primary-action"
+					:disabled="compose.sending"
+					data-testid="inbox-compose-send">
+					{{ compose.action.submitLabel || tr('Send message') }}
+				</button>
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--subtle"
+					@click="compose = null">
+					{{ tr('Cancel') }}
+				</button>
+			</div>
+		</form>
 		<!-- One message on its own page (a-resident-opens-one-message). -->
 		<MessagePage
 			v-if="opened"
@@ -866,6 +922,12 @@ import { deliveryLine } from '../../../shared/messageBox.js'
 import { inboxEmptyStateFor } from '../../components/inbox/emptyState.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
 import {
+	composeDraft,
+	endpointActionOf,
+	forwardDraft,
+	missingField,
+} from './compose.js'
+import {
 	aboutOf,
 	actionOf,
 	archiveCall,
@@ -940,6 +1002,27 @@ function contributionList(all) {
 	return all?.contributions || []
 }
 
+/**
+ * The page's starting state; data() copies it, so no two pages share a list.
+ */
+const INBOX_STATE = {
+	loading: true,
+	searchQuery: '',
+	messages: [],
+	busyId: null,
+	downloadingId: null,
+	downloadFailedFor: null,
+	selected: [],
+	confirming: [],
+	deleting: false,
+	notice: '',
+	failed: false,
+	activeTab: 'all',
+	markingAll: false,
+	lastUnread: null,
+	chosenId: null,
+}
+
 // The word a fixed split-inbox tab carries when the portal names none.
 const SPLIT_TAB_WORDS = {
 	unread: 'New',
@@ -977,23 +1060,7 @@ export default {
 	emits: PAGE_EMITS,
 
 	data() {
-		return {
-			loading: true,
-			searchQuery: '',
-			messages: [],
-			busyId: null,
-			downloadingId: null,
-			downloadFailedFor: null,
-			selected: [],
-			confirming: [],
-			deleting: false,
-			notice: '',
-			failed: false,
-			activeTab: 'all',
-			markingAll: false,
-			lastUnread: null,
-			chosenId: null,
-		}
+		return { ...structuredClone(INBOX_STATE), compose: null }
 	},
 
 	computed: {
@@ -1375,6 +1442,78 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * A page-head button opens the call to action it names
+		 * (AccountArea.openHeadAction): here a new message, when the
+		 * contributions declare it as an endpoint action.
+		 *
+		 * @param {string} action The action id.
+		 * @return {void}
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		openFromAction(action) {
+			const found = endpointActionOf(this.contributions, action)
+			if (!found) {
+				return
+			}
+			this.notice = ''
+			this.compose = composeDraft(found)
+		},
+
+		/**
+		 * Send the new message through portaliq's endpoint forward, then
+		 * reload the inbox so the conversation shows.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		async sendCompose() {
+			if (!this.canSendCompose()) {
+				return
+			}
+			const compose = this.compose
+			compose.error =
+				missingField(compose) === ''
+					? ''
+					: this.tr('Fill in a subject and a message.')
+			if (compose.error === '') {
+				await this.forwardCompose(compose)
+			}
+		},
+
+		/**
+		 * @return {boolean} Whether a new message is open, not on its way yet, and can be forwarded.
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		canSendCompose() {
+			return Boolean(
+				this.compose && !this.compose.sending && this.api?.forwardAction,
+			)
+		},
+
+		/**
+		 * Forward a filled-in new message; on success say so in the page's
+		 * status line and reload the inbox, else say it could not be sent.
+		 *
+		 * @param {object} compose The open new message.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		async forwardCompose(compose) {
+			compose.sending = true
+			const result = await forwardDraft(this.api, compose)
+			compose.sending = false
+			if (!result?.ok) {
+				compose.error = this.tr('Your message could not be sent. Try again.')
+				return
+			}
+			this.notice =
+				compose.action.successMessage
+				|| this.tr('Your message has been sent.')
+			this.compose = null
+			await this.load()
+		},
+
 		/**
 		 * The portal's own name for a fixed tab (`tabNames`, per language in
 		 * `tabNamesByLanguage`), or ''.
