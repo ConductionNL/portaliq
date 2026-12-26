@@ -297,7 +297,66 @@ export function actionFormIn(raw, locale) {
 	if (!walks && Object.keys(fields).length === 0) {
 		return null
 	}
-	return { steps: walks ? steps : [], fields }
+	const aside = asideIn(raw.aside, locale)
+	return aside ? { steps: walks ? steps : [], fields, aside } : { steps: walks ? steps : [], fields }
+}
+
+/**
+ * The form's `aside` in the page language: a summary of answers (title and the
+ * fields to list) and a "what happens next" list (title and lines). Null when it
+ * holds neither.
+ *
+ * @param {unknown} raw The form's `aside`.
+ * @param {string} locale The page language.
+ * @return {{summary?: {title: string, fields: Array<string>}, next?: {title: string, lines: Array<string>}}|null} The aside.
+ */
+export function asideIn(raw, locale) {
+	if (!isObj(raw)) {
+		return null
+	}
+	const aside = {}
+	if (isObj(raw.summary)) {
+		const fields = listOf(raw.summary.fields).filter(isId).slice(0, MAX_FIELDS)
+		if (fields.length > 0) {
+			aside.summary = { title: wordsIn(raw.summary, { locale, one: 'title' }), fields }
+		}
+	}
+	if (isObj(raw.next)) {
+		const own = isObj(raw.next.lineses) ? langWords(raw.next.lineses, locale) : null
+		const lines = listOf(Array.isArray(own) ? own : raw.next.lines)
+			.filter((line) => typeof line === 'string' && line.trim() !== '')
+			.map((line) => line.trim())
+		if (lines.length > 0) {
+			aside.next = { title: wordsIn(raw.next, { locale, one: 'title' }), lines }
+		}
+	}
+	return Object.keys(aside).length === 0 ? null : aside
+}
+
+/**
+ * The aside with its summary narrowed to fields the action declares. A summary
+ * left without fields is dropped; the aside never adds a field.
+ *
+ * @param {object|null} action The contribution's action.
+ * @param {object|null|undefined} aside The form's aside.
+ * @return {object|null} The aside to draw.
+ */
+export function asideFor(action, aside) {
+	if (!isObj(action) || !isObj(aside)) {
+		return null
+	}
+	const declared = declaredFields(action)
+	const out = {}
+	if (aside.summary) {
+		const fields = aside.summary.fields.filter((field) => declared.includes(field))
+		if (fields.length > 0) {
+			out.summary = { ...aside.summary, fields }
+		}
+	}
+	if (aside.next) {
+		out.next = aside.next
+	}
+	return Object.keys(out).length === 0 ? null : out
 }
 
 /**
