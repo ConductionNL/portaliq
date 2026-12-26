@@ -502,10 +502,12 @@ export default {
 			if (!collection) {
 				return
 			}
+			// Await before spreading: the collections load in parallel, and a
+			// spread taken before the await would drop the rows of another.
+			const rows = await this.statusRowsOf(collection)
 			this.statusRows = {
 				...this.statusRows,
-				[`${source.app}:${source.collection}`]:
-					await this.statusRowsOf(collection),
+				[`${source.app}:${source.collection}`]: rows,
 			}
 		},
 

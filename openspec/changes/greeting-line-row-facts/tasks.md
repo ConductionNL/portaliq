@@ -4,4 +4,4 @@
 - [x] 1.2 GreetingBlock.vue reads the row facts' collections with the status line's and fills the line
 - [x] 1.3 PortalShell keeps `greetingLineFacts` well formed, with a PHPUnit case; register and portal schema bumped one above main
 - [x] 1.4 mijn-commonground declares the line and its three row facts
-- [ ] 1.5 Render signed in next to board commonground/PtStart
+- [x] 1.5 Render signed in next to board commonground/PtStart
