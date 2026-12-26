@@ -177,13 +177,26 @@ class PortalHeadButtons {
 			$tab['labels'] = $labels;
 		}
 
+		return $tab + $this->tabCount(one: $one);
+	}//end tab()
+
+	/**
+	 * The head-row count a tab names, when it is a well-formed one.
+	 *
+	 * @param array<mixed, mixed> $one The tab as stored.
+	 *
+	 * @return array<string, string> The `count` entry, or nothing.
+	 *
+	 * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
+	 */
+	private function tabCount(array $one): array {
 		$count = $this->trimmed(value: ($one['count'] ?? null));
 		if (preg_match(self::TAB_COUNT, $count) === 1) {
-			$tab['count'] = $count;
+			return ['count' => $count];
 		}
 
-		return $tab;
-	}//end tab()
+		return [];
+	}//end tabCount()
 
 	/**
 	 * A head button's `route`: a path of the site (one slash first, no

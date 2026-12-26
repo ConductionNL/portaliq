@@ -25,20 +25,32 @@ const HEAD_TAB_COUNT = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
 /**
  * Gives the head's words its rows when a tab shows a count of them.
  *
- * @param {object} words The head's words, filled in place.
- * @param {Array<{count?: string}>} tabs The head's tabs.
+ * @param {{tabs?: Array<{count?: string}>}} words The head's words (with its tabs), filled in place.
  * @param {{rows?: unknown}} head The head as stored.
  * @return {void}
  * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
  */
-function withTabCountRows(words, tabs, head) {
-	if (words.rows || !tabs.some((tab) => tab.count)) {
+function withTabCountRows(words, head) {
+	if (words.rows || !(words.tabs || []).some((tab) => tab.count)) {
 		return
 	}
 	const rows = headRows(head.rows)
 	if (rows.length > 0) {
 		words.rows = rows
 	}
+}
+
+/**
+ * A head tab's words in the page language.
+ *
+ * @param {{label?: unknown, labels?: unknown}} one The tab as stored.
+ * @param {string} lang The page language.
+ * @return {string} The label, trimmed.
+ * @spec openspec/changes/page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-draw-tabs-to-its-sibling-pages
+ */
+function tabLabel(one, lang) {
+	const labels = isObject(one.labels) ? one.labels : {}
+	return String(labels[lang] || labels[lang.split('-')[0]] || one.label || '').trim()
 }
 
 /**
@@ -87,7 +99,7 @@ export function pageHeadFor(heads, entry, locale) {
 	Object.assign(words, filled)
 	// A tab that shows a count needs the head's rows read, also when the head
 	// fills no words from them (page-head-tab-count).
-	withTabCountRows(words, tabs, head)
+	withTabCountRows(words, head)
 	return words.eyebrow
 		|| words.lede
 		|| actions.length > 0
@@ -574,12 +586,10 @@ export function headTabs(tabs, locale, entry) {
 	return tabs
 		.filter(isObject)
 		.map((one) => {
-			const labels = isObject(one.labels) ? one.labels : {}
-			const label = labels[lang] || labels[lang.split('-')[0]] || one.label
 			const route = headRoute(one.route)
 			const tab = {
 				route,
-				label: String(label || '').trim(),
+				label: tabLabel(one, lang),
 				current: route !== '' && route === here,
 			}
 			return withTabCount(tab, one.count)
@@ -596,15 +606,14 @@ export function headTabs(tabs, locale, entry) {
  * shows nothing.
  *
  * @param {Array<{route: string, label: string, current: boolean, count?: string}>} tabs The head's tabs.
- * @param {object|null} head The page head, with its rows.
- * @param {Array<Array<object>|null>} rowsPerCollection The rows read per head row.
+ * @param {{head: object|null, rows: Array<Array<object>|null>}} source The page head with its rows, and the rows read per head row.
  * @return {Array<{route: string, label: string, current: boolean, number?: string}>} The tabs, each with its number when it has one.
  * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
  */
-export function countedTabs(tabs, head, rowsPerCollection) {
+export function countedTabs(tabs, source) {
 	const counts = countWords(
-		Array.isArray(head?.rows) ? head.rows : [],
-		rowsPerCollection,
+		Array.isArray(source?.head?.rows) ? source.head.rows : [],
+		source?.rows,
 	)
 	return (Array.isArray(tabs) ? tabs : []).map(({ count, ...tab }) =>
 		count && counts[count] ? { ...tab, number: counts[count] } : tab,

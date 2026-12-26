@@ -500,11 +500,10 @@ export default {
 		 * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
 		 */
 		headTabs() {
-			return countedTabs(
-				this.pageHead?.tabs || [],
-				this.pageHead,
-				this.headRowsRead,
-			)
+			return countedTabs(this.pageHead?.tabs || [], {
+				head: this.pageHead,
+				rows: this.headRowsRead,
+			})
 		},
 
 		/**

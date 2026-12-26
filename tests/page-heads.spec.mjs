@@ -850,17 +850,17 @@ test('a tab shows the count of the head rows it names (board conduction/PtEnviro
 		[{ host: 'a.example' }],
 		[{ status: 'sent' }, { status: 'shown' }, { status: 'confirmed' }],
 	]
-	const counted = countedTabs(tabs, head, rows)
+	const counted = countedTabs(tabs, { head, rows })
 	assert.equal(counted[1].number, '2')
 	assert.equal('count' in counted[1], false)
 	assert.equal('number' in counted[0], false)
 	// Nought, or rows not read yet, shows no number.
 	assert.equal(
-		'number' in countedTabs(tabs, head, [[], [{ status: 'confirmed' }]])[1],
+		'number' in countedTabs(tabs, { head, rows: [[], [{ status: 'confirmed' }]] })[1],
 		false,
 	)
-	assert.equal('number' in countedTabs(tabs, head, [])[1], false)
-	assert.deepEqual(countedTabs(null, head, rows), [])
+	assert.equal('number' in countedTabs(tabs, { head, rows: [] })[1], false)
+	assert.deepEqual(countedTabs(null, { head, rows }), [])
 })
 
 test('Mijn Conduction draws Overzicht and Toegangsgegevens under the environment and credentials heads', () => {
