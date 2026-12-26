@@ -101,13 +101,46 @@ export function linkCount(sources, store) {
 	if (!Array.isArray(sources) || sources.length === 0) {
 		return null
 	}
-	let total = 0
-	for (const source of sources) {
-		const rows = store ? store[`${source.app}:${source.collection}`] : undefined
-		if (!Array.isArray(rows)) {
-			return null
-		}
-		total += rows.length
+	const counts = sources.map((source) => storedRows(store, source))
+	if (counts.some((rows) => !Array.isArray(rows))) {
+		return null
 	}
-	return total
+	return counts.reduce((total, rows) => total + rows.length, 0)
+}
+
+/**
+ * The key a collection's rows are stored under.
+ *
+ * @param {{app: string, collection: string}} source A counted collection.
+ * @return {string} The `app:collection` key.
+ */
+export function countKey(source) {
+	return `${source.app}:${source.collection}`
+}
+
+/**
+ * The rows read for one collection.
+ *
+ * @param {object} store Rows per `app:collection` as read, null for a failed read.
+ * @param {{app: string, collection: string}} source A counted collection.
+ * @return {Array|null|undefined} The rows, null for a failed read, undefined when not read.
+ */
+function storedRows(store, source) {
+	return store ? store[countKey(source)] : undefined
+}
+
+/**
+ * Every collection the links count, each once, in the order they first appear.
+ *
+ * @param {Array} links The link list's links.
+ * @return {Array<{app: string, collection: string}>} The distinct sources.
+ */
+export function distinctCountSources(links) {
+	const seen = new Map()
+	for (const link of Array.isArray(links) ? links : []) {
+		for (const source of linkCountSources(link)) {
+			seen.set(countKey(source), source)
+		}
+	}
+	return [...seen.values()]
 }
