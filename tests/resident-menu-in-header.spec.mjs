@@ -248,3 +248,14 @@ test('a counted bar item draws its count beside its name, on one row', () => {
 	assert.match(rule[1], /display: flex;/)
 	assert.match(rule[1], /align-items: center;/)
 })
+
+test('an open dropdown has a background of its own, so it hides the page it covers', () => {
+	const menu = readFileSync(join(ROOT, 'src', 'site', 'components', 'SiteMenu.vue'), 'utf8')
+	const rule = menu.match(/\.pq-menu__sublist \{([^}]*)\}/)
+	assert.ok(rule, 'the dropdown has its own rule')
+	// The design system's tokens first, the page's own background last: never transparent.
+	assert.match(rule[1], /background-color: var\(\n\t\t--conduction-primary-top-nav-dropdown-background-color,/)
+	assert.match(rule[1], /var\(--utrecht-document-background-color, Canvas\)/)
+	assert.match(rule[1], /box-shadow:/)
+	assert.match(rule[1], /z-index: 10;/)
+})
