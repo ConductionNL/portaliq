@@ -60,6 +60,7 @@
     "check:home-inbox-senders": "node --test tests/home-inbox-senders.spec.mjs",
     "check:inbox-new-message": "node --test tests/inbox-new-message.spec.mjs",
     "check:inbox-split": "node --test tests/inbox-split-search.spec.mjs tests/inbox-split-avatars.spec.mjs tests/inbox-split-item-head.spec.mjs",
+    "check:greeting-line-row-facts": "node --test tests/greeting-line-row-facts.spec.mjs",
     "check:specs": "node scripts/run-spec-checks.mjs",
     "check:host-relative-urls": "node --test tests/site-host-relative-urls.spec.mjs",
     "check:run-spec-checks": "node --test tests/run-spec-checks.spec.mjs",
