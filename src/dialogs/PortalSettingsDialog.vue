@@ -11,7 +11,7 @@
   checkbox per field, none ticked; it closes with the ticked fields, or with
   nothing when the administrator keeps their own.
 
-  @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-the-administrator-chooses-per-field-which-shipped-settings-to-take
+  @spec openspec/specs/example-site/spec.md#requirement-the-administrator-chooses-per-field-which-shipped-settings-to-take
 -->
 <template>
 	<CnDialog
@@ -107,7 +107,7 @@ export default {
 		 * @param {string} field The field.
 		 * @param {boolean} on Whether it is ticked.
 		 * @return {void}
-		 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-the-administrator-chooses-per-field-which-shipped-settings-to-take
+		 * @spec openspec/specs/example-site/spec.md#requirement-the-administrator-chooses-per-field-which-shipped-settings-to-take
 		 */
 		toggle(field, on) {
 			const others = this.chosen.filter((candidate) => candidate !== field)
@@ -119,7 +119,7 @@ export default {
 		 * Close with the ticked fields, or say that one is needed.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-the-administrator-chooses-per-field-which-shipped-settings-to-take
+		 * @spec openspec/specs/example-site/spec.md#requirement-the-administrator-chooses-per-field-which-shipped-settings-to-take
 		 */
 		confirm() {
 			if (this.chosen.length === 0) {

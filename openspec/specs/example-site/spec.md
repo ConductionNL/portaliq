@@ -485,9 +485,11 @@ A reload, in any mode, MUST write over the stored portal object in place: it MUS
 - GIVEN a stored portal with id `p-1` and slug `demo`
 - WHEN a reload replaces its settings with a declaration that names another slug
 - THEN the portal is written to id `p-1` and keeps slug `demo`
+- @e2e exclude service logic, covered by ExampleSitePortalReloaderTest::testAnAppliedSettingKeepsThePortalsIdentity (phpunit)
 
 #### Scenario: A storage error is an error
 - GIVEN the store refuses the portal write
 - WHEN a reload runs
 - THEN `portal.error` names the failure, nothing is reported as applied, and the reload answers `success: false`
+- @e2e exclude service logic, covered by ExampleSitePortalReloaderTest::testAStorageErrorIsReportedAsAnError and SiteReloadControllerTest::testAPortalTheStoreDidNotTakeIsAnError (phpunit)
 
