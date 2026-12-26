@@ -289,7 +289,7 @@ function rowLines(source, row, locale) {
 		kind: source.kind || '',
 		folder: source.folder,
 		amount: amountOf(source, row, locale),
-		size: sizeOf(source, row, locale),
+		size: source.size ? formatSize(row[source.size], locale) : '',
 		date: termText(dateText(dateValueOf(source, row), locale), end),
 		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
 	}
@@ -337,37 +337,52 @@ function amountOf(source, row, locale) {
  * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-its-size-req-cdo-010
  */
 export function formatSize(value, locale = '') {
-	if (
-		typeof value === 'string'
-		&& value.trim() !== ''
-		&& Number.isNaN(Number(value))
-	) {
-		return value.trim()
+	const words = sizeWords(value)
+	if (words !== '') {
+		return words
 	}
-	const bytes = value === '' || value === null ? Number.NaN : Number(value)
-	if (!Number.isFinite(bytes) || bytes < 0) {
-		return ''
-	}
-	const units = [
-		['GB', 1024 ** 3],
-		['MB', 1024 ** 2],
-		['KB', 1024],
-	]
-	const [unit, size] = units.find(([, step]) => bytes >= step) || ['B', 1]
-	const number = new Intl.NumberFormat(formatTag(locale, MIJN_LANGUAGES), {
-		maximumFractionDigits: unit === 'B' ? 0 : 1,
-	}).format(bytes / size)
-	return `${number} ${unit}`
+	const bytes = sizeBytes(value)
+	return bytes === null ? '' : sizeText(bytes, locale)
+}
+
+/** The size units, largest first; the last one takes everything below a KB. */
+const SIZE_UNITS = [
+	['GB', 1024 ** 3],
+	['MB', 1024 ** 2],
+	['KB', 1024],
+	['B', 1],
+]
+
+/**
+ * @param {unknown} value The size field's value.
+ * @return {string} The value as words when it is text that is not a number, else ''.
+ */
+function sizeWords(value) {
+	const text = typeof value === 'string' ? value.trim() : ''
+	return text !== '' && Number.isNaN(Number(text)) ? text : ''
 }
 
 /**
- * @param {object} source The source the row came from.
- * @param {object} row The stored row.
- * @param {string} locale The page language.
- * @return {string} The row's size, '' when the source names none or the row has none.
+ * @param {unknown} value The size field's value.
+ * @return {number|null} The bytes, null when the value is not a size.
  */
-function sizeOf(source, row, locale) {
-	return source.size ? formatSize(row[source.size], locale) : ''
+function sizeBytes(value) {
+	const bytes = value === '' || value === null ? Number.NaN : Number(value)
+	return Number.isFinite(bytes) && bytes >= 0 ? bytes : null
+}
+
+/**
+ * @param {number} bytes The size in bytes.
+ * @param {string} locale The page language.
+ * @return {string} The size as "1,2 MB".
+ */
+function sizeText(bytes, locale) {
+	const [unit, step] =
+		SIZE_UNITS.find(([, least]) => bytes >= least) || SIZE_UNITS[3]
+	const number = new Intl.NumberFormat(formatTag(locale, MIJN_LANGUAGES), {
+		maximumFractionDigits: step === 1 ? 0 : 1,
+	}).format(bytes / step)
+	return `${number} ${unit}`
 }
 
 /**
