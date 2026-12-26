@@ -8,7 +8,8 @@
  * REQ-CES-005). Each line gets `availableVersion` and
  * `availableVersionState`: `current`, `update` (a newer release exists),
  * `unknown` (the app is not in the store) or `unreadable` (the store could
- * not be read; `availableVersion` is then null, never a guess).
+ * not be read; `availableVersion` is then null, never a guess), and
+ * `updateVersion`, the newer release only when the state is `update`.
  *
  * @category Service
  * @package  OCA\Portaliq\Service
@@ -93,23 +94,40 @@ class AppStoreLines {
 	 * @param array<string, string>      $config The collection's `appStore`.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
 	 */
 	public static function marked(array $line, ?array $newest, array $config): array {
 		if ($newest === null) {
-			return $line + ['availableVersion' => null, 'availableVersionState' => 'unreadable'];
+			return $line + ['availableVersion' => null, 'availableVersionState' => 'unreadable', 'updateVersion' => null];
 		}
 
 		$available = ($newest[(string)($line[$config['idKey']] ?? '')] ?? null);
 		if ($available === null) {
-			return $line + ['availableVersion' => null, 'availableVersionState' => 'unknown'];
+			return $line + ['availableVersion' => null, 'availableVersionState' => 'unknown', 'updateVersion' => null];
 		}
 
-		$installed = (string)($line[$config['installedKey']] ?? '');
-		$state     = 'current';
-		if ($installed !== '' && version_compare($available, $installed, '>') === true) {
-			$state = 'update';
-		}
-
-		return $line + ['availableVersion' => $available, 'availableVersionState' => $state];
+		return $line + self::availableMarks(available: $available, installed: (string)($line[$config['installedKey']] ?? ''));
 	}//end marked()
+
+	/**
+	 * The marks of an app the store knows: its newest release, whether that is an
+	 * update, and the release to update to.
+	 *
+	 * The release to update to is set only when it is newer than the installed one,
+	 * so a column reads it as 'geen' for a current app (board
+	 * conduction/PtEnvironment 'Beschikbaar').
+	 *
+	 * @param string $available The store's newest release.
+	 * @param string $installed The installed version, '' when unknown.
+	 *
+	 * @return array{availableVersion: string, availableVersionState: string, updateVersion: string|null} The marks.
+	 */
+	private static function availableMarks(string $available, string $installed): array {
+		if ($installed !== '' && version_compare($available, $installed, '>') === true) {
+			return ['availableVersion' => $available, 'availableVersionState' => 'update', 'updateVersion' => $available];
+		}
+
+		return ['availableVersion' => $available, 'availableVersionState' => 'current', 'updateVersion' => null];
+	}//end availableMarks()
 }//end class

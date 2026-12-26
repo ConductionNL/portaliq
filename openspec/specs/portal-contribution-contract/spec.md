@@ -1598,7 +1598,7 @@ A collection MAY declare `detailAction`: an `action` (the id of one of its row a
 
 ### Requirement: A detail field may read as a table of lines with totals
 
-A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`, a list of `{field, label?, render?}` naming the parts of each line, and `totals`, a list of `{field, label?, render?, emphasis?}` naming fields of the record itself. `render` is one of `text`, `number`, `currency`, `date` or `chip`; a `chip` column MAY carry `valueLabels` (the words per value) and `tones` (per value one of `neutral`, `success`, `warning`, `error` or `info`), a boolean value keyed as `true` or `false`, and the site MUST draw its cell as a status badge in that tone (neutral when none is declared) carrying the declared word, else the value. The normaliser MUST keep at most eight columns and eight totals, each with a field name, a string label of at most 200 characters and a known render, and `emphasis` only on a total; it MUST drop a malformed entry, and MUST drop the `lines` format when no column is left. On the detail card the site MUST draw such a field as a table, one row per line in the declared columns, with the totals that have a value under it (an emphasised total drawn as the closing total), and MUST NOT list the field among the facts.
+A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`, a list of `{field, label?, render?}` naming the parts of each line, and `totals`, a list of `{field, label?, render?, emphasis?}` naming fields of the record itself. `render` is one of `text`, `number`, `currency`, `date` or `chip`; a `chip` column MAY carry `valueLabels` (the words per value) and `tones` (per value one of `neutral`, `success`, `warning`, `error` or `info`), a boolean value keyed as `true` or `false`, and the site MUST draw its cell as a status badge in that tone (neutral when none is declared) carrying the declared word, else the value. A column MAY carry `emptyText`, a word of at most 200 characters the site MUST draw in a cell whose line holds no value for it (absent, null or empty); a total carries none. A portal's `texts` word a line column's `label`, `valueLabels` and `emptyText` the same way as a collection column's. The normaliser MUST keep at most eight columns and eight totals, each with a field name, a string label of at most 200 characters and a known render, and `emphasis` only on a total; it MUST drop a malformed entry, and MUST drop the `lines` format when no column is left. On the detail card the site MUST draw such a field as a table, one row per line in the declared columns, with the totals that have a value under it (an emphasised total drawn as the closing total), and MUST NOT list the field among the facts.
 
 #### Scenario: An invoice's lines read as a table with subtotal, VAT and total
 - GIVEN shillinq's salesInvoices declares `fieldConfigs.invoiceLines: {format: lines, columns: [itemName, quantity, netPrice, netAmount], totals: [netAmount, vatAmount, grossAmount (emphasis)]}`
@@ -1610,6 +1610,13 @@ A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`
 - GIVEN a collection declares `fieldConfigs.apps: {format: lines, columns: [name, version, {field: enabled, render: chip, valueLabels: {true: Actief, false: Uit}, tones: {true: success, false: neutral}}]}`
 - WHEN a client opens the environment card in Mijn Conduction
 - THEN each app reads with its version and a green 'Actief' badge, or a neutral 'Uit' badge, as on board conduction/PtHome 'Je omgeving'
+
+#### Scenario: An app with no newer release reads 'geen' under Beschikbaar
+- GIVEN stackiq's clientEnvironments declares the apps column `{field: updateVersion, label: Beschikbaar, emptyText: geen}` and the portal marks each app against the app store
+- AND Filinq 1.8.2 has 1.9.0 in the store while Integriq 1.2.3 is the newest release
+- WHEN a client opens the environment in Mijn Conduction
+- THEN Filinq reads 1.9.0 under Beschikbaar and Integriq reads 'geen', as on board conduction/PtEnvironment 'Apps'
+- AND in English, with the portal's texts, the column reads Available and the empty cell 'none'
 
 ### Requirement: A detail field may hold a list of facts, each read as a fact of its own
 
