@@ -3770,7 +3770,7 @@
 						"props": {
 							"text": "Account",
 							"level": 1,
-							"eyebrow": "Account · {organisationName}"
+							"eyebrow": "Account · {personName}"
 						}
 					},
 					{
@@ -3811,12 +3811,16 @@
 								{
 									"label": "Beveiliging",
 									"href": "#mc-account-security"
-								},
-								{
-									"label": "Team",
+								}
+							],
+							"footer": {
+								"caption": "Je organisatie",
+								"text": "{organisationName}",
+								"link": {
+									"label": "Naar Team",
 									"href": "/team"
 								}
-							]
+							}
 						}
 					},
 					{
@@ -3890,7 +3894,7 @@
 						"props": {
 							"text": "Account",
 							"level": 1,
-							"eyebrow": "Account · {organisationName}"
+							"eyebrow": "Account · {personName}"
 						}
 					},
 					{
@@ -3931,12 +3935,16 @@
 								{
 									"label": "Security",
 									"href": "#mc-account-en-security"
-								},
-								{
-									"label": "Team",
+								}
+							],
+							"footer": {
+								"caption": "Your organisation",
+								"text": "{organisationName}",
+								"link": {
+									"label": "Go to Team",
 									"href": "/team"
 								}
-							]
+							}
 						}
 					},
 					{
