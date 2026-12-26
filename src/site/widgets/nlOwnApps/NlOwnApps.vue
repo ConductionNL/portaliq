@@ -194,6 +194,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The card's heading in the page language (`labels`), else the plain `label`.
+		 * @spec openspec/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
 		 */
 		cardLabel() {
 			return localText(this.labels, this.language) || this.label
