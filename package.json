@@ -102,6 +102,7 @@
     "check:own-facts-head-link": "node --test tests/own-facts-head-link.spec.mjs",
     "check:tickets-table-paging-mine": "node --test tests/tickets-table-paging-mine.spec.mjs",
     "check:environment-apps-card": "node --test tests/environment-apps-card.spec.mjs",
+    "check:environment-page-blocks": "node --test tests/environment-page-blocks.spec.mjs",
     "check:rows-note-line": "node --test tests/rows-note-line.spec.mjs",
     "check:markdown-chunk": "node --test tests/markdown-block-chunk.spec.mjs tests/markdown-block-classes.spec.mjs",
     "check:record-conversations": "node --test tests/record-conversations.spec.mjs tests/record-conversations-page.spec.mjs",

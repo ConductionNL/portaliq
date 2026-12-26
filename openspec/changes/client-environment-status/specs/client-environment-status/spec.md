@@ -61,7 +61,7 @@ show the availability over the last 90 days. Board: conduction/PtEnvironment ("B
 laatste 30 dagen"), conduction/PtHome (tile "Omgeving 99,98%").
 
 #### Scenario: An incident shows on its day
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by tests/environment-page-blocks.spec.mjs 'An incident shows on its day' (node)
 - GIVEN one outage of 50 minutes on 26 November
 - WHEN Fatima opens the environment page on 12 December
 - THEN the day of 26 November carries the incident tone and the text names the 50 minutes and the date
@@ -75,13 +75,13 @@ conduction/PtEnvironment (table "Apps"), conduction/PtHome ("Je omgeving"), comm
 ("Aan in je omgeving").
 
 #### Scenario: An app has an update planned
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by tests/environment-page-blocks.spec.mjs 'An app has an update planned' (node)
 - GIVEN Dossiq 2.4.1 is installed, 2.5.0 is released and the update is planned for 18 December
 - WHEN Fatima opens the environment page
 - THEN the Dossiq row shows 2.4.1, available 2.5.0 and the state "Gepland 18 dec"
 
 #### Scenario: The app store does not answer
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by tests/environment-page-blocks.spec.mjs 'The app store does not answer' (node)
 - GIVEN the app store cannot be reached
 - WHEN Fatima opens the environment page
 - THEN every row shows its installed version, and the available column says it cannot be read right now
@@ -139,7 +139,7 @@ label, a date and a tone that marks an incident apart from a change. Board: cond
 ("Laatste wijzigingen").
 
 #### Scenario: An incident stands out among changes
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by tests/environment-page-blocks.spec.mjs 'An incident stands out among changes' (node)
 - GIVEN an app update on 5 December and an outage on 26 November
 - WHEN Fatima opens the environment page
 - THEN both are listed newest first, and the outage carries the incident tone
