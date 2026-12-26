@@ -177,7 +177,7 @@ export function plannedLine(window, tr, locale) {
  * @param {(key: string, vars?: object) => string} tr The page translator.
  * @param {string} locale The page locale.
  * @return {string} The moment.
- * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
  */
 export function windowMomentLong(value, tr, locale) {
 	const date = toDate(value)
@@ -205,7 +205,7 @@ export function windowMomentLong(value, tr, locale) {
  * @param {object} window The maintenance window.
  * @param {(key: string, vars?: object) => string} tr The page translator.
  * @return {string} The subject, or ''.
- * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
  */
 function windowSubject(window, tr) {
 	const changes = Array.isArray(window?.changes) ? window.changes : []
@@ -227,7 +227,7 @@ function windowSubject(window, tr) {
  * @param {(key: string, vars?: object) => string} tr The page translator.
  * @param {Date} [now] The moment to compare with, for tests.
  * @return {string} The sentences, or ''.
- * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
  */
 function windowMeaning(window, tr, now) {
 	const sentences = []
@@ -264,7 +264,7 @@ function windowMeaning(window, tr, now) {
  * @param {string} locale The page locale.
  * @param {Date} [now] The moment to compare with, for tests.
  * @return {{title: string, text: string}|null} The card.
- * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
  */
 export function maintenanceCard(window, tr, locale, now = new Date()) {
 	if (!window) {
@@ -309,7 +309,7 @@ export function windowSpanCard(window, page) {
  * @param {unknown} actions The authored list.
  * @param {string} language The page language.
  * @return {Array<{key: string, label: string, href: string}>} The links.
- * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
  */
 export function cardActions(actions, language) {
 	return (Array.isArray(actions) ? actions : [])
