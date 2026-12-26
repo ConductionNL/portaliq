@@ -3521,22 +3521,14 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 2,
 						"props": {
 							"heading": "Instellingen",
 							"display": "side",
 							"links": [
 								{
-									"label": "Mijn account",
-									"href": "#mc-team-account"
-								},
-								{
-									"label": "Team",
+									"label": "Mensen",
 									"href": "#mc-team-03"
-								},
-								{
-									"label": "Meldingen",
-									"href": "#mc-team-notices"
 								},
 								{
 									"label": "Organisatie",
@@ -3550,21 +3542,10 @@
 						}
 					},
 					{
-						"id": "mc-team-account",
-						"widgetKey": "nlOwnAccount",
-						"gridX": 3,
-						"gridY": 2,
-						"gridWidth": 9,
-						"gridHeight": 3,
-						"props": {
-							"label": "Je account"
-						}
-					},
-					{
 						"id": "mc-team-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 3,
-						"gridY": 5,
+						"gridY": 2,
 						"gridWidth": 9,
 						"gridHeight": 6,
 						"props": {
@@ -3572,22 +3553,11 @@
 						}
 					},
 					{
-						"id": "mc-team-notices",
-						"widgetKey": "nlOwnNotices",
-						"gridX": 3,
-						"gridY": 11,
-						"gridWidth": 5,
-						"gridHeight": 3,
-						"props": {
-							"label": "Meldingen"
-						}
-					},
-					{
 						"id": "mc-team-organisation",
 						"widgetKey": "nlOwnFacts",
-						"gridX": 8,
-						"gridY": 11,
-						"gridWidth": 4,
+						"gridX": 3,
+						"gridY": 8,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Organisatie",
@@ -3599,16 +3569,16 @@
 									"label": "Organisatie"
 								},
 								{
+									"field": "customerNumber",
+									"label": "Klantnummer"
+								},
+								{
 									"field": "website",
 									"label": "Domein"
 								},
 								{
-									"field": "address",
-									"label": "Adres"
-								},
-								{
 									"field": "email",
-									"label": "E-mailadres"
+									"label": "Factuuradres"
 								}
 							]
 						}
@@ -3669,22 +3639,14 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 2,
 						"props": {
 							"heading": "Settings",
 							"display": "side",
 							"links": [
 								{
-									"label": "My account",
-									"href": "#mc-team-en-account"
-								},
-								{
-									"label": "Team",
+									"label": "People",
 									"href": "#mc-team-en-03"
-								},
-								{
-									"label": "Notifications",
-									"href": "#mc-team-en-notices"
 								},
 								{
 									"label": "Organisation",
@@ -3698,21 +3660,10 @@
 						}
 					},
 					{
-						"id": "mc-team-en-account",
-						"widgetKey": "nlOwnAccount",
-						"gridX": 3,
-						"gridY": 2,
-						"gridWidth": 9,
-						"gridHeight": 3,
-						"props": {
-							"label": "Your account"
-						}
-					},
-					{
 						"id": "mc-team-en-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 3,
-						"gridY": 5,
+						"gridY": 2,
 						"gridWidth": 9,
 						"gridHeight": 6,
 						"props": {
@@ -3720,22 +3671,11 @@
 						}
 					},
 					{
-						"id": "mc-team-en-notices",
-						"widgetKey": "nlOwnNotices",
-						"gridX": 3,
-						"gridY": 11,
-						"gridWidth": 5,
-						"gridHeight": 3,
-						"props": {
-							"label": "Notifications"
-						}
-					},
-					{
 						"id": "mc-team-en-organisation",
 						"widgetKey": "nlOwnFacts",
-						"gridX": 8,
-						"gridY": 11,
-						"gridWidth": 4,
+						"gridX": 3,
+						"gridY": 8,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Organisation",
@@ -3747,16 +3687,16 @@
 									"label": "Organisation"
 								},
 								{
+									"field": "customerNumber",
+									"label": "Customer number"
+								},
+								{
 									"field": "website",
 									"label": "Domain"
 								},
 								{
-									"field": "address",
-									"label": "Address"
-								},
-								{
 									"field": "email",
-									"label": "Email address"
+									"label": "Billing address"
 								}
 							]
 						}
