@@ -206,7 +206,8 @@ test('attach starts the form with the fields of the visitor\'s own record', asyn
 			},
 		},
 	}
-	const vm = { attach, mijn, locale: 'nl', attached: '', initial: { title: 'Instelling wijzigen: ' } }
+	const vm = { attach, mijn, locale: 'nl', attached: '', resolved: ACTION, initial: { title: 'Instelling wijzigen: ' } }
+	vm.attachment = screen.computed.attachment.call(vm)
 	await screen.methods.loadAttached.call(vm)
 	assert.deepEqual(read, ['clientEnvironments'])
 	assert.equal(vm.attached, 'Huidige instellingen\nAdres: werkplek.noorderwaard.nl\nInlogdienst: Keycloak')
@@ -215,13 +216,14 @@ test('attach starts the form with the fields of the visitor\'s own record', asyn
 		description: 'Huidige instellingen\nAdres: werkplek.noorderwaard.nl\nInlogdienst: Keycloak',
 	})
 
-	const signedOut = { attach, mijn: null, locale: 'nl', attached: '' }
+	const signedOut = { attach, mijn: null, locale: 'nl', attached: '', resolved: ACTION }
+	signedOut.attachment = screen.computed.attachment.call(signedOut)
 	await screen.methods.loadAttached.call(signedOut)
 	assert.equal(signedOut.attached, '', 'without the shell nothing is read')
 
-	const host = await hostProps('contactForm', { attach, mijn: { forged: true } }, { signedIn: true, mijn })
+	const host = await hostProps('contactForm', { attach, mijn: { forged: true } }, { signedIn: true, $props: { mijn } })
 	assert.equal(host.mijn, mijn, 'the host hands the shell, never an authored one')
-	const plain = await hostProps('contactForm', { mijn: { forged: true } }, { signedIn: true, mijn })
+	const plain = await hostProps('contactForm', { mijn: { forged: true } }, { signedIn: true, $props: { mijn } })
 	assert.equal(plain.mijn, null, 'a form without attach gets no shell')
 })
 

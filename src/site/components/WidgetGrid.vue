@@ -413,7 +413,7 @@ const HOST_PROPS = {
 	// shell's signed-in data (client-environment-status REQ-CES-010).
 	contactForm: (vm, props) => ({
 		...withSignIn(vm, withPortal(vm, props)),
-		mijn: props?.attach && vm.signedIn === true ? vm.mijn : null,
+		mijn: props?.attach && vm.signedIn === true ? vm.$props.mijn : null,
 	}),
 
 	// The report blocks file and read on THIS portal's report routes.
@@ -1020,7 +1020,6 @@ export default {
 				organisation: this.organisation,
 				languages: this.languages,
 				heroImage: this.heroImage,
-				mijn: this.mijn,
 				$props: this.$props,
 			}
 		},

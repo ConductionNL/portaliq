@@ -199,11 +199,21 @@ export default {
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
 		 */
 		startValues() {
-			const attachment = authoredAttachment(
-				this.attach,
-				pageLocale(this.locale),
-			)
-			return withAttached(this.initial, this.attached, attachment?.into)
+			if (!this.attachment) {
+				return this.initial
+			}
+			const into = this.attachment.into
+			return withAttached(this.initial, { text: this.attached, into })
+		},
+
+		/**
+		 * The fields of the visitor's own record this form attaches, or null.
+		 *
+		 * @return {object|null} What `authoredAttachment` kept.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
+		 */
+		attachment() {
+			return authoredAttachment(this.attach, pageLocale(this.locale))
 		},
 
 		/**
@@ -313,9 +323,7 @@ export default {
 			} catch {
 				this.resolved = null
 			}
-			if (this.resolved) {
-				await this.loadAttached()
-			}
+			await this.loadAttached()
 			this.state = this.resolved ? 'ready' : 'missing'
 		},
 
@@ -328,22 +336,14 @@ export default {
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
 		 */
 		async loadAttached() {
-			const locale = pageLocale(this.locale)
-			const attachment = authoredAttachment(this.attach, locale)
-			if (!attachment || !this.mijn) {
+			const attachment = this.attachment
+			if (!this.resolved || !attachment || !this.mijn) {
 				return
 			}
-			const collection = ownCollection(
-				this.mijn,
-				attachment.app,
-				attachment.collection,
-			)
-			const rows = (await ownRows(this.mijn, collection)) || []
-			this.attached = attachedText(
-				attachedRow(rows, attachment),
-				attachment,
-				locale,
-			)
+			const { app, collection } = attachment
+			const source = ownCollection(this.mijn, app, collection)
+			const rows = await ownRows(this.mijn, source)
+			this.attached = attachedText(attachedRow(rows, attachment), attachment)
 		},
 	},
 }

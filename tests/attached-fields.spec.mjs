@@ -50,32 +50,41 @@ const ROW = {
 
 test('a settings-change ticket starts from the current settings, in the page language', () => {
 	assert.equal(
-		attachedText(ROW, authoredAttachment(ATTACH, 'nl'), 'nl'),
+		attachedText(ROW, authoredAttachment(ATTACH, 'nl')),
 		'Huidige instellingen\nAdres: werkplek.noorderwaard.nl\nOok bereikbaar op: noorderwaard.cloud\nInlogdienst: Keycloak\nTweede stap voor beheerders: ja',
 	)
 	assert.equal(
-		attachedText(ROW, authoredAttachment(ATTACH, 'en'), 'en'),
+		attachedText(ROW, authoredAttachment(ATTACH, 'en')),
 		'Current settings\nAddress: werkplek.noorderwaard.nl\nAlso answers on: noorderwaard.cloud\nIdentity provider: Keycloak\nSecond step for administrators: yes',
 	)
 })
 
 test('no row or no values attaches nothing, and the form starts as the page says', () => {
 	const attachment = authoredAttachment(ATTACH, 'nl')
-	assert.equal(attachedText(null, attachment, 'nl'), '')
-	assert.equal(attachedText({ groupSync: '' }, attachment, 'nl'), '')
+	assert.equal(attachedText(null, attachment), '')
+	assert.equal(attachedText({ groupSync: '' }, attachment), '')
 	assert.deepEqual(
-		withAttached({ title: 'Instelling wijzigen: ' }, '', 'description'),
+		withAttached(
+			{ title: 'Instelling wijzigen: ' },
+			{ text: '', into: 'description' },
+		),
 		{ title: 'Instelling wijzigen: ' },
 	)
 })
 
 test('the attached text goes below what the page starts the field with', () => {
-	assert.deepEqual(withAttached({ title: 'T' }, 'A: b', 'description'), {
-		title: 'T',
-		description: 'A: b',
-	})
 	assert.deepEqual(
-		withAttached({ description: 'Wat ik wil:' }, 'A: b', 'description'),
+		withAttached({ title: 'T' }, { text: 'A: b', into: 'description' }),
+		{
+			title: 'T',
+			description: 'A: b',
+		},
+	)
+	assert.deepEqual(
+		withAttached(
+			{ description: 'Wat ik wil:' },
+			{ text: 'A: b', into: 'description' },
+		),
 		{ description: 'Wat ik wil:\n\nA: b' },
 	)
 })
@@ -114,19 +123,18 @@ test('with next, the attached record is the first planned update still to come',
 		{ title: 'Nextcloud 33.0.3', startsAt: '2027-01-17T02:00:00Z' },
 		{ title: 'Nextcloud 33.0.2', startsAt: '2026-12-20T02:00:00Z' },
 	]
-	assert.equal(attachedRow(rows, attachment, now).title, 'Nextcloud 33.0.2')
+	assert.equal(attachedRow(rows, { ...attachment, now }).title, 'Nextcloud 33.0.2')
 	assert.equal(
-		attachedRow([rows[0]], attachment, now).title,
+		attachedRow([rows[0]], { ...attachment, now }).title,
 		'Nextcloud 32.0.4',
 		'none to come: the first record',
 	)
 	assert.equal(
-		attachedRow(
-			rows,
-			authoredAttachment({ app: 'a', collection: 'b', fields: ['title'] }),
+		attachedRow(rows, {
+			...authoredAttachment({ app: 'a', collection: 'b', fields: ['title'] }),
 			now,
-		).title,
+		}).title,
 		'Nextcloud 32.0.4',
 	)
-	assert.equal(attachedRow([], attachment, now), null)
+	assert.equal(attachedRow([], { ...attachment, now }), null)
 })
