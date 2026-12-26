@@ -347,7 +347,7 @@ export function taskRows(rows, block, collection, today) {
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
  */
 export function inboxRows(messages, block, app) {
-	return blockMessages(messages, block, app)
+	return blockMessages(messages, { block, app })
 		.map((message, index) => ({ message, index }))
 		.sort(unreadThenNewest)
 		.map(({ message }) => message)
@@ -378,7 +378,7 @@ function unreadThenNewest(a, b) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-count-the-link-to-all-messages-or-all-cases
  */
 export function inboxCount(messages, block, app) {
-	return blockMessages(messages, block, app).length
+	return blockMessages(messages, { block, app }).length
 }
 
 /**
@@ -386,11 +386,10 @@ export function inboxCount(messages, block, app) {
  * without one.
  *
  * @param {Array<object>} messages The unified inbox.
- * @param {object} block The block: `collection?`.
- * @param {string} app The app of the block.
+ * @param {{block: object, app: string}} of The block (`collection?`) and its app.
  * @return {Array<object>} The messages, in the inbox's order.
  */
-function blockMessages(messages, block, app) {
+function blockMessages(messages, { block, app }) {
 	const wanted = block?.collection || ''
 	return (Array.isArray(messages) ? messages : [])
 		.filter(Boolean)

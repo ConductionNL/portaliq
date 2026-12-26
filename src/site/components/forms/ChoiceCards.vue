@@ -35,24 +35,17 @@
 				>
 			</span>
 		</ChoiceCard>
-		<ChoiceCard
+		<ChoiceOpener
 			v-if="hasOther"
 			:id="split.cards.length === 0 ? id : `${id}-other`"
-			:name="id"
+			v-bind="group"
 			:checked="otherOpen"
-			:required="required"
-			:invalid="invalid"
-			:disabled="disabled"
-			:aria-labelledby="`${id}-other-text`"
+			:textId="`${id}-other-text`"
+			:controls="`${id}-rest`"
+			:label="otherLabel"
 			value=""
-			:aria-controls="`${id}-rest`"
-			:aria-expanded="otherOpen ? 'true' : 'false'"
 			:data-testid="`${id}-choice-other`"
-			@change="openOther">
-			<span :id="`${id}-other-text`" class="pq-choice-card__label">{{
-				otherLabel
-			}}</span>
-		</ChoiceCard>
+			@change="openOther" />
 		<div v-if="hasOther && otherOpen" class="pq-choice-cards__rest">
 			<label :for="`${id}-rest`" class="utrecht-form-label">
 				{{ otherLabel }}
@@ -81,7 +74,8 @@
 
 <script>
 import ChoiceCard from './ChoiceCard.vue'
-import { choiceSplit } from './fields.js'
+import ChoiceOpener from './ChoiceOpener.vue'
+import { choiceGroup, choiceSplit } from './fields.js'
 
 import '@utrecht/radio-button-css/dist/index.css'
 import '@utrecht/select-css/dist/index.css'
@@ -100,7 +94,7 @@ import '@utrecht/select-css/dist/index.css'
 export default {
 	name: 'ChoiceCards',
 
-	components: { ChoiceCard },
+	components: { ChoiceCard, ChoiceOpener },
 
 	props: {
 		/** The field's id: the radio group's name and the first radio's id. */
@@ -133,6 +127,15 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The name and states every radio of the group shares.
+		 *
+		 * @return {{name: string, required: boolean, invalid: boolean, disabled: boolean}} The attributes.
+		 */
+		group() {
+			return choiceGroup(this)
+		},
+
 		/**
 		 * The cards and the options behind the "other" card.
 		 *
