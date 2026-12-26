@@ -1925,7 +1925,7 @@ export default {
 		 * onderhoud", "Reactietijden" and "Zelf oplossen" under the ticket box).
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
 		 */
 		footNotes() {
 			return this.notesFoundBy('foot')

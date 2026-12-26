@@ -249,7 +249,7 @@ export function asideNotesFor(notes, where, locale) {
  * @param {Array<object>|null} notes The portal's `blockNotes`.
  * @param {{app?: string, blocks?: Array<{type: string, collection: string}>, locale?: string, place?: string}} where The contributing app, the blocks on the page, the page language and the place (`aside` unless said).
  * @return {Array<object>} The notes for that place.
- * @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
  */
 export function notesAt(notes, where) {
 	if (!Array.isArray(notes)) {
