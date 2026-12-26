@@ -40,6 +40,11 @@ class PortalBlockLayoutValueLabels {
 	private const MAX_FIELDS = 20;
 
 	/**
+	 * The most languages one table words its values in.
+	 */
+	private const MAX_LANGUAGES = 10;
+
+	/**
 	 * The most values one field names words for.
 	 */
 	private const MAX_VALUES = 50;
@@ -54,25 +59,49 @@ class PortalBlockLayoutValueLabels {
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
-	 * @return array<string, array<string, array<string, string>>> `['valueLabels' => ...]`, or empty.
+	 * @return array<string, array<string, mixed>> `valueLabels` and `valueLabelsByLanguage`, or empty.
 	 *
 	 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 	 */
 	public function forEntry(array $entry): array {
 		$out = [];
-		foreach (array_slice((array)($entry['valueLabels'] ?? []), 0, self::MAX_FIELDS, true) as $field => $words) {
+		$own = $this->byField(raw: ($entry['valueLabels'] ?? []));
+		if ($own !== []) {
+			$out['valueLabels'] = $own;
+		}
+
+		$languages = [];
+		foreach (array_slice((array)($entry['valueLabelsByLanguage'] ?? []), 0, self::MAX_LANGUAGES, true) as $language => $fields) {
+			$words = $this->byField(raw: $fields);
+			if (is_string($language) === true && preg_match('/^[a-z]{2,3}$/', $language) === 1 && $words !== []) {
+				$languages[$language] = $words;
+			}
+		}
+
+		if ($languages !== []) {
+			$out['valueLabelsByLanguage'] = $languages;
+		}
+
+		return $out;
+	}//end forEntry()
+
+	/**
+	 * The words as `{field: {value: word}}`, with every malformed part left out.
+	 *
+	 * @param mixed $raw The words as stored.
+	 *
+	 * @return array<string, array<string, string>>
+	 */
+	private function byField(mixed $raw): array {
+		$out = [];
+		foreach (array_slice((array)$raw, 0, self::MAX_FIELDS, true) as $field => $words) {
 			if ($this->isField(field: $field) === true) {
 				$out[$field] = $this->words(words: $words);
 			}
 		}
 
-		$out = array_filter($out);
-		if ($out === []) {
-			return [];
-		}
-
-		return ['valueLabels' => $out];
-	}//end forEntry()
+		return array_filter($out);
+	}//end byField()
 
 	/**
 	 * Whether a key is a plain field name.

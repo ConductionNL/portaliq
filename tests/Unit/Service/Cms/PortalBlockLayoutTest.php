@@ -752,6 +752,30 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testACollectionTableMayBeDrawnAsAList()
 
 	/**
+	 * A collection table keeps its words per value and its lead per page language.
+	 *
+	 * @spec openspec/changes/tickets-page-english/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-word-its-values-per-language
+	 *
+	 * @return void
+	 */
+	public function testACollectionTableMayWordItsValuesAndLeadPerLanguage(): void {
+		$lead   = ['where' => ['field' => 'status', 'values' => ['open']], 'one' => '1 open.', 'many' => '{count} open.'];
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'                  => 'collection',
+					'collection'            => 'clientRequests',
+					'valueLabelsByLanguage' => ['en' => ['status' => ['new' => 'Received']], 'English' => ['status' => ['new' => 'x']]],
+					'leads'                 => ['en' => [$lead], 'dutch' => [$lead]],
+				],
+			],
+		);
+
+		$this->assertSame(expected: ['en' => ['status' => ['new' => 'Received']]], actual: $layout[0]['valueLabelsByLanguage']);
+		$this->assertSame(expected: ['en'], actual: array_keys($layout[0]['leads']));
+	}//end testACollectionTableMayWordItsValuesAndLeadPerLanguage()
+
+	/**
 	 * An omit list without one field name is no omit at all, and the layout
 	 * keeps at most MAX entries.
 	 *

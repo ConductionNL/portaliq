@@ -1619,6 +1619,63 @@
 						"en": "Search by number or subject"
 					}
 				},
+				"columns": [
+					{ "field": "title", "label": "Onderwerp", "labels": { "en": "Subject" } },
+					{ "field": "category", "label": "Categorie", "labels": { "en": "Category" } },
+					{ "field": "priority", "label": "Prioriteit", "labels": { "en": "Priority" } },
+					{ "field": "status", "label": "Status", "labels": { "en": "Status" } },
+					{ "field": "occurredAt", "label": "Ingediend", "labels": { "en": "Submitted" } },
+					{ "field": "agreement", "label": "Afspraak", "labels": { "en": "Agreement" } },
+					{ "field": "@self.updated", "label": "Laatste update", "labels": { "en": "Last update" } },
+					{ "field": "handlerName", "label": "Behandelaar", "labels": { "en": "Handler" } }
+				],
+				"valueLabelsByLanguage": {
+					"en": {
+						"status": {
+							"new": "Received",
+							"in_progress": "In progress",
+							"awaiting_customer": "Waiting for your reply",
+							"resolved": "Resolved",
+							"completed": "Completed",
+							"rejected": "Rejected",
+							"converted": "Turned into a case",
+							"closed": "Closed"
+						},
+						"priority": {
+							"low": "Low",
+							"normal": "Normal",
+							"high": "High",
+							"urgent": "Urgent"
+						},
+						"category": {
+							"omgeving": "Environment",
+							"werkplek": "Workplace"
+						}
+					}
+				},
+				"leads": {
+					"en": [
+						{
+							"where": { "field": "status", "values": ["new", "open", "in_progress", "awaiting_customer"] },
+							"one": "1 open.",
+							"many": "{count} open."
+						},
+						{
+							"where": { "field": "status", "values": ["awaiting_customer"] },
+							"one": "1 waits for your reply.",
+							"many": "{count} wait for your reply."
+						},
+						{
+							"where": [
+								{ "field": "status", "values": ["new", "open", "in_progress", "awaiting_customer"] },
+								{ "field": "agreement.state", "values": ["breached"] }
+							],
+							"none": "Everything within the agreed time.",
+							"one": "1 ticket outside the agreed time.",
+							"many": "{count} tickets outside the agreed time."
+						}
+					]
+				},
 				"heading": false
 			},
 			{

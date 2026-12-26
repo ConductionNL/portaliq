@@ -15,6 +15,7 @@ import { asideNotesFor, blockNoteFor } from '../src/site/components/mijn/blockNo
 import {
 	blockValueLabelsIn,
 	columnsPicked,
+	laidOut,
 	omittedFields,
 	openingRow,
 	pageParts,
@@ -921,6 +922,22 @@ test('a table block lays its own words per value over the app\'s', () => {
 	assert.equal(valueLabelsWorded(collection, { priority: { urgent: ' ' } }), collection)
 	assert.equal(valueLabelsWorded(null, words), null)
 	assert.equal(blockValueLabelsIn(['P1']), null)
+})
+
+// A table block words its values per page language: the language's words win, the plain ones fill the rest.
+// @spec openspec/changes/tickets-page-english/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-word-its-values-per-language
+test('a table block words its values in the page language', () => {
+	const entry = {
+		valueLabels: { priority: { urgent: 'P1', low: 'P4' } },
+		valueLabelsByLanguage: { en: { priority: { urgent: 'Urgent' }, status: { new: 'Received' } } },
+	}
+	const block = { type: 'collection', collection: 'clientRequests' }
+	assert.deepEqual(laidOut(block, entry, 'en-GB').valueLabels, {
+		priority: { urgent: 'Urgent', low: 'P4' },
+		status: { new: 'Received' },
+	})
+	assert.deepEqual(laidOut(block, entry, 'nl').valueLabels, { priority: { urgent: 'P1', low: 'P4' } })
+	assert.equal(laidOut(block, { valueLabelsByLanguage: { en: { status: { new: 'Received' } } } }, 'nl').valueLabels, undefined)
 })
 
 test('a layout entry carries its words per value onto the table block', () => {
