@@ -66,7 +66,7 @@ const JSON_POST = Object.freeze({
  *
  * @param {string} href The account route (`<root>/apps/portaliq/portal/api/session/nextcloud?portal=…`).
  * @return {{url: string, portal: string}} The reset address and the portal.
- * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+ * @spec openspec/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
  */
 export function resetAddress(href) {
 	const address = String(href || '')
@@ -85,7 +85,7 @@ export function resetAddress(href) {
  * @param {{url: string, portal: string, email: string}} ask The reset address, the portal and the address as typed.
  * @param {typeof fetch} fetchImpl The fetch to use.
  * @return {Promise<boolean>} True when the request was accepted.
- * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+ * @spec openspec/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
  */
 export async function requestReset({ url, portal, email }, fetchImpl = fetch) {
 	try {

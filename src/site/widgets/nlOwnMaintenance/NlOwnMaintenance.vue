@@ -153,7 +153,7 @@ export default {
 	computed: {
 		/**
 		 * @return {boolean} Whether the widget draws as a card.
-		 * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
 		 */
 		card() {
 			return this.display === 'card'
@@ -161,7 +161,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the card carries the hexagon mark.
-		 * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
 		 */
 		hexMark() {
 			return this.mark === 'hex'
@@ -169,7 +169,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the card's links draw as text links.
-		 * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
 		 */
 		textLinks() {
 			return this.linkStyle === 'link'
@@ -177,7 +177,7 @@ export default {
 
 		/**
 		 * @return {{title: string, text: string}|null} The card's title and text, or null without a planned window.
-		 * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
 		 */
 		cardBody() {
 			const next = nextWindow(this.rows, this.routeParam)
@@ -191,7 +191,7 @@ export default {
 
 		/**
 		 * @return {Array<{key: string, label: string, href: string}>} The card's links in the page language.
-		 * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
 		 */
 		links() {
 			return cardActions(

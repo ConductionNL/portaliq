@@ -5,7 +5,7 @@
 // message as the sender's initials in a mark, the sender and the day, the
 // subject and the first line of the text, the whole row opening the message.
 //
-// @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
+// @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -113,7 +113,7 @@ test('mijn-conduction lists its messages by sender in hexagons', () => {
 	)
 })
 
-// @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+// @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
 test('a table links to its page beside its heading only when the visitor is offered it', () => {
 	const nav = [
 		{
