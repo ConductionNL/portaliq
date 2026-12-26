@@ -172,6 +172,27 @@
 					</ul>
 				</li>
 			</ul>
+			<!-- Under the links: a caption, a line that may name the signed-in
+			     organisation and one link (board conduction/PtAccount: "Je
+			     organisatie", the name, "Naar Team"). -->
+			<div
+				v-if="footerShown"
+				class="nl-link-list__footer"
+				data-testid="nl-link-list-footer">
+				<span v-if="footerShown.caption" class="nl-link-list__footer-caption">{{
+					footerShown.caption
+				}}</span>
+				<strong v-if="footerShown.text" class="nl-link-list__footer-text">{{
+					footerShown.text
+				}}</strong>
+				<a
+					v-if="footerShown.link"
+					class="utrecht-link nl-link-list__footer-link"
+					:href="footerShown.link.href"
+					@click="open($event, footerShown.link)"
+					>{{ footerShown.link.label }}</a
+				>
+			</div>
 		</template>
 	</component>
 </template>
@@ -181,6 +202,7 @@ import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 import { pageLocale } from '../../pages/inbox/translate.js'
 import { listLines } from '../nlList/lines.js'
 import { linkFacts } from './facts.js'
+import { listFooter } from './footer.js'
 import { gridColumns, groupsInView, linkTopics, topicList } from './linkIndex.js'
 import { currentLinkIndex, linkLabel, linkListDisplay } from './sideMenu.js'
 import strings from './strings.js'
@@ -195,6 +217,10 @@ let instances = 0
 
 export default {
 	name: 'NlLinkList',
+
+	inject: {
+		siteOrganisationName: { default: () => () => '' },
+	},
 
 	props: {
 		/** The heading above the list. */
@@ -242,6 +268,13 @@ export default {
 		topicsLabel: { type: String, default: '' },
 		/** The label of the button that shows all; the page language's word when empty. */
 		allLabel: { type: String, default: '' },
+		/**
+		 * A part under the links: `{caption, text, link}`, with the words per
+		 * page language in `captions`, `texts` and the link's `labels`. The
+		 * text may name the signed-in organisation with `{organisationName}`
+		 * (board conduction/PtAccount: "Je organisatie", the name, "Naar Team").
+		 */
+		footer: { type: Object, default: null },
 	},
 
 	emits: ['navigate'],
@@ -266,6 +299,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {object|null} The footer with its words in the page language, or null.
+		 * @spec openspec/changes/link-list-footer/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-a-footer-under-its-links
+		 */
+		footerShown() {
+			return listFooter(this.footer, {
+				language: pageLocale(),
+				organisation: this.siteOrganisationName(),
+			})
+		},
+
 		/**
 		 * @return {Array<{title: string, text: string}>} The lines with text.
 		 * @spec openspec/specs/site-look/spec.md#requirement-a-link-list-may-hold-lines-that-are-no-links
@@ -618,6 +662,41 @@ export default {
 	background: var(--nldesign-color-primary-light, transparent);
 	box-shadow: inset 3px 0 0 var(--nldesign-color-primary, currentcolor);
 	font-weight: 700;
+}
+
+/* The part under the links (board conduction/PtAccount: "Je organisatie",
+   the name, "Naar Team"), set off by a rule. */
+.nl-link-list__footer {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+	margin-block-start: 0.625rem;
+	padding: 0.75rem 0.75rem 0.25rem;
+	border-block-start: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(
+				--nldesign-color-border-dark,
+				var(--utrecht-color-grey-80, currentcolor)
+			)
+		);
+}
+
+.nl-link-list__footer-caption {
+	font-size: 0.6875rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.nl-link-list__footer-text {
+	font-size: 0.875rem;
+	color: var(--nldesign-color-text, inherit);
+}
+
+.nl-link-list__footer-link {
+	font-size: 0.875rem;
+	font-weight: 600;
+	text-decoration: none;
 }
 
 /* On a phone the side menu is a row of tabs that scrolls sideways (boards
