@@ -96,7 +96,7 @@ export default {
 		 * @spec openspec/changes/own-papers-widget/specs/site-look/spec.md#requirement-a-cms-page-may-show-the-papers-of-the-visitors-own-records-in-one-card
 		 */
 		headingText() {
-			return headingIn(this.label, this.labels, this.pageLocale)
+			return headingIn(this.labels, this.pageLocale) || this.label
 		},
 
 		/**

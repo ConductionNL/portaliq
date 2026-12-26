@@ -60,12 +60,12 @@ test('the card draws one documents block over every own record', () => {
 	assert.equal(papersBlock(null).collection, '')
 })
 
-test('the heading reads in the page language, else as written', () => {
+test('the heading reads in the page language, else none', () => {
 	const labels = { en: 'Documents' }
-	assert.equal(headingIn('Documenten', labels, 'en'), 'Documents')
-	assert.equal(headingIn('Documenten', labels, 'en-GB'), 'Documents')
-	assert.equal(headingIn('Documenten', labels, 'nl'), 'Documenten')
-	assert.equal(headingIn('Documenten', null, ''), 'Documenten')
+	assert.equal(headingIn(labels, 'en'), 'Documents')
+	assert.equal(headingIn(labels, 'en-GB'), 'Documents')
+	assert.equal(headingIn(labels, 'nl'), '')
+	assert.equal(headingIn(null, ''), '')
 })
 
 test('only a collection that declares documents lists papers', () => {

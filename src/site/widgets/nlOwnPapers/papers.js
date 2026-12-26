@@ -20,6 +20,23 @@ const OPTIONAL = [
 ]
 
 /**
+ * The optional words a placement sets, under the block keys they land on.
+ *
+ * @param {object} own The widget's props.
+ * @return {object} The words that are not empty.
+ */
+function wordsOf(own) {
+	const words = {}
+	for (const [from, to] of OPTIONAL) {
+		const value = String(own[from] || '').trim()
+		if (value !== '') {
+			words[to] = value
+		}
+	}
+	return words
+}
+
+/**
  * The block for the documents card: the placement's collection, heading and
  * grouping; an empty heading leaves the collection's own label.
  *
@@ -27,35 +44,28 @@ const OPTIONAL = [
  * @return {object} The normalised documents block.
  */
 export function papersBlock(placement) {
-	const own = placement || {}
-	const block = {
+	const own = Object(placement)
+	return {
 		type: 'documents',
 		collection: String(own.collection || ''),
 		eachRecord: true,
 		together: true,
+		...wordsOf(own),
 	}
-	for (const [from, to] of OPTIONAL) {
-		const value = String(own[from] || '').trim()
-		if (value !== '') {
-			block[to] = value
-		}
-	}
-	return block
 }
 
 /**
  * A heading in the page language: `labels[locale]`, else its region-less
- * language, else `label`.
+ * language, else ''.
  *
- * @param {string} label The heading as written.
  * @param {object|null} labels The heading per language.
  * @param {string} locale The page language.
- * @return {string} The heading to show.
+ * @return {string} The heading for that language, or ''.
  */
-export function headingIn(label, labels, locale) {
-	const all = labels && typeof labels === 'object' ? labels : {}
+export function headingIn(labels, locale) {
+	const all = Object(labels)
 	const lang = String(locale || '')
-	return all[lang] || all[lang.split('-')[0]] || label
+	return all[lang] || all[lang.split('-')[0]] || ''
 }
 
 /**
