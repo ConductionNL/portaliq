@@ -86,6 +86,18 @@ export function missingField(values) {
 }
 
 /**
+ * Whether a field is marked invalid: the last send failed and the field is empty.
+ *
+ * @param {{error?: string, subject?: string, text?: string}|null} compose The open new message.
+ * @param {string} field `subject` or `text`.
+ * @return {boolean} Whether to mark it aria-invalid.
+ * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+ */
+export function fieldInvalid(compose, field) {
+	return Boolean(compose?.error) && String(compose?.[field] ?? '').trim() === ''
+}
+
+/**
  * Forward an open new message to the app that declares its action.
  *
  * @param {{forwardAction: Function}} api The shell's api.
