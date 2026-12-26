@@ -1,0 +1,75 @@
+## ADDED Requirements
+
+### Requirement: An action may require a client role (REQ-CSA-001)
+
+An endpoint action MAY declare `clientRole`. The only role the portal knows is `administrator`. When an
+action declares it, the row-scoped forward SHALL return 403, before it reads the row and without any
+outbound request, unless the signed-in person's own portal account belongs to a client organisation and
+holds that role there. The role SHALL be read from the account, never from the request body or the
+session token. A declared role other than `administrator` SHALL hold for nobody. The non-row action
+route SHALL NOT forward an action that declares `clientRole`.
+
+#### Scenario: An administrator may invoke the action
+@e2e exclude Server-side rule; pinned by ActionClientRoleTest and PortalRowActionControllerTest
+
+- **GIVEN** an endpoint row action with `clientRole: administrator` and a customer whose account is administrator of their client organisation
+- **WHEN** they invoke it on a row of their own organisation
+- **THEN** the role check passes and the row is proven as for any row action
+
+#### Scenario: Not allowed to sign
+@e2e exclude Refusal at the server seam; pinned by PortalRowActionControllerTest with a reader and forwarder that must not be called
+
+- **GIVEN** a signed-in customer whose account is a member, not an administrator, of the organisation
+- **WHEN** they try to sign or refuse a contract
+- **THEN** the portal answers 403, reads no row and forwards nothing
+
+#### Scenario: A role-gated action never takes the non-row route
+@e2e exclude Refusal at the server seam; pinned by ContributionControllerRequiredFieldsTest
+
+- **GIVEN** an endpoint action with `clientRole: administrator`
+- **WHEN** it is posted to the non-row action route
+- **THEN** the portal answers 403 and makes no outbound request
+
+### Requirement: A customer signs or refuses a contract on its page (REQ-CSA-002)
+
+Mijn Conduction SHALL show an "Ondertekenen" block on a contract that waits for the signature of the
+signed-in organisation, as board conduction/PtContractSign draws it, with a line naming the organisation
+the customer signs for. Signing SHALL need the confirmation "Ik heb dit document gelezen en ik onderteken
+het" and a name; pipelinq SHALL record the signature with that name and today's date on the contract's
+signer list. Refusing SHALL need a reason; pipelinq SHALL record the refusal with the reason on the
+contract, where Conduction sees it.
+
+#### Scenario: Signing
+@e2e exclude Needs a signed-in client stack with pipelinq's contract actions; the receiver is pinned by pipelinq's unit tests
+
+- **GIVEN** a contract that waits for the signature of the signed-in organisation, and a customer who administers the portal for that organisation
+- **WHEN** they tick "Ik heb dit document gelezen en ik onderteken het", fill in their name and choose "Onderteken"
+- **THEN** the contract records their signature with their name and today's date, "Wie tekent" shows them as signed, and the contracts list no longer shows the waiting banner for it
+
+#### Scenario: Signing needs the confirmation and a name
+@e2e exclude Required fields are refused by RequiredFieldsGuard before the forward, and again by pipelinq's receiver (422)
+
+- **GIVEN** the same contract
+- **WHEN** "Onderteken" is chosen without the confirmation or without a name
+- **THEN** nothing is recorded and the form says what is missing
+
+#### Scenario: Refusing
+@e2e exclude Needs a signed-in client stack with pipelinq's contract actions; the receiver is pinned by pipelinq's unit tests
+
+- **GIVEN** the same contract
+- **WHEN** the customer chooses "Weiger met deze reden" with a reason
+- **THEN** the contract records the refusal with the reason, and Conduction can see it
+
+#### Scenario: A contract of another organisation
+@e2e exclude Refusal at the server seam; the row proof (404) is pinned by PortalRowActionControllerTest, the owner check by pipelinq's receiver test
+
+- **GIVEN** an administrator of one organisation and a contract of another organisation
+- **WHEN** they try to sign or refuse it
+- **THEN** the portal answers 404 and records nothing
+
+#### Scenario: The form matches the board
+@e2e exclude Visual comparison at 1440 and 390 px against board conduction/PtContractSign, recorded with screenshots in the story's progress comment
+
+- **GIVEN** board conduction/PtContractSign (and its Phone board)
+- **WHEN** the contract page is opened at 1440 and at 390 px, in Dutch and in English
+- **THEN** the "Ondertekenen" block matches the board, with the line naming the organisation the customer signs for

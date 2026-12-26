@@ -9,6 +9,7 @@ use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Contribution\RequiredFieldsNormaliser;
 use OCA\Portaliq\Controller\PortalRowActionController;
 use OCA\Portaliq\Controller\RowActionKit;
+use OCA\Portaliq\Service\Actions\ActionClientRole;
 use OCA\Portaliq\Service\AuditTrailService;
 use OCA\Portaliq\Service\PortalActionForwarder;
 use OCA\Portaliq\Service\PortalObjectReader;
@@ -128,6 +129,7 @@ class PortalRowActionControllerTest extends TestCase {
 		?array $subject = self::SUBJECT,
 		array $params = ['collection' => 'salesInvoices'],
 		array $uploads = [],
+		?ActionClientRole $clientRole = null,
 	): PortalRowActionController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer token');
@@ -149,8 +151,71 @@ class PortalRowActionControllerTest extends TestCase {
 			($reader ?? $this->createMock(PortalObjectReader::class)),
 			($forwarder ?? $this->forwarderThatMustNotForward()),
 			($auditor ?? $this->createMock(AuditTrailService::class)),
-			new RowActionKit(new AttachedActionResolver(), new RequiredFieldsGuard(), new RowActionFiles(), new RowActionResolver(), new RowIdentifier()));
+			new RowActionKit(new AttachedActionResolver(), new RequiredFieldsGuard(), new RowActionFiles(), new RowActionResolver(), new RowIdentifier(), $clientRole));
 	}//end controller()
+
+	/**
+	 * A row action that asks a client role, with no checker to prove it, is
+	 * refused before the row is read and nothing is forwarded (REQ-CSA-001).
+	 *
+	 * @return void
+	 */
+	public function testAClientRoleWithoutAProofIsRefused(): void {
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->expects($this->never())->method('readObject');
+
+		$result = $this->controller(
+			collection: $this->salesInvoices(),
+			action: $this->pay(['clientRole' => 'administrator']),
+			reader: $reader,
+		)->forward('shillinq', 'ARInvoice', self::INVOICE_ID, 'pay');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $result->getStatus());
+	}//end testAClientRoleWithoutAProofIsRefused()
+
+	/**
+	 * A member who does not hold the role the action asks for gets 403, and
+	 * the row is not read (REQ-CSA-001, scenario "Not allowed to sign").
+	 *
+	 * @return void
+	 */
+	public function testAClientRoleTheSubjectLacksIsRefused(): void {
+		$role = $this->createMock(ActionClientRole::class);
+		$role->expects($this->once())->method('holds')
+			->with($this->pay(['clientRole' => 'administrator']), self::SUBJECT)
+			->willReturn(false);
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->expects($this->never())->method('readObject');
+
+		$result = $this->controller(
+			collection: $this->salesInvoices(),
+			action: $this->pay(['clientRole' => 'administrator']),
+			reader: $reader,
+			clientRole: $role,
+		)->forward('shillinq', 'ARInvoice', self::INVOICE_ID, 'pay');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $result->getStatus());
+	}//end testAClientRoleTheSubjectLacksIsRefused()
+
+	/**
+	 * An administrator passes the role check and the row is proven as before:
+	 * a row of another organisation is still 404 (REQ-CSA-001).
+	 *
+	 * @return void
+	 */
+	public function testAClientRoleTheSubjectHoldsGoesOnToTheRowProof(): void {
+		$role = $this->createMock(ActionClientRole::class);
+		$role->method('holds')->willReturn(true);
+
+		$result = $this->controller(
+			collection: $this->salesInvoices(),
+			action: $this->pay(['clientRole' => 'administrator']),
+			reader: $this->readerReturning(null),
+			clientRole: $role,
+		)->forward('shillinq', 'ARInvoice', self::INVOICE_ID, 'pay');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $result->getStatus());
+	}//end testAClientRoleTheSubjectHoldsGoesOnToTheRowProof()
 
 	/**
 	 * A forwarder whose endpoint check passes and whose forward must never run.

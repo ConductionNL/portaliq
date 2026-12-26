@@ -116,7 +116,7 @@ class PortalRowActionController extends Controller implements PortalProtected {
 		}
 
 		$match = $this->authorisedRowAction(subject: $subject, register: $register, schema: $schema, actionId: $actionId);
-		if ($match === null) {
+		if ($match === null || $this->clientRoleHolds(action: $match['action'], subject: $subject) === false) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -131,6 +131,25 @@ class PortalRowActionController extends Controller implements PortalProtected {
 		$run->actionId    = $actionId;
 		return $this->forwardProvenRow(run: $run);
 	}//end forward()
+
+	/**
+	 * Whether the subject holds the client role the action asks for. An action
+	 * with a `clientRole` and no checker to prove it is refused (fail closed).
+	 *
+	 * @param array<string, mixed> $action  The authorised action.
+	 * @param array<string, mixed> $subject The resolved subject.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-an-action-may-require-a-client-role-req-csa-001
+	 */
+	private function clientRoleHolds(array $action, array $subject): bool {
+		if ($this->kit->clientRole === null) {
+			return array_key_exists('clientRole', $action) === false;
+		}
+
+		return $this->kit->clientRole->holds(action: $action, subject: $subject);
+	}//end clientRoleHolds()
 
 	/**
 	 * Forward the action for a row the subject's scope proved: refused when
