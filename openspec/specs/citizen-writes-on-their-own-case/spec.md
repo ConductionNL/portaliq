@@ -20,7 +20,6 @@ field outside that set SHALL be refused.
 - **WHEN** the citizen opens the case in the portal
 - **THEN** those two fields are editable and every other field is read-only
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
-- @e2e exclude covered by CitizenWritableSetResolverTest::testOnlyTheDeclaredFieldsAreWritable (phpunit)
 
 #### Scenario: A write outside the set is refused
 - **GIVEN** the same case
@@ -71,14 +70,12 @@ case.
 - **WHEN** the citizen adds a file from the portal
 - **THEN** the file is on the case, recorded as the citizen's
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
-- @e2e exclude covered by CitizenCaseControllerTest::testAnAanvullingReachesTheCaseAsTheirs (phpunit)
 
 #### Scenario: Nothing already on the case is replaced
 - **GIVEN** a case with a document the municipality added
 - **WHEN** the citizen adds a document of the same name
 - **THEN** both documents exist and neither is overwritten
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
-- @e2e exclude covered by CitizenCaseControllerTest::testADocumentOfTheSameNameDoesNotOverwrite (phpunit)
 
 ### Requirement: A task is published to the citizen and its answer returns to the process (REQ-CWOC-004)
 
@@ -104,6 +101,7 @@ task SHALL NOT be answerable twice.
 - **GIVEN** a task with a deadline
 - **WHEN** the citizen opens their case
 - **THEN** the deadline is shown beside the task
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'site: one open task shows the banner with a link to the task; another case\'s task shows none' (node)
 
 ### Requirement: A citizen write raises its own event (REQ-CWOC-005)
 
@@ -140,6 +138,7 @@ and SHALL NOT translate or rewrite the label it is given.
 - **GIVEN** a case whose status carries the label the case app chose
 - **WHEN** the case is rendered
 - **THEN** the text shown is the label from the contribution, unchanged
+- @e2e exclude covered by tests/case-documents-screen.spec.mjs 'site: the case shows its status, closed answers with their reason, open answers as inputs, and the documents grouped decision first' (node)
 
 ### Requirement: A case that has ended takes no changes and keeps the question to the handler
 

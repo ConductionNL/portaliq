@@ -18,3 +18,5 @@ site's own links do. A button that names both an action and a route opens its ca
 #### Scenario: A route off the site
 - **GIVEN** a head button with `route: https://example.com` or `//example.com` and no action
 - **THEN** the head draws no such button
+
+@e2e exclude covered by tests/Unit/Service/Cms/PortalPageHeadsTest.php::testButtonWithoutActionOpensARouteOfTheSite (phpunit)

@@ -84,11 +84,13 @@ A message or e-mail about a record SHALL carry a link that opens the portal on t
 - **WHEN** they follow its link and sign in
 - **THEN** the portal opens on that case
 - e2e: `tests/e2e/inbox-notifications-and-preferences.spec.ts` (the target survives the sign-in); tests/open-record.spec.mjs
+- @e2e exclude covered by tests/open-record.spec.mjs 'the fragment is stripped and kept through a sign-in' and 'site: a link kept across the sign-in opens the page that shows its collection' (node)
 
 #### Scenario: A forwarded link opens nothing
 - **GIVEN** a link to someone else's case
 - **WHEN** a resident follows it and signs in
 - **THEN** the case screen says the case is not theirs and shows none of its data
+- @e2e exclude covered by tests/open-record.spec.mjs 'only a row in the resident's own scoped list is opened' and 'site: the contribution page selects the row from the resident's own rows, or says it is not there' (node)
 
 ### Requirement: The e-mail says what kind of thing happened, and nothing more (REQ-NAP-006)
 
@@ -120,7 +122,6 @@ A resident SHALL be able to switch e-mail and push on or off separately for "Cha
 - **GIVEN** a resident's session
 - **WHEN** they send preferences naming another account
 - **THEN** only their own account changes
-- @e2e exclude covered by PortalAccountSelfControllerTest::testPreferencesAreTheCallersOwn (phpunit)
 
 ### Requirement: The choices live on the inbox page (REQ-NAP-008)
 
@@ -191,13 +192,11 @@ A resident MUST be able to delete one or several of their own inbox messages. Po
 - GIVEN a parent with a notice in Berichten
 - WHEN she presses "Verwijderen" and then "Ja, verwijderen"
 - THEN the notice is gone from her inbox and the page says "Het bericht is verwijderd."
-- @e2e exclude covered by tests/inbox-delete.spec.mjs 'one deleted message reads singular' (node)
 
 #### Scenario: Cancel deletes nothing
 - GIVEN the question is on the page
 - WHEN the parent presses "Annuleren"
 - THEN nothing is deleted
-- @e2e exclude covered by tests/inbox-delete.spec.mjs 'deleting one message asks first on the page, and Cancel deletes nothing' (node)
 
 #### Scenario: Several messages at once
 - GIVEN three notices
@@ -244,7 +243,6 @@ write only `read`, on the bearer's own notice.
 - **WHEN** a resident reads their inbox
 - **THEN** that notice is not in it
 - e2e: `tests/e2e/portal-inbox-other-resident.spec.ts`; the per-row check is also pinned by PortalInboxReaderTest::testAnotherSubjectsPortalMessageNeverAppears
-- @e2e exclude covered by tests/Unit/Service/PortalInboxReaderTest.php::testAnotherSubjectsPortalMessageNeverAppears (phpunit)
 
 #### Scenario: A contributed inbox still merges
 - **GIVEN** a case app that declares an inbox collection
@@ -342,8 +340,6 @@ address and "Bekijk de link" for any other. An address outside this site SHALL s
 - **GIVEN** a notice body with an address on another origin, or outside `/apps/portaliq/site`
 - **WHEN** the resident opens the inbox
 - **THEN** the address shows as plain text and no link is made of it
-- @e2e exclude covered by tests/inbox-links-and-routes.spec.mjs 'only an http(s) address on this origin under the site becomes a named link' (node)
-- @e2e exclude covered by tests/inbox-open-link.spec.mjs 'an address outside this site stays plain text, never a link' (node)
 
 ### Requirement: Another app's notice with a declared rule key MUST be sent by email (REQ-WJE-006)
 
@@ -413,6 +409,7 @@ The inbox page MAY declare tabs: all, unread with its count, and one tab per dec
 - **GIVEN** Milan has two unread notices of six
 - **WHEN** he opens Berichten
 - **THEN** the tab reads "Ongelezen (2)" and shows those two
+- @e2e exclude covered by tests/site-inbox-fields.spec.mjs 'the tabs are all, unread with its count and one per tab value' (node)
 
 ### Requirement: A portal may draw a message's sender and record on one line
 
@@ -429,11 +426,13 @@ true, the page MUST keep the separate lines.
 - **WHEN** the employer opens Berichten
 - **THEN** under the notice's text one line reads 'Rob Maas, administratie · bij inschrijving I-2026-0412', the enrolment a link to its page
 - **AND** no 'Over: inschrijving I-2026-0412' line is shown
+- @e2e exclude covered by tests/site-inbox-fields.spec.mjs 'a portal that asks for inboxFromLine shows sender and record on one line under the text' (node)
 
 #### Scenario: a portal without the setting
 - **GIVEN** a portal without `inboxFromLine`
 - **WHEN** a resident opens Berichten
 - **THEN** the sender and the 'Over:' line stay above the text
+- @e2e exclude covered by tests/site-inbox-fields.spec.mjs 'a portal that asks for inboxFromLine shows sender and record on one line under the text' (node, check:site-inbox-fields)
 
 ### Requirement: An inbox shows a conversation once, with its earlier messages under the opened one
 
@@ -456,6 +455,7 @@ collection without `threadField` MUST read as before: every message its own row.
 - **GIVEN** an inbox collection without `threadField`
 - **WHEN** a resident opens Berichten
 - **THEN** every message is its own row, and an opened message shows no earlier messages
+- @e2e exclude covered by tests/inbox-conversations.spec.mjs 'a list without a thread field reads as before' (node) and tests/inbox-conversations.spec.mjs 'a message alone in its conversation shows no earlier block' (node)
 
 ### Requirement: News reaches a resident only after they opt in (REQ-NAP-014)
 
@@ -503,10 +503,12 @@ was.
 #### Scenario: Fenna chooses another message
 - **WHEN** Fenna chooses "We hebben nog een document nodig voor Marktplein 4"
 - **THEN** that message opens beside the list and is marked read, and the Nieuw count drops by one
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'the newest unread message opens until the resident chooses one' and 'a message read and then marked unread again is new on the tabs again' (node, check:site-inbox-split)
 
 #### Scenario: A portal without the split
 - **WHEN** the zuiddrecht site does not set `inboxSplit`
 - **THEN** its inbox shows the cards, the bulk delete and its tabs as before
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'only a portal with inboxSplit draws the split, and its styles hang on that class' (node, check:site-inbox-split)
 
 ### Requirement: A portal may put a mark before the note in the open message
 A portal whose `inboxSplit` declares `detailNoteIconPath` SHALL draw that SVG path (24 px grid) as a
@@ -546,6 +548,7 @@ inline icon. Anything but an SVG path SHALL draw nothing.
 - GIVEN a portal without these keys
 - WHEN the split inbox shows
 - THEN the file square is plain and the buttons carry their labels only
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'the file mark, download icons, download at the end and compact file buttons are opt-in' (node, check:site-inbox-split)
 
 ### Requirement: A split inbox may repeat the download at the end and draw compact file buttons
 With `inboxSplit.downloadAtEnd` the open message's download button SHALL stand again at its end, before
@@ -565,6 +568,7 @@ portal's settings or the messages arrive first.
 - GIVEN the messages load before the portal's inboxSplit
 - WHEN the portal's settings arrive with readOnOpen
 - THEN the open message is marked read
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'the split inbox offers mark unread only when the portal opts in, and readOnOpen watches the open id' (node, check:site-inbox-split)
 
 ### Requirement: A split inbox may open an attachment in a new tab
 A split inbox whose portal sets `inboxSplit.openFiles` SHALL offer "Openen" beside "Downloaden" on
@@ -592,6 +596,7 @@ whose portal sets `inboxSplit.markUnread` SHALL offer "Markeer als ongelezen" on
 - GIVEN mijn-kvk sets `markUnread` and Fenna has read "Bevestiging van je inschrijving"
 - WHEN she chooses "Markeer als ongelezen"
 - THEN the message is unread again and the Nieuw tab counts it
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'a message read and then marked unread again is new on the tabs again' and 'the split inbox offers mark unread only when the portal opts in' (node, check:site-inbox-split)
 
 #### Scenario: an app inbox with its own read date
 - GIVEN an inbox collection that names `messageFields.readAt`
@@ -629,6 +634,7 @@ chosen.
 - GIVEN mijn-kvk sets `readOnOpen`
 - WHEN Fenna opens Berichten
 - THEN the newest unread message opens, counts as read, and offers "Markeer als ongelezen"
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'the newest unread message opens until the resident chooses one' and the readOnOpen / mark-unread tests (node, check:site-inbox-split)
 
 ### Requirement: The inbox list marks a message the sender waits on the resident for
 A `portalMessage` with `waitsForYou: true` SHALL carry a "Wacht op jou" badge after its line in the
@@ -639,6 +645,7 @@ SHALL carry no badge.
 - GIVEN "We hebben nog een document nodig voor Marktplein 4" has `waitsForYou: true`
 - WHEN Fenna opens Berichten
 - THEN that message's line ends with "Wacht op jou"
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'a message the sender waits on the resident for is marked in the list (inbox-waits-for-you)' (node)
 
 ### Requirement: Portaliq's own message may carry files
 A `portalMessage` whose sender set `withFiles: true` SHALL be listed in the inbox with the files on
@@ -684,6 +691,7 @@ open message. Without these keys the split inbox MUST draw as before.
 #### Scenario: Noor filters on one case
 - **WHEN** Noor chooses the filter LM-2026-00794
 - **THEN** the list shows the two messages about that case only
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'a portal names its fixed tabs and adds one per record with an unread message (board frankendesk/PtMessages)' (node)
 
 #### Scenario: Noor answers in the open message
 - **WHEN** the message's app lets her answer and she types her answer and presses "Verstuur antwoord"

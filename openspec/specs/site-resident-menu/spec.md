@@ -104,6 +104,7 @@ A page that declares `perRecord` MUST be named `<app>:<page>` in the resident me
 - AND the portal's layout Mijn Wilgenboom (`overview`, `inbox`), Mijn kinderen (`learniq:child`), Regelen (`learniq:conferences`), Van school (`news`)
 - WHEN the guardian opens her own area
 - THEN the menu reads Mijn Wilgenboom, Mijn kinderen with Vera and Sami and their sublines, then Regelen with "Oudergesprekken" and its count
+- @e2e exclude covered by tests/resident-menu-badges.spec.mjs 'a portal layout places a per-record page with all its rows, in the board order (wilgenboom/MijnMenu)' (node)
 
 ### Requirement: A portal may leave items out of the resident menu
 
@@ -113,7 +114,7 @@ items out of the resident menu and drop a group that is then empty. `overview` M
 Without the key the menu MUST be built as before.
 
 #### Scenario: A school portal without "Mijn zaken en verzoeken"
-@e2e exclude Unit test in node: tests/site-look/resident-menu-leave-out.spec.mjs; PHPUnit PortalShellTest
+- @e2e exclude covered by tests/site-look/resident-menu-leave-out.spec.mjs 'leaving its items out removes the group and nothing else' (node --test, run by check:site-look)
 - GIVEN a portal with `residentMenu.leaveOut` `["cases", "tasks", "access"]`
 - WHEN a signed-in guardian opens the own area
 - THEN the menu has no "Mijn zaken en verzoeken" group, and every other group is as before
@@ -124,7 +125,7 @@ Without the key the menu MUST be built as before.
 - THEN the menu holds those six groups only, in that order, as board zuidwaard/PtHeader draws it
 
 #### Scenario: Nothing declared
-@e2e exclude Unit test in node: tests/site-look/resident-menu-leave-out.spec.mjs
+- @e2e exclude covered by tests/site-look/resident-menu-leave-out.spec.mjs 'without leaveOut the site builds its "Mijn zaken en verzoeken" group' (node --test, run by check:site-look)
 - GIVEN a portal without `residentMenu.leaveOut`
 - WHEN the menu is built
 - THEN it holds the "Mijn zaken en verzoeken" group as before
@@ -210,6 +211,7 @@ Without `titles` the group MUST read as before.
 - WHEN Esther opens her own area with English chosen
 - THEN the menu's group headings MUST read in English
 - AND with Dutch chosen they MUST read Overzicht, Berichtenbox, Lopende zaken, Uw gegevens and Instellingen
+- @e2e exclude covered by tests/resident-menu-badges.spec.mjs 'the MijnOverheid (voorbeeld) menu groups read in English with English chosen and in Dutch with Dutch chosen' (node --test, run by check:resident-menu-badges; mutation-checked)
 
 ### Requirement: A portal may draw the resident menu in the header bar
 
@@ -256,6 +258,7 @@ A contributed page that declares `menu: false` MUST stay out of the resident men
 - WHEN Noor Lindqvist is signed in on Mijn Lindenmark
 - THEN the menu has "Documenten", as board frankendesk/PtHeader draws it
 - AND on a portal whose groups do not name it, no "Documenten" item appears
+- @e2e exclude covered by tests/site-resident-menu.spec.mjs 'a page that keeps out of the menu joins it only where the portal names it' (node)
 
 ### Requirement: A portal's layout may place a plain link
 A group in `residentMenu.groups` MAY hold, beside section and page names, a plain link
@@ -268,6 +271,7 @@ route. A link to another site, a protocol-relative link or a link without a name
 - GIVEN the portal `mijn-kvk` with the group "Wijziging doorgeven" holding `{name: "Wijziging doorgeven", link: "/verhuizing-doorgeven"}` and `residentMenu.inHeader: true`
 - WHEN Fenna is signed in
 - THEN the header bar shows "Wijziging doorgeven" after "Mijn gegevens", leading to `/verhuizing-doorgeven`
+- @e2e exclude covered by tests/resident-menu-link-items.spec.mjs 'the layout places a link item where it is declared, and the bar draws it as an entry' and 'the KVK portal draws its menu in the header bar as board kvk/PtHeader names it' (node)
 
 #### Scenario: a link elsewhere is left out
 - GIVEN a group holding `{name: "Elders", link: "https://example.com/"}`

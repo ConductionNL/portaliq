@@ -13,6 +13,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { accountCrumbs } from '../src/site/lib/accountArea.js'
 import { authoredTrail } from '../src/site/lib/crumbWords.js'
 
 const app = readFileSync(new URL('../src/site/App.vue', import.meta.url), 'utf8')
@@ -89,6 +90,45 @@ test('a document page trails home and the document, "Document" until it loads', 
 test('a page that is there keeps its trail', () => {
 	const crumbs = breadcrumbsOf({ ...shell, route: '/afval', error: null, page: { title: 'Afval' } })
 	assert.deepEqual(crumbs.map((c) => c.label), ['Home', 'Afval'])
+})
+
+/**
+ * The shell's breadcrumbs computed on the own area, with the real account trail.
+ *
+ * @param {object} self The component state it reads.
+ * @return {Array<object>} The crumbs.
+ */
+function ownAreaCrumbsOf(self) {
+	return new Function('crumbLabel', 'menuLabelFor', 'subjectCrumbs', 'signInCrumbs', 'accountCrumbs', 'authoredTrail', body).call(
+		{ ownRouteCrumbLabel, homeAndHereCrumbs, ...self },
+		({ fromMenu, fromRoute }) => fromMenu || fromRoute,
+		() => '',
+		(crumbs) => crumbs,
+		() => [],
+		accountCrumbs,
+		authoredTrail,
+	)
+}
+
+const OWN_AREA = {
+	...shell,
+	route: '/mijn',
+	error: null,
+	accountRoute: true,
+	session: { subject: 'fenna' },
+	accountEntry: { key: 'overview', label: 'Overzicht', special: 'overview' },
+	residentMenu: [],
+	t: (s) => ({ 'My area': 'Mijn omgeving' })[s] || s,
+}
+
+test('a portal with ownAreaBreadcrumb false draws no trail on its signed-in own area', () => {
+	assert.deepEqual(ownAreaCrumbsOf({ ...OWN_AREA, site: { ownAreaBreadcrumb: false } }), [])
+})
+
+test('a portal without ownAreaBreadcrumb keeps the trail: Home, Mijn omgeving, the page', () => {
+	const labels = (site) => ownAreaCrumbsOf({ ...OWN_AREA, site }).map((crumb) => crumb.label)
+	assert.deepEqual(labels({}), ['Home', 'Mijn omgeving', 'Overzicht'])
+	assert.deepEqual(labels({ ownAreaBreadcrumb: true }), ['Home', 'Mijn omgeving', 'Overzicht'])
 })
 
 test('without the trail the page keeps the room the board leaves under the header', () => {

@@ -37,7 +37,6 @@ back; a table view SHALL be a table from the start, without the toggle.
 - **WHEN** the reader presses the bar view's toggle
 - **THEN** it shows the same data as a table, one row per group with its value,
   and the toggle reads pressed; pressing it again shows the chart
-- @e2e exclude covered by tests/dataset-views.spec.mjs 'a reader switches a bar chart to a table: one row per group with its value' (node)
 
 ### Requirement: The publication page MUST end with an "All details" table of every stored property
 
@@ -59,6 +58,7 @@ Rows: `srch-detail-generic-properties` (portaliq matrix).
 - WHEN a visitor opens its page on the site
 - THEN the worded part shows "Informatiecategorie: Woo-verzoeken en -besluiten"
 - AND below it the "All details" table lists Woo category with `infocat014` and Source URL as a link to `https://example.org/besluit.pdf`
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'a Woo category reads as its name, in the site language' and 'the All details table lists every stored property except metadata and empty values' (node)
 
 #### Scenario: A Dutch reader reads Dutch labels and names, not ids
 - GIVEN a publication of opencatalogi's publication schema on the Zuiddrecht site, with the site's organisation and two themes
@@ -71,6 +71,7 @@ Rows: `srch-detail-generic-properties` (portaliq matrix).
 - GIVEN the Zuiddrecht publication page, whose article has an aside beside it
 - WHEN a visitor opens a publication
 - THEN "Alle gegevens" is a card of its own across the full width below both
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'a page can place the All details card as its own block across the grid' (node)
 
 #### Scenario: Object metadata and empty values stay out of the table
 - GIVEN a publication whose `depublicationDate` is empty
@@ -93,7 +94,6 @@ signed in".
 - **WHEN** they search and open a publication
 - **THEN** neither "Bewaar deze zoekopdracht" nor "Bewaar in mijn dossier" shows
 - test: `tests/woo-entry-points.spec.mjs` ("anonymous sees no save action")
-- @e2e exclude covered by tests/woo-entry-points.spec.mjs ("anonymous sees no save action") (node, named by this scenario)
 
 #### Scenario: A portal without opencatalogi's actions
 - **GIVEN** a signed-in resident whose manifest has no opencatalogi `addToDossier` action
@@ -150,7 +150,6 @@ resident could have found".
 - **WHEN** they choose "Bewaar deze zoekopdracht", name it "Fietspaden" and keep "Dagelijks"
 - **THEN** the action receives `{ title: "Fietspaden", frequency: "daily", query: { text: "fietspad", filters: { informatiecategorie: ["infocat014"], organisation: [], periodFrom: "", periodTo: "" }, catalog: "" } }`
 - test: `tests/woo-entry-points.spec.mjs` ("save search body")
-- @e2e exclude covered by tests/save-buttons-steps.spec.mjs 'saving a search posts the trimmed name, frequency and query and says what happens next' (node)
 
 ### Requirement: The search block MUST filter on information category and organisation (REQ-WSD-001)
 
@@ -168,7 +167,6 @@ publication".
 - **THEN** the request carries `wooCategory=infocat014` and only those publications are listed
 - **AND** the page address carries `f.wooCategory=infocat014`
 - test: `tests/federated-search.spec.mjs` ("facets per field")
-- @e2e exclude covered by tests/federated-search.spec.mjs ("facets per field") (node, named by this scenario)
 
 #### Scenario: A link shared before this change still works
 - **GIVEN** a page address with `_facets=parkeren` from before this change
@@ -189,14 +187,12 @@ SHALL NOT be sent.
 - **WHEN** they set "Van" to 2026-01-01 and "Tot" to 2026-12-31
 - **THEN** the request carries `publicationDate[gte]=2026-01-01` and `publicationDate[lte]=2026-12-31T23:59:59Z`
 - test: `tests/federated-search.spec.mjs` ("period range")
-- @e2e exclude covered by tests/federated-search.spec.mjs ("period range") (node, named by this scenario)
 
 #### Scenario: A typed date that is not a date
 - **GIVEN** a page address with `periodFrom=gisteren`
 - **WHEN** the block builds its request
 - **THEN** no `publicationDate[gte]` is sent
 - test: `tests/federated-search.spec.mjs` ("period range")
-- @e2e exclude covered by tests/federated-search.spec.mjs ("period range") (node, named by this scenario)
 
 ### Requirement: Every filter MUST survive a shared link (REQ-WSD-003)
 
@@ -240,7 +236,6 @@ public, searchable publication".
 - **WHEN** a resident opens its page
 - **THEN** the section "Documenten" lists both with a download link, and "besluit.pdf" shows "PDF" and "120 kB"
 - test: `tests/publication-documents.spec.mjs` ("documents from the envelope")
-- @e2e exclude covered by tests/publication-documents.spec.mjs ("documents from the envelope") (node, named by this scenario)
 
 #### Scenario: A file with an unsafe link
 - **GIVEN** an attachment whose `downloadUrl` is `javascript:alert(1)`
@@ -306,12 +301,10 @@ After at least three typed characters and 250 ms without typing, the search bloc
 #### Scenario: Two characters
 - **WHEN** a visitor types "fi"
 - **THEN** no suggestion list opens
-- @e2e exclude covered by tests/search-suggestions.spec.mjs 'two characters ask nothing and show no list' (node)
 
 #### Scenario: The search source is down
 - **WHEN** the suggestion request fails
 - **THEN** no list and no error show, and pressing Zoeken still runs the search
-- @e2e exclude covered by tests/search-suggestions.spec.mjs 'a failing or refused request shows no list and no error' and the keyboard test's 'nothing picked: Enter runs the search' (node)
 
 ### Requirement: The suggestion list works by keyboard and screen reader (REQ-SST-002)
 
@@ -320,12 +313,10 @@ The search input SHALL be a combobox controlling a listbox. Arrow keys SHALL mov
 #### Scenario: Keyboard only
 - **WHEN** a keyboard user types "fietspad", presses arrow down twice and Enter
 - **THEN** the second suggestion's publication opens
-- @e2e exclude covered by tests/search-suggestions.spec.mjs 'the list: keyboard only opens the second suggestion, Escape keeps the text' (node, mounts SearchSuggestions.vue)
 
 #### Scenario: Screen reader
 - **WHEN** the list opens with three suggestions
 - **THEN** the live region announces "3 suggesties"
-- @e2e exclude covered by tests/search-suggestions.spec.mjs 'the words: bold typed part, kind route, announcement, url' (node; announcement(3) is '3 suggesties')
 
 ### Requirement: Every result from another catalogue MUST name that catalogue (REQ-SNF-001)
 
@@ -458,6 +449,7 @@ unlock it.
 - **WHEN** a visitor searches "vergunning" and picks a category
 - **THEN** every request SHALL carry `themes=th-parkeren`, the term and the category
 - **AND** the themes facet SHALL NOT be offered
+- @e2e exclude covered by tests/federated-search.spec.mjs 'a locked filter (home-and-theme-landing-pages REQ-HTL-001)' (node)
 
 ### Requirement: A subject has a public landing page (REQ-HTL-002)
 
@@ -490,6 +482,7 @@ default six.
 - **GIVEN** an officer marks "Parkeren" featured with order 1 in opencatalogi
 - **WHEN** the home page with a `featuredSubjects` widget is opened
 - **THEN** "Parkeren" SHALL be listed first, linking to `/onderwerp/parkeren`
+- @e2e exclude covered by tests/subject-landing.spec.mjs 'only featured rows are listed, in featuredOrder' and 'the featured widget asks for featured rows anonymously and tells when the catalogue is absent' (node)
 
 ### Requirement: The portal shows live counts, as an anonymous visitor would see them (REQ-HTL-004)
 
@@ -514,6 +507,7 @@ names (`f.<field>`) even when its placement does not offer that field as a facet
 - **GIVEN** a subject with 3 public publications, and a search page whose placement facets on category and organisation only
 - **WHEN** a visitor follows the subject's count on the home page
 - **THEN** the search SHALL list those 3 publications, not every publication
+- @e2e exclude covered by tests/federated-search.spec.mjs 'a filter the address names is added to the placement's fields' and 'and read as a filter' (node)
 
 ### Requirement: A document opens in the browser (REQ-PDC-001)
 
@@ -526,11 +520,13 @@ beside it. A document URL that is not the opencatalogi public file URL SHALL NOT
 - **GIVEN** a public publication with a PDF document
 - **WHEN** a visitor activates "Bekijken" on it
 - **THEN** the PDF SHALL open in the browser's viewer and no download SHALL start
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'a pdf opens rather than downloads' (node)
 
 #### Scenario: A CSV shows as a table
 - **GIVEN** a public publication with a CSV document, and nextcloud-vue with `CnFilePreview`
 - **WHEN** a visitor activates "Bekijken"
 - **THEN** the first rows SHALL show as a table with a Download button
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'a data file goes to the preview when the library has it' (node); the table itself is nextcloud-vue CnFilePreview's
 
 ### Requirement: Every public document has a page of its own (REQ-PDC-002)
 
@@ -707,6 +703,7 @@ the default order, and say "Sorting by relevance is not available here." once.
 - **GIVEN** an installation where OpenRegister has no trigram extension
 - **WHEN** a visitor searches for "parkeervergunning"
 - **THEN** the results come in the default order, "Beste match" is not offered, and the page says "Sorting by relevance is not available here."
+- @e2e exclude covered by tests/federated-search.spec.mjs 'no relevance once the backend showed it does not rank', 'an unranked answer drops relevance and searches again in the default order' and 'and says so once in the live region' (node)
 
 ### Requirement: The match score is available to assistive technology only (REQ-SSR-003)
 
@@ -729,7 +726,6 @@ order. A search without a term SHALL NOT send it.
 - **GIVEN** a public publication titled "Parkeervergunning bewoners"
 - **WHEN** a visitor searches "parkeervergunnig" in the default order
 - **THEN** the request SHALL carry `_fuzzy=true` and the publication SHALL be among the results
-- @e2e exclude covered by AnonymousPublicationSearchTest::testATermIsSearchedFuzzilyAndAnonymously (phpunit)
 
 ### Requirement: A search that finds little offers a checked correction (REQ-SSR-005)
 
@@ -775,6 +771,7 @@ from the same declaration, in Dutch and English.
 - **GIVEN** the declaration says titles match fuzzily and summaries and document text match exactly
 - **WHEN** an administrator opens "How search ranks"
 - **THEN** it SHALL say exactly that, and that federated results without a score come after scored results
+- @e2e exclude covered by tests/federated-search.spec.mjs 'suggestion and ranking (search-sort-by-relevance REQ-SSR-005, REQ-SSR-006)' (node)
 
 ### Requirement: Results filter by kind (REQ-SFK-001)
 

@@ -69,7 +69,11 @@ test('the grid hands the switch the portal locales, after the authored props', a
 	const grid = await loadSfc('src/site/components/WidgetGrid.vue', LIBRARY_STUB)
 	const languages = { locales: languageEntries(['nl', 'en'], PAGE), current: 'nl' }
 
-	const props = await hostProps('nlLanguageNav', { label: 'Kies uw taal', locales: [{ locale: 'xx' }] }, { languages })
+	const props = await hostProps(
+		'nlLanguageNav',
+		{ label: 'Kies uw taal', locales: [{ locale: 'xx' }] },
+		{ languages },
+	)
 
 	assert.equal(props.label, 'Kies uw taal', 'a placement may rename the landmark')
 	assert.deepEqual(
@@ -85,12 +89,16 @@ test('the grid hands the switch the portal locales, after the authored props', a
 })
 
 test('with the props the grid hands it, the switch renders one link per language', async () => {
-	const props = await hostProps('nlLanguageNav', {}, {
-		languages: {
-			locales: languageEntries(['nl', 'en'], PAGE),
-			current: 'en',
+	const props = await hostProps(
+		'nlLanguageNav',
+		{},
+		{
+			languages: {
+				locales: languageEntries(['nl', 'en'], PAGE),
+				current: 'en',
+			},
 		},
-	})
+	)
 
 	const html = await renderSfc(
 		'src/site/widgets/nlLanguageNav/NlLanguageNav.vue',
@@ -101,6 +109,32 @@ test('with the props the grid hands it, the switch renders one link per language
 	assert.match(html, /hreflang="nl"/)
 	assert.match(html, /hreflang="en"[^>]*aria-current="true"/)
 	assert.match(html, /lang=en/)
+})
+
+// portaliq-cms scenario "The switch offers only the portal's languages": a
+// placement whose props list `de` on a portal with nl and en offers
+// Nederlands and English, and not Deutsch.
+test("the switch offers only the portal's languages, not one the placement lists", async () => {
+	const props = await hostProps(
+		'nlLanguageNav',
+		{ locales: languageEntries(['de'], PAGE) },
+		{
+			languages: {
+				locales: languageEntries(['nl', 'en'], PAGE),
+				current: 'nl',
+			},
+		},
+	)
+
+	const html = await renderSfc(
+		'src/site/widgets/nlLanguageNav/NlLanguageNav.vue',
+		props,
+	)
+
+	assert.match(html, />\s*Nederlands\s*</)
+	assert.match(html, />\s*English\s*</)
+	assert.doesNotMatch(html, /Deutsch/)
+	assert.doesNotMatch(html, /hreflang="de"/)
 })
 
 // App.vue imports the shared i18n catalogues as JSON, which plain node will
@@ -161,7 +195,10 @@ test('the shell sends the chosen language on every content read, and links keep 
 	const long = { addressing: { root: false, siteRoute, landingRoute: '' } }
 	const short = { addressing: { root: true, siteRoute, landingRoute: '' } }
 	for (const [config, href] of [
-		[long, 'https://loket.example.nl/apps/portaliq/site?portal=demo&lang=en&x=1'],
+		[
+			long,
+			'https://loket.example.nl/apps/portaliq/site?portal=demo&lang=en&x=1',
+		],
 		[short, 'https://loket.example.nl/afval?lang=en&x=1'],
 	]) {
 		const url = addressOfRoute('/contact', href, config)
@@ -235,32 +272,53 @@ test('languageNavProps keeps the authored label and takes the languages from the
 	const { languageNavProps } = await import('../src/site/lib/blockProps.js')
 	const portal = { locales: [{ locale: 'nl' }, { locale: 'en' }], current: 'en' }
 	assert.deepEqual(
-		languageNavProps({ label: 'Taal', locales: [{ locale: 'xx' }], current: 'xx' }, portal),
+		languageNavProps(
+			{ label: 'Taal', locales: [{ locale: 'xx' }], current: 'xx' },
+			portal,
+		),
 		{ label: 'Taal', locales: portal.locales, current: 'en' },
 	)
 	assert.deepEqual(languageNavProps({}, null), { locales: [], current: '' })
-	assert.deepEqual(languageNavProps({}, { locales: 'nl' }), { locales: [], current: '' }, 'a locales value that is not a list offers none')
+	assert.deepEqual(
+		languageNavProps({}, { locales: 'nl' }),
+		{ locales: [], current: '' },
+		'a locales value that is not a list offers none',
+	)
 })
 
 // @spec openspec/specs/portaliq-cms/spec.md#requirement-the-utility-bar-may-carry-the-tools-without-a-line
 test('with icon the switch puts a hidden globe before each language, without it none', async () => {
 	const locales = languageEntries(['nl', 'en'], PAGE)
-	const withIcon = await renderSfc('src/site/widgets/nlLanguageNav/NlLanguageNav.vue', {
-		locales,
-		current: 'nl',
-		otherOnly: true,
-		icon: true,
-	})
-	assert.match(withIcon, /<svg[^>]*class="pq-language-nav__icon"[^>]*aria-hidden="true"/)
+	const withIcon = await renderSfc(
+		'src/site/widgets/nlLanguageNav/NlLanguageNav.vue',
+		{
+			locales,
+			current: 'nl',
+			otherOnly: true,
+			icon: true,
+		},
+	)
+	assert.match(
+		withIcon,
+		/<svg[^>]*class="pq-language-nav__icon"[^>]*aria-hidden="true"/,
+	)
 	assert.match(withIcon, /pq-language-nav__link--icon/)
-	const plain = await renderSfc('src/site/widgets/nlLanguageNav/NlLanguageNav.vue', {
-		locales,
-		current: 'nl',
-		otherOnly: true,
-	})
+	const plain = await renderSfc(
+		'src/site/widgets/nlLanguageNav/NlLanguageNav.vue',
+		{
+			locales,
+			current: 'nl',
+			otherOnly: true,
+		},
+	)
 	assert.doesNotMatch(plain, /pq-language-nav__icon/)
-	const header = readFileSync(join(ROOT, 'src/site/components/BrandHeader.vue'), 'utf8')
+	const header = readFileSync(
+		join(ROOT, 'src/site/components/BrandHeader.vue'),
+		'utf8',
+	)
 	assert.match(header, /:icon="languageIcon"/)
-	const kvk = JSON.parse(readFileSync(join(ROOT, 'lib/Settings/sites/mijn-kvk.json'), 'utf8'))
+	const kvk = JSON.parse(
+		readFileSync(join(ROOT, 'lib/Settings/sites/mijn-kvk.json'), 'utf8'),
+	)
 	assert.equal(kvk.portal.regions.header[0].props.languageIcon, true)
 })

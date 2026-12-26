@@ -61,7 +61,6 @@ a line of at most 40rem unless the set names another size.
 - GIVEN a hero with a search box and `headingVisible: false`
 - WHEN it renders
 - THEN the heading is for screen readers only and its text labels the box, visibly
-- @e2e exclude covered by tests/site-look/hero-heading.spec.mjs 'an author who hides the heading gets the old band: the heading names the box' (node)
 
 ### Requirement: A page must have one title heading
 
@@ -72,7 +71,6 @@ a `publicationDetail` or an `nlHeading` at level 1.
 - GIVEN the wilgenboom page "Uw kind afwezig melden" whose first block is an `nlHeading` at level 1
 - WHEN it renders
 - THEN "Uw kind afwezig melden" shows once, as the page's only h1
-- @e2e exclude covered by tests/site-look/page-layout.spec.mjs 'a page that opens with a level 1 heading block gets no second title' (node)
 
 #### Scenario: A section heading
 - GIVEN a page whose first block is an `nlHeading` at level 2
@@ -130,6 +128,7 @@ such label MUST link as a whole; a line without an address MUST be text.
 - GIVEN the contact line "E-mail: [e-mailadres]" with `href: "mailto:info@example.org"`
 - WHEN the footer renders
 - THEN "E-mail: " is text and only "[e-mailadres]" is a link
+- @e2e exclude covered by tests/site-look/home-boards.spec.mjs 'only the address of a contact line is a link' (node, check:site-look)
 
 ### Requirement: A hero action may be a text link or carry a chevron
 
@@ -140,6 +139,7 @@ with `chevron: true` MUST show a chevron after its label. Any other value keeps 
 - GIVEN the actions "Kom kennismaken" with a chevron and "Lees wat er speelt op school" as a link
 - WHEN the hero renders
 - THEN the first is a button with a chevron and the second an underlined link beside it
+- @e2e exclude covered by tests/site-look/home-boards.spec.mjs 'a hero action may be an underlined text link, and a button may carry a chevron' (node, check:site-look)
 
 ### Requirement: The hero aside and date tiles follow the set
 
@@ -167,7 +167,6 @@ crumb MUST read the page's own title when it has one; the crumbs above it keep t
 - GIVEN a portal without `breadcrumb`
 - WHEN a visitor opens a page the menu links to as "Afval"
 - THEN the last crumb reads "Afval"
-- @e2e exclude covered by tests/site-look/breadcrumb-words.spec.mjs 'every other portal keeps the menu words (Zuiddrecht, "Home › Afval")' (node)
 
 ### Requirement: The sign-in page is named sign-in in the breadcrumb
 

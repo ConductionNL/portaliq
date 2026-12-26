@@ -101,6 +101,11 @@ class SetupControllerExampleDataTest extends TestCase {
 		$this->assertSame('site:zuiddrecht', $this->written['demo_dataset']);
 	}
 
+	/**
+	 * Without OpenRegister nothing is written and the pick is not recorded.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-openregister-is-missing
+	 */
 	public function testASiteWithoutOpenRegisterRecordsNothing(): void {
 		$this->siteInstaller->method('install')->willReturn(['available' => false]);
 
@@ -117,5 +122,28 @@ class SetupControllerExampleDataTest extends TestCase {
 
 		$this->assertFalse($data['success']);
 		$this->assertSame([], $this->written);
+	}
+
+	public function testNewAccountPasswordsAreShownOnceInTheMessage(): void {
+		$this->sets->method('load')->willReturn(
+			['success' => true, 'message' => 'Example set "zuiddrecht" loaded.', 'passwords' => ['anna' => 'pw-1', 'bram' => 'pw-2'], 'refusals' => []]
+		);
+
+		$response = $this->controller(['dataset' => 'zuiddrecht'])->runAction(actionId: 'load-demo-data');
+		$data     = $response->getData();
+
+		$this->assertTrue($data['success']);
+		$this->assertSame('Example set "zuiddrecht" loaded. New accounts, shown only now: anna: pw-1, bram: pw-2.', $data['message']);
+		$this->assertSame(['anna' => 'pw-1', 'bram' => 'pw-2'], $data['passwords']);
+	}
+
+	public function testASiteThatDidNotAllArriveSaysSoAndIsStillRecorded(): void {
+		$this->siteInstaller->method('install')->willReturn(['available' => true, 'ok' => false]);
+
+		$data = $this->controller(['dataset' => 'site:zuiddrecht'])->runAction(actionId: 'load-demo-data')->getData();
+
+		$this->assertStringContainsString('installed, but not everything arrived', $data['message']);
+		$this->assertStringContainsString('occ portaliq:example-site:install zuiddrecht', $data['message']);
+		$this->assertSame('site:zuiddrecht', $this->written['demo_dataset']);
 	}
 }

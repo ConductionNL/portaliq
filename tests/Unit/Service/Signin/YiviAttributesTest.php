@@ -163,6 +163,29 @@ class YiviAttributesTest extends TestCase {
 	}//end testThePrefillFillsOnlyAskedAttributesIntoExistingFields()
 
 	/**
+	 * A form that asks for name and e-mail gets both filled, and the session keeps nothing the resident did not disclose.
+	 *
+	 * @return void
+	 */
+	public function testNameAndEmailFillTheirFieldsAndNothingElseIsKept(): void {
+		$binding = [
+			'yiviAttributes' => [
+				['attribute' => self::NAME, 'field' => 'applicantName'],
+				['attribute' => self::EMAIL, 'field' => 'applicantEmail'],
+			],
+		];
+		$claim = [self::NAME => 'Sanne de Vries', self::EMAIL => 'sanne@example.nl', 'bsn' => '123456789'];
+
+		$disclosed = $this->yivi->disclosed(claim: $claim);
+
+		$this->assertSame([self::NAME => 'Sanne de Vries', self::EMAIL => 'sanne@example.nl'], $disclosed);
+		$this->assertSame(
+			['applicantName' => 'Sanne de Vries', 'applicantEmail' => 'sanne@example.nl'],
+			$this->yivi->prefill(binding: $binding, disclosed: $disclosed, fields: [['name' => 'applicantName'], ['name' => 'applicantEmail']])
+		);
+	}//end testNameAndEmailFillTheirFieldsAndNothingElseIsKept()
+
+	/**
 	 * Two attributes aimed at one field: the first one disclosed fills it.
 	 *
 	 * @return void

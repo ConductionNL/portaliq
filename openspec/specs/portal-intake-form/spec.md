@@ -42,7 +42,6 @@ prefill from earlier cases, a challenge, and the confirmation text.
 - **WHEN** an administrator opens the page in the CMS admin
 - **THEN** the admin surface states that the binding resolves to no form
 - **AND** the portal page renders a message and no fields, such as "Dit formulier is niet meer beschikbaar"
-- @e2e exclude covered by PortalFormBindingResolverTest::testABindingThatResolvesToNoFormSaysSoAndRendersNoFields (phpunit)
 
 ### Requirement: Intake can point at an externally hosted start form (REQ-PIFO-002)
 
@@ -61,6 +60,7 @@ SHALL NOT proxy or embed that form.
 - **GIVEN** the same external binding
 - **WHEN** the request page is rendered
 - **THEN** no request is made to the external host by the portal
+- @e2e exclude covered by tests/intake-entry.spec.mjs 'an external form is read from the portal only: nothing is requested from the external host' (node --test, run by check:intake-entry; mutation-checked)
 
 ### Requirement: The applicant block is prefilled from the signed-in identity only (REQ-PIFO-003)
 
@@ -229,7 +229,6 @@ The intake catalogue (`GET /portal/api/intake/catalogue`) and the address lookup
 - **WHEN** they call an intake route that reads or writes their own data, such as the family list or their saved drafts
 - **THEN** the answer is a 401
 - The form route itself answers per its binding: an anonymous form renders, and a form that asks a sign-in answers 401 (REQ-IPS-002).
-- @e2e exclude covered by PortalAuthMiddlewareTest::testTheOtherIntakeMethodsStillNeedASession (phpunit)
 
 ### Requirement: A closed destination is written as portaliq for the portal's organisation (REQ-PCD-001)
 
@@ -296,7 +295,6 @@ When a published form declares `steps`, the site MUST show one step at a time, a
 - WHEN step 2 renders
 - THEN the progress shows step 1 as done and step 2 as current with `aria-current="step"`
 - AND the heading "Stap 2 van 4: periode en documenten" has focus
-- @e2e exclude covered by tests/site-form-steps.spec.mjs 'the step helpers: a review last, skipping hidden steps, the heading, a confirmation without a missing value' (node)
 
 #### Scenario: A missing answer keeps the resident on the step
 - GIVEN step 2 with the required start date empty
@@ -319,7 +317,6 @@ When a published form declares `steps`, the site MUST show one step at a time, a
 - GIVEN step 3 whose fields are all hidden by the answers given so far
 - WHEN the resident presses "Volgende stap" on step 2, or "Vorige stap" on step 4
 - THEN step 3 is skipped in both directions
-- @e2e exclude covered by tests/site-form-steps.spec.mjs 'a step whose fields are all hidden is skipped, and a refusal on send opens the step that holds it' (node)
 
 #### Scenario: A phone shows the short progress
 - GIVEN a phone-width screen
@@ -573,7 +570,6 @@ A `portalFormBinding` SHALL store `destination { register, schema }`, and MAY na
 - **GIVEN** a binding in status `draft` whose form misses a required property of its destination
 - **WHEN** an administrator saves it
 - **THEN** it is saved, and the preview names the finding
-- @e2e exclude covered by BindingDestinationGuardListenerTest::testADraftBindingSavesWithItsFindings (phpunit)
 
 #### Scenario: A binding to a case type missing a required field is refused
 - **GIVEN** a form that does not ask for `communicationChannel`, bound to a case type requiring it before creation
@@ -619,6 +615,7 @@ A `portalFormBinding` SHALL store `destination { register, schema }`, and MAY na
 - GIVEN a draft owned by `portal:sanne`
 - WHEN another resident saves, reads or sends the same form
 - THEN they see no draft and Sanne's draft is unchanged
+- @e2e exclude covered by DestinationDraftTest::testEveryDraftCallIsScopedToTheCallersOwnOwnerOnly (phpunit)
 
 #### Scenario: A file picked before saving stays with the draft
 - GIVEN a resident picked a file and saved the form as a draft

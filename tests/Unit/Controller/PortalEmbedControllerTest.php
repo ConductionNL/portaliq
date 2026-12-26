@@ -109,6 +109,22 @@ class PortalEmbedControllerTest extends TestCase {
 
 	}//end testTheFrameAncestorsComeFromThisFormsOwnList()
 
+	/**
+	 * Only the declared embedder frames the form: its origin and nothing else, not even the form's own origin.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheDeclaredEmbedderMayFrameTheForm(): void {
+		$controller = $this->controller(origin: 'https://www.gemeente.nl');
+
+		$csp = $controller->frame(route: 'aanvragen/verhuizing')->getContentSecurityPolicy()->buildPolicy();
+
+		$this->assertMatchesRegularExpression('/frame-ancestors https:\/\/www\.gemeente\.nl(;|$)/', $csp);
+		preg_match('/frame-ancestors ([^;]*)/', $csp, $directive);
+		$this->assertSame('https://www.gemeente.nl', $directive[1]);
+
+	}//end testOnlyTheDeclaredEmbedderMayFrameTheForm()
+
 	public function testTheControllerHasNoSessionToRead(): void {
 		// REQ-EIF-005 is a property of the wiring, not of a branch: there is
 		// no session service in the constructor, so there is nothing in this

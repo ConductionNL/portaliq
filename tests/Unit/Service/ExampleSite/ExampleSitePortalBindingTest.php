@@ -47,9 +47,19 @@ class ExampleSitePortalBindingTest extends TestCase {
 		$this->assertSame('zuiddrecht', $site['portal']['organisation']);
 	}//end testWithoutTheFlagTheOrganisationStays()
 
+	/**
+	 * Without a default organisation the portal keeps its declaration, and the warning names why.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-site/spec.md#scenario-without-a-default-organisation-the-declaration-stays
+	 */
 	public function testAnUnresolvedDefaultKeepsTheDeclaredOrganisation(): void {
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('warning');
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('keeps its declared organisation'),
+			$this->equalTo(['reason' => 'no OpenRegister'])
+		);
 
 		$site = $this->binding(slug: null, logger: $logger)->bound(site: $this->site(['organisation' => 'kvk', 'bindsDefaultOrganisation' => true]));
 

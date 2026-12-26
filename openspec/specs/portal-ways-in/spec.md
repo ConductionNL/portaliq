@@ -53,11 +53,13 @@ session SHALL NOT read any other case and SHALL NOT write anything.
 - **GIVEN** a reference session for case Z-2026-0042
 - **WHEN** the browser requests case Z-2026-0043 by id
 - **THEN** the answer is not found
+- @e2e exclude covered by PortalIdentityControllerTest::testAReferenceSessionCannotNameAnotherCase and PortalReferenceCaseServiceTest::testAReferenceSessionReadsItsOneCaseAndNoOther (phpunit)
 
 #### Scenario: A link works once
 - **GIVEN** a reference link that was already followed
 - **WHEN** it is followed again
 - **THEN** the screen reads "This link is no longer valid."
+- @e2e exclude covered by tests/way-in-link-golden.spec.mjs 'a reference link: the case opened read only, or no longer valid' (node)
 
 ### Requirement: You can accept an invitation (REQ-IWI-004)
 
@@ -94,7 +96,6 @@ For a portal that offers the account route, the sign-in page SHALL show "Wachtwo
 #### Scenario: A DigiD-only portal
 - **WHEN** a portal offers only DigiD
 - **THEN** the sign-in page shows no "Wachtwoord vergeten"
-- @e2e exclude covered by ContentControllerTest::testADigidOnlyPortalIsServedNoLostPasswordAddress (phpunit)
 
 ### Requirement: A portal may let an existing e-mail account sign in with a one-time e-mail link (REQ-IWI-006)
 

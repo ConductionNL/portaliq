@@ -348,6 +348,7 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 		expect(references).toContain(`ZAAK-B-${stamp}`)
 
 		// The subsidiary's case is never presented as the parent's own.
+		// @e2e portal-visibility-and-the-party-tree::the-list-says-whose-case-it-is
 		const borrowed = rows.find(
 			(row) => (row.reference as unknown as string) === `ZAAK-A-${stamp}`,
 		)

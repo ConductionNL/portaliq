@@ -124,14 +124,12 @@ Public content endpoints SHALL be rate-limited per source.
 - **THEN** further requests are refused
 - **AND** the refusal is confirmed by two independent discriminators, because
   an absent success is not by itself evidence that throttling fired
-- @e2e exclude covered by HeadlessConformanceTest::testEveryContentRouteIsPublicAndRateLimited (the AnonRateLimit attribute; Nextcloud core's middleware enforces it) (phpunit)
 
 #### Scenario: A cache hit does not bypass the limit
 
 - **GIVEN** a route already cached
 - **WHEN** requests exceed the rate
 - **THEN** they are still refused — serving from cache is not an exemption
-- @e2e exclude covered by HeadlessConformanceTest::testEveryContentRouteIsPublicAndRateLimited (the limit is declared on the route, ahead of the cache read) (phpunit)
 
 ### Requirement: The API MUST be sufficient for a renderer that is not ours
 
@@ -144,7 +142,6 @@ API. A conformance check SHALL fail when one is not.
 - **WHEN** an external consumer builds from the public API alone
 - **THEN** it reproduces the navigation, pages and glossary
 - **AND** it reaches into no Portaliq internal
-- @e2e exclude covered by HeadlessConformanceTest::testEverythingThePortalReadsOfTheContentApiIsARoutedPath and ::testTheContractRoutesAreAllThere (phpunit)
 
 #### Scenario: A renderer-only capability is reported
 

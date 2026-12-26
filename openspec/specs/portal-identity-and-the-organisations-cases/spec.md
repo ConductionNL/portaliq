@@ -21,6 +21,7 @@ SHALL offer only the kinds the case type declares.
 - **WHEN** a citizen follows a one-time link with their case number and verified address
 - **THEN** the case is shown and no account is created
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalReferenceLinkServiceTest::testAMeldingIsReachedOnTheLinkWithNoAccount (phpunit)
 
 #### Scenario: A vergunning refuses the reference route
 - **GIVEN** a case type declaring `account` only
@@ -39,6 +40,7 @@ SHALL offer only the kinds the case type declares.
 - **GIVEN** a reference link already used
 - **WHEN** it is followed again
 - **THEN** access is refused and a new link must be requested
+- @e2e exclude covered by PortalReferenceLinkServiceTest::testALinkWorksOnce and PortalReferenceLinkServiceTest::testAnUnknownSecretIsRefusedLikeAUsedOne (phpunit)
 
 ### Requirement: A portal user sees the cases of the organisation they are mandated for (REQ-PIOC-002)
 
@@ -93,6 +95,7 @@ sent, opened, accepted or expired. An invitation SHALL expire.
 - **WHEN** the sender opens the invitation list
 - **THEN** its state is shown
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalInvitationServiceTest::testTheSenderSeesTheStateOfWhatTheySent (phpunit)
 
 #### Scenario: An expired invitation admits nobody
 - **GIVEN** an invitation past its expiry
@@ -180,6 +183,7 @@ carry that out: the account and its claims go, and the cases remain.
 - **WHEN** the change is saved
 - **THEN** the old address stays in use until the new one is confirmed by the link
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalSelfServiceServiceTest::testTheOldAddressStaysInUseUntilTheNewOneIsConfirmed (phpunit)
 
 #### Scenario: The account goes and the case stays
 - **GIVEN** a citizen with one case who asks for removal

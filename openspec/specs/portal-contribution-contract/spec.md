@@ -659,7 +659,6 @@ the client left out SHALL refuse only when it is `required`.
   citizen's own cases
 - **WHEN** the body names a case that is not theirs
 - **THEN** the write SHALL be refused and nothing SHALL be stored
-- @e2e exclude covered by PortalCrossRefGuardTest::testAReferenceOutsideTheSubjectsScopeRefuses (phpunit)
 
 #### Scenario: A citizen names their own case
 
@@ -779,7 +778,6 @@ record and SHALL name the files that did not attach.
 - **GIVEN** an action whose `attachmentRefs` is a file field with `multiple: true` and `accept: [".pdf"]`
 - **WHEN** the form renders
 - **THEN** `attachmentRefs` SHALL be an `<input type="file" multiple accept=".pdf">` with its label
-- @e2e exclude covered by tests/tasks-page.spec.mjs 'the completion form labels every control and ties the rules to the file field' (node)
 
 #### Scenario: Create first, then upload each file
 
@@ -1119,7 +1117,6 @@ values. The forward SHALL refuse such a record with 409 and forward nothing.
 - **WHEN** the resident opens a question with status `awaiting_customer`, and then one with status `converted`
 - **THEN** the first shows "Reageren op het antwoord" and the second does not
 - test: `tests/attached-actions.spec.mjs` ("an attached action shows only on the rows its rowWhen names")
-- @e2e exclude covered by tests/attached-actions.spec.mjs ("an attached action shows only on the rows its rowWhen names") (node, named by this scenario)
 
 #### Scenario: A reply on a converted question
 - **GIVEN** a question with status `converted`
@@ -1182,7 +1179,6 @@ A contribution page MAY declare `record` with a `collection` id and optional `ti
 - GIVEN a page declaring `record: {collection: 'unknown'}`
 - WHEN the manifest is normalised
 - THEN the page has no `record` key
-- @e2e exclude covered by tests/Unit/Contribution/RecordPageNormaliserTest.php::testARecordIsKeptOnlyWhenItsCollectionResolves (phpunit)
 
 ### Requirement: A block on a record page MAY narrow its rows to the open record
 
@@ -1192,6 +1188,7 @@ A `collection`, `kpi` or `calendar` block (per calendar source) MAY declare `rec
 - GIVEN school events for the whole school, for Vera's group and for another group, and a source with `recordGroupsField: 'cohortIds'`
 - WHEN Vera's record is open
 - THEN the school-wide event and her group's event show, the other group's does not
+- @e2e exclude covered by tests/record-page.spec.mjs "group-bound rows show for the record's groups, school-wide rows for everyone" (node)
 
 #### Scenario: Only Vera's report cards show on Vera's page
 - GIVEN `parentReportCards` rows for two children and a block with `recordField: 'learnerRef'`
@@ -1224,6 +1221,7 @@ A `news` block MAY declare `limit` (1 to 20, default 3). The portal MUST show th
 - GIVEN a feed with an item for Vera's school, one for her group and one for another group
 - WHEN Vera's record is open
 - THEN the news block shows the first two
+- @e2e exclude covered by tests/record-page.spec.mjs 'the news block shows the news for this child only' (node)
 
 ### Requirement: A collection block MAY label its rows from a second collection
 
@@ -1233,7 +1231,6 @@ A `collection` block MAY declare `lookups`, each with `as`, a `collection` of th
 - GIVEN three assignments of Vera's group and her submissions for two of them
 - WHEN her homework table renders with a lookup `as: 'status'` over her submissions
 - THEN the rows read "Ingeleverd", "Open" and "Te laat ingeleverd"
-- @e2e exclude covered by tests/record-page.spec.mjs 'a lookup labels each homework row with the child's own submission' (node)
 
 ### Requirement: The site MUST ask the portal API in the site's language
 
@@ -1270,7 +1267,6 @@ A collection column MAY declare `"render": "user"`, meaning its value is a Nextc
 - GIVEN a `render: "user"` value that names no user on the instance
 - WHEN the row is answered
 - THEN the value is `''`
-- @e2e exclude covered by PortalUserDisplayNamesTest::testValuesBecomeNamesAndNothingElseLeaks (phpunit)
 
 ### Requirement: A column and a form field may declare how their values read
 
@@ -1354,19 +1350,16 @@ A `kpi` card's `unit`, and the `label` of each of its `details`, MUST be either 
 - GIVEN a card with `unit: {one: "dag", other: "dagen"}` and a row whose figure is 1
 - WHEN the guardian opens the child's record page
 - THEN the card says "1 dag"
-- @e2e exclude covered by tests/record-page.spec.mjs 'a kpi card says "1 dag" and "1 minuut", and "5 dagen" beside it' (node)
 
 #### Scenario: Any other figure reads plural
 - GIVEN the same card and a figure of 0, 5 or none
 - WHEN the card renders
 - THEN it says "dagen"
-- @e2e exclude covered by tests/record-page.spec.mjs 'a unit reads singular for one and plural for every other figure' (node)
 
 #### Scenario: Half a pair is dropped
 - GIVEN a card with `unit: {one: "dag"}`
 - WHEN the contribution is normalised
 - THEN the card keeps no unit
-- @e2e exclude covered by tests/Unit/Contribution/RecordPageNormaliserTest.php::testAKpiUnitMayNameItsSingularAndPlural (phpunit)
 
 ### Requirement: A collection MUST be able to declare an item list read from its app (REQ-MYD-001)
 
@@ -1384,7 +1377,6 @@ shared".
 - **WHEN** they open it on the portal
 - **THEN** they see both items with their titles, links and notes
 - test: PHPUnit `tests/Unit/Controller/PortalItemListControllerTest.php` ("own object, items returned")
-- @e2e exclude covered by tests/Unit/Controller/PortalItemListControllerTest.php ("own object, items returned") (phpunit, named by this scenario)
 
 #### Scenario: A resident guesses another resident's dossier id
 - **GIVEN** a dossier owned by someone else
@@ -1411,7 +1403,6 @@ only what is public at the moment it is read" (the owner's view).
 - **WHEN** the owner opens the dossier
 - **THEN** the item shows with "Niet meer openbaar"
 - test: `tests/my-dossiers.spec.mjs` ("not public marker")
-- @e2e exclude covered by tests/my-dossiers.spec.mjs ("not public marker") (node, named by this scenario)
 
 ### Requirement: A resident MUST be able to remove one item (REQ-MYD-003)
 
@@ -1425,7 +1416,6 @@ forwards `{ itemId }` with the proven dossier id. A `removeAction` without
 - **WHEN** the resident removes the first item
 - **THEN** `removeCollectionItem` is forwarded with `{ itemId: <first item id> }` and the dossier id
 - test: `tests/my-dossiers.spec.mjs` ("remove body")
-- @e2e exclude covered by tests/my-dossiers.spec.mjs ("remove body") (node, named by this scenario)
 
 #### Scenario: A remove action that cannot say which item
 - **GIVEN** a `removeAction` whose fields lack `itemId`
@@ -1448,14 +1438,12 @@ another origin SHALL NOT be shown.
 - **WHEN** the resident runs it
 - **THEN** the link shows in a read-only field with "Kopieer link"
 - test: `tests/my-dossiers.spec.mjs` ("answer link")
-- @e2e exclude covered by tests/my-dossiers.spec.mjs ("answer link") (node, named by this scenario)
 
 #### Scenario: A share link on the site's own origin
 - **GIVEN** the site on `http://localhost:8080` and a share action that answers `{ link: "http://localhost:8080/index.php/apps/portaliq/site?route=/gedeeld-dossier/tok-1" }`
 - **WHEN** the resident runs it
 - **THEN** the link shows in the read-only field, and a link on another origin such as `http://evil.example/x` does not
 - test: `tests/my-dossiers.spec.mjs` ("answer link on the site's own origin")
-- @e2e exclude covered by tests/my-dossiers.spec.mjs 'answer link on the site's own origin' (node)
 
 ### Requirement: A page may show a count in its menu entry
 
@@ -1465,7 +1453,6 @@ A contributed page MAY declare `badge` with a `collection` and an optional `labe
 - GIVEN a page "Oudergesprekken" with `badge: {collection: "parentConferenceTasks", label: "{count} om te doen"}` and that collection in the same contribution
 - WHEN the contribution is normalised
 - THEN the page keeps `badge` with that collection and label
-- @e2e exclude covered by tests/Unit/Contribution/PageMenuKeysTest.php::testABadgeNamesACollectionOfTheContribution (phpunit)
 
 #### Scenario: A badge on another app's rows
 - GIVEN a page whose `badge.collection` is not a collection of its contribution
@@ -1496,19 +1483,16 @@ A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels
 - AND `complaintCategory` is a detail field and no column
 - WHEN the resident opens a complaint with `complaintCategory: service`
 - THEN the detail card reads "Soort klacht" and "Dienstverlening"
-- @e2e exclude covered by tests/value-labels.spec.mjs 'the detail card shows the fieldConfigs label and value label' (node)
 
 #### Scenario: An address reads as one postal line
 - GIVEN shillinq's `myContact` declares `fieldConfigs.address: {label: "Adres", format: "address"}`
 - WHEN Wilma reads her details with `address: {street: "Dijkweg", houseNumber: "14", postcode: "2999DA", city: "Zuiddrecht", country: "NL"}`
 - THEN the detail card reads "Adres" and "Dijkweg 14, 2999 DA Zuiddrecht"
-- @e2e exclude covered by tests/value-labels.spec.mjs 'a field with format address reads as one postal line' (node)
 
 #### Scenario: A payment term reads in its own words on the detail card
 - GIVEN shillinq's `myBilling` declares `fieldConfigs.paymentTermDays: {label: "Betaaltermijn", template: "{value} dagen · iDEAL of overmaken"}`
 - WHEN Wilma reads her details with `paymentTermDays: 14`
 - THEN the detail card reads "Betaaltermijn" and "14 dagen · iDEAL of overmaken"
-- @e2e exclude covered by tests/value-labels.spec.mjs 'a detail field reads inside its fieldConfigs template' (node)
 
 #### Scenario: Malformed field configs are dropped
 - GIVEN `fieldConfigs` that is no map, an entry for a field the collection does not project, or an entry with a label that is no string and a malformed map
@@ -1570,11 +1554,13 @@ A collection MAY instead declare `lead` as a list of such objects. The normalise
 - GIVEN pipelinq's clientRequests declares a list of two leads: "{count} open." over the open statuses and "1 wacht op je antwoord." / "{count} wachten op je antwoord." over `waiting_customer`
 - WHEN a contact of Gemeente Zuiddrecht opens Tickets with three open tickets, one of which waits on them
 - THEN above the list they read "3 open. 1 wacht op je antwoord.", as board conduction/PtTickets opens the page
+- @e2e exclude covered by tests/collection-lead.spec.mjs 'a list of leads says each sentence with something to say, in order (board conduction/PtTickets)' (node)
 
 #### Scenario: Every open ticket is within its agreed time
 - GIVEN pipelinq's clientRequests adds a lead whose `where` holds the open statuses and `agreement.state` breached, with `none` "Alles binnen de afgesproken tijd."
 - WHEN no open ticket of the organisation has breached its agreed term
 - THEN the sentence ends with "Alles binnen de afgesproken tijd."
+- @e2e exclude covered by tests/collection-lead.spec.mjs 'a none sentence speaks when rows exist and none match all conditions (board conduction/PtTickets)' (node)
 
 ### Requirement: A collection may close a record's card with notes
 
@@ -1641,20 +1627,17 @@ The page resolver MUST keep these page keys and drop malformed ones: `group` (a 
 - WHEN the guardian opens `/mijn/learniq/parentGrades` from a bookmark
 - THEN the page renders
 - AND the menu does not list it
-- @e2e exclude covered by tests/mijn-home.spec.mjs 'a menu: false page leaves the menu and keeps its route' (node)
 
 #### Scenario: A page per child
 - GIVEN a page "Afwezigheid" with `record: { collection: parentChildren }` and `perRecord: parentChildren`
 - AND the guardian may read Vera and Sami
 - WHEN the menu renders
 - THEN "Afwezigheid" appears under "Vera" and under "Sami", each linking to that child's record
-- @e2e exclude covered by tests/mijn-home.spec.mjs 'a perRecord page is listed under each record, linking to that record' (node)
 
 #### Scenario: A perRecord on another collection is dropped
 - GIVEN a page with `record: { collection: parentChildren }` and `perRecord: parentGrades`
 - WHEN the contribution is normalised
 - THEN the page has no `perRecord`
-- @e2e exclude covered by tests/Unit/Contribution/PageMenuKeysTest.php::testPerRecordNeedsItsRecordCollection (phpunit)
 
 ### Requirement: A contributed page MAY use the tasks, inbox, cases, steps, documents and timeline blocks (REQ-SMO-021)
 
@@ -1665,19 +1648,16 @@ The block resolver MUST accept the block types `tasks`, `inbox`, `cases`, `steps
 - AND the guardian's child has eight grades
 - WHEN the block renders
 - THEN it shows the three newest and a link to all grades
-- @e2e exclude covered by tests/mijn-lists.spec.mjs 'the three newest grades, and a link to all of them' (node)
 
 #### Scenario: This week only
 - GIVEN a `calendar` block with `range: week`
 - WHEN the guardian opens the overview on Friday 2 October 2026
 - THEN the block lists only items from Monday 28 September to Sunday 4 October
-- @e2e exclude covered by tests/mijn-lists.spec.mjs 'this week only: Monday 28 September to Sunday 4 October' (node)
 
 #### Scenario: Today only
 - GIVEN a pupil's `calendar` block with `range: day`
 - WHEN the pupil opens the overview on Friday 2 October 2026
 - THEN the block lists only that day's lessons
-- @e2e exclude covered by tests/mijn-lists.spec.mjs 'today only, this month, and no range' (node)
 
 #### Scenario: A placeholder name is not a block
 @e2e exclude covered by tests/Unit/Contribution/PortalBlockResolverTest.php::testAPlaceholderNameIsDropped (phpunit)
@@ -1734,13 +1714,11 @@ A `cta` block MUST name exactly one of: an `action` of the contribution (as toda
 - AND a cta with `action: createExcuseRequest`, `withRecord: true` and label "{title} ziek of afwezig melden"
 - WHEN the guardian presses "Vera ziek of afwezig melden"
 - THEN the absence form opens with Vera chosen
-- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'report Vera sick, and a tile to a page with Sami chosen' (node)
 
 #### Scenario: A tile to a page
 - GIVEN a cta with `page: parentGrades` and `withRecord: true` on Sami's overview
 - WHEN the guardian presses it
 - THEN the grades page opens with Sami chosen
-- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'report Vera sick, and a tile to a page with Sami chosen' (node)
 
 #### Scenario: An outside address is refused
 - GIVEN a cta with `route: "//example.org/x"`
@@ -1757,7 +1735,6 @@ A `tasks` block MUST accept the record scope (`recordField`, `recordKey`) and `l
 - AND one of two assignments has a submission in state `submitted`
 - WHEN the block renders
 - THEN it lists only the other assignment
-- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'handed-in work is not a task' (node)
 
 #### Scenario: The open question of this case only
 - GIVEN dossiq's case page with a `tasks` block on `vragenAanU` and `recordField: case`
@@ -1769,7 +1746,6 @@ A `tasks` block MUST accept the record scope (`recordField`, `recordKey`) and `l
 - GIVEN the guardian overview with Vera chosen and an `inbox` block with `recordField: learnerRef`
 - WHEN the block renders
 - THEN it lists no message about Sami
-- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'messages about the chosen child only' (node, mounts InboxBlock)
 
 ### Requirement: The record switcher MAY take its subtitle from a related record (REQ-SMO-026)
 
@@ -1779,7 +1755,6 @@ A `tasks` block MUST accept the record scope (`recordField`, `recordKey`) and `l
 - GIVEN `records: { collection: parentChildren, subtitleLookup: { collection: parentGroupMemberships, matchField: learnerRef, valueField: cohortName } }`
 - WHEN the switcher renders
 - THEN Vera's option reads "Vera" with "Groep 6" under it
-- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'Vera, Groep 6: the switcher subtitle from a related record' (node)
 
 ### Requirement: A text block on a record page MAY be filled from the record (REQ-SMO-027)
 
@@ -1790,13 +1765,11 @@ A `richText` block on a record page MAY declare `template` instead of `markdown`
 - AND the share has no `expiresAt`
 - WHEN the block renders
 - THEN it reads "U heeft toegang zonder einddatum."
-- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'a text filled from the record: plain text, words for an empty value, no sentence for an unprojected field' (node)
 
 #### Scenario: A value is not markup
 - GIVEN a record whose title is `**Jan**`
 - WHEN a template places `{title}`
 - THEN the page shows the asterisks as text
-- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'a text filled from the record: plain text, words for an empty value, no sentence for an unprojected field' (node)
 
 ### Requirement: A text block may write a field as a mark
 
@@ -1826,7 +1799,6 @@ The block MAY declare `titleFields`, the projected fields that name each card, r
 - AND a student with 120 of 400 hours
 - WHEN the block renders
 - THEN the student's card reads "120 van 400 uur"
-- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'the trainer's students: 120 van 400 uur' (node, renders ProgressCards)
 
 #### Scenario: A card over a schema with no name, title or givenName
 - GIVEN a cards block over `bpv-placement`, which carries none of `name`, `title` or `givenName`
@@ -1851,7 +1823,6 @@ A `collection` block that renders as a table or as cards MUST show its rows in t
 - AND a `collection` block on it with `sort: { field: dateFrom, direction: asc }`
 - WHEN the page renders
 - THEN the rows read oldest first
-- @e2e exclude covered by tests/mijn-lists.spec.mjs 'a table reads in its collection's default order, and a block's own sort wins' (node)
 
 #### Scenario: A table per child
 - GIVEN the same collection with `groupByField: learnerRef`
@@ -1868,13 +1839,11 @@ A `detail` block that shares its collection with a `collection` block rendered a
 - WHEN the guardian opens the page without choosing a row
 - THEN the page does not show "Kies een item."
 - AND choosing a row shows its detail card
-- @e2e exclude covered by tests/site-collections.spec.mjs 'a detail card under the table of its own collection waits quietly for a row' (node)
 
 #### Scenario: Mijn zaken still asks once
 - GIVEN dossiq's `mijnZaken` page has a `collection`, a `detail` and a `citizenCase` block on `mijnZaken`
 - WHEN the resident opens the page without choosing a case
 - THEN the page shows "Kies een item." once
-- @e2e exclude covered by tests/site-collections.spec.mjs 'a detail card under the table of its own collection waits quietly for a row' (node)
 
 ### Requirement: A via read MUST query the subject's own rows and honour the declared filter
 
@@ -1939,7 +1908,6 @@ and from pipelinq alike" (the portal half of each).
 - **WHEN** a resident opens their dossier and sends "Wanneer wordt dit besloten?" through "Stel een vraag over dit dossier"
 - **THEN** pipelinq's endpoint receives `{ question: "Wanneer wordt dit besloten?", collectionId: <dossier id> }` with the resident's subject assertion
 - test: PHPUnit `tests/Unit/Controller/PortalRowActionControllerTest.php` ("attached action forwards with the proven row")
-- @e2e exclude covered by tests/Unit/Controller/PortalRowActionControllerTest.php ("attached action forwards with the proven row") (phpunit, named by this scenario)
 
 #### Scenario: A resident tries another resident's dossier
 - **GIVEN** a dossier owned by someone else
@@ -2195,7 +2163,6 @@ joined title fields when a place stays empty. A sentence without places MUST be 
 - GIVEN a conference task for Sami and the template "Kies een tijd voor het oudergesprek van {childName}"
 - WHEN the overview renders the task
 - THEN the card reads "Kies een tijd voor het oudergesprek van Sami"
-- @e2e exclude covered by tests/site-look/lookup-by-row-field.spec.mjs 'a task reads its sentence, and falls back when a place stays empty' (node)
 
 #### Scenario: A sentence without fields
 - GIVEN the template "Je uren van vandaag zijn nog niet geschreven"
@@ -2211,7 +2178,6 @@ A collection block with `display: rows` MAY declare `statusNoteAtField`, a date-
 - AND the rows block declares `statusNoteField: decidedBy` and `statusNoteAtField: decidedAt`
 - WHEN the guardian opens Afwezigheid on 5 October
 - THEN the row reads "Goedgekeurd" with "Meester Daan, 1 oktober 8:20 uur" under it, and a report decided that morning reads "Juf Esra, vandaag 8:12 uur"
-- @e2e exclude covered by tests/site-school-displays.spec.mjs 'the line under a status says who set it and when, as wilgenboom/MijnLijst reads it' (node)
 
 ### Requirement: A dated row may show an amount
 
@@ -2244,7 +2210,6 @@ A collection block with `display: rows` MAY declare `subtitleTemplate`, a senten
 - GIVEN the invoicing app's rows block declares `subtitleTemplate` "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}" and for `paid` "factuur {invoiceNumber} · {invoiceDate}"
 - WHEN Wilma Brands opens her overview on 3 December 2026
 - THEN her open invoice reads "factuur 2026-0944 · 28 november · betalen voor 12 december" and her paid one "factuur 2026-0917 · 7 november", as board zuidwaard/PtOverview draws the Facturen card
-- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a dated row writes its sub line as a sentence: dates in words, an empty part left out, a sentence per status' (node)
 
 ### Requirement: A dated row's sentence may name a path into a field
 
@@ -2323,7 +2288,6 @@ The site MUST draw a code and a link for a `qr` value only when it is an `http` 
 - GIVEN a certificate row whose `walletOfferUri` is `openid-credential-offer://?credential_offer_uri=https%3A%2F%2Fexample.org%2Foffers%2F42`
 - WHEN the participant opens it on the detail card
 - THEN the card shows a QR code that encodes exactly that address, and a link "Add to wallet" to it
-- @e2e exclude covered by tests/site-qr-field.spec.mjs 'a wallet offer is drawn, and the drawn code reads back as the offer' (node)
 
 #### Scenario: A script address is never drawn
 - GIVEN a `qr` value `javascript:alert(1)`
@@ -2348,7 +2312,6 @@ On the detail card a `qr` field MUST show the code, the link and, under them, th
 - GIVEN "My certificates" as a table with two certificates that have an open offer
 - WHEN the participant presses "Show QR code" on the first row
 - THEN that row shows its code, its address and the caption, the button reads "Hide QR code" with `aria-expanded="true"`, and the second row shows no code
-- @e2e exclude covered by tests/site-qr-field.spec.mjs 'the table shows the link and a toggle, and opens one code at a time' (node)
 
 ### Requirement: The code is readable by a camera and by a screen reader
 
@@ -2363,7 +2326,6 @@ The code MUST be drawn in the browser as an inline SVG, without sending the valu
 - GIVEN the wallet column with `linkLabel: "Add to wallet"`
 - WHEN a screen reader reaches the code
 - THEN it announces an image named "QR code for: Add to wallet"
-- @e2e exclude covered by tests/site-qr-field.spec.mjs 'the code ignores the theme, has an accessible name and is drawn without a request' (node)
 
 #### Scenario: Nothing leaves the page
 - GIVEN a detail card with a `qr` field
@@ -2421,7 +2383,6 @@ The contribution contract MUST accept on a create action and on an endpoint acti
 - GIVEN dossiq's `startWooVerzoekAlgemeen` declares steps "Uw vraag", "Periode en documenten", "Uw gegevens" and a review step "Controleren en versturen"
 - WHEN the resident opens the action on a site page
 - THEN the form shows "Stap 1 van 4: uw vraag" and a progress list of four steps
-- @e2e exclude covered by tests/site-form-steps.spec.mjs 'a Woo request in steps: progress, per-step checks, the review round trip and the confirmation' (node, mounts the schema form)
 
 #### Scenario: A step naming a field the action lacks is dropped
 - GIVEN a step whose `fields` include `iban` and the action has no field `iban`
@@ -2479,13 +2440,11 @@ Ruben decided on 3 October 2026: "Let an action name its required fields". A cre
 - GIVEN an action whose `requiredFields` names `status`, a key of its `defaults`, and its `subjectField`
 - WHEN the contribution is normalised
 - THEN neither is kept in `requiredFields` and neither carries `required`
-- @e2e exclude covered by tests/Unit/Contribution/RequiredFieldsNormaliserTest.php::testOnlyTheActionsOwnAskedFieldsCanBeRequired (phpunit)
 
 #### Scenario: A malformed list is dropped whole
 - GIVEN an action whose `requiredFields` is the text `"onderwerp"` instead of a list
 - WHEN the contribution is normalised
 - THEN the action keeps no `requiredFields` and no field carries `required` from it
-- @e2e exclude covered by RequiredFieldsNormaliserTest::testAMalformedListIsDropped (phpunit)
 
 #### Scenario: A schema-required field cannot be made optional
 - GIVEN a create action whose schema requires `dateFrom` and whose `fieldConfigs.dateFrom` says `required: false`
@@ -2589,7 +2548,6 @@ For a create action with `draft`, the site MUST offer "Opslaan en later verderga
 - GIVEN Sanne's draft now holds every required answer
 - WHEN she sends the action
 - THEN the same object leaves `draft` and gets its case number, and no second object is created
-- @e2e exclude covered by tests/Unit/Controller/ContributionControllerDraftSendTest.php::testALiveDraftIsSentAndNoSecondObjectIsWritten (phpunit)
 
 ### Requirement: A create or endpoint action MAY word its own confirmation (REQ-SMF-022)
 
@@ -2600,7 +2558,6 @@ A create or endpoint action MAY declare `confirmation` with `title`, `body` and 
 - AND the answer carries `identifier: 2026-0003` and no `deadline`
 - WHEN the confirmation renders
 - THEN it reads "Uw zaaknummer is 2026-0003." and nothing about a deadline
-- @e2e exclude covered by tests/site-form-steps.spec.mjs 'the step helpers: a review last, skipping hidden steps, the heading, a confirmation without a missing value' (node)
 
 ### Requirement: A collection field must read under its schema title when the app gave no label
 
@@ -2619,7 +2576,6 @@ words; it MUST NOT show the raw key.
 - GIVEN the same collection with `fieldConfigs.courseName.label` "Onderwerp"
 - WHEN the manifest is normalised
 - THEN the label stays "Onderwerp"
-- @e2e exclude covered by tests/Unit/Contribution/CollectionSchemaLabelsTest.php::testTheAppsLabelWins (phpunit)
 
 #### Scenario: No schema to read
 - GIVEN a collection whose schema cannot be read
@@ -2648,7 +2604,6 @@ A create action, or an endpoint action with `fields`, MAY declare `answerSummary
 - WHEN a parent picks Sami, today and sick
 - THEN the form shows "U MELDT" and "Sami is vandaag de hele dag ziek." above the send button
 - AND the confirmation shows the same sentence
-- @e2e exclude covered by tests/action-summary-sentence.spec.mjs 'the answers read as one sentence, by phrase, then option label' (node)
 
 #### Scenario: An answer is still missing
 - GIVEN the same action and only Sami and today picked
@@ -2665,7 +2620,6 @@ A create action, or an endpoint action with `fields`, MAY declare `answerSummary
 - GIVEN a summary with `{when}` and no phrase for it, on Monday 5 October 2026
 - WHEN the parent picks Monday 12 October in the date choices
 - THEN `{when}` reads "maandag 12 oktober", and picking today reads "vandaag"
-- @e2e exclude covered by tests/action-summary-sentence.spec.mjs 'a date answer reads as a day in words, and a phrase still wins' (node)
 
 #### Scenario: The old object shape under summary
 @e2e exclude covered by tests/Unit/Contribution/ActionConfigNormaliserTest.php::testTheOldObjectSummaryMovesToAnswerSummary (phpunit)
@@ -2688,13 +2642,11 @@ when `schoolDaysOnly` is set, and nothing while the rows load or after their rea
 - GIVEN Sam's card and a submitted absence report for Sam from 6 to 6 October
 - WHEN the guardian opens the overview on Tuesday 6 October
 - THEN Sam's card shows "Ziek gemeld" as a warning chip
-- @e2e exclude covered by tests/site-today-line.spec.mjs 'reported sick today: the status says so' (node)
 
 #### Scenario: A report without an end day stays open
 - GIVEN a submitted absence report for Sam from Monday 5 October without an end day
 - WHEN the guardian opens the overview on Tuesday 6 October
 - THEN Sam's card shows "Ziek gemeld"
-- @e2e exclude covered by tests/site-look/card-status.spec.mjs 'a report without an end day stays open until it gets one' (node)
 
 #### Scenario: Another school day
 - GIVEN no report for Sam covers today, or only a rejected one
@@ -2710,7 +2662,6 @@ when `schoolDaysOnly` is set, and nothing while the rows load or after their rea
 - GIVEN a `status` whose `fromField` the collection does not project
 - WHEN the manifest is normalised
 - THEN the block has no `status`
-- @e2e exclude covered by CardStatusKeysTest::testAHalfDeclarationIsDropped (phpunit)
 
 ### Requirement: A repeated submission carries the same key (REQ-AFS-001)
 
@@ -2799,7 +2750,6 @@ A collection block with `display: rows` MAY declare `statusNotes`, a map from a 
 - WHEN the guardian opens Afwezigheid
 - THEN the row reads "Ingediend" with "Gezien door Juf Esra om 8.12 uur" under it
 - AND an approved report still reads "Meester Daan, 1 oktober 8:20 uur"
-- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a status with its own note reads its own field, moment and template; other statuses keep statusNoteField' (node)
 
 #### Scenario: Nobody has seen the report yet
 - GIVEN a submitted report with an empty `seenBy`
@@ -3166,7 +3116,6 @@ The site's messages page MUST show a tab "Alle berichten" and one tab "Over {nam
 - GIVEN Fatima opened the conversation with Juf Esra
 - WHEN she writes "Dank u wel!" and sends it
 - THEN the reply is posted to that conversation and the form is empty again
-- @e2e exclude covered by tests/site-messages-per-record.spec.mjs 'a reply goes to the open conversation' (node)
 
 ### Requirement: An app may declare a public detail page for an item of its public index
 
@@ -3176,6 +3125,7 @@ A contribution MAY declare `publicDetail` for an item kind of its public index: 
 - **GIVEN** learniq declares a course detail with facts, programme, bring list and three course days with their places
 - **WHEN** a visitor opens `/cursusaanbod/f-gassen-herhaling-en-examen`
 - **THEN** she reads the facts, the programme, "Meenemen" and three date cards, one reading "Op deze dag zijn 7 plekken vrij"
+- @e2e exclude covered by tests/site-public-detail.spec.mjs 'the page shows the facts, the sections and the date cards with their places' (node)
 
 #### Scenario: An item that is not public
 - **GIVEN** a course without a run to come
@@ -3196,6 +3146,7 @@ A public detail page MAY place an app action with `requiresSignIn`. For a visito
 - **WHEN** a resident who is signed in opens the page
 - **THEN** she reads "Dit kan alleen een werkgever. Je bent op een andere manier ingelogd, dus je kunt je hier niet inschrijven."
 - **AND** the page shows no count field and no button that performs the action
+- @e2e exclude covered by tests/site-public-detail.spec.mjs 'signed in with an audience the action does not name, the page says why and offers no action' (node)
 
 ### Requirement: An app joins the portal by convention alone (REQ-RSP-003)
 
@@ -3292,7 +3243,6 @@ A collection block with `display: rows` MAY declare `overlineDateField` and `ove
 - **AND** a row due today for Nederlands
 - **WHEN** the page renders in Dutch
 - **THEN** the line above its title reads "Vandaag · Nederlands", the day reading "Vandaag" because it is today
-- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a row carries a line above its title: its day, "Vandaag" today, then its fields (vaartveld/MyOverview)' (node)
 
 #### Scenario: Homework due on another day
 - **GIVEN** the same block and a row due on Friday 2 October of this year for Economie
@@ -3486,7 +3436,6 @@ MUST show as before.
 - GIVEN the guardian overview with "Wacht op de school" declaring `hideWhenEmpty` and no open request
 - WHEN the overview has loaded
 - THEN the page has no "Wacht op de school" heading and no "Hier staat nog niets."
-- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a block that declares hideWhenEmpty leaves the page once it has loaded with no rows' (node)
 
 ### Requirement: A per-record page draws no switcher of its own
 
@@ -3511,13 +3460,11 @@ without a label or with another route SHALL NOT be drawn.
 - **GIVEN** portal `mijnoverheid-voorbeeld` with "Iets aanvragen of melden" → `/woo-verzoek-indienen` and "Uw gegevens bekijken" → `/mijn/details`
 - **WHEN** Esther van Dam opens /mijn
 - **THEN** beside the greeting stand "Iets aanvragen of melden" as the primary button and "Uw gegevens bekijken" as the secondary one
-- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a portal places at most two buttons beside the greeting, in the page language (greeting-actions-from-the-portal)' (node)
 
 #### Scenario: In English
 - **GIVEN** the first entry carries `labels.en` "Request or report something"
 - **WHEN** the page is in English
 - **THEN** the primary button reads "Request or report something"
-- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a portal places at most two buttons beside the greeting, in the page language (greeting-actions-from-the-portal)' (node)
 
 #### Scenario: The block's own action wins
 - **GIVEN** a greeting block with a `label` and a page of its own
@@ -3544,13 +3491,11 @@ NOT be drawn. The portal never holds a value.
 - **AND** Fenna's account claims `organisationName` "Bakkerij De Gouden Korst" and `kvkNumber` "90012345", and no legal form
 - **WHEN** her overview opens
 - **THEN** it shows "Je organisatie" with Naam "Bakkerij De Gouden Korst" and KVK-nummer "90012345", and no Rechtsvorm row
-- @e2e exclude covered by tests/organisation-card.spec.mjs 'mijn-kvk fills Je organisatie from the account claims, in Dutch' and 'the organisation name alone, without other claims, still fills its row' (node)
 
 #### Scenario: A resident who signs in for no company
 - **GIVEN** the same portal
 - **WHEN** a person whose account names no company opens the overview
 - **THEN** no card "Je organisatie" is drawn
-- @e2e exclude covered by tests/organisation-card.spec.mjs 'a person who signs in for no company sees no card' (node)
 
 #### Scenario: The English page reads the organisation card
 - **WHEN** Fenna reads the overview in English
@@ -3569,7 +3514,6 @@ placeholder has no value.
 - **AND** Fenna's session names Bakkerij De Gouden Korst with `kvkNumber` 90012345
 - **WHEN** she opens /mijn
 - **THEN** under the greeting reads "Je bent ingelogd voor Bakkerij De Gouden Korst, KVK-nummer 90012345."
-- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a portal words a line under the greeting from the company facts, never a half line' (node)
 
 #### Scenario: A value missing
 - **GIVEN** the same line and a session without `kvkNumber`
@@ -3616,7 +3560,6 @@ page stays generic.
 - **GIVEN** portal `mijn-zuidwaard` with a note for planninq's `clientInstallations`: "Onderhoudscontract", "Na de oplevering kun je kiezen voor Basis (jaarlijkse beurt, € 165) of Zeker (...)" and "Vergelijk Basis en Zeker" → `/onderhoudscontract`
 - **WHEN** Wilma Brands opens /mijn
 - **THEN** under "Je installaties" stand "Onderhoudscontract", that text and the link "Vergelijk Basis en Zeker", which opens /onderhoudscontract in the site
-- @e2e exclude covered by tests/block-notes.spec.mjs 'Mijn Zuidwaard places the maintenance contract under the installations, nl and en' (node)
 
 #### Scenario: In English the block note reads its English text
 - **GIVEN** the note carries `translations.en`
@@ -3628,6 +3571,7 @@ page stays generic.
 - **GIVEN** the note names `app` planninq
 - **WHEN** another app contributes a collection `clientInstallations`
 - **THEN** no note is drawn under that block
+- @e2e exclude covered by tests/block-notes.spec.mjs 'another app or another block gets no note' (node --test, run by check:block-notes; mutation-checked)
 
 #### Scenario: A portal without notes
 - **GIVEN** a portal without `blockNotes`
@@ -3637,13 +3581,11 @@ page stays generic.
 - **GIVEN** portal `mijn-zuidwaard` with a note for shillinq's `myBilling`, `type: detail`, without a title: "Een automatische incasso hoort bij een onderhoudscontract. Kies je na de oplevering voor Basis of Zeker, dan regel je hem daar."
 - **WHEN** Wilma Brands opens Mijn gegevens
 - **THEN** that line stands under "Betalen en facturen", as board zuidwaard/PtAccount
-- @e2e exclude covered by tests/block-notes.spec.mjs 'Mijn Zuidwaard notes the direct debit under the payment card' (node)
 
 #### Scenario: How to change the e-mail address, under the Contact card
 - **GIVEN** portal `mijn-zuidwaard` with a note for shillinq's `myContact`, `type: detail`, without a title: "Ander e-mailadres? Bel of mail ons, dan passen wij het aan."
 - **WHEN** Wilma Brands opens Mijn gegevens
 - **THEN** that line stands under "Contact", as board zuidwaard/PtAccount, and reads "Different e-mail address? Call or e-mail us and we change it for you." in English
-- @e2e exclude covered by tests/block-notes.spec.mjs 'Mijn Zuidwaard says how to change the e-mail address under the Contact card' (node)
 
 #### Scenario: What withdrawing does, under the consents
 - **GIVEN** portal `mijn-zuidwaard` with a note for shillinq's `myConsents` (its rows block), without a title: "Een machtiging die je intrekt, stopt vanaf dat moment. Wat al is aangevraagd, loopt door."
@@ -3792,6 +3734,7 @@ gegevens") names the person.
 #### Scenario: In English the side-column notes
 - **WHEN** the page is in English
 - **THEN** the notes read "Term", "Day 28 of 42", "by 17 December", "Who sees this case" and "requester (you)"
+- @e2e exclude covered by tests/block-notes.spec.mjs 'the term card in Dutch and English' and 'the ministry portal draws Termijn and Wie ziet deze zaak beside the case, nl and en' (node)
 
 ### Requirement: A side-column note may name whom the person acts for
 
@@ -3817,7 +3760,6 @@ written by the portal: it is the mandate's own `label`.
 - **GIVEN** the same note
 - **WHEN** a person who holds no mandate reads the overview
 - **THEN** the note reads its `emptyText` ("Bepaal wie uw zaken mag inzien of namens u mag regelen.") and its link
-- @e2e exclude covered by tests/block-notes.spec.mjs 'a side-column note names whom the person acts for, in bold, and reads its emptyText without a mandate' (node)
 
 #### Scenario: Uw gegevens names the registered address, as board rijkshuisstijl/PtOverview
 - **GIVEN** portal `mijnoverheid-voorbeeld` places the aside note "Uw gegevens" with `display: terms` and the lines `Naam | {viewer}` and `Adres | {address}`
@@ -3849,7 +3791,6 @@ collection, and a page no entry names SHALL draw the eyebrow as before.
 - **GIVEN** the same head, and a case whose `caseTypeName` is empty
 - **WHEN** Esther opens MVZ-2026-1187
 - **THEN** the meta line reads "Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187", without the case type part
-- @e2e exclude covered by tests/record-head.spec.mjs 'filled from the record, a part or sentence without its value left out' (node)
 
 #### Scenario: In English the record head
 - **WHEN** the page is in English, on a case whose `caseTypeName` is empty
@@ -4028,7 +3969,6 @@ today's greeting and date. The salutation is left untranslated by the browser, l
 - **THEN** the heading reads "Welkom, mevrouw Van Dam"
 - **AND** the line over it reads "Laatst ingelogd op 28 november 2026 om 19:12"
 - **AND** in English they read "Welcome, Ms Van Dam" and "Last signed in on 28 November 2026 at 19:12"
-- @e2e exclude covered by tests/greeting-salutation-and-last-login.spec.mjs 'the ministry welcomes Esther by her salutation, in each language' and 'the line over the greeting names the previous sign-in' (node)
 
 #### Scenario: No salutation and no earlier sign-in
 - **GIVEN** a portal with both keys set
@@ -4138,6 +4078,7 @@ condition narrows what the block draws, never what the subject may read.
 - **GIVEN** planninq's `clientVisits` block over Wilma Brands' appointments with `rowsWhen: {field: status, in: [open, in_progress]}`, sorted by start date and `limit: 1`
 - **WHEN** her project page renders, with the survey and both mounting days done and the commissioning today open
 - **THEN** the block shows the commissioning only
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'the next visit block shows the open commissioning only, not the visits already made' (node --test, run by check:site-school-displays; mutation-checked)
 
 ### Requirement: A dated row's sentence writes a list as words
 
@@ -4163,6 +4104,7 @@ the row's text.
 - **GIVEN** the `clientVisits` block with `avatarField: assignedTo`, whose `render: user` column answers "Kees Rozendaal"
 - **WHEN** Wilma Brands opens her project page
 - **THEN** the row shows "KR" beside "Kees Rozendaal komt, met Niek van Doorn en Youssef Haddaoui"
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a dated row without a date shows the initials of its person' and 'a list in a row sentence reads as words in the page language' (node)
 
 ### Requirement: A dated row may list the entries of a field under its text
 
@@ -4176,6 +4118,7 @@ be drawn as before. A field the collection does not project SHALL be dropped fro
 - **GIVEN** planninq's "What you can prepare" block over Wilma Brands' `clientVisits` with `listField: clientPreparation`, `rowsWhen: {field: status, in: [open, in_progress]}` and `limit: 1`
 - **WHEN** her project page renders on the day of the commissioning
 - **THEN** the commissioning row lists "De meterkast is bereikbaar …", "Iemand is thuis …" and the other entries under its title
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'the next visit block shows the open commissioning only, not the visits already made' and 'a dated row lists the entries of its list field' (node)
 
 ### Requirement: A dated row may hand a callout to the foot of its block
 
@@ -4202,7 +4145,6 @@ under the collection's scope and checks the action's `rowWhen` on it; the key wi
 #### Scenario: A hand-in declares its follow-up
 - **WHEN** learniq's `createSubmission` declares `followUp: {action: handIn, collection: studentSubmissions, skipLabel: "Bewaren als concept"}`
 - **THEN** the normalised action carries that follow-up unchanged
-- @e2e exclude covered by tests/Unit/Contribution/CreateFollowUpKeysTest.php::testSoundFollowUpIsKept (phpunit)
 
 #### Scenario: A follow-up on an update
 - **WHEN** an update action declares a `followUp`
@@ -4225,6 +4167,8 @@ A collection block with `display: rows` MAY declare `headLink` with `label`, `pa
 - **AND** a resident who is not offered shillinq's salesInvoices page
 - **WHEN** the page renders
 - **THEN** the heading stands alone, without a link
+
+@e2e exclude covered by tests/open-record.spec.mjs::headLinkEntry draws no link without words, or to a page the resident is not offered (node)
 
 ### Requirement: A create action may name the field that holds the session's party
 
@@ -4323,6 +4267,7 @@ A collection MAY declare `openedAtField`, the name of a date-time field the coll
 - WHEN Ahmed Benali opens the quote in Mijn Zuidwaard
 - THEN the quote's `openedAt` holds that moment, and the lead page in Pipelinq reads "door de klant geopend op ...", as boards zuidwaard/PqLead and PtQuoteAccept
 - AND a second open leaves the first moment
+- @e2e exclude covered by FirstOpenMarkTest::testFirstOpenWritesTheMomentThroughTheScopedWriter and FirstOpenMarkTest::testAStoredMomentIsNeverMoved (phpunit); the lead page wording in Pipelinq is pipelinq's own
 
 ### Requirement: A contributed page may add its blocks to the details page
 
@@ -4342,7 +4287,6 @@ A page with `detailsSection: true` MAY declare `detailsLead: true`. The page res
 - GIVEN shillinq's `customerLineOnDetails` page declares `detailsSection: true` and `detailsLead: true` with a text block "Customer since {customerSince} · customer number {customerNumber}"
 - WHEN Wilma Brands opens Mijn gegevens in Mijn Zuidwaard
 - THEN she reads "Klant sinds juni 2024 · klantnummer K-2024-0388" as a muted line right above the heading, as board zuidwaard/PtAccount
-- @e2e exclude covered by tests/details-sections.spec.mjs 'a template writes a date named in months as its month and year' (node)
 
 ### Requirement: A text block may write a date as its month and year
 
@@ -4352,7 +4296,6 @@ A text block filled from the record MAY declare `months`, a list of field names.
 - GIVEN a template "Klant sinds {customerSince}" with `months: ["customerSince"]` and a record whose `customerSince` is 2024-06-12
 - WHEN the page is read in Dutch
 - THEN it reads "Klant sinds juni 2024"
-- @e2e exclude covered by tests/details-sections.spec.mjs 'a template writes a date named in months as its month and year' (node)
 
 ### Requirement: A rows block may draw a two-state status as a switch
 
@@ -4419,7 +4362,6 @@ to the card's own words; a row with a route MUST open that page, a row without o
 - **WHEN** Wilma opens Mijn gegevens in Dutch
 - **THEN** the page ends with that card, its two rows each opening their page, and the closing line with "privacyverklaring" as a link
 - **AND** in English she reads "Your data and privacy", "Who sees what" and "privacy statement"
-- @e2e exclude covered by tests/registered-details.spec.mjs 'site: a portal words its own cards at the end of My details' (node)
 
 ### Requirement: A portal may sum up the resident's notice choices on My details
 
@@ -4440,6 +4382,7 @@ Without the list, or without the resident's choices, the page MUST show no card.
 - **THEN** she reads the card "Berichten en meldingen" with the link "Berichten" to her messages and the line "E-mail bij een nieuw bericht staat aan. Je past dit aan bij je berichten."
 - **AND** once an app on Mijn Zuidwaard sends news and she has not opted in, the line also says "Nieuws van Zuidwaard staat uit."
 - **AND** the board's SMS sentence is not drawn, since no SMS transport exists
+- @e2e exclude covered by tests/details-notice-summary.spec.mjs 'My details draws the card with the link to the messages page, only when the portal names kinds' and 'the four catalogues word the card; Dutch as the board' and 'the sentences follow the portal order; news only when sent; nothing without choices' (node)
 
 ### Requirement: A portal may draw a collection table as a list
 
@@ -4494,6 +4437,7 @@ not hold.
 - **WHEN** Fatima opens Tickets and chooses "OpenCatalogi" under "Alle apps"
 - **THEN** the table shows only her OpenCatalogi tickets, and "Prioriteit" still offers every priority her tickets hold
 - **AND** choosing "Alle apps" again shows every ticket of the chosen tab
+- @e2e exclude covered by tests/table-filters.spec.mjs 'a chosen value narrows the rows; every filter counts, an empty choice keeps all' (node)
 
 ### Requirement: A collection table may offer an export of its rows
 
@@ -4554,7 +4498,6 @@ without the template's words.
 - **GIVEN** the same declaration and a debtor without `ibanHolder`
 - **WHEN** the card is drawn
 - **THEN** it reads "NL98 BANK 0000 1234 56"
-- @e2e exclude covered by tests/detail-field-account.spec.mjs 'an account number reads in groups of four, upper case' (node)
 
 ### Requirement: A resident downloads everything the portal shows them as one zip, by a link in their e-mail
 
@@ -4634,7 +4577,6 @@ A block in a portal's `overviewAside` MAY declare `icon`, a Material Design Icon
 - GIVEN a block whose `icon` is markup or a list
 - WHEN the portal is projected
 - THEN the block keeps no `icon` and its title draws without one
-- @e2e exclude covered by tests/Unit/Service/Cms/PortalOverviewAsideTest.php::testABlockKeepsAnIconNameOnly (phpunit)
 
 ### Requirement: A cases block may draw its cases as tiles
 A cases block MAY declare `display: "tile"`. Each case then draws as a square card: the tag and the case number on top, the title as the card's one link, the case type, the step position with the status beside it unless the tag reads it, one segment per step and a note. Tiles stand in columns of at least 300px that keep their width when there are fewer cases than columns.
@@ -4655,7 +4597,6 @@ A cases block MAY declare `display: "tile"`. Each case then draws as a square ca
 - GIVEN a cases block with `display` "cards"
 - WHEN the portal is projected
 - THEN the block keeps no display and draws the folder card
-- @e2e exclude covered by tests/Unit/Contribution/BoardKeysTest.php::testACasesBlockKeepsItsBoardKeys (phpunit)
 
 ### Requirement: The organisation button's label may take the set's colour
 The greeting's organisation button MUST read `--nldesign-website-account-greeting-organisation-color` for its label, falling back to the inherited colour.
@@ -4706,7 +4647,6 @@ A portal MAY set `greetingOrganisation` with a label, optional labels per langua
 - WHEN Fenna opens /mijn
 - THEN a button "Organisatie: Bakkerij De Gouden Korst, eigenaar" stands under the line
 - AND choosing it opens /mijn/details
-- @e2e exclude covered by tests/greeting-intro-and-organisation.spec.mjs 'the organisation button is filled from the session, in the page language' (node)
 
 #### Scenario: Without the key nothing is added
 - GIVEN a portal without `greetingOrganisation`
@@ -4784,7 +4724,6 @@ A tasks block with `display: rows` MAY list a dotted path in `textFields` (`miss
 - AND a request whose `missingItems` is [{"item": "Voor je nevenvestiging hebben we een bewijs van het adres nodig.", "received": false}]
 - WHEN Fenna opens /mijn
 - THEN the row "Stuur het huurcontract van Marktplein 4 mee" shows "Voor je nevenvestiging hebben we een bewijs van het adres nodig." under its title
-- @e2e exclude covered by tests/tasks-dated-rows.spec.mjs 'a text field may name a key inside a list of rows (task-rows-measures)' (node)
 
 #### Scenario: A path into a field the collection does not project
 - GIVEN `textFields` ["secret.item"] and a collection that does not project `secret`
@@ -4820,13 +4759,11 @@ A `tasks` block MAY declare `display: rows`. Each task then reads as a row in on
 - GIVEN the same block with `badgeLater` "Geen haast"
 - WHEN a task has no due day
 - THEN its tile shows "–" over "Geen datum" with a dashed border and the badge reads "Geen haast"
-- @e2e exclude covered by tests/tasks-dated-rows.spec.mjs 'a task without a due day reads "Geen datum" and the later badge' (node)
 
 #### Scenario: Keys that do not fit are dropped
 - GIVEN a block with `soonDays` 400, a `subtitleFormats` entry without `{value}` and a `textFields` entry the collection does not project
 - WHEN the block is normalised
 - THEN none of those keys is kept and the block still draws as dated rows
-- @e2e exclude covered by tests/Unit/Contribution/SchoolBlockKeysDirectTest.php::testTheRowsDisplayKeepsItsDatedRowKeys (phpunit)
 
 ### Requirement: The organisation card's note may name the company's facts
 
@@ -4835,7 +4772,6 @@ The overview's organisation card SHALL fill `{fact}` and `{fact|date}` placehold
 #### Scenario: Fenna's registration date
 - **WHEN** Fenna's account carries the fact registeredOn 2026-12-03 and the kvk site's note reads "Ingeschreven op {registeredOn|date}"
 - **THEN** the card closes with "Ingeschreven op 3 december 2026"
-- @e2e exclude covered by tests/organisation-card.spec.mjs 'mijn-kvk fills Je organisatie from the account claims, in Dutch' (node)
 
 #### Scenario: No such fact
 - **WHEN** the account carries no registeredOn
@@ -4912,7 +4848,6 @@ path SHALL be left out. A head without these keys SHALL draw as before.
 - GIVEN a trail link with route "https://example.com" or "//example.com"
 - WHEN the head is normalised
 - THEN that link is left out
-- @e2e exclude covered by tests/Unit/Service/Cms/PortalRecordHeadLinksTest.php::testAnOffSiteRouteIsRefused (phpunit)
 
 ### Requirement: A portal may draw only the steps a case reached, with a count
 A portal's `blockLayout` entry for a `steps` block MAY set `reached: true` and MAY carry `count` (with `counts` per
@@ -4933,6 +4868,8 @@ keys SHALL draw every step, as before.
 - GIVEN zuiddrecht's portal, whose layout sets neither key
 - WHEN a resident opens a case
 - THEN every step of the case type is drawn, without a count line
+
+@e2e exclude covered by tests/other-portal-layout-defaults.spec.mjs 'Mijn Zuidwaard draws every step, without a count line' (node)
 
 ### Requirement: A record card's head takes the set's head type
 On a record page drawn as cards (`--nldesign-website-record-cards: on`), the head's status badge, title line height,
@@ -5054,12 +4991,10 @@ a person or a term bar SHALL draw as a muted note (`--nldesign-website-note-sent
 - WHEN Fenna opens the case
 - THEN the side column shows a tile "SV", "Sanne Verhoeven", the sentence and a "Vraag stellen" button
 - AND the button opens the question form the head's "Vraag stellen" opens
-- @e2e exclude covered by tests/block-note-person.spec.mjs 'Mijn KVK shows who handles the case as a person with a question button' and 'a person note draws the person, the sentence and the button' (node)
 
 #### Scenario: A case whose team does not publish the handler
 - GIVEN a case without `assigneePublicName`
 - THEN the person note is not drawn
-- @e2e exclude covered by tests/block-note-person.spec.mjs 'a person note whose person the record does not name draws nothing' (node)
 
 #### Scenario: Another portal draws its notes without a person
 - GIVEN zuiddrecht's portal, whose notes set neither key
@@ -5079,11 +5014,11 @@ be dropped.
 - WHEN Fenna opens it on 9 December
 - THEN Termijn reads "Dag 9 van 14" with "uiterlijk 15 december" at the end of the line
 - AND the bar under it is filled for 9 of 14 parts
-- @e2e exclude covered by tests/note-figure-bar.spec.mjs 'a bar note carries its display and how far the term has run' (node)
 
 #### Scenario: Another portal draws large figures
 - GIVEN zuiddrecht's portal, whose notes set no `figureDisplay`
 - THEN its figures draw large, as before
+- @e2e exclude covered by tests/note-figure-bar.spec.mjs 'a note without figureDisplay draws its figure as before' (node)
 
 ### Requirement: A portal may leave fields out of a detail block
 A portal's `blockLayout` entry for a `detail` block MAY carry `omit`, a list of at most 20 field names. The site SHALL
@@ -5101,6 +5036,8 @@ type `omit` SHALL be dropped. A detail block without `omit` SHALL show every fie
 - GIVEN zuiddrecht's portal, whose layout sets no `omit`
 - WHEN a resident opens a case
 - THEN the detail block shows every field, as before
+
+@e2e exclude covered by tests/other-portal-layout-defaults.spec.mjs 'Mijn Zuidwaard shows every detail field' (node)
 
 ### Requirement: A note's button in a record card keeps the note's height
 On a record page drawn as cards (`--nldesign-website-record-cards: on`), a note's action button SHALL take
@@ -5195,6 +5132,7 @@ set's tint note type. A note without `tone`, or with `plain`, SHALL draw as befo
 #### Scenario: Another portal draws its notes off the tint
 - GIVEN zuiddrecht's portal, whose notes set no `tone`
 - THEN its notes draw as before
+- @e2e exclude covered by tests/note-tint-tone.spec.mjs 'without tone, or with another value, a note is plain' (node)
 
 ### Requirement: A published page grid MUST take the place of blockLayout for its page (REQ-MPG-008)
 
@@ -5259,6 +5197,7 @@ without a name SHALL draw nothing.
 - **GIVEN** the same column
 - **WHEN** a row has no handler
 - **THEN** the cell is empty
+- @e2e exclude covered by tests/user-render.spec.mjs 'a user cell without a handler is empty: no mark, no person' (node --test, run by check:specs)
 
 ### Requirement: A field config may read a moment as a date
 
@@ -5271,6 +5210,7 @@ the contribution normaliser SHALL keep the format.
 - **GIVEN** `clientRequests` declares `fieldConfigs.firstResponseAt: {label: "Eerste antwoord", format: "date"}` and no column for it
 - **WHEN** a ticket with `firstResponseAt` `2026-12-02T11:30:00+00:00` opens
 - **THEN** its card reads "Eerste antwoord" over the date, not the ISO string
+- @e2e exclude covered by tests/collection-cells-columns-and-values.spec.mjs 'a field config date format with no column of its own reads as a date under its label' (node --test, run by check:specs)
 
 ### Requirement: A detail field may read as link rows
 
@@ -5307,6 +5247,7 @@ instead of among the facts.
 - **GIVEN** a ticket card whose block names `relations` in `apartFields`
 - **WHEN** the client opens the ticket
 - **THEN** "Hoort bij" is a section of its own after the facts and the timeline, and not a fact in Details
+- @e2e exclude covered by tests/link-rows.spec.mjs 'the section stands after the timeline too, never among the facts (board conduction/PtTicket)' (node)
 
 ### Requirement: A messages block on a list page follows the picked row
 
@@ -5327,6 +5268,7 @@ action. On a record page the block keeps reading the open record.
 - **GIVEN** the same page
 - **WHEN** no row is picked
 - **THEN** no reply button is drawn
+- @e2e exclude covered by tests/case-messages.spec.mjs 'on a list page the ask button follows the picked row, and waits for one' (node)
 
 ### Requirement: A messages block may keep its reply form open under the conversation
 
@@ -5348,6 +5290,7 @@ button above the messages.
 
 - **GIVEN** a messages block whose layout entry has no `askOpen`
 - **THEN** the ask is a button above the messages, as before
+- @e2e exclude covered by tests/case-messages.spec.mjs 'a messages block that keeps its ask open asks with an open cta' and 'the page puts an open reply form under the messages, a closed ask above them' (node)
 
 ### Requirement: A side-column note may show the mean of a number of its rows
 
@@ -5362,6 +5305,7 @@ number. A malformed `mean` SHALL leave the count out.
 - **AND** two tickets of this month rated 5 and 4.6 and one not rated
 - **WHEN** a contact opens the ticket list in Dutch
 - **THEN** the note reads "Tevredenheid" over "4,8"
+- @e2e exclude covered by tests/aside-note-counts.spec.mjs "a mean count reads the mean of this month's numbers with one decimal, in the page language" (node)
 
 #### Scenario: Nothing rated yet
 
@@ -5418,6 +5362,7 @@ language.
 - **WHEN** a contact opens the ticket list on mijn-conduction in Dutch (board conduction/PtTickets)
 - **THEN** the "Laatste update" cell reads "Vandaag 09:40"
 - **AND** the row the page receives carries `@self` with `id`, `uuid` and `updated` only
+- @e2e exclude covered by tests/last-update-column.spec.mjs 'a recent moment reads as today, yesterday or its day and month' (node)
 
 #### Scenario: Another envelope member is not kept
 

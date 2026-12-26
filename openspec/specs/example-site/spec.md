@@ -31,6 +31,7 @@ The Zuiddrecht example site SHALL have a page `/softwarecatalogus` that places t
 - **GIVEN** an instance without stackiq
 - **WHEN** the example site is installed
 - **THEN** it has no /softwarecatalogus page
+- @e2e exclude covered by ExampleSiteCatalogueTest::testWithoutStackiqTheSoftwareCatalogueIsNotInstalled (phpunit)
 
 ### Requirement: The example site shows the status of the services
 
@@ -256,11 +257,13 @@ rerun and on remove.
 - **WHEN** the administrator installs it
 - **THEN** both pages are created
 - **AND** a rerun creates neither again
+- @e2e exclude covered by ExampleSiteRowsTest::testAPageInAnotherLocaleIsToldApartByIt and ExampleSiteInstallerTest::testASecondRunChangesNothing (phpunit)
 
 #### Scenario: A site installed before
 - **GIVEN** an installed site whose pages all carry the portal's first locale
 - **WHEN** the administrator reruns the install
 - **THEN** every page is kept and none is created
+- @e2e exclude covered by ExampleSiteInstallerTest::testASecondRunChangesNothing (phpunit)
 
 ### Requirement: An example portal may bind the instance's default organisation (REQ-EXS-BIND-001)
 
@@ -277,6 +280,7 @@ the declared `organisation` when no default organisation resolves. The key itsel
 - **GIVEN** OpenRegister cannot name a default organisation
 - **WHEN** the site is installed
 - **THEN** the portal keeps the declared organisation and a warning names why
+- @e2e exclude covered by ExampleSitePortalBindingTest::testAnUnresolvedDefaultKeepsTheDeclaredOrganisation (phpunit)
 
 ### Requirement: An example portal may name a logo the app ships (REQ-EXS-BIND-002)
 

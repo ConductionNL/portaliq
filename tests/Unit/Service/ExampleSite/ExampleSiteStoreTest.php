@@ -174,6 +174,35 @@ class ExampleSiteStoreTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testUpdateSavesTheWholeRowUnderItsIdWithoutTheSelfBlock(): void {
+		$service = $this->objectService();
+		$store   = $this->store(service: $service);
+
+		$this->assertTrue($store->update(schema: 'portal', id: 'uuid-3', row: ['slug' => 'zuid', '@self' => ['id' => 'uuid-3']]));
+		$this->assertSame(
+			[['object' => ['slug' => 'zuid'], 'uuid' => 'uuid-3', 'schema' => 'portal', '_rbac' => false, '_multitenancy' => false]],
+			$service->saves
+		);
+	}//end testUpdateSavesTheWholeRowUnderItsIdWithoutTheSelfBlock()
+
+	public function testUpdateIsRefusedWithoutAnIdOrOpenRegisterOrASave(): void {
+		$service = $this->objectService();
+		$store   = $this->store(service: $service);
+
+		$this->assertFalse($store->update(schema: 'portal', id: '', row: ['slug' => 'zuid']));
+		$this->assertSame([], $service->saves);
+		$this->assertFalse($this->store(service: null)->update(schema: 'portal', id: 'uuid-3', row: []));
+
+		$service->saveAnswer = null;
+		$this->assertFalse($store->update(schema: 'portal', id: 'uuid-3', row: []));
+		$service->saveAnswer = false;
+		$this->assertFalse($store->update(schema: 'portal', id: 'uuid-3', row: []));
+
+		$service->saveAnswer = true;
+		$service->fail       = true;
+		$this->assertFalse($store->update(schema: 'portal', id: 'uuid-3', row: []));
+	}//end testUpdateIsRefusedWithoutAnIdOrOpenRegisterOrASave()
+
 	public function testIdOf(): void {
 		$store = $this->store(service: null);
 		$this->assertSame('a', $store->idOf(row: ['@self' => ['id' => 'a', 'uuid' => 'b'], 'id' => 'c']));
@@ -223,6 +252,11 @@ class ExampleSiteStoreTest extends TestCase {
 
 			public bool $fail = false;
 
+			/** @var array<int, array<string, mixed>> */
+			public array $saves = [];
+
+			public mixed $saveAnswer = true;
+
 			/**
 			 * @param array<string, mixed> $config        The read's config.
 			 * @param bool                 $_rbac         Access rules.
@@ -250,6 +284,24 @@ class ExampleSiteStoreTest extends TestCase {
 					'not a row',
 				];
 			}//end findAll()
+
+			/**
+			 * @param array<string, mixed> $object        The row.
+			 * @param object               $options       The save options.
+			 * @param bool                 $_rbac         Access rules.
+			 * @param bool                 $_multitenancy Tenant rules.
+			 *
+			 * @return mixed
+			 */
+			public function saveObject(array $object, object $options, bool $_rbac = true, bool $_multitenancy = true): mixed {
+				if ($this->fail === true) {
+					throw new RuntimeException('save failed');
+				}
+
+				$this->saves[] = ['object' => $object, 'uuid' => $options->uuid, 'schema' => $options->target->schema, '_rbac' => $_rbac, '_multitenancy' => $_multitenancy];
+
+				return $this->saveAnswer;
+			}//end saveObject()
 
 			/**
 			 * @param string $uuid          The row.

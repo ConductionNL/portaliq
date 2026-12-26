@@ -30,12 +30,12 @@ The citizen case response SHALL carry `caseActions`: every create action of the 
 - **GIVEN** a case of the resident whose `decisionSentAt` is 2 October 2026 and today is 20 October 2026
 - **WHEN** the resident opens the case page
 - **THEN** the group "Meer acties voor deze zaak" shows "Bezwaar maken" and "Klacht indienen"
-- @e2e exclude covered by tests/zuiddrecht-resident-boards.spec.mjs 'with onCase declared, Bezwaar maken and Klacht indienen are in the case screen group, not on the overview' (node)
 
 #### Scenario: A case app that declares nothing shows nothing
 - **GIVEN** a contribution with no `onCase` on any action
 - **WHEN** the resident opens one of its cases
 - **THEN** the case page shows no bezwaar or klacht button and no sentence about them
+- @e2e exclude covered by tests/case-page-objection-and-complaint.spec.mjs 'a case without case actions draws nothing' (node)
 
 ### Requirement: The window is computed on the server (REQ-COC-003)
 
@@ -56,6 +56,7 @@ When `onCase.window` is declared, the action SHALL be open from the day after th
 - **GIVEN** a running case with no `decisionSentAt`
 - **WHEN** the resident opens the case page
 - **THEN** "Bezwaar maken" is not shown
+- @e2e exclude covered by CaseActionsResolverTest::testAnActionWhoseWindowHasNotStartedIsNotListed (phpunit)
 
 ### Requirement: An action whose window has not started is not listed
 
@@ -77,7 +78,6 @@ The form opened from the case page SHALL NOT show the cross-reference field. A c
 - **GIVEN** a resident on case 2026-0082 who presses "Bezwaar maken"
 - **WHEN** they write their grounds and submit
 - **THEN** the stored bezwaar's `againstCaseId` is the id of case 2026-0082
-- @e2e exclude covered by ContributionControllerOnCaseTest::testTheCaseIsFilledInOverAForgedBody (phpunit)
 
 #### Scenario: A forged body is overwritten
 - **GIVEN** a create request with `onCase` naming the resident's own case and a body whose `againstCaseId` names another person's case

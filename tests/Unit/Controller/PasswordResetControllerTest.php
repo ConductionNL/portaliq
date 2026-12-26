@@ -99,6 +99,7 @@ class PasswordResetControllerTest extends TestCase {
 	public function testAPortalWithoutAccountsAnswersNotFound(): void {
 		$answer = $this->controller(portal: ['slug' => 'open', 'authentication' => ['modes' => ['public']]])->request(email: 'fenna@example.org');
 		$this->assertSame(Http::STATUS_NOT_FOUND, $answer->getStatus());
+		$this->assertSame(['error' => 'mode_not_offered'], $answer->getData());
 		$this->assertSame([], $this->queued);
 
 		$answer = $this->controller(portal: null)->request(email: 'fenna@example.org');

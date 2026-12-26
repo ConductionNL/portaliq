@@ -352,6 +352,8 @@ test.describe('portal-intake-form-as-an-object', () => {
 		).toEqual(['postcode', 'huisnummer'])
 	})
 
+	// @e2e portal-intake-form::a-failed-create-is-visible-not-silent
+	// @e2e portal-intake-form::the-citizen-is-not-held-on-the-page
 	test('a missing answer is a field error, and a valid one comes back with a reference at once', async ({
 		request,
 	}) => {
@@ -414,6 +416,7 @@ test.describe('portal-intake-form-as-an-object', () => {
 		}
 	})
 
+	// @e2e portal-intake-form::the-visitor-is-told-where-they-are-going
 	test('an external binding names its destination and offers no fields', async ({
 		request,
 	}) => {

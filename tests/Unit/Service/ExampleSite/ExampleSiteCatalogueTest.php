@@ -72,6 +72,24 @@ class ExampleSiteCatalogueTest extends TestCase {
 	}//end testWithoutDecidiqThePageIsNotInstalled()
 
 	/**
+	 * The Zuiddrecht site has a /softwarecatalogus page only where stackiq is installed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-site/spec.md#scenario-without-stackiq-the-page-is-not-installed
+	 */
+	public function testWithoutStackiqTheSoftwareCatalogueIsNotInstalled(): void {
+		$without = $this->createMock(IAppManager::class);
+		$without->method('isInstalled')->willReturnCallback(static fn (string $id): bool => $id !== 'stackiq');
+		$this->assertNotContains('/softwarecatalogus', $this->routes($without));
+		$this->assertContains('/bestuur/raadsleden', $this->routes($without), 'the other pages stay');
+
+		$with = $this->createMock(IAppManager::class);
+		$with->method('isInstalled')->willReturn(true);
+		$this->assertContains('/softwarecatalogus', $this->routes($with));
+	}//end testWithoutStackiqTheSoftwareCatalogueIsNotInstalled()
+
+	/**
 	 * The page with this route as installed, or null when it is not.
 	 *
 	 * @param IAppManager $apps  The app manager.

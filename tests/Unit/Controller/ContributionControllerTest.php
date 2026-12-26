@@ -1331,6 +1331,45 @@ class ContributionControllerTest extends TestCase {
 	}//end testActionWithDeclaredFieldsForwardsOnlyThoseFieldsIgnoringSmuggledOnes()
 
 	/**
+	 * A declared endpoint action forwards only its declared fields, never a smuggled `subjectRef`.
+	 *
+	 * @return void
+	 */
+	public function testARenewalForwardsOnlyItsDeclaredFieldsAndNeverTheSmuggledSubject(): void {
+		$aggregate = $this->aggregate(
+			actions: [
+				['id' => 'requestRenewal', 'endpoint' => '/apps/procest/api/leverancier-portaal/renewals', 'method' => 'POST', 'fields' => ['contractId', 'note']],
+			]
+		);
+
+		$captured = [];
+		$response = $this->createMock(IResponse::class);
+		$response->method('getBody')->willReturn('{}');
+		$response->method('getStatusCode')->willReturn(200);
+		$client = $this->createMock(IClient::class);
+		$client->method('post')->willReturnCallback(
+			function (string $uri, array $options) use (&$captured, $response) {
+				$captured = $options;
+				return $response;
+			}
+		);
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+
+		$controller = $this->controller(
+			aggregate: $aggregate,
+			clientService: $clientService,
+			params: ['contractId' => 'C-7', 'note' => 'please renew', 'subjectRef' => 'someone-else', 'organisation' => 'other-org']
+		);
+		$result = $controller->action('portaliq', 'requestRenewal');
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame(['contractId' => 'C-7', 'note' => 'please renew'], json_decode($captured['body'], true));
+		$this->assertSame('assertion-jwt', $captured['headers']['X-Portal-Subject']);
+
+	}//end testARenewalForwardsOnlyItsDeclaredFieldsAndNeverTheSmuggledSubject()
+
+	/**
 	 * An action opened from a task takes the task's uuid in its `taskField`;
 	 * the declared whitelist keeps that field, so the app receives it.
 	 *

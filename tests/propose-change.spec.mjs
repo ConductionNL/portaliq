@@ -12,6 +12,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { createPortalApi } from '../src/shared/portalApi.js'
 import {
 	proposalsOn,
 	proposalStart,
@@ -184,4 +185,27 @@ test('the queue shows this record only, the state in words, and withdraws', asyn
 
 	await queue.fire(queue.find('propose-open'), 'click')
 	assert.ok(queue.find('propose-form'), 'the button opens the form')
+})
+
+test('withdrawing posts the proposal id to the withdraw route with the bearer', async () => {
+	const calls = []
+	globalThis.window = {
+		localStorage: { getItem: () => 'token-1', setItem() {}, removeItem() {} },
+	}
+	globalThis.fetch = async (url, init) => {
+		calls.push({ url, init })
+		return {
+			ok: true,
+			status: 200,
+			json: async () => ({ object: { state: 'withdrawn' } }),
+		}
+	}
+	const api = createPortalApi({ apiBase: '/portal/api' }, { get: () => 'token-1' })
+
+	const result = await api.withdrawProposal('p 1')
+
+	assert.equal(calls.length, 1)
+	assert.equal(calls[0].url, '/portal/api/proposals/p%201/withdraw')
+	assert.equal(calls[0].init.method, 'POST')
+	assert.equal(result.ok, true)
 })

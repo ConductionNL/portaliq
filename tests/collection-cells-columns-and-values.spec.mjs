@@ -184,3 +184,18 @@ test('a field config format writes a plate with its dashes and an amount in euro
 	const declared = deriveColumns({ columns: [{ field: 'kenteken' }], fieldConfigs: collection.fieldConfigs }, [])
 	assert.equal(declared[0].render, 'nl-licence-plate', 'a declared column without a render takes the format')
 })
+
+test('a field config date format with no column of its own reads as a date under its label', async () => {
+	const { formatCell } = await import('../src/site/components/collections/cells.js')
+	const collection = {
+		columns: [{ field: 'subject' }],
+		fieldConfigs: { firstResponseAt: { label: 'Eerste antwoord', format: 'date' } },
+	}
+	const row = { subject: 'Printer', firstResponseAt: '2026-12-02T11:30:00+00:00' }
+	const field = detailFields(collection, row).find((f) => f.field === 'firstResponseAt')
+	assert.equal(field.label, 'Eerste antwoord')
+	assert.equal(field.render, 'date')
+	const shown = formatCell(row.firstResponseAt, field.render, { locale: 'nl', t: (s) => s })
+	assert.equal(shown, new Date(row.firstResponseAt).toLocaleDateString('nl'))
+	assert.notEqual(shown, row.firstResponseAt, 'the ISO string is not what the card shows')
+})

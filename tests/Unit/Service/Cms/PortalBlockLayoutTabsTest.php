@@ -154,6 +154,26 @@ class PortalBlockLayoutTabsTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'columns', array: ($out[2] ?? []));
 	}//end testACollectionTableKeepsTheColumnsItPicks()
 
+	public function testTabsAreCappedAtSixAndDuplicateIdsAreDropped(): void {
+		$items = [['id' => 'a', 'label' => 'first'], ['id' => 'a', 'label' => 'second']];
+		foreach (range(1, 10) as $number) {
+			$items[] = ['id' => 't' . $number, 'label' => 'T' . $number];
+		}
+
+		$out = (new \OCA\Portaliq\Service\Cms\PortalBlockLayoutTabs())->forEntry(['tabs' => ['field' => 'status', 'items' => $items]]);
+
+		$this->assertCount(6, $out['tabs']['items']);
+		$this->assertSame(['a', 't1', 't2', 't3', 't4', 't5'], array_column($out['tabs']['items'], 'id'));
+		$this->assertSame('first', $out['tabs']['items'][0]['label']);
+	}//end testTabsAreCappedAtSixAndDuplicateIdsAreDropped()
+
+	public function testNoUsableTabYieldsNoTabs(): void {
+		$tabs = new \OCA\Portaliq\Service\Cms\PortalBlockLayoutTabs();
+
+		$this->assertSame([], $tabs->forEntry(['tabs' => ['field' => 'status', 'items' => ['x', 5, ['id' => '1bad', 'label' => 'A'], ['id' => 'ok', 'label' => ' ']]]]));
+		$this->assertSame([], $tabs->forEntry(['tabs' => ['field' => 'status', 'items' => []]]));
+	}//end testNoUsableTabYieldsNoTabs()
+
 	/**
 	 * The tabs keep the closing words of their counted line, a summary's field included; an unusable `clear` is left out.
 	 *

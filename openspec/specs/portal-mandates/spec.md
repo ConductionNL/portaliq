@@ -49,7 +49,6 @@ A business session MUST see every mandate and open invitation whose `onBehalfOf`
 - GIVEN a mandate on behalf of KVK 87654321
 - WHEN the session of KVK 12345678 asks to revoke it
 - THEN the answer is 404 and the mandate stays active
-- @e2e exclude covered by PortalMandateAdminServiceTest::testAnotherPartysMandateIsNotFound (phpunit)
 
 ### Requirement: A party MUST invite, never look up, the person it authorises (REQ-SMR-003)
 
@@ -66,7 +65,6 @@ Portaliq holds no BSN, so a person who never signed in cannot be named. "Iemand 
 - GIVEN an invitation Jan sent from his own session
 - WHEN Jan himself opens the link and accepts
 - THEN no mandate is written and the answer is that he cannot accept his own invitation
-- @e2e exclude covered by PortalMandateAdminServiceTest::testTheInviterCannotAcceptAndAnInvitationIsSpentOnce (phpunit)
 
 #### Scenario: Tom accepts
 - GIVEN an invitation from KVK 12345678 to tom@example.nl for "Mag alleen bezwaren indienen en volgen", valid until 30 June 2027
@@ -85,7 +83,6 @@ Portaliq holds no BSN, so a person who never signed in cannot be named. "Iemand 
 - GIVEN the invitation form with end date 1 January 2026
 - WHEN the party sends it on 2 October 2026
 - THEN no invitation is sent and the form names the end date
-- @e2e exclude covered by PortalMandateAdminServiceTest::testAnEndedMandateCannotBeExtendedAndAPastDateIsRefused (phpunit)
 
 ### Requirement: Either side MUST be able to end a mandate (REQ-SMR-004)
 

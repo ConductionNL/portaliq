@@ -33,6 +33,8 @@ that sentence in the page language, so the overview keeps the board's frame befo
 - **WHEN** the overview renders
 - **THEN** the "Je omgeving" card shows with that sentence, not a bare "Geen items."
 
+@e2e exclude covered by tests/mijn-figures.spec.mjs::a block of an app that does not contribute keeps its card when it wrote an empty sentence (node)
+
 ### Requirement: A declared overview may place blocks in a side column
 
 A block of the declared overview MAY name its `place`: `top`, `main` or `aside`. A block without a

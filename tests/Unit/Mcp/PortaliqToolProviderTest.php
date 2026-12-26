@@ -374,6 +374,33 @@ class PortaliqToolProviderTest extends TestCase {
 	}//end testPublishingPromotesTheDraft()
 
 	/**
+	 * An approved publication is on the record: one audit row naming the
+	 * verb, the actor and the page, and no page content at all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portaliq-mcp-surface/spec.md#requirement-every-tool-invocation-leaves-an-app-side-audit-record
+	 */
+	public function testAPublicationIsAuditedWithFactsOnly(): void {
+		$this->signIn(uid: 'editor', admin: false);
+		$this->editors->method('mayEdit')->willReturn(true);
+		$this->objects->method('find')->willReturn(['@self' => [], 'title' => 'Hours', 'body' => 'old', 'draftBody' => 'Secret opening hours', 'status' => 'draft']);
+		$this->objects->method('save')->willReturn(['id' => 'p1']);
+		$recorded = [];
+		$this->auditor->expects($this->once())->method('record')->willReturnCallback(
+			static function (...$args) use (&$recorded): void {
+				$recorded = $args;
+			}
+		);
+
+		$this->provider()->invokeTool('portaliq.publishPortalPage', ['id' => 'p1']);
+
+		$this->assertSame(['update', 'editor', '', 'portaliq', 'page', 'p1', '', 'portaliq', ['tool' => 'portaliq.publishPortalPage']], array_values($recorded));
+		$this->assertStringNotContainsString('Secret opening hours', json_encode($recorded));
+		$this->assertStringNotContainsString('Hours', json_encode($recorded));
+	}//end testAPublicationIsAuditedWithFactsOnly()
+
+	/**
 	 * A failed save is an error and leaves no audit row.
 	 *
 	 * @return void

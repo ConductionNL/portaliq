@@ -152,6 +152,7 @@ test.describe('portal-identity-space', () => {
 		expect(provisioned.status).toBe('pending')
 	})
 
+	// @e2e portal-identity-space::the-case-filed-at-the-desk-is-there-on-first-login
 	test('the case filed at the desk is there on first login', async ({
 		request,
 	}) => {

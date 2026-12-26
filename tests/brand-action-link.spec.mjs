@@ -42,6 +42,11 @@ test('an https address on another site is an ordinary link, filled when primary'
 test('anything else draws nothing', () => {
 	assert.equal(brandActionLink({ route: '//evil.example', label: 'x' }, ctx), null)
 	assert.equal(
+		brandActionLink({ route: 'https://example.org', label: 'x' }, ctx),
+		null,
+		'a route off the site',
+	)
+	assert.equal(
 		brandActionLink({ href: 'http://plain.example', label: 'x' }, ctx),
 		null,
 	)

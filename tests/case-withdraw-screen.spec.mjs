@@ -24,9 +24,10 @@ import { createPortalApi } from '../src/shared/portalApi.js'
 // bearer was removed. This one reads the window stub each test sets up.
 const bearerStore = {
 	getToken: () => globalThis.window.localStorage.getItem('portaliq_token'),
-	setToken: (token) => (token
-		? globalThis.window.localStorage.setItem('portaliq_token', token)
-		: globalThis.window.localStorage.removeItem('portaliq_token')),
+	setToken: (token) =>
+		token
+			? globalThis.window.localStorage.setItem('portaliq_token', token)
+			: globalThis.window.localStorage.removeItem('portaliq_token'),
 }
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -62,7 +63,10 @@ test('withdrawCitizenCase posts only the reason, with the bearer, to the withdra
 			}),
 		}
 	}
-	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' }, bearerStore)
+	const api = createPortalApi(
+		{ apiBase: '/apps/portaliq/portal/api' },
+		bearerStore,
+	)
 
 	const result = await api.withdrawCitizenCase(
 		COLLECTION,
@@ -94,7 +98,10 @@ test('a refusal comes back with the server sentence', async () => {
 			message: 'Deze aanvraag is al besloten.',
 		}),
 	})
-	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' }, bearerStore)
+	const api = createPortalApi(
+		{ apiBase: '/apps/portaliq/portal/api' },
+		bearerStore,
+	)
 
 	const result = await api.withdrawCitizenCase(COLLECTION, 'c1', '')
 
@@ -391,9 +398,12 @@ test('a withdrawn or closed case has ended; a running one has not', () => {
 test('site: an ended case shows its state, never an invitation to add to it', async () => {
 	// What dossiq's Woo case type says once its windows close, as the server
 	// sent it on a withdrawn case before it marked the case ended.
-	const AMEND = 'Uw verzoek is al in behandeling. Wilt u iets aanvullen? Stuur ons een bericht.'
-	const DOCS = 'Wij beoordelen de documenten al. Stuur ons een bericht als u nog iets heeft.'
-	const WITHDRAW = 'Uw verzoek is al in behandeling en kan niet meer online worden ingetrokken.'
+	const AMEND =
+		'Uw verzoek is al in behandeling. Wilt u iets aanvullen? Stuur ons een bericht.'
+	const DOCS =
+		'Wij beoordelen de documenten al. Stuur ons een bericht als u nog iets heeft.'
+	const WITHDRAW =
+		'Uw verzoek is al in behandeling en kan niet meer online worden ingetrokken.'
 	const sentences = (ended) => ({
 		fields: { omschrijving: { writable: false, reason: AMEND } },
 		writable: [],
@@ -415,12 +425,21 @@ test('site: an ended case shows its state, never an invitation to add to it', as
 	const withdrawn = await render(
 		{ omschrijving: 'de stukken', withdrawnAt: '2026-10-02T20:00:24+00:00' },
 		sentences(true),
-		{ declared: true, open: false, reason: 'This request has already been withdrawn.' },
+		{
+			declared: true,
+			open: false,
+			reason: 'This request has already been withdrawn.',
+		},
 	)
 	assert.match(withdrawn, /Withdrawn on 02-10-2026\./)
 	assert.match(withdrawn, /Afgehandeld/)
 	assert.match(withdrawn, /data-testid="case-value-omschrijving"[^>]*>de stukken</)
-	for (const testid of ['case-window-closed', 'case-documents-closed', 'case-withdraw-closed', 'case-reason-omschrijving']) {
+	for (const testid of [
+		'case-window-closed',
+		'case-documents-closed',
+		'case-withdraw-closed',
+		'case-reason-omschrijving',
+	]) {
 		assert.doesNotMatch(withdrawn, new RegExp(`data-testid="${testid}"`), testid)
 	}
 	assert.doesNotMatch(withdrawn, /Stuur ons een bericht|al in behandeling/)
@@ -434,23 +453,32 @@ test('site: an ended case shows its state, never an invitation to add to it', as
 	assert.doesNotMatch(older, /Stuur ons een bericht|al in behandeling/)
 
 	// Closed by staff, never withdrawn: no sentence about withdrawing either.
-	const closed = await render(
-		{ omschrijving: 'de stukken' },
-		sentences(true),
-		{ declared: true, open: false, reason: WITHDRAW },
-	)
+	const closed = await render({ omschrijving: 'de stukken' }, sentences(true), {
+		declared: true,
+		open: false,
+		reason: WITHDRAW,
+	})
 	assert.doesNotMatch(closed, /Stuur ons een bericht|al in behandeling/)
 	assert.doesNotMatch(closed, /case-withdraw"/)
 
 	// A running case whose windows closed still says why.
-	const running = await render(
-		{ omschrijving: 'de stukken' },
-		sentences(false),
-		{ declared: true, open: false, reason: WITHDRAW },
+	const running = await render({ omschrijving: 'de stukken' }, sentences(false), {
+		declared: true,
+		open: false,
+		reason: WITHDRAW,
+	})
+	assert.match(
+		running,
+		/data-testid="case-window-closed"[^>]*>\s*Uw verzoek is al in behandeling\. Wilt u/,
 	)
-	assert.match(running, /data-testid="case-window-closed"[^>]*>\s*Uw verzoek is al in behandeling\. Wilt u/)
-	assert.match(running, /data-testid="case-documents-closed"[^>]*>\s*Wij beoordelen/)
-	assert.match(running, /data-testid="case-withdraw-closed"[^>]*>\s*Uw verzoek is al in behandeling en kan/)
+	assert.match(
+		running,
+		/data-testid="case-documents-closed"[^>]*>\s*Wij beoordelen/,
+	)
+	assert.match(
+		running,
+		/data-testid="case-withdraw-closed"[^>]*>\s*Uw verzoek is al in behandeling en kan/,
+	)
 	assert.match(running, /data-testid="case-reason-omschrijving"/)
 })
 
@@ -505,4 +533,62 @@ test('site: cancelling sends nothing and puts focus back on the withdraw button;
 	}
 	await screen.methods.onWithdraw.call(vm, '')
 	assert.equal(vm.notice, 'Deze aanvraag is al besloten.')
+})
+
+test('site: a refused withdrawal shows the server sentence and leaves the request as it was', async () => {
+	const screen = await loadSfc(SITE_CASE)
+	let loads = 0
+	const vm = {
+		t,
+		collection: COLLECTION,
+		caseId: 'c1',
+		confirming: true,
+		busy: false,
+		notice: '',
+		load() {
+			loads += 1
+		},
+		api: {
+			withdrawCitizenCase: async () => ({
+				ok: false,
+				status: 409,
+				message: 'Deze aanvraag is al besloten.',
+			}),
+		},
+	}
+	await screen.methods.onWithdraw.call(vm, 'Verhuisd')
+	assert.equal(vm.notice, 'Deze aanvraag is al besloten.')
+	assert.equal(vm.confirming, false)
+	assert.equal(vm.busy, false)
+	assert.equal(
+		loads,
+		0,
+		'a refusal changes nothing, so the case is not read again',
+	)
+})
+
+// @spec openspec/specs/withdrawing-your-own-case/spec.md#scenario-the-portal-offers-no-undo
+test('a withdrawn case offers no way to reverse it: no withdraw button, no closed notice, no dialog', async () => {
+	const withdrawn = await renderSfc(SITE_CASE, {
+		api: {},
+		t,
+		collection: COLLECTION,
+		row: { id: 'c1' },
+		initialConfirming: true,
+		initialData: {
+			case: {
+				naam: 'Jansen',
+				withdrawnAt: '2026-09-29T10:00:00+00:00',
+				withdrawalReason: 'Ik ben toch niet verhuisd.',
+			},
+			writableSet: { fields: {} },
+			documents: [],
+			withdrawal: { declared: true, open: true },
+		},
+	})
+	assert.match(withdrawn, /Withdrawn on 29-09-2026\./)
+	assert.doesNotMatch(withdrawn, /case-withdraw"/)
+	assert.doesNotMatch(withdrawn, /<dialog/)
+	assert.doesNotMatch(withdrawn, /Withdraw request/)
+	assert.doesNotMatch(withdrawn, /undo|reopen|restore/i)
 })

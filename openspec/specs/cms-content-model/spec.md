@@ -24,6 +24,7 @@ a required reference to exactly one `website`.
 - **GIVEN** a `page` object with no `website` reference
 - **WHEN** it is written
 - **THEN** the write is rejected by schema validation
+- @e2e exclude covered by tests/cms-content-model.spec.mjs 'a page without its site reference is rejected' (node --test, run by check:specs)
 
 #### Scenario: A website declares everything the portal needs to render itself
 
@@ -32,6 +33,7 @@ a required reference to exactly one `website`.
 - **THEN** it carries name, logo, theme reference, domains, authentication
   configuration, locales and status — the full set the unimplemented
   white-label requirement enumerated
+- @e2e exclude covered by CmsContentModelTest::testThePortalDeclaresWhatARendererNeeds (phpunit)
 
 ### Requirement: The menu shape MUST be preserved exactly as deployed
 
@@ -47,6 +49,7 @@ levels SHALL be rejected.
   two-level items
 - **WHEN** it is validated against the declared schema
 - **THEN** it is valid, with no property renamed, dropped or defaulted away
+- @e2e exclude covered by CmsContentModelTest::testADeployedMenuValidatesUnchanged (phpunit)
 
 #### Scenario: Three-level nesting is rejected
 
@@ -67,6 +70,7 @@ restated. A `markdown` body SHALL hold markdown source as text.
 - **GIVEN** a page whose `grid` body holds an entry missing `gridWidth`
 - **WHEN** it is written
 - **THEN** the write is rejected naming the missing property
+- @e2e exclude covered by tests/cms-content-model.spec.mjs 'a grid entry without gridWidth is rejected, naming it' (node --test, run by check:specs)
 
 #### Scenario: A markdown body stores source, not rendered output
 
@@ -100,6 +104,7 @@ relations to other glossary terms, scoped to a website.
 - **GIVEN** two glossary terms on different websites
 - **WHEN** one declares a relation to the other
 - **THEN** the write is rejected
+- @e2e exclude covered by GlossaryRelationGuardListenerTest::testARelationOffThePortalIsRefused (phpunit)
 
 ### Requirement: Existing content MUST be adopted without loss
 

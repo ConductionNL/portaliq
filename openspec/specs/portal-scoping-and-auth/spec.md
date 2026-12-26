@@ -84,6 +84,7 @@ runtime configuration. A hard-coded default SHALL NOT be served.
 - **THEN** each response carries its own name and theme reference
 - **AND** neither carries the literal fallback the portal shipped before this
   change
+- @e2e exclude covered by PortalRuntimeConfigResolverTest::testTwoPortalsRenderWithDifferentIdentity (phpunit)
 
 #### Scenario: A portal with no resolvable theme renders unstyled, not misbranded
 
@@ -133,6 +134,7 @@ A session SHALL be valid only on the portal that issued it.
 - **THEN** it is not accepted
 - **AND** the refusal is indistinguishable from an invalid session — it does
   not reveal that the session is valid elsewhere
+- @e2e exclude covered by BearerSessionResolverTest::testAPortalBoundSessionResolvesOnlyWhereItsPortalIsAdmitted and PortalSessionServiceTest::testAPortalSessionStaysOnItsPortalThroughARefresh (phpunit)
 
 #### Scenario: Two portals on one host do not share a session
 
@@ -144,6 +146,7 @@ A session SHALL be valid only on the portal that issued it.
 - **THEN** the session is not accepted
 - **AND** a request that names portal A, or names no portal, keeps the session
   as before
+- @e2e exclude covered by PortalSessionScopeTest::testNoServingPortalRefusesABoundSessionOnAnotherNamedPortal and PortalSessionScopeTest::testOnlyTheServingPortalAdmitsItsSession (phpunit)
 
 ### Requirement: Frame-ancestors MUST be derived per portal
 
@@ -162,6 +165,7 @@ serving portal's configuration. A wildcard SHALL NOT be emitted.
 - **GIVEN** a portal permitting one origin
 - **WHEN** its page is served
 - **THEN** `frame-ancestors` names that origin and no other
+- @e2e exclude covered by PortalEmbedControllerTest::testOnlyTheDeclaredEmbedderMayFrameTheForm (phpunit)
 
 #### Scenario: The wildcard is gone
 
@@ -182,9 +186,11 @@ carry portal identity, navigation, theme or authentication.
 - **WHEN** the aggregate is built for a portal it targets
 - **THEN** its collections and actions appear, with no provider signature
   changed
+- @e2e exclude covered by PortalContributionFilterTest::testAContributionWithNoTargetAppearsOnEveryPortal (phpunit)
 
 #### Scenario: A contribution does not leak across portals
 
 - **GIVEN** a contribution targeting portal A
 - **WHEN** portal B's manifest is requested
 - **THEN** it does not appear
+- @e2e exclude covered by PortalContributionFilterTest::testADeclaredTargetIncludesTheNamedPortalAndExcludesOthers (phpunit)

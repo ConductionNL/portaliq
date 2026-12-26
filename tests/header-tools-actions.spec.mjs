@@ -168,6 +168,7 @@ test('mijn-conduction and mijn-commonground keep their language switch in the he
 	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
 	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
 	assert.equal(headerToolsOf(conduction.headerTools, {}).languagesInMenu, undefined)
+	assert.equal(conduction.languageSwitch, 'codes')
 	assert.equal(headerToolsOf(commonground.headerTools, {}).languagesInMenu, undefined)
 })
 

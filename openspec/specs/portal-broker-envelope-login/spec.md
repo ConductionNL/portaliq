@@ -13,16 +13,19 @@ Portaliq SHALL let an administrator choose, per organisation and per provider, b
 - **GIVEN** an organisation whose DigiD provider is routed to the broker with every broker field set
 - **WHEN** a resident opens the portal login screen
 - **THEN** a DigiD button is shown, and pressing it opens `/portal/api/session/broker/start`
+- @e2e exclude covered by PortalOrganisationConfigServiceTest::testProviderListCarriesRoute and tests/broker-login.spec.mjs 'a broker-routed provider starts at the broker start, the rest at the OIDC start' (phpunit, node --test)
 
 #### Scenario: An incomplete broker route shows no button
 - **GIVEN** an organisation whose DigiD provider is routed to the broker without an exchange address
 - **WHEN** a resident opens the portal login screen
 - **THEN** no DigiD button is shown
+- @e2e exclude covered by PortalOrganisationConfigServiceTest::testUnconfiguredBrokerRouteHidesTheProvider (phpunit)
 
 #### Scenario: Existing organisations keep the OIDC route
 - **GIVEN** an organisation with an OIDC DigiD configuration and no route choice recorded
 - **WHEN** a resident presses the DigiD button
 - **THEN** the login starts at `/portal/api/session/oidc/start` as before
+- @e2e exclude covered by PortalOrganisationConfigServiceTest::testProviderListCarriesRoute and tests/broker-login.spec.mjs 'a broker-routed provider starts at the broker start, the rest at the OIDC start' (phpunit, node --test)
 
 ### Requirement: The broker start binds the login to one organisation and one provider (REQ-BEL-002)
 
@@ -77,6 +80,7 @@ Before acting on an envelope, portaliq SHALL check that `use` is `idp-envelope`,
 - **GIVEN** an envelope returned by the exchange
 - **WHEN** it is presented to `/portal/api/session` as a bearer
 - **THEN** the portal answers as for an anonymous visitor
+- @e2e exclude covered by PortalSessionServiceTest::testABrokerEnvelopePresentedAsBearerResolvesToNoSubject (phpunit)
 
 ### Requirement: The envelope becomes an ordinary portal session (REQ-BEL-005)
 
@@ -161,6 +165,7 @@ When the portal SPA is served for a resolved portal and no `?org=` is given, the
 - GIVEN an instance without `debug` and without `dev_login_enabled`
 - WHEN a resident opens the portal login screen
 - THEN no dev login button is shown
+- @e2e exclude covered by PortalRuntimeConfigResolverTest::testTheDevLoginIsOfferedOnlyWhereItIsEnabled (phpunit) and tests/broker-login.spec.mjs 'site: the dev login button shows only where the server accepts it (portal-signin-on-its-own-address T2)' (node)
 
 ### Requirement: A login returns to the portal it started from
 

@@ -13,3 +13,4 @@ The Zuiddrecht fragment SHALL assign the completed task "Stukken opvragen bij Mo
 - **GIVEN** the set is installed
 - **WHEN** a handler opens the Lindelaan case's tasks
 - **THEN** "Stukken opvragen bij Mobiliteit en verkeer" SHALL show as done by Lars de Koning
+- @e2e exclude covered by tests/Unit/Settings/ZuiddrechtLarsGathersDocumentsTest.php::testLarsGatheredTheDocuments (phpunit)

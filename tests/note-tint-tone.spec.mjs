@@ -82,7 +82,7 @@ test('BlockNote marks a tint note; the record-cards rule paints it on the aside 
 	)
 })
 
-test('Mijn KVK sets one tint note, Mijn Conduction one inverse note; no other site sets a tone', () => {
+test('Mijn KVK sets one tint note, Mijn Conduction one inverse and one tint note, Mijn Common Ground two tint notes; no other site sets a tone', () => {
 	const kvk = JSON.parse(read('lib/Settings/sites/mijn-kvk.json'))
 	const tinted = kvk.portal.blockNotes.filter((note) => note.tone === 'tint')
 	assert.deepEqual(
@@ -93,7 +93,23 @@ test('Mijn KVK sets one tint note, Mijn Conduction one inverse note; no other si
 	const toned = conduction.portal.blockNotes.filter((note) => 'tone' in note)
 	assert.deepEqual(
 		toned.map((note) => [note.title, note.tone]),
-		[['Storing? Bel direct.', 'inverse']],
+		[
+			['Storing? Bel direct.', 'inverse'],
+			['Je beheerdersaccount is van jou', 'tint'],
+		],
+	)
+	// The billing address and the admin-account note (board PtInvoices, PtCredentials).
+	const commonground = JSON.parse(
+		read('lib/Settings/sites/mijn-commonground.json'),
+	)
+	assert.deepEqual(
+		commonground.portal.blockNotes
+			.filter((note) => 'tone' in note)
+			.map((note) => [note.title, note.tone]),
+		[
+			['Factuuradres', 'tint'],
+			['Je beheerdersaccount is van jou', 'tint'],
+		],
 	)
 	for (const file of readdirSync(
 		new URL('../lib/Settings/sites/', import.meta.url),
@@ -102,6 +118,7 @@ test('Mijn KVK sets one tint note, Mijn Conduction one inverse note; no other si
 			!file.endsWith('.json')
 			|| file === 'mijn-kvk.json'
 			|| file === 'mijn-conduction.json'
+			|| file === 'mijn-commonground.json'
 		) {
 			continue
 		}
@@ -123,7 +140,10 @@ test('an inverse note keeps its tone; BlockNote fills its button in the accent',
 	assert.equal(shaped.tone, 'inverse')
 	const vue = read('src/site/components/mijn/BlockNote.vue')
 	assert.match(vue, /'pq-block-note--inverse': note\.tone === 'inverse'/)
-	assert.match(vue, /note\.tone === 'inverse'\s*\? 'utrecht-button--primary-action'/)
+	assert.match(
+		vue,
+		/note\.tone === 'inverse'\s*\? 'utrecht-button--primary-action'/,
+	)
 	assert.match(
 		vue,
 		/pq-block-note--inverse \.pq-block-note__action \.utrecht-button \{[^}]*--nldesign-color-accent/,

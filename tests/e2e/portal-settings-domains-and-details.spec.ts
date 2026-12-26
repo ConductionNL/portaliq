@@ -7,7 +7,6 @@
  * with a scheme, and is refused an embed origin without one.
  *
  * @spec openspec/specs/portal-settings/spec.md#requirement-a-beheerder-sees-and-adds-a-portals-domains-with-their-state-req-pde-001
- * @e2e openspec/specs/portal-settings/spec.md
  */
 
 import type { Page } from '@playwright/test'

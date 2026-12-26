@@ -41,6 +41,7 @@ signed-in visitors SHALL NOT put its title or description in the head.
 - **GIVEN** a page that exists only as a draft
 - **WHEN** its route is requested
 - **THEN** the head carries the portal's title and `noindex`, and nothing of the draft
+- @e2e exclude covered by tests/Unit/Controller/PortalPageControllerTest.php::testSiteServesNoindexWhenNoPageIsPublishedThere (phpunit)
 
 ### Requirement: An editor goes back to an earlier version (REQ-SPH-003)
 
@@ -95,3 +96,4 @@ Each media item SHALL carry `usedOn`: how many records of its portal (the portal
 #### Scenario: A photo on two pages
 - **GIVEN** a photo used as hero image of one page and in the text of another
 - **THEN** it reads 2
+- @e2e exclude covered by tests/Unit/Service/Cms/MediaUsageTest.php::testEveryKindOfReferenceCountsOncePerRecord (phpunit)

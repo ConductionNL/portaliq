@@ -164,4 +164,75 @@ class ExampleSetLoaderTest extends TestCase {
 		$this->assertFalse($result['success']);
 		$this->assertStringContainsString('Another example set', $result['message']);
 	}
+
+	/**
+	 * A loader whose container answers OpenRegister's example-set service with the given run.
+	 *
+	 * @param array<string, mixed>|\Throwable $report The finished run the service reports, or what its run throws.
+	 * @param object|null                      $locking The locking provider, a mock by default.
+	 */
+	private function loaderOver(array|\Throwable $report, ?ILockingProvider $locking = null): ExampleSetLoader {
+		$service = new class($report) {
+			public function __construct(private array|\Throwable $report) {
+			}
+
+			public function start(string $action, string $set): array {
+				return ['outcome' => 'queued'];
+			}
+
+			public function runQueued(string $set): void {
+				if ($this->report instanceof \Throwable) {
+					throw $this->report;
+				}
+			}
+
+			public function status(string $set): array {
+				return (['state' => 'done'] + $this->report);
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn(true);
+		$container->method('get')->willReturn($service);
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getAppPath')->willReturn($this->appDir);
+		$apps->method('getInstalledApps')->willReturn(['openregister']);
+
+		return new ExampleSetLoader($apps, $container, ($locking ?? $this->createMock(ILockingProvider::class)), new NullLogger());
+	}
+
+	public function testALoadedSetReportsItsPasswords(): void {
+		$result = $this->loaderOver(['ok' => true, 'passwords' => ['anna' => 'pw-1', 7 => 2]])->load('kvk');
+
+		$this->assertTrue($result['success']);
+		$this->assertSame('Example set "kvk" loaded.', $result['message']);
+		$this->assertSame(['anna' => 'pw-1', '7' => '2'], $result['passwords']);
+		$this->assertSame([], $result['refusals']);
+	}
+
+	public function testARefusedSetWritesNothingAndSaysWhy(): void {
+		$result = $this->loaderOver(['result' => ['refusals' => ['bad value', 5]]])->load('kvk');
+
+		$this->assertFalse($result['success']);
+		$this->assertSame('The example set was refused, so nothing was written: bad value; 5', $result['message']);
+		$this->assertSame(['bad value', '5'], $result['refusals']);
+		$this->assertSame([], $result['passwords']);
+	}
+
+	public function testASetThatDidNotAllArriveSaysSoAndIsNotASuccess(): void {
+		$result = $this->loaderOver(['ok' => false, 'passwords' => []])->load('kvk');
+
+		$this->assertFalse($result['success']);
+		$this->assertStringContainsString('loaded, but not everything arrived', $result['message']);
+		$this->assertStringContainsString('occ openregister:example-set:install kvk --check', $result['message']);
+	}
+
+	public function testAFailingInstallIsReportedAndTheLockIsReleased(): void {
+		$locking = $this->createMock(ILockingProvider::class);
+		$locking->expects($this->once())->method('releaseLock');
+
+		$result = $this->loaderOver(new \RuntimeException('database is gone'), $locking)->load('kvk');
+
+		$this->assertFalse($result['success']);
+		$this->assertSame('Loading the example set failed: database is gone', $result['message']);
+	}
 }

@@ -58,4 +58,30 @@ class SignInWordsTest extends TestCase {
 		$this->assertSame(expected: [], actual: $words->strings(source: 'ISO 27001'));
 		$this->assertSame(expected: [], actual: $words->strings(source: []));
 	}//end testStringsKeepsTheStringsThatSaySomething()
+
+	public function testButtonsKeepOnlyThoseWithALabelAndOnlyAFollowableAddress(): void {
+		$words   = new SignInWords();
+		$buttons = [
+			['label' => ' Inloggen ', 'href' => '/mijn', 'ignored' => 'x'],
+			['label' => 'Extern', 'href' => 'https://example.org/a'],
+			['label' => 'Mail', 'href' => 'mailto:a@b.nl'],
+			['label' => 'Protocol relative', 'href' => '//evil.example'],
+			['label' => 'Script', 'href' => 'javascript:alert(1)'],
+			['label' => '', 'href' => '/zonder-label'],
+			'not a button',
+		];
+
+		$this->assertSame(
+			[
+				['label' => 'Inloggen', 'href' => '/mijn'],
+				['label' => 'Extern', 'href' => 'https://example.org/a'],
+				['label' => 'Mail', 'href' => 'mailto:a@b.nl'],
+				['label' => 'Protocol relative'],
+				['label' => 'Script'],
+			],
+			$words->buttons($buttons, ['label', 'href'])
+		);
+		$this->assertSame([], $words->buttons(null, ['label']));
+		$this->assertSame([], $words->buttons('x', ['label']));
+	}//end testButtonsKeepOnlyThoseWithALabelAndOnlyAFollowableAddress()
 }//end class
