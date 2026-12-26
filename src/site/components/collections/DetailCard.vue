@@ -547,11 +547,10 @@ export default {
 		},
 
 		/**
-		 * The action card when this row offers its action and fills its
-		 * button's places, else null.
+		 * The card's second action, when the card shows and the record offers it.
 		 *
-		 * @return {object|null} `{action, label, text, button}`.
-		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+		 * @return {object|null} `{action, label, button}`.
+		 * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-a-records-action-card-may-offer-a-second-action-req-csa-003
 		 */
 		offeredSecondary() {
 			const second = this.offeredCard && this.cardAction && this.cardAction.secondary
@@ -561,6 +560,13 @@ export default {
 			return second
 		},
 
+		/**
+		 * The action card when this row offers its action and fills its
+		 * button's places, else null.
+		 *
+		 * @return {object|null} `{action, label, text, button}`.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+		 */
 		offeredCard() {
 			const card = this.cardAction
 			if (
