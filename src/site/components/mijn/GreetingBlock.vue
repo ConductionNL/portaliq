@@ -195,7 +195,13 @@ import {
 } from './greeting.js'
 import { lineFactsIn, lineFactValues, lineWithRowFacts } from './lineFacts.js'
 import { siteHref } from './siteHref.js'
-import { statusLineIn, statusLineOf, statusLineSources } from './statusLine.js'
+import {
+	headingStateIn,
+	headingStateOf,
+	statusLineIn,
+	statusLineOf,
+	statusLineSources,
+} from './statusLine.js'
 import { mijnTranslator } from './translator.js'
 
 /**
@@ -289,11 +295,34 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		words() {
+			const state = headingStateOf(this.headingState, {
+				rowsBySource: this.statusRows,
+				now: this.now || new Date(),
+			})
+			return state === '' ? this.greeting : `${this.greeting}, ${state}`
+		},
+
+		/**
+		 * @return {string} "Goedemorgen, Fatima", without a heading state.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 */
+		greeting() {
 			return greetingFor(this.session, this.now || new Date(), this.tr, {
 				comma: this.comma,
 				salutation: this.salutation,
 				locale: this.locale,
 			})
+		},
+
+		/**
+		 * The block's state after the greeting, in the page language (board
+		 * commonground/PtStart: "Goedemorgen Sanne, alles werkt").
+		 *
+		 * @return {object|null} The clause, or null without one.
+		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 */
+		headingState() {
+			return headingStateIn(this.block?.headingState, this.locale)
 		},
 
 		/**
@@ -430,16 +459,22 @@ export default {
 
 		/**
 		 * What the block reads from the client's rows: the status line's
-		 * clauses and the line's row facts.
+		 * clauses, the heading state and the line's row facts.
 		 *
 		 * @return {Array<Array<object>>} Everything with a source, per sentence.
+		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
 		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
 		 */
 		statusReads() {
+			const reads = [...this.statusSentences]
+			if (this.headingState) {
+				reads.push([this.headingState])
+			}
 			const facts = Object.values(this.rowFacts)
-			return facts.length > 0
-				? [...this.statusSentences, facts]
-				: this.statusSentences
+			if (facts.length > 0) {
+				reads.push(facts)
+			}
+			return reads
 		},
 
 		/**
@@ -490,7 +525,8 @@ export default {
 		},
 
 		/**
-		 * Read one collection the status line or the line's facts name; a
+		 * Read one collection the status line, the heading state or the
+		 * line's facts name; a
 		 * collection no app contributes stays unsaid.
 		 *
 		 * @param {{app: string, collection: string}} source The source.
