@@ -5553,6 +5553,51 @@
 							"initial": {
 								"title": "Instelling wijzigen: "
 							},
+							"attach": {
+								"app": "stackiq",
+								"collection": "clientEnvironments",
+								"heading": "Huidige instellingen",
+								"headings": {
+									"en": "Current settings"
+								},
+								"fields": [
+									{
+										"field": "host",
+										"label": "Adres van de werkplek",
+										"labels": {
+											"en": "Workplace address"
+										}
+									},
+									{
+										"field": "otherHosts",
+										"label": "Ook bereikbaar op",
+										"labels": {
+											"en": "Also answers on"
+										}
+									},
+									{
+										"field": "identityProvider",
+										"label": "Inlogdienst",
+										"labels": {
+											"en": "Identity provider"
+										}
+									},
+									{
+										"field": "groupSync",
+										"label": "Groepen synchroniseren",
+										"labels": {
+											"en": "Group sync"
+										}
+									},
+									{
+										"field": "secondFactorForAdmins",
+										"label": "Tweede stap voor beheerders",
+										"labels": {
+											"en": "Second step for administrators"
+										}
+									}
+								]
+							},
 							"wording": {
 								"signIn": "Log in om een wijziging aan te vragen.",
 								"missing": "Je kunt nu geen wijziging aanvragen vanuit het portaal. Mail info@conduction.nl, dan regelen we het.",
@@ -5625,6 +5670,51 @@
 							},
 							"initial": {
 								"title": "Change setting: "
+							},
+							"attach": {
+								"app": "stackiq",
+								"collection": "clientEnvironments",
+								"heading": "Huidige instellingen",
+								"headings": {
+									"en": "Current settings"
+								},
+								"fields": [
+									{
+										"field": "host",
+										"label": "Adres van de werkplek",
+										"labels": {
+											"en": "Workplace address"
+										}
+									},
+									{
+										"field": "otherHosts",
+										"label": "Ook bereikbaar op",
+										"labels": {
+											"en": "Also answers on"
+										}
+									},
+									{
+										"field": "identityProvider",
+										"label": "Inlogdienst",
+										"labels": {
+											"en": "Identity provider"
+										}
+									},
+									{
+										"field": "groupSync",
+										"label": "Groepen synchroniseren",
+										"labels": {
+											"en": "Group sync"
+										}
+									},
+									{
+										"field": "secondFactorForAdmins",
+										"label": "Tweede stap voor beheerders",
+										"labels": {
+											"en": "Second step for administrators"
+										}
+									}
+								]
 							},
 							"wording": {
 								"signIn": "Log in to ask for a change.",

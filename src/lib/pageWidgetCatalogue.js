@@ -107,7 +107,7 @@ const HOST_SUPPLIED = {
 	// The host names the portal; the help is the portal's (WidgetGrid.propsFor).
 	form: ['portal', 'portalHelp'],
 	intakeStatus: ['portal'],
-	contactForm: ['portal', 'signedIn', 'ways', 'apiOverride'],
+	contactForm: ['portal', 'signedIn', 'ways', 'apiOverride', 'mijn'],
 	assistant: ['portal', 'askOverride'],
 	publicRecords: ['recordParam', 'apiOverride'],
 	report: ['portal', 'apiOverride'],

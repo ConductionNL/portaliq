@@ -148,8 +148,9 @@ label, a date and a tone that marks an incident apart from a change. Board: cond
 
 The portal MUST show the address of the workplace, other addresses it answers on, when its
 certificate ends, the identity provider, how groups are synchronised and whether administrators need
-a second step. A change MUST be asked through a ticket. Board: commonground/PtEnvironment (tab
-"Domein en inloggen", "Instellingen wijzigen").
+a second step. A change MUST be asked through a ticket, and that ticket MUST carry the settings as they
+are when it is asked, read from the visitor's own environment record only. Board:
+commonground/PtEnvironment (tab "Domein en inloggen", "Instellingen wijzigen").
 
 #### Scenario: The client asks for a settings change
 @e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
