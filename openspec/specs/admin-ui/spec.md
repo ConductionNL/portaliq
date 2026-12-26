@@ -56,6 +56,7 @@ the admin UI can display it.
 - WHEN Nextcloud invokes `AdminSettings::getForm()`
 - THEN the system MUST return a `TemplateResponse` rendering the `settings/admin` template
 - AND the response parameters MUST include the current app version (fetched via `IAppManager::getAppVersion()`)
+- @e2e exclude covered by AdminSettingsTest::testTheFormRendersTheAdminTemplateWithTheVersion (phpunit)
 
 #### Scenario: Section join key
 
@@ -119,6 +120,7 @@ portaliq's register and every schema in it SHALL grant read, create, update and 
 - **GIVEN** an editor group configured in the page editor setting
 - **WHEN** the setting is saved or the register is re-imported
 - **THEN** the group is in the `read` rule of page, media, menu, portalNotice and sharedBlock, and a group removed from the setting leaves it
+- @e2e exclude covered by PageEditorServiceTest::testAnEditorGroupReadsTheFiveDraftSchemasAndAFormerOneDoesNot and SettingsServiceTest::testTheImportReAppliesTheEditorGroups (phpunit)
 
 #### Scenario: Portal paths keep working
 - **GIVEN** the closed register
