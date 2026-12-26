@@ -2489,7 +2489,6 @@
 				"collection": "clientEnvironments",
 				"place": "aside",
 				"title": "Laatste wijzigingen",
-				"text": "Updates en storingen, de nieuwste bovenaan.",
 				"widget": [
 					{
 						"widgetKey": "nlOwnChanges",
@@ -2502,8 +2501,7 @@
 				],
 				"translations": {
 					"en": {
-						"title": "Latest changes",
-						"text": "Updates and outages, newest first."
+						"title": "Latest changes"
 					}
 				}
 			}
@@ -3026,7 +3024,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Nieuw ticket",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Nieuw ticket · {organisationName}"
 						}
 					},
 					{
@@ -3167,7 +3166,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "New ticket",
-							"level": 1
+							"level": 1,
+							"eyebrow": "New ticket · {organisationName}"
 						}
 					},
 					{
@@ -3762,7 +3762,7 @@
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"props": {
-							"text": "Je eigen gegevens en welke meldingen je krijgt. Wie uit je organisatie meedoet, regel je bij Team.",
+							"text": "Je eigen gegevens, hoe we je bereiken en in welke taal je het portaal ziet. Je team beheer je op de pagina Team.",
 							"lead": true
 						}
 					},
@@ -3882,7 +3882,7 @@
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"props": {
-							"text": "Your own details and which notifications you get. Who in your organisation takes part is managed under Team.",
+							"text": "Your own details, how we reach you and which language you see the portal in. You manage your team on the Team page.",
 							"lead": true
 						}
 					},
@@ -4601,12 +4601,25 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Facturen",
 							"level": 1,
 							"eyebrow": "Documenten · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-facturen-change",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Factuurgegevens wijzigen",
+							"href": "/tickets/nieuw",
+							"kind": "primary"
 						}
 					},
 					{
@@ -4978,12 +4991,25 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Invoices",
 							"level": 1,
 							"eyebrow": "Documents · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-change",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Change invoice details",
+							"href": "/tickets/nieuw",
+							"kind": "primary"
 						}
 					},
 					{

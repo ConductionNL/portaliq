@@ -105,7 +105,7 @@ class PortalOverviewFigures {
 			...$label,
 			...$this->wordings(figure: $figure),
 			...$this->rulesAndSource(figure: $figure),
-			...(new PortalFigureAgainst())->project(figures: $this, figure: $figure),
+			...(new PortalFigureMeasures())->project(figures: $this, figure: $figure),
 		];
 	}//end figure()
 
@@ -155,6 +155,7 @@ class PortalOverviewFigures {
 			...$this->wording(entry: $figure, field: 'note'),
 			...$this->wording(entry: $figure, field: 'emptyNote'),
 			...$this->wording(entry: $figure, field: 'noteFrom'),
+			...$this->wording(entry: $figure, field: 'noteCounted'),
 			...$this->wording(entry: $figure, field: 'state'),
 		];
 	}//end wordings()
@@ -256,11 +257,17 @@ class PortalOverviewFigures {
 	 * @return array<string, mixed>|null The block.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+	 * @spec openspec/changes/figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
 	 */
 	public function onBlock(array $one, array $block): ?array {
 		$one['figures'] = $this->project(figures: ($block['figures'] ?? null));
 		if ($one['figures'] === []) {
 			return null;
+		}
+
+		// Each figure opens with its state and keeps its label for screen readers only (board commonground/PtStart).
+		if (($block['stateFirst'] ?? false) === true) {
+			$one['stateFirst'] = true;
 		}
 
 		return $one;

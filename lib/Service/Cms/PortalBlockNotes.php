@@ -73,7 +73,7 @@ class PortalBlockNotes {
 	/**
 	 * At most this many notes per portal.
 	 */
-	public const MAX = 12;
+	public const MAX = 24;
 
 	/**
 	 * The longest heading or link label, in characters.
