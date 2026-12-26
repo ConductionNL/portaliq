@@ -223,7 +223,19 @@ class AccountRecordChoices {
 	 * @param array<string, mixed> $collection The matched collection.
 	 * @param array<string, mixed> $subject    The signed-in subject.
 	 *
-	 * @return array{register: string, schema: string, scopeField: string, subjectRef: string, organisation: string, limit: int, scopeClaim: string, via: mixed, audience: string, fields: mixed, filter: array<mixed>}
+	 * @return array{
+	 *     register: string,
+	 *     schema: string,
+	 *     scopeField: string,
+	 *     subjectRef: string,
+	 *     organisation: string,
+	 *     limit: int,
+	 *     scopeClaim: string,
+	 *     via: mixed,
+	 *     audience: string,
+	 *     fields: mixed,
+	 *     filter: array<mixed>
+	 * }
 	 */
 	private function readArguments(array $collection, array $subject): array {
 		return [
