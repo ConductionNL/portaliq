@@ -1511,7 +1511,7 @@ function splitLine(line) {
  *
  * @param {string|undefined} meter The row's filled meter words.
  * @return {number|null} The percentage, or null.
- * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
  */
 export function meterPercent(meter) {
 	const match = /^(\d{1,3}(?:[.,]\d+)?)\s*%$/.exec(String(meter ?? '').trim())
@@ -1748,7 +1748,7 @@ export function averageMinutes(rows, average, count, today) {
  * @param {Array<object>} rows The collection's rows.
  * @param {{count: object, today: Date}} counted The count (its `where` and `since` pick the rows, its `within` holds the two moments and the limit) and today.
  * @return {number|null} The percentage 0 to 100, or null.
- * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
  */
 export function withinShare(rows, counted) {
 	const { within } = counted.count
