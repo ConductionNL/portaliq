@@ -32,12 +32,20 @@
 				class="pq-figures__figure"
 				:class="{
 					'pq-figures__figure--empty': !figure.known,
+					'pq-figures__figure--unavailable': figure.unavailable,
 					'pq-figures__figure--stated': Boolean(figure.state),
 				}"
 				:data-figure="figure.key"
 				data-testid="mijn-figure">
 				<dt class="pq-figures__label">
-					{{ figure.label }}
+					<a
+						v-if="figure.href"
+						class="pq-figures__link"
+						:href="figure.href"
+						data-testid="mijn-figure-link">{{ figure.label }}</a>
+					<template v-else>
+						{{ figure.label }}
+					</template>
 				</dt>
 				<dd class="pq-figures__value" aria-live="polite">
 					{{ figure.value }}
@@ -144,6 +152,8 @@ export default {
 					const key = `${source.app}:${source.collection}`
 					const collection = figureCollectionOf(source, this.contributions)
 					if (!collection) {
+						// The app does not contribute it: the source does not answer.
+						this.rows = { ...this.rows, [key]: 'failed' }
 						return
 					}
 					let answer
@@ -260,6 +270,11 @@ export default {
 		normal
 	);
 	line-height: var(--nldesign-website-account-figure-value-line-height, 1.15);
+}
+
+.pq-figures__link {
+	color: inherit;
+	text-decoration: underline;
 }
 
 .pq-figures__figure--empty .pq-figures__value {

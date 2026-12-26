@@ -392,12 +392,27 @@ function figureIn(figure, at) {
 		noteCounted: text('noteCounted', 'noteCounteds'),
 		counts: figureCountsOf(figure?.counts),
 		emptyNote: text('emptyNote', 'emptyNotes'),
+		unavailable: text('unavailable', 'unavailables'),
+		href: hrefOf(figure?.href),
 		state: text('state', 'states'),
 		stateRules: stateRulesIn(figure?.stateRules, locale),
 		source: sourceOf(figure?.source),
 		against: againstOf(figure?.against),
 		...shareAsValueOf(figure),
 	}
+}
+
+/**
+ * The link of a figure: a path inside the portal (`/mijn/...`) or an https
+ * address; anything else (a `javascript:` link, a `//host` address) is none.
+ *
+ * @param {unknown} href The declared `href`.
+ * @return {string} The link, or ''.
+ */
+export function hrefOf(href) {
+	const text = typeof href === 'string' ? href.trim() : ''
+	const inside = text.startsWith('/') && !text.startsWith('//')
+	return inside || text.startsWith('https://') ? text : ''
 }
 
 /**
@@ -1131,6 +1146,7 @@ export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }
 	const read = Array.isArray(rows) ? rows : null
 	const failed = rows === 'failed'
 	const { value, known } = figureValueOf(figure, read, failed, locale, now)
+	const unavailable = failed && figure?.unavailable ? figure.unavailable : ''
 	const amount = known ? figureAmountOf(figure?.source, read) : null
 	const measured = figureMeasureOf(figure, { rowsBySource, amount, locale })
 	const fromRow = figureNoteFromRow(figure, {
@@ -1142,5 +1158,10 @@ export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }
 	})
 	const note = shownNoteOf(figure, { fromRow, known, rows: read })
 	const shown = { value, known, amount, share: measured.share, locale }
-	return { ...figure, known, note, ...shownWithState(figure, shown) }
+	const state = shownWithState(figure, shown)
+	if (unavailable !== '') {
+		// A source that did not answer says so, in place of the calm empty value.
+		return { ...figure, known, note: '', ...state, value: unavailable, unavailable: true }
+	}
+	return { ...figure, known, note, ...state, unavailable: false }
 }

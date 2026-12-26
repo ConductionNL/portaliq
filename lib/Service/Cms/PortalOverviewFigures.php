@@ -108,6 +108,7 @@ class PortalOverviewFigures {
 				...$this->keyed(figure: $figure),
 				...$label,
 				...$this->wordings(figure: $figure),
+				...(new PortalFigureLink())->project(figure: $figure),
 			];
 
 			$rules = (new PortalFigureStateRules())->project(rules: ($figure['stateRules'] ?? null));
@@ -157,6 +158,7 @@ class PortalOverviewFigures {
 			...$this->wording(entry: $figure, field: 'empty', plural: 'empties'),
 			...$this->wording(entry: $figure, field: 'note'),
 			...$this->wording(entry: $figure, field: 'emptyNote'),
+			...$this->wording(entry: $figure, field: 'unavailable'),
 			...$this->wording(entry: $figure, field: 'noteFrom'),
 			...$this->wording(entry: $figure, field: 'noteCounted'),
 			...$this->wording(entry: $figure, field: 'state'),

@@ -1039,6 +1039,11 @@
 				"figures": [
 					{
 						"key": "availability",
+						"href": "/mijn/stackiq/clientEnvironments",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"label": "Beschikbaarheid",
 						"labels": {
 							"en": "Availability"
@@ -1087,6 +1092,11 @@
 					},
 					{
 						"key": "users",
+						"href": "/mijn/stackiq/clientEnvironments",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"label": "Gebruikers",
 						"labels": {
 							"en": "Users"
@@ -1134,6 +1144,11 @@
 					},
 					{
 						"key": "storage",
+						"href": "/mijn/stackiq/clientEnvironments",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"label": "Opslag",
 						"labels": {
 							"en": "Storage"
@@ -1185,6 +1200,11 @@
 					},
 					{
 						"key": "apps",
+						"href": "/mijn/stackiq/clientEnvironments",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"label": "Apps",
 						"labels": {
 							"en": "Apps"
@@ -1215,6 +1235,11 @@
 					},
 					{
 						"key": "tickets",
+						"href": "/mijn/pipelinq/organisationRequests",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"label": "Tickets",
 						"labels": {
 							"en": "Tickets"

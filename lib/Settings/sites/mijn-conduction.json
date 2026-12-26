@@ -1289,6 +1289,11 @@
 				"figures": [
 					{
 						"key": "uptime",
+						"href": "/mijn/stackiq/clientEnvironments",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"label": "Omgeving",
 						"labels": {
 							"en": "Environment"
@@ -1330,6 +1335,11 @@
 					},
 					{
 						"key": "tickets",
+						"href": "/mijn/pipelinq/organisationRequests",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"label": "Tickets",
 						"labels": {
 							"en": "Tickets"
@@ -1358,6 +1368,11 @@
 					},
 					{
 						"key": "invoices",
+						"href": "/mijn/shillinq/salesInvoices",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"label": "Facturen",
 						"labels": {
 							"en": "Invoices"
@@ -1399,6 +1414,11 @@
 					},
 					{
 						"key": "nextUpdate",
+						"href": "/mijn/stackiq/clientMaintenance",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"label": "Volgende update",
 						"labels": {
 							"en": "Next update"

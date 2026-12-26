@@ -188,11 +188,12 @@ in their own app store. Board: conduction/PtHomeMkb ("eigen beheer", "Open de ap
 The overview MUST show a row of tiles: environment, tickets, invoices and the next update on
 mijn.conduction.nl; availability, users, storage, apps and tickets on mijn.commonground.nu. Each tile
 MUST carry a state label, a number, a short note and a link to its page, and MUST read its number
-from the capability that owns it. Which tiles a portal shows and in which order is site
+from the capability that owns it. A tile whose source does not answer MUST say so ("Nu niet beschikbaar")
+in place of its empty value when the site configures that text; the label of a tile links to its page when
+the site configures a link. Which tiles a portal shows and in which order is site
 configuration. Board: conduction/PtHome, conduction/PtHomeMkb, commonground/PtStart.
 
 #### Scenario: Two portals, two rows of tiles, one code path
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the sites `mijn-conduction` and `mijn-commonground` each configure their tiles
 - WHEN a client opens the overview on each host
 - THEN each shows its own tiles in its own order, and a tile whose source does not answer says so
