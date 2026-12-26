@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Holds a portal's inbox empty state to a fixed shape.
  *
- * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
  */
 class PortalInboxEmptyState {
 
@@ -48,7 +48,7 @@ class PortalInboxEmptyState {
 	 *
 	 * @return array<string, mixed>|null The empty state.
 	 *
-	 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
 	 */
 	public function project(mixed $empty): ?array {
 		if (is_array($empty) === false) {

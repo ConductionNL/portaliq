@@ -1143,7 +1143,7 @@ export default {
 
 		/**
 		 * @return {object|null} What the inbox shows while empty, in the page language (board conduction/PtMessagesEmpty).
-		 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
 		 */
 		emptyState() {
 			return inboxEmptyStateFor(this.splitConfig?.empty, this.lang)
@@ -1162,7 +1162,7 @@ export default {
 		 * null without a session.
 		 *
 		 * @return {object|null} `{api, contributions, nav, t, locale}`.
-		 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-the-empty-inbox-may-place-a-live-widget-beside-it
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-empty-inbox-may-place-a-live-widget-beside-it
 		 */
 		emptyAsideContext() {
 			if (!this.session || !this.emptyState?.aside) {
