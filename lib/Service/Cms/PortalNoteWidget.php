@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+ * @spec openspec/changes/archive/2026-12-26-aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Holds a note's widget to a fixed shape.
  *
- * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+ * @spec openspec/changes/archive/2026-12-26-aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
  */
 class PortalNoteWidget {
 
@@ -65,7 +65,7 @@ class PortalNoteWidget {
 	 *
 	 * @return array<mixed>|null The widget or the list of widgets.
 	 *
-	 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+	 * @spec openspec/changes/archive/2026-12-26-aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
 	 */
 	public function projectAll(mixed $widget): ?array {
 		if (is_array($widget) === false || array_is_list($widget) === false) {
@@ -94,7 +94,7 @@ class PortalNoteWidget {
 	 *
 	 * @return array{widgetKey: string, props: array<string, mixed>}|null The widget.
 	 *
-	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 * @spec openspec/changes/archive/2026-12-26-aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
 	 */
 	public function project(mixed $widget): ?array {
 		if (is_array($widget) === false || array_is_list($widget) === true) {
@@ -123,7 +123,7 @@ class PortalNoteWidget {
 	 *
 	 * @return array<string, mixed> The props.
 	 *
-	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 * @spec openspec/changes/archive/2026-12-26-aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
 	 */
 	private function props(mixed $given): array {
 		if (is_array($given) === false) {
@@ -176,7 +176,7 @@ class PortalNoteWidget {
 	 *
 	 * @return array<int, array<string, mixed>> The entries.
 	 *
-	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 * @spec openspec/changes/archive/2026-12-26-aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
 	 */
 	private function entries(array $given): array {
 		$entries = [];
@@ -203,7 +203,7 @@ class PortalNoteWidget {
 	 *
 	 * @return array<string, mixed> The kept values.
 	 *
-	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 * @spec openspec/changes/archive/2026-12-26-aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
 	 */
 	private function entry(array $entry, int $mapDepth=0): array {
 		$one = [];

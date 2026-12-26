@@ -15,7 +15,7 @@ use RuntimeException;
 /**
  * The example set's seed hook installs and removes the shipped example site.
  *
- * @spec openspec/changes/example-site-seed-hook/specs/example-site/spec.md#requirement-the-example-set-installs-the-example-site
+ * @spec openspec/changes/archive/2026-12-26-example-site-seed-hook/specs/example-site/spec.md#requirement-the-example-set-installs-the-example-site
  */
 #[CoversClass(ExampleSiteSeedHook::class)]
 class ExampleSiteSeedHookTest extends TestCase {

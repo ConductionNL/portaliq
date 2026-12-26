@@ -31,7 +31,7 @@ function timeOf(value) {
  * @param {string} routeParam The environment id the route carries, or ''.
  * @param {Date} [now] Now, for a test.
  * @return {object|null} The window.
- * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-next-planned-maintenance
+ * @spec openspec/changes/archive/2026-12-26-aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-next-planned-maintenance
  */
 export function nextWindow(rows, routeParam, now = new Date()) {
 	if (!Array.isArray(rows)) {
@@ -155,7 +155,7 @@ export function windowDowntime(window, tr) {
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @param {string} locale The page language.
  * @return {string} The line.
- * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-next-planned-maintenance
+ * @spec openspec/changes/archive/2026-12-26-aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-next-planned-maintenance
  */
 export function plannedLine(window, tr, locale) {
 	if (!window) {

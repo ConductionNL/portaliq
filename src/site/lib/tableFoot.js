@@ -17,7 +17,7 @@
  * @param {{shown: Array<object>, all: Array<object>, locale: string}} rows The rows shown, the rows held and the page language.
  * @return {{sentence: string, sumLabel: string, total: string}} The parts of the line: the sentence, the total's label and the total.
  * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
- * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+ * @spec openspec/changes/archive/2026-12-26-foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
  */
 export function footLine(foot, { shown, all, locale }) {
 	if (!(foot instanceof Object)) {
@@ -55,7 +55,7 @@ function countsOf(foot, { shown, held }) {
  * @param {{yearField?: string}} foot The block's foot.
  * @param {Array<object>} rows The held rows.
  * @return {string} Such as "2026", or ''.
- * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+ * @spec openspec/changes/archive/2026-12-26-foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
  */
 function yearOf(foot, rows) {
 	if (typeof foot.yearField !== 'string' || foot.yearField === '') {
@@ -159,7 +159,7 @@ function euros(amount, locale) {
  * @param {object} collection The collection as the table would draw it.
  * @param {{sumField?: string}|null} foot The block's foot (footIn).
  * @return {object} The collection, without `sums` when the foot has a sum field.
- * @spec openspec/changes/foot-total-said-once/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-with-a-total-stands-for-the-collections-own-sums
+ * @spec openspec/changes/archive/2026-12-26-foot-total-said-once/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-with-a-total-stands-for-the-collections-own-sums
  */
 export function withoutSumsTheFootSays(collection, foot) {
 	if (!(collection instanceof Object) || !(foot instanceof Object)) {

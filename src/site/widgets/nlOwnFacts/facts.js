@@ -52,7 +52,7 @@ const CHIP_TONES = ['neutral', 'success', 'warning', 'error', 'info']
  * @param {string} [locale] The page language, for `labels`.
  * @return {Array<{field: string, label: string, link: string, render: string, prefix: string, suffix: string, itemLabel: string, itemCount: string, itemAmount: string, from: {app: string, collection: string}|null, chip: string, chipTones: object, valueLabels: object}>} The facts.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
- * @spec openspec/changes/facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
+ * @spec openspec/changes/archive/2026-12-26-facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
  * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
  */
@@ -474,7 +474,7 @@ export function factChip(row, fact, collection = null) {
  * @param {{field: string, itemLabel: string, itemCount?: string, itemAmount?: string}} fact The fact.
  * @param {string} locale The page language.
  * @return {Array<object|null>} The items.
- * @spec openspec/changes/facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
+ * @spec openspec/changes/archive/2026-12-26-facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
  */
 export function listItems(value, fact, locale = '') {
 	if (!Array.isArray(value)) {
