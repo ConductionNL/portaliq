@@ -5,5 +5,5 @@
 - [x] 1.3 mijn-conduction: detail block "In het kort" for `clientContracts`.
 - [x] 1.4 node spec tests/contract-page-board.spec.mjs (check:contract-page-board).
 - [x] 1.5 "Wie tekent" for the open contract: a record-filled note draws live widgets, `ofOpenRecord` reads the open row.
-- [ ] 2.1 The "Download PDF" action in the document panel itself (the page count is in the note "Het contract").
+- [x] 2.1 The note "Het contract" carries the link "Download pdf" to the contract documents (/documenten/contracten), beside the page count.
 - [ ] 2.2 Render the page signed in at 1440 and 390 and compare it with boards PtContractSign and PtContractSignPhone.

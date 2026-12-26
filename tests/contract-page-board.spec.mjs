@@ -136,5 +136,7 @@ test('"Het contract" names the page count of the open contract', () => {
 	)
 	const open = noteForRecord(note, { id: 'c-1', pageCount: 8 }, { locale: 'nl' })
 	assert.match(open.text, /^8 pagina's\./u)
+	assert.equal(open.label, 'Download pdf')
+	assert.equal(open.route, '/documenten/contracten')
 	assert.equal(noteForRecord(note, { id: 'c-2' }, { locale: 'nl' }), null)
 })

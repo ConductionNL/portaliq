@@ -22,8 +22,8 @@ record page with none of this. pipelinq now keeps the terms and signers on the c
 
 ## Not in this change
 
-The sign form and the refusal (their own story). The "Download PDF" button inside the document panel is the next step of portaliq#5253; the
-papers block under the page already downloads the contract.
+The sign form and the refusal (their own story). The contract note carries the link "Download pdf" to the contract documents; a button inside a
+document panel that previews the pages is not drawn here.
 
 ## Installed portals
 

@@ -2603,10 +2603,15 @@
 				"fromRecord": true,
 				"title": "Het contract",
 				"text": "{pageCount} pagina's. Download het contract als pdf bij de documenten.",
+				"link": {
+					"label": "Download pdf",
+					"route": "/documenten/contracten"
+				},
 				"translations": {
 					"en": {
 						"title": "The contract",
-						"text": "{pageCount} pages. Download the contract as a pdf under the documents."
+						"text": "{pageCount} pages. Download the contract as a pdf under the documents.",
+						"label": "Download pdf"
 					}
 				}
 			},
