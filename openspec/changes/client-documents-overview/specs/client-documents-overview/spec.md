@@ -103,6 +103,25 @@ MAY open Mijn zaken on mijn-conduction, which has no cases. Board: conduction/Pt
 - THEN she sees the page Facturen with her invoices only, and Facturen is marked in the card
 - AND she never sees the page 'Mijn zaken'
 
+### Requirement: The strip cards folder shows each strip card with the hours left (REQ-CDO-010)
+
+The 'Mappen' card MUST carry a folder Strippenkaarten that opens a Documenten page of its own. That
+page MUST show each prepaid hour bundle (strip card) of the visitor's own organisation as a card:
+its title and number, the hours left of the hours bought ("14,5 uur over van 40"), a bar of the
+share used, the term ("Gekocht op 1 september 2026. Geldig tot 1 september 2027.") and its state
+in a data badge whose text says it (Loopt, Op, Verlopen). Running cards come first. A bundle
+without hours bought is left out; the block never makes up a figure. The rows come from the
+subject-scoped collection the placement names (shillinq `myStripCards`), the field names are the
+placement's. The bookings table under the cards waits on the bookings collection (shillinq change
+portal-client-strip-cards, task 4). Board: conduction/PtStripCards.
+
+#### Scenario: Fatima sees how many hours are left on her strip card
+@e2e exclude render check in the conduction demo first; tests/prepaid-hours.spec.mjs covers the card
+- GIVEN Fatima's organisation bought a strip card of 40 hours and 25,5 hours are booked
+- WHEN she opens the folder Strippenkaarten in the 'Mappen' card
+- THEN she sees a card "14,5 uur over van 40" with the state Loopt and the term
+- AND Strippenkaarten is marked in the card
+
 ### Requirement: The invoices page states the client's payment agreement (REQ-CDO-008)
 
 The Facturen page MUST show, beside the invoices, a 'Betaalafspraken' card with the client's own

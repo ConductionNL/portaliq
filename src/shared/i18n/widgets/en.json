@@ -165,6 +165,8 @@
 	"The latest back-up runs of your own environment and the last restore test, each with its result.": "The latest back-up runs of your own environment and the last restore test, each with its result.",
 	"Storage and users of your environment": "Storage and users of your environment",
 	"Storage and users in use in your own environment, against what your contract holds.": "Storage and users in use in your own environment, against what your contract holds.",
+	"Your prepaid hours": "Your prepaid hours",
+	"Each prepaid hour bundle of your organisation as a card: hours left of the hours bought, a bar of what is used and the term.": "Each prepaid hour bundle of your organisation as a card: hours left of the hours bought, a bar of what is used and the term.",
 	"Overview tiles": "Overview tiles",
 	"A row of tiles, each with a state, a number, a short note and a link, each number read from the app that owns it.": "A row of tiles, each with a state, a number, a short note and a link, each number read from the app that owns it.",
 	"Team of your organisation": "Team of your organisation",
