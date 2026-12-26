@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { supportBlockOf } from '../src/site/lib/supportBlock.js'
+import { supportBlockOf, supportIn } from '../src/site/lib/supportBlock.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -93,7 +93,7 @@ test('the support line speaks the page language when the site gives its words', 
 			},
 		},
 	}
-	assert.deepEqual(supportBlockOf(support, true, 'en-GB'), {
+	assert.deepEqual(supportBlockOf(supportIn(support, 'en-GB'), true), {
 		hours: 'Working days 8.00 to 18.00',
 		outage: {
 			text: 'Outages: 24 hours a day',
@@ -101,14 +101,16 @@ test('the support line speaks the page language when the site gives its words', 
 		},
 	})
 	assert.equal(
-		supportBlockOf(support, true, 'nl').hours,
+		supportBlockOf(supportIn(support, 'nl'), true).hours,
 		'Werkdagen 8.00 tot 18.00 uur',
 	)
 	assert.equal(
 		supportBlockOf(
-			{ ...support, translations: { en: { hours: 'Weekdays' } } },
+			supportIn(
+				{ ...support, translations: { en: { hours: 'Weekdays' } } },
+				'en',
+			),
 			true,
-			'en',
 		).outage.text,
 		'Storingen: 24 uur per dag',
 	)
@@ -117,7 +119,7 @@ test('the support line speaks the page language when the site gives its words', 
 test('mijn-commonground gives its support line English words', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
 	assert.equal(
-		supportBlockOf(site.portal.support, true, 'en').hours,
+		supportBlockOf(supportIn(site.portal.support, 'en'), true).hours,
 		'Working days 8.00 to 18.00',
 	)
 })

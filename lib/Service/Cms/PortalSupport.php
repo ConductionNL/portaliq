@@ -50,62 +50,66 @@ class PortalSupport {
 			return null;
 		}
 
-		$block = [
-			'hours'  => $hours,
-			'outage' => $outage,
-		];
-
-		$translations = $this->translations(translations: ($support['translations'] ?? null));
-		if ($translations !== []) {
-			$block['translations'] = $translations;
-		}
-
-		return $block;
+		return $this->withTranslations(
+			block: ['hours' => $hours, 'outage' => $outage],
+			translations: ($support['translations'] ?? null)
+		);
 	}//end project()
 
 	/**
-	 * The words of each other language (`translations[locale]`), projected as
-	 * the block itself: hours and the outage line, only the parts it names.
-	 * A language without words, or a key that is not a language, is left out.
+	 * The block with the words of each other language under `translations`,
+	 * only when at least one language names words.
 	 *
-	 * @param mixed $translations The authored `translations`.
+	 * @param array<string, mixed> $block        The projected block.
+	 * @param mixed                $translations The authored `translations`.
 	 *
-	 * @return array<string, array{hours?: string, outage?: array{text: string, href: string}}> The words per language.
+	 * @return array<string, mixed> The block.
 	 *
 	 * @spec openspec/changes/own-widgets-keep-heading-when-empty/specs/client-support-contract/spec.md#requirement-the-support-line-may-speak-each-language-of-the-site
 	 */
-	private function translations(mixed $translations): array {
-		if (is_array($translations) === false) {
+	private function withTranslations(array $block, mixed $translations): array {
+		$words = [];
+		if (is_array($translations) === true) {
+			foreach ($translations as $locale => $given) {
+				$one = $this->languageWords(locale: $locale, given: $given);
+				if ($one !== []) {
+					$words[$locale] = $one;
+				}
+			}
+		}
+
+		if ($words !== []) {
+			$block['translations'] = $words;
+		}
+
+		return $block;
+	}//end withTranslations()
+
+	/**
+	 * The words of one other language, projected as the block itself: hours
+	 * and the outage line, only the parts it names. Empty for a key that is
+	 * not a language or a language without words.
+	 *
+	 * @param int|string $locale The language code.
+	 * @param mixed      $given  The authored words of that language.
+	 *
+	 * @return array{hours?: string, outage?: array{text: string, href: string}} The words.
+	 */
+	private function languageWords(int|string $locale, mixed $given): array {
+		if (is_string($locale) === false
+			|| preg_match('/^[a-z]{2}(-[A-Z]{2})?$/', $locale) !== 1
+			|| is_array($given) === false
+		) {
 			return [];
 		}
 
-		$words = [];
-		foreach ($translations as $locale => $block) {
-			if (is_string($locale) === false
-				|| preg_match('/^[a-z]{2}(-[A-Z]{2})?$/', $locale) !== 1
-				|| is_array($block) === false
-			) {
-				continue;
-			}
+		$words = [
+			'hours'  => $this->text(value: ($given['hours'] ?? '')),
+			'outage' => $this->outage(outage: ($given['outage'] ?? null)),
+		];
 
-			$one    = [];
-			$hours  = $this->text(value: ($block['hours'] ?? ''));
-			$outage = $this->outage(outage: ($block['outage'] ?? null));
-			if ($hours !== '') {
-				$one['hours'] = $hours;
-			}
-
-			if ($outage !== null) {
-				$one['outage'] = $outage;
-			}
-
-			if ($one !== []) {
-				$words[$locale] = $one;
-			}
-		}//end foreach
-
-		return $words;
-	}//end translations()
+		return array_filter($words, static fn ($part): bool => $part !== '' && $part !== null);
+	}//end languageWords()
 
 	/**
 	 * The outage line: its words, and a destination only when a visitor can follow it.

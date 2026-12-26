@@ -846,7 +846,7 @@ import {
 	showsGeneratedSearch,
 } from './lib/siteSearch.js'
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
-import { supportBlockOf } from './lib/supportBlock.js'
+import { supportBlockOf, supportIn } from './lib/supportBlock.js'
 import { isSurveyRoute, surveyAnchor } from './lib/surveyRoute.js'
 import { hasWayInLink, waysInFrom } from './lib/waysInBoot.js'
 import {
@@ -2426,9 +2426,8 @@ export default {
 		 */
 		supportBlock() {
 			return supportBlockOf(
-				this.site?.support,
+				supportIn(this.site?.support, this.locale),
 				this.session !== null,
-				this.locale,
 			)
 		},
 
