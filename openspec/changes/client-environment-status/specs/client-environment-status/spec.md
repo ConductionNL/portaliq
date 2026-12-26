@@ -9,13 +9,13 @@ MUST answer a request for another organisation's environment exactly as it answe
 one for an environment that does not exist.
 
 #### Scenario: A person sees their own organisation's environment
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by tests/environment-page-facts.spec.mjs 'A person sees their own organisation's environment' (node)
 - GIVEN Fatima acts for Gemeente Zuiddrecht, which has the environment `zuiddrecht.conduction.cloud`
 - WHEN she opens the environment page
 - THEN she sees that environment and no other
 
 #### Scenario: Another organisation's environment is not found
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by tests/environment-page-facts.spec.mjs 'Another organisation's environment is not found' (node)
 - GIVEN Fatima acts for Gemeente Zuiddrecht
 - WHEN she asks for the environment of Gemeente Noorderwaard by its id
 - THEN the portal answers as for an id that does not exist, and logs nothing that names that organisation to her
@@ -29,7 +29,7 @@ environment itself. Board: conduction/PtEnvironment (facts and "Open de omgeving
 commonground/PtEnvironment (heading line, "Open de testomgeving", "Open de werkplek").
 
 #### Scenario: The facts are shown with a way in
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by tests/environment-page-facts.spec.mjs 'The facts are shown with a way in' (node)
 - GIVEN the environment `noorderwaard.commonground.nu` on Nextcloud 33.0.1, package Gemeente, in the Netherlands, with a test environment
 - WHEN Sanne opens the environment page
 - THEN she reads the address, the version, the package and the location, and sees a link to the workplace and one to the test environment
