@@ -1127,7 +1127,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the inbox page declares tabs (`entry.tabs`) or the portal asks for them (`inboxTabs`).
-		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-may-be-filtered-by-tabs-and-marked-read-at-once
 		 */
 		tabsOn() {
@@ -1333,7 +1333,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The tabs: all, unread, one per tab value.
-		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		tabs() {
 			return inboxTabs(this.conversations)
@@ -1341,7 +1341,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} Each conversation once, by its newest message.
-		 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-2
 		 */
 		conversations() {
 			return conversationsOf(this.messages)
@@ -1349,7 +1349,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The messages on the active tab, or all without tabs.
-		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		shownMessages() {
 			const onTab = this.tabsOn
@@ -1362,7 +1362,7 @@ export default {
 
 		/**
 		 * @return {number} How many of the shown messages are unread.
-		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		shownUnread() {
 			return unreadIn(this.shownMessages)
@@ -2307,7 +2307,7 @@ export default {
 		/**
 		 * @param {{key: string, kind: string, value?: string}} tab A tab.
 		 * @return {string} Its label: "All (6)", "Unread (2)" or the tab value with its count, "Facturen (1)".
-		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-5
 		 */
 		tabLabel(tab) {
@@ -2326,7 +2326,7 @@ export default {
 		 * collection's read endpoint. A message the server refuses stays unread.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		async markAllRead() {
 			this.markingAll = true
@@ -2349,7 +2349,7 @@ export default {
 		/**
 		 * @param {object} message A message.
 		 * @return {{label: string, href: string}|null} Its action, only when it stays in the portal.
-		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		actionOf(message) {
 			return actionOf(message, this.origin)
@@ -2358,7 +2358,7 @@ export default {
 		/**
 		 * @param {object} message A message.
 		 * @return {string} The address its action button opens.
-		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		actionHref(message) {
 			return this.portalHref(actionOf(message, this.origin)?.href)
@@ -2376,7 +2376,7 @@ export default {
 		/**
 		 * @param {object} message A message.
 		 * @return {string|null} The record page its "About" line links to, if any.
-		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		aboutHref(message) {
 			const link = actionOf(
@@ -2389,7 +2389,7 @@ export default {
 		/**
 		 * @param {string} href A same-portal address from `actionOf`.
 		 * @return {string} The address as the browser should follow it.
-		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		portalHref(href) {
 			return typeof href === 'string'
@@ -2406,7 +2406,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {object} message The message.
 		 * @return {void}
-		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		onActionClick(event, message) {
 			const action = actionOf(message, this.origin)
@@ -2419,7 +2419,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {object} message The message.
 		 * @return {void}
-		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		onAboutClick(event, message) {
 			const href = this.aboutHref(message)
@@ -2432,7 +2432,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {string} route The in-site route.
 		 * @return {void}
-		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		followSameSite(event, route) {
 			if (
