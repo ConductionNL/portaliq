@@ -180,7 +180,7 @@ test('the widget is a public site widget with a loader and a label', () => {
 	assert.match(labels, /nlOwnMaintenance: 'Gepland onderhoud van je omgeving'/)
 })
 
-// @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
 test('the card display names the update and its moment, then what it means (board commonground/PtStart)', () => {
 	const card = maintenanceCard(
 		{
