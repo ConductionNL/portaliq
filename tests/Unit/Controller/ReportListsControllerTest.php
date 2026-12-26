@@ -34,7 +34,7 @@ use OCA\Portaliq\Service\RequestedPortal;
  * The staff lists of reports and reveal requests answer only what the
  * caller's groups handle, through the projection (intake-report-pages T03, T04).
  *
- * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-handlers-see-reports-through-the-projection-only-req-irp-004
+ * @spec openspec/specs/report-pages/spec.md#requirement-handlers-see-reports-through-the-projection-only-req-irp-004
  */
 class ReportListsControllerTest extends TestCase {
 	/**
@@ -93,7 +93,7 @@ class ReportListsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-handlers-see-reports-through-the-projection-only-req-irp-004
+	 * @spec openspec/specs/report-pages/spec.md#requirement-handlers-see-reports-through-the-projection-only-req-irp-004
 	 */
 	public function testAPublishedPortalWithoutASlugIsPassedOver(): void {
 		$data = $this->controller(groups: ['meldpunt'], published: [['slug' => ''], ['name' => 'naamloos'], ['slug' => 'zuiddrecht']])->index()->getData();
@@ -118,7 +118,7 @@ class ReportListsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-only-declared-groups-may-handle-reports-req-irp-005
+	 * @spec openspec/specs/report-pages/spec.md#requirement-only-declared-groups-may-handle-reports-req-irp-005
 	 */
 	public function testOutsideTheGroupsNothingIsListed(): void {
 		$this->assertSame(expected: [], actual: $this->controller(groups: [])->index()->getData()['results']);
@@ -133,7 +133,7 @@ class ReportListsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
+	 * @spec openspec/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
 	 */
 	public function testTheCustodianListsThePendingRequestsTheyGuard(): void {
 		$data = $this->controller(groups: ['vertrouwenspersonen'])->revealRequests()->getData();
@@ -150,7 +150,7 @@ class ReportListsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-handlers-see-reports-through-the-projection-only-req-irp-004
+	 * @spec openspec/specs/report-pages/spec.md#requirement-handlers-see-reports-through-the-projection-only-req-irp-004
 	 */
 	public function testTheReportPageCarriesItsRevealRequests(): void {
 		$data = $this->controller(groups: ['meldpunt'])->show(id: 'r-1')->getData();

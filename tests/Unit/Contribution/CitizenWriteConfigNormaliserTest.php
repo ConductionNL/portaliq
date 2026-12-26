@@ -139,7 +139,7 @@ class CitizenWriteConfigNormaliserTest extends TestCase {
 	/**
 	 * Field display hints ride along sanitised, and only when they say something.
 	 *
-	 * @spec openspec/changes/personal-data-left-untranslated/specs/site-chrome/spec.md#scenario-a-personal-field-of-a-contribution
+	 * @spec openspec/specs/site-chrome/spec.md#scenario-a-personal-field-of-a-contribution
 	 */
 	public function testFieldHintsAreKeptOnlyWhenTheySaySomething(): void {
 		$declared = ['typeField' => 'zaaktype', 'typeRegister' => 'zaken', 'typeSchema' => 'zaaktype'];

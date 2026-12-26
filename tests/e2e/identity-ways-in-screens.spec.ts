@@ -17,7 +17,7 @@
  * on `e2e-ways-org` with policy `off`. Their own organisations keep the
  * e-mail sign-in off `dev-org`, whose portals other specs read.
  *
- * @spec openspec/changes/identity-ways-in-screens/specs/portal-ways-in/spec.md#requirement-you-can-create-an-account-where-the-portal-allows-it-req-iwi-002
+ * @spec openspec/specs/portal-ways-in/spec.md#requirement-you-can-create-an-account-where-the-portal-allows-it-req-iwi-002
  * @e2e openspec/changes/identity-ways-in-screens/specs/portal-ways-in/spec.md
  */
 

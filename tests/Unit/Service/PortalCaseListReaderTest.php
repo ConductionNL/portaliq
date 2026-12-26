@@ -541,7 +541,7 @@ class PortalCaseListReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-my-cases/spec.md#requirement-my-cases-must-name-each-cases-type-req-smo-030
+	 * @spec openspec/specs/portal-my-cases/spec.md#requirement-my-cases-must-name-each-cases-type-req-smo-030
 	 */
 	public function testEachRowCarriesItsCaseTypeName(): void {
 		$reader = $this->readerReturning([
@@ -573,7 +573,7 @@ class PortalCaseListReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-my-cases/spec.md#requirement-my-cases-must-name-each-cases-type-req-smo-030
+	 * @spec openspec/specs/portal-my-cases/spec.md#requirement-my-cases-must-name-each-cases-type-req-smo-030
 	 */
 	public function testAnUnknownTypeLeavesNoName(): void {
 		$reader = $this->readerReturning([

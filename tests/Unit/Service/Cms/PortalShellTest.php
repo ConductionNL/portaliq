@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
  * content API projects the portal's header shape, register destination and
  * footer onto named keys, and drops what a visitor cannot follow.
  *
- * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
  * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md
  */
 class PortalShellTest extends TestCase {
@@ -529,7 +529,7 @@ class PortalShellTest extends TestCase {
 	/**
 	 * The own area keeps its trail unless the portal says false.
 	 *
-	 * @spec openspec/changes/own-area-without-trail/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
+	 * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
 	 *
 	 * @return void
 	 */
@@ -658,7 +658,7 @@ class PortalShellTest extends TestCase {
 	}//end testTheDetailsNoticesAreKnownKindsOnce()
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
+	 * @spec openspec/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
 	 */
 	public function testTheBreadcrumbWordsAreThePortalsChoiceElseTheMenus(): void {
 		$shell = new PortalShell();
@@ -741,7 +741,7 @@ class PortalShellTest extends TestCase {
 	/**
 	 * A footer drawn as one row is served as authored, the same in every language; any other layout is not served.
 	 *
-	 * @spec openspec/changes/conduction-portal-footer-bar/specs/site-chrome/spec.md#requirement-a-portal-may-draw-its-footer-as-one-light-row
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-draw-its-footer-as-one-light-row
 	 */
 	public function testAFooterServesItsBarLayout(): void {
 		$footer = (new PortalFooter())->project(portal: ['footer' => ['layout' => 'bar', 'translations' => ['en' => ['colophon' => 'Example.']]]]);

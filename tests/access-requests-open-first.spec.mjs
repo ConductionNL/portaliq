@@ -11,7 +11,7 @@
 // Usage:
 //   node --test tests/access-requests-open-first.spec.mjs
 //
-// @spec openspec/changes/access-requests-open-first/specs/portal-identity/spec.md#requirement-open-access-requests-come-first
+// @spec openspec/specs/portal-identity/spec.md#requirement-open-access-requests-come-first
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -38,7 +38,7 @@ test('the repair step that backfills the rank runs on upgrade', () => {
 	assert.match(INFO, /<step>OCA\\Portaliq\\Repair\\BackfillAccessRequestStateRank<\/step>/)
 })
 
-// @spec openspec/changes/access-requests-open-first/specs/portal-identity/spec.md#requirement-the-requested-access-reads-as-the-board-draws-it
+// @spec openspec/specs/portal-identity/spec.md#requirement-the-requested-access-reads-as-the-board-draws-it
 test('the requested access reads "Zaken van" above the organisation', () => {
 	const column = LIST.columns.find((entry) => entry.key === 'onBehalfOf')
 	assert.equal(column.overlineText, 'Cases of')

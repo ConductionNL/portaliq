@@ -320,7 +320,7 @@ class CitizenWritableSetResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/personal-data-left-untranslated/specs/site-chrome/spec.md#scenario-a-personal-field-of-a-contribution
+	 * @spec openspec/specs/site-chrome/spec.md#scenario-a-personal-field-of-a-contribution
 	 */
 	public function testAPersonalFieldCarriesItsMarkAndNothingMore(): void {
 		$action = (new CitizenWriteConfigNormaliser())->normaliseAction(action: array_merge(

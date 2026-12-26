@@ -176,7 +176,7 @@ class PortalAccessRequestServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/access-requests-open-first/specs/portal-identity/spec.md#requirement-open-access-requests-come-first
+	 * @spec openspec/specs/portal-identity/spec.md#requirement-open-access-requests-come-first
 	 */
 	public function testEveryStateWriteCarriesItsRank(): void {
 		$service = $this->service();

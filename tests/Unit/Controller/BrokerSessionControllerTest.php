@@ -249,7 +249,7 @@ class BrokerSessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-the-server-must-link-to-the-site-directly-req-srp-049
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-server-must-link-to-the-site-directly-req-srp-049
 	 */
 	public function testLoginsAndFailuresLandOnTheSiteNotThePortal(): void {
 		$done = $this->controller(login: $this->login(complete: ['token' => 't', 'returnTo' => '']))->callback(state: 's', code: 'c');

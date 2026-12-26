@@ -898,7 +898,7 @@ test('the page head may carry Exporteren: it exports the first exporting table, 
 })
 
 // A collection table block names its own words per value (board conduction/PtTickets: P1 to P4).
-// @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 test('a table block lays its own words per value over the app\'s', () => {
 	const collection = {
 		id: 'clientRequests',

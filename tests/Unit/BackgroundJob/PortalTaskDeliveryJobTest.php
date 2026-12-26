@@ -148,7 +148,7 @@ class FakeLedger {
  * @uses   \OCA\Portaliq\BackgroundJob\TaskNoticeBody
  * @covers \OCA\Portaliq\BackgroundJob\TaskMail
  *
- * @spec openspec/changes/portal-task-delivery/specs/portal-task-delivery/spec.md#requirement-the-delivery-worker-settles-every-ledger-row-idempotently-and-in-isolation
+ * @spec openspec/specs/portal-task-delivery/spec.md#requirement-the-delivery-worker-settles-every-ledger-row-idempotently-and-in-isolation
  */
 class PortalTaskDeliveryJobTest extends TestCase {
 	private const MESSAGE = [
@@ -554,7 +554,7 @@ class PortalTaskDeliveryJobTest extends TestCase {
 	 * Dutch when the portal names none.
 	 *
 	 * @spec openspec/specs/portal-task-delivery/spec.md#requirement-the-mail-says-which-kind-of-delivery-it-is-req-trd-002
-	 * @spec openspec/changes/resident-sees-words-not-codes/specs/portal-notifications-and-preferences/spec.md#requirement-a-receipt-a-notification-mail-and-a-task-notice-are-written-in-the-portals-language-only
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-receipt-a-notification-mail-and-a-task-notice-are-written-in-the-portals-language-only
 	 */
 	public function testAskMailIsInThePortalsLanguageOnly(): void {
 		$expected = [
@@ -573,7 +573,7 @@ class PortalTaskDeliveryJobTest extends TestCase {
 	 * The inbox notice of a task is written once, in the language of the
 	 * resident's portal, found through their account's organisation.
 	 *
-	 * @spec openspec/changes/resident-sees-words-not-codes/specs/portal-notifications-and-preferences/spec.md#requirement-a-receipt-a-notification-mail-and-a-task-notice-are-written-in-the-portals-language-only
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-receipt-a-notification-mail-and-a-task-notice-are-written-in-the-portals-language-only
 	 */
 	public function testAnInboxNoticeIsInThePortalsLanguageOnly(): void {
 		$message = self::MESSAGE;
