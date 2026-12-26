@@ -1346,6 +1346,51 @@ export function earlierInConversation(messages, message) {
 }
 
 /**
+ * Every loaded message of a message's conversation, oldest first, the message
+ * itself included: the posts the open conversation shows when the portal asks
+ * for the whole thread (inboxSplit.threadPosts, board conduction/PtMessages).
+ * A message without a conversation is its own only post.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @param {object|null} message The opened message.
+ * @return {Array<object>} The posts, oldest first.
+ * @spec openspec/changes/inbox-thread-posts/tasks.md#t2
+ */
+export function threadPostsOf(messages, message) {
+	if (message === null || typeof message !== 'object') {
+		return []
+	}
+	return [...earlierInConversation(messages, message), message].sort(
+		(a, b) => receivedMs(a) - receivedMs(b),
+	)
+}
+
+/**
+ * The head of one post in the open thread: the sender's name in bold and the
+ * role after it (board conduction/PtMessages: "Noor de Vries" and
+ * "Consultant, Conduction"). pipelinq writes the sender as "Name, role"; the
+ * name is the text before the first comma, the role the rest. Without a
+ * sender the source app's label is the name.
+ *
+ * @param {object|null} message A post.
+ * @return {{name: string, role: string}} The name and the role, '' when absent.
+ * @spec openspec/changes/inbox-thread-posts/tasks.md#t2
+ */
+export function postHeadOf(message) {
+	const sender = trimmedText(message?.senderRole)
+	if (sender === '') {
+		return { name: trimmedText(message?._source?.label), role: '' }
+	}
+	const comma = sender.indexOf(',')
+	return comma === -1
+		? { name: sender, role: '' }
+		: {
+				name: sender.slice(0, comma).trim(),
+				role: sender.slice(comma + 1).trim(),
+			}
+}
+
+/**
  * The configured tab keys that exist, the defaults when none do.
  *
  * @param {object|null} config The portal's `inboxSplit`, or null.

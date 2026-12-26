@@ -7293,6 +7293,33 @@ button.pq-password-signin__lost {
 	align-items: start;
 }
 
+/* The whole thread in the open conversation, oldest first (inboxSplit.threadPosts,
+   board conduction/PtMessages): one post per message, 18px apart. */
+.pq-inbox-split__posts {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* A post's head: the name in bold with the role after it, the moment on the right. */
+.pq-inbox-split__post-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 4px 12px;
+	margin: 0 0 6px;
+}
+
+.pq-inbox-split__post-role,
+.pq-inbox-split__post-moment {
+	color: var(--nldesign-color-text-secondary, currentcolor);
+	font-size: 13px;
+}
+
 /* A read conversation's badge is pale; only unread ones stand out (board
    conduction/PtMessages: NV and CS cobalt, the read rows grey). */
 .pq-inbox-split__item:not(.pq-inbox-split__item--unread) .pq-inbox-split__avatar {

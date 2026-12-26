@@ -203,6 +203,7 @@
 			"search": true,
 			"itemAvatar": "hex",
 			"threadTitle": true,
+			"threadPosts": true,
 			"itemHead": "sender",
 			"itemPreview": true,
 			"endActions": false,
