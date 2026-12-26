@@ -865,7 +865,7 @@
                     ]
                 },
                 "icon": "AccountKey",
-                "version": "0.21.0",
+                "version": "0.22.0",
                 "configuration": {
                     "linkedTypes": [
                         "calendar"
@@ -1095,6 +1095,18 @@
                             "member"
                         ],
                         "example": "administrator"
+                    },
+                    "clientOrganisation": {
+                        "title": "Client organisation",
+                        "type": "string",
+                        "description": "The client organisation the person acts for (client-organisation-users): the same value as the linked app's `clientOrganisation` claim, written with it at every sign-in and on an invitation, so the client team can be read by it. Empty when the account is not linked to a client.",
+                        "example": "0ac16d57-1f13-52a9-a961-f92453beac97"
+                    },
+                    "invitedBy": {
+                        "title": "Invited by",
+                        "type": "string",
+                        "description": "The subject reference of the client administrator who invited this person (client-organisation-users REQ-COU-003). Empty for an account that was not invited from the client side.",
+                        "example": "fatima"
                     },
                     "verifiedEmail": {
                         "title": "Verified email",

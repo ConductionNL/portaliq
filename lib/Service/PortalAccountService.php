@@ -32,6 +32,7 @@ namespace OCA\Portaliq\Service;
 
 use DateTimeImmutable;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
+use OCA\Portaliq\Service\Identity\AccountClaimsWrite;
 use OCA\Portaliq\Service\Identity\PortalAccountLookup;
 use OCA\Portaliq\Service\Identity\PortalAccountProvisioner;
 use OCA\Portaliq\Service\Identity\WaitingAccountJoin;
@@ -328,28 +329,12 @@ class PortalAccountService implements PortalAccountServiceInterface {
 			return false;
 		}
 
-		$claims    = (array)($account['claims'] ?? []);
-		$appClaims = (array)($claims[$appId] ?? []);
-		$next      = $appClaims;
-		foreach ($values as $name => $value) {
-			if ($value === null || $value === '') {
-				unset($next[$name]);
-				continue;
-			}
-
-			$next[$name] = $value;
-		}
-
-		if ($next === $appClaims) {
+		$data = (new AccountClaimsWrite(appId: $appId, values: $values))->data(account: $account);
+		if ($data === null) {
 			return true;
 		}
 
-		$claims[$appId] = $next;
-		if ($next === []) {
-			unset($claims[$appId]);
-		}
-
-		return $this->update(account: $account, data: ['claims' => $claims]);
+		return $this->update(account: $account, data: $data);
 	}//end setClaims()
 
 	/**
