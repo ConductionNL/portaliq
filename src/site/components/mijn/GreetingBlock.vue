@@ -194,7 +194,13 @@ import {
 	salutationOf,
 } from './greeting.js'
 import { siteHref } from './siteHref.js'
-import { statusLineIn, statusLineOf, statusLineSources } from './statusLine.js'
+import {
+	headingStateIn,
+	headingStateOf,
+	statusLineIn,
+	statusLineOf,
+	statusLineSources,
+} from './statusLine.js'
 import { mijnTranslator } from './translator.js'
 
 /**
@@ -286,11 +292,47 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		words() {
+			const state = headingStateOf(this.headingState, {
+				rowsBySource: this.statusRows,
+				now: this.now || new Date(),
+			})
+			return state === '' ? this.greeting : `${this.greeting}, ${state}`
+		},
+
+		/**
+		 * @return {string} "Goedemorgen, Fatima", without a heading state.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 */
+		greeting() {
 			return greetingFor(this.session, this.now || new Date(), this.tr, {
 				comma: this.comma,
 				salutation: this.salutation,
 				locale: this.locale,
 			})
+		},
+
+		/**
+		 * The block's state after the greeting, in the page language (board
+		 * commonground/PtStart: "Goedemorgen Sanne, alles werkt").
+		 *
+		 * @return {object|null} The clause, or null without one.
+		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 */
+		headingState() {
+			return headingStateIn(this.block?.headingState, this.locale)
+		},
+
+		/**
+		 * What the block reads from the client's rows: the status line's
+		 * sentences and the heading state as one more.
+		 *
+		 * @return {Array<Array<object>>} The clauses to read, per sentence.
+		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 */
+		statusReads() {
+			return this.headingState
+				? [...this.statusSentences, [this.headingState]]
+				: this.statusSentences
 		},
 
 		/**
@@ -418,7 +460,7 @@ export default {
 	},
 
 	watch: {
-		statusSentences: { handler: 'loadStatus', immediate: true },
+		statusReads: { handler: 'loadStatus', immediate: true },
 	},
 
 	methods: {
@@ -434,27 +476,45 @@ export default {
 				return
 			}
 			await Promise.all(
-				statusLineSources(this.statusSentences).map(async (source) => {
-					const collection = figureCollectionOf(source, this.contributions)
-					if (!collection) {
-						return
-					}
-					let answer
-					try {
-						answer = await this.api.fetchCollection(collection, {
-							orNull: true,
-						})
-					} catch {
-						answer = null
-					}
-					this.statusRows = {
-						...this.statusRows,
-						[`${source.app}:${source.collection}`]: Array.isArray(answer)
-							? answer
-							: 'failed',
-					}
-				}),
+				statusLineSources(this.statusReads).map((source) =>
+					this.loadStatusSource(source),
+				),
 			)
+		},
+
+		/**
+		 * Read one collection the status line or the heading state names; a
+		 * collection no app contributes stays unsaid.
+		 *
+		 * @param {{app: string, collection: string}} source The source.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		async loadStatusSource(source) {
+			const collection = figureCollectionOf(source, this.contributions)
+			if (!collection) {
+				return
+			}
+			this.statusRows = {
+				...this.statusRows,
+				[`${source.app}:${source.collection}`]:
+					await this.statusRowsOf(collection),
+			}
+		},
+
+		/**
+		 * @param {object} collection The collection to read.
+		 * @return {Promise<Array<object>|string>} Its rows, or 'failed' when the api cannot read it.
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		async statusRowsOf(collection) {
+			let answer
+			try {
+				answer = await this.api.fetchCollection(collection, { orNull: true })
+			} catch {
+				answer = null
+			}
+			return Array.isArray(answer) ? answer : 'failed'
 		},
 
 		/**
