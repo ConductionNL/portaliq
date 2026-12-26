@@ -69,6 +69,11 @@ test('the eyebrow names the signed-in person, or leaves that part out', () => {
 		}),
 		'Conduction',
 	)
+	assert.equal(
+		eyebrowLine('Account · {personName}', { personName: "Jan $& Piet $'" }),
+		"Account · Jan $& Piet $'",
+		'a name is written as it is, never read as a replacement pattern',
+	)
 	assert.match(read('src/site/App.vue'), /sitePersonName:/)
 	assert.match(
 		read('src/site/widgets/nlHeading/NlHeading.vue'),

@@ -39,7 +39,8 @@ function valuesOf(names) {
 function fill(text, [key, value]) {
 	const token = `{${key}}`
 	if (value !== '') {
-		return text.replaceAll(token, value)
+		// A function, so a name holding "$&" or "$'" is written as it is.
+		return text.replaceAll(token, () => value)
 	}
 	return text.replace(new RegExp(`\\s*[·|,-]?\\s*\\{${key}\\}\\s*`, 'g'), ' ')
 }
