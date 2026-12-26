@@ -514,6 +514,8 @@ export default {
 		 * Close the account menu and follow its account link.
 		 *
 		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-put-the-own-area-first-in-the-account-menu
 		 */
 		openAccountLink() {
 			this.accountMenuOpen = false
