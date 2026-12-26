@@ -617,7 +617,7 @@ function momentClock(value, locale) {
  *
  * @param {string} sender The sender line.
  * @return {string} The initials, upper case.
- * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
  */
 export function senderInitials(sender) {
 	const words = String(sender ?? '')
