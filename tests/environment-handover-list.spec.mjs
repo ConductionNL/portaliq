@@ -1,0 +1,89 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: EUPL-1.2
+// Copyright (C) 2026 Conduction B.V.
+//
+// environment-handover-list.spec.mjs: the open handovers the access-details
+// card of the environment page lists (portaliq#5293).
+//
+// Usage:
+//   node --test tests/environment-handover-list.spec.mjs
+//
+// @spec openspec/changes/environment-handover-list/specs/client-environment-status/spec.md#requirement-the-access-details-card-lists-the-open-handovers
+
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+	handoverLines,
+	openHandovers,
+	readyCount,
+} from '../src/site/widgets/nlOwnHandovers/handovers.js'
+
+function tr(key, vars = {}) {
+	return Object.entries(vars).reduce(
+		(text, [name, value]) => text.split(`{${name}}`).join(value),
+		key,
+	)
+}
+const day = (value) => value.slice(0, 10)
+
+const ROWS = [
+	{ itemId: 'c', label: 'Admin account', status: 'confirmed' },
+	{
+		itemId: 'r',
+		label: 'SMTP password',
+		status: 'rotation_requested',
+		rotationRequest: { deadlineAt: '2026-12-19T13:41:00Z' },
+	},
+	{
+		itemId: 'b',
+		label: 'Database password',
+		status: 'sent',
+		sentByName: 'Noor',
+		expiresAt: '2026-12-30T00:00:00Z',
+	},
+	{
+		itemId: 'a',
+		label: 'API key and client secret',
+		status: 'sent',
+		sentByName: 'Noor',
+		expiresAt: '2026-12-19T00:00:00Z',
+		secret: 'never-shown',
+	},
+	{ itemId: 'x', label: 'Old key', status: 'expired' },
+]
+
+test('the card lists the open handovers, ready ones first by expiry', () => {
+	const open = openHandovers(ROWS)
+	assert.deepEqual(
+		open.map((row) => row.itemId),
+		['a', 'b', 'r'],
+	)
+	assert.equal(readyCount(open), 2)
+	const lines = handoverLines(open, 5, tr, day)
+	assert.deepEqual(lines[0], {
+		key: 'a',
+		label: 'API key and client secret',
+		detail: 'From Noor, to view once. Expires 2026-12-19.',
+	})
+	assert.equal(lines[2].detail, 'Rotation requested, ready by 2026-12-19.')
+})
+
+test('no secret value ever reaches a line', () => {
+	const lines = handoverLines(openHandovers(ROWS), 5, tr, day)
+	assert.ok(!JSON.stringify(lines).includes('never-shown'))
+	for (const line of lines) {
+		assert.deepEqual(Object.keys(line).sort(), ['detail', 'key', 'label'])
+	}
+})
+
+test('without handovers there is no count and no line', () => {
+	for (const rows of [[], null, [{ status: 'confirmed' }]]) {
+		const open = openHandovers(rows)
+		assert.equal(readyCount(open), 0)
+		assert.deepEqual(handoverLines(open, 5, tr, day), [])
+	}
+})
+
+test('the limit caps the lines', () => {
+	assert.equal(handoverLines(openHandovers(ROWS), 1, tr, day).length, 1)
+})

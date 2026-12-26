@@ -2427,6 +2427,16 @@
 				"place": "aside",
 				"title": "Toegangsgegevens",
 				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnHandovers",
+						"props": {
+							"app": "keepiq",
+							"collection": "credentialHandovers",
+							"limit": 3
+						}
+					}
+				],
 				"link": {
 					"label": "Bekijk je toegangsgegevens",
 					"route": "/mijn/keepiq/credentialHandovers"
