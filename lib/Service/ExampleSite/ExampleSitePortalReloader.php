@@ -139,7 +139,7 @@ class ExampleSitePortalReloader {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-site-reinstall-completes-portal/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed-req-exs-reinstall-001
 	 */
 	private function completePortal(ExampleSiteInstallRun $run, array $stored): void {
 		$id      = $this->store->idOf(row: $stored);

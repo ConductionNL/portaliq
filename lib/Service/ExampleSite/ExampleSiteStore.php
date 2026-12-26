@@ -258,7 +258,7 @@ class ExampleSiteStore {
 	 *
 	 * @return bool True when OpenRegister saved it.
 	 *
-	 * @spec openspec/changes/example-site-reinstall-completes-portal/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed-req-exs-reinstall-001
 	 */
 	public function update(string $schema, string $id, array $row): bool {
 		$objectService = $this->objectService();
