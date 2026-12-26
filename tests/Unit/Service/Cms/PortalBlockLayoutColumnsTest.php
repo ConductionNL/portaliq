@@ -120,7 +120,7 @@ class PortalBlockLayoutColumnsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
 	 */
 	public function testOpenColumnKeepsItsWord(): void {
 		$out = (new PortalBlockLayoutColumns())->forEntry(
