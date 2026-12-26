@@ -476,8 +476,7 @@ export default {
 		async loadCounts() {
 			// A later call (a sign-out, another visitor) wins over a read
 			// still under way, so a count never outlives its visitor.
-			this.countLoad = (this.countLoad || 0) + 1
-			const load = this.countLoad
+			const load = ++this.countLoad
 			if (ownShell(this.mijn) === null) {
 				this.countStore = {}
 				return
