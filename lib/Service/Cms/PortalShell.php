@@ -144,6 +144,8 @@ class PortalShell {
 			// The line's values in bold and the organisation button under it
 			// (greeting-intro-and-organisation-chooser, board kvk/PtHome).
 			'greetingLineStrong' => $this->placeholderNames(names: ($portal['greetingLineStrong'] ?? null)),
+			// The line's facts from the client's rows (greeting-line-row-facts, board commonground/PtStart).
+			'greetingLineFacts' => (new PortalGreetingLineFacts())->project(facts: ($portal['greetingLineFacts'] ?? null)),
 			'greetingOrganisation' => $overview['greetingOrganisation'],
 			// The counted sentence after that line, counted by the site over the overview's cases.
 			'greetingCounts' => $overview['greetingCounts'],
