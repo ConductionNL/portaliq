@@ -467,6 +467,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['staffOrganisation']['type']);
 		// 0.256.0 (portal 0.139.0): `blockNotes` holds at most 24 entries instead of 12; mijn-conduction places 13 (block-notes-limit). Widening only.
 		$this->assertSame(expected: 24, actual: self::$register['components']['schemas']['portal']['properties']['blockNotes']['maxItems']);
+		// 0.261.0 (portal 0.144.0): an overview collection block's `columns` may hold `{field, label, labels}`, a column it heads itself (overview-column-heading, board conduction/PtHome). Widening only.
+		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['overview']['items']['properties']['columns']['items']['oneOf'][1]['type']);
 		// 0.260.0 (portal 0.143.0): `greetingLineFacts`, facts of the greeting line from the client's rows (greeting-line-row-facts, board commonground/PtStart). Additive; above #5248's 0.259.0.
 		// 0.259.0 (portal 0.142.0): a greeting block's `headingState`, a state said after the name (greeting-heading-state, board commonground/PtStart). Additive.
 		// 0.258.0 (portal 0.141.0): a figure's `counts` and `noteCounted`, a note naming counts of its own rows (figure-subset-counts, board commonground/PtStart '1 wacht op jou'). Additive; above main's 0.257.0 (portal 0.140.0), moved there at merge time.

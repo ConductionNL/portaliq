@@ -19,7 +19,7 @@
 
 ## 4. Greeting band
 
-- [ ] 4.1 Time-of-day greeting with the portal's eyebrow, line and actions in the band.
+- [x] 4.1 Time-of-day greeting with the portal's eyebrow, line and actions in the band.
 
 ## 5. The two portals
 
