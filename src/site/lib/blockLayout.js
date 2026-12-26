@@ -541,6 +541,33 @@ function applyMessages({ changed, entry, locale }) {
 	if (askForm) {
 		changed.askForm = askForm
 	}
+	const notices = noticesIn(entry.askNotices, locale)
+	if (Object.keys(notices).length > 0) {
+		changed.askNotices = notices
+	}
+}
+
+/**
+ * A messages block's notices per record status, each as its text in the page
+ * language; a status without text is left out.
+ *
+ * @param {object|undefined} notices The block's `askNotices`: status => `{text, texts?}`.
+ * @param {string} locale The page language.
+ * @return {Object<string, string>} Status => text.
+ * @spec openspec/changes/reply-notice-per-status/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-show-a-notice-for-the-open-records-status
+ */
+export function noticesIn(notices, locale) {
+	const out = {}
+	if (!notices || typeof notices !== 'object' || Array.isArray(notices)) {
+		return out
+	}
+	for (const [status, notice] of Object.entries(notices).slice(0, 12)) {
+		const text = notice && typeof notice === 'object' ? labelIn(notice, { locale, one: 'text' }) : ''
+		if (text !== '') {
+			out[status] = text
+		}
+	}
+	return out
 }
 
 /**
