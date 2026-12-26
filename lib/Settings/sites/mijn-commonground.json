@@ -1547,8 +1547,12 @@
 							"placeholders": {
 								"en": "Write your reply."
 							},
-							"help": "Je antwoord gaat naar je behandelaar. Iedereen met de rol Beheerder leest mee.",
+							"help": "Je antwoord gaat naar {handlerName}. Iedereen met de rol Beheerder leest mee.",
 							"helps": {
+								"en": "Your reply goes to {handlerName}. Everyone with the Administrator role reads along."
+							},
+							"fallbackHelp": "Je antwoord gaat naar je behandelaar. Iedereen met de rol Beheerder leest mee.",
+							"fallbackHelps": {
 								"en": "Your reply goes to your handler. Everyone with the Administrator role reads along."
 							}
 						}
