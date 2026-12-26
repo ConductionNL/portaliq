@@ -1004,23 +1004,29 @@
 				"headingState": {
 					"source": {
 						"app": "stackiq",
-						"collection": "clientEnvironmentAvailability",
-						"field": "uptimePercent",
-						"aggregate": "mean"
+						"collection": "clientEnvironmentChecks",
+						"where": {
+							"field": "state",
+							"in": [
+								"failed",
+								"warning"
+							]
+						}
 					},
+					"silentWhenEmpty": true,
 					"when": [
 						{
-							"from": 99.5,
+							"below": 1,
 							"state": "alles werkt",
 							"states": {
 								"en": "everything works"
 							}
 						},
 						{
-							"below": 99.5,
-							"state": "er is een storing",
+							"from": 1,
+							"state": "niet alles werkt",
 							"states": {
-								"en": "there is an outage"
+								"en": "not everything works"
 							}
 						}
 					]

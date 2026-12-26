@@ -172,6 +172,11 @@ class PortalOverviewStatusLine {
 			$one['inMonth'] = $inMonth;
 		}
 
+		// A clause that counts problems says nothing while its collection holds no rows at all.
+		if (($clause['silentWhenEmpty'] ?? false) === true) {
+			$one['silentWhenEmpty'] = true;
+		}
+
 		$one['when'] = $when;
 		return $one;
 	}//end clause()
