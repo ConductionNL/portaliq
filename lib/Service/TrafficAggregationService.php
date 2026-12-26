@@ -78,6 +78,13 @@ class TrafficAggregationService implements TrafficAggregationServiceInterface {
 	public const WATERMARK_PREFIX = 'traffic_aggregated_';
 
 	/**
+	 * Days with events per portal, by watermark; lives for one run.
+	 *
+	 * @var array<string, array<string, array<string, true>>>
+	 */
+	private array $daysSinceMemo = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PortalResolver        $portals     Lists the published portals.
@@ -122,7 +129,9 @@ class TrafficAggregationService implements TrafficAggregationServiceInterface {
 	 * @spec openspec/specs/portal-traffic-experiments/spec.md#requirement-session-recording-must-be-off-by-default-consented-and-bounded
 	 */
 	public function run(): array {
+		$this->daysSinceMemo = [];
 		$done = $this->aggregateAll(now: $this->now()) + $this->purgeExpired();
+		$this->daysSinceMemo = [];
 
 		$this->logger->info('Portaliq: traffic aggregation ran', $done);
 
@@ -217,15 +226,8 @@ class TrafficAggregationService implements TrafficAggregationServiceInterface {
 		];
 
 		if ($since !== '') {
-			foreach ($this->store->receivedSince(since: $since) as $event) {
-				if (($event['portal'] ?? '') !== $slug) {
-					continue;
-				}
-
-				$day = substr((string)($event['occurredAt'] ?? ''), 0, 10);
-				if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) === 1) {
-					$days[$day] = true;
-				}
+			foreach (($this->eventDaysSince(since: $since)[$slug] ?? []) as $day => $unused) {
+				$days[$day] = true;
 			}
 		}
 
@@ -233,6 +235,34 @@ class TrafficAggregationService implements TrafficAggregationServiceInterface {
 		sort($out);
 
 		return $out;
+	}
+
+	/**
+	 * The days with events received since a watermark, per portal.
+	 *
+	 * Read once per distinct watermark in a run and kept as day sets, not
+	 * as events, so portals sharing a watermark do not each load the rows.
+	 *
+	 * @param string $since The watermark, ISO 8601.
+	 *
+	 * @return array<string, array<string, true>> Portal slug to its days.
+	 */
+	private function eventDaysSince(string $since): array {
+		if (isset($this->daysSinceMemo[$since]) === true) {
+			return $this->daysSinceMemo[$since];
+		}
+
+		$byPortal = [];
+		foreach ($this->store->receivedSince(since: $since) as $event) {
+			$day = substr((string)($event['occurredAt'] ?? ''), 0, 10);
+			if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) === 1) {
+				$byPortal[(string)($event['portal'] ?? '')][$day] = true;
+			}
+		}
+
+		$this->daysSinceMemo[$since] = $byPortal;
+
+		return $byPortal;
 	}
 
 	/**
