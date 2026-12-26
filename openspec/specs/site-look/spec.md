@@ -437,8 +437,10 @@ The site's house marks (the heading eyebrow, a figure's state mark, the greeting
 - GIVEN mijn.commonground.nu, whose tokens set the house mark to its diamond
 - WHEN a signed-in visitor opens a ticket
 - THEN the marks before 'Hoort bij' rows are diamonds, not hexagons
+- @e2e exclude covered by tests/house-mark-tokens.spec.mjs 'Conduction sets the hexagon, commonground its diamond, no other portal a hexagon' and 'the house marks read the token, a plain block without it' (node); the seeded ticket has no linked app, so a browser run shows no 'Hoort bij' row
 
 #### Scenario: Conduction keeps its hexagon
 - GIVEN mijn.conduction.nl, whose tokens set the house mark to the pointy-top hexagon
 - WHEN a signed-in visitor opens a ticket or the start page
 - THEN the marks read as hexagons, as before
+- @e2e exclude covered by tests/house-mark-tokens.spec.mjs 'Conduction sets the hexagon, commonground its diamond, no other portal a hexagon' (node); the signed-in render is recorded in the archived change's task 2.1
