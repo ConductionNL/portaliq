@@ -46,23 +46,18 @@
 				class="utrecht-table nl-own-record-list__table">
 				<thead class="utrecht-table__header">
 					<tr class="utrecht-table__row">
-						<th scope="col" class="utrecht-table__header-cell">
-							{{ tr('Document') }}
-						</th>
-						<th scope="col" class="utrecht-table__header-cell">
-							{{ tr('Folder') }}
-						</th>
-						<th scope="col" class="utrecht-table__header-cell">
-							{{ tr('Date') }}
-						</th>
 						<th
-							v-if="withAmounts"
+							v-for="column in columnsShown"
+							:key="column.field"
 							scope="col"
-							class="utrecht-table__header-cell">
-							{{ tr('Amount') }}
-						</th>
-						<th scope="col" class="utrecht-table__header-cell">
-							{{ tr('Status') }}
+							class="utrecht-table__header-cell"
+							:class="[
+								{
+									'utrecht-table__header-cell--numeric-column':
+										column.field === 'amount',
+								},
+							]">
+							{{ column.heading || tr(defaultHeadings[column.field]) }}
 						</th>
 					</tr>
 				</thead>
@@ -72,37 +67,49 @@
 						:key="row.key"
 						class="utrecht-table__row"
 						data-testid="nl-own-record-list-row">
-						<th
-							scope="row"
-							class="utrecht-table__header-cell nl-own-record-list__name">
-							<a
-								v-if="row.href"
-								class="utrecht-link"
-								:href="row.href"
-								@click="open($event, row)"
-								>{{ row.title }}</a
-							>
-							<span v-else>{{ row.title }}</span>
-							<div
-								v-if="row.meta"
-								class="utrecht-paragraph nl-own-record-list__meta">
-								{{ row.meta }}
-							</div>
-						</th>
-						<td class="utrecht-table__cell">
-							{{ row.folder }}
-						</td>
-						<td class="utrecht-table__cell">
-							{{ row.date }}
-						</td>
-						<td
-							v-if="withAmounts"
-							class="utrecht-table__cell utrecht-table__cell--numeric-column">
-							{{ row.amount }}
-						</td>
-						<td class="utrecht-table__cell">
-							{{ row.status }}
-						</td>
+						<template v-for="column in columnsShown" :key="column.field">
+							<th
+								v-if="column.field === 'title'"
+								scope="row"
+								class="utrecht-table__header-cell nl-own-record-list__name">
+								<a
+									v-if="row.href"
+									class="utrecht-link"
+									:href="row.href"
+									@click="open($event, row)"
+									>{{ row.title }}</a
+								>
+								<span v-else>{{ row.title }}</span>
+								<div
+									v-if="row.meta"
+									class="utrecht-paragraph nl-own-record-list__meta">
+									{{ row.meta }}
+								</div>
+							</th>
+							<td
+								v-else-if="column.field === 'action'"
+								class="utrecht-table__cell">
+								<a
+									v-if="row.href"
+									class="utrecht-link"
+									:href="row.href"
+									data-testid="nl-own-record-list-action"
+									@click="open($event, row)"
+									>{{ tr('Open') }}</a
+								>
+							</td>
+							<td
+								v-else
+								class="utrecht-table__cell"
+								:class="[
+									{
+										'utrecht-table__cell--numeric-column':
+											column.field === 'amount',
+									},
+								]">
+								{{ row[column.reads] }}
+							</td>
+						</template>
 					</tr>
 				</tbody>
 			</table>
@@ -146,6 +153,7 @@ import {
 	recordRows,
 	rowLimit,
 	rowsMatching,
+	tableColumns,
 } from './records.js'
 
 import '@utrecht/link-css/dist/index.css'
@@ -173,6 +181,8 @@ export default {
 		sources: { type: Array, default: () => [] },
 		/** Whether a search field narrows the table (board conduction/PtDocuments 'Zoek in documenten'). */
 		search: { type: Boolean, default: false },
+		/** The table's columns, in order: `{field, label?, labels?}` with field title, folder, date, term, amount, status or action; the present columns when empty. */
+		columns: { type: Array, default: () => [] },
 		/** How many rows, at most. */
 		limit: { type: [Number, String], default: 50 },
 		/** The shell's signed-in data; handed down by the grid, never authored. */
@@ -242,6 +252,32 @@ export default {
 		 */
 		withAmounts() {
 			return hasAmounts(this.rows)
+		},
+
+		/**
+		 * The columns the table draws (board conduction/PtContracts names its own).
+		 *
+		 * @return {Array<{field: string, reads: string, heading: string}>} The columns.
+		 */
+		columnsShown() {
+			return tableColumns(this.columns, this.withAmounts, this.pageLocale)
+		},
+
+		/**
+		 * The widget's own heading of each column, in English for the translator.
+		 *
+		 * @return {object} Field to heading.
+		 */
+		defaultHeadings() {
+			return {
+				title: 'Document',
+				folder: 'Folder',
+				date: 'Date',
+				term: 'Term',
+				amount: 'Amount',
+				status: 'Status',
+				action: 'Actions',
+			}
 		},
 
 		/**

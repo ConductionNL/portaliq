@@ -21,6 +21,7 @@ import {
 	rowLimit,
 	rowsMatching,
 	statusWithEnd,
+	tableColumns,
 	termText,
 } from '../src/site/widgets/nlOwnRecordList/records.js'
 
@@ -515,4 +516,42 @@ test('a status label may name the end date, and drops the placeholder when a row
 		'nl',
 	)
 	assert.match(rows[0].status, /^Eindigt .*2026$/)
+})
+
+test('contracts-list-board: authored columns keep their order and headings per language', () => {
+	const columns = [
+		{ field: 'title', label: 'Contract', labels: { en: 'Contract' } },
+		{ field: 'term', label: 'Looptijd', labels: { en: 'Term' } },
+		{ field: 'amount', label: 'Per maand', labels: { en: 'Per month' } },
+		{ field: 'status', label: 'Status' },
+		{ field: 'action', label: 'Acties', labels: { en: 'Actions' } },
+		{ field: 'secret', label: 'Not a column' },
+	]
+	assert.deepEqual(
+		tableColumns(columns, false, 'nl').map((column) => [
+			column.field,
+			column.reads,
+			column.heading,
+		]),
+		[
+			['title', 'title', 'Contract'],
+			['term', 'date', 'Looptijd'],
+			['amount', 'amount', 'Per maand'],
+			['status', 'status', 'Status'],
+			['action', 'href', 'Acties'],
+		],
+	)
+	assert.equal(tableColumns(columns, false, 'en')[2].heading, 'Per month')
+})
+
+test('contracts-list-board: without columns the table keeps its present columns', () => {
+	assert.deepEqual(
+		tableColumns([], false, 'nl').map((column) => column.field),
+		['title', 'folder', 'date', 'status'],
+	)
+	assert.deepEqual(
+		tableColumns(undefined, true, 'en').map((column) => column.field),
+		['title', 'folder', 'date', 'amount', 'status'],
+	)
+	assert.ok(tableColumns([], true, 'nl').every((column) => column.heading === ''))
 })

@@ -496,3 +496,57 @@ function foldedText(text) {
 		.toLowerCase()
 		.trim()
 }
+
+/**
+ * The cells a row of the table may draw, and the row field each reads.
+ */
+const COLUMN_FIELDS = {
+	title: 'title',
+	folder: 'folder',
+	date: 'date',
+	term: 'date',
+	amount: 'amount',
+	status: 'status',
+	action: 'href',
+}
+
+/**
+ * The table's columns: the authored `columns` in their order (board
+ * conduction/PtContracts: Contract, Looptijd, Per maand, Status, Acties), or
+ * the present Document, Folder, Date, Amount and Status without them. A
+ * column with no heading for the page language keeps the widget's own word.
+ *
+ * @param {unknown} columns The authored columns: `{field, label?, labels?}`.
+ * @param {boolean} withAmounts Whether a row carries an amount.
+ * @param {string} [locale] The page language.
+ * @return {Array<{field: string, reads: string, heading: string}>} The columns.
+ * @spec openspec/changes/contracts-list-board/specs/client-documents-overview/spec.md#requirement-the-own-record-list-may-name-its-columns
+ */
+export function tableColumns(columns, withAmounts, locale = '') {
+	const language = textLanguage(locale, MIJN_LANGUAGES)
+	const authored = (Array.isArray(columns) ? columns : [])
+		.filter(
+			(column) =>
+				column
+				&& typeof column === 'object'
+				&& Object.hasOwn(COLUMN_FIELDS, column.field),
+		)
+		.map((column) => ({
+			field: column.field,
+			reads: COLUMN_FIELDS[column.field],
+			heading: textInLanguage(column, 'label', 'labels', language),
+		}))
+	if (authored.length > 0) {
+		return authored
+	}
+	const fields = ['title', 'folder', 'date']
+	if (withAmounts) {
+		fields.push('amount')
+	}
+	fields.push('status')
+	return fields.map((field) => ({
+		field,
+		reads: COLUMN_FIELDS[field],
+		heading: '',
+	}))
+}
