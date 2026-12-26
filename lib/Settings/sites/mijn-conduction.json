@@ -3762,7 +3762,7 @@
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"props": {
-							"text": "Je account",
+							"text": "Account",
 							"level": 1,
 							"eyebrow": "Account · {organisationName}"
 						}
@@ -3882,7 +3882,7 @@
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"props": {
-							"text": "Your account",
+							"text": "Account",
 							"level": 1,
 							"eyebrow": "Account · {organisationName}"
 						}
