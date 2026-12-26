@@ -809,7 +809,7 @@ import {
 import { tabRowMenuRoute } from './lib/pageHead.js'
 import { blocksOwnHeading } from './lib/pageHeading.js'
 import { loadPortalApi, portalApiLib } from './lib/portalApiLoader.js'
-import { withPortalTexts } from './lib/portalTexts.js'
+import { portalTextsFor, withPortalTexts } from './lib/portalTexts.js'
 import { pageRegionsOf, resolveRegions } from './lib/regions.js'
 // The resident menu itself (lib/residentMenu.js) loads with the account
 // reads, once a resident is signed in: a public page never shows it
@@ -1123,6 +1123,9 @@ export default {
 			// not signed in (board FormStart), worked out when asked so it
 			// returns to the page the form is on.
 			siteFormSignInWay: () => this.formSignInWayNow(),
+			// The portal's own words for the page language, so the help
+			// details (written once, in Dutch) read in it too.
+			sitePortalWords: () => portalTextsFor(this.site?.texts, this.locale),
 		}
 	},
 
