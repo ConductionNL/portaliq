@@ -646,7 +646,7 @@ class PortalOverviewTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps(): void {
-		// A map prop keeps its plain values and one level of words; deeper maps are dropped.
+		// A map prop keeps its plain values, flags and two levels of words (a line's notes per language); deeper maps are dropped.
 		$blocks = (new PortalOverview())->project(
 			overview: [
 				[
@@ -660,6 +660,7 @@ class PortalOverviewTest extends TestCase {
 							'bad key' => 'x',
 							'link'    => ['label' => 'Alles', 'labels' => ['en' => 'All', 'deep' => ['x']], 'href' => '/mijn', 'bad key' => 'x'],
 							'deep'    => ['a' => ['b' => ['c' => 'd']]],
+							'notes'   => ['storage' => ['note' => 'Back-ups tellen niet mee.', 'notes' => ['en' => 'Back-ups do not count.']], 'users' => ['warns' => false, 'note' => 'Vrij']],
 						],
 					],
 				],
@@ -680,6 +681,8 @@ class PortalOverviewTest extends TestCase {
 							'label' => 'Opslag en gebruikers',
 							'app'   => 'stackiq',
 							'link'  => ['label' => 'Alles', 'labels' => ['en' => 'All'], 'href' => '/mijn'],
+							'deep'  => ['a' => ['b' => ['c' => 'd']]],
+							'notes' => ['storage' => ['note' => 'Back-ups tellen niet mee.', 'notes' => ['en' => 'Back-ups do not count.']], 'users' => ['warns' => false, 'note' => 'Vrij']],
 						],
 					],
 				],

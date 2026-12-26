@@ -162,7 +162,9 @@ class PortalNoteWidget {
 		}
 
 		if (is_array($value) === true) {
-			return $this->entry(entry: $value);
+			// One more level of words, so a line's own translations and its
+			// flags survive (nlOwnUsage `notes.storage.notes.en`, `warns`).
+			return $this->entry(entry: $value, mapDepth: 1);
 		}
 
 		return $this->plain(value: $value);
@@ -263,13 +265,17 @@ class PortalNoteWidget {
 	 * @param mixed $value    The value.
 	 * @param int   $mapDepth How many levels of maps may still stand here.
 	 *
-	 * @return string|array<string, string|array<string, string>>|null The word, or null to drop it.
+	 * @return string|bool|array<string, string|bool|array<string, string|bool>>|null The word, or null to drop it.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
 	 */
-	private function word(mixed $value, int $mapDepth): string|array|null {
+	private function word(mixed $value, int $mapDepth): string|bool|array|null {
 		if (is_string($value) === true) {
 			return mb_substr(trim($value), 0, self::LENGTH);
+		}
+
+		if (is_bool($value) === true) {
+			return $value;
 		}
 
 		if ($mapDepth < 1 || is_array($value) === false) {
