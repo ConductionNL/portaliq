@@ -2601,6 +2601,21 @@
 				"type": "collection",
 				"place": "aside",
 				"fromRecord": true,
+				"title": "Het contract",
+				"text": "{pageCount} pagina's. Download het contract als pdf bij de documenten.",
+				"translations": {
+					"en": {
+						"title": "The contract",
+						"text": "{pageCount} pages. Download the contract as a pdf under the documents."
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientContracts",
+				"type": "collection",
+				"place": "aside",
+				"fromRecord": true,
 				"title": "Wie tekent",
 				"translations": {
 					"en": {

@@ -16,14 +16,14 @@ record page with none of this. pipelinq now keeps the terms and signers on the c
   availability, price per month and payment term, in the board's order, in Dutch and English.
 - A side-column note filled from the open record (`fromRecord`) may draw live widgets, and an own-facts
   widget placed there with `ofOpenRecord` reads the record open on the page, not the first row.
-- mijn-conduction declares the note "Wie tekent" for `clientContracts`: each signer with their state.
+- mijn-conduction declares the note "Het contract" (the page count of the open contract) and the note "Wie tekent" for `clientContracts`: each signer with their state.
 - A fact of the own-facts widget that draws a list may name `itemState`: the item field written in
   the words of the fact's `valueLabels`, so each signer reads "Getekend" or "Wacht op handtekening".
 
 ## Not in this change
 
-The sign form and the refusal (their own story). The document panel with the page count and the
-"Download PDF" action is the next step of portaliq#5253.
+The sign form and the refusal (their own story). The "Download PDF" button inside the document panel is the next step of portaliq#5253; the
+papers block under the page already downloads the contract.
 
 ## Installed portals
 
