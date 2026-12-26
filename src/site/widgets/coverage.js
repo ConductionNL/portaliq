@@ -1032,6 +1032,11 @@ export const SITE_COMPOSITIONS = [
 		why: "The latest back-up runs of the signed-in visitor's own environment and the last restore test, the result in a data badge whose text says it (client-environment-status task 2, REQ-CES-008).",
 	},
 	{
+		key: 'nlOwnHandovers',
+		composes: ['Heading 2', 'Heading 3'],
+		why: "The signed-in visitor's own credential handovers that still wait for them, with how many are ready to view beside the heading; never a secret value (environment-handover-list, portaliq#5293).",
+	},
+	{
 		key: 'nlOwnUsage',
 		composes: ['Data Badge'],
 		why: "Storage and users in use in the signed-in visitor's own environment against the contract, above 90% an 'Almost full' data badge whose text says it and a link to extend (client-environment-status task 2, REQ-CES-006).",

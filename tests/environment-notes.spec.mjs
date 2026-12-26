@@ -15,6 +15,7 @@ import {
 	asideNotesFor,
 	blockNoteFor,
 } from '../src/site/components/mijn/blockNotes.js'
+import { mijnTranslator } from '../src/site/components/mijn/translator.js'
 import { filledHead, recordHeadFor } from '../src/site/lib/recordHead.js'
 
 function site(name) {
@@ -24,6 +25,14 @@ function site(name) {
 			'utf8',
 		),
 	).portal
+}
+
+// The heading the handover list draws in the access-details card, in the
+// page language; undefined for any other note.
+function accessHeading(note, locale) {
+	const widgets = [note.widgets ?? note.widget].flat().filter(Boolean)
+	const list = widgets.find((widget) => widget.widgetKey === 'nlOwnHandovers')
+	return list ? mijnTranslator(null, locale)(list.props.label) : undefined
 }
 
 const where = {
@@ -38,8 +47,10 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 			const notes = asideNotesFor(own, where, locale).filter(
 				(note) => note.display !== 'widget',
 			)
+			// mijn-conduction draws the access-details heading inside the
+			// handover list, so its count sits beside it (portaliq#5293).
 			assert.deepEqual(
-				notes.map((note) => note.title),
+				notes.map((note) => note.title || accessHeading(note, locale)),
 				[
 					locale === 'nl' ? 'Toegangsgegevens' : 'Access details',
 					'Back-ups',
@@ -60,7 +71,8 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 		const creds = own.find(
 			(note) =>
 				note.collection === 'clientEnvironments'
-				&& note.title === 'Toegangsgegevens',
+				&& (note.title === 'Toegangsgegevens'
+					|| accessHeading(note, 'nl') === 'Toegangsgegevens'),
 		)
 		assert.equal(creds.link.route, '/mijn/keepiq/credentialHandovers')
 		assert.equal(creds.link.label, 'Bekijk je toegangsgegevens')
@@ -84,7 +96,7 @@ test('mijn-conduction puts the maintenance window above the access details (boar
 			['/mijn/stackiq/clientMaintenance', '/onderhoud-verplaatsen'],
 		)
 		assert.equal(
-			second.title,
+			second.title || accessHeading(second, locale),
 			locale === 'nl' ? 'Toegangsgegevens' : 'Access details',
 		)
 	}
