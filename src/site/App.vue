@@ -1965,17 +1965,32 @@ export default {
 		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
 		 */
 		ownBarMenu() {
-			if (!this.residentMenuInHeader) {
-				return null
-			}
-			const lib = this.residentMenuLib
+			const lib = this.residentMenuInHeader ? this.residentMenuLib : null
 			if (!lib) {
 				return null
 			}
-			return lib.residentBarMenu(
-				lib.residentMenuGroups(this.nav, this.residentMenuSource),
-				this.accountLabel || this.t('My area'),
+			return lib.withDescriptions(
+				lib.residentBarMenu(
+					lib.residentMenuGroups(this.nav, this.residentMenuSource),
+					this.accountLabel || this.t('My area'),
+				),
+				this.residentMenuDescribe,
 			)
+		},
+
+		/**
+		 * The portal's one-line descriptions of the bar's dropdown items and
+		 * the page language they are read in (board conduction/PtChrome).
+		 *
+		 * @return {{descriptions: object|undefined, locale: string}} The two.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		residentMenuDescribe() {
+			return {
+				descriptions: this.site?.residentMenu?.descriptions,
+				locale: this.locale,
+			}
 		},
 
 		/**

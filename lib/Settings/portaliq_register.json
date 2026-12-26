@@ -6542,6 +6542,23 @@
                                     }
                                 }
                             },
+                            "descriptions": {
+                                "title": "Item descriptions",
+                                "type": "object",
+                                "description": "A one-line description under an item of the menu's dropdowns, by item name (app:page or a section) or, for a plain link, by its route (/aanvragen); each a text per language code. An item without one shows only its name.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    }
+                                },
+                                "example": {
+                                    "pipelinq:organisationRequests": {
+                                        "nl": "Je meldingen en vragen",
+                                        "en": "Your reports and questions"
+                                    }
+                                }
+                            },
                             "badges": {
                                 "title": "Item counts",
                                 "type": "object",
