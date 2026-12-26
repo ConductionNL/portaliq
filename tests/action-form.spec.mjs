@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { actionFormIn, withActionForm } from '../src/site/lib/actionForm.js'
+import { actionFormIn, asideFor, asideIn, withActionForm } from '../src/site/lib/actionForm.js'
 import { withBlockLayout } from '../src/site/lib/blockLayout.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -216,4 +216,45 @@ test('Mijn Conduction walks the new-ticket form in the board steps', () => {
 			)
 		}
 	}
+})
+
+test('an aside keeps its summary fields and next lines in the page language', () => {
+	const raw = {
+		summary: { title: 'Je aanvraag', titles: { en: 'Your request' }, fields: ['category', 'title', 'bad id'] },
+		next: { title: 'Wat gebeurt er nu', lines: { nl: ['Je consultant belt je.'], en: ['Your consultant calls you.'] } },
+	}
+	assert.deepEqual(asideIn(raw, 'en'), {
+		summary: { title: 'Your request', fields: ['category', 'title'] },
+		next: { title: 'Wat gebeurt er nu', lines: ['Your consultant calls you.'] },
+	})
+	assert.deepEqual(asideIn(raw, 'nl').next.lines, ['Je consultant belt je.'])
+	assert.equal(asideIn({ summary: { fields: [] }, next: { lines: [' '] } }, 'nl'), null)
+	assert.equal(asideIn({ next: { lines: { en: ['Only English.'] } } }, 'nl'), null)
+})
+
+test('a summary naming an undeclared field shows nothing for it', () => {
+	const aside = asideIn({ summary: { title: 'Je aanvraag', fields: ['category', 'budget'] } }, 'nl')
+	assert.deepEqual(asideFor(ACTION, aside), { summary: { title: 'Je aanvraag', fields: ['category'] } })
+	assert.equal(asideFor(ACTION, asideIn({ summary: { fields: ['budget'] } }, 'nl')), null)
+})
+
+test('the form carries its aside only when there is one', () => {
+	const steps = [{ id: 'wat', title: 'Wat wil je', fields: ['category'] }]
+	assert.equal('aside' in actionFormIn({ steps }, 'nl'), false)
+	assert.deepEqual(actionFormIn({ steps, aside: { next: { lines: ['Klaar.'] } } }, 'nl').aside, { next: { title: '', lines: ['Klaar.'] } })
+})
+
+test('the action carries the aside, narrowed to declared fields, for the form to draw', () => {
+	const form = actionFormIn({
+		steps: [{ id: 'wat', title: 'Wat wil je', fields: ['category'] }],
+		aside: { summary: { title: 'Je aanvraag', fields: ['category', 'budget'] }, next: { lines: ['Je consultant belt je.'] } },
+	}, 'nl')
+	const drawn = withActionForm(ACTION, form)
+	assert.deepEqual(drawn.aside, {
+		summary: { title: 'Je aanvraag', fields: ['category'] },
+		next: { title: '', lines: ['Je consultant belt je.'] },
+	})
+	assert.equal('aside' in ACTION, false)
+	const plain = actionFormIn({ steps: [{ id: 'wat', title: 'Wat wil je', fields: ['category'] }] }, 'nl')
+	assert.equal('aside' in withActionForm(ACTION, plain), false)
 })

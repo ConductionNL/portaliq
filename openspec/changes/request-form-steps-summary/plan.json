@@ -1,0 +1,36 @@
+{
+  "change": "request-form-steps-summary",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5243,
+  "feature_branch": "feature/5243/request-form-steps-summary",
+  "created": "2026-12-26",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "`aside` (summary and next) on the action form in actionForm.js and ActionBlock",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "`PortalBlockLayoutForm` keeps `aside`; the register declares it",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Configure `/aanvragen` (nl and en) as pipelinq createRequest with the board's steps and the aside",
+      "status": "pending"
+    },
+    {
+      "id": 4,
+      "title": "Tests: action-form.spec.mjs, PortalBlockLayoutFormTest, a Playwright test per scenario",
+      "status": "pending"
+    },
+    {
+      "id": 5,
+      "title": "Render at 1440 and 390 on the sandbox stack and compare with PtRequest",
+      "status": "pending"
+    }
+  ]
+}

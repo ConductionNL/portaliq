@@ -45,6 +45,7 @@
 	<form
 		v-else
 		class="pq-schema-form"
+		:class="{ 'pq-schema-form--aside': asideShown }"
 		:aria-label="action.label || action.id"
 		data-testid="schema-form"
 		novalidate
@@ -333,6 +334,41 @@
 			@continue="askingToSave = false"
 			@leave="leaveForm"
 			@save="saveAndStop" />
+		<!-- The column beside the steps (board conduction/PtRequest): the
+		     answers given so far and what happens next. It sends nothing. -->
+		<aside
+			v-if="asideShown"
+			class="pq-schema-form__aside"
+			data-testid="schema-form-aside">
+			<section v-if="action.aside.summary" data-testid="schema-form-aside-summary">
+				<h2 v-if="action.aside.summary.title" class="utrecht-heading-3">
+					{{ action.aside.summary.title }}
+				</h2>
+				<dl class="pq-schema-form__aside-list">
+					<template v-for="row in asideRows" :key="row.field">
+						<dt>
+							{{ row.label }}
+						</dt>
+						<dd>
+							{{ row.value || translate('Not answered') }}
+						</dd>
+					</template>
+				</dl>
+			</section>
+			<section v-if="action.aside.next" data-testid="schema-form-aside-next">
+				<h2 v-if="action.aside.next.title" class="utrecht-heading-3">
+					{{ action.aside.next.title }}
+				</h2>
+				<ol class="utrecht-ordered-list">
+					<li
+						v-for="(line, index) in action.aside.next.lines"
+						:key="index"
+						class="utrecht-ordered-list__item">
+						{{ line }}
+					</li>
+				</ol>
+			</section>
+		</aside>
 		<ResumeDraftModal
 			v-if="pendingDraft"
 			:t="translate"
@@ -786,6 +822,34 @@ export default {
 				this.flow.length,
 				this.currentStep.title,
 			)
+		},
+
+		/**
+		 * Whether the form draws the column beside its steps (board conduction/PtRequest).
+		 *
+		 * @return {boolean} True when the action carries an aside.
+		 *
+		 * @spec openspec/changes/request-form-steps-summary/specs/portal-contribution-contract/spec.md#requirement-a-stepped-action-form-may-show-a-summary-and-next-steps-column
+		 */
+		asideShown() {
+			return Boolean(this.action.aside && (this.action.aside.summary || this.action.aside.next))
+		},
+
+		/**
+		 * The aside's summary: each listed field the form shows, with its answer so far.
+		 *
+		 * @return {Array<{field: string, label: string, value: string}>} The rows.
+		 *
+		 * @spec openspec/changes/request-form-steps-summary/specs/portal-contribution-contract/spec.md#requirement-a-stepped-action-form-may-show-a-summary-and-next-steps-column
+		 */
+		asideRows() {
+			const summary = this.action.aside && this.action.aside.summary
+			if (!summary) {
+				return []
+			}
+			return summary.fields
+				.filter((field) => this.isShownField(field))
+				.map((field) => ({ field, label: this.labelOf(field), value: this.answerText(field) }))
 		},
 
 		/**
@@ -1671,6 +1735,45 @@ export default {
 .pq-schema-form {
 	display: block;
 	margin-block: var(--utrecht-space-block-md, 1rem);
+}
+
+/* A form with an aside (board conduction/PtRequest): the steps on the left,
+   the summary and what happens next beside them; under them on a phone. */
+.pq-schema-form__aside {
+	margin-block-start: var(--utrecht-space-block-xl, 2rem);
+	padding: var(--utrecht-space-block-md, 1rem);
+	border: 1px solid var(--nldesign-color-border, var(--utrecht-color-grey-80, currentcolor));
+	border-radius: var(--utrecht-border-radius-md, 0.5rem);
+	overflow-wrap: anywhere;
+}
+
+.pq-schema-form__aside-list dt {
+	font-weight: bold;
+}
+
+.pq-schema-form__aside-list dd {
+	margin-inline-start: 0;
+	margin-block-end: var(--utrecht-space-block-sm, 0.5rem);
+}
+
+@media (min-width: 64rem) {
+	.pq-schema-form--aside {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+		column-gap: var(--utrecht-space-inline-xl, 2rem);
+		row-gap: 0;
+		align-items: start;
+	}
+
+	.pq-schema-form--aside > * {
+		grid-column: 1;
+	}
+
+	.pq-schema-form--aside > .pq-schema-form__aside {
+		grid-column: 2;
+		grid-row: 1 / span 40;
+		margin-block-start: 0;
+	}
 }
 
 /* "Hulp nodig?" at the end of the line above the form. */

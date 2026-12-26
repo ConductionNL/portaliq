@@ -79,7 +79,7 @@ class PortalBlockLayoutForm {
 	private const TEXT_LENGTH = 240;
 
 	/**
-	 * The entry's `form` as `{steps?, fields?}`, or nothing when it keeps neither.
+	 * The entry's `form` as `{steps?, fields?, aside?}`, or nothing when it keeps none of them.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
@@ -102,6 +102,11 @@ class PortalBlockLayoutForm {
 		$fields = $this->fields(fields: ($form['fields'] ?? null));
 		if ($fields !== []) {
 			$out['fields'] = $fields;
+		}
+
+		$aside = (new PortalBlockLayoutFormAside())->keep(aside: ($form['aside'] ?? null));
+		if ($aside !== []) {
+			$out['aside'] = $aside;
 		}
 
 		if ($out === []) {
