@@ -1001,7 +1001,7 @@ const OWN_COLUMN_RENDERS = new Set([
  * @param {unknown} raw The block's `columns`.
  * @param {string} [locale] The page language.
  * @return {Array<string|object>} The columns.
- * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
  */
 export function blockColumnsIn(raw, locale = '') {
 	if (!Array.isArray(raw)) {
@@ -1060,7 +1060,7 @@ function ownColumnOf(item, locale) {
  * @param {object} column The column kept so far.
  * @param {string} word The column's word in the page language, or ''.
  * @return {object} The column.
- * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
  */
 function withOpenWord(column, word) {
 	if (column.render !== 'open') {
@@ -1081,7 +1081,7 @@ function withOpenWord(column, word) {
  * @param {object} item The stored column.
  * @param {string} locale The page language.
  * @return {string} The word, or ''.
- * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
  */
 function ownColumnWord(item, locale) {
 	const own = isPlainObject(item.words) ? item.words[locale] : undefined
@@ -1556,7 +1556,7 @@ export function tabCounts(tabs, rows) {
  * @param {Array<{sentence?: string, count: number}>} counted The tabs with their counts (tabCounts).
  * @param {{clear?: object|null, field?: string, rows?: Array<object>}} [closing] The tabs' `clear`, their field and the rows they count.
  * @return {string} The line.
- * @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
  */
 export function tabsLine(counted, closing = {}) {
 	const tabs = Array.isArray(counted) ? counted : []
