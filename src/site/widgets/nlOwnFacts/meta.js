@@ -34,6 +34,11 @@ export const metaOf = {
 		{ name: 'app', kind: 'string', label: 'App' },
 		{ name: 'collection', kind: 'string', label: 'Collectie van de app' },
 		{
+			name: 'ofOpenRecord',
+			kind: 'boolean',
+			label: 'Het record dat op de pagina openstaat',
+		},
+		{
 			name: 'fields',
 			kind: 'json',
 			label: 'Feiten (field, label, link, render, from, chip)',

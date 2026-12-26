@@ -31,9 +31,11 @@ const CHIP_TONES = ['neutral', 'success', 'warning', 'error', 'info']
  * field; the label is the page language's (`labels.<lang>`), else `label`,
  * else the field; a link label is kept only when it is text; `render` is
  * kept only when it is one this widget writes (`currency`, `date`).
- * `itemLabel`, `itemCount` and `itemAmount` name fields of the items of a
- * list value (board commonground/PtInvoices "Je contract": a contract's
- * lines, "Licenties pakket Gemeente  420 × € 3,00 = € 1.260,00"). `suffix` (per language in
+ * `itemLabel`, `itemCount`, `itemAmount` and `itemState` name fields of the
+ * items of a list value; `itemState` is written in the words of `valueLabels`
+ * ("Getekend" for a signer who signed, board conduction/PtContractSign). A
+ * count and an amount read as in board commonground/PtInvoices "Je contract":
+ * a contract's lines, "Licenties pakket Gemeente  420 × € 3,00 = € 1.260,00". `suffix` (per language in
  * `suffixes`) follows a non-empty value ("€ 1.340,00 zonder btw"), `prefix`
  * (per language in `prefixes`) goes before it ("getekend 3 mrt 2026").
  * `from` (`{app, collection}`) reads the fact from the newest of the
@@ -50,7 +52,7 @@ const CHIP_TONES = ['neutral', 'success', 'warning', 'error', 'info']
  *
  * @param {unknown} fields The placement's `fields` prop.
  * @param {string} [locale] The page language, for `labels`.
- * @return {Array<{field: string, label: string, link: string, render: string, prefix: string, suffix: string, itemLabel: string, itemCount: string, itemAmount: string, from: {app: string, collection: string}|null, chip: string, chipTones: object, valueLabels: object}>} The facts.
+ * @return {Array<{field: string, label: string, link: string, render: string, prefix: string, suffix: string, itemLabel: string, itemCount: string, itemAmount: string, itemState: string, from: {app: string, collection: string}|null, chip: string, chipTones: object, valueLabels: object}>} The facts.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
  * @spec openspec/changes/facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
  * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
@@ -122,6 +124,7 @@ function factValue(entry, language) {
 		itemLabel: textIn(entry.itemLabel),
 		itemCount: textIn(entry.itemCount),
 		itemAmount: textIn(entry.itemAmount),
+		itemState: textIn(entry.itemState),
 	}
 }
 
@@ -471,7 +474,7 @@ export function factChip(row, fact, collection = null) {
  * without a label or a value is left out, as a fact with an empty value; a value that is not a list draws nothing.
  *
  * @param {unknown} value The list value.
- * @param {{field: string, itemLabel: string, itemCount?: string, itemAmount?: string}} fact The fact.
+ * @param {{field: string, itemLabel: string, itemCount?: string, itemAmount?: string, itemState?: string, valueLabels?: object}} fact The fact.
  * @param {string} locale The page language.
  * @return {Array<object|null>} The items.
  * @spec openspec/changes/facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
@@ -480,24 +483,71 @@ export function listItems(value, fact, locale = '') {
 	if (!Array.isArray(value)) {
 		return []
 	}
-	return value.map((entry, index) => {
-		if (!entry || typeof entry !== 'object') {
-			return null
-		}
-		const label = factText(entry[fact.itemLabel])
-		const text = itemValue(entry, fact, locale)
-		if (label === '' || text === '') {
-			return null
-		}
-		return {
-			key: `${fact.field}-${index}`,
-			label,
-			value: text,
-			href: '',
-			linkLabel: '',
-			slot: false,
-		}
-	})
+	return value.map((entry, index) => listItem(entry, { fact, locale, index }))
+}
+
+/**
+ * One list item as a description list row, or null when it has no label or no value.
+ *
+ * @param {unknown} entry The list item.
+ * @param {{fact: object, locale: string, index: number}} context The fact, the page language and the item's place.
+ * @return {object|null} The row.
+ */
+function listItem(entry, { fact, locale, index }) {
+	if (!entry || typeof entry !== 'object') {
+		return null
+	}
+	const label = factText(entry[fact.itemLabel])
+	const text = itemText(entry, { fact, locale })
+	if (label === '' || text === '') {
+		return null
+	}
+	return itemRow({ fact, index, label, text })
+}
+
+/**
+ * The value and the state of a list item, in one line.
+ *
+ * @param {object} entry The list item.
+ * @param {{fact: object, locale: string}} context The fact and the page language.
+ * @return {string} The text, or ''.
+ */
+function itemText(entry, { fact, locale }) {
+	return [itemValue(entry, fact, locale), itemState(entry, fact)]
+		.filter(Boolean)
+		.join(' · ')
+}
+
+/**
+ * The row of a list item.
+ *
+ * @param {{fact: object, index: number, label: string, text: string}} item The item's parts.
+ * @return {object} The row.
+ */
+function itemRow({ fact, index, label, text }) {
+	return {
+		key: `${fact.field}-${index}`,
+		label,
+		value: text,
+		href: '',
+		linkLabel: '',
+		slot: false,
+	}
+}
+
+/**
+ * The words of an item's state: its `itemState` field's value in the fact's
+ * `valueLabels`, else the value as it is.
+ *
+ * @param {object} entry The list item.
+ * @param {{itemState?: string, valueLabels?: object}} fact The fact.
+ * @return {string} The state's words, or ''.
+ * @spec openspec/changes/contract-page-board/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-name-the-state-of-each-item-of-a-list
+ */
+function itemState(entry, fact) {
+	return fact.itemState
+		? wordsOf(factText(entry[fact.itemState]), fact.valueLabels)
+		: ''
 }
 
 /**
