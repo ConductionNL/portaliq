@@ -38,7 +38,7 @@ import { cardLink } from './nlOwnApps/apps.js'
 import '@utrecht/link-css/dist/index.css'
 
 /**
- * @spec openspec/changes/widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
+ * @spec openspec/changes/archive/2026-12-26-widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
  */
 export default {
 	name: 'WidgetHeading',
@@ -72,7 +72,7 @@ export default {
 
 		/**
 		 * @return {{label: string, href: string, route: string}|null} The link, or null without words or a path in the site.
-		 * @spec openspec/changes/widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
+		 * @spec openspec/changes/archive/2026-12-26-widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
 		 */
 		headLink() {
 			return cardLink(this.link, this.language)
@@ -85,7 +85,7 @@ export default {
 		 *
 		 * @param {MouseEvent} event The click.
 		 * @return {void}
-		 * @spec openspec/changes/widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
+		 * @spec openspec/changes/archive/2026-12-26-widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
 		 */
 		follow(event) {
 			if (staysInSite(event, this.headLink)) {

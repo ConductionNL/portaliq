@@ -83,6 +83,32 @@ test('the stylesheet hides the label visually and moves the chip first', () => {
 	)
 	assert.match(
 		sfc,
-		/\.pq-figures--state-first \.pq-figures__label \{[^}]*clip-path: inset\(50%\);/,
+		/\.pq-figures--state-first \.pq-figures__figure--stated \.pq-figures__label \{[^}]*clip-path: inset\(50%\);/,
 	)
+})
+
+test('a figure with a state chip is marked stated, so only its label hides', async () => {
+	const { figures } = await render(figuresBlock)
+	const users = figures.find((one) => one.props['data-figure'] === 'users')
+	assert.match(String(users.props.class), /pq-figures__figure--stated/)
+})
+
+test('an empty figure is not marked stated, so its label stays visible', async () => {
+	const { mountSfc } = await import('./support/mount-sfc.mjs')
+	const view = await mountSfc('src/site/components/mijn/FiguresBlock.vue', {
+		block: figuresBlock,
+		contributions,
+		api: { fetchCollection: async () => null },
+		locale: 'nl',
+	})
+	await view.flush()
+	const users = view
+		.findAll((n) => n.props?.['data-testid'] === 'mijn-figure')
+		.find((one) => one.props['data-figure'] === 'users')
+	assert.doesNotMatch(String(users.props.class), /pq-figures__figure--stated/)
+	assert.match(String(users.props.class), /pq-figures__figure--empty/)
+	const label = users.children.find((child) =>
+		/pq-figures__label/.test(String(child.props?.class)),
+	)
+	assert.match(view.textOf(label), /Gebruikers/)
 })

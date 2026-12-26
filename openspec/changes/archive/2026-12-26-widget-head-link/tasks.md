@@ -6,4 +6,4 @@
 - [x] 1.4 mijn-commonground overview: Uitbreiden, Beheren, Bekijken.
 - [x] 1.5 tests/widget-head-link.spec.mjs (check:widget-head-link).
 - [x] 1.6 A widget heading reads `labels[language]` before `label` (WidgetHeading, ownRowsMixin); mijn-commonground gives the usage heading its English words.
-- [ ] 2.1 Render check on a seeded instance next to board commonground/PtStart.
+- [x] 2.1 Render check on a seeded instance next to board commonground/PtStart.
