@@ -307,7 +307,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the table draws the actions column.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-009
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-010
 		 */
 		withDownloads() {
 			return hasDownloads(this.rows)
@@ -407,7 +407,7 @@ export default {
 		 *
 		 * @param {{key: string, download: {app: string, collection: string, id: string}}} row The row.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-009
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-010
 		 */
 		async download(row) {
 			if (!row.download || this.busy !== '') {
@@ -427,7 +427,7 @@ export default {
 		/**
 		 * @param {string} outcome What `downloadRowFile` answered.
 		 * @return {string} What the row says, '' after a saved file.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-009
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-010
 		 */
 		downloadNote(outcome) {
 			if (outcome === 'none') {

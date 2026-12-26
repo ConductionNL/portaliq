@@ -276,7 +276,7 @@ function recordEntry(source, key, row, index, locale) {
  * @param {object} source The source the row came from.
  * @param {string} id The row's id, '' when it has none.
  * @return {{app: string, collection: string, id: string}|null} The download, or null.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-009
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-010
  */
 function downloadOf(source, id) {
 	return source.download && id !== ''
@@ -290,7 +290,7 @@ function downloadOf(source, id) {
  *
  * @param {Array<{download: object|null}>} rows The rows `recordRows` made.
  * @return {boolean} True when a row offers a download.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-009
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-010
  */
 export function hasDownloads(rows) {
 	return Array.isArray(rows) && rows.some((row) => Boolean(row.download))
@@ -307,7 +307,7 @@ export function hasDownloads(rows) {
  * @param {object|null} collection The collection the row came from.
  * @param {string} id The row's id.
  * @return {Promise<'saved'|'none'|'failed'>} The outcome.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-009
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-010
  */
 export async function downloadRowFile(api, collection, id) {
 	if (

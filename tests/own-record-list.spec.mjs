@@ -438,7 +438,7 @@ test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
 	}
 })
 
-// client-documents-overview REQ-CDO-009: the download per row (board
+// client-documents-overview REQ-CDO-010: the download per row (board
 // conduction/PtDocuments 'Acties').
 
 test('only a source that sets download gives its rows a download', () => {
