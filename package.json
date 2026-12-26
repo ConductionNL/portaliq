@@ -22,6 +22,7 @@
     "format": "prettier --check \"**/*.{js,ts,vue,css,scss}\"",
     "format:fix": "prettier --write \"**/*.{js,ts,vue,css,scss}\"",
     "stylelint-fix": "stylelint src/**/*.vue src/**/*.scss src/**/*.css --fix",
+    "check:form-preset-not-asked": "node --test tests/form-preset-not-asked.spec.mjs",
     "check:apart-target": "node --test tests/apart-target.spec.mjs",
     "check:usage-line-notes": "node --test tests/usage-line-notes.spec.mjs",
     "check:fact-value-labels": "node --test tests/fact-value-labels.spec.mjs",

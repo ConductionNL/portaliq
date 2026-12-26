@@ -366,6 +366,7 @@ import {
 import { myCasesAddress } from '../../lib/myCasesAddress.js'
 import { isRangeEnd, rangeAnswer } from '../forms/dateRange.js'
 import {
+	askedFields,
 	chosenTimeWords,
 	explainsOptional,
 	summaryEntries,
@@ -735,16 +736,15 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 		 */
 		shownFields() {
+			// A field the action hides, or one the page already gave
+			// (`preset`), is not asked, on a one-page form and on every step.
+			const isShown = (field) => this.isShownField(field)
 			if (!this.hasSteps) {
-				// A field the action hides, or one the page already gave
-				// (`preset`), is not asked; the step branch below does the same.
-				return this.fields.filter(
-					(field) => this.isShownField(field) && !(field in this.preset),
-				)
+				return askedFields(this.fields, isShown, this.preset)
 			}
 			return this.onReview
 				? []
-				: this.currentStep.fields.filter((field) => this.isShownField(field))
+				: askedFields(this.currentStep.fields, isShown, this.preset)
 		},
 
 		/**
