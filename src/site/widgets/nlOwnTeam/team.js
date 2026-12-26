@@ -123,7 +123,8 @@ export function seatsText(team, tr) {
 export function inviteMessage(result, tr) {
 	const texts = {
 		invited: 'The invitation has been sent.',
-		no_seat: 'There is no free seat for another colleague.',
+		no_seat:
+			'There is no free seat for another colleague. Ask us for more seats through a ticket.',
 		forbidden: 'Only an administrator invites colleagues.',
 		invalid_email: 'Enter a valid e-mail address.',
 		mail_not_sent: 'The invitation could not be mailed. Try again later.',
@@ -132,4 +133,21 @@ export function inviteMessage(result, tr) {
 		ok: result === 'invited',
 		text: tr(texts[result] || 'The invitation could not be sent.'),
 	}
+}
+
+/**
+ * What the block says when a role change or withdrawal was not saved (REQ-COU-004).
+ *
+ * The server answers 409 when the change would leave the organisation without an
+ * administrator; the block then says what to do first instead of only that it failed.
+ *
+ * @param {number} status The HTTP status of the refused answer.
+ * @param {(key: string) => string} tr The translator.
+ * @return {string} The sentence to show.
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#scenario-the-last-administrator-stays
+ */
+export function actionMessage(status, tr) {
+	return status === 409
+		? tr('Make another colleague administrator first.')
+		: tr('The change could not be saved.')
 }

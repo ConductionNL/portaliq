@@ -167,8 +167,10 @@ export default {
 		Role: 'Rol',
 		Invite: 'Uitnodigen',
 		'The invitation has been sent.': 'De uitnodiging is verstuurd.',
-		'There is no free seat for another colleague.':
-			'Er is geen vrije plek voor nog een collega.',
+		'There is no free seat for another colleague. Ask us for more seats through a ticket.':
+			'Er is geen vrije plek voor nog een collega. Vraag via een ticket om meer plekken.',
+		'Make another colleague administrator first.':
+			'Maak eerst een andere collega beheerder.',
 		'Only an administrator invites colleagues.':
 			"Alleen een beheerder nodigt collega's uit.",
 		'Enter a valid e-mail address.': 'Vul een geldig e-mailadres in.',
@@ -472,8 +474,10 @@ export default {
 		Role: 'Role',
 		Invite: 'Invite',
 		'The invitation has been sent.': 'The invitation has been sent.',
-		'There is no free seat for another colleague.':
-			'There is no free seat for another colleague.',
+		'There is no free seat for another colleague. Ask us for more seats through a ticket.':
+			'There is no free seat for another colleague. Ask us for more seats through a ticket.',
+		'Make another colleague administrator first.':
+			'Make another colleague administrator first.',
 		'Only an administrator invites colleagues.':
 			'Only an administrator invites colleagues.',
 		'Enter a valid e-mail address.': 'Enter a valid e-mail address.',
@@ -771,8 +775,10 @@ export default {
 		Role: 'Rôle',
 		Invite: 'Inviter',
 		'The invitation has been sent.': "L'invitation a été envoyée.",
-		'There is no free seat for another colleague.':
-			"Il n'y a pas de place libre pour un autre collègue.",
+		'There is no free seat for another colleague. Ask us for more seats through a ticket.':
+			"Il n'y a pas de place libre pour un autre collègue. Demandez plus de places par un ticket.",
+		'Make another colleague administrator first.':
+			"Nommez d'abord un autre collègue administrateur.",
 		'Only an administrator invites colleagues.':
 			'Seul un administrateur invite des collègues.',
 		'Enter a valid e-mail address.': 'Saisissez une adresse e-mail valide.',
@@ -1078,8 +1084,10 @@ export default {
 		Role: 'Rolle',
 		Invite: 'Einladen',
 		'The invitation has been sent.': 'Die Einladung wurde gesendet.',
-		'There is no free seat for another colleague.':
-			'Für eine weitere Person ist kein Platz frei.',
+		'There is no free seat for another colleague. Ask us for more seats through a ticket.':
+			'Für eine weitere Person ist kein Platz frei. Bitten Sie per Ticket um weitere Plätze.',
+		'Make another colleague administrator first.':
+			'Machen Sie zuerst eine andere Person zur Administratorin oder zum Administrator.',
 		'Only an administrator invites colleagues.':
 			'Nur eine Administratorin oder ein Administrator lädt Kolleginnen und Kollegen ein.',
 		'Enter a valid e-mail address.':
