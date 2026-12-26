@@ -185,7 +185,7 @@ final class BlockNoteFigures {
 	 *
 	 * @return array<string, mixed>|null The part.
 	 *
-	 * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
 	 */
 	private function countWithin(mixed $part): ?array {
 		$moments = $this->countAverage(part: $part);
