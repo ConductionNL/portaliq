@@ -275,6 +275,24 @@ final class PortalBlockLayoutTyped {
 	}//end headingLink()
 
 	/**
+	 * Keeps `besideRecord` on a collection entry: the list stays beside an
+	 * opened record (board commonground/PtTickets).
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, bool> `besideRecord` when it is true, else nothing.
+	 *
+	 * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+	 */
+	private function besideRecordOf(array $entry): array {
+		if (($entry['besideRecord'] ?? null) === true) {
+			return ['besideRecord' => true];
+		}
+
+		return [];
+	}
+
+	/**
 	 * A collection table's rows, tabs, search field, filters, export button, paging, foot line, words per value and picked columns.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
@@ -284,14 +302,8 @@ final class PortalBlockLayoutTyped {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
 	private function collectionTable(array $entry): array {
-		// The list stays beside an opened record (board commonground/PtTickets).
-		$beside = [];
-		if (($entry['besideRecord'] ?? null) === true) {
-			$beside = ['besideRecord' => true];
-		}
-
 		return array_merge(
-			$beside,
+			$this->besideRecordOf(entry: $entry),
 			(new PortalBlockLayoutRows())->forEntry(entry: $entry),
 			(new PortalBlockLayoutTabs())->forEntry(entry: $entry),
 			(new PortalBlockLayoutSearch())->forEntry(entry: $entry),

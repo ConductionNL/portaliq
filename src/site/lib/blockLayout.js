@@ -1398,18 +1398,34 @@ export function staysBesideRecord(item) {
 }
 
 /**
- * Where a resolved block stands: its `place`, else `main`; the side column
- * while a record is open when the block asks for it (`besideRecord`, the
- * ticket list beside the opened ticket, board commonground/PtTickets).
+ * The blocks as they stand while a record may be open: a list that stays
+ * beside the open record (`besideRecord`) moves to the side column then, and
+ * keeps its own place while nothing is open.
+ *
+ * @param {Array<object>} items The visible resolved blocks.
+ * @param {boolean} recordOpen Whether a record is open on the page.
+ * @return {Array<object>} The blocks, a moved list with `place: 'aside'`.
+ * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+ */
+export function besideOpenRecord(items, recordOpen) {
+	const list = Array.isArray(items) ? items : []
+	if (recordOpen !== true) {
+		return list
+	}
+	return list.map((item) =>
+		staysBesideRecord(item)
+			? { ...item, block: { ...item.block, place: 'aside' } }
+			: item,
+	)
+}
+
+/**
+ * Where a resolved block stands: its `place`, else `main`.
  *
  * @param {object} item The resolved block.
- * @param {boolean} recordOpen Whether a record is open on the page.
  * @return {string} `top`, `main` or `aside`.
  */
-export function placeOf(item, recordOpen = false) {
-	if (recordOpen === true && item?.block?.besideRecord === true) {
-		return 'aside'
-	}
+export function placeOf(item) {
 	const place = item?.block?.place
 	return PLACES.includes(place) ? place : 'main'
 }
@@ -1422,19 +1438,18 @@ export function placeOf(item, recordOpen = false) {
  *
  * @param {Array<object>} items The visible resolved blocks.
  * @param {boolean} asideNotes Whether the portal puts notes in the side column.
- * @param {boolean} recordOpen Whether a record is open: a block with `besideRecord` then stands in the side column.
  * @return {Array<{place: string, items: Array<object>}>} The parts.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
  */
-export function pageParts(items, asideNotes = false, recordOpen = false) {
+export function pageParts(items, asideNotes = false) {
 	const list = Array.isArray(items) ? items : []
-	const placed = list.some((item) => placeOf(item, recordOpen) !== 'main')
+	const placed = list.some((item) => placeOf(item) !== 'main')
 	if (!placed && !asideNotes) {
 		return [{ place: 'all', items: list }]
 	}
 	const parts = PLACES.map((place) => ({
 		place,
-		items: list.filter((item) => placeOf(item, recordOpen) === place),
+		items: list.filter((item) => placeOf(item) === place),
 	}))
 	return parts.filter(
 		(part) => part.items.length > 0 || (part.place === 'aside' && asideNotes),

@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { asideNotesFor, blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
 import {
+	besideOpenRecord,
 	blockValueLabelsIn,
 	columnsPicked,
 	omittedFields,
@@ -969,8 +970,8 @@ const BESIDE = [{ type: 'collection', collection: 'clientRequests', besideRecord
 
 test('a list that asks to stay beside an open record moves to the side column while one is open', () => {
 	const page = withBlockLayout(TICKETS, BESIDE, 'pipelinq', 'nl')
-	const items = page.blocks.map((block, index) => ({ index, block }))
-	const parts = pageParts(items, false, true)
+	const items = page.blocks.map((block, index) => ({ index, kind: block.type === 'collection' ? 'table' : 'detail', block }))
+	const parts = pageParts(besideOpenRecord(items, true), false)
 	assert.deepEqual(parts.map((part) => part.place), ['main', 'aside'])
 	assert.deepEqual(parts[0].items.map((item) => item.index), [1])
 	assert.deepEqual(parts[1].items.map((item) => item.index), [0])
@@ -978,15 +979,16 @@ test('a list that asks to stay beside an open record moves to the side column wh
 
 test('with no record open the list keeps the full width', () => {
 	const page = withBlockLayout(TICKETS, BESIDE, 'pipelinq', 'nl')
-	const items = page.blocks.map((block, index) => ({ index, block }))
-	assert.deepEqual(pageParts(items, false, false), [{ place: 'all', items }])
+	const items = page.blocks.map((block, index) => ({ index, kind: block.type === 'collection' ? 'table' : 'detail', block }))
+	assert.deepEqual(besideOpenRecord(items, false), items)
+	assert.deepEqual(pageParts(besideOpenRecord(items, false), false), [{ place: 'all', items }])
 })
 
 test('a portal without the option is unchanged, and the option is kept on a collection only', () => {
 	const plain = withBlockLayout(TICKETS, [{ type: 'collection', collection: 'clientRequests' }], 'pipelinq', 'nl')
 	assert.deepEqual(plain.blocks, TICKETS.blocks)
-	const items = TICKETS.blocks.map((block, index) => ({ index, block }))
-	assert.deepEqual(pageParts(items, false, true), [{ place: 'all', items }])
+	const items = TICKETS.blocks.map((block, index) => ({ index, kind: block.type === 'collection' ? 'table' : 'detail', block }))
+	assert.deepEqual(pageParts(besideOpenRecord(items, true), false), [{ place: 'all', items }])
 	const detail = withBlockLayout(TICKETS, [{ type: 'detail', collection: 'clientRequests', besideRecord: true }], 'pipelinq', 'nl')
 	assert.equal(detail.blocks[1].besideRecord, undefined)
 })

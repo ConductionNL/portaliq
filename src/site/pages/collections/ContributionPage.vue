@@ -1,3 +1,4 @@
+	besideOpenRecord,
 <!--
   - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   - SPDX-License-Identifier: EUPL-1.2
@@ -1409,6 +1410,7 @@ import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
+	besideOpenRecord,
 	blockColumnsIn,
 	cellLineIn,
 	columnsPicked,
@@ -1978,9 +1980,8 @@ export default {
 				])
 			}
 			return pageParts(
-				this.visibleBlocks,
+				besideOpenRecord(this.visibleBlocks, this.recordId !== ''),
 				this.asideNotes.length > 0,
-				this.recordId !== '',
 			)
 		},
 
