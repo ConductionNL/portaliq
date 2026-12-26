@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { asideNotesFor } from '../src/site/components/mijn/blockNotes.js'
+import { asideNotesFor, lineParts } from '../src/site/components/mijn/blockNotes.js'
 import {
 	authoredFacts,
 	factItems,
@@ -196,8 +196,18 @@ test('Mijn commonground.nu puts the contract beside the invoices (board commongr
 		assert.equal(
 			note.text,
 			locale === 'nl'
-				? 'Je pakket en wat het per maand kost.'
-				: 'Your package and what it costs per month.',
+				? 'Je pakket en wat het per maand kost. [Pakket wijzigen](/bestellen)'
+				: 'Your package and what it costs per month. [Change package](/bestellen)',
+		)
+		assert.deepEqual(
+			lineParts(note.text).filter((part) => part.route),
+			[
+				{
+					text: locale === 'nl' ? 'Pakket wijzigen' : 'Change package',
+					route: '/bestellen',
+				},
+			],
+			'the contract card opens the order page (REQ-CPO-008, board commonground/PtInvoices "Pakket wijzigen")',
 		)
 		assert.equal(note.widget.widgetKey, 'nlOwnFacts')
 		assert.equal(note.widget.props.app, 'pipelinq')

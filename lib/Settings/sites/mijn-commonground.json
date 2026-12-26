@@ -1852,7 +1852,7 @@
 				"type": "collection",
 				"place": "aside",
 				"title": "Je contract",
-				"text": "Je pakket en wat het per maand kost.",
+				"text": "Je pakket en wat het per maand kost. [Pakket wijzigen](/bestellen)",
 				"widget": [
 					{
 						"widgetKey": "nlOwnFacts",
@@ -1953,7 +1953,7 @@
 				"translations": {
 					"en": {
 						"title": "Your contract",
-						"text": "Your package and what it costs per month.",
+						"text": "Your package and what it costs per month. [Change package](/bestellen)",
 						"label": "Contract and agreements"
 					}
 				}

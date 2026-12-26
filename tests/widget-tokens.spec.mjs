@@ -230,6 +230,10 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		'nlCatalogue',
 		// public-detail-page-for-a-provider-item: date cards and a facts grid.
 		'nlPublicDetail',
+		// client-plan-order task 1 (REQ-CPO-001): the calculator's form grid; layout only.
+		'nlPlanCalculator',
+		// client-plan-order task 3 (REQ-CPO-003): the order form beside its summary; layout only.
+		'nlPlanOrder',
 		// public-faq-and-product-finder: the FAQ's group spacing and the
 		// finder's chips, layout and result panel; layout and tokens only.
 		'nlFaqList',
