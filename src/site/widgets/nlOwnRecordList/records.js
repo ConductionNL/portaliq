@@ -70,20 +70,46 @@ export function authoredSources(sources, locale = '') {
 		return []
 	}
 	const language = textLanguage(locale, MIJN_LANGUAGES)
-	return sources.filter(isReadableSource).map((entry) => {
-		const link = authoredLink(entry.href)
-		return {
-			app: textIn(entry.app),
-			collection: textIn(entry.collection),
-			folder: textInLanguage(entry, 'folder', 'folders', language),
-			prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
-			kind: kindIn(entry.kind),
-			...sourceFields(entry),
-			statuses: statusLabels(entry.statuses, language),
-			href: link ? link.href : '',
-			route: link ? link.route : '',
-		}
-	})
+	return sources.filter(isReadableSource).map((entry) => ({
+		app: textIn(entry.app),
+		collection: textIn(entry.collection),
+		folder: textInLanguage(entry, 'folder', 'folders', language),
+		prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
+		kind: kindIn(entry.kind),
+		...sourceFields(entry),
+		statuses: statusLabels(entry.statuses, language),
+		...linkOf(entry.href),
+		...papersOf(entry),
+	}))
+}
+
+/**
+ * @param {unknown} href The authored link.
+ * @return {{href: string, route: string}} The link and its in-site route, '' for none.
+ */
+function linkOf(href) {
+	const link = authoredLink(href)
+	return link ? { href: link.href, route: link.route } : { href: '', route: '' }
+}
+
+/**
+ * A papers source's keys: its folders, and the entry's own title and date
+ * fields unless the source names others.
+ *
+ * @param {object} entry One authored source.
+ * @return {object} `{papers, groups}`, plus `title` and `date` for a papers source.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-011
+ */
+function papersOf(entry) {
+	if (entry.papers !== true) {
+		return { papers: false, groups: [] }
+	}
+	return {
+		papers: true,
+		groups: groupsIn(entry.groups),
+		title: fieldIn(entry.title) || 'title',
+		date: fieldIn(entry.date) || 'date',
+	}
 }
 
 /**
@@ -123,8 +149,40 @@ function isReadableSource(entry) {
 		&& typeof entry === 'object'
 		&& textIn(entry.app) !== ''
 		&& textIn(entry.collection) !== ''
-		&& fieldIn(entry.title) !== ''
+		&& hasTitle(entry)
 	)
+}
+
+/**
+ * @param {object} entry One authored source.
+ * @return {boolean} Whether it names a title field, or lists papers (which carry their own title).
+ */
+function hasTitle(entry) {
+	return fieldIn(entry.title) !== '' || entry.papers === true
+}
+
+/**
+ * @param {unknown} groups The authored `groups` of a papers source.
+ * @return {Array<string>} The folders the source keeps, [] for every folder.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-011
+ */
+function groupsIn(groups) {
+	return Array.isArray(groups)
+		? groups.map(textIn).filter((group) => group !== '')
+		: []
+}
+
+/**
+ * The key a source's rows are stored under: a papers source keeps its own
+ * key, so the same collection can be both a source of rows and of papers.
+ *
+ * @param {{app: string, collection: string, papers?: boolean}} source The source.
+ * @return {string} The key.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-011
+ */
+export function sourceKey(source) {
+	const key = `${source.app}:${source.collection}`
+	return source.papers ? `${key}:papers` : key
 }
 
 /**
@@ -227,11 +285,21 @@ export function rowLimit(limit) {
  * @return {Array<object>} The source's entries, each with its time.
  */
 function sourceEntries(source, store, locale) {
-	const key = `${source.app}:${source.collection}`
+	const key = sourceKey(source)
 	const objects = Array.isArray(store?.[key]) ? store[key] : []
 	return objects
+		.filter((row) => inGroups(source, row))
 		.map((row, index) => recordEntry(source, key, row, index, locale))
 		.filter((entry) => entry !== null)
+}
+
+/**
+ * @param {object} source The source.
+ * @param {unknown} row A stored row.
+ * @return {boolean} Whether the row is in one of the source's folders, true without any.
+ */
+function inGroups(source, row) {
+	return !source.groups?.length || source.groups.includes(textIn(row?.group))
 }
 
 /**
@@ -261,9 +329,26 @@ function recordEntry(source, key, row, index, locale) {
 		title: titleOf(source, name),
 		...rowLines(source, row, locale),
 		time: timeOf(dateValue),
-		href: source.href,
-		route: source.route,
+		...rowTarget(source, row),
 	}
+}
+
+/**
+ * Where a row opens: a paper opens its download, any other row the source's link.
+ *
+ * @param {object} source The source the row came from.
+ * @param {object} row The stored row.
+ * @return {{href: string, route: string, paper?: object}} The target.
+ */
+function rowTarget(source, row) {
+	if (source.papers && row.paper) {
+		return {
+			href: '#',
+			route: '',
+			paper: { app: source.app, collection: source.collection, ...row.paper },
+		}
+	}
+	return { href: source.href, route: source.route }
 }
 
 /**
@@ -279,7 +364,7 @@ function rowLines(source, row, locale) {
 	return {
 		meta: metaOf(source, row),
 		kind: source.kind || '',
-		folder: source.folder,
+		folder: (source.papers && textIn(row.group)) || source.folder,
 		amount: amountOf(source, row, locale),
 		date: termText(dateText(dateValueOf(source, row), locale), end),
 		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),

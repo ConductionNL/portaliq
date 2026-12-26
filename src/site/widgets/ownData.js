@@ -159,6 +159,89 @@ async function fetchedRows(shell, collection) {
 }
 
 /**
+ * The papers every row of a collection lists, through the per-object documents
+ * route that proves the row is the visitor's before the app is asked
+ * (REQ-SCR-002). Each paper is one row `{id, title, date, group, paper}`, where
+ * `paper` holds the row id and the listed entry the download needs. A read that
+ * failed answers null, as {@link ownRows} does.
+ *
+ * @param {object|null} mijn The shell's data.
+ * @param {{collection: object|null, rows: Array<object>}} read A collection `ownCollection` found and its rows.
+ * @return {Promise<Array<object>|null>} The papers, or null.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-011
+ */
+export async function ownPapers(mijn, read) {
+	const shell = papersShell(mijn, read.collection)
+	if (!shell) {
+		return null
+	}
+	const lists = []
+	for (const id of rowIds(read.rows)) {
+		lists.push(await listedPapers(shell, { collection: read.collection, id }))
+	}
+	return lists.includes(null) ? null : lists.flat()
+}
+
+/**
+ * @param {object|null} mijn The shell's data.
+ * @param {object|null} collection The collection.
+ * @return {object|null} The shell when it can list a row's papers, else null.
+ */
+function papersShell(mijn, collection) {
+	const shell = ownShell(mijn)
+	return shell && collection && canFetch(shell, 'fetchCollectionDocuments')
+		? shell
+		: null
+}
+
+/**
+ * @param {Array<object>|undefined} rows The rows.
+ * @return {Array<string>} Their ids, a row without one left out.
+ */
+function rowIds(rows) {
+	return (Array.isArray(rows) ? rows : []).map(rowId).filter((id) => id !== '')
+}
+
+/**
+ * @param {object} shell The shell's data.
+ * @param {{collection: object, id: string}} row The collection and the row id.
+ * @return {Promise<Array<object>|null>} The row's papers, null when the read failed.
+ */
+async function listedPapers(shell, row) {
+	try {
+		const answer = await shell.api.fetchCollectionDocuments(
+			row.collection,
+			row.id,
+		)
+		return Array.isArray(answer?.documents)
+			? papersOfRow(answer.documents, row.id)
+			: null
+	} catch {
+		return null
+	}
+}
+
+/**
+ * @param {Array<unknown>} documents The entries the app listed for the row.
+ * @param {string} id The row id.
+ * @return {Array<object>} One paper per entry with an id.
+ */
+function papersOfRow(documents, id) {
+	return documents
+		.filter(
+			(entry) =>
+				entry && typeof entry === 'object' && String(entry.id || '') !== '',
+		)
+		.map((entry) => ({
+			id: `${id}:${entry.id}`,
+			title: entry.title,
+			date: entry.date,
+			group: entry.group,
+			paper: { rowId: id, entry },
+		}))
+}
+
+/**
  * @param {Array<string>|undefined} ids The collection ids.
  * @return {Array<string>} The ids, each once.
  */

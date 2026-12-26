@@ -150,7 +150,7 @@
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { staysInSite } from '../../components/mijn/links.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
-import { ownCollection, ownRows, ownShell } from '../ownData.js'
+import { ownCollection, ownPapers, ownRows, ownShell } from '../ownData.js'
 import {
 	authoredSources,
 	countedLede,
@@ -160,6 +160,7 @@ import {
 	recordRows,
 	rowLimit,
 	rowsMatching,
+	sourceKey,
 } from './records.js'
 
 import '@utrecht/link-css/dist/index.css'
@@ -330,21 +331,40 @@ export default {
 			const store = {}
 			let failed = false
 			for (const source of this.ownSources) {
-				const collection = ownCollection(
-					this.mijn,
-					source.app,
-					source.collection,
-				)
-				if (!collection) {
+				const rows = await this.readSource(source)
+				if (rows === undefined) {
 					continue
 				}
-				const rows = await ownRows(this.mijn, collection)
 				failed = failed || rows === null
-				store[`${source.app}:${source.collection}`] = rows || []
+				store[sourceKey(source)] = rows || []
 			}
 			this.store = store
 			this.loading = false
 			this.failed = failed
+		},
+
+		/**
+		 * One source's rows, or for a papers source its rows' papers; null
+		 * when a read failed, undefined when the visitor was not handed the
+		 * collection.
+		 *
+		 * @param {object} source The source.
+		 * @return {Promise<Array<object>|null|undefined>} The rows.
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-011
+		 */
+		async readSource(source) {
+			const collection = ownCollection(
+				this.mijn,
+				source.app,
+				source.collection,
+			)
+			if (!collection) {
+				return undefined
+			}
+			const rows = await ownRows(this.mijn, collection)
+			return source.papers && rows !== null
+				? ownPapers(this.mijn, { collection, rows })
+				: rows
 		},
 
 		/**
@@ -356,9 +376,31 @@ export default {
 		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		open(event, row) {
+			if (row.paper) {
+				event.preventDefault()
+				this.download(row.paper)
+				return
+			}
 			if (staysInSite(event, row)) {
 				event.preventDefault()
 				this.$emit('navigate', row.route)
+			}
+		},
+
+		/**
+		 * Open one paper through the per-object route of its own row; the
+		 * server lists the row's papers again and streams only a listed one.
+		 *
+		 * @param {{app: string, collection: string, rowId: string, entry: object}} paper The paper.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-011
+		 */
+		async download(paper) {
+			const api = ownShell(this.mijn)?.api
+			const { app, collection, rowId, entry } = paper
+			const owned = ownCollection(this.mijn, app, collection)
+			if (owned && typeof api?.downloadCollectionDocument === 'function') {
+				await api.downloadCollectionDocument(owned, rowId, entry)
 			}
 		},
 	},

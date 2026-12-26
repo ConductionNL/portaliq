@@ -103,6 +103,29 @@ MAY open Mijn zaken on mijn-conduction, which has no cases. Board: conduction/Pt
 - THEN she sees the page Facturen with her invoices only, and Facturen is marked in the card
 - AND she never sees the page 'Mijn zaken'
 
+### Requirement: The documents page lists the papers of a collection's rows (REQ-CDO-011)
+
+A source of the table MAY declare `papers: true`. Such a source MUST list, instead of the
+collection's rows, the papers each row's app lists for it, read through the per-object documents
+route of that row (REQ-SCR-002), so a paper of a row the client was not handed is never asked for.
+Each paper MUST show in the folder its app names (`group`), and a source MAY keep only some folders
+(`groups`). Opening a paper MUST download it through its own row's route; the file reference MUST
+NOT reach the page. When one row's papers cannot be read, the source MUST count as not loaded. The
+same collection MAY be a source of rows and of papers at once. This is how the SLA, Privacy and
+Rapportages folders read pipelinq's contract papers (design.md Q1). Board: conduction/PtDocuments.
+
+#### Scenario: The SLA and the processing agreement in the table
+@e2e exclude covered by tests/own-record-list.spec.mjs 'a papers source lists the papers of every row by their folder' (node --test): a papers source with groups SLA and Privacy shows the SLA under SLA and the processing agreement under Privacy, not the signed contract
+- GIVEN Fatima's contract Hosting 2026 carries a released SLA and a processing agreement
+- WHEN she opens Documenten
+- THEN she sees the SLA in the folder SLA and the processing agreement in the folder Privacy
+
+#### Scenario: A paper opens through its own contract
+@e2e exclude covered by tests/own-record-list.spec.mjs 'a paper row opens its download through its own row' and 'the papers of a row are read through its own documents route' (node --test)
+- GIVEN the SLA of contract con-1 is in the table
+- WHEN Fatima opens it
+- THEN it downloads through the documents route of con-1
+
 ### Requirement: The invoices page states the client's payment agreement (REQ-CDO-008)
 
 The Facturen page MUST show, beside the invoices, a 'Betaalafspraken' card with the client's own

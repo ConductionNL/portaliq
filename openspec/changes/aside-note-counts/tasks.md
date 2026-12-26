@@ -6,4 +6,4 @@
 - [x] 1.4 mijn-conduction 'Deze maand' note (nl + en).
 - [x] 1.5 node spec tests/aside-note-counts.spec.mjs (check:aside-note-counts) and PortalBlockNotesTest.
 - [ ] 2.1 Render check on the conduction demo (mijn-conduction tickets page).
-- [ ] 2.2 'Reactietijd' and 'Tevredenheid' once pipelinq projects a measured value.
+- [x] 2.2 'Reactietijd' and 'Tevredenheid' once pipelinq projects a measured value. Built by aside-note-average-duration: counts `average {from: occurredAt, to: firstResponseAt}` and `mean {field: satisfaction}` over pipelinq's projected clientRequests fields; mijn-conduction's 'Deze maand' note carries both (tests/aside-note-counts.spec.mjs).

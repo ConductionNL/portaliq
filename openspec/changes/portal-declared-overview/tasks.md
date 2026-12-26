@@ -19,7 +19,7 @@
 
 ## 4. Greeting band
 
-- [x] 4.1 Time-of-day greeting with the portal's eyebrow, line and actions in the band.
+- [x] 4.1 Time-of-day greeting with the portal's eyebrow, line and actions in the band. Built: `greeting.js` salutation by the hour, `GreetingBlock.vue` eyebrow, last-sign-in line and band (tests/greeting-salutation-and-last-login, greeting-eyebrow, greeting-band .spec.mjs), `greetingActions` in the band (tests/Unit/Service/Cms/PortalShellTest.php).
 
 ## 5. The two portals
 
