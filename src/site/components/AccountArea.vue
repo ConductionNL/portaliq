@@ -507,10 +507,11 @@ export default {
 			return head && head.eyebrow
 				? {
 						...head,
-						eyebrow: eyebrowLine(
-							head.eyebrow,
-							this.session?.organisationName || '',
-						),
+						eyebrow: eyebrowLine(head.eyebrow, {
+							organisationName: this.session?.organisationName || '',
+							personName:
+								this.session?.displayName || this.session?.name || '',
+						}),
 					}
 				: head
 		},
