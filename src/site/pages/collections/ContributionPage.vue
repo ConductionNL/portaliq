@@ -1443,6 +1443,7 @@ import {
 	headAttachedActions,
 	headButtonsFor,
 	headLinks,
+	headStepAction,
 	recordHeadFor,
 	trailCurrentOf,
 	withoutHeadActions,
@@ -3082,7 +3083,7 @@ export default {
 				this.pending = {
 					collectionId: this.headRecordCollection?.id || '',
 					index: -1,
-					action,
+					action: headStepAction(button, action),
 					row,
 					dialog: endpoint ? dialogFor(action) : 'form',
 					fromHead: button.key,
