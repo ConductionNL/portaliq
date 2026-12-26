@@ -600,19 +600,7 @@ function modeRoute(mode, { site, authBase, slug, query, label, t = dutchLabel })
 		mode,
 		label: cards[mode]?.button || label,
 		...(cards[mode] ? { card: cards[mode] } : defaultCard(mode, t)),
-		// Nextcloud's own reset, reached from the account route's card
-		// (password-reset-from-the-sign-in-page REQ-PWR-001).
-		...(mode === 'nextcloud' && site?.lostPasswordUrl
-			? { lostPasswordUrl: String(site.lostPasswordUrl) }
-			: {}),
-		// Nextcloud's own registration form, served by the site config only
-		// when the portal names a resident group the registration app fills
-		// (nextcloud-account-registration REQ-NCL-005). Also on a demo: the
-		// one-click cards sit beside this route, they do not replace it.
-		// Never on another mode: the e-mail link opens no registration.
-		...(mode === 'nextcloud' && site?.registerUrl
-			? { registerUrl: String(site.registerUrl) }
-			: {}),
+		...nextcloudExtras(mode, site),
 		...(mode === 'email-link'
 			? { form: 'email-link', authBase, portal: slug }
 			: {}),
@@ -623,6 +611,29 @@ function modeRoute(mode, { site, authBase, slug, query, label, t = dutchLabel })
 		...(mode === 'nextcloud' && cards[mode]?.form === 'password'
 			? { inPage: true }
 			: {}),
+	}
+}
+
+/**
+ * The links only Nextcloud's own account route carries: lost password and registration.
+ *
+ * @param {string} mode The mode.
+ * @param {object} site The portal's site config.
+ * @return {object} The extra route fields; empty for another mode.
+ */
+function nextcloudExtras(mode, site) {
+	if (mode !== 'nextcloud') {
+		return {}
+	}
+	return {
+		// Nextcloud's own reset, reached from the account route's card
+		// (password-reset-from-the-sign-in-page REQ-PWR-001).
+		...(site?.lostPasswordUrl ? { lostPasswordUrl: String(site.lostPasswordUrl) } : {}),
+		// Nextcloud's own registration form, served by the site config only
+		// when the portal names a resident group the registration app fills
+		// (nextcloud-account-registration REQ-NCL-005). Also on a demo: the
+		// one-click cards sit beside this route, they do not replace it.
+		...(site?.registerUrl ? { registerUrl: String(site.registerUrl) } : {}),
 	}
 }
 
