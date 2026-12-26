@@ -254,7 +254,7 @@ function chipWord(head, what) {
  * @param {string} locale The page language.
  * @return {Array<{text: string, field: string, value: string}>} The chips.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-show-several-chips-over-the-title
- * @spec openspec/changes/record-head-chip-looks/specs/portal-contribution-contract/spec.md#requirement-a-record-head-chip-may-take-its-look-from-the-portals-tokens
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-chip-may-take-its-look-from-the-portals-tokens
  */
 function chipsOf(head, record, locale) {
 	const fields = [
@@ -312,7 +312,7 @@ const FIELD_PARTS = [
  *
  * @param {{field: string, value: string}} chip The chip.
  * @return {Record<string, string>} The custom properties.
- * @spec openspec/changes/record-head-chip-looks/specs/portal-contribution-contract/spec.md#requirement-a-record-head-chip-may-take-its-look-from-the-portals-tokens
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-chip-may-take-its-look-from-the-portals-tokens
  */
 export function chipLook(chip) {
 	const value = tokenPart(chip?.value)
