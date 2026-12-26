@@ -460,7 +460,7 @@ export function shareText(share, locale) {
  *
  * @param {object|null} against The figure's `against`.
  * @return {object|null} The source.
- * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
  */
 export function againstOf(against) {
 	const source = sourceOf(against)
@@ -1097,7 +1097,7 @@ function figureNoteFromRow(figure, { rows, known, locale, now, measured }) {
  * @param {object} figure A figure from {@link figuresIn}.
  * @param {{rowsBySource: object, amount: number|null, locale: string}} context Rows per `app:collection`, the figure's number and the page language.
  * @return {{against?: string, left?: string, share: number|null}} The measure; only `share: null` when it cannot be read.
- * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
  */
 export function figureMeasureOf(figure, { rowsBySource, amount, locale }) {
 	const against = figure?.against
