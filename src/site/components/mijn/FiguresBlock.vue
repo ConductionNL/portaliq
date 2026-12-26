@@ -13,6 +13,8 @@
 	A block with `stateFirst` opens each figure with its state chip, then its
 	value and note, and keeps the label for screen readers only (board
 	commonground/PtStart); the reading order stays label, value, state, note.
+	A figure without a chip (an empty value) keeps its label visible, since
+	nothing else on the card would say what it is.
 -->
 <template>
 	<section
@@ -28,7 +30,10 @@
 				v-for="figure in shown"
 				:key="figure.key"
 				class="pq-figures__figure"
-				:class="{ 'pq-figures__figure--empty': !figure.known }"
+				:class="{
+					'pq-figures__figure--empty': !figure.known,
+					'pq-figures__figure--stated': Boolean(figure.state),
+				}"
 				:data-figure="figure.key"
 				data-testid="mijn-figure">
 				<dt class="pq-figures__label">
@@ -70,6 +75,7 @@ import {
 /**
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
  * @spec openspec/changes/figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
+ * @spec openspec/changes/figure-empty-label/specs/site-mijn-omgeving/spec.md#requirement-an-empty-figure-keeps-its-label-visible
  */
 export default {
 	name: 'FiguresBlock',
@@ -361,12 +367,13 @@ export default {
 }
 
 /* stateFirst (board commonground/PtStart): the chip opens the card on its
-   own line, the label stays in the reading order for screen readers only. */
+   own line, the label stays in the reading order for screen readers only.
+   A figure without a chip keeps its label visible (figure-empty-label). */
 .pq-figures--state-first .pq-figures__state {
 	order: -1;
 }
 
-.pq-figures--state-first .pq-figures__label {
+.pq-figures--state-first .pq-figures__figure--stated .pq-figures__label {
 	position: absolute;
 	inline-size: 1px;
 	block-size: 1px;
