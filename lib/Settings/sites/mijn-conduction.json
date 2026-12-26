@@ -127,6 +127,20 @@
 								"en": "Hosted in the Netherlands"
 							}
 						}
+					},
+					{
+						"app": "keepiq",
+						"collection": "credentialHandovers",
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"sent",
+									"shown"
+								],
+								"as": "openHandovers"
+							}
+						]
 					}
 				],
 				"actions": [
@@ -161,7 +175,24 @@
 							"Nextcloud {nextcloudVersion} with the apps of Conduction. {hostedInNetherlands}."
 						]
 					}
-				}
+				},
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"label": "Overzicht",
+						"labels": {
+							"en": "Overview"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						},
+						"count": "openHandovers"
+					}
+				]
 			},
 			"keepiq:credentialHandovers": {
 				"eyebrow": "Omgeving · {organisationName}",
@@ -171,7 +202,40 @@
 						"eyebrow": "Environment · {organisationName}",
 						"lede": "Keys and passwords Conduction hands to you. You view each one once, here, and never by mail."
 					}
-				}
+				},
+				"rows": [
+					{
+						"app": "keepiq",
+						"collection": "credentialHandovers",
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"sent",
+									"shown"
+								],
+								"as": "openHandovers"
+							}
+						]
+					}
+				],
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"label": "Overzicht",
+						"labels": {
+							"en": "Overview"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						},
+						"count": "openHandovers"
+					}
+				]
 			}
 		},
 		"inboxSplit": {
@@ -1787,7 +1851,7 @@
 					}
 				},
 				"rows": {
-					"subtitleTemplate": "{reference} · {category}"
+					"subtitleTemplate": "{reference} \u00b7 {category}"
 				},
 				"filters": [
 					{

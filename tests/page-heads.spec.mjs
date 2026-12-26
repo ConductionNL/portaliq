@@ -9,6 +9,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
+	countedTabs,
 	drawableHeadButtons,
 	filledHead,
 	headActions,
@@ -159,6 +160,7 @@ for (const [site, keys] of [
 			'shillinq:salesInvoices',
 			'pipelinq:organisationRequests',
 			'stackiq:clientEnvironments',
+			'keepiq:credentialHandovers',
 		],
 	],
 	[
@@ -810,6 +812,92 @@ test('a head draws tabs to its sibling pages, the page on screen current', () =>
 		label: `P${i}`,
 	}))
 	assert.equal(headTabs(many, 'nl', null).length, 6)
+})
+
+test('a tab shows the count of the head rows it names (board conduction/PtEnvironment)', () => {
+	const tabs = headTabs(
+		[
+			{ route: '/mijn/stackiq/clientEnvironments', label: 'Overzicht' },
+			{
+				route: '/mijn/keepiq/credentialHandovers',
+				label: 'Toegangsgegevens',
+				count: 'openHandovers',
+			},
+			{ route: '/mijn/x', label: 'Bad', count: 'not a name' },
+		],
+		'nl',
+		{ key: 'stackiq:clientEnvironments' },
+	)
+	assert.equal(tabs[1].count, 'openHandovers')
+	assert.equal('count' in tabs[2], false)
+	const head = {
+		rows: [
+			{ app: 'stackiq', collection: 'clientEnvironments' },
+			{
+				app: 'keepiq',
+				collection: 'credentialHandovers',
+				counts: [
+					{
+						field: 'status',
+						values: ['sent', 'shown'],
+						as: 'openHandovers',
+					},
+				],
+			},
+		],
+	}
+	const rows = [
+		[{ host: 'a.example' }],
+		[{ status: 'sent' }, { status: 'shown' }, { status: 'confirmed' }],
+	]
+	const counted = countedTabs(tabs, head, rows)
+	assert.equal(counted[1].number, '2')
+	assert.equal('count' in counted[1], false)
+	assert.equal('number' in counted[0], false)
+	// Nought, or rows not read yet, shows no number.
+	assert.equal(
+		'number' in countedTabs(tabs, head, [[], [{ status: 'confirmed' }]])[1],
+		false,
+	)
+	assert.equal('number' in countedTabs(tabs, head, [])[1], false)
+	assert.deepEqual(countedTabs(null, head, rows), [])
+})
+
+test('Mijn Conduction draws Overzicht and Toegangsgegevens under the environment and credentials heads', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	for (const key of ['stackiq:clientEnvironments', 'keepiq:credentialHandovers']) {
+		const head = pageHeadFor(site.portal.pageHeads, { key }, 'nl')
+		assert.deepEqual(
+			head.tabs.map((tab) => [tab.route, tab.label, tab.current]),
+			[
+				[
+					'/mijn/stackiq/clientEnvironments',
+					'Overzicht',
+					key === 'stackiq:clientEnvironments',
+				],
+				[
+					'/mijn/keepiq/credentialHandovers',
+					'Toegangsgegevens',
+					key === 'keepiq:credentialHandovers',
+				],
+			],
+			key,
+		)
+		assert.equal(head.tabs[1].count, 'openHandovers', key)
+		assert.ok(
+			head.rows.some(
+				(row) =>
+					row.app === 'keepiq'
+					&& row.counts?.some((rule) => rule.as === 'openHandovers'),
+			),
+			key,
+		)
+		const en = pageHeadFor(site.portal.pageHeads, { key }, 'en')
+		assert.deepEqual(
+			en.tabs.map((tab) => tab.label),
+			['Overview', 'Access details'],
+		)
+	}
 })
 
 test('a head with only tabs is still a head', () => {
