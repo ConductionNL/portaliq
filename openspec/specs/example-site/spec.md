@@ -363,3 +363,78 @@ the listed ones stay dropped.
 - WHEN a visitor opens `/`
 - THEN the sign-in card with the European digital identity and the account stands beside the search
 - AND the hero band is white, as board frankendesk/PtStart draws it
+
+### Requirement: An install that creates nothing must say why (REQ-EXS-REFUSAL-001)
+
+When OpenRegister refuses a read or a write during `occ portaliq:example-site:install`, the
+command SHALL print the first refusal, naming the call, the schema and OpenRegister's reason,
+and SHALL exit non-zero. It SHALL NOT report an incomplete site with counts alone.
+
+#### Scenario: A schema missing from the register is named
+- **GIVEN** the portaliq register on the instance lacks the `menu` schema
+- **WHEN** an administrator installs `mijn-conduction`
+- **THEN** the output holds `OpenRegister refused: read menu: the schema is not in the portaliq register here`
+- **AND** the command exits 2
+- @e2e exclude covered by ExampleSiteStoreTest::testTheFirstRefusalIsKeptWithItsReason and ExampleSiteCommandsTest::testInstallExitsTwoWhenSomethingDidNotArrive (phpunit)
+
+#### Scenario: A refused write keeps OpenRegister's reason
+- **GIVEN** OpenRegister refuses to save the portal with a validation error
+- **WHEN** an administrator installs the site
+- **THEN** the output names `create portal` and the validation error
+- @e2e exclude covered by ExampleSiteStoreTest::testTheFirstRefusalIsKeptWithItsReason (phpunit)
+
+#### Scenario: Every shipped site installs whole on a fresh register
+- **GIVEN** a fresh instance with an empty portaliq register
+- **WHEN** an administrator installs any shipped site
+- **THEN** every declared object is created and found afterwards, and no refusal is reported
+- @e2e exclude covered by ExampleSiteInstallerTest::testEveryShippedSiteInstallsWholeOnAFreshInstance (phpunit)
+
+### Requirement: A reinstall completes the portal the site installed (REQ-EXS-REINSTALL-001)
+
+When the instance already holds the portal an example site installed, a reinstall SHALL add every
+declared portal key the stored portal does not hold, such as a `logoAsset` logo added later. It
+SHALL NOT change a key the stored portal holds. A portal that was there before the site's first
+install SHALL NOT be changed.
+
+#### Scenario: A reinstall brings a logo added later
+- **GIVEN** `mijn-conduction` was installed before its declaration named `logoAsset`
+- **WHEN** an administrator installs `mijn-conduction` again
+- **THEN** its portal's `logo` is the address of `img/example-sites/conduction-emblem.svg`
+- **AND** a portal title the administrator changed stays as they set it
+
+#### Scenario: A portal that was there before is left alone
+- **GIVEN** a portal `zuiddrecht` that the site did not install
+- **WHEN** an administrator installs `zuiddrecht`
+- **THEN** that portal is not changed
+- @e2e exclude covered by ExampleSiteInstallerTest::testAPortalThatWasThereBeforeIsKept (phpunit)
+
+### Requirement: An administrator reloads a shipped site without losing edits
+
+An administrator SHALL be able to load a portal's shipped site definition again over HTTP, through
+the same installer as `occ portaliq:example-site:install`. An object that still holds what the
+install last wrote SHALL take its new declaration. An object staff changed since SHALL be kept and
+named in the answer. An object installed before the install kept fingerprints SHALL be kept and
+named, unless the administrator confirms that such objects may be replaced.
+
+#### Scenario: An untouched page takes the new definition
+- **GIVEN** a portal installed from its shipped definition
+- **AND** a newer definition changes the title of a page nobody edited
+- **WHEN** an administrator posts `/api/sites/{portal}/reload`
+- **THEN** the page has the new title
+- **AND** the answer lists the page under `replaced`
+- @e2e exclude covered by ExampleSiteInstallerTest::testAReloadReplacesUntouchedObjectsAndKeepsEditedOnes (phpunit)
+
+#### Scenario: An edited page is kept
+- **GIVEN** a page staff retitled in the editor after the install
+- **WHEN** an administrator reloads the site
+- **THEN** the page keeps the title staff gave it
+- **AND** the answer lists the page under `edited`
+- @e2e exclude covered by ExampleSiteInstallerTest::testAReloadReplacesUntouchedObjectsAndKeepsEditedOnes (phpunit)
+
+#### Scenario: A site installed before fingerprints asks for confirmation
+- **GIVEN** a portal installed before the install kept fingerprints
+- **WHEN** an administrator reloads the site
+- **THEN** no existing object changes and the answer lists them under `unrecorded`
+- **WHEN** the administrator reloads with `unrecorded=replace`
+- **THEN** every declared object takes its new declaration
+- @e2e exclude covered by ExampleSiteInstallerTest::testAnUnrecordedSiteIsReplacedOnlyWhenConfirmed (phpunit)
