@@ -44,6 +44,8 @@ class PortalSitePath {
 	 * @param mixed $value The declared `href`.
 	 *
 	 * @return string The path, or '' when it is not a path in the site.
+	 *
+	 * @spec openspec/changes/figure-link/specs/site-mijn-omgeving/spec.md#requirement-a-key-figure-may-open-the-page-it-summarises
 	 */
 	public function project(mixed $value): string {
 		if (is_string($value) === false || strlen($value) > self::PATH_LENGTH) {
@@ -63,10 +65,16 @@ class PortalSitePath {
 	 * @param mixed $value The declared `href`.
 	 *
 	 * @return array<string, string> `['href' => ...]`, or an empty array.
+	 *
+	 * @spec openspec/changes/figure-link/specs/site-mijn-omgeving/spec.md#requirement-a-key-figure-may-open-the-page-it-summarises
 	 */
 	public function field(mixed $value): array {
 		$path = $this->project(value: $value);
 
-		return ($path === '') ? [] : ['href' => $path];
+		if ($path === '') {
+			return [];
+		}
+
+		return ['href' => $path];
 	}//end field()
 }//end class
