@@ -453,25 +453,24 @@ export function factChip(row, fact, collection = null) {
 		return null
 	}
 	const tone = fact.chipTones?.[value]
+	const words = {
+		...collection?.fieldConfigs?.[fact.chip]?.valueLabels,
+		...fact.valueLabels,
+	}
 	return {
-		text: chipWord(value, fact, collection),
+		text: chipWord(value, words),
 		tone: CHIP_TONES.includes(tone) ? tone : 'neutral',
 	}
 }
 
 /**
- * The words a chip value reads as: the fact's own, else the collection's, else the value.
+ * The words a chip value reads as: the fact's own over the collection's, else the value.
  *
  * @param {string} value The row's value.
- * @param {{chip?: string, valueLabels?: object}} fact The fact.
- * @param {object|null} collection The collection the row belongs to.
+ * @param {object} words The words per value.
  * @return {string} The words.
  */
-function chipWord(value, fact, collection) {
-	const words = {
-		...collection?.fieldConfigs?.[fact.chip]?.valueLabels,
-		...fact.valueLabels,
-	}
+function chipWord(value, words) {
 	return typeof words[value] === 'string' && words[value].trim() !== ''
 		? words[value].trim()
 		: value
