@@ -25,23 +25,19 @@
 				}}</span>
 			</span>
 		</ChoiceCard>
-		<ChoiceCard
+		<ChoiceOpener
 			:id="`${id}-other`"
 			:name="id"
 			:checked="otherOpen"
 			:required="required"
 			:invalid="invalid"
 			:disabled="disabled"
-			:aria-labelledby="`${id}-other-text`"
+			:textId="`${id}-other-text`"
+			:controls="`${id}-date`"
+			:label="otherDayLabel"
 			value=""
-			:aria-controls="`${id}-date`"
-			:aria-expanded="otherOpen ? 'true' : 'false'"
 			:data-testid="`${id}-day-other`"
-			@change="openOther">
-			<span :id="`${id}-other-text`" class="pq-choice-card__label">{{
-				otherDayLabel
-			}}</span>
-		</ChoiceCard>
+			@change="openOther" />
 		<ChoiceCard
 			v-if="range"
 			:id="`${id}-several`"
@@ -101,6 +97,7 @@
 
 <script>
 import ChoiceCard from './ChoiceCard.vue'
+import ChoiceOpener from './ChoiceOpener.vue'
 import DateInputGroup from './DateInputGroup.vue'
 import { namedDays } from './fields.js'
 
@@ -120,7 +117,7 @@ import '@utrecht/radio-button-css/dist/index.css'
 export default {
 	name: 'DateChoices',
 
-	components: { ChoiceCard, DateInputGroup },
+	components: { ChoiceCard, ChoiceOpener, DateInputGroup },
 
 	props: {
 		/** The field's id: the radio group's name and the first radio's id. */
