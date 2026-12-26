@@ -98,7 +98,11 @@ test('"In het kort" lists the terms in the board order, in both languages', () =
 
 const contractsPage = {
 	app: 'pipelinq',
-	blocks: [{ type: 'collection', collection: 'clientContracts' }],
+	// The page as pipelinq contributes it: the table, which an open contract hides, and the detail block that stays.
+	blocks: [
+		{ type: 'collection', collection: 'clientContracts' },
+		{ type: 'detail', collection: 'clientContracts' },
+	],
 }
 
 function whoSignsNote() {

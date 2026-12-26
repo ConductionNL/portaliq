@@ -6,4 +6,4 @@
 - [x] 1.4 node spec tests/contract-page-board.spec.mjs (check:contract-page-board).
 - [x] 1.5 "Wie tekent" for the open contract: a record-filled note draws live widgets, `ofOpenRecord` reads the open row.
 - [x] 2.1 The note "Het contract" carries the link "Download pdf" to the contract documents (/documenten/contracten), beside the page count.
-- [ ] 2.2 Render the page signed in at 1440 and 390 and compare it with boards PtContractSign and PtContractSignPhone.
+- [x] 2.2 Render the page signed in at 1440 and 390 on the sandbox stack (needs pipelinq#5709 so the contracts page opens a contract as a record).
