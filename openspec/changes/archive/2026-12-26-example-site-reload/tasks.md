@@ -7,5 +7,5 @@
 - [x] 1.5 PHPUnit: fingerprint, installer reload (replaced, edited, unrecorded, confirmed), controller.
 - [x] 2.1 The portal's detail page offers "Ontwerp opnieuw laden" / "Load the shipped design again", shows what was replaced and kept, and asks to confirm before replacing unrecorded objects.
 - [x] 2.2 node --test spec for the action (tests/site-reload.spec.mjs, in check:specs).
-- [ ] 3.1 Optional: a repair step that reloads, on app upgrade, only sites whose every object still matches its fingerprint.
-- [ ] 4.1 Live: install a site, change its json, reload through the route, show the replaced and the kept items.
+- [ ] 3.1 Optional, left for later: a repair step that reloads, on app upgrade, only sites whose every object still matches its fingerprint.
+- [ ] 4.1 Live (not run when archived): install a site, change its json, reload through the route, show the replaced and the kept items.
