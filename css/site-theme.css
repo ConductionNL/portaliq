@@ -8828,3 +8828,73 @@ button.pq-password-signin__lost {
 		display: none;
 	}
 }
+
+/*
+ * record-head-band (board conduction/PtTicket): the trail and the record
+ * head stand on one band across the full width, with a rule under it.
+ *
+ *   --nldesign-website-record-head-band: on            opt in (a style query)
+ *   --nldesign-website-record-head-band-background     the band (Canvas)
+ *   --nldesign-website-record-head-band-padding        above the trail and
+ *                                                      under the head (24px)
+ *   --nldesign-website-record-head-band-rule-color     the line under it (GrayText)
+ *   --nldesign-website-record-head-band-gap            from the line to the
+ *                                                      page's content (24px)
+ *
+ * The band and its rule are spread shadows clipped to the trail and head
+ * rows. They reach the viewport's sides without moving anything, without
+ * widening the page (no box is positioned past it, so the page never scrolls
+ * sideways) and without painting over a panel background elsewhere. The row gap between
+ * the trail and the head is covered by both.
+ */
+@container style(--nldesign-website-record-head-band: on) {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> :is(.pq-record__trail, .pq-record__head--titled) {
+		position: relative;
+		background-color: var(
+			--nldesign-website-record-head-band-background,
+			Canvas
+		);
+		box-shadow: 0 0 0 100vmax
+			var(--nldesign-website-record-head-band-background, Canvas);
+	}
+
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-record__trail {
+		clip-path: inset(
+			calc(
+					-1 * var(--nldesign-website-record-head-band-padding, 24px)
+				) -100vmax
+				calc(-1 * var(--nldesign-website-record-row-gap, 24px))
+		);
+	}
+
+	.pq-site .pq-contribution-page > .pq-record__head--titled {
+		margin-block-end: calc(
+			var(--nldesign-website-record-head-band-padding, 24px) + 1px +
+				var(--nldesign-website-record-head-band-gap, 24px)
+		);
+		clip-path: inset(
+			calc(-1 * var(--nldesign-website-record-row-gap, 24px)) -100vmax
+				calc(
+					-1 * var(--nldesign-website-record-head-band-padding, 24px) - 1px
+				)
+		);
+	}
+
+	.pq-site .pq-contribution-page > .pq-record__head--titled::after {
+		content: '';
+		position: absolute;
+		inset-inline: 0;
+		inset-block-end: calc(
+			-1 * var(--nldesign-website-record-head-band-padding, 24px) - 1px
+		);
+		block-size: 1px;
+		background: var(--nldesign-website-record-head-band-rule-color, GrayText);
+		box-shadow: 0 0 0 100vmax
+			var(--nldesign-website-record-head-band-rule-color, GrayText);
+		clip-path: inset(0 -100vmax);
+	}
+}
