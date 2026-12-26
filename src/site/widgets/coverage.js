@@ -1037,6 +1037,11 @@ export const SITE_COMPOSITIONS = [
 		why: "Storage and users in use in the signed-in visitor's own environment against the contract, above 90% an 'Almost full' data badge whose text says it and a link to extend (client-environment-status task 2, REQ-CES-006).",
 	},
 	{
+		key: 'nlOwnMonthBars',
+		composes: ['Table'],
+		why: "The sum of one field of the signed-in visitor's own rows per month of one year as bars, each month a list item that says the month and the amount (board commonground/PtInvoices 'Verbruik en kosten per maand', own-month-bars).",
+	},
+	{
 		key: 'nlOwnTiles',
 		composes: ['Card as Link', 'Data Badge'],
 		why: "The overview's row of tiles, each a link with a state in a data badge, a number read from the app that owns it and a short note; which tiles and in which order is site configuration (client-environment-status task 8, REQ-CES-013).",

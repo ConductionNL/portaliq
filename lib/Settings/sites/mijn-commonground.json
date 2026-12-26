@@ -2006,6 +2006,35 @@
 				}
 			},
 			{
+				"app": "shillinq",
+				"collection": "salesInvoices",
+				"type": "collection",
+				"place": "foot",
+				"title": "Verbruik en kosten per maand",
+				"text": "Wat je elke maand gefactureerd krijgt, zodat je ziet wanneer je pakket groeide.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnMonthBars",
+						"props": {
+							"app": "shillinq",
+							"collection": "salesInvoices",
+							"dateField": "invoiceDate",
+							"sumField": "netAmount",
+							"caption": "zonder btw",
+							"captions": {
+								"en": "excl. VAT"
+							}
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Usage and costs per month",
+						"text": "What you are invoiced each month, so you see when your package grew."
+					}
+				}
+			},
+			{
 				"app": "pipelinq",
 				"collection": "clientRequests",
 				"type": "collection",
