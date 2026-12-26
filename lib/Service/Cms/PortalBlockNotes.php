@@ -41,7 +41,7 @@ class PortalBlockNotes {
 	/**
 	 * The ways a note's lines may draw besides plain lines.
 	 */
-	public const DISPLAYS = ['rows', 'terms', 'person'];
+	public const DISPLAYS = ['rows', 'terms', 'person', 'widget'];
 
 	/**
 	 * The tones a note may take besides plain.
@@ -59,7 +59,7 @@ class PortalBlockNotes {
 	/**
 	 * At most this many notes per portal.
 	 */
-	public const MAX = 12;
+	public const MAX = 24;
 
 	/**
 	 * The longest heading or link label, in characters.

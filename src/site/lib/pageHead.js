@@ -82,10 +82,13 @@ function filledWords(pick, rows) {
 		: {}
 }
 
+/** The most alternatives a filled template keeps. */
+const TEMPLATE_ALTERNATIVES_MAX = 4
+
 /**
  * A filled template as its alternatives: one template, or a list of them
  * tried in order (board commonground/PtInvoices "€ 1.340 per maand, alles
- * betaald", else "€ 1.340 per maand"); at most three, each trimmed.
+ * betaald", else "€ 1.340 per maand"); at most four, each trimmed.
  *
  * @param {unknown} given The template or the list.
  * @return {Array<string>} The alternatives.
@@ -96,7 +99,7 @@ function templateList(given) {
 		.filter((one) => typeof one === 'string')
 		.map((one) => one.trim())
 		.filter(Boolean)
-		.slice(0, 3)
+		.slice(0, TEMPLATE_ALTERNATIVES_MAX)
 }
 
 /** An app id and a collection id, as the server keeps them. */
@@ -212,8 +215,9 @@ function rowCounts(counts) {
  * three, a rule without a field or as is left out.
  *
  * @param {unknown} sizes The row's `sizes`.
- * @return {{sizes?: Array<{field: string, as: string, spelled: boolean}>}} The rules, or nothing.
+ * @return {{sizes?: Array<{field: string, as: string, spelled: boolean, asOne?: string}>}} The rules, or nothing.
  * @spec openspec/changes/page-head-list-sizes/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-name-how-many-items-a-list-of-the-visitors-own-row-holds
+ * @spec openspec/changes/page-head-list-size-one/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-name-a-list-of-one-item-in-the-singular
  */
 function rowSizes(sizes) {
 	if (!Array.isArray(sizes)) {
@@ -221,11 +225,15 @@ function rowSizes(sizes) {
 	}
 	const rules = sizes
 		.filter(isObject)
-		.map((one) => ({
-			field: String(one.field || '').trim(),
-			as: String(one.as || '').trim(),
-			spelled: one.spelled === true,
-		}))
+		.map((one) => {
+			const asOne = String(one.asOne || '').trim()
+			return {
+				field: String(one.field || '').trim(),
+				as: String(one.as || '').trim(),
+				spelled: one.spelled === true,
+				...(FIELD_NAME.test(asOne) ? { asOne } : {}),
+			}
+		})
 		.filter((one) => FIELD_NAME.test(one.field) && FIELD_NAME.test(one.as))
 		.slice(0, 3)
 	return rules.length > 0 ? { sizes: rules } : {}
@@ -278,9 +286,22 @@ export function sizeWord(size, { spelled, locale }) {
 }
 
 /**
+ * The placeholder a size rule fills: `asOne` for a list of one item when the
+ * rule names it, else `as`.
+ *
+ * @param {{as: string, asOne?: string}} rule The size rule.
+ * @param {number} size The number of items in the list.
+ * @return {string} The placeholder.
+ */
+function sizePlaceholder(rule, size) {
+	return size === 1 && rule.asOne ? rule.asOne : rule.as
+}
+
+/**
  * The sizes one source's `sizes` rules set from its first own row: per rule
- * the number of items in its list field, under its field `as`; an empty or
- * missing list is left unset.
+ * the number of items in its list field, under its field `as`; a list of one
+ * item goes under `asOne` instead when the rule names it, so the sentence can
+ * read in the singular; an empty or missing list is left unset.
  *
  * @param {Array<object>} rules The source's `sizes`.
  * @param {{first: object, locale: string}} from The first own row, and the page language.
@@ -291,7 +312,10 @@ function rowSizeWords(rules, { first, locale }) {
 	for (const rule of rules) {
 		const list = first[rule.field]
 		if (Array.isArray(list) && list.length > 0) {
-			out[rule.as] = sizeWord(list.length, { spelled: rule.spelled, locale })
+			out[sizePlaceholder(rule, list.length)] = sizeWord(list.length, {
+				spelled: rule.spelled,
+				locale,
+			})
 		}
 	}
 	return out
@@ -608,9 +632,11 @@ function hostTarget(one) {
 
 /**
  * The address a head button with a `hostField` opens (board
- * conduction/PtEnvironment "Open de omgeving"): `https://` and the host the
- * first own row of the head's collections holds in that field, an earlier
- * collection winning; '' when no row holds a bare host there.
+ * conduction/PtEnvironment "Open de omgeving"): the first own row of the
+ * head's collections that holds a value in that field, an earlier collection
+ * winning. A bare host opens over `https://`; an `https://` address opens as
+ * it is. Any other scheme, an `http://` address, a path without a scheme and
+ * an address with credentials give ''.
  *
  * @param {{hostField?: string}} button The button as headActions gives it.
  * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of the head's rows, in order.
@@ -619,11 +645,73 @@ function hostTarget(one) {
  */
 export function headHostHref(button, rowsPerCollection) {
 	const field = String(button.hostField || '')
-	if (!HEAD_FIELD.test(field)) {
+	return HEAD_FIELD.test(field)
+		? hostAddress(firstFilled(rowsPerCollection || [], field))
+		: ''
+}
+
+/**
+ * The address a row's host value opens: a bare host over https, an https
+ * address as it is, else ''.
+ *
+ * @param {string} given The row's value.
+ * @return {string} The address, or ''.
+ */
+function hostAddress(given) {
+	if (HEAD_HOST.test(given)) {
+		return `https://${given}`
+	}
+	return given.toLowerCase().startsWith('https://') ? safeHttpsAddress(given) : ''
+}
+
+/**
+ * An `https://` address as it stands when it names a host and carries no
+ * credentials; '' otherwise.
+ *
+ * @param {string} given The address.
+ * @return {string} The address, or ''.
+ */
+function safeHttpsAddress(given) {
+	try {
+		return isPlainHttps(new URL(given)) ? given : ''
+	} catch {
 		return ''
 	}
-	const host = firstFilled(rowsPerCollection || [], field)
-	return HEAD_HOST.test(host) ? `https://${host}` : ''
+}
+
+/**
+ * Whether a URL is https, names a bare host and carries no credentials.
+ *
+ * @param {URL} url The URL.
+ * @return {boolean}
+ */
+function isPlainHttps(url) {
+	return (
+		url.protocol === 'https:'
+		&& url.username === ''
+		&& url.password === ''
+		&& HEAD_HOST.test(url.host)
+	)
+}
+
+/**
+ * The head's buttons with the address each `hostField` button takes from the
+ * visitor's own rows. A host button whose rows hold no safe address is left
+ * out; every other button stays as it is.
+ *
+ * @param {Array<object>|null} actions The head's buttons, as headActions gives them.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of the head's rows, in order.
+ * @return {Array<object>} The buttons, host buttons with an `href`.
+ * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-the-host-the-visitors-own-row-holds
+ */
+export function hostHeadButtons(actions, rowsPerCollection) {
+	return (Array.isArray(actions) ? actions : [])
+		.map((button) =>
+			button.hostField
+				? { ...button, href: headHostHref(button, rowsPerCollection) }
+				: button,
+		)
+		.filter((button) => !button.hostField || button.href)
 }
 
 /**
@@ -780,12 +868,24 @@ export function drawableHeadButtons(listHead) {
 }
 
 /**
- * Whether a head button can be drawn: words, and an action or a route.
+ * Whether a head button can be drawn: words, and an action, a route or an address.
  *
  * @param {object} button The button.
  * @return {boolean}
  */
 function drawableHeadButton(button) {
 	const words = typeof button?.label === 'string' ? button.label : ''
-	return words !== '' && Boolean(button.action || button.route)
+	return words !== '' && Boolean(button.action || button.route || button.href)
+}
+
+/**
+ * A page head with its host buttons resolved against the visitor's own rows.
+ *
+ * @param {{actions?: Array<object>}} head The page head.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of the head's rows.
+ * @return {object} The head, its `actions` resolved.
+ * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-the-host-the-visitors-own-row-holds
+ */
+export function withHostButtons(head, rowsPerCollection) {
+	return { ...head, actions: hostHeadButtons(head.actions, rowsPerCollection) }
 }

@@ -17,6 +17,7 @@ import {
 	headOpensBehindButton,
 	headRows,
 	headTabs,
+	hostHeadButtons,
 	listHeadOf,
 	pageHeadFor,
 	sizeWord,
@@ -196,7 +197,7 @@ test('an own-area eyebrow names the signed-in organisation as the boards draw it
 	)
 	assert.match(
 		vue,
-		/eyebrowLine\(\s*head\.eyebrow,\s*this\.session\?\.organisationName/,
+		/organisationName: session\.organisationName[\s\S]*eyebrowLine\(head\.eyebrow, this\.eyebrowNames\)/,
 	)
 	const conduction = JSON.parse(
 		readFileSync(
@@ -680,7 +681,10 @@ test('a page that owns its heading titles its list with the filled title, else t
 		/\{\{ listHead\.title \|\| \(entry \? entry\.label : ''\) \}\}/,
 	)
 	const area = read('src/site/components/AccountArea.vue')
-	assert.match(area, /listHeadOf\(head, this\.headLede, this\.headFilled\.title\)/)
+	assert.match(
+		area,
+		/listHeadOf\(\s*withHostButtons\(head, this\.headRowsRead\),\s*this\.headLede,\s*this\.headFilled\.title/,
+	)
 })
 
 test('mijn-commonground titles its tickets page with the open and waiting counts', () => {
@@ -711,7 +715,7 @@ test('a page that owns its heading draws the portal head around its list title (
 	assert.match(page, /@click="pressListHeadButton\(button\)"/)
 	assert.match(
 		page,
-		/pressListHeadButton\(button\) \{\s*if \(button\.action\) \{\s*this\.openFromAction\(button\.action\)/,
+		/pressListHeadButton\(button\) \{\s*if \(button\.href\) \{[^}]*\}\s*if \(button\.action\) \{\s*this\.openFromAction\(button\.action\)/,
 	)
 	// Its buttons count as the head's: the table's export and the form
 	// behind a button are not drawn a second time.
@@ -930,10 +934,33 @@ test("a head button opens the host the visitor's own row holds (board conduction
 		headHostHref(button, [[{ host: 'cloud.example.nl:8443' }]]),
 		'https://cloud.example.nl:8443',
 	)
+	assert.equal(
+		headHostHref(button, [
+			[{ host: 'https://zuiddrecht.conduction.cloud/apps/files' }],
+		]),
+		'https://zuiddrecht.conduction.cloud/apps/files',
+	)
+	assert.deepEqual(
+		hostHeadButtons(
+			[button, { action: 'x', label: 'X' }],
+			[[{ host: 'a.nl' }]],
+		).map((one) => one.href),
+		['https://a.nl', undefined],
+	)
+	assert.equal(hostHeadButtons([button], [[{ host: 'javascript:x' }]]).length, 0)
+	assert.equal(
+		drawableHeadButtons({
+			actions: hostHeadButtons([button], [[{ host: 'a.nl' }]]),
+		}).length,
+		1,
+	)
 	for (const host of [
 		'',
 		'javascript:alert(1)',
-		'https://x.nl',
+		'http://x.nl',
+		'data:text/html,hi',
+		'https://user:pw@x.nl',
+		'//x.nl',
 		'a.nl/path',
 		'a b.nl',
 		'-a.nl',
@@ -1002,6 +1029,58 @@ test('a head names how many items a list of the own row holds, spelled (board co
 	)
 })
 
+test('a list of one item fills asOne, so the lede reads in the singular (board conduction/PtEnvironment "met één app")', () => {
+	const heads = {
+		env: {
+			filledLede: [
+				'Nextcloud {nextcloudVersion} met {appCount} apps van Conduction. {hosted}.',
+				'Nextcloud {nextcloudVersion} met {appCount} apps van Conduction.',
+				'Nextcloud {nextcloudVersion} met {appOne} app van Conduction.',
+				'Nextcloud {nextcloudVersion} met de apps van Conduction.',
+			],
+			rows: [
+				{
+					app: 'stackiq',
+					collection: 'clientEnvironments',
+					sizes: [
+						{
+							field: 'apps',
+							as: 'appCount',
+							asOne: 'appOne',
+							spelled: true,
+						},
+					],
+				},
+			],
+		},
+	}
+	const nl = pageHeadFor(heads, { key: 'env' }, 'nl')
+	assert.equal(nl.filledLede.length, 4)
+	assert.equal(
+		filledHead(nl, [[{ nextcloudVersion: '31.0.4', apps: ['a'] }]], 'nl').lede,
+		'Nextcloud 31.0.4 met één app van Conduction.',
+	)
+	assert.equal(
+		filledHead(nl, [[{ nextcloudVersion: '31.0.4', apps: ['a', 'b'] }]], 'nl')
+			.lede,
+		'Nextcloud 31.0.4 met twee apps van Conduction.',
+	)
+	const [row] = headRows([
+		{
+			app: 'stackiq',
+			collection: 'clientEnvironments',
+			sizes: [
+				{ field: 'apps', as: 'appCount', asOne: ' appOne ' },
+				{ field: 'apps', as: 'other', asOne: 'bad one' },
+			],
+		},
+	])
+	assert.deepEqual(row.sizes, [
+		{ field: 'apps', as: 'appCount', spelled: false, asOne: 'appOne' },
+		{ field: 'apps', as: 'other', spelled: false },
+	])
+})
+
 test('a size is a word up to twelve when spelled, else digits', () => {
 	assert.equal(sizeWord(1, { spelled: true, locale: 'nl' }), 'één')
 	assert.equal(sizeWord(12, { spelled: true, locale: 'en' }), 'twelve')
@@ -1044,11 +1123,17 @@ test('mijn-conduction counts the apps of the environment in its lede', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
 	const head = site.portal.pageHeads['stackiq:clientEnvironments']
 	assert.deepEqual(head.rows[0].sizes, [
-		{ field: 'apps', as: 'appCount', spelled: true },
+		{ field: 'apps', as: 'appCount', asOne: 'appOne', spelled: true },
 	])
 	assert.match(head.filledLede[0], /met \{appCount\} apps van Conduction/)
+	assert.match(head.filledLede[1], /met \{appOne\} app van Conduction/)
 	assert.match(
 		head.translations.en.filledLede[0],
 		/with \{appCount\} apps of Conduction/,
 	)
+	assert.match(
+		head.translations.en.filledLede[1],
+		/with \{appOne\} app of Conduction/,
+	)
+	assert.ok(head.filledLede.length <= 4)
 })

@@ -63,6 +63,34 @@ function clauseIn(clause, locale) {
 }
 
 /**
+ * A greeting's `headingState` in the page language: one clause in the shape
+ * of a status-line clause, said after the greeting ("Goedemorgen Sanne,
+ * alles werkt" on board commonground/PtStart). Null without a source or a
+ * rule.
+ *
+ * @param {unknown} clause The block's `headingState`.
+ * @param {string} locale The page language.
+ * @return {object|null} The clause.
+ * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+ */
+export function headingStateIn(clause, locale) {
+	return clauseIn(clause, locale)
+}
+
+/**
+ * The words of a greeting's heading state, or '' while its rows are unknown,
+ * could not be read or match no rule.
+ *
+ * @param {object|null} clause The clause from {@link headingStateIn}.
+ * @param {{rowsBySource: object, now?: Date}} context Rows per `app:collection` and now.
+ * @return {string} The state.
+ * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+ */
+export function headingStateOf(clause, { rowsBySource, now = new Date() }) {
+	return clause ? clauseText(clause, { rowsBySource, now }) : ''
+}
+
+/**
  * The collections a status line reads, once each.
  *
  * @param {Array<Array<object>>} sentences The sentences from {@link statusLineIn}.

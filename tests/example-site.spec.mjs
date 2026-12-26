@@ -288,12 +288,26 @@ function linksOf(site) {
 		...footerLinksOf(site.portal.footer || {}),
 		...headerLinksOf(site.portal),
 		...residentMenuLinksOf(site.portal),
+		...inboxEmptyLinksOf(site.portal),
 		...site.pages.flatMap((page) =>
 			(page.body.widgets || []).flatMap((widget) =>
 				widgetLinksOf(page, widget).map((link) => ({ ...link, page })),
 			),
 		),
 	]
+}
+
+/**
+ * The buttons of the empty inbox (inbox-empty-state), each an in-site route.
+ *
+ * @param {object} portal The portal block.
+ * @return {Array<{href: string, where: string}>} The links.
+ */
+function inboxEmptyLinksOf(portal) {
+	return (portal?.inboxSplit?.empty?.actions || []).map((action) => ({
+		href: action.route,
+		where: `empty inbox button "${action.label}"`,
+	}))
 }
 
 /**
