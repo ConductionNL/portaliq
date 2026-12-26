@@ -25,7 +25,7 @@
 			:api="mijn.api"
 			:level="2"
 			:t="mijn.t || null"
-			:locale="mijn.locale || locale" />
+			:locale="pageLocale" />
 		<p
 			v-else-if="papersCollection && failed"
 			class="utrecht-paragraph"
@@ -40,7 +40,7 @@ import DocumentsBlock from '../../components/mijn/DocumentsBlock.vue'
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import ownRows from '../ownRowsMixin.js'
-import { listsPapers, papersBlock } from './papers.js'
+import { headingIn, listsPapers, papersBlock } from './papers.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -84,25 +84,27 @@ export default {
 		},
 
 		/**
+		 * @return {string} The page language.
+		 * @spec openspec/changes/own-papers-widget/specs/site-look/spec.md#requirement-a-cms-page-may-show-the-papers-of-the-visitors-own-records-in-one-card
+		 */
+		pageLocale() {
+			return this.mijn?.locale || this.locale
+		},
+
+		/**
 		 * @return {string} The heading in the page language, else `label`.
 		 * @spec openspec/changes/own-papers-widget/specs/site-look/spec.md#requirement-a-cms-page-may-show-the-papers-of-the-visitors-own-records-in-one-card
 		 */
 		headingText() {
-			const lang = String(this.mijn?.locale || this.locale || '')
-			const all =
-				this.labels && typeof this.labels === 'object' ? this.labels : {}
-			return all[lang] || all[lang.split('-')[0]] || this.label
+			return headingIn(this.label, this.labels, this.pageLocale)
 		},
 
 		/**
 		 * @return {(key: string, vars?: object) => string} The translator.
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/own-papers-widget/specs/site-look/spec.md#requirement-a-cms-page-may-show-the-papers-of-the-visitors-own-records-in-one-card
 		 */
 		tr() {
-			return mijnTranslator(
-				this.mijn?.t || null,
-				this.mijn?.locale || this.locale,
-			)
+			return mijnTranslator(this.mijn?.t || null, this.pageLocale)
 		},
 	},
 }

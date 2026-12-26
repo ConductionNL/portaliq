@@ -18,7 +18,11 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { asideNotesFor } from '../src/site/components/mijn/blockNotes.js'
 import { metas, SIGNED_IN_WIDGETS } from '../src/site/widgets/index.js'
-import { listsPapers, papersBlock } from '../src/site/widgets/nlOwnPapers/papers.js'
+import {
+	headingIn,
+	listsPapers,
+	papersBlock,
+} from '../src/site/widgets/nlOwnPapers/papers.js'
 import { renderSfc } from './support/render-sfc.mjs'
 
 function site(name) {
@@ -54,6 +58,14 @@ test('the card draws one documents block over every own record', () => {
 	assert.equal(Object.hasOwn(bare, 'groupBy'), false)
 	assert.equal(Object.hasOwn(bare, 'emptyLabel'), false)
 	assert.equal(papersBlock(null).collection, '')
+})
+
+test('the heading reads in the page language, else as written', () => {
+	const labels = { en: 'Documents' }
+	assert.equal(headingIn('Documenten', labels, 'en'), 'Documents')
+	assert.equal(headingIn('Documenten', labels, 'en-GB'), 'Documents')
+	assert.equal(headingIn('Documenten', labels, 'nl'), 'Documenten')
+	assert.equal(headingIn('Documenten', null, ''), 'Documenten')
 })
 
 test('only a collection that declares documents lists papers', () => {
