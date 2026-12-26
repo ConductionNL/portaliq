@@ -851,7 +851,7 @@ export default {
 		 *
 		 * @return {string} The words.
 		 *
-		 * @spec openspec/changes/action-draft-label/tasks.md#T2
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-name-its-save-for-later-button
 		 */
 		draftLabel() {
 			const own =
