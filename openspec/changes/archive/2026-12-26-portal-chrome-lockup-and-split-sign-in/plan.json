@@ -20,7 +20,7 @@
     {
       "id": 3,
       "title": "3. Render both sign-in pages and headers against the boards on a running instance, then merge the requirements into `openspec/specs/site-chrome` and archive.",
-      "status": "pending"
+      "status": "done"
     }
   ]
 }
