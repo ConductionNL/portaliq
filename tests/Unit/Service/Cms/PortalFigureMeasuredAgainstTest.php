@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCA\Portaliq\Service\Cms\PortalOverviewFigures;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
  */
 class PortalFigureMeasuredAgainstTest extends TestCase {
 

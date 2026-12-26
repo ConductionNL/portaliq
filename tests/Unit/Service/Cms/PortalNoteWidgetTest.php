@@ -64,7 +64,7 @@ class PortalNoteWidgetTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: ['people' => [['name' => 'Noor', 'role' => ['nl' => 'Je consultant', 'en' => 'Your consultant'], 'age' => 3]]],
+			expected: ['people' => [['name' => 'Noor', 'role' => ['nl' => 'Je consultant', 'en' => 'Your consultant', 'de' => 5], 'age' => 3]]],
 			actual: $out['props']
 		);
 	}//end testAListPropKeepsItsEntriesAndTheirWords()

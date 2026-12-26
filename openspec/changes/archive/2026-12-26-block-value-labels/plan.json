@@ -40,12 +40,12 @@
     {
       "id": 7,
       "title": "2.1 Render the tickets page signed in at 1440 and 390 next to board conduction/PtTickets.",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 8,
       "title": "3.1 Archive this change.",
-      "status": "pending"
+      "status": "done"
     }
   ]
 }
