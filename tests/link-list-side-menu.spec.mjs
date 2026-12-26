@@ -205,6 +205,11 @@ test('only a link list with a counting link gets the signed-in data', () => {
 		SFC,
 		/count: linkCount\(linkCountSources\(link\), this\.countStore\)/,
 	)
+	assert.match(
+		SFC,
+		/if \(load !== this\.countLoad\) \{\s*return\s*\}/,
+		'a count read overtaken by a later one is dropped',
+	)
 })
 
 test("mijn-conduction's Mappen cards count contracts, invoices and both", () => {

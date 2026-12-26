@@ -284,6 +284,8 @@ export default {
 			topic: '',
 			/** Rows per `app:collection` the links count, null for a failed read. */
 			countStore: {},
+			/** The number of the latest count read; an older one is dropped. */
+			countLoad: 0,
 		}
 	},
 
@@ -472,6 +474,10 @@ export default {
 		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
 		 */
 		async loadCounts() {
+			// A later call (a sign-out, another visitor) wins over a read
+			// still under way, so a count never outlives its visitor.
+			this.countLoad = (this.countLoad || 0) + 1
+			const load = this.countLoad
 			if (ownShell(this.mijn) === null) {
 				this.countStore = {}
 				return
@@ -479,6 +485,9 @@ export default {
 			const store = {}
 			for (const source of distinctCountSources(this.links)) {
 				store[countKey(source)] = await this.readCount(source)
+				if (load !== this.countLoad) {
+					return
+				}
 			}
 			this.countStore = store
 		},
