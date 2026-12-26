@@ -717,7 +717,7 @@ function dayWord(days, locale) {
  * @param {object} row The row.
  * @param {{field: string, locale?: string, now: Date}} place The field or path, the page language and today.
  * @return {string} The text.
- * @spec openspec/changes/sentence-soon-day/specs/portal-contribution-contract/spec.md#requirement-a-rows-sub-line-may-name-a-day-only-when-it-is-today-or-tomorrow
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-sub-line-may-name-a-day-only-when-it-is-today-or-tomorrow
  */
 export function soonDay(row, place) {
 	const { field, locale, now } = place

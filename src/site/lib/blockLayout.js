@@ -1746,7 +1746,7 @@ export function searchIn(raw, locale) {
  * @param {object|undefined} raw The entry's `foot`.
  * @param {string} locale The page language.
  * @return {{sentence: string, sumLabel: string, sumField: string, yearField?: string}|null} The foot.
- * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
  * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
  */
 export function footIn(raw, locale) {
