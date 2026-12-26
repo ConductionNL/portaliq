@@ -106,8 +106,8 @@ class TrafficAggregationService implements TrafficAggregationServiceInterface {
 	 * phases injected; a facade over them would hide which step reads what.
 	 */
 	public function __construct(
-		private readonly PortalResolver $portals,
-		private readonly TrafficConfigResolver $config,
+		private readonly PortalResolver $portals, // @phpstan-ignore property.onlyWritten
+		private readonly TrafficConfigResolver $config, // @phpstan-ignore property.onlyWritten
 		private readonly TrafficEventStore $store,
 		private readonly TrafficSessioniser $sessioniser,
 		private readonly TrafficRollup $rollup,
