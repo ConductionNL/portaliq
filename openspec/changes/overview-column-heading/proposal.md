@@ -13,6 +13,8 @@ heading. Story: ConductionNL/portaliq#5224.
   blockLayout table block already may (table-block-own-columns). The server keeps it through the
   same column rules (`PortalBlockLayoutColumns`), so names and own columns share one shape.
 - The site reads an own column's heading in the page language: `labels[<lang>]`, else `label`.
+- The register schema accepts that object in an overview block's `columns`: register 0.261.0,
+  portal 0.144.0. Without it OpenRegister refuses the site install.
 - mijn-conduction's "Open tickets" heads its first column "Ticket" in Dutch and in English.
 
 ## Out of scope
