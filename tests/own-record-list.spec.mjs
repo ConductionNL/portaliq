@@ -179,7 +179,7 @@ test('mijn-conduction has a documents page in both languages over contracts and 
 				'/documenten/facturen',
 				'/documenten/strippenkaarten',
 			],
-			'no folder without a source; each opens its own Documenten page (REQ-CDO-006, REQ-CDO-007)',
+			'no folder without a source; each opens its own Documenten page (REQ-CDO-006, REQ-CDO-010)',
 		)
 		assert.equal(folders.props.links[0].current, true)
 		assert.doesNotMatch(JSON.stringify(page), /—|SLA|Rapportages/)

@@ -27,7 +27,7 @@
 - [x] 14. Strippenkaarten folder (board conduction/PtStripCards): generic block `nlOwnPrepaidHours`
   (a card per prepaid hour bundle: hours left of bought, a bar of the share used, term, state in
   words), `/documenten/strippenkaarten` (nl, en) over shillinq `myStripCards`, and the folder in
-  every 'Mappen' card (REQ-CDO-007). Unit tested in `tests/prepaid-hours.spec.mjs`; links guarded by
+  every 'Mappen' card (REQ-CDO-010). Unit tested in `tests/prepaid-hours.spec.mjs`; links guarded by
   `tests/mijn-conduction-site-links.spec.mjs`.
 - [x] 11. The Facturen page (nl, en) gets a 'Betaalafspraken' card (`nlOwnFacts` over shillinq
   `myBilling`: term in days after the invoice date; purchase order and contract number from the

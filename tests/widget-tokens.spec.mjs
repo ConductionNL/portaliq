@@ -278,7 +278,7 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// against the contract, each with a share bar, which no Utrecht component
 		// draws. Layout and theme tokens only.
 		'nlOwnUsage',
-		// client-documents-overview REQ-CDO-007 (board conduction/PtStripCards):
+		// client-documents-overview REQ-CDO-010 (board conduction/PtStripCards):
 		// a card per strip card with a bar of the hours used, which no Utrecht
 		// component draws. Layout and theme tokens only.
 		'nlOwnPrepaidHours',

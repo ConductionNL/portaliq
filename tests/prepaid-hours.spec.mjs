@@ -5,7 +5,7 @@
 // card with the hours left of the hours bought, the share used, the term and
 // a state in words.
 //
-// @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-007
+// @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-010
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

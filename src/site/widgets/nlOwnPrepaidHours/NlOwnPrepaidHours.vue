@@ -5,7 +5,7 @@
 
 <!--
 	The visitor's own prepaid hours on a CMS page (board conduction/PtStripCards,
-	client-documents-overview REQ-CDO-007): one card per strip card with its
+	client-documents-overview REQ-CDO-010): one card per strip card with its
 	number, its state in a data badge whose text says it, the hours left of the
 	hours bought, a bar of what is used and the term. The rows come from the
 	named collection through the shell's subject-scoped read. A failed read says
@@ -76,7 +76,7 @@ import '@utrecht/heading-2-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
 
 /**
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-007
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-010
  */
 export default {
 	name: 'NlOwnPrepaidHours',
@@ -95,7 +95,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<object>} The cards, running first, at most the placement's limit.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-007
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-010
 		 */
 		cards() {
 			return prepaidCards(this.rows, {
@@ -108,7 +108,7 @@ export default {
 
 		/**
 		 * @return {string} What the block says without cards: a failed read, else the placement's sentence; '' while reading.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-007
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-010
 		 */
 		message() {
 			if (this.failed) {

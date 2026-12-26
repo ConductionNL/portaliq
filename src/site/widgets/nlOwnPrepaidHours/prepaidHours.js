@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 //
 // What the prepaid-hours block draws (board conduction/PtStripCards,
-// client-documents-overview REQ-CDO-007): one card per prepaid hour pool of
+// client-documents-overview REQ-CDO-010): one card per prepaid hour pool of
 // the visitor's own organisation (a strip card), with its number, a state in
 // words, the hours left of the hours bought, a bar of what is used and the
 // term. The rows come from the shell's subject-scoped read only; the field
@@ -271,7 +271,7 @@ function byRunningThenEnd(first, second) {
  * @param {Date} [options.now] The moment to judge the state by.
  * @param {number} [options.limit] How many cards at most, after the order; all without it.
  * @return {Array<object>} The cards.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-007
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-010
  */
 export function prepaidCards(rows, options) {
 	const context = {

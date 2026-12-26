@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The prepaid-hours block's description for the editor (board
- * conduction/PtStripCards, client-documents-overview REQ-CDO-007).
+ * conduction/PtStripCards, client-documents-overview REQ-CDO-010).
  *
  * NO IMPORTS: the editor reads every meta to build the palette.
  */

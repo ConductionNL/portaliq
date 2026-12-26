@@ -103,7 +103,7 @@ MAY open Mijn zaken on mijn-conduction, which has no cases. Board: conduction/Pt
 - THEN she sees the page Facturen with her invoices only, and Facturen is marked in the card
 - AND she never sees the page 'Mijn zaken'
 
-### Requirement: The strip cards folder shows each strip card with the hours left (REQ-CDO-007)
+### Requirement: The strip cards folder shows each strip card with the hours left (REQ-CDO-010)
 
 The 'Mappen' card MUST carry a folder Strippenkaarten that opens a Documenten page of its own. That
 page MUST show each prepaid hour bundle (strip card) of the visitor's own organisation as a card:
