@@ -126,6 +126,7 @@ page offers a download, and a source of a collection that declares no `documents
 - GIVEN invoice 2026-119 has no released paper yet
 - WHEN Fatima presses its download button
 - THEN the row says 'Nog geen bestand.' and nothing is saved
+
 ### Requirement: The invoices page states the client's payment agreement (REQ-CDO-008)
 
 The Facturen page MUST show, beside the invoices, a 'Betaalafspraken' card with the client's own
