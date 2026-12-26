@@ -14,6 +14,7 @@ import { test } from 'node:test'
 import {
 	asideNotesFor,
 	blockNoteFor,
+	noteForRecord,
 } from '../src/site/components/mijn/blockNotes.js'
 import { filledHead, recordHeadFor } from '../src/site/lib/recordHead.js'
 
@@ -230,4 +231,22 @@ test('the contribution page draws the widgets of a note under a block', () => {
 		'utf8',
 	)
 	assert.match(page, /v-for="widget in blockNoteOf\(item\)\.widgets \|\| \[\]"/)
+})
+
+test('a widget-only note with display widget survives the viewer fill (board conduction/PtEnvironment "Onderhoudsvenster")', () => {
+	const own = site('mijn-conduction').blockNotes
+	const notes = asideNotesFor(own, where, 'nl').map((note) =>
+		noteForRecord(note, null, {
+			locale: 'nl',
+			viewer: 'Fatima el Idrissi',
+			mandates: [],
+		}),
+	)
+	assert.equal(notes.includes(null), false)
+	const card = notes.find((note) =>
+		(note.widgets || []).some(
+			(widget) => widget.widgetKey === 'nlOwnMaintenance',
+		),
+	)
+	assert.ok(card, 'the maintenance card note is drawn')
 })
