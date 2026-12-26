@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Settings;
 
+use OCA\Portaliq\Service\PortalTokenCss;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -78,8 +79,9 @@ class MijnLindenmarkSiteTest extends TestCase {
 		$this->assertStringContainsString(needle: 'do not exist', haystack: $portal['footer']['translations']['en']['colophon']);
 		$this->assertStringContainsString(needle: "n'existent pas", haystack: $portal['footer']['translations']['fr']['colophon']);
 		$this->assertStringContainsString(needle: 'gibt es nicht', haystack: $portal['footer']['translations']['de']['colophon']);
-		$this->assertSame(expected: 'Se connecter avec votre compte', actual: $portal['authentication']['translations']['fr']['modeLabels']['oidc']['button']);
-		$this->assertSame(expected: 'Mit Ihrem Konto anmelden', actual: $portal['authentication']['translations']['de']['modeLabels']['oidc']['button']);
+		$signIn = $portal['authentication']['translations'];
+		$this->assertSame(expected: 'Se connecter avec votre compte', actual: $signIn['fr']['modeLabels']['oidc']['button']);
+		$this->assertSame(expected: 'Mit Ihrem Konto anmelden', actual: $signIn['de']['modeLabels']['oidc']['button']);
 		$subtitle = $portal['regions']['header'][0]['props']['subtitle'];
 		$this->assertSame(expected: ['nl', 'en', 'fr', 'de'], actual: array_keys($subtitle));
 	}//end testThePortalIsLaFrankendesksCitizenPortal()
@@ -218,4 +220,20 @@ class MijnLindenmarkSiteTest extends TestCase {
 			$this->assertCount(expectedCount: 3, haystack: $list, message: $locale);
 		}
 	}//end testEveryPageShipsInEveryLanguage()
+	/**
+	 * The hero band is white, as board frankendesk/PtStart draws it: the portal
+	 * sets the theme layer's knob, and the token filter keeps it in the page's
+	 * style.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-site/spec.md#requirement-the-sign-in-card-may-stand-beside-the-hero-and-a-portal-may-set-the-theme-layers-knobs-req-exs-ml-003
+	 */
+	public function testTheHeroBandIsWhiteAsPtStartDrawsIt(): void {
+		$tokens = $this->site()['portal']['tokens'];
+		$this->assertSame(expected: '#ffffff', actual: ($tokens['--thematiq-hero-background-color'] ?? null));
+
+		$css = (new PortalTokenCss())->css(tokens: $tokens);
+		$this->assertStringContainsString(needle: '--thematiq-hero-background-color:#ffffff', haystack: $css);
+	}//end testTheHeroBandIsWhiteAsPtStartDrawsIt()
 }//end class
