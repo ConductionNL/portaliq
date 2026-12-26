@@ -69,6 +69,7 @@
     "check:environment-fact-words": "node --test tests/environment-fact-words.spec.mjs",
     "check:hero-centred": "node --test tests/hero-centred.spec.mjs",
     "check:link-list-facts": "node --test tests/link-list-facts.spec.mjs",
+    "check:link-list-footer": "node --test tests/link-list-footer.spec.mjs",
     "check:link-list-index": "node --test tests/link-list-index.spec.mjs",
     "check:service-page-cards": "node --test tests/service-page-cards.spec.mjs",
     "check:note-logo-and-emblem": "node --test tests/note-logo-and-emblem.spec.mjs",
