@@ -60,6 +60,49 @@ class ActionConfigNormaliserTest extends TestCase {
 	}//end testAWidgetHintIsKeptOnlyWhenKnown()
 
 	/**
+	 * A local `visibleWhen` is kept, so the form shows the field once the
+	 * other answer holds; a condition the portal cannot decide is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/action-field-visible-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
+	 */
+	public function testALocalVisibleWhenIsKeptAndAnUndecidableOneDropped(): void {
+		$local   = ['field' => 'reasonKind', 'op' => '==', 'value' => 'ziek'];
+		$configs = $this->absenceConfigs(
+			[
+				'reason'  => ['label' => 'Toelichting', 'visibleWhen' => $local],
+				'dateTo'  => ['visibleWhen' => ['field' => 'dateFrom', 'op' => '<', 'value' => '@today']],
+				'dateFrom' => ['visibleWhen' => 'reasonKind'],
+			]
+		);
+
+		$this->assertSame(expected: $local, actual: $configs['reason']['visibleWhen']);
+		$this->assertArrayNotHasKey(key: 'visibleWhen', array: $configs['dateTo'], message: 'a clock condition is not decided locally');
+		$this->assertArrayNotHasKey(key: 'visibleWhen', array: $configs['dateFrom'], message: 'a condition is an object');
+	}//end testALocalVisibleWhenIsKeptAndAnUndecidableOneDropped()
+
+	/**
+	 * A well-formed `optionsFrom` reaches the field config; a malformed one is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	public function testAnOptionsFromDeclarationReachesTheFieldConfig(): void {
+		$source  = ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'value' => 'id', 'label' => 'host'];
+		$configs = $this->absenceConfigs(
+			[
+				'reason'   => ['label' => 'Toelichting', 'optionsFrom' => $source],
+				'dateFrom' => ['optionsFrom' => ['app' => 'stackiq']],
+			]
+		);
+
+		$this->assertSame(expected: $source, actual: $configs['reason']['optionsFrom']);
+		$this->assertArrayNotHasKey(key: 'optionsFrom', array: $configs['dateFrom'], message: 'a declaration without collection is dropped');
+	}//end testAnOptionsFromDeclarationReachesTheFieldConfig()
+
+	/**
 	 * `draftLabel` names the "save for later" button in the app's words; a
 	 * value that is not text is dropped (action-draft-label).
 	 *

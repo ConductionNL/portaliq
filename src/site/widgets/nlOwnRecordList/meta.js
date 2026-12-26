@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -41,12 +41,23 @@ export const metaOf = {
 	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Kop' },
-		{ name: 'lede', kind: 'string', label: 'Regel onder de kop' },
+		{
+			name: 'lede',
+			kind: 'string',
+			label: 'Regel onder de kop ({count} telt de rijen)',
+		},
+		{ name: 'empty', kind: 'string', label: 'Zin bij een lege tabel' },
+		{
+			name: 'emptyAction',
+			kind: 'json',
+			label: 'Actie bij een lege tabel (label, labels, href)',
+		},
 		{
 			name: 'sources',
 			kind: 'json',
-			label: 'Bronnen (app, collection, folder, title, meta, date, status, statuses, href)',
+			label: 'Bronnen (app, collection, folder, kind, title, meta, amount, date, until, status, statuses, href)',
 		},
+		{ name: 'search', kind: 'boolean', label: 'Zoekveld boven de tabel' },
 		{ name: 'limit', kind: 'number', label: 'Aantal' },
 	],
 	defaultSize: { gridWidth: 12, gridHeight: 6 },

@@ -280,7 +280,8 @@ export function rowColumn(column, row) {
 /**
  * The fields of a detail card with their labels: the app's `detail.fields`,
  * else the row's own fields minus the envelope. A label comes from a column
- * that shows the same field, else the field as words.
+ * that shows the same field and names one, else the field's config, else the
+ * field as words.
  *
  * @param {object} collection The collection.
  * @param {object} row The record.
@@ -299,7 +300,7 @@ export function detailFields(collection, row) {
 		const column = rowColumn(own, row)
 		return {
 			field,
-			label: columnLabel(column),
+			label: columnLabel({ label: config.label, ...withLabel(column) }),
 			render: column.render || formatRender(config) || 'text',
 			linkLabel: column.linkLabel,
 			valueLabels: column.valueLabels || config.valueLabels,
@@ -390,6 +391,7 @@ const FORMAT_RENDERS = Object.freeze({
 	address: 'address',
 	iban: 'iban',
 	date: 'date',
+	moment: 'moment',
 })
 
 /**
@@ -506,6 +508,27 @@ function formatMoment(value, withTime, locale) {
 		return withTime
 			? date.toLocaleString(locale, DAY_AND_MINUTE)
 			: date.toLocaleDateString(locale)
+	} catch {
+		return String(value)
+	}
+}
+
+/**
+ * A moment as the month it falls in, with its year ("december 2026"): the
+ * period an invoice covers (board commonground/PtInvoices, Periode).
+ *
+ * @param {string|number} value The value.
+ * @param {string} locale The language.
+ * @return {string}
+ * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ */
+export function monthOf(value, locale) {
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	try {
+		return date.toLocaleDateString(locale, { month: 'long', year: 'numeric' })
 	} catch {
 		return String(value)
 	}
@@ -888,7 +911,9 @@ const RENDERED = {
 	meter: (value, { locale }) => meterText(value, { locale }),
 	boolean: (value, { t }) => (value ? t('Yes') : t('No')),
 	date: (value, { locale }) => formatMoment(value, false, locale),
+	month: (value, { locale }) => monthOf(value, locale),
 	datetime: (value, { locale }) => formatMoment(value, true, locale),
+	moment: (value, { locale }) => wordedMoment(value, { locale }),
 	'nl-licence-plate': (value) => plateWithDashes(String(value)),
 	address: (value) => addressLine(value),
 	iban: (value) => ibanGroups(value),
@@ -920,6 +945,34 @@ export function fieldValue(row, field) {
 		return row?.['@self']?.[name.slice('@self.'.length)]
 	}
 	return row?.[name]
+}
+
+/**
+ * A cell's value: its column's field, or with the column's `itemField` that
+ * field of each item of a list, joined ("420 licenties Gemeente, 2 TB extra
+ * opslag" from an invoice's lines, board commonground/PtInvoices).
+ *
+ * @param {object|null} row The row.
+ * @param {{field: string, itemField?: string}} column The column.
+ * @return {unknown} The value, or undefined.
+ * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ */
+export function columnValue(row, column) {
+	const value = fieldValue(row, column?.field)
+	if (typeof column?.itemField !== 'string' || !Array.isArray(value)) {
+		return value
+	}
+	const names = value
+		.map((item) =>
+			item && typeof item === 'object' ? item[column.itemField] : undefined,
+		)
+		.filter(
+			(name) =>
+				(typeof name === 'string' && name.trim() !== '')
+				|| typeof name === 'number',
+		)
+		.map(String)
+	return names.length > 0 ? names.join(', ') : undefined
 }
 
 /**
@@ -997,6 +1050,78 @@ function dayAndMonth(date, reading) {
 		options.year = 'numeric'
 	}
 	return date.toLocaleDateString(reading.locale, options)
+}
+
+/**
+ * A moment in words with its time, as a record's details read when it was
+ * reported (board conduction/PtTicket "Gemeld 9 december, 11:20"): the day
+ * and month, the year only when it is not this year, then the time.
+ *
+ * @param {unknown} value The moment.
+ * @param {{locale?: string, now?: Date}} [reading] The page language and the present (for tests).
+ * @return {string} The text, or the value as written when it is no moment.
+ * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+ */
+export function wordedMoment(value, reading) {
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	try {
+		const given = readingOf(reading)
+		const time = date.toLocaleTimeString(given.locale || undefined, {
+			hour: '2-digit',
+			minute: '2-digit',
+		})
+		return `${dayAndMonth(date, given)}, ${time}`
+	} catch {
+		return String(value)
+	}
+}
+
+/**
+ * Detail fields with a block's own words over them: per field its label, its
+ * render and its words per stored value (blockLayout `fieldWords`, board
+ * conduction/PtTicket reads the app's "Ingediend 18-12-2026" as "Gemeld 9
+ * december, 11:20" and "Wacht op je reactie" as "Wacht op jou").
+ *
+ * @param {Array<object>} fields The fields as the collection words them (`detailFields`).
+ * @param {Record<string, {label?: string, render?: string, valueLabels?: object}>} words The block's words per field.
+ * @return {Array<object>} The fields.
+ * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+ */
+export function fieldsWorded(fields, words) {
+	if (!words || typeof words !== 'object') {
+		return fields
+	}
+	return fields.map((field) => {
+		const own = Object.hasOwn(words, field.field) ? words[field.field] : null
+		if (!own) {
+			return field
+		}
+		return {
+			...field,
+			...(typeof own.label === 'string' && own.label.trim() !== ''
+				? { label: own.label.trim() }
+				: {}),
+			...(own.render === 'text' || Object.hasOwn(RENDERED, String(own.render))
+				? { render: own.render }
+				: {}),
+			// The portal's words per stored value lie over the app's (board
+			// conduction/PtTicket 'Wacht op jou', not 'Wacht op je reactie').
+			...(own.valueLabels && typeof own.valueLabels === 'object'
+				? {
+						valueLabels: {
+							...(field.valueLabels || {}),
+							...own.valueLabels,
+						},
+					}
+				: {}),
+			...(typeof own.note === 'string' && own.note.trim() !== ''
+				? { note: own.note.trim() }
+				: {}),
+		}
+	})
 }
 
 /**

@@ -10,11 +10,17 @@
 	without a source, or whose source cannot be read, shows the portal's calm
 	empty value, never an error and never a zero it cannot vouch for. Display
 	`overEdge` draws the row over the lower edge of the greeting band above.
+	A block with `stateFirst` opens each figure with its state chip, then its
+	value and note, and keeps the label for screen readers only (board
+	commonground/PtStart); the reading order stays label, value, state, note.
 -->
 <template>
 	<section
 		class="pq-figures"
-		:class="{ 'pq-figures--over-edge': block.display === 'overEdge' }"
+		:class="{
+			'pq-figures--over-edge': block.display === 'overEdge',
+			'pq-figures--state-first': block.stateFirst === true,
+		}"
 		:aria-label="label || null"
 		data-testid="mijn-figures">
 		<dl class="pq-figures__row">
@@ -37,6 +43,11 @@
 				<dd
 					v-if="figure.state"
 					class="pq-figures__state"
+					:class="
+						figure.stateTone
+							? `pq-figures__state--${figure.stateTone}`
+							: null
+					"
 					data-testid="mijn-figure-state">
 					{{ figure.state }}
 				</dd>
@@ -58,12 +69,13 @@ import {
 
 /**
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+ * @spec openspec/changes/figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
  */
 export default {
 	name: 'FiguresBlock',
 
 	props: {
-		/** The block: `figures`, `display`, `label`, `labels`. */
+		/** The block: `figures`, `display`, `stateFirst`, `label`, `labels`. */
 		block: { type: Object, required: true },
 		/** The contributions, to find each source's collection. */
 		contributions: { type: Array, default: () => [] },
@@ -172,9 +184,10 @@ export default {
 }
 
 .pq-figures__figure {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	align-content: start;
+	display: flex;
+	flex-wrap: wrap;
+	align-content: flex-start;
+	align-items: flex-start;
 	gap: var(
 			--nldesign-website-account-figure-row-gap,
 			var(--utrecht-space-row-2xs, 0.25rem)
@@ -252,23 +265,30 @@ export default {
 	font-weight: var(--utrecht-typography-weight-scale-normal, 400);
 }
 
-/* Label and state chip share the first row; value and note run across. */
+/* Label and state chip share the first row; value and note run across.
+   When the card is too narrow for both (two cards a row at 390 px), the
+   chip wraps under the label instead of covering it. */
 .pq-figures__label {
-	grid-column: 1;
-	grid-row: 1;
+	flex: 1 0 auto;
+	order: 0;
+	margin: 0;
 }
 
 .pq-figures__value,
 .pq-figures__note {
-	grid-column: 1 / -1;
+	flex: 0 0 100%;
+	order: 2;
+}
+
+.pq-figures__note {
+	order: 3;
 }
 
 .pq-figures__state {
 	display: inline-flex;
-	grid-column: 2;
-	grid-row: 1;
+	flex: none;
+	order: 1;
 	align-items: center;
-	align-self: start;
 	gap: 6px;
 	margin: 0;
 	padding: var(--nldesign-website-account-figure-state-padding, 2px 10px 2px 8px);
@@ -286,14 +306,49 @@ export default {
 	white-space: nowrap;
 }
 
-/* The house mark before the state: a small pointy-top hexagon. */
+/* A state that follows the value (stateRules) takes its rule's tone. */
+.pq-figures__state--ok {
+	background: var(--nldesign-website-account-figure-state-ok-background, #e8f5ec);
+	color: var(--nldesign-website-account-figure-state-ok-color, #1a7f37);
+}
+
+.pq-figures__state--info {
+	background: var(
+		--nldesign-website-account-figure-state-info-background,
+		#ebf8fd
+	);
+	color: var(--nldesign-website-account-figure-state-info-color, #006b99);
+}
+
+.pq-figures__state--warn {
+	background: var(
+		--nldesign-website-account-figure-state-warn-background,
+		#fff4e5
+	);
+	color: var(--nldesign-website-account-figure-state-warn-color, #9a3412);
+}
+
+.pq-figures__state--bad {
+	background: var(--nldesign-website-account-figure-state-bad-background, #fdecec);
+	color: var(--nldesign-website-account-figure-state-bad-color, #b42318);
+}
+
+.pq-figures__state--ok::before,
+.pq-figures__state--info::before,
+.pq-figures__state--warn::before,
+.pq-figures__state--bad::before {
+	background: currentcolor;
+}
+
+/* The house mark before the state, in the portal's shape
+   (--nldesign-website-house-mark-clip-path; none draws a plain block). */
 .pq-figures__state::before {
 	content: '';
 	flex: none;
 	inline-size: 8px;
 	block-size: 9px;
 	background: var(--nldesign-color-primary, currentcolor);
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 }
 
 .pq-figures__note {
@@ -303,6 +358,21 @@ export default {
 		var(--nldesign-color-text-muted, var(--utrecht-color-grey-40, #4b5563))
 	);
 	font-size: var(--utrecht-typography-scale-sm, 0.875rem);
+}
+
+/* stateFirst (board commonground/PtStart): the chip opens the card on its
+   own line, the label stays in the reading order for screen readers only. */
+.pq-figures--state-first .pq-figures__state {
+	order: -1;
+}
+
+.pq-figures--state-first .pq-figures__label {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 @media (max-width: 40em) {

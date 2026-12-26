@@ -51,8 +51,8 @@ function stringOr(value) {
 	return typeof value === 'string' ? value : ''
 }
 
-/** How a field figure folds its rows: average a number, or the next date. */
-const AGGREGATES = ['mean', 'soonest']
+/** How a field figure folds its rows: average or add up a number, or the next date. */
+const AGGREGATES = ['mean', 'sum', 'soonest']
 
 /** How a field figure writes its number: `bytes` as kB, MB, GB or TB. */
 const FORMATS = ['bytes']
@@ -81,10 +81,20 @@ export function sourceOf(source) {
 		field,
 		aggregate: aggregateOf(source, field),
 		decimals: decimalsOf(source.decimals),
-		suffix: textOf(source.suffix),
+		...affixesOf(source),
 		format: formatOf(source, field),
 		where: whereOf(source.where),
 	}
+}
+
+/**
+ * The text a number fold writes before and after its value ("€ ", "%").
+ *
+ * @param {object} source The figure's `source`.
+ * @return {{prefix: string, suffix: string}} The affixes, '' when not a text.
+ */
+function affixesOf(source) {
+	return { prefix: textOf(source.prefix), suffix: textOf(source.suffix) }
 }
 
 /**
@@ -238,6 +248,28 @@ function meanOf(source, { rows, locale }) {
 }
 
 /**
+ * The total of a number field over the rows, in the page language with the
+ * source's decimals, prefix and suffix ("€ 4.840"), or null without numbers,
+ * so no open invoice shows the calm empty value rather than a zero.
+ *
+ * @param {object} source The figure's source.
+ * @param {{rows: Array<object>, locale: string}} reading The rows and the page language.
+ * @return {string|null} The value.
+ */
+function sumOf(source, { rows, locale }) {
+	const numbers = numbersIn(rows, source.field)
+	if (numbers.length === 0) {
+		return null
+	}
+	const total = numbers.reduce((sum, value) => sum + value, 0)
+	return (
+		(source.prefix || '')
+		+ meanText(total, { decimals: source.decimals ?? 0, locale })
+		+ (source.suffix || '')
+	)
+}
+
+/**
  * The finite numbers of one field over the rows.
  *
  * @param {Array<object>} rows The rows.
@@ -345,7 +377,7 @@ export function figuresIn(figures, locale) {
  *
  * @param {object} figure The figure as declared.
  * @param {{i: number, locale: string}} at Its place in the block and the page language.
- * @return {object} `{key, label, empty, note, noteFrom, emptyNote, state, source}`.
+ * @return {object} `{key, label, empty, note, noteFrom, emptyNote, state, source, against?, shareAsValue?}`.
  */
 function figureIn(figure, at) {
 	const { i, locale } = at
@@ -357,10 +389,292 @@ function figureIn(figure, at) {
 		empty: text('empty', 'empties') || DEFAULT_EMPTY,
 		note: text('note', 'notes'),
 		noteFrom: text('noteFrom', 'noteFroms'),
+		noteCounted: text('noteCounted', 'noteCounteds'),
+		counts: figureCountsOf(figure?.counts),
 		emptyNote: text('emptyNote', 'emptyNotes'),
 		state: text('state', 'states'),
+		stateRules: stateRulesIn(figure?.stateRules, locale),
 		source: sourceOf(figure?.source),
+		against: againstOf(figure?.against),
+		...shareAsValueOf(figure),
 	}
+}
+
+/**
+ * `{shareAsValue: true}` when a figure measured against a second source
+ * shows its share of it as its value ("92%" in place of "1,84 TB", board
+ * commonground/PtStart), else nothing.
+ *
+ * @param {object|null} figure The declared figure.
+ * @return {{shareAsValue?: true}} The option.
+ * @spec openspec/changes/figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
+ */
+function shareAsValueOf(figure) {
+	return figure?.shareAsValue === true && againstOf(figure?.against)
+		? { shareAsValue: true }
+		: {}
+}
+
+/**
+ * The value a figure shows, with the state that goes with it: its share of
+ * what it is measured against once that is known and the figure asks for it
+ * (`shareAsValue`), else its own value.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {{value: string, known: boolean, amount: number|null, share: number|null, locale: string}} read Its own value, whether it is real, its number, its share and the page language.
+ * @return {{value: string, state: string, stateTone: string}} The value, the state and its tone.
+ * @spec openspec/changes/figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
+ */
+function shownWithState(figure, { value, known, amount, share, locale }) {
+	const shown =
+		figure?.shareAsValue === true && share !== null
+			? shareText(share, locale)
+			: value
+	const { state, tone } = figureStateFor(figure, {
+		known,
+		amount,
+		value: shown,
+		share,
+	})
+	return { value: shown, state, stateTone: tone }
+}
+
+/**
+ * A share as a whole percentage in the page language ("92%").
+ *
+ * @param {number} share The share, 0 to 100 or more.
+ * @param {string} locale The page language.
+ * @return {string} The percentage.
+ * @spec openspec/changes/figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
+ */
+export function shareText(share, locale) {
+	const number = new Intl.NumberFormat(locale || 'nl', {
+		maximumFractionDigits: 0,
+	}).format(share)
+	return `${number}%`
+}
+
+/**
+ * The source a figure is measured against (a quota, a number of seats), or
+ * null: a source with a field, read like a field figure's first row or fold.
+ *
+ * @param {object|null} against The figure's `against`.
+ * @return {object|null} The source.
+ * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+ */
+export function againstOf(against) {
+	const source = sourceOf(against)
+	return source && source.field !== '' ? source : null
+}
+
+/** The tones a value-driven state chip may take. */
+const STATE_TONES = ['ok', 'info', 'warn', 'bad']
+
+/** At most this many counts per figure, as PortalFigureCounts::MAX_COUNTS. */
+const MAX_COUNTS = 3
+
+/**
+ * A figure's `counts`, each `{field, values, as}`: how many of its own rows
+ * hold one of `values` in `field`, set under the name `as`. A count that is
+ * not whole is left out; at most three.
+ *
+ * @param {unknown} counts The declared counts.
+ * @return {Array<{field: string, values: Array<string>, as: string}>} The counts.
+ * @spec openspec/changes/figure-subset-counts/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
+ */
+export function figureCountsOf(counts) {
+	return (Array.isArray(counts) ? counts : [])
+		.filter(isWholeCount)
+		.map((count) => ({
+			field: count.field,
+			values: count.values.map(String),
+			as: count.as,
+		}))
+		.slice(0, MAX_COUNTS)
+}
+
+/**
+ * Whether a declared count has a field, a name and at least one value.
+ *
+ * @param {object} count The declared count.
+ * @return {boolean} Whether it is whole.
+ */
+function isWholeCount(count) {
+	return (
+		isText(count?.field)
+		&& isText(count?.as)
+		&& Array.isArray(count?.values)
+		&& count.values.length > 0
+	)
+}
+
+/**
+ * A figure's `noteCounted` filled with its counts over all rows of its
+ * source ("open tickets, 1 wacht op jou", board commonground/PtStart). ''
+ * when it has no such note, the rows are unknown, or a count it names is
+ * zero or not declared: the figure's plain note stands instead.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {Array<object>|null} rows The rows of the figure's source.
+ * @return {string} The note, or ''.
+ * @spec openspec/changes/figure-subset-counts/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
+ */
+export function figureCountedNoteOf(figure, rows) {
+	const template = isText(figure?.noteCounted) ? figure.noteCounted : ''
+	if (template === '' || !Array.isArray(rows)) {
+		return ''
+	}
+	const numbers = countsIn(figure?.counts, rows)
+	let missing = false
+	const note = template.replace(/\{([A-Za-z0-9._-]+)\}/g, (match, name) => {
+		missing = missing || !(numbers[name] > 0)
+		return String(numbers[name] ?? '')
+	})
+	return missing ? '' : note
+}
+
+/**
+ * How many rows each count lets through, by its name.
+ *
+ * @param {Array<object>|undefined} counts The figure's counts from {@link figureCountsOf}.
+ * @param {Array<object>} rows The rows of the figure's source.
+ * @return {object} The numbers by name.
+ */
+function countsIn(counts, rows) {
+	const numbers = {}
+	for (const count of counts || []) {
+		numbers[count.as] = rows.filter((row) =>
+			count.values.includes(String(row?.[count.field] ?? '')),
+		).length
+	}
+	return numbers
+}
+
+/**
+ * The note a figure shows: the one filled from its value's row, else its
+ * note with counts, else its plain note (or its empty note).
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {{fromRow: string, known: boolean, rows: Array<object>|null}} read The row note, whether the value is known and the rows.
+ * @return {string} The note.
+ */
+function shownNoteOf(figure, { fromRow, known, rows }) {
+	if (fromRow) {
+		return fromRow
+	}
+	const counted = known ? figureCountedNoteOf(figure, rows) : ''
+	return counted || figureNoteOf(figure, known)
+}
+
+/**
+ * A figure's `stateRules` in the page language: each a state that holds
+ * while the figure's number lies in `[from, below)`, with an optional tone.
+ * A rule without a state is left out; a bound that is not a number is open.
+ *
+ * @param {unknown} rules The declared rules.
+ * @param {string} locale The page language.
+ * @return {Array<{from: number|null, below: number|null, state: string, tone: string}>} The rules, in order.
+ */
+export function stateRulesIn(rules, locale) {
+	return (Array.isArray(rules) ? rules : [])
+		.map((rule) => ({
+			from: finiteNumber(rule?.from),
+			below: finiteNumber(rule?.below),
+			state: textIn(rule?.state, { texts: rule?.states, locale }),
+			tone: STATE_TONES.includes(rule?.tone) ? rule.tone : '',
+			...(rule?.share === true ? { share: true } : {}),
+		}))
+		.filter((rule) => rule.state !== '')
+}
+
+/**
+ * The number a figure's value stands for, for its state rules: the count of
+ * the matching rows, the folded number (`mean`, `sum`) or the first row's
+ * field (a list as its length); null for a date (`soonest`) or no number.
+ *
+ * @param {object} source The figure's source.
+ * @param {Array<object>} rows The source's rows.
+ * @return {number|null} The number.
+ */
+export function figureAmountOf(source, rows) {
+	if (!source || !Array.isArray(rows)) {
+		return null
+	}
+	const matching = matchingRows(source, rows)
+	if (!source.field) {
+		return matching.length
+	}
+	if (source.aggregate === 'soonest') {
+		return null
+	}
+	if (source.aggregate === 'sum' || source.aggregate === 'mean') {
+		const numbers = numbersIn(matching, source.field)
+		if (numbers.length === 0) {
+			return null
+		}
+		const total = numbers.reduce((sum, value) => sum + value, 0)
+		return source.aggregate === 'sum' ? total : total / numbers.length
+	}
+	return finiteNumber(countedValue(rows[0]?.[source.field]))
+}
+
+/**
+ * The first state rule whose bounds hold the number, or null.
+ *
+ * @param {Array<object>} rules The figure's rules from {@link figuresIn}.
+ * @param {number|null} amount The figure's number.
+ * @return {object|null} The rule.
+ */
+export function stateRuleFor(rules, amount) {
+	const numbers =
+		typeof amount === 'object' && amount !== null
+			? amount
+			: { amount, share: null }
+	if (!Array.isArray(rules)) {
+		return null
+	}
+	return rules.find((rule) => ruleHolds(rule, numbers)) || null
+}
+
+/**
+ * Whether a rule's bounds hold its number: the figure's number, or with
+ * `share` the figure's number as a percentage of what it is measured against.
+ *
+ * @param {object} rule A rule from {@link stateRulesIn}.
+ * @param {{amount: number|null, share: number|null}} numbers The figure's number and its share.
+ * @return {boolean} Whether the rule holds; never for a missing number.
+ */
+function ruleHolds(rule, numbers) {
+	const number = rule.share ? numbers.share : numbers.amount
+	if (number === null || number === undefined) {
+		return false
+	}
+	return (
+		(rule.from === null || number >= rule.from)
+		&& (rule.below === null || number < rule.below)
+	)
+}
+
+/**
+ * The state chip a figure shows for its value: the first `stateRules` rule
+ * that holds its number ("Bijna vol" from 90%), `{value}` filled with the
+ * shown value ("412 actief"), with that rule's tone; else its fixed `state`.
+ * None while the figure is empty.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {{known: boolean, amount: number|null, value: string}} shown Whether the value is real, its number and its text.
+ * @return {{state: string, tone: string}} The state and its tone, possibly empty.
+ * @spec openspec/changes/figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
+ */
+export function figureStateFor(figure, { known, amount, value, share = null }) {
+	if (!known) {
+		return { state: '', tone: '' }
+	}
+	const rule = stateRuleFor(figure?.stateRules, { amount, share })
+	if (rule === null) {
+		return { state: figureStateOf(figure, known), tone: '' }
+	}
+	return { state: rule.state.replace(/\{value\}/g, value), tone: rule.tone }
 }
 
 /**
@@ -382,7 +696,7 @@ function figureKey(figure, i) {
  * @param {Array<object>} rows The source's rows.
  * @return {Array<object>} The matching rows.
  */
-function matchingRows(source, rows) {
+export function matchingRows(source, rows) {
 	if (!source.where) {
 		return rows
 	}
@@ -442,9 +756,12 @@ function isReadable(source, read) {
  * @return {string|null} The mean or the soonest date, null when there is none.
  */
 function foldedValue(source, { rows, locale, now }) {
-	return source.aggregate === 'mean'
-		? meanOf(source, { rows, locale })
-		: soonestOf(source, { rows, locale, now })
+	if (source.aggregate === 'soonest') {
+		return soonestOf(source, { rows, locale, now })
+	}
+	return source.aggregate === 'sum'
+		? sumOf(source, { rows, locale })
+		: meanOf(source, { rows, locale })
 }
 
 /**
@@ -512,12 +829,13 @@ function firstRowFigure(source, { rows, empty, locale }) {
 export function figureSources(figures) {
 	const seen = new Map()
 	for (const figure of Array.isArray(figures) ? figures : []) {
-		const source = figure?.source
-		if (source) {
-			seen.set(`${source.app}:${source.collection}`, {
-				app: source.app,
-				collection: source.collection,
-			})
+		for (const source of [figure?.source, figure?.against]) {
+			if (source) {
+				seen.set(`${source.app}:${source.collection}`, {
+					app: source.app,
+					collection: source.collection,
+				})
+			}
 		}
 	}
 	return [...seen.values()]
@@ -698,10 +1016,12 @@ function rowNoteValue(row, { name, form, locale }) {
  * @return {string} The trimmed template, or ''.
  */
 function noteTemplateOf(figure, row) {
-	if (!row || typeof row !== 'object') {
-		return ''
+	const template =
+		typeof figure?.noteFrom === 'string' ? figure.noteFrom.trim() : ''
+	if (row && typeof row === 'object') {
+		return template
 	}
-	return typeof figure?.noteFrom === 'string' ? figure.noteFrom.trim() : ''
+	return /\{(?!(against|left)\})/.test(template) ? '' : template
 }
 
 /**
@@ -716,7 +1036,7 @@ function noteTemplateOf(figure, row) {
  * @return {string} The note, or ''.
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
  */
-export function figureRowNoteOf(figure, { row, locale }) {
+export function figureRowNoteOf(figure, { row, locale, measured = {} }) {
 	const template = noteTemplateOf(figure, row)
 	if (template === '') {
 		return ''
@@ -725,12 +1045,32 @@ export function figureRowNoteOf(figure, { row, locale }) {
 	const note = template.replace(
 		/\{([A-Za-z][A-Za-z0-9_]*)(?::(time|day))?\}/g,
 		(match, name, form) => {
-			const value = rowNoteValue(row, { name, form: form || '', locale })
+			const value = noteValue(row, {
+				name,
+				form: form || '',
+				locale,
+				measured,
+			})
 			missing = missing || value === ''
 			return value
 		},
 	)
 	return missing ? '' : note
+}
+
+/**
+ * One placeholder of a note: `{against}` and `{left}` from what the figure
+ * is measured against, any other from the row.
+ *
+ * @param {object|null} row The row.
+ * @param {{name: string, form: string, locale: string, measured: object}} placeholder The field, its form, the page language and the measured texts.
+ * @return {string} The value, '' when it has none.
+ */
+function noteValue(row, { name, form, locale, measured }) {
+	if (form === '' && (name === 'against' || name === 'left')) {
+		return typeof measured[name] === 'string' ? measured[name] : ''
+	}
+	return rowNoteValue(row, { name, form, locale })
 }
 
 /**
@@ -740,12 +1080,41 @@ export function figureRowNoteOf(figure, { row, locale }) {
  * @param {{rows: Array<object>|null, known: boolean, locale: string, now: Date}} reading The rows, whether the value is known, the page language and now.
  * @return {string} The note, '' while the value is unknown or no row note fits.
  */
-function figureNoteFromRow(figure, { rows, known, locale, now }) {
+function figureNoteFromRow(figure, { rows, known, locale, now, measured }) {
 	if (!known) {
 		return ''
 	}
 	const row = figureRowOf(figure, { rows, now })
-	return figureRowNoteOf(figure, { row, locale })
+	return figureRowNoteOf(figure, { row, locale, measured })
+}
+
+/**
+ * What a figure is measured against, once its own number is known: the
+ * texts `against` (the other value) and `left` (what remains, never below
+ * zero), both written in the other source's format, and `share`, the
+ * figure's number as a percentage of the other value.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {{rowsBySource: object, amount: number|null, locale: string}} context Rows per `app:collection`, the figure's number and the page language.
+ * @return {{against?: string, left?: string, share: number|null}} The measure; only `share: null` when it cannot be read.
+ * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+ */
+export function figureMeasureOf(figure, { rowsBySource, amount, locale }) {
+	const against = figure?.against
+	const rows = against
+		? (rowsBySource || {})[`${against.app}:${against.collection}`]
+		: null
+	const total = Array.isArray(rows) ? figureAmountOf(against, rows) : null
+	if (total === null || amount === null) {
+		return { share: null }
+	}
+	const write = (number) =>
+		String(formattedValue(against, { value: number, locale }))
+	return {
+		against: write(total),
+		left: write(Math.max(0, total - amount)),
+		share: total > 0 ? (amount / total) * 100 : null,
+	}
 }
 
 /**
@@ -754,7 +1123,7 @@ function figureNoteFromRow(figure, { rows, known, locale, now }) {
  *
  * @param {object} figure A figure from {@link figuresIn}.
  * @param {{rowsBySource: object, locale: string, now: Date}} context Rows per `app:collection` (null while unknown, 'failed' on a failed read), the page language and the moment that counts as now (default now).
- * @return {object} The figure with `value`, `known`, `note` and `state`; the note filled from the value's row (`noteFrom`) when it can be.
+ * @return {object} The figure with `value`, `known`, `note`, `state` and `stateTone`; the note filled from the value's row (`noteFrom`) when it can be.
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
  */
 export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }) {
@@ -762,7 +1131,16 @@ export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }
 	const read = Array.isArray(rows) ? rows : null
 	const failed = rows === 'failed'
 	const { value, known } = figureValueOf(figure, read, failed, locale, now)
-	const fromRow = figureNoteFromRow(figure, { rows: read, known, locale, now })
-	const note = fromRow || figureNoteOf(figure, known)
-	return { ...figure, value, known, note, state: figureStateOf(figure, known) }
+	const amount = known ? figureAmountOf(figure?.source, read) : null
+	const measured = figureMeasureOf(figure, { rowsBySource, amount, locale })
+	const fromRow = figureNoteFromRow(figure, {
+		rows: read,
+		known,
+		locale,
+		now,
+		measured,
+	})
+	const note = shownNoteOf(figure, { fromRow, known, rows: read })
+	const shown = { value, known, amount, share: measured.share, locale }
+	return { ...figure, known, note, ...shownWithState(figure, shown) }
 }

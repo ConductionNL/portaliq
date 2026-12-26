@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -317,6 +317,7 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 		}
 	})
 
+	// @e2e portal-visibility-and-the-party-tree::one-mandate-covers-the-group
 	test('one mandate covers the group, and each case names the entity it belongs to', async ({
 		request,
 	}) => {
@@ -341,6 +342,7 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 		const rows = (body.cases ?? []) as Array<Record<string, never>>
 		const references = rows.map((row) => row.reference as unknown as string)
 
+		// @e2e portal-visibility-and-the-party-tree::one-mandate-covers-the-group
 		expect(references).toContain(`ZAAK-P-${stamp}`)
 		expect(references).toContain(`ZAAK-A-${stamp}`)
 		expect(references).toContain(`ZAAK-B-${stamp}`)
@@ -355,6 +357,7 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 		).toBe('Gemachtigd voor de groep')
 
 		// And the switcher offers what the mandate reaches.
+		// @e2e portal-visibility-and-the-party-tree::the-switcher-offers-the-subsidiary
 		const entities =
 			(body.activeMandate as unknown as Record<string, string[]>)?.entities
 			?? []
@@ -362,6 +365,8 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 		expect(entities).toContain(subTwo)
 	})
 
+	// @e2e portal-visibility-and-the-party-tree::a-flat-mandate-stays-flat
+	// @e2e portal-visibility-and-the-party-tree::a-case-type-that-refuses-the-tree-stays-with-its-own-entity
 	test('a flat mandate stays flat, and a case type that refuses the tree stays with its entity', async ({
 		request,
 	}) => {
@@ -377,6 +382,7 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 		// A melding is not declared parent-reachable by the contribution.
 		await seedCase(request, sub, `MELDING-${stamp}`, 'melding')
 
+		// @e2e portal-visibility-and-the-party-tree::a-flat-mandate-stays-flat
 		const flat = await myCases(
 			request,
 			await seedMandatedIdentity(request, parent, 'organisation'),
@@ -387,6 +393,7 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 		expect(flatRefs).toContain(`ZAAK-P-${stamp}`)
 		expect(flatRefs).not.toContain(`ZAAK-S-${stamp}`)
 
+		// @e2e portal-visibility-and-the-party-tree::a-case-type-that-refuses-the-tree-stays-with-its-own-entity
 		const wide = await myCases(
 			request,
 			await seedMandatedIdentity(request, parent, 'tree'),
@@ -398,6 +405,7 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 		expect(wideRefs).not.toContain(`MELDING-${stamp}`)
 	})
 
+	// @e2e portal-visibility-and-the-party-tree::a-subsidiary-sold-today-is-gone-today
 	test('a subsidiary sold today is gone today, and one acquired today is there', async ({
 		request,
 	}) => {
@@ -428,6 +436,7 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 		})
 		expect(update.ok(), await update.text()).toBeTruthy()
 
+		// @e2e portal-visibility-and-the-party-tree::a-subsidiary-sold-today-is-gone-today
 		const after = await myCases(request, token)
 		expect(
 			((after.cases ?? []) as Array<Record<string, never>>).map(

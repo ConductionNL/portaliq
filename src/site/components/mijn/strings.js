@@ -14,6 +14,23 @@
 
 export default {
 	nl: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'Je logt in met je Nextcloud-account.',
+		'You sign in with DigiD.': 'Je logt in met DigiD.',
+		'You sign in with eHerkenning.': 'Je logt in met eHerkenning.',
+		"You sign in through your organisation's account.":
+			'Je logt in via het account van je organisatie.',
+		'Second step': 'Tweede stap',
+		On: 'Aan',
+		Off: 'Uit',
+		Manage: 'Beheer',
+		'This session': 'Deze sessie',
+		'Signed in on {date}': 'Ingelogd op {date}',
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Onderhoudsvenster',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, {from} tot {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Gepland: {what}.',
 		'No maintenance planned.': 'Geen onderhoud gepland.',
@@ -23,6 +40,16 @@ export default {
 		'{count} minutes': '{count} minuten',
 		'1 minute': '1 minuut',
 		'without downtime': 'zonder onderbreking',
+		// maintenance-card: nlOwnMaintenance display card (board commonground/PtStart)
+		'{day}, {time}': '{day}, {time} uur',
+		'Nextcloud {version}': 'Nextcloud {version}',
+		'Your environment is unreachable for {count} minutes.':
+			'Je omgeving is {count} minuten niet bereikbaar.',
+		'Your environment is unreachable for 1 minute.':
+			'Je omgeving is 1 minuut niet bereikbaar.',
+		'Your environment stays reachable.': 'Je omgeving blijft bereikbaar.',
+		'Your test environment already had this update: check that your connections still work.':
+			'Je testomgeving kreeg de update al: kijk of je koppelingen nog werken.',
 		// board conduction/PtTeam: the notice switches
 		'A new message': 'Een nieuw bericht',
 		'By e-mail, as soon as it arrives': 'Per e-mail, zodra het binnenkomt',
@@ -51,6 +78,11 @@ export default {
 		Document: 'Document',
 		Folder: 'Map',
 		Date: 'Datum',
+		Amount: 'Bedrag',
+		// client-documents-overview REQ-CDO-005: the search over the table
+		'Search documents': 'Zoek in documenten',
+		'No documents match your search.':
+			'Geen documenten gevonden met deze zoekterm.',
 		Status: 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Alles werkt.',
@@ -89,7 +121,7 @@ export default {
 		'Database back-up': 'Back-up van de database',
 		'Copy elsewhere': 'Kopie op een andere plek',
 		'Restore test': 'Terugzettest',
-		'Last restore test': 'Laatste terugzettest',
+		'Last restore test': 'Laatste hersteltest',
 		'Address of the workplace': 'Adres van de werkplek',
 		'Other addresses': 'Andere adressen',
 		'Certificate valid until': 'Certificaat geldig tot',
@@ -153,6 +185,8 @@ export default {
 		'You wrote': 'U schreef',
 		'{name} wrote': '{name} schreef',
 		'The organisation wrote': 'De organisatie schreef',
+		You: 'U',
+		'The organisation': 'De organisatie',
 		Unread: 'Ongelezen',
 		// calendar-timetable-display
 		'Choose a day': 'Kies een dag',
@@ -286,6 +320,23 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'You sign in with your Nextcloud account.',
+		'You sign in with DigiD.': 'You sign in with DigiD.',
+		'You sign in with eHerkenning.': 'You sign in with eHerkenning.',
+		"You sign in through your organisation's account.":
+			"You sign in through your organisation's account.",
+		'Second step': 'Second step',
+		On: 'On',
+		Off: 'Off',
+		Manage: 'Manage',
+		'This session': 'This session',
+		'Signed in on {date}': 'Signed in on {date}',
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Maintenance window',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, {from} to {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Planned: {what}.',
 		'No maintenance planned.': 'No maintenance planned.',
@@ -295,6 +346,16 @@ export default {
 		'{count} minutes': '{count} minutes',
 		'1 minute': '1 minute',
 		'without downtime': 'without downtime',
+		// maintenance-card: nlOwnMaintenance display card (board commonground/PtStart)
+		'{day}, {time}': '{day}, {time}',
+		'Nextcloud {version}': 'Nextcloud {version}',
+		'Your environment is unreachable for {count} minutes.':
+			'Your environment is unreachable for {count} minutes.',
+		'Your environment is unreachable for 1 minute.':
+			'Your environment is unreachable for 1 minute.',
+		'Your environment stays reachable.': 'Your environment stays reachable.',
+		'Your test environment already had this update: check that your connections still work.':
+			'Your test environment already had this update: check that your connections still work.',
 		// board conduction/PtTeam: the notice switches
 		'A new message': 'A new message',
 		'By e-mail, as soon as it arrives': 'By e-mail, as soon as it arrives',
@@ -322,6 +383,10 @@ export default {
 		Document: 'Document',
 		Folder: 'Folder',
 		Date: 'Date',
+		Amount: 'Amount',
+		// client-documents-overview REQ-CDO-005: the search over the table
+		'Search documents': 'Search documents',
+		'No documents match your search.': 'No documents match your search.',
 		Status: 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Everything works.',
@@ -422,6 +487,8 @@ export default {
 		'You wrote': 'You wrote',
 		'{name} wrote': '{name} wrote',
 		'The organisation wrote': 'The organisation wrote',
+		You: 'You',
+		'The organisation': 'The organisation',
 		Unread: 'Unread',
 		// calendar-timetable-display
 		'Choose a day': 'Choose a day',
@@ -549,6 +616,23 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'Vous vous connectez avec votre compte Nextcloud.',
+		'You sign in with DigiD.': 'Vous vous connectez avec DigiD.',
+		'You sign in with eHerkenning.': 'Vous vous connectez avec eHerkenning.',
+		"You sign in through your organisation's account.":
+			'Vous vous connectez via le compte de votre organisation.',
+		'Second step': 'Deuxième étape',
+		On: 'Activée',
+		Off: 'Désactivée',
+		Manage: 'Gérer',
+		'This session': 'Cette session',
+		'Signed in on {date}': 'Connecté le {date}',
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Fenêtre de maintenance',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, de {from} à {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Prévu : {what}.',
 		'No maintenance planned.': 'Aucune maintenance prévue.',
@@ -558,6 +642,16 @@ export default {
 		'{count} minutes': '{count} minutes',
 		'1 minute': '1 minute',
 		'without downtime': 'sans interruption',
+		// maintenance-card: nlOwnMaintenance display card (board commonground/PtStart)
+		'{day}, {time}': '{day}, à {time}',
+		'Nextcloud {version}': 'Nextcloud {version}',
+		'Your environment is unreachable for {count} minutes.':
+			'Votre environnement est inaccessible pendant {count} minutes.',
+		'Your environment is unreachable for 1 minute.':
+			'Votre environnement est inaccessible pendant 1 minute.',
+		'Your environment stays reachable.': 'Votre environnement reste accessible.',
+		'Your test environment already had this update: check that your connections still work.':
+			'Votre environnement de test a déjà reçu cette mise à jour : vérifiez que vos connexions fonctionnent toujours.',
 		// board conduction/PtTeam: the notice switches
 		'A new message': 'Un nouveau message',
 		'By e-mail, as soon as it arrives': 'Par e-mail, dès son arrivée',
@@ -585,6 +679,11 @@ export default {
 		Document: 'Document',
 		Folder: 'Dossier',
 		Date: 'Date',
+		Amount: 'Montant',
+		// client-documents-overview REQ-CDO-005: the search over the table
+		'Search documents': 'Rechercher dans les documents',
+		'No documents match your search.':
+			'Aucun document ne correspond à votre recherche.',
 		Status: 'Statut',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Tout fonctionne.',
@@ -686,6 +785,8 @@ export default {
 		'You wrote': 'Vous avez écrit',
 		'{name} wrote': '{name} a écrit',
 		'The organisation wrote': "L'organisation a écrit",
+		You: 'Vous',
+		'The organisation': "L'organisation",
 		Unread: 'Non lu',
 		'Choose a day': 'Choisissez un jour',
 		'Nothing on the timetable this day.': "Rien à l'emploi du temps ce jour-là.",
@@ -818,6 +919,23 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'Sie melden sich mit Ihrem Nextcloud-Konto an.',
+		'You sign in with DigiD.': 'Sie melden sich mit DigiD an.',
+		'You sign in with eHerkenning.': 'Sie melden sich mit eHerkenning an.',
+		"You sign in through your organisation's account.":
+			'Sie melden sich über das Konto Ihrer Organisation an.',
+		'Second step': 'Zweiter Schritt',
+		On: 'Aktiv',
+		Off: 'Inaktiv',
+		Manage: 'Verwalten',
+		'This session': 'Diese Sitzung',
+		'Signed in on {date}': 'Angemeldet am {date}',
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Wartungsfenster',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, {from} bis {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Geplant: {what}.',
 		'No maintenance planned.': 'Keine Wartung geplant.',
@@ -827,6 +945,16 @@ export default {
 		'{count} minutes': '{count} Minuten',
 		'1 minute': '1 Minute',
 		'without downtime': 'ohne Unterbrechung',
+		// maintenance-card: nlOwnMaintenance display card (board commonground/PtStart)
+		'{day}, {time}': '{day}, um {time} Uhr',
+		'Nextcloud {version}': 'Nextcloud {version}',
+		'Your environment is unreachable for {count} minutes.':
+			'Ihre Umgebung ist {count} Minuten nicht erreichbar.',
+		'Your environment is unreachable for 1 minute.':
+			'Ihre Umgebung ist 1 Minute nicht erreichbar.',
+		'Your environment stays reachable.': 'Ihre Umgebung bleibt erreichbar.',
+		'Your test environment already had this update: check that your connections still work.':
+			'Ihre Testumgebung hat dieses Update bereits erhalten: Prüfen Sie, ob Ihre Verbindungen noch funktionieren.',
 		// board conduction/PtTeam: the notice switches
 		'A new message': 'Eine neue Nachricht',
 		'By e-mail, as soon as it arrives': 'Per E-Mail, sobald sie eintrifft',
@@ -855,6 +983,11 @@ export default {
 		Document: 'Dokument',
 		Folder: 'Ordner',
 		Date: 'Datum',
+		Amount: 'Betrag',
+		// client-documents-overview REQ-CDO-005: the search over the table
+		'Search documents': 'In Dokumenten suchen',
+		'No documents match your search.':
+			'Keine Dokumente entsprechen Ihrer Suche.',
 		Status: 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Alles funktioniert.',
@@ -960,6 +1093,8 @@ export default {
 		'You wrote': 'Sie schrieben',
 		'{name} wrote': '{name} schrieb',
 		'The organisation wrote': 'Die Organisation schrieb',
+		You: 'Sie',
+		'The organisation': 'Die Organisation',
 		Unread: 'Ungelesen',
 		'Choose a day': 'Wählen Sie einen Tag',
 		'Nothing on the timetable this day.':

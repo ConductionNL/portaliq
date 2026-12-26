@@ -32,9 +32,11 @@ class PortalInboxSplitLayoutTest extends TestCase {
 		$this->assertSame(expected: [], actual: $layout['tabs']);
 		$this->assertSame(expected: [], actual: $layout['tabNames']);
 		$this->assertSame(expected: '', actual: $layout['tabStyle']);
+		$this->assertSame(expected: '', actual: $layout['itemAvatar']);
+		$this->assertSame(expected: '', actual: $layout['itemHead']);
 		$this->assertTrue(condition: $layout['tabCounts']);
 		$this->assertTrue(condition: $layout['endActions']);
-		foreach (['recordTabs', 'itemSender', 'fromLine', 'bodyBubble', 'reply'] as $key) {
+		foreach (['recordTabs', 'itemSender', 'fromLine', 'bodyBubble', 'reply', 'search'] as $key) {
 			$this->assertFalse(condition: $layout[$key], message: $key);
 		}
 	}//end testWithoutLayoutKeysNothingChanges()
@@ -59,6 +61,7 @@ class PortalInboxSplitLayoutTest extends TestCase {
 				'fromLine'           => true,
 				'bodyBubble'         => true,
 				'reply'              => true,
+				'search'             => true,
 				'tabCounts'          => false,
 				'endActions'         => 0,
 			]
@@ -76,11 +79,43 @@ class PortalInboxSplitLayoutTest extends TestCase {
 		$this->assertTrue(condition: $layout['fromLine']);
 		$this->assertTrue(condition: $layout['bodyBubble']);
 		$this->assertTrue(condition: $layout['reply']);
+		$this->assertTrue(condition: $layout['search']);
 		$this->assertFalse(condition: $layout['tabCounts']);
 		// Only a real false switches the end buttons off.
 		$this->assertTrue(condition: $layout['endActions']);
 		$this->assertSame(expected: '', actual: (new PortalInboxSplitLayout())->project(split: ['tabStyle' => 'tabs'])['tabStyle']);
 	}//end testTheBoardsLayoutIsKeptAndTheRestDropped()
+
+	/**
+	 * The sender's initials before each row take a named look, round or hex; anything else draws none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/inbox-split-avatars/tasks.md#t1
+	 */
+	public function testTheItemAvatarTakesOnlyANamedLook(): void {
+		$split = new PortalInboxSplitLayout();
+		$this->assertSame(expected: 'hex', actual: $split->project(split: ['itemAvatar' => 'hex'])['itemAvatar']);
+		$this->assertSame(expected: 'round', actual: $split->project(split: ['itemAvatar' => 'round'])['itemAvatar']);
+		foreach (['square', true, 1, ['hex'], 'HEX'] as $look) {
+			$this->assertSame(expected: '', actual: $split->project(split: ['itemAvatar' => $look])['itemAvatar']);
+		}
+	}//end testTheItemAvatarTakesOnlyANamedLook()
+
+	/**
+	 * The head line of each row takes only the named look `sender`; anything else draws none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/inbox-split-item-head/tasks.md#t1
+	 */
+	public function testTheItemHeadTakesOnlySender(): void {
+		$split = new PortalInboxSplitLayout();
+		$this->assertSame(expected: 'sender', actual: $split->project(split: ['itemHead' => 'sender'])['itemHead']);
+		foreach (['date', true, 1, ['sender'], 'Sender', ''] as $look) {
+			$this->assertSame(expected: '', actual: $split->project(split: ['itemHead' => $look])['itemHead']);
+		}
+	}//end testTheItemHeadTakesOnlySender()
 
 	/**
 	 * A heading, tab name or language text that is not a scalar reads as empty and is left out.

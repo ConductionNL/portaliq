@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@ import {
 	OPEN_STORAGE_KEY,
 	parseOpenFragment,
 } from '../../../shared/openRecord.js'
+import { inboxMessagePath } from '../../../shared/portalApi.js'
 import { routeForNav } from '../../../shared/portalNav.js'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { DAY_AND_MINUTE } from '../../lib/dayAndMinute.js'
@@ -220,6 +221,33 @@ export function markedRead(messages, id) {
  */
 export function markedUnread(messages, id) {
 	return (messages || []).map((m) => (rowId(m) === id ? { ...m, read: false } : m))
+}
+
+/**
+ * The messages with one of them archived, or taken out of the archive.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @param {{id: string, archived: boolean}} change The message and its new archive state.
+ * @return {Array<object>} The messages.
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+ */
+export function withArchived(messages, { id, archived }) {
+	return (messages || []).map((m) => (rowId(m) === id ? { ...m, archived } : m))
+}
+
+/**
+ * The call that archives a message, or takes it out of the archive again,
+ * through the portal api's own `request`; null when the row cannot be
+ * addressed.
+ *
+ * @param {object} message The message row.
+ * @param {boolean} archived True to archive, false to take it back.
+ * @return {{method: string, path: string}|null} The verb and the path.
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+ */
+export function archiveCall(message, archived) {
+	const path = inboxMessagePath(message, '/archive')
+	return path === null ? null : { method: archived ? 'PUT' : 'DELETE', path }
 }
 
 /**
@@ -1059,7 +1087,10 @@ function tabValueOf(message) {
  * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
  */
 export function messagesOnTab(messages, key) {
-	const list = messages || []
+	// An archived message shows on the archived tab only (board conduction/PtMessages).
+	const list = (messages || []).filter(
+		(m) => (m?.archived === true) === (key === 'archived'),
+	)
 	if (key === 'unread') {
 		return list.filter((m) => m?.read !== true)
 	}
@@ -1292,6 +1323,11 @@ function wantedTabKeys(config, counts) {
 }
 
 /**
+ * The fixed tabs a split inbox may show, each counted in `splitTabs`.
+ */
+const SPLIT_TAB_KEYS = ['all', 'unread', 'files', 'archived']
+
+/**
  * The tabs of the inbox drawn as a list beside the open message (board
  * kvk/PtMessages): all, new and with an attachment, each with its count. A
  * portal may name which of those it shows (`tabs`) and add one per record
@@ -1305,11 +1341,9 @@ function wantedTabKeys(config, counts) {
  */
 export function splitTabs(messages, config = null) {
 	const list = messages || []
-	const counts = {
-		all: list.length,
-		unread: list.filter((m) => m?.read !== true).length,
-		files: messagesOnTab(list, 'files').length,
-	}
+	const counts = Object.fromEntries(
+		SPLIT_TAB_KEYS.map((key) => [key, messagesOnTab(list, key).length]),
+	)
 	const tabs = wantedTabKeys(config, counts).map((key) => ({
 		key,
 		kind: key,
@@ -1442,4 +1476,104 @@ export function detailRowsOf(message) {
 			label: row.label,
 			value: row.value,
 		}))
+}
+
+/**
+ * The messages whose subject, sender, record or text holds every word of a
+ * search, ignoring case and accents (board conduction/PtMessages: "Zoek in
+ * berichten" over the conversation list). An empty search keeps them all.
+ *
+ * @param {Array<object>} messages The messages on the active tab.
+ * @param {string} query What the visitor typed.
+ * @return {Array<object>} The messages that match, in their order.
+ * @spec openspec/changes/inbox-split-search/tasks.md#t2
+ */
+export function messagesMatching(messages, query) {
+	const list = messages || []
+	const words = foldedText(query)
+		.split(/\s+/)
+		.filter((w) => w !== '')
+	if (words.length === 0) {
+		return list
+	}
+	return list.filter((message) => {
+		const haystack = foldedText(
+			[message?.subject, message?.senderRole, message?.about, message?.body]
+				.filter((part) => typeof part === 'string')
+				.join(' '),
+		)
+		return words.every((word) => haystack.includes(word))
+	})
+}
+
+/**
+ * A text in lower case without accents, so "Zoë" is found by "zoe".
+ *
+ * @param {unknown} text The text.
+ * @return {string} The folded text.
+ */
+function foldedText(text) {
+	return String(typeof text === 'string' ? text : '')
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.trim()
+}
+
+/**
+ * The initials a listed conversation shows for its sender (board
+ * conduction/PtMessages: a badge with the sender's initials before each
+ * row): the first letter of the first word and of the last, in capitals.
+ * Empty when the sender has no letters to show.
+ *
+ * @param {unknown} sender The sender's name or role.
+ * @return {string} At most two capitals.
+ * @spec openspec/changes/inbox-split-avatars/tasks.md#t2
+ */
+export function senderInitials(sender) {
+	const words = String(typeof sender === 'string' ? sender : '')
+		.split(/\s+/)
+		.map((word) => word.replace(/[^\p{L}\p{N}]/gu, ''))
+		.filter((word) => word !== '')
+	if (words.length === 0) {
+		return ''
+	}
+	const last = words.length > 1 ? words[words.length - 1][0] : ''
+	return (words[0][0] + last).toUpperCase()
+}
+
+/**
+ * The head line a listed conversation starts with when the portal asks for
+ * one (inboxSplit.itemHead "sender", board conduction/PtMessages): the
+ * sender on the left and when it came in on the right, the subject under it.
+ * Null when there is neither a sender nor a moment. The caller checks
+ * itemHead.
+ *
+ * @param {object} message The message.
+ * @param {string} moment When it came in, already written for the list.
+ * @return {{sender: string, moment: string}|null} The head, or null.
+ * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
+ */
+export function listHead(message, moment) {
+	const sender = listSender(message)
+	const when = typeof moment === 'string' ? moment : ''
+	if (sender === '' && when === '') {
+		return null
+	}
+	return { sender, moment: when }
+}
+
+/**
+ * Who a listed message is from: its sender's role, else the label of the app
+ * it came from, trimmed; '' when neither is filled.
+ *
+ * @param {object} message The message.
+ * @return {string} The sender.
+ * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
+ */
+export function listSender(message) {
+	const named = [message?.senderRole, message?._source?.label].find(
+		(value) => typeof value === 'string' && value.trim() !== '',
+	)
+	return named ? named.trim() : ''
 }

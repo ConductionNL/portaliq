@@ -13,7 +13,7 @@ import { formatTag } from '../../../shared/readingLanguage.js'
 const IN_SITE = /^\/(?!\/)\S*$/
 
 /** The ways a note's lines may draw besides plain lines. */
-const DISPLAYS = ['rows', 'terms', 'person']
+const DISPLAYS = ['rows', 'terms', 'person', 'widget']
 
 /** The name of a call to action of the page a note's button may open. */
 const ACTION = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
@@ -135,7 +135,7 @@ function isNoteObject(candidate) {
  * @return {boolean} Whether it is placed under a block, not aside or as an action.
  */
 function isBlockPlace(candidate) {
-	return candidate.place !== 'aside' && candidate.place !== 'action'
+	return !['aside', 'foot', 'action'].includes(candidate.place)
 }
 
 /**
@@ -197,14 +197,14 @@ function isActionNote(candidate, where) {
 
 /**
  * @param {unknown} candidate A note.
- * @param {{blocks: Array<{type: string, collection: string}>, app: string}} page The blocks on the page and the contributing app.
- * @return {boolean} Whether it is an aside note for a block on the page.
+ * @param {{blocks: Array<{type: string, collection: string}>, app: string, place?: string}} page The blocks on the page, the contributing app and the place asked for (`aside`, else `foot`).
+ * @return {boolean} Whether it is a note in that place for a block on the page.
  */
 function isAsideNote(candidate, page) {
-	const { blocks, app } = page
+	const { blocks, app, place = 'aside' } = page
 	return (
 		isNoteObject(candidate)
-		&& candidate.place === 'aside'
+		&& candidate.place === place
 		&& isOnPage(candidate, blocks)
 		&& namesApp(candidate, app)
 	)
@@ -235,14 +235,32 @@ function isOnPage(candidate, blocks) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
  */
 export function asideNotesFor(notes, where, locale) {
+	return notesAt(notes, { ...where, locale, place: 'aside' })
+}
+
+/**
+ * The portal's notes for one place on the page, in the page language and in
+ * the portal's order, matched to the blocks on the page by collection and,
+ * when the note says, block `type`: `place: aside` for the side column,
+ * `place: foot` for the row of cards under the page's blocks (board
+ * commonground/PtTickets: "Storingen en onderhoud", "Reactietijden" and
+ * "Zelf oplossen" under the ticket box).
+ *
+ * @param {Array<object>|null} notes The portal's `blockNotes`.
+ * @param {{app?: string, blocks?: Array<{type: string, collection: string}>, locale?: string, place?: string}} where The contributing app, the blocks on the page, the page language and the place (`aside` unless said).
+ * @return {Array<object>} The notes for that place.
+ * @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
+ */
+export function notesAt(notes, where) {
 	if (!Array.isArray(notes)) {
 		return []
 	}
 	const app = String(where?.app || '')
 	const blocks = Array.isArray(where?.blocks) ? where.blocks : []
+	const place = where?.place || 'aside'
 	return notes
-		.filter((candidate) => isAsideNote(candidate, { blocks, app }))
-		.map((note) => noteIn(note, locale))
+		.filter((candidate) => isAsideNote(candidate, { blocks, app, place }))
+		.map((note) => noteIn(note, where?.locale))
 		.filter((note) => note !== null)
 }
 
@@ -390,7 +408,22 @@ function picked(rules, source) {
 /**
  * How a note draws and where it stands, each rule answering its fields or null.
  */
-const DISPLAY_FIELDS = [displayField, toneField, countFields, atField]
+const DISPLAY_FIELDS = [displayField, toneField, iconField, countFields, atField]
+
+/**
+ * The icon before a note's title, by its icon name (`Alert`, board
+ * conduction/PtTickets "Storing? Bel direct."); the note draws only a name
+ * it knows.
+ *
+ * @param {object} note The note.
+ * @return {{icon: string}|null} The field.
+ * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-page-its-rows
+ */
+function iconField(note) {
+	return typeof note.icon === 'string' && /^[A-Za-z][A-Za-z0-9]*$/.test(note.icon)
+		? { icon: note.icon }
+		: null
+}
 
 /**
  * How the lines draw (`rows`, `terms`, `person`).
@@ -479,8 +512,65 @@ function noteIn(note, locale) {
 	addRecordFields(shaped, { note, words })
 	addDisplayFields(shaped, note)
 	addEmptyAndEmphasis(shaped, { note, words })
+	const chip = noteChipOf(note)
+	if (chip) {
+		shaped.chip = chip
+	}
 	const lines = lineList(words.text)
 	return lines.length > 1 ? { ...shaped, lines } : shaped
+}
+
+/** An app's name, a collection id and a field name a chip may read. */
+const CHIP_NAMES = {
+	app: /^[a-z][a-z0-9_]{0,63}$/,
+	collection: /^[A-Za-z][A-Za-z0-9_-]{0,63}$/,
+	field: /^[A-Za-z][A-Za-z0-9_]{0,63}$/,
+}
+
+/**
+ * The chip a note draws beside its title (board conduction/PtTickets: "SLA
+ * Plus" beside "Je afspraken"): the app, the collection of the visitor's own
+ * rows and the field of the first row it reads, or null when one is not a
+ * plain name. The note names where the word lives, never the word itself.
+ *
+ * @param {object|undefined} note The note.
+ * @return {{app: string, collection: string, field: string}|null} The chip.
+ * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
+ */
+export function noteChipOf(note) {
+	const chip = note?.chip
+	if (!isNoteObject(chip) || Array.isArray(chip)) {
+		return null
+	}
+	const named = Object.keys(CHIP_NAMES).every(
+		(key) => typeof chip[key] === 'string' && CHIP_NAMES[key].test(chip[key]),
+	)
+	return named
+		? { app: chip.app, collection: chip.collection, field: chip.field }
+		: null
+}
+
+/**
+ * The word a chip shows: the field of the first row that holds a short
+ * text or a number, trimmed; '' when no row holds one, so no chip draws.
+ *
+ * @param {Array<object>|null} rows The visitor's own rows.
+ * @param {string} field The field.
+ * @return {string} The word, at most 40 characters.
+ * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
+ */
+export function chipWord(rows, field) {
+	for (const row of Array.isArray(rows) ? rows : []) {
+		const value = row && typeof row === 'object' ? row[field] : undefined
+		const word =
+			typeof value === 'string' || typeof value === 'number'
+				? String(value).trim()
+				: ''
+		if (word !== '') {
+			return word.length > 40 ? '' : word
+		}
+	}
+	return ''
 }
 
 /**
@@ -1394,18 +1484,42 @@ function withLineShape(out, { display, lines }) {
 }
 
 /**
- * A row of a `rows` note: the head, the words beside it and, after a second
- * ` | `, a short line under both (board conduction/PtTickets "Je afspraken":
- * "Eerste reactie", "< 4 uur", "Gemiddeld 1u 40 deze maand").
+ * A row of a `rows` note: the head, the words beside it, after a second
+ * ` | ` a short line under both and, after a third, the row's meter (board
+ * conduction/PtTickets "Je afspraken": "Eerste reactie", "< 4 uur",
+ * "Gemiddeld 1u 40 deze maand", "{onTime}").
  *
  * @param {string} line A line, possibly with ` | `.
- * @return {{head: string, sub: string, note?: string}} The words before the first ` | `, between it and the next, and after that.
+ * @return {{head: string, sub: string, note?: string, meter?: string}} The parts of the line.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-note-may-carry-a-line-under-each-row
  */
 function splitLine(line) {
-	const [head, sub = '', ...rest] = line.split(' | ')
-	const note = rest.join(' | ').trim()
-	return { head: head.trim(), sub: sub.trim(), ...(note ? { note } : {}) }
+	const [head, sub = '', note = '', ...rest] = line.split(' | ')
+	const meter = rest.join(' | ').trim()
+	return {
+		head: head.trim(),
+		sub: sub.trim(),
+		...(note.trim() ? { note: note.trim() } : {}),
+		...(meter ? { meter } : {}),
+	}
+}
+
+/**
+ * A row meter's percentage: its filled words when they read as one whole
+ * or decimal percentage from 0 to 100 ("92%", "99,9%"), else null, so a
+ * meter it cannot vouch for ('–', no data) draws no bar.
+ *
+ * @param {string|undefined} meter The row's filled meter words.
+ * @return {number|null} The percentage, or null.
+ * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+ */
+export function meterPercent(meter) {
+	const match = /^(\d{1,3}(?:[.,]\d+)?)\s*%$/.exec(String(meter ?? '').trim())
+	if (!match) {
+		return null
+	}
+	const value = Number(match[1].replace(',', '.'))
+	return value >= 0 && value <= 100 ? value : null
 }
 
 /**
@@ -1515,6 +1629,14 @@ const COUNT_PARTS = {
 			? { from: average.from, to: average.to }
 			: null,
 	mean: (mean) => (mean && isField(mean.field) ? { field: mean.field } : null),
+	within: (within) =>
+		within
+		&& isField(within.from)
+		&& isField(within.to)
+		&& Number.isInteger(within.minutes)
+		&& within.minutes >= 1
+			? { from: within.from, to: within.to, minutes: within.minutes }
+			: null,
 }
 
 /**
@@ -1618,6 +1740,33 @@ export function averageMinutes(rows, average, count, today) {
 }
 
 /**
+ * The share of a count's rows done in time: of the rows that hold both
+ * `within.from` and `within.to` (`to` not before `from`), the whole
+ * percentage whose `to` came at most `within.minutes` after `from`; null when
+ * no row holds both (board conduction/PtTickets "Je afspraken").
+ *
+ * @param {Array<object>} rows The collection's rows.
+ * @param {{count: object, today: Date}} counted The count (its `where` and `since` pick the rows, its `within` holds the two moments and the limit) and today.
+ * @return {number|null} The percentage 0 to 100, or null.
+ * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+ */
+export function withinShare(rows, counted) {
+	const { within } = counted.count
+	const spans = rowsOf(rows, counted)
+		.map(
+			(row) =>
+				Date.parse(String(row?.[within.to] ?? ''))
+				- Date.parse(String(row?.[within.from] ?? '')),
+		)
+		.filter((span) => Number.isFinite(span) && span >= 0)
+	if (spans.length === 0) {
+		return null
+	}
+	const inTime = spans.filter((span) => span <= within.minutes * 60000).length
+	return Math.round((inTime / spans.length) * 100)
+}
+
+/**
  * Minutes as the board writes a reply time: "1u 40" (nl), "1h 40", "35 min"
  * under an hour, "2d 3u" from a day; '–' when nothing was measured.
  *
@@ -1691,6 +1840,16 @@ export function meanText(rows, mean, count, today, locale = '') {
 }
 
 /**
+ * A share as the board writes it: "92%", '–' when nothing was measured.
+ *
+ * @param {number|null} share The percentage, or null.
+ * @return {string} The text.
+ */
+function percentText(share) {
+	return share === null ? '–' : `${share}%`
+}
+
+/**
  * One count of a note, as the text that replaces its placeholder.
  *
  * @param {object} count The count definition.
@@ -1700,6 +1859,9 @@ export function meanText(rows, mean, count, today, locale = '') {
  * @return {string} The text.
  */
 function countValue(count, rows, today, locale) {
+	if (count.within) {
+		return percentText(withinShare(rows, { count, today }))
+	}
 	if (count.mean) {
 		return meanText(rows, count.mean, count, today, locale)
 	}
@@ -1791,5 +1953,47 @@ export function noteWithCounts(note, rows, today = new Date(), locale = '') {
 			/\{([A-Za-z][A-Za-z0-9_]*)\}/g,
 			(all, name) => values[name] ?? all,
 		)
-	return filledNote(note, fill)
+	const source =
+		note.display === 'rows'
+			? { ...note, text: withoutUnmeasuredRowLines(note.text, values) }
+			: note
+	return filledNote(source, fill)
+}
+
+/**
+ * A `rows` note's text with the line under a row left out when a count it
+ * names measured nothing ('–'), so the row reads "Oplossing P2 | < 2 dagen"
+ * rather than "Gemiddeld – deze maand" (board conduction/PtTickets "Je
+ * afspraken"). The meter after it stays in its place; '–' draws no bar.
+ *
+ * @param {string|undefined} text The note text with its placeholders.
+ * @param {Record<string, string>} values The count texts by name.
+ * @return {string} The text.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-note-may-carry-a-line-under-each-row
+ */
+export function withoutUnmeasuredRowLines(text, values) {
+	return String(text || '')
+		.split('\n')
+		.map((line) => {
+			const parts = line.split(' | ')
+			if (parts.length < 3 || !namesUnmeasured(parts[2], values)) {
+				return line
+			}
+			parts[2] = ''
+			return parts.length > 3
+				? parts.join(' | ')
+				: parts.slice(0, 2).join(' | ')
+		})
+		.join('\n')
+}
+
+/**
+ * @param {string} part A part of a line with its placeholders.
+ * @param {Record<string, string>} values The count texts by name.
+ * @return {boolean} Whether a count it names measured nothing.
+ */
+function namesUnmeasured(part, values) {
+	return [...part.matchAll(/\{([A-Za-z][A-Za-z0-9_]*)\}/g)].some(
+		([, name]) => values[name] === '–',
+	)
 }

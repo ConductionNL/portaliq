@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 //
 // Board commonground/PtInvoices: beside the invoices sits "Je contract", the
-// facts of the organisation's own contract (package, amount per month, since,
-// runs until, contract number). Configuration over the generic block notes
+// facts of the organisation's own contract (package, its lines, amount per month, term, since,
+// purchase order, data location). Configuration over the generic block notes
 // and the own-facts widget; the widget learns to write an amount and a day
 // in the page language, and a label per language.
 //
@@ -16,6 +16,7 @@ import { asideNotesFor } from '../src/site/components/mijn/blockNotes.js'
 import {
 	authoredFacts,
 	factItems,
+	listItems,
 	renderedFact,
 } from '../src/site/widgets/nlOwnFacts/facts.js'
 
@@ -38,8 +39,14 @@ const contract = {
 	contractNumber: 'CG-2026-0133',
 	title: 'Gemeente',
 	valuePerInterval: 1340,
+	lineItems: [
+		{ description: 'Licenties pakket Gemeente', quantity: 420, unitValue: 3 },
+		{ description: '2 TB extra opslag', quantity: 1, unitValue: 80 },
+	],
+	billingInterval: 'monthly',
 	startDate: '2026-03-03',
 	endDate: '',
+	purchaseOrderNumber: 'NW-2026-0133',
 }
 
 test('a fact writes an amount and a day in the page language', () => {
@@ -74,6 +81,106 @@ test('a fact takes the label of the page language and only a known render', () =
 		['Since', 'Kop', 'c'],
 		'a language without its own label keeps label, else the field',
 	)
+})
+
+test('a fact writes its suffix in the page language after a value', () => {
+	const facts = [
+		{
+			field: 'amount',
+			render: 'currency',
+			suffix: 'zonder btw',
+			suffixes: { en: 'excl. VAT' },
+		},
+	]
+	assert.equal(
+		plain(
+			factItems({ amount: 1340 }, authoredFacts(facts, 'nl'), 'nl')[0].value,
+		),
+		'€ 1.340,00 zonder btw',
+	)
+	assert.equal(
+		factItems({ amount: 1340 }, authoredFacts(facts, 'en'), 'en')[0].value,
+		'€1,340.00 excl. VAT',
+	)
+	assert.deepEqual(
+		factItems({ amount: '' }, authoredFacts(facts, 'nl'), 'nl'),
+		[],
+		'an empty value draws no row, so no lone suffix',
+	)
+})
+
+test('a list fact draws one row per item, its count before its amount', () => {
+	const [fact] = authoredFacts(
+		[
+			{
+				field: 'lines',
+				itemLabel: 'name',
+				itemCount: 'count',
+				itemAmount: 'price',
+			},
+		],
+		'nl',
+	)
+	const row = {
+		lines: [
+			{ name: 'Licenties', count: 420, price: 3 },
+			{ name: 'Opslag', count: 1, price: 80 },
+			{ name: 'Uren', count: 1250 },
+			{ name: '', count: 2, price: 5 },
+			{ name: 'Leeg' },
+			'geen item',
+		],
+	}
+	assert.deepEqual(
+		factItems(row, [fact], 'nl').map((item) => [
+			item.key,
+			item.label,
+			plain(item.value),
+		]),
+		[
+			['lines-0', 'Licenties', '420 × € 3,00 = € 1.260,00'],
+			['lines-1', 'Opslag', '€ 80,00'],
+			['lines-2', 'Uren', '1.250'],
+		],
+		'an item without a label or a value is left out',
+	)
+	assert.equal(
+		plain(factItems(row, [fact], 'en')[0].value),
+		'420 × €3.00 = €1,260.00',
+	)
+	assert.deepEqual(
+		factItems({ lines: 'geen lijst' }, [fact], 'nl'),
+		[],
+		'a value that is not a list draws nothing',
+	)
+	assert.deepEqual(listItems(undefined, fact, 'nl'), [])
+})
+
+test('a list item with a count and an amount states its total, in whole cents', () => {
+	const [fact] = authoredFacts(
+		[
+			{
+				field: 'lines',
+				itemLabel: 'name',
+				itemCount: 'count',
+				itemAmount: 'price',
+			},
+		],
+		'nl',
+	)
+	const values = (lines, locale = 'nl') =>
+		factItems({ lines }, [fact], locale).map((item) => plain(item.value))
+	assert.deepEqual(values([{ name: 'Licenties', count: 420, price: 3.1 }]), [
+		'420 × € 3,10 = € 1.302,00',
+	])
+	assert.deepEqual(
+		values([{ name: 'Licenties', count: '3', price: '0.1' }]),
+		['3 × € 0,10 = € 0,30'],
+		'numbers written as text count, and the total has no float tail',
+	)
+	assert.deepEqual(values([{ name: 'Opslag', count: 1, price: 80 }], 'en'), [
+		'€80.00',
+	])
 })
 
 test('Mijn commonground.nu puts the contract beside the invoices (board commonground/PtInvoices)', () => {
@@ -113,12 +220,23 @@ test('Mijn commonground.nu puts the contract beside the invoices (board commongr
 		nl.map((item) => [item.label, plain(item.value)]),
 		[
 			['Pakket', 'Gemeente'],
-			['Per maand', '€ 1.340,00'],
+			['Licenties pakket Gemeente', '420 × € 3,00 = € 1.260,00'],
+			['2 TB extra opslag', '€ 80,00'],
+			['Per maand', '€ 1.340,00 zonder btw'],
+			['Looptijd', 'per maand, opzegbaar per maand'],
 			['Sinds', '3 maart 2026'],
-			['Contractnummer', 'CG-2026-0133'],
+			['Inkoopnummer', 'NW-2026-0133'],
 		],
-		'an empty end date is left out',
+		"the board's facts; Data waits for the environment row",
 	)
+	const withEnvironment = factItems(
+		contract,
+		authoredFacts(own.widget[0].props.fields, 'nl'),
+		'nl',
+		{ rows: { 'stackiq:clientEnvironments': [{ hostingLocation: 'NL' }] } },
+	)
+	assert.deepEqual(withEnvironment.at(-1).label, 'Data')
+	assert.deepEqual(withEnvironment.at(-1).value, 'Nederland')
 	const en = factItems(
 		contract,
 		authoredFacts(own.widget[0].props.fields, 'en'),
@@ -126,7 +244,15 @@ test('Mijn commonground.nu puts the contract beside the invoices (board commongr
 	)
 	assert.deepEqual(
 		en.map((item) => item.label),
-		['Package', 'Per month', 'Since', 'Contract number'],
+		[
+			'Package',
+			'Licenties pakket Gemeente',
+			'2 TB extra opslag',
+			'Per month',
+			'Term',
+			'Since',
+			'Purchase order',
+		],
 	)
 	assert.equal(own.translations.en.label, 'Contract and agreements')
 })
@@ -147,7 +273,13 @@ test('Mijn commonground.nu puts the billing address beside the invoices (board c
 		assert.equal(note.widget.widgetKey, 'nlOwnFacts')
 		assert.equal(note.widget.props.app, 'pipelinq')
 		assert.equal(note.widget.props.collection, 'clientOrganisation')
+		assert.equal(note.tone, 'tint', 'the billing address is the tinted card')
 	}
+	assert.equal(
+		portal.tokens['--nldesign-website-note-tint-background'],
+		'#fef3d7',
+		'commonground tints the card pale yellow',
+	)
 
 	const own = portal.blockNotes.filter(
 		(note) => note.collection === 'salesInvoices',

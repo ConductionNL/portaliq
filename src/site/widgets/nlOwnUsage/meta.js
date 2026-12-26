@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -36,6 +36,11 @@ export const metaOf = {
 		extendHref: '',
 	},
 	fields: [
+		{
+			name: 'link',
+			kind: 'json',
+			label: 'Link naast de kop (label, labels, href)',
+		},
 		{ name: 'label', kind: 'string', label: 'Kop' },
 		{ name: 'app', kind: 'string', label: 'App' },
 		{ name: 'collection', kind: 'string', label: 'Collectie van de app' },
@@ -56,6 +61,11 @@ export const metaOf = {
 			label: 'Veld met het aantal licenties',
 		},
 		{ name: 'extendHref', kind: 'string', label: 'Link om uit te breiden' },
+		{
+			name: 'notes',
+			kind: 'json',
+			label: 'Noot onder een regel (storage, users: note, notes, warning, warnings)',
+		},
 	],
 	defaultSize: { gridWidth: 6, gridHeight: 3 },
 	scope: 'signedIn',

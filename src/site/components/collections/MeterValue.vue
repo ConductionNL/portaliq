@@ -64,6 +64,8 @@ export default {
 		compact: { type: Boolean, default: false },
 		/** The field's label ("Afspraak"), the start of the bar's accessible name. */
 		label: { type: String, default: '' },
+		/** The portal's own sentence under a paused meter (blockLayout `fieldWords.<field>.note`); '' keeps the default. */
+		pausedNote: { type: String, default: '' },
 	},
 
 	computed: {
@@ -84,7 +86,10 @@ export default {
 
 		/** @return {string} What a pause means, or ''. */
 		note() {
-			return meterPausedNote(this.value, { locale: this.lang })
+			const note = meterPausedNote(this.value, { locale: this.lang })
+			return note !== '' && this.pausedNote.trim() !== ''
+				? this.pausedNote.trim()
+				: note
 		},
 
 		/**

@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  * The public half of a portal's sign-in configuration: its texts, never anything else.
  */
 #[CoversClass(PortalSignInText::class)]
+#[CoversClass(\OCA\Portaliq\Service\Cms\PortalAccountHelpText::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Cms\PortalSignInOverlay::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Cms\PortalLinkSentText::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Cms\SignInWords::class)]
@@ -229,6 +230,89 @@ class PortalSignInTextTest extends TestCase {
 		$this->assertSame(expected: ['title' => 'Paneel', 'items' => []], actual: $other['panel']);
 	}//end testSplitLayoutAndPanelFootReachThePage()
 
+	/**
+	 * The full-bleed panel layout and its wordmark reach the page (board
+	 * conduction/PtSignIn); another layout is dropped.
+	 *
+	 * @return void
+	 */
+	public function testFullBleedPanelReachesThePage(): void {
+		$panel = $this->text->project(
+			['signInPage' => ['layout' => 'split', 'panel' => ['title' => 'Paneel', 'layout' => ' fullBleed ', 'wordmark' => ' Conduction ']]]
+		)['signInPage']['panel'];
+		$this->assertSame(expected: 'fullBleed', actual: $panel['layout']);
+		$this->assertSame(expected: 'Conduction', actual: $panel['wordmark']);
+
+		$other = $this->text->project(
+			['signInPage' => ['panel' => ['title' => 'Paneel', 'layout' => 'grid', 'wordmark' => ['x']]]]
+		)['signInPage']['panel'];
+		$this->assertSame(expected: ['title' => 'Paneel', 'items' => []], actual: $other);
+	}//end testFullBleedPanelReachesThePage()
+
+	/**
+	 * The panel's light logo reaches the page (board commonground/PtSignIn);
+	 * another value is dropped.
+	 *
+	 * @return void
+	 */
+	public function testPanelLogoReachesThePage(): void {
+		$panel = $this->text->project(
+			['signInPage' => ['layout' => 'split', 'panel' => ['title' => 'Paneel', 'logo' => ' inverse ', 'wordmark' => 'Common Ground']]]
+		)['signInPage']['panel'];
+		$this->assertSame(expected: 'inverse', actual: $panel['logo']);
+		$this->assertSame(expected: 'Common Ground', actual: $panel['wordmark']);
+
+		$other = $this->text->project(
+			['signInPage' => ['panel' => ['title' => 'Paneel', 'logo' => 'dark']]]
+		)['signInPage']['panel'];
+		$this->assertSame(expected: ['title' => 'Paneel', 'items' => []], actual: $other);
+	}//end testPanelLogoReachesThePage()
+
+	/**
+	 * A panel that holds the help reaches the page (board
+	 * commonground/PtSignIn); another value is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/sign-in-panel-holds-help/specs/portaliq-cms/spec.md#requirement-a-split-sign-in-panel-may-hold-the-explaining-text
+	 */
+	public function testPanelHoldsHelpReachesThePage(): void {
+		$panel = $this->text->project(
+			['signInPage' => ['layout' => 'split', 'panel' => ['title' => 'Paneel', 'holds' => ' help ']]]
+		)['signInPage']['panel'];
+		$this->assertSame(expected: 'help', actual: $panel['holds']);
+
+		$other = $this->text->project(
+			['signInPage' => ['panel' => ['title' => 'Paneel', 'holds' => 'everything']]]
+		)['signInPage']['panel'];
+		$this->assertSame(expected: ['title' => 'Paneel', 'items' => []], actual: $other);
+	}//end testPanelHoldsHelpReachesThePage()
+
+	/**
+	 * The block on how to get an account reaches the page with its link; a
+	 * link that cannot be followed is dropped, and a block without a title
+	 * is left out.
+	 *
+	 * @return void
+	 */
+	public function testAccountHelpReachesThePage(): void {
+		$help = [
+			'title' => 'Nog geen account?',
+			'text'  => 'De beheerder van je organisatie zet je erbij.',
+			'link'  => ['text' => 'Nog geen klant?', 'label' => 'Neem contact met ons op', 'href' => 'https://www.conduction.nl/contact/'],
+		];
+		$page = $this->text->project(['signInPage' => ['accountHelp' => $help]])['signInPage'];
+		$this->assertSame(expected: $help, actual: $page['accountHelp']);
+
+		$unsafe = $help;
+		$unsafe['link']['href'] = 'javascript:alert(1)';
+		$page = $this->text->project(['signInPage' => ['accountHelp' => $unsafe]])['signInPage'];
+		$this->assertSame(expected: ['title' => $help['title'], 'text' => $help['text']], actual: $page['accountHelp']);
+
+		$untitled = $this->text->project(['signInPage' => ['title' => 'Inloggen', 'accountHelp' => ['text' => 'Alleen tekst.']]])['signInPage'];
+		$this->assertArrayNotHasKey(key: 'accountHelp', array: $untitled);
+	}//end testAccountHelpReachesThePage()
+
 
 	/**
 	 * A language's translation is written over the site's own text, part by part, and projected the same way.
@@ -283,6 +367,55 @@ class PortalSignInTextTest extends TestCase {
 		$this->assertSame(expected: ['label' => 'Staff', 'href' => '/login'], actual: $public['translations']['en']['signInPage']['staffLink']);
 		$this->assertArrayNotHasKey(key: 'translations', array: $this->text->project(auth: ['translations' => []]));
 	}//end testTranslatedStaffLineKeepsTheSitesLink()
+
+	/**
+	 * A translation naming only a card title and a staff-line label keeps the
+	 * site's own intro, card button and staff link in that language.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#scenario-a-part-left-out
+	 */
+	public function testATranslationThatLeavesPartsOutKeepsTheSitesOwn(): void {
+		$public = $this->text->project(
+			auth: [
+				'modeLabels'   => ['digid' => ['title' => 'Met DigiD', 'button' => 'Inloggen met DigiD']],
+				'signInPage'   => [
+					'title'     => 'Inloggen',
+					'intro'     => 'Log in met DigiD.',
+					'staffLink' => ['label' => 'Medewerkers', 'href' => '/login'],
+				],
+				'translations' => [
+					'en' => [
+						'modeLabels' => ['digid' => ['title' => 'With DigiD']],
+						'signInPage' => ['staffLink' => ['label' => 'Staff']],
+					],
+				],
+			]
+		);
+
+		$english = $public['translations']['en'];
+		$this->assertSame(expected: ['title' => 'With DigiD', 'button' => 'Inloggen met DigiD'], actual: $english['modeLabels']['digid']);
+		$this->assertSame(expected: 'Log in met DigiD.', actual: $english['signInPage']['intro']);
+		$this->assertSame(expected: ['label' => 'Staff', 'href' => '/login'], actual: $english['signInPage']['staffLink']);
+	}//end testATranslationThatLeavesPartsOutKeepsTheSitesOwn()
+
+	/**
+	 * A card for `public`, which is no way in, and a card for a mode with no
+	 * text are not served.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#scenario-the-content-api-drops-what-cannot-be-offered
+	 */
+	public function testACardForPublicOrWithoutTextIsNotServed(): void {
+		$public = $this->text->project(
+			auth: ['modeLabels' => ['public' => ['title' => 'Openbaar', 'button' => 'Verder'], 'digid' => ['title' => ' ', 'text' => '', 'button' => ''], 'eidas' => ['title' => 'Met eIDAS']]]
+		);
+
+		$this->assertSame(expected: ['eidas'], actual: array_keys(array: $public['modeLabels']));
+		$this->assertSame(expected: [], actual: $this->text->project(auth: ['modeLabels' => ['public' => ['title' => 'Openbaar'], 'digid' => ['title' => '']]]));
+	}//end testACardForPublicOrWithoutTextIsNotServed()
 
 	/**
 	 * The page's ground, the card of ways not offered and the blocks beside

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  *
  * @spec openspec/specs/admin-dialogs-board-look/spec.md
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -256,6 +257,7 @@ test.describe('the media picker of the page layout designer', () => {
 		)
 	})
 
+	// @e2e admin-dialogs-board-look::the-editor-picks-a-hero-image-from-the-cards
 	test('the editor picks a hero image from the cards; a file offers only the text reference', async ({
 		page,
 	}) => {

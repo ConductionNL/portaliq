@@ -25,8 +25,10 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Per page key an eyebrow and a lede, with their translations, as trimmed
  * text, and the buttons beside the title (`actions`: the call to action each
- * opens, its words and look); anything else the portal record holds under
- * `pageHeads` is left out.
+ * opens, its words and look), and the own rows that fill its title and lede
+ * (`rows`, `filledTitle`, `filledLede`), and the tabs to its sibling pages
+ * (`tabs`); anything else the portal record
+ * holds under `pageHeads` is left out.
  *
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-content-api-must-be-sufficient-without-the-built-in-renderer
  */
@@ -59,9 +61,19 @@ class PortalPageHeads {
 				$entry['translations'] = $translations;
 			}
 
-			$actions = $this->headActions(actions: ($head['actions'] ?? []));
+			$actions = (new PortalHeadButtons())->actions(actions: ($head['actions'] ?? []));
 			if ($actions !== []) {
 				$entry['actions'] = $actions;
+			}
+
+			$tabs = (new PortalHeadButtons())->tabs(tabs: ($head['tabs'] ?? []));
+			if ($tabs !== []) {
+				$entry['tabs'] = $tabs;
+			}
+
+			$rows = (new PortalHeadRows())->project(rows: ($head['rows'] ?? null));
+			if ($rows !== []) {
+				$entry['rows'] = $rows;
 			}
 
 			if ($entry !== []) {
@@ -73,11 +85,13 @@ class PortalPageHeads {
 	}//end project()
 
 	/**
-	 * A page head's words: its `eyebrow` and `lede`, trimmed, each only when set.
+	 * A page head's words: its `eyebrow` and `lede`, and the templates filled
+	 * from the visitor's own rows (`filledEyebrow`, `filledTitle`, `filledLede`), trimmed, each
+	 * only when set.
 	 *
 	 * @param array<mixed> $head The head, or one language of it.
 	 *
-	 * @return array<string, string> The words.
+	 * @return array<string, string|list<string>> The words.
 	 */
 	private function headWords(array $head): array {
 		$out = [];
@@ -88,7 +102,7 @@ class PortalPageHeads {
 			}
 		}
 
-		return $out;
+		return array_merge($out, (new PortalHeadRows())->templates(head: $head));
 	}//end headWords()
 
 	/**
@@ -96,7 +110,7 @@ class PortalPageHeads {
 	 *
 	 * @param mixed $translations The head's `translations`.
 	 *
-	 * @return array<string, array<string, string>> The words by language.
+	 * @return array<string, array<string, string|list<string>>> The words by language.
 	 */
 	private function headTranslations(mixed $translations): array {
 		if (is_array($translations) === false) {
@@ -112,121 +126,4 @@ class PortalPageHeads {
 
 		return $out;
 	}//end headTranslations()
-
-	/**
-	 * A page head's buttons beside the title: each with the call to action it
-	 * opens (`action`) and its words (`label`, `labels` per language), and a
-	 * look (`tone`: primary, secondary or danger; anything else is left out).
-	 * A button without an action or words is left out.
-	 *
-	 * @param mixed $actions The head's `actions`.
-	 *
-	 * @return array<int, array<string, mixed>> The buttons.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
-	 */
-	private function headActions(mixed $actions): array {
-		if (is_array($actions) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($actions as $one) {
-			$button = $this->headAction(one: $one);
-			if ($button !== null) {
-				$out[] = $button;
-			}
-		}
-
-		return $out;
-	}//end headActions()
-
-	/**
-	 * One head button, or null when it has no action or no words.
-	 *
-	 * @param mixed $one The button as stored.
-	 *
-	 * @return array<string, mixed>|null The button.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
-	 */
-	private function headAction(mixed $one): ?array {
-		if (is_array($one) === false) {
-			return null;
-		}
-
-		$action = $this->trimmed(value: ($one['action'] ?? null));
-		$label  = $this->trimmed(value: ($one['label'] ?? null));
-		if ($action === '' || $label === '') {
-			return null;
-		}
-
-		$button = ['action' => $action, 'label' => $label];
-		$labels = $this->headLabels(given: ($one['labels'] ?? null));
-		if ($labels !== []) {
-			$button['labels'] = $labels;
-		}
-
-		if (in_array(($one['tone'] ?? null), ['primary', 'secondary', 'danger'], true) === true) {
-			$button['tone'] = $one['tone'];
-		}
-
-		return array_merge($button, $this->headIcon(icon: ($one['icon'] ?? null)));
-	}//end headAction()
-
-	/**
-	 * A head button's `icon`: a Material Design Icons name drawn before the
-	 * words (board conduction/PtTickets: the arrow on Exporteren, the plus on
-	 * Nieuw ticket); anything else is left out.
-	 *
-	 * @param mixed $icon The icon as stored.
-	 *
-	 * @return array<string, string> `['icon' => name]`, or empty.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-carry-an-icon
-	 */
-	private function headIcon(mixed $icon): array {
-		if (is_string($icon) === true && preg_match('/^[A-Z][A-Za-z0-9]{0,63}$/', $icon) === 1) {
-			return ['icon' => $icon];
-		}
-
-		return [];
-	}//end headIcon()
-
-	/**
-	 * A head button's words per language: keys are language tags.
-	 *
-	 * @param mixed $given The button's `labels`.
-	 *
-	 * @return array<string, string> The words that are set.
-	 */
-	private function headLabels(mixed $given): array {
-		if (is_array($given) === false) {
-			return [];
-		}
-
-		$labels = [];
-		foreach ($given as $lang => $words) {
-			if (is_string($lang) === true && $this->trimmed(value: $words) !== '') {
-				$labels[$lang] = $this->trimmed(value: $words);
-			}
-		}
-
-		return $labels;
-	}//end headLabels()
-
-	/**
-	 * A value as trimmed text, or '' when it is no text.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string The text.
-	 */
-	private function trimmed(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end trimmed()
 }//end class

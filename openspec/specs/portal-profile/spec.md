@@ -77,6 +77,7 @@ organisation and the channel.
 - **GIVEN** a resident whose contact channel is portal only
 - **WHEN** they choose post on "My account"
 - **THEN** the account records post and one `PortalContactDetailsChangedEvent` is dispatched naming post
+- @e2e exclude covered by PortalContactAddressServiceTest::testChoosingPostIsRecordedAndAnnouncedOnce (phpunit)
 
 ### Requirement: You are asked for an e-mail address when there is none (REQ-IPP-005)
 
@@ -89,6 +90,7 @@ and SHALL be dismissible for the rest of the session.
 - **GIVEN** a resident signing in for the first time, with no e-mail address on the account
 - **WHEN** the portal opens
 - **THEN** they see "Voeg een e-mailadres toe. Dan laten we u weten als er iets verandert." (board MyOverview) with a link to "Mijn account"
+- @e2e exclude covered by tests/portal-texts.spec.mjs 'a je-portal words the e-mail prompt with je, a u-portal keeps u' (node)
 
 ### Requirement: You can remove your own account and keep your cases (REQ-IPP-006)
 
@@ -109,3 +111,22 @@ A signed-in resident SHALL be able to change the name the portal uses for them f
 - **GIVEN** a resident signed in whose account reads "J. Jansen"
 - **WHEN** they change the name to "Jan Jansen" on their account page and save
 - **THEN** the portal greets them as "Jan Jansen" from then on
+
+### Requirement: The account page shows how the own sign-in is protected (REQ-IPP-007)
+
+The portal SHALL tell a signed-in person how their own sign-in is protected (board conduction/PtAccount, Beveiliging): the way in, whether a second step is on, and where to manage it. It SHALL read only the bearer's own sign-in and SHALL take no account from the request. Only a Nextcloud sign-in names a Nextcloud user; for every other way in the second step SHALL read unknown and the card SHALL NOT claim on or off. Backup codes alone SHALL NOT count as a second step. The answer SHALL be read only: the second step and the sessions are managed in Nextcloud's own security settings, which the card links to.
+
+#### Scenario: A client signed in with Nextcloud sees the second step is on
+- **GIVEN** a client signed in to the portal through Nextcloud, with an authenticator app enabled
+- **WHEN** they open the Beveiliging card on their account page
+- **THEN** it says the second step is on and links to Nextcloud's security settings to manage it
+
+#### Scenario: A way in without a Nextcloud user claims nothing
+- **GIVEN** a resident signed in through DigiD
+- **WHEN** they open the Beveiliging card
+- **THEN** it names the way in, shows no second-step state and no manage link
+
+#### Scenario: Without a bearer nothing is read
+- **GIVEN** a request without a portal bearer
+- **WHEN** it asks for the sign-in protection
+- **THEN** it is refused with 401

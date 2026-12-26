@@ -18,8 +18,28 @@
 			<h2 v-if="label" class="utrecht-heading-2">
 				{{ label }}
 			</h2>
-			<p v-if="lede" class="utrecht-paragraph nl-own-record-list__lede">
-				{{ lede }}
+			<p
+				v-if="shownLede"
+				class="utrecht-paragraph nl-own-record-list__lede"
+				data-testid="nl-own-record-list-lede">
+				{{ shownLede }}
+			</p>
+			<label
+				v-if="search && allRows.length > 0"
+				class="nl-own-record-list__search"
+				data-testid="nl-own-record-list-search">
+				<span class="sr-only">{{ tr('Search documents') }}</span>
+				<input
+					v-model="query"
+					type="search"
+					class="utrecht-textbox nl-own-record-list__search-field"
+					:placeholder="tr('Search documents')" />
+			</label>
+			<p
+				v-if="allRows.length > 0 && rows.length === 0"
+				class="utrecht-paragraph"
+				data-testid="nl-own-record-list-no-match">
+				{{ tr('No documents match your search.') }}
 			</p>
 			<table
 				v-if="rows.length > 0"
@@ -35,6 +55,12 @@
 						<th scope="col" class="utrecht-table__header-cell">
 							{{ tr('Date') }}
 						</th>
+						<th
+							v-if="withAmounts"
+							scope="col"
+							class="utrecht-table__header-cell">
+							{{ tr('Amount') }}
+						</th>
 						<th scope="col" class="utrecht-table__header-cell">
 							{{ tr('Status') }}
 						</th>
@@ -49,25 +75,44 @@
 						<th
 							scope="row"
 							class="utrecht-table__header-cell nl-own-record-list__name">
-							<a
-								v-if="row.href"
-								class="utrecht-link"
-								:href="row.href"
-								@click="open($event, row)"
-								>{{ row.title }}</a
-							>
-							<span v-else>{{ row.title }}</span>
-							<div
-								v-if="row.meta"
-								class="utrecht-paragraph nl-own-record-list__meta">
-								{{ row.meta }}
-							</div>
+							<span
+								class="nl-own-record-list__named"
+								:class="{
+									'nl-own-record-list__named--kind': !!row.kind,
+								}">
+								<span
+									v-if="row.kind"
+									class="nl-own-record-list__kind"
+									data-testid="nl-own-record-list-kind"
+									>{{ row.kind }}</span
+								>
+								<span class="nl-own-record-list__words">
+									<a
+										v-if="row.href"
+										class="utrecht-link"
+										:href="row.href"
+										@click="open($event, row)"
+										>{{ row.title }}</a
+									>
+									<span v-else>{{ row.title }}</span>
+									<span
+										v-if="row.meta"
+										class="utrecht-paragraph nl-own-record-list__meta">
+										{{ row.meta }}
+									</span>
+								</span>
+							</span>
 						</th>
 						<td class="utrecht-table__cell">
 							{{ row.folder }}
 						</td>
 						<td class="utrecht-table__cell">
 							{{ row.date }}
+						</td>
+						<td
+							v-if="withAmounts"
+							class="utrecht-table__cell utrecht-table__cell--numeric-column">
+							{{ row.amount }}
 						</td>
 						<td class="utrecht-table__cell">
 							{{ row.status }}
@@ -81,12 +126,22 @@
 				data-testid="nl-own-record-list-failed">
 				{{ tr('Not available right now.') }}
 			</p>
-			<p
-				v-else-if="!loading"
-				class="utrecht-paragraph"
+			<div
+				v-else-if="!loading && allRows.length === 0"
+				class="nl-own-record-list__empty"
 				data-testid="nl-own-record-list-none">
-				{{ tr('There is nothing to show here yet.') }}
-			</p>
+				<p class="utrecht-paragraph">
+					{{ empties.text || tr('There is nothing to show here yet.') }}
+				</p>
+				<a
+					v-if="empties.action"
+					class="utrecht-link"
+					:href="empties.action.href"
+					data-testid="nl-own-record-list-empty-action"
+					@click="open($event, empties.action)"
+					>{{ empties.action.label }}</a
+				>
+			</div>
 		</template>
 	</section>
 </template>
@@ -96,7 +151,16 @@ import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { staysInSite } from '../../components/mijn/links.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import { ownCollection, ownRows, ownShell } from '../ownData.js'
-import { authoredSources, recordRows } from './records.js'
+import {
+	authoredSources,
+	countedLede,
+	emptyState,
+	hasAmounts,
+	recordCount,
+	recordRows,
+	rowLimit,
+	rowsMatching,
+} from './records.js'
 
 import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
@@ -113,10 +177,16 @@ export default {
 	props: {
 		/** The heading. */
 		label: { type: String, default: '' },
-		/** The line under the heading. */
+		/** The line under the heading; `{count}` in it counts the rows. */
 		lede: { type: String, default: '' },
+		/** What an empty table says, text or `{nl, en}`; the widget's own sentence when absent. */
+		empty: { type: [String, Object], default: '' },
+		/** What an empty table offers: `{label, labels?, href}`. */
+		emptyAction: { type: Object, default: null },
 		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?}`. */
 		sources: { type: Array, default: () => [] },
+		/** Whether a search field narrows the table (board conduction/PtDocuments 'Zoek in documenten'). */
+		search: { type: Boolean, default: false },
 		/** How many rows, at most. */
 		limit: { type: [Number, String], default: 50 },
 		/** The shell's signed-in data; handed down by the grid, never authored. */
@@ -130,7 +200,7 @@ export default {
 	emits: ['navigate'],
 
 	data() {
-		return { store: {}, loading: false, failed: false }
+		return { store: {}, loading: false, failed: false, query: '' }
 	},
 
 	computed: {
@@ -163,12 +233,48 @@ export default {
 		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		rows() {
-			return recordRows(
-				this.ownSources,
-				this.store,
-				this.pageLocale,
-				this.limit,
+			if (!this.search) {
+				return this.allRows.slice(0, rowLimit(this.limit))
+			}
+			return rowsMatching(this.allRows, this.query).slice(
+				0,
+				rowLimit(this.limit),
 			)
+		},
+
+		/**
+		 * @return {Array<object>} Every row the sources hold, newest first, before the search and the limit.
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
+		 */
+		allRows() {
+			return recordRows(this.ownSources, this.store, this.pageLocale)
+		},
+
+		/**
+		 * @return {boolean} Whether the table draws an amount column.
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+		 */
+		withAmounts() {
+			return hasAmounts(this.rows)
+		},
+
+		/**
+		 * @return {string} The line under the heading, with the rows counted.
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+		 */
+		shownLede() {
+			return countedLede(
+				this.lede,
+				this.loading ? 0 : recordCount(this.ownSources, this.store),
+			)
+		},
+
+		/**
+		 * @return {{text: string, action: object|null}} What an empty table says and offers.
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+		 */
+		empties() {
+			return emptyState(this.empty, this.emptyAction, this.pageLocale)
 		},
 
 		/**

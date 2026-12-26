@@ -1,5 +1,5 @@
 {
-	"$comment": "The client portal of Conduction at mijn.conduction.nl, after the boards conduction/PtHeader, PtFooter, PtSignIn, PtHome, PtTickets, PtDocuments, PtMessages, PtEnvironment, PtCredentials, PtRequest and PtTeam (design-system main). Runs beside mijn-commonground on one instance (cloud.conduction.nl): see docs/operations/two-client-portals-on-one-instance.md. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijn-conduction`. The host is not claimed here: an operator adds and verifies mijn.conduction.nl on the portal. Tickets are pipelinq organisationRequests, contracts pipelinq contracts, invoices shillinq salesInvoices, and Documenten (/documenten) lists both in one table through nlOwnRecordList (client-documents-overview; SLA, privacy and report folders have no source yet, Q1), messages the portal inbox. Een app of omgeving aanvragen (/aanvragen) writes the request as a pipelinq ticket through createRequest, category Sales; there is no platform order API. Omgeving holds stackiq's clientEnvironments and clientMaintenance and keepiq's credentialHandovers; a group shows once its app contributes the page, so the menu never names what is not there. clientLink links each account to its pipelinq contact by verified e-mail and stamps the client claims the stackiq, pipelinq and keepiq collections scope by; secondStepTrust lets a passed Nextcloud second step reveal handed-over credentials. Een bestand of map terugzetten (/terugzetten) asks for a restore from a back-up as a pipelinq ticket through createRequest, category Technisch (client-environment-status REQ-CES-008). Onderhoud verplaatsen (/onderhoud-verplaatsen) asks for planned maintenance to be moved as a pipelinq ticket through createRequest, category Technisch; the portal never changes the plan itself (client-environment-status REQ-CES-007).",
+	"$comment": "The client portal of Conduction at mijn.conduction.nl, after the boards conduction/PtHeader, PtFooter, PtSignIn, PtHome, PtTickets, PtDocuments, PtMessages, PtEnvironment, PtCredentials, PtRequest and PtTeam (design-system main). Runs beside mijn-commonground on one instance (cloud.conduction.nl): see docs/operations/two-client-portals-on-one-instance.md. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijn-conduction`. The host is not claimed here: an operator adds and verifies mijn.conduction.nl on the portal. Tickets are pipelinq organisationRequests, contracts pipelinq contracts, invoices shillinq salesInvoices, and Documenten (/documenten) lists both in one table through nlOwnRecordList (client-documents-overview; SLA, privacy and report folders have no source yet, Q1), messages the portal inbox. Nieuw ticket (/tickets/nieuw, board PtTicketNew) writes a pipelinq ticket through createRequest, category Support; the request type picks the fields the form shows. Een app of omgeving aanvragen (/aanvragen) writes the request as a pipelinq ticket through createRequest, category Sales; there is no platform order API. Omgeving holds stackiq's clientEnvironments and clientMaintenance and keepiq's credentialHandovers; a group shows once its app contributes the page, so the menu never names what is not there. clientLink links each account to its pipelinq contact by verified e-mail and stamps the client claims the stackiq, pipelinq and keepiq collections scope by; secondStepTrust lets a passed Nextcloud second step reveal handed-over credentials. Een bestand of map terugzetten (/terugzetten) asks for a restore from a back-up as a pipelinq ticket through createRequest, category Technisch (client-environment-status REQ-CES-008). Onderhoud verplaatsen (/onderhoud-verplaatsen) asks for planned maintenance to be moved as a pipelinq ticket through createRequest, category Technisch; the portal never changes the plan itself (client-environment-status REQ-CES-007).",
 	"id": "mijn-conduction",
 	"name": "Mijn Conduction",
 	"description": "The client portal of Conduction: a client sees their tickets, documents, invoices and messages, in the conduction-new house style.",
@@ -20,6 +20,17 @@
 			"inbox": {
 				"eyebrow": "Berichten · {organisationName}",
 				"lede": "Gesprekken met je team bij Conduction. Tickets hebben hun eigen gesprek.",
+				"actions": [
+					{
+						"action": "sendMessage",
+						"label": "Nieuw bericht",
+						"labels": {
+							"en": "New message"
+						},
+						"tone": "primary",
+						"icon": "Plus"
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Messages · {organisationName}",
@@ -39,11 +50,19 @@
 			},
 			"shillinq:salesInvoices": {
 				"eyebrow": "Facturen · {organisationName}",
-				"lede": "Betaaltermijn 30 dagen. Op factuur, geen automatische incasso.",
+				"lede": "Op factuur, geen automatische incasso.",
+				"filledLede": "Betaaltermijn {paymentTermDays} dagen. Op factuur, geen automatische incasso.",
+				"rows": [
+					{
+						"app": "shillinq",
+						"collection": "myBilling"
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Invoices · {organisationName}",
-						"lede": "Payment term 30 days. By invoice, no direct debit."
+						"lede": "By invoice, no direct debit.",
+						"filledLede": "Payment term {paymentTermDays} days. By invoice, no direct debit."
 					}
 				}
 			},
@@ -78,41 +97,172 @@
 			"stackiq:clientEnvironments": {
 				"eyebrow": "Omgeving · {organisationName}",
 				"lede": "Je Nextcloud met de apps van Conduction. Gehost in Nederland.",
+				"filledEyebrow": "Omgeving · {host}",
+				"filledLede": [
+					"Nextcloud {nextcloudVersion} met {appCount} apps van Conduction. {hostedInNetherlands}, door {hostingParty}.",
+					"Nextcloud {nextcloudVersion} met {appOne} app van Conduction. {hostedInNetherlands}, door {hostingParty}.",
+					"Nextcloud {nextcloudVersion} met de apps van Conduction. {hostedInNetherlands}, door {hostingParty}.",
+					"Nextcloud {nextcloudVersion} met de apps van Conduction. {hostedInNetherlands}."
+				],
+				"rows": [
+					{
+						"app": "stackiq",
+						"collection": "clientEnvironments",
+						"sizes": [
+							{
+								"field": "apps",
+								"as": "appCount",
+								"asOne": "appOne",
+								"spelled": true
+							}
+						],
+						"every": {
+							"field": "hostingLocation",
+							"values": [
+								"NL"
+							],
+							"as": "hostedInNetherlands",
+							"word": "Gehost in Nederland",
+							"words": {
+								"en": "Hosted in the Netherlands"
+							}
+						}
+					}
+				],
+				"actions": [
+					{
+						"hostField": "host",
+						"label": "Open de omgeving",
+						"labels": {
+							"en": "Open the environment"
+						},
+						"tone": "secondary",
+						"icon": "OpenInNew"
+					},
+					{
+						"route": "/aanvragen",
+						"label": "Vraag een app aan",
+						"labels": {
+							"en": "Ask for an app"
+						},
+						"tone": "primary",
+						"icon": "Plus"
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Environment · {organisationName}",
-						"lede": "Your Nextcloud with the apps of Conduction. Hosted in the Netherlands."
+						"lede": "Your Nextcloud with the apps of Conduction. Hosted in the Netherlands.",
+						"filledEyebrow": "Environment · {host}",
+						"filledLede": [
+							"Nextcloud {nextcloudVersion} with {appCount} apps of Conduction. {hostedInNetherlands}, by {hostingParty}.",
+							"Nextcloud {nextcloudVersion} with {appOne} app of Conduction. {hostedInNetherlands}, by {hostingParty}.",
+							"Nextcloud {nextcloudVersion} with the apps of Conduction. {hostedInNetherlands}, by {hostingParty}.",
+							"Nextcloud {nextcloudVersion} with the apps of Conduction. {hostedInNetherlands}."
+						]
+					}
+				}
+			},
+			"keepiq:credentialHandovers": {
+				"eyebrow": "Omgeving · {organisationName}",
+				"lede": "Sleutels en wachtwoorden die Conduction aan jou geeft. Je bekijkt elk gegeven één keer, hier, en nooit via mail.",
+				"translations": {
+					"en": {
+						"eyebrow": "Environment · {organisationName}",
+						"lede": "Keys and passwords Conduction hands to you. You view each one once, here, and never by mail."
 					}
 				}
 			}
 		},
 		"inboxSplit": {
+			"intro": "Gesprekken met je team bij Conduction. Tickets hebben hun eigen gesprek.",
+			"intros": {
+				"en": "Conversations with your team at Conduction. Tickets have their own conversation."
+			},
 			"tabs": [
 				"all",
-				"unread"
+				"unread",
+				"archived"
 			],
 			"tabNames": {
 				"all": "Alles",
-				"unread": "Ongelezen"
+				"unread": "Ongelezen",
+				"archived": "Gearchiveerd"
 			},
 			"tabNamesByLanguage": {
 				"en": {
 					"all": "All",
-					"unread": "Unread"
+					"unread": "Unread",
+					"archived": "Archived"
 				}
 			},
 			"itemSender": true,
 			"fromLine": true,
 			"bodyBubble": true,
 			"reply": true,
-			"endActions": false
+			"search": true,
+			"itemAvatar": "hex",
+			"itemHead": "sender",
+			"endActions": false,
+			"empty": {
+				"title": "Je hebt nog geen berichten",
+				"titles": {
+					"en": "You have no messages yet"
+				},
+				"lede": "Hier staan straks je gesprekken met je team bij Conduction. Stel een vraag of plan iets in. Over een ticket praat je verder in het ticket zelf.",
+				"ledes": {
+					"en": "Your conversations with your team at Conduction will show here. Ask a question or plan something. You talk about a ticket in the ticket itself."
+				},
+				"iconPath": "M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M20,16H6L4,18V4H20",
+				"actions": [
+					{
+						"label": "Stuur je eerste bericht",
+						"labels": {
+							"en": "Send your first message"
+						},
+						"route": "/bericht",
+						"primary": true
+					},
+					{
+						"label": "Naar je tickets",
+						"labels": {
+							"en": "Go to your tickets"
+						},
+						"route": "/mijn/pipelinq/organisationRequests"
+					}
+				],
+				"aside": {
+					"widgetKey": "nlOwnPeople",
+					"props": {
+						"label": "Wie leest je bericht",
+						"app": "pipelinq",
+						"collection": "clientOrganisation",
+						"field": "portalTeam",
+						"note": "Je team leest je bericht op werkdagen tussen 8:30 en 17:30.",
+						"empty": "Je team staat hier zodra we het voor je hebben samengesteld."
+					}
+				}
+			}
 		},
 		"headerTools": {
 			"accountMenu": true,
-			"languagesInMenu": true,
-			"notifications": "/mijn/inbox"
+			"accountEntryFirst": true,
+			"languageMenu": true,
+			"organisationSwitch": true,
+			"notifications": "/mijn/inbox",
+			"menuItems": [
+				{
+					"route": "/team",
+					"label": {
+						"nl": "Team",
+						"en": "Team"
+					}
+				}
+			]
 		},
+		"languageSwitch": "codes",
 		"tokens": {
+			"--nldesign-website-house-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
 			"--nldesign-color-page-background": "#eef2f8",
 			"--nldesign-website-account-greeting-band-background": "#21468b",
 			"--nldesign-website-account-greeting-band-color": "#ffffff",
@@ -126,6 +276,11 @@
 			"--conduction-logo-header-block-size": "36px",
 			"--conduction-logo-header-inline-size": "31px",
 			"--nldesign-website-lockup-gap": "12px",
+			"--nldesign-website-messages-mark-shape": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+			"--nldesign-website-messages-system-color": "#21468b",
+			"--nldesign-website-messages-system-attention-color": "#c64e0b",
+			"--nldesign-website-messages-moment-font-family": "IBM Plex Mono, ui-monospace, monospace",
+			"--nldesign-website-messages-own-card-background": "#f4f6fa",
 			"--pq-heading-eyebrow-mark-color": "#f36c21",
 			"--nldesign-website-account-greeting-eyebrow-font-family": "IBM Plex Mono, ui-monospace, monospace",
 			"--nldesign-website-account-greeting-eyebrow-font-size": "11px",
@@ -152,6 +307,19 @@
 			"--nldesign-website-account-aside-terms-label-font-size": "10px",
 			"--nldesign-website-account-aside-terms-label-letter-spacing": "0.08em",
 			"--nldesign-website-account-aside-terms-label-text-transform": "uppercase",
+			"--nldesign-website-record-rows-key-min-width": "120px",
+			"--nldesign-website-record-rows-key-max-width": "120px",
+			"--nldesign-website-record-rows-gap": "12px",
+			"--nldesign-website-record-rows-padding-block": "5px",
+			"--nldesign-website-record-rows-rule-width": "0",
+			"--nldesign-website-record-rows-key-font-family": "IBM Plex Mono, ui-monospace, monospace",
+			"--nldesign-website-record-rows-key-font-size": "11px",
+			"--nldesign-website-record-rows-key-letter-spacing": "0.08em",
+			"--nldesign-website-record-rows-key-text-transform": "uppercase",
+			"--nldesign-website-record-rows-key-font-weight": "400",
+			"--nldesign-website-record-rows-key-color": "#4d69a4",
+			"--nldesign-website-record-rows-value-font-size": "14px",
+			"--nldesign-website-record-rows-value-font-weight": "500",
 			"--nldesign-website-account-aside-terms-value-font-size": "22px",
 			"--nldesign-website-account-figure-label-font-size": "11px",
 			"--nldesign-website-account-figure-label-font-weight": "500",
@@ -180,27 +348,157 @@
 			"--nldesign-website-nav-margin-inline-end": "auto",
 			"--nldesign-website-secondary-action-background": "#ffffff",
 			"--nldesign-website-collection-table-background": "#ffffff",
-			"--nldesign-website-collection-table-border-width": "1px",
+			"--nldesign-website-collection-table-border-width": "0",
 			"--nldesign-website-collection-table-border-color": "#b6c2dd",
-			"--nldesign-website-collection-table-border-radius": "6px",
-			"--nldesign-website-collection-table-padding-inline": "16px",
+			"--nldesign-website-collection-table-border-radius": "10px",
+			"--nldesign-website-collection-table-padding-inline": "0",
 			"--nldesign-website-note-aside-background": "#ffffff",
 			"--nldesign-website-note-aside-border-width": "1px",
+			"--nldesign-website-note-aside-border-radius": "10px",
+			"--nldesign-website-note-aside-padding": "20px",
+			"--nldesign-website-note-aside-title-font-size": "16px",
+			"--nldesign-website-note-aside-title-line-height": "19.2px",
 			"--nldesign-website-account-panel-border-color": "#b6c2dd",
 			"--nldesign-website-overview-card-background": "#ffffff",
 			"--nldesign-website-overview-card-border-width": "1px",
 			"--nldesign-website-overview-card-border-color": "#b6c2dd",
-			"--nldesign-website-overview-card-border-radius": "6px",
+			"--nldesign-website-overview-card-border-radius": "10px",
 			"--nldesign-website-overview-card-padding-block": "20px",
-			"--nldesign-website-overview-card-padding-inline": "24px",
+			"--nldesign-website-overview-card-padding-inline": "20px",
+			"--nldesign-website-overview-card-heading-font-size": "16px",
+			"--nldesign-website-overview-card-heading-line-height": "19.2px",
+			"--nldesign-website-own-maintenance-card-background": "#eef2f8",
+			"--nldesign-website-own-maintenance-card-border-width": "1px",
+			"--nldesign-website-own-maintenance-card-border-color": "#b6c2dd",
+			"--nldesign-website-own-maintenance-card-border-radius": "10px",
+			"--nldesign-website-own-maintenance-card-color": "#0a172f",
+			"--nldesign-website-own-maintenance-card-eyebrow-color": "#4d69a4",
+			"--nldesign-website-own-maintenance-card-title-font-size": "20px",
+			"--nldesign-website-own-maintenance-card-text-color": "#0a172f",
+			"--nldesign-website-own-maintenance-card-mark-background": "#0a172f",
+			"--nldesign-website-own-maintenance-card-mark-color": "#ffffff",
+			"--nldesign-website-own-maintenance-card-link-color": "#1b3a75",
 			"--nldesign-website-tab-count-background": "#dce3f0",
 			"--nldesign-website-tab-count-color": "#152d5c",
 			"--nldesign-website-tab-count-font-size": "12px",
-			"--nldesign-website-tab-count-font-weight": "700"
+			"--nldesign-website-tab-count-font-weight": "700",
+			"--nldesign-website-note-row-columns": "1fr auto",
+			"--nldesign-website-note-row-sub-justify": "end",
+			"--nldesign-website-note-row-sub-font-family": "IBM Plex Mono, ui-monospace, monospace",
+			"--nldesign-website-collection-card-background": "#ffffff",
+			"--nldesign-website-collection-card-border-width": "1px",
+			"--nldesign-website-collection-card-border-color": "#b6c2dd",
+			"--nldesign-website-collection-card-border-radius": "6px",
+			"--nldesign-website-collection-card-padding": "16px",
+			"--nldesign-website-table-badge-gap": "6px",
+			"--nldesign-website-table-badge-padding-block": "2px",
+			"--nldesign-website-table-badge-border-color": "#dce3f0",
+			"--nldesign-website-table-badge-border-radius": "999px",
+			"--nldesign-website-table-badge-priority-border-width": "1px",
+			"--nldesign-website-table-badge-priority-padding-inline": "8px",
+			"--nldesign-website-table-badge-mark-size": "8px",
+			"--nldesign-website-table-badge-mark-block-size": "9px",
+			"--nldesign-website-table-badge-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+			"--nldesign-website-table-badge-urgent-color": "#c0392b",
+			"--nldesign-website-table-badge-high-color": "#e35205",
+			"--nldesign-website-table-badge-normal-color": "#21468b",
+			"--nldesign-website-table-badge-low-color": "#8a97b3",
+			"--nldesign-website-table-badge-new-color": "#8a97b3",
+			"--nldesign-website-table-badge-in-progress-color": "#21468b",
+			"--nldesign-website-table-badge-awaiting-customer-color": "#e35205",
+			"--nldesign-website-table-badge-resolved-color": "#2e7d32",
+			"--nldesign-website-table-badge-closed-color": "#2e7d32",
+			"--nldesign-website-record-head-badge-padding": "0 10px",
+			"--nldesign-website-record-badge-min-block-size": "26px",
+			"--nldesign-website-record-badge-background": "#ffffff",
+			"--nldesign-website-record-badge-border-width": "1px",
+			"--nldesign-website-record-badge-border-color": "#b6c2dd",
+			"--nldesign-website-record-badge-border-radius": "999px",
+			"--nldesign-website-record-badge-font-family": "IBM Plex Mono, ui-monospace, monospace",
+			"--nldesign-website-record-badge-font-size": "11px",
+			"--nldesign-website-record-badge-font-weight": "500",
+			"--nldesign-website-record-badge-letter-spacing": "0.08em",
+			"--nldesign-website-record-badge-text-transform": "uppercase",
+			"--nldesign-website-record-badge-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+			"--nldesign-website-record-badge-mark-size": "10px",
+			"--nldesign-website-record-badge-mark-block-size": "12px",
+			"--nldesign-website-record-badge-mark-gap": "8px",
+			"--nldesign-website-record-badge-status-background": "transparent",
+			"--nldesign-website-record-badge-status-border-width": "0",
+			"--nldesign-website-record-badge-status-padding-inline": "0",
+			"--nldesign-website-record-badge-status-font-family": "var(--utrecht-document-font-family, Figtree, system-ui, sans-serif)",
+			"--nldesign-website-record-badge-status-font-size": "14px",
+			"--nldesign-website-record-badge-status-font-weight": "600",
+			"--nldesign-website-record-badge-status-letter-spacing": "normal",
+			"--nldesign-website-record-badge-status-text-transform": "none",
+			"--nldesign-website-record-badge-category-mark-size": "0",
+			"--nldesign-website-record-badge-category-mark-block-size": "0",
+			"--nldesign-website-record-badge-category-mark-gap": "0",
+			"--nldesign-website-record-badge-awaiting-customer-color": "#c64e0b",
+			"--nldesign-website-record-badge-awaiting-customer-text-color": "#833307",
+			"--nldesign-website-record-badge-high-color": "#c64e0b",
+			"--nldesign-website-record-badge-high-text-color": "#833307",
+			"--nldesign-website-record-badge-urgent-text-color": "#9b2c20",
+			"--nldesign-website-record-badge-resolved-text-color": "#1f5e22",
+			"--nldesign-website-record-badge-closed-text-color": "#1f5e22",
+			"--nldesign-website-own-apps-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+			"--nldesign-website-own-apps-mark-size": "34px",
+			"--nldesign-website-own-apps-mark-block-size": "38px",
+			"--nldesign-website-own-apps-mark-border-radius": "0",
+			"--nldesign-website-own-apps-mark-background-color": "#21468b",
+			"--nldesign-website-own-apps-mark-color": "#ffffff",
+			"--nldesign-website-own-apps-lede-font-family": "IBM Plex Mono, monospace",
+			"--nldesign-website-own-people-title-font-size": "16px",
+			"--nldesign-website-own-people-title-font-weight": "700",
+			"--nldesign-website-own-people-title-letter-spacing": "-0.32px",
+			"--nldesign-website-own-people-title-margin-block-end": "14px",
+			"--nldesign-website-own-people-initials-size": "36px",
+			"--nldesign-website-own-people-initials-block-size": "41px",
+			"--nldesign-website-own-people-initials-radius": "0",
+			"--nldesign-website-own-people-initials-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+			"--nldesign-website-own-people-initials-background": "#dce3f0",
+			"--nldesign-website-own-people-initials-color": "#1b3a75",
+			"--nldesign-website-own-people-initials-font-size": "13px",
+			"--nldesign-website-own-people-initials-font-weight": "700",
+			"--nldesign-website-own-people-lead-initials-background": "#21468b",
+			"--nldesign-website-own-people-lead-initials-color": "#ffffff",
+			"--nldesign-website-own-people-name-font-size": "14px",
+			"--nldesign-website-own-people-role-font-size": "13px",
+			"--nldesign-website-own-people-action-font-size": "13px",
+			"--nldesign-website-own-people-note-margin-block-start": "14px",
+			"--nldesign-website-own-people-note-padding-block-start": "14px",
+			"--nldesign-website-own-people-note-border": "1px solid #b6c2dd",
+			"--nldesign-website-own-people-note-gap": "10px",
+			"--nldesign-website-own-people-note-mark-display": "block",
+			"--nldesign-website-own-people-note-mark-size": "10px",
+			"--nldesign-website-own-people-note-mark-block-size": "12px",
+			"--nldesign-website-own-people-note-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+			"--nldesign-website-own-people-note-mark-color": "#3d7c3a",
+			"--nldesign-website-inbox-sender-mark-size": "36px",
+			"--nldesign-website-inbox-sender-mark-block-size": "41px",
+			"--nldesign-website-inbox-sender-mark-radius": "0",
+			"--nldesign-website-inbox-sender-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+			"--nldesign-website-inbox-sender-mark-background": "#21468b",
+			"--nldesign-website-inbox-sender-mark-color": "#ffffff",
+			"--nldesign-website-inbox-sender-mark-read-background": "#dce3f0",
+			"--nldesign-website-inbox-sender-mark-read-color": "#1b3a75",
+			"--nldesign-website-inbox-sender-mark-font-size": "12px",
+			"--nldesign-website-inbox-sender-border": "1px solid #b6c2dd",
+			"--nldesign-website-inbox-sender-padding-block": "14px",
+			"--nldesign-website-inbox-sender-gap": "12px",
+			"--nldesign-website-inbox-sender-font-size": "14px",
+			"--nldesign-website-inbox-sender-day-font-family": "IBM Plex Mono, monospace",
+			"--nldesign-website-inbox-sender-day-font-size": "12px",
+			"--nldesign-website-inbox-sender-preview-font-size": "13px",
+			"--nldesign-website-inbox-sender-hover-background": "#eef2f8",
+			"--nldesign-website-inbox-sender-align": "center",
+			"--nldesign-website-inbox-sender-day-first-letter": "uppercase"
 		},
 		"texts": {
 			"en": {
+				"Volgende stap": "Next step",
 				"Je team bij Conduction": "Your team at Conduction",
+				"Alle tickets": "All tickets",
 				"Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.": "Support reachable on working days from 8:30 to 17:30. Incidents 24/7.",
 				"Je team staat hier zodra we het voor je hebben samengesteld.": "Your team shows here as soon as we have put it together for you.",
 				"Ook bereikbaar op": "Also reachable at",
@@ -224,10 +522,28 @@
 				"Gebruikers": "Users",
 				"Actief": "Active",
 				"Opgeschort": "Suspended",
-				"Wacht op uw reactie": "Waiting for your reply"
+				"Soort": "Kind",
+				"Gehost door": "Host",
+				"Locatie": "Location",
+				"Ondersteuning": "Support",
+				"Certificaat geldig tot": "Certificate valid until",
+				"Klant sinds": "Client since",
+				"Eigen omgeving": "Own environment",
+				"Zelf gehost": "Self-hosted",
+				"Gepland": "Planned",
+				"Opgeheven": "Closed down",
+				"Nederland": "Netherlands",
+				"Europese Unie": "European Union",
+				"Verenigde Staten": "United States",
+				"Elders": "Elsewhere",
+				"Wacht op uw reactie": "Waiting for your reply",
+				"Wacht op je reactie": "Waiting for your answer"
 			},
 			"nl": {
+				"Nextcloud-versie": "Nextcloud",
+				"Gehost door": "Host",
 				"Wacht op uw reactie": "Wacht op je reactie",
+				"Wacht op je reactie": "Wacht op jouw antwoord",
 				"Verzoeken van uw organisatie": "Verzoeken van je organisatie",
 				"Klachten van uw organisatie": "Klachten van je organisatie",
 				"Namens uw organisatie": "Namens je organisatie",
@@ -456,14 +772,15 @@
 					"userLabel": "E-mailadres",
 					"userPlaceholder": "naam@organisatie.nl",
 					"passwordLabel": "Wachtwoord",
-					"lostPasswordLabel": "Vergeten?",
+					"lostPasswordLabel": "Wachtwoord vergeten?",
 					"resetButtonLabel": "Stuur een link",
 					"resetSentLabel": "Hoort dit adres bij een account? Dan krijg je zo een mail met een link om een nieuw wachtwoord te kiezen."
 				}
 			},
 			"signInPage": {
-				"title": "Inloggen op Mijn Conduction",
-				"intro": "Je logt in met je e-mailadres en het wachtwoord van je account.",
+				"eyebrow": "Inloggen",
+				"title": "Log in op Mijn Conduction",
+				"intro": "Voor klanten van Conduction.",
 				"layout": "split",
 				"panel": {
 					"eyebrow": "Mijn Conduction",
@@ -472,17 +789,17 @@
 					"items": [
 						{
 							"title": "Zie wat er draait.",
-							"text": "Apps, versies, updates en uptime van je omgeving.",
+							"text": "Apps, versies en uptime van je omgeving.",
 							"icon": "ViewDashboardOutline"
 						},
 						{
 							"title": "Vraag hulp.",
-							"text": "Een ticket met een afspraak over de reactietijd, altijd zichtbaar.",
+							"text": "Elk ticket met een afspraak over de reactietijd.",
 							"icon": "MessageTextOutline"
 						},
 						{
 							"title": "Alles op papier.",
-							"text": "Contract, SLA, verwerkersovereenkomst en facturen in één map.",
+							"text": "Contract, SLA en facturen in één map.",
 							"icon": "FileDocumentOutline"
 						}
 					],
@@ -491,7 +808,18 @@
 						"NEN 7510",
 						"Gehost in Nederland"
 					],
-					"motif": "hex-wave"
+					"motif": "hex-wave",
+					"layout": "fullBleed",
+					"wordmark": "Conduction"
+				},
+				"accountHelp": {
+					"title": "Nog geen account?",
+					"text": "Is je organisatie klant? Dan zet de beheerder van je organisatie je erbij, op de pagina Team. Of vraag het ons, dan regelen wij het.",
+					"link": {
+						"text": "Nog geen klant?",
+						"label": "Neem contact met ons op",
+						"href": "https://www.conduction.nl/contact/"
+					}
 				}
 			},
 			"translations": {
@@ -504,14 +832,15 @@
 							"userLabel": "E-mail address",
 							"userPlaceholder": "name@organisation.nl",
 							"passwordLabel": "Password",
-							"lostPasswordLabel": "Forgot it?",
+							"lostPasswordLabel": "Forgot your password?",
 							"resetButtonLabel": "Send a link",
 							"resetSentLabel": "Does this address belong to an account? Then you will get an e-mail with a link to choose a new password shortly."
 						}
 					},
 					"signInPage": {
-						"title": "Log in to Mijn Conduction",
-						"intro": "You log in with your e-mail address and your account's password.",
+						"eyebrow": "Sign in",
+						"title": "Sign in to Mijn Conduction",
+						"intro": "For Conduction clients.",
 						"layout": "split",
 						"panel": {
 							"eyebrow": "Mijn Conduction",
@@ -520,17 +849,17 @@
 							"items": [
 								{
 									"title": "See what runs.",
-									"text": "Apps, versions, updates and uptime of your environment.",
+									"text": "Apps, versions and uptime of your environment.",
 									"icon": "ViewDashboardOutline"
 								},
 								{
 									"title": "Ask for help.",
-									"text": "A ticket with an agreed response time, always in view.",
+									"text": "Every ticket with an agreed response time.",
 									"icon": "MessageTextOutline"
 								},
 								{
 									"title": "Everything on paper.",
-									"text": "Contract, SLA, data processing agreement and invoices in one folder.",
+									"text": "Contract, SLA and invoices in one folder.",
 									"icon": "FileDocumentOutline"
 								}
 							],
@@ -539,13 +868,24 @@
 								"NEN 7510",
 								"Hosted in the Netherlands"
 							],
-							"motif": "hex-wave"
+							"motif": "hex-wave",
+							"layout": "fullBleed",
+							"wordmark": "Conduction"
+						},
+						"accountHelp": {
+							"title": "No account yet?",
+							"text": "Is your organisation a client? Then your organisation's administrator adds you on the Team page. Or ask us and we'll set it up.",
+							"link": {
+								"text": "Not a client yet?",
+								"label": "Get in touch",
+								"href": "https://www.conduction.nl/contact/"
+							}
 						}
 					}
 				}
 			}
 		},
-		"accountLabel": "Mijn Conduction",
+		"accountLabel": "Account",
 		"clientLink": {
 			"app": "pipelinq",
 			"register": "pipelinq",
@@ -582,6 +922,13 @@
 					"items": [
 						"pipelinq:organisationRequests",
 						{
+							"name": "Nieuw ticket",
+							"names": {
+								"en": "New ticket"
+							},
+							"link": "/tickets/nieuw"
+						},
+						{
 							"name": "App of omgeving aanvragen",
 							"names": {
 								"en": "Ask for an app or environment"
@@ -604,6 +951,7 @@
 							"link": "/documenten"
 						},
 						"pipelinq:contracts",
+						"pipelinq:quotes",
 						"shillinq:salesInvoices"
 					]
 				},
@@ -640,23 +988,6 @@
 							"link": "/onderhoud-verplaatsen"
 						}
 					]
-				},
-				{
-					"title": "Team",
-					"titles": {
-						"en": "Team"
-					},
-					"items": [
-						{
-							"name": "Gebruikers en rollen",
-							"names": {
-								"en": "Users and roles"
-							},
-							"link": "/team"
-						},
-						"details",
-						"account"
-					]
 				}
 			],
 			"labels": {
@@ -667,6 +998,10 @@
 				"pipelinq:contracts": {
 					"nl": "Contracten",
 					"en": "Contracts"
+				},
+				"pipelinq:quotes": {
+					"nl": "Offertes",
+					"en": "Quotes"
 				},
 				"shillinq:salesInvoices": {
 					"nl": "Facturen",
@@ -720,7 +1055,6 @@
 				"pipelinq:ownComplaints",
 				"pipelinq:customerLoyalty",
 				"pipelinq:customerBookings",
-				"pipelinq:quotes",
 				"pipelinq:leads",
 				"zaakafhandelapp:citizenZaken",
 				"zaakafhandelapp:citizenTaken",
@@ -742,6 +1076,13 @@
 				"stackiq:clientEnvironmentBackups",
 				"stackiq:clientEnvironmentEvents"
 			]
+		},
+		"support": {
+			"hours": "Support op werkdagen van 8.30 tot 17.30 uur",
+			"outage": {
+				"text": "Storingen dag en nacht: 085 303 6840",
+				"href": "tel:+31853036840"
+			}
 		},
 		"footer": {
 			"description": "Vraag over je omgeving, je tickets of je contract? Bel of mail ons, we helpen je graag.",
@@ -808,7 +1149,7 @@
 			},
 			{
 				"label": "Nieuw ticket",
-				"route": "/mijn/pipelinq/organisationRequests",
+				"route": "/tickets/nieuw",
 				"labels": {
 					"en": "New ticket"
 				},
@@ -824,7 +1165,126 @@
 				"eyebrow": "{organisationName} · klant sinds {clientSince}",
 				"eyebrows": {
 					"en": "{organisationName} · client since {clientSince}"
-				}
+				},
+				"statusLine": [
+					[
+						{
+							"source": {
+								"app": "stackiq",
+								"collection": "clientEnvironmentAvailability",
+								"field": "uptimePercent",
+								"aggregate": "mean"
+							},
+							"when": [
+								{
+									"from": 99.5,
+									"state": "je omgeving draait",
+									"states": {
+										"en": "your environment is running"
+									}
+								},
+								{
+									"below": 99.5,
+									"state": "je omgeving had de afgelopen tijd een storing",
+									"states": {
+										"en": "your environment had an outage recently"
+									}
+								}
+							]
+						}
+					],
+					[
+						{
+							"source": {
+								"app": "pipelinq",
+								"collection": "clientRequests",
+								"where": {
+									"field": "status",
+									"in": [
+										"awaiting_customer"
+									]
+								}
+							},
+							"when": [
+								{
+									"from": 1,
+									"below": 2,
+									"state": "één ticket wacht op je antwoord",
+									"states": {
+										"en": "one ticket waits for your answer"
+									}
+								},
+								{
+									"from": 2,
+									"state": "{count} tickets wachten op je antwoord",
+									"states": {
+										"en": "{count} tickets wait for your answer"
+									}
+								}
+							]
+						},
+						{
+							"source": {
+								"app": "shillinq",
+								"collection": "salesInvoices",
+								"where": {
+									"field": "lifecycleState",
+									"in": [
+										"issued",
+										"overdue"
+									]
+								}
+							},
+							"inMonth": "dueDate",
+							"when": [
+								{
+									"from": 1,
+									"below": 2,
+									"state": "één factuur vervalt deze maand",
+									"states": {
+										"en": "one invoice falls due this month"
+									}
+								},
+								{
+									"from": 2,
+									"state": "{count} facturen vervallen deze maand",
+									"states": {
+										"en": "{count} invoices fall due this month"
+									}
+								}
+							]
+						},
+						{
+							"source": {
+								"app": "pipelinq",
+								"collection": "myQuotes",
+								"where": {
+									"field": "status",
+									"in": [
+										"sent"
+									]
+								}
+							},
+							"when": [
+								{
+									"from": 1,
+									"below": 2,
+									"state": "één offerte wacht op je handtekening",
+									"states": {
+										"en": "one quote waits for your signature"
+									}
+								},
+								{
+									"from": 2,
+									"state": "{count} offertes wachten op je handtekening",
+									"states": {
+										"en": "{count} quotes wait for your signature"
+									}
+								}
+							]
+						}
+					]
+				]
 			},
 			{
 				"type": "figures",
@@ -845,6 +1305,24 @@
 						"notes": {
 							"en": "uptime in the last 90 days"
 						},
+						"stateRules": [
+							{
+								"from": 99.5,
+								"state": "Alles werkt",
+								"states": {
+									"en": "All working"
+								},
+								"tone": "ok"
+							},
+							{
+								"below": 99.5,
+								"state": "Let op",
+								"states": {
+									"en": "Attention"
+								},
+								"tone": "warn"
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironmentAvailability",
@@ -892,19 +1370,33 @@
 						"empties": {
 							"en": "No open invoices"
 						},
-						"note": "open facturen",
+						"note": "open facturen, excl. btw",
 						"notes": {
-							"en": "open invoices"
+							"en": "open invoices, excl. VAT"
 						},
+						"stateRules": [
+							{
+								"from": 0.01,
+								"state": "Open",
+								"states": {
+									"en": "Open"
+								},
+								"tone": "warn"
+							}
+						],
 						"source": {
 							"app": "shillinq",
 							"collection": "salesInvoices",
+							"field": "netAmount",
+							"aggregate": "sum",
+							"decimals": 0,
+							"prefix": "€ ",
 							"where": {
-								"field": "status",
+								"field": "lifecycleState",
 								"in": [
-									"open",
-									"sent",
-									"overdue"
+									"issued",
+									"overdue",
+									"disputed"
 								]
 							}
 						}
@@ -947,35 +1439,33 @@
 				]
 			},
 			{
-				"type": "detail",
-				"app": "stackiq",
-				"collection": "clientEnvironments",
-				"label": "Je omgeving",
-				"labels": {
-					"en": "Your environment"
-				},
-				"empty": "Je omgeving staat hier zodra we die voor je hebben ingericht.",
-				"empties": {
-					"en": "Your environment shows here as soon as we have set it up for you."
-				},
-				"display": "pairs",
+				"type": "widget",
 				"place": "main",
-				"opensRow": {
-					"field": "status",
-					"in": [
-						"active",
-						"suspended"
-					]
-				},
-				"omit": [
-					"kind",
-					"hostingParty",
-					"hostingLocation",
-					"supportTier",
-					"certificateValidUntil",
-					"backupSchedule",
-					"clientSince"
-				]
+				"widget": {
+					"widgetKey": "nlOwnApps",
+					"props": {
+						"label": "Je omgeving",
+						"app": "stackiq",
+						"collection": "clientEnvironments",
+						"appsField": "apps",
+						"display": "card",
+						"lede": {
+							"nl": "{host} · Nextcloud {nextcloudVersion} · {usersTotal} gebruikers",
+							"en": "{host} · Nextcloud {nextcloudVersion} · {usersTotal} users"
+						},
+						"link": {
+							"label": "Alles over je omgeving",
+							"labels": {
+								"en": "All about your environment"
+							},
+							"href": "/mijn/stackiq/clientEnvironments"
+						},
+						"empty": {
+							"nl": "Je omgeving staat hier zodra we die voor je hebben ingericht.",
+							"en": "Your environment shows here as soon as we have set it up for you."
+						}
+					}
+				}
 			},
 			{
 				"type": "collection",
@@ -993,11 +1483,20 @@
 				"place": "main",
 				"limit": 5,
 				"columns": [
-					"title",
+					{
+						"field": "title",
+						"label": "Ticket",
+						"labels": {
+							"en": "Ticket"
+						}
+					},
 					"status",
 					"agreement",
 					"handlerName"
 				],
+				"rows": {
+					"subtitleTemplate": "{reference} \u00b7 {category}"
+				},
 				"where": {
 					"field": "status",
 					"in": [
@@ -1006,32 +1505,108 @@
 						"in_progress",
 						"awaiting_customer"
 					]
+				},
+				"headLink": {
+					"label": "Alle tickets",
+					"page": "organisationRequests"
+				},
+				"lead": [
+					{
+						"where": {
+							"field": "status",
+							"values": [
+								"new",
+								"open",
+								"in_progress",
+								"awaiting_customer"
+							]
+						},
+						"one": "1 open.",
+						"many": "{count} open."
+					},
+					{
+						"where": {
+							"field": "status",
+							"values": [
+								"awaiting_customer"
+							]
+						},
+						"one": "1 wacht op jou.",
+						"many": "{count} wachten op jou."
+					},
+					{
+						"average": {
+							"from": "occurredAt",
+							"to": "firstResponseAt"
+						},
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"text": "Reactietijd deze maand: {average}."
+					}
+				],
+				"leads": {
+					"en": [
+						{
+							"where": {
+								"field": "status",
+								"values": [
+									"new",
+									"open",
+									"in_progress",
+									"awaiting_customer"
+								]
+							},
+							"one": "1 open.",
+							"many": "{count} open."
+						},
+						{
+							"where": {
+								"field": "status",
+								"values": [
+									"awaiting_customer"
+								]
+							},
+							"one": "1 waits for you.",
+							"many": "{count} wait for you."
+						},
+						{
+							"average": {
+								"from": "occurredAt",
+								"to": "firstResponseAt"
+							},
+							"since": {
+								"field": "occurredAt",
+								"period": "month"
+							},
+							"text": "Reply time this month: {average}."
+						}
+					]
 				}
 			},
 			{
-				"type": "collection",
-				"app": "stackiq",
-				"collection": "clientMaintenance",
-				"label": "Volgende stap",
-				"labels": {
-					"en": "Next step"
-				},
-				"empty": "Er staat geen onderhoud gepland. Zodra er iets aankomt, zie je het hier.",
-				"empties": {
-					"en": "No maintenance is planned. As soon as something comes up, you see it here."
-				},
-				"display": "list",
+				"type": "widget",
 				"place": "aside",
-				"limit": 1,
-				"rows": {
-					"titleTemplate": "{title}",
-					"subtitleTemplate": "{changes}"
-				},
-				"where": {
-					"field": "status",
-					"in": [
-						"planned"
-					]
+				"widget": {
+					"widgetKey": "nlOwnMaintenance",
+					"props": {
+						"label": "Volgende stap",
+						"app": "stackiq",
+						"collection": "clientMaintenance",
+						"display": "card",
+						"mark": "hex",
+						"linkStyle": "link",
+						"actions": [
+							{
+								"label": "Bekijk het plan",
+								"labels": {
+									"en": "See the plan"
+								},
+								"href": "/mijn/stackiq/clientEnvironments"
+							}
+						]
+					}
 				}
 			},
 			{
@@ -1040,7 +1615,9 @@
 				"labels": {
 					"en": "Messages"
 				},
-				"place": "aside"
+				"display": "senders",
+				"place": "aside",
+				"limit": 3
 			},
 			{
 				"type": "widget",
@@ -1071,11 +1648,28 @@
 				"collection": "clientRequests",
 				"app": "pipelinq",
 				"page": "organisationRequests",
+				"display": "conversation",
 				"askOpen": true,
+				"oldestFirst": true,
 				"askLabel": "Je antwoord",
 				"askLabels": {
 					"en": "Your reply"
-				}
+				},
+				"staffOrganisation": "Conduction support",
+				"staffOrganisations": {
+					"en": "Conduction support"
+				},
+				"askForm": {
+					"fields": {
+						"description": {
+							"placeholder": "Schrijf je antwoord. Je behandelaar leest het in het ticket.",
+							"placeholders": {
+								"en": "Write your answer. Your handler reads it in the ticket."
+							}
+						}
+					}
+				},
+				"place": "main"
 			},
 			{
 				"type": "collection",
@@ -1138,7 +1732,21 @@
 								"en": "All"
 							}
 						}
-					]
+					],
+					"clear": {
+						"field": "agreement.state",
+						"in": [
+							"breached"
+						],
+						"sentence": "Alles binnen de afgesproken tijd.",
+						"sentences": {
+							"en": "All within the agreed time."
+						},
+						"otherwise": "{count} over de afgesproken tijd.",
+						"otherwises": {
+							"en": "{count} past the agreed time."
+						}
+					}
 				},
 				"search": {
 					"label": "Zoek in tickets",
@@ -1157,13 +1765,27 @@
 					}
 				},
 				"columns": [
-					"title",
+					{
+						"field": "title",
+						"label": "Ticket",
+						"labels": {
+							"en": "Ticket"
+						}
+					},
 					"priority",
 					"status",
 					"agreement",
 					"@self.updated",
 					"handlerName"
 				],
+				"valueLabels": {
+					"priority": {
+						"urgent": "P1",
+						"high": "P2",
+						"normal": "P3",
+						"low": "P4"
+					}
+				},
 				"rows": {
 					"subtitleTemplate": "{reference} · {category}"
 				},
@@ -1181,8 +1803,24 @@
 						"labels": {
 							"en": "Priority"
 						}
+					},
+					{
+						"field": "reporterName",
+						"label": "Gemeld door mij",
+						"labels": {
+							"en": "Reported by me"
+						},
+						"mine": true
 					}
-				]
+				],
+				"paging": {
+					"size": 7,
+					"line": "{from} tot {to} van {total} tickets",
+					"lines": {
+						"en": "{from} to {to} of {total} tickets"
+					}
+				},
+				"heading": false
 			},
 			{
 				"type": "action",
@@ -1321,7 +1959,7 @@
 					"reference",
 					"status",
 					"priority",
-					"category",
+					"appName",
 					"occurredAt",
 					"handlerName",
 					"followerNames",
@@ -1331,9 +1969,123 @@
 					"environment": "/mijn/stackiq/clientEnvironments",
 					"agreement": "/mijn/pipelinq/contracts"
 				},
+				"valueLabels": {
+					"priority": {
+						"urgent": "P1, uitval",
+						"high": "P2, verstoring zonder uitval",
+						"normal": "P3, vraag of klein probleem",
+						"low": "P4, wens"
+					}
+				},
 				"apartFields": [
 					"relations"
+				],
+				"fieldWords": {
+					"appName": {
+						"label": "App",
+						"labels": {
+							"en": "App"
+						}
+					},
+					"occurredAt": {
+						"label": "Gemeld",
+						"labels": {
+							"en": "Reported"
+						},
+						"render": "moment"
+					},
+					"agreement": {
+						"note": "De klok staat stil zolang het ticket op jou wacht.",
+						"notes": {
+							"en": "The clock stands still while the ticket waits on you."
+						}
+					},
+					"status": {
+						"values": {
+							"new": {
+								"nl": "Ontvangen",
+								"en": "Received"
+							},
+							"in_progress": {
+								"nl": "In behandeling",
+								"en": "In progress"
+							},
+							"awaiting_customer": {
+								"nl": "Wacht op jou",
+								"en": "Waiting for you"
+							},
+							"resolved": {
+								"nl": "Opgelost",
+								"en": "Resolved"
+							},
+							"completed": {
+								"nl": "Afgerond",
+								"en": "Completed"
+							},
+							"rejected": {
+								"nl": "Afgewezen",
+								"en": "Rejected"
+							},
+							"closed": {
+								"nl": "Gesloten",
+								"en": "Closed"
+							}
+						}
+					}
+				},
+				"place": "aside",
+				"omit": [
+					"title",
+					"reporterName",
+					"firstResponseAt",
+					"description",
+					"customerMessage",
+					"category"
 				]
+			},
+			{
+				"type": "timeline",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"label": "Tijdlijn",
+				"labels": {
+					"en": "Timeline"
+				},
+				"oldestFirst": true,
+				"upcoming": [
+					{
+						"label": "Oplossing",
+						"labels": {
+							"en": "Solution"
+						}
+					},
+					{
+						"label": "Gesloten",
+						"labels": {
+							"en": "Closed"
+						}
+					}
+				],
+				"notYet": "nog niet",
+				"notYets": {
+					"en": "not yet"
+				},
+				"place": "aside"
+			},
+			{
+				"type": "collection",
+				"collection": "clientEnvironmentBackups",
+				"app": "stackiq",
+				"page": "environment",
+				"place": "aside"
+			},
+			{
+				"type": "collection",
+				"collection": "clientEnvironmentEvents",
+				"app": "stackiq",
+				"page": "environment",
+				"place": "aside"
 			}
 		],
 		"blockNotes": [
@@ -1344,7 +2096,12 @@
 				"place": "aside",
 				"display": "rows",
 				"title": "Je afspraken",
-				"text": "Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand\nOplossing P1 | < 8 uur\nOplossing P2 | < 2 dagen\nBeschikbaarheid | 99,9%",
+				"chip": {
+					"app": "stackiq",
+					"collection": "clientEnvironments",
+					"field": "supportTier"
+				},
+				"text": "Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand | {onTime}\nOplossing P1 | < 8 uur | Gemiddeld {p1Time} deze maand | {p1OnTime}\nOplossing P2 | < 2 dagen | Gemiddeld {p2Time} deze maand | {p2OnTime}\nBeschikbaarheid | 99,9%",
 				"counts": {
 					"replyTime": {
 						"since": {
@@ -1355,6 +2112,83 @@
 							"from": "occurredAt",
 							"to": "firstResponseAt"
 						}
+					},
+					"onTime": {
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"within": {
+							"from": "occurredAt",
+							"to": "firstResponseAt",
+							"minutes": 240
+						}
+					},
+					"p1Time": {
+						"where": {
+							"field": "priority",
+							"in": [
+								"urgent"
+							]
+						},
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"average": {
+							"from": "occurredAt",
+							"to": "resolvedAt"
+						}
+					},
+					"p1OnTime": {
+						"where": {
+							"field": "priority",
+							"in": [
+								"urgent"
+							]
+						},
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"within": {
+							"from": "occurredAt",
+							"to": "resolvedAt",
+							"minutes": 480
+						}
+					},
+					"p2Time": {
+						"where": {
+							"field": "priority",
+							"in": [
+								"high"
+							]
+						},
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"average": {
+							"from": "occurredAt",
+							"to": "resolvedAt"
+						}
+					},
+					"p2OnTime": {
+						"where": {
+							"field": "priority",
+							"in": [
+								"high"
+							]
+						},
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"within": {
+							"from": "occurredAt",
+							"to": "resolvedAt",
+							"minutes": 2880
+						}
 					}
 				},
 				"link": {
@@ -1364,7 +2198,7 @@
 				"translations": {
 					"en": {
 						"title": "Your agreements",
-						"text": "First response | < 4 hours | Average {replyTime} this month\nP1 resolved | < 8 hours\nP2 resolved | < 2 days\nAvailability | 99.9%",
+						"text": "First response | < 4 hours | Average {replyTime} this month | {onTime}\nP1 resolved | < 8 hours | Average {p1Time} this month | {p1OnTime}\nP2 resolved | < 2 days | Average {p2Time} this month | {p2OnTime}\nAvailability | 99.9%",
 						"label": "Read the full SLA"
 					}
 				}
@@ -1471,7 +2305,7 @@
 									"labels": {
 										"en": "Contracts"
 									},
-									"href": "/mijn/pipelinq/contracts",
+									"href": "/documenten/contracten",
 									"current": true
 								},
 								{
@@ -1479,7 +2313,7 @@
 									"labels": {
 										"en": "Invoices"
 									},
-									"href": "/mijn/shillinq/salesInvoices"
+									"href": "/documenten/facturen"
 								}
 							]
 						}
@@ -1518,14 +2352,14 @@
 									"labels": {
 										"en": "Contracts"
 									},
-									"href": "/mijn/pipelinq/contracts"
+									"href": "/documenten/contracten"
 								},
 								{
 									"label": "Facturen",
 									"labels": {
 										"en": "Invoices"
 									},
-									"href": "/mijn/shillinq/salesInvoices",
+									"href": "/documenten/facturen",
 									"current": true
 								}
 							]
@@ -1538,6 +2372,61 @@
 						"text": "Missing a document? Ask for it with a ticket and we put it here."
 					}
 				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"title": "Opslag en gebruikers",
+				"text": "Back-ups tellen niet mee. Meer nodig? Vraag het aan via een ticket.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnUsage",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironments"
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Storage and users",
+						"text": "Back-ups do not count. Need more? Ask for it with a ticket."
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"display": "widget",
+				"widget": [
+					{
+						"widgetKey": "nlOwnMaintenance",
+						"props": {
+							"label": "Maintenance window",
+							"app": "stackiq",
+							"collection": "clientMaintenance",
+							"display": "card",
+							"mark": "hex",
+							"actions": [
+								{
+									"label": "Lees het draaiboek",
+									"labels": {
+										"en": "Read the runbook"
+									},
+									"href": "/mijn/stackiq/clientMaintenance"
+								},
+								{
+									"label": "Verzet",
+									"labels": {
+										"en": "Move"
+									},
+									"href": "/onderhoud-verplaatsen"
+								}
+							]
+						}
+					}
+				]
 			},
 			{
 				"app": "stackiq",
@@ -1563,10 +2452,86 @@
 				"place": "aside",
 				"title": "Back-ups",
 				"text": "Dagelijks, 30 dagen bewaard, versleuteld, tweede datacenter in Nederland. Herstel binnen 4 uur.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnBackups",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentBackups",
+							"limit": 3
+						}
+					}
+				],
 				"translations": {
 					"en": {
 						"title": "Back-ups",
 						"text": "Daily, kept for 30 days, encrypted, second data centre in the Netherlands. Restored within 4 hours."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"at": "top",
+				"display": "rows",
+				"title": "Zo werkt het",
+				"text": "Eén keer bekijken | Je toont een gegeven één keer en slaat het op in je eigen wachtwoordkluis. Daarna is het hier weg.\nWat Conduction ziet | Wanneer je het bekijkt en of je bevestigt. Niet waar je het opslaat, niet wie het daarna gebruikt.\nKwijt of twijfel | Vraag rotatie aan. Je krijgt een nieuw gegeven, het oude stopt. Bij misbruik binnen 4 kantooruren.",
+				"translations": {
+					"en": {
+						"title": "How it works",
+						"text": "View once | You show a value once and keep it in your own password vault. After that it is gone from here.\nWhat Conduction sees | When you view it and whether you confirm. Not where you keep it, not who uses it afterwards.\nLost or in doubt | Ask for a rotation. You get a new value and the old one stops. In case of misuse within 4 office hours."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"title": "Wie mag bekijken",
+				"text": "Contactpersonen met de rol beheer.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Team](/team)",
+				"translations": {
+					"en": {
+						"title": "Who may view",
+						"text": "Contacts with the administrator role.\nWhoever opens it first sees it. The other sees who and when.\n[Change roles under Team](/team)"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"tone": "tint",
+				"title": "Je beheerdersaccount is van jou",
+				"text": "Je maakte het zelf aan bij de start van je omgeving. Conduction heeft dat wachtwoord nooit gehad en kan het niet zien. Kwijt? Herstel het via je eigen inlogdienst.",
+				"translations": {
+					"en": {
+						"title": "Your administrator account is yours",
+						"text": "You created it yourself when your environment started. Conduction never had that password and cannot see it. Lost it? Recover it through your own sign-in service."
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"title": "Laatste wijzigingen",
+				"widget": [
+					{
+						"widgetKey": "nlOwnChanges",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentEvents",
+							"limit": 5
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Latest changes"
 					}
 				}
 			}
@@ -1575,8 +2540,80 @@
 			{
 				"collection": "clientRequests",
 				"app": "pipelinq",
-				"meta": "{reference}",
+				"hint": false,
+				"badgeFields": [
+					"status",
+					"priority",
+					"category"
+				],
+				"badgeLabels": {
+					"status": {
+						"new": {
+							"nl": "Nieuw",
+							"en": "New"
+						},
+						"open": {
+							"nl": "Open",
+							"en": "Open"
+						},
+						"in_progress": {
+							"nl": "In behandeling",
+							"en": "In progress"
+						},
+						"awaiting_customer": {
+							"nl": "Wacht op jou",
+							"en": "Waiting for you"
+						},
+						"resolved": {
+							"nl": "Opgelost",
+							"en": "Resolved"
+						},
+						"closed": {
+							"nl": "Gesloten",
+							"en": "Closed"
+						}
+					},
+					"category": {
+						"opencatalogi": {
+							"nl": "OpenCatalogi",
+							"en": "OpenCatalogi"
+						},
+						"openregister": {
+							"nl": "OpenRegister",
+							"en": "OpenRegister"
+						},
+						"integriq": {
+							"nl": "Integriq",
+							"en": "Integriq"
+						},
+						"dossiq": {
+							"nl": "Dossiq",
+							"en": "Dossiq"
+						},
+						"filinq": {
+							"nl": "Filinq",
+							"en": "Filinq"
+						},
+						"thematiq": {
+							"nl": "Thematiq",
+							"en": "Thematiq"
+						},
+						"omgeving": {
+							"nl": "Omgeving",
+							"en": "Environment"
+						}
+					},
+					"priority": {
+						"urgent": "P1",
+						"high": "P2",
+						"normal": "P3",
+						"low": "P4"
+					}
+				},
 				"intro": "Gemeld door {reporterName} op {occurredAt}. Behandeld door {handlerName}.",
+				"moments": [
+					"occurredAt"
+				],
 				"buttons": [
 					{
 						"action": "resolveRequest",
@@ -1593,7 +2630,25 @@
 					"en": {
 						"intro": "Reported by {reporterName} on {occurredAt}. Handled by {handlerName}."
 					}
-				}
+				},
+				"trail": [
+					{
+						"label": "Overzicht",
+						"labels": {
+							"en": "Overview"
+						},
+						"route": "/mijn"
+					},
+					{
+						"label": "Tickets",
+						"labels": {
+							"en": "Tickets"
+						},
+						"route": "/mijn/pipelinq/organisationRequests"
+					}
+				],
+				"trailCurrent": "{reference}",
+				"back": false
 			}
 		]
 	},
@@ -1853,7 +2908,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Vraag een app of omgeving aan",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Aanvraag · {organisationName}"
 						}
 					},
 					{
@@ -1926,7 +2982,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Ask for an app or environment",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Request · {organisationName}"
 						}
 					},
 					{
@@ -1976,6 +3033,290 @@
 								"sent": "Your request is a ticket now. Your consultant contacts you.",
 								"questions": "Go to your tickets"
 							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/tickets/nieuw",
+			"title": "Nieuw ticket",
+			"summary": "Meld een bug of storing, stel een vraag of vraag een app aan. Je melding wordt een ticket.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-ticket-new-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Nieuw ticket",
+							"level": 1,
+							"eyebrow": "Nieuw ticket · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-ticket-new-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Kies wat voor ticket het is. Het formulier vraagt daarna alleen wat we voor die soort nodig hebben.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-ticket-new-03",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 8,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "Wat wil je melden?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Support"
+							},
+							"wording": {
+								"signIn": "Log in om een ticket te maken.",
+								"missing": "Je kunt nu geen ticket maken vanuit het portaal. Mail info@conduction.nl, dan helpen we je verder.",
+								"sent": "Je ticket staat klaar. Je vindt het in je tickets.",
+								"questions": "Naar je tickets"
+							}
+						}
+					},
+					{
+						"id": "mc-ticket-new-04",
+						"widgetKey": "nlAlert",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"kind": "warning",
+							"heading": "Ligt je omgeving plat?",
+							"text": "Meld het als storing en bel ons ook: **085 303 6840**. Storingen pakken we dag en nacht op."
+						}
+					},
+					{
+						"id": "mc-ticket-new-05",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wat we per soort vragen",
+							"level": 2
+						}
+					},
+					{
+						"id": "mc-ticket-new-06",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 8,
+						"gridY": 3,
+						"gridWidth": 4,
+						"gridHeight": 4,
+						"props": {
+							"items": [
+								{
+									"term": "Bug melden",
+									"description": "De omgeving en de app die het niet goed doet"
+								},
+								{
+									"term": "Storing melden",
+									"description": "De omgeving en de app die het niet goed doet"
+								},
+								{
+									"term": "Vraag stellen",
+									"description": "De omgeving en het onderwerp van je vraag"
+								},
+								{
+									"term": "App of omgeving aanvragen",
+									"description": "De omgeving en de app die je wilt laten installeren",
+									"link": {
+										"label": "Meer over een aanvraag",
+										"href": "/aanvragen"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-ticket-new-07",
+						"widgetKey": "nlSteps",
+						"gridX": 8,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"heading": "Wat gebeurt daarna",
+							"steps": [
+								{
+									"label": "Je ticket staat in je lijst",
+									"text": "Je ziet het meteen bij Tickets."
+								},
+								{
+									"label": "Een collega pakt het op",
+									"text": "In het ticket zie je wie het oppakt."
+								},
+								{
+									"label": "Je leest ons antwoord in het ticket",
+									"text": "Daar beantwoord je ook onze vragen."
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/tickets/nieuw",
+			"title": "New ticket",
+			"summary": "Report a bug or an incident, ask a question or ask for an app. What you report becomes a ticket.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-ticket-new-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "New ticket",
+							"level": 1,
+							"eyebrow": "New ticket · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-ticket-new-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Choose what kind of ticket it is. The form then asks only what we need for that kind.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-ticket-new-03",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 8,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "What do you want to report?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Support"
+							},
+							"wording": {
+								"signIn": "Log in to create a ticket.",
+								"missing": "You cannot create a ticket from the portal right now. Mail info@conduction.nl and we help you further.",
+								"sent": "Your ticket is ready. You find it in your tickets.",
+								"questions": "Go to your tickets"
+							}
+						}
+					},
+					{
+						"id": "mc-ticket-new-04",
+						"widgetKey": "nlAlert",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"kind": "warning",
+							"heading": "Is your environment down?",
+							"text": "Report it as an incident and call us too: **085 303 6840**. We handle incidents day and night."
+						}
+					},
+					{
+						"id": "mc-ticket-new-05",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "What we ask per kind",
+							"level": 2
+						}
+					},
+					{
+						"id": "mc-ticket-new-06",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 8,
+						"gridY": 3,
+						"gridWidth": 4,
+						"gridHeight": 4,
+						"props": {
+							"items": [
+								{
+									"term": "Report a bug",
+									"description": "The environment and the app that does not work well"
+								},
+								{
+									"term": "Report an incident",
+									"description": "The environment and the app that does not work well"
+								},
+								{
+									"term": "Ask a question",
+									"description": "The environment and the subject of your question"
+								},
+								{
+									"term": "Ask for an app or environment",
+									"description": "The environment and the app you want installed",
+									"link": {
+										"label": "More about a request",
+										"href": "/aanvragen"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-ticket-new-07",
+						"widgetKey": "nlSteps",
+						"gridX": 8,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"heading": "What happens next",
+							"steps": [
+								{
+									"label": "Your ticket is in your list",
+									"text": "You see it at once under Tickets."
+								},
+								{
+									"label": "A colleague picks it up",
+									"text": "The ticket shows who picks it up."
+								},
+								{
+									"label": "You read our answer in the ticket",
+									"text": "You also answer our questions there."
+								}
+							]
 						}
 					}
 				]
@@ -2144,9 +3485,22 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Account en team",
+							"text": "Team",
 							"level": 1,
-							"eyebrow": "Account en team · {organisationName}"
+							"eyebrow": "Team · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-team-invite",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Nodig een collega uit",
+							"href": "#nl-own-team-invite",
+							"kind": "primary"
 						}
 					},
 					{
@@ -2157,16 +3511,50 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Wie uit jouw organisatie het portaal gebruikt en wat ze mogen. Alleen een beheerder nodigt uit en kent rollen toe.",
+							"text": "Wie uit jouw organisatie het portaal gebruikt en wat ze mogen. Alleen een beheerder ziet deze pagina. Je eigen gegevens staan onder Account.",
 							"lead": true
+						}
+					},
+					{
+						"id": "mc-team-rail",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Instellingen",
+							"display": "side",
+							"links": [
+								{
+									"label": "Mijn account",
+									"href": "#mc-team-account"
+								},
+								{
+									"label": "Team",
+									"href": "#mc-team-03"
+								},
+								{
+									"label": "Meldingen",
+									"href": "#mc-team-notices"
+								},
+								{
+									"label": "Organisatie",
+									"href": "#mc-team-organisation"
+								},
+								{
+									"label": "Je account",
+									"href": "/account"
+								}
+							]
 						}
 					},
 					{
 						"id": "mc-team-account",
 						"widgetKey": "nlOwnAccount",
-						"gridX": 0,
+						"gridX": 3,
 						"gridY": 2,
-						"gridWidth": 8,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Je account"
@@ -2175,9 +3563,9 @@
 					{
 						"id": "mc-team-03",
 						"widgetKey": "nlOwnTeam",
-						"gridX": 0,
+						"gridX": 3,
 						"gridY": 5,
-						"gridWidth": 8,
+						"gridWidth": 9,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
@@ -2186,12 +3574,43 @@
 					{
 						"id": "mc-team-notices",
 						"widgetKey": "nlOwnNotices",
-						"gridX": 0,
+						"gridX": 3,
+						"gridY": 11,
+						"gridWidth": 5,
+						"gridHeight": 3,
+						"props": {
+							"label": "Meldingen"
+						}
+					},
+					{
+						"id": "mc-team-organisation",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 8,
 						"gridY": 11,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
-							"label": "Meldingen"
+							"label": "Organisatie",
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisatie"
+								},
+								{
+									"field": "website",
+									"label": "Domein"
+								},
+								{
+									"field": "address",
+									"label": "Adres"
+								},
+								{
+									"field": "email",
+									"label": "E-mailadres"
+								}
+							]
 						}
 					}
 				]
@@ -2214,9 +3633,22 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Account and team",
+							"text": "Team",
 							"level": 1,
-							"eyebrow": "Account and team · {organisationName}"
+							"eyebrow": "Team · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-team-en-invite",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Invite a colleague",
+							"href": "#nl-own-team-invite",
+							"kind": "primary"
 						}
 					},
 					{
@@ -2227,16 +3659,50 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Who in your organisation uses the portal and what they may do. Only an administrator invites people and assigns roles.",
+							"text": "Who in your organisation uses the portal and what they may do. Only an administrator sees this page. Your own details are under Account.",
 							"lead": true
+						}
+					},
+					{
+						"id": "mc-team-en-rail",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Settings",
+							"display": "side",
+							"links": [
+								{
+									"label": "My account",
+									"href": "#mc-team-en-account"
+								},
+								{
+									"label": "Team",
+									"href": "#mc-team-en-03"
+								},
+								{
+									"label": "Notifications",
+									"href": "#mc-team-en-notices"
+								},
+								{
+									"label": "Organisation",
+									"href": "#mc-team-en-organisation"
+								},
+								{
+									"label": "Your account",
+									"href": "/account"
+								}
+							]
 						}
 					},
 					{
 						"id": "mc-team-en-account",
 						"widgetKey": "nlOwnAccount",
-						"gridX": 0,
+						"gridX": 3,
 						"gridY": 2,
-						"gridWidth": 8,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Your account"
@@ -2245,9 +3711,9 @@
 					{
 						"id": "mc-team-en-03",
 						"widgetKey": "nlOwnTeam",
-						"gridX": 0,
+						"gridX": 3,
 						"gridY": 5,
-						"gridWidth": 8,
+						"gridWidth": 9,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
@@ -2256,12 +3722,291 @@
 					{
 						"id": "mc-team-en-notices",
 						"widgetKey": "nlOwnNotices",
-						"gridX": 0,
+						"gridX": 3,
+						"gridY": 11,
+						"gridWidth": 5,
+						"gridHeight": 3,
+						"props": {
+							"label": "Notifications"
+						}
+					},
+					{
+						"id": "mc-team-en-organisation",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 8,
 						"gridY": 11,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
+							"label": "Organisation",
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisation"
+								},
+								{
+									"field": "website",
+									"label": "Domain"
+								},
+								{
+									"field": "address",
+									"label": "Address"
+								},
+								{
+									"field": "email",
+									"label": "Email address"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/account",
+			"title": "Je account",
+			"summary": "Je eigen gegevens en welke meldingen je krijgt.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-account-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Account",
+							"level": 1,
+							"eyebrow": "Account · {personName}"
+						}
+					},
+					{
+						"id": "mc-account-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Je eigen gegevens, hoe we je bereiken en in welke taal je het portaal ziet. Je team beheer je op de pagina Team.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-account-rail",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 5,
+						"props": {
+							"heading": "Instellingen",
+							"display": "side",
+							"links": [
+								{
+									"label": "Mijn gegevens",
+									"href": "#mc-account-details"
+								},
+								{
+									"label": "Meldingen",
+									"href": "#mc-account-notices"
+								},
+								{
+									"label": "Taal en weergave",
+									"href": "#mc-account-language"
+								},
+								{
+									"label": "Beveiliging",
+									"href": "#mc-account-security"
+								}
+							],
+							"footer": {
+								"caption": "Je organisatie",
+								"text": "{organisationName}",
+								"link": {
+									"label": "Naar Team",
+									"href": "/team"
+								}
+							}
+						}
+					},
+					{
+						"id": "mc-account-details",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 3,
+						"props": {
+							"label": "Mijn gegevens"
+						}
+					},
+					{
+						"id": "mc-account-notices",
+						"widgetKey": "nlOwnNotices",
+						"gridX": 3,
+						"gridY": 5,
+						"gridWidth": 9,
+						"gridHeight": 3,
+						"props": {
+							"label": "Meldingen"
+						}
+					},
+					{
+						"id": "mc-account-language",
+						"widgetKey": "nlLanguageNav",
+						"gridX": 3,
+						"gridY": 8,
+						"gridWidth": 9,
+						"gridHeight": 2,
+						"props": {
+							"cards": true,
+							"heading": "Taal en weergave",
+							"descriptions": {
+								"nl": "Het portaal in het Nederlands",
+								"en": "Het portaal in het Engels"
+							}
+						}
+					},
+					{
+						"id": "mc-account-security",
+						"widgetKey": "nlOwnSecurity",
+						"gridX": 3,
+						"gridY": 10,
+						"gridWidth": 9,
+						"gridHeight": 2,
+						"props": {
+							"label": "Beveiliging"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/account",
+			"title": "Your account",
+			"summary": "Your own details and which notifications you get.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-account-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Account",
+							"level": 1,
+							"eyebrow": "Account · {personName}"
+						}
+					},
+					{
+						"id": "mc-account-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Your own details, how we reach you and which language you see the portal in. You manage your team on the Team page.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-account-en-rail",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 5,
+						"props": {
+							"heading": "Settings",
+							"display": "side",
+							"links": [
+								{
+									"label": "My details",
+									"href": "#mc-account-en-details"
+								},
+								{
+									"label": "Notifications",
+									"href": "#mc-account-en-notices"
+								},
+								{
+									"label": "Language and display",
+									"href": "#mc-account-language"
+								},
+								{
+									"label": "Security",
+									"href": "#mc-account-en-security"
+								}
+							],
+							"footer": {
+								"caption": "Your organisation",
+								"text": "{organisationName}",
+								"link": {
+									"label": "Go to Team",
+									"href": "/team"
+								}
+							}
+						}
+					},
+					{
+						"id": "mc-account-en-details",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 3,
+						"props": {
+							"label": "My details"
+						}
+					},
+					{
+						"id": "mc-account-en-notices",
+						"widgetKey": "nlOwnNotices",
+						"gridX": 3,
+						"gridY": 5,
+						"gridWidth": 9,
+						"gridHeight": 3,
+						"props": {
 							"label": "Notifications"
+						}
+					},
+					{
+						"id": "mc-account-language",
+						"widgetKey": "nlLanguageNav",
+						"gridX": 3,
+						"gridY": 8,
+						"gridWidth": 9,
+						"gridHeight": 2,
+						"props": {
+							"cards": true,
+							"heading": "Language and display",
+							"descriptions": {
+								"nl": "The portal in Dutch",
+								"en": "The portal in English"
+							}
+						}
+					},
+					{
+						"id": "mc-account-en-security",
+						"widgetKey": "nlOwnSecurity",
+						"gridX": 3,
+						"gridY": 10,
+						"gridWidth": 9,
+						"gridHeight": 2,
+						"props": {
+							"label": "Security"
 						}
 					}
 				]
@@ -2316,29 +4061,102 @@
 								{
 									"label": "Alles",
 									"href": "/documenten",
-									"current": true
+									"current": true,
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracten",
-									"href": "/mijn/pipelinq/contracts"
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Facturen",
-									"href": "/mijn/shillinq/salesInvoices"
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
+						}
+					},
+					{
+						"id": "mc-docs-invoices",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 4,
+						"props": {
+							"label": "Facturen",
+							"lede": "Op factuur, geen automatische incasso.",
+							"limit": 3,
+							"sources": [
+								{
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"folder": "Facturen",
+									"folders": {
+										"en": "Invoices"
+									},
+									"kind": "PDF",
+									"title": "invoiceNumber",
+									"prefix": "Factuur",
+									"prefixes": {
+										"en": "Invoice"
+									},
+									"date": "invoiceDate",
+									"status": "lifecycleState",
+									"statuses": {
+										"issued": {
+											"label": "Open",
+											"labels": {
+												"en": "Open"
+											}
+										},
+										"overdue": {
+											"label": "Te laat",
+											"labels": {
+												"en": "Overdue"
+											}
+										},
+										"paid": {
+											"label": "Betaald",
+											"labels": {
+												"en": "Paid"
+											}
+										}
+									},
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
+								}
+							],
+							"empty": "Er staat nog geen factuur voor je klaar."
 						}
 					},
 					{
 						"id": "mc-docs-all",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 3,
-						"gridY": 2,
+						"gridY": 6,
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"search": true,
 							"label": "Alle documenten",
-							"lede": "Nieuwste eerst.",
+							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
 								{
 									"app": "pipelinq",
@@ -2347,6 +4165,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"date": "startDate",
@@ -2386,6 +4205,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -2413,9 +4233,15 @@
 											}
 										}
 									},
-									"href": "/mijn/shillinq/salesInvoices"
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
 								}
-							]
+							],
+							"empty": "Hier staan je contracten en facturen zodra we er een voor je klaarzetten.",
+							"emptyAction": {
+								"label": "Vraag een document aan",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
 						}
 					}
 				]
@@ -2470,29 +4296,102 @@
 								{
 									"label": "All",
 									"href": "/documenten",
-									"current": true
+									"current": true,
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracts",
-									"href": "/mijn/pipelinq/contracts"
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Invoices",
-									"href": "/mijn/shillinq/salesInvoices"
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
+						}
+					},
+					{
+						"id": "mc-docs-en-invoices",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 4,
+						"props": {
+							"label": "Invoices",
+							"lede": "By invoice, no direct debit.",
+							"limit": 3,
+							"sources": [
+								{
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"folder": "Facturen",
+									"folders": {
+										"en": "Invoices"
+									},
+									"kind": "PDF",
+									"title": "invoiceNumber",
+									"prefix": "Factuur",
+									"prefixes": {
+										"en": "Invoice"
+									},
+									"date": "invoiceDate",
+									"status": "lifecycleState",
+									"statuses": {
+										"issued": {
+											"label": "Open",
+											"labels": {
+												"en": "Open"
+											}
+										},
+										"overdue": {
+											"label": "Te laat",
+											"labels": {
+												"en": "Overdue"
+											}
+										},
+										"paid": {
+											"label": "Betaald",
+											"labels": {
+												"en": "Paid"
+											}
+										}
+									},
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
+								}
+							],
+							"empty": "There is no invoice for you yet."
 						}
 					},
 					{
 						"id": "mc-docs-en-all",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 3,
-						"gridY": 2,
+						"gridY": 6,
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"search": true,
 							"label": "All documents",
-							"lede": "Newest first.",
+							"lede": "{count} documents, newest first",
 							"sources": [
 								{
 									"app": "pipelinq",
@@ -2501,6 +4400,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"date": "startDate",
@@ -2540,6 +4440,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -2567,7 +4468,869 @@
 											}
 										}
 									},
-									"href": "/mijn/shillinq/salesInvoices"
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
+								}
+							],
+							"empty": "Your contracts and invoices show up here as soon as we put one ready for you.",
+							"emptyAction": {
+								"label": "Ask for a document",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/contracten",
+			"title": "Contracten",
+			"summary": "Je lopende en afgelopen contracten, nieuwste eerst.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-contracten-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Contracten",
+							"level": 1,
+							"eyebrow": "Documenten · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-contracten-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Je lopende en afgelopen contracten, nieuwste eerst.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-contracten-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Mappen",
+							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"display": "side",
+							"links": [
+								{
+									"label": "Alles",
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
+								},
+								{
+									"label": "Contracten",
+									"href": "/documenten/contracten",
+									"current": true,
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"label": "Facturen",
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-contracten-quotes",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 4,
+						"props": {
+							"label": "Te tekenen",
+							"lede": "{count} offertes. Een getekende offerte is je contract.",
+							"sources": [
+								{
+									"app": "pipelinq",
+									"collection": "myQuotes",
+									"folder": "Offertes",
+									"folders": {
+										"en": "Quotes"
+									},
+									"title": "title",
+									"meta": "number",
+									"amount": "total",
+									"date": "sentAt",
+									"status": "status",
+									"statuses": {
+										"sent": {
+											"label": "Te tekenen",
+											"labels": {
+												"en": "To sign"
+											}
+										},
+										"accepted": {
+											"label": "Getekend",
+											"labels": {
+												"en": "Signed"
+											}
+										},
+										"ordered": {
+											"label": "Getekend",
+											"labels": {
+												"en": "Signed"
+											}
+										},
+										"rejected": {
+											"label": "Afgewezen",
+											"labels": {
+												"en": "Declined"
+											}
+										},
+										"expired": {
+											"label": "Verlopen",
+											"labels": {
+												"en": "Expired"
+											}
+										}
+									},
+									"href": "/mijn/pipelinq/quotes"
+								}
+							],
+							"empty": "Er staat geen offerte voor je klaar."
+						}
+					},
+					{
+						"id": "mc-docs-contracten-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 6,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"search": true,
+							"label": "Contracten",
+							"lede": "{count} documenten, nieuwste eerst",
+							"sources": [
+								{
+									"app": "pipelinq",
+									"collection": "clientContracts",
+									"folder": "Contracten",
+									"folders": {
+										"en": "Contracts"
+									},
+									"kind": "PDF",
+									"title": "title",
+									"meta": "contractNumber",
+									"amount": "valuePerInterval",
+									"date": "startDate",
+									"until": "endDate",
+									"status": "status",
+									"statuses": {
+										"active": {
+											"label": "Lopend",
+											"labels": {
+												"en": "Running"
+											}
+										},
+										"expiring": {
+											"label": "Eindigt {until}",
+											"labels": {
+												"en": "Ends {until}"
+											}
+										},
+										"renewed": {
+											"label": "Verlengd",
+											"labels": {
+												"en": "Renewed"
+											}
+										},
+										"churned": {
+											"label": "Afgelopen",
+											"labels": {
+												"en": "Ended"
+											}
+										}
+									},
+									"href": "/mijn/pipelinq/contracts"
+								}
+							],
+							"empty": "Er staat nog geen contract voor je klaar.",
+							"emptyAction": {
+								"label": "Vraag een document aan",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/facturen",
+			"title": "Facturen",
+			"summary": "Elke factuur, nieuwste eerst. Op factuur, geen automatische incasso.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-facturen-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Facturen",
+							"level": 1,
+							"eyebrow": "Documenten · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-facturen-change",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Factuurgegevens wijzigen",
+							"href": "/tickets/nieuw",
+							"kind": "primary"
+						}
+					},
+					{
+						"id": "mc-docs-facturen-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Elke factuur, nieuwste eerst. Op factuur, geen automatische incasso.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-facturen-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Mappen",
+							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"display": "side",
+							"links": [
+								{
+									"label": "Alles",
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
+								},
+								{
+									"label": "Contracten",
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"label": "Facturen",
+									"href": "/documenten/facturen",
+									"current": true,
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-facturen-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"search": true,
+							"label": "Facturen",
+							"lede": "{count} documenten, nieuwste eerst",
+							"sources": [
+								{
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"folder": "Facturen",
+									"folders": {
+										"en": "Invoices"
+									},
+									"kind": "PDF",
+									"title": "invoiceNumber",
+									"prefix": "Factuur",
+									"prefixes": {
+										"en": "Invoice"
+									},
+									"date": "invoiceDate",
+									"status": "lifecycleState",
+									"statuses": {
+										"issued": {
+											"label": "Open",
+											"labels": {
+												"en": "Open"
+											}
+										},
+										"overdue": {
+											"label": "Te laat",
+											"labels": {
+												"en": "Overdue"
+											}
+										},
+										"paid": {
+											"label": "Betaald",
+											"labels": {
+												"en": "Paid"
+											}
+										}
+									},
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
+								}
+							],
+							"empty": "Er staat nog geen factuur voor je klaar.",
+							"emptyAction": {
+								"label": "Vraag een document aan",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
+						}
+					},
+					{
+						"id": "mc-docs-facturen-terms",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"label": "Betaalafspraken",
+							"app": "shillinq",
+							"collection": "myBilling",
+							"fields": [
+								{
+									"field": "paymentTermDays",
+									"label": "Termijn",
+									"suffix": "dagen na de factuurdatum"
+								},
+								{
+									"field": "deliveryMethod",
+									"label": "Factuur",
+									"valueLabels": {
+										"email": "Pdf per e-mail",
+										"peppol": "E-factuur (UBL) via Peppol",
+										"post": "Per post",
+										"none": "Alleen in dit portaal"
+									}
+								},
+								{
+									"field": "invoiceEmail",
+									"label": "Naar"
+								},
+								{
+									"field": "purchaseOrderNumber",
+									"label": "Inkoopnummer",
+									"from": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"field": "contractNumber",
+									"label": "Contract",
+									"from": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-facturen-question",
+						"widgetKey": "nlNote",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 3,
+						"gridHeight": 3,
+						"props": {
+							"heading": "Klopt er iets niet?",
+							"text": "Stel een vraag over een factuur. De betaaltermijn loopt pas weer als we hebben geantwoord.",
+							"buttons": [
+								{
+									"label": "Vraag stellen over een factuur",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/contracten",
+			"title": "Contracts",
+			"summary": "Your running and past contracts, newest first.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-contracten-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Contracts",
+							"level": 1,
+							"eyebrow": "Documents · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-contracten-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Your running and past contracts, newest first.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-contracten-en-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Folders",
+							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"display": "side",
+							"links": [
+								{
+									"label": "All",
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
+								},
+								{
+									"label": "Contracts",
+									"href": "/documenten/contracten",
+									"current": true,
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"label": "Invoices",
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-contracten-en-quotes",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 4,
+						"props": {
+							"label": "Quotes to sign",
+							"lede": "{count} quotes. A signed quote is your contract.",
+							"sources": [
+								{
+									"app": "pipelinq",
+									"collection": "myQuotes",
+									"folder": "Offertes",
+									"folders": {
+										"en": "Quotes"
+									},
+									"title": "title",
+									"meta": "number",
+									"amount": "total",
+									"date": "sentAt",
+									"status": "status",
+									"statuses": {
+										"sent": {
+											"label": "Te tekenen",
+											"labels": {
+												"en": "To sign"
+											}
+										},
+										"accepted": {
+											"label": "Getekend",
+											"labels": {
+												"en": "Signed"
+											}
+										},
+										"ordered": {
+											"label": "Getekend",
+											"labels": {
+												"en": "Signed"
+											}
+										},
+										"rejected": {
+											"label": "Afgewezen",
+											"labels": {
+												"en": "Declined"
+											}
+										},
+										"expired": {
+											"label": "Verlopen",
+											"labels": {
+												"en": "Expired"
+											}
+										}
+									},
+									"href": "/mijn/pipelinq/quotes"
+								}
+							],
+							"empty": "There is no quote waiting for you."
+						}
+					},
+					{
+						"id": "mc-docs-contracten-en-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 6,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"search": true,
+							"label": "Contracts",
+							"lede": "{count} documents, newest first",
+							"sources": [
+								{
+									"app": "pipelinq",
+									"collection": "clientContracts",
+									"folder": "Contracten",
+									"folders": {
+										"en": "Contracts"
+									},
+									"kind": "PDF",
+									"title": "title",
+									"meta": "contractNumber",
+									"amount": "valuePerInterval",
+									"date": "startDate",
+									"until": "endDate",
+									"status": "status",
+									"statuses": {
+										"active": {
+											"label": "Lopend",
+											"labels": {
+												"en": "Running"
+											}
+										},
+										"expiring": {
+											"label": "Eindigt {until}",
+											"labels": {
+												"en": "Ends {until}"
+											}
+										},
+										"renewed": {
+											"label": "Verlengd",
+											"labels": {
+												"en": "Renewed"
+											}
+										},
+										"churned": {
+											"label": "Afgelopen",
+											"labels": {
+												"en": "Ended"
+											}
+										}
+									},
+									"href": "/mijn/pipelinq/contracts"
+								}
+							],
+							"empty": "There is no contract for you yet.",
+							"emptyAction": {
+								"label": "Ask for a document",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/facturen",
+			"title": "Invoices",
+			"summary": "Every invoice, newest first. By invoice, no direct debit.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-facturen-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Invoices",
+							"level": 1,
+							"eyebrow": "Documents · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-change",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Change invoice details",
+							"href": "/tickets/nieuw",
+							"kind": "primary"
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Every invoice, newest first. By invoice, no direct debit.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Folders",
+							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"display": "side",
+							"links": [
+								{
+									"label": "All",
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
+								},
+								{
+									"label": "Contracts",
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"label": "Invoices",
+									"href": "/documenten/facturen",
+									"current": true,
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"search": true,
+							"label": "Invoices",
+							"lede": "{count} documents, newest first",
+							"sources": [
+								{
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"folder": "Facturen",
+									"folders": {
+										"en": "Invoices"
+									},
+									"kind": "PDF",
+									"title": "invoiceNumber",
+									"prefix": "Factuur",
+									"prefixes": {
+										"en": "Invoice"
+									},
+									"date": "invoiceDate",
+									"status": "lifecycleState",
+									"statuses": {
+										"issued": {
+											"label": "Open",
+											"labels": {
+												"en": "Open"
+											}
+										},
+										"overdue": {
+											"label": "Te laat",
+											"labels": {
+												"en": "Overdue"
+											}
+										},
+										"paid": {
+											"label": "Betaald",
+											"labels": {
+												"en": "Paid"
+											}
+										}
+									},
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
+								}
+							],
+							"empty": "There is no invoice for you yet.",
+							"emptyAction": {
+								"label": "Ask for a document",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-terms",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"label": "Payment terms",
+							"app": "shillinq",
+							"collection": "myBilling",
+							"fields": [
+								{
+									"field": "paymentTermDays",
+									"label": "Term",
+									"suffix": "days after the invoice date"
+								},
+								{
+									"field": "deliveryMethod",
+									"label": "Invoice",
+									"valueLabels": {
+										"email": "PDF by e-mail",
+										"peppol": "E-invoice (UBL) through Peppol",
+										"post": "By post",
+										"none": "In this portal only"
+									}
+								},
+								{
+									"field": "invoiceEmail",
+									"label": "Sent to"
+								},
+								{
+									"field": "purchaseOrderNumber",
+									"label": "Purchase order",
+									"from": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"field": "contractNumber",
+									"label": "Contract",
+									"from": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-question",
+						"widgetKey": "nlNote",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 3,
+						"gridHeight": 3,
+						"props": {
+							"heading": "Something not right?",
+							"text": "Ask a question about an invoice. The payment term only runs again once we have answered.",
+							"buttons": [
+								{
+									"label": "Ask about an invoice",
+									"href": "/mijn/pipelinq/organisationRequests"
 								}
 							]
 						}
@@ -2714,6 +5477,124 @@
 								"signIn": "Log in to ask for maintenance to be moved.",
 								"missing": "You cannot ask for a move from the portal right now. Mail info@conduction.nl and we sort it out.",
 								"sent": "Your request is a ticket now. We agree a new date with you in that ticket.",
+								"questions": "Go to your tickets"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/bericht",
+			"title": "Een bericht aan je team",
+			"summary": "Stuur je team bij Conduction een bericht. Je bericht wordt een ticket.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-message-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Stuur je team een bericht",
+							"level": 1
+						}
+					},
+					{
+						"id": "mc-message-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Je bericht komt bij je team bij Conduction terecht en wordt een ticket. In dat ticket lees je het antwoord en praat je verder.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-message-03",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "Wat wil je je team laten weten?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Support"
+							},
+							"wording": {
+								"signIn": "Log in om je team een bericht te sturen.",
+								"missing": "Je kunt nu geen bericht sturen vanuit het portaal. Mail info@conduction.nl, dan lezen we het daar.",
+								"sent": "Je bericht staat als ticket klaar. Je team antwoordt in dat ticket.",
+								"questions": "Naar je tickets"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/bericht",
+			"title": "A message to your team",
+			"summary": "Send your team at Conduction a message. Your message becomes a ticket.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-message-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Send your team a message",
+							"level": 1
+						}
+					},
+					{
+						"id": "mc-message-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Your message reaches your team at Conduction and becomes a ticket. You read the answer in that ticket and carry on the conversation there.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-message-03",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "What do you want to tell your team?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Support"
+							},
+							"wording": {
+								"signIn": "Sign in to send your team a message.",
+								"missing": "You cannot send a message from the portal right now. Mail info@conduction.nl and we read it there.",
+								"sent": "Your message is in as a ticket. Your team answers in that ticket.",
 								"questions": "Go to your tickets"
 							}
 						}

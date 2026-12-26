@@ -490,11 +490,14 @@ test('a rows block may name the words of its status; the tone stays on the store
 		statusLabels: { open: 'Open', submitted: 'Ingeleverd', late: 'Te laat ingeleverd' },
 		statusTones: { open: 'warning', submitted: 'success', late: 'error' },
 	}
-	const [open, late, other] = dateRows([{ handIn: 'open' }, { handIn: 'late' }, { handIn: 'returned' }], block)
+	const [open, late, other, submitted] = dateRows([{ handIn: 'open' }, { handIn: 'late' }, { handIn: 'returned' }, { handIn: 'submitted' }], block)
 	assert.equal(open.status, 'Open')
 	assert.equal(open.tone, 'warning')
 	assert.equal(late.status, 'Te laat ingeleverd')
 	assert.equal(late.tone, 'error')
+	// A looked-up hand-in value: its own words in the success tone.
+	assert.equal(submitted.status, 'Ingeleverd')
+	assert.equal(submitted.tone, 'success')
 	// A value without words reads as stored, as before.
 	assert.equal(other.status, 'returned')
 	assert.equal(other.tone, 'neutral')
@@ -728,4 +731,16 @@ test('a consent row draws its status as a switch, a signed mandate keeps its pil
 	assert.match(source, /:aria-checked="\s*switchOf\(\s*entry\.row,?\s*\)\s*===\s*'on'/)
 	assert.match(source, /\$emit\('rowAction', actionsFor\(entry\.row\)\[0\], entry\.row\)/)
 	assert.match(source, /v-if="\s*!switchOf\(\s*entry\.row,?\s*\)\s*&&\s*actionsFor\(\s*entry\.row,?\s*\)\.length\s*>\s*0\s*"/)
+})
+
+test('an availability block draws its day rows with the availability marks (board conduction/PtEnvironment)', () => {
+	const index = readFileSync(new URL('../src/site/components/mijn/index.js', import.meta.url), 'utf8')
+	assert.match(index, /availability: \(\) => import\('\.\/AvailabilityDays\.vue'\)/)
+	const page = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
+	assert.match(page, /availability: 'AvailabilityDays'/)
+	assert.match(page, /AvailabilityDays: defineAsyncComponent\(mijnBlocks\.availability\)/)
+	const days = readFileSync(new URL('../src/site/components/mijn/AvailabilityDays.vue', import.meta.url), 'utf8')
+	// The rows are the block's own (recordField), so no route id narrows them again.
+	assert.match(days, /rowsByDay\(this\.rows, ''\)/)
+	assert.match(days, /<AvailabilityMarks/)
 })

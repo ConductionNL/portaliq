@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -44,12 +44,15 @@ export function filtersIn(raw, locale) {
 /**
  * @param {unknown} filter One filter as declared.
  * @param {string} lang The page language.
- * @return {{field: string, label: string}|null} The filter, or null.
+ * @return {{field: string, label: string, mine?: boolean}|null} The filter, or null; `mine` for a chip that keeps the rows holding the signed-in person's name.
  */
 function filterIn(filter, lang) {
 	const field = String(filter?.field ?? '').trim()
 	const label = labelOf(filter, lang)
-	return FIELD.test(field) && label !== '' ? { field, label } : null
+	if (!FIELD.test(field) || label === '') {
+		return null
+	}
+	return filter?.mine === true ? { field, label, mine: true } : { field, label }
 }
 
 /**
@@ -148,4 +151,21 @@ function valueOf(row, field) {
 	return ['string', 'number', 'boolean'].includes(typeof value)
 		? String(value)
 		: ''
+}
+
+/**
+ * What a `mine` chip chooses when pressed: the signed-in person's name, so
+ * the table keeps the rows that name them in the chip's field ("Gemeld door
+ * mij", board conduction/PtTickets); '' to release it, or without a name.
+ *
+ * @param {boolean} pressed Whether the chip is pressed now.
+ * @param {object|null} session The session.
+ * @return {string} The value to choose.
+ * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-choice-filter-may-be-a-chip-for-the-signed-in-persons-own-rows
+ */
+export function mineChoice(pressed, session) {
+	if (pressed) {
+		return ''
+	}
+	return String(session?.displayName || session?.name || '').trim()
 }

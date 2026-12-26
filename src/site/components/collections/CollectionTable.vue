@@ -62,6 +62,17 @@
 					:class="`pq-collection-table__item-mark--${entry.tone || 'neutral'}`"
 					aria-hidden="true"
 					data-testid="collection-tile-mark" />
+				<!-- With `rows.numbered` a list row leads with its place in a
+				     badge in the row's tone (board commonground/PtStart: Open
+				     tickets); the shape is a theme token. -->
+				<span
+					v-else-if="numbered"
+					class="pq-collection-table__item-number"
+					:class="`pq-collection-table__item-number--${entry.tone || 'neutral'}`"
+					aria-hidden="true"
+					data-testid="collection-list-number"
+					>{{ rowIndex + 1 }}</span
+				>
 				<span class="pq-collection-table__item-text">
 					<button
 						v-if="selectable"
@@ -111,14 +122,30 @@
 			data-testid="collection-table">
 			<thead class="utrecht-table__header" role="rowgroup">
 				<tr class="utrecht-table__row" role="row">
-					<th
-						v-for="column in columns"
-						:key="column.field"
-						scope="col"
-						role="columnheader"
-						class="utrecht-table__header-cell">
-						{{ column.label }}
-					</th>
+					<template v-for="column in columns">
+						<th
+							v-if="column.render !== 'open'"
+							:key="column.field"
+							scope="col"
+							role="columnheader"
+							class="utrecht-table__header-cell"
+							:class="{
+								'utrecht-table__header-cell--numeric-column':
+									isAmount(column),
+							}">
+							{{ column.label }}
+						</th>
+						<!-- An open column's heading is for screen readers
+						     only (board commonground/PtInvoices draws none). -->
+						<th
+							v-else
+							:key="column.field"
+							scope="col"
+							role="columnheader"
+							class="utrecht-table__header-cell">
+							<span class="sr-only">{{ column.label }}</span>
+						</th>
+					</template>
 					<th
 						v-if="actions.length > 0"
 						scope="col"
@@ -156,6 +183,10 @@
 							'pq-collection-table__cell--moment':
 								column.render === 'date'
 								|| column.render === 'datetime',
+							'utrecht-table__cell--numeric-column utrecht-table__cell--numeric-data':
+								isAmount(column),
+							'pq-collection-table__cell--strong':
+								column.emphasis === 'strong',
 						}">
 						<button
 							v-if="selectable && columnIndex === 0"
@@ -171,7 +202,8 @@
 								&& cellText(row, column) !== ''
 							"
 							class="utrecht-badge-status pq-collection-table__badge"
-							:class="`pq-collection-table__badge--${badge(row, column)}`">
+							:class="`pq-collection-table__badge--${badge(row, column)}`"
+							:style="badgeLook(row, column)">
 							{{ cellText(row, column) }}
 						</span>
 						<!-- A person's name with its initials (render `user`, board
@@ -205,6 +237,21 @@
 							:open="openQr === qrKey(row, column)"
 							:locale="locale"
 							@toggle="toggleQr(row, column)" />
+						<!-- One word that opens the row, like its first cell
+						     (board commonground/PtInvoices "pdf · UBL": the
+						     papers are on the record's detail). -->
+						<button
+							v-else-if="
+								column.render === 'open' && selectable && column.word
+							"
+							type="button"
+							class="utrecht-button utrecht-button--subtle pq-collection-table__open"
+							:aria-label="openLabel(row, column)"
+							data-testid="collection-table-open"
+							@click.stop="select(row)">
+							{{ column.word }}
+						</button>
+						<template v-else-if="column.render === 'open'" />
 						<a
 							v-else-if="
 								column.render === 'link' && href(row, column) !== ''
@@ -286,6 +333,7 @@ import {
 } from '../mijn/displays.js'
 import {
 	badgeModifier,
+	columnValue,
 	deriveColumns,
 	fieldValue,
 	formatCell,
@@ -372,6 +420,16 @@ export default {
 		 */
 		empty() {
 			return emptyState(this.collection, this.t)
+		},
+
+		/**
+		 * Whether a list's rows lead with their place (`rows.numbered`).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/list-row-numbers/specs/portal-contribution-contract/spec.md#requirement-a-list-may-number-its-rows
+		 */
+		numbered() {
+			return this.rowsLayout?.numbered === true
 		},
 
 		/**
@@ -473,6 +531,19 @@ export default {
 			return rowIdOf(row) || `row-${index}`
 		},
 
+		/**
+		 * Whether a column holds amounts (`render: currency`): its cells and its
+		 * heading stand right, in figures of one width, so the amounts line up
+		 * (board commonground/PtInvoices "Bedrag (zonder btw)").
+		 *
+		 * @param {object} column The column.
+		 * @return {boolean} Whether it holds amounts.
+		 * @spec openspec/changes/table-amounts-right/specs/portal-contribution-contract/spec.md#requirement-a-table-column-of-amounts-stands-right
+		 */
+		isAmount(column) {
+			return column?.render === 'currency'
+		},
+
 		isCurrent(row) {
 			return this.selectedId !== undefined && this.selectedId === rowIdOf(row)
 		},
@@ -523,6 +594,21 @@ export default {
 		},
 
 		/**
+		 * An open cell's name for a screen reader: its word and the row's
+		 * first cell, so each row's button says which row it opens.
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The open column.
+		 * @return {string}
+		 * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+		 */
+		openLabel(row, column) {
+			const first = this.columns[0]
+			const name = first && first !== column ? this.cellText(row, first) : ''
+			return name ? `${column.word}, ${name}` : column.word
+		},
+
+		/**
 		 * A cell's text, its column's field read from the row (an envelope moment too).
 		 *
 		 * @param {object} row The row.
@@ -531,7 +617,7 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
 		 */
 		cellText(row, column) {
-			return formatCell(fieldValue(row, column.field), column.render, {
+			return formatCell(columnValue(row, column), column.render, {
 				locale: this.locale,
 				t: this.t,
 				valueLabels: column.valueLabels,
@@ -548,6 +634,32 @@ export default {
 		 */
 		badge(row, column) {
 			return badgeModifier(fieldValue(row, column.field))
+		},
+
+		/**
+		 * A badge cell's look from the set's tokens: the colour of its mark
+		 * by value (`--nldesign-website-table-badge-<value>-color`, board
+		 * conduction/PtTickets: P1 red, P2 orange) and whether its column
+		 * draws it as a pill (`--nldesign-website-table-badge-<field>-border-width`),
+		 * and the pill's fill and words by value (`-<value>-background`,
+		 * `-<value>-text-color`, board commonground/PtInvoices: "Betaald" green
+		 * on pale green). Unset tokens leave the badge as it was.
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The column.
+		 * @return {Record<string, string>} The custom properties.
+		 * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-page-its-rows
+		 */
+		badgeLook(row, column) {
+			const value = this.badge(row, column)
+			const field = badgeModifier(column.field)
+			return {
+				'--pq-badge-tone': `var(--nldesign-website-table-badge-${value}-color, currentColor)`,
+				'--pq-badge-pill-border-width': `var(--nldesign-website-table-badge-${field}-border-width, 0)`,
+				'--pq-badge-pill-padding': `var(--nldesign-website-table-badge-${field}-padding-inline, 0)`,
+				'--pq-badge-fill': `var(--nldesign-website-table-badge-${value}-background, transparent)`,
+				'--pq-badge-text': `var(--nldesign-website-table-badge-${value}-text-color, currentColor)`,
+			}
 		},
 
 		/**
@@ -640,6 +752,30 @@ export default {
 	.pq-collection-table__list--tiles {
 		grid-template-columns: minmax(0, 1fr);
 	}
+}
+
+.pq-collection-table__item-number {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.625rem;
+	block-size: 1.625rem;
+	border-radius: var(--nldesign-website-collection-list-number-radius, 50%);
+	clip-path: var(--nldesign-website-collection-list-number-clip-path, none);
+	background: var(--nldesign-color-primary, #143462);
+	color: var(--nldesign-color-primary-inverse, #ffffff);
+	font-size: 0.6875rem;
+	font-weight: 800;
+	line-height: 1;
+}
+
+.pq-collection-table__item-number--warning {
+	background: var(
+		--nldesign-website-collection-list-number-warning-background,
+		#f6ad00
+	);
+	color: var(--nldesign-website-collection-list-number-warning-color, #143462);
 }
 
 .pq-collection-table__item-mark {
@@ -827,6 +963,13 @@ export default {
 	text-align: start;
 }
 
+/* An open cell reads as a link and stays on one line. */
+.pq-collection-table__open {
+	font-weight: 700;
+	white-space: nowrap;
+	text-decoration: underline;
+}
+
 /* The line under a row's first cell reads as the list's meta line. */
 .pq-collection-table__cell-line {
 	display: block;
@@ -835,6 +978,18 @@ export default {
 		var(--nldesign-color-text-muted, inherit)
 	);
 	font-size: 0.875rem;
+}
+
+/* Amounts stand right in figures of one width, so they line up under their
+   heading (board commonground/PtInvoices). */
+.pq-collection-table .utrecht-table__header-cell--numeric-column,
+.pq-collection-table .utrecht-table__cell--numeric-column {
+	text-align: end;
+	white-space: nowrap;
+}
+
+.pq-collection-table .utrecht-table__cell--numeric-data {
+	font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* A date reads on one line; it wrapped at the hyphen ("15-12-" over "2026")
@@ -904,9 +1059,41 @@ export default {
 		display: none;
 	}
 
+	/* As label-and-value rows an amount reads after its label, at the start. */
+	.pq-collection-table .utrecht-table__cell--numeric-column {
+		text-align: start;
+	}
+
 	.pq-collection-table__actions {
 		white-space: normal;
 		padding-block-start: var(--utrecht-space-block-sm, 0.5rem);
 	}
+}
+
+/* A badge's mark and pill (board conduction/PtTickets: a small hexagon in
+   the value's colour, the priority in an outlined pill). Size, shape and
+   pill are tokens; unset, the badge reads as plain text as before. */
+.pq-collection-table__badge {
+	display: inline-flex;
+	align-items: center;
+	justify-self: start;
+	inline-size: fit-content;
+	gap: var(--nldesign-website-table-badge-gap, 0);
+	padding-block: var(--nldesign-website-table-badge-padding-block, 0);
+	padding-inline: var(--pq-badge-pill-padding, 0);
+	border: var(--pq-badge-pill-border-width, 0) solid
+		var(--nldesign-website-table-badge-border-color, currentColor);
+	border-radius: var(--nldesign-website-table-badge-border-radius, 0);
+	background-color: var(--pq-badge-fill, transparent);
+	color: var(--pq-badge-text, currentColor);
+}
+
+.pq-collection-table__badge::before {
+	content: '';
+	flex: 0 0 auto;
+	inline-size: var(--nldesign-website-table-badge-mark-size, 0);
+	block-size: var(--nldesign-website-table-badge-mark-block-size, 0);
+	clip-path: var(--nldesign-website-table-badge-mark-clip-path, none);
+	background-color: var(--pq-badge-tone, currentColor);
 }
 </style>

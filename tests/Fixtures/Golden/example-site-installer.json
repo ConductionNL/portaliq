@@ -17,7 +17,8 @@
             "types": [],
             "missing": [],
             "lost": [],
-            "ok": false
+            "ok": false,
+            "refusal": ""
         },
         "rows": []
     },
@@ -39,7 +40,8 @@
             "types": [],
             "missing": [],
             "lost": [],
-            "ok": false
+            "ok": false,
+            "refusal": ""
         },
         "rows": []
     },
@@ -272,6 +274,17 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [
@@ -663,7 +676,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -1008,6 +1022,15 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "slug",
+                                    "title"
+                                ],
+                                "hash": "f847a75b14b6052dc00105a940d0f4674f6a7a8a"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [
@@ -1395,7 +1418,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -1738,6 +1762,15 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "slug",
+                                    "theme"
+                                ],
+                                "hash": "3cc297f28190fa4e174c6a0dbdeb08039b5c8e1a"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [
@@ -2125,7 +2158,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -2703,7 +2737,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -3419,7 +3454,8 @@
                 "portal demo"
             ],
             "lost": [],
-            "ok": false
+            "ok": false,
+            "refusal": ""
         },
         "rows": {
             "form": {
@@ -4138,7 +4174,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -4488,6 +4525,17 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [
@@ -4838,7 +4886,8 @@
                 "newsItem Nieuws 1"
             ],
             "lost": [],
-            "ok": false
+            "ok": false,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -5176,6 +5225,17 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [
@@ -5525,7 +5585,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -5871,6 +5932,17 @@
                     "form": [],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "menu": {
                             "1 Hoofd": {
                                 "fields": [
@@ -6228,7 +6300,8 @@
                 "form aanmelden"
             ],
             "lost": [],
-            "ok": false
+            "ok": false,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -6567,6 +6640,17 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [
@@ -6915,7 +6999,8 @@
                 "page /: body",
                 "page /aanmelden: body"
             ],
-            "ok": false
+            "ok": false,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -7177,6 +7262,17 @@
                     "form": [],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "menu": {
                             "1 Hoofd": {
                                 "fields": [
@@ -7486,7 +7582,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -7755,6 +7852,17 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [
@@ -8043,7 +8151,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -8350,6 +8459,17 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [
@@ -8741,7 +8861,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "page": {
@@ -9319,7 +9440,8 @@
             "lost": [
                 "menu 1 Hoofd: items"
             ],
-            "ok": false
+            "ok": false,
+            "refusal": ""
         },
         "rows": {
             "portal": {

@@ -617,6 +617,7 @@
 	"This link is unknown or no longer valid. Open the link in the most recent e-mail.": "Deze link kennen wij niet of werkt niet meer. Open de link in de laatste e-mail.",
 	"Kind": "Soort",
 	"Page": "Pagina",
+	"Pages": "Pagina's",
 	"Search this site": "Zoek op deze website",
 	"Found in": "Gevonden in",
 	"Search is not available right now. Please try again later.": "Zoeken lukt nu niet. Probeer het later opnieuw.",
@@ -630,6 +631,7 @@
 	"Approved at": "Goedgekeurd op",
 	"Unlisted": "Niet in lijsten",
 	"Language": "Taal",
+	"Organisation": "Organisatie",
 	"Legal links": "Juridische links",
 	"Plain summary level": "Taalniveau samenvatting",
 	"Public URL": "Openbaar webadres",
@@ -691,5 +693,7 @@
 	"Notifications": "Meldingen",
 	"Notifications, {count} new": "Meldingen, {count} nieuw",
 	"Help": "Hulp",
-	"Menu of {name}": "Menu van {name}"
+	"Menu of {name}": "Menu van {name}",
+	"Support hours": "Bereikbaarheid support",
+	"Support": "Support"
 }

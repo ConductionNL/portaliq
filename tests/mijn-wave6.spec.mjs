@@ -485,7 +485,7 @@ test('the shell learns the mandates where the session loads', () => {
 	// REQ-SMO-008: the acting-for bar names its party before Mijn zaken opened.
 	const app = readFileSync(join(ROOT, 'src', 'site', 'App.vue'), 'utf8')
 	const load = app.slice(
-		app.indexOf('async loadAccount()'),
+		app.indexOf('async loadAccount('),
 		app.indexOf('forgetAccount()'),
 	)
 	// The acting-for state loads beside the read (public-bundle-budget), and

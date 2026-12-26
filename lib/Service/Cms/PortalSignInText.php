@@ -36,11 +36,13 @@ class PortalSignInText {
 	 *
 	 * @param PortalSignInOverlay $overlay  Writes a language's text over the site's own.
 	 * @param PortalLinkSentText  $linkSent The page after a sign-in link is asked for.
+	 * @param PortalAccountHelpText $accountHelp The block on how to get an account.
 	 * @param SignInWords         $words    Keeps the authored texts, links and buttons in shape.
 	 */
 	public function __construct(
 		private readonly PortalSignInOverlay $overlay=new PortalSignInOverlay(),
 		private readonly PortalLinkSentText $linkSent=new PortalLinkSentText(),
+		private readonly PortalAccountHelpText $accountHelp=new PortalAccountHelpText(),
 		private readonly SignInWords $words=new SignInWords(),
 	) {
 	}//end __construct()
@@ -196,7 +198,7 @@ class PortalSignInText {
 
 		$kept = $this->words->texts(source: $page, keys: ['eyebrow', 'title', 'intro']);
 		$kept = $this->withNotice(kept: $kept, page: $page);
-		$kept = $this->withStaffLink(kept: $kept, page: $page);
+		$kept = $this->accountHelp->onto(kept: $this->withStaffLink(kept: $kept, page: $page), page: $page);
 
 		$kept = $this->withPanel(kept: $kept, page: $page);
 		$kept = $this->withGround(kept: $kept, page: $page);
@@ -394,7 +396,8 @@ class PortalSignInText {
 	 *
 	 * @param array<array-key, mixed> $panel The authored panel.
 	 *
-	 * @return array<string, string|list<string>> `eyebrow`, `text`, `tone`, `badges`, `poweredBy` and `motif`, each only when set.
+	 * @return array<string, string|list<string>> The panel's words (`eyebrow`, `text`, `tone`, `badges`, `poweredBy`, `motif`,
+	 *                                           `layout`, `wordmark`, `logo`, `holds`), each only when set.
 	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
 	 */
@@ -406,6 +409,13 @@ class PortalSignInText {
 			'badges'    => $this->words->strings(source: ($panel['badges'] ?? null)),
 			'poweredBy' => $this->words->text(value: ($panel['poweredBy'] ?? '')),
 			'motif'     => $this->words->oneOf(value: ($panel['motif'] ?? ''), allowed: 'hex-wave'),
+			// `fullBleed`: the panel's ground fills the page (board conduction/PtSignIn).
+			'layout'    => $this->words->oneOf(value: $this->words->part(source: $panel, key: 'layout'), allowed: 'fullBleed'),
+			'wordmark'  => $this->words->text(value: $this->words->part(source: $panel, key: 'wordmark')),
+			// `inverse`: the portal's light logo at the top of the panel (board commonground/PtSignIn).
+			'logo'      => $this->words->oneOf(value: $this->words->part(source: $panel, key: 'logo'), allowed: 'inverse'),
+			// `help`: the panel holds the explaining text, the card only the form (board commonground/PtSignIn).
+			'holds'     => $this->words->oneOf(value: $this->words->part(source: $panel, key: 'holds'), allowed: 'help'),
 		];
 
 		return array_filter(array: $words, callback: static fn (string|array $value): bool => $value !== '' && $value !== []);

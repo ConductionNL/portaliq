@@ -37,6 +37,13 @@
 					:key="column.key"
 					:class="column.class"
 					:data-testid="`mijn-home-overview-${column.key}`">
+					<!-- The ask for an e-mail address (AccountArea's prompt slot)
+					     opens the main column, under the greeting band and the
+					     figures; board conduction/PtHome draws nothing above the
+					     band. In one flow it opens the flow. -->
+					<slot
+						v-if="column.key === 'main' || column.key === 'flow-items'"
+						name="prompt" />
 					<template v-for="item in column.items" :key="item.key">
 						<FiguresBlock
 							v-if="item.block.type === 'figures'"
@@ -108,7 +115,8 @@
 								:widget="widgetOf(item, item.index)"
 								:portal="String((portal && portal.slug) || '')"
 								:mijn="mijnContext"
-								:locale="locale" />
+								:locale="locale"
+								@navigate="$emit('navigate', $event)" />
 						</section>
 						<section
 							v-else
@@ -138,6 +146,8 @@
 		</template>
 
 		<template v-else>
+			<!-- Without a declared overview the prompt stands above the heading. -->
+			<slot name="prompt" />
 			<h1
 				v-if="!homeGreets"
 				id="site-account-title"
@@ -449,6 +459,8 @@ export default {
 		locale: { type: String, default: 'nl' },
 		/** Tasks to start from, for a test. */
 		initialTasks: { type: Array, default: null },
+		/** Hands out the tasks read the shell started beside the account, once (or null). */
+		takeTasks: { type: Function, default: null },
 	},
 
 	emits: ['navigate'],
@@ -750,7 +762,9 @@ export default {
 			this.tasksFailed = false
 			let page
 			try {
-				page = await this.api?.fetchTasks?.()
+				// The shell's read, started beside the account, on arrival;
+				// a fresh read otherwise.
+				page = await (this.takeTasks?.() ?? this.api?.fetchTasks?.())
 			} catch {
 				page = null
 			}
@@ -950,6 +964,20 @@ export default {
 	);
 }
 
+/* A live widget on the overview heads its card at the size of the other
+   overview cards (board commonground/PtStart "Opslag en gebruikers",
+   "Apps", "Contract en facturen"), so a link beside it stays on its row. */
+.pq-mijn-home__declared--widget :deep(.utrecht-heading-2) {
+	font-size: var(
+		--nldesign-website-account-widget-title-font-size,
+		var(--utrecht-heading-3-font-size)
+	);
+	line-height: var(
+		--nldesign-website-account-widget-title-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
+}
+
 .pq-mijn-home__closing-aside h2,
 .pq-mijn-home__closing-aside :deep(h2) {
 	font-size: var(
@@ -958,6 +986,34 @@ export default {
 	);
 	line-height: var(
 		--nldesign-website-account-aside-title-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
+}
+
+/*
+ * The card titles of the declared overview's two columns
+ * (overview-card-title-measure, board commonground/PtStart draws every card
+ * head at 20px). Each title keeps its own heading measure when the set does
+ * not name one, so a theme without the tokens draws them as before.
+ */
+.pq-mijn-home__overview-columns :deep(h2.utrecht-heading-2) {
+	font-size: var(
+		--nldesign-website-overview-card-title-font-size,
+		var(--utrecht-heading-2-font-size)
+	);
+	line-height: var(
+		--nldesign-website-overview-card-title-line-height,
+		var(--utrecht-heading-2-line-height)
+	);
+}
+
+.pq-mijn-home__overview-columns :deep(h2.utrecht-heading-3) {
+	font-size: var(
+		--nldesign-website-overview-card-title-font-size,
+		var(--utrecht-heading-3-font-size)
+	);
+	line-height: var(
+		--nldesign-website-overview-card-title-line-height,
 		var(--utrecht-heading-3-line-height)
 	);
 }
@@ -1074,12 +1130,56 @@ export default {
 .pq-mijn-home__overview-columns .pq-mijn-home__declared {
 	--nldesign-website-collection-table-border-width: 0px;
 	--nldesign-website-collection-table-padding-inline: 0px;
+	/* Nor the card the tickets page draws round its filters and table
+	   (board conduction/PtTickets): on PtHome 'Open tickets' that read as a
+	   second frame inside the overview card. */
+	--nldesign-website-collection-card-border-width: 0px;
+	--nldesign-website-collection-card-padding: 0px;
+	--nldesign-website-collection-card-background: transparent;
 	padding-block: var(--nldesign-website-overview-card-padding-block, 0);
 	padding-inline: var(--nldesign-website-overview-card-padding-inline, 0);
 	border: var(--nldesign-website-overview-card-border-width, 0) solid
 		var(--nldesign-website-overview-card-border-color, transparent);
 	border-radius: var(--nldesign-website-overview-card-border-radius, 0);
 	background: var(--nldesign-website-overview-card-background, transparent);
+}
+
+/*
+ * The card's title takes the card's own type size (board conduction/PtHome:
+ * 16/19.2 on every overview card; commonground/PtStart: 20/24), where the
+ * blocks draw a heading-2 or heading-3 of the page scale. Each falls back to
+ * what the utrecht heading class itself reads, so a set without the tokens
+ * draws the titles as before.
+ */
+.pq-mijn-home__overview-columns .pq-mijn-home__declared :deep(.utrecht-heading-2) {
+	font-size: var(
+		--nldesign-website-overview-card-heading-font-size,
+		var(--utrecht-heading-2-font-size, revert)
+	);
+	line-height: var(
+		--nldesign-website-overview-card-heading-line-height,
+		var(--utrecht-heading-2-line-height)
+	);
+}
+
+.pq-mijn-home__overview-columns .pq-mijn-home__declared :deep(.utrecht-heading-3) {
+	font-size: var(
+		--nldesign-website-overview-card-heading-font-size,
+		var(--utrecht-heading-3-font-size, revert)
+	);
+	line-height: var(
+		--nldesign-website-overview-card-heading-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
+}
+
+/* A widget that draws its own surface (board commonground/PtStart "Volgende
+   update") fills the card, so the card itself stays bare. */
+.pq-mijn-home__overview-columns
+	.pq-mijn-home__declared--widget:has(.pq-own-surface) {
+	padding: 0;
+	border-color: transparent;
+	background: transparent;
 }
 
 .pq-mijn-home__note {

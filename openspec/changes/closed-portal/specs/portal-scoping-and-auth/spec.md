@@ -44,7 +44,7 @@ On a closed portal (`closed: true`) the site SHALL show its sign-in page to a si
 the whole page: without the header region, the hero region and the footer region, so no site
 header, menu, breadcrumb or footer stands around it, and the sign-in fills the viewport edge to
 edge. The portal's languages and its legal links (the accessibility statement and the links of the
-footer's legal strip) SHALL stay reachable from a short row inside the page. Signed in, on a legal
+footer's legal strip, plus the footer column that links the statement, since that column is not shown) SHALL stay reachable from a short row inside the page. Signed in, on a legal
 page, and on an open portal the site SHALL keep its header and footer as before.
 
 #### Scenario: the sign-in of a closed portal has no site chrome
@@ -52,6 +52,11 @@ page, and on an open portal the site SHALL keep its header and footer as before.
 - **WHEN** a visitor who is not signed in opens `https://mijn.conduction.nl/`
 - **THEN** the page holds no site header and no site footer, the brand panel and the form together span the full width and at least the full height of the viewport
 - **AND** a row in the page links the other language and the accessibility statement
+
+#### Scenario: legal links that live in a footer column reach the sign-in row
+- **GIVEN** the portal `mijn-commonground` with `closed: true`, no legal strip, and a footer column "Over deze website" linking Toegankelijkheid and Privacy
+- **WHEN** a visitor who is not signed in opens `https://mijn.commonground.nu/`
+- **THEN** the row in the page links Toegankelijkheid and Privacy, each once, beside the languages
 
 #### Scenario: an open portal keeps its chrome on the sign-in
 - **GIVEN** a portal without `closed`
@@ -75,3 +80,31 @@ hexes gets them; mijn-conduction names it, mijn-commonground does not.
 - **GIVEN** the portal `mijn-commonground`, whose panel names no motif
 - **WHEN** a signed-out visitor opens the portal
 - **THEN** the panel holds no hex grid
+
+### Requirement: A closed portal paints once
+The page config the server inlines with the site shell SHALL carry `closed` for the serving portal.
+On a closed portal the site SHALL ask for the session first, beside the portal read, and SHALL show
+only a quiet ground (no site header, no site footer, no loading line) until the portal, the session,
+the route and the sign-in have loaded, so a visitor sees one first paint and one final layout:
+the sign-in when signed out, the signed-in page when signed in. A signed-out visitor of a closed
+portal SHALL NOT cause the glossary, contributions or editing-context reads; they are read once a
+session exists. The quiet ground SHALL be the sign-in's own ground from the document's first frame:
+the server names it on the document before any script runs (the panel's colour when the sign-in
+fills the page with its panel, the sign-in ground otherwise), and the skip link stays off screen
+until it has focus, also before the stylesheets have applied.
+
+#### Scenario: a closed portal's first frame is its sign-in's ground
+- **GIVEN** the portal `mijn-conduction` with `closed: true` and a full-bleed sign-in panel
+- **WHEN** a signed-out visitor opens `/`
+- **THEN** no white or light frame and no bare skip link is on screen before the sign-in; every frame stands on the panel's colour
+
+#### Scenario: a signed-out visitor opens a closed portal
+- **GIVEN** the portal `mijn-conduction` with `closed: true`
+- **WHEN** a signed-out visitor opens `/`
+- **THEN** no site header, footer or "Loading…" line is on screen before the full-page sign-in
+- **AND** the browser sent no glossary, contributions or editing-context request
+
+#### Scenario: a signed-in client opens a closed portal
+- **GIVEN** the portal `mijn-conduction` with `closed: true`
+- **WHEN** a signed-in client opens `/`
+- **THEN** the sign-in is never on screen before the overview

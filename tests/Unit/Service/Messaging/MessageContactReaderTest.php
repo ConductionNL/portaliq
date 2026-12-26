@@ -173,6 +173,26 @@ class MessageContactReaderTest extends TestCase {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 	}
 
+	/**
+	 * Juf Esra is named for Sami's enrolment only: a message to her about
+	 * Vera's enrolment, which Fatima does own, is refused and nothing is stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#scenario-a-teacher-of-another-child-is-refused
+	 */
+	public function testATeacherOfAnotherChildIsRefused(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->expects($this->never())->method('createContactThread');
+		$messaging->expects($this->never())->method('createThread');
+		$byId = ['enr-vera' => $this->rows()[0], 'enr-sami' => $this->rows()[1]];
+
+		$response = $this->controller(reader: $this->reader(provider: $this->provider(), rows: $this->rows(), byId: $byId), messaging: $messaging)
+			->createThread('po-leerkracht-07', 'enr-vera', 'Vraag', 'Mag Vera morgen eerder weg?');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}
+
 	public function testANewConversationStoresTheProvenContactAndTheFirstMessage(): void {
 		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
 		$messaging->expects($this->once())->method('createContactThread')

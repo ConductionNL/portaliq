@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -91,6 +91,7 @@ test.afterAll(async ({ request }) => {
 // @e2e site-portal-parity::a-running-maintenance-notice
 // @e2e portal-notices::a-notice-disappears-when-its-window-ends
 // @e2e portal-notices::a-draft-is-not-shown
+// @e2e portal-notices::visitors-read-about-planned-maintenance
 test('visitors read the maintenance notice, and an expired or draft one is gone', async ({
 	page,
 	request,

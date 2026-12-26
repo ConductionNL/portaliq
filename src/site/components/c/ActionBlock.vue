@@ -15,7 +15,11 @@
 		     (`behindButton`, board conduction/PtTickets 'Nieuw ticket'); its
 		     cancel then closes it again instead of leaving the page. -->
 		<template v-if="isForm || isEndpointForm">
-			<div v-if="block.behindButton" class="pq-action-button">
+			<!-- A head button that names the same action opens it instead: then
+			     the block draws no button of its own, only the form once opened. -->
+			<div
+				v-if="block.behindButton && !block.headOpens"
+				class="pq-action-button">
 				<button
 					ref="opener"
 					type="button"
@@ -75,7 +79,14 @@
 				:id="`pq-action-form-${resolved.id}`"
 				ref="form"
 				class="pq-action-block__form">
-				<h2 ref="formHeading" class="utrecht-heading-3" tabindex="-1">
+				<!-- A form that is always open (a reply form under a
+				     conversation) is named by its own field, without a heading
+				     or a cancel button of its own (board conduction/PtTicket). -->
+				<h2
+					v-if="!alwaysOpen"
+					ref="formHeading"
+					class="utrecht-heading-3"
+					tabindex="-1">
 					{{ formHeading }}
 				</h2>
 				<SchemaForm
@@ -85,9 +96,9 @@
 					:t="t"
 					:app="(contribution && contribution.app) || ''"
 					:preset="formPreset"
-					:send="!isRecordForm && endpoint ? sendForward : null"
-					cancellable
-					@cancel="alwaysOpen ? clear() : close()"
+					:send="endpoint ? sendForward : null"
+					:cancellable="!alwaysOpen"
+					@cancel="close()"
 					@submitted="(object) => submittedOpen(object)" />
 			</div>
 		</template>
@@ -111,7 +122,12 @@ import { withActionForm } from '../../lib/actionForm.js'
 import { forwardApi } from '../../lib/residentActions.js'
 import { residentAuthBase, residentToken } from '../../lib/residentSession.js'
 import { siteHref } from '../mijn/siteHref.js'
-import { asksInput, forwardResult, isEndpointAction } from './forms.js'
+import {
+	asksInput,
+	forwardResult,
+	isEndpointAction,
+	recordFieldOf,
+} from './forms.js'
 
 /**
  * Sets `window.location` to a checked https URL.
@@ -313,9 +329,7 @@ export default {
 		 */
 		recordPreset() {
 			return this.isRecordForm
-				? Object.fromEntries([
-						[this.resolved.recordField, this.block.record],
-					])
+				? Object.fromEntries([[this.recordFieldName, this.block.record]])
 				: undefined
 		},
 
@@ -328,15 +342,28 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 */
 		isRecordForm() {
+			const field = this.recordFieldName
 			return (
 				this.block.type === 'cta'
 				&& this.block.withRecord === true
 				&& typeof this.block.record === 'string'
 				&& this.block.record !== ''
-				&& this.resolved.type === 'create'
-				&& typeof this.resolved.recordField === 'string'
-				&& (this.resolved.fields || []).includes(this.resolved.recordField)
+				&& field !== ''
+				&& (this.resolved.fields || []).includes(field)
 			)
+		},
+
+		/**
+		 * The field that carries the open record: a create action's
+		 * `recordField`, an endpoint action's `rowField` (board
+		 * commonground/PtTickets: the answer with files on the open ticket).
+		 * '' when the action names none.
+		 *
+		 * @return {string} The field name.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-form-may-send-to-an-endpoint-action
+		 */
+		recordFieldName() {
+			return recordFieldOf(this.resolved)
 		},
 	},
 

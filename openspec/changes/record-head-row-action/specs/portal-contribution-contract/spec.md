@@ -20,3 +20,4 @@ meet the action's `rowWhen` SHALL draw no such button.
 - **GIVEN** the same head
 - **WHEN** the open ticket is resolved
 - **THEN** the head draws no such button
+- @e2e exclude covered by tests/record-head.spec.mjs 'head buttons: a row action the open record offers runs on the record (board conduction/PtTicket "Zet op opgelost")' (node)

@@ -90,7 +90,7 @@
 			</h2>
 			<!-- The portal's own line under the greeting (greeting-line-names-the-account). -->
 			<p
-				v-if="line"
+				v-if="shownLine"
 				class="pq-greeting__line"
 				data-testid="mijn-greeting-line">
 				<template v-for="(part, index) in lineParts"
@@ -181,6 +181,7 @@ import NoTranslate from '../NoTranslate.vue'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
 import { headIconPath } from '../../lib/pageHead.js'
+import { figureCollectionOf } from './figures.js'
 import {
 	dateLineOf,
 	firstNameOf,
@@ -192,7 +193,15 @@ import {
 	portalTextIn,
 	salutationOf,
 } from './greeting.js'
+import { lineFactsIn, lineFactValues, lineWithRowFacts } from './lineFacts.js'
 import { siteHref } from './siteHref.js'
+import {
+	headingStateIn,
+	headingStateOf,
+	statusLineIn,
+	statusLineOf,
+	statusLineSources,
+} from './statusLine.js'
 import { mijnTranslator } from './translator.js'
 
 /**
@@ -228,15 +237,28 @@ export default {
 		dateCapitalised: { type: Boolean, default: true },
 		/** The placeholder names whose values the line sets in bold (`greetingLineStrong`). */
 		lineStrong: { type: Array, default: () => [] },
+		/** The portal's `greetingLineFacts`: placeholders of the line filled from the client's rows. */
+		lineFacts: { type: Object, default: null },
 		/** The organisation button under the line, `{label, route}`, already filled; null draws none. */
 		organisation: { type: Object, default: null },
 		/** The portal's `greetingSalutation`: greet by the session's salutation ("Welkom, mevrouw Van Dam") when it has one. */
 		salutation: { type: Boolean, default: false },
 		/** The portal's `greetingDateLine`: `lastLogin` names the previous sign-in over the greeting instead of today's date. */
 		dateLine: { type: String, default: 'today' },
+		/** The contributions aggregate, for the collections the block's `statusLine` reads. */
+		contributions: { type: Array, default: () => [] },
+		/** The site api, to read those collections; without one the status line says nothing. */
+		api: { type: Object, default: null },
 	},
 
 	emits: ['navigate'],
+
+	data() {
+		return {
+			/** The rows per `app:collection` the status line reads; 'failed' on a failed read. */
+			statusRows: {},
+		}
+	},
 
 	computed: {
 		/**
@@ -273,11 +295,34 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		words() {
+			const state = headingStateOf(this.headingState, {
+				rowsBySource: this.statusRows,
+				now: this.now || new Date(),
+			})
+			return state === '' ? this.greeting : `${this.greeting}, ${state}`
+		},
+
+		/**
+		 * @return {string} "Goedemorgen, Fatima", without a heading state.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 */
+		greeting() {
 			return greetingFor(this.session, this.now || new Date(), this.tr, {
 				comma: this.comma,
 				salutation: this.salutation,
 				locale: this.locale,
 			})
+		},
+
+		/**
+		 * The block's state after the greeting, in the page language (board
+		 * commonground/PtStart: "Goedemorgen Sanne, alles werkt").
+		 *
+		 * @return {object|null} The clause, or null without one.
+		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 */
+		headingState() {
+			return headingStateIn(this.block?.headingState, this.locale)
 		},
 
 		/**
@@ -346,7 +391,90 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
 		 */
 		lineParts() {
-			return greetingLinePartsFor(this.line, this.session, this.lineStrong)
+			return greetingLinePartsFor(
+				this.shownLine,
+				this.session,
+				this.lineStrong,
+			)
+		},
+
+		/**
+		 * The block's status line in the page language (board conduction/PtHome).
+		 *
+		 * @return {Array<Array<object>>} Its sentences.
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		statusSentences() {
+			return statusLineIn(this.block?.statusLine, this.locale)
+		},
+
+		/**
+		 * The line under the greeting: the portal's own line, then the status
+		 * line said from the client's rows ("Je omgeving draait. Eén ticket
+		 * wacht op je antwoord ..."); either alone when the other is empty.
+		 *
+		 * @return {string} The line, or ''.
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		shownLine() {
+			const status = statusLineOf(this.statusSentences, {
+				rowsBySource: this.statusRows,
+				locale: this.locale,
+				now: this.now || new Date(),
+			})
+			return [this.lineWithFacts, status]
+				.filter((part) => part !== '')
+				.join(' ')
+		},
+
+		/**
+		 * The portal's facts from the client's rows, well formed.
+		 *
+		 * @return {object} The facts per placeholder name.
+		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 */
+		rowFacts() {
+			return lineFactsIn(this.lineFacts)
+		},
+
+		/**
+		 * The portal's line with its row facts filled in ("· pakket Gemeente ·");
+		 * a part whose fact has no value yet is left out.
+		 *
+		 * @return {string} The line, or ''.
+		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 */
+		lineWithFacts() {
+			if (Object.keys(this.rowFacts).length === 0) {
+				return this.line
+			}
+			return lineWithRowFacts(
+				this.line,
+				lineFactValues(this.rowFacts, {
+					rowsBySource: this.statusRows,
+					locale: this.locale,
+				}),
+			)
+		},
+
+		/**
+		 * What the block reads from the client's rows: the status line's
+		 * clauses, the heading state and the line's row facts.
+		 *
+		 * @return {Array<Array<object>>} Everything with a source, per sentence.
+		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 */
+		statusReads() {
+			const reads = [...this.statusSentences]
+			if (this.headingState) {
+				reads.push([this.headingState])
+			}
+			const facts = Object.values(this.rowFacts)
+			if (facts.length > 0) {
+				reads.push(facts)
+			}
+			return reads
 		},
 
 		/**
@@ -373,7 +501,67 @@ export default {
 		},
 	},
 
+	watch: {
+		statusReads: { handler: 'loadStatus', immediate: true },
+	},
+
 	methods: {
+		/**
+		 * Read each collection the status line names once; a collection the
+		 * api cannot read, or that no app contributes, stays unsaid.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		async loadStatus() {
+			if (typeof this.api?.fetchCollection !== 'function') {
+				return
+			}
+			await Promise.all(
+				statusLineSources(this.statusReads).map((source) =>
+					this.loadStatusSource(source),
+				),
+			)
+		},
+
+		/**
+		 * Read one collection the status line, the heading state or the
+		 * line's facts name; a
+		 * collection no app contributes stays unsaid.
+		 *
+		 * @param {{app: string, collection: string}} source The source.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		async loadStatusSource(source) {
+			const collection = figureCollectionOf(source, this.contributions)
+			if (!collection) {
+				return
+			}
+			// Await before spreading: the collections load in parallel, and a
+			// spread taken before the await would drop the rows of another.
+			const rows = await this.statusRowsOf(collection)
+			this.statusRows = {
+				...this.statusRows,
+				[`${source.app}:${source.collection}`]: rows,
+			}
+		},
+
+		/**
+		 * @param {object} collection The collection to read.
+		 * @return {Promise<Array<object>|string>} Its rows, or 'failed' when the api cannot read it.
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		async statusRowsOf(collection) {
+			let answer
+			try {
+				answer = await this.api.fetchCollection(collection, { orNull: true })
+			} catch {
+				answer = null
+			}
+			return Array.isArray(answer) ? answer : 'failed'
+		},
+
 		/**
 		 * The path of a greeting button's icon, or '' for none.
 		 *
@@ -477,6 +665,16 @@ export default {
 		--nldesign-website-account-greeting-eyebrow-text-transform,
 		none
 	);
+	color: var(
+		--nldesign-website-account-greeting-eyebrow-color,
+		var(
+			--thematiq-website-text-muted,
+			var(
+				--nldesign-color-text-muted,
+				var(--utrecht-document-color, CanvasText)
+			)
+		)
+	);
 }
 
 .pq-greeting__date--eyebrow::before {
@@ -484,7 +682,7 @@ export default {
 	flex: 0 0 auto;
 	inline-size: var(--nldesign-website-account-greeting-eyebrow-mark-width, 0);
 	block-size: var(--nldesign-website-account-greeting-eyebrow-mark-height, 0);
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 	background-color: var(
 		--nldesign-website-account-greeting-eyebrow-mark-color,
 		currentColor
@@ -514,9 +712,14 @@ export default {
 	margin: 0;
 }
 
-/* A theme may set the greeting's own line box (board kvk/PtHome: 36/43.2).
-   Without the token the heading keeps Utrecht's own line height. */
+/* A theme may set the greeting's own size and line box (board kvk/PtHome:
+   36/43.2, commonground/PtStart: 32). Without the tokens the heading keeps
+   Utrecht's own size and line height. */
 h1.pq-greeting__title {
+	font-size: var(
+		--nldesign-website-account-greeting-font-size,
+		var(--utrecht-heading-1-font-size, inherit)
+	);
 	line-height: var(
 		--nldesign-website-account-greeting-line-height,
 		var(--utrecht-heading-1-line-height, inherit)

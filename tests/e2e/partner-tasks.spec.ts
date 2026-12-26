@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -80,6 +80,7 @@ async function bearerFor(
 }
 
 test.describe('partner-tasks-in-the-portal', () => {
+	// @e2e partner-tasks-in-the-portal::a-partner-sees-its-own-tasks-and-nothing-else
 	test('a handler raises an ask, the partner sees it and nothing else', async ({
 		request,
 	}) => {
@@ -130,6 +131,7 @@ test.describe('partner-tasks-in-the-portal', () => {
 		expect(body.subjectRef).toBeTruthy()
 
 		// The partner's own surface: their task, and not the resident's.
+		// @e2e partner-tasks-in-the-portal::a-partner-sees-its-own-tasks-and-nothing-else
 		const partnerToken = await bearerFor(
 			request,
 			body.subjectRef as string,
