@@ -61,6 +61,12 @@
 							class="utrecht-table__header-cell">
 							{{ tr('Amount') }}
 						</th>
+						<th
+							v-if="withSizes"
+							scope="col"
+							class="utrecht-table__header-cell">
+							{{ tr('Size') }}
+						</th>
 						<th scope="col" class="utrecht-table__header-cell">
 							{{ tr('Status') }}
 						</th>
@@ -114,6 +120,9 @@
 							class="utrecht-table__cell utrecht-table__cell--numeric-column">
 							{{ row.amount }}
 						</td>
+						<td v-if="withSizes" class="utrecht-table__cell">
+							{{ row.size }}
+						</td>
 						<td class="utrecht-table__cell">
 							{{ row.status }}
 						</td>
@@ -156,6 +165,7 @@ import {
 	countedLede,
 	emptyState,
 	hasAmounts,
+	hasSizes,
 	recordCount,
 	recordRows,
 	rowLimit,
@@ -256,6 +266,14 @@ export default {
 		 */
 		withAmounts() {
 			return hasAmounts(this.rows)
+		},
+
+		/**
+		 * @return {boolean} Whether the table draws a size column.
+		 * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-its-size-req-cdo-010
+		 */
+		withSizes() {
+			return hasSizes(this.rows)
 		},
 
 		/**
