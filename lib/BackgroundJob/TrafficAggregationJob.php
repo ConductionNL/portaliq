@@ -103,14 +103,16 @@ class TrafficAggregationJob extends TimedJob {
 			$this->logger->error('[TrafficAggregationJob] aggregation failed: ' . $failure->getMessage(), ['exception' => $failure]);
 		}
 
-		if ($this->backfill === null) {
-			return;
+		if ($this->backfill !== null) {
+			try {
+				$this->backfill->runOnce();
+			} catch (Throwable $failure) {
+				$this->logger->error('[TrafficAggregationJob] back-fill failed: ' . $failure->getMessage(), ['exception' => $failure]);
+			}
 		}
 
-		try {
-			$this->backfill->runOnce();
-		} catch (Throwable $failure) {
-			$this->logger->error('[TrafficAggregationJob] back-fill failed: ' . $failure->getMessage(), ['exception' => $failure]);
-		}
+		// Nextcloud runs several jobs in one cron process and logs a leak when
+		// memory grows across a job: free the event rows' reference cycles now.
+		gc_collect_cycles();
 	}//end run()
 }//end class

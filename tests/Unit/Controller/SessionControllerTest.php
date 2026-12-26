@@ -1745,7 +1745,7 @@ class SessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
 	 */
 	public function testNextcloudSignInSendsABrowserWithoutAnAccountToThePortalPage(): void {
 		$session = $this->createMock(originalClassName: PortalSessionService::class);

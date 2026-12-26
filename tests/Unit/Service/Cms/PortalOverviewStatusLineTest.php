@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * greeting-status-line: a greeting block's status line reaches the site
  * well formed only (sentences of clauses with a source and worded rules).
  *
- * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
  */
 class PortalOverviewStatusLineTest extends TestCase {
 
