@@ -179,6 +179,8 @@
 	"The signed-in person: initials, name, the organisation they act for and the e-mail address of their account.": "Die angemeldete Person: Initialen, Name, die Organisation, für die sie handelt, und die E-Mail-Adresse ihres Kontos.",
 	"Your notices": "Ihre Benachrichtigungen",
 	"Per kind of notice a switch: does the signed-in person get an e-mail for it.": "Pro Art von Benachrichtigung ein Schalter: Bekommt die angemeldete Person dazu eine E-Mail.",
+	"Your sign-in": "Ihre Anmeldung",
+	"How the signed-in person signs in, whether a second step is on, and a link to manage it.": "Wie sich die angemeldete Person anmeldet, ob ein zweiter Schritt aktiv ist, und ein Link zur Verwaltung.",
 	"Next planned maintenance": "Nächste geplante Wartung",
 	"The next planned maintenance of your own environment in one line: when, what changes and how long it is down.": "Die nächste geplante Wartung Ihrer eigenen Umgebung in einer Zeile: wann, was sich ändert und wie lange sie nicht erreichbar ist.",
 	"People of your own record": "Personen Ihres eigenen Datensatzes",

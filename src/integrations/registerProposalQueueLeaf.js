@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  *
  * @spec openspec/specs/change-proposal-queue/spec.md
  */
+
 import { translate as t } from '@nextcloud/l10n'
 
 /**

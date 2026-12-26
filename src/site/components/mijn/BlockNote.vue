@@ -18,6 +18,7 @@
 			'pq-block-note--bar': note.figure && note.figureDisplay === 'bar',
 			'pq-block-note--tint': note.tone === 'tint',
 			'pq-block-note--inverse': note.tone === 'inverse',
+			'pq-block-note--widget': note.display === 'widget',
 		}"
 		data-testid="mijn-block-note">
 		<!-- In the side column the note is a section of its own, so its
@@ -759,6 +760,15 @@ export default {
 .pq-block-note--aside .pq-block-note__text {
 	font-size: var(--nldesign-website-note-aside-text-font-size, inherit);
 	color: inherit;
+}
+
+/* `display: widget` (board conduction/PtEnvironment "Onderhoudsvenster"):
+   the note's live widget is the card, so the note draws no ground, edge or
+   padding of its own around it (block-note-widget-display). */
+.pq-block-note--aside.pq-block-note--widget {
+	padding: 0;
+	border: 0;
+	background: none;
 }
 
 /* `tone: tint` in the side column of any page (board commonground/PtInvoices

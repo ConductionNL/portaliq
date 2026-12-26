@@ -211,8 +211,9 @@ test('the account page (PtAccount) exists in Dutch and English and links to Team
 			(widget) => widget.widgetKey === 'nlLinkList',
 		)
 		const hrefs = rail.props.links.map((link) => link.href)
+		// Board PtAccount links to Team from the menu's footer, under the organisation's name.
 		assert.ok(
-			hrefs.includes('/team'),
+			[...hrefs, rail.props.footer?.link?.href].includes('/team'),
 			`${locale}: the side menu does not link to Team`,
 		)
 		for (const href of hrefs.filter((href) => href.startsWith('#'))) {

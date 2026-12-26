@@ -24,7 +24,7 @@
   on cloud while the contribution did not offer the page (REQ-CDO-006). Guarded by
   `tests/mijn-conduction-site-links.spec.mjs`: no link opens Mijn zaken, every in-site link names a
   page of the site, a shell section or a menu page.
-- [x] 10. Strippenkaarten folder (board conduction/PtStripCards): generic block `nlOwnPrepaidHours`
+- [x] 14. Strippenkaarten folder (board conduction/PtStripCards): generic block `nlOwnPrepaidHours`
   (a card per prepaid hour bundle: hours left of bought, a bar of the share used, term, state in
   words), `/documenten/strippenkaarten` (nl, en) over shillinq `myStripCards`, and the folder in
   every 'Mappen' card (REQ-CDO-007). Unit tested in `tests/prepaid-hours.spec.mjs`; links guarded by
@@ -34,5 +34,14 @@
   newest pipelinq `clientContracts` row) and a 'Klopt er iets niet?' card that opens the tickets page
   (REQ-CDO-008, board conduction/PtInvoices). Guarded by `tests/invoice-payment-terms.spec.mjs`.
 - [x] 12. The Betaalafspraken card also reads how invoices arrive ('Factuur', site words per `deliveryMethod`) and where to ('Naar', `invoiceEmail`) from `myBilling` (shillinq#4207). REQ-CDO-008.
-- [ ] 13. Bookings under the strip cards (date, what for, who, hours, hours left after), once shillinq
+- [x] 10. A link-list link may name the collections it counts (`count`); signed in, the side menu
+  shows the summed rows as a pill, and no number while a read is missing or failed. The grid hands
+  the signed-in data only to a link list with a counting link. mijn-conduction's 'Mappen' cards on
+  the three Documenten pages (nl, en) count contracts, invoices and both (REQ-CDO-007, board
+  conduction/PtDocuments). Unit tested in `tests/link-list-side-menu.spec.mjs`.
+
+- [x] 13. A source may name `kind` (the file type, at most six letters or digits); each of its rows
+  shows it as a badge in front of the name, and mijn-conduction's contracts and invoices say PDF
+  (REQ-CDO-009). Guarded by `tests/own-record-list.spec.mjs`.
+- [ ] 15. Bookings under the strip cards (date, what for, who, hours, hours left after), once shillinq
   exposes the bookings collection (portal-client-strip-cards task 4).
