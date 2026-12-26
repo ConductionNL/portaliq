@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.261.0"
+        "version": "0.263.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.261.0",
+                "version": "0.263.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.144.0",
+                "version": "0.146.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -5199,6 +5199,7 @@
                                             "notes": {"type": "object", "title": "Notes", "description": "Notes for the figures of the portal."},
                                             "emptyNote": {"type": "string", "maxLength": 200, "title": "Empty note", "description": "Empty note for the figures of the portal."},
                                             "emptyNotes": {"type": "object", "title": "Empty notes", "description": "Empty notes for the figures of the portal."},
+                                            "href": {"type": "string", "maxLength": 200, "title": "Link", "description": "A path in the site, such as /mijn/pipelinq/clientRequests, that the figure opens. Anything that is not a path in the site is dropped."},
                                             "noteFrom": {"type": "string", "maxLength": 200, "title": "Note from the row", "description": "A note filled from the row the figure's value comes from, such as {title}, {startsAt:time} tot {endsAt:time}."},
                                             "noteFroms": {"type": "object", "title": "Notes from the row", "description": "The note from the row per language."},
                                             "noteCounted": {"type": "string", "maxLength": 200, "title": "Note with counts", "description": "A note that names counts of the figure's own rows as {as}, such as open tickets, {waitingCount} wacht op jou. The plain note stands while a count it names is zero."},

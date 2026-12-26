@@ -50,7 +50,8 @@
 							:block="item.block"
 							:contributions="contributions?.contributions || []"
 							:api="api"
-							:locale="locale" />
+							:locale="locale"
+							@navigate="$emit('navigate', $event)" />
 						<!-- The portal's own task list (no app): the open tasks this
 				     overview reads itself. As an app block it resolved to
 				     nothing, so the aside stayed empty (env-portal-data-r5). -->

@@ -4386,6 +4386,7 @@
         "Empty for the figures of the portal.": "Empty for the figures of the portal.",
         "Empty note": "Empty note",
         "Empty note for the figures of the portal.": "Empty note for the figures of the portal.",
+        "A path in the site, such as /mijn/pipelinq/clientRequests, that the figure opens. Anything that is not a path in the site is dropped.": "A path in the site, such as /mijn/pipelinq/clientRequests, that the figure opens. Anything that is not a path in the site is dropped.",
         "Empty notes": "Empty notes",
         "Empty notes for the figures of the portal.": "Empty notes for the figures of the portal.",
         "Empty text": "Empty text",

@@ -1034,6 +1034,7 @@
 				"figures": [
 					{
 						"key": "availability",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Beschikbaarheid",
 						"labels": {
 							"en": "Availability"
@@ -1082,6 +1083,7 @@
 					},
 					{
 						"key": "users",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Gebruikers",
 						"labels": {
 							"en": "Users"
@@ -1129,6 +1131,7 @@
 					},
 					{
 						"key": "storage",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Opslag",
 						"labels": {
 							"en": "Storage"
@@ -1180,6 +1183,7 @@
 					},
 					{
 						"key": "apps",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Apps",
 						"labels": {
 							"en": "Apps"
@@ -1210,6 +1214,7 @@
 					},
 					{
 						"key": "tickets",
+						"href": "/mijn/pipelinq/organisationRequests",
 						"label": "Tickets",
 						"labels": {
 							"en": "Tickets"

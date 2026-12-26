@@ -33,11 +33,24 @@
 				:class="{
 					'pq-figures__figure--empty': !figure.known,
 					'pq-figures__figure--stated': Boolean(figure.state),
+					'pq-figures__figure--linked': Boolean(figure.link),
 				}"
 				:data-figure="figure.key"
 				data-testid="mijn-figure">
 				<dt class="pq-figures__label">
-					{{ figure.label }}
+					<!-- A figure with a link is one link: its label, stretched over
+					     the whole card, so a screen reader announces it by its label. -->
+					<a
+						v-if="figure.link"
+						class="utrecht-link pq-figures__link"
+						:href="figure.link.href"
+						data-testid="mijn-figure-link"
+						@click="follow($event, figure.link)"
+						>{{ figure.label }}</a
+					>
+					<template v-else>
+						{{ figure.label }}
+					</template>
 				</dt>
 				<dd class="pq-figures__value" aria-live="polite">
 					{{ figure.value }}
@@ -71,6 +84,7 @@ import {
 	figuresIn,
 	figureSources,
 } from './figures.js'
+import { staysInSite } from './links.js'
 
 /**
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
@@ -90,6 +104,8 @@ export default {
 		/** The page language. */
 		locale: { type: String, default: 'nl' },
 	},
+
+	emits: ['navigate'],
 
 	data() {
 		return {
@@ -134,6 +150,20 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * A plain click on a figure's link stays in the site.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {{route: string}} link The figure's link.
+		 * @return {void}
+		 */
+		follow(event, link) {
+			if (staysInSite(event, link)) {
+				event.preventDefault()
+				this.$emit('navigate', link.route)
+			}
+		},
+
 		/** Read each source once; a source the api cannot read stays empty. */
 		async load() {
 			if (typeof this.api?.fetchCollection !== 'function') {
@@ -242,6 +272,29 @@ export default {
 		--nldesign-website-account-figure-label-text-transform,
 		none
 	);
+}
+
+/* A linked figure is one link over the whole card: the label's link is
+   stretched across it, and its focus ring is drawn around the card. */
+.pq-figures__figure--linked {
+	position: relative;
+}
+
+.pq-figures__link::after {
+	position: absolute;
+	inset: 0;
+	content: '';
+}
+
+.pq-figures__link:focus-visible {
+	outline: none;
+}
+
+.pq-figures__link:focus-visible::after {
+	border-radius: inherit;
+	outline: var(--utrecht-focus-outline-width, 2px) solid
+		var(--utrecht-focus-outline-color, var(--color-primary-element, #01689b));
+	outline-offset: 2px;
 }
 
 .pq-figures__value {
