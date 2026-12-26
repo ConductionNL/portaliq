@@ -124,7 +124,11 @@
 							{{ row.size }}
 						</td>
 						<td class="utrecht-table__cell">
-							{{ row.status }}
+							<DataBadge
+								v-if="row.status && row.statusTone"
+								:text="row.status"
+								:state="row.statusTone" />
+							<template v-else>{{ row.status }}</template>
 						</td>
 					</tr>
 				</tbody>
@@ -156,6 +160,7 @@
 </template>
 
 <script>
+import DataBadge from '../../components/mijn/DataBadge.vue'
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { staysInSite } from '../../components/mijn/links.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
@@ -182,7 +187,7 @@ import '@utrecht/table-css/dist/index.css'
 export default {
 	name: 'NlOwnRecordList',
 
-	components: { SignInPrompt },
+	components: { DataBadge, SignInPrompt },
 
 	props: {
 		/** The heading. */

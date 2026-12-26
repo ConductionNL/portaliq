@@ -436,6 +436,47 @@ test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
 	}
 })
 
+test('a status may name its tone, drawn as a coloured mark beside the word; an unknown tone stays plain words', () => {
+	const [source] = authoredSources([
+		{
+			app: 'shillinq',
+			collection: 'salesInvoices',
+			title: 'invoiceNumber',
+			status: 'lifecycleState',
+			statuses: {
+				paid: { label: 'Betaald', tone: 'success' },
+				issued: { label: 'Open', tone: 'orange' },
+				overdue: 'Te laat',
+			},
+		},
+	])
+	assert.deepEqual(source.tones, { paid: 'success' })
+	const rows = recordRows([source], {
+		'shillinq:salesInvoices': [
+			{ id: 'a', invoiceNumber: 'CD-1', lifecycleState: 'paid' },
+			{ id: 'b', invoiceNumber: 'CD-2', lifecycleState: 'issued' },
+			{ id: 'c', invoiceNumber: 'CD-3', lifecycleState: 'overdue' },
+		],
+	})
+	assert.deepEqual(
+		rows.map((row) => [row.title, row.status, row.statusTone]).sort(),
+		[
+			['CD-1', 'Betaald', 'success'],
+			['CD-2', 'Open', ''],
+			['CD-3', 'Te laat', ''],
+		],
+	)
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const text = JSON.stringify(site)
+	assert.ok(text.includes('"paid":{"tone":"success","label":"Betaald"'))
+	assert.ok(text.includes('"issued":{"tone":"warning","label":"Open"'))
+})
+
 test('a source with an end field shows the term, start to end, and still sorts by the start (PtContracts)', () => {
 	const sources = authoredSources([{ ...SOURCES[0], until: 'endDate' }], 'nl')
 	const store = {
