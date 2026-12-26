@@ -444,7 +444,7 @@ test('on a phone each row reads as a card with its column names (board conductio
 		),
 		'utf8',
 	)
-	for (const column of ['Folder', 'Date', 'Amount', 'Status']) {
+	for (const column of ['Folder', 'Date', 'Amount', 'Size', 'Status']) {
 		assert.match(
 			widget,
 			new RegExp(`:data-label="tr\\('${column}'\\)"`),
