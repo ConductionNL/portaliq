@@ -7316,6 +7316,27 @@ button.pq-password-signin__lost {
 	background-color: var(--nldesign-color-primary-light, Canvas);
 }
 
+/* An earlier post's files inside its bubble: one button per file, its name. */
+.pq-inbox-split__post-files {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 10px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-inbox-split__post-file {
+	padding: 6px 12px;
+	border: 1px solid var(--_pq-split-line, currentcolor);
+	border-radius: 8px;
+	background: var(--nldesign-color-background, Canvas);
+	color: var(--nldesign-color-primary, currentcolor);
+	font: inherit;
+	font-size: 14px;
+	cursor: pointer;
+}
+
 /* A post's head: the name in bold with the role after it, the moment on the right. */
 .pq-inbox-split__post-head {
 	display: flex;
