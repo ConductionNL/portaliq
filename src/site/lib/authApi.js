@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -193,7 +193,7 @@ export function takeSigninFailed() {
  * removed from the URL, like `#signin=failed`.
  *
  * @return {boolean}
- * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
  */
 export function takeSigninNoAccess() {
 	return takeFragment('#signin=no-access')
@@ -204,7 +204,7 @@ export function takeSigninNoAccess() {
  * REQ-PIS-OBJ-007), as the site's data keys.
  *
  * @return {{signinFailed: boolean, signinNoAccess: boolean}}
- * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
  */
 export function takeSigninNotices() {
 	return {

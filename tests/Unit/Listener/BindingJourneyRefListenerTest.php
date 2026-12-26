@@ -51,8 +51,8 @@ class BindingJourneyRefListenerTest extends TestCase {
 	 */
 	public function testTheListenerIsRegisteredOnTheCreatingAndUpdatingEvents(): void {
 		$source  = (string)file_get_contents(__DIR__ . '/../../../lib/Listener/ListenerRegistrar.php') . (string)file_get_contents(__DIR__ . '/../../../lib/Listener/CmsListenerRegistrar.php');
-		$pattern = '/ObjectCreatingEvent::class, ObjectUpdatingEvent::class\] as \$event\) \{\s+'
-			. '\$context->registerEventListener\(\$event, BindingJourneyRefListener::class\)/';
+		$pattern = '/->listenInOwnRegister\(\s+events: \[ObjectCreatingEvent::class, ObjectUpdatingEvent::class\],\s+'
+			. 'listener: BindingJourneyRefListener::class,/';
 
 		$this->assertMatchesRegularExpression(pattern: $pattern, string: $source);
 	}//end testTheListenerIsRegisteredOnTheCreatingAndUpdatingEvents()

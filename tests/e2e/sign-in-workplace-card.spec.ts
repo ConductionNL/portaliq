@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  *
  * @spec openspec/changes/sign-in-workplace-card/specs/portaliq-cms/spec.md#requirement-a-full-bleed-sign-in-keeps-its-card-as-plain-as-the-workplace-login
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

@@ -19,7 +19,7 @@
 
 ## 4. Greeting band
 
-- [ ] 4.1 Time-of-day greeting with the portal's eyebrow, line and actions in the band.
+- [x] 4.1 Time-of-day greeting with the portal's eyebrow, line and actions in the band.
 
 ## 5. The two portals
 
@@ -39,4 +39,4 @@
       `format: bytes` writes its number as kB, MB, GB or TB ("1,84 TB").
 - [x] 5.8 A `widget` block mounts a public live site widget on the overview; mijn-commonground
       places nlOwnUsage as "Opslag en gebruikers" (board commonground/PtStart).
-- [ ] 5.3 Render both in the conduction demo and compare with the boards.
+- [x] 5.3 Render both in the conduction demo and compare with the boards.

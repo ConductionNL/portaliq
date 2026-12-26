@@ -10,7 +10,7 @@
 // organisation is never among them, and a source the visitor's contributions
 // do not declare is skipped rather than read.
 
-import { textLanguage } from '../../../shared/readingLanguage.js'
+import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
 import { MIJN_LANGUAGES } from '../../components/mijn/languages.js'
 import { authoredLink } from '../../components/mijn/links.js'
 import { renderedFact } from '../nlOwnFacts/facts.js'
@@ -62,7 +62,7 @@ function textInLanguage(entry, key, plural, language) {
  *
  * @param {unknown} sources The placement's `sources` prop.
  * @param {string} [locale] The page language.
- * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, meta: string, amount: string, date: string, status: string, statuses: object, href: string, route: string}>} The sources.
+ * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, kind: string, meta: string, amount: string, size: string, date: string, until: string, status: string, statuses: object, href: string, route: string}>} The sources.
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function authoredSources(sources, locale = '') {
@@ -76,17 +76,49 @@ export function authoredSources(sources, locale = '') {
 			app: textIn(entry.app),
 			collection: textIn(entry.collection),
 			folder: textInLanguage(entry, 'folder', 'folders', language),
-			title: fieldIn(entry.title),
 			prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
-			meta: fieldIn(entry.meta),
-			amount: fieldIn(entry.amount),
-			date: fieldIn(entry.date),
-			status: fieldIn(entry.status),
+			kind: kindIn(entry.kind),
+			...sourceFields(entry),
 			statuses: statusLabels(entry.statuses, language),
 			href: link ? link.href : '',
 			route: link ? link.route : '',
 		}
 	})
+}
+
+/**
+ * The row fields an authored source names, each '' when it names none.
+ *
+ * @param {object} entry One authored source.
+ * @return {{title: string, meta: string, amount: string, date: string, until: string, status: string}} The field names.
+ */
+function sourceFields(entry) {
+	const fields = {}
+	for (const name of [
+		'title',
+		'meta',
+		'amount',
+		'size',
+		'date',
+		'until',
+		'status',
+	]) {
+		fields[name] = fieldIn(entry[name])
+	}
+	return fields
+}
+
+/**
+ * The file type a source's documents download as, shown as a short badge
+ * beside each row's title (the board's "PDF").
+ *
+ * @param {unknown} value The authored `kind`.
+ * @return {string} At most six letters or digits in capitals, empty otherwise.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-document-row-names-its-file-type-req-cdo-009
+ */
+export function kindIn(value) {
+	const kind = textIn(value).toUpperCase()
+	return /^[A-Z0-9]{1,6}$/.test(kind) ? kind : ''
 }
 
 /**
@@ -236,7 +268,6 @@ function recordEntry(source, key, row, index, locale) {
 		key: `${key}:${rowId(row) || index}`,
 		title: titleOf(source, name),
 		...rowLines(source, row, locale),
-		date: dateText(dateValue, locale),
 		time: timeOf(dateValue),
 		href: source.href,
 		route: source.route,
@@ -244,20 +275,42 @@ function recordEntry(source, key, row, index, locale) {
 }
 
 /**
- * The row's lines beside its title: note, folder, amount and status.
+ * The row's lines beside its title: note, folder, amount, date or term, and status.
  *
  * @param {object} source The source the row came from.
  * @param {object} row The stored row.
  * @param {string} locale The page language, for the amount.
- * @return {{meta: string, folder: string, amount: string, status: string}} The lines.
+ * @return {{meta: string, kind: string, folder: string, amount: string, size: string, date: string, status: string}} The lines.
  */
 function rowLines(source, row, locale) {
+	const end = dateText(untilValueOf(source, row), locale)
 	return {
 		meta: metaOf(source, row),
+		kind: source.kind || '',
 		folder: source.folder,
 		amount: amountOf(source, row, locale),
-		status: source.statuses[statusOf(source, row)] || '',
+		size: source.size ? formatSize(row[source.size], locale) : '',
+		date: termText(dateText(dateValueOf(source, row), locale), end),
+		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
 	}
+}
+
+/**
+ * A status label may name the row's end date as `{until}` ('Eindigt
+ * {until}'), as board conduction/PtContracts words an ending contract.
+ *
+ * @param {string} label The status label in the page language.
+ * @param {string} end The row's end date in words, '' when it has none.
+ * @return {string} The label with the end date, or without the placeholder when there is no end.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ */
+export function statusWithEnd(label, end) {
+	if (!label.includes('{until}')) {
+		return label
+	}
+	return end === ''
+		? label.replace(/\s*\{until\}/g, '').trim()
+		: label.replace(/\{until\}/g, end)
 }
 
 /**
@@ -272,6 +325,76 @@ function amountOf(source, row, locale) {
 	return value === '' || value === null || value === undefined
 		? ''
 		: renderedFact(value, 'currency', locale)
+}
+
+/**
+ * A file size as the board's GROOTTE column writes it: a number of bytes in
+ * KB or MB with one decimal in the page language ("1,2 MB"), text as it is.
+ *
+ * @param {unknown} value The size field's value, in bytes or as words.
+ * @param {string} locale The page language.
+ * @return {string} The size, '' when there is none.
+ * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-its-size-req-cdo-010
+ */
+export function formatSize(value, locale = '') {
+	const words = sizeWords(value)
+	if (words !== '') {
+		return words
+	}
+	const bytes = sizeBytes(value)
+	return bytes === null ? '' : sizeText(bytes, locale)
+}
+
+/** The size units, largest first; the last one takes everything below a KB. */
+const SIZE_UNITS = [
+	['GB', 1024 ** 3],
+	['MB', 1024 ** 2],
+	['KB', 1024],
+	['B', 1],
+]
+
+/**
+ * @param {unknown} value The size field's value.
+ * @return {string} The value as words when it is text that is not a number, else ''.
+ */
+function sizeWords(value) {
+	const text = typeof value === 'string' ? value.trim() : ''
+	return text !== '' && Number.isNaN(Number(text)) ? text : ''
+}
+
+/**
+ * @param {unknown} value The size field's value.
+ * @return {number|null} The bytes, null when the value is not a size.
+ */
+function sizeBytes(value) {
+	const bytes = value === '' || value === null ? Number.NaN : Number(value)
+	return Number.isFinite(bytes) && bytes >= 0 ? bytes : null
+}
+
+/**
+ * @param {number} bytes The size in bytes.
+ * @param {string} locale The page language.
+ * @return {string} The size as "1,2 MB".
+ */
+function sizeText(bytes, locale) {
+	const [unit, step] =
+		SIZE_UNITS.find(([, least]) => bytes >= least) || SIZE_UNITS[3]
+	const number = new Intl.NumberFormat(formatTag(locale, MIJN_LANGUAGES), {
+		maximumFractionDigits: step === 1 ? 0 : 1,
+	}).format(bytes / step)
+	return `${number} ${unit}`
+}
+
+/**
+ * Whether any row has a size, so the table only draws that column when it
+ * says something.
+ *
+ * @param {Array<{size: string}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a size.
+ * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-its-size-req-cdo-010
+ */
+export function hasSizes(rows) {
+	return Array.isArray(rows) && rows.some((row) => row.size !== '')
 }
 
 /**
@@ -295,6 +418,31 @@ function dateText(dateValue, locale) {
 	return typeof dateValue === 'string' && dateValue.trim() !== ''
 		? renderedFact(dateValue, 'date', locale)
 		: ''
+}
+
+/**
+ * The date cell of a row whose source names an end field: its term, start to
+ * end, as the board's contract list shows it ('1 jan 2026 – 31 dec 2026').
+ *
+ * @param {string} start The start date in words, '' when there is none.
+ * @param {string} end The end date in words, '' when there is none.
+ * @return {string} The start alone, the term, or '' when neither has words.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ */
+export function termText(start, end) {
+	if (end === '') {
+		return start
+	}
+	return start === '' ? `– ${end}` : `${start} – ${end}`
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {unknown} The row's end field, '' when the source has none.
+ */
+function untilValueOf(source, row) {
+	return source.until ? row[source.until] : ''
 }
 
 /**

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,7 +23,15 @@ export const metaOf = {
 			{ locale: 'en', label: 'English', href: '#' },
 		],
 	},
-	fields: [],
+	fields: [
+		{ name: 'cards', kind: 'boolean', label: 'Als keuzekaarten' },
+		{ name: 'heading', kind: 'string', label: 'Kop bij de keuzekaarten' },
+		{
+			name: 'descriptions',
+			kind: 'json',
+			label: 'Regel per taal onder de kaart',
+		},
+	],
 	defaultSize: { gridWidth: 3, gridHeight: 1 },
 	scope: 'public',
 }

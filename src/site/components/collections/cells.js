@@ -280,7 +280,8 @@ export function rowColumn(column, row) {
 /**
  * The fields of a detail card with their labels: the app's `detail.fields`,
  * else the row's own fields minus the envelope. A label comes from a column
- * that shows the same field, else the field as words.
+ * that shows the same field and names one, else the field's config, else the
+ * field as words.
  *
  * @param {object} collection The collection.
  * @param {object} row The record.
@@ -299,7 +300,7 @@ export function detailFields(collection, row) {
 		const column = rowColumn(own, row)
 		return {
 			field,
-			label: columnLabel(column),
+			label: columnLabel({ label: config.label, ...withLabel(column) }),
 			render: column.render || formatRender(config) || 'text',
 			linkLabel: column.linkLabel,
 			valueLabels: column.valueLabels || config.valueLabels,
@@ -519,7 +520,7 @@ function formatMoment(value, withTime, locale) {
  * @param {string|number} value The value.
  * @param {string} locale The language.
  * @return {string}
- * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
  */
 export function monthOf(value, locale) {
 	const date = new Date(value)
@@ -954,7 +955,7 @@ export function fieldValue(row, field) {
  * @param {object|null} row The row.
  * @param {{field: string, itemField?: string}} column The column.
  * @return {unknown} The value, or undefined.
- * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
  */
 export function columnValue(row, column) {
 	const value = fieldValue(row, column?.field)

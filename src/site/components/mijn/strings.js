@@ -14,6 +14,23 @@
 
 export default {
 	nl: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'Je logt in met je Nextcloud-account.',
+		'You sign in with DigiD.': 'Je logt in met DigiD.',
+		'You sign in with eHerkenning.': 'Je logt in met eHerkenning.',
+		"You sign in through your organisation's account.":
+			'Je logt in via het account van je organisatie.',
+		'Second step': 'Tweede stap',
+		On: 'Aan',
+		Off: 'Uit',
+		Manage: 'Beheer',
+		'This session': 'Deze sessie',
+		'Signed in on {date}': 'Ingelogd op {date}',
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Onderhoudsvenster',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, {from} tot {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Gepland: {what}.',
 		'No maintenance planned.': 'Geen onderhoud gepland.',
@@ -62,6 +79,7 @@ export default {
 		Folder: 'Map',
 		Date: 'Datum',
 		Amount: 'Bedrag',
+		Size: 'Grootte',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Zoek in documenten',
 		'No documents match your search.':
@@ -104,7 +122,7 @@ export default {
 		'Database back-up': 'Back-up van de database',
 		'Copy elsewhere': 'Kopie op een andere plek',
 		'Restore test': 'Terugzettest',
-		'Last restore test': 'Laatste terugzettest',
+		'Last restore test': 'Laatste hersteltest',
 		'Address of the workplace': 'Adres van de werkplek',
 		'Other addresses': 'Andere adressen',
 		'Certificate valid until': 'Certificaat geldig tot',
@@ -303,6 +321,23 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'You sign in with your Nextcloud account.',
+		'You sign in with DigiD.': 'You sign in with DigiD.',
+		'You sign in with eHerkenning.': 'You sign in with eHerkenning.',
+		"You sign in through your organisation's account.":
+			"You sign in through your organisation's account.",
+		'Second step': 'Second step',
+		On: 'On',
+		Off: 'Off',
+		Manage: 'Manage',
+		'This session': 'This session',
+		'Signed in on {date}': 'Signed in on {date}',
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Maintenance window',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, {from} to {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Planned: {what}.',
 		'No maintenance planned.': 'No maintenance planned.',
@@ -350,6 +385,7 @@ export default {
 		Folder: 'Folder',
 		Date: 'Date',
 		Amount: 'Amount',
+		Size: 'Size',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Search documents',
 		'No documents match your search.': 'No documents match your search.',
@@ -582,6 +618,23 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'Vous vous connectez avec votre compte Nextcloud.',
+		'You sign in with DigiD.': 'Vous vous connectez avec DigiD.',
+		'You sign in with eHerkenning.': 'Vous vous connectez avec eHerkenning.',
+		"You sign in through your organisation's account.":
+			'Vous vous connectez via le compte de votre organisation.',
+		'Second step': 'Deuxième étape',
+		On: 'Activée',
+		Off: 'Désactivée',
+		Manage: 'Gérer',
+		'This session': 'Cette session',
+		'Signed in on {date}': 'Connecté le {date}',
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Fenêtre de maintenance',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, de {from} à {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Prévu : {what}.',
 		'No maintenance planned.': 'Aucune maintenance prévue.',
@@ -629,6 +682,7 @@ export default {
 		Folder: 'Dossier',
 		Date: 'Date',
 		Amount: 'Montant',
+		Size: 'Taille',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Rechercher dans les documents',
 		'No documents match your search.':
@@ -868,6 +922,23 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'Sie melden sich mit Ihrem Nextcloud-Konto an.',
+		'You sign in with DigiD.': 'Sie melden sich mit DigiD an.',
+		'You sign in with eHerkenning.': 'Sie melden sich mit eHerkenning an.',
+		"You sign in through your organisation's account.":
+			'Sie melden sich über das Konto Ihrer Organisation an.',
+		'Second step': 'Zweiter Schritt',
+		On: 'Aktiv',
+		Off: 'Inaktiv',
+		Manage: 'Verwalten',
+		'This session': 'Diese Sitzung',
+		'Signed in on {date}': 'Angemeldet am {date}',
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Wartungsfenster',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, {from} bis {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Geplant: {what}.',
 		'No maintenance planned.': 'Keine Wartung geplant.',
@@ -916,6 +987,7 @@ export default {
 		Folder: 'Ordner',
 		Date: 'Datum',
 		Amount: 'Betrag',
+		Size: 'Größe',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'In Dokumenten suchen',
 		'No documents match your search.':
