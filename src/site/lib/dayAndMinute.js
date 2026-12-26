@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-date-and-time-reads-to-the-minute
  */
+
 export const DAY_AND_MINUTE = Object.freeze({
 	year: 'numeric',
 	month: 'numeric',

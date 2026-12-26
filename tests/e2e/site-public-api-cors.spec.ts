@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  *
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-public-content-api-answers-other-sites-req-rsp-016
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

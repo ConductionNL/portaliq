@@ -61,6 +61,9 @@ class DisplayKeys {
 		],
 		'bars'  => ['labelField', 'valueField', 'noteField', 'captionField'],
 		'chips' => ['labelField', 'valuesField', 'averageField'],
+		// Day rows (`date`, `uptimePercent`, `downMinutes`, `incidents`) as
+		// availability over the last `days` days.
+		'availability' => [],
 	];
 
 	/**
@@ -71,6 +74,7 @@ class DisplayKeys {
 		'rows'  => [],
 		'bars'  => ['noteLabel'],
 		'chips' => [],
+		'availability' => [],
 	];
 
 	/**
@@ -198,7 +202,8 @@ class DisplayKeys {
 	}//end lists()
 
 	/**
-	 * The numbers a display keeps: the bars' `max`, the chips' `lowBelow`.
+	 * The numbers a display keeps: the bars' `max`, the chips' `lowBelow`,
+	 * the availability's period in `days`.
 	 *
 	 * @param string               $display The display.
 	 * @param array<string, mixed> $block   The declared block.
@@ -206,7 +211,7 @@ class DisplayKeys {
 	 * @return array<string, int|float>
 	 */
 	private function numbers(string $display, array $block): array {
-		$keys = ['bars' => 'max', 'chips' => 'lowBelow'];
+		$keys = ['bars' => 'max', 'chips' => 'lowBelow', 'availability' => 'days'];
 		if (isset($keys[$display]) === false) {
 			return [];
 		}

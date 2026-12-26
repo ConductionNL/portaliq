@@ -34,20 +34,27 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalFigureAgainst {
 
 	/**
-	 * A figure's `against` as `['against' => source]`, or [] without a
+	 * A figure's `against` as `['against' => source]`, with `shareAsValue`
+	 * when the figure shows its share of it as its value, or [] without a
 	 * source that names a field.
 	 *
 	 * @param PortalOverviewFigures $figures The figures block, which shapes a source.
 	 * @param array<string, mixed>  $figure  The declared figure.
 	 *
-	 * @return array<string, array<string, mixed>> The measure.
+	 * @return array<string, mixed> The measure.
 	 *
 	 * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+	 * @spec openspec/changes/figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
 	 */
 	public function project(PortalOverviewFigures $figures, array $figure): array {
 		$against = $figures->source(source: ($figure['against'] ?? null));
 		if ($against === null || isset($against['field']) === false) {
 			return [];
+		}
+
+		// The share of it as the figure's value ("92%"), board commonground/PtStart.
+		if (($figure['shareAsValue'] ?? null) === true) {
+			return ['against' => $against, 'shareAsValue' => true];
 		}
 
 		return ['against' => $against];

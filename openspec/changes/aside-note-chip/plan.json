@@ -1,0 +1,31 @@
+{
+  "change": "aside-note-chip",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5090,
+  "feature_branch": "feature/5090/aside-note-chip",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. PortalBlockNotes keeps a well-formed `chip` (PHPUnit `testAChipKeepsOnlyPlainNames`).",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. blockNotes.js `noteChipOf` / `chipWord`; NoteChip.vue reads the row through ownData; BlockNote draws it beside the title (tests/note-chip.spec.mjs).",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3. Register schema `blockNotes[].chip`; mijn-conduction \"Je afspraken\" names stackiq supportTier.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "4. Render signed in at 1440 and 390 next to the board.",
+      "status": "pending"
+    }
+  ]
+}
