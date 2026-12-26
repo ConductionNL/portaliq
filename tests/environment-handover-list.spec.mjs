@@ -60,7 +60,7 @@ test('the card lists the open handovers, ready ones first by expiry', () => {
 		['a', 'b', 'r'],
 	)
 	assert.equal(readyCount(open), 2)
-	const lines = handoverLines(open, 5, tr, day)
+	const lines = handoverLines(open, { limit: 5, tr, dateText: day })
 	assert.deepEqual(lines[0], {
 		key: 'a',
 		label: 'API key and client secret',
@@ -70,7 +70,7 @@ test('the card lists the open handovers, ready ones first by expiry', () => {
 })
 
 test('no secret value ever reaches a line', () => {
-	const lines = handoverLines(openHandovers(ROWS), 5, tr, day)
+	const lines = handoverLines(openHandovers(ROWS), { limit: 5, tr, dateText: day })
 	assert.ok(!JSON.stringify(lines).includes('never-shown'))
 	for (const line of lines) {
 		assert.deepEqual(Object.keys(line).sort(), ['detail', 'key', 'label'])
@@ -81,12 +81,15 @@ test('without handovers there is no count and no line', () => {
 	for (const rows of [[], null, [{ status: 'confirmed' }]]) {
 		const open = openHandovers(rows)
 		assert.equal(readyCount(open), 0)
-		assert.deepEqual(handoverLines(open, 5, tr, day), [])
+		assert.deepEqual(handoverLines(open, { limit: 5, tr, dateText: day }), [])
 	}
 })
 
 test('the limit caps the lines', () => {
-	assert.equal(handoverLines(openHandovers(ROWS), 1, tr, day).length, 1)
+	assert.equal(
+		handoverLines(openHandovers(ROWS), { limit: 1, tr, dateText: day }).length,
+		1,
+	)
 })
 
 test('mijn-conduction draws the card heading in the list, so the count sits beside it', () => {

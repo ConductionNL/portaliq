@@ -74,6 +74,7 @@ export default {
 	computed: {
 		/**
 		 * @return {number} The heading level, kept at 2 or 3.
+		 * @spec openspec/changes/environment-handover-list/specs/client-environment-status/spec.md#requirement-the-access-details-card-lists-the-open-handovers
 		 */
 		level() {
 			const level = Number(this.headingLevel)
@@ -82,6 +83,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The visitor's open handovers.
+		 * @spec openspec/changes/environment-handover-list/specs/client-environment-status/spec.md#requirement-the-access-details-card-lists-the-open-handovers
 		 */
 		open() {
 			return openHandovers(this.rows)
@@ -89,6 +91,7 @@ export default {
 
 		/**
 		 * @return {number} How many are ready to view.
+		 * @spec openspec/changes/environment-handover-list/specs/client-environment-status/spec.md#requirement-the-access-details-card-lists-the-open-handovers
 		 */
 		count() {
 			return readyCount(this.open)
@@ -96,6 +99,7 @@ export default {
 
 		/**
 		 * @return {string} "2 staan klaar", in the page language.
+		 * @spec openspec/changes/environment-handover-list/specs/client-environment-status/spec.md#requirement-the-access-details-card-lists-the-open-handovers
 		 */
 		countText() {
 			const key = this.count === 1 ? '{count} is ready' : '{count} are ready'
@@ -114,14 +118,19 @@ export default {
 					month: 'long',
 				},
 			)
-			return handoverLines(this.open, this.rowLimit, this.tr, (value) => {
-				const date = new Date(value)
-				return Number.isNaN(date.getTime()) ? '' : format.format(date)
+			return handoverLines(this.open, {
+				limit: this.rowLimit,
+				tr: this.tr,
+				dateText: (value) => {
+					const date = new Date(value)
+					return Number.isNaN(date.getTime()) ? '' : format.format(date)
+				},
 			})
 		},
 
 		/**
 		 * @return {(key: string, vars?: object) => string} The translator.
+		 * @spec openspec/changes/environment-handover-list/specs/client-environment-status/spec.md#requirement-the-access-details-card-lists-the-open-handovers
 		 */
 		tr() {
 			return mijnTranslator(

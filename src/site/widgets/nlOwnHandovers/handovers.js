@@ -57,23 +57,31 @@ export function readyCount(open) {
 }
 
 /**
+ * How a line is worded: at most how many lines, the translator and how a date
+ * is written.
+ *
+ * @typedef {object} Words
+ * @property {number} [limit] How many lines, at most.
+ * @property {(key: string, vars?: object) => string} tr The translator.
+ * @property {(value: string) => string} dateText Formats a date.
+ */
+
+/**
  * The open handovers as lines of the card.
  *
  * @param {Array<object>} open The open handovers.
- * @param {number} limit How many lines, at most.
- * @param {(key: string, vars?: object) => string} tr The translator.
- * @param {(value: string) => string} dateText Formats a date.
+ * @param {Words} words The line limit, the translator and the date writer.
  * @return {Array<{key: string, label: string, detail: string}>} The lines.
  * @spec openspec/changes/environment-handover-list/specs/client-environment-status/spec.md#requirement-the-access-details-card-lists-the-open-handovers
  */
-export function handoverLines(open, limit, tr, dateText) {
-	return open.slice(0, Math.max(0, limit)).map((row, index) => ({
+export function handoverLines(open, words) {
+	return open.slice(0, Math.max(0, words.limit)).map((row, index) => ({
 		key: String(row.itemId ?? `${row.label ?? ''}-${index}`),
 		label:
 			typeof row.label === 'string' && row.label !== ''
 				? row.label
-				: tr('Access details'),
-		detail: detailOf(row, tr, dateText),
+				: words.tr('Access details'),
+		detail: detailOf(row, words),
 	}))
 }
 
@@ -82,34 +90,53 @@ export function handoverLines(open, limit, tr, dateText) {
  * viewed, or what state it is in.
  *
  * @param {object} row One handover.
- * @param {(key: string, vars?: object) => string} tr The translator.
- * @param {(value: string) => string} dateText Formats a date.
+ * @param {Words} words The translator and date writer.
  * @return {string} The detail.
  */
-function detailOf(row, tr, dateText) {
+function detailOf(row, words) {
 	if (row.status === 'rotation_requested') {
-		const deadline = dated(row.rotationRequest?.deadlineAt, dateText)
-		return deadline !== ''
-			? tr('Rotation requested, ready by {date}.', { date: deadline })
-			: tr('Rotation requested.')
+		return rotationDetail(row, words)
 	}
 	if (row.status === 'shown') {
-		return tr('Viewed, waiting for your confirmation.')
+		return words.tr('Viewed, waiting for your confirmation.')
 	}
-	const from = typeof row.sentByName === 'string' ? row.sentByName.trim() : ''
-	const until = dated(row.expiresAt, dateText)
-	if (from !== '' && until !== '') {
-		return tr('From {name}, to view once. Expires {date}.', {
-			name: from,
-			date: until,
-		})
-	}
-	if (until !== '') {
-		return tr('To view once. Expires {date}.', { date: until })
-	}
-	return from !== ''
-		? tr('From {name}, to view once.', { name: from })
-		: tr('To view once.')
+	return sentDetail(row, words)
+}
+
+/**
+ * A rotation request, with its deadline when it has one.
+ *
+ * @param {object} row One handover.
+ * @param {Words} words The translator and date writer.
+ * @return {string} The detail.
+ */
+function rotationDetail(row, words) {
+	const deadline = dated(row.rotationRequest?.deadlineAt, words.dateText)
+	return deadline !== ''
+		? words.tr('Rotation requested, ready by {date}.', { date: deadline })
+		: words.tr('Rotation requested.')
+}
+
+/** The sentence for a waiting handover, by whether a sender and an expiry are known. */
+const SENT_KEYS = {
+	'true:true': 'From {name}, to view once. Expires {date}.',
+	'false:true': 'To view once. Expires {date}.',
+	'true:false': 'From {name}, to view once.',
+	'false:false': 'To view once.',
+}
+
+/**
+ * A handover waiting to be viewed: who sent it and when it expires, as far
+ * as the row says.
+ *
+ * @param {object} row One handover.
+ * @param {Words} words The translator and date writer.
+ * @return {string} The detail.
+ */
+function sentDetail(row, words) {
+	const name = typeof row.sentByName === 'string' ? row.sentByName.trim() : ''
+	const date = dated(row.expiresAt, words.dateText)
+	return words.tr(SENT_KEYS[`${name !== ''}:${date !== ''}`], { name, date })
 }
 
 /**

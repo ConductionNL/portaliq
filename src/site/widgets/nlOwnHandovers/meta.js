@@ -25,18 +25,19 @@ export const metaOf = {
 	description:
 		'The keys and passwords handed to you that still wait for you, with how many are ready to view. Never shows a secret value.',
 	sampleContent: {
-		label: 'Access details',
 		app: 'keepiq',
 		collection: 'credentialHandovers',
+		label: 'Access details',
 		limit: 5,
 	},
+	// One row per editor field: name, kind and the label the editor shows.
 	fields: [
-		{ name: 'label', kind: 'string', label: 'Kop' },
-		{ name: 'app', kind: 'string', label: 'App' },
-		{ name: 'collection', kind: 'string', label: 'Collectie van de app' },
-		{ name: 'limit', kind: 'number', label: 'Aantal' },
-		{ name: 'headingLevel', kind: 'number', label: 'Niveau van de kop' },
-	],
+		['label', 'string', 'Kop'],
+		['app', 'string', 'App'],
+		['collection', 'string', 'Collectie van de app'],
+		['limit', 'number', 'Aantal'],
+		['headingLevel', 'number', 'Niveau van de kop'],
+	].map(([name, kind, label]) => ({ name, kind, label })),
 	defaultSize: { gridWidth: 6, gridHeight: 4 },
 	scope: 'signedIn',
 }
