@@ -46,12 +46,17 @@ function outageOf(line) {
  *
  * @param {object|null|undefined} support The public site's `support`.
  * @param {boolean} signedIn Whether a client is signed in.
+ * @param {string} [locale] The page language; the site's `support.translations[lang]` words the hours and the outage line in it.
  * @return {{hours: string, outage: {text: string, href: string}|null}|null} The block.
  * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
  */
-export function supportBlockOf(support, signedIn) {
+export function supportBlockOf(support, signedIn, locale = '') {
 	const own = objectOr(signedIn ? support : null)
-	const hours = textOf(own.hours)
-	const outage = outageOf(own.outage)
+	const words = objectOr(objectOr(own.translations)[String(locale).slice(0, 2).toLowerCase()])
+	const hours = textOf(words.hours) || textOf(own.hours)
+	const outage = outageOf({
+		...objectOr(own.outage),
+		text: textOf(objectOr(words.outage).text) || objectOr(own.outage).text,
+	})
 	return hours || outage ? { hours, outage } : null
 }

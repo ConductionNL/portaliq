@@ -59,3 +59,20 @@ test('the block words are in every site language bundle', () => {
 test('an outage destination nobody can follow is dropped', () => {
 	assert.equal(supportBlockOf({ outage: { text: 'Bel', href: 'javascript:x' } }, true).outage.href, '')
 })
+
+test('the site words the hours and the outage line per language', () => {
+	const support = {
+		hours: 'Werkdagen 8.00 tot 18.00 uur',
+		outage: { text: 'Storingen: 24 uur per dag', href: 'mailto:a@b.nl' },
+		translations: { en: { hours: 'Working days 8:00 to 18:00', outage: { text: 'Outages: 24 hours a day' } } },
+	}
+	assert.deepEqual(supportBlockOf(support, true, 'en'), {
+		hours: 'Working days 8:00 to 18:00',
+		outage: { text: 'Outages: 24 hours a day', href: 'mailto:a@b.nl' },
+	})
+	assert.deepEqual(supportBlockOf(support, true, 'nl'), {
+		hours: 'Werkdagen 8.00 tot 18.00 uur',
+		outage: { text: 'Storingen: 24 uur per dag', href: 'mailto:a@b.nl' },
+	})
+	assert.equal(supportBlockOf(support, true).hours, 'Werkdagen 8.00 tot 18.00 uur')
+})

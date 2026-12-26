@@ -447,7 +447,7 @@ function applyColumns({ changed, entry, locale }) {
 	if (columns.length > 0) {
 		changed.columns = columns
 	}
-	const words = blockValueLabelsIn(entry.valueLabels)
+	const words = blockValueLabelsIn(entry.valueLabels, locale)
 	if (words) {
 		changed.valueLabels = words
 	}
@@ -597,11 +597,12 @@ function applyDetail(part) {
  * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
  * @param {object} part.changed The block being laid out.
  * @param {object} part.entry The layout entry.
+ * @param {string} part.locale The page language.
  * @return {void}
  * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-name-its-own-words-per-value
  */
-function applyDetailWords({ changed, entry }) {
-	const words = blockValueLabelsIn(entry.valueLabels)
+function applyDetailWords({ changed, entry, locale }) {
+	const words = blockValueLabelsIn(entry.valueLabels, locale)
 	if (words) {
 		changed.valueLabels = words
 	}
@@ -1148,17 +1149,21 @@ function pickedColumn(declared, want) {
  * (board conduction/PtTickets reads priorities as P1 to P4). Only plain field
  * names with string words are kept; null when none is left.
  *
+ * A word may be one string, or per language (`{nl: 'Open', en: 'Open'}`):
+ * the page language, else the first one given.
+ *
  * @param {unknown} raw The block's `valueLabels`.
+ * @param {string} [locale] The page language, for words given per language.
  * @return {Record<string, Record<string, string>>|null} The words by field.
  * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
  */
-export function blockValueLabelsIn(raw) {
+export function blockValueLabelsIn(raw, locale = '') {
 	if (!isPlainObject(raw)) {
 		return null
 	}
 	const out = {}
 	for (const field of omittedFields(Object.keys(raw))) {
-		const words = wordsOf(raw[field])
+		const words = wordsOf(raw[field], locale)
 		if (words) {
 			out[field] = words
 		}
@@ -1170,14 +1175,15 @@ export function blockValueLabelsIn(raw) {
  * A map of value to non-blank word, or null when none is left.
  *
  * @param {unknown} map The words.
+ * @param {string} locale The page language.
  * @return {Record<string, string>|null} The words.
  */
-function wordsOf(map) {
+function wordsOf(map, locale) {
 	if (!isPlainObject(map)) {
 		return null
 	}
-	const words = Object.entries(map)
-		.filter(([, word]) => typeof word === 'string' && word.trim() !== '')
+	const words = Object.entries(valueWordsIn(map, locale))
+		.filter(([, word]) => word.trim() !== '')
 		.slice(0, 50)
 	return words.length > 0 ? Object.fromEntries(words) : null
 }
