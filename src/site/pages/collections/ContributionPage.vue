@@ -2836,7 +2836,7 @@ export default {
 		 *
 		 * @param {object} note The note.
 		 * @return {Array<object>|null}
-		 * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
 		 */
 		countedRowsOf(note) {
 			if (!note?.counts) {
