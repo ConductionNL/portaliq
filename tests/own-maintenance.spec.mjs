@@ -6,7 +6,7 @@
 // "Storingen en onderhoud": "Gepland: zo 20 dec 02.00 uur, update naar
 // 33.0.2, 10 minuten.").
 //
-// @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-next-planned-maintenance
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-next-planned-maintenance
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

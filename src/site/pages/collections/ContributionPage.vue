@@ -1708,7 +1708,7 @@ export default {
 		 * the live widgets of a grid cell or a side note read their rows from it.
 		 *
 		 * @return {object|null} The context.
-		 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
 		 */
 		mijnContext() {
 			if (!this.session || !this.api) {

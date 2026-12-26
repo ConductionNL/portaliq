@@ -19,7 +19,7 @@ import { ownCollection, ownRows, ownShell } from '../../widgets/ownData.js'
 import { chipWord } from './blockNotes.js'
 
 /**
- * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
  */
 export default {
 	name: 'NoteChip',

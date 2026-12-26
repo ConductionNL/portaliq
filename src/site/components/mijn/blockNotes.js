@@ -273,7 +273,7 @@ export function notesAt(notes, where) {
  *
  * @param {object} note The note.
  * @return {{id: string, widgetKey: string, props: object}|null} The placement.
- * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
  */
 export function noteWidgetOf(note) {
 	return placementOf(note?.widget)
@@ -287,7 +287,7 @@ export function noteWidgetOf(note) {
  *
  * @param {object} note The note.
  * @return {Array<{id: string, widgetKey: string, props: object}>} The placements.
- * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
  */
 export function noteWidgetsOf(note) {
 	const given = note?.widget
@@ -535,7 +535,7 @@ const CHIP_NAMES = {
  *
  * @param {object|undefined} note The note.
  * @return {{app: string, collection: string, field: string}|null} The chip.
- * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
  */
 export function noteChipOf(note) {
 	const chip = note?.chip
@@ -557,7 +557,7 @@ export function noteChipOf(note) {
  * @param {Array<object>|null} rows The visitor's own rows.
  * @param {string} field The field.
  * @return {string} The word, at most 40 characters.
- * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
  */
 export function chipWord(rows, field) {
 	for (const row of Array.isArray(rows) ? rows : []) {

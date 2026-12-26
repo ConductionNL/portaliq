@@ -50,7 +50,7 @@ export default {
 
 		/**
 		 * @return {object} The props the public renderer hands it, with the signed-in data for a Mijn omgeving widget.
-		 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
 		 */
 		props() {
 			const props = publicWidgetProps(this.widget, {
