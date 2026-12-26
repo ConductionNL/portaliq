@@ -56,11 +56,6 @@ class PortalNoteWidget {
 	private const NAME = '/^[A-Za-z][A-Za-z0-9_]{0,63}$/';
 
 	/**
-	 * A language code (en, nl, en-GB).
-	 */
-	private const LANGUAGE = '/^[a-z]{2}(-[A-Z]{2})?$/';
-
-	/**
 	 * The note's widget as it is given: one widget, or a list of at most
 	 * three (board commonground/PtTickets "Storingen en onderhoud": the
 	 * environment's state, then the next planned maintenance). Ill-formed
@@ -284,7 +279,7 @@ class PortalNoteWidget {
 		}
 
 		if ($mapDepth < 1) {
-			return self::perLanguage(given: $value);
+			return (new PlainLanguageWords())->read(given: $value);
 		}
 
 		return $this->innerWords(given: $value, mapDepth: ($mapDepth - 1));
@@ -312,33 +307,6 @@ class PortalNoteWidget {
 
 		return $inner;
 	}//end innerWords()
-
-	/**
-	 * A map of words per language (`{en: "...", en-GB: "..."}`), or null for
-	 * any other value.
-	 *
-	 * @param array<mixed> $given The map.
-	 *
-	 * @return array<string, string>|null The words per language.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
-	 */
-	private static function perLanguage(array $given): ?array {
-		$words = [];
-		foreach ($given as $lang => $text) {
-			if (is_string($lang) === false || preg_match(self::LANGUAGE, $lang) !== 1 || is_string($text) === false) {
-				return null;
-			}
-
-			$words[$lang] = mb_substr(trim($text), 0, self::LENGTH);
-		}
-
-		if ($words === []) {
-			return null;
-		}
-
-		return $words;
-	}//end perLanguage()
 
 	/**
 	 * A plain value: a string cut to length, another scalar as it is, else null.

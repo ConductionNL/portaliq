@@ -143,7 +143,7 @@ class PortalShell {
 			'greetingDateLine' => self::greetingDateLine(portal: $portal),
 			// The line's values in bold (greeting-intro-and-organisation-chooser, board kvk/PtHome)
 			// and its facts from the client's rows (greeting-line-row-facts, board commonground/PtStart).
-			...$this->greetingLineParts(portal: $portal),
+			...(new PortalGreetingLineParts())->project(portal: $portal),
 			'greetingOrganisation' => $overview['greetingOrganisation'],
 			// The counted sentence after that line, counted by the site over the overview's cases.
 			'greetingCounts' => $overview['greetingCounts'],
@@ -452,48 +452,6 @@ class PortalShell {
 	public function publicRegions(array $portal): array|stdClass {
 		return $this->regions->forJson(regions: $this->regions(portal: $portal));
 	}//end publicRegions()
-
-	/**
-	 * The parts of the greeting line beyond its words: the placeholders set
-	 * in bold and the facts read from the client's rows.
-	 *
-	 * @param array<string, mixed> $portal The portal.
-	 *
-	 * @return array{greetingLineStrong: array<int, string>, greetingLineFacts: array<string, array<string, mixed>>}
-	 *
-	 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
-	 */
-	private function greetingLineParts(array $portal): array {
-		return [
-			'greetingLineStrong' => $this->placeholderNames(names: ($portal['greetingLineStrong'] ?? null)),
-			'greetingLineFacts'  => (new PortalGreetingLineFacts())->project(facts: ($portal['greetingLineFacts'] ?? null)),
-		];
-	}//end greetingLineParts()
-
-	/**
-	 * The placeholder names a portal sets in bold in the greeting line: names
-	 * as the line's braces take them, each once, at most ten.
-	 *
-	 * @param mixed $names The portal's `greetingLineStrong`.
-	 *
-	 * @return array<int, string>
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
-	 */
-	private function placeholderNames(mixed $names): array {
-		if (is_array($names) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($names as $name) {
-			if (is_string($name) === true && preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $name) === 1 && in_array($name, $out, true) === false) {
-				$out[] = $name;
-			}
-		}
-
-		return array_slice($out, 0, 10);
-	}//end placeholderNames()
 
 	/**
 	 * The greeting line per language: keys are language tags (`en`, `en-GB`),

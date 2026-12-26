@@ -86,19 +86,27 @@ function factIn(name, fact) {
 export function lineFactValues(facts, context) {
 	const out = {}
 	for (const [name, fact] of Object.entries(facts)) {
-		const { app, collection } = fact.source
-		const rows = (context.rowsBySource || {})[`${app}:${collection}`]
-		const row = Array.isArray(rows)
-			? rows.find((one) => valueIn(one, fact.field) !== '')
-			: null
-		out[name] = row
-			? formatted(valueIn(row, fact.field), {
-					...context,
-					format: fact.format,
-				})
-			: ''
+		out[name] = factValue(fact, context)
 	}
 	return out
+}
+
+/**
+ * One row fact's value: its field in the first row that has one, formatted.
+ *
+ * @param {{source: object, field: string, format: string}} fact The fact.
+ * @param {{rowsBySource: object, locale?: string, timeZone?: string}} context Rows per `app:collection`, the page language and the time zone.
+ * @return {string} The value, '' while the rows are unknown or have none.
+ */
+function factValue(fact, context) {
+	const { app, collection } = fact.source
+	const rows = (context.rowsBySource || {})[`${app}:${collection}`]
+	const row = Array.isArray(rows)
+		? rows.find((one) => valueIn(one, fact.field) !== '')
+		: null
+	return row
+		? formatted(valueIn(row, fact.field), { ...context, format: fact.format })
+		: ''
 }
 
 /**
