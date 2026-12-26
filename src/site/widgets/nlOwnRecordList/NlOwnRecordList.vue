@@ -203,12 +203,12 @@ async function readSource(mijn, source) {
 		return null
 	}
 	const rows = await ownRows(mijn, collection)
+	const group = source.documents
+	const read = { api: mijn?.api, collection, rows, group }
 	return {
 		key: sourceKey(source),
 		collection,
-		rows: source.documents
-			? await readPapers(mijn?.api, collection, rows, source.documents)
-			: rows,
+		rows: group ? await readPapers(read) : rows,
 	}
 }
 

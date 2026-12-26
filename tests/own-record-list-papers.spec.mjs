@@ -128,13 +128,32 @@ test('readPapers reads each row once and fails as a whole when one read fails', 
 		},
 	}
 	const rows = [{ id: 'contract-1' }, { id: 'contract-2' }]
-	const papers = await readPapers(api, { id: 'clientContracts' }, rows, 'SLA')
+	const papers = await readPapers({
+		api,
+		collection: { id: 'clientContracts' },
+		rows,
+		group: 'SLA',
+	})
 	assert.deepEqual(asked, ['contract-1', 'contract-2'])
 	assert.deepEqual(
 		papers.map((paper) => paper.id),
 		['f-1', 'f-4'],
 	)
-	assert.equal(await readPapers(api, {}, [{ id: 'contract-9' }], 'SLA'), null)
-	assert.equal(await readPapers(null, {}, rows, 'SLA'), null)
-	assert.equal(await readPapers(api, {}, null, 'SLA'), null)
+	assert.equal(
+		await readPapers({
+			api,
+			collection: {},
+			rows: [{ id: 'contract-9' }],
+			group: 'SLA',
+		}),
+		null,
+	)
+	assert.equal(
+		await readPapers({ api: null, collection: {}, rows, group: 'SLA' }),
+		null,
+	)
+	assert.equal(
+		await readPapers({ api, collection: {}, rows: null, group: 'SLA' }),
+		null,
+	)
 })

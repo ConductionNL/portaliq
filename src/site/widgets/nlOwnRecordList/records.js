@@ -265,7 +265,7 @@ function recordEntry(source, key, row, index, locale) {
 		return null
 	}
 	return {
-		key: entryKey(key, row, index),
+		key: `${key}:${entryKey(row, index)}`,
 		title: titleOf(source, name),
 		...rowLines(source, row, locale),
 		time: timeOf(dateValueOf(source, row)),
@@ -274,14 +274,13 @@ function recordEntry(source, key, row, index, locale) {
 }
 
 /**
- * @param {string} key The source's key.
  * @param {object} row The stored row.
  * @param {number} index Its place in the source.
- * @return {string} The row's key, unique across the papers of several rows.
+ * @return {string} The row's key within its source, unique across the papers of several rows.
  */
-function entryKey(key, row, index) {
+function entryKey(row, index) {
 	const owner = row.paperOf ? `${row.paperOf}:` : ''
-	return `${key}:${owner}${rowId(row) || index}`
+	return `${owner}${rowId(row) || index}`
 }
 
 /**
@@ -311,14 +310,11 @@ function linkOf(source, row) {
  * The papers of one group on the given rows, read through the portal api
  * one row at a time; null when the api cannot list documents or a read failed.
  *
- * @param {object|null} api The portal api.
- * @param {object} collection The collection.
- * @param {Array<object>|null} rows The visitor's own rows.
- * @param {string} group The group the source names.
+ * @param {{api: object|null, collection: object, rows: Array<object>|null, group: string}} read The portal api, the collection, the visitor's own rows and the group the source names.
  * @return {Promise<Array<object>|null>} The papers.
  * @spec openspec/changes/client-documents-overview/tasks.md#task-4
  */
-export async function readPapers(api, collection, rows, group) {
+export async function readPapers({ api, collection, rows, group }) {
 	if (!Array.isArray(rows) || !listsDocuments(api)) {
 		return null
 	}
