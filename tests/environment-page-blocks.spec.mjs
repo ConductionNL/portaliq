@@ -9,7 +9,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { appItems, installedApps } from '../src/site/widgets/nlOwnApps/apps.js'
-import { changeItems, latestEvents } from '../src/site/widgets/nlOwnChanges/changes.js'
 import {
 	dayMarks,
 	incidentLines,
@@ -17,11 +16,12 @@ import {
 	periodDays,
 	rowsByDay,
 } from '../src/site/widgets/nlOwnAvailability/availability.js'
+import { changeItems, latestEvents } from '../src/site/widgets/nlOwnChanges/changes.js'
 
 // A translator that fills {name} places, and a Dutch day writer.
 const tr = (key, vars = {}) => key.replace(/\{(\w+)\}/g, (_, name) => String(vars[name]))
 const months = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec']
-const dayText = (value) => {
+function dayText(value) {
 	const [, month, day] = String(value).slice(0, 10).split('-')
 	return `${Number(day)} ${months[Number(month) - 1]}`
 }
