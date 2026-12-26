@@ -90,6 +90,7 @@
     "check:sentence-relative-day": "node --test tests/sentence-relative-day.spec.mjs",
     "check:sentence-soon-day": "node --test tests/sentence-soon-day.spec.mjs",
     "check:fact-from-second-source": "node --test tests/fact-from-second-source.spec.mjs",
+    "check:fact-second-value": "node --test tests/fact-second-value.spec.mjs",
     "check:figure-measured-against": "node --test tests/figure-measured-against.spec.mjs",
     "check:figure-share-as-value": "node --test tests/figure-share-as-value.spec.mjs",
     "check:figure-state-first": "node --test tests/figure-state-first.spec.mjs",
