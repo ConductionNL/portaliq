@@ -35,7 +35,7 @@ and "Antwoord").
 - THEN the reply and the file are added to the conversation, and the ticket no longer waits on her
 
 #### Scenario: The client closes their own ticket
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/record-head.spec.mjs here and pipelinq's PortalTicketResolutionTest, which sets the status
 - GIVEN a ticket the handler answered
 - WHEN Fatima marks it as solved
 - THEN its status is solved and the timeline shows her step
