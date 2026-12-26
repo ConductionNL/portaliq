@@ -483,26 +483,56 @@ export function listItems(value, fact, locale = '') {
 	if (!Array.isArray(value)) {
 		return []
 	}
-	return value.map((entry, index) => {
-		if (!entry || typeof entry !== 'object') {
-			return null
-		}
-		const label = factText(entry[fact.itemLabel])
-		const text = [itemValue(entry, fact, locale), itemState(entry, fact)]
-			.filter(Boolean)
-			.join(' · ')
-		if (label === '' || text === '') {
-			return null
-		}
-		return {
-			key: `${fact.field}-${index}`,
-			label,
-			value: text,
-			href: '',
-			linkLabel: '',
-			slot: false,
-		}
-	})
+	return value.map((entry, index) => listItem(entry, { fact, locale, index }))
+}
+
+/**
+ * One list item as a description list row, or null when it has no label or no value.
+ *
+ * @param {unknown} entry The list item.
+ * @param {{fact: object, locale: string, index: number}} context The fact, the page language and the item's place.
+ * @return {object|null} The row.
+ */
+function listItem(entry, { fact, locale, index }) {
+	if (!entry || typeof entry !== 'object') {
+		return null
+	}
+	const label = factText(entry[fact.itemLabel])
+	const text = itemText(entry, { fact, locale })
+	if (label === '' || text === '') {
+		return null
+	}
+	return itemRow({ fact, index, label, text })
+}
+
+/**
+ * The value and the state of a list item, in one line.
+ *
+ * @param {object} entry The list item.
+ * @param {{fact: object, locale: string}} context The fact and the page language.
+ * @return {string} The text, or ''.
+ */
+function itemText(entry, { fact, locale }) {
+	return [itemValue(entry, fact, locale), itemState(entry, fact)]
+		.filter(Boolean)
+		.join(' · ')
+}
+
+/**
+ * The row of a list item.
+ *
+ * @param {{fact: object, index: number, label: string, text: string}} item The item's parts.
+ * @return {object} The row.
+ */
+function itemRow({ fact, index, label, text }) {
+	return {
+		key: `${fact.field}-${index}`,
+		label,
+		value: text,
+		href: '',
+		linkLabel: '',
+		slot: false,
+	}
 }
 
 /**

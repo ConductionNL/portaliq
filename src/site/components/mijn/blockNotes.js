@@ -1203,14 +1203,30 @@ function recordNote(note, fill) {
 	const { values, locale } = fill
 	const lines = filledLines(note, fill)
 	const figure = note.figure ? filledLine(note.figure, { values, locale }) : null
-	const widgets = Array.isArray(note.widgets) ? note.widgets : []
-	if (lines.length === 0 && !figure && widgets.length === 0) {
+	const widgets = widgetsOf(note)
+	if (hasNothingToShow({ lines, figure, widgets })) {
 		return null
 	}
 	const out = recordNoteBase(note, lines)
 	addWidgets(out, widgets)
 	addRecordNoteFields(out, { ...fill, note, figure })
 	return drawable(note, withLineShape(out, { display: note.display, lines }))
+}
+
+/**
+ * @param {object} note The note in the page language.
+ * @return {Array<object>} The live widgets the note draws, or [].
+ */
+function widgetsOf(note) {
+	return Array.isArray(note.widgets) ? note.widgets : []
+}
+
+/**
+ * @param {{lines: Array<string>, figure: object|null, widgets: Array<object>}} parts What the note would draw.
+ * @return {boolean} Whether the note has no line, no figure and no widget.
+ */
+function hasNothingToShow({ lines, figure, widgets }) {
+	return lines.length === 0 && !figure && widgets.length === 0
 }
 
 /**
