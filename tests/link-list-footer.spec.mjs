@@ -31,12 +31,12 @@ const ORGANISATION = {
 }
 
 test('the footer names the signed-in organisation and links to the team, in the page language', () => {
-	assert.deepEqual(listFooter(ORGANISATION, 'nl', 'Gemeente Zuiddrecht'), {
+	assert.deepEqual(listFooter(ORGANISATION, { language: 'nl', organisation: 'Gemeente Zuiddrecht' }), {
 		caption: 'Je organisatie',
 		text: 'Gemeente Zuiddrecht',
 		link: { label: 'Naar Team', href: '/team', route: '/team' },
 	})
-	assert.deepEqual(listFooter(ORGANISATION, 'en', 'Gemeente Zuiddrecht'), {
+	assert.deepEqual(listFooter(ORGANISATION, { language: 'en', organisation: 'Gemeente Zuiddrecht' }), {
 		caption: 'Your organisation',
 		text: 'Gemeente Zuiddrecht',
 		link: { label: 'Go to Team', href: '/team', route: '/team' },
@@ -44,21 +44,21 @@ test('the footer names the signed-in organisation and links to the team, in the 
 })
 
 test('without a signed-in organisation the name line is left out, the rest stays', () => {
-	const footer = listFooter(ORGANISATION, 'nl', '')
+	const footer = listFooter(ORGANISATION, { language: 'nl', organisation: '' })
 	assert.equal(footer.text, '')
 	assert.equal(footer.caption, 'Je organisatie')
 	assert.equal(footer.link.label, 'Naar Team')
 })
 
 test('a link without words or without an address the site can open is left out', () => {
-	assert.equal(listFooter({ caption: 'X', link: { href: '/team' } }, 'nl', '').link, null)
-	assert.equal(listFooter({ caption: 'X', link: { label: 'Team', href: 'javascript:alert(1)' } }, 'nl', '').link, null)
-	assert.equal(listFooter({ caption: 'X', link: { label: 'Team' } }, 'nl', '').link, null)
+	assert.equal(listFooter({ caption: 'X', link: { href: '/team' } }, { language: 'nl', organisation: '' }).link, null)
+	assert.equal(listFooter({ caption: 'X', link: { label: 'Team', href: 'javascript:alert(1)' } }, { language: 'nl', organisation: '' }).link, null)
+	assert.equal(listFooter({ caption: 'X', link: { label: 'Team' } }, { language: 'nl', organisation: '' }).link, null)
 })
 
 test('no footer, or one with no words, draws nothing', () => {
 	for (const none of [undefined, null, '', 'footer', [], {}, { caption: ' ', text: '{organisationName}' }]) {
-		assert.equal(listFooter(none, 'nl', ''), null)
+		assert.equal(listFooter(none, { language: 'nl', organisation: '' }), null)
 	}
 })
 
@@ -78,7 +78,7 @@ test('the mijn-conduction account menu ends with the organisation part, in Dutch
 		}))
 	assert.deepEqual(rails.map((page) => page.locale).sort(), ['en', 'nl'])
 	for (const { locale, rail } of rails) {
-		const footer = listFooter(rail.props.footer, locale, 'Gemeente Zuiddrecht')
+		const footer = listFooter(rail.props.footer, { language: locale, organisation: 'Gemeente Zuiddrecht' })
 		assert.equal(footer.text, 'Gemeente Zuiddrecht')
 		assert.equal(footer.link.route, '/team')
 		assert.equal(rail.props.links.length, 4, 'the menu itself has the board\'s four entries')

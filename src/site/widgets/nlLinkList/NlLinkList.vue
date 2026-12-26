@@ -304,7 +304,10 @@ export default {
 		 * @spec openspec/changes/link-list-footer/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-a-footer-under-its-links
 		 */
 		footerShown() {
-			return listFooter(this.footer, pageLocale(), this.siteOrganisationName())
+			return listFooter(this.footer, {
+				language: pageLocale(),
+				organisation: this.siteOrganisationName(),
+			})
 		},
 
 		/**

@@ -23,17 +23,17 @@ import { eyebrowLine } from '../nlHeading/eyebrow.js'
  * site can open is left out.
  *
  * @param {unknown} footer The widget's `footer`: `{caption, captions, text, texts, link}`.
- * @param {string} language The page language, `nl` or `en`.
- * @param {string} organisation The signed-in organisation's name, or ''.
+ * @param {{language: string, organisation: string}} reading The page language (`nl` or `en`) and the signed-in organisation's name, or ''.
  * @return {{caption: string, text: string, link: {label: string, href: string, route: string}|null}|null} The footer.
  * @spec openspec/changes/link-list-footer/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-a-footer-under-its-links
  */
-export function listFooter(footer, language, organisation) {
+export function listFooter(footer, reading) {
+	const { language, organisation } = reading
 	if (!isPlainObject(footer)) {
 		return null
 	}
-	const caption = wordsOf(footer, 'caption', language)
-	const text = eyebrowLine(wordsOf(footer, 'text', language), organisation)
+	const caption = wordsOf({ part: footer, key: 'caption' }, language)
+	const text = eyebrowLine(wordsOf({ part: footer, key: 'text' }, language), organisation)
 	const link = footerLink(footer.link, language)
 	if (caption === '' && text === '' && link === null) {
 		return null
@@ -51,7 +51,7 @@ function footerLink(link, language) {
 		return null
 	}
 	const authored = authoredLink(link.href)
-	const label = wordsOf(link, 'label', language)
+	const label = wordsOf({ part: link, key: 'label' }, language)
 	if (authored === null || label === '') {
 		return null
 	}
@@ -62,14 +62,14 @@ function footerLink(link, language) {
  * The words of one part in the page language: `<key>s.<language>` when the
  * author wrote them, else `<key>`.
  *
- * @param {object} footer The footer, or its link.
- * @param {string} key `caption`, `text` or `label`.
+ * @param {{part: object, key: string}} place The footer or its link, and `caption`, `text` or `label`.
  * @param {string} language The page language.
  * @return {string} The words, or ''.
  */
-function wordsOf(footer, key, language) {
-	const own = isPlainObject(footer[`${key}s`]) ? footer[`${key}s`][language] : undefined
-	const words = typeof own === 'string' && own.trim() !== '' ? own : footer[key]
+function wordsOf(place, language) {
+	const { part, key } = place
+	const own = isPlainObject(part[`${key}s`]) ? part[`${key}s`][language] : undefined
+	const words = typeof own === 'string' && own.trim() !== '' ? own : part[key]
 	return typeof words === 'string' ? words.trim() : ''
 }
 
