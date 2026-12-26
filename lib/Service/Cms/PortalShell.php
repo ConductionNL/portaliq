@@ -42,6 +42,16 @@ class PortalShell {
 	private const NOTICE_KINDS = ['case.updated', 'message.created', 'news'];
 
 	/**
+	 * Header switches that hold on their own: the globe language button and the phone menu as an icon.
+	 */
+	private const HEADER_FLAGS = ['languageMenu', 'compactMenu'];
+
+	/**
+	 * Header switches that only hold with the account menu itself.
+	 */
+	private const HEADER_MENU_FLAGS = ['languagesInMenu', 'accountEntryFirst', 'organisationSwitch'];
+
+	/**
 	 * The header shapes a portal may choose. The first is the default.
 	 */
 	public const HEADER_VARIANTS = ['double', 'single', 'emblem'];
@@ -692,21 +702,17 @@ class PortalShell {
 	 * @spec openspec/changes/mijn-conduction-compact-phone-menu/specs/site-chrome/spec.md#requirement-a-portal-may-draw-the-phone-menu-as-an-icon-on-the-logo-row
 	 */
 	private static function headerFlags(array $tools): array {
-		$menu    = (($tools['accountMenu'] ?? false) === true);
-		$allowed = [
-			'languagesInMenu'    => $menu,
-			'accountEntryFirst'  => $menu,
-			'languageMenu'       => true,
-			'organisationSwitch' => $menu,
-			'compactMenu'        => true,
-		];
-		$on      = array_filter(
-			array: $allowed,
-			callback: static fn (bool $ok, string $flag): bool => $ok === true && ($tools[$flag] ?? false) === true,
-			mode: ARRAY_FILTER_USE_BOTH
+		$flags = self::HEADER_FLAGS;
+		if (($tools['accountMenu'] ?? false) === true) {
+			$flags = array_merge(self::HEADER_FLAGS, self::HEADER_MENU_FLAGS);
+		}
+
+		$on = array_filter(
+			array: $flags,
+			callback: static fn (string $flag): bool => ($tools[$flag] ?? false) === true
 		);
 
-		return array_fill_keys(keys: array_keys(array: $on), value: true);
+		return array_fill_keys(keys: array_values(array: $on), value: true);
 	}//end headerFlags()
 
 	/**
