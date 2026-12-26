@@ -95,6 +95,8 @@ relations to other glossary terms, scoped to a website.
 - **THEN** the relation resolves through OpenRegister's own relation handling,
   not a string reference
 
+Test: `tests/Unit/Settings/CmsContentModelTest.php::testAGlossaryTermsRelationsReferenceGlossaryTerms`
+
 #### Scenario: A term on another website is not a valid relation target
 
 - **GIVEN** two glossary terms on different websites

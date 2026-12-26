@@ -110,4 +110,18 @@ class CmsContentModelTest extends TestCase {
 			$this->assertContains($key, $props, 'portal declares ' . $key);
 		}
 	}//end testThePortalDeclaresWhatARendererNeeds()
+
+	/**
+	 * A glossary term's related terms are relations to other glossary terms in
+	 * the canonical dialect (ADR-062): a uuid string with `$ref` naming the
+	 * target schema, which OpenRegister resolves instead of keeping a loose id.
+	 *
+	 * @spec openspec/specs/cms-content-model/spec.md#requirement-the-register-must-declare-a-glossary-term
+	 */
+	public function testAGlossaryTermsRelationsReferenceGlossaryTerms(): void {
+		$items = self::$schemas['glossaryTerm']->properties->relations->items;
+		$this->assertSame('string', $items->type);
+		$this->assertSame('uuid', $items->format);
+		$this->assertSame('glossaryTerm', $items->{'$ref'} ?? null, 'relations must carry $ref: glossaryTerm');
+	}//end testAGlossaryTermsRelationsReferenceGlossaryTerms()
 }//end class

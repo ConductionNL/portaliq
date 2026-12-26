@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.261.0"
+        "version": "0.262.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.261.0",
+                "version": "0.262.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -9117,7 +9117,7 @@
             "glossaryTerm": {
                 "slug": "glossaryTerm",
                 "icon": "BookAlphabet",
-                "version": "0.2.1",
+                "version": "0.2.2",
                 "title": "Glossary Term",
                 "configuration": {
                     "objectNameField": "term",
@@ -9183,7 +9183,8 @@
                         "description": "Other glossary terms on the SAME portal that this one relates to.",
                         "items": {
                             "type": "string",
-                            "format": "uuid"
+                            "format": "uuid",
+                            "$ref": "glossaryTerm"
                         },
                         "example": []
                     },
