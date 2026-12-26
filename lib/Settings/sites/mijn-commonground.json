@@ -1456,6 +1456,17 @@
 								"label": "Pakket",
 								"labels": {
 									"en": "Package"
+								},
+								"and": {
+									"field": "contractedSeats",
+									"from": {
+										"app": "shillinq",
+										"collection": "subscriptions"
+									},
+									"suffix": "licenties",
+									"suffixes": {
+										"en": "licences"
+									}
 								}
 							},
 							{
