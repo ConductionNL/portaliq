@@ -1441,6 +1441,9 @@
 					"widgetKey": "nlOwnFacts",
 					"props": {
 						"label": "Contract en facturen",
+						"labels": {
+							"en": "Contract and invoices"
+						},
 						"app": "pipelinq",
 						"collection": "clientContracts",
 						"link": {
