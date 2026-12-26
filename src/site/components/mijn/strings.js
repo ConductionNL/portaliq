@@ -77,6 +77,9 @@ export default {
 		'Not available right now.': 'Niet beschikbaar op dit moment.',
 		Document: 'Document',
 		Folder: 'Map',
+		// contracts-list-board: the columns PtContracts names
+		Term: 'Looptijd',
+		Actions: 'Acties',
 		Date: 'Datum',
 		Amount: 'Bedrag',
 		// client-documents-overview REQ-CDO-005: the search over the table
@@ -382,6 +385,9 @@ export default {
 		'Not available right now.': 'Not available right now.',
 		Document: 'Document',
 		Folder: 'Folder',
+		// contracts-list-board: the columns PtContracts names
+		Term: 'Term',
+		Actions: 'Actions',
 		Date: 'Date',
 		Amount: 'Amount',
 		// client-documents-overview REQ-CDO-005: the search over the table
@@ -678,6 +684,9 @@ export default {
 		'Not available right now.': 'Pas disponible pour le moment.',
 		Document: 'Document',
 		Folder: 'Dossier',
+		// contracts-list-board: the columns PtContracts names
+		Term: 'Durée',
+		Actions: 'Actions',
 		Date: 'Date',
 		Amount: 'Montant',
 		// client-documents-overview REQ-CDO-005: the search over the table
@@ -982,6 +991,9 @@ export default {
 		'Not available right now.': 'Im Moment nicht verfügbar.',
 		Document: 'Dokument',
 		Folder: 'Ordner',
+		// contracts-list-board: the columns PtContracts names
+		Term: 'Laufzeit',
+		Actions: 'Aktionen',
 		Date: 'Datum',
 		Amount: 'Betrag',
 		// client-documents-overview REQ-CDO-005: the search over the table

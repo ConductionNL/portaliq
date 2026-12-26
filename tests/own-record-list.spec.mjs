@@ -16,11 +16,13 @@ import {
 	countedLede,
 	emptyState,
 	hasAmounts,
+	highlightOf,
 	recordCount,
 	recordRows,
 	rowLimit,
 	rowsMatching,
 	statusWithEnd,
+	tableColumns,
 	termText,
 } from '../src/site/widgets/nlOwnRecordList/records.js'
 
@@ -515,4 +517,79 @@ test('a status label may name the end date, and drops the placeholder when a row
 		'nl',
 	)
 	assert.match(rows[0].status, /^Eindigt .*2026$/)
+})
+
+test('contracts-list-board: authored columns keep their order and headings per language', () => {
+	const columns = [
+		{ field: 'title', label: 'Contract', labels: { en: 'Contract' } },
+		{ field: 'term', label: 'Looptijd', labels: { en: 'Term' } },
+		{ field: 'amount', label: 'Per maand', labels: { en: 'Per month' } },
+		{ field: 'status', label: 'Status' },
+		{ field: 'action', label: 'Acties', labels: { en: 'Actions' } },
+		{ field: 'secret', label: 'Not a column' },
+	]
+	assert.deepEqual(
+		tableColumns(columns, false, 'nl').map((column) => [
+			column.field,
+			column.reads,
+			column.heading,
+		]),
+		[
+			['title', 'title', 'Contract'],
+			['term', 'date', 'Looptijd'],
+			['amount', 'amount', 'Per maand'],
+			['status', 'status', 'Status'],
+			['action', 'href', 'Acties'],
+		],
+	)
+	assert.equal(tableColumns(columns, false, 'en')[2].heading, 'Per month')
+})
+
+test('contracts-list-board: without columns the table keeps its present columns', () => {
+	assert.deepEqual(
+		tableColumns([], false, 'nl').map((column) => column.field),
+		['title', 'folder', 'date', 'status'],
+	)
+	assert.deepEqual(
+		tableColumns(undefined, true, 'en').map((column) => column.field),
+		['title', 'folder', 'date', 'amount', 'status'],
+	)
+	assert.ok(tableColumns([], true, 'nl').every((column) => column.heading === ''))
+})
+
+test('contracts-list-board: a banner names the first row in the highlight status, and none without one', () => {
+	const highlight = {
+		status: 'sent',
+		title: '{title} wacht op je handtekening',
+		titles: { en: '{title} waits for your signature' },
+		text: 'Teken voor {until}.',
+		action: 'Lees en teken',
+		actions: { en: 'Read and sign' },
+	}
+	const rows = [
+		{
+			state: 'accepted',
+			title: 'Offerte 1',
+			until: '',
+			href: '/mijn/q/1',
+			route: '',
+		},
+		{
+			state: 'sent',
+			title: 'SLA Plus 2027',
+			until: '31 december 2026',
+			href: '/mijn/q/2',
+			route: '',
+		},
+	]
+	assert.deepEqual(highlightOf(highlight, rows, 'nl'), {
+		title: 'SLA Plus 2027 wacht op je handtekening',
+		text: 'Teken voor 31 december 2026.',
+		action: 'Lees en teken',
+		href: '/mijn/q/2',
+		route: '',
+	})
+	assert.equal(highlightOf(highlight, rows, 'en').action, 'Read and sign')
+	assert.equal(highlightOf(highlight, rows.slice(0, 1), 'nl'), null)
+	assert.equal(highlightOf(null, rows, 'nl'), null)
 })

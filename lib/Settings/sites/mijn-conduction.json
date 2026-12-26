@@ -4441,7 +4441,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Je lopende en afgelopen contracten, nieuwste eerst.",
+							"text": "Wat we met je hebben afgesproken. Een nieuw contract teken je hier ook.",
 							"lead": true
 						}
 					},
@@ -4481,6 +4481,17 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"highlight": {
+								"status": "sent",
+								"title": "{title} wacht op je handtekening",
+								"titles": {
+									"en": "{title} waits for your signature"
+								},
+								"action": "Lees en teken",
+								"actions": {
+									"en": "Read and sign"
+								}
+							},
 							"label": "Te tekenen",
 							"lede": "{count} offertes. Een getekende offerte is je contract.",
 							"sources": [
@@ -4542,8 +4553,45 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"columns": [
+								{
+									"field": "title",
+									"label": "Contract",
+									"labels": {
+										"en": "Contract"
+									}
+								},
+								{
+									"field": "term",
+									"label": "Looptijd",
+									"labels": {
+										"en": "Term"
+									}
+								},
+								{
+									"field": "amount",
+									"label": "Per maand",
+									"labels": {
+										"en": "Per month"
+									}
+								},
+								{
+									"field": "status",
+									"label": "Status",
+									"labels": {
+										"en": "Status"
+									}
+								},
+								{
+									"field": "action",
+									"label": "Acties",
+									"labels": {
+										"en": "Actions"
+									}
+								}
+							],
 							"search": true,
-							"label": "Contracten",
+							"label": "Alle contracten",
 							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
 								{
@@ -4831,7 +4879,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Your running and past contracts, newest first.",
+							"text": "What we agreed with you. You sign a new contract here too.",
 							"lead": true
 						}
 					},
@@ -4871,6 +4919,17 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"highlight": {
+								"status": "sent",
+								"title": "{title} wacht op je handtekening",
+								"titles": {
+									"en": "{title} waits for your signature"
+								},
+								"action": "Lees en teken",
+								"actions": {
+									"en": "Read and sign"
+								}
+							},
 							"label": "Quotes to sign",
 							"lede": "{count} quotes. A signed quote is your contract.",
 							"sources": [
@@ -4932,8 +4991,45 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"columns": [
+								{
+									"field": "title",
+									"label": "Contract",
+									"labels": {
+										"en": "Contract"
+									}
+								},
+								{
+									"field": "term",
+									"label": "Looptijd",
+									"labels": {
+										"en": "Term"
+									}
+								},
+								{
+									"field": "amount",
+									"label": "Per maand",
+									"labels": {
+										"en": "Per month"
+									}
+								},
+								{
+									"field": "status",
+									"label": "Status",
+									"labels": {
+										"en": "Status"
+									}
+								},
+								{
+									"field": "action",
+									"label": "Acties",
+									"labels": {
+										"en": "Actions"
+									}
+								}
+							],
 							"search": true,
-							"label": "Contracts",
+							"label": "All contracts",
 							"lede": "{count} documents, newest first",
 							"sources": [
 								{

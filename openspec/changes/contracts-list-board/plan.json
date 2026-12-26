@@ -1,0 +1,41 @@
+{
+  "change": "contracts-list-board",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5252,
+  "feature_branch": "feature/5252/contracts-list-board",
+  "created": "2026-12-26",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "`nlOwnRecordList` reads a `columns` option (title, folder, date, term, amount, status, action, with headings per language) and keeps its present columns without it; meta.js lists the field",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "`nlOwnRecordList` reads a `highlight` option and shows a banner for the first row in that status",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Unit tests for both options, including the list without them",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "mijn-conduction pages 14 and 16 use the banner and the board's five columns; register and schema versions bumped past main's",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "`npm run check:specs` and the diff check pass",
+      "status": "todo"
+    },
+    {
+      "id": 6,
+      "title": "Render the page at 1440 and 390 px, signed in, in Dutch and English, and compare it with PtContracts and PtContractsPhone",
+      "status": "todo"
+    }
+  ]
+}

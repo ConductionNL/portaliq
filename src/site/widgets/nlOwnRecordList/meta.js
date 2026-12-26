@@ -57,6 +57,16 @@ export const metaOf = {
 			kind: 'json',
 			label: 'Bronnen (app, collection, folder, title, meta, amount, date, until, status, statuses, href)',
 		},
+		{
+			name: 'columns',
+			kind: 'json',
+			label: 'Kolommen (field: title, folder, date, term, amount, status of action; label, labels)',
+		},
+		{
+			name: 'highlight',
+			kind: 'json',
+			label: 'Melding boven de tabel voor de eerste rij met een status (status, title, text, action; {title} en {until})',
+		},
 		{ name: 'search', kind: 'boolean', label: 'Zoekveld boven de tabel' },
 		{ name: 'limit', kind: 'number', label: 'Aantal' },
 	],
