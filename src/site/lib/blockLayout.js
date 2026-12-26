@@ -393,6 +393,9 @@ function applyCollection({ changed, entry, locale }) {
 	}
 	applyColumns({ changed, entry, locale })
 	applyRows({ changed, entry, locale })
+	if (entry.besideRecord === true) {
+		changed.besideRecord = true
+	}
 }
 
 /**
@@ -1382,12 +1385,18 @@ export function withBlockLayout(page, layout, app, locale) {
 }
 
 /**
- * Where a resolved block stands: its `place`, else `main`.
+ * Where a resolved block stands: its `place`, else `main`; the side column
+ * while a record is open when the block asks for it (`besideRecord`, the
+ * ticket list beside the opened ticket, board commonground/PtTickets).
  *
  * @param {object} item The resolved block.
+ * @param {boolean} recordOpen Whether a record is open on the page.
  * @return {string} `top`, `main` or `aside`.
  */
-export function placeOf(item) {
+export function placeOf(item, recordOpen = false) {
+	if (recordOpen === true && item?.block?.besideRecord === true) {
+		return 'aside'
+	}
 	const place = item?.block?.place
 	return PLACES.includes(place) ? place : 'main'
 }
@@ -1400,18 +1409,19 @@ export function placeOf(item) {
  *
  * @param {Array<object>} items The visible resolved blocks.
  * @param {boolean} asideNotes Whether the portal puts notes in the side column.
+ * @param {boolean} recordOpen Whether a record is open: a block with `besideRecord` then stands in the side column.
  * @return {Array<{place: string, items: Array<object>}>} The parts.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
  */
-export function pageParts(items, asideNotes = false) {
+export function pageParts(items, asideNotes = false, recordOpen = false) {
 	const list = Array.isArray(items) ? items : []
-	const placed = list.some((item) => placeOf(item) !== 'main')
+	const placed = list.some((item) => placeOf(item, recordOpen) !== 'main')
 	if (!placed && !asideNotes) {
 		return [{ place: 'all', items: list }]
 	}
 	const parts = PLACES.map((place) => ({
 		place,
-		items: list.filter((item) => placeOf(item) === place),
+		items: list.filter((item) => placeOf(item, recordOpen) === place),
 	}))
 	return parts.filter(
 		(part) => part.items.length > 0 || (part.place === 'aside' && asideNotes),
