@@ -57,6 +57,7 @@
     "check:own-record-list": "node --test tests/own-record-list.spec.mjs",
     "check:table-own-columns": "node --test tests/table-own-columns.spec.mjs",
     "check:table-open-column": "node --test tests/table-open-column.spec.mjs",
+    "check:reply-notice-per-status": "node --test tests/reply-notice-per-status.spec.mjs",
     "check:home-inbox-senders": "node --test tests/home-inbox-senders.spec.mjs",
     "check:inbox-new-message": "node --test tests/inbox-new-message.spec.mjs",
     "check:inbox-split": "node --test tests/inbox-split-search.spec.mjs tests/inbox-split-avatars.spec.mjs tests/inbox-split-item-head.spec.mjs",

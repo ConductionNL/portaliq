@@ -15,7 +15,7 @@
     {
       "id": 2,
       "title": "1.2 `applyMessages` (src/site/lib/blockLayout.js) resolves each notice to the page language.",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": 3,
