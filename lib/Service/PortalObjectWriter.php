@@ -313,12 +313,12 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 		// first read moment) cannot race a second read.
 		$data = $this->fieldsOf(data: $data, existing: $existing);
 
-		$saved = $this->saveMerged(
+		$merged = $this->mergedUpdate(existing: $existing, data: $data, scopeField: $scopeField, subjectRef: $subjectRef);
+		$saved  = $this->saveMerged(
 			objectService: $objectService,
-			where: compact('register', 'schema', 'id'),
-			merge: [
-				'row'     => $this->mergedUpdate(existing: $existing, data: $data, scopeField: $scopeField, subjectRef: $subjectRef),
-				'written' => $data,
+			write: [
+				...compact('register', 'schema', 'id'),
+				'row' => $this->rowAsWritten(schema: $schema, merge: ['row' => $merged, 'written' => $data]),
 			]
 		);
 		if ($saved === null) {
@@ -329,42 +329,63 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 	}//end updateObject()
 
 	/**
+	 * A merged row as the store takes it back: a text property the store read
+	 * back as a structure goes back as text, or the store refuses the whole
+	 * row (case-write-keeps-text-properties-as-text).
+	 *
+	 * @param string               $schema The schema the row is saved under.
+	 * @param array<string, mixed> $merge  The merged `row` and the `written` fields the client wrote.
+	 *
+	 * @return array<string, mixed> The row to save.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-update-must-send-a-stored-text-property-back-as-text
+	 */
+	private function rowAsWritten(string $schema, array $merge): array {
+		return $this->textPropertiesAsText(
+			schema: $this->schemaReader?->readSchema(slug: $schema),
+			row: $merge['row'],
+			written: $merge['written']
+		);
+	}//end rowAsWritten()
+
+	/**
 	 * Save a merged row under the id it came from, so OR updates that row.
-	 * A text property the store read back as a structure goes back as text,
-	 * or the store refuses the whole row (case-write-keeps-text-properties-as-text).
 	 *
 	 * @param object               $objectService The service the write goes through.
-	 * @param array<string, mixed> $where         The register, schema and id the row is saved under (id kept so OR updates it).
-	 * @param array<string, mixed> $merge         The merged `row` and the `written` fields the client wrote.
+	 * @param array<string, mixed> $write         The register, schema and id the row is saved under (id kept so OR updates it), and the `row`.
 	 *
 	 * @return mixed The saved row, or null when the store refused it.
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T2
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-update-must-send-a-stored-text-property-back-as-text
 	 */
-	private function saveMerged(object $objectService, array $where, array $merge): mixed {
-		$merged = $this->textPropertiesAsText(
-			schema: $this->schemaReader?->readSchema(slug: $where['schema']),
-			row: $merge['row'],
-			written: $merge['written']
-		);
-
+	private function saveMerged(object $objectService, array $write): mixed {
 		try {
 			return $this->insideWriteContext(write: static fn () => $objectService->saveObject(
-				object: $merged,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $where['register'], schema: $where['schema']),
-					uuid: $where['id']
-				),
+				object: $write['row'],
+				options: self::saveOptions(write: $write),
 				_rbac: false,
 				_multitenancy: false
 			));
 		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: OR update failed', ['schema' => $where['schema'], 'reason' => $e->getMessage()]);
+			$this->logger->warning('Portaliq: OR update failed', ['schema' => $write['schema'], 'reason' => $e->getMessage()]);
 			$this->recordFailure(failure: $e);
 			return null;
 		}
 	}//end saveMerged()
+
+	/**
+	 * The options that save a row over the one with its id.
+	 *
+	 * @param array<string, mixed> $write The register, schema and id the row is saved under.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private static function saveOptions(array $write): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $write['register'], schema: $write['schema']),
+			uuid: $write['id']
+		);
+	}//end saveOptions()
 
 	/**
 	 * The ObjectService an update writes through, acting for the tenant, or
