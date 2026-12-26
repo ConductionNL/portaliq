@@ -61,6 +61,12 @@
 							class="utrecht-table__header-cell">
 							{{ tr('Amount') }}
 						</th>
+						<th
+							v-if="withSizes"
+							scope="col"
+							class="utrecht-table__header-cell">
+							{{ tr('Size') }}
+						</th>
 						<th scope="col" class="utrecht-table__header-cell">
 							{{ tr('Status') }}
 						</th>
@@ -75,19 +81,33 @@
 						<th
 							scope="row"
 							class="utrecht-table__header-cell nl-own-record-list__name">
-							<a
-								v-if="row.href"
-								class="utrecht-link"
-								:href="row.href"
-								@click="open($event, row)"
-								>{{ row.title }}</a
-							>
-							<span v-else>{{ row.title }}</span>
-							<div
-								v-if="row.meta"
-								class="utrecht-paragraph nl-own-record-list__meta">
-								{{ row.meta }}
-							</div>
+							<span
+								class="nl-own-record-list__named"
+								:class="{
+									'nl-own-record-list__named--kind': !!row.kind,
+								}">
+								<span
+									v-if="row.kind"
+									class="nl-own-record-list__kind"
+									data-testid="nl-own-record-list-kind"
+									>{{ row.kind }}</span
+								>
+								<span class="nl-own-record-list__words">
+									<a
+										v-if="row.href"
+										class="utrecht-link"
+										:href="row.href"
+										@click="open($event, row)"
+										>{{ row.title }}</a
+									>
+									<span v-else>{{ row.title }}</span>
+									<span
+										v-if="row.meta"
+										class="utrecht-paragraph nl-own-record-list__meta">
+										{{ row.meta }}
+									</span>
+								</span>
+							</span>
 						</th>
 						<td class="utrecht-table__cell">
 							{{ row.folder }}
@@ -99,6 +119,9 @@
 							v-if="withAmounts"
 							class="utrecht-table__cell utrecht-table__cell--numeric-column">
 							{{ row.amount }}
+						</td>
+						<td v-if="withSizes" class="utrecht-table__cell">
+							{{ row.size }}
 						</td>
 						<td class="utrecht-table__cell">
 							{{ row.status }}
@@ -142,6 +165,7 @@ import {
 	countedLede,
 	emptyState,
 	hasAmounts,
+	hasSizes,
 	recordCount,
 	recordRows,
 	rowLimit,
@@ -242,6 +266,14 @@ export default {
 		 */
 		withAmounts() {
 			return hasAmounts(this.rows)
+		},
+
+		/**
+		 * @return {boolean} Whether the table draws a size column.
+		 * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-its-size-req-cdo-010
+		 */
+		withSizes() {
+			return hasSizes(this.rows)
 		},
 
 		/**
