@@ -1,0 +1,16 @@
+{
+  "change": "overview-strip-card",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5389,
+  "feature_branch": "feature/5389/overview-strip-card",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1.1 balance.js: balanceRow, balanceCard, figureText, untilText, inLanguage", "status": "done"},
+    {"id": 2, "title": "1.2 NlOwnBalance with its meta, registered as a signed-in widget", "status": "done"},
+    {"id": 3, "title": "1.3 mijn-conduction overview places it between Volgende stap and Berichten", "status": "done"},
+    {"id": 4, "title": "1.4 node spec tests/own-balance.spec.mjs", "status": "done"},
+    {"id": 5, "title": "1.5 Render signed in at 1440 and 390, nl and en, and compare", "status": "todo"}
+  ]
+}

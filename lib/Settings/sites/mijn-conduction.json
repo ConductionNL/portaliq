@@ -1610,6 +1610,28 @@
 				}
 			},
 			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnBalance",
+					"props": {
+						"label": "Strippenkaart",
+						"labels": {
+							"en": "Strip card"
+						},
+						"app": "shillinq",
+						"collection": "myStripCards",
+						"valueField": "remainingHours",
+						"totalField": "purchasedHours",
+						"untilField": "periodEnd",
+						"unit": "uur",
+						"units": {
+							"en": "hours"
+						}
+					}
+				}
+			},
+			{
 				"type": "inbox",
 				"label": "Berichten",
 				"labels": {
