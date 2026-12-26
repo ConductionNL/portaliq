@@ -31,7 +31,7 @@
 				class="utrecht-paragraph"
 				role="alert"
 				data-testid="nl-own-team-action-failed">
-				{{ tr('The change could not be saved.') }}
+				{{ actionFailed }}
 			</p>
 			<div class="pq-team__scroll">
 				<table class="pq-team" data-testid="nl-own-team-table">
@@ -196,7 +196,12 @@ import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import { ownShell } from '../ownData.js'
 import ownRowsMixin from '../ownRowsMixin.js'
-import { inviteMessage, seatsText, teamLines } from './team.js'
+import {
+	actionMessage,
+	inviteMessage,
+	seatsText,
+	teamLines,
+} from './team.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -214,7 +219,7 @@ export default {
 		return {
 			team: null,
 			forbidden: false,
-			actionFailed: false,
+			actionFailed: '',
 			inviteEmail: '',
 			inviteRole: 'member',
 			inviting: false,
@@ -283,7 +288,8 @@ export default {
 			const next =
 				item.roleKey === 'administrator' ? 'member' : 'administrator'
 			const answer = await shell.api.changeTeamRole(item.subjectRef, next)
-			this.actionFailed = answer.ok !== true
+			this.actionFailed =
+				answer.ok === true ? '' : actionMessage(answer.status, this.tr)
 			await this.loadTeam()
 		},
 
@@ -300,7 +306,8 @@ export default {
 				return
 			}
 			const answer = await shell.api.withdrawTeamMember(item.subjectRef)
-			this.actionFailed = answer.ok !== true
+			this.actionFailed =
+				answer.ok === true ? '' : actionMessage(answer.status, this.tr)
 			await this.loadTeam()
 		},
 

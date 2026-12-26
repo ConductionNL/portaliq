@@ -939,11 +939,19 @@ test('the own team block says what came of an invitation (REQ-COU-003)', async (
 	const { inviteMessage } = await import('../src/site/widgets/nlOwnTeam/team.js')
 	const tr = (key) => key
 	assert.deepEqual(inviteMessage('invited', tr), { ok: true, text: 'The invitation has been sent.' })
-	assert.deepEqual(inviteMessage('no_seat', tr), { ok: false, text: 'There is no free seat for another colleague.' })
+	assert.deepEqual(inviteMessage('no_seat', tr), { ok: false, text: 'There is no free seat for another colleague. Ask us for more seats through a ticket.' }, 'no free seat points to ordering more')
 	assert.equal(inviteMessage('forbidden', tr).text, 'Only an administrator invites colleagues.')
 	assert.equal(inviteMessage('invalid_email', tr).text, 'Enter a valid e-mail address.')
 	assert.equal(inviteMessage('mail_not_sent', tr).ok, false)
 	assert.deepEqual(inviteMessage('', tr), { ok: false, text: 'The invitation could not be sent.' }, 'an unknown answer never reads as sent')
+})
+
+test('a refused team change says another administrator is needed first (REQ-COU-004)', async () => {
+	const { actionMessage } = await import('../src/site/widgets/nlOwnTeam/team.js')
+	const tr = (key) => key
+	assert.equal(actionMessage(409, tr), 'Make another colleague administrator first.', 'the last administrator stays')
+	assert.equal(actionMessage(500, tr), 'The change could not be saved.')
+	assert.equal(actionMessage(403, tr), 'The change could not be saved.')
 })
 
 test('the overview tiles read each number from the app that owns it, in the order the site configures, and a silent source says so (REQ-CES-013)', async () => {

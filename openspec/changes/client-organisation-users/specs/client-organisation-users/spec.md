@@ -9,13 +9,13 @@ trail with who, what and when. A person without the role MUST see the lists read
 when the site says so.
 
 #### Scenario: A colleague without the role cannot invite
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude server only: a request straight to the server, covered by PHPUnit `ClientTeamControllerTest::testAMemberWhoPostsAnInvitationIsRefusedAndNothingIsWritten`
 - GIVEN Bram acts for Gemeente Zuiddrecht without the administrator role
 - WHEN he sends an invitation request straight to the server
 - THEN it is refused, and nothing is written
 
 #### Scenario: An administrator's change is in the audit trail
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude server only: the audit entry is not on a page, covered by PHPUnit `ClientTeamServiceTest::testARoleChangeIsAuditedWithWhoWhomAndBothRoles`
 - GIVEN Fatima is the administrator of Gemeente Zuiddrecht's portal team
 - WHEN she changes Bram's role
 - THEN the audit trail records Fatima, Bram, the old and the new role and the time
