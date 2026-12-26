@@ -5449,6 +5449,22 @@ SHALL fill placeholders in that line as in the rest of the note.
 - **THEN** the row reads "Oplossing P2" and "< 2 dagen", with no line under them and no bar
 - @e2e exclude covered by tests/rows-note-line.spec.mjs 'a row leaves its line out when its count measured nothing, and draws no bar' (node)
 
+### Requirement: a record head may name its own words per value
+
+A `recordHeads` entry MAY carry `valueLabels`, a map from field name to a map from stored value to
+word, and each of its `translations` MAY carry its own `valueLabels`, laid over the base words field
+by field. The site MUST fill the head's meta line, intro and trail's last crumb with the word for a
+labelled value in the page language; a value without a word MUST read as stored, and the record
+itself MUST NOT change. The server MUST keep them in the shape a table block's `valueLabels` keeps.
+
+#### Scenario: the environment head on mijn.commonground.nu reads the hosting location in words
+@e2e exclude covered by tests/environment-notes.spec.mjs 'Mijn commonground.nu words the stored hosting location in the page language' (node) and PortalRecordHeadsTest::testValueLabelsAreHeldToTheirShape (phpunit)
+- GIVEN mijn-commonground's `clientEnvironments` head words `hostingLocation` `NL` as Nederland, in English the Netherlands
+- WHEN a client opens an environment hosted in `NL`
+- THEN the meta line reads "Nextcloud 33.0.1 · Nederland · pakket Gemeente"
+- AND in English "Nextcloud 33.0.1 · the Netherlands · Gemeente package"
+- AND an environment hosted in `BE`, which the head does not word, reads "BE"
+
 ### Requirement: a detail block may word and render its own fields
 
 A portal's `detail` blockLayout entry MAY carry `fieldWords`, a map from field name to that field's
@@ -5496,6 +5512,45 @@ MUST leave out anything else.
 - WHEN a client opens a ticket that waits on them
 - THEN the details read "Status" with "Wacht op jou" (board conduction/PtTicket), and "Waiting for you" on an English page
 - AND a status value the portal does not word keeps pipelinq's label
+
+### Requirement: a collection table block may name its own words per value
+
+A portal's `collection` blockLayout entry MAY carry `valueLabels`, a map from field name to a map
+from stored value to word. The portal MUST draw those words for those values in that table only,
+laid over the words the app declares for the column and for the field config, so the cell, its
+badge, the filter choices and the card read the same word. Values the block does not name keep the
+app's words. The server MUST keep only plain field names (letters, digits and underscores, not
+starting with a digit) with non-blank string words, at most twenty fields of fifty values each,
+and MUST leave out anything else.
+
+#### Scenario: the tickets table on Mijn Conduction reads priorities as P1 to P4
+@e2e exclude covered by PortalBlockLayoutValueLabelsTest::testTheTicketsTableReadsPrioritiesAsP1ToP4 (phpunit) and tests/block-layout.spec.mjs 'a table block lays its own words per value over the app's' (node): the entry keeps the words and the table's column and field config read them.
+- GIVEN mijn-conduction's tickets entry names `priority` words `urgent` P1, `high` P2, `normal` P3 and `low` P4
+- AND pipelinq names those values Urgent, Hoog, Normaal and Laag
+- WHEN a client opens Tickets
+- THEN a ticket of priority `high` reads P2 in the table
+- AND another portal's tickets table still reads Hoog
+
+#### Scenario: bad words are left out
+- GIVEN an entry whose `valueLabels` names a field with a space in its name, a field whose words are a string, and a blank word
+- WHEN the portal keeps the entry
+- THEN none of those is kept
+
+### Requirement: a detail block may name its own words per value
+
+A portal's `detail` blockLayout entry MAY carry `valueLabels` in the same shape and with the same
+limits as a collection table's. The detail card MUST read those words for those values, laid over
+the words the app declares for the field config and for the column of that field, so a record page
+reads the same value as the portal chooses to word it there. Values the block does not name keep the
+app's words, also when the app words the field only on its column.
+
+#### Scenario: the ticket details on Mijn Conduction read the priority as the board words it
+@e2e exclude covered by PortalBlockLayoutTest::testADetailEntryMayNameItsOwnWordsPerValue (phpunit) and tests/block-layout.spec.mjs 'a detail block carries its own words per value onto the card' (node): the entry keeps the words, the laid-out block carries them and the card's field words read them.
+- GIVEN mijn-conduction's ticket detail entry names `priority` word `high` as "P2, verstoring zonder uitval"
+- AND pipelinq names that value Hoog on its column
+- WHEN a client opens a ticket of priority `high`
+- THEN the details read "Prioriteit: P2, verstoring zonder uitval"
+- AND a value the entry does not name still reads pipelinq's word
 
 ### Requirement: A table block column may open its row with one word
 
@@ -5634,3 +5689,27 @@ SHALL leave its sentence out; when none is left the portal SHALL write no line.
 - **GIVEN** the same tabs
 - **WHEN** the page has loaded one open ticket and none awaiting the client
 - **THEN** the line reads "1 open."
+
+### Requirement: An action MAY name its save-for-later button
+
+An action that keeps a `draft` MAY declare `draftLabel`, a string. The normaliser
+MUST keep `draftLabel` only when it is a string and MUST drop it otherwise; an
+attached action MUST carry it to the record's form. The site form MUST show the
+action's `draftLabel` on its "save for later" button when it is not blank, and
+portaliq's own words otherwise.
+
+#### Scenario: The trainer's form says "Bewaren voor later"
+
+- **GIVEN** learniq's `createWerkprocesAssessment` declares `draft` and `draftLabel` "Keep for later", which learniq translates to "Bewaren voor later"
+- **WHEN** the trainer opens the form on the esdoornveen portal
+- **THEN** the button that keeps her answers reads "Bewaren voor later"
+
+@e2e exclude covered by `node --test tests/site-form-drafts.spec.mjs`; the live walk is learniq's mbo-trainer-flows spec
+
+#### Scenario: Without a draftLabel the button keeps portaliq's words
+
+- **GIVEN** an action with `draft` and no `draftLabel`
+- **WHEN** the form opens
+- **THEN** the button reads "Opslaan en later verdergaan"
+
+@e2e exclude covered by `node --test tests/site-form-drafts.spec.mjs`
