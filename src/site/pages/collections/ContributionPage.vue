@@ -70,7 +70,9 @@
 				data-testid="site-account-head-actions">
 				<button
 					v-for="button in listHeadButtons"
-					:key="(button.action || button.route) + button.label"
+					:key="
+						(button.action || button.route || button.href) + button.label
+					"
 					type="button"
 					class="utrecht-button"
 					:class="[
@@ -408,6 +410,7 @@
 						:salutation="portal?.greetingSalutation === true"
 						:dateLine="portal?.greetingDateLine || 'today'"
 						:lineStrong="portal?.greetingLineStrong || []"
+						:lineFacts="portal?.greetingLineFacts || null"
 						:organisation="greetingOrganisation"
 						:api="api"
 						:contributions="
@@ -1395,7 +1398,7 @@ import {
 import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
 import {
 	greetingCountsFor,
-	greetingLineFor,
+	greetingLineKeeping,
 	greetingOrganisationFor,
 	portalTextIn,
 } from '../../components/mijn/greeting.js'
@@ -1749,13 +1752,16 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
 		 */
 		greetingLine() {
-			return greetingLineFor(
+			return greetingLineKeeping(
 				portalTextIn(
 					this.portal?.greetingLine,
 					this.portal?.greetingLines,
 					this.lang,
 				),
-				this.session,
+				{
+					session: this.session,
+					rowFacts: Object.keys(this.portal?.greetingLineFacts || {}),
+				},
 			)
 		},
 
@@ -2583,14 +2589,19 @@ export default {
 
 		/**
 		 * A head button this page draws: one with a call to action opens it,
-		 * one with only a route opens that page of the site, as the shell's
-		 * head buttons do.
+		 * one with only a route opens that page of the site, one with an
+		 * address from the visitor's own row opens it in a new tab, as the
+		 * shell's head buttons do.
 		 *
 		 * @param {{action?: string, route?: string}} button The head button.
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
 		pressListHeadButton(button) {
+			if (button.href) {
+				window.open(button.href, '_blank', 'noopener,noreferrer')
+				return
+			}
 			if (button.action) {
 				this.openFromAction(button.action)
 				return

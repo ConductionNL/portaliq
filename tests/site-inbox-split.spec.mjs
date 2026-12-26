@@ -220,8 +220,8 @@ test('mijn-conduction words the line under its Berichten heading as board conduc
 		split.intros.en,
 		'Conversations with your team at Conduction. Tickets have their own conversation.',
 	)
-	// The board's segmented control holds Alles and Ongelezen only.
-	assert.deepEqual(split.tabs, ['all', 'unread'])
+	// The board's segmented control holds Alles, Ongelezen and Gearchiveerd (#4963).
+	assert.deepEqual(split.tabs, ['all', 'unread', 'archived'])
 	// No count placeholder is left unfilled.
 	assert.doesNotMatch(withCounts(split.intro, { count: 3, unread: 2 }), /[{}]/)
 })

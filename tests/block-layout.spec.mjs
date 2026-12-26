@@ -666,7 +666,10 @@ test('a laid-out collection table picks its columns, in order', async () => {
 	const action = withBlockLayout({ id: 'p', blocks: [{ type: 'action', action: 'x' }] }, [{ type: 'action', columns: ['title'] }], 'pipelinq', 'nl')
 	assert.equal(action.blocks[0].columns, undefined, 'only a collection table picks columns')
 	const layout = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.blockLayout
-	assert.deepEqual(withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].columns, ['title', 'priority', 'status', 'agreement', '@self.updated', 'handlerName'])
+	// The first column reads "Ticket", as boards conduction/PtTickets and PtHome head it, in both languages.
+	const boardColumns = [{ field: 'title', label: 'Ticket' }, 'priority', 'status', 'agreement', '@self.updated', 'handlerName']
+	assert.deepEqual(withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].columns, boardColumns)
+	assert.deepEqual(withBlockLayout(page, layout, 'pipelinq', 'en').blocks[0].columns, boardColumns)
 })
 
 // Board conduction/PtTickets draws four tabs, commonground/PtTickets three.

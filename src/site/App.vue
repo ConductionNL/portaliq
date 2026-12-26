@@ -1115,6 +1115,8 @@ export default {
 			siteContactRoute: () => this.site?.contactRoute || '',
 			// The signed-in organisation, for a heading's eyebrow (nlHeading).
 			siteOrganisationName: () => String(this.session?.organisationName || ''),
+			// The signed-in person, for an eyebrow's `{personName}` (board PtAccount).
+			sitePersonName: () => this.residentName,
 
 			siteHref: (route) => this.hrefForRoute(route),
 			// The DigiD way in a form's introduction offers to a visitor who is
