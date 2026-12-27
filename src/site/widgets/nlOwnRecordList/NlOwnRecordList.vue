@@ -139,24 +139,24 @@
 						<td class="utrecht-table__cell">
 							{{ row.status }}
 						</td>
-						<td
-							v-if="withActions"
-							class="utrecht-table__cell nl-own-record-list__actions">
-							<a
-								v-if="row.download"
-								class="utrecht-link"
-								:href="row.download"
-								download
-								data-testid="nl-own-record-list-download"
-								>{{ tr('Download') }}</a
-							>
-							<a
-								v-if="row.share"
-								class="utrecht-link"
-								:href="row.share"
-								data-testid="nl-own-record-list-share"
-								>{{ tr('Share') }}</a
-							>
+						<td v-if="withActions" class="utrecht-table__cell">
+							<span class="nl-own-record-list__actions">
+								<a
+									v-if="row.download"
+									class="utrecht-link"
+									:href="row.download"
+									download
+									data-testid="nl-own-record-list-download"
+									>{{ tr('Download') }}</a
+								>
+								<a
+									v-if="row.share"
+									class="utrecht-link"
+									:href="row.share"
+									data-testid="nl-own-record-list-share"
+									>{{ tr('Share') }}</a
+								>
+							</span>
 						</td>
 					</tr>
 				</tbody>
