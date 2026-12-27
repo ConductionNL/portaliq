@@ -194,13 +194,12 @@ import '@utrecht/table-css/dist/index.css'
 /**
  * Read one source: its rows, or the papers of its group on its rows.
  *
- * @param {object|null} mijn The shell's signed-in data.
+ * @param {{mijn: object|null, api: object|null}} reader The shell's signed-in data and the portal api the papers are read through, shared by the sources of one load.
  * @param {object} source One source.
- * @param {object|null} api The portal api the papers are read through, shared by the sources of one load.
  * @return {Promise<{key: string, collection: object, rows: Array<object>|null}|null>} The read, null when the visitor's contributions do not declare it.
  * @spec openspec/changes/client-documents-overview/tasks.md#task-4
  */
-async function readSource(mijn, source, api) {
+async function readSource({ mijn, api }, source) {
 	const collection = ownCollection(mijn, source.app, source.collection)
 	if (!collection) {
 		return null
@@ -213,6 +212,23 @@ async function readSource(mijn, source, api) {
 		collection,
 		rows: group ? await readPapers(read) : rows,
 	}
+}
+
+/**
+ * Read every source in turn, each contract's papers once for all of them.
+ *
+ * @param {object|null} mijn The shell's signed-in data.
+ * @param {Array<object>} sources The sources.
+ * @return {Promise<Array<{key: string, collection: object, rows: Array<object>|null}>>} The reads of the sources the visitor's contributions declare.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+async function readSources(mijn, sources) {
+	const reader = { mijn, api: documentsReadOnce(mijn?.api) }
+	const reads = []
+	for (const source of sources) {
+		reads.push(await readSource(reader, source))
+	}
+	return reads.filter(Boolean)
 }
 
 export default {
@@ -387,12 +403,7 @@ export default {
 			}
 			this.loading = true
 			this.failed = false
-			const api = documentsReadOnce(this.mijn?.api)
-			const reads = []
-			for (const source of this.ownSources) {
-				reads.push(await readSource(this.mijn, source, api))
-			}
-			const done = reads.filter(Boolean)
+			const done = await readSources(this.mijn, this.ownSources)
 			this.collections = Object.fromEntries(
 				done.map((read) => [read.key, read.collection]),
 			)

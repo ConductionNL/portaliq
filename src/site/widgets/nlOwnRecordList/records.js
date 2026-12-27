@@ -375,16 +375,33 @@ export function documentsReadOnce(api) {
  * @spec openspec/changes/client-documents-overview/tasks.md#task-4
  */
 export async function downloadPaper({ api, collections, row }) {
-	const known = collections || {}
-	const source = Object.keys(known).find((key) =>
-		String(row?.key || '').startsWith(`${key}:`),
-	)
-	const collection = source ? known[source] : null
-	if (!collection || !row?.paper || typeof api?.downloadCollectionDocument !== 'function') {
+	const collection = collectionOfRow(collections, row)
+	if (!collection || !row.paper || !downloads(api)) {
 		return false
 	}
 	await api.downloadCollectionDocument(collection, row.paper.owner, row.paper.entry)
 	return true
+}
+
+/**
+ * @param {Object<string, object>|null} collections The collections per source key.
+ * @param {{key: string}|null} row A table row.
+ * @return {object|null} The collection of the source the row came from.
+ */
+function collectionOfRow(collections, row) {
+	const key = String(row?.key || '')
+	const source = Object.keys(collections || {}).find((name) =>
+		key.startsWith(`${name}:`),
+	)
+	return source ? collections[source] : null
+}
+
+/**
+ * @param {object|null} api The portal api.
+ * @return {boolean} Whether it can download a row's document.
+ */
+function downloads(api) {
+	return typeof api?.downloadCollectionDocument === 'function'
 }
 
 /**
