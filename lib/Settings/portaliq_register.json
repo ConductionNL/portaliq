@@ -1026,6 +1026,14 @@
                         "description": "The language this person reads school messages in, as a language tag such as ar or tr. Messages from school are translated by AI into it and marked as such. Empty shows messages as written. Only the person themselves sets it.",
                         "example": "ar"
                     },
+                    "displayScheme": {
+                        "title": "Display scheme",
+                        "type": "string",
+                        "enum": ["device", "light", "dark"],
+                        "default": "device",
+                        "description": "How the portal shows itself to this person: light, dark, or following their device's colour scheme. Stored on the account so the choice holds on every device they sign in on. Only the person themselves sets it.",
+                        "example": "dark"
+                    },
                     "status": {
                         "title": "Status",
                         "type": "string",
