@@ -100,7 +100,9 @@ OpenRegister refuses a menu write by anyone else.
 #### Scenario: The editor groups reach the menu schema
 - **GIVEN** the editor groups `redactie`
 - **WHEN** they are applied
-- **THEN** the `menu` schema's create, update and delete rules name `redactie`, and its read rules are unchanged
+- **THEN** the `menu` schema's create, update and delete rules name `redactie`
+- **AND** its read rules keep the public rule on published items and the staff group, and gain `redactie`, so an editor can read what they may write
+- @e2e exclude covered by tests/Unit/Service/PageEditorServiceTest.php testTheEditorGroupsAlsoWriteTheMenu (phpunit)
 
 ### Requirement: The editor names a block by its widget's name
 
