@@ -203,6 +203,39 @@ class PortalResidentMenuTest extends TestCase {
 	}//end testAPortalNamesAContributedPageItsOwnWay()
 
 	/**
+	 * A portal's descriptions of dropdown items keep only item names and
+	 * in-site routes with a usable text per language code (board conduction/PtChrome).
+	 *
+	 * @return void
+	 */
+	public function testAPortalDescribesADropdownItem(): void {
+		$project = (new PortalResidentMenu())->project(
+			portal: [
+				'residentMenu' => [
+					'descriptions' => [
+						'pipelinq:organisationRequests' => ['nl' => ' Je meldingen ', 'en' => 'Your reports', 'english' => 'Bad'],
+						'/aanvragen'                    => ['nl' => 'Een app aanvragen'],
+						'//evil.example'                => ['nl' => 'Weg'],
+						'bad name!'                     => ['nl' => 'Iets'],
+						'inbox'                         => 'Post',
+						0                               => ['nl' => 'Geen naam'],
+						'cases'                         => ['nl' => ['Lijst'], 'en' => 'Cases', 7 => 'Zeven'],
+					],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: [
+				'pipelinq:organisationRequests' => ['nl' => 'Je meldingen', 'en' => 'Your reports'],
+				'/aanvragen'                    => ['nl' => 'Een app aanvragen'],
+				'cases'                         => ['en' => 'Cases'],
+			],
+			actual: $project['descriptions']
+		);
+		$this->assertArrayNotHasKey(key: 'descriptions', array: (new PortalResidentMenu())->project(portal: ['residentMenu' => ['descriptions' => 'x']]));
+	}//end testAPortalDescribesADropdownItem()
+
+	/**
 	 * A portal's counts of contributed pages keep only `app:page` names with
 	 * a usable collection, a `where` of plain values and a plain label.
 	 *

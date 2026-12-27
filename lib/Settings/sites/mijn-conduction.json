@@ -1071,6 +1071,16 @@
 					]
 				}
 			],
+			"descriptions": {
+				"pipelinq:organisationRequests": {
+					"nl": "Je meldingen, vragen en wensen volgen",
+					"en": "Follow your reports, questions and wishes"
+				},
+				"/aanvragen": {
+					"nl": "Een nieuwe app of omgeving bij ons aanvragen",
+					"en": "Ask us for a new app or environment"
+				}
+			},
 			"labels": {
 				"pipelinq:organisationRequests": {
 					"nl": "Tickets",
@@ -4146,7 +4156,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "Mijn gegevens"
+							"label": "Mijn gegevens",
+							"intro": "Zo zien je collega's en Conduction je in tickets en berichten."
 						}
 					},
 					{
@@ -4171,6 +4182,7 @@
 						"props": {
 							"cards": true,
 							"heading": "Taal en weergave",
+							"intro": "In welke taal je het portaal leest.",
 							"descriptions": {
 								"nl": "Datums als 22 december 2026",
 								"en": "Dates as 22 December 2026"
@@ -4272,7 +4284,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "My details"
+							"label": "My details",
+							"intro": "This is how your colleagues and Conduction see you in tickets and messages."
 						}
 					},
 					{
@@ -4297,6 +4310,7 @@
 						"props": {
 							"cards": true,
 							"heading": "Language and display",
+							"intro": "The language you read the portal in.",
 							"descriptions": {
 								"nl": "Dates as 22 december 2026",
 								"en": "Dates as 22 December 2026"
