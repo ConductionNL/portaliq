@@ -352,13 +352,21 @@
 				     what rotates and what expired, over the list). -->
 					<template
 						v-if="item.kind === 'table' || item.kind === 'detail'">
-						<BlockNote
+						<template
 							v-for="(note, n) in blockNotesAbove(item)"
-							:key="`note-above-${n}`"
-							:note="note"
-							data-testid="contribution-page-note-above"
-							@navigate="$emit('navigate', $event)"
-							@action="(name) => openNoteRowAction(item, note, name)" />
+							:key="`note-above-${n}`">
+							<BlockNote
+								:note="note"
+								data-testid="contribution-page-note-above"
+								@navigate="$emit('navigate', $event)"
+								@action="(name) => openNoteRowAction(item, note, name)" />
+							<!-- The merged log of the block's rows (`log`), under its note. -->
+							<LogLines
+								v-if="note.log && handoverLogs[logKey(item, note)]"
+								:lines="handoverLogs[logKey(item, note)]"
+								:empty="note.emptyText || ''"
+								:locale="lang" />
+						</template>
 					</template>
 					<RichTextBlock
 						v-if="item.kind === 'richText'"
@@ -1208,6 +1216,15 @@
 							:mijn="mijnContext"
 							:locale="locale"
 							:record="String(recordId || '')" />
+						<!-- The merged log of the block's rows (`log`), in the note. -->
+						<LogLines
+							v-if="
+								blockNoteUnder(item).log
+								&& handoverLogs[logKey(item, blockNoteUnder(item))]
+							"
+							:lines="handoverLogs[logKey(item, blockNoteUnder(item))]"
+							:empty="blockNoteUnder(item).emptyText || ''"
+							:locale="lang" />
 					</BlockNote>
 				</template>
 				<!-- The portal's notes for the side column ("Uw rechten"), under
@@ -1276,6 +1293,7 @@ import RichTextBlock from '../../components/collections/RichTextBlock.vue'
 import RowActionStep from '../../components/collections/RowActionStep.vue'
 import SlotHost from '../../components/collections/SlotHost.vue'
 import LoadError from '../../components/mijn/LoadError.vue'
+import LogLines from '../../components/mijn/LogLines.vue'
 import { asksInput } from '../../../shared/actionInput.js'
 import {
 	anyGrouped,
@@ -1343,6 +1361,7 @@ import {
 	greetingOrganisationFor,
 	portalTextIn,
 } from '../../components/mijn/greeting.js'
+import { logOf, readLog, rowIdsFor } from '../../components/mijn/handoverLog.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnContextOf } from '../../components/mijn/mijnContext.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
@@ -1522,6 +1541,7 @@ export default {
 		SegmentedFigure: defineAsyncComponent(mijnBlocks.segments),
 		GreetingBlock: defineAsyncComponent(mijnBlocks.greeting),
 		BlockNote: defineAsyncComponent(mijnBlocks.blockNote),
+		LogLines,
 		CalendarTiles: defineAsyncComponent(mijnBlocks.calendarTiles),
 		TimetableDay: defineAsyncComponent(mijnBlocks.timetable),
 	},
@@ -1593,6 +1613,9 @@ export default {
 			selected: { ...(this.initialSelected || {}) },
 			pending: null,
 			busyRow: null,
+			// The merged log of a block note, by `logKey`: lines, or absent while unread.
+			handoverLogs: {},
+			handoverLogSignatures: {},
 			recordNotFound: false,
 			target: this.openRecord,
 			// What the resident chose over each table, by block index.
@@ -2363,6 +2386,19 @@ export default {
 		 * @spec openspec/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-offers-no-writes
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
 		 */
+		/**
+		 * The logs the page's notes ask for, once their rows are known: the key,
+		 * the call and the row ids.
+		 *
+		 * @return {Array<{key: string, collection: object, action: string, ids: Array<string>}>}
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		logJobs() {
+			return this.visibleBlocks.flatMap((item) =>
+				this.blockNotesOf(item).flatMap((note) => this.logJobOf(item, note)),
+			)
+		},
+
 		visibleBlocks() {
 			return this.recordBlocks.filter(
 				(item) =>
@@ -2473,6 +2509,13 @@ export default {
 	},
 
 	watch: {
+		logJobs: {
+			immediate: true,
+			handler(jobs) {
+				jobs.forEach((job) => this.readHandoverLog(job))
+			},
+		},
+
 		targetState(next) {
 			this.applyTarget(next)
 		},
@@ -3925,6 +3968,69 @@ export default {
 				// A note filled from the first row that matches ("Staat klaar").
 				.map((note) => (note?.fromRow ? this.noteFromRow(note, rows()) : note))
 				.filter((note) => note !== null)
+		},
+
+		/**
+		 * The key of a note's log in `handoverLogs`.
+		 *
+		 * @param {object} item The resolved block.
+		 * @param {object} note The note.
+		 * @return {string} The key.
+		 */
+		logKey(item, note) {
+			return `${item.collection?.id || ''}:${note.log?.action || ''}`
+		},
+
+		/**
+		 * The log a note asks for as a job, or nothing: the block's rows are
+		 * known, the block offers the action and it is not sensitive.
+		 *
+		 * @param {object} item The resolved block.
+		 * @param {object} note The note.
+		 * @return {Array<object>} Zero or one job.
+		 */
+		logJobOf(item, note) {
+			const log = logOf(note, item.tableActions)
+			const rows = this.countedRowsOf({
+				collection: item.collection?.id || '',
+				counts: true,
+			})
+			if (!log || !item.collection || !Array.isArray(rows)) {
+				return []
+			}
+			const ids = rowIdsFor(rows, log.rowField)
+			return [
+				{
+					key: this.logKey(item, note),
+					collection: item.collection,
+					action: log.action,
+					ids,
+					signature: ids.join(','),
+				},
+			]
+		},
+
+		/**
+		 * Read one note's log once per set of rows: one call per row, merged.
+		 *
+		 * @param {object} job The job from `logJobs`.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		async readHandoverLog(job) {
+			if (!this.api || this.handoverLogSignatures[job.key] === job.signature) {
+				return
+			}
+			this.handoverLogSignatures = {
+				...this.handoverLogSignatures,
+				[job.key]: job.signature,
+			}
+			const lines = await readLog(
+				(id) =>
+					this.api.forwardRowAction(job.collection, id, job.action, {}),
+				job.ids,
+			)
+			this.handoverLogs = { ...this.handoverLogs, [job.key]: lines }
 		},
 
 		/**

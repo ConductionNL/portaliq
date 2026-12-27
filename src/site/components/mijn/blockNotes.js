@@ -8,6 +8,7 @@
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
 
 import { formatTag } from '../../../shared/readingLanguage.js'
+import { rawLogOf } from './handoverLog.js'
 
 /** An in-site path: one leading slash, no spaces. */
 const IN_SITE = /^\/(?!\/)\S*$/
@@ -597,6 +598,10 @@ function noteIn(note, locale) {
 	addDisplayFields(shaped, note)
 	addEmptyAndEmphasis(shaped, { note, words })
 	addChipAndPreset(shaped, note)
+	const log = rawLogOf(note)
+	if (log) {
+		shaped.log = log
+	}
 	const lines = lineList(words.text)
 	return lines.length > 1 ? { ...shaped, lines } : shaped
 }

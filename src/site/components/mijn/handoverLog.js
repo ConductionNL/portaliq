@@ -26,26 +26,35 @@ function isPlain(value) {
 }
 
 /**
- * The log a note names, or null when it is malformed or names a sensitive action.
+ * The log a note names by its shape: an action and a row field, both plain names, or null.
+ *
+ * @param {object} note The note.
+ * @return {{action: string, rowField: string}|null} The log.
+ */
+export function rawLogOf(note) {
+	const log = note?.log
+	if (!isPlain(log) || !NAME.test(String(log.action || ''))) {
+		return null
+	}
+	return NAME.test(String(log.rowField || ''))
+		? { action: log.action, rowField: log.rowField }
+		: null
+}
+
+/**
+ * The log a note names, or null when it is malformed, names an action the block does not
+ * offer, or a sensitive one.
  *
  * @param {object} note The note.
  * @param {Array<{id: string, sensitive?: boolean}>} actions The actions of the block's app.
  * @return {{action: string, rowField: string}|null} The log.
  */
 export function logOf(note, actions) {
-	const log = note?.log
-	if (!isPlain(log) || !NAME.test(String(log.action || ''))) {
-		return null
-	}
-	if (!NAME.test(String(log.rowField || ''))) {
-		return null
-	}
+	const log = rawLogOf(note)
 	const named = (Array.isArray(actions) ? actions : []).find(
-		(action) => action?.id === log.action,
+		(action) => action?.id === log?.action,
 	)
-	return named && named.sensitive !== true
-		? { action: log.action, rowField: log.rowField }
-		: null
+	return log && named && named.sensitive !== true ? log : null
 }
 
 /**
@@ -81,7 +90,8 @@ function lineOf(line) {
  * @return {Array<{at: string, actorName: string, text: string}>} Its lines.
  */
 function linesOf(answer) {
-	const results = isPlain(answer) && Array.isArray(answer.results) ? answer.results : []
+	const results =
+		isPlain(answer) && Array.isArray(answer.results) ? answer.results : []
 	return results.map((line) => lineOf(line)).filter((line) => line !== null)
 }
 
@@ -97,4 +107,26 @@ export function mergeLog(answers) {
 		.flatMap((answer) => linesOf(answer))
 		.sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
 		.slice(0, MAX_LINES)
+}
+
+/**
+ * Read every row's log through one call and merge the answers; a call that throws or is
+ * refused adds nothing.
+ *
+ * @param {(id: string) => Promise<{ok: boolean, body?: object}>} call Asks the log of one row.
+ * @param {Array<string>} ids The row ids.
+ * @return {Promise<Array<{at: string, actorName: string, text: string}>>} The merged lines.
+ */
+export async function readLog(call, ids) {
+	const answers = await Promise.all(
+		ids.map(async (id) => {
+			try {
+				const result = await call(id)
+				return result?.ok === true ? result.body : null
+			} catch {
+				return null
+			}
+		}),
+	)
+	return mergeLog(answers)
 }

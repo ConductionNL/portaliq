@@ -2535,6 +2535,25 @@
 				"app": "keepiq",
 				"collection": "credentialHandovers",
 				"type": "collection",
+				"title": "Logboek",
+				"text": "Dit logboek is hetzelfde als wat het platform ziet. Niets meer, niets minder.",
+				"emptyText": "Er staat nog niets in het logboek.",
+				"log": {
+					"action": "credentialLog",
+					"rowField": "itemId"
+				},
+				"translations": {
+					"en": {
+						"title": "Log",
+						"text": "This log is the same as what the platform sees. Nothing more, nothing less.",
+						"emptyText": "Nothing is in the log yet."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
 				"place": "aside",
 				"title": "Wie mag bekijken",
 				"text": "Beheerders van je omgeving: {recipients}.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Gebruikers en groepen](/gebruikers-en-groepen)",
