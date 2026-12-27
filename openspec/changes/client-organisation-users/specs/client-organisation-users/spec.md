@@ -159,3 +159,15 @@ no `sinceField`, MUST leave the claim out.
 - GIVEN mijn-conduction's client link names `sinceField` customerSince and Gemeente Zuiddrecht's record holds 2024-03-01
 - WHEN Fatima signs in
 - THEN her account carries `clientSince` 2024 in the pipelinq claims
+
+### Requirement: Environment users are read only with the environment's consent (REQ-COU-011)
+
+The portal MUST read an environment's users only when that environment's consent setting allows it.
+The setting MUST be off by default and set by operator staff, and MUST be read before any call to
+the platform API broker. Without consent the users page MUST keep sending the client to a ticket.
+
+#### Scenario: No consent for this environment
+@e2e exclude spec first: the page lands in a later commit of this change; covered by tests/Unit/Service/EnvironmentUsersBrokerTest.php until then
+- GIVEN an environment whose consent setting does not allow the portal to read its users
+- WHEN its administrator opens the users page
+- THEN no user is read through the broker, and the page keeps sending the client to a ticket as it does today
