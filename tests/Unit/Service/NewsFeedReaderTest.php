@@ -235,7 +235,7 @@ class NewsFeedReaderTest extends TestCase {
 	 * newest first by publication moment, created when it was never
 	 * published through OpenRegister; an undated item sorts last.
 	 *
-	 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-news-block-must-show-the-subjects-latest-news
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-news-block-must-show-the-subjects-latest-news
 	 */
 	public function testFeedIsNewestFirstWhateverTheStorageOrder(): void {
 		$audienceReader = $this->createMock(GuardianAudienceFixtureReader::class);
@@ -260,7 +260,7 @@ class NewsFeedReaderTest extends TestCase {
 	 * A draft written long ago and published today is today's news: the
 	 * feed sorts on `publishedAt` first, ahead of OpenRegister's own dates.
 	 *
-	 * @spec openspec/changes/news-publish-date/specs/portaliq-cms/spec.md#requirement-a-news-item-carries-the-moment-it-was-published
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-carries-the-moment-it-was-published
 	 */
 	public function testFeedSortsOnThePublishMomentFirst(): void {
 		$audienceReader = $this->createMock(GuardianAudienceFixtureReader::class);

@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  * a date property gets a date input and an enum a select. Driven through
  * PortalManifestNormaliser, the one entry point the registry uses.
  *
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
  */
 class SchemaInputHintNormaliserTest extends TestCase {
 	/**

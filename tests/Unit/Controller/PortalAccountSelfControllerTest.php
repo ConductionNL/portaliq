@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  * Moved here with PortalAccountSelfController when it was split out of
  * PortalIdentityController.
  *
- * @spec openspec/changes/portal-identity-and-the-organisations-cases/specs/portal-identity-and-the-organisations-cases/spec.md
+ * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
  */
 class PortalAccountSelfControllerTest extends TestCase {
 
