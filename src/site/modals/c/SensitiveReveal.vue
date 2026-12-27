@@ -157,7 +157,11 @@ export default {
 			return timeLeft(this.remaining)
 		},
 
-		/** The share of the time that is left, as a CSS width. */
+		/**
+		 * The share of the time that is left, as a CSS width.
+		 *
+		 * @spec openspec/changes/reveal-card-board/specs/portal-contribution-contract/spec.md#requirement-the-reveal-card-draws-the-boards-head-countdown-and-foot
+		 */
 		progress() {
 			const share = this.seconds > 0 ? this.remaining / this.seconds : 0
 			return `${Math.round(Math.min(1, Math.max(0, share)) * 100)}%`
