@@ -7533,6 +7533,100 @@
                 }
             }
         },
+        "/settings/environment-users": {
+            "get": {
+                "operationId": "environment-users-settings-index",
+                "summary": "The environment users settings, with the broker token only as whether one is stored",
+                "description": "The platform API broker's address and timeout, whether a token is stored, the consent per environment and the environment of each client organisation. Needs a Nextcloud administrator.",
+                "tags": [
+                    "environment-users-settings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "environment-users-settings-update",
+                "summary": "Store the environment users settings; nothing is stored when one value is wrong",
+                "description": "Store the environment users settings; nothing is stored when one value is wrong, and the answer names the refused fields. Needs a Nextcloud administrator.",
+                "tags": [
+                    "environment-users-settings"
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "brokerUrl": {
+                                        "description": "The broker's address, http or https; empty clears it."
+                                    },
+                                    "token": {
+                                        "description": "A new broker token; empty keeps the stored one."
+                                    },
+                                    "clearToken": {
+                                        "description": "True removes the stored token."
+                                    },
+                                    "timeout": {
+                                        "description": "The broker's timeout in seconds, 1 to 60."
+                                    },
+                                    "environments": {
+                                        "description": "Rows of environment and consent."
+                                    },
+                                    "clients": {
+                                        "description": "Rows of organisation and environment; an empty environment removes it."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/settings/load": {
             "post": {
                 "operationId": "settings-load",
