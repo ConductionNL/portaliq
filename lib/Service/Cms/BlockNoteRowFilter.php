@@ -54,24 +54,50 @@ class BlockNoteRowFilter {
 			return [];
 		}
 
-		$field  = ($given['field'] ?? null);
 		$values = ($given['in'] ?? null);
-		if (is_string($field) === false
-			|| preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,79}$/', $field) !== 1
-			|| is_array($values) === false
-			|| $values === []
-		) {
+		if ($this->isField(field: ($given['field'] ?? null)) === false || $this->hasValues(values: $values) === false) {
 			return [];
 		}
 
-		$kept = array_map(
+		return ['fromRow' => ['field' => $given['field'], 'in' => $this->texts(values: $values)]];
+	}//end project()
+
+	/**
+	 * Whether a value is a field name a row may carry.
+	 *
+	 * @param mixed $field The value.
+	 *
+	 * @return bool True for a field name.
+	 */
+	private function isField(mixed $field): bool {
+		return is_string($field) === true && preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,79}$/', $field) === 1;
+	}//end isField()
+
+	/**
+	 * Whether a value is a list with at least one value.
+	 *
+	 * @param mixed $values The value.
+	 *
+	 * @return bool True for a non-empty list.
+	 */
+	private function hasValues(mixed $values): bool {
+		return is_array($values) === true && $values !== [];
+	}//end hasValues()
+
+	/**
+	 * The first values as text; a value that is not a scalar reads as ''.
+	 *
+	 * @param array<mixed> $values The values as stored.
+	 *
+	 * @return array<int, string> The values.
+	 */
+	private function texts(array $values): array {
+		return array_map(
 			static fn (mixed $value): string => match (is_scalar($value)) {
 				true => (string) $value,
 				false => '',
 			},
 			array_slice(array_values($values), 0, self::MAX_VALUES)
 		);
-
-		return ['fromRow' => ['field' => $field, 'in' => $kept]];
-	}//end project()
+	}//end texts()
 }//end class

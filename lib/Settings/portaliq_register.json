@@ -4549,10 +4549,15 @@
                                     "description": "With `fromRecord`, on a note at a block: fill the note from the first of the block's rows whose `field` is one of `in`, and draw nothing while no row matches (board commonground/PtCredentials \"Staat klaar\": the first handover that waits).",
                                     "properties": {
                                         "field": {
-                                            "type": "string"
+                                            "title": "Field",
+                                            "type": "string",
+                                            "description": "The row field whose value picks the row, such as `status`.",
+                                            "example": "status"
                                         },
                                         "in": {
+                                            "title": "Values",
                                             "type": "array",
+                                            "description": "The values that pick a row; the first row whose field holds one of them fills the note.",
                                             "items": {
                                                 "type": "string"
                                             }
