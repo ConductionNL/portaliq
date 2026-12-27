@@ -189,6 +189,8 @@ A change rule MAY declare `messages`, a map from a new value of its field to a `
 A resident MUST be able to delete one or several of their own inbox messages. Portaliq's own notices MAY always be deleted; a message in an app's inbox MAY be deleted only when its collection declares `deletable: true`. The server MUST check that the (register, schema) is an inbox the resident may read, MUST check the trust level again, and MUST delete a row only when its scope field holds the resident's own reference alone and its tenant matches. Another resident's message, a message shared with someone else and an unknown id MUST answer the same 404 with nothing deleted. The page MUST ask for confirmation on the page itself before deleting, never with a browser dialog, and MUST say afterwards what was deleted or that a message could not be deleted.
 
 #### Scenario: A parent deletes one message after confirming
+
+@e2e exclude The server side is covered by tests/Unit/Service/PortalObjectWriterDeleteTest.php::testItDeletesTheSubjectsOwnRowWithRbacBypassed (phpunit: the writer deletes the signed-in subject's own row) and ::testItNeverDeletesARowThatIsNotTheSubjectsAlone (phpunit: a row that is not the subject's alone is never deleted). The Verwijderen and "Ja, verwijderen" steps and the unread count are not driven there, so a browser test is still open.
 - GIVEN a parent with a notice in Berichten
 - WHEN she presses "Verwijderen" and then "Ja, verwijderen"
 - THEN the notice is gone from her inbox and the page says "Het bericht is verwijderd."
@@ -718,6 +720,8 @@ path and a mark that is not an SVG path SHALL be left out.
 - THEN the inbox shows the mark, the sentence, the line under it and the button to their tickets
 
 #### Scenario: A portal that words nothing
+
+@e2e exclude Covered at the projection by tests/Unit/Service/Cms/PortalInboxEmptyStateTest.php::testWithoutASentenceThereIsNone (phpunit: a portal that declares no sentence projects no empty state). The plain "No messages." line in the page is not driven there.
 
 - GIVEN a portal without `inboxSplit.empty`
 - WHEN a resident with no messages opens the inbox
