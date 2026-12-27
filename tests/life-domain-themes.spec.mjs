@@ -905,3 +905,50 @@ test('the theme page lists the portal task on its case beside the app\'s tasks a
 		}
 	}
 })
+
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+test('an action with a start page is a link and one on a shown product is a button, both with the same name, line and arrow', async () => {
+	const went = []
+	const page = await mountSfc('src/site/pages/e/ThemePage.vue', {
+		entry: navWithTheme().find((e) => e.theme),
+		contributions: {
+			contributions: [{
+				app: 'dossiq',
+				collections: [{ ...PERMITS, rowActions: ['plate'] }],
+				actions: [
+					{ id: 'start', type: 'create', register: 'dossiq', schema: 'permit', theme: 'parkeren', label: 'Vergunning aanvragen', summary: 'Voor bewoners' },
+					{ id: 'plate', type: 'update', register: 'dossiq', schema: 'permit', theme: 'parkeren', fields: ['plate'], title: 'Kenteken wijzigen', when: { field: 'type', op: 'eq', value: 'bewoners' } },
+				],
+				pages: [{ id: 'aanvragen', blocks: [{ type: 'action', action: 'start' }] }],
+			}],
+		},
+		api: { fetchCollection: async (collection) => (collection.id === 'permits' ? [ROWS[0]] : []) },
+		t,
+		locale: 'nl',
+		today: TODAY,
+		currentRoute: '/mijn/thema/parkeren',
+		navigate: (target) => went.push(target),
+	})
+	for (let i = 0; i < 5; i++) {
+		await new Promise((resolve) => setTimeout(resolve, 10))
+		await page.flush()
+	}
+	const controls = page.findAll((n) => n.props?.['data-testid'] === 'theme-action-link')
+	assert.deepEqual(controls.map((n) => n.tag), ['a', 'button'])
+	const [link, button] = controls
+	assert.match(String(link.props.href), /aanvragen/)
+	assert.equal(link.props.type, undefined)
+	assert.doesNotMatch(String(JSON.stringify(link.props.class)), /pq-theme__action-button/)
+	assert.equal(page.textOf(link), 'Vergunning aanvragen Voor bewoners')
+	assert.equal(button.props.type, 'button')
+	assert.equal(button.props.href, undefined)
+	assert.match(String(JSON.stringify(button.props.class)), /pq-theme__action-button/)
+	assert.equal(page.textOf(button), 'Kenteken wijzigen', 'the title stands in for a missing label, no empty line under it')
+	for (const control of controls) {
+		assert.equal(control.children.filter((n) => n.tag === 'svg').length, 1, 'one arrow')
+	}
+	await page.fire(link, 'click')
+	assert.equal(went.length, 1, 'the link opens its start page in the site')
+	await page.fire(button, 'click')
+	assert.equal(page.vm.editing?.id, 'p1', 'the button opens that row\'s form')
+})
