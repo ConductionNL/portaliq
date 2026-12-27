@@ -49,6 +49,7 @@ A business session MUST see every mandate and open invitation whose `onBehalfOf`
 - GIVEN a mandate on behalf of KVK 87654321
 - WHEN the session of KVK 12345678 asks to revoke it
 - THEN the answer is 404 and the mandate stays active
+- @e2e exclude covered by tests/Unit/Service/Identity/PortalMandateAdminServiceTest.php::testAnotherPartysMandateIsNotFound (phpunit); it asserts the service answers not_found for revoke and expiry change and that the mandate stays active
 
 ### Requirement: A party MUST invite, never look up, the person it authorises (REQ-SMR-003)
 
@@ -108,6 +109,7 @@ When an eHerkenning session for a company accepts an invitation, the mandate's h
 - GIVEN Administratiekantoor Kramer (KVK 87654321) accepted a mandate from KVK 12345678 through an eHerkenning sign-in by Anna
 - WHEN her colleague Bas signs in with eHerkenning for KVK 87654321
 - THEN Bas can act for KVK 12345678 within the mandate's scope
+- @e2e exclude covered by tests/Unit/Service/Identity/PortalMandateServiceTest.php::testACompanyMandateReachesEverySignInForThatKvk and ::testANarrowMandateCoversOnlyTheTypesItNames (phpunit)
 
 #### Scenario: The timeline names Bas, not the company
 - GIVEN Bas adds a document to a case of KVK 12345678 under that mandate
@@ -167,6 +169,7 @@ Each mandate the session holds MUST say who gave it and on which day, as the boa
 - GIVEN a clerk granted Linda's access request for H. Bakker on 12 September 2026
 - WHEN Linda opens "Toegang tot zaken"
 - THEN her mandate reads "… · gegeven door de gemeente op 12 september 2026 · …"
+- @e2e exclude partly covered by tests/Unit/Service/Identity/PortalMandateAdminServiceTest.php::testTheHolderSeesWhoGaveTheMandateAndWhen (phpunit): the held list reports givenBy organisation and the grant date; the rendered line "gegeven door de gemeente op ..." is not driven
 
 ### Requirement: The holder MUST see how far a mandate reaches (REQ-SMR-008)
 
