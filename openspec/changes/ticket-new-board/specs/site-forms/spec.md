@@ -1,0 +1,51 @@
+# site-forms (delta)
+
+## ADDED Requirements
+
+### Requirement: A step does not ask a field the page presets
+
+A form in steps MUST NOT show a field whose value the page's block presets,
+in any step, the same as a one-page form.
+
+#### Scenario: Categorie is not asked on the new-ticket form
+- GIVEN the new-ticket block presets `category` to Support
+- AND the request action's first step lists `category`
+- WHEN the client opens the first step
+- THEN the step does not show Categorie
+
+### Requirement: A step may name its forward button
+
+A step MAY declare `nextLabel`. The forward button of that step MUST read that
+label; a step without one MUST read "Next step" in the page language. The
+portal MUST keep a worded `nextLabel` when it normalises a contribution's steps
+and drop an empty one.
+
+#### Scenario: Verder naar bijlagen
+- GIVEN the first step declares `nextLabel` "Verder naar bijlagen"
+- WHEN the client is on that step
+- THEN the forward button reads "Verder naar bijlagen"
+
+### Requirement: A ticket form may be left with Annuleer
+
+A contact form block MAY name a `cancelRoute`. With one, the form MUST offer
+Annuleer where there is no step to go back to, and Annuleer and a saved draft
+MUST lead to that route. Without one, the form MUST NOT offer Annuleer.
+
+#### Scenario: Annuleer leads back to the tickets
+- GIVEN the new-ticket block names cancel route `/tickets`
+- WHEN the client presses Annuleer
+- THEN the portal opens the tickets page
+
+### Requirement: A form in steps may show the stepper alone
+
+A contact form block MAY ask for `progress: "stepper"`. The form MUST then show
+the steps in one row at every width, without the "Stap 1 van 3" line or its
+toggle, and keep the step heading for screen readers only as the focus target
+at a step change.
+
+#### Scenario: Stap 1 van 3 only in the stepper
+- GIVEN a signed-in client on mijn-conduction
+- WHEN they open Nieuw ticket
+- THEN the title is "Wat wil je melden?" and the intro is "Kies eerst het soort ticket. Daarna vragen we alleen wat voor dat soort nodig is."
+- AND "Stap 1 van 3" shows only in the stepper
+- AND the aside shows "Wat we per soort vragen", "Wat gebeurt daarna" and, last, "Ligt alles plat?"

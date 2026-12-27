@@ -3427,7 +3427,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Nieuw ticket",
+							"text": "Wat wil je melden?",
 							"level": 1,
 							"eyebrow": "Nieuw ticket · {organisationName}"
 						}
@@ -3440,7 +3440,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Kies wat voor ticket het is. Het formulier vraagt daarna alleen wat we voor die soort nodig hebben.",
+							"text": "Kies eerst het soort ticket. Daarna vragen we alleen wat voor dat soort nodig is.",
 							"lead": true
 						}
 					},
@@ -3454,7 +3454,8 @@
 						"props": {
 							"app": "pipelinq",
 							"action": "createRequest",
-							"intro": "Wat wil je melden?",
+							"cancelRoute": "/tickets",
+							"progress": "stepper",
 							"questionsRoute": "/mijn/pipelinq/organisationRequests",
 							"preset": {
 								"category": "Support"
@@ -3468,23 +3469,10 @@
 						}
 					},
 					{
-						"id": "mc-ticket-new-04",
-						"widgetKey": "nlAlert",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 2,
-						"props": {
-							"kind": "warning",
-							"heading": "Ligt je omgeving plat?",
-							"text": "Meld het als storing en bel ons ook: **085 303 6840**. Storingen pakken we dag en nacht op."
-						}
-					},
-					{
 						"id": "mc-ticket-new-05",
 						"widgetKey": "nlHeading",
 						"gridX": 8,
-						"gridY": 2,
+						"gridY": 0,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
@@ -3496,7 +3484,7 @@
 						"id": "mc-ticket-new-06",
 						"widgetKey": "nlDescriptionList",
 						"gridX": 8,
-						"gridY": 3,
+						"gridY": 1,
 						"gridWidth": 4,
 						"gridHeight": 4,
 						"props": {
@@ -3528,7 +3516,7 @@
 						"id": "mc-ticket-new-07",
 						"widgetKey": "nlSteps",
 						"gridX": 8,
-						"gridY": 7,
+						"gridY": 5,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
@@ -3547,6 +3535,19 @@
 									"text": "Daar beantwoord je ook onze vragen."
 								}
 							]
+						}
+					},
+					{
+						"id": "mc-ticket-new-04",
+						"widgetKey": "nlAlert",
+						"gridX": 8,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"kind": "warning",
+							"heading": "Ligt alles plat?",
+							"text": "Kies Storing melden en zet hoeveel mensen last hebben op iedereen. Bel ons ook: **085 303 6840**. Storingen pakken we dag en nacht op."
 						}
 					}
 				]
@@ -3569,7 +3570,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "New ticket",
+							"text": "What do you want to report?",
 							"level": 1,
 							"eyebrow": "New ticket · {organisationName}"
 						}
@@ -3582,7 +3583,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Choose what kind of ticket it is. The form then asks only what we need for that kind.",
+							"text": "Choose the kind of ticket first. We then ask only what that kind needs.",
 							"lead": true
 						}
 					},
@@ -3596,7 +3597,8 @@
 						"props": {
 							"app": "pipelinq",
 							"action": "createRequest",
-							"intro": "What do you want to report?",
+							"cancelRoute": "/tickets",
+							"progress": "stepper",
 							"questionsRoute": "/mijn/pipelinq/organisationRequests",
 							"preset": {
 								"category": "Support"
@@ -3610,23 +3612,10 @@
 						}
 					},
 					{
-						"id": "mc-ticket-new-04",
-						"widgetKey": "nlAlert",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 2,
-						"props": {
-							"kind": "warning",
-							"heading": "Is your environment down?",
-							"text": "Report it as an incident and call us too: **085 303 6840**. We handle incidents day and night."
-						}
-					},
-					{
 						"id": "mc-ticket-new-05",
 						"widgetKey": "nlHeading",
 						"gridX": 8,
-						"gridY": 2,
+						"gridY": 0,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
@@ -3638,7 +3627,7 @@
 						"id": "mc-ticket-new-06",
 						"widgetKey": "nlDescriptionList",
 						"gridX": 8,
-						"gridY": 3,
+						"gridY": 1,
 						"gridWidth": 4,
 						"gridHeight": 4,
 						"props": {
@@ -3670,7 +3659,7 @@
 						"id": "mc-ticket-new-07",
 						"widgetKey": "nlSteps",
 						"gridX": 8,
-						"gridY": 7,
+						"gridY": 5,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
@@ -3689,6 +3678,19 @@
 									"text": "You also answer our questions there."
 								}
 							]
+						}
+					},
+					{
+						"id": "mc-ticket-new-04",
+						"widgetKey": "nlAlert",
+						"gridX": 8,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"kind": "warning",
+							"heading": "Is everything down?",
+							"text": "Choose Report an incident and set how many people are affected to everyone. Call us too: **085 303 6840**. We handle incidents day and night."
 						}
 					}
 				]
