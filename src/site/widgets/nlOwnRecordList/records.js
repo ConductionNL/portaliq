@@ -91,7 +91,7 @@ export function authoredSources(sources, locale = '') {
  * The row fields an authored source names, each '' when it names none.
  *
  * @param {object} entry One authored source.
- * @return {{title: string, meta: string, amount: string, date: string, until: string, status: string}} The field names.
+ * @return {{title: string, meta: string, amount: string, date: string, until: string, due: string, description: string, status: string}} The field names.
  */
 function sourceFields(entry) {
 	const fields = {}
@@ -102,6 +102,8 @@ function sourceFields(entry) {
 		'size',
 		'date',
 		'until',
+		'due',
+		'description',
 		'status',
 	]) {
 		fields[name] = fieldIn(entry[name])
@@ -381,7 +383,8 @@ export function papersOf(answers, group) {
  * @param {object} source The source the row came from.
  * @param {object} row The stored row.
  * @param {string} locale The page language, for the amount.
- * @return {{meta: string, kind: string, folder: string, amount: string, size: string, date: string, status: string}} The lines.
+ * @return {{meta: string, kind: string, folder: string, amount: string, size: string, date: string, due: string, description: string, status: string}} The lines.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
  */
 function rowLines(source, row, locale) {
 	const end = dateText(untilValueOf(source, row), locale)
@@ -392,6 +395,8 @@ function rowLines(source, row, locale) {
 		amount: amountOf(source, row, locale),
 		size: source.size ? formatSize(row[source.size], locale) : '',
 		date: termText(dateText(dateValueOf(source, row), locale), end),
+		due: source.due ? dateText(row[source.due], locale) : '',
+		description: source.description ? lineOf(row[source.description]) : '',
 		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
 	}
 }
@@ -496,6 +501,30 @@ function sizeText(bytes, locale) {
  */
 export function hasSizes(rows) {
 	return Array.isArray(rows) && rows.some((row) => row.size !== '')
+}
+
+/**
+ * Whether any row has a pay-by date, so the table only draws that column
+ * when it says something.
+ *
+ * @param {Array<{due: string}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a pay-by date.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+ */
+export function hasDueDates(rows) {
+	return Array.isArray(rows) && rows.some((row) => !!row.due)
+}
+
+/**
+ * Whether any row has a description, so the table only draws that column
+ * when it says something.
+ *
+ * @param {Array<{description: string}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a description.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+ */
+export function hasDescriptions(rows) {
+	return Array.isArray(rows) && rows.some((row) => !!row.description)
 }
 
 /**
@@ -672,7 +701,9 @@ export function rowsMatching(rows, query) {
 	}
 	return list.filter((row) => {
 		const haystack = foldedText(
-			[row?.title, row?.meta, row?.folder, row?.status].join(' '),
+			[row?.title, row?.meta, row?.description, row?.folder, row?.status].join(
+				' ',
+			),
 		)
 		return words.every((word) => haystack.includes(word))
 	})

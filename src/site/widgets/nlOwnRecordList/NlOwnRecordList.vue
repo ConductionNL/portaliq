@@ -56,6 +56,18 @@
 							{{ tr('Date') }}
 						</th>
 						<th
+							v-if="withDueDates"
+							scope="col"
+							class="utrecht-table__header-cell">
+							{{ tr('Pay by') }}
+						</th>
+						<th
+							v-if="withDescriptions"
+							scope="col"
+							class="utrecht-table__header-cell">
+							{{ tr('Description') }}
+						</th>
+						<th
 							v-if="withAmounts"
 							scope="col"
 							class="utrecht-table__header-cell">
@@ -124,6 +136,18 @@
 							{{ row.date }}
 						</td>
 						<td
+							v-if="withDueDates"
+							class="utrecht-table__cell"
+							data-testid="nl-own-record-list-due">
+							{{ row.due }}
+						</td>
+						<td
+							v-if="withDescriptions"
+							class="utrecht-table__cell"
+							data-testid="nl-own-record-list-description">
+							{{ row.description }}
+						</td>
+						<td
 							v-if="withAmounts"
 							class="utrecht-table__cell utrecht-table__cell--numeric-column">
 							{{ row.amount }}
@@ -173,6 +197,8 @@ import {
 	countedLede,
 	emptyState,
 	hasAmounts,
+	hasDescriptions,
+	hasDueDates,
 	hasSizes,
 	readPapers,
 	recordCount,
@@ -313,6 +339,22 @@ export default {
 		 */
 		withSizes() {
 			return hasSizes(this.rows)
+		},
+
+		/**
+		 * @return {boolean} Whether the table draws a pay-by column.
+		 * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+		 */
+		withDueDates() {
+			return hasDueDates(this.rows)
+		},
+
+		/**
+		 * @return {boolean} Whether the table draws a description column.
+		 * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+		 */
+		withDescriptions() {
+			return hasDescriptions(this.rows)
 		},
 
 		/**

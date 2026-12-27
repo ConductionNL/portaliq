@@ -80,6 +80,8 @@ export default {
 		Date: 'Datum',
 		Amount: 'Bedrag',
 		Size: 'Grootte',
+		'Pay by': 'Betalen voor',
+		Description: 'Omschrijving',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Zoek in documenten',
 		'No documents match your search.':
@@ -127,12 +129,15 @@ export default {
 		'Access details': 'Toegangsgegevens',
 		'{count} is ready': '{count} staat klaar',
 		'{count} are ready': '{count} staan klaar',
-		'From {name}, to view once. Expires {date}.': 'Van {name}, één keer te bekijken. Vervalt {date}.',
+		'From {name}, to view once. Expires {date}.':
+			'Van {name}, één keer te bekijken. Vervalt {date}.',
 		'To view once. Expires {date}.': 'Eén keer te bekijken. Vervalt {date}.',
 		'From {name}, to view once.': 'Van {name}, één keer te bekijken.',
 		'To view once.': 'Eén keer te bekijken.',
-		'Viewed, waiting for your confirmation.': 'Bekeken, wacht op je bevestiging.',
-		'Rotation requested, ready by {date}.': 'Rotatie aangevraagd, uiterlijk {date} klaar.',
+		'Viewed, waiting for your confirmation.':
+			'Bekeken, wacht op je bevestiging.',
+		'Rotation requested, ready by {date}.':
+			'Rotatie aangevraagd, uiterlijk {date} klaar.',
 		'Rotation requested.': 'Rotatie aangevraagd.',
 		'Address of the workplace': 'Adres van de werkplek',
 		'Other addresses': 'Andere adressen',
@@ -400,6 +405,8 @@ export default {
 		Date: 'Date',
 		Amount: 'Amount',
 		Size: 'Size',
+		'Pay by': 'Pay by',
+		Description: 'Description',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Search documents',
 		'No documents match your search.': 'No documents match your search.',
@@ -446,12 +453,15 @@ export default {
 		'Access details': 'Access details',
 		'{count} is ready': '{count} is ready',
 		'{count} are ready': '{count} are ready',
-		'From {name}, to view once. Expires {date}.': 'From {name}, to view once. Expires {date}.',
+		'From {name}, to view once. Expires {date}.':
+			'From {name}, to view once. Expires {date}.',
 		'To view once. Expires {date}.': 'To view once. Expires {date}.',
 		'From {name}, to view once.': 'From {name}, to view once.',
 		'To view once.': 'To view once.',
-		'Viewed, waiting for your confirmation.': 'Viewed, waiting for your confirmation.',
-		'Rotation requested, ready by {date}.': 'Rotation requested, ready by {date}.',
+		'Viewed, waiting for your confirmation.':
+			'Viewed, waiting for your confirmation.',
+		'Rotation requested, ready by {date}.':
+			'Rotation requested, ready by {date}.',
 		'Rotation requested.': 'Rotation requested.',
 		'Address of the workplace': 'Address of the workplace',
 		'Other addresses': 'Other addresses',
@@ -711,6 +721,8 @@ export default {
 		Date: 'Date',
 		Amount: 'Montant',
 		Size: 'Taille',
+		'Pay by': 'À payer avant le',
+		Description: 'Description',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Rechercher dans les documents',
 		'No documents match your search.':
@@ -755,15 +767,18 @@ export default {
 		'Copy elsewhere': 'Copie ailleurs',
 		'Restore test': 'Test de restauration',
 		'Last restore test': 'Dernier test de restauration',
-		'Access details': 'Données d\'accès',
+		'Access details': "Données d'accès",
 		'{count} is ready': '{count} est prêt',
 		'{count} are ready': '{count} sont prêts',
-		'From {name}, to view once. Expires {date}.': 'De {name}, à consulter une fois. Expire le {date}.',
+		'From {name}, to view once. Expires {date}.':
+			'De {name}, à consulter une fois. Expire le {date}.',
 		'To view once. Expires {date}.': 'À consulter une fois. Expire le {date}.',
 		'From {name}, to view once.': 'De {name}, à consulter une fois.',
 		'To view once.': 'À consulter une fois.',
-		'Viewed, waiting for your confirmation.': 'Consulté, en attente de votre confirmation.',
-		'Rotation requested, ready by {date}.': 'Rotation demandée, prête au plus tard le {date}.',
+		'Viewed, waiting for your confirmation.':
+			'Consulté, en attente de votre confirmation.',
+		'Rotation requested, ready by {date}.':
+			'Rotation demandée, prête au plus tard le {date}.',
 		'Rotation requested.': 'Rotation demandée.',
 		'Address of the workplace': 'Adresse du poste de travail',
 		'Other addresses': 'Autres adresses',
@@ -1030,6 +1045,8 @@ export default {
 		Date: 'Datum',
 		Amount: 'Betrag',
 		Size: 'Größe',
+		'Pay by': 'Zahlbar bis',
+		Description: 'Beschreibung',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'In Dokumenten suchen',
 		'No documents match your search.':
@@ -1078,12 +1095,15 @@ export default {
 		'Access details': 'Zugangsdaten',
 		'{count} is ready': '{count} liegt bereit',
 		'{count} are ready': '{count} liegen bereit',
-		'From {name}, to view once. Expires {date}.': 'Von {name}, einmal anzusehen. Läuft am {date} ab.',
+		'From {name}, to view once. Expires {date}.':
+			'Von {name}, einmal anzusehen. Läuft am {date} ab.',
 		'To view once. Expires {date}.': 'Einmal anzusehen. Läuft am {date} ab.',
 		'From {name}, to view once.': 'Von {name}, einmal anzusehen.',
 		'To view once.': 'Einmal anzusehen.',
-		'Viewed, waiting for your confirmation.': 'Angesehen, wartet auf Ihre Bestätigung.',
-		'Rotation requested, ready by {date}.': 'Rotation angefordert, bis spätestens {date} fertig.',
+		'Viewed, waiting for your confirmation.':
+			'Angesehen, wartet auf Ihre Bestätigung.',
+		'Rotation requested, ready by {date}.':
+			'Rotation angefordert, bis spätestens {date} fertig.',
 		'Rotation requested.': 'Rotation angefordert.',
 		'Address of the workplace': 'Adresse des Arbeitsplatzes',
 		'Other addresses': 'Weitere Adressen',
