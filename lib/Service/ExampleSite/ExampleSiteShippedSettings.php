@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+ * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Portaliq\Service\ExampleSite;
  * touched. The portal's own words (`texts`) merge per language: the shipped
  * words win and words only the stored portal has stay.
  *
- * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+ * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
  */
 final class ExampleSiteShippedSettings {
 	/**
@@ -54,7 +54,7 @@ final class ExampleSiteShippedSettings {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	public function __construct(
 		private readonly array $shipped,
@@ -70,7 +70,7 @@ final class ExampleSiteShippedSettings {
 	 *
 	 * @return array<int, string> Dotted paths, in declaration order.
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	public function differing(array $stored): array {
 		$paths = [];
@@ -94,7 +94,7 @@ final class ExampleSiteShippedSettings {
 	 *
 	 * @return array{row: array<string, mixed>, applied: array<int, string>, skipped: array<int, string>}
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	public function applied(array $stored, array $paths): array {
 		$outcome = ['row' => $stored, 'applied' => [], 'skipped' => []];
@@ -141,7 +141,7 @@ final class ExampleSiteShippedSettings {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	public function paths(): array {
 		return array_map('strval', array_keys($this->flattened(node: $this->shipped, prefix: '')));

@@ -249,3 +249,12 @@ test('each counted collection is read once, in the order the links name it', () 
 	assert.deepEqual(distinctCountSources(null), [])
 	assert.equal(countKey(CONTRACTS), 'pipelinq:clientContracts')
 })
+
+test('the side menu sits on a white card, as the Mappen card of board conduction/PtDocuments', () => {
+	const rule = SFC.match(/\.nl-link-list--side \{[^}]*\}/)
+	assert.ok(rule, 'the side rule exists')
+	assert.match(
+		rule[0],
+		/background-color: var\(--nldesign-website-card-background-color, Canvas\)/,
+	)
+})

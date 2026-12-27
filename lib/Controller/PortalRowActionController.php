@@ -408,8 +408,7 @@ class PortalRowActionController extends Controller implements PortalProtected {
 		$collectionApp = $target['app'];
 		$action = $this->kit->attachedActions->attachedAction(
 			contributions: $contributions,
-			collectionApp: $collectionApp,
-			collection: $collection,
+			target: ['app' => $collectionApp, 'collection' => $collection],
 			actionApp: $actionApp,
 			actionId: $actionId
 		);

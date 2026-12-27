@@ -524,7 +524,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 	 */
 	private function siteClosed(): bool {
 		return (($this->servingPortal()['closed'] ?? false) === true);
@@ -541,7 +541,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return string One of "panel", "ground" or ''.
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 	 */
 	private function siteClosedGround(): string {
 		$portal = $this->servingPortal();
@@ -567,7 +567,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return array{title: string, closed: bool, closedGround: string}
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 	 */
 	private function siteTitleAndClosed(): array {
 		return [

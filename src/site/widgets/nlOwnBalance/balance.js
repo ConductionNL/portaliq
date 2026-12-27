@@ -1,0 +1,161 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// One balance of the visitor's own record as a card: what is left over what
+// was bought, a bar, what was used and until when it holds (board
+// conduction/PtHome "Strippenkaart": "14,5 / 40 uur", "25,5 uur gebruikt",
+// "geldig tot 1 sep 2027"). Which fields hold the figures is placement
+// configuration, so a strip card, a prepaid credit or a quota draw the same.
+//
+// Imports nothing that needs a browser, so node tests it
+// (tests/own-balance.spec.mjs).
+//
+// @spec openspec/changes/overview-strip-card/specs/site-mijn-omgeving/spec.md#requirement-the-overview-may-show-a-balance-of-the-visitors-own-record
+
+import { textLanguage } from '../../../shared/readingLanguage.js'
+import { dateLocale, toDate } from '../../components/mijn/dates.js'
+import { MIJN_LANGUAGES } from '../../components/mijn/languages.js'
+
+/**
+ * A row's value at a dotted path (`bundles.0.validUntil`).
+ *
+ * @param {object} row The row.
+ * @param {string} path The field, or a dotted path.
+ * @return {unknown} The value, or undefined.
+ */
+function valueAt(row, path) {
+	return String(path || '')
+		.split('.')
+		.reduce(
+			(value, part) =>
+				value !== null && typeof value === 'object'
+					? value[part]
+					: undefined,
+			row,
+		)
+}
+
+/**
+ * A field as a finite number.
+ *
+ * @param {unknown} value The stored value.
+ * @return {number|null} The number, or null when it is none.
+ */
+function numberOf(value) {
+	const number = value === null || value === '' ? Number.NaN : Number(value)
+	return Number.isFinite(number) ? number : null
+}
+
+/**
+ * The language the widget reads in: the shell's, else the page's.
+ *
+ * @param {object|null} mijn The shell's signed-in data.
+ * @param {string} locale The page language.
+ * @return {string} The language.
+ */
+export function pageLanguage(mijn, locale) {
+	return textLanguage(mijn?.locale || locale, MIJN_LANGUAGES)
+}
+
+/**
+ * The text in a language from a plain value and its per-language map.
+ *
+ * @param {{plain: string, all: object|null}} texts The fallback and the texts per language (`{en: 'hours'}`).
+ * @param {string} language The page language.
+ * @return {string} The text.
+ */
+export function inLanguage(texts, language) {
+	return ownText(texts.all || {}, language) || texts.plain || ''
+}
+
+/**
+ * The trimmed text a map holds for a language or its base language (`en` for `en-GB`).
+ *
+ * @param {object} map The texts per language.
+ * @param {string} language The language.
+ * @return {string} The text, or ''.
+ */
+function ownText(map, language) {
+	const own = map[language] ?? map[String(language).split('-')[0]]
+	return String(own ?? '').trim()
+}
+
+/**
+ * The row the card shows: the first whose total is a positive number.
+ *
+ * @param {Array<object>} rows The visitor's own rows.
+ * @param {string} totalField The field with the total bought.
+ * @return {object|null} The row, or null without one.
+ */
+export function balanceRow(rows, totalField) {
+	const list = Array.isArray(rows) ? rows : []
+	return list.find((row) => numberOf(valueAt(row, totalField)) > 0) || null
+}
+
+/**
+ * A figure as the page language writes it, with at most one decimal.
+ *
+ * @param {number} value The figure.
+ * @param {string} locale The page language.
+ * @return {string} The figure.
+ */
+export function figureText(value, locale) {
+	return new Intl.NumberFormat(dateLocale(locale), {
+		maximumFractionDigits: 1,
+	}).format(value)
+}
+
+/**
+ * A date as the board prints it: day, short month without a dot, year.
+ *
+ * @param {unknown} value The stored date.
+ * @param {string} locale The page language.
+ * @return {string} The date, or '' when it is none.
+ */
+export function untilText(value, locale) {
+	const date = toDate(value)
+	if (!date) {
+		return ''
+	}
+	const month = new Intl.DateTimeFormat(dateLocale(locale), { month: 'short' })
+		.format(date)
+		.replace(/\.$/, '')
+	return `${date.getDate()} ${month} ${date.getFullYear()}`
+}
+
+/**
+ * What is left and the total of a row, the left part held between 0 and the total.
+ *
+ * @param {object} row The row.
+ * @param {{valueField: string, totalField: string}} fields The placement's fields.
+ * @return {{left: number, total: number}} The figures; a missing value counts as nothing used.
+ */
+export function balanceFigures(row, fields) {
+	const total = numberOf(valueAt(row, fields.totalField))
+	const left = numberOf(valueAt(row, fields.valueField)) ?? total
+	return { left: Math.min(Math.max(left, 0), total), total }
+}
+
+/**
+ * The card's figures, or null when the visitor has no balance to show.
+ *
+ * @param {Array<object>} rows The visitor's own rows.
+ * @param {{valueField: string, totalField: string, untilField: string, unit: string, tr: (key: string, vars?: object) => string, locale: string}} view The placement, translator and page language.
+ * @return {{figure: string, share: number, used: string, until: string}|null} The card.
+ */
+export function balanceCard(rows, view) {
+	const row = balanceRow(rows, view.totalField)
+	if (!row) {
+		return null
+	}
+	const { left, total } = balanceFigures(row, view)
+	const unit = view.unit ? ` ${view.unit}` : ''
+	const figure = (value) => `${figureText(value, view.locale)}${unit}`
+	const until = untilText(valueAt(row, view.untilField), view.locale)
+	return {
+		figure: `${figureText(left, view.locale)} / ${figure(total)}`,
+		share: left / total,
+		used: view.tr('{amount} used', { amount: figure(total - left) }),
+		until: until ? view.tr('valid until {date}', { date: until }) : '',
+	}
+}

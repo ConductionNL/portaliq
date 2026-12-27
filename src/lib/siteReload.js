@@ -68,7 +68,7 @@ export function reloadCounts(answer) {
  *
  * @param {object} answer The route's answer.
  * @return {string[]} Dotted setting paths, such as `residentMenu.onlyDeclared`.
- * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+ * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
  */
 export function differingSettings(answer) {
 	const kept = answer?.portal?.kept ?? answer?.portal?.differs
@@ -83,7 +83,7 @@ export function differingSettings(answer) {
  *
  * @param {string[]} paths Dotted setting paths.
  * @return {{field: string, paths: string[]}[]} The fields in the order they first appear.
- * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-the-administrator-chooses-per-field-which-shipped-settings-to-take
+ * @spec openspec/specs/example-site/spec.md#requirement-the-administrator-chooses-per-field-which-shipped-settings-to-take
  */
 export function settingFields(paths) {
 	const fields = new Map()
@@ -100,7 +100,7 @@ export function settingFields(paths) {
  * @param {string[]} paths Dotted setting paths.
  * @param {unknown} chosen The fields the administrator ticked.
  * @return {string[]} The paths to send as `apply`.
- * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-the-administrator-chooses-per-field-which-shipped-settings-to-take
+ * @spec openspec/specs/example-site/spec.md#requirement-the-administrator-chooses-per-field-which-shipped-settings-to-take
  */
 export function chosenSettings(paths, chosen) {
 	if (!Array.isArray(chosen)) {
