@@ -31,7 +31,7 @@
 					</p>
 				</div>
 				<label
-					v-if="search && allRows.length > 0"
+					v-if="search && !searchFrom && allRows.length > 0"
 					class="nl-own-record-list__search"
 					data-testid="nl-own-record-list-search">
 					<span class="sr-only">{{ tr('Search documents') }}</span>
@@ -223,6 +223,7 @@
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { staysInSite } from '../../components/mijn/links.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
+import { listenForSearch } from '../../lib/widgetSearch.js'
 import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import {
 	authoredSources,
@@ -308,6 +309,8 @@ export default {
 		sources: { type: Array, default: () => [] },
 		/** Whether a search field narrows the table (board conduction/PtDocuments 'Zoek in documenten'). */
 		search: { type: Boolean, default: false },
+		/** The `target` of a search field elsewhere on the page that narrows the table instead of its own field (board conduction/PtDocuments, the search in the head band). */
+		searchFrom: { type: String, default: '' },
 		/** Whether the list sits on a white card, with the search on the right of the heading (board conduction/PtDocuments). */
 		card: { type: Boolean, default: false },
 		/** How many rows, at most. */
@@ -362,7 +365,7 @@ export default {
 		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		rows() {
-			if (!this.search) {
+			if (!this.search && !this.searchFrom) {
 				return this.allRows.slice(0, rowLimit(this.limit))
 			}
 			return rowsMatching(this.allRows, this.query).slice(
@@ -471,8 +474,24 @@ export default {
 		},
 	},
 
+	/**
+	 * Listen for a search field elsewhere on the page that narrows this list, then load the rows.
+	 *
+	 * @return {void}
+	 * @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
+	 */
 	mounted() {
+		this.stopSearch = listenForSearch({
+			widget: this.searchFrom,
+			handler: (query) => {
+				this.query = query
+			},
+		})
 		this.load()
+	},
+
+	beforeUnmount() {
+		this.stopSearch?.()
 	},
 
 	methods: {

@@ -4344,6 +4344,13 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-01",
@@ -4371,12 +4378,25 @@
 						}
 					},
 					{
+						"id": "mc-docs-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Zoek op naam of factuurnummer",
+							"label": "Zoek in documenten",
+							"target": "mc-docs-all"
+						}
+					},
+					{
 						"id": "mc-docs-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Mappen",
 							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
@@ -4480,7 +4500,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-all",
 							"label": "Alle documenten",
 							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
@@ -4620,6 +4640,13 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-en-01",
@@ -4647,12 +4674,25 @@
 						}
 					},
 					{
+						"id": "mc-docs-en-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Search by name or invoice number",
+							"label": "Search documents",
+							"target": "mc-docs-en-all"
+						}
+					},
+					{
 						"id": "mc-docs-en-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Folders",
 							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
@@ -4756,7 +4796,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-en-all",
 							"label": "All documents",
 							"lede": "{count} documents, newest first",
 							"sources": [
@@ -4887,6 +4927,13 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-contracten-01",
@@ -4914,12 +4961,25 @@
 						}
 					},
 					{
+						"id": "mc-docs-contracten-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Zoek op naam of contractnummer",
+							"label": "Zoek in contracten",
+							"target": "mc-docs-contracten-all"
+						}
+					},
+					{
 						"id": "mc-docs-contracten-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Mappen",
 							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
@@ -5030,7 +5090,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-contracten-all",
 							"label": "Contracten",
 							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
@@ -5095,6 +5155,13 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-facturen-01",
@@ -5197,6 +5264,19 @@
 						}
 					},
 					{
+						"id": "mc-docs-facturen-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Zoek op naam of factuurnummer",
+							"label": "Zoek in documenten",
+							"target": "mc-docs-facturen-all"
+						}
+					},
+					{
 						"id": "mc-docs-facturen-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
@@ -5291,7 +5371,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-facturen-all",
 							"label": "Facturen",
 							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
@@ -5422,6 +5502,13 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-contracten-en-01",
@@ -5449,12 +5536,25 @@
 						}
 					},
 					{
+						"id": "mc-docs-contracten-en-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Search by name or contract number",
+							"label": "Search contracts",
+							"target": "mc-docs-contracten-en-all"
+						}
+					},
+					{
 						"id": "mc-docs-contracten-en-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Folders",
 							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
@@ -5565,7 +5665,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-contracten-en-all",
 							"label": "Contracts",
 							"lede": "{count} documents, newest first",
 							"sources": [
@@ -5630,6 +5730,13 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-facturen-en-01",
@@ -5732,6 +5839,19 @@
 						}
 					},
 					{
+						"id": "mc-docs-facturen-en-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Search by name or invoice number",
+							"label": "Search documents",
+							"target": "mc-docs-facturen-en-all"
+						}
+					},
+					{
 						"id": "mc-docs-facturen-en-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
@@ -5826,7 +5946,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-facturen-en-all",
 							"label": "Invoices",
 							"lede": "{count} documents, newest first",
 							"sources": [
