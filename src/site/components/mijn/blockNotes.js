@@ -105,6 +105,26 @@ export function noteStandsAbove(note) {
 }
 
 /**
+ * Every note the portal places at one block, in the page language and in the
+ * portal's order: under it, and above it with `at: top`.
+ *
+ * @param {Array<object>|null} notes The portal's `blockNotes`.
+ * @param {{app?: string, collection?: string, type?: string}} where The block's app, collection id and type.
+ * @param {string} locale The page language.
+ * @return {Array<object>} The notes.
+ * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+ */
+export function blockNotesFor(notes, where, locale) {
+	if (!canMatch(notes, String(where?.collection || ''))) {
+		return []
+	}
+	return notes
+		.filter((candidate) => isBlockNote(candidate, where))
+		.map((note) => noteIn(note, locale))
+		.filter((note) => note !== null)
+}
+
+/**
  * @param {object|undefined} where The block's collection, app and type.
  * @param {string} key The entry to read.
  * @return {string} The entry as text, '' when there is none.
@@ -375,6 +395,48 @@ function addRecordFields(shaped, from) {
 	}
 	shaped.fromRecord = true
 	Object.assign(shaped, picked(RECORD_FIELDS, from))
+	const fromRow = fromRowOf(from.note)
+	if (fromRow) {
+		shaped.fromRow = fromRow
+	}
+}
+
+/**
+ * Which row of its block a note is filled from (`fromRow: {field, in}`,
+ * board commonground/PtCredentials: the first handover that waits), or null.
+ *
+ * @param {object} note The note.
+ * @return {{field: string, in: Array<string>}|null} The filter.
+ * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+ */
+function fromRowOf(note) {
+	const given = note?.fromRow
+	return given
+		&& /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(String(given.field || ''))
+		&& Array.isArray(given.in)
+		&& given.in.length > 0
+		? { field: given.field, in: given.in.slice(0, 12).map(String) }
+		: null
+}
+
+/**
+ * The first of a block's rows a note is filled from (`fromRow`), or null when
+ * the note names none, the rows are unknown or no row matches.
+ *
+ * @param {object|null} note The note in the page language.
+ * @param {Array<object>|null} rows The block's rows, or null when unknown.
+ * @return {object|null} The row.
+ * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+ */
+export function firstRowFor(note, rows) {
+	const filter = fromRowOf(note)
+	if (!filter || !Array.isArray(rows)) {
+		return null
+	}
+	return (
+		rows.find((row) => filter.in.includes(String(row?.[filter.field] ?? '')))
+		|| null
+	)
 }
 
 /**

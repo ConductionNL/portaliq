@@ -906,4 +906,26 @@ class PortalBlockNotesTest extends TestCase {
 		);
 		$this->assertSame(expected: ['recipients' => ['names' => ['field' => 'recipients']]], actual: $notes[0]['counts']);
 	}//end testANamesCountIsKeptWithAFieldName()
+
+
+	/**
+	 * A note filled from the open record may name the first row of its block
+	 * it is filled from (`fromRow`); a malformed one is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+	 */
+	public function testANoteFromARowKeepsItsFilter(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'credentialHandovers', 'at' => 'top', 'fromRecord' => true, 'fromRow' => ['field' => 'status', 'in' => ['sent']], 'text' => '{label}'],
+				['collection' => 'credentialHandovers', 'fromRecord' => true, 'fromRow' => ['field' => 'status', 'in' => []], 'text' => '{label}'],
+				['collection' => 'credentialHandovers', 'fromRow' => ['field' => 'status', 'in' => ['sent']], 'text' => 'Plain'],
+			]
+		);
+		$this->assertSame(expected: ['field' => 'status', 'in' => ['sent']], actual: $notes[0]['fromRow']);
+		$this->assertArrayNotHasKey(key: 'fromRow', array: $notes[1]);
+		$this->assertArrayNotHasKey(key: 'fromRow', array: $notes[2]);
+	}//end testANoteFromARowKeepsItsFilter()
 }//end class

@@ -4543,6 +4543,22 @@
                                     "description": "Where a note stands: a side-column note among the blocks placed there, a note without a place beside its own block. By default under them, or `top`, above them (board kvk/PtStatus \"Termijn\" over \"Afspraak\"; board commonground/PtCredentials: the summary line over the list).",
                                     "example": "top"
                                 },
+                                "fromRow": {
+                                    "title": "From row",
+                                    "type": "object",
+                                    "description": "With `fromRecord`, on a note at a block: fill the note from the first of the block's rows whose `field` is one of `in`, and draw nothing while no row matches (board commonground/PtCredentials \"Staat klaar\": the first handover that waits).",
+                                    "properties": {
+                                        "field": {
+                                            "type": "string"
+                                        },
+                                        "in": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                },
                                 "counts": {
                                     "type": "object",
                                     "title": "Counts",

@@ -256,6 +256,12 @@ final class BlockNoteFigures {
 			$out['term'] = $term;
 		}
 
+		// The first row of its block the note is filled from (board commonground/PtCredentials "Staat klaar").
+		$fromRow = $this->countWhere(part: ($note['fromRow'] ?? null));
+		if ($fromRow !== null) {
+			$out['fromRow'] = $fromRow;
+		}
+
 		return $out;
 	}//end filling()
 

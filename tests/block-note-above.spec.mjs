@@ -12,7 +12,10 @@ import { test } from 'node:test'
 import {
 	asideNotesFor,
 	blockNoteFor,
+	blockNotesFor,
+	firstRowFor,
 	namesText,
+	noteForRecord,
 	noteStandsAbove,
 	noteWithCounts,
 } from '../src/site/components/mijn/blockNotes.js'
@@ -141,4 +144,49 @@ test('names are distinct, keep their first order and read – when there are non
 	assert.equal(namesText(rows, 'who', 'en'), 'Cor and Anna')
 	assert.equal(namesText([], 'who', 'nl'), '–')
 	assert.equal(namesText([{ who: 'Anna' }], 'who', 'xx-not-a-tag!'), 'Anna')
+})
+
+test('Mijn Commonground highlights the first handover that waits above the list, nl and en', () => {
+	const rows = [
+		{ status: 'confirmed', label: 'Oude sleutel', expiresAt: '2026-12-01' },
+		{ status: 'sent', label: 'API-sleutel', expiresAt: '2026-12-30' },
+		{ status: 'sent', label: 'Tweede sleutel', expiresAt: '2026-12-31' },
+	]
+	const nl = blockNotesFor(siteNotes(), WHERE, 'nl').find((note) => note.fromRow)
+	assert.ok(noteStandsAbove(nl), 'the highlight stands above the list')
+	const filled = noteForRecord(nl, firstRowFor(nl, rows), { locale: 'nl' })
+	assert.equal(filled.title, 'Staat klaar')
+	assert.match(filled.text, /^API-sleutel, verloopt /)
+	assert.match(filled.text, /wachtwoordkluis/)
+	const en = blockNotesFor(siteNotes(), WHERE, 'en').find((note) => note.fromRow)
+	assert.match(
+		noteForRecord(en, firstRowFor(en, rows), { locale: 'en' }).text,
+		/^API-sleutel, expires /,
+	)
+})
+
+test('no highlight without a waiting row, or while the rows are unknown', () => {
+	const nl = blockNotesFor(siteNotes(), WHERE, 'nl').find((note) => note.fromRow)
+	assert.equal(firstRowFor(nl, [{ status: 'expired' }]), null)
+	assert.equal(firstRowFor(nl, null), null)
+	assert.equal(noteForRecord(nl, null, { locale: 'nl' }), null)
+	assert.equal(
+		firstRowFor({ fromRow: { field: 'bad field', in: ['x'] } }, [{}]),
+		null,
+	)
+})
+
+test('a block keeps every note placed at it: both above, and one under', () => {
+	const notes = [
+		{ collection: 'c', at: 'top', text: 'Een' },
+		{ collection: 'c', text: 'Onder' },
+		{ collection: 'c', at: 'top', text: 'Twee' },
+		{ collection: 'c', place: 'aside', text: 'Opzij' },
+	]
+	const all = blockNotesFor(notes, { collection: 'c', type: 'collection' }, 'nl')
+	assert.deepEqual(
+		all.map((note) => note.text),
+		['Een', 'Onder', 'Twee'],
+	)
+	assert.deepEqual(blockNotesFor(null, { collection: 'c' }, 'nl'), [])
 })

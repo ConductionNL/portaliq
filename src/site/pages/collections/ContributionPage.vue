@@ -350,14 +350,15 @@
 					<!-- The portal's note ABOVE its block (`at: top`, board
 				     commonground/PtCredentials: the line counting what waits,
 				     what rotates and what expired, over the list). -->
-					<BlockNote
-						v-if="
-							(item.kind === 'table' || item.kind === 'detail')
-							&& blockNoteAbove(item)
-						"
-						:note="blockNoteAbove(item)"
-						data-testid="contribution-page-note-above"
-						@navigate="$emit('navigate', $event)" />
+					<template
+						v-if="item.kind === 'table' || item.kind === 'detail'">
+						<BlockNote
+							v-for="(note, n) in blockNotesAbove(item)"
+							:key="`note-above-${n}`"
+							:note="note"
+							data-testid="contribution-page-note-above"
+							@navigate="$emit('navigate', $event)" />
+					</template>
 					<RichTextBlock
 						v-if="item.kind === 'richText'"
 						:markdown="item.block.markdown || ''" />
@@ -1320,7 +1321,8 @@ import { blockLead } from '../../components/collections/lead.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
 	actionNoteFor,
-	blockNoteFor,
+	blockNotesFor,
+	firstRowFor,
 	noteActionOpens,
 	noteForRecord,
 	notesAsk,
@@ -3890,7 +3892,23 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
 		 */
 		blockNoteOf(item) {
-			const note = blockNoteFor(
+			return this.blockNotesOf(item)[0] || null
+		},
+
+		/**
+		 * Every note the portal places at a collection block, in the page
+		 * language and the portal's order, each counted over the block's rows
+		 * and, with `fromRow`, filled from the first row that matches; a note
+		 * with nothing to show yet is left out.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {Array<object>} The notes.
+		 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+		 */
+		blockNotesOf(item) {
+			const rows = () =>
+				this.countedRowsOf({ collection: item.collection?.id || '', counts: true })
+			return blockNotesFor(
 				this.portal?.blockNotes,
 				{
 					app: this.currentContribution?.app || '',
@@ -3899,22 +3917,30 @@ export default {
 				},
 				this.lang,
 			)
-			// A note counting its block's rows draws only once they are known.
-			return note
-				? noteWithCounts(note, this.countedRowsOf(note), new Date(), this.lang)
-				: null
+				// A note counting its block's rows draws only once they are known.
+				.map((note) =>
+					noteWithCounts(note, this.countedRowsOf(note), new Date(), this.lang),
+				)
+				// A note filled from the first row that matches ("Staat klaar").
+				.map((note) =>
+					note?.fromRow
+						? noteForRecord(note, firstRowFor(note, rows()), {
+								locale: this.lang,
+							})
+						: note,
+				)
+				.filter((note) => note !== null)
 		},
 
 		/**
-		 * The portal's note above a collection block (`at: top`), or null.
+		 * The portal's notes above a collection block (`at: top`).
 		 *
 		 * @param {object} item The resolved block.
-		 * @return {object|null} The note.
+		 * @return {Array<object>} The notes.
 		 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
 		 */
-		blockNoteAbove(item) {
-			const note = this.blockNoteOf(item)
-			return note && noteStandsAbove(note) ? note : null
+		blockNotesAbove(item) {
+			return this.blockNotesOf(item).filter((note) => noteStandsAbove(note))
 		},
 
 		/**
@@ -3926,8 +3952,7 @@ export default {
 		 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
 		 */
 		blockNoteUnder(item) {
-			const note = this.blockNoteOf(item)
-			return note && !noteStandsAbove(note) ? note : null
+			return this.blockNotesOf(item).find((note) => !noteStandsAbove(note)) || null
 		},
 
 		/**
