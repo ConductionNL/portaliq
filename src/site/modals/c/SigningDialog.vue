@@ -99,8 +99,8 @@
 </template>
 
 <script>
-import { documentView, outcome } from '../../../shared/signing.js'
-import { rowIdOf, translatorOr } from '../../components/c/forms.js'
+import { documentView } from '../../../shared/signing.js'
+import { rowActionDialog } from './rowActionDialog.js'
 
 import '@utrecht/checkbox-css/dist/index.css'
 
@@ -116,19 +116,11 @@ import '@utrecht/checkbox-css/dist/index.css'
 export default {
 	name: 'SigningDialog',
 
+	mixins: [rowActionDialog],
+
 	props: {
-		/** The resolved `sign` row action. */
-		action: { type: Object, required: true },
 		/** The resolved `viewDocument` row action, or null. */
 		viewAction: { type: Object, default: null },
-		/** The collection the row belongs to. */
-		collection: { type: Object, required: true },
-		/** The row. */
-		row: { type: Object, required: true },
-		/** The portal api (`forwardRowAction`). */
-		api: { type: Object, required: true },
-		/** The translator `t(key, vars)`. */
-		t: { type: Function, default: null },
 		/** A document view to show without fetching (test seam). */
 		initialDocument: { type: Object, default: null },
 	},
@@ -151,14 +143,6 @@ export default {
 	},
 
 	computed: {
-		translate() {
-			return translatorOr(this.t)
-		},
-
-		rowId() {
-			return rowIdOf(this.row)
-		},
-
 		label() {
 			return this.translate(this.action.label || 'Sign')
 		},
@@ -169,10 +153,6 @@ export default {
 				|| (this.row && this.row.documentName)
 				|| ''
 			)
-		},
-
-		done() {
-			return this.message !== null && this.message.done === true
 		},
 	},
 
@@ -200,19 +180,7 @@ export default {
 		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-document-must-be-signable-and-declinable-from-its-row-req-srp-029
 		 */
 		async sign() {
-			this.busy = true
-			const result = await this.api.forwardRowAction(
-				this.collection,
-				this.rowId,
-				this.action.id,
-				{ consent: true },
-			)
-			const answer = outcome('sign', result, this.documentName)
-			this.busy = false
-			this.message = answer
-			if (answer.done) {
-				this.$emit('done')
-			}
+			await this.forward('sign', { consent: true })
 		},
 	},
 }

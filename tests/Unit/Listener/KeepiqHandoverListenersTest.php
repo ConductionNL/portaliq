@@ -93,6 +93,18 @@ class KeepiqHandoverListenersTest extends TestCase {
 		);
 	}//end testAHandoverNoticeReachesOnlyRecipientsOfThatClient()
 
+	public function testAFailingAccountReadIsLoggedAndTheAnswerStaysEmpty(): void {
+		$accounts = $this->createMock(PortalAccountsByClaim::class);
+		$accounts->method('find')->willThrowException(new \RuntimeException('reader down'));
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Portaliq could not answer the client contacts');
+		$event = new ClientContactsRequestedEvent(clientId: 'client-zuiddrecht');
+
+		(new ClientContactsListener(accounts: $accounts, logger: $logger))->handle(event: $event);
+
+		$this->assertSame(expected: [], actual: $event->contacts);
+	}//end testAFailingAccountReadIsLoggedAndTheAnswerStaysEmpty()
+
 	public function testAnUnknownKindSendsNothing(): void {
 		$notices = $this->createMock(NotificationDispatchServiceInterface::class);
 		$notices->expects($this->never())->method('dispatch');

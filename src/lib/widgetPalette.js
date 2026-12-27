@@ -25,9 +25,9 @@
 /**
  * The groups in the order REQ-SNW-001 fixes, with the heading above each.
  *
- * It is declared here as well as in the widget registry because the palette
- * shows a heading for a group even before a wave has registered a widget in
- * it, and because the entries that do NOT render on a public page come last,
+ * It is declared here, and the widget registry reads it from here, because
+ * the palette shows a heading for a group even before a wave has registered a
+ * widget in it, and because the entries that do NOT render on a public page come last,
  * under their own heading, which is not a widget group at all.
  *
  * @type {Array<{group: string, label: string}>}

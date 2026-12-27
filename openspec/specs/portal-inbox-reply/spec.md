@@ -66,6 +66,7 @@ For an inbox collection that declares `filesDownload`, the inbox SHALL list each
 - **GIVEN** a handler's message with an attached letter, in a collection that declares `filesDownload`
 - **WHEN** the resident opens their inbox and presses the letter
 - **THEN** the letter downloads
+- @e2e exclude covered by tests/inbox-attachments.spec.mjs 'pressing a file downloads it with the message id and its collection' (node)
 
 ### Requirement: A message may carry the app's own form to answer it
 
@@ -75,6 +76,7 @@ A `kind: inbox` collection MAY name `formAction`, the id of one of the same cont
 - **GIVEN** learniq's mentor-talk notice collection names `bookConferenceSlotAsPupil` as its form action
 - **WHEN** Fenna opens her Berichten
 - **THEN** the message "Kies een tijd voor het mentorgesprek" shows the free times and a button that books the chosen one (board vaartveld/Berichten)
+- @e2e exclude partly covered by tests/inbox-form-action.spec.mjs 'TimeChoices: a fieldset per day, a radio per time, the chosen one sends its value' and 'SchemaForm: the button names the chosen time when the action gives it words for it' (node): the times are listed per day with one radio each and the button names the chosen time; booking it and the message in a live Berichten page are not driven
 
 #### Scenario: Booking settles the message
 - **GIVEN** Fenna chose a time inside the message
@@ -115,3 +117,4 @@ An inbox collection with a `formAction` MAY name `formFields`, the fields of tha
 - **GIVEN** the mentor notice names `formFields: [slotId]` and the booking also has an optional note
 - **WHEN** Fenna opens her Berichten
 - **THEN** the message asks only the time, and the booking page still asks the note
+- @e2e exclude covered by tests/inbox-form-action.spec.mjs 'formActionOf: formFields hides the other optional fields, never a required one' (node)

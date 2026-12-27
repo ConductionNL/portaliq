@@ -16,13 +16,7 @@
 		class="pq-timetable"
 		:aria-labelledby="label ? headingId : undefined"
 		data-testid="mijn-timetable">
-		<component
-			:is="`h${level}`"
-			v-if="label"
-			:id="headingId"
-			class="utrecht-heading-3">
-			{{ label }}
-		</component>
+		<LevelHeading v-if="label" :id="headingId" :level="level" :text="label" />
 		<p
 			v-if="summaryText"
 			class="pq-timetable__summary"
@@ -131,6 +125,7 @@
 <script>
 import DataBadge from './DataBadge.vue'
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import Skeleton from './Skeleton.vue'
 import { dayKey } from '../../../shared/recordPage.js'
 import { clockOf, dayRows, daySummary, openingDay, weekDays } from './timetable.js'
@@ -144,7 +139,7 @@ let counter = 0
 export default {
 	name: 'TimetableDay',
 
-	components: { DataBadge, EmptyState, Skeleton },
+	components: { LevelHeading, DataBadge, EmptyState, Skeleton },
 
 	props: {
 		/** The items, from calendarItems(), already narrowed to the range. */

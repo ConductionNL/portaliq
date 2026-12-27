@@ -58,8 +58,8 @@
 
 <script>
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
-import { mijnTranslator } from '../../components/mijn/translator.js'
 import { ownShell } from '../ownData.js'
+import { ownSignedIn } from '../ownSignedIn.js'
 import { noticeRows, switched } from './notices.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
@@ -74,17 +74,11 @@ export default {
 
 	components: { SignInPrompt },
 
+	mixins: [ownSignedIn],
+
 	props: {
-		/** The card's heading. */
-		label: { type: String, default: '' },
 		/** One line under the heading, in the portal's own words (board conduction/PtAccount). */
 		intro: { type: String, default: '' },
-		/** The signed-in shell's data, handed down after the authored props. */
-		mijn: { type: Object, default: null },
-		/** The ways in a signed-out visitor is offered. */
-		signInRoutes: { type: Array, default: () => [] },
-		/** The page language. */
-		locale: { type: String, default: 'nl' },
 	},
 
 	emits: ['navigate'],
@@ -101,42 +95,11 @@ export default {
 
 	computed: {
 		/**
-		 * @return {boolean} Whether the visitor is signed in.
-		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-resident-chooses-per-kind-and-per-channel-req-nap-007
-		 */
-		signedIn() {
-			return ownShell(this.mijn) !== null
-		},
-
-		/**
-		 * @return {object} The sign-in prompt's props.
-		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-resident-chooses-per-kind-and-per-channel-req-nap-007
-		 */
-		promptProps() {
-			return {
-				label: this.label,
-				signInRoutes: this.signInRoutes,
-				locale: this.locale,
-			}
-		},
-
-		/**
 		 * @return {Array<object>} The switch rows.
 		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-resident-chooses-per-kind-and-per-channel-req-nap-007
 		 */
 		rows() {
 			return noticeRows(this.choices, this.mijn?.contributions)
-		},
-
-		/**
-		 * @return {(key: string, vars?: object) => string} The translator.
-		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-resident-chooses-per-kind-and-per-channel-req-nap-007
-		 */
-		tr() {
-			return mijnTranslator(
-				this.mijn?.t || null,
-				this.mijn?.locale || this.locale,
-			)
 		},
 	},
 

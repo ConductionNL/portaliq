@@ -37,14 +37,7 @@
 				class="pq-form-intro__block"
 				data-testid="form-intro-block">
 				<span class="pq-form-intro__icon" aria-hidden="true">
-					<svg
-						width="22"
-						height="22"
-						viewBox="0 0 24 24"
-						fill="currentColor"
-						focusable="false">
-						<path :d="iconOf(index)" />
-					</svg>
+					<FillGlyph :d="iconOf(index)" :size="22" />
 				</span>
 				<div class="pq-form-intro__text">
 					<h4 v-if="block.title" class="utrecht-heading-4">
@@ -105,16 +98,7 @@
 				data-testid="form-intro-start"
 				@click="start">
 				{{ words.start }}
-				<svg
-					class="pq-form-intro__chevron"
-					width="18"
-					height="18"
-					viewBox="0 0 24 24"
-					fill="currentColor"
-					aria-hidden="true"
-					focusable="false">
-					<path :d="chevron" />
-				</svg>
+				<FillGlyph class="pq-form-intro__chevron" :d="chevron" :size="18" />
 			</button>
 		</p>
 		<p
@@ -127,6 +111,7 @@
 </template>
 
 <script>
+import FillGlyph from './FillGlyph.vue'
 import { pageLocale } from '../../pages/inbox/translate.js'
 import { introView, phoneHelpLine } from './confirmation.js'
 import { ICON_PATHS, introIconPath } from './icons.js'
@@ -173,6 +158,8 @@ const WORDS = {
  */
 export default {
 	name: 'FormIntro',
+
+	components: { FillGlyph },
 
 	inject: {
 		/** The DigiD way in for a visitor who is not signed in, or null (App.vue). */
