@@ -240,10 +240,12 @@ test('signing a device out deletes that device only', async () => {
 })
 
 test("the devices words exist in every language, and the board's Dutch", () => {
+	// Its own key: the site catalogue turns a plain 'Sign out' into
+	// 'Uitloggen', the board writes 'Log uit'.
 	const words = [
 		'Where you are signed in',
 		'This device',
-		'Sign out',
+		'Sign that device out',
 		'Phone',
 		'Tablet',
 		'Computer',
@@ -260,7 +262,7 @@ test("the devices words exist in every language, and the board's Dutch", () => {
 	}
 	assert.equal(strings.nl['Where you are signed in'], 'Waar je bent ingelogd')
 	assert.equal(strings.nl['This device'], 'Dit apparaat')
-	assert.equal(strings.nl['Sign out'], 'Log uit')
+	assert.equal(strings.nl['Sign that device out'], 'Log uit')
 })
 
 test('the editor offers the devices list as a switch', () => {

@@ -93,7 +93,7 @@
 							:disabled="busy === row.id"
 							data-testid="nl-own-security-sign-out"
 							@click="signOut(row)">
-							{{ tr('Sign out') }}
+							{{ tr('Sign that device out') }}
 						</button>
 					</li>
 				</ul>

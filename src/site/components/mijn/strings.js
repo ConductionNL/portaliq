@@ -30,7 +30,7 @@ export default {
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Waar je bent ingelogd",
 		"This device": "Dit apparaat",
-		"Sign out": "Log uit",
+		"Sign that device out": "Log uit",
 		"Phone": "Telefoon",
 		"Tablet": "Tablet",
 		"Computer": "Computer",
@@ -363,7 +363,7 @@ export default {
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Where you are signed in",
 		"This device": "This device",
-		"Sign out": "Sign out",
+		"Sign that device out": "Sign out",
 		"Phone": "Phone",
 		"Tablet": "Tablet",
 		"Computer": "Computer",
@@ -686,7 +686,7 @@ export default {
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Où vous êtes connecté",
 		"This device": "Cet appareil",
-		"Sign out": "Se déconnecter",
+		"Sign that device out": "Déconnecter",
 		"Phone": "Téléphone",
 		"Tablet": "Tablette",
 		"Computer": "Ordinateur",
@@ -1016,7 +1016,7 @@ export default {
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Wo Sie angemeldet sind",
 		"This device": "Dieses Gerät",
-		"Sign out": "Abmelden",
+		"Sign that device out": "Abmelden",
 		"Phone": "Telefon",
 		"Tablet": "Tablet",
 		"Computer": "Computer",
