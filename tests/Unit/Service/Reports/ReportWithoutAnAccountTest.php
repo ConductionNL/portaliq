@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
  * an answer, and only the custodian the case type named may change that, on a
  * motivated request that is written down either way.
  *
- * @spec openspec/changes/a-report-without-an-account-and-a-custodian-who-may-reveal-it/specs/report-without-an-account/spec.md
+ * @spec openspec/specs/report-without-an-account/spec.md
  */
 class ReportWithoutAnAccountTest extends TestCase {
 	use PortalIdentityStoreTrait;

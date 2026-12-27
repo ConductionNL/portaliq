@@ -8,7 +8,7 @@
 // read the wiring from the caller: the grid's props, the shell's computed
 // data, and the URL each content request goes to.
 //
-// @spec openspec/changes/language-switch-reaches-the-content/specs/portaliq-cms/spec.md#requirement-the-language-switch-offers-the-portals-locales-and-the-choice-reaches-the-content
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-the-language-switch-offers-the-portals-locales-and-the-choice-reaches-the-content
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

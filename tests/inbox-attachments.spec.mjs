@@ -7,7 +7,7 @@
 // as `_files` for an inbox collection that declares `filesDownload`; the site
 // inbox shows each one and downloads it through the message's own collection.
 //
-// @spec openspec/changes/inbox-reply-with-attachments/specs/portal-inbox-reply/spec.md#requirement-files-that-came-with-a-message-open-req-ira-004
+// @spec openspec/specs/portal-inbox-reply/spec.md#requirement-files-that-came-with-a-message-open-req-ira-004
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

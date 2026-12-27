@@ -782,7 +782,7 @@ class PortalThemeResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
 	 */
 	public function testALogoVariantResolvesWhenTheSetShipsIt(): void {
 		mkdir($this->themeRoot . '/img/logos', 0o777, true);
@@ -814,7 +814,7 @@ class PortalThemeResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
 	 */
 	public function testALogoVariantNeedsItsFileAndAResolvedSet(): void {
 		mkdir($this->themeRoot . '/img/logos', 0o777, true);

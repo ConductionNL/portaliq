@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  * app is called, an external binding accepts nothing, and the reference page
  * answers the submission's real state.
  *
- * @spec openspec/changes/portal-intake-form-as-an-object/specs/portal-intake-form/spec.md
+ * @spec openspec/specs/portal-intake-form/spec.md
  */
 class PortalIntakeControllerTest extends TestCase {
 

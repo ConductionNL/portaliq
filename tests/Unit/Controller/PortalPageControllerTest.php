@@ -41,7 +41,7 @@ class PortalPageControllerTest extends TestCase {
 	 * (site-reaches-portal-parity REQ-SRP-048), so a bookmark, an installed
 	 * app or an old mail keeps naming the same portal.
 	 *
-	 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
 	 */
 	public function testPortalRedirectsToTheSiteKeepingTheQueryString(): void {
 		$cases = [
@@ -66,7 +66,7 @@ class PortalPageControllerTest extends TestCase {
 	 * The fragment is the browser's to keep: a `Location` without one inherits
 	 * the original, so no Location here may carry a `#`.
 	 *
-	 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
 	 */
 	public function testPortalDeepLinksRedirectToTheSite(): void {
 		foreach (['contracts/123', 'invoices/456'] as $path) {
@@ -89,7 +89,7 @@ class PortalPageControllerTest extends TestCase {
 	 * organisation's one published portal, whose slug the shell hands the
 	 * renderer, so every content call carries `?portal=` (REQ-SRP-048).
 	 *
-	 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
 	 */
 	public function testSiteResolvesTheOrganisationParameterToItsPortal(): void {
 		$controller = $this->controller(
@@ -109,7 +109,7 @@ class PortalPageControllerTest extends TestCase {
 	 * `?portal=` wins over `?org=`, and an organisation that names no portal
 	 * hands the renderer no slug: never the raw `?org=` value.
 	 *
-	 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
 	 */
 	public function testSitePrefersThePortalParameterAndNeverEchoesAnUnknownOrganisation(): void {
 		$both = $this->controller(
@@ -132,7 +132,7 @@ class PortalPageControllerTest extends TestCase {
 	 * carried in its runtime config, travel in the site shell now; a request
 	 * that resolves no portal carries none (REQ-SRP-010).
 	 *
-	 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-notices-must-show-above-every-page-req-srp-010
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-notices-must-show-above-every-page-req-srp-010
 	 */
 	public function testSiteCarriesTheSignedInNotices(): void {
 		$notice  = ['id' => 'n-1', 'message' => 'Onderhoud', 'level' => 'info', 'linkLabel' => '', 'linkUrl' => '', 'endsAt' => '2026-10-04T02:00:00+00:00'];

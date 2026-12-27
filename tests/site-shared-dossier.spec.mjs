@@ -10,7 +10,7 @@
 // Usage:
 //   node --test tests/site-shared-dossier.spec.mjs
 //
-// @spec openspec/changes/site-shared-dossier/specs/site-shared-dossier/spec.md#requirement-a-shared-dossier-link-must-open-a-public-page-req-ssd-001
+// @spec openspec/specs/site-shared-dossier/spec.md#requirement-a-shared-dossier-link-must-open-a-public-page-req-ssd-001
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
