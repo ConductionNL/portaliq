@@ -4169,7 +4169,8 @@
 						"gridWidth": 9,
 						"gridHeight": 2,
 						"props": {
-							"label": "Beveiliging"
+							"label": "Beveiliging",
+							"showDevices": true
 						}
 					}
 				]
@@ -4294,7 +4295,8 @@
 						"gridWidth": 9,
 						"gridHeight": 2,
 						"props": {
-							"label": "Security"
+							"label": "Security",
+							"showDevices": true
 						}
 					}
 				]
