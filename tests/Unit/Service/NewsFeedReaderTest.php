@@ -160,7 +160,7 @@ class NewsFeedReaderTest extends TestCase {
 	 * original, and stores the STORED row: the photo gate's redaction of the
 	 * reader's copy never reaches storage.
 	 *
-	 * @spec openspec/changes/news-item-translation/specs/guardian-message-translation/spec.md#requirement-a-news-item-keeps-its-ai-translations-next-to-the-original
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-a-news-item-keeps-its-ai-translations-next-to-the-original
 	 */
 	public function testFeedTranslatesTheBodyAndStoresTheStoredRow(): void {
 		$audienceReader = $this->createMock(GuardianAudienceFixtureReader::class);
@@ -187,7 +187,7 @@ class NewsFeedReaderTest extends TestCase {
 	/**
 	 * Without a language nothing is translated and nothing is stored.
 	 *
-	 * @spec openspec/changes/news-item-translation/specs/guardian-message-translation/spec.md#requirement-a-news-item-keeps-its-ai-translations-next-to-the-original
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-a-news-item-keeps-its-ai-translations-next-to-the-original
 	 */
 	public function testFeedWithoutALanguageTranslatesNothing(): void {
 		$audienceReader = $this->createMock(GuardianAudienceFixtureReader::class);
@@ -235,7 +235,7 @@ class NewsFeedReaderTest extends TestCase {
 	 * newest first by publication moment, created when it was never
 	 * published through OpenRegister; an undated item sorts last.
 	 *
-	 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-news-block-must-show-the-subjects-latest-news
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-news-block-must-show-the-subjects-latest-news
 	 */
 	public function testFeedIsNewestFirstWhateverTheStorageOrder(): void {
 		$audienceReader = $this->createMock(GuardianAudienceFixtureReader::class);
@@ -260,7 +260,7 @@ class NewsFeedReaderTest extends TestCase {
 	 * A draft written long ago and published today is today's news: the
 	 * feed sorts on `publishedAt` first, ahead of OpenRegister's own dates.
 	 *
-	 * @spec openspec/changes/news-publish-date/specs/portaliq-cms/spec.md#requirement-a-news-item-carries-the-moment-it-was-published
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-carries-the-moment-it-was-published
 	 */
 	public function testFeedSortsOnThePublishMomentFirst(): void {
 		$audienceReader = $this->createMock(GuardianAudienceFixtureReader::class);
@@ -312,7 +312,7 @@ class NewsFeedReaderTest extends TestCase {
 	 * The title is translated with the body into the same entry: one save, one
 	 * provenance, one notice.
 	 *
-	 * @spec openspec/changes/news-title-and-newsletter-translation/specs/guardian-message-translation/spec.md#requirement-a-news-title-is-translated-with-its-body
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-a-news-title-is-translated-with-its-body
 	 */
 	public function testFeedTranslatesTheTitleWithTheBody(): void {
 		$rows = [['id' => 'n1', 'status' => 'published', 'target' => ['schoolRef' => 'school-1'], 'title' => 'Studiedag', 'body' => 'De school is morgen dicht.']];
@@ -334,7 +334,7 @@ class NewsFeedReaderTest extends TestCase {
 	 * A news item translated before titles were gets its title added to the
 	 * stored entry, not a second entry.
 	 *
-	 * @spec openspec/changes/news-title-and-newsletter-translation/specs/guardian-message-translation/spec.md#requirement-a-news-title-is-translated-with-its-body
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-a-news-title-is-translated-with-its-body
 	 */
 	public function testAStoredTranslationWithoutATitleGetsItsTitle(): void {
 		$entry = ['targetLanguage' => 'ar', 'text' => 'نص', 'translatedByAi' => true, 'sourceLanguage' => 'nl', 'originalRef' => 'portaliq:newsItem:n1'];
@@ -361,7 +361,7 @@ class NewsFeedReaderTest extends TestCase {
 	 * The archive carries each newsletter's items, only published and in the
 	 * reader's audience, translated and photo-gated exactly like the feed.
 	 *
-	 * @spec openspec/changes/news-title-and-newsletter-translation/specs/guardian-message-translation/spec.md#requirement-the-newsletter-archive-shows-its-items-as-the-news-page-does
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-the-newsletter-archive-shows-its-items-as-the-news-page-does
 	 */
 	public function testArchiveCarriesItsItemsTranslatedLikeTheFeed(): void {
 		$gate = $this->createMock(NewsPhotoConsentGate::class);
@@ -390,7 +390,7 @@ class NewsFeedReaderTest extends TestCase {
 	/**
 	 * Without a language the archive still carries its items, as written.
 	 *
-	 * @spec openspec/changes/news-title-and-newsletter-translation/specs/guardian-message-translation/spec.md#requirement-the-newsletter-archive-shows-its-items-as-the-news-page-does
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-the-newsletter-archive-shows-its-items-as-the-news-page-does
 	 */
 	public function testArchiveWithoutALanguageCarriesItsItemsAsWritten(): void {
 		$items = [['id' => 'n1', 'status' => 'published', 'target' => ['schoolRef' => 'school-1'], 'title' => 'Studiedag', 'body' => 'Dicht.']];
@@ -410,7 +410,7 @@ class NewsFeedReaderTest extends TestCase {
 	 * entry, in the shape a news item keeps, with one hermiq call and one save
 	 * on the newsletter row.
 	 *
-	 * @spec openspec/changes/newsletter-title-translation/specs/guardian-message-translation/spec.md#requirement-a-newsletter-keeps-its-title-translations-next-to-the-original
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-a-newsletter-keeps-its-title-translations-next-to-the-original
 	 */
 	public function testArchiveTranslatesTheNewslettersOwnTitle(): void {
 		$newsletters = [['id' => 'nl1', 'sentAt' => '2026-09-15T00:00:00+00:00', 'target' => ['schoolRef' => 'school-1'], 'title' => 'Nieuwsbrief september', 'itemRefs' => []]];
@@ -437,7 +437,7 @@ class NewsFeedReaderTest extends TestCase {
 	/**
 	 * A stored newsletter title translation is reused: nothing is saved again.
 	 *
-	 * @spec openspec/changes/newsletter-title-translation/specs/guardian-message-translation/spec.md#requirement-a-newsletter-keeps-its-title-translations-next-to-the-original
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-a-newsletter-keeps-its-title-translations-next-to-the-original
 	 */
 	public function testArchiveReusesAStoredNewsletterTitleTranslation(): void {
 		$entry = ['targetLanguage' => 'ar', 'text' => 'نشرة سبتمبر', 'title' => 'نشرة سبتمبر', 'translatedByAi' => true, 'sourceLanguage' => 'nl', 'originalRef' => 'portaliq:newsletter:nl1'];
@@ -455,7 +455,7 @@ class NewsFeedReaderTest extends TestCase {
 	 * Newsletter titles and archive items share the one per-request bound of
 	 * new translations.
 	 *
-	 * @spec openspec/changes/newsletter-title-translation/specs/guardian-message-translation/spec.md#requirement-a-newsletter-keeps-its-title-translations-next-to-the-original
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-a-newsletter-keeps-its-title-translations-next-to-the-original
 	 */
 	public function testNewsletterTitlesAndItemsShareThePerRequestBound(): void {
 		$items = [
@@ -478,7 +478,7 @@ class NewsFeedReaderTest extends TestCase {
 	/**
 	 * Without a language the newsletter title stays as written, with no notice.
 	 *
-	 * @spec openspec/changes/newsletter-title-translation/specs/guardian-message-translation/spec.md#requirement-a-newsletter-keeps-its-title-translations-next-to-the-original
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-a-newsletter-keeps-its-title-translations-next-to-the-original
 	 */
 	public function testArchiveWithoutALanguageLeavesTheNewsletterTitleAsWritten(): void {
 		$newsletters = [['id' => 'nl1', 'sentAt' => '2026-09-15T00:00:00+00:00', 'target' => ['schoolRef' => 'school-1'], 'title' => 'September', 'itemRefs' => []]];

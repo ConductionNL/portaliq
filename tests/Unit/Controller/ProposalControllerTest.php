@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
  * session proposes nothing, and a user without write rights on the record can
  * neither accept nor reject, whatever the proposal says.
  *
- * @spec openspec/changes/change-proposal-queue/specs/change-proposal-queue/spec.md
+ * @spec openspec/specs/change-proposal-queue/spec.md
  */
 class ProposalControllerTest extends TestCase {
 

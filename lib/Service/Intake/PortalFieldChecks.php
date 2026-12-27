@@ -129,18 +129,26 @@ class PortalFieldChecks {
 			return $this->l10n->t('This answer must be a number.');
 		}
 
-		if ($type === 'familyMembers') {
-			return $this->familyShapeError(value: $value);
+		if (in_array($type, ['familyMembers', 'addressNL', 'signature'], true) === true) {
+			return match ($type) {
+				'familyMembers' => $this->familyShapeError(value: $value),
+				'addressNL'     => $this->addressError(value: $value),
+				default         => $this->signatureError(value: $value),
+			};
 		}
 
-		if ($type === 'addressNL') {
-			return $this->addressError(value: $value);
-		}
+		return $this->shapedOrEmailError(type: $type, value: $value);
+	}//end typeError()
 
-		if ($type === 'signature') {
-			return $this->signatureError(value: $value);
-		}
-
+	/**
+	 * The error of a registered shaped answer, else of an email address.
+	 *
+	 * @param string $type The declared type.
+	 * @param mixed $value The submitted value.
+	 *
+	 * @return string|null
+	 */
+	private function shapedOrEmailError(string $type, mixed $value): ?string {
 		$shaped = ($this->shapedAnswers[$type] ?? null);
 		if ($shaped !== null) {
 			return $shaped->error(value: $value);
@@ -151,7 +159,7 @@ class PortalFieldChecks {
 		}
 
 		return null;
-	}//end typeError()
+	}//end shapedOrEmailError()
 
 	/**
 	 * Whether a time is hours and minutes and an amount is one in euro.

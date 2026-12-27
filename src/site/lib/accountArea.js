@@ -274,7 +274,7 @@ function namedItemAt(items, route) {
  * A closed portal (`closed`) has no public start either.
  *
  * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-start-in-its-own-area
- * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
  */
 export function startRedirect(site, route) {
 	if (site?.startsInOwnArea !== true && site?.closed !== true) {
@@ -329,7 +329,7 @@ export function overviewPlacesWidget(site) {
  * @param {{bareAddress: boolean, route: string}} move Whether the address bar names no route (no `?route=`, no page path), and the route the shell moves to.
  * @return {boolean} True to change the route on screen only.
  *
- * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
  */
 export function keepsStartAddress(site, { bareAddress, route }) {
 	return (
