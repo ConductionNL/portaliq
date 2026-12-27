@@ -144,6 +144,7 @@ API. A conformance check SHALL fail when one is not.
 - **WHEN** an external consumer builds from the public API alone
 - **THEN** it reproduces the navigation, pages and glossary
 - **AND** it reaches into no Portaliq internal
+- @e2e `tests/e2e/headless-content-api.spec.ts` (an outside consumer rebuilds navigation, pages and glossary from the public API alone); the static half is covered by HeadlessConformanceTest::testEverythingThePortalReadsOfTheContentApiIsARoutedPath (phpunit)
 
 #### Scenario: A renderer-only capability is reported
 
