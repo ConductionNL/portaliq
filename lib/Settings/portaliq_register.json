@@ -4601,6 +4601,15 @@
                                                     }
                                                 }
                                             },
+                                            "names": {
+                                                "type": "object",
+                                                "description": "Shows the distinct names the row's `field` holds over the counted rows (a text or a list of texts), joined as a list in the page language (\"Anna, Bram en Cor\"), '–' when there are none (board commonground/PtCredentials \"Wie mag bekijken\").",
+                                                "properties": {
+                                                    "field": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
                                             "within": {
                                                 "type": "object",
                                                 "description": "Shows the share of the counted rows that hold both moments where `to` came at most `minutes` after `from`, as a whole percentage (\"92%\"), '–' when no row holds both. A `rows` note draws a line's fourth part that reads as a percentage as a bar (board conduction/PtTickets \"Je afspraken\").",

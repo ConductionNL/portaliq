@@ -1733,6 +1733,8 @@ const COUNT_PARTS = {
 			? { from: average.from, to: average.to }
 			: null,
 	mean: (mean) => (mean && isField(mean.field) ? { field: mean.field } : null),
+	names: (names) =>
+		names && isField(names.field) ? { field: names.field } : null,
 	within: (within) =>
 		within
 		&& isField(within.from)
@@ -1963,6 +1965,9 @@ function percentText(share) {
  * @return {string} The text.
  */
 function countValue(count, rows, today, locale) {
+	if (count.names) {
+		return namesText(rowsOf(rows, { count, today }), count.names.field, locale)
+	}
 	if (count.within) {
 		return percentText(withinShare(rows, { count, today }))
 	}
@@ -1976,6 +1981,41 @@ function countValue(count, rows, today, locale) {
 		)
 	}
 	return String(countRows(rows, count, today))
+}
+
+/**
+ * The distinct names a field holds over the rows (a text, or a list of
+ * texts such as keepiq's `recipients`), in order of first appearance and
+ * joined as a list in the page language ("Anna, Bram en Cor"); '–' when
+ * there are none (board commonground/PtCredentials "Wie mag bekijken").
+ *
+ * @param {Array<object>} rows The rows the count takes.
+ * @param {string} field The field holding the names.
+ * @param {string} locale The site language.
+ * @return {string} The names as one text.
+ * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-name-the-distinct-values-of-a-field-over-its-rows
+ */
+export function namesText(rows, field, locale) {
+	const seen = []
+	for (const row of rows) {
+		const value = row?.[field]
+		for (const one of Array.isArray(value) ? value : [value]) {
+			const name = typeof one === 'string' ? one.trim() : ''
+			if (name !== '' && !seen.includes(name)) {
+				seen.push(name)
+			}
+		}
+	}
+	if (seen.length === 0) {
+		return '–'
+	}
+	try {
+		return new Intl.ListFormat(String(locale || 'nl'), {
+			type: 'conjunction',
+		}).format(seen)
+	} catch {
+		return seen.join(', ')
+	}
 }
 
 /**

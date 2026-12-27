@@ -10,7 +10,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
+	asideNotesFor,
 	blockNoteFor,
+	namesText,
 	noteStandsAbove,
 	noteWithCounts,
 } from '../src/site/components/mijn/blockNotes.js'
@@ -102,4 +104,41 @@ test('the page draws a note above its block before the block and the rest under 
 	assert.ok(above > 0 && above < block, 'the note above stands before the block')
 	assert.ok(under > block, 'the note under stands after the block')
 	assert.match(page, /blockNoteOf\(item\) \{[\s\S]*?noteWithCounts\(/)
+})
+
+test('Mijn Commonground names who may view, from the recipients of the handovers, nl and en', () => {
+	const rows = [
+		{ status: 'sent', recipients: ['Anna de Wit', 'Bram Smit'] },
+		{ status: 'expired', recipients: ['Bram Smit'] },
+	]
+	const where = {
+		app: 'keepiq',
+		blocks: [{ type: 'collection', collection: 'credentialHandovers' }],
+	}
+	const pick = (lang) =>
+		asideNotesFor(siteNotes(), where, lang).find((note) =>
+			/\{recipients\}/.test(note.text),
+		)
+	assert.match(
+		noteWithCounts(pick('nl'), rows, new Date(), 'nl').text,
+		/^Beheerders van je omgeving: Anna de Wit en Bram Smit\./,
+	)
+	assert.match(
+		noteWithCounts(pick('en'), rows, new Date(), 'en').text,
+		/^The administrators of your environment: Anna de Wit and Bram Smit\./,
+	)
+})
+
+test('names are distinct, keep their first order and read – when there are none', () => {
+	const rows = [
+		{ who: ['Cor', 'Anna'] },
+		{ who: 'Anna' },
+		{ who: ' ' },
+		{ who: 7 },
+		{},
+	]
+	assert.equal(namesText(rows, 'who', 'nl'), 'Cor en Anna')
+	assert.equal(namesText(rows, 'who', 'en'), 'Cor and Anna')
+	assert.equal(namesText([], 'who', 'nl'), '–')
+	assert.equal(namesText([{ who: 'Anna' }], 'who', 'xx-not-a-tag!'), 'Anna')
 })

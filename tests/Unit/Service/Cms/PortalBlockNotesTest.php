@@ -880,4 +880,30 @@ class PortalBlockNotesTest extends TestCase {
 		$this->assertSame(expected: ['sent'], actual: $notes[0]['counts']['ready']['where']['in']);
 		$this->assertArrayNotHasKey(key: 'at', array: $notes[1]);
 	}//end testANoteAboveItsBlockKeepsItsPositionAndCounts()
+
+
+	/**
+	 * A count may name the distinct values of a field (`names`); a `names`
+	 * part without a field name leaves the whole count out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-name-the-distinct-values-of-a-field-over-its-rows
+	 */
+	public function testANamesCountIsKeptWithAFieldName(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'credentialHandovers',
+					'place'      => 'aside',
+					'text'       => 'Beheerders: {recipients} {bad}',
+					'counts'     => [
+						'recipients' => ['names' => ['field' => 'recipients']],
+						'bad'        => ['names' => ['field' => 'not a field']],
+					],
+				],
+			]
+		);
+		$this->assertSame(expected: ['recipients' => ['names' => ['field' => 'recipients']]], actual: $notes[0]['counts']);
+	}//end testANamesCountIsKeptWithAFieldName()
 }//end class
