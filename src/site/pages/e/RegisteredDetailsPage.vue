@@ -37,11 +37,7 @@
 				:entry="entry"
 				:session="session"
 				:portal="portal"
-				:api="api"
-				:contributions="contributions"
-				:nav="nav"
-				:t="t"
-				:locale="locale"
+				v-bind="pageContext"
 				@navigate="navigate" />
 		</div>
 		<!-- The page title: the shell leaves its own h1 out for this page
@@ -110,15 +106,7 @@
 					)
 				}}
 			</p>
-			<dl class="pq-details__list">
-				<div
-					v-for="row in personRows"
-					:key="row.label"
-					class="pq-details__row">
-					<dt>{{ row.label }}</dt>
-					<dd>{{ row.value }}</dd>
-				</div>
-			</dl>
+			<DetailsList :rows="personRows" />
 			<h3 class="utrecht-heading-3">
 				{{ t('Address') }}
 			</h3>
@@ -143,15 +131,7 @@
 					)
 				}}
 			</p>
-			<dl class="pq-details__list">
-				<div
-					v-for="row in companyRows"
-					:key="row.label"
-					class="pq-details__row">
-					<dt>{{ row.label }}</dt>
-					<dd>{{ row.value }}</dd>
-				</div>
-			</dl>
+			<DetailsList :rows="companyRows" />
 			<h3 class="utrecht-heading-3">
 				{{ t('Branches') }}
 			</h3>
@@ -197,11 +177,7 @@
 				:entry="entry"
 				:session="session"
 				:portal="portal"
-				:api="api"
-				:contributions="contributions"
-				:nav="nav"
-				:t="t"
-				:locale="locale"
+				v-bind="pageContext"
 				@navigate="navigate" />
 		</section>
 
@@ -267,15 +243,7 @@
 								row.meta
 							}}</span>
 						</span>
-						<svg
-							class="pq-details-card__chevron"
-							width="18"
-							height="18"
-							viewBox="0 0 24 24"
-							aria-hidden="true">
-							<path
-								d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
-						</svg>
+						<DetailsChevron />
 					</a>
 					<button
 						v-else-if="row.action === 'exportAll'"
@@ -290,15 +258,7 @@
 								exportLine || row.meta
 							}}</span>
 						</span>
-						<svg
-							class="pq-details-card__chevron"
-							width="18"
-							height="18"
-							viewBox="0 0 24 24"
-							aria-hidden="true">
-							<path
-								d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
-						</svg>
+						<DetailsChevron />
 					</button>
 					<span v-else class="pq-details-card__row">
 						<span class="pq-details-card__text">
@@ -356,15 +316,11 @@
 					class="pq-record-details__organisation"
 					data-testid="record-details-organisation"
 					@click="navigate(recordOrganisation.route)">
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<path
-							d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
-					</svg>
+					<PathGlyph
+						d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
 					<span translate="no">{{ recordOrganisation.label }}</span>
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<path
-							d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
-					</svg>
+					<PathGlyph
+						d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
 				</button>
 			</div>
 			<div v-if="recordView.actions.length" class="pq-record-details__actions">
@@ -381,14 +337,9 @@
 						data-testid="record-details-export"
 						:disabled="exportState === 'asking'"
 						@click="askExport">
-						<svg
-							v-if="action.icon === 'download'"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
-							focusable="false">
-							<path
-								d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" /></svg
-						>{{ action.label }}
+						<DownloadGlyph v-if="action.icon === 'download'" />{{
+							action.label
+						}}
 					</button>
 					<a
 						v-else
@@ -397,14 +348,9 @@
 						:href="action.href || hrefOf(action.route)"
 						data-testid="record-details-action"
 						@click="follow($event, action)">
-						<svg
-							v-if="action.icon === 'download'"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
-							focusable="false">
-							<path
-								d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" /></svg
-						>{{ action.label }}</a
+						<DownloadGlyph v-if="action.icon === 'download'" />{{
+							action.label
+						}}</a
 					>
 				</template>
 			</div>
@@ -620,6 +566,10 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import PathGlyph from '../../components/PathGlyph.vue'
+import DetailsChevron from './DetailsChevron.vue'
+import DetailsList from './DetailsList.vue'
+import DownloadGlyph from './DownloadGlyph.vue'
 import { tabStorage, takeDownloadToken } from '../../../shared/downloadLink.js'
 import { offersNews } from '../../../shared/newsChoice.js'
 import { routeForNav } from '../../../shared/portalNav.js'
@@ -631,6 +581,7 @@ import {
 	detailsLeadsAndRest,
 	detailsSectionsOf,
 } from '../../components/mijn/home.js'
+import { pageContextOf } from '../../components/mijn/mijnContext.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
 import { createDetailsEdits, firstEdit } from './detailsEdits.js'
 import { EXPORT_LINES, exportStateOf } from './detailsExport.js'
@@ -651,6 +602,11 @@ export default {
 	name: 'RegisteredDetailsPage',
 
 	components: {
+		PathGlyph,
+		DetailsChevron,
+		DownloadGlyph,
+		DetailsList,
+
 		// On demand: only a page another app adds loads it.
 		ContributionPage: defineAsyncComponent(
 			() => import('../collections/ContributionPage.vue'),
@@ -701,6 +657,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * What every contribution page on this page shares: the api, the
+		 * contributions, the menu, the translator and the language.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 */
+		pageContext() {
+			return pageContextOf(this)
+		},
+
 		/**
 		 * The page drawn from the linked record, or null: only when the server
 		 * answered with the record and the portal sets `detailsRecord`.
@@ -1125,20 +1092,6 @@ export default {
 	margin-block-start: 0.375rem;
 }
 
-.pq-details__row {
-	display: grid;
-	grid-template-columns: minmax(8rem, 1fr) 2fr;
-	gap: var(--utrecht-space-inline-md, 1rem);
-}
-
-.pq-details__row dt {
-	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
-}
-
-.pq-details__row dd {
-	margin: 0;
-}
-
 .pq-details-card__head {
 	display: flex;
 	flex-wrap: wrap;
@@ -1200,10 +1153,5 @@ p.pq-details-card__meta .utrecht-link {
 		var(--nldesign-color-text-muted, inherit)
 	);
 	font-size: 0.875rem;
-}
-
-.pq-details-card__chevron {
-	flex: none;
-	fill: currentColor;
 }
 </style>

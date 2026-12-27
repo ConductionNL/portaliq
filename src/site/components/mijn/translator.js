@@ -7,6 +7,7 @@
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 
 import { textLanguage } from '../../../shared/readingLanguage.js'
+import { fillPlaceholders } from '../../lib/placeholders.js'
 import strings from './strings.js'
 
 /** The languages this folder's words are written in. */
@@ -25,21 +26,8 @@ export function mijnTranslator(t, locale) {
 	return function translate(key, vars) {
 		const site = typeof t === 'function' ? t(key) : key
 		const text = site !== key || !Object.hasOwn(own, key) ? site : own[key]
-		return fillVars(text, vars || {})
+		return fillPlaceholders(text, vars || {})
 	}
-}
-
-/**
- * @param {unknown} text The text with `{name}` places.
- * @param {object} vars The values by name.
- * @return {string} The text with the places filled.
- */
-function fillVars(text, vars) {
-	let filled = text
-	for (const [name, value] of Object.entries(vars)) {
-		filled = String(filled).split(`{${name}}`).join(String(value))
-	}
-	return String(filled)
 }
 
 /**

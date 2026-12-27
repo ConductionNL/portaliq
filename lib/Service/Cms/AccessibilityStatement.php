@@ -91,20 +91,14 @@ class AccessibilityStatement implements AccessibilityStatementInterface {
 		$audit   = (array)($portal['accessibilityAudit'] ?? []);
 		$verdict = self::auditVerdict(audit: $audit, now: $now);
 
-		$status = null;
-		if ($measurement !== null) {
-			$status = 'C';
-		}
-
 		$supporting = null;
 		if ($verdict === self::AUDIT_OK) {
-			$supporting = [
-				'party' => trim((string)$audit['party']),
-				'date' => trim((string)$audit['date']),
-				'reportUrl' => trim((string)$audit['reportUrl']),
-				'result' => (string)$audit['result'],
-			];
-			$status     = $supporting['result'];
+			$supporting = self::supporting(audit: $audit);
+		}
+
+		$status = ($supporting['result'] ?? null);
+		if ($status === null && $measurement !== null) {
+			$status = 'C';
 		}
 
 		return [
@@ -121,6 +115,22 @@ class AccessibilityStatement implements AccessibilityStatementInterface {
 			'contact' => $this->contactOf(portal: $portal),
 		];
 	}//end build()
+
+	/**
+	 * The audit a statement leans on, its fields trimmed.
+	 *
+	 * @param array<string, mixed> $audit The portal's declared audit (already verdict OK).
+	 *
+	 * @return array{party: string, date: string, reportUrl: string, result: string}
+	 */
+	private static function supporting(array $audit): array {
+		return [
+			'party' => trim((string)$audit['party']),
+			'date' => trim((string)$audit['date']),
+			'reportUrl' => trim((string)$audit['reportUrl']),
+			'result' => (string)$audit['result'],
+		];
+	}//end supporting()
 
 	/**
 	 * Where a visitor reports a barrier: the e-mail address and phone number

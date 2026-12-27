@@ -38,8 +38,6 @@ use Throwable;
  * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
 class FormEmailCodeMailer {
-	private const DEFAULT_LANGUAGE = 'nl';
-
 	/**
 	 * Constructor.
 	 *
@@ -113,12 +111,6 @@ class FormEmailCodeMailer {
 	 * @return IL10N
 	 */
 	private function l10nFor(array $site): IL10N {
-		$locales  = (array)($site['locales'] ?? []);
-		$language = self::DEFAULT_LANGUAGE;
-		if (is_string($locales[0] ?? null) === true && $locales[0] !== '') {
-			$language = $locales[0];
-		}
-
-		return $this->l10nFactory->get(AppIdentity::APP_ID, $language);
+		return (new FormSiteLanguage(l10nFactory: $this->l10nFactory))->l10n(site: $site);
 	}//end l10nFor()
 }//end class
