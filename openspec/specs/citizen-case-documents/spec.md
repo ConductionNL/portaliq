@@ -52,6 +52,7 @@ Entries the case app marks with `kind` `decision` SHALL be listed first on the c
 - **GIVEN** a decided case with a decision letter and three other documents
 - **WHEN** the resident opens the case
 - **THEN** the decision letter is first, under "Decision", with the decision date
+- @e2e exclude covered by CitizenCaseDocumentsTest::testProviderDocumentsListDecisionsNewestFirstThenOthersThenUploads (phpunit, the server's order) and tests/case-documents-screen.spec.mjs 'site: the decisions stand first under "Decision", in the newest-first order the server gives, each with its date' (node --test, run by check:specs)
 
 ### Requirement: The resident's own uploads stay visible, and nothing else from the folder (REQ-CDC-004)
 
@@ -61,6 +62,7 @@ A document the resident adds through the portal SHALL be tagged `portal:from-app
 - **GIVEN** a resident who added a photo to their case through the portal
 - **WHEN** they open the case again
 - **THEN** the photo is listed under "Door u gestuurd" and opens
+- @e2e tests/e2e/cases-documents-on-the-case.spec.ts ('an empty case says so, and a sent document is listed under "Sent by you" and opens'); also tests/case-documents-screen.spec.mjs ("the listed documents are grouped: decisions, documents, sent by you") and `PortalFileReaderTest::testTheTaggedListingKeepsOnlyTaggedFiles`
 
 #### Scenario: An internal file stays internal
 - **GIVEN** a handler's working note stored in the case object's folder without the tag
@@ -76,3 +78,4 @@ When the case app declares no documents method, or its method returns nothing, a
 - **GIVEN** a case with no published documents and no uploads
 - **WHEN** the resident opens it
 - **THEN** the documents section shows "Er staan nog geen stukken bij deze zaak."
+- @e2e tests/e2e/cases-documents-on-the-case.spec.ts ('an empty case says so, and a sent document is listed under "Sent by you" and opens'); also tests/case-documents-screen.spec.mjs ("site: no documents says so, a closed window and a closed document slot give their reason, no row asks for one")

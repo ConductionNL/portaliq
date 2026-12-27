@@ -331,7 +331,7 @@
 											>
 										</span>
 										<span class="pq-inbox-split__item-title">
-											{{ message.subject || ''
+											{{ titleOf(message)
 											}}<span
 												v-if="message.read !== true"
 												class="sr-only">
@@ -939,6 +939,7 @@ import {
 	messagesMatching,
 	messagesOnTab,
 	openBeside,
+	openingOf,
 	paragraphsOf,
 	receiptPdfOf,
 	recordRoute,
@@ -1639,8 +1640,38 @@ export default {
 		 */
 		previewOf(message) {
 			return this.splitConfig?.itemPreview === true
-				? listPreview(this.shownBody(message))
+				? listPreview(this.shownBody(this.headMessageOf(message)))
 				: ''
+		},
+
+		/**
+		 * The message a listed conversation is named after: its opening one
+		 * when the portal asks for that (inboxSplit.threadTitle), else the
+		 * listed (newest) message itself.
+		 *
+		 * @param {object} message The listed message.
+		 * @return {object} The message whose subject and preview the row shows.
+		 * @spec openspec/changes/inbox-thread-title/tasks.md#t2
+		 */
+		headMessageOf(message) {
+			return this.splitConfig?.threadTitle === true
+				? openingOf(this.messages, message) || message
+				: message
+		},
+
+		/**
+		 * The subject a listed conversation shows (inboxSplit.threadTitle:
+		 * the opening message's, falling back to the listed one's).
+		 *
+		 * @param {object} message The listed message.
+		 * @return {string} The subject.
+		 * @spec openspec/changes/inbox-thread-title/tasks.md#t2
+		 */
+		titleOf(message) {
+			const subject = this.headMessageOf(message)?.subject
+			return typeof subject === 'string' && subject !== ''
+				? subject
+				: message?.subject || ''
 		},
 
 		/**

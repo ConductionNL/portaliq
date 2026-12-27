@@ -10,8 +10,8 @@
  * Needs: a published portal `e2e-guest` whose site is reachable at
  * /apps/portaliq/site?portal=e2e-guest.
  *
- * @spec openspec/changes/identity-guest-page-for-signed-links/specs/portal-guest-actions/spec.md#requirement-the-page-shows-the-apps-answer-req-gst-004
- * @e2e openspec/changes/identity-guest-page-for-signed-links/specs/portal-guest-actions/spec.md
+ * @spec openspec/specs/portal-guest-actions/spec.md#requirement-the-page-shows-the-apps-answer-req-gst-004
+ * @e2e openspec/specs/portal-guest-actions/spec.md
  */
 
 import { expect, test } from '@playwright/test'

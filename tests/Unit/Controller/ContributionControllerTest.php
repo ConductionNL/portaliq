@@ -190,7 +190,7 @@ class ContributionControllerTest extends TestCase {
 	/**
 	 * The portal the site names in its header alone decides the navigation.
 	 *
-	 * @spec openspec/changes/operate-pages-per-portal-and-client/specs/portal-page-choice/spec.md#requirement-a-portal-shows-the-pages-its-administrator-chose-in-the-chosen-order-req-pgc-001
+	 * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-portal-shows-the-pages-its-administrator-chose-in-the-chosen-order-req-pgc-001
 	 */
 	public function testTheSiteHeaderNamesThePortalForTheNavigation(): void {
 		$aggregate = [
@@ -1331,12 +1331,51 @@ class ContributionControllerTest extends TestCase {
 	}//end testActionWithDeclaredFieldsForwardsOnlyThoseFieldsIgnoringSmuggledOnes()
 
 	/**
+	 * A declared endpoint action forwards only its declared fields, never a smuggled `subjectRef`.
+	 *
+	 * @return void
+	 */
+	public function testARenewalForwardsOnlyItsDeclaredFieldsAndNeverTheSmuggledSubject(): void {
+		$aggregate = $this->aggregate(
+			actions: [
+				['id' => 'requestRenewal', 'endpoint' => '/apps/procest/api/leverancier-portaal/renewals', 'method' => 'POST', 'fields' => ['contractId', 'note']],
+			]
+		);
+
+		$captured = [];
+		$response = $this->createMock(IResponse::class);
+		$response->method('getBody')->willReturn('{}');
+		$response->method('getStatusCode')->willReturn(200);
+		$client = $this->createMock(IClient::class);
+		$client->method('post')->willReturnCallback(
+			function (string $uri, array $options) use (&$captured, $response) {
+				$captured = $options;
+				return $response;
+			}
+		);
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+
+		$controller = $this->controller(
+			aggregate: $aggregate,
+			clientService: $clientService,
+			params: ['contractId' => 'C-7', 'note' => 'please renew', 'subjectRef' => 'someone-else', 'organisation' => 'other-org']
+		);
+		$result = $controller->action('portaliq', 'requestRenewal');
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame(['contractId' => 'C-7', 'note' => 'please renew'], json_decode($captured['body'], true));
+		$this->assertSame('assertion-jwt', $captured['headers']['X-Portal-Subject']);
+
+	}//end testARenewalForwardsOnlyItsDeclaredFieldsAndNeverTheSmuggledSubject()
+
+	/**
 	 * An action opened from a task takes the task's uuid in its `taskField`;
 	 * the declared whitelist keeps that field, so the app receives it.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
 	 */
 	public function testActionWithDeclaredFieldsAlsoForwardsItsTaskField(): void {
 		$aggregate = $this->aggregate(
@@ -1383,7 +1422,7 @@ class ContributionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
 	 */
 	public function testAnEndpointFormForwardsItsFileMultipart(): void {
 		$photo = (string)tempnam(sys_get_temp_dir(), 'pq');
@@ -1409,7 +1448,7 @@ class ContributionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
 	 */
 	public function testAnEndpointFormRefusesTooManyFilesBeforeTheForward(): void {
 		$captured = [];
@@ -2491,7 +2530,7 @@ class ContributionControllerTest extends TestCase {
 	 * portaliq#702: a collection that names its own read date gets the current
 	 * time in that one field, never `read`, never anything from the body.
 	 *
-	 * @spec openspec/changes/inbox-reads-each-apps-message-fields/specs/supplier-portal/spec.md#requirement-mark-read-writes-the-collections-own-read-field-req-imf-002
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-mark-read-writes-the-collections-own-read-field-req-imf-002
 	 */
 	/**
 	 * inbox-read-receipt-on-request T03: a second open keeps the first moment.
@@ -2765,7 +2804,7 @@ class ContributionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inbox-shows-portal-messages/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
 	 */
 	public function testMarkReadReachesTheResidentsOwnPortalMessageWithoutADeclaredInbox(): void {
 		$received = [];
@@ -2793,7 +2832,7 @@ class ContributionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inbox-shows-portal-messages/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
 	 */
 	public function testMarkReadFallbackOpensNothingButPortaliqsOwnMessages(): void {
 		$writer = $this->createMock(PortalObjectWriter::class);
@@ -2811,7 +2850,7 @@ class ContributionControllerTest extends TestCase {
 	 * A resident deletes one of portaliq's own notices: the delete is scoped
 	 * on `subjectRef` with the bearer's own reference and tenant.
 	 *
-	 * @spec openspec/changes/inbox-delete-own-messages/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
 	 */
 	public function testDeleteMessageRemovesTheResidentsOwnNotice(): void {
 		$received = [];
@@ -2835,7 +2874,7 @@ class ContributionControllerTest extends TestCase {
 	 * Another resident's message, or one that does not exist, is the same
 	 * 404; nothing is deleted. Without a bearer it is 401.
 	 *
-	 * @spec openspec/changes/inbox-delete-own-messages/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
 	 */
 	public function testDeleteMessageOfAnotherResidentIs404(): void {
 		$writer = $this->createMock(PortalObjectWriter::class);
@@ -2856,7 +2895,7 @@ class ContributionControllerTest extends TestCase {
 	 * when the collection declares `deletable: true`. A collection that is
 	 * no inbox, or that asks more trust than the session has, stays 403.
 	 *
-	 * @spec openspec/changes/inbox-delete-own-messages/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
 	 */
 	public function testDeleteMessageFromAnAppsInboxNeedsItsConsent(): void {
 		$aggregate = $this->aggregate(

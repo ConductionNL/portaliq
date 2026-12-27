@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-acts-for-its-organisation/specs/portal-tenancy/spec.md
+ * @spec openspec/specs/portal-tenancy/spec.md
  */
 
 declare(strict_types=1);

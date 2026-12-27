@@ -222,7 +222,7 @@ import '@utrecht/paragraph-css/dist/index.css'
 import '@utrecht/table-css/dist/index.css'
 
 /**
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 /**
  * Read one source: its rows, or the papers of its group on its rows.
@@ -230,7 +230,7 @@ import '@utrecht/table-css/dist/index.css'
  * @param {{mijn: object|null, api: object|null}} reader The shell's signed-in data and the portal api the papers are read through, shared by the sources of one load.
  * @param {object} source One source.
  * @return {Promise<{key: string, collection: object, rows: Array<object>|null}|null>} The read, null when the visitor's contributions do not declare it.
- * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-27-client-documents-overview/tasks.md#task-4
  */
 async function readSource({ mijn, api }, source) {
 	const collection = ownCollection(mijn, source.app, source.collection)
@@ -317,7 +317,7 @@ export default {
 
 		/**
 		 * @return {string} The page language.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		pageLocale() {
 			return this.mijn?.locale || this.locale
@@ -325,7 +325,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The sources the placement names.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		ownSources() {
 			return authoredSources(this.sources, this.pageLocale)
@@ -333,7 +333,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The table's rows, newest first.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		rows() {
 			if (!this.search) {
@@ -347,7 +347,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} Every row the sources hold, newest first, before the search and the limit.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
 		 */
 		allRows() {
 			return recordRows(this.ownSources, this.store, this.pageLocale)
@@ -355,7 +355,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the table draws an amount column.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
 		 */
 		withAmounts() {
 			return hasAmounts(this.rows)
@@ -379,7 +379,7 @@ export default {
 
 		/**
 		 * @return {string} The line under the heading, with the rows counted.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
 		 */
 		shownLede() {
 			return countedLede(
@@ -390,7 +390,7 @@ export default {
 
 		/**
 		 * @return {{text: string, action: object|null}} What an empty table says and offers.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
 		 */
 		empties() {
 			return emptyState(this.empty, this.emptyAction, this.pageLocale)
@@ -438,7 +438,7 @@ export default {
 		 * Read every source the visitor's contributions declare.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		async load() {
 			if (!this.signedIn) {
@@ -462,7 +462,7 @@ export default {
 		 *
 		 * @param {{key: string, paper: {owner: string, entry: object}}} row The row.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-12-27-client-documents-overview/tasks.md#task-4
 		 */
 		async download(row) {
 			await downloadPaper({
@@ -478,7 +478,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {{route: string}} row The row.
 		 * @return {void}
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		open(event, row) {
 			if (staysInSite(event, row)) {
