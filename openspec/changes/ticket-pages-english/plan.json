@@ -1,0 +1,14 @@
+{
+  "change": "ticket-pages-english",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5339,
+  "feature_branch": "feature/5339/ticket-pages-english",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "1. English labels for the conversation, the reply field and the Details block.", "status": "done"},
+    {"id": 2, "title": "2. English reply and submit buttons and timeline event names.", "status": "pending"},
+    {"id": 3, "title": "3. Render both pages signed in with lang=en at 1440 and 390 px.", "status": "pending"}
+  ]
+}
