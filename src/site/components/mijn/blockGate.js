@@ -11,7 +11,10 @@
 // Plain functions, so node tests them.
 //
 // @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+import { sourceKey } from '../../widgets/nlOwnFacts/facts.js'
 import { matchingRows } from './figures.js'
+
+export { sourceKey }
 
 /**
  * A block's gate, or null when it has none or it is not well formed.
@@ -22,24 +25,38 @@ import { matchingRows } from './figures.js'
  */
 export function gateOf(block) {
 	const gate = block?.shownWhen
-	const where = gate?.where
-	if (
-		!gate
-		|| typeof gate.app !== 'string'
-		|| gate.app === ''
-		|| typeof gate.collection !== 'string'
-		|| gate.collection === ''
-		|| typeof where?.field !== 'string'
-		|| !Array.isArray(where.in)
-		|| where.in.length === 0
-	) {
+	if (!isGate(gate)) {
 		return null
 	}
 	return {
 		app: gate.app,
 		collection: gate.collection,
-		where: { field: where.field, in: where.in.map(String) },
+		where: { field: gate.where.field, in: gate.where.in.map(String) },
 	}
+}
+
+/**
+ * @param {unknown} value A declared name.
+ * @return {boolean} Whether it is a non-empty string.
+ */
+function isName(value) {
+	return typeof value === 'string' && value !== ''
+}
+
+/**
+ * @param {*} gate A declared `shownWhen`.
+ * @return {boolean} Whether it names an app, a collection and a condition.
+ */
+function isGate(gate) {
+	return Boolean(gate) && isName(gate.app) && isName(gate.collection) && isCondition(gate.where)
+}
+
+/**
+ * @param {*} where A declared `{field, in}` condition.
+ * @return {boolean} Whether it names a field and at least one value.
+ */
+function isCondition(where) {
+	return isName(where?.field) && Array.isArray(where.in) && where.in.length > 0
 }
 
 /**
@@ -58,14 +75,6 @@ export function gateSources(items) {
 		}
 	}
 	return [...seen.values()]
-}
-
-/**
- * @param {{app: string, collection: string}} source A source.
- * @return {string} Its key in the rows per source.
- */
-export function sourceKey(source) {
-	return `${source.app}:${source.collection}`
 }
 
 /**

@@ -65,6 +65,22 @@ class BlockShownWhen {
 			return [];
 		}
 
+		$parts = $this->parts(gate: $gate);
+		if ($parts === []) {
+			return [];
+		}
+
+		return ['shownWhen' => $parts];
+	}//end keys()
+
+	/**
+	 * The gate's names and values, or empty when one of them is not usable.
+	 *
+	 * @param array<mixed> $gate The declared `shownWhen`, with a `where` array.
+	 *
+	 * @return array{app?: string, collection?: string, where?: array{field: string, in: list<string>}}
+	 */
+	private function parts(array $gate): array {
 		$app        = $this->name(value: ($gate['app'] ?? ''));
 		$collection = $this->name(value: ($gate['collection'] ?? ''));
 		$field      = $this->name(value: ($gate['where']['field'] ?? ''));
@@ -73,8 +89,8 @@ class BlockShownWhen {
 			return [];
 		}
 
-		return ['shownWhen' => ['app' => $app, 'collection' => $collection, 'where' => ['field' => $field, 'in' => $values]]];
-	}//end keys()
+		return ['app' => $app, 'collection' => $collection, 'where' => ['field' => $field, 'in' => $values]];
+	}//end parts()
 
 	/**
 	 * An app, collection or field name, or '' when it is not one.
