@@ -124,8 +124,9 @@ class AppStoreLines {
 	private static function withAvailable(array $line, string $available, array $config): array {
 		$installed = (string)($line[$config['installedKey']] ?? '');
 		$update    = ($installed !== '' && version_compare($available, $installed, '>') === true);
-		$marked    = ($line + ['availableVersion' => $available, 'availableVersionState' => ($update === true ? 'update' : 'current')]);
+		$marked    = ($line + ['availableVersion' => $available, 'availableVersionState' => 'current']);
 		if ($update === true) {
+			$marked['availableVersionState'] = 'update';
 			$marked['releaseNotesUrl'] = self::releaseNotesUrl(appId: (string)($line[$config['idKey']] ?? ''));
 		}
 
