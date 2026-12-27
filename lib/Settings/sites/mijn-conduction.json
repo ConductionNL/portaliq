@@ -3472,7 +3472,7 @@
 						"id": "mc-ticket-new-05",
 						"widgetKey": "nlHeading",
 						"gridX": 8,
-						"gridY": 0,
+						"gridY": 2,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
@@ -3484,7 +3484,7 @@
 						"id": "mc-ticket-new-06",
 						"widgetKey": "nlDescriptionList",
 						"gridX": 8,
-						"gridY": 1,
+						"gridY": 3,
 						"gridWidth": 4,
 						"gridHeight": 4,
 						"props": {
@@ -3516,7 +3516,7 @@
 						"id": "mc-ticket-new-07",
 						"widgetKey": "nlSteps",
 						"gridX": 8,
-						"gridY": 5,
+						"gridY": 7,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
@@ -3541,7 +3541,7 @@
 						"id": "mc-ticket-new-04",
 						"widgetKey": "nlAlert",
 						"gridX": 8,
-						"gridY": 8,
+						"gridY": 10,
 						"gridWidth": 4,
 						"gridHeight": 2,
 						"props": {
@@ -3615,7 +3615,7 @@
 						"id": "mc-ticket-new-05",
 						"widgetKey": "nlHeading",
 						"gridX": 8,
-						"gridY": 0,
+						"gridY": 2,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
@@ -3627,7 +3627,7 @@
 						"id": "mc-ticket-new-06",
 						"widgetKey": "nlDescriptionList",
 						"gridX": 8,
-						"gridY": 1,
+						"gridY": 3,
 						"gridWidth": 4,
 						"gridHeight": 4,
 						"props": {
@@ -3659,7 +3659,7 @@
 						"id": "mc-ticket-new-07",
 						"widgetKey": "nlSteps",
 						"gridX": 8,
-						"gridY": 5,
+						"gridY": 7,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
@@ -3684,7 +3684,7 @@
 						"id": "mc-ticket-new-04",
 						"widgetKey": "nlAlert",
 						"gridX": 8,
-						"gridY": 8,
+						"gridY": 10,
 						"gridWidth": 4,
 						"gridHeight": 2,
 						"props": {

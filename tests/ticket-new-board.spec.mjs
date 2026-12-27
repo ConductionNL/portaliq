@@ -157,3 +157,23 @@ test('a stepper form hides its step heading for the eye only', async () => {
 	assert.match(JSON.stringify(heading.props.class), /step-heading--hidden/)
 	assert.equal(form.find('form-progress-short'), null)
 })
+
+test('on a phone the new-ticket page reads head, form, then the aside ending with the alert', async () => {
+	const { readFileSync } = await import('node:fs')
+	const site = JSON.parse(
+		readFileSync('lib/Settings/sites/mijn-conduction.json', 'utf8'),
+	)
+	const pages = site.pages.filter((page) => page.route === '/tickets/nieuw')
+	assert.equal(pages.length, 2)
+	for (const page of pages) {
+		// The page reader orders blocks by row, then column (CmsReader); a phone shows them in that order.
+		const order = [...page.body.widgets]
+			.sort((a, b) => a.gridY - b.gridY || a.gridX - b.gridX)
+			.map((widget) => widget.id.replace('mc-ticket-new-', ''))
+		assert.deepEqual(
+			order,
+			['01', '02', '03', '05', '06', '07', '04'],
+			page.locale,
+		)
+	}
+})
