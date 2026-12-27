@@ -5,7 +5,7 @@
 // papers pipelinq lists on each of the client's own contracts
 // (client-documents-overview task 4).
 //
-// @spec openspec/changes/client-documents-overview/tasks.md#task-4
+// @spec openspec/changes/archive/2026-12-27-client-documents-overview/tasks.md#task-4
 
 import assert from 'node:assert/strict'
 import test from 'node:test'

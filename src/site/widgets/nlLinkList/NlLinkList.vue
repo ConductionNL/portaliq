@@ -460,7 +460,7 @@ export default {
 		 * they arrive, and again when a sign-in or sign-out replaces them.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
 		 */
 		'mijn.contributions': function () {
 			this.loadCounts()
@@ -515,7 +515,7 @@ export default {
 		 * Each collection is read once, however many links count it.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
 		 */
 		async loadCounts() {
 			// A later call (a sign-out, another visitor) wins over a read
@@ -540,7 +540,7 @@ export default {
 		 *
 		 * @param {{app: string, collection: string}} source A counted collection.
 		 * @return {Promise<Array|null>} The rows, or null.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
 		 */
 		async readCount(source) {
 			const collection = ownCollection(

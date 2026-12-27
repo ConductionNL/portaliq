@@ -247,7 +247,7 @@ export function languageNavProps(props, languages) {
  *
  * @param {object} widget The placement.
  * @return {boolean}
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
  */
 export function countsLinks(widget) {
 	if (!widget || widget.widgetKey !== 'nlLinkList') {
