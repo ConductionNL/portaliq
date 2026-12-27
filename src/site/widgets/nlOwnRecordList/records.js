@@ -100,6 +100,8 @@ function sourceFields(entry) {
 		'meta',
 		'amount',
 		'size',
+		'download',
+		'share',
 		'date',
 		'until',
 		'status',
@@ -391,6 +393,8 @@ function rowLines(source, row, locale) {
 		folder: source.folder,
 		amount: amountOf(source, row, locale),
 		size: source.size ? formatSize(row[source.size], locale) : '',
+		download: actionUrl(source.download, row),
+		share: actionUrl(source.share, row),
 		date: termText(dateText(dateValueOf(source, row), locale), end),
 		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
 	}
@@ -484,6 +488,44 @@ function sizeText(bytes, locale) {
 		maximumFractionDigits: step === 1 ? 0 : 1,
 	}).format(bytes / step)
 	return `${number} ${unit}`
+}
+
+/**
+ * The address a row's download or share action opens: the field's value when
+ * it is a link on this site or an https address, '' otherwise.
+ *
+ * @param {string} field The source's field name, '' when it names none.
+ * @param {object} row The stored row.
+ * @return {string} The address, '' when the row has none.
+ * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
+ */
+export function actionUrl(field, row) {
+	const value = field ? row?.[field] : ''
+	return typeof value === 'string' && isActionAddress(value.trim())
+		? value.trim()
+		: ''
+}
+
+/**
+ * @param {string} url A trimmed address.
+ * @return {boolean} True for an https address or a path on this site.
+ */
+function isActionAddress(url) {
+	// A browser reads a slash and a backslash like two slashes (another host), so that is refused too.
+	const onSite = url.startsWith('/') && !'/\\'.includes(url.charAt(1) || 'x')
+	return onSite || url.startsWith('https://')
+}
+
+/**
+ * Whether any row can be downloaded or shared, so the table only draws the
+ * actions column when it has an action to show.
+ *
+ * @param {Array<{download: string, share: string}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a download or a share address.
+ * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
+ */
+export function hasActions(rows) {
+	return Array.isArray(rows) && rows.some((row) => row.download || row.share)
 }
 
 /**

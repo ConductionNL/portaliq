@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Portaliq\Service\Intake\AccountRecordChoices
  * @uses   \OCA\Portaliq\Kernel\Support\SessionTrust
  * @uses   \OCA\Portaliq\Service\Intake\RecordChoiceBadge
+ * @uses   \OCA\Portaliq\Service\Intake\AccountRecordShape
  *
  * @spec openspec/specs/portal-form-data/spec.md#requirement-a-choice-field-may-offer-the-accounts-own-records-req-dif-007
  */
@@ -113,6 +114,30 @@ class AccountRecordChoicesTest extends TestCase {
 		$render = $this->choices(rows: $this->rows())->filled(render: ['fields' => [$field]], subject: $this->subject());
 
 		$this->assertSame([], $render['fields'][0]['options']);
+	}
+
+	public function testNoAppNamedTakesTheCollectionOfAnyApp(): void {
+		$field = $this->field();
+		unset($field['options']['app']);
+		$render = $this->choices(rows: $this->rows())->filled(render: ['fields' => [$field]], subject: $this->subject());
+
+		$this->assertCount(2, $render['fields'][0]['options']);
+		$this->assertSame('planninq', $this->reads[0]['contributingApp']);
+	}
+
+	public function testAnAnonymousCollectionOfTheSameIdIsSkippedForTheNextOne(): void {
+		$collection = ['id' => 'clientInstallations', 'register' => 'planninq', 'schema' => 'installation', 'scopeField' => 'client', 'scopeClaim' => 'clientRef'];
+		$registry   = $this->createMock(PortalContributionRegistryInterface::class);
+		$registry->method('aggregateFor')->willReturn(
+			['contributions' => [['app' => 'planninq', 'collections' => [['anonymous' => true, 'register' => 'public'] + $collection, $collection]]]]
+		);
+		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
+		$reader->expects($this->once())->method('readCollection')->with('planninq')->willReturn($this->rows());
+
+		$choices = new AccountRecordChoices(registry: $registry, reader: $reader, l10n: $this->createMock(IL10N::class));
+		$render  = $choices->filled(render: ['fields' => [$this->field()]], subject: $this->subject());
+
+		$this->assertCount(2, $render['fields'][0]['options']);
 	}
 
 	public function testOtherFieldsAreLeftAlone(): void {

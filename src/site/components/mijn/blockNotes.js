@@ -512,12 +512,70 @@ function noteIn(note, locale) {
 	addRecordFields(shaped, { note, words })
 	addDisplayFields(shaped, note)
 	addEmptyAndEmphasis(shaped, { note, words })
+	addChipAndPreset(shaped, note)
+	const lines = lineList(words.text)
+	return lines.length > 1 ? { ...shaped, lines } : shaped
+}
+
+/** A field name a preset may fill in. */
+const PRESET_FIELD = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
+
+/**
+ * The fields a note's button fills in when it opens its call to action
+ * (board conduction/PtTickets: "Meld een storing" opens "Nieuw ticket" with
+ * `requestType: storing`), or null without one: at most five fields, each a
+ * plain name with a short text. The form fills in only the fields its action
+ * asks.
+ *
+ * @param {object|undefined} note The note.
+ * @return {object|null} The preset.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
+ */
+export function notePresetOf(note) {
+	const preset = note?.preset
+	if (!isNoteObject(preset) || Array.isArray(preset)) {
+		return null
+	}
+	const kept = Object.entries(preset)
+		.filter(isPresetEntry)
+		.slice(0, 5)
+		.map(([field, value]) => [field, value.trim()])
+	return kept.length > 0 ? Object.fromEntries(kept) : null
+}
+
+/**
+ * Whether a preset entry is a plain field name with a short text.
+ *
+ * @param {Array} entry The field and its value.
+ * @return {boolean}
+ */
+function isPresetEntry(entry) {
+	const [field, value] = entry
+	return (
+		PRESET_FIELD.test(field)
+		&& typeof value === 'string'
+		&& value.trim() !== ''
+		&& value.length <= 200
+	)
+}
+
+/**
+ * Add the note's chip and, for a note whose button opens an action, its
+ * preset (changes the shaped note in place).
+ *
+ * @param {object} shaped The note being shaped.
+ * @param {object} note The note.
+ * @return {void}
+ */
+function addChipAndPreset(shaped, note) {
 	const chip = noteChipOf(note)
 	if (chip) {
 		shaped.chip = chip
 	}
-	const lines = lineList(words.text)
-	return lines.length > 1 ? { ...shaped, lines } : shaped
+	const preset = shaped.action ? notePresetOf(note) : null
+	if (preset) {
+		shaped.preset = preset
+	}
 }
 
 /** An app's name, a collection id and a field name a chip may read. */
@@ -1544,7 +1602,7 @@ function splitLine(line) {
  *
  * @param {string|undefined} meter The row's filled meter words.
  * @return {number|null} The percentage, or null.
- * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
  */
 export function meterPercent(meter) {
 	const match = /^(\d{1,3}(?:[.,]\d+)?)\s*%$/.exec(String(meter ?? '').trim())
@@ -1601,7 +1659,7 @@ const PERIODS = ['month']
  *
  * @param {object|null|undefined} counts The note's `counts`.
  * @return {Record<string, object>|null} The counts, or null when none is left.
- * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
  */
 export function countsOf(counts) {
 	if (!isObjectMap(counts)) {
@@ -1677,7 +1735,7 @@ const COUNT_PARTS = {
  *
  * @param {object|null|undefined} spec The count's specification.
  * @return {object|null} The count's kept parts, or null.
- * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
  */
 function countOf(spec) {
 	if (!spec || typeof spec !== 'object') {
@@ -1781,7 +1839,7 @@ export function averageMinutes(rows, average, count, today) {
  * @param {Array<object>} rows The collection's rows.
  * @param {{count: object, today: Date}} counted The count (its `where` and `since` pick the rows, its `within` holds the two moments and the limit) and today.
  * @return {number|null} The percentage 0 to 100, or null.
- * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
  */
 export function withinShare(rows, counted) {
 	const { within } = counted.count
@@ -1971,7 +2029,7 @@ function filledRow(row, fill) {
  * @param {Date} [today] Today.
  * @param {string} [locale] The site language, for an `average` count's words.
  * @return {object|null} The note to draw, or null.
- * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
  */
 export function noteWithCounts(note, rows, today = new Date(), locale = '') {
 	if (!note?.counts) {

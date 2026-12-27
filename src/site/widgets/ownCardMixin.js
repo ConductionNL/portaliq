@@ -10,20 +10,12 @@
 //
 // @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
 
-import { mijnTranslator } from '../components/mijn/translator.js'
 import { ownShell } from './ownData.js'
+import { ownSignedIn } from './ownSignedIn.js'
 
 export default {
-	props: {
-		/** The card's heading. */
-		label: { type: String, default: '' },
-		/** The signed-in shell's data, handed down after the authored props. */
-		mijn: { type: Object, default: null },
-		/** The ways in a signed-out visitor is offered. */
-		signInRoutes: { type: Array, default: () => [] },
-		/** The page language. */
-		locale: { type: String, default: 'nl' },
-	},
+	// The props, `signedIn`, `promptProps` and `tr` are the shared ones.
+	mixins: [ownSignedIn],
 
 	emits: ['navigate'],
 
@@ -34,37 +26,6 @@ export default {
 		 */
 		shell() {
 			return ownShell(this.mijn)
-		},
-
-		/**
-		 * @return {boolean} Whether the visitor is signed in.
-		 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
-		 */
-		signedIn() {
-			return this.shell !== null
-		},
-
-		/**
-		 * @return {object} The sign-in prompt's props.
-		 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
-		 */
-		promptProps() {
-			return {
-				label: this.label,
-				signInRoutes: this.signInRoutes,
-				locale: this.locale,
-			}
-		},
-
-		/**
-		 * @return {(key: string, vars?: object) => string} The translator.
-		 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
-		 */
-		tr() {
-			return mijnTranslator(
-				this.mijn?.t || null,
-				this.mijn?.locale || this.locale,
-			)
 		},
 	},
 }
