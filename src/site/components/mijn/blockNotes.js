@@ -14,7 +14,7 @@ import { rawLogOf } from './handoverLog.js'
 const IN_SITE = /^\/(?!\/)\S*$/
 
 /** The ways a note's lines may draw besides plain lines. */
-const DISPLAYS = ['rows', 'terms', 'person', 'widget']
+const DISPLAYS = ['rows', 'cards', 'terms', 'person', 'widget']
 
 /** The name of a call to action of the page a note's button may open. */
 const ACTION = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
@@ -511,7 +511,7 @@ function iconField(note) {
 }
 
 /**
- * How the lines draw (`rows`, `terms`, `person`).
+ * How the lines draw (`rows`, `cards`, `terms`, `person`).
  *
  * @param {object} note The note.
  * @return {{display: string}|null} The field.
@@ -1641,7 +1641,9 @@ function partsOf(line, { values, emphasis }) {
 /**
  * The note with its lines in their display. `rows`: the words before
  * ` | ` as the head, the words after it under the head ("Esther van Dam",
- * "verzoeker (u)"). `terms`: the words before ` | ` as a small term, the
+ * "verzoeker (u)"). `cards`: the same rows, drawn as cards side by side
+ * (board commonground/PtCredentials: "Eén keer bekijken", "Wat het platform
+ * ziet", "Kwijt of twijfel" across the column). `terms`: the words before ` | ` as a small term, the
  * words after it as its value under it ("Naam", "Esther van Dam"); a line
  * without ` | ` stands as a sentence after the terms. Otherwise several
  * lines read as a list.
@@ -1651,7 +1653,7 @@ function partsOf(line, { values, emphasis }) {
  * @return {object} The note.
  */
 function withLineShape(out, { display, lines }) {
-	if (display === 'rows') {
+	if (display === 'rows' || display === 'cards') {
 		out.rows = lines.map(splitLine)
 	} else if (display === 'person') {
 		addPerson(out, lines)

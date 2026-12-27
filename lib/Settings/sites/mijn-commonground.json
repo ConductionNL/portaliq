@@ -2474,6 +2474,19 @@
 				"collection": "credentialHandovers",
 				"type": "collection",
 				"at": "top",
+				"display": "cards",
+				"text": "Eén keer bekijken | Je toont een gegeven één keer en zet het in je eigen wachtwoordkluis. Daarna is het hier weg.\nWat het platform ziet | Wanneer je het bekijkt en of je bevestigt. Niet waar je het opslaat, niet wie het daarna gebruikt.\nKwijt of twijfel | Vraag rotatie aan. Je krijgt een nieuw gegeven, het oude stopt. Bij misbruik binnen 4 kantooruren.",
+				"translations": {
+					"en": {
+						"text": "View once | You show a value once and put it in your own password vault. After that it is gone from here.\nWhat the platform sees | When you view it and whether you confirm. Not where you keep it, not who uses it afterwards.\nLost or in doubt | Ask for a rotation. You get a new value and the old one stops. In case of misuse within 4 office hours."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"at": "top",
 				"text": "Staat klaar: {ready} · Rotatie loopt: {rotating} · Verlopen: {expired}",
 				"counts": {
 					"ready": {
@@ -2530,22 +2543,6 @@
 						"label": "View it now",
 						"title": "Ready",
 						"text": "{label}, expires {expiresAt}\nOpen your own password vault first. You see the value once, after that it is gone from here."
-					}
-				}
-			},
-			{
-				"app": "keepiq",
-				"collection": "credentialHandovers",
-				"type": "collection",
-				"place": "aside",
-				"at": "top",
-				"display": "rows",
-				"title": "Zo werkt het",
-				"text": "Eén keer bekijken | Je toont een gegeven één keer en zet het in je eigen wachtwoordkluis. Daarna is het hier weg.\nWat het platform ziet | Wanneer je het bekijkt en of je bevestigt. Niet waar je het opslaat, niet wie het daarna gebruikt.\nKwijt of twijfel | Vraag rotatie aan. Je krijgt een nieuw gegeven, het oude stopt. Bij misbruik binnen 4 kantooruren.",
-				"translations": {
-					"en": {
-						"title": "How it works",
-						"text": "View once | You show a value once and put it in your own password vault. After that it is gone from here.\nWhat the platform sees | When you view it and whether you confirm. Not where you keep it, not who uses it afterwards.\nLost or in doubt | Ask for a rotation. You get a new value and the old one stops. In case of misuse within 4 office hours."
 					}
 				}
 			},
