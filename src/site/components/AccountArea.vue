@@ -254,6 +254,12 @@
 						:aria-current="tab.current ? 'page' : null"
 						@click.prevent="$emit('navigate', tab.route)">
 						{{ tab.label }}
+						<span
+							v-if="tab.number"
+							class="pq-account__tab-count"
+							data-testid="site-account-head-tab-count"
+							>{{ tab.number }}</span
+						>
 					</a>
 				</nav>
 				<PageHelp
@@ -299,6 +305,7 @@ import {
 } from '../../shared/portalNav.js'
 import { sectionOf } from '../lib/help.js'
 import {
+	countedTabs,
 	filledHead,
 	headIconPath,
 	hostHeadButtons,
@@ -490,15 +497,32 @@ export default {
 		 * commonground/PtInvoices), or none.
 		 *
 		 * @return {Array<{route: string, label: string, current: boolean}>}
+		 * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
 		 */
 		headTabs() {
-			return this.pageHead?.tabs || []
+			return countedTabs(this.pageHead?.tabs || [], {
+				head: this.pageHead,
+				rows: this.headRowsRead,
+			})
+		},
+
+		/**
+		 * @return {{organisationName: string, personName: string}} What a page head's eyebrow may name.
+		 * @spec openspec/changes/account-eyebrow-person-name/tasks.md#task-1
+		 */
+		eyebrowNames() {
+			const session = this.session || {}
+			return {
+				organisationName: session.organisationName || '',
+				personName: session.displayName || session.name || '',
+			}
 		},
 
 		/**
 		 * The portal's eyebrow and lede for the page on screen (pageHeads), or null.
 		 *
 		 * @return {{eyebrow: string, lede: string}|null} The words.
+		 * @spec openspec/changes/account-eyebrow-person-name/tasks.md#task-1
 		 */
 		pageHead() {
 			const head = pageHeadFor(this.portal?.pageHeads, this.entry, this.locale)
@@ -507,10 +531,7 @@ export default {
 			return head && head.eyebrow
 				? {
 						...head,
-						eyebrow: eyebrowLine(
-							head.eyebrow,
-							this.session?.organisationName || '',
-						),
+						eyebrow: eyebrowLine(head.eyebrow, this.eyebrowNames),
 					}
 				: head
 		},

@@ -127,6 +127,20 @@
 								"en": "Hosted in the Netherlands"
 							}
 						}
+					},
+					{
+						"app": "keepiq",
+						"collection": "credentialHandovers",
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"sent",
+									"shown"
+								],
+								"as": "openHandovers"
+							}
+						]
 					}
 				],
 				"actions": [
@@ -161,7 +175,24 @@
 							"Nextcloud {nextcloudVersion} with the apps of Conduction. {hostedInNetherlands}."
 						]
 					}
-				}
+				},
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"label": "Overzicht",
+						"labels": {
+							"en": "Overview"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						},
+						"count": "openHandovers"
+					}
+				]
 			},
 			"keepiq:credentialHandovers": {
 				"eyebrow": "Omgeving · {organisationName}",
@@ -171,14 +202,43 @@
 						"eyebrow": "Environment · {organisationName}",
 						"lede": "Keys and passwords Conduction hands to you. You view each one once, here, and never by mail."
 					}
-				}
+				},
+				"rows": [
+					{
+						"app": "keepiq",
+						"collection": "credentialHandovers",
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"sent",
+									"shown"
+								],
+								"as": "openHandovers"
+							}
+						]
+					}
+				],
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"label": "Overzicht",
+						"labels": {
+							"en": "Overview"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						},
+						"count": "openHandovers"
+					}
+				]
 			}
 		},
 		"inboxSplit": {
-			"intro": "Gesprekken met je team bij Conduction. Tickets hebben hun eigen gesprek.",
-			"intros": {
-				"en": "Conversations with your team at Conduction. Tickets have their own conversation."
-			},
 			"tabs": [
 				"all",
 				"unread",
@@ -307,6 +367,11 @@
 			"--nldesign-website-account-aside-terms-label-font-size": "10px",
 			"--nldesign-website-account-aside-terms-label-letter-spacing": "0.08em",
 			"--nldesign-website-account-aside-terms-label-text-transform": "uppercase",
+			"--nldesign-website-record-head-band": "on",
+			"--nldesign-website-record-head-band-background": "#ffffff",
+			"--nldesign-website-record-head-band-gap": "24px",
+			"--nldesign-website-record-head-band-padding": "24px",
+			"--nldesign-website-record-head-band-rule-color": "#b6c2dd",
 			"--nldesign-website-record-rows-key-min-width": "120px",
 			"--nldesign-website-record-rows-key-max-width": "120px",
 			"--nldesign-website-record-rows-gap": "12px",
@@ -1483,7 +1548,13 @@
 				"place": "main",
 				"limit": 5,
 				"columns": [
-					"title",
+					{
+						"field": "title",
+						"label": "Ticket",
+						"labels": {
+							"en": "Ticket"
+						}
+					},
 					"status",
 					"agreement",
 					"handlerName"
@@ -1759,7 +1830,13 @@
 					}
 				},
 				"columns": [
-					"title",
+					{
+						"field": "title",
+						"label": "Ticket",
+						"labels": {
+							"en": "Ticket"
+						}
+					},
 					"priority",
 					"status",
 					"agreement",
@@ -1775,7 +1852,7 @@
 					}
 				},
 				"rows": {
-					"subtitleTemplate": "{reference} · {category}"
+					"subtitleTemplate": "{reference} \u00b7 {category}"
 				},
 				"filters": [
 					{
@@ -1932,10 +2009,17 @@
 				"collection": "clientRequests",
 				"app": "pipelinq",
 				"page": "organisationRequests",
+				"place": "aside",
+				"display": "pairs",
 				"label": "Details",
 				"labels": {
 					"en": "Details"
 				},
+				"omit": [
+					"title",
+					"description",
+					"customerMessage"
+				],
 				"fieldOrder": [
 					"reference",
 					"status",
@@ -2067,6 +2151,86 @@
 				"app": "stackiq",
 				"page": "environment",
 				"place": "aside"
+			},
+			{
+				"type": "detail",
+				"collection": "clientContracts",
+				"app": "pipelinq",
+				"page": "contracts",
+				"label": "In het kort",
+				"labels": {
+					"en": "At a glance"
+				},
+				"fieldOrder": [
+					"startDate",
+					"endDate",
+					"responseTimeHours",
+					"availability",
+					"valuePerInterval",
+					"paymentTermDays"
+				],
+				"fieldWords": {
+					"startDate": {
+						"label": "Looptijd vanaf",
+						"labels": {
+							"en": "Term from"
+						},
+						"render": "date"
+					},
+					"endDate": {
+						"label": "Looptijd tot",
+						"labels": {
+							"en": "Term until"
+						},
+						"render": "date"
+					},
+					"responseTimeHours": {
+						"label": "Reactietijd (uur)",
+						"labels": {
+							"en": "Response time (hours)"
+						}
+					},
+					"availability": {
+						"label": "Beschikbaarheid (%)",
+						"labels": {
+							"en": "Availability (%)"
+						}
+					},
+					"valuePerInterval": {
+						"label": "Prijs per maand",
+						"labels": {
+							"en": "Price per month"
+						}
+					},
+					"paymentTermDays": {
+						"label": "Betaaltermijn (dagen)",
+						"labels": {
+							"en": "Payment term (days)"
+						}
+					}
+				},
+				"place": "main",
+				"omit": [
+					"title",
+					"contractNumber",
+					"status",
+					"signers",
+					"preparedBy",
+					"preparedByName",
+					"preparedAt",
+					"pageCount",
+					"signedAt",
+					"signedBy",
+					"slaPolicyRef",
+					"billingInterval",
+					"lineItems",
+					"value",
+					"currency",
+					"autoRenew",
+					"noticePeriodDays",
+					"purchaseOrderNumber",
+					"processingAgreementSignedOn"
+				]
 			}
 		],
 		"blockNotes": [
@@ -2515,6 +2679,66 @@
 						"title": "Latest changes"
 					}
 				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientContracts",
+				"type": "detail",
+				"place": "aside",
+				"fromRecord": true,
+				"title": "Het contract",
+				"text": "{pageCount} pagina's. Download het contract als pdf bij de documenten.",
+				"link": {
+					"label": "Download pdf",
+					"route": "/documenten/contracten"
+				},
+				"translations": {
+					"en": {
+						"title": "The contract",
+						"text": "{pageCount} pages. Download the contract as a pdf under the documents.",
+						"label": "Download pdf"
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientContracts",
+				"type": "detail",
+				"place": "aside",
+				"fromRecord": true,
+				"title": "Wie tekent",
+				"translations": {
+					"en": {
+						"title": "Who signs"
+					}
+				},
+				"widget": [
+					{
+						"widgetKey": "nlOwnFacts",
+						"props": {
+							"ofOpenRecord": true,
+							"app": "pipelinq",
+							"collection": "clientContracts",
+							"fields": [
+								{
+									"field": "signers",
+									"itemLabel": "name",
+									"itemState": "state",
+									"valueLabels": {
+										"signed": "Getekend",
+										"waiting": "Wacht op handtekening"
+									},
+									"valueLabelsByLanguage": {
+										"en": {
+											"signed": "Signed",
+											"waiting": "Waiting for signature"
+										}
+									}
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"recordHeads": [
@@ -2629,6 +2853,65 @@
 					}
 				],
 				"trailCurrent": "{reference}",
+				"back": false
+			},
+			{
+				"collection": "clientContracts",
+				"app": "pipelinq",
+				"hint": false,
+				"badgeFields": [
+					"status"
+				],
+				"badgeLabels": {
+					"status": {
+						"draft": {
+							"nl": "Concept",
+							"en": "Draft"
+						},
+						"active": {
+							"nl": "Lopend",
+							"en": "Running"
+						},
+						"expiring": {
+							"nl": "Loopt af",
+							"en": "Ending"
+						},
+						"renewed": {
+							"nl": "Verlengd",
+							"en": "Renewed"
+						},
+						"churned": {
+							"nl": "Afgelopen",
+							"en": "Ended"
+						}
+					}
+				},
+				"intro": "Opgesteld door {preparedByName} op {preparedAt}.",
+				"moments": [
+					"preparedAt"
+				],
+				"translations": {
+					"en": {
+						"intro": "Prepared by {preparedByName} on {preparedAt}."
+					}
+				},
+				"trail": [
+					{
+						"label": "Documenten",
+						"labels": {
+							"en": "Documents"
+						},
+						"route": "/documenten"
+					},
+					{
+						"label": "Contracten",
+						"labels": {
+							"en": "Contracts"
+						},
+						"route": "/documenten/contracten"
+					}
+				],
+				"trailCurrent": "{contractNumber}",
 				"back": false
 			}
 		]
@@ -3764,7 +4047,7 @@
 						"props": {
 							"text": "Account",
 							"level": 1,
-							"eyebrow": "Account · {organisationName}"
+							"eyebrow": "Account · {personName}"
 						}
 					},
 					{
@@ -3805,12 +4088,16 @@
 								{
 									"label": "Beveiliging",
 									"href": "#mc-account-security"
-								},
-								{
-									"label": "Team",
+								}
+							],
+							"footer": {
+								"caption": "Je organisatie",
+								"text": "{organisationName}",
+								"link": {
+									"label": "Naar Team",
 									"href": "/team"
 								}
-							]
+							}
 						}
 					},
 					{
@@ -3884,7 +4171,7 @@
 						"props": {
 							"text": "Account",
 							"level": 1,
-							"eyebrow": "Account · {organisationName}"
+							"eyebrow": "Account · {personName}"
 						}
 					},
 					{
@@ -3925,12 +4212,16 @@
 								{
 									"label": "Security",
 									"href": "#mc-account-en-security"
-								},
-								{
-									"label": "Team",
+								}
+							],
+							"footer": {
+								"caption": "Your organisation",
+								"text": "{organisationName}",
+								"link": {
+									"label": "Go to Team",
 									"href": "/team"
 								}
-							]
+							}
 						}
 					},
 					{
@@ -4034,15 +4325,33 @@
 								{
 									"label": "Alles",
 									"href": "/documenten",
-									"current": true
+									"current": true,
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracten",
-									"href": "/documenten/contracten"
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Facturen",
-									"href": "/documenten/facturen"
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -4066,6 +4375,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4119,6 +4429,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"date": "startDate",
@@ -4158,6 +4469,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4248,15 +4560,33 @@
 								{
 									"label": "All",
 									"href": "/documenten",
-									"current": true
+									"current": true,
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracts",
-									"href": "/documenten/contracten"
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Invoices",
-									"href": "/documenten/facturen"
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -4280,6 +4610,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4333,6 +4664,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"date": "startDate",
@@ -4372,6 +4704,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4461,16 +4794,34 @@
 							"links": [
 								{
 									"label": "Alles",
-									"href": "/documenten"
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracten",
 									"href": "/documenten/contracten",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Facturen",
-									"href": "/documenten/facturen"
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -4555,6 +4906,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"amount": "valuePerInterval",
@@ -4661,16 +5013,34 @@
 							"links": [
 								{
 									"label": "Alles",
-									"href": "/documenten"
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracten",
-									"href": "/documenten/contracten"
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Facturen",
 									"href": "/documenten/facturen",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -4694,6 +5064,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -4851,16 +5222,34 @@
 							"links": [
 								{
 									"label": "All",
-									"href": "/documenten"
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracts",
 									"href": "/documenten/contracten",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Invoices",
-									"href": "/documenten/facturen"
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -4945,6 +5334,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"amount": "valuePerInterval",
@@ -5051,16 +5441,34 @@
 							"links": [
 								{
 									"label": "All",
-									"href": "/documenten"
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
 								},
 								{
 									"label": "Contracts",
-									"href": "/documenten/contracten"
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
 								},
 								{
 									"label": "Invoices",
 									"href": "/documenten/facturen",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
 								}
 							]
 						}
@@ -5084,6 +5492,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {

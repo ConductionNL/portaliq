@@ -1,0 +1,17 @@
+{
+  "change": "link-list-footer",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5229,
+  "feature_branch": "feature/5229/account-organisation-card",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1. listFooter: words per language, organisation filled in, unsafe links left out.", "status": "done"},
+    {"id": 2, "title": "2. NlLinkList declares, draws and offers the footer.", "status": "done"},
+    {"id": 3, "title": "3. The plain renderer lists the footer's link last.", "status": "done"},
+    {"id": 4, "title": "4. The mijn-conduction account pages move Team into the footer.", "status": "done"},
+    {"id": 5, "title": "5. Node and PHPUnit tests.", "status": "done"},
+    {"id": 6, "title": "6. Compare the render at 1440 and 390 px with PtAccount and PtAccountPhone.", "status": "pending"}
+  ]
+}

@@ -29,3 +29,13 @@
   newest pipelinq `clientContracts` row) and a 'Klopt er iets niet?' card that opens the tickets page
   (REQ-CDO-008, board conduction/PtInvoices). Guarded by `tests/invoice-payment-terms.spec.mjs`.
 - [x] 12. The Betaalafspraken card also reads how invoices arrive ('Factuur', site words per `deliveryMethod`) and where to ('Naar', `invoiceEmail`) from `myBilling` (shillinq#4207). REQ-CDO-008.
+
+- [x] 10. A link-list link may name the collections it counts (`count`); signed in, the side menu
+  shows the summed rows as a pill, and no number while a read is missing or failed. The grid hands
+  the signed-in data only to a link list with a counting link. mijn-conduction's 'Mappen' cards on
+  the three Documenten pages (nl, en) count contracts, invoices and both (REQ-CDO-007, board
+  conduction/PtDocuments). Unit tested in `tests/link-list-side-menu.spec.mjs`.
+
+- [x] 13. A source may name `kind` (the file type, at most six letters or digits); each of its rows
+  shows it as a badge in front of the name, and mijn-conduction's contracts and invoices say PDF
+  (REQ-CDO-009). Guarded by `tests/own-record-list.spec.mjs`.

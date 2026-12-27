@@ -1115,6 +1115,8 @@ export default {
 			siteContactRoute: () => this.site?.contactRoute || '',
 			// The signed-in organisation, for a heading's eyebrow (nlHeading).
 			siteOrganisationName: () => String(this.session?.organisationName || ''),
+			// The signed-in person, for an eyebrow's `{personName}` (board PtAccount).
+			sitePersonName: () => this.residentName,
 
 			siteHref: (route) => this.hrefForRoute(route),
 			// The DigiD way in a form's introduction offers to a visitor who is
@@ -2369,7 +2371,7 @@ export default {
 		/**
 		 * @return {string} The sentence the sign-in header shows: a failed sign-in, else no access, else ''.
 		 *
-		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
 		 */
 		signinMessage() {
 			return this.signinFailed
@@ -2380,7 +2382,7 @@ export default {
 		/**
 		 * @return {string} The no-access sentence after the Nextcloud way in, or ''.
 		 *
-		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
 		 */
 		signinNoAccessMessage() {
 			if (!this.signinNoAccess) {
