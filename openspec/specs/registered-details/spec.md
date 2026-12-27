@@ -37,6 +37,7 @@ it with `{bsn}`.
 - **GIVEN** a signed-in resident
 - **WHEN** they call `GET /portal/api/identity/registered-details` with another person's BSN as a parameter
 - **THEN** the parameter is ignored and only their own record is returned
+- @e2e exclude covered by tests/Unit/Controller/PortalRegisteredDetailsControllerTest.php::testASuppliedIdentifierIsIgnoredAndOnlyTheBearersOwnRecordIsRead (phpunit)
 
 #### Scenario: An account without a BSN shows why nothing is there
 - **GIVEN** a resident whose broker supplied a pseudonym instead of a BSN
@@ -116,6 +117,7 @@ When the portal names a published form for address investigations, the address b
 - **GIVEN** a portal with a published address investigation form, and a resident whose address shows 5 registered people
 - **WHEN** the resident chooses "Something wrong at this address?"
 - **THEN** the address investigation form opens with their address filled in
+- @e2e exclude partly covered by tests/registered-details.spec.mjs 'site: a bound correction form is a link, and an unbound one is not there' (node): the card links "Something wrong at this address?" to the bound form's address only when a form is bound; the form opening with the address filled in is not driven
 
 #### Scenario: No form configured
 @e2e exclude covered by tests/registered-details.spec.mjs 'site: a bound correction form is a link, and an unbound one is not there' (no investigation form, no link).
