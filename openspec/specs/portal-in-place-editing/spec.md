@@ -220,11 +220,13 @@ A site address carrying `cn_edit=1` SHALL open that page's edit mode once, after
 - **GIVEN** an editor in the admin designer for `/over-ons`
 - **WHEN** they follow its link to the site
 - **THEN** `/over-ons` opens in edit mode and the address no longer carries `cn_edit`
+- @e2e exclude covered by tests/buildiq-square.spec.mjs 'cn_edit=1 asks for edit mode, and is taken off the address afterwards' and 'the designer’s link to the site carries cn_edit=1' (node)
 
 #### Scenario: On a custom portal domain nothing opens
 - **GIVEN** a visitor on the portal's own domain, where the editing context answers `canEdit: false`
 - **WHEN** they open an address with `cn_edit=1`
 - **THEN** the page renders as for any visitor and no editing control is present
+- @e2e exclude covered by tests/buildiq-square.spec.mjs 'the shell opens edit mode from the address only once the context said yes' and 'a visitor who may not edit gets no square at all' (node)
 
 ### Requirement: The portal edit bar MUST be launchpad's edit bar without its dashboard controls (REQ-PGW-006)
 
