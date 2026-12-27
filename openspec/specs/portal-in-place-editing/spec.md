@@ -119,6 +119,7 @@ The editor's success, error, warning and info notices, and the buttons drawn in 
 - GIVEN an editor publishes a page
 - WHEN the "Gepubliceerd." notice shows
 - THEN its text and its edge reach at least 4.5:1 against its background
+- @e2e exclude covered by tests/site-edit-mode.spec.mjs 'the editor notices and the delete button read at AA contrast, from tokens only' (node)
 
 ### Requirement: The site MUST show what an editor published, not a cached copy (REQ-SSP-001)
 
