@@ -275,3 +275,12 @@ test('mijn-conduction draws its account and team rails without a heading', () =>
 		assert.equal(rail.props.headingHidden, true, rail.id)
 	}
 })
+
+test('the side menu sits on a white card, as the Mappen card of board conduction/PtDocuments', () => {
+	const rule = SFC.match(/\.nl-link-list--side \{[^}]*\}/)
+	assert.ok(rule, 'the side rule exists')
+	assert.match(
+		rule[0],
+		/background-color: var\(--nldesign-website-card-background-color, Canvas\)/,
+	)
+})

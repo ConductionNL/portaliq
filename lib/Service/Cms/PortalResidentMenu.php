@@ -48,7 +48,8 @@ class PortalResidentMenu {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, badges?, onlyDeclared?, inHeader?, actingForInHeader?}`.
+	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, descriptions?, badges?,
+	 *                              onlyDeclared?, inHeader?, actingForInHeader?}`.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
 	 *
@@ -72,30 +73,36 @@ class PortalResidentMenu {
 				'leaveOut'  => $this->leaveOut(declared: ($menu['leaveOut'] ?? [])),
 				// A contributed page under the portal's own name, per language.
 				'labels'    => $this->labels(declared: ($menu['labels'] ?? null)),
-				// A count beside a contributed page whose app declares none.
-				'badges'    => (new ResidentMenuBadges())->project(declared: ($menu['badges'] ?? null)),
+				// Item descriptions (PtChrome) and counts beside contributed pages.
+				...$this->itemExtras(menu: $menu),
 			],
 			static fn ($part): bool => $part !== '' && $part !== []
 		);
 
-		// Only the declared groups: a contributed page the layout does not place is left
-		// out instead of standing under its app's own name (env-portal-match-1220).
-		if (($menu['onlyDeclared'] ?? false) === true) {
-			$projected['onlyDeclared'] = true;
-		}
-
-		// The menu in the header bar instead of beside the content, only when asked for.
-		if (($menu['inHeader'] ?? false) === true) {
-			$projected['inHeader'] = true;
-		}
-
-		// The acting-for chooser beside the name in the header, only when asked for.
-		if (($menu['actingForInHeader'] ?? false) === true) {
-			$projected['actingForInHeader'] = true;
-		}
-
-		return $projected;
+		return $projected + $this->flags(menu: $menu);
 	}//end project()
+
+	/**
+	 * The switches a menu carries, each present only when it was asked for.
+	 *
+	 * The flag onlyDeclared leaves out a contributed page the layout does not
+	 * place (env-portal-match-1220); inHeader puts the menu in the header bar;
+	 * actingForInHeader puts the acting-for chooser beside the name.
+	 *
+	 * @param array<string, mixed> $menu The declared resident menu.
+	 *
+	 * @return array<string, true>
+	 */
+	private function flags(array $menu): array {
+		$flags = [];
+		foreach (['onlyDeclared', 'inHeader', 'actingForInHeader'] as $flag) {
+			if (($menu[$flag] ?? false) === true) {
+				$flags[$flag] = true;
+			}
+		}
+
+		return $flags;
+	}//end flags()
 
 	/**
 	 * The portal's own groups: each a title and its items by name, at most
@@ -150,13 +157,24 @@ class PortalResidentMenu {
 		$out = [];
 		foreach ($titles as $locale => $title) {
 			$text = $this->text(value: $title);
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
+			if (self::isLocale(locale: $locale) === true && $text !== '') {
 				$out[$locale] = $text;
 			}
 		}
 
 		return $out;
 	}//end titles()
+
+	/**
+	 * Whether a key is a language code such as `nl` or `en-GB`.
+	 *
+	 * @param mixed $locale The key.
+	 *
+	 * @return bool
+	 */
+	private static function isLocale(mixed $locale): bool {
+		return is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1;
+	}//end isLocale()
 
 	/**
 	 * The item names of one group, at most 20, and its plain links
@@ -307,4 +325,20 @@ class PortalResidentMenu {
 
 		return trim((string)$value);
 	}//end text()
+
+	/**
+	 * What a portal adds to the menu's items: a one-line description under a
+	 * dropdown item (board conduction/PtChrome) and a count beside a
+	 * contributed page whose app declares none.
+	 *
+	 * @param array<array-key, mixed> $menu The portal's `residentMenu`.
+	 *
+	 * @return array{descriptions: array<string, mixed>, badges: array<string, mixed>}
+	 */
+	private function itemExtras(array $menu): array {
+		return [
+			'descriptions' => (new ResidentMenuDescriptions())->project(declared: ($menu['descriptions'] ?? null)),
+			'badges'       => (new ResidentMenuBadges())->project(declared: ($menu['badges'] ?? null)),
+		];
+	}//end itemExtras()
 }//end class

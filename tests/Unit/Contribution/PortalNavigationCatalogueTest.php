@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  * lists per audience the pages the installed apps contribute, in the
  * portal's order, and its save keeps what it was not sent.
  *
- * @spec openspec/changes/operate-pages-per-portal-and-client/specs/portal-page-choice/spec.md#requirement-the-administrator-makes-the-portal-choice-on-the-portals-page-req-pgc-003
+ * @spec openspec/specs/portal-page-choice/spec.md#requirement-the-administrator-makes-the-portal-choice-on-the-portals-page-req-pgc-003
  */
 class PortalNavigationCatalogueTest extends TestCase {
 	private PortalContributionRegistryInterface&MockObject $registry;

@@ -11,6 +11,7 @@
 // @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
 
 import { textLanguage } from '../../../shared/readingLanguage.js'
+import { fillPlaceholders } from '../../lib/placeholders.js'
 import { portalWords } from '../../lib/portalTexts.js'
 import { formatMessageMoment } from './inbox.js'
 
@@ -86,23 +87,8 @@ export function conversationTranslator(fallback, lang) {
 		if (!Object.hasOwn(own, key) || portalWords(fallback, key)) {
 			return typeof fallback === 'function' ? fallback(key, vars) : key
 		}
-		return filledIn(own[key], vars)
+		return fillPlaceholders(own[key], vars)
 	}
-}
-
-/**
- * A text with its `{name}` slots filled.
- *
- * @param {string} template The text.
- * @param {object|null} vars The values by slot name.
- * @return {string} The text.
- */
-function filledIn(template, vars) {
-	let text = template
-	for (const [name, value] of Object.entries(vars || {})) {
-		text = text.split(`{${name}}`).join(String(value))
-	}
-	return text
 }
 
 /**

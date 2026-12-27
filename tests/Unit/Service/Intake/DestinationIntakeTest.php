@@ -75,6 +75,7 @@ class DestinationIntakeTest extends TestCase {
 		$this->assertSame('AANVRAAG-ABC12345', $call['mapping']['fixed']['externalReference']);
 		$this->assertArrayNotHasKey('statements', $call['mapping']['fixed']);
 		$this->assertSame('gemeente-x/bezwaar', $call['scope']);
+		$this->assertSame('k', $call['idempotencyKey']);
 		// The only writer is OpenRegister's submit service: one call, nothing else.
 		$this->assertCount(1, $fake->calls);
 	}//end testASubmitSendsTheMappedAnswersAndTheServerValuesAndWritesNothingInPortaliq()
@@ -100,6 +101,10 @@ class DestinationIntakeTest extends TestCase {
 
 		$this->assertSame([], $intake->check(binding: [], render: ['kind' => 'external']));
 		$this->assertSame(DestinationIntake::NO_DESTINATION, $intake->check(binding: ['portal' => 'x'], render: [])[0]['code']);
+		$this->assertSame(
+			expected: [['property' => '', 'code' => DestinationIntake::NO_DESTINATION, 'message' => 'This form does not say which register and schema its answers go to.']],
+			actual: $intake->check(binding: ['portal' => 'x'], render: [])
+		);
 	}//end testAnExternalBindingHasNothingToCheckAndAMissingDestinationIsAFinding()
 
 	/**
@@ -126,6 +131,8 @@ class DestinationIntakeTest extends TestCase {
 		$findings = $this->intake(fake: new FormSubmitFake())->check(binding: $this->binding(), render: ['fields' => $this->fields()]);
 
 		$this->assertSame(DestinationIntake::UNCHECKED, $findings[0]['code']);
+		$this->assertSame(expected: '', actual: $findings[0]['property']);
+		$this->assertStringContainsString(needle: 'could not be checked', haystack: $findings[0]['message']);
 	}//end testADestinationThatCannotBeCheckedIsNotValid()
 
 	public function testTheRealValidatorAcceptsABindingThatFitsTheDossiqCase(): void {
@@ -157,7 +164,7 @@ class DestinationIntakeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
+	 * @spec openspec/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 	 */
 	public function testAnUnansweredSubmitGetsAnErrorCodeAndALogLine(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
@@ -180,7 +187,7 @@ class DestinationIntakeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
+	 * @spec openspec/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 	 */
 	public function testARefusalAndASuccessCarryNoErrorCode(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
@@ -209,7 +216,7 @@ class DestinationIntakeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
+	 * @spec openspec/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 	 */
 	public function testABindingWithoutADestinationIsALoggedFailure(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);

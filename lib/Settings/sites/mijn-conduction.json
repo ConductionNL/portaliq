@@ -262,7 +262,11 @@
 			"reply": true,
 			"search": true,
 			"itemAvatar": "hex",
+			"threadTitle": true,
+			"threadPosts": true,
+			"threadParticipants": true,
 			"itemHead": "sender",
+			"itemPreview": true,
 			"endActions": false,
 			"empty": {
 				"title": "Je hebt nog geen berichten",
@@ -355,6 +359,12 @@
 			"--nldesign-website-account-figures-over-edge-padding-inline": "0px",
 			"--nldesign-website-account-figures-gap": "20px",
 			"--nldesign-website-account-figure-border-color": "#b6c2dd",
+			"--nldesign-website-head-link-font-size": "0.875rem",
+			"--nldesign-website-head-link-font-weight": "600",
+			"--nldesign-website-head-link-text-decoration": "none",
+			"--nldesign-website-record-pairs-rule-color": "#b6c2dd",
+			"--nldesign-website-head-link-arrow-size": "16px",
+			"--nldesign-website-head-link-arrow-gap": "6px",
 			"--nldesign-website-account-figure-box-shadow": "none",
 			"--nldesign-website-account-figure-border-radius": "10px",
 			"--nldesign-website-account-figure-row-gap": "8px",
@@ -563,6 +573,12 @@
 			"en": {
 				"Volgende stap": "Next step",
 				"Je team bij Conduction": "Your team at Conduction",
+				"Hulp nodig?": "Need help?",
+				"Support op werkdagen van 8.30 tot 17.30 uur. Storingen dag en nacht.": "Support on working days from 8:30 to 17:30. Incidents day and night.",
+				"Support op werkdagen van 8.30 tot 17.30 uur": "Support on working days from 8:30 to 17:30",
+				"Storingen dag en nacht: 085 303 6840": "Incidents day and night: 085 303 6840",
+				"Afspraak": "Agreement",
+				"Behandelaar": "Handler",
 				"Alle tickets": "All tickets",
 				"Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.": "Support reachable on working days from 8:30 to 17:30. Incidents 24/7.",
 				"Je team staat hier zodra we het voor je hebben samengesteld.": "Your team shows here as soon as we have put it together for you.",
@@ -1055,6 +1071,16 @@
 					]
 				}
 			],
+			"descriptions": {
+				"pipelinq:organisationRequests": {
+					"nl": "Je meldingen, vragen en wensen volgen",
+					"en": "Follow your reports, questions and wishes"
+				},
+				"/aanvragen": {
+					"nl": "Een nieuwe app of omgeving bij ons aanvragen",
+					"en": "Ask us for a new app or environment"
+				}
+			},
 			"labels": {
 				"pipelinq:organisationRequests": {
 					"nl": "Tickets",
@@ -1147,6 +1173,14 @@
 			"outage": {
 				"text": "Storingen dag en nacht: 085 303 6840",
 				"href": "tel:+31853036840"
+			},
+			"translations": {
+				"en": {
+					"hours": "Support on weekdays from 8.30 to 17.30",
+					"outage": {
+						"text": "Outages, day and night: 085 303 6840"
+					}
+				}
 			}
 		},
 		"footer": {
@@ -1358,6 +1392,7 @@
 				"figures": [
 					{
 						"key": "uptime",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Omgeving",
 						"labels": {
 							"en": "Environment"
@@ -1399,6 +1434,7 @@
 					},
 					{
 						"key": "tickets",
+						"href": "/mijn/pipelinq/organisationRequests",
 						"label": "Tickets",
 						"labels": {
 							"en": "Tickets"
@@ -1427,6 +1463,7 @@
 					},
 					{
 						"key": "invoices",
+						"href": "/mijn/shillinq/salesInvoices",
 						"label": "Facturen",
 						"labels": {
 							"en": "Invoices"
@@ -1468,6 +1505,7 @@
 					},
 					{
 						"key": "nextUpdate",
+						"href": "/mijn/stackiq/clientMaintenance",
 						"label": "Volgende update",
 						"labels": {
 							"en": "Next update"
@@ -1510,6 +1548,9 @@
 					"widgetKey": "nlOwnApps",
 					"props": {
 						"label": "Je omgeving",
+						"labels": {
+							"en": "Your environment"
+						},
 						"app": "stackiq",
 						"collection": "clientEnvironments",
 						"appsField": "apps",
@@ -1671,6 +1712,28 @@
 								"href": "/mijn/stackiq/clientEnvironments"
 							}
 						]
+					}
+				}
+			},
+			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnBalance",
+					"props": {
+						"label": "Strippenkaart",
+						"labels": {
+							"en": "Strip card"
+						},
+						"app": "shillinq",
+						"collection": "myStripCards",
+						"valueField": "remainingHours",
+						"totalField": "purchasedHours",
+						"untilField": "bundles.0.validUntil",
+						"unit": "uur",
+						"units": {
+							"en": "hours"
+						}
 					}
 				}
 			},
@@ -4096,7 +4159,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "Mijn gegevens"
+							"label": "Mijn gegevens",
+							"intro": "Zo zien je collega's en Conduction je in tickets en berichten."
 						}
 					},
 					{
@@ -4107,7 +4171,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "Meldingen"
+							"label": "Meldingen",
+							"intro": "Waarover we je een e-mail of sms sturen. De bel in de kop toont alles, wat je hier ook kiest."
 						}
 					},
 					{
@@ -4120,9 +4185,10 @@
 						"props": {
 							"cards": true,
 							"heading": "Taal en weergave",
+							"intro": "In welke taal je het portaal leest.",
 							"descriptions": {
-								"nl": "Het portaal in het Nederlands",
-								"en": "Het portaal in het Engels"
+								"nl": "Datums als 22 december 2026",
+								"en": "Dates as 22 December 2026"
 							}
 						}
 					},
@@ -4134,7 +4200,8 @@
 						"gridWidth": 9,
 						"gridHeight": 2,
 						"props": {
-							"label": "Beveiliging"
+							"label": "Beveiliging",
+							"showDevices": true
 						}
 					}
 				]
@@ -4221,7 +4288,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "My details"
+							"label": "My details",
+							"intro": "This is how your colleagues and Conduction see you in tickets and messages."
 						}
 					},
 					{
@@ -4232,7 +4300,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "Notifications"
+							"label": "Notifications",
+							"intro": "What we send you an e-mail or text message about. The bell in the header shows everything, whatever you choose here."
 						}
 					},
 					{
@@ -4245,9 +4314,10 @@
 						"props": {
 							"cards": true,
 							"heading": "Language and display",
+							"intro": "The language you read the portal in.",
 							"descriptions": {
-								"nl": "The portal in Dutch",
-								"en": "The portal in English"
+								"nl": "Dates as 22 december 2026",
+								"en": "Dates as 22 December 2026"
 							}
 						}
 					},
@@ -4259,7 +4329,8 @@
 						"gridWidth": 9,
 						"gridHeight": 2,
 						"props": {
-							"label": "Security"
+							"label": "Security",
+							"showDevices": true
 						}
 					}
 				]
@@ -4353,6 +4424,7 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
 							"label": "Facturen",
 							"lede": "Op factuur, geen automatische incasso.",
 							"limit": 3,
@@ -4407,6 +4479,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Alle documenten",
 							"lede": "{count} documenten, nieuwste eerst",
@@ -4627,6 +4700,7 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
 							"label": "Invoices",
 							"lede": "By invoice, no direct debit.",
 							"limit": 3,
@@ -4681,6 +4755,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "All documents",
 							"lede": "{count} documents, newest first",
@@ -4892,6 +4967,7 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
 							"label": "Te tekenen",
 							"lede": "{count} offertes. Een getekende offerte is je contract.",
 							"sources": [
@@ -4953,6 +5029,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Contracten",
 							"lede": "{count} documenten, nieuwste eerst",
@@ -5029,7 +5106,45 @@
 						"props": {
 							"text": "Facturen",
 							"level": 1,
-							"eyebrow": "Documenten · {organisationName}"
+							"eyebrow": "Documenten · {organisationName}",
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"where": {
+										"field": "lifecycleState",
+										"in": [
+											"issued",
+											"overdue"
+										]
+									}
+								},
+								"earliest": "dueDate",
+								"when": [
+									{
+										"below": 1,
+										"state": "geen factuur open",
+										"states": {
+											"en": "no invoice open"
+										}
+									},
+									{
+										"from": 1,
+										"below": 2,
+										"state": "één factuur open, betaal voor {earliest}",
+										"states": {
+											"en": "one invoice open, pay by {earliest}"
+										}
+									},
+									{
+										"from": 2,
+										"state": "{count} facturen open, betaal de eerste voor {earliest}",
+										"states": {
+											"en": "{count} invoices open, pay the first by {earliest}"
+										}
+									}
+								]
+							}
 						}
 					},
 					{
@@ -5054,7 +5169,31 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Elke factuur, nieuwste eerst. Op factuur, geen automatische incasso.",
-							"lead": true
+							"lead": true,
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "myBilling",
+									"field": "paymentTermDays"
+								},
+								"when": [
+									{
+										"from": 14,
+										"below": 15,
+										"state": "je betaaltermijn is 14 dagen, de standaard bij Conduction.",
+										"states": {
+											"en": "your payment term is 14 days, Conduction's standard."
+										}
+									},
+									{
+										"from": 1,
+										"state": "je betaaltermijn is {count} dagen, zo afgesproken in je contract. De standaard bij Conduction is 14 dagen.",
+										"states": {
+											"en": "your payment term is {count} days, as agreed in your contract. Conduction's standard is 14 days."
+										}
+									}
+								]
+							}
 						}
 					},
 					{
@@ -5104,13 +5243,54 @@
 						}
 					},
 					{
-						"id": "mc-docs-facturen-all",
-						"widgetKey": "nlOwnRecordList",
+						"id": "mc-docs-facturen-total",
+						"widgetKey": "nlParagraph",
 						"gridX": 3,
 						"gridY": 2,
 						"gridWidth": 9,
+						"gridHeight": 1,
+						"props": {
+							"text": "Bedragen zonder btw.",
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"field": "netAmount",
+									"aggregate": "sum",
+									"decimals": 2,
+									"prefix": "€ ",
+									"where": {
+										"field": "lifecycleState",
+										"in": [
+											"issued",
+											"overdue",
+											"disputed",
+											"paid"
+										]
+									}
+								},
+								"inYear": "invoiceDate",
+								"when": [
+									{
+										"from": 0.01,
+										"state": "facturen {year} · totaal {value} zonder btw",
+										"states": {
+											"en": "invoices {year} · total {value} excl. VAT"
+										}
+									}
+								]
+							}
+						}
+					},
+					{
+						"id": "mc-docs-facturen-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 3,
+						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Facturen",
 							"lede": "{count} documenten, nieuwste eerst",
@@ -5320,6 +5500,7 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
 							"label": "Quotes to sign",
 							"lede": "{count} quotes. A signed quote is your contract.",
 							"sources": [
@@ -5381,6 +5562,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Contracts",
 							"lede": "{count} documents, newest first",
@@ -5457,7 +5639,45 @@
 						"props": {
 							"text": "Invoices",
 							"level": 1,
-							"eyebrow": "Documents · {organisationName}"
+							"eyebrow": "Documents · {organisationName}",
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"where": {
+										"field": "lifecycleState",
+										"in": [
+											"issued",
+											"overdue"
+										]
+									}
+								},
+								"earliest": "dueDate",
+								"when": [
+									{
+										"below": 1,
+										"state": "geen factuur open",
+										"states": {
+											"en": "no invoice open"
+										}
+									},
+									{
+										"from": 1,
+										"below": 2,
+										"state": "één factuur open, betaal voor {earliest}",
+										"states": {
+											"en": "one invoice open, pay by {earliest}"
+										}
+									},
+									{
+										"from": 2,
+										"state": "{count} facturen open, betaal de eerste voor {earliest}",
+										"states": {
+											"en": "{count} invoices open, pay the first by {earliest}"
+										}
+									}
+								]
+							}
 						}
 					},
 					{
@@ -5482,7 +5702,31 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Every invoice, newest first. By invoice, no direct debit.",
-							"lead": true
+							"lead": true,
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "myBilling",
+									"field": "paymentTermDays"
+								},
+								"when": [
+									{
+										"from": 14,
+										"below": 15,
+										"state": "je betaaltermijn is 14 dagen, de standaard bij Conduction.",
+										"states": {
+											"en": "your payment term is 14 days, Conduction's standard."
+										}
+									},
+									{
+										"from": 1,
+										"state": "je betaaltermijn is {count} dagen, zo afgesproken in je contract. De standaard bij Conduction is 14 dagen.",
+										"states": {
+											"en": "your payment term is {count} days, as agreed in your contract. Conduction's standard is 14 days."
+										}
+									}
+								]
+							}
 						}
 					},
 					{
@@ -5532,13 +5776,54 @@
 						}
 					},
 					{
-						"id": "mc-docs-facturen-en-all",
-						"widgetKey": "nlOwnRecordList",
+						"id": "mc-docs-facturen-en-total",
+						"widgetKey": "nlParagraph",
 						"gridX": 3,
 						"gridY": 2,
 						"gridWidth": 9,
+						"gridHeight": 1,
+						"props": {
+							"text": "Amounts excl. VAT.",
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"field": "netAmount",
+									"aggregate": "sum",
+									"decimals": 2,
+									"prefix": "€ ",
+									"where": {
+										"field": "lifecycleState",
+										"in": [
+											"issued",
+											"overdue",
+											"disputed",
+											"paid"
+										]
+									}
+								},
+								"inYear": "invoiceDate",
+								"when": [
+									{
+										"from": 0.01,
+										"state": "facturen {year} · totaal {value} zonder btw",
+										"states": {
+											"en": "invoices {year} · total {value} excl. VAT"
+										}
+									}
+								]
+							}
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 3,
+						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Invoices",
 							"lede": "{count} documents, newest first",

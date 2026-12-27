@@ -14,6 +14,12 @@
 
 export default {
 	nl: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} gebruikt',
+		'{used} of {total} used': '{used} van {total} gebruikt',
+		'What you do not use lapses on {date}':
+			'Wat je niet gebruikt, vervalt op {date}',
+		'valid until {date}': 'geldig tot {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Je logt in met je Nextcloud-account.',
@@ -27,6 +33,18 @@ export default {
 		Manage: 'Beheer',
 		'This session': 'Deze sessie',
 		'Signed in on {date}': 'Ingelogd op {date}',
+		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
+		"Where you are signed in": "Waar je bent ingelogd",
+		"This device": "Dit apparaat",
+		"Sign that device out": "Log uit",
+		"Phone": "Telefoon",
+		"Tablet": "Tablet",
+		"Computer": "Computer",
+		"Unknown device": "Onbekend apparaat",
+		"Last active {when}": "Laatst actief {when}",
+		"Last active {when} · signed in on {date}": "Laatst actief {when} · ingelogd op {date}",
+		"Last active {when} · signed in with the link of {date}": "Laatst actief {when} · ingelogd via de link van {date}",
+		"Your devices could not be loaded.": "Je apparaten konden niet worden geladen.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Onderhoudsvenster',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
@@ -80,6 +98,9 @@ export default {
 		Date: 'Datum',
 		Amount: 'Bedrag',
 		Size: 'Grootte',
+		Actions: 'Acties',
+		Download: 'Download',
+		Share: 'Delen',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Zoek in documenten',
 		'No documents match your search.':
@@ -127,12 +148,15 @@ export default {
 		'Access details': 'Toegangsgegevens',
 		'{count} is ready': '{count} staat klaar',
 		'{count} are ready': '{count} staan klaar',
-		'From {name}, to view once. Expires {date}.': 'Van {name}, één keer te bekijken. Vervalt {date}.',
+		'From {name}, to view once. Expires {date}.':
+			'Van {name}, één keer te bekijken. Vervalt {date}.',
 		'To view once. Expires {date}.': 'Eén keer te bekijken. Vervalt {date}.',
 		'From {name}, to view once.': 'Van {name}, één keer te bekijken.',
 		'To view once.': 'Eén keer te bekijken.',
-		'Viewed, waiting for your confirmation.': 'Bekeken, wacht op je bevestiging.',
-		'Rotation requested, ready by {date}.': 'Rotatie aangevraagd, uiterlijk {date} klaar.',
+		'Viewed, waiting for your confirmation.':
+			'Bekeken, wacht op je bevestiging.',
+		'Rotation requested, ready by {date}.':
+			'Rotatie aangevraagd, uiterlijk {date} klaar.',
 		'Rotation requested.': 'Rotatie aangevraagd.',
 		'Address of the workplace': 'Adres van de werkplek',
 		'Other addresses': 'Andere adressen',
@@ -335,6 +359,12 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} used',
+		'{used} of {total} used': '{used} of {total} used',
+		'What you do not use lapses on {date}':
+			'What you do not use lapses on {date}',
+		'valid until {date}': 'valid until {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'You sign in with your Nextcloud account.',
@@ -348,6 +378,18 @@ export default {
 		Manage: 'Manage',
 		'This session': 'This session',
 		'Signed in on {date}': 'Signed in on {date}',
+		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
+		"Where you are signed in": "Where you are signed in",
+		"This device": "This device",
+		"Sign that device out": "Sign out",
+		"Phone": "Phone",
+		"Tablet": "Tablet",
+		"Computer": "Computer",
+		"Unknown device": "Unknown device",
+		"Last active {when}": "Last active {when}",
+		"Last active {when} · signed in on {date}": "Last active {when} · signed in on {date}",
+		"Last active {when} · signed in with the link of {date}": "Last active {when} · signed in with the link of {date}",
+		"Your devices could not be loaded.": "Your devices could not be loaded.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Maintenance window',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
@@ -400,6 +442,9 @@ export default {
 		Date: 'Date',
 		Amount: 'Amount',
 		Size: 'Size',
+		Actions: 'Actions',
+		Download: 'Download',
+		Share: 'Share',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Search documents',
 		'No documents match your search.': 'No documents match your search.',
@@ -446,12 +491,15 @@ export default {
 		'Access details': 'Access details',
 		'{count} is ready': '{count} is ready',
 		'{count} are ready': '{count} are ready',
-		'From {name}, to view once. Expires {date}.': 'From {name}, to view once. Expires {date}.',
+		'From {name}, to view once. Expires {date}.':
+			'From {name}, to view once. Expires {date}.',
 		'To view once. Expires {date}.': 'To view once. Expires {date}.',
 		'From {name}, to view once.': 'From {name}, to view once.',
 		'To view once.': 'To view once.',
-		'Viewed, waiting for your confirmation.': 'Viewed, waiting for your confirmation.',
-		'Rotation requested, ready by {date}.': 'Rotation requested, ready by {date}.',
+		'Viewed, waiting for your confirmation.':
+			'Viewed, waiting for your confirmation.',
+		'Rotation requested, ready by {date}.':
+			'Rotation requested, ready by {date}.',
 		'Rotation requested.': 'Rotation requested.',
 		'Address of the workplace': 'Address of the workplace',
 		'Other addresses': 'Other addresses',
@@ -646,6 +694,12 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} utilisées',
+		'{used} of {total} used': '{used} sur {total} utilisées',
+		'What you do not use lapses on {date}':
+			"Ce que vous n'utilisez pas expire le {date}",
+		'valid until {date}': "valable jusqu'au {date}",
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Vous vous connectez avec votre compte Nextcloud.',
@@ -659,6 +713,18 @@ export default {
 		Manage: 'Gérer',
 		'This session': 'Cette session',
 		'Signed in on {date}': 'Connecté le {date}',
+		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
+		"Where you are signed in": "Où vous êtes connecté",
+		"This device": "Cet appareil",
+		"Sign that device out": "Déconnecter",
+		"Phone": "Téléphone",
+		"Tablet": "Tablette",
+		"Computer": "Ordinateur",
+		"Unknown device": "Appareil inconnu",
+		"Last active {when}": "Dernière activité {when}",
+		"Last active {when} · signed in on {date}": "Dernière activité {when} · connecté le {date}",
+		"Last active {when} · signed in with the link of {date}": "Dernière activité {when} · connecté avec le lien du {date}",
+		"Your devices could not be loaded.": "Vos appareils n'ont pas pu être chargés.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Fenêtre de maintenance',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
@@ -711,6 +777,9 @@ export default {
 		Date: 'Date',
 		Amount: 'Montant',
 		Size: 'Taille',
+		Actions: 'Actions',
+		Download: 'Télécharger',
+		Share: 'Partager',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Rechercher dans les documents',
 		'No documents match your search.':
@@ -755,15 +824,18 @@ export default {
 		'Copy elsewhere': 'Copie ailleurs',
 		'Restore test': 'Test de restauration',
 		'Last restore test': 'Dernier test de restauration',
-		'Access details': 'Données d\'accès',
+		'Access details': "Données d'accès",
 		'{count} is ready': '{count} est prêt',
 		'{count} are ready': '{count} sont prêts',
-		'From {name}, to view once. Expires {date}.': 'De {name}, à consulter une fois. Expire le {date}.',
+		'From {name}, to view once. Expires {date}.':
+			'De {name}, à consulter une fois. Expire le {date}.',
 		'To view once. Expires {date}.': 'À consulter une fois. Expire le {date}.',
 		'From {name}, to view once.': 'De {name}, à consulter une fois.',
 		'To view once.': 'À consulter une fois.',
-		'Viewed, waiting for your confirmation.': 'Consulté, en attente de votre confirmation.',
-		'Rotation requested, ready by {date}.': 'Rotation demandée, prête au plus tard le {date}.',
+		'Viewed, waiting for your confirmation.':
+			'Consulté, en attente de votre confirmation.',
+		'Rotation requested, ready by {date}.':
+			'Rotation demandée, prête au plus tard le {date}.',
 		'Rotation requested.': 'Rotation demandée.',
 		'Address of the workplace': 'Adresse du poste de travail',
 		'Other addresses': 'Autres adresses',
@@ -964,6 +1036,12 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} verbraucht',
+		'{used} of {total} used': '{used} von {total} verbraucht',
+		'What you do not use lapses on {date}':
+			'Was Sie nicht nutzen, verfällt am {date}',
+		'valid until {date}': 'gültig bis {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Sie melden sich mit Ihrem Nextcloud-Konto an.',
@@ -977,6 +1055,18 @@ export default {
 		Manage: 'Verwalten',
 		'This session': 'Diese Sitzung',
 		'Signed in on {date}': 'Angemeldet am {date}',
+		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
+		"Where you are signed in": "Wo Sie angemeldet sind",
+		"This device": "Dieses Gerät",
+		"Sign that device out": "Abmelden",
+		"Phone": "Telefon",
+		"Tablet": "Tablet",
+		"Computer": "Computer",
+		"Unknown device": "Unbekanntes Gerät",
+		"Last active {when}": "Zuletzt aktiv {when}",
+		"Last active {when} · signed in on {date}": "Zuletzt aktiv {when} · angemeldet am {date}",
+		"Last active {when} · signed in with the link of {date}": "Zuletzt aktiv {when} · angemeldet mit dem Link vom {date}",
+		"Your devices could not be loaded.": "Ihre Geräte konnten nicht geladen werden.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Wartungsfenster',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
@@ -1030,6 +1120,9 @@ export default {
 		Date: 'Datum',
 		Amount: 'Betrag',
 		Size: 'Größe',
+		Actions: 'Aktionen',
+		Download: 'Herunterladen',
+		Share: 'Teilen',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'In Dokumenten suchen',
 		'No documents match your search.':
@@ -1078,12 +1171,15 @@ export default {
 		'Access details': 'Zugangsdaten',
 		'{count} is ready': '{count} liegt bereit',
 		'{count} are ready': '{count} liegen bereit',
-		'From {name}, to view once. Expires {date}.': 'Von {name}, einmal anzusehen. Läuft am {date} ab.',
+		'From {name}, to view once. Expires {date}.':
+			'Von {name}, einmal anzusehen. Läuft am {date} ab.',
 		'To view once. Expires {date}.': 'Einmal anzusehen. Läuft am {date} ab.',
 		'From {name}, to view once.': 'Von {name}, einmal anzusehen.',
 		'To view once.': 'Einmal anzusehen.',
-		'Viewed, waiting for your confirmation.': 'Angesehen, wartet auf Ihre Bestätigung.',
-		'Rotation requested, ready by {date}.': 'Rotation angefordert, bis spätestens {date} fertig.',
+		'Viewed, waiting for your confirmation.':
+			'Angesehen, wartet auf Ihre Bestätigung.',
+		'Rotation requested, ready by {date}.':
+			'Rotation angefordert, bis spätestens {date} fertig.',
 		'Rotation requested.': 'Rotation angefordert.',
 		'Address of the workplace': 'Adresse des Arbeitsplatzes',
 		'Other addresses': 'Weitere Adressen',

@@ -25,7 +25,7 @@ use RuntimeException;
  * The real policy runs on a fixed clock; the reader, writers and registry are
  * doubles, so every test can assert what was, and what was never, reached.
  *
- * @spec openspec/changes/assignment-portal-file-upload/specs/portal-contribution-contract/spec.md#requirement-a-subject-must-be-able-to-upload-into-a-declared-file-field-of-an-object-they-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-subject-must-be-able-to-upload-into-a-declared-file-field-of-an-object-they-own
  */
 class PortalFieldFileControllerTest extends TestCase {
 	/**

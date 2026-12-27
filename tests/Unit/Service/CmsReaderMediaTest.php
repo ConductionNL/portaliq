@@ -49,7 +49,7 @@ class CmsReaderMediaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-answer-carries-help/specs/portaliq-cms/spec.md#requirement-the-page-answer-carries-the-pages-help-text
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-page-answer-carries-the-pages-help-text
 	 */
 	public function testThePageAnswerCarriesItsHelpText(): void {
 		$page = $this->reader(pages: [$this->page(['helpText' => '  Hier ziet u hoe een raadslid stemde.  '])])

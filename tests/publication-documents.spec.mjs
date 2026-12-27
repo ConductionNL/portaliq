@@ -224,7 +224,7 @@ test('human size', () => {
 
 // WHAT A VISITOR READS (resident-sees-words-not-codes): the category's name,
 // the themes' names, the date; never Plooi, retention or organisation ids.
-// @spec openspec/changes/resident-sees-words-not-codes/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
+// @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
 
 const THEME = 'f75bc1d0-65e4-499c-b53e-8b6df3154b67'
 const PUBLICATION = {
@@ -438,7 +438,7 @@ test('the publication page renders the summary and the visitor rows, no internal
 
 // ALL DETAILS (publication-page-all-details): every stored property below
 // the worded part, labelled from its name, URLs as links, empties left out.
-// @spec openspec/changes/archive/2026-12-02-publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
+// @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
 
 test('the All details table lists every stored property except metadata and empty values', () => {
 	const rows = allDetailRows(PUBLICATION)
