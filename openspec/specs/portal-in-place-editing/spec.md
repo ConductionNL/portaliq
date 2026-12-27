@@ -239,6 +239,7 @@ In edit mode the portal SHALL show one edit bar across the top of the page (boar
 - **WHEN** they look at the edit bar
 - **THEN** it reads "Je bewerkt Werk in uitvoering" and "Concept · 2 wijzigingen"
 - **AND** it offers Ongedaan maken, Opnieuw, Widget toevoegen, Concept opslaan, Weggooien and Publiceren, and neither Kolommen nor Dashboardinstellingen
+- @e2e exclude covered by tests/site-edit-mode.spec.mjs 'the edit bar reads in Dutch as the board draws it: the title, the draft state and the six actions (REQ-PGW-006)' and 'the edit bar offers the six actions of REQ-PGW-006 and no dashboard controls' (node; they read the bar's source and the Dutch catalogue, no browser renders it)
 
 #### Scenario: Weggooien keeps the published page
 - **GIVEN** a page with a saved draft
