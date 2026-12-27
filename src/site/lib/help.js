@@ -30,6 +30,26 @@ export function mergeHelp(portalHelp, formHelp) {
 }
 
 /**
+ * The help details in the page language: each text the portal words for the
+ * language (its `texts`, by the text as written) is replaced, the rest stays.
+ *
+ * @param {object} help The merged details.
+ * @param {Record<string, string>} words The portal's words for the page language.
+ * @return {object} The details, with the portal's words where it gives them.
+ * @spec openspec/changes/archive/2026-11-25-help-texts-and-form-help/specs/site-help-texts/spec.md#requirement-a-form-offers-help-without-losing-the-answers-req-htf-001
+ */
+export function helpInLanguage(help, words) {
+	const out = { ...help }
+	for (const key of ['intro', 'phoneNote', 'hours', 'desk']) {
+		const own = words?.[out[key]]
+		if (typeof out[key] === 'string' && typeof own === 'string' && own !== '') {
+			out[key] = own
+		}
+	}
+	return out
+}
+
+/**
  * The help keys a source fills with text, trimmed.
  *
  * @param {object} source The portal's or the form's help.
