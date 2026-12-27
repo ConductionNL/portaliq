@@ -1627,12 +1627,14 @@ The page resolver MUST keep these page keys and drop malformed ones: `group` (a 
 - WHEN the guardian opens `/mijn/learniq/parentGrades` from a bookmark
 - THEN the page renders
 - AND the menu does not list it
+- @e2e exclude covered by tests/mijn-home.spec.mjs (REQ-SMO-020 scenario "Old routes stay, the menu shrinks") (node)
 
 #### Scenario: A page per child
 - GIVEN a page "Afwezigheid" with `record: { collection: parentChildren }` and `perRecord: parentChildren`
 - AND the guardian may read Vera and Sami
 - WHEN the menu renders
 - THEN "Afwezigheid" appears under "Vera" and under "Sami", each linking to that child's record
+- @e2e exclude covered by tests/mijn-home.spec.mjs (REQ-SMO-020 scenario "A page per child") (node)
 
 #### Scenario: A perRecord on another collection is dropped
 - GIVEN a page with `record: { collection: parentChildren }` and `perRecord: parentGrades`
@@ -1648,11 +1650,13 @@ The block resolver MUST accept the block types `tasks`, `inbox`, `cases`, `steps
 - AND the guardian's child has eight grades
 - WHEN the block renders
 - THEN it shows the three newest and a link to all grades
+- @e2e exclude covered by tests/mijn-lists.spec.mjs ("the three newest grades, and a link to all of them") (node, seen failing with the window one row too wide)
 
 #### Scenario: This week only
 - GIVEN a `calendar` block with `range: week`
 - WHEN the guardian opens the overview on Friday 2 October 2026
 - THEN the block lists only items from Monday 28 September to Sunday 4 October
+- @e2e exclude covered by tests/mijn-lists.spec.mjs ("this week only: Monday 28 September to Sunday 4 October") (node)
 
 #### Scenario: Today only
 - GIVEN a pupil's `calendar` block with `range: day`
@@ -4296,6 +4300,7 @@ A text block filled from the record MAY declare `months`, a list of field names.
 - GIVEN a template "Klant sinds {customerSince}" with `months: ["customerSince"]` and a record whose `customerSince` is 2024-06-12
 - WHEN the page is read in Dutch
 - THEN it reads "Klant sinds juni 2024"
+- @e2e exclude covered by tests/details-sections.spec.mjs (fillTemplate writes the month and year) (node)
 
 ### Requirement: A rows block may draw a two-state status as a switch
 
