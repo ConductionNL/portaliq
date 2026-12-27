@@ -273,6 +273,10 @@
 						>
 					</p>
 				</NcSettingsSection>
+
+				<!-- The users of a client's environment, read through the platform
+				API broker (client-organisation-users REQ-COU-011). -->
+				<EnvironmentUsersSettingsSection />
 			</div>
 		</template>
 
@@ -472,6 +476,7 @@ import {
 	NcSettingsSection,
 	NcTextField,
 } from '@nextcloud/vue'
+import EnvironmentUsersSettingsSection from '../components/admin/EnvironmentUsersSettingsSection.vue'
 import { loadGrants, saveGrants } from '../lib/actionGrants.js'
 
 /**
@@ -500,6 +505,7 @@ const SECTION_TABS = {
 	'section-portal-auth-edge': 'access',
 	'section-email-link': 'access',
 	'section-internal-address': 'access',
+	'section-environment-users': 'access',
 	'section-visitor-geography': 'visitors',
 }
 
@@ -542,6 +548,7 @@ export default {
 	name: 'AdminRoot',
 	components: {
 		CnAdminSettingsShell,
+		EnvironmentUsersSettingsSection,
 		NcSettingsSection,
 		NcCheckboxRadioSwitch,
 		NcNoteCard,
