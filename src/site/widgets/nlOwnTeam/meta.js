@@ -27,10 +27,7 @@ export const metaOf = {
 	description:
 		'The people of your organisation with access to the portal, their role, last activity and the seats in use.',
 	sampleContent: { label: 'Team' },
-	fields: [
-		{ name: 'label', kind: 'string', label: 'Kop' },
-		{ name: 'roles', kind: 'boolean', label: 'Rollen tonen' },
-	],
+	fields: [{ name: 'label', kind: 'string', label: 'Kop' }],
 	defaultSize: { gridWidth: 6, gridHeight: 4 },
 	scope: 'signedIn',
 }

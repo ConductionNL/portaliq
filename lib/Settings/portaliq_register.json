@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.261.0"
+        "version": "0.262.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.261.0",
+                "version": "0.262.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.144.0",
+                "version": "0.145.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3995,7 +3995,8 @@
                                         "properties": {
                                             "route": { "type": "string", "title": "Route", "description": "The page of the site the tab opens." },
                                             "label": { "type": "string", "title": "Label", "description": "The tab's words." },
-                                            "labels": { "type": "object", "title": "Labels per language", "description": "The tab's words per language tag.", "additionalProperties": { "type": "string" } }
+                                            "labels": { "type": "object", "title": "Labels per language", "description": "The tab's words per language tag.", "additionalProperties": { "type": "string" } },
+                                            "count": { "type": "string", "title": "Count", "description": "The name (as) of a counts rule of the head's rows; the tab shows that number of the visitor's own rows beside its words, and nothing when it is nought. Board conduction/PtEnvironment: Toegangsgegevens with the open handovers.", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" }
                                         },
                                         "required": ["route", "label"]
                                     }

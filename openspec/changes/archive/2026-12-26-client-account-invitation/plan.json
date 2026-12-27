@@ -1,0 +1,46 @@
+{
+  "change": "client-account-invitation",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5096,
+  "feature_branch": "feature/5096/client-account-invitation",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. `portal` on the create and availability asks of `/api/accounts/for-object`; `object_account_portal` as the default. Verify: PHPUnit `ObjectAccountServiceTest`, `ObjectAccountControllerTest`.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. No password in the create answer; a set-password link mailed through `IVerificationToken` (`lostpassword`) and the identity mailer's template `password-setup`, sent by `AccountInvitation` for a user who never signed i",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3. Account state per address (`none`, `invited`, `active`) on the availability answer (`?email=`), and `POST /api/accounts/for-object/resend` behind `portal.provision`, ten an hour per clerk (`#[UserRateLimit]`), refusal",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "4. Refusal sentences in en and nl in `l10n/source`; `npm run l10n:build`. Verify: `npm run check:l10n-js`.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "5. The session route sends a browser without a portal account to the portal's page with `#signin=no-access`; the site's sign-in header shows the no-access sentence naming the portal (en, nl, de, fr); a caller that asks f",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "6. Merge order: this change first, then pipelinq `client-portal-account`. Verify: both PR bodies say so.",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "7. `ObjectAccountService` passes `verifiedEmail` when the object holds the address (`ObjectAccountFields::holdsAddress`), so `ClientContactLink` keeps the client claims at sign-in (REQ-PIS-OBJ-008, found end to end on 18",
+      "status": "done"
+    }
+  ]
+}

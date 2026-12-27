@@ -128,10 +128,6 @@ test('Mijn Conduction /team has a settings rail that jumps to each card', () => 
 			assert.ok(routes.has(link.href), link.href)
 		}
 		assert.equal(jumps.length, 3)
-		assert.equal(
-			widgets.find((w) => w.widgetKey === 'nlOwnTeam').props.roles,
-			true,
-		)
 		assert.match(
 			read('src/site/widgets/nlOwnTeam/NlOwnTeam.vue'),
 			/id="nl-own-team-roles"/,

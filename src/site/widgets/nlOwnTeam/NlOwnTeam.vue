@@ -142,31 +142,30 @@
 				</table>
 			</div>
 			<section
-				v-if="roles && roleSummary.length > 0"
+				v-if="lines.length > 0"
 				id="nl-own-team-roles"
 				class="pq-team__roles"
+				aria-labelledby="nl-own-team-roles-title"
 				data-testid="nl-own-team-roles">
-				<h3 class="utrecht-heading-3 pq-team__roles-title">
+				<h3 id="nl-own-team-roles-title" class="pq-team__roles-title">
 					{{ tr('Roles') }}
 				</h3>
-				<p class="utrecht-paragraph pq-team__lede">
-					{{
-						tr(
-							'Every colleague has one role. Change it in the table above.',
-						)
-					}}
+				<p class="pq-team__meta">
+					{{ tr('Everyone has one role. Change it in the table above.') }}
 				</p>
 				<ul class="pq-team__role-list">
 					<li
-						v-for="role in roleSummary"
+						v-for="role in roles"
 						:key="role.key"
 						class="pq-team__role"
 						data-testid="nl-own-team-role-line">
-						<span class="pq-team__person">
-							<strong class="pq-team__name">{{ role.label }}</strong>
-							<span class="pq-team__email">{{ role.may }}</span>
-						</span>
-						<span class="pq-team__chip">{{ role.count }}</span>
+						<span class="pq-team__role-name">{{ role.label }}</span>
+						<span class="pq-team__meta">{{ role.text }}</span>
+						<span
+							class="pq-team__role-count"
+							data-testid="nl-own-team-role-count"
+							>{{ role.count }}</span
+						>
 					</li>
 				</ul>
 			</section>
@@ -238,7 +237,13 @@ import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import { ownShell } from '../ownData.js'
 import ownRowsMixin from '../ownRowsMixin.js'
-import { inviteMessage, roleLines, seatsText, teamLede, teamLines } from './team.js'
+import {
+	inviteMessage,
+	roleSummary,
+	seatsText,
+	teamLede,
+	teamLines,
+} from './team.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -251,11 +256,6 @@ export default {
 	components: { DataBadge, SignInPrompt },
 
 	mixins: [ownRowsMixin],
-
-	props: {
-		/** Show the roles card under the table: each role, what it may and how many hold it. */
-		roles: { type: Boolean, default: false },
-	},
 
 	data() {
 		return {
@@ -287,11 +287,11 @@ export default {
 		},
 
 		/**
-		 * @return {Array<object>} One line per role with its count.
-		 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-sees-the-portal-team-against-the-seats-req-cou-002
+		 * @return {Array<object>} The roles with what each may and how many hold it.
+		 * @spec openspec/changes/team-roles-block/specs/client-portal-site/spec.md#requirement-the-team-page-lists-the-roles-with-their-counts
 		 */
-		roleSummary() {
-			return roleLines(this.team, this.tr)
+		roles() {
+			return roleSummary(this.lines, this.tr)
 		},
 
 		/**
@@ -458,31 +458,6 @@ export default {
 	color: var(--utrecht-document-muted-color, inherit);
 }
 
-/* Board conduction/PtTeam "Rollen": one line per role with its count. */
-.pq-team__roles {
-	margin-block-start: 1.5rem;
-}
-
-.pq-team__roles-title {
-	margin-block: 0 0.25rem;
-}
-
-.pq-team__role-list {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.pq-team__role {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1rem;
-	padding-block: 0.75rem;
-	border-block-end: 1px solid
-		var(--nldesign-website-record-pairs-rule-color, currentcolor);
-}
-
 .pq-team__chip {
 	padding: 0.25rem 0.75rem;
 	border-radius: 999px;
@@ -605,6 +580,37 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 0.25rem;
+}
+
+.pq-team__roles {
+	margin-block-start: 1.5rem;
+}
+
+.pq-team__roles-title {
+	margin-block: 0 0.25rem;
+}
+
+.pq-team__role-list {
+	display: flex;
+	flex-direction: column;
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-team__role {
+	display: grid;
+	grid-template-columns: 10rem 1fr auto;
+	align-items: center;
+	gap: 0.75rem;
+	padding-block: 0.75rem;
+	border-block-end: 1px solid
+		var(--nldesign-website-record-pairs-rule-color, currentcolor);
+}
+
+.pq-team__role-name,
+.pq-team__role-count {
+	font-weight: 600;
 }
 
 .pq-team__meta {

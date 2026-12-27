@@ -97,6 +97,23 @@ function teamLine(person, index, tr, locale) {
 }
 
 /**
+ * The roles block of board conduction/PtTeam: one line per role the portal
+ * knows, with what the role may and how many of the people hold it.
+ *
+ * @param {Array<{roleKey: string}>} lines The team lines, from teamLines.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {Array<{key: string, label: string, text: string, count: number}>} Administrator first, then member.
+ */
+export function roleSummary(lines, tr) {
+	return Object.keys(ROLE_LABELS).map((key) => ({
+		key,
+		label: tr(ROLE_LABELS[key]),
+		text: tr(ROLE_MAY[key]),
+		count: lines.filter((line) => line.roleKey === key).length,
+	}))
+}
+
+/**
  * @param {object|null} team The reader's answer.
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @return {string} "3 of 5 seats in use", or "3 seats in use" when the limit is unknown, or ''.
@@ -155,33 +172,4 @@ export function teamLede(team, tr) {
 				'{count} people from your organisation. An administrator invites and assigns roles.',
 				{ count },
 			)
-}
-
-/**
- * The roles card under the table (board conduction/PtTeam "Rollen"): each
- * role the portal knows, what it may and how many people hold it.
- *
- * @param {object|null} team The reader's answer.
- * @param {(key: string, vars?: object) => string} tr The translator.
- * @return {Array<{key: string, label: string, may: string, count: string}>} One line per role, administrator first; [] when the team is empty.
- */
-export function roleLines(team, tr) {
-	const people = Array.isArray(team?.people) ? team.people : []
-	if (people.length === 0) {
-		return []
-	}
-	return Object.keys(ROLE_LABELS).map((roleKey) => {
-		const held = people.filter(
-			(person) =>
-				(person.role === 'administrator' ? 'administrator' : 'member')
-				=== roleKey,
-		).length
-		return {
-			key: roleKey,
-			label: tr(ROLE_LABELS[roleKey]),
-			may: tr(ROLE_MAY[roleKey]),
-			count:
-				held === 1 ? tr('1 person') : tr('{count} people', { count: held }),
-		}
-	})
 }
