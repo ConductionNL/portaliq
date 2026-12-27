@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * `fieldConfigs.<field>.valueLabels` and `.label`, so a detail field that is
  * no column reads in words too (resident-sees-words-not-codes).
  *
- * @spec openspec/changes/resident-sees-words-not-codes/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-say-how-the-values-of-any-of-its-fields-read
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-say-how-the-values-of-any-of-its-fields-read
  */
 class CollectionFieldConfigsTest extends TestCase {
 	/**

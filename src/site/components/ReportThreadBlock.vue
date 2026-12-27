@@ -266,7 +266,7 @@ export default {
 
 		/**
 		 * @return {Array<{title: string, state: string, due: string}>} The terms in words.
-		 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-a-reporter-follows-up-with-the-code-alone-req-irp-002
+		 * @spec openspec/specs/report-pages/spec.md#requirement-a-reporter-follows-up-with-the-code-alone-req-irp-002
 		 */
 		terms() {
 			return (this.thread?.terms || []).map((term) =>
@@ -299,7 +299,7 @@ export default {
 	/**
 	 * The code leaves with the page.
 	 *
-	 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-a-reporter-follows-up-with-the-code-alone-req-irp-002
+	 * @spec openspec/specs/report-pages/spec.md#requirement-a-reporter-follows-up-with-the-code-alone-req-irp-002
 	 */
 	beforeUnmount() {
 		this.code = ''
@@ -314,7 +314,7 @@ export default {
 		 * unknown one get the same sentence.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-a-reporter-follows-up-with-the-code-alone-req-irp-002
+		 * @spec openspec/specs/report-pages/spec.md#requirement-a-reporter-follows-up-with-the-code-alone-req-irp-002
 		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
 		async open() {
@@ -343,7 +343,7 @@ export default {
 		 * Send the answer, then read the thread again.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-a-reporter-follows-up-with-the-code-alone-req-irp-002
+		 * @spec openspec/specs/report-pages/spec.md#requirement-a-reporter-follows-up-with-the-code-alone-req-irp-002
 		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
 		async answer() {

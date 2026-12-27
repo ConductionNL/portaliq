@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * PortalInvitationService::invite() write, every refusal (nothing written),
  * the answer they give, and that the stored hash opens the row again.
  *
- * @spec openspec/changes/portal-identity-and-the-organisations-cases/specs/portal-identity-and-the-organisations-cases/spec.md
+ * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
  */
 class IdentityTokenRowsTest extends TestCase {
 	use PortalIdentityStoreTrait;

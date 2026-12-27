@@ -346,7 +346,7 @@ class DisplayKeysTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rows-status-note-per-state/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-say-a-different-note-per-status
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-say-a-different-note-per-status
 	 */
 	public function testRowsKeepANotePerStatus(): void {
 		$notes = [
@@ -379,7 +379,7 @@ class DisplayKeysTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rows-status-note-per-state/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-say-a-different-note-per-status
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-say-a-different-note-per-status
 	 */
 	public function testStatusNotesAreCappedAtTwenty(): void {
 		$notes = [];

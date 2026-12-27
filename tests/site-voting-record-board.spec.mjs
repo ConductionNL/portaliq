@@ -10,7 +10,7 @@
 // Usage:
 //   node --test tests/site-voting-record-board.spec.mjs
 //
-// @spec openspec/changes/site-voting-record-board/specs/site-public-records/spec.md#requirement-a-public-record-reads-as-the-voting-record-board
+// @spec openspec/specs/site-public-records/spec.md#requirement-a-public-record-reads-as-the-voting-record-board
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -50,7 +50,7 @@ test('the table has a tinted header row and 12px 16px cells', () => {
 	assert.match(rule('.pq-records__main :deep(td)'), /border-block-start: 1px solid/)
 })
 
-// @spec openspec/changes/site-voting-record-board/specs/site-public-records/spec.md#requirement-the-voting-record-page-carries-its-help
+// @spec openspec/specs/site-public-records/spec.md#requirement-the-voting-record-page-carries-its-help
 test('the voting record page carries its help', () => {
 	let page = null
 	const walk = (node) => {

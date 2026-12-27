@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
  * The row identifier the report services read: own uuid, own id, then the
  * same under `@self`, skipping empty and non-scalar values.
  *
- * @spec openspec/changes/a-report-without-an-account-and-a-custodian-who-may-reveal-it/specs/report-without-an-account/spec.md
+ * @spec openspec/specs/report-without-an-account/spec.md
  */
 class ReportRowIdTest extends TestCase {
 

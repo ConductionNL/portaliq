@@ -40,8 +40,16 @@
   UBL file to the portal.
 - **Q3. A processing agreement to sign.** commonground/PtInvoices shows "versie 2027 klaar om te
   tekenen". Does that use `portal-document-signing` on a pipelinq contract document?
+  **Decided (27 Dec 2026):** yes, the signature stays filinq's. The paper to sign is a filinq signing
+  request whose signer is the client's contact, not a pipelinq contract file: pipelinq lists only
+  released papers (`contractDocuments`) and has no signing state. The contract block places filinq's
+  `signerSigningRequests` collection next to the contract documents, and a pending request reads as
+  new with the `sign` row action. filinq contributes that collection only to the `signer` audience
+  today; ConductionNL/filinq#3303 adds the `client` audience, still scoped by the admitted
+  `filinq.signerEmail` claim. Task 6 waits on it.
 - **Q4. Reports and the support hour budget.** No fleet app records a monthly report per client or
   hours used against a support bundle. Candidates: planninq (time) or shillinq (a bundle on the
   subscription).
 - **Q5. The client's contact person at the operator.** Where does "Joris Bakker is je aanspreekpunt"
-  come from: the owner of the client in pipelinq?
+  come from: the owner of the client in pipelinq? Resolved: the `portalTeam` list field of the client's own pipelinq
+  `clientOrganisation` record, drawn by the `nlOwnPeople` widget on both overviews.

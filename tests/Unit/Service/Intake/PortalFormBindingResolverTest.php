@@ -21,7 +21,7 @@ use OCA\Portaliq\Contribution\FormStepsNormaliser;
  * reaches the portal with no portal change, and an external binding names its
  * destination without anything being fetched from it.
  *
- * @spec openspec/changes/portal-intake-form-as-an-object/specs/portal-intake-form/spec.md
+ * @spec openspec/specs/portal-intake-form/spec.md
  */
 class PortalFormBindingResolverTest extends TestCase {
 	use PortalIdentityStoreTrait;
@@ -48,7 +48,7 @@ class PortalFormBindingResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 */
 	public function testTheRenderSaysWhetherTheFormKeepsDrafts(): void {
 		$this->seedForm(audience: 'client', fields: [['name' => 'postcode', 'order' => 1]]);
@@ -588,7 +588,7 @@ class PortalFormBindingResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-condition-the-portal-cannot-check-refuses-the-form-req-icq-003
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-condition-the-portal-cannot-check-refuses-the-form-req-icq-003
 	 */
 	public function testNonLocalConditionResolvesToNoForm(): void {
 		$local = ['name' => 'partnerName', 'order' => 2, 'visibleWhen' => ['field' => 'together', 'op' => 'eq', 'value' => 'Yes']];

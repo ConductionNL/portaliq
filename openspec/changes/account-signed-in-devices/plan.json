@@ -1,0 +1,14 @@
+{
+  "change": "account-signed-in-devices",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5229,
+  "feature_branch": "feature/5229/account-signed-in-devices",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "1. nlOwnSecurity takes showDevices and lists the own devices with a sign-out per other device.", "status": "done"},
+    {"id": 2, "title": "2. mijn-conduction's account page turns the list on in Dutch and in English.", "status": "done"},
+    {"id": 3, "title": "3. Compare the render at 1440 and 390 px with board PtAccount.", "status": "pending"}
+  ]
+}
