@@ -1785,6 +1785,16 @@
 							"placeholders": {
 								"en": "Write your answer. Your handler reads it in the ticket."
 							}
+						},
+						"attachmentIds": {
+							"label": "Bestand toevoegen",
+							"labels": {
+								"en": "Add a file"
+							},
+							"help": "Tot 50 MB. Logbestanden graag als .zip.",
+							"helps": {
+								"en": "Up to 50 MB. Please send log files as .zip."
+							}
 						}
 					}
 				},

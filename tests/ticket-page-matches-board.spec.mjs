@@ -7,6 +7,7 @@
 // @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { headLinks, withoutHeadActions } from '../src/site/lib/recordHead.js'
 import { withBlockLayout } from '../src/site/lib/blockLayout.js'
@@ -80,4 +81,34 @@ test('the card does not offer an attached action the layout leaves out', () => {
 	}
 	const kept = withoutHeadActions(collection, 'clientRequests', ['answerRequest'])
 	assert.deepEqual(kept.attachedActions, [{ id: 'resolveRequest' }])
+})
+
+test('mijn-conduction sets the ticket page as the board draws it', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const layout = site.portal.blockLayout
+	const reply = layout.find(
+		(e) => e.type === 'messages' && e.page === 'organisationRequests',
+	)
+	assert.equal(reply.askForm.fields.attachmentIds.label, 'Bestand toevoegen')
+	assert.match(reply.askForm.fields.attachmentIds.help, /50 MB/)
+	const timeline = layout.find(
+		(e) => e.type === 'timeline' && e.page === 'organisationRequests',
+	)
+	assert.equal(timeline.card, true)
+	const details = layout.find(
+		(e) =>
+			e.type === 'detail'
+			&& e.page === 'organisationRequests'
+			&& e.display === 'pairs',
+	)
+	assert.deepEqual(details.omitActions, ['answerRequest'])
+	const head = site.portal.recordHeads.find(
+		(h) => h.collection === 'clientRequests',
+	)
+	assert.ok(head.menu.length > 0)
 })
