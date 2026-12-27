@@ -8,6 +8,7 @@ A form in steps MUST NOT show a field whose value the page's block presets,
 in any step, the same as a one-page form.
 
 #### Scenario: Categorie is not asked on the new-ticket form
+@e2e exclude Node: tests/ticket-new-board.spec.mjs ('a step does not ask a field the page presets')
 - GIVEN the new-ticket block presets `category` to Support
 - AND the request action's first step lists `category`
 - WHEN the client opens the first step
@@ -21,6 +22,7 @@ portal MUST keep a worded `nextLabel` when it normalises a contribution's steps
 and drop an empty one.
 
 #### Scenario: Verder naar bijlagen
+@e2e exclude PHP: tests/Unit/Contribution/FormStepsRunTest.php (testAStepKeepsItsForwardLabelTrimmed, testAForwardLabelWithoutWordsIsDropped); Node: tests/ticket-new-board.spec.mjs (the forward button reads the step's own label, else Next step)
 - GIVEN the first step declares `nextLabel` "Verder naar bijlagen"
 - WHEN the client is on that step
 - THEN the forward button reads "Verder naar bijlagen"
@@ -32,6 +34,7 @@ Annuleer where there is no step to go back to, and Annuleer and a saved draft
 MUST lead to that route. Without one, the form MUST NOT offer Annuleer.
 
 #### Scenario: Annuleer leads back to the tickets
+@e2e exclude Node: tests/ticket-new-board.spec.mjs ('a cancel route offers Annuleer and leaves for it; without one nothing moves')
 - GIVEN the new-ticket block names cancel route `/tickets`
 - WHEN the client presses Annuleer
 - THEN the portal opens the tickets page
@@ -44,6 +47,7 @@ toggle, and keep the step heading for screen readers only as the focus target
 at a step change.
 
 #### Scenario: Stap 1 van 3 only in the stepper
+@e2e exclude Node: tests/ticket-new-board.spec.mjs ('the stepper alone', 'a stepper form hides its step heading for the eye only', 'on a phone the new-ticket page reads head, form, then the aside'); the signed-in render at 1440 and 390 is still to be taken for portaliq#5310
 - GIVEN a signed-in client on mijn-conduction
 - WHEN they open Nieuw ticket
 - THEN the title is "Wat wil je melden?" and the intro is "Kies eerst het soort ticket. Daarna vragen we alleen wat voor dat soort nodig is."
