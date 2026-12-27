@@ -30,6 +30,18 @@ export default {
 		Manage: 'Beheer',
 		'This session': 'Deze sessie',
 		'Signed in on {date}': 'Ingelogd op {date}',
+		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
+		"Where you are signed in": "Waar je bent ingelogd",
+		"This device": "Dit apparaat",
+		"Sign that device out": "Log uit",
+		"Phone": "Telefoon",
+		"Tablet": "Tablet",
+		"Computer": "Computer",
+		"Unknown device": "Onbekend apparaat",
+		"Last active {when}": "Laatst actief {when}",
+		"Last active {when} · signed in on {date}": "Laatst actief {when} · ingelogd op {date}",
+		"Last active {when} · signed in with the link of {date}": "Laatst actief {when} · ingelogd via de link van {date}",
+		"Your devices could not be loaded.": "Je apparaten konden niet worden geladen.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Onderhoudsvenster',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
@@ -83,6 +95,9 @@ export default {
 		Date: 'Datum',
 		Amount: 'Bedrag',
 		Size: 'Grootte',
+		Actions: 'Acties',
+		Download: 'Download',
+		Share: 'Delen',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Zoek in documenten',
 		'No documents match your search.':
@@ -354,6 +369,18 @@ export default {
 		Manage: 'Manage',
 		'This session': 'This session',
 		'Signed in on {date}': 'Signed in on {date}',
+		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
+		"Where you are signed in": "Where you are signed in",
+		"This device": "This device",
+		"Sign that device out": "Sign out",
+		"Phone": "Phone",
+		"Tablet": "Tablet",
+		"Computer": "Computer",
+		"Unknown device": "Unknown device",
+		"Last active {when}": "Last active {when}",
+		"Last active {when} · signed in on {date}": "Last active {when} · signed in on {date}",
+		"Last active {when} · signed in with the link of {date}": "Last active {when} · signed in with the link of {date}",
+		"Your devices could not be loaded.": "Your devices could not be loaded.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Maintenance window',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
@@ -406,6 +433,9 @@ export default {
 		Date: 'Date',
 		Amount: 'Amount',
 		Size: 'Size',
+		Actions: 'Actions',
+		Download: 'Download',
+		Share: 'Share',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Search documents',
 		'No documents match your search.': 'No documents match your search.',
@@ -668,6 +698,18 @@ export default {
 		Manage: 'Gérer',
 		'This session': 'Cette session',
 		'Signed in on {date}': 'Connecté le {date}',
+		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
+		"Where you are signed in": "Où vous êtes connecté",
+		"This device": "Cet appareil",
+		"Sign that device out": "Déconnecter",
+		"Phone": "Téléphone",
+		"Tablet": "Tablette",
+		"Computer": "Ordinateur",
+		"Unknown device": "Appareil inconnu",
+		"Last active {when}": "Dernière activité {when}",
+		"Last active {when} · signed in on {date}": "Dernière activité {when} · connecté le {date}",
+		"Last active {when} · signed in with the link of {date}": "Dernière activité {when} · connecté avec le lien du {date}",
+		"Your devices could not be loaded.": "Vos appareils n'ont pas pu être chargés.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Fenêtre de maintenance',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
@@ -720,6 +762,9 @@ export default {
 		Date: 'Date',
 		Amount: 'Montant',
 		Size: 'Taille',
+		Actions: 'Actions',
+		Download: 'Télécharger',
+		Share: 'Partager',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Rechercher dans les documents',
 		'No documents match your search.':
@@ -989,6 +1034,18 @@ export default {
 		Manage: 'Verwalten',
 		'This session': 'Diese Sitzung',
 		'Signed in on {date}': 'Angemeldet am {date}',
+		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
+		"Where you are signed in": "Wo Sie angemeldet sind",
+		"This device": "Dieses Gerät",
+		"Sign that device out": "Abmelden",
+		"Phone": "Telefon",
+		"Tablet": "Tablet",
+		"Computer": "Computer",
+		"Unknown device": "Unbekanntes Gerät",
+		"Last active {when}": "Zuletzt aktiv {when}",
+		"Last active {when} · signed in on {date}": "Zuletzt aktiv {when} · angemeldet am {date}",
+		"Last active {when} · signed in with the link of {date}": "Zuletzt aktiv {when} · angemeldet mit dem Link vom {date}",
+		"Your devices could not be loaded.": "Ihre Geräte konnten nicht geladen werden.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Wartungsfenster',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
@@ -1042,6 +1099,9 @@ export default {
 		Date: 'Datum',
 		Amount: 'Betrag',
 		Size: 'Größe',
+		Actions: 'Aktionen',
+		Download: 'Herunterladen',
+		Share: 'Teilen',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'In Dokumenten suchen',
 		'No documents match your search.':

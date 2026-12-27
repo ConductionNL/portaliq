@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
  * itself. Accepting writes the record as the reviewer and only then closes the
  * proposal; a drifted snapshot stops the accept until the reviewer says again.
  *
- * @spec openspec/changes/change-proposal-queue/specs/change-proposal-queue/spec.md
+ * @spec openspec/specs/change-proposal-queue/spec.md
  */
 class ProposalServiceTest extends TestCase {
 	use PortalIdentityStoreTrait;

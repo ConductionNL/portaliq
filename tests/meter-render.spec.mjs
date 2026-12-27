@@ -94,3 +94,38 @@ test('the meter bar carries an accessible name', async () => {
 	const bare = await renderSfc('src/site/components/collections/MeterValue.vue', { value: 40, locale: 'nl', compact: true })
 	assert.match(bare, /role="meter"[^>]*aria-label="40%"/)
 })
+
+// @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-service-level-clock-stops-while-a-ticket-waits-on-the-client-req-csp-003
+test('a ticket that waits on the client reads its promise as paused, with the site sentence (REQ-CSP-003)', async () => {
+	const { fieldWordsIn } = await import('../src/site/lib/blockLayout.js')
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const details = site.portal.blockLayout.find(
+		(block) => block.type === 'detail' && block.collection === 'clientRequests',
+	)
+	assert.ok(details, 'the ticket page has its details card')
+	const waiting = {
+		kind: 'firstResponse',
+		duration: 'PT4H',
+		progress: 40,
+		paused: true,
+	}
+	assert.equal(meterText(waiting, { locale: 'nl' }), '40%, gepauzeerd')
+	assert.equal(
+		fieldWordsIn(details.fieldWords, 'nl').agreement.note,
+		'De klok staat stil zolang het ticket op jou wacht.',
+	)
+	assert.equal(
+		fieldWordsIn(details.fieldWords, 'en').agreement.note,
+		'The clock stands still while the ticket waits on you.',
+	)
+	assert.equal(
+		meterPausedNote({ ...waiting, paused: false }, { locale: 'nl' }),
+		'',
+		'a running clock has no pause line',
+	)
+})

@@ -40,7 +40,7 @@ use OCA\Portaliq\Contribution\NotificationRuleNormaliser;
  * of the record as each candidate. Outside a Nextcloud container, set
  * PORTALIQ_OPENREGISTER_LIB to an openregister checkout's lib/.
  *
- * @spec openspec/changes/claim-addressed-change-notices/specs/portal-notifications-and-preferences/spec.md
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md
  */
 class ClaimAddressedChangeNoticeTest extends TestCase {
 

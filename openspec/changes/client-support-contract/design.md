@@ -51,4 +51,5 @@
   hours used against a support bundle. Candidates: planninq (time) or shillinq (a bundle on the
   subscription).
 - **Q5. The client's contact person at the operator.** Where does "Joris Bakker is je aanspreekpunt"
-  come from: the owner of the client in pipelinq?
+  come from: the owner of the client in pipelinq? Resolved: the `portalTeam` list field of the client's own pipelinq
+  `clientOrganisation` record, drawn by the `nlOwnPeople` widget on both overviews.

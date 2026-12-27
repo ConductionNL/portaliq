@@ -1,0 +1,15 @@
+{
+  "change": "start-tickets-match-board",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5266,
+  "feature_branch": "feature/5266/start-tickets-match-board",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1. No see-all link under a limited block that has a headLink.", "status": "done"},
+    {"id": 2, "title": "2. mijn-commonground's Open tickets block declares an empty lead.", "status": "done"},
+    {"id": 3, "title": "3. Node tests.", "status": "done"},
+    {"id": 4, "title": "4. Signed-in render compared with board commonground/PtStart.", "status": "done"}
+  ]
+}
