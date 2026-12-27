@@ -735,6 +735,7 @@ export default {
 		--nldesign-website-border-radius-large,
 		var(--utrecht-border-radius-md, 0.625rem)
 	);
+	background-color: var(--nldesign-website-card-background-color, Canvas);
 	--utrecht-link-list-marker-color: transparent;
 }
 

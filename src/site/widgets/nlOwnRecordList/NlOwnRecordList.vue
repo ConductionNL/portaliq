@@ -12,29 +12,36 @@
 	a sign-in prompt and reads nothing (REQ-SNW-012).
 -->
 <template>
-	<section class="nl-own-record-list" data-testid="nl-own-record-list">
+	<section
+		class="nl-own-record-list"
+		:class="{ 'nl-own-record-list--card': card }"
+		data-testid="nl-own-record-list">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else>
-			<h2 v-if="label" class="utrecht-heading-2">
-				{{ label }}
-			</h2>
-			<p
-				v-if="shownLede"
-				class="utrecht-paragraph nl-own-record-list__lede"
-				data-testid="nl-own-record-list-lede">
-				{{ shownLede }}
-			</p>
-			<label
-				v-if="search && allRows.length > 0"
-				class="nl-own-record-list__search"
-				data-testid="nl-own-record-list-search">
-				<span class="sr-only">{{ tr('Search documents') }}</span>
-				<input
-					v-model="query"
-					type="search"
-					class="utrecht-textbox nl-own-record-list__search-field"
-					:placeholder="tr('Search documents')" />
-			</label>
+			<div class="nl-own-record-list__head">
+				<div class="nl-own-record-list__heading">
+					<h2 v-if="label" class="utrecht-heading-2">
+						{{ label }}
+					</h2>
+					<p
+						v-if="shownLede"
+						class="utrecht-paragraph nl-own-record-list__lede"
+						data-testid="nl-own-record-list-lede">
+						{{ shownLede }}
+					</p>
+				</div>
+				<label
+					v-if="search && allRows.length > 0"
+					class="nl-own-record-list__search"
+					data-testid="nl-own-record-list-search">
+					<span class="sr-only">{{ tr('Search documents') }}</span>
+					<input
+						v-model="query"
+						type="search"
+						class="utrecht-textbox nl-own-record-list__search-field"
+						:placeholder="tr('Search documents')" />
+				</label>
+			</div>
 			<p
 				v-if="allRows.length > 0 && rows.length === 0"
 				class="utrecht-paragraph"
@@ -70,6 +77,12 @@
 						<th scope="col" class="utrecht-table__header-cell">
 							{{ tr('Status') }}
 						</th>
+						<th
+							v-if="withActions"
+							scope="col"
+							class="utrecht-table__header-cell">
+							{{ tr('Actions') }}
+						</th>
 					</tr>
 				</thead>
 				<tbody class="utrecht-table__body">
@@ -100,6 +113,14 @@
 										@click="open($event, row)"
 										>{{ row.title }}</a
 									>
+									<a
+										v-else-if="row.paper"
+										class="utrecht-link"
+										href="#"
+										data-testid="own-record-list-paper"
+										@click.prevent="download(row)"
+										>{{ row.title }}</a
+									>
 									<span v-else>{{ row.title }}</span>
 									<span
 										v-if="row.meta"
@@ -125,6 +146,25 @@
 						</td>
 						<td class="utrecht-table__cell">
 							{{ row.status }}
+						</td>
+						<td v-if="withActions" class="utrecht-table__cell">
+							<span class="nl-own-record-list__actions">
+								<a
+									v-if="row.download"
+									class="utrecht-link"
+									:href="row.download"
+									download
+									data-testid="nl-own-record-list-download"
+									>{{ tr('Download') }}</a
+								>
+								<a
+									v-if="row.share"
+									class="utrecht-link"
+									:href="row.share"
+									data-testid="nl-own-record-list-share"
+									>{{ tr('Share') }}</a
+								>
+							</span>
 						</td>
 					</tr>
 				</tbody>
@@ -164,12 +204,15 @@ import {
 	authoredSources,
 	countedLede,
 	emptyState,
+	hasActions,
 	hasAmounts,
 	hasSizes,
+	readPapers,
 	recordCount,
 	recordRows,
 	rowLimit,
 	rowsMatching,
+	sourceKey,
 } from './records.js'
 
 import '@utrecht/link-css/dist/index.css'
@@ -179,6 +222,29 @@ import '@utrecht/table-css/dist/index.css'
 /**
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
+/**
+ * Read one source: its rows, or the papers of its group on its rows.
+ *
+ * @param {object|null} mijn The shell's signed-in data.
+ * @param {object} source One source.
+ * @return {Promise<{key: string, collection: object, rows: Array<object>|null}|null>} The read, null when the visitor's contributions do not declare it.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+async function readSource(mijn, source) {
+	const collection = ownCollection(mijn, source.app, source.collection)
+	if (!collection) {
+		return null
+	}
+	const rows = await ownRows(mijn, collection)
+	const group = source.documents
+	const read = { api: mijn?.api, collection, rows, group }
+	return {
+		key: sourceKey(source),
+		collection,
+		rows: group ? await readPapers(read) : rows,
+	}
+}
+
 export default {
 	name: 'NlOwnRecordList',
 
@@ -193,10 +259,12 @@ export default {
 		empty: { type: [String, Object], default: '' },
 		/** What an empty table offers: `{label, labels?, href}`. */
 		emptyAction: { type: Object, default: null },
-		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?}`. */
+		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?, documents?}`; `documents` names a group (such as `SLA`) and lists the papers of that group on each row instead of the rows. */
 		sources: { type: Array, default: () => [] },
 		/** Whether a search field narrows the table (board conduction/PtDocuments 'Zoek in documenten'). */
 		search: { type: Boolean, default: false },
+		/** Whether the list sits on a white card, with the search on the right of the heading (board conduction/PtDocuments). */
+		card: { type: Boolean, default: false },
 		/** How many rows, at most. */
 		limit: { type: [Number, String], default: 50 },
 		/** The shell's signed-in data; handed down by the grid, never authored. */
@@ -210,7 +278,13 @@ export default {
 	emits: ['navigate'],
 
 	data() {
-		return { store: {}, loading: false, failed: false, query: '' }
+		return {
+			store: {},
+			collections: {},
+			loading: false,
+			failed: false,
+			query: '',
+		}
 	},
 
 	computed: {
@@ -274,6 +348,14 @@ export default {
 		 */
 		withSizes() {
 			return hasSizes(this.rows)
+		},
+
+		/**
+		 * @return {boolean} Whether the table draws a download and share column.
+		 * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
+		 */
+		withActions() {
+			return hasActions(this.rows)
 		},
 
 		/**
@@ -345,24 +427,40 @@ export default {
 			}
 			this.loading = true
 			this.failed = false
-			const store = {}
-			let failed = false
+			const reads = []
 			for (const source of this.ownSources) {
-				const collection = ownCollection(
-					this.mijn,
-					source.app,
-					source.collection,
-				)
-				if (!collection) {
-					continue
-				}
-				const rows = await ownRows(this.mijn, collection)
-				failed = failed || rows === null
-				store[`${source.app}:${source.collection}`] = rows || []
+				reads.push(await readSource(this.mijn, source))
 			}
-			this.store = store
+			const done = reads.filter(Boolean)
+			this.collections = Object.fromEntries(
+				done.map((read) => [read.key, read.collection]),
+			)
+			this.store = Object.fromEntries(
+				done.map((read) => [read.key, read.rows || []]),
+			)
+			this.failed = done.some((read) => read.rows === null)
 			this.loading = false
-			this.failed = failed
+		},
+
+		/**
+		 * Open a paper through the row it hangs on.
+		 *
+		 * @param {{key: string, paper: {owner: string, entry: object}}} row The row.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+		 */
+		async download(row) {
+			const source = Object.keys(this.collections).find((key) =>
+				row.key.startsWith(`${key}:`),
+			)
+			const collection = source ? this.collections[source] : null
+			if (collection && this.mijn?.api?.downloadCollectionDocument) {
+				await this.mijn.api.downloadCollectionDocument(
+					collection,
+					row.paper.owner,
+					row.paper.entry,
+				)
+			}
 		},
 
 		/**

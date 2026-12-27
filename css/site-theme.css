@@ -7167,6 +7167,12 @@ button.pq-password-signin__lost {
 	align-items: center;
 }
 
+.nl-own-record-list__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
 .nl-own-record-list__words {
 	display: flex;
 	flex-direction: column;
@@ -7250,6 +7256,32 @@ button.pq-password-signin__lost {
 	margin-block: 8px 12px;
 }
 
+/* Heading and search share a row; the search sits on the right when there is room. */
+.nl-own-record-list__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 24px;
+	align-items: flex-end;
+	justify-content: space-between;
+}
+
+.nl-own-record-list__head .nl-own-record-list__search {
+	margin-inline-start: auto;
+}
+
+/* A card list: a white card (board conduction/PtDocuments 'Alle documenten',
+   Mappen and the open invoices). */
+.nl-own-record-list--card {
+	box-sizing: border-box;
+	padding: 20px 24px;
+	border: 1px solid var(--nldesign-color-border, transparent);
+	border-radius: var(
+		--nldesign-website-card-border-radius,
+		var(--nldesign-border-radius-medium, 8px)
+	);
+	background-color: var(--nldesign-website-card-background-color, Canvas);
+}
+
 .nl-own-record-list__search-field {
 	box-sizing: border-box;
 	inline-size: 100%;
@@ -7304,8 +7336,24 @@ button.pq-password-signin__lost {
 	border-radius: 50%;
 }
 
+/* A pointy-top hexagon in the board's proportions (36 by 41 in the list,
+   40 by 46 beside the open text; board conduction/PtMessages), filled to its
+   edges so the badge reads as a hexagon and not as a squeezed square. */
 .pq-inbox-split__avatar--hex {
-	clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+	clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+	block-size: 41px;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.pq-inbox-split__said .pq-inbox-split__avatar--hex {
+	inline-size: 40px;
+	block-size: 46px;
+	font-size: 13px;
+}
+
+.pq-inbox-split__said--avatar:has(.pq-inbox-split__avatar--hex) {
+	grid-template-columns: 40px minmax(0, 1fr);
 }
 
 .pq-inbox-split__item-text {
@@ -7343,6 +7391,16 @@ button.pq-password-signin__lost {
 	color: var(--_pq-split-muted);
 	font-size: 13px;
 	font-weight: 300;
+	white-space: nowrap;
+}
+
+/* The preview line under a listed conversation's subject
+   (inboxSplit.itemPreview; board conduction/PtMessages): one line, cut off. */
+.pq-inbox-split__item-preview {
+	overflow: hidden;
+	color: var(--_pq-split-muted);
+	font-size: 14px;
+	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
@@ -8758,6 +8816,28 @@ button.pq-password-signin__lost {
 .pq-account__tab:focus-visible {
 	outline: 2px solid var(--nldesign-color-focus, Highlight);
 	outline-offset: 2px;
+}
+
+/* A tab's count of the visitor's own rows (board conduction/PtEnvironment,
+ * "Toegangsgegevens 2"). */
+.pq-account__tab-count {
+	display: inline-block;
+	min-inline-size: 1.5em;
+	padding-inline: 6px;
+	margin-inline-start: 6px;
+	border-radius: 999px;
+	background: var(
+		--nldesign-website-head-tab-count-background-color,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	color: var(
+		--nldesign-website-head-tab-count-color,
+		var(--nldesign-color-primary-inverse, Canvas)
+	);
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.5;
+	text-align: center;
 }
 
 .pq-account__tab--current {
