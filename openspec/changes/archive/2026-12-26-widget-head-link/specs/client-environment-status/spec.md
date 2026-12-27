@@ -7,7 +7,8 @@ MAY take `link: {label, labels?, href}`. When the label is not empty and the
 href is a path in the site, the widget SHALL draw the link beside its heading,
 its words read in the page language (`labels[language]` before `label`).
 Otherwise the widget SHALL draw its plain heading and no link. A plain click
-SHALL follow the link inside the site.
+SHALL follow the link inside the site. The heading itself MAY likewise take
+`labels`, read in the page language before `label`.
 
 #### Scenario: Board commonground/PtStart
 
@@ -20,3 +21,9 @@ SHALL follow the link inside the site.
 - **GIVEN** a widget whose `link.href` is `https://elders.example/x`
 - **WHEN** the widget draws
 - **THEN** it draws its plain heading and no link
+
+#### Scenario: The heading in English
+
+- **GIVEN** the usage widget placed with `label` "Opslag en gebruikers" and `labels.en` "Storage and users"
+- **WHEN** Sanne opens the overview in English
+- **THEN** the heading reads "Storage and users"; in Dutch it keeps "Opslag en gebruikers"

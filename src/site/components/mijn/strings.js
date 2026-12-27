@@ -14,6 +14,12 @@
 
 export default {
 	nl: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} gebruikt',
+		'{used} of {total} used': '{used} van {total} gebruikt',
+		'What you do not use lapses on {date}':
+			'Wat je niet gebruikt, vervalt op {date}',
+		'valid until {date}': 'geldig tot {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Je logt in met je Nextcloud-account.',
@@ -27,6 +33,18 @@ export default {
 		Manage: 'Beheer',
 		'This session': 'Deze sessie',
 		'Signed in on {date}': 'Ingelogd op {date}',
+		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
+		"Where you are signed in": "Waar je bent ingelogd",
+		"This device": "Dit apparaat",
+		"Sign that device out": "Log uit",
+		"Phone": "Telefoon",
+		"Tablet": "Tablet",
+		"Computer": "Computer",
+		"Unknown device": "Onbekend apparaat",
+		"Last active {when}": "Laatst actief {when}",
+		"Last active {when} · signed in on {date}": "Laatst actief {when} · ingelogd op {date}",
+		"Last active {when} · signed in with the link of {date}": "Laatst actief {when} · ingelogd via de link van {date}",
+		"Your devices could not be loaded.": "Je apparaten konden niet worden geladen.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Onderhoudsvenster',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
@@ -80,6 +98,11 @@ export default {
 		Date: 'Datum',
 		Amount: 'Bedrag',
 		Size: 'Grootte',
+		'Pay by': 'Betalen voor',
+		Description: 'Omschrijving',
+		Actions: 'Acties',
+		Download: 'Download',
+		Share: 'Delen',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Zoek in documenten',
 		'No documents match your search.':
@@ -103,6 +126,7 @@ export default {
 		Unknown: 'Onbekend',
 		// client-environment-status task 2: the availability block (REQ-CES-004)
 		'Availability per day': 'Beschikbaarheid per dag',
+		'Availability, last 30 days': 'Beschikbaarheid, laatste 30 dagen',
 		'Outage on {date}': 'Storing op {date}',
 		'{minutes} min. down on {date}': '{minutes} min. storing op {date}',
 		// client-environment-status task 2: the changes block (REQ-CES-009)
@@ -123,6 +147,19 @@ export default {
 		'Copy elsewhere': 'Kopie op een andere plek',
 		'Restore test': 'Terugzettest',
 		'Last restore test': 'Laatste hersteltest',
+		'Access details': 'Toegangsgegevens',
+		'{count} is ready': '{count} staat klaar',
+		'{count} are ready': '{count} staan klaar',
+		'From {name}, to view once. Expires {date}.':
+			'Van {name}, één keer te bekijken. Vervalt {date}.',
+		'To view once. Expires {date}.': 'Eén keer te bekijken. Vervalt {date}.',
+		'From {name}, to view once.': 'Van {name}, één keer te bekijken.',
+		'To view once.': 'Eén keer te bekijken.',
+		'Viewed, waiting for your confirmation.':
+			'Bekeken, wacht op je bevestiging.',
+		'Rotation requested, ready by {date}.':
+			'Rotatie aangevraagd, uiterlijk {date} klaar.',
+		'Rotation requested.': 'Rotatie aangevraagd.',
 		'Address of the workplace': 'Adres van de werkplek',
 		'Other addresses': 'Andere adressen',
 		'Certificate valid until': 'Certificaat geldig tot',
@@ -167,6 +204,9 @@ export default {
 		Action: 'Actie',
 		'Everything, the team too': 'Alles, ook het team',
 		'Everything except the team': 'Alles behalve het team',
+		Roles: 'Rollen',
+		'Everyone has one role. Change it in the table above.':
+			'Elke collega heeft één rol. Wijzig die in de tabel hierboven.',
 		'Not signed in yet': 'Nog niet ingelogd',
 		"That's you": 'Dat ben jij',
 		'Withdraw access': 'Toegang intrekken',
@@ -257,6 +297,16 @@ export default {
 			'Uw gesprekken konden niet worden geladen.',
 		'Your appointments could not be loaded.':
 			'Uw afspraken konden niet worden geladen.',
+		'The service levels could not be loaded.': 'De servicenormen konden niet worden geladen.',
+		'{minutes} min': '{minutes} min',
+		'{hours} h': '{hours} uur',
+		'{hours} h {minutes} min': '{hours} uur {minutes} min',
+		'Exactly on the target': 'Precies op de afspraak',
+		'{duration} within the target': '{duration} binnen de afspraak',
+		'{duration} over the target': '{duration} over de afspraak',
+		'Within {duration}': 'Binnen {duration}',
+		'This month on average {duration}': 'Deze maand gemiddeld {duration}',
+		'Nothing measured this month': 'Deze maand nog niets gemeten',
 		'Took place': 'Geweest',
 		Planned: 'Gepland',
 		'Your cases could not be loaded.': 'Uw zaken konden niet worden geladen.',
@@ -330,6 +380,12 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} used',
+		'{used} of {total} used': '{used} of {total} used',
+		'What you do not use lapses on {date}':
+			'What you do not use lapses on {date}',
+		'valid until {date}': 'valid until {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'You sign in with your Nextcloud account.',
@@ -343,6 +399,18 @@ export default {
 		Manage: 'Manage',
 		'This session': 'This session',
 		'Signed in on {date}': 'Signed in on {date}',
+		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
+		"Where you are signed in": "Where you are signed in",
+		"This device": "This device",
+		"Sign that device out": "Sign out",
+		"Phone": "Phone",
+		"Tablet": "Tablet",
+		"Computer": "Computer",
+		"Unknown device": "Unknown device",
+		"Last active {when}": "Last active {when}",
+		"Last active {when} · signed in on {date}": "Last active {when} · signed in on {date}",
+		"Last active {when} · signed in with the link of {date}": "Last active {when} · signed in with the link of {date}",
+		"Your devices could not be loaded.": "Your devices could not be loaded.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Maintenance window',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
@@ -395,6 +463,11 @@ export default {
 		Date: 'Date',
 		Amount: 'Amount',
 		Size: 'Size',
+		'Pay by': 'Pay by',
+		Description: 'Description',
+		Actions: 'Actions',
+		Download: 'Download',
+		Share: 'Share',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Search documents',
 		'No documents match your search.': 'No documents match your search.',
@@ -417,6 +490,7 @@ export default {
 		Unknown: 'Unknown',
 		// client-environment-status task 2: the availability block (REQ-CES-004)
 		'Availability per day': 'Availability per day',
+		'Availability, last 30 days': 'Availability, last 30 days',
 		'Outage on {date}': 'Outage on {date}',
 		'{minutes} min. down on {date}': '{minutes} min. down on {date}',
 		// client-environment-status task 2: the changes block (REQ-CES-009)
@@ -437,6 +511,19 @@ export default {
 		'Copy elsewhere': 'Copy elsewhere',
 		'Restore test': 'Restore test',
 		'Last restore test': 'Last restore test',
+		'Access details': 'Access details',
+		'{count} is ready': '{count} is ready',
+		'{count} are ready': '{count} are ready',
+		'From {name}, to view once. Expires {date}.':
+			'From {name}, to view once. Expires {date}.',
+		'To view once. Expires {date}.': 'To view once. Expires {date}.',
+		'From {name}, to view once.': 'From {name}, to view once.',
+		'To view once.': 'To view once.',
+		'Viewed, waiting for your confirmation.':
+			'Viewed, waiting for your confirmation.',
+		'Rotation requested, ready by {date}.':
+			'Rotation requested, ready by {date}.',
+		'Rotation requested.': 'Rotation requested.',
 		'Address of the workplace': 'Address of the workplace',
 		'Other addresses': 'Other addresses',
 		'Certificate valid until': 'Certificate valid until',
@@ -481,6 +568,9 @@ export default {
 		Action: 'Action',
 		'Everything, the team too': 'Everything, the team too',
 		'Everything except the team': 'Everything except the team',
+		Roles: 'Roles',
+		'Everyone has one role. Change it in the table above.':
+			'Everyone has one role. Change it in the table above.',
 		'Not signed in yet': 'Not signed in yet',
 		"That's you": "That's you",
 		'Withdraw access': 'Withdraw access',
@@ -563,6 +653,16 @@ export default {
 			'Your conversations could not be loaded.',
 		'Your appointments could not be loaded.':
 			'Your appointments could not be loaded.',
+		'The service levels could not be loaded.': 'The service levels could not be loaded.',
+		'{minutes} min': '{minutes} min',
+		'{hours} h': '{hours} h',
+		'{hours} h {minutes} min': '{hours} h {minutes} min',
+		'Exactly on the target': 'Exactly on the target',
+		'{duration} within the target': '{duration} within the target',
+		'{duration} over the target': '{duration} over the target',
+		'Within {duration}': 'Within {duration}',
+		'This month on average {duration}': 'This month on average {duration}',
+		'Nothing measured this month': 'Nothing measured this month',
 		'Took place': 'Took place',
 		Planned: 'Planned',
 		'Your cases could not be loaded.': 'Your cases could not be loaded.',
@@ -636,6 +736,12 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} utilisées',
+		'{used} of {total} used': '{used} sur {total} utilisées',
+		'What you do not use lapses on {date}':
+			"Ce que vous n'utilisez pas expire le {date}",
+		'valid until {date}': "valable jusqu'au {date}",
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Vous vous connectez avec votre compte Nextcloud.',
@@ -649,6 +755,18 @@ export default {
 		Manage: 'Gérer',
 		'This session': 'Cette session',
 		'Signed in on {date}': 'Connecté le {date}',
+		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
+		"Where you are signed in": "Où vous êtes connecté",
+		"This device": "Cet appareil",
+		"Sign that device out": "Déconnecter",
+		"Phone": "Téléphone",
+		"Tablet": "Tablette",
+		"Computer": "Ordinateur",
+		"Unknown device": "Appareil inconnu",
+		"Last active {when}": "Dernière activité {when}",
+		"Last active {when} · signed in on {date}": "Dernière activité {when} · connecté le {date}",
+		"Last active {when} · signed in with the link of {date}": "Dernière activité {when} · connecté avec le lien du {date}",
+		"Your devices could not be loaded.": "Vos appareils n'ont pas pu être chargés.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Fenêtre de maintenance',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
@@ -701,6 +819,11 @@ export default {
 		Date: 'Date',
 		Amount: 'Montant',
 		Size: 'Taille',
+		'Pay by': 'À payer avant le',
+		Description: 'Description',
+		Actions: 'Actions',
+		Download: 'Télécharger',
+		Share: 'Partager',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Rechercher dans les documents',
 		'No documents match your search.':
@@ -724,6 +847,7 @@ export default {
 		Unknown: 'Inconnu',
 		// client-environment-status task 2: the availability block (REQ-CES-004)
 		'Availability per day': 'Disponibilité par jour',
+		'Availability, last 30 days': 'Disponibilité, 30 derniers jours',
 		'Outage on {date}': 'Panne le {date}',
 		'{minutes} min. down on {date}': '{minutes} min. de panne le {date}',
 		// client-environment-status task 2: the changes block (REQ-CES-009)
@@ -744,6 +868,19 @@ export default {
 		'Copy elsewhere': 'Copie ailleurs',
 		'Restore test': 'Test de restauration',
 		'Last restore test': 'Dernier test de restauration',
+		'Access details': "Données d'accès",
+		'{count} is ready': '{count} est prêt',
+		'{count} are ready': '{count} sont prêts',
+		'From {name}, to view once. Expires {date}.':
+			'De {name}, à consulter une fois. Expire le {date}.',
+		'To view once. Expires {date}.': 'À consulter une fois. Expire le {date}.',
+		'From {name}, to view once.': 'De {name}, à consulter une fois.',
+		'To view once.': 'À consulter une fois.',
+		'Viewed, waiting for your confirmation.':
+			'Consulté, en attente de votre confirmation.',
+		'Rotation requested, ready by {date}.':
+			'Rotation demandée, prête au plus tard le {date}.',
+		'Rotation requested.': 'Rotation demandée.',
 		'Address of the workplace': 'Adresse du poste de travail',
 		'Other addresses': 'Autres adresses',
 		'Certificate valid until': "Certificat valable jusqu'au",
@@ -788,6 +925,9 @@ export default {
 		Action: 'Action',
 		'Everything, the team too': "Tout, l'équipe aussi",
 		'Everything except the team': "Tout sauf l'équipe",
+		Roles: 'Rôles',
+		'Everyone has one role. Change it in the table above.':
+			'Chaque collègue a un seul rôle. Modifiez-le dans le tableau ci-dessus.',
 		'Not signed in yet': 'Pas encore connecté',
 		"That's you": "C'est vous",
 		'Withdraw access': "Retirer l'accès",
@@ -872,6 +1012,16 @@ export default {
 			"Vos conversations n'ont pas pu être chargées.",
 		'Your appointments could not be loaded.':
 			"Vos rendez-vous n'ont pas pu être chargés.",
+		'The service levels could not be loaded.': "Les niveaux de service n'ont pas pu être chargés.",
+		'{minutes} min': '{minutes} min',
+		'{hours} h': '{hours} h',
+		'{hours} h {minutes} min': '{hours} h {minutes} min',
+		'Exactly on the target': "Exactement dans l'engagement",
+		'{duration} within the target': "{duration} sous l'engagement",
+		'{duration} over the target': "{duration} au-delà de l'engagement",
+		'Within {duration}': 'En {duration} maximum',
+		'This month on average {duration}': 'Ce mois-ci en moyenne {duration}',
+		'Nothing measured this month': 'Rien de mesuré ce mois-ci',
 		'Took place': 'A eu lieu',
 		Planned: 'Prévu',
 		'Your cases could not be loaded.': "Vos dossiers n'ont pas pu être chargés.",
@@ -949,6 +1099,12 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} verbraucht',
+		'{used} of {total} used': '{used} von {total} verbraucht',
+		'What you do not use lapses on {date}':
+			'Was Sie nicht nutzen, verfällt am {date}',
+		'valid until {date}': 'gültig bis {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Sie melden sich mit Ihrem Nextcloud-Konto an.',
@@ -962,6 +1118,18 @@ export default {
 		Manage: 'Verwalten',
 		'This session': 'Diese Sitzung',
 		'Signed in on {date}': 'Angemeldet am {date}',
+		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
+		"Where you are signed in": "Wo Sie angemeldet sind",
+		"This device": "Dieses Gerät",
+		"Sign that device out": "Abmelden",
+		"Phone": "Telefon",
+		"Tablet": "Tablet",
+		"Computer": "Computer",
+		"Unknown device": "Unbekanntes Gerät",
+		"Last active {when}": "Zuletzt aktiv {when}",
+		"Last active {when} · signed in on {date}": "Zuletzt aktiv {when} · angemeldet am {date}",
+		"Last active {when} · signed in with the link of {date}": "Zuletzt aktiv {when} · angemeldet mit dem Link vom {date}",
+		"Your devices could not be loaded.": "Ihre Geräte konnten nicht geladen werden.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Wartungsfenster',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
@@ -1015,6 +1183,11 @@ export default {
 		Date: 'Datum',
 		Amount: 'Betrag',
 		Size: 'Größe',
+		'Pay by': 'Zahlbar bis',
+		Description: 'Beschreibung',
+		Actions: 'Aktionen',
+		Download: 'Herunterladen',
+		Share: 'Teilen',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'In Dokumenten suchen',
 		'No documents match your search.':
@@ -1039,6 +1212,7 @@ export default {
 		Unknown: 'Unbekannt',
 		// client-environment-status task 2: the availability block (REQ-CES-004)
 		'Availability per day': 'Verfügbarkeit pro Tag',
+		'Availability, last 30 days': 'Verfügbarkeit, letzte 30 Tage',
 		'Outage on {date}': 'Störung am {date}',
 		'{minutes} min. down on {date}': '{minutes} Min. Störung am {date}',
 		// client-environment-status task 2: the changes block (REQ-CES-009)
@@ -1059,6 +1233,19 @@ export default {
 		'Copy elsewhere': 'Kopie an anderem Ort',
 		'Restore test': 'Wiederherstellungstest',
 		'Last restore test': 'Letzter Wiederherstellungstest',
+		'Access details': 'Zugangsdaten',
+		'{count} is ready': '{count} liegt bereit',
+		'{count} are ready': '{count} liegen bereit',
+		'From {name}, to view once. Expires {date}.':
+			'Von {name}, einmal anzusehen. Läuft am {date} ab.',
+		'To view once. Expires {date}.': 'Einmal anzusehen. Läuft am {date} ab.',
+		'From {name}, to view once.': 'Von {name}, einmal anzusehen.',
+		'To view once.': 'Einmal anzusehen.',
+		'Viewed, waiting for your confirmation.':
+			'Angesehen, wartet auf Ihre Bestätigung.',
+		'Rotation requested, ready by {date}.':
+			'Rotation angefordert, bis spätestens {date} fertig.',
+		'Rotation requested.': 'Rotation angefordert.',
 		'Address of the workplace': 'Adresse des Arbeitsplatzes',
 		'Other addresses': 'Weitere Adressen',
 		'Certificate valid until': 'Zertifikat gültig bis',
@@ -1103,6 +1290,9 @@ export default {
 		Action: 'Aktion',
 		'Everything, the team too': 'Alles, auch das Team',
 		'Everything except the team': 'Alles außer dem Team',
+		Roles: 'Rollen',
+		'Everyone has one role. Change it in the table above.':
+			'Jede Kollegin und jeder Kollege hat eine Rolle. Ändere sie in der Tabelle oben.',
 		'Not signed in yet': 'Noch nicht angemeldet',
 		"That's you": 'Das bist du',
 		'Withdraw access': 'Zugang entziehen',
@@ -1192,6 +1382,16 @@ export default {
 			'Ihre Gespräche konnten nicht geladen werden.',
 		'Your appointments could not be loaded.':
 			'Ihre Termine konnten nicht geladen werden.',
+		'The service levels could not be loaded.': 'Die Servicelevels konnten nicht geladen werden.',
+		'{minutes} min': '{minutes} Min.',
+		'{hours} h': '{hours} Std.',
+		'{hours} h {minutes} min': '{hours} Std. {minutes} Min.',
+		'Exactly on the target': 'Genau auf der Vereinbarung',
+		'{duration} within the target': '{duration} innerhalb der Vereinbarung',
+		'{duration} over the target': '{duration} über der Vereinbarung',
+		'Within {duration}': 'Innerhalb von {duration}',
+		'This month on average {duration}': 'Diesen Monat durchschnittlich {duration}',
+		'Nothing measured this month': 'Diesen Monat noch nichts gemessen',
 		'Took place': 'Fand statt',
 		Planned: 'Geplant',
 		'Your cases could not be loaded.':

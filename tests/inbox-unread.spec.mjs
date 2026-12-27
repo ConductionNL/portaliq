@@ -6,7 +6,7 @@
 // arrived after sign-in, the inbox listed eight unread rows, and the badge
 // still said 2.
 //
-// @spec openspec/changes/woo-inbox-notices/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-badge-counts-the-unread-messages-the-inbox-shows-req-nap-011
+// @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-badge-counts-the-unread-messages-the-inbox-shows-req-nap-011
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

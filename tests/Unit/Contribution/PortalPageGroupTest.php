@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  * (resident-sees-words-not-codes). Driven through PortalManifestNormaliser,
  * the one entry point the registry uses.
  *
- * @spec openspec/changes/resident-sees-words-not-codes/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-name-the-menu-group-it-belongs-to
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-name-the-menu-group-it-belongs-to
  */
 class PortalPageGroupTest extends TestCase {
 	/**

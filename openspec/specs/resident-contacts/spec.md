@@ -15,6 +15,7 @@ The portal SHALL offer the page "Mijn contacten" to a signed-in resident, listin
 #### Scenario: The list with filters
 - **WHEN** Sanne has two Begeleider contacts, one Contact and one Organisatie, and opens Mijn contacten
 - **THEN** she sees four contacts and the chips "Alle 4", "Begeleider 2", "Contact 1", "Organisatie 1"
+- @e2e exclude covered by tests/resident-contacts.spec.mjs "the role chips filter the approved contacts" (node test)
 
 #### Scenario: Another resident's contacts stay hidden
 - **WHEN** a resident requests the contact rows of another subjectRef
@@ -51,3 +52,4 @@ The dialog "Iemand uitnodigen" SHALL take an e-mail address and an optional mess
 #### Scenario: The daily limit
 - **WHEN** a resident sends an eleventh invitation on one day
 - **THEN** the portal refuses it with "U kunt vandaag geen uitnodigingen meer versturen."
+- @e2e exclude covered by PortalContactServiceTest::testRefusals (phpunit)

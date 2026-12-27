@@ -69,7 +69,7 @@
 import DataBadge from '../../components/mijn/DataBadge.vue'
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import ownRowsMixin from '../ownRowsMixin.js'
-import ownTranslatorMixin from '../ownTranslatorMixin.js'
+import { ownSignedIn } from '../ownSignedIn.js'
 import { prepaidCards } from './prepaidHours.js'
 
 import '@utrecht/heading-2-css/dist/index.css'
@@ -83,7 +83,9 @@ export default {
 
 	components: { DataBadge, SignInPrompt },
 
-	mixins: [ownRowsMixin, ownTranslatorMixin],
+	// The translator (`tr`) comes from ownSignedIn; ownRowsMixin, listed
+	// last, keeps its own read state.
+	mixins: [ownSignedIn, ownRowsMixin],
 
 	props: {
 		/** The sentence when the visitor has no strip card yet. */

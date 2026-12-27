@@ -155,7 +155,7 @@ class PortalIdentityMailerTest extends TestCase {
 	 * client-account-invitation REQ-PIS-OBJ-005: the set-password mail's
 	 * button is Nextcloud's own link, as given, without a fragment.
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
 	 */
 	public function testTheSetPasswordMailCarriesNextcloudsLinkAsGiven(): void {
 		$link = 'https://cloud.example/index.php/lostpassword/reset/form/tok-1/j.bos@example.org';
