@@ -206,7 +206,10 @@ test('a note keeps the log it names through the note shaping', () => {
 
 test('mijn-commonground places the log under the access details, nl and en', () => {
 	const site = JSON.parse(
-		readFileSync(new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url), 'utf8'),
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url),
+			'utf8',
+		),
 	)
 	const notes = site.portal?.blockNotes ?? []
 	const log = notes.find((one) => one?.log)

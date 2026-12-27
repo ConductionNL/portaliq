@@ -4,5 +4,5 @@
 - [x] 1.2 ContributionPage reads the log per row through `api.forwardRowAction` and draws it (`logJobs`, `readHandoverLog`, LogLines.vue).
 - [x] 1.3 `BlockNoteLogFilter` keeps a well-formed `log` (the sensitive-action refusal is `logOf` in the browser, which knows the app's actions); register schema `log`; PortalBlockNotesTest unchanged.
 - [x] 1.4 mijn-commonground log block (nl + en) under the access details list.
-- [ ] 1.5 node spec tests/block-note-log.spec.mjs and PortalBlockNotesTest.
+- [x] 1.5 node spec tests/handover-log.spec.mjs and BlockNoteLogFilterTest.
 - [ ] 2.1 Render check signed in at 1440 and 390 against board commonground/PtCredentials.
