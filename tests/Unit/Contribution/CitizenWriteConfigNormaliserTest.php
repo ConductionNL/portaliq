@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Portaliq\Contribution\CitizenWriteConfigNormaliser
  * @uses   \OCA\Portaliq\Contribution\CaseFieldDisplayHints
  *
- * @spec openspec/changes/what-the-citizen-may-write-on-their-own-case/specs/citizen-writes-on-their-own-case/spec.md
+ * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
  */
 class CitizenWriteConfigNormaliserTest extends TestCase {
 	/**

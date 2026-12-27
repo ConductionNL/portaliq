@@ -6,7 +6,7 @@
  * A create action's answers land where its `fieldMap` says, and a stored
  * draft reads back under the answers' own names (create-action-field-map).
  *
- * @spec openspec/changes/create-action-field-map/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-say-where-each-answer-lands
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-say-where-each-answer-lands
  */
 
 declare(strict_types=1);
