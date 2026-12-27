@@ -11,7 +11,7 @@
 				:aria-label="translate('Steps of the handover')"
 				data-testid="sensitive-reveal-steps">
 				<li class="pq-reveal__step pq-reveal__step--done">
-					{{ translate('Step read') }}
+					{{ translate('Read it') }}
 				</li>
 				<li
 					class="pq-reveal__step pq-reveal__step--current"

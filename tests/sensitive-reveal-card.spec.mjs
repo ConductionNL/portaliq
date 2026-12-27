@@ -71,7 +71,7 @@ test('the card names the three steps of the handover and marks the current one',
 	]
 	assert.deepEqual(
 		steps.map((m) => m[2]),
-		['Step read', 'Show', 'Confirm'],
+		['Read it', 'Show', 'Confirm'],
 	)
 	assert.equal((html.match(/aria-current="step"/g) || []).length, 1)
 	assert.match(html, /aria-current="step">\s*Show/)

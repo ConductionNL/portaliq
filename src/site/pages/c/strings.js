@@ -45,7 +45,7 @@ export default {
 		'Time until it hides':
 			'Tijd tot verbergen',
 		'Steps of the handover': 'Stappen van de overdracht',
-		'Step read': 'Lezen',
+		'Read it': 'Lezen',
 		'Show': 'Tonen',
 		Confirm: 'Bevestigen',
 		Send: 'Versturen',
@@ -178,7 +178,7 @@ export default {
 		'Time until it hides':
 			'Time until it hides',
 		'Steps of the handover': 'Steps of the handover',
-		'Step read': 'Read',
+		'Read it': 'Read it',
 		'Show': 'Show',
 		Confirm: 'Confirm',
 		Send: 'Send',
