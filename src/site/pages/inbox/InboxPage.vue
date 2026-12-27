@@ -406,6 +406,19 @@
 								class="pq-inbox-split__title">
 								{{ chosen.subject || '' }}
 							</h2>
+							<!-- Who takes part in the thread, each once (inboxSplit.threadParticipants, board conduction/PtMessages). -->
+							<ul
+								v-if="threadParticipants.length > 0"
+								class="pq-inbox-split__participants"
+								:aria-label="tr('Participants')"
+								data-testid="inbox-split-participants">
+								<li
+									v-for="name in threadParticipants"
+									:key="name"
+									class="pq-inbox-split__participant">
+									{{ name }}
+								</li>
+							</ul>
 							<p
 								v-if="splitFromLine"
 								class="utrecht-paragraph pq-inbox-split__from-line"
@@ -480,7 +493,61 @@
 							<dd>{{ row.value }}</dd>
 						</template>
 					</dl>
+					<!-- The whole thread, oldest first, one post per message with
+					     its sender, role and moment (inboxSplit.threadPosts,
+					     board conduction/PtMessages). -->
+					<ol
+						v-if="threadPostsOn"
+						class="pq-inbox-split__posts"
+						data-testid="inbox-split-posts">
+						<li
+							v-for="(post, i) in threadPosts"
+							:key="idOf(post, i)"
+							class="pq-inbox-split__said"
+							:class="{
+								'pq-inbox-split__said--avatar':
+									avatarOf(post) !== '',
+								'pq-inbox-split__said--own': isOwnPost(post),
+							}"
+							data-testid="inbox-split-post">
+							<span
+								v-if="avatarOf(post) !== ''"
+								class="pq-inbox-split__avatar"
+								:class="`pq-inbox-split__avatar--${splitConfig.itemAvatar}`"
+								aria-hidden="true"
+								>{{ avatarOf(post) }}</span
+							>
+							<div
+								class="pq-inbox-split__body"
+								:class="{
+									'pq-inbox-split__body--bubble':
+										splitConfig.bodyBubble === true,
+								}">
+								<p
+									class="utrecht-paragraph pq-inbox-split__post-head"
+									data-testid="inbox-split-post-head">
+									<span
+										><strong>{{ postHead(post).name }}</strong
+										><span
+											v-if="postHead(post).role !== ''"
+											class="pq-inbox-split__post-role">
+											{{ postHead(post).role }}</span
+										></span
+									><span class="pq-inbox-split__post-moment">{{
+										listMoment(post.receivedAt)
+									}}</span>
+								</p>
+								<p
+									v-for="(paragraph, p) in paragraphs(post)"
+									:key="p"
+									class="utrecht-paragraph pq-inbox-split__paragraph">
+									{{ paragraph }}
+								</p>
+							</div>
+						</li>
+					</ol>
 					<div
+						v-else
 						class="pq-inbox-split__said"
 						:class="{
 							'pq-inbox-split__said--avatar': avatarOf(chosen) !== '',
@@ -941,6 +1008,7 @@ import {
 	openBeside,
 	openingOf,
 	paragraphsOf,
+	postHeadOf,
 	receiptPdfOf,
 	recordRoute,
 	rowId,
@@ -949,6 +1017,8 @@ import {
 	sessionStore,
 	splitTabs,
 	TASKS_ROUTE,
+	threadParticipantsOf,
+	threadPostsOf,
 	withArchived,
 	withCounts,
 	withoutMessages,
@@ -1324,6 +1394,38 @@ export default {
 		},
 
 		/**
+		 * @return {Array<object>} The open conversation's posts, oldest first.
+		 * @spec openspec/changes/inbox-thread-posts/tasks.md#t2
+		 */
+		threadPosts() {
+			return threadPostsOf(this.messages, this.chosen)
+		},
+
+		/**
+		 * @return {boolean} Whether the open message shows its whole thread
+		 *                   (inboxSplit.threadPosts and more than one post).
+		 * @spec openspec/changes/inbox-thread-posts/tasks.md#t2
+		 */
+		threadPostsOn() {
+			return (
+				this.splitConfig?.threadPosts === true && this.threadPosts.length > 1
+			)
+		},
+
+		/**
+		 * @return {Array<string>} The names of the chips under the open
+		 *                         conversation's title (inboxSplit
+		 *                         .threadParticipants), empty when off.
+		 * @spec openspec/changes/inbox-thread-participants/tasks.md#t2
+		 */
+		threadParticipants() {
+			if (this.splitConfig?.threadParticipants !== true) {
+				return []
+			}
+			return threadParticipantsOf(this.threadPosts)
+		},
+
+		/**
 		 * @return {Array<object>} Each conversation once, by its newest message.
 		 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-2
 		 */
@@ -1657,6 +1759,29 @@ export default {
 			return this.splitConfig?.threadTitle === true
 				? openingOf(this.messages, message) || message
 				: message
+		},
+
+		/**
+		 * The bold name and the role of one post in the open thread.
+		 *
+		 * @param {object} message A post.
+		 * @return {{name: string, role: string}} Its head.
+		 * @spec openspec/changes/inbox-thread-posts/tasks.md#t2
+		 */
+		postHead(message) {
+			return postHeadOf(message)
+		},
+
+		/**
+		 * Whether a post in the open thread is the client's own: its app says
+		 * the message came in from the client (`direction` inbound).
+		 *
+		 * @param {object} message A post.
+		 * @return {boolean} True for the client's own post.
+		 * @spec openspec/changes/inbox-own-posts/tasks.md#t2
+		 */
+		isOwnPost(message) {
+			return message?.direction === 'inbound'
 		},
 
 		/**

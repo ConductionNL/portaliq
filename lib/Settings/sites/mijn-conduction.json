@@ -263,6 +263,8 @@
 			"search": true,
 			"itemAvatar": "hex",
 			"threadTitle": true,
+			"threadPosts": true,
+			"threadParticipants": true,
 			"itemHead": "sender",
 			"itemPreview": true,
 			"endActions": false,
