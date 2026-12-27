@@ -2574,8 +2574,11 @@ export default {
 
 	methods: {
 		/**
+		 * The address of a tab under the record's own head.
+		 *
 		 * @param {string} route A tab's route.
 		 * @return {string} The address of that page of the site.
+		 * @spec openspec/changes/record-page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-the-tabs-of-its-page-head
 		 */
 		recordTabHref(route) {
 			return siteHref(route)
