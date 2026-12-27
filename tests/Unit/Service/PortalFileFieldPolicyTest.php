@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * (assignment-portal-file-upload): which field qualifies, the create window,
  * accept and size, and how a new reference joins the value already there.
  *
- * @spec openspec/changes/assignment-portal-file-upload/specs/portal-contribution-contract/spec.md#requirement-a-subject-must-be-able-to-upload-into-a-declared-file-field-of-an-object-they-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-subject-must-be-able-to-upload-into-a-declared-file-field-of-an-object-they-own
  */
 class PortalFileFieldPolicyTest extends TestCase {
 	/**

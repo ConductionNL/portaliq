@@ -203,7 +203,7 @@ class DashboardControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/close-portaliq-register-to-staff/specs/admin-ui/spec.md#requirement-only-staff-may-open-portaliqs-nextcloud-app-and-read-its-register
+	 * @spec openspec/specs/admin-ui/spec.md#requirement-only-staff-may-open-portaliqs-nextcloud-app-and-read-its-register
 	 */
 	public function testAnAccountThatIsNotStaffIsRefused(): void {
 		$state = $this->createMock(IInitialState::class);
@@ -224,7 +224,7 @@ class DashboardControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/close-portaliq-register-to-staff/specs/admin-ui/spec.md#requirement-only-staff-may-open-portaliqs-nextcloud-app-and-read-its-register
+	 * @spec openspec/specs/admin-ui/spec.md#requirement-only-staff-may-open-portaliqs-nextcloud-app-and-read-its-register
 	 */
 	public function testWithoutTheAccessServiceThePageFailsClosed(): void {
 		$response = (new DashboardController($this->createMock(IRequest::class)))->page();
@@ -237,7 +237,7 @@ class DashboardControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/close-portaliq-register-to-staff/specs/admin-ui/spec.md#requirement-only-staff-may-open-portaliqs-nextcloud-app-and-read-its-register
+	 * @spec openspec/specs/admin-ui/spec.md#requirement-only-staff-may-open-portaliqs-nextcloud-app-and-read-its-register
 	 */
 	public function testAResidentIsStillSentToTheirPortal(): void {
 		$user = $this->createMock(IUser::class);

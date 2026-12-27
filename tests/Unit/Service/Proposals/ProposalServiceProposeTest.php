@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
  * it writes: which calls are refused before anything is written, which
  * changes are skipped, and the snapshot it records.
  *
- * @spec openspec/changes/change-proposal-queue/specs/change-proposal-queue/spec.md
+ * @spec openspec/specs/change-proposal-queue/spec.md
  */
 class ProposalServiceProposeTest extends TestCase {
 	use PortalIdentityStoreTrait;
