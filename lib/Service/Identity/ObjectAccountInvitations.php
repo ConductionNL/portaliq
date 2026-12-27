@@ -138,7 +138,7 @@ class ObjectAccountInvitations {
 	 *
 	 * @return bool True when the mail left.
 	 *
-	 * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+	 * @spec openspec/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
 	 */
 	public function resetFor(array $portal, IUser $user): bool {
 		if ($this->stateOf(portal: $portal, user: $user) === 'none') {
