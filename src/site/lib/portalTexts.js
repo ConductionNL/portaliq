@@ -143,8 +143,8 @@ function isObject(value) {
 }
 
 /**
- * One column or field config with the portal's words for its `label` and
- * its `valueLabels`.
+ * One column or field config with the portal's words for its `label`, its
+ * `valueLabels`, its `emptyText` and the columns of a field of lines.
  *
  * @param {object} config The column or field config.
  * @param {(value: string) => string} word The portal's words.
@@ -160,6 +160,15 @@ function wordedFieldConfig(config, word) {
 	}
 	if (isObject(config.valueLabels)) {
 		changed.valueLabels = wordedValueLabels(config.valueLabels, word)
+	}
+	if (typeof config.emptyText === 'string') {
+		changed.emptyText = word(config.emptyText)
+	}
+	// The columns of a field of lines (format: lines) are worded the same way.
+	if (Array.isArray(config.columns)) {
+		changed.columns = config.columns.map((column) =>
+			wordedFieldConfig(column, word),
+		)
 	}
 	return changed
 }
