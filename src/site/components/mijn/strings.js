@@ -222,7 +222,7 @@ export default {
 			'De berichten konden niet worden geladen.',
 		'There are no messages about this case yet.':
 			'Er zijn nog geen berichten over deze zaak.',
-		'Ask a question about this case': 'Stel een vraag over deze zaak',
+		'Ask a question about this case': 'Een vraag over deze zaak?',
 		'You wrote': 'U schreef',
 		'{name} wrote': '{name} schreef',
 		'The organisation wrote': 'De organisatie schreef',
@@ -575,7 +575,7 @@ export default {
 		'The messages could not be loaded.': 'The messages could not be loaded.',
 		'There are no messages about this case yet.':
 			'There are no messages about this case yet.',
-		'Ask a question about this case': 'Ask a question about this case',
+		'Ask a question about this case': 'A question about this case?',
 		'You wrote': 'You wrote',
 		'{name} wrote': '{name} wrote',
 		'The organisation wrote': 'The organisation wrote',
@@ -924,7 +924,7 @@ export default {
 			"Les messages n'ont pas pu être chargés.",
 		'There are no messages about this case yet.':
 			"Il n'y a pas encore de messages sur ce dossier.",
-		'Ask a question about this case': 'Poser une question sur ce dossier',
+		'Ask a question about this case': 'Une question sur ce dossier ?',
 		'You wrote': 'Vous avez écrit',
 		'{name} wrote': '{name} a écrit',
 		'The organisation wrote': "L'organisation a écrit",
@@ -1283,7 +1283,7 @@ export default {
 			'Die Nachrichten konnten nicht geladen werden.',
 		'There are no messages about this case yet.':
 			'Zu diesem Vorgang gibt es noch keine Nachrichten.',
-		'Ask a question about this case': 'Eine Frage zu diesem Vorgang stellen',
+		'Ask a question about this case': 'Eine Frage zu diesem Vorgang?',
 		'You wrote': 'Sie schrieben',
 		'{name} wrote': '{name} schrieb',
 		'The organisation wrote': 'Die Organisation schrieb',
