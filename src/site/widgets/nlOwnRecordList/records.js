@@ -405,7 +405,8 @@ export function actionUrl(field, row) {
 	}
 	const url = value.trim()
 	// A browser reads a slash and a backslash like two slashes (another host), so that is refused too.
-	return /^(https:\/\/|\/(?![/\\]))/u.test(url) ? url : ''
+	const onSite = url.startsWith('/') && !'/\\'.includes(url.charAt(1) || 'x')
+	return onSite || url.startsWith('https://') ? url : ''
 }
 
 /**
@@ -417,9 +418,7 @@ export function actionUrl(field, row) {
  * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
  */
 export function hasActions(rows) {
-	return (
-		Array.isArray(rows) && rows.some((row) => row.download || row.share)
-	)
+	return Array.isArray(rows) && rows.some((row) => row.download || row.share)
 }
 
 /**
