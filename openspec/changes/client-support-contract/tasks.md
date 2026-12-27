@@ -11,7 +11,8 @@
 - [ ] 6. Contract block and contract documents with signing (REQ-CSP-006), after Q2 and Q3.
 - [ ] 7. Invoices with PDF and UBL, yearly total and zip, cost per month with a table alternative, billing address (REQ-CSP-007).
   - [x] 7a. The zip of a year's papers: `GET /portal/api/collections/{register}/{schema}/documents-year/{year}` packs the files of the subject's own rows of that year, for a collection whose `documents` declares `year: {dateField, mimeType?}` (pdf by default). A collection whose papers need an `opened` or `terms` check is never bundled.
-  - [ ] 7b. The download button under the invoices table, and shillinq's `salesInvoices` declaring `documents.year`.
+  - [x] 7b. The download button under a table: a foot's `download` words (per language in `downloads`) with `{year}` offer the year's zip; Mijn Commonground's invoices page uses it.
+  - [ ] 7c. shillinq's `salesInvoices` declaring `documents.year` (ConductionNL/shillinq#4592, PR shillinq#4593), then a Playwright test of the download.
 - [ ] 8. Document folders (REQ-CSP-008).
 - [ ] 9. Support hour budget (REQ-CSP-009), after Q4.
 - [ ] 10. Contact people on the overview (REQ-CSP-010), after Q5.

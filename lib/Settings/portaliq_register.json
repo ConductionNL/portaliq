@@ -5477,7 +5477,9 @@
                                         "sumField": {"type": "string", "maxLength": 80, "title": "Sum field", "description": "The field of the rows whose values add up to the total."},
                                         "sumLabel": {"type": "string", "maxLength": 80, "title": "Sum label", "description": "The words before the total, such as Totaal."},
                                         "sumLabels": {"type": "object", "title": "Sum labels", "description": "The words before the total per language, keyed by language code."},
-                                        "yearField": {"type": "string", "maxLength": 80, "title": "Year field", "description": "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value."}
+                                        "yearField": {"type": "string", "maxLength": 80, "title": "Year field", "description": "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value."},
+                                        "download": {"type": "string", "maxLength": 120, "title": "Year download", "description": "The words of a button under the table that downloads the papers of the year as one zip, with {year} for the year of the year field; needs a year field and a collection whose documents declare a year."},
+                                        "downloads": {"type": "object", "title": "Year download per language", "description": "The words of the year download per language, keyed by language code."}
                                     }
                                 },
                                 "tabs": {

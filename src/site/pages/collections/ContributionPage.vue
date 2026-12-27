@@ -762,6 +762,26 @@
 									}}<strong>{{ footOf(item).total }}</strong></span
 								>
 							</p>
+							<!-- The papers of the year as one zip (blockLayout `foot.download`,
+							     client-support-contract "The year in one download"). -->
+							<p
+								v-if="item.block.foot && yearDownloadOf(item)"
+								class="utrecht-paragraph pq-contribution-page__year-download"
+								data-testid="contribution-page-year-download">
+								<button
+									type="button"
+									class="utrecht-button utrecht-button--secondary-action"
+									:disabled="yearDownload.busy"
+									@click="downloadYear(item)">
+									{{ yearDownloadOf(item).label }}
+								</button>
+								<span
+									v-if="yearDownload.failed"
+									role="alert"
+									data-testid="contribution-page-year-download-failed">
+									{{ tr('The download did not work.') }}
+								</span>
+							</p>
 						</div>
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
@@ -1383,7 +1403,7 @@ import {
 	tableCsv,
 } from '../../lib/tableExport.js'
 import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
-import { footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
+import { footDownload, footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -1578,6 +1598,8 @@ export default {
 			selected: { ...(this.initialSelected || {}) },
 			pending: null,
 			busyRow: null,
+			// The year download under a table: busy while it saves, failed when it did not.
+			yearDownload: { busy: false, failed: false },
 			recordNotFound: false,
 			target: this.openRecord,
 			// What the resident chose over each table, by block index.
@@ -3492,6 +3514,55 @@ export default {
 		},
 
 		/**
+		 * The year download a table's foot offers, or null.
+		 *
+		 * @param {object} item The table block.
+		 * @return {{label: string, year: string}|null}
+		 * @spec openspec/changes/client-support-contract/tasks.md#task-7
+		 */
+		yearDownloadOf(item) {
+			return footDownload(item.block.foot, { all: this.tableRowsChosen(item) })
+		},
+
+		/**
+		 * Save the papers of the foot's year as one zip; a failure says so.
+		 *
+		 * @param {object} item The table block.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-support-contract/tasks.md#task-7
+		 */
+		async downloadYear(item) {
+			const offer = this.yearDownloadOf(item)
+			if (offer === null || typeof this.api?.request !== 'function') {
+				return
+			}
+			this.yearDownload = { busy: true, failed: false }
+			const result = await this.saveYear(item, offer)
+			this.yearDownload = { busy: false, failed: result?.ok !== true }
+		},
+
+		/**
+		 * Ask the portal for the year's zip and save it.
+		 *
+		 * @param {object} item The table block.
+		 * @param {{label: string, year: string}} offer The foot's year download.
+		 * @return {Promise<object|null>} The answer, or null when it threw.
+		 * @spec openspec/changes/client-support-contract/tasks.md#task-7
+		 */
+		async saveYear(item, offer) {
+			try {
+				const { documentsExtrasApi } = await import('../../../shared/documentsExtrasApi.js')
+				return await documentsExtrasApi(this.api).downloadDocumentsYear(
+					item.collection,
+					offer.year,
+					`${offer.label}.zip`,
+				)
+			} catch {
+				return null
+			}
+		},
+
+		/**
 		 * The counted line a table's tabs write over themselves, or ''.
 		 *
 		 * @param {object} item The table block.
@@ -4478,6 +4549,15 @@ export default {
 		--nldesign-website-table-foot-color,
 		var(--utrecht-document-muted-color, inherit)
 	);
+}
+
+.pq-contribution-page__year-download {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin: var(--nldesign-website-table-foot-margin, 0);
+	padding: 0 16px 12px;
 }
 
 .pq-contribution-page__foot strong {

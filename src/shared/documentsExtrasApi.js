@@ -57,6 +57,23 @@ export function documentsExtrasApi(api) {
 		},
 
 		/**
+		 * Save the papers of one year of the visitor's own collection as one zip
+		 * (client-support-contract, "The year in one download").
+		 *
+		 * @param {object} collection Manifest collection: `{ register, schema }`.
+		 * @param {string} year The year, such as "2026".
+		 * @param {string} name The name to save it under.
+		 * @return {Promise<object>} `{ ok, status }`.
+		 * @spec openspec/changes/client-support-contract/tasks.md#task-7
+		 */
+		downloadDocumentsYear(collection, year, name) {
+			return save(
+				`/collections/${seg(collection?.register)}/${seg(collection?.schema)}/documents-year/${seg(year)}`,
+				name,
+			)
+		},
+
+		/**
 		 * The media of an extra group the signed-in person may read;
 		 * OpenRegister decides which.
 		 *
