@@ -8,4 +8,4 @@ A ticket's page in the client portal does not yet look like board conduction/PtT
 - Still open, continued by the next run: the reply card with the attachment line, the extra "Reageren" in Details, and the "Hoort bij" card.
 
 ## Impact
-portaliq site bundle and the register (schema 0.268.0). No other app changes.
+portaliq site bundle and the register (schema 0.269.0). No other app changes.
