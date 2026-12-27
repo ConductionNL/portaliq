@@ -11,7 +11,7 @@
 // Usage:
 //   node --test tests/shared-page-blocks.spec.mjs
 //
-// @spec openspec/changes/site-shared-page-blocks/specs/portal-shared-page-blocks/spec.md
+// @spec openspec/specs/portal-shared-page-blocks/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

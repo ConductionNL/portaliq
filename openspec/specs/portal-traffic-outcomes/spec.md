@@ -26,7 +26,6 @@ that met any goal.
 - **WHEN** a portal has a `page_reached` goal on `/contact` and one session views it twice while another never does
 - **THEN** the day's rollup carries one conversion and two completions for that goal
 - **AND** the Traffic page's Goals widget shows the goal with its conversions
-- @e2e exclude covered by TrafficGoalsTest::testAPageReachedGoalConvertsOncePerSession (phpunit)
 
 #### Scenario: Each goal type matches its own field
 
@@ -115,6 +114,7 @@ carries `notFound: [{ path, hits }]` and the Pages widget lists them under
 - **WHEN** a visitor opens a route the site has no page for
 - **THEN** the client posts `page_not_found` for that location
 - **AND** after aggregation the rollup lists the path and the Traffic page shows it as a missing page
+- @e2e exclude covered in part by tests/Unit/Service/Traffic/TrafficRollupTest.php::testOutcomesAreRolledUpFromTheDefinitions (phpunit: a `page_not_found` event is listed in the rollup as the route the renderer reported, with its hits) and tests/traffic-summary.spec.mjs (node: the not-found rows of the daily records are merged into the summary). Not covered: the client posting `page_not_found` when the site has no page for a route, and the Traffic page drawing the missing pages.
 
 ### Requirement: Custom dimensions MUST be declared before they are stored
 

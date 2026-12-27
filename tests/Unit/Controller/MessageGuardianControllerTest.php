@@ -135,7 +135,7 @@ class MessageGuardianControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/translated-message-notice/specs/guardian-message-translation/spec.md#requirement-the-stored-message-keeps-both-texts-and-the-provenance
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-the-stored-message-keeps-both-texts-and-the-provenance
 	 */
 	public function testMessagesComeBackInTheReadersLanguage(): void {
 		$translated = [['id' => 'm1', 'senderRef' => 'teacher-1', 'body' => 'De school is morgen dicht.', 'translation' => ['targetLanguage' => 'tr', 'text' => 'Okul yarın kapalı.', 'translatedByAi' => true]]];
@@ -156,7 +156,7 @@ class MessageGuardianControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/translated-message-notice/specs/guardian-message-translation/spec.md#requirement-translation-work-per-request-is-bounded-and-skips-what-needs-none
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-translation-work-per-request-is-bounded-and-skips-what-needs-none
 	 */
 	public function testMessagesStayAsWrittenWithoutALanguage(): void {
 		$translator = $this->createMock(GuardianMessageTranslator::class);

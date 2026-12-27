@@ -335,7 +335,7 @@ class TrafficConfigResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-traffic-visitors-and-geo/specs/portal-traffic-visitors-and-geo/spec.md#requirement-account-linking-must-attach-only-a-pseudonymous-reference
+	 * @spec openspec/specs/portal-traffic-visitors-and-geo/spec.md#requirement-account-linking-must-attach-only-a-pseudonymous-reference
 	 */
 	public function testAccountLinkingEnablesTheUserRefDimension(): void {
 		$resolver = new TrafficConfigResolver();
@@ -358,7 +358,7 @@ class TrafficConfigResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-traffic-outcomes/specs/portal-traffic-outcomes/spec.md#requirement-goals-must-be-evaluated-from-the-portals-own-definitions
+	 * @spec openspec/specs/portal-traffic-outcomes/spec.md#requirement-goals-must-be-evaluated-from-the-portals-own-definitions
 	 */
 	public function testOutcomesResolveToUsableDefinitions(): void {
 		$resolver = new TrafficConfigResolver();

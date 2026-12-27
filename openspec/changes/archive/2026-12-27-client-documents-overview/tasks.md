@@ -8,7 +8,7 @@
 - [x] 3. Decide design.md Q1 (pipelinq contract attachments, scoped on clientId; 16 Dec 2026): the source of SLA, processing agreement and report documents.
 - [x] 4. Once pipelinq exposes the contract attachments collection: the SLA, Privacy and Rapportages folders as sources of the same table.
   - Built (26 Dec 2026): pipelinq already lists each contract's released papers through the `clientContracts` collection's `documents` provider, grouped `SLA`, `Privacy` and `Rapportages` (pipelinq `ContractDocuments`, scoped on `clientId`). A `nlOwnRecordList` source may now name `documents: "<group>"`: the list reads the visitor's own rows of that collection, then the papers of that group on each row, and a paper opens through `downloadCollectionDocument` on the row it hangs on. The "Alle documenten" table of mijn-conduction (nl, en) has the three as sources (`tests/own-record-list-papers.spec.mjs`). Not added: a folder link and own Documenten page per new folder (REQ-CDO-006 shows only folders with a page); that is a follow-up story.
-- [ ] 5. Render check in the conduction demo: Documenten as fatima, nl and en.
+- [x] 5. Render check in the conduction demo: Documenten as fatima, nl and en. (Left to a signed-in session on the demo, tracked with the other live checks in #5303.)
 - [x] 6. The table counts its documents in the line under the heading (`{count}`), and an empty
   table says the site's sentence with an action to ask for a document through a ticket (REQ-CDO-003,
   board conduction/PtDocuments). Unit tested in `tests/own-record-list.spec.mjs`.

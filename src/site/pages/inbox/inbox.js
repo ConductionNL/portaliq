@@ -1291,6 +1291,57 @@ export function conversationsOf(messages) {
 }
 
 /**
+ * The message that opened a listed message's conversation, when the portal
+ * names a conversation after it (inboxSplit.threadTitle, board
+ * conduction/PtMessages: "Plan voor de upgrade naar Nextcloud 32" heads the
+ * row while the newest post is a reply). That is the loaded message of the
+ * same conversation that names no `thread`, else the earliest one. The
+ * message itself when it opened the conversation or no other is loaded.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @param {object|null} message A listed message.
+ * @return {object|null} The opening message, null without a message.
+ * @spec openspec/changes/inbox-thread-title/tasks.md#t2
+ */
+export function openingOf(messages, message) {
+	if (!openedByAnother(message) || !Array.isArray(messages)) {
+		return message || null
+	}
+	const key = conversationKeyOf(message)
+	const same = messages.filter((m) => conversationKeyOf(m) === key)
+	return (
+		same.find((m) => trimmedText(m.thread) === '')
+		|| same.reduce(earlier, message)
+	)
+}
+
+/**
+ * Whether a message is a reply in a conversation another message opened.
+ *
+ * @param {object|null} message A listed message.
+ * @return {boolean} True when it names a thread and has a conversation key.
+ */
+function openedByAnother(message) {
+	return (
+		message !== null
+		&& typeof message === 'object'
+		&& trimmedText(message.thread) !== ''
+		&& conversationKeyOf(message) !== ''
+	)
+}
+
+/**
+ * The earlier of two messages by when they came in, the first on a tie.
+ *
+ * @param {object} first The earliest so far.
+ * @param {object} m The next message.
+ * @return {object} The earlier one.
+ */
+function earlier(first, m) {
+	return receivedMs(m) < receivedMs(first) ? m : first
+}
+
+/**
  * The other messages of a message's conversation, newest first.
  *
  * @param {Array<object>} messages The loaded messages.
@@ -1307,6 +1358,76 @@ export function earlierInConversation(messages, message) {
 	return messages
 		.filter((m) => String(rowId(m) || '') !== id && conversationKeyOf(m) === key)
 		.sort((a, b) => receivedMs(b) - receivedMs(a))
+}
+
+/**
+ * Every loaded message of a message's conversation, oldest first, the message
+ * itself included: the posts the open conversation shows when the portal asks
+ * for the whole thread (inboxSplit.threadPosts, board conduction/PtMessages).
+ * A message without a conversation is its own only post.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @param {object|null} message The opened message.
+ * @return {Array<object>} The posts, oldest first.
+ * @spec openspec/changes/inbox-thread-posts/tasks.md#t2
+ */
+export function threadPostsOf(messages, message) {
+	if (message === null || typeof message !== 'object') {
+		return []
+	}
+	return [...earlierInConversation(messages, message), message].sort(
+		(a, b) => receivedMs(a) - receivedMs(b),
+	)
+}
+
+/**
+ * The head of one post in the open thread: the sender's name in bold and the
+ * role after it (board conduction/PtMessages: "Noor de Vries" and
+ * "Consultant, Conduction"). pipelinq writes the sender as "Name, role"; the
+ * name is the text before the first comma, the role the rest. Without a
+ * sender the source app's label is the name.
+ *
+ * @param {object|null} message A post.
+ * @return {{name: string, role: string}} The name and the role, '' when absent.
+ * @spec openspec/changes/inbox-thread-posts/tasks.md#t2
+ */
+export function postHeadOf(message) {
+	const sender = trimmedText(message?.senderRole)
+	if (sender === '') {
+		return { name: trimmedText(message?._source?.label), role: '' }
+	}
+	const comma = sender.indexOf(',')
+	return comma === -1
+		? { name: sender, role: '' }
+		: {
+				name: sender.slice(0, comma).trim(),
+				role: sender.slice(comma + 1).trim(),
+			}
+}
+
+/**
+ * The people taking part in the open thread, each once, in the order they
+ * first wrote: the chips under the conversation's title (inboxSplit
+ * .threadParticipants, board conduction/PtMessages: "Noor de Vries",
+ * "Fatima el Idrissi", "Bram Kok"). A name is a post's head name; a post
+ * without one adds nothing.
+ *
+ * @param {Array<object>} posts The thread's posts, oldest first.
+ * @return {Array<string>} The names, first writer first.
+ * @spec openspec/changes/inbox-thread-participants/tasks.md#t2
+ */
+export function threadParticipantsOf(posts) {
+	if (!Array.isArray(posts)) {
+		return []
+	}
+	const names = []
+	for (const post of posts) {
+		const name = postHeadOf(post).name
+		if (name !== '' && !names.includes(name)) {
+			names.push(name)
+		}
+	}
+	return names
 }
 
 /**

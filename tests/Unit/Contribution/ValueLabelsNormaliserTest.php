@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * (contribution-value-labels). Driven through PortalManifestNormaliser, the
  * one entry point the registry uses, plus the map rules on their own.
  *
- * @spec openspec/changes/contribution-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-column-and-a-form-field-may-declare-how-their-values-read
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-column-and-a-form-field-may-declare-how-their-values-read
  */
 class ValueLabelsNormaliserTest extends TestCase {
 	/**
