@@ -224,7 +224,7 @@ test('human size', () => {
 
 // WHAT A VISITOR READS (resident-sees-words-not-codes): the category's name,
 // the themes' names, the date; never Plooi, retention or organisation ids.
-// @spec openspec/changes/resident-sees-words-not-codes/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
+// @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
 
 const THEME = 'f75bc1d0-65e4-499c-b53e-8b6df3154b67'
 const PUBLICATION = {

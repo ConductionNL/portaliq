@@ -202,7 +202,7 @@ test('the editor tells the site it published, and the site re-reads the page fre
 // (and error, warning, info) as the BACKGROUND under the main text and under
 // `--color-*-text`. Defined as a dark green, "Gepubliceerd." was dark text on
 // dark green. Resolve the tokens as a browser would and measure.
-// @spec openspec/changes/resident-sees-words-not-codes/specs/portal-in-place-editing/spec.md#requirement-the-editors-notices-must-read-at-aa-contrast
+// @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-editors-notices-must-read-at-aa-contrast
 
 /**
  * The editor's `body { ... }` token block as a name to value map.

@@ -39,7 +39,7 @@
  *
  *     NEXTCLOUD_URL=http://localhost:8080 npx playwright test what-the-citizen
  *
- * @spec openspec/changes/what-the-citizen-may-write-on-their-own-case/specs/citizen-writes-on-their-own-case/spec.md
+ * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

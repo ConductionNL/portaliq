@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
  * should be refused is an ordinary authenticated user without the action, and
  * an anonymous caller before them.
  *
- * @spec openspec/changes/portal-identity-space/specs/portal-identity-space/spec.md
+ * @spec openspec/specs/portal-identity-space/spec.md
  */
 class PortalAccountAdminControllerTest extends TestCase {
 

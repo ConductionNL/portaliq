@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  * is activated by the login that matches it and by no other, and an app's
  * claim is written under the dispatching app's own id.
  *
- * @spec openspec/changes/portal-identity-space/specs/portal-identity-space/spec.md
+ * @spec openspec/specs/portal-identity-space/spec.md
  */
 class PortalAccountProvisionTest extends TestCase {
 

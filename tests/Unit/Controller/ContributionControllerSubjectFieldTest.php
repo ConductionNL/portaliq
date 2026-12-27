@@ -44,7 +44,7 @@ use OCA\Portaliq\Service\WriteRefusal;
  * learner the leaf app receives is the one portaliq resolved, never the one
  * the browser typed.
  *
- * @spec openspec/changes/portal-take-assessment/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-receive-the-subjects-scope-from-the-server
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-receive-the-subjects-scope-from-the-server
  */
 class ContributionControllerSubjectFieldTest extends TestCase {
 	/**

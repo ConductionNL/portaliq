@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * invitation-code-from-a-letter REQ-PIS-009: a code a person can read from
  * paper and type, forgiving in how it is typed and in nothing else.
  *
- * @spec openspec/changes/invitation-code-from-a-letter/specs/portal-identity-space/spec.md
+ * @spec openspec/specs/portal-identity-space/spec.md
  */
 class InvitationCodeTest extends TestCase {
 
