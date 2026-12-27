@@ -5,7 +5,7 @@
 // eraan · vandaag antwoord"; a ticket whose answer is due later than
 // tomorrow keeps "T-2026-0420 · Joris werkt eraan".
 //
-// @spec openspec/changes/sentence-soon-day/specs/portal-contribution-contract/spec.md#requirement-a-rows-sub-line-may-name-a-day-only-when-it-is-today-or-tomorrow
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-sub-line-may-name-a-day-only-when-it-is-today-or-tomorrow
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

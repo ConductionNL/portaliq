@@ -35,6 +35,52 @@ app).
 
 ## Requirements
 
+### Requirement: A row's sub line may name a day only when it is today or tomorrow
+
+A place in a row's sub line (`subtitleTemplate`, `subtitleTemplates`) MAY end
+in `:soon`. When its value is a day that is today or tomorrow, the portal SHALL
+write the page language's word for it ("vandaag", "morgen"). For any other day,
+or a value that is no day, the part of the sub line that holds the place SHALL
+be left out, as for any empty place.
+
+#### Scenario: The answer is due today
+
+- **GIVEN** an open-tickets list whose sub line reads "{reference} · {handlerName} werkt eraan · {agreement.dueAt:soon} antwoord"
+- **AND** ticket T-2026-0412, handled by Joris, whose answer is due today at 17:00
+- **WHEN** the list shows it on a Dutch page
+- **THEN** its sub line reads "T-2026-0412 · Joris werkt eraan · vandaag antwoord"
+
+#### Scenario: The answer is due later
+
+- **GIVEN** the same list and ticket T-2026-0420, handled by Joris, whose answer is due in two days
+- **WHEN** the list shows it
+- **THEN** its sub line reads "T-2026-0420 · Joris werkt eraan"
+
+### Requirement: A collection table may write a foot line under its rows
+
+A collection table MAY declare `foot` with `sentence` (per language in
+`sentences`), in which `{count}` stands for the rows the table shows after its
+limit and `{all}` for the rows its tab, search and filters hold, and with
+`sumField`, a field of the rows, and `sumLabel` (per language in
+`sumLabels`). The portal SHALL write under the table one line: the sentence on
+the left and, when a sum field is declared and at least one held row carries a
+number in it, the label and the total of that field over the held rows as an
+amount in euros on the right. Without such a row the portal SHALL leave the
+total out rather than write a zero. A foot without a sentence and without a
+well formed sum field SHALL be ignored.
+
+#### Scenario: The invoices of a client
+
+- **GIVEN** an invoices table with foot sentence `{count} van {all} facturen`, sum field `grossAmount` and sum label `Totaal`
+- **WHEN** the table holds four invoices of € 1.000,10, € 920,20, € 11.000,00 and € 5,00 and shows the first three
+- **THEN** the line under the table reads "3 van 4 facturen" on the left and "Totaal: € 12.925,30" on the right
+
+#### Scenario: No amount to add up
+
+- **GIVEN** the same foot
+- **WHEN** no held invoice carries a gross amount
+- **THEN** the line reads only "3 van 4 facturen", without a total
+
 ### Requirement: Multi-audience provider discovery
 
 `PortalContributionRegistry` MUST prefer a duck-typed `getAudiences(): array`
@@ -4062,6 +4108,13 @@ reads "per maand, opzegbaar per maand", `hostingLocation` `NL` reads "Nederland"
 - **WHEN** the contract's `billingInterval` is `quarterly`
 - **THEN** the fact reads "quarterly"
 
+#### Scenario: The chip of a second-source fact takes the same words
+@e2e exclude covered by tests/fact-from-second-source.spec.mjs (node --test): the chip reads "Paid" on an English page, "Te laat" without words of the fact.
+
+- **GIVEN** a fact with a `chip` and `valueLabelsByLanguage.en` `paid: "Paid"`
+- **WHEN** the newest row of its second collection holds `paid` and the page is English
+- **THEN** the chip reads "Paid", and a value the fact has no words for keeps the collection's own words
+
 ### Requirement: A record form may send to an endpoint action
 
 A call to action with `withRecord` on a record page SHALL open the form of an
@@ -5597,6 +5650,27 @@ and the CSV export SHALL leave the column out.
 - **WHEN** the portal lays out the table
 - **THEN** the column reads as text and no button is drawn
 
+### Requirement: A side-column note may show the share of its rows done within a time
+
+A note count MAY declare `within: {from, to, minutes}`. The portal SHALL
+replace `{name}` with the whole percentage of the counted rows holding both
+moments whose `to` came at most `minutes` after `from`, and with '–' when no
+row holds both. A line of a `rows` note MAY carry a fourth part after ` | `;
+when that part, filled, reads as a percentage from 0 to 100 the portal SHALL
+draw it as a bar in the row, and SHALL draw no bar otherwise.
+
+#### Scenario: First responses within four hours
+
+- **GIVEN** a `rows` note on `clientRequests` with the line `Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand | {onTime}`, counting `onTime` since `occurredAt` this month within 240 minutes from `occurredAt` to `firstResponseAt`
+- **WHEN** the page has loaded four tickets this month answered after 1, 2, 3 and 6 hours
+- **THEN** the row draws a bar three quarters full, labelled 75%
+
+#### Scenario: Nothing measured
+
+- **GIVEN** the same note
+- **WHEN** no ticket this month has a first response
+- **THEN** the row reads its head, target and line under it, without a bar
+
 ### Requirement: The apps block may draw as a grid of tiles
 
 The apps widget MAY have `display: "grid"`. It SHALL then draw the block's
@@ -5869,6 +5943,28 @@ through the subject-scoped read; signed out it MUST read nothing.
 - **GIVEN** only completed or cancelled windows
 - **THEN** the line reads 'Geen onderhoud gepland.'
 - @e2e exclude covered by tests/own-maintenance.spec.mjs 'no window says nothing is planned' (node)
+
+### Requirement: A record head button may run a row action on the open record
+
+A record head button SHALL also be drawn when its `action` names a row action
+of the open record's collection that the record offers: an update or endpoint
+action whose `rowWhen` the record meets. Pressing it SHALL run that action on
+the open record as the record's row button would. A record read under a
+mandate SHALL offer no row action to its head, and a record that does not
+meet the action's `rowWhen` SHALL draw no such button.
+
+#### Scenario: A ticket that is being handled
+
+- **GIVEN** a ticket head with a button for `resolveRequest`, offered while the status is `in_progress` or `awaiting_customer`
+- **WHEN** the open ticket waits on the customer
+- **THEN** the head draws "Zet op opgelost" and pressing it opens the action's step under the head
+
+#### Scenario: A resolved ticket
+
+- **GIVEN** the same head
+- **WHEN** the open ticket is resolved
+- **THEN** the head draws no such button
+- @e2e exclude covered by tests/record-head.spec.mjs 'head buttons: a row action the open record offers runs on the record (board conduction/PtTicket "Zet op opgelost")' (node)
 
 ### Requirement: An action MAY name its save-for-later button
 
