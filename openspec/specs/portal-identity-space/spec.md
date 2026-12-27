@@ -514,6 +514,7 @@ its answer SHALL NOT carry a password.
 - **AND** an active account with `subjectRef` `fenna@example.org` and audience `supplier` is written
 - **AND** its `portaliq` claims hold `organisationName` "Bakkerij De Gouden Korst", the object's register, schema and id, and `kvkNumber` "90012345"
 - **AND** the answer carries the login name and `state: invited`, and no password
+- @e2e exclude covered by tests/Unit/Service/Identity/ObjectAccountServiceTest.php (testANewAccountCreatesTheUserAndWritesTheClaims: the user with its e-mail, the active supplier account and the claims; seen failing with the default audience changed) (phpunit)
 
 #### Scenario: The user already exists
 - **GIVEN** a Nextcloud user `fenna@example.org`
@@ -523,6 +524,7 @@ its answer SHALL NOT carry a password.
 #### Scenario: An object the clerk cannot read
 - **WHEN** the object cannot be read as the clerk
 - **THEN** the answer is 404 `unknown_object` and no user or account is written
+- @e2e exclude server-side refusal; proven by tests/Unit/Service/Identity/ObjectAccountServiceTest.php (testAnUnreadableObjectWritesNothing: unknown_object, no user and no account, seen failing with the unreadable-object check removed) and the 404 by tests/Unit/Controller/ObjectAccountControllerTest.php (testARefusalHasItsStatus) (phpunit)
 
 #### Scenario: The provisioner refuses
 - **GIVEN** a portal that does not offer the `nextcloud` mode
@@ -588,6 +590,7 @@ the portal names none. An audience named in the ask SHALL win.
 - **GIVEN** a portal without `authentication.registration.businessAudience`
 - **WHEN** a clerk creates an account without naming an audience
 - **THEN** the account's audience is `supplier`
+- @e2e exclude covered by tests/Unit/Service/Identity/ObjectAccountServiceTest.php (testANewAccountCreatesTheUserAndWritesTheClaims provisions the audience supplier for a portal without businessAudience; seen failing with the default audience changed) (phpunit)
 
 #### Scenario: The ask names an audience
 - **GIVEN** a portal whose business audience is `business`
