@@ -254,6 +254,24 @@
 						}
 					}
 				],
+				"actions": [
+					{
+						"route": "/mijn/pipelinq/organisationRequests",
+						"label": "Rotatie aanvragen",
+						"labels": {
+							"en": "Ask for a rotation"
+						},
+						"tone": "secondary"
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Bekijk wat klaarstaat",
+						"labels": {
+							"en": "See what is ready"
+						},
+						"tone": "primary"
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Environment and apps · access details",
