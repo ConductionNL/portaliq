@@ -2096,9 +2096,9 @@
 							"titles": {
 								"en": "Ask for a rotation"
 							},
-							"description": "Kwijt of twijfel je? Je krijgt een nieuw gegeven en het oude stopt.",
+							"description": "Je krijgt een nieuw gegeven via dit portaal en het oude stopt. Zeg waarom, dan weten we hoe snel.",
 							"descriptions": {
-								"en": "Lost it or in doubt? You get a new value and the old one stops."
+								"en": "You get a new value through this portal and the old one stops. Say why, so we know how fast."
 							},
 							"fields": [
 								"itemId",
@@ -2120,47 +2120,123 @@
 							"labels": {
 								"en": "Why"
 							},
-							"widget": "choices"
+							"help": "De reden bepaalt hoe snel we handelen en of we het incident melden.",
+							"helps": {
+								"en": "The reason decides how fast we act and whether we report an incident."
+							},
+							"widget": "choices",
+							"options": [
+								{
+									"value": "suspected_misuse",
+									"label": "Vermoeden van misbruik",
+									"labels": {
+										"en": "Suspected misuse"
+									},
+									"text": "Het gegeven is mogelijk gelekt of gebruikt door iemand die dat niet mag. Wij melden het als incident.",
+									"texts": {
+										"en": "The value may have leaked or been used by someone who may not. We report it as an incident."
+									}
+								},
+								{
+									"value": "person_left",
+									"label": "Iemand is vertrokken",
+									"labels": {
+										"en": "Someone left"
+									},
+									"text": "Een medewerker of leverancier die het gegeven kende, werkt niet meer voor jullie.",
+									"texts": {
+										"en": "An employee or supplier who knew the value no longer works for you."
+									}
+								},
+								{
+									"value": "lost",
+									"label": "Kwijt",
+									"labels": {
+										"en": "Lost"
+									},
+									"text": "Niemand bij jullie kan er meer bij, bijvoorbeeld na het leegmaken van een kluis.",
+									"texts": {
+										"en": "Nobody on your side can reach it any more, for example after emptying a vault."
+									}
+								},
+								{
+									"value": "periodic",
+									"label": "Periodieke rotatie",
+									"labels": {
+										"en": "Periodic rotation"
+									},
+									"text": "Jullie beleid vraagt om een nieuw gegeven. Geen haast.",
+									"texts": {
+										"en": "Your policy asks for a new value. No rush."
+									}
+								},
+								{
+									"value": "viewed_too_late",
+									"label": "Te laat bekeken of verlopen",
+									"labels": {
+										"en": "Viewed too late or expired"
+									},
+									"text": "Het stond klaar in het portaal, maar is niet op tijd getoond.",
+									"texts": {
+										"en": "It was ready in the portal but not shown in time."
+									}
+								},
+								{
+									"value": "other",
+									"label": "Anders",
+									"labels": {
+										"en": "Something else"
+									},
+									"text": "Leg het uit in de toelichting.",
+									"texts": {
+										"en": "Explain it in the note."
+									}
+								}
+							]
 						},
 						"urgency": {
 							"label": "Hoe snel",
 							"labels": {
 								"en": "How fast"
 							},
+							"help": "Een rotatie kan het gegeven even onbruikbaar maken.",
+							"helps": {
+								"en": "A rotation can make the value unusable for a moment."
+							},
 							"widget": "choices",
 							"options": [
 								{
 									"value": "today",
-									"label": "Vandaag",
+									"label": "Vandaag, een korte onderbreking is goed",
 									"labels": {
-										"en": "Today"
+										"en": "Today, a short interruption is fine"
 									},
-									"text": "Het oude gegeven stopt zodra het nieuwe er is.",
+									"text": "Binnen 4 kantooruren. Je krijgt bericht als het nieuwe gegeven klaarstaat.",
 									"texts": {
-										"en": "The old value stops as soon as the new one is there."
+										"en": "Within 4 office hours. You get a message when the new value is ready."
 									}
 								},
 								{
 									"value": "maintenance_window",
-									"label": "In het volgende onderhoudsvenster",
+									"label": "Bij de volgende update",
 									"labels": {
-										"en": "In the next maintenance window"
+										"en": "At the next update"
 									},
-									"text": "Past bij de planning van je omgeving.",
+									"text": "In het volgende onderhoudsvenster. Geen onderbreking overdag.",
 									"texts": {
-										"en": "Fits your environment's planning."
+										"en": "In the next maintenance window. No interruption in the daytime."
 									}
 								}
 							]
 						},
 						"note": {
-							"label": "Toelichting en bericht",
+							"label": "Toelichting",
 							"labels": {
-								"en": "Explanation and message"
+								"en": "Explanation"
 							},
-							"placeholder": "Wat moeten we weten?",
-							"placeholders": {
-								"en": "What should we know?"
+							"help": "Noem geen wachtwoord of sleutel. Alleen wat het platform moet weten om te handelen.",
+							"helps": {
+								"en": "Do not name a password or key. Only what the platform needs to know to act."
 							}
 						}
 					}

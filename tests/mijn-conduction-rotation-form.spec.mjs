@@ -14,7 +14,9 @@ import { test } from 'node:test'
 import { actionFormIn, withActionForm } from '../src/site/lib/actionForm.js'
 
 const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url), 'utf8'))
-const block = site.portal.blockLayout.find((entry) => entry.type === 'action' && entry.app === 'keepiq')
+const ground = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url), 'utf8'))
+const onKeepiq = (entry) => entry.type === 'action' && entry.app === 'keepiq'
+const block = site.portal.blockLayout.find(onKeepiq)
 
 // What keepiq's rotateCredential declares (lib/Portal/PortalContribution.php).
 const ACTION = {
@@ -65,4 +67,15 @@ test('the access details head carries "Vraag rotatie aan" on the same action', (
 	assert.equal(button.label, 'Vraag rotatie aan')
 	assert.equal(button.labels.en, 'Ask for a rotation')
 	assert.equal(block.label, button.label, 'the block under it opens with the same words')
+})
+
+test('mijn-commonground asks the same question, with a line under each reason', () => {
+	const twin = ground.portal.blockLayout.find(onKeepiq)
+	assert.ok(twin, 'the twin portal lays the rotation out too')
+	const drawn = withActionForm(ACTION, actionFormIn(twin.form, 'en'))
+	const reasons = drawn.optionsProviders.reason.options
+	assert.deepEqual(reasons.map((option) => option.value), ACTION.optionsProviders.reason.options.map((option) => option.value))
+	assert.ok(reasons.every((option) => option.description), 'every reason has its line')
+	const head = ground.portal.pageHeads['keepiq:credentialHandovers'].actions
+	assert.equal(head[0].action, 'rotateCredential')
 })
