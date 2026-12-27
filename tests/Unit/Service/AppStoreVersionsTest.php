@@ -86,14 +86,14 @@ class AppStoreVersionsTest extends TestCase {
 
 		$this->assertSame(
 			expected: ['appId' => 'dossiq', 'installedVersion' => '2.4.1', 'availableVersion' => '2.5.0', 'availableVersionState' => 'update', 'releaseNotesUrl' => 'https://apps.nextcloud.com/apps/dossiq/releases'],
-			actual: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: ['dossiq' => '2.5.0'], config: $config)
+			actual: AppStoreLines::withReleaseNotes(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: ['dossiq' => '2.5.0'], config: $config), config: $config)
 		);
-		$this->assertSame(expected: 'current', actual: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.5.0'], newest: ['dossiq' => '2.5.0'], config: $config)['availableVersionState']);
-		$this->assertSame(expected: 'unknown', actual: AppStoreLines::marked(line: ['appId' => 'own'], newest: ['dossiq' => '2.5.0'], config: $config)['availableVersionState']);
+		$this->assertSame(expected: 'current', actual: AppStoreLines::withReleaseNotes(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.5.0'], newest: ['dossiq' => '2.5.0'], config: $config), config: $config)['availableVersionState']);
+		$this->assertSame(expected: 'unknown', actual: AppStoreLines::withReleaseNotes(marked: AppStoreLines::marked(line: ['appId' => 'own'], newest: ['dossiq' => '2.5.0'], config: $config), config: $config)['availableVersionState']);
 
-		$this->assertArrayNotHasKey(key: 'releaseNotesUrl', array: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.5.0'], newest: ['dossiq' => '2.5.0'], config: $config));
+		$this->assertArrayNotHasKey(key: 'releaseNotesUrl', array: AppStoreLines::withReleaseNotes(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.5.0'], newest: ['dossiq' => '2.5.0'], config: $config), config: $config));
 
-		$unreadable = AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: null, config: $config);
+		$unreadable = AppStoreLines::withReleaseNotes(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: null, config: $config), config: $config);
 		$this->assertNull(actual: $unreadable['availableVersion']);
 		$this->assertSame(expected: 'unreadable', actual: $unreadable['availableVersionState']);
 		$this->assertSame(expected: '2.4.1', actual: $unreadable['installedVersion']);

@@ -76,7 +76,7 @@ class AppStoreLines {
 						return $line;
 					}
 
-					return self::marked(line: $line, newest: $newest, config: $config);
+					return self::withReleaseNotes(marked: self::marked(line: $line, newest: $newest, config: $config), config: $config);
 				},
 				$row[$config['field']]
 			);
@@ -93,8 +93,6 @@ class AppStoreLines {
 	 * @param array<string, string>      $config The collection's `appStore`.
 	 *
 	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
 	 */
 	public static function marked(array $line, ?array $newest, array $config): array {
 		if ($newest === null) {
@@ -106,32 +104,35 @@ class AppStoreLines {
 			return $line + ['availableVersion' => null, 'availableVersionState' => 'unknown'];
 		}
 
-		return self::withAvailable(line: $line, available: $available, config: $config);
+		$installed = (string)($line[$config['installedKey']] ?? '');
+		$state     = 'current';
+		if ($installed !== '' && version_compare($available, $installed, '>') === true) {
+			$state = 'update';
+		}
+
+		return $line + ['availableVersion' => $available, 'availableVersionState' => $state];
 	}//end marked()
 
 	/**
-	 * An installed app marked with a store release: current, or an update with
-	 * the page of its release notes.
+	 * A marked line with `releaseNotesUrl` when an update is waiting: the page
+	 * of the app's releases in the app store.
 	 *
-	 * @param array<string, mixed>  $line      The installed app.
-	 * @param string                $available The store's newest version.
-	 * @param array<string, string> $config    The collection's `appStore`.
+	 * @param array<string, mixed>  $marked The line marked by `marked`.
+	 * @param array<string, string> $config The collection's `appStore`.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
 	 */
-	private static function withAvailable(array $line, string $available, array $config): array {
-		$installed = (string)($line[$config['installedKey']] ?? '');
-		$update    = ($installed !== '' && version_compare($available, $installed, '>') === true);
-		$marked    = ($line + ['availableVersion' => $available, 'availableVersionState' => 'current']);
-		if ($update === true) {
-			$marked['availableVersionState'] = 'update';
-			$marked['releaseNotesUrl'] = self::releaseNotesUrl(appId: (string)($line[$config['idKey']] ?? ''));
+	public static function withReleaseNotes(array $marked, array $config): array {
+		if (($marked['availableVersionState'] ?? '') !== 'update') {
+			return $marked;
 		}
 
+		$marked['releaseNotesUrl'] = self::releaseNotesUrl(appId: (string)($marked[$config['idKey']] ?? ''));
+
 		return $marked;
-	}//end withAvailable()
+	}//end withReleaseNotes()
 
 	/**
 	 * The app store page that lists an app's releases with their notes.
