@@ -78,6 +78,15 @@
 							v-if="item.state"
 							:text="item.state"
 							:state="item.tone" />
+						<!-- A self-hosted client updates in their own app store
+						     (board conduction/PtHomeMkb): the newer release links its notes. -->
+						<a
+							v-if="item.releaseNotes"
+							class="utrecht-link pq-apps__notes"
+							data-testid="nl-own-apps-release-notes"
+							:href="item.releaseNotes"
+							target="_blank"
+							rel="noopener noreferrer">{{ tr('Release notes') }}</a>
 					</template>
 				</li>
 			</ul>

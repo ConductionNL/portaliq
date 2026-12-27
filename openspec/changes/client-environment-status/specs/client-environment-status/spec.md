@@ -171,10 +171,15 @@ For an organisation whose Nextcloud is not run by the operator, the portal MUST 
 facts, health, back-ups or maintenance. It MUST show the operator's apps the client uses with the
 newest version in the app store and a link to the release notes, and say that the client updates
 in their own app store. Board: conduction/PtHomeMkb ("eigen beheer", "Open de app store",
-"Pipelinq 1.6 staat klaar in de app store").
+"Pipelinq 1.6 staat klaar in de app store"). Which blocks a self-hosted client sees is site
+configuration: an overview block MAY declare `shownWhen` (an app, a collection of the visitor's own
+rows and a `{field, in}` condition), and the site MUST draw it only when one of those rows meets the
+condition. mijn-conduction gates its maintenance block on the environment's `kind` being `platform`
+or `instance`. While the rows are read the block waits; when they cannot be read the block shows as
+before. A client without stackiq installed sends no apps, so the portal shows no update block.
 
 #### Scenario: A self-hosted client sees an update waiting
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude built (release notes link, `shownWhen` gate, node spec tests/overview-block-shown-when.spec.mjs); the Playwright test with a self-hosted client follows in this story and drops this line
 - GIVEN Veldhuis Engineering hosts its own Nextcloud and uses Pipelinq
 - WHEN Bram opens the overview after Pipelinq 1.6 is released
 - THEN he sees that 1.6 is ready in the app store with a link to its release notes, and no hosting or back-up block

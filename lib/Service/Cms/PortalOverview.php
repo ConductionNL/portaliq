@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Cms;
 
 use OCA\Portaliq\Contribution\BlockLead;
+use OCA\Portaliq\Contribution\BlockShownWhen;
 use OCA\Portaliq\Contribution\HeadLink;
 
 /**
@@ -267,6 +268,8 @@ class PortalOverview {
 			...$this->figures->wording(entry: $block, field: 'empty', plural: 'empties'),
 			...$this->options(block: $block, type: $type),
 			...$this->collectionKeys(block: $block, type: $type),
+			// Drawn only when the visitor's rows meet it (a self-hosted client sees no hosting block).
+			...(new BlockShownWhen())->keys(block: $block),
 		];
 	}//end keysOf()
 

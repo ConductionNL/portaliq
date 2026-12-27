@@ -649,6 +649,28 @@ class PortalOverviewTest extends TestCase {
 	}//end testTheClientPortalsDeclareTheirBoardsOverview()
 
 	/**
+	 * Mijn-conduction draws its maintenance card only for an environment the
+	 * operator runs: a self-hosted client sees no maintenance (REQ-CES-012).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+	 */
+	public function testMijnConductionShowsMaintenanceOnlyForAnEnvironmentTheOperatorRuns(): void {
+		$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/mijn-conduction.json';
+		$raw    = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['overview'];
+		$blocks = (new PortalOverview())->project(overview: $raw);
+
+		$gated = array_values(array_filter($blocks, static fn (array $block): bool => isset($block['shownWhen']) === true));
+		$this->assertCount(expectedCount: 1, haystack: $gated);
+		$this->assertSame(expected: 'nlOwnMaintenance', actual: $gated[0]['widget']['widgetKey']);
+		$this->assertSame(
+			expected: ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'where' => ['field' => 'kind', 'in' => ['platform', 'instance']]],
+			actual: $gated[0]['shownWhen']
+		);
+	}//end testMijnConductionShowsMaintenanceOnlyForAnEnvironmentTheOperatorRuns()
+
+	/**
 	 * Board commonground/PtStart: health, usage and open tickets in the main column; the next
 	 * update, the apps, the contract and the contact person in the side column.
 	 *
