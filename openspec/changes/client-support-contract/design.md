@@ -42,7 +42,8 @@
   provider, `invoiceDocuments`, that lists the files shared on an invoice as
   `{id, title, kind, date, file, mimeType, size}`, so the invoice pdf already reaches the portal.
   A UBL file reaches it the same way only when it is shared on the invoice: the `ublRef` field is
-  listed but no UBL file is written as a share yet. The entries carry no `group`, so
+  declared for Peppol BIS outbound, and shillinq only reads incoming UBL (`UblInvoiceReader`); no
+  outbound UBL file is written or shared on a sales invoice yet. The entries carry no `group`, so
   `nlOwnRecordList`'s papers (which select by group) cannot list them as they are; the documents
   page needs a per-row link by `mimeType` (pdf, xml) instead.
 - **Q3. A processing agreement to sign.** commonground/PtInvoices shows "versie 2027 klaar om te
