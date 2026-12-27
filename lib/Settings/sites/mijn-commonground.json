@@ -1447,6 +1447,7 @@
 				"display": "list",
 				"place": "main",
 				"limit": 3,
+				"lead": [],
 				"rows": {
 					"titleTemplate": "{title}",
 					"subtitleTemplate": "{reference} · {handlerName} werkt eraan · {agreement.dueAt:soon} antwoord",
@@ -1468,6 +1469,12 @@
 							"subtitleTemplates": {
 								"new": "{reference} · asked by {reporterName}",
 								"awaiting_customer": "{reference} · waiting for your approval since {@self.updated:relative}"
+							},
+							"statusLabels": {
+								"new": "Received",
+								"open": "Open",
+								"in_progress": "In progress",
+								"awaiting_customer": "Waiting for your reply"
 							}
 						}
 					}

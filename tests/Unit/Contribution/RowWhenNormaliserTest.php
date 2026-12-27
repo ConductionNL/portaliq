@@ -13,7 +13,7 @@ use Psr\Log\LoggerInterface;
  * (update-row-action-condition REQ-URC-002). The manifests below follow
  * learniq's cancel action on the guardian's conference times.
  *
- * @spec openspec/changes/update-row-action-condition/specs/portal-contribution-contract/spec.md#requirement-a-malformed-row-condition-must-be-dropped-with-a-warning-req-urc-002
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-malformed-row-condition-must-be-dropped-with-a-warning-req-urc-002
  */
 class RowWhenNormaliserTest extends TestCase {
 	/**

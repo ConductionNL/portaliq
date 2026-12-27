@@ -22,7 +22,7 @@ use OCA\Portaliq\Contribution\StepsProviderMethod;
  * `PortalTimelineController::items()` with the same ownership proof as the
  * history.
  *
- * @spec openspec/changes/my-dossiers/specs/portal-contribution-contract/spec.md#requirement-a-collection-must-be-able-to-declare-an-item-list-read-from-its-app-req-myd-001
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-must-be-able-to-declare-an-item-list-read-from-its-app-req-myd-001
  */
 class PortalItemListControllerTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 'sub-1', 'audience' => 'client', 'organisation' => '', 'trust' => 'substantial'];

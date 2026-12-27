@@ -778,10 +778,14 @@
 						</div>
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
-				     (site-mijn-omgeving-components REQ-SMO-021). -->
+				     (site-mijn-omgeving-components REQ-SMO-021). A block whose
+				     heading already links on (`headLink`, board
+				     commonground/PtStart "Alle tickets") draws no second link. -->
 						<p
 							v-if="
-								groupsOf(item).length === 0 && tableWindow(item).more
+								groupsOf(item).length === 0
+									&& tableWindow(item).more
+									&& !item.block.headLink
 							"
 							class="utrecht-paragraph pq-contribution-page__more"
 							data-testid="contribution-page-more">
@@ -1878,7 +1882,7 @@ export default {
 		 * onderhoud", "Reactietijden" and "Zelf oplossen" under the ticket box).
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
 		 */
 		footNotes() {
 			return this.notesFoundBy('foot')
@@ -2789,7 +2793,7 @@ export default {
 		 *
 		 * @param {object} note The note.
 		 * @return {Array<object>|null}
-		 * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
 		 */
 		countedRowsOf(note) {
 			if (!note?.counts) {

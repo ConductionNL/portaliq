@@ -34,7 +34,7 @@
  *
  *     NEXTCLOUD_URL=http://localhost:8080 npx playwright test portal-identity-and-the-organisations
  *
- * @spec openspec/changes/portal-identity-and-the-organisations-cases/specs/portal-identity-and-the-organisations-cases/spec.md
+ * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
  * none: the nonce was never stored, so any string with enough leading zero
  * bits over it went through for ever.
  *
- * @spec openspec/changes/portal-identity-and-the-organisations-cases/specs/portal-identity-and-the-organisations-cases/spec.md
+ * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
  */
 class PortalChallengeServiceTest extends TestCase {
 

@@ -828,7 +828,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 *
 	 * @return array<string, mixed>|null The row, or null.
 	 *
-	 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md
+	 * @spec openspec/specs/report-pages/spec.md
 	 */
 	public function readObjectAsUser(string $register, string $schema, string $id): ?array {
 		if ($id === '') {

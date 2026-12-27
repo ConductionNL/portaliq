@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-portaliq-conn-001-portaliq-declares-its-connections-in-one-static-file
+ * @spec openspec/specs/app-connections/spec.md#requirement-req-portaliq-conn-001-portaliq-declares-its-connections-in-one-static-file
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

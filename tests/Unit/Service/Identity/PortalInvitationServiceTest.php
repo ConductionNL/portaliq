@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
  * invited into the portal, the sender sees what became of the invitation, and
  * an invitation past its expiry admits nobody.
  *
- * @spec openspec/changes/portal-identity-and-the-organisations-cases/specs/portal-identity-and-the-organisations-cases/spec.md
+ * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
  */
 class PortalInvitationServiceTest extends TestCase {
 	use PortalIdentityStoreTrait;

@@ -60,7 +60,7 @@ export function dayInYear(value, locale, today = new Date()) {
  * @param {string} locale The reader's locale.
  * @return {string} The day and month.
  */
-function dayAndMonth(date, locale) {
+export function dayAndMonth(date, locale) {
 	try {
 		return new Intl.DateTimeFormat(locale || 'nl', {
 			day: 'numeric',
