@@ -107,7 +107,7 @@ function optionalToolsOf(config, ctx) {
 			: {}),
 		...(config.accountMenu === true
 		&& typeof config.accountEntryRoute === 'string'
-		&& config.accountEntryRoute.startsWith('/')
+		&& /^\/(?!\/)/.test(config.accountEntryRoute)
 			? { accountEntryRoute: config.accountEntryRoute }
 			: {}),
 		...(config.languageMenu === true ? { languageMenu: true } : {}),

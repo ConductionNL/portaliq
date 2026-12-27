@@ -211,6 +211,7 @@ test('accountEntryRoute only holds with the account menu as a route, and mijn-co
 	assert.equal(headerToolsOf({ accountMenu: true, accountEntryRoute: '/account' }, {}).accountEntryRoute, '/account')
 	assert.equal(headerToolsOf({ accountEntryRoute: '/account' }, {}).accountEntryRoute, undefined)
 	assert.equal(headerToolsOf({ accountMenu: true, accountEntryRoute: 'account' }, {}).accountEntryRoute, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true, accountEntryRoute: '//evil.example' }, {}).accountEntryRoute, undefined)
 	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
 	assert.equal(headerToolsOf(conduction.headerTools, {}).accountEntryRoute, '/account')
 	const tools = read('src/site/components/chrome/HeaderTools.vue')
