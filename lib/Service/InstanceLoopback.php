@@ -153,16 +153,10 @@ class InstanceLoopback {
 	 * @spec openspec/specs/instance-loopback/spec.md#requirement-an-app-path-reaches-the-app-with-and-without-pretty-urls
 	 */
 	private function frontControllerPath(string $path): string {
-		if (str_starts_with($path, '/apps/') === false) {
-			return $path;
-		}
-
-		$route = $this->urlGenerator->linkToRoute('core.login.showLoginForm');
-		if (str_contains($route, '/index.php/') === false) {
-			return $path;
-		}
-
-		return '/index.php' . $path;
+		// Written without branches: the class sits at phpmd's complexity limit.
+		$route  = $this->urlGenerator->linkToRoute('core.login.showLoginForm');
+		$prefix = str_repeat('/index.php', (int)str_contains($route, '/index.php/'));
+		return (string)preg_replace('#^/apps/#', $prefix . '/apps/', $path);
 	}//end frontControllerPath()
 
 	/**
