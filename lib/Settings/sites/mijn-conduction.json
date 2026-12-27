@@ -1777,6 +1777,10 @@
 				"app": "pipelinq",
 				"page": "organisationRequests",
 				"display": "conversation",
+				"label": "Gesprek",
+				"labels": {
+					"en": "Conversation"
+				},
 				"askOpen": true,
 				"oldestFirst": true,
 				"askLabel": "Je antwoord",
@@ -1788,8 +1792,20 @@
 					"en": "Conduction support"
 				},
 				"askForm": {
+					"label": "Reageren",
+					"labels": {
+						"en": "Reply"
+					},
+					"submitLabel": "Verstuur antwoord",
+					"submitLabels": {
+						"en": "Send reply"
+					},
 					"fields": {
 						"description": {
+							"label": "Je antwoord",
+							"labels": {
+								"en": "Your reply"
+							},
 							"placeholder": "Schrijf je antwoord. Je behandelaar leest het in het ticket.",
 							"placeholders": {
 								"en": "Write your answer. Your handler reads it in the ticket."
@@ -2109,6 +2125,48 @@
 					"relations"
 				],
 				"fieldWords": {
+					"reference": {
+						"label": "Nummer",
+						"labels": {
+							"en": "Number"
+						}
+					},
+					"priority": {
+						"label": "Prioriteit",
+						"labels": {
+							"en": "Priority"
+						},
+						"values": {
+							"urgent": {
+								"nl": "P1, uitval",
+								"en": "P1, outage"
+							},
+							"high": {
+								"nl": "P2, verstoring zonder uitval",
+								"en": "P2, disruption without an outage"
+							},
+							"normal": {
+								"nl": "P3, vraag of klein probleem",
+								"en": "P3, question or small problem"
+							},
+							"low": {
+								"nl": "P4, wens",
+								"en": "P4, wish"
+							}
+						}
+					},
+					"handlerName": {
+						"label": "Behandelaar",
+						"labels": {
+							"en": "Handler"
+						}
+					},
+					"followerNames": {
+						"label": "Volgers",
+						"labels": {
+							"en": "Followers"
+						}
+					},
 					"appName": {
 						"label": "App",
 						"labels": {
@@ -2123,6 +2181,10 @@
 						"render": "moment"
 					},
 					"agreement": {
+						"label": "Afspraak",
+						"labels": {
+							"en": "Agreement"
+						},
 						"note": "De klok staat stil zolang het ticket op jou wacht.",
 						"notes": {
 							"en": "The clock stands still while the ticket waits on you."
