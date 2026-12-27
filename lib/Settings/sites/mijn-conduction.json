@@ -355,6 +355,8 @@
 			"--nldesign-website-account-figures-over-edge-padding-inline": "0px",
 			"--nldesign-website-account-figures-gap": "20px",
 			"--nldesign-website-account-figure-border-color": "#b6c2dd",
+			"--nldesign-website-head-link-arrow-size": "16px",
+			"--nldesign-website-head-link-arrow-gap": "6px",
 			"--nldesign-website-account-figure-box-shadow": "none",
 			"--nldesign-website-account-figure-border-radius": "10px",
 			"--nldesign-website-account-figure-row-gap": "8px",
