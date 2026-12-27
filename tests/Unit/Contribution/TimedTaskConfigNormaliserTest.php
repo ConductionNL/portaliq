@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * The timed-task block and the subjectField key (portal-take-assessment),
  * through PortalManifestNormaliser, the one entry point the registry uses.
  *
- * @spec openspec/changes/portal-take-assessment/specs/portal-contribution-contract/spec.md#requirement-a-collection-must-be-able-to-declare-a-timed-task-driven-by-five-endpoint-actions
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-must-be-able-to-declare-a-timed-task-driven-by-five-endpoint-actions
  */
 class TimedTaskConfigNormaliserTest extends TestCase {
 	/**
@@ -132,7 +132,7 @@ class TimedTaskConfigNormaliserTest extends TestCase {
 	 * A malformed subjectField removes the action, which then also breaks a
 	 * timed task naming it.
 	 *
-	 * @spec openspec/changes/portal-take-assessment/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-receive-the-subjects-scope-from-the-server
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-receive-the-subjects-scope-from-the-server
 	 *
 	 * @return void
 	 */

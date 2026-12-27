@@ -633,7 +633,7 @@ class PortalContributionRegistryTest extends TestCase {
 	 * The aggregate resolves attached actions (woo-journey-entry-points D3):
 	 * an action with `attachTo` lands on the collection it names.
 	 *
-	 * @spec openspec/changes/woo-journey-entry-points/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-attach-to-another-apps-collection-req-wje-004
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-attach-to-another-apps-collection-req-wje-004
 	 */
 	public function testTheAggregateResolvesAttachedActions(): void {
 		$provider = new class {
@@ -674,7 +674,7 @@ class PortalContributionRegistryTest extends TestCase {
 	 * A malformed row condition is dropped from the aggregate, and logged with
 	 * the app (update-row-action-condition REQ-URC-002).
 	 *
-	 * @spec openspec/changes/update-row-action-condition/specs/portal-contribution-contract/spec.md#requirement-a-malformed-row-condition-must-be-dropped-with-a-warning-req-urc-002
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-malformed-row-condition-must-be-dropped-with-a-warning-req-urc-002
 	 */
 	public function testAMalformedRowConditionIsDroppedFromTheAggregate(): void {
 		$provider = new class {
