@@ -237,7 +237,7 @@ class ObjectAccountService {
 	 *
 	 * @return bool True when a mail left.
 	 *
-	 * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+	 * @spec openspec/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
 	 */
 	public function reset(string $portal, string $email): bool {
 		$holder = $this->holderOn(portal: $portal, email: $email);
