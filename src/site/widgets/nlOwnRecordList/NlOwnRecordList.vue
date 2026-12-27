@@ -171,6 +171,8 @@ import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import {
 	authoredSources,
 	countedLede,
+	documentsReadOnce,
+	downloadPaper,
 	emptyState,
 	hasAmounts,
 	hasSizes,
@@ -194,17 +196,18 @@ import '@utrecht/table-css/dist/index.css'
  *
  * @param {object|null} mijn The shell's signed-in data.
  * @param {object} source One source.
+ * @param {object|null} api The portal api the papers are read through, shared by the sources of one load.
  * @return {Promise<{key: string, collection: object, rows: Array<object>|null}|null>} The read, null when the visitor's contributions do not declare it.
  * @spec openspec/changes/client-documents-overview/tasks.md#task-4
  */
-async function readSource(mijn, source) {
+async function readSource(mijn, source, api) {
 	const collection = ownCollection(mijn, source.app, source.collection)
 	if (!collection) {
 		return null
 	}
 	const rows = await ownRows(mijn, collection)
 	const group = source.documents
-	const read = { api: mijn?.api, collection, rows, group }
+	const read = { api, collection, rows, group }
 	return {
 		key: sourceKey(source),
 		collection,
@@ -384,9 +387,10 @@ export default {
 			}
 			this.loading = true
 			this.failed = false
+			const api = documentsReadOnce(this.mijn?.api)
 			const reads = []
 			for (const source of this.ownSources) {
-				reads.push(await readSource(this.mijn, source))
+				reads.push(await readSource(this.mijn, source, api))
 			}
 			const done = reads.filter(Boolean)
 			this.collections = Object.fromEntries(
@@ -407,17 +411,11 @@ export default {
 		 * @spec openspec/changes/client-documents-overview/tasks.md#task-4
 		 */
 		async download(row) {
-			const source = Object.keys(this.collections).find((key) =>
-				row.key.startsWith(`${key}:`),
-			)
-			const collection = source ? this.collections[source] : null
-			if (collection && this.mijn?.api?.downloadCollectionDocument) {
-				await this.mijn.api.downloadCollectionDocument(
-					collection,
-					row.paper.owner,
-					row.paper.entry,
-				)
-			}
+			await downloadPaper({
+				api: this.mijn?.api,
+				collections: this.collections,
+				row,
+			})
 		},
 
 		/**
