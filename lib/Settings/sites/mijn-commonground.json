@@ -159,10 +159,114 @@
 			"stackiq:clientEnvironments": {
 				"eyebrow": "Omgeving en apps",
 				"lede": "Zet apps aan of uit. Een wijziging staat binnen een minuut in de werkplek.",
+				"filledTitle": "{host}",
+				"filledLede": [
+					"Nextcloud {nextcloudVersion} · {hostedIn} · pakket {packageName} · testomgeving {testHost}",
+					"Nextcloud {nextcloudVersion} · {hostedIn} · pakket {packageName}",
+					"Nextcloud {nextcloudVersion} · pakket {packageName}",
+					"Nextcloud {nextcloudVersion}"
+				],
+				"rows": [
+					{
+						"app": "stackiq",
+						"collection": "clientEnvironments",
+						"every": {
+							"field": "hostingLocation",
+							"values": [
+								"NL"
+							],
+							"as": "hostedIn",
+							"word": "Nederland",
+							"words": {
+								"en": "the Netherlands"
+							}
+						}
+					}
+				],
+				"actions": [
+					{
+						"hostField": "testHost",
+						"label": "Open de testomgeving",
+						"labels": {
+							"en": "Open the test environment"
+						},
+						"tone": "secondary",
+						"icon": "OpenInNew"
+					},
+					{
+						"hostField": "host",
+						"label": "Open de werkplek",
+						"labels": {
+							"en": "Open the workplace"
+						},
+						"tone": "primary",
+						"icon": "OpenInNew"
+					}
+				],
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"label": "Apps",
+						"labels": {
+							"en": "Apps"
+						}
+					},
+					{
+						"route": "/mijn/stackiq/clientMaintenance",
+						"label": "Updates",
+						"labels": {
+							"en": "Updates"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						}
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Environment and apps",
-						"lede": "Turn apps on or off. A change reaches the workplace within a minute."
+						"lede": "Turn apps on or off. A change reaches the workplace within a minute.",
+						"filledLede": [
+							"Nextcloud {nextcloudVersion} · {hostedIn} · package {packageName} · test environment {testHost}",
+							"Nextcloud {nextcloudVersion} · {hostedIn} · package {packageName}",
+							"Nextcloud {nextcloudVersion} · package {packageName}",
+							"Nextcloud {nextcloudVersion}"
+						]
+					}
+				}
+			},
+			"stackiq:clientMaintenance": {
+				"eyebrow": "Omgeving en apps",
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"label": "Apps",
+						"labels": {
+							"en": "Apps"
+						}
+					},
+					{
+						"route": "/mijn/stackiq/clientMaintenance",
+						"label": "Updates",
+						"labels": {
+							"en": "Updates"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"eyebrow": "Environment and apps"
 					}
 				}
 			},
@@ -174,7 +278,30 @@
 						"eyebrow": "Environment and apps",
 						"lede": "Keys and passwords for your environment. You view each one once, here, never by mail."
 					}
-				}
+				},
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"label": "Apps",
+						"labels": {
+							"en": "Apps"
+						}
+					},
+					{
+						"route": "/mijn/stackiq/clientMaintenance",
+						"label": "Updates",
+						"labels": {
+							"en": "Updates"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						}
+					}
+				]
 			},
 			"pipelinq:contracts": {
 				"eyebrow": "Facturen en contract",
