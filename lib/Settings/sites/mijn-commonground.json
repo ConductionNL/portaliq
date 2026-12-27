@@ -3740,6 +3740,27 @@
 							"app": "keepiq",
 							"action": "requestCredentialRotation",
 							"intro": "Welk toegangsgegeven wil je vervangen?",
+							"form": {
+								"fields": {
+									"itemId": {
+										"label": "Welk toegangsgegeven?"
+									},
+									"reason": {
+										"label": "Waarom wil je het vervangen?"
+									},
+									"urgency": {
+										"label": "Hoe snel?"
+									},
+									"note": {
+										"label": "Toelichting",
+										"help": "Typ hier nooit het wachtwoord of de sleutel zelf."
+									},
+									"notify": {
+										"label": "Wie krijgt bericht",
+										"help": "Alleen de beheerders van je organisatie."
+									}
+								}
+							},
 							"questionsRoute": "/mijn/keepiq/credentialHandovers",
 							"wording": {
 								"signIn": "Log in om een vervanging aan te vragen.",
@@ -3888,6 +3909,27 @@
 							"app": "keepiq",
 							"action": "requestCredentialRotation",
 							"intro": "Which access detail do you want to replace?",
+							"form": {
+								"fields": {
+									"itemId": {
+										"label": "Which access detail?"
+									},
+									"reason": {
+										"label": "Why do you want it replaced?"
+									},
+									"urgency": {
+										"label": "How soon?"
+									},
+									"note": {
+										"label": "Note",
+										"help": "Never type the password or key itself here."
+									},
+									"notify": {
+										"label": "Who is told",
+										"help": "Only the administrators of your organisation."
+									}
+								}
+							},
 							"questionsRoute": "/mijn/keepiq/credentialHandovers",
 							"wording": {
 								"signIn": "Log in to ask for a replacement.",

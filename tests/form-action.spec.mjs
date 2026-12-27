@@ -58,3 +58,34 @@ test('without contributions nothing is found', () => {
 		null,
 	)
 })
+
+test('the rotation page words the action it forwards, in each page language', async () => {
+	const { readFileSync } = await import('node:fs')
+	const { actionFormIn, withActionForm } =
+		await import('../src/site/lib/actionForm.js')
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const action = CONTRIBUTIONS[0].actions[0]
+	for (const [locale, question] of [
+		['nl', 'Welk toegangsgegeven?'],
+		['en', 'Which access detail?'],
+	]) {
+		const page = site.pages.find(
+			(p) => p.route === '/toegangsgegevens/roteren' && p.locale === locale,
+		)
+		const block = page.body.widgets.find((w) => w.widgetKey === 'contactForm')
+		assert.equal(block.props.app, 'keepiq')
+		assert.equal(block.props.action, 'requestCredentialRotation')
+		const drawn = withActionForm(
+			{ ...action, fields: ['itemId', 'note'] },
+			actionFormIn(block.props.form, locale),
+		)
+		assert.equal(drawn.fieldConfigs.itemId.label, question)
+		assert.match(drawn.fieldConfigs.note.help, /wachtwoord|password/)
+		assert.deepEqual(drawn.fields, ['itemId', 'note'])
+	}
+})

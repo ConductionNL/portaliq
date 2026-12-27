@@ -79,6 +79,7 @@
 import SchemaForm from './c/SchemaForm.vue'
 import { createPortalApi } from '../../shared/portalApi.js'
 import { redirectTarget } from '../../shared/rowAction.js'
+import { actionFormIn, withActionForm } from '../lib/actionForm.js'
 import {
 	adoptSessionToken,
 	authBaseFrom,
@@ -158,6 +159,12 @@ export default {
 		preset: { type: Object, default: () => ({}) },
 		/** Values the form starts from and the reader may change, by field. */
 		initial: { type: Object, default: () => ({}) },
+		/**
+		 * The portal's own words and choice cards for the action's fields, as a
+		 * block layout's `form` (`fields` with label, help and options). It only
+		 * shapes what the action declares; the server checks the same answers.
+		 */
+		form: { type: Object, default: null },
 		/** The reader's locale; the page language when empty. */
 		locale: { type: String, default: '' },
 		/** The portal api (test seam); built from the page's session otherwise. */
@@ -278,7 +285,10 @@ export default {
 			try {
 				const answer = await this.api.getContributions()
 				const found = findFormAction(answer?.contributions, this.app, this.action)
-				this.resolved = found || null
+				this.resolved = withActionForm(
+					found || null,
+					actionFormIn(this.form, pageLocale(this.locale)),
+				)
 			} catch {
 				this.resolved = null
 			}
