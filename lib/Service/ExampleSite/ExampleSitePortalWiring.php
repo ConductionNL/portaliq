@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-never-writes-the-portals-instance-wiring
+ * @spec openspec/specs/example-site/spec.md#requirement-a-reload-never-writes-the-portals-instance-wiring
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Service\ExampleSite;
  * shipped site leaves them as stored. The presentation of signing in (the
  * sign-in page, the mode labels and their translations) is not wiring.
  *
- * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-never-writes-the-portals-instance-wiring
+ * @spec openspec/specs/example-site/spec.md#requirement-a-reload-never-writes-the-portals-instance-wiring
  */
 final class ExampleSitePortalWiring {
 	/**
@@ -56,7 +56,7 @@ final class ExampleSitePortalWiring {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-never-writes-the-portals-instance-wiring
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-never-writes-the-portals-instance-wiring
 	 */
 	public function without(array $portal): array {
 		$portal = array_diff_key($portal, array_flip(self::FIELDS));
@@ -82,7 +82,7 @@ final class ExampleSitePortalWiring {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-never-writes-the-portals-instance-wiring
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-never-writes-the-portals-instance-wiring
 	 */
 	public function restored(array $row, array $stored): array {
 		$row = array_merge(array_diff_key($row, array_flip(self::FIELDS)), array_intersect_key($stored, array_flip(self::FIELDS)));
