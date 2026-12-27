@@ -1,3 +1,5 @@
+import { dayAndMonth } from '../../pages/e/format.js'
+import { toDate } from './dates.js'
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 //
@@ -17,7 +19,14 @@
 // Plain functions, so node tests them.
 //
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
-import { figureAmountOf, sourceOf, stateRuleFor, stateRulesIn } from './figures.js'
+import {
+	figureAmountOf,
+	figureValueOf,
+	matchingRows,
+	sourceOf,
+	stateRuleFor,
+	stateRulesIn,
+} from './figures.js'
 import { sentenceOf } from './greeting.js'
 
 /** The most sentences a status line says. */
@@ -61,15 +70,27 @@ function clauseIn(clause, locale) {
 	if (!source || when.length === 0) {
 		return null
 	}
-	return { source, inMonth: inMonthOfClause(clause), when, ...silenceOf(clause) }
+	return { source, ...fieldKeysOf(clause), when, ...silenceOf(clause) }
+}
+
+/** The optional keys of a clause that name a field of its rows. */
+const FIELD_KEYS = ['inMonth', 'inYear', 'earliest']
+
+/**
+ * @param {object} clause A declared clause.
+ * @return {{inMonth: string, inYear: string, earliest: string}} The fields its optional keys name, '' for each it leaves out.
+ */
+function fieldKeysOf(clause) {
+	return Object.fromEntries(FIELD_KEYS.map((key) => [key, textKeyOf(clause, key)]))
 }
 
 /**
  * @param {object} clause A declared clause.
- * @return {string} Its `inMonth` date field, '' without one.
+ * @param {string} key An optional key naming a field (`inMonth`, `inYear`, `earliest`).
+ * @return {string} The field it names, '' without one.
  */
-function inMonthOfClause(clause) {
-	return typeof clause.inMonth === 'string' ? clause.inMonth : ''
+function textKeyOf(clause, key) {
+	return typeof clause[key] === 'string' ? clause[key] : ''
 }
 
 /**
@@ -100,12 +121,15 @@ export function headingStateIn(clause, locale) {
  * could not be read or match no rule.
  *
  * @param {object|null} clause The clause from {@link headingStateIn}.
- * @param {{rowsBySource: object, now?: Date}} context Rows per `app:collection` and now.
+ * @param {{rowsBySource: object, now?: Date, locale?: string}} context Rows per `app:collection`, now and the page language.
  * @return {string} The state.
  * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
  */
-export function headingStateOf(clause, { rowsBySource, now = new Date() }) {
-	return clause ? clauseText(clause, { rowsBySource, now }) : ''
+export function headingStateOf(
+	clause,
+	{ rowsBySource, now = new Date(), locale = 'nl' },
+) {
+	return clause ? clauseText(clause, { rowsBySource, now, locale }) : ''
 }
 
 /**
@@ -155,24 +179,149 @@ function inMonthOf(value, now) {
 }
 
 /**
+ * The earliest date a field holds among the rows, as day and month in the
+ * page language ("5 januari"), '' when no row holds a date.
+ *
+ * @param {Array<object>} rows The rows the clause counts.
+ * @param {{field: string, locale: string}} reading The date field and the page language.
+ * @return {string} The day.
+ * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-clause-may-name-the-earliest-date-of-its-rows
+ */
+export function earliestDayOf(rows, { field, locale }) {
+	const earliest = earliestDateOf(rows, field)
+	return earliest === null ? '' : dayAndMonth(earliest, locale)
+}
+
+/**
+ * @param {Array<object>} rows The rows.
+ * @param {string} field The date field.
+ * @return {Date|null} The earliest valid date the field holds, null when none does.
+ */
+function earliestDateOf(rows, field) {
+	const times = (Array.isArray(rows) ? rows : [])
+		.map((row) => fieldIn(row, field))
+		.map((value) => toDate(value))
+		.filter((date) => date !== null)
+		.sort((a, b) => a.getTime() - b.getTime())
+	return times.length === 0 ? null : times[0]
+}
+
+/**
+ * @param {unknown} value A date field's value.
+ * @param {Date} now The moment that counts as now.
+ * @return {boolean} Whether it is a date in the year of now.
+ * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-clause-may-name-the-earliest-date-of-its-rows
+ */
+function inYearOf(value, now) {
+	const at = typeof value === 'string' && value !== '' ? new Date(value) : null
+	return (
+		at !== null
+		&& !Number.isNaN(at.getTime())
+		&& at.getFullYear() === now.getFullYear()
+	)
+}
+
+/**
+ * The rows a clause counts: those whose `inMonth` date falls in this month
+ * and whose `inYear` date falls in this year, when it names them.
+ *
+ * @param {object} clause A clause from {@link statusLineIn}.
+ * @param {{rows: Array<object>, now: Date}} reading The source's rows and the moment that counts as now.
+ * @return {Array<object>} The rows.
+ */
+function datedRows(clause, { rows, now }) {
+	const { inMonth = '', inYear = '' } = clause
+	return rows.filter(
+		(row) =>
+			(inMonth === '' || inMonthOf(fieldIn(row, inMonth), now))
+			&& (inYear === '' || inYearOf(fieldIn(row, inYear), now)),
+	)
+}
+
+/**
+ * A rule's state with its placeholders filled: `{count}` the clause's
+ * number, `{value}` the figure's value as a key figure writes it (prefix,
+ * decimals), `{year}` the current year and `{earliest}` the earliest date of
+ * the `earliest` field. '' when it names a day or a value it cannot know.
+ *
+ * @param {string} state The rule's state.
+ * @param {{clause: object, rows: Array<object>, amount: number, now: Date, locale: string}} context What the clause read.
+ * @return {string} The words.
+ * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-clause-may-name-the-earliest-date-of-its-rows
+ */
+function filledState(state, { clause, rows, amount, now, locale }) {
+	const said = state
+		.replace(/\{count\}/g, String(amount))
+		.replace(/\{year\}/g, String(now.getFullYear()))
+	const valued = withValue(said, { clause, rows, now, locale })
+	return valued === '' ? '' : withEarliest(valued, { clause, rows, locale })
+}
+
+/**
+ * The words with `{value}` filled by the clause's figure, '' when the
+ * figure is not known; words without `{value}` as they are.
+ *
+ * @param {string} said The words so far.
+ * @param {{clause: object, rows: Array<object>, now: Date, locale: string}} context What the clause read.
+ * @return {string} The words.
+ * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-clause-may-name-its-value-the-year-and-this-years-rows
+ */
+function withValue(said, { clause, rows, now, locale }) {
+	if (!said.includes('{value}')) {
+		return said
+	}
+	const { value, known } = figureValueOf(
+		{ source: clause.source },
+		rows,
+		false,
+		locale,
+		now,
+	)
+	return known ? said.replace(/\{value\}/g, () => value) : ''
+}
+
+/**
+ * The words with `{earliest}` filled by the earliest day of the clause's
+ * `earliest` field, '' when no row holds one; words without `{earliest}` as
+ * they are, so a half line never shows.
+ *
+ * @param {string} said The words so far.
+ * @param {{clause: object, rows: Array<object>, locale: string}} context What the clause read.
+ * @return {string} The words.
+ * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-clause-may-name-the-earliest-date-of-its-rows
+ */
+function withEarliest(said, { clause, rows, locale }) {
+	if (!said.includes('{earliest}')) {
+		return said
+	}
+	const day = clause.earliest
+		? earliestDayOf(matchingRows(clause.source, rows), {
+				field: clause.earliest,
+				locale,
+			})
+		: ''
+	return day === '' ? '' : said.replace(/\{earliest\}/g, () => day)
+}
+
+/**
  * One clause in words, or '' when it says nothing.
  *
  * @param {object} clause A clause from {@link statusLineIn}.
- * @param {{rowsBySource: object, now: Date}} context Rows per `app:collection` and now.
+ * @param {{rowsBySource: object, now: Date, locale: string}} context Rows per `app:collection`, now and the page language.
  * @return {string} The clause.
  */
-function clauseText(clause, { rowsBySource, now }) {
-	const { source, inMonth, when, silentWhenEmpty } = clause
+function clauseText(clause, { rowsBySource, now, locale }) {
+	const { source, when, silentWhenEmpty } = clause
 	const rows = (rowsBySource || {})[`${source.app}:${source.collection}`]
 	if (!Array.isArray(rows) || (silentWhenEmpty === true && rows.length === 0)) {
 		return ''
 	}
-	const dated = rows.filter(
-		(row) => inMonth === '' || inMonthOf(fieldIn(row, inMonth), now),
-	)
+	const dated = datedRows(clause, { rows, now })
 	const amount = figureAmountOf(source, dated)
 	const rule = stateRuleFor(when, amount)
-	return rule ? rule.state.replace(/\{count\}/g, String(amount)) : ''
+	return rule
+		? filledState(rule.state, { clause, rows: dated, amount, now, locale })
+		: ''
 }
 
 /**
@@ -203,18 +352,22 @@ function opening(clauses, lang) {
  */
 export function statusLineOf(sentences, { rowsBySource, locale, now = new Date() }) {
 	const lang = String(locale || 'nl').split('-')[0] || 'nl'
+	const context = { rowsBySource, now, locale: lang }
 	return sentences
 		.map((clauses) =>
-			sentenceOf(
-				opening(
-					clauses
-						.map((clause) => clauseText(clause, { rowsBySource, now }))
-						.filter((text) => text !== ''),
-					lang,
-				),
-				lang,
-			),
+			sentenceOf(opening(saidClauses(clauses, context), lang), lang),
 		)
 		.filter((sentence) => sentence !== '')
 		.join(' ')
+}
+
+/**
+ * @param {Array<object>} clauses The clauses of one sentence.
+ * @param {{rowsBySource: object, now: Date, locale: string}} context Rows per `app:collection`, now and the page language.
+ * @return {Array<string>} The clauses that say something, in words.
+ */
+function saidClauses(clauses, context) {
+	return clauses
+		.map((clause) => clauseText(clause, context))
+		.filter((text) => text !== '')
 }

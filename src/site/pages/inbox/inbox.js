@@ -1291,6 +1291,57 @@ export function conversationsOf(messages) {
 }
 
 /**
+ * The message that opened a listed message's conversation, when the portal
+ * names a conversation after it (inboxSplit.threadTitle, board
+ * conduction/PtMessages: "Plan voor de upgrade naar Nextcloud 32" heads the
+ * row while the newest post is a reply). That is the loaded message of the
+ * same conversation that names no `thread`, else the earliest one. The
+ * message itself when it opened the conversation or no other is loaded.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @param {object|null} message A listed message.
+ * @return {object|null} The opening message, null without a message.
+ * @spec openspec/changes/inbox-thread-title/tasks.md#t2
+ */
+export function openingOf(messages, message) {
+	if (!openedByAnother(message) || !Array.isArray(messages)) {
+		return message || null
+	}
+	const key = conversationKeyOf(message)
+	const same = messages.filter((m) => conversationKeyOf(m) === key)
+	return (
+		same.find((m) => trimmedText(m.thread) === '')
+		|| same.reduce(earlier, message)
+	)
+}
+
+/**
+ * Whether a message is a reply in a conversation another message opened.
+ *
+ * @param {object|null} message A listed message.
+ * @return {boolean} True when it names a thread and has a conversation key.
+ */
+function openedByAnother(message) {
+	return (
+		message !== null
+		&& typeof message === 'object'
+		&& trimmedText(message.thread) !== ''
+		&& conversationKeyOf(message) !== ''
+	)
+}
+
+/**
+ * The earlier of two messages by when they came in, the first on a tie.
+ *
+ * @param {object} first The earliest so far.
+ * @param {object} m The next message.
+ * @return {object} The earlier one.
+ */
+function earlier(first, m) {
+	return receivedMs(m) < receivedMs(first) ? m : first
+}
+
+/**
  * The other messages of a message's conversation, newest first.
  *
  * @param {Array<object>} messages The loaded messages.

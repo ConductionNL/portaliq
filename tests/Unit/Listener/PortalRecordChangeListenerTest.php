@@ -571,7 +571,7 @@ class PortalRecordChangeListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-journey-entry-points/specs/portal-notifications-and-preferences/spec.md#requirement-another-apps-notice-with-a-declared-rule-key-must-be-sent-by-email-req-wje-006
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-another-apps-notice-with-a-declared-rule-key-must-be-sent-by-email-req-wje-006
 	 */
 	public function testForeignMessageWithADeclaredKey(): void {
 		$link = ['app' => 'pipelinq', 'collection' => 'mijnVragen', 'id' => 'ticket-1'];
@@ -597,7 +597,7 @@ class PortalRecordChangeListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-journey-entry-points/specs/portal-notifications-and-preferences/spec.md#requirement-another-apps-notice-with-a-declared-rule-key-must-be-sent-by-email-req-wje-006
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-another-apps-notice-with-a-declared-rule-key-must-be-sent-by-email-req-wje-006
 	 */
 	public function testAppFromTheRuleKey(): void {
 		$message = $this->foreignMessage(['ruleKey' => 'pipelinq.question.answered', 'recordLink' => ['app' => 'opencatalogi', 'collection' => 'x', 'id' => '1']]);
@@ -614,7 +614,7 @@ class PortalRecordChangeListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-journey-entry-points/specs/portal-notifications-and-preferences/spec.md#requirement-another-apps-notice-with-a-declared-rule-key-must-be-sent-by-email-req-wje-006
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-another-apps-notice-with-a-declared-rule-key-must-be-sent-by-email-req-wje-006
 	 */
 	public function testOwnMessageNotDispatchedTwice(): void {
 		$listener = $this->listener();
@@ -630,7 +630,7 @@ class PortalRecordChangeListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-inbox-notices/specs/portal-notifications-and-preferences/spec.md#requirement-a-change-notice-is-written-in-the-portals-language-only-req-nap-010
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-change-notice-is-written-in-the-portals-language-only-req-nap-010
 	 */
 	public function testTheNoticeIsInThePortalsLanguageOnly(): void {
 		$old = $this->object(schema: '12', data: ['initiator' => 'bsn-1', 'identifier' => 'Z-2026-1', 'status' => 'Ontvangen']);
@@ -647,7 +647,7 @@ class PortalRecordChangeListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-inbox-notices/specs/portal-notifications-and-preferences/spec.md#requirement-a-change-notice-is-written-in-the-portals-language-only-req-nap-010
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-change-notice-is-written-in-the-portals-language-only-req-nap-010
 	 */
 	public function testWithoutAPortalLanguageTheNoticeIsDutch(): void {
 		$old = $this->object(schema: '12', data: ['initiator' => 'bsn-1', 'identifier' => 'Z-2026-1', 'status' => 'Ontvangen']);

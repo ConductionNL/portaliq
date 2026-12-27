@@ -4,7 +4,7 @@
 // A heading widget may carry an eyebrow above it that names the signed-in
 // organisation (boards conduction/PtTeam, PtEnvironment, PtDocuments).
 //
-// @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

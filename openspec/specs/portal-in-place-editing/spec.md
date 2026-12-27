@@ -119,6 +119,7 @@ The editor's success, error, warning and info notices, and the buttons drawn in 
 - GIVEN an editor publishes a page
 - WHEN the "Gepubliceerd." notice shows
 - THEN its text and its edge reach at least 4.5:1 against its background
+- @e2e exclude covered by tests/site-edit-mode.spec.mjs 'the editor notices and the delete button read at AA contrast, from tokens only' (node)
 
 ### Requirement: The site MUST show what an editor published, not a cached copy (REQ-SSP-001)
 
@@ -158,12 +159,14 @@ The edit mode on the portal SHALL show its own labels, and the labels of the nex
 - **WHEN** the editor chooses "Deze pagina bewerken"
 - **THEN** the edit bar reads "Widget toevoegen", "Ongedaan maken", "Concept opslaan" and "Publiceren"
 - **AND** the widget picker's search field reads "Widgets zoeken" and the publish dialog asks "Deze pagina publiceren?"
+- @e2e exclude covered by tests/editor-language.spec.mjs "the editor's Nextcloud language wins over the page's", 'the edit mode registers both catalogues for a Dutch editor', 'the edit bar and the search block settings read Dutch' and "the library's dialogs in the editor read Dutch" (node)
 
 #### Scenario: The buildiq square's menu speaks the same language as the edit bar
 - **GIVEN** an editor whose Nextcloud language is English
 - **AND** the portal serves the page with `lang="nl"`
 - **WHEN** the editor opens the menu under the buildiq square
 - **THEN** it reads "Edit page", "Add widget… (while editing)", "Pages…", "Menu…" and "Open in the admin environment"
+- @e2e exclude covered by tests/buildiq-square.spec.mjs 'the square speaks the signed-in editor’s Nextcloud language, not the page’s' and 'the menu is English source strings, and every site language translates them' (node)
 - **AND** for an editor whose Nextcloud language is Dutch it reads "Pagina bewerken", "Widget toevoegen… (bij bewerken)", "Pagina’s…", "Menu…" and "In de beheeromgeving openen"
 
 ### Requirement: The widget picker's cards read in the editor's language
@@ -174,6 +177,7 @@ The name and description on every card of the widget picker SHALL read in the ed
 - **GIVEN** an editor whose Nextcloud language is Dutch
 - **WHEN** the editor opens "Widget toevoegen"
 - **THEN** the cards read "Tabbladen", "Taalkeuze" and "Misstand melden", each with its Dutch description
+- @e2e exclude covered by tests/widget-names-language.spec.mjs 'the picker cards read in the editor language, and English for any other' (node)
 
 #### Scenario: A German editor reads German cards
 - **GIVEN** an editor whose Nextcloud language is German
@@ -185,6 +189,7 @@ The name and description on every card of the widget picker SHALL read in the ed
 - **GIVEN** an editor whose Nextcloud language is Spanish
 - **WHEN** the editor opens the picker
 - **THEN** the cards read "Tabs", "Language choice" and "Report a problem"
+- @e2e exclude covered by tests/widget-names-language.spec.mjs 'the picker cards read in the editor language, and English for any other' (node)
 
 ### Requirement: The buildiq square's menu MUST follow the edit state (REQ-PGW-004)
 
@@ -216,11 +221,13 @@ A site address carrying `cn_edit=1` SHALL open that page's edit mode once, after
 - **GIVEN** an editor in the admin designer for `/over-ons`
 - **WHEN** they follow its link to the site
 - **THEN** `/over-ons` opens in edit mode and the address no longer carries `cn_edit`
+- @e2e exclude covered by tests/buildiq-square.spec.mjs 'cn_edit=1 asks for edit mode, and is taken off the address afterwards' and 'the designer’s link to the site carries cn_edit=1' (node)
 
 #### Scenario: On a custom portal domain nothing opens
 - **GIVEN** a visitor on the portal's own domain, where the editing context answers `canEdit: false`
 - **WHEN** they open an address with `cn_edit=1`
 - **THEN** the page renders as for any visitor and no editing control is present
+- @e2e exclude covered by tests/buildiq-square.spec.mjs 'the shell opens edit mode from the address only once the context said yes' and 'a visitor who may not edit gets no square at all' (node)
 
 ### Requirement: The portal edit bar MUST be launchpad's edit bar without its dashboard controls (REQ-PGW-006)
 

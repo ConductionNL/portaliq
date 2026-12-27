@@ -6,7 +6,7 @@
 // ingevuld", because SchemaForm worded the moment with the site catalogue
 // alone, which has no "{date} at {time}". The mijn words fill that gap.
 //
-// @spec openspec/changes/archive/2026-11-24-form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-reopening-a-form-asks-before-it-continues-req-fsr-002
+// @spec openspec/specs/site-forms/spec.md#requirement-reopening-a-form-asks-before-it-continues-req-fsr-002
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

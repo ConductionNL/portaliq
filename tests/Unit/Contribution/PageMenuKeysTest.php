@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * `records`, `perRecord` and `home`, read through the whole manifest
  * normaliser so the wiring from PortalPageResolver is what is tested.
  *
- * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-place-itself-in-the-menu-per-record-or-as-home-req-smo-020
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-place-itself-in-the-menu-per-record-or-as-home-req-smo-020
  */
 class PageMenuKeysTest extends TestCase {
 
@@ -151,7 +151,7 @@ class PageMenuKeysTest extends TestCase {
 	 * A badge counts a collection of the same contribution, with an optional
 	 * label; anything else is dropped (page-badge-key).
 	 *
-	 * @spec openspec/changes/page-badge-key/specs/portal-contribution-contract/spec.md#requirement-a-page-may-show-a-count-in-its-menu-entry
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-show-a-count-in-its-menu-entry
 	 */
 	public function testABadgeNamesACollectionOfTheContribution(): void {
 		$pages = $this->pages([$this->page(['badge' => ['collection' => 'parentGrades', 'label' => ' {count} nieuw ', 'colour' => 'red']])]);

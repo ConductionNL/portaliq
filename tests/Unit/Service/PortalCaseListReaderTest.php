@@ -19,7 +19,7 @@ use Psr\Log\NullLogger;
  * scoping, so a case a case app attached to the account by claim before the
  * first login is on the list at that first login.
  *
- * @spec openspec/changes/portal-identity-space/specs/portal-identity-space/spec.md
+ * @spec openspec/specs/portal-identity-space/spec.md
  */
 class PortalCaseListReaderTest extends TestCase {
 
@@ -240,7 +240,7 @@ class PortalCaseListReaderTest extends TestCase {
 	 * names for it, on the own list and the mandated one. The raw status stays
 	 * on the row, and a row without words carries no label at all.
 	 *
-	 * @spec openspec/changes/citizen-case-shows-only-its-fields/specs/portal-my-cases/spec.md
+	 * @spec openspec/specs/portal-my-cases/spec.md
 	 */
 	public function testEachRowCarriesTheStatusWordsTheCollectionNames(): void {
 		$reader = $this->readerReturning([
@@ -541,7 +541,7 @@ class PortalCaseListReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-my-cases/spec.md#requirement-my-cases-must-name-each-cases-type-req-smo-030
+	 * @spec openspec/specs/portal-my-cases/spec.md#requirement-my-cases-must-name-each-cases-type-req-smo-030
 	 */
 	public function testEachRowCarriesItsCaseTypeName(): void {
 		$reader = $this->readerReturning([
@@ -573,7 +573,7 @@ class PortalCaseListReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-my-cases/spec.md#requirement-my-cases-must-name-each-cases-type-req-smo-030
+	 * @spec openspec/specs/portal-my-cases/spec.md#requirement-my-cases-must-name-each-cases-type-req-smo-030
 	 */
 	public function testAnUnknownTypeLeavesNoName(): void {
 		$reader = $this->readerReturning([

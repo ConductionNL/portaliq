@@ -93,7 +93,6 @@ An active landing-page form SHALL declare the contributing app's destination (fo
 - GIVEN a form declaring fields `name` and `email` only
 - WHEN a visitor's body also includes `isAdmin: true`
 - THEN the created lead holds no `isAdmin`
-- @e2e exclude whitelist invariant, covered by PHPUnit
 
 #### Scenario: A submit the destination refuses stores nothing
 - GIVEN an active landing-page form whose destination says `email` is an email address
@@ -271,22 +270,25 @@ A `form` row MAY declare fields of type `file` with `accept`, `maxSizeMb` (at mo
 - **GIVEN** an active form with a text field and a file field taking `.png` up to 1 MB
 - **WHEN** a visitor without a session submits the form and then sends a small PNG with the answer's token
 - **THEN** the submit answers an `uploadToken` and the upload answers the attached file and its field
+- e2e: `tests/e2e/anonymous-form-file-upload.spec.ts` 'a visitor sends a file with a landing-page form'
 
 #### Scenario: A token takes one file per field
 - **GIVEN** the same submission, its file field already sent
 - **WHEN** a second file is sent with the same token to the same field
 - **THEN** the upload is refused and nothing is written
-- @e2e exclude covered by FormUploadGrantsTest::testATokenGrantsOneFilePerFieldOfItsObject (phpunit)
+- e2e: `tests/e2e/anonymous-form-file-upload.spec.ts` 'a token takes one file per field'
 
 #### Scenario: A file the field does not take is refused before it is written
 - **GIVEN** a fresh submission of the same form
 - **WHEN** a PDF is sent to the field that takes `.png`
 - **THEN** the upload is refused as a type the field does not take, and the token keeps its upload
+- e2e: `tests/e2e/anonymous-form-file-upload.spec.ts` 'a file the field does not take is refused before it is written'
 
 #### Scenario: An upload without a valid token is refused
 - **GIVEN** no token, or a token nobody minted
 - **WHEN** a file is sent to the upload route
 - **THEN** the answer is a 403 and nothing is read or written
+- e2e: `tests/e2e/anonymous-form-file-upload.spec.ts` 'an upload without a valid token is refused'
 
 ## Notes
 
