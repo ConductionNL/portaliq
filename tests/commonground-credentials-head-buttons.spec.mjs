@@ -10,7 +10,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-
 import { headActions } from '../src/site/lib/pageHead.js'
 
 const site = JSON.parse(
