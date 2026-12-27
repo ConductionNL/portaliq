@@ -12,7 +12,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { blockNotesFor, noteForRecord } from '../src/site/components/mijn/blockNotes.js'
+import { blockNotesFor, noteForRecord, recordMatches } from '../src/site/components/mijn/blockNotes.js'
 
 const WHERE = { app: 'keepiq', collection: 'credentialHandovers', type: 'collection', locale: 'nl' }
 
@@ -57,4 +57,11 @@ test('any other state, or no open record, draws nothing', () => {
 test('a note without whenRecord is drawn for every state, as before', () => {
 	const [nl] = blockNotesFor([{ ...DONE_NOTE, whenRecord: undefined }], WHERE)
 	assert.notEqual(noteForRecord(nl, { ...CONFIRMED, status: 'sent' }, { locale: 'nl' }), null)
+})
+
+test('whenRecord can be asked of the open record on its own (a note filled from another row)', () => {
+	const [nl] = blockNotesFor([{ ...DONE_NOTE, fromRow: { field: 'status', in: ['sent'] } }], WHERE)
+	assert.equal(recordMatches(nl, CONFIRMED), true)
+	assert.equal(recordMatches(nl, { ...CONFIRMED, status: 'sent' }), false)
+	assert.equal(recordMatches({ title: 'x' }, { status: 'sent' }), true)
 })

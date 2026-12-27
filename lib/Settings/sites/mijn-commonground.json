@@ -2628,6 +2628,37 @@
 						"confirmed"
 					]
 				},
+				"fromRow": {
+					"field": "status",
+					"in": [
+						"sent"
+					]
+				},
+				"title": "Nog één gegeven staat klaar",
+				"text": "{label}, verloopt {expiresAt}. Zelfde stappen: lezen, tonen, bevestigen.",
+				"action": "revealCredential",
+				"link": {
+					"label": "Nu bekijken"
+				},
+				"translations": {
+					"en": {
+						"title": "One more detail is ready",
+						"text": "{label}, expires {expiresAt}. Same steps: read, show, confirm.",
+						"label": "View it now"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"fromRecord": true,
+				"whenRecord": {
+					"field": "status",
+					"in": [
+						"confirmed"
+					]
+				},
 				"place": "aside",
 				"title": "Goed om te weten",
 				"text": "Het platform vraagt je nooit om een sleutel of wachtwoord terug te sturen. Ook niet per telefoon.\nNieuwe gegevens komen altijd hier. Een mail of chat met een wachtwoord erin is niet van ons.\nJe beheerdersaccount van de omgeving is van jou. Dat wachtwoord kent het platform niet.",

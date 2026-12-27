@@ -1338,6 +1338,7 @@ import {
 	notesAt,
 	noteStandsAbove,
 	noteWithCounts,
+	recordMatches,
 } from '../../components/mijn/blockNotes.js'
 import {
 	askBlockForRow,
@@ -3959,6 +3960,14 @@ export default {
 		 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
 		 */
 		noteFromRow(note, rows) {
+			// `whenRecord` speaks of the open record, not the row the note is
+			// filled from ("Nog één gegeven staat klaar" on a confirmed handover).
+			if (note.whenRecord) {
+				if (!this.activeRecord || !recordMatches(note, this.activeRecord)) {
+					return null
+				}
+				note = { ...note, whenRecord: undefined }
+			}
 			const row = firstRowFor(note, rows)
 			const filled = noteForRecord(note, row, { locale: this.lang })
 			return filled ? { ...filled, row } : null

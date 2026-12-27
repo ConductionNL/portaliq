@@ -557,7 +557,7 @@ class PortalBlockNotesTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: ['Opgeslagen en bevestigd', 'Wat er nu gebeurt', 'Goed om te weten'],
+			expected: ['Opgeslagen en bevestigd', 'Wat er nu gebeurt', 'Nog één gegeven staat klaar', 'Goed om te weten'],
 			actual: array_column($notes, 'title')
 		);
 		foreach ($notes as $note) {
@@ -569,7 +569,8 @@ class PortalBlockNotesTest extends TestCase {
 
 		$this->assertStringContainsString(needle: 'Het platform ziet | deze twee regels, niets meer', haystack: $notes[0]['text']);
 		$this->assertStringContainsString(needle: '{confirmedByName}', haystack: $notes[0]['text']);
-		$this->assertSame(expected: 'aside', actual: $notes[2]['place']);
+		$this->assertSame(expected: 'aside', actual: $notes[3]['place']);
+		$this->assertSame(expected: ['field' => 'status', 'in' => ['sent']], actual: $notes[2]['fromRow']);
 	}//end testMijnCommongroundDrawsTheDoneStepOnlyOnAConfirmedHandover()
 
 

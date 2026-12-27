@@ -428,7 +428,7 @@ function whenRecordOf(note) {
  * @param {object} record The open record.
  * @return {boolean} Whether to draw it.
  */
-function recordMatches(note, record) {
+export function recordMatches(note, record) {
 	const filter = whenRecordOf(note)
 	return (
 		filter === null || filter.in.includes(String(record?.[filter.field] ?? ''))
