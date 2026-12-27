@@ -135,6 +135,7 @@
     "check:journey-page": "node --test tests/journey-page.spec.mjs",
     "check:cnpage": "node --test tests/cnpage-dry-run.spec.mjs",
     "check:edit-canvas": "node --test tests/edit-canvas.spec.mjs",
+    "check:editor-widget-forms": "node --test tests/editor-widget-forms.spec.mjs",
     "check:inbox-reply": "node --test tests/inbox-reply.spec.mjs",
     "check:inbox-form-action": "node --test tests/inbox-form-action.spec.mjs",
     "check:faq-list": "node --test tests/faq-list.spec.mjs",
