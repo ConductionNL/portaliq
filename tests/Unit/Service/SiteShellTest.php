@@ -129,7 +129,7 @@ class SiteShellTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
 	 */
 	public function testTheSiteHeaderNamesTheRequestedPortal(): void {
 		[$shell] = $this->shell([], 'nl', ['slug' => 'zuid'], headers: ['X-Portaliq-Portal' => 'zuid']);

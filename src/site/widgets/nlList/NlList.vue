@@ -60,13 +60,9 @@
 			v-for="(item, index) in safeItems"
 			:key="`${index}-${item.title}`"
 			class="utrecht-unordered-list__item nl-list-checks__item">
-			<svg
+			<PathGlyph
 				class="nl-list-checks__mark"
-				viewBox="0 0 24 24"
-				aria-hidden="true"
-				focusable="false">
-				<path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z" />
-			</svg>
+				d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z" />
 			<span v-if="item.text"
 				><strong>{{ item.title }}</strong> {{ item.text }}</span
 			>
@@ -97,6 +93,7 @@
 </template>
 
 <script>
+import PathGlyph from '../../components/PathGlyph.vue'
 import { listLines, stepLead } from './lines.js'
 
 import '@utrecht/unordered-list-css/dist/index.css'
@@ -104,6 +101,8 @@ import '@utrecht/ordered-list-css/dist/index.css'
 
 export default {
 	name: 'NlList',
+
+	components: { PathGlyph },
 
 	props: {
 		/** The lines: strings, or `{title, text}`. */

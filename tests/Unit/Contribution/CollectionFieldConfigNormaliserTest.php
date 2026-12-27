@@ -160,6 +160,20 @@ class CollectionFieldConfigNormaliserTest extends TestCase {
 			actual: $normalised['fieldConfigs']
 		);
 	}//end testAFormatAndATemplateAreKeptWhenTheyHold()
+
+	/**
+	 * A template of exactly 200 characters is kept, one character longer is dropped.
+	 *
+	 * @return void
+	 */
+	public function testATemplateAtTheLimitIsKept(): void {
+		$template   = '{value}'.str_repeat('z', 193);
+		$normalised = (new CollectionFieldConfigNormaliser())->normalise(
+			collection: ['fieldConfigs' => ['uren' => ['template' => $template], 'te' => ['label' => 'Te lang', 'template' => $template.'z']]]
+		);
+		$this->assertSame(expected: ['uren' => ['template' => $template], 'te' => ['label' => 'Te lang']], actual: $normalised['fieldConfigs']);
+	}//end testATemplateAtTheLimitIsKept()
+
 	/**
 	 * A line field keeps its well-formed columns and totals; a malformed
 	 * entry goes, and without a column the field is no table.

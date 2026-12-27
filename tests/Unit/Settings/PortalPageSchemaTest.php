@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  * the real portalPage fragment, then run through PortalManifestNormaliser,
  * whose answer must still carry the keys.
  *
- * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
  */
 class PortalPageSchemaTest extends TestCase {
 	/**

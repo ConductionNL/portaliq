@@ -18,7 +18,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * that already carries the moment, and an undated item stay as they are, and
  * a second run writes nothing.
  *
- * @spec openspec/changes/news-publish-date/specs/portaliq-cms/spec.md#requirement-a-news-item-carries-the-moment-it-was-published
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-carries-the-moment-it-was-published
  */
 class BackfillNewsPublishedAtTest extends TestCase {
 	/**

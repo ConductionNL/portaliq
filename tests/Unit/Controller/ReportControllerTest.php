@@ -34,7 +34,7 @@ use OCA\Portaliq\Service\RequestedPortal;
  * doubled projection would return whatever the test told it to, which is the
  * one thing that must not be assumed here.
  *
- * @spec openspec/changes/a-report-without-an-account-and-a-custodian-who-may-reveal-it/specs/report-without-an-account/spec.md
+ * @spec openspec/specs/report-without-an-account/spec.md
  */
 class ReportControllerTest extends TestCase {
 

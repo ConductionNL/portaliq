@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  * session creates and answers nothing, and every subject-facing call is
  * scoped by the resolved bearer, never the request.
  *
- * @spec openspec/changes/parent-polls/specs/parent-polls/spec.md
+ * @spec openspec/specs/parent-polls/spec.md
  */
 class PollControllerTest extends TestCase {
 	use StaffActionDoubleTrait;

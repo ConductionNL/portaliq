@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  * footer onto named keys, and drops what a visitor cannot follow.
  *
  * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
- * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md
+ * @spec openspec/specs/site-chrome/spec.md
  */
 class PortalShellTest extends TestCase {
 
@@ -548,7 +548,7 @@ class PortalShellTest extends TestCase {
 	/**
 	 * The own area keeps its trail unless the portal says false.
 	 *
-	 * @spec openspec/changes/own-area-without-trail/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
+	 * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
 	 *
 	 * @return void
 	 */
@@ -760,7 +760,7 @@ class PortalShellTest extends TestCase {
 	/**
 	 * A footer drawn as one row is served as authored, the same in every language; any other layout is not served.
 	 *
-	 * @spec openspec/changes/conduction-portal-footer-bar/specs/site-chrome/spec.md#requirement-a-portal-may-draw-its-footer-as-one-light-row
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-draw-its-footer-as-one-light-row
 	 */
 	public function testAFooterServesItsBarLayout(): void {
 		$footer = (new PortalFooter())->project(portal: ['footer' => ['layout' => 'bar', 'translations' => ['en' => ['colophon' => 'Example.']]]]);
@@ -785,6 +785,11 @@ class PortalShellTest extends TestCase {
 		$this->assertSame([], $regions['footer'], 'a portal leaves its footer out on purpose');
 		$this->assertSame(['title' => 'Welkom'], $regions['hero'][0]['props']);
 		$this->assertSame('hero', $regions['hero'][0]['slot']);
+		$this->assertSame(
+			['id' => 'hero-0', 'gridX' => 0, 'gridY' => 0, 'gridWidth' => 12, 'gridHeight' => 1],
+			array_intersect_key($regions['hero'][0], array_flip(['id', 'gridX', 'gridY', 'gridWidth', 'gridHeight'])),
+			'a widget without a grid cell is one full-width row at its place in the region'
+		);
 		$this->assertSame([], (new PortalShell())->regions(portal: ['regions' => 'broken']));
 	}//end testThePortalsRegionsKeepAPresentEmptyKeyAndDropStyling()
 

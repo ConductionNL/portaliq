@@ -150,7 +150,7 @@ class RevealService implements RevealServiceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md
+	 * @spec openspec/specs/report-pages/spec.md
 	 */
 	public function mayHandle(IUser $user, array $caseType): bool {
 		if ($this->isCustodian(user: $user, caseType: $caseType) === true) {

@@ -83,6 +83,8 @@ class PlainPublicationReaderTest extends TestCase {
 	 * An absolute URL, a protocol-relative one and a path that climbs out are
 	 * never called: they read as unavailable.
 	 *
+	 * @spec openspec/specs/site-without-javascript/spec.md#requirement-publications-can-be-searched-without-javascript-req-shj-003
+	 *
 	 * @return void
 	 */
 	public function testAForeignEndpointIsNeverCalled(): void {
@@ -102,6 +104,8 @@ class PlainPublicationReaderTest extends TestCase {
 	 * Without opencatalogi nothing is called and the answer is unavailable,
 	 * never an empty result with a total of zero.
 	 *
+	 * @spec openspec/specs/site-without-javascript/spec.md#requirement-when-publications-cannot-be-read-the-page-says-so-req-shj-005
+	 *
 	 * @return void
 	 */
 	public function testAnAbsentAppIsUnavailableNotEmpty(): void {
@@ -114,6 +118,8 @@ class PlainPublicationReaderTest extends TestCase {
 
 	/**
 	 * A 500, a transport error and a body that is not JSON are unavailable.
+	 *
+	 * @spec openspec/specs/site-without-javascript/spec.md#requirement-when-publications-cannot-be-read-the-page-says-so-req-shj-005
 	 *
 	 * @return void
 	 */
@@ -134,6 +140,8 @@ class PlainPublicationReaderTest extends TestCase {
 	/**
 	 * A 404, a 403 and an answer that is another publication all read as
 	 * not-found, with nothing that tells them apart.
+	 *
+	 * @spec openspec/specs/site-without-javascript/spec.md#requirement-a-publication-can-be-read-without-javascript-req-shj-004
 	 *
 	 * @return void
 	 */
@@ -236,6 +244,8 @@ class PlainPublicationReaderTest extends TestCase {
 
 	/**
 	 * An app manager that fails reads as opencatalogi being absent.
+	 *
+	 * @spec openspec/specs/site-without-javascript/spec.md#requirement-when-publications-cannot-be-read-the-page-says-so-req-shj-005
 	 *
 	 * @return void
 	 */
