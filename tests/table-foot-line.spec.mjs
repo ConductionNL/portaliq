@@ -5,7 +5,7 @@
 // `foot`, board commonground/PtInvoices "7 van 10 facturen" and
 // "Totaal: € 12.920,00").
 //
-// @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
