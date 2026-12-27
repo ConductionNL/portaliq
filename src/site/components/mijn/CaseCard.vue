@@ -49,19 +49,11 @@
 			>
 			<span class="pq-case-card__main">
 				<p class="pq-case-card__title pq-case-card__title--board">
-					<a
-						v-if="tag === 'a'"
-						class="pq-case-card__link"
+					<CaseTitleLink
+						:tag="tag"
 						:href="href"
-						@click="onClick"
-						>{{ card.title }}</a
-					><button
-						v-else-if="tag === 'button'"
-						class="pq-case-card__link"
-						type="button"
-						@click="onClick">
-						{{ card.title }}</button
-					><span v-else>{{ card.title }}</span>
+						:title="card.title"
+						@click="onClick" />
 				</p>
 				<span v-if="via" class="pq-case-card__via">{{ via }}</span>
 			</span>
@@ -114,19 +106,11 @@
 				>
 			</span>
 			<p class="pq-case-card__title pq-case-card__title--tile">
-				<a
-					v-if="tag === 'a'"
-					class="pq-case-card__link"
+				<CaseTitleLink
+					:tag="tag"
 					:href="href"
-					@click="onClick"
-					>{{ card.title }}</a
-				><button
-					v-else-if="tag === 'button'"
-					class="pq-case-card__link"
-					type="button"
-					@click="onClick">
-					{{ card.title }}</button
-				><span v-else>{{ card.title }}</span>
+					:title="card.title"
+					@click="onClick" />
 			</p>
 			<span v-if="card.typeName" class="pq-case-card__tile-meta">{{
 				card.typeName
@@ -172,19 +156,11 @@
 					>{{ card.number }}</span
 				>
 				<p class="pq-case-card__title pq-case-card__title--board">
-					<a
-						v-if="tag === 'a'"
-						class="pq-case-card__link"
+					<CaseTitleLink
+						:tag="tag"
 						:href="href"
-						@click="onClick"
-						>{{ card.title }}</a
-					><button
-						v-else-if="tag === 'button'"
-						class="pq-case-card__link"
-						type="button"
-						@click="onClick">
-						{{ card.title }}</button
-					><span v-else>{{ card.title }}</span>
+						:title="card.title"
+						@click="onClick" />
 				</p>
 				<span
 					v-if="line !== ''"
@@ -240,19 +216,11 @@
 				</div>
 				<div>
 					<p class="denhaag-case-card__title pq-case-card__title">
-						<a
-							v-if="tag === 'a'"
-							class="pq-case-card__link"
+						<CaseTitleLink
+							:tag="tag"
 							:href="href"
-							@click="onClick"
-							>{{ card.title }}</a
-						><button
-							v-else-if="tag === 'button'"
-							class="pq-case-card__link"
-							type="button"
-							@click="onClick">
-							{{ card.title }}</button
-						><span v-else>{{ card.title }}</span>
+							:title="card.title"
+							@click="onClick" />
 					</p>
 					<p
 						v-if="card.typeName"
@@ -290,6 +258,7 @@
 </template>
 
 <script>
+import CaseTitleLink from './CaseTitleLink.vue'
 import DataBadge from './DataBadge.vue'
 import { caseSegments } from './cases.js'
 import { siteHref } from './siteHref.js'
@@ -303,7 +272,7 @@ const DISPLAYS = ['', 'compact', 'folder', 'row', 'tile']
 export default {
 	name: 'CaseCard',
 
-	components: { DataBadge },
+	components: { CaseTitleLink, DataBadge },
 
 	props: {
 		/** What caseCard() in cases.js answers for the row. */

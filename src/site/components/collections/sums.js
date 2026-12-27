@@ -12,20 +12,7 @@
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-close-its-table-with-sums
 
 import { formatCell } from './cells.js'
-
-/**
- * Whether a row counts for a sum's `where`.
- *
- * @param {object} row The row.
- * @param {{field: string, values: Array<string>}|undefined} where The condition.
- * @return {boolean}
- */
-function counts(row, where) {
-	if (!where || typeof where.field !== 'string' || !Array.isArray(where.values)) {
-		return true
-	}
-	return where.values.includes(String(row?.[where.field] ?? ''))
-}
+import { meetsWhere } from './where.js'
 
 /**
  * One sum's total over the rows it counts, in whole cents.
@@ -36,7 +23,7 @@ function counts(row, where) {
  */
 function totalOf(sum, rows) {
 	const total = rows
-		.filter((row) => counts(row, sum.where))
+		.filter((row) => meetsWhere(row, sum.where))
 		.map((row) => Number(row?.[sum.field]))
 		.filter((n) => Number.isFinite(n))
 		.reduce((a, n) => a + n, 0)

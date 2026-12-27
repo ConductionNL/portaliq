@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use OCA\Portaliq\Service\Cms\PortalBlockLayout;
+use OCA\Portaliq\Service\Cms\PortalBlockLayoutTabs;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -232,4 +233,25 @@ class PortalBlockLayoutTabsTest extends TestCase {
 			$this->assertArrayNotHasKey(key: 'paging', array: ($out[$index] ?? []));
 		}
 	}//end testACollectionTableKeepsItsPaging()
+
+	/**
+	 * At most six tabs are kept, the first six in order.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 *
+	 * @return void
+	 */
+	public function testAtMostSixTabsAreKept(): void {
+		$items = [];
+		foreach (range(start: 1, end: 8) as $n) {
+			$items[] = ['id' => "tab$n", 'label' => "Tab $n"];
+		}
+
+		$out = (new PortalBlockLayoutTabs())->forEntry(entry: ['tabs' => ['field' => 'status', 'items' => $items]]);
+
+		$this->assertSame(
+			expected: ['tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'tab6'],
+			actual: array_column($out['tabs']['items'], 'id')
+		);
+	}//end testAtMostSixTabsAreKept()
 }//end class

@@ -9,4 +9,35 @@
 # tracked-debt marker with a removal timeline.
 
 parameters:
-    ignoreErrors: []
+    # Tracked debt (ConductionNL/portaliq#5154): shared traits read these members, phpstan cannot see it.
+    ignoreErrors:
+        -
+            message: '#^Constant OCA\\Portaliq\\Repair\\BackfillAccessRequestStateRank::EMPTY_PAGE_LOG is unused.$#'
+            identifier: classConstant.unused
+            count: 1
+            path: lib/Repair/BackfillAccessRequestStateRank.php
+        -
+            message: '#^Property OCA\\Portaliq\\Repair\\BackfillAccessRequestStateRank::\$context is never read, only written.$#'
+            identifier: property.onlyWritten
+            count: 1
+            path: lib/Repair/BackfillAccessRequestStateRank.php
+        -
+            message: '#^Constant OCA\\Portaliq\\Repair\\MovePortalAuditEntries::SCHEMA is unused.$#'
+            identifier: classConstant.unused
+            count: 1
+            path: lib/Repair/MovePortalAuditEntries.php
+        -
+            message: '#^Property OCA\\Portaliq\\Repair\\MovePortalAuditEntries::\$context is never read, only written.$#'
+            identifier: property.onlyWritten
+            count: 1
+            path: lib/Repair/MovePortalAuditEntries.php
+        -
+            message: '#^Property OCA\\Portaliq\\Service\\EventRsvpService::\$container is never read, only written.$#'
+            identifier: property.onlyWritten
+            count: 1
+            path: lib/Service/EventRsvpService.php
+        -
+            message: '#^Property OCA\\Portaliq\\Service\\PortalObjectWriter::\$container is never read, only written.$#'
+            identifier: property.onlyWritten
+            count: 1
+            path: lib/Service/PortalObjectWriter.php

@@ -14,6 +14,7 @@
  */
 
 import { fileFields } from '../../../shared/fileFieldSubmit.js'
+import { fillPlaceholders } from '../../lib/placeholders.js'
 import { rangeErrors, withRangeEnds } from '../forms/dateRange.js'
 import { dateProblem } from '../forms/fields.js'
 
@@ -27,11 +28,7 @@ export { asksInput, inputFields } from '../../../shared/actionInput.js'
  * @return {string} The text with its placeholders filled.
  */
 export function interpolate(text, vars) {
-	let out = String(text)
-	for (const [name, value] of Object.entries(vars || {})) {
-		out = out.split(`{${name}}`).join(String(value))
-	}
-	return out
+	return fillPlaceholders(text, vars)
 }
 
 /**

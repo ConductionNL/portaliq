@@ -248,28 +248,70 @@ final class BlockNoteFigures {
 			$out['figureDisplay'] = 'bar';
 		}
 
-		$term = ($note['term'] ?? null);
-		if (is_array($term) === false) {
-			return $out;
-		}
-
-		$from  = array_values(
-			array_filter(
-				(array) ($term['from'] ?? []),
-				fn (mixed $field): bool => is_string($field) === true && $this->isField(name: $field) === true
-			)
-		);
-		$until = ($term['until'] ?? null);
-		if ($from !== [] && is_string($until) === true && $this->isField(name: $until) === true) {
-			$out['term'] = ['from' => array_slice($from, 0, 4), 'until' => $until];
-			$ended       = ($term['endedField'] ?? null);
-			if (is_string($ended) === true && $this->isField(name: $ended) === true) {
-				$out['term']['endedField'] = $ended;
-			}
+		$term = $this->recordTerm(term: ($note['term'] ?? null));
+		if ($term !== null) {
+			$out['term'] = $term;
 		}
 
 		return $out;
 	}//end filling()
+
+	/**
+	 * The term a record-filled note counts: `from` (at most four fields, tried
+	 * in order), `until` and, when well formed, `endedField`.
+	 *
+	 * @param mixed $term The term as stored.
+	 *
+	 * @return array<string, mixed>|null The term, or null when it is not well formed.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
+	 */
+	private function recordTerm(mixed $term): ?array {
+		if (is_array($term) === false) {
+			return null;
+		}
+
+		$from  = $this->termFrom(term: $term);
+		$until = ($term['until'] ?? null);
+		if ($from === [] || $this->isFieldValue(value: $until) === false) {
+			return null;
+		}
+
+		return ['from' => array_slice($from, 0, 4), 'until' => $until] + $this->endedField(term: $term);
+	}//end recordTerm()
+
+	/**
+	 * The term's `endedField`, filled once the record has ended, when it is a field name.
+	 *
+	 * @param array<string, mixed> $term The term as stored.
+	 *
+	 * @return array<string, string> `['endedField' => name]`, or [] without one.
+	 */
+	private function endedField(array $term): array {
+		$ended = ($term['endedField'] ?? null);
+
+		if ($this->isFieldValue(value: $ended) === false) {
+			return [];
+		}
+
+		return ['endedField' => $ended];
+	}//end endedField()
+
+	/**
+	 * The term's `from` fields that are field names, one or a list, in order.
+	 *
+	 * @param array<string, mixed> $term The term as stored.
+	 *
+	 * @return array<int, string> The field names.
+	 */
+	private function termFrom(array $term): array {
+		return array_values(
+			array_filter(
+				(array) ($term['from'] ?? []),
+				fn (mixed $field): bool => $this->isFieldValue(value: $field)
+			)
+		);
+	}//end termFrom()
 
 	/**
 	 * Whether a name is a field name a record may carry.
