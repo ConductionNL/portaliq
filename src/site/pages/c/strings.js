@@ -34,6 +34,16 @@ export default {
 		'Hides in {time}': 'Verdwijnt over {time}',
 		'Hidden. It is not shown again here.':
 			'Verborgen. Het wordt hier niet opnieuw getoond.',
+		'This is what you see now, and only now':
+			'Dit zie je nu, en alleen nu',
+		'Shown at {time}':
+			'Getoond om {time}',
+		'We see that you showed it, not what you do with it.':
+			'Wij zien dat je het getoond hebt, niet wat je ermee doet.',
+		'Copied? Paste it into your password vault right away, then close this screen.':
+			'Gekopieerd? Plak het meteen in je wachtwoordkluis en sluit daarna dit scherm.',
+		'Time until it hides':
+			'Tijd tot verbergen',
 		Send: 'Versturen',
 		Sign: 'Ondertekenen',
 		'Decline to sign': 'Ondertekenen weigeren',
@@ -153,6 +163,16 @@ export default {
 		'Hide now': 'Hide now',
 		'Hides in {time}': 'Hides in {time}',
 		'Hidden. It is not shown again here.': 'Hidden. It is not shown again here.',
+		'This is what you see now, and only now':
+			'This is what you see now, and only now',
+		'Shown at {time}':
+			'Shown at {time}',
+		'We see that you showed it, not what you do with it.':
+			'We see that you showed it, not what you do with it.',
+		'Copied? Paste it into your password vault right away, then close this screen.':
+			'Copied? Paste it into your password vault right away, then close this screen.',
+		'Time until it hides':
+			'Time until it hides',
 		Send: 'Send',
 		Sign: 'Sign',
 		'Decline to sign': 'Decline to sign',

@@ -27,6 +27,7 @@
 export const loaders = {
 	nlHeading: () => import('./nlHeading/NlHeading.vue'),
 	nlParagraph: () => import('./nlParagraph/NlParagraph.vue'),
+	nlSearchField: () => import('./nlSearchField/NlSearchField.vue'),
 	nlLink: () => import('./nlLink/NlLink.vue'),
 	nlLinkList: () => import('./nlLinkList/NlLinkList.vue'),
 	nlLocationMap: () => import('./nlLocationMap/NlLocationMap.vue'),
