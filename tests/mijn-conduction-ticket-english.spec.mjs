@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { actionFormIn } from '../src/site/lib/actionForm.js'
 import { fieldWordsIn } from '../src/site/lib/blockLayout.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -79,4 +80,18 @@ test('the priority words match the Dutch ones the entry already had', () => {
 	const en = fieldWordsIn(details.fieldWords, 'en').priority.valueLabels
 	assert.deepEqual(Object.keys(en), Object.keys(nl))
 	assert.equal(en.normal, 'P3, question or small problem')
+})
+
+test('the reply and submit buttons are worded in both languages', () => {
+	const form = messages.askForm
+	assert.deepEqual(
+		['nl', 'en'].map((locale) => {
+			const { label, submitLabel } = actionFormIn(form, locale)
+			return [label, submitLabel]
+		}),
+		[
+			['Reageren', 'Verstuur antwoord'],
+			['Reply', 'Send reply'],
+		],
+	)
 })

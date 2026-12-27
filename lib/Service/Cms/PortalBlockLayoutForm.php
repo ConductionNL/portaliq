@@ -7,7 +7,8 @@
  * (board conduction/PtRequest: 'Wat wil je', 'Details', 'Bevestig'): each step's
  * id, title, description and field names, or a review step; per field its
  * question, help line, placeholder, the label of its other-choice, a known widget
- * and its choice cards' words. Per language under the plural keys. The site
+ * and its choice cards' words; and the words of the action's own button and of
+ * its submit button. Per language under the plural keys. The site
  * applies it only to fields and option values the action declares; anything
  * else is left out here, never guessed.
  *
@@ -53,6 +54,11 @@ class PortalBlockLayoutForm {
 	private const STEP_WORDS = ['title' => 'titles', 'description' => 'descriptions'];
 
 	/**
+	 * The words of the action's own button and of its submit button, singular => per language.
+	 */
+	private const BUTTON_WORDS = ['label' => 'labels', 'submitLabel' => 'submitLabels'];
+
+	/**
 	 * The words a field may carry, singular => per language.
 	 */
 	private const FIELD_WORDS = [
@@ -79,7 +85,7 @@ class PortalBlockLayoutForm {
 	private const TEXT_LENGTH = 240;
 
 	/**
-	 * The entry's `form` as `{steps?, fields?}`, or nothing when it keeps neither.
+	 * The entry's `form` as `{steps?, fields?, label?, submitLabel?}`, or nothing when it keeps none.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
@@ -103,6 +109,9 @@ class PortalBlockLayoutForm {
 		if ($fields !== []) {
 			$out['fields'] = $fields;
 		}
+
+		// The words of the action's own button and of its submit button.
+		$out = array_merge($out, $this->wordsOf(raw: $form, keys: self::BUTTON_WORDS));
 
 		if ($out === []) {
 			return [];

@@ -277,12 +277,13 @@ function fieldsFrom(raw, locale) {
 }
 
 /**
- * The entry's `form` in the page language: its steps (at least one with fields)
- * and its field words. Null when it holds neither.
+ * The entry's `form` in the page language: its steps (at least one with fields),
+ * its field words, and the words of the action's own button (`label`) and of its
+ * submit button (`submitLabel`). Null when it holds none of them.
  *
  * @param {unknown} raw The layout entry's `form`.
  * @param {string} locale The page language.
- * @return {{steps: Array<object>, fields: Record<string, object>}|null} The form.
+ * @return {{steps: Array<object>, fields: Record<string, object>, label?: string, submitLabel?: string}|null} The form.
  */
 export function actionFormIn(raw, locale) {
 	if (!isObj(raw)) {
@@ -294,10 +295,34 @@ export function actionFormIn(raw, locale) {
 		.filter(Boolean)
 	const fields = fieldsFrom(raw, locale)
 	const walks = steps.some((step) => step.review !== true)
-	if (!walks && Object.keys(fields).length === 0) {
+	const buttons = buttonWordsIn(raw, locale)
+	if (
+		!walks
+		&& Object.keys(fields).length === 0
+		&& Object.keys(buttons).length === 0
+	) {
 		return null
 	}
-	return { steps: walks ? steps : [], fields }
+	return { steps: walks ? steps : [], fields, ...buttons }
+}
+
+/**
+ * The words of the action's own button and of its submit button in the page
+ * language, each only when the form gives it.
+ *
+ * @param {object} raw The layout entry's `form`.
+ * @param {string} locale The page language.
+ * @return {{label?: string, submitLabel?: string}} The words that exist.
+ */
+function buttonWordsIn(raw, locale) {
+	const out = {}
+	for (const one of ['label', 'submitLabel']) {
+		const words = wordsIn(raw, { locale, one })
+		if (words !== '') {
+			out[one] = words
+		}
+	}
+	return out
 }
 
 /**
@@ -319,10 +344,11 @@ function offered(action, field) {
  * fields the action declares, and its field configs with the portal's words.
  * Choice cards relabel and describe only option values the action offers, in
  * the portal's order; the action's other options stay out of the cards. The
- * action itself is not changed; without a form it comes back as it is.
+ * action keeps its own `label` and `submitLabel` unless the form words them;
+ * without a form it comes back as it is.
  *
  * @param {object|null} action The contribution's action.
- * @param {{steps: Array<object>, fields: Record<string, object>}|null|undefined} form The block's form.
+ * @param {{steps: Array<object>, fields: Record<string, object>, label?: string, submitLabel?: string}|null|undefined} form The block's form.
  * @return {object|null} The action to draw.
  */
 export function withActionForm(action, form) {
@@ -334,6 +360,11 @@ export function withActionForm(action, form) {
 	const steps = stepsOf(form, declared)
 	if (steps.some((step) => step.review !== true)) {
 		out.steps = steps
+	}
+	for (const one of ['label', 'submitLabel']) {
+		if (typeof form[one] === 'string' && form[one] !== '') {
+			out[one] = form[one]
+		}
 	}
 	return Object.assign(out, wordedFields(action, form))
 }
