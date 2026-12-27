@@ -5305,6 +5305,8 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
+									"description": "invoiceNote",
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
@@ -5838,6 +5840,8 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
+									"description": "invoiceNote",
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
