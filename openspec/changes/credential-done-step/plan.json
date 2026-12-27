@@ -1,0 +1,37 @@
+{
+  "change": "credential-done-step",
+  "tracking_issue": 5383,
+  "feature_branch": "feature/5383/credential-done-step",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Row actions: thenOpen record after a 2xx answer",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Main-column notes filled from the record, with whenRecord",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Record log from an endpoint action",
+      "status": "todo"
+    },
+    {
+      "id": 4,
+      "title": "Configure the done step on mijn-commonground (portaliq#5383)",
+      "status": "todo"
+    },
+    {
+      "id": 5,
+      "title": "Configure the done step on mijn-conduction (portaliq#5235)",
+      "status": "todo"
+    },
+    {
+      "id": 6,
+      "title": "check:specs, lint and render check at 1440 and 390",
+      "status": "todo"
+    }
+  ]
+}
