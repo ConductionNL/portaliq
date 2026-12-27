@@ -181,7 +181,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 *
 	 * @return array{declared: int, created: int, kept: int, arrived: int} The counts.
 	 *
-	 * @spec openspec/changes/example-site-reinstall-completes-portal/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed-req-exs-reinstall-001
 	 */
 	private function installPortal(ExampleSiteInstallRun $run): array {
 		$counts = ['declared' => 1, 'created' => 0, 'kept' => 1, 'arrived' => 0];
