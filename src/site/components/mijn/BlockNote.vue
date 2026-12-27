@@ -299,7 +299,7 @@ export default {
 		 *
 		 * @param {{meter?: string}} row The row.
 		 * @return {number|null} The percentage.
-		 * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
 		 */
 		meterOf(row) {
 			return meterPercent(row.meter)
