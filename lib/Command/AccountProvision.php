@@ -10,7 +10,10 @@
  * nothing, and a portal without a registration group lets nobody in. The
  * operator who runs this command is the proof: with `--verified-email` they
  * vouch for the address given in `--email`, so the client link can match it to
- * the client's contact person.
+ * the client's contact person. With `--client-role=administrator` they also
+ * appoint the account as its client's administrator: a team invite or a role
+ * change needs an administrator already, so this is how a client's first one
+ * is seated (provision-client-administrator).
  *
  * @category Command
  * @package  OCA\Portaliq\Command
@@ -32,6 +35,8 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Command;
 
 use OCA\Portaliq\Kernel\Contracts\NextcloudAccountProvisionerInterface;
+use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
+use OCA\Portaliq\Service\ClientTeamAccounts;
 use OCP\IUserManager;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -52,6 +57,13 @@ class AccountProvision extends Command {
 	 * Recorded on the account as the provisioner.
 	 */
 	public const PROVISIONED_BY = 'occ';
+
+	/**
+	 * The client roles `--client-role` accepts, as ClientTeamAccounts stores them.
+	 *
+	 * @var array<int, string>
+	 */
+	public const CLIENT_ROLES = ['administrator', 'member'];
 
 	/**
 	 * What the command says for each refusal of the provisioner.
@@ -75,10 +87,14 @@ class AccountProvision extends Command {
 	 *
 	 * @param NextcloudAccountProvisionerInterface $provisioner Writes the account.
 	 * @param IUserManager                         $users       Reads the user's display name.
+	 * @param ClientTeamAccounts|null              $team        Writes the account's client role.
+	 * @param PortalAccountServiceInterface|null   $accounts    Reads the account back by its subject.
 	 */
 	public function __construct(
 		private readonly NextcloudAccountProvisionerInterface $provisioner,
 		private readonly IUserManager $users,
+		private readonly ?ClientTeamAccounts $team=null,
+		private readonly ?PortalAccountServiceInterface $accounts=null,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -100,6 +116,12 @@ class AccountProvision extends Command {
 			mode: InputOption::VALUE_NONE,
 			description: 'You checked that this address belongs to this person; needs --email'
 		);
+		$this->addOption(
+			name: 'client-role',
+			mode: InputOption::VALUE_REQUIRED,
+			description: 'Appoint the account as its client\'s administrator or member (administrator, member)',
+			default: ''
+		);
 	}//end configure()
 
 	/**
@@ -117,11 +139,17 @@ class AccountProvision extends Command {
 		$uid      = trim((string)$input->getArgument('uid'));
 		$email    = trim((string)$input->getOption('email'));
 		$verified = (bool)$input->getOption('verified-email');
+		$role     = trim((string)$input->getOption('client-role'));
 
 		// The address is vouched for only when the operator names it: the
 		// user's own Nextcloud address is never taken as verified.
 		if ($verified === true && $email === '') {
 			$output->writeln('<error>--verified-email needs --email: name the address you checked.</error>');
+			return 1;
+		}
+
+		if ($role !== '' && in_array($role, self::CLIENT_ROLES, true) === false) {
+			$output->writeln('<error>--client-role is administrator or member.</error>');
 			return 1;
 		}
 
@@ -140,9 +168,34 @@ class AccountProvision extends Command {
 		}
 
 		$output->writeln($this->summary(isNew: $answer['isNew'], account: $account));
+		if ($role === '') {
+			return 0;
+		}
 
-		return 0;
+		return $this->appoint(subjectRef: (string)($answer['subjectRef'] ?? $uid), role: $role, output: $output);
 	}//end execute()
+
+	/**
+	 * Write the account's client role and say so.
+	 *
+	 * @param string          $subjectRef The account's subject.
+	 * @param string          $role       administrator or member.
+	 * @param OutputInterface $output     The command output.
+	 *
+	 * @return int 0 when the role is written, 1 when it is not.
+	 *
+	 * @spec openspec/changes/provision-client-administrator/specs/portal-nextcloud-account-login/spec.md#scenario-the-operator-appoints-the-first-client-administrator
+	 */
+	private function appoint(string $subjectRef, string $role, OutputInterface $output): int {
+		$stored = $this->accounts?->findBySubjectRef(subjectRef: $subjectRef);
+		if ($this->team === null || $stored === null || $this->team->setRole(account: $stored, role: $role) === false) {
+			$output->writeln('<error>The account exists, but its client role could not be written.</error>');
+			return 1;
+		}
+
+		$output->writeln('"'.$subjectRef.'" is now a client '.$role.'.');
+		return 0;
+	}//end appoint()
 
 	/**
 	 * Ask the provisioner for the account.
