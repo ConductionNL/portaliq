@@ -1713,7 +1713,7 @@ export default {
 		 * the live widgets of a grid cell or a side note read their rows from it.
 		 *
 		 * @return {object|null} The context.
-		 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
 		 */
 		mijnContext() {
 			if (!this.session || !this.api) {
@@ -3535,7 +3535,7 @@ export default {
 		 *
 		 * @param {object} item The table block.
 		 * @return {{sentence: string, sumLabel: string, total: string}} The parts.
-		 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
 		 */
 		footOf(item) {
 			return footLine(item.block.foot, {

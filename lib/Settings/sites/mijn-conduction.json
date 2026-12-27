@@ -2528,7 +2528,39 @@
 						"widgetKey": "nlOwnUsage",
 						"props": {
 							"app": "stackiq",
-							"collection": "clientEnvironments"
+							"collection": "clientEnvironments",
+							"contractApp": "shillinq",
+							"contractCollection": "subscriptions",
+							"storageField": "contractedStorageBytes",
+							"licencesField": "contractedSeats"
+						}
+					},
+					{
+						"widgetKey": "nlOwnAvailability",
+						"props": {
+							"label": "Availability, last 30 days",
+							"app": "stackiq",
+							"collection": "clientEnvironmentAvailability",
+							"days": 30,
+							"display": "card"
+						}
+					},
+					{
+						"widgetKey": "nlOwnApps",
+						"props": {
+							"label": "Apps",
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"appsField": "apps",
+							"display": "card",
+							"lede": {
+								"nl": "Updates plannen we met jou, nooit zomaar.",
+								"en": "We plan updates with you, never out of the blue."
+							},
+							"empty": {
+								"nl": "Je apps staan hier zodra we je omgeving hebben ingericht.",
+								"en": "Your apps show here as soon as we have set up your environment."
+							}
 						}
 					}
 				],
@@ -3745,7 +3777,7 @@
 		{
 			"route": "/team",
 			"title": "Team van je organisatie",
-			"summary": "Wie uit je organisatie het portaal gebruikt, met rol en wat die mag.",
+			"summary": "Wie van je organisatie toegang heeft tot het portaal, met rol en licenties.",
 			"status": "published",
 			"locale": "nl",
 			"body": {
@@ -3795,18 +3827,14 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 2,
 						"props": {
-							"heading": "Op deze pagina",
+							"heading": "Instellingen",
 							"display": "side",
 							"links": [
 								{
 									"label": "Mensen",
 									"href": "#mc-team-03"
-								},
-								{
-									"label": "Rollen",
-									"href": "#nl-own-team-roles"
 								},
 								{
 									"label": "Organisatie",
@@ -3825,7 +3853,7 @@
 						"gridX": 3,
 						"gridY": 2,
 						"gridWidth": 9,
-						"gridHeight": 8,
+						"gridHeight": 6,
 						"props": {
 							"label": "Team"
 						}
@@ -3834,7 +3862,7 @@
 						"id": "mc-team-organisation",
 						"widgetKey": "nlOwnFacts",
 						"gridX": 3,
-						"gridY": 10,
+						"gridY": 8,
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
@@ -3847,16 +3875,16 @@
 									"label": "Organisatie"
 								},
 								{
+									"field": "customerNumber",
+									"label": "Klantnummer"
+								},
+								{
 									"field": "website",
 									"label": "Domein"
 								},
 								{
-									"field": "address",
-									"label": "Adres"
-								},
-								{
 									"field": "email",
-									"label": "E-mailadres"
+									"label": "Factuuradres"
 								}
 							]
 						}
@@ -3867,7 +3895,7 @@
 		{
 			"route": "/team",
 			"title": "Your organisation's team",
-			"summary": "Who in your organisation uses the portal, with their role and what it may do.",
+			"summary": "Who in your organisation has access to the portal, with role and seats.",
 			"status": "published",
 			"locale": "en",
 			"body": {
@@ -3917,18 +3945,14 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 2,
 						"props": {
-							"heading": "On this page",
+							"heading": "Settings",
 							"display": "side",
 							"links": [
 								{
 									"label": "People",
 									"href": "#mc-team-en-03"
-								},
-								{
-									"label": "Roles",
-									"href": "#nl-own-team-roles"
 								},
 								{
 									"label": "Organisation",
@@ -3947,7 +3971,7 @@
 						"gridX": 3,
 						"gridY": 2,
 						"gridWidth": 9,
-						"gridHeight": 8,
+						"gridHeight": 6,
 						"props": {
 							"label": "Team"
 						}
@@ -3956,7 +3980,7 @@
 						"id": "mc-team-en-organisation",
 						"widgetKey": "nlOwnFacts",
 						"gridX": 3,
-						"gridY": 10,
+						"gridY": 8,
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
@@ -3969,16 +3993,16 @@
 									"label": "Organisation"
 								},
 								{
+									"field": "customerNumber",
+									"label": "Customer number"
+								},
+								{
 									"field": "website",
 									"label": "Domain"
 								},
 								{
-									"field": "address",
-									"label": "Address"
-								},
-								{
 									"field": "email",
-									"label": "Email address"
+									"label": "Billing address"
 								}
 							]
 						}

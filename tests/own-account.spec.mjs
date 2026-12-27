@@ -64,25 +64,57 @@ test('the widget is registered, signed-in only, and draws the board card', () =>
 	)
 })
 
-test('Mijn Conduction keeps the own details on /account, not on /team', () => {
-	// Board conduction/PtTeam: "Je eigen gegevens staan onder Account." The
-	// account card and the notice switches stand on /account (PtAccount).
+test('Mijn Conduction keeps the account and notices cards on /account, not on /team', () => {
+	// Board conduction/PtTeam draws people, roles and the organisation only;
+	// the person's own details and notices are board conduction/PtAccount.
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
 	for (const route of ['/team', '/account']) {
 		const pages = (site.pages || []).filter((page) => page.route === route)
-		assert.ok(pages.length >= 2, route)
+		assert.equal(pages.length, 2, route)
 		for (const page of pages) {
 			const keys = page.body.widgets.map((w) => w.widgetKey)
-			const own =
-				keys.includes('nlOwnAccount') && keys.includes('nlOwnNotices')
-			assert.equal(own, route === '/account', `${route} ${page.locale}`)
+			const expected = route === '/account'
 			assert.equal(
 				keys.includes('nlOwnAccount'),
-				route === '/account',
+				expected,
+				`${route} ${page.locale}`,
+			)
+			assert.equal(
+				keys.includes('nlOwnNotices'),
+				expected,
 				`${route} ${page.locale}`,
 			)
 		}
 	}
+})
+
+test('Mijn Conduction /team ends with the organisation card the board lists', () => {
+	// Board conduction/PtTeam 'Organisatie': Organisatie, Klantnummer, Domein, Factuuradres.
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const labels = {}
+	for (const page of site.pages.filter((p) => p.route === '/team')) {
+		const widgets = page.body.widgets
+		const team = widgets.find((w) => w.widgetKey === 'nlOwnTeam')
+		const facts = widgets.find((w) => w.widgetKey === 'nlOwnFacts')
+		assert.ok(facts.gridY >= team.gridY + team.gridHeight, page.locale)
+		assert.deepEqual(
+			facts.props.fields.map((f) => f.field),
+			['name', 'customerNumber', 'website', 'email'],
+		)
+		labels[page.locale] = facts.props.fields.map((f) => f.label)
+	}
+	assert.deepEqual(labels.nl, [
+		'Organisatie',
+		'Klantnummer',
+		'Domein',
+		'Factuuradres',
+	])
+	assert.deepEqual(labels.en, [
+		'Organisation',
+		'Customer number',
+		'Domain',
+		'Billing address',
+	])
 })
 
 test('Mijn Conduction heads /team with a button that jumps to the invite form', () => {
@@ -104,8 +136,8 @@ test('Mijn Conduction heads /team with a button that jumps to the invite form', 
 })
 
 test('Mijn Conduction /team has a settings rail that jumps to each card', () => {
-	// Board conduction/PtTeam: the rail left of the team, roles and
-	// organisation cards, and a link to the account page.
+	// Board conduction/PtTeam: the rail left of the people and organisation
+	// cards (Mensen, Organisatie), and a way to the own account page.
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
 	for (const page of site.pages.filter((p) => p.route === '/team')) {
 		const widgets = page.body.widgets
@@ -115,11 +147,9 @@ test('Mijn Conduction /team has a settings rail that jumps to each card', () => 
 		assert.ok(rail, page.locale)
 		assert.equal(rail.gridX, 0)
 		const ids = new Set(widgets.map((w) => w.id))
-		ids.add('nl-own-team-roles')
 		const routes = new Set(site.pages.map((p) => p.route))
-		// A jump goes to a card on the page (the roles card stands inside the
-		// team block); the account page (board conduction/PtAccount, /account)
-		// is a route of the site.
+		// A jump goes to a card on the page; the other settings page
+		// (board conduction/PtAccount, /account) is a route of the site.
 		const jumps = rail.props.links.filter((link) => link.href.startsWith('#'))
 		for (const link of jumps) {
 			assert.ok(ids.has(link.href.replace(/^#/, '')), link.href)
@@ -127,11 +157,7 @@ test('Mijn Conduction /team has a settings rail that jumps to each card', () => 
 		for (const link of rail.props.links.filter((l) => !l.href.startsWith('#'))) {
 			assert.ok(routes.has(link.href), link.href)
 		}
-		assert.equal(jumps.length, 3)
-		assert.match(
-			read('src/site/widgets/nlOwnTeam/NlOwnTeam.vue'),
-			/id="nl-own-team-roles"/,
-		)
+		assert.equal(jumps.length, 2)
 		for (const w of widgets.filter((x) => x !== rail && x.gridY >= 2)) {
 			assert.ok(w.gridX >= rail.gridX + rail.gridWidth, w.id)
 		}

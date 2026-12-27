@@ -273,7 +273,7 @@ export function notesAt(notes, where) {
  *
  * @param {object} note The note.
  * @return {{id: string, widgetKey: string, props: object}|null} The placement.
- * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
  */
 export function noteWidgetOf(note) {
 	return placementOf(note?.widget)
@@ -287,7 +287,7 @@ export function noteWidgetOf(note) {
  *
  * @param {object} note The note.
  * @return {Array<{id: string, widgetKey: string, props: object}>} The placements.
- * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
  */
 export function noteWidgetsOf(note) {
 	const given = note?.widget
@@ -535,7 +535,7 @@ const CHIP_NAMES = {
  *
  * @param {object|undefined} note The note.
  * @return {{app: string, collection: string, field: string}|null} The chip.
- * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
  */
 export function noteChipOf(note) {
 	const chip = note?.chip
@@ -557,7 +557,7 @@ export function noteChipOf(note) {
  * @param {Array<object>|null} rows The visitor's own rows.
  * @param {string} field The field.
  * @return {string} The word, at most 40 characters.
- * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
  */
 export function chipWord(rows, field) {
 	for (const row of Array.isArray(rows) ? rows : []) {
@@ -1356,8 +1356,7 @@ export function notesAsk(notes, name) {
  */
 function noteForViewer(note, { values, locale }) {
 	const text = String(note.text || '')
-	const fills = /\{(viewer|mandates|address|bsn)\}/.test(text)
-	if (!DISPLAYS.includes(note.display) && !fills) {
+	if (staysAsIs(note, text)) {
 		return note
 	}
 	const kept = keptLines(text, { values, locale })
@@ -1369,6 +1368,22 @@ function noteForViewer(note, { values, locale }) {
 	out.text = lines.join('\n')
 	const shaped = withLineShape(out, { display: note.display, lines })
 	return emphasised(shaped, { first: kept[0], values, note })
+}
+
+/**
+ * Whether the viewer fill leaves a note as it is: it has no placeholder and no
+ * display to shape, or it is only its widgets and has no text line to keep.
+ *
+ * @param {object} note The note in the page language.
+ * @param {string} text The note text.
+ * @return {boolean} True when the note is drawn unchanged.
+ */
+function staysAsIs(note, text) {
+	const fills = /\{(viewer|mandates|address|bsn)\}/.test(text)
+	if (!DISPLAYS.includes(note.display) && !fills) {
+		return true
+	}
+	return text.trim() === '' && noteWidgetsOf(note).length > 0
 }
 
 /**
@@ -1529,7 +1544,7 @@ function splitLine(line) {
  *
  * @param {string|undefined} meter The row's filled meter words.
  * @return {number|null} The percentage, or null.
- * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
  */
 export function meterPercent(meter) {
 	const match = /^(\d{1,3}(?:[.,]\d+)?)\s*%$/.exec(String(meter ?? '').trim())
@@ -1766,7 +1781,7 @@ export function averageMinutes(rows, average, count, today) {
  * @param {Array<object>} rows The collection's rows.
  * @param {{count: object, today: Date}} counted The count (its `where` and `since` pick the rows, its `within` holds the two moments and the limit) and today.
  * @return {number|null} The percentage 0 to 100, or null.
- * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
  */
 export function withinShare(rows, counted) {
 	const { within } = counted.count

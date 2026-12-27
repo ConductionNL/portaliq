@@ -37,7 +37,7 @@ use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
  * the app menu (a rendered page), so an API call, a cron run or another
  * app's request never builds the staff check behind the entry.
  *
- * @spec openspec/changes/staff-only-app-menu-entry/specs/admin-ui/spec.md#requirement-the-app-menu-must-offer-portaliq-only-to-users-who-may-open-it
+ * @spec openspec/specs/admin-ui/spec.md#requirement-the-app-menu-must-offer-portaliq-only-to-users-who-may-open-it
  *
  * @implements IEventListener<Event>
  */
@@ -61,7 +61,7 @@ class StaffNavigationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/staff-only-app-menu-entry/specs/admin-ui/spec.md#requirement-the-app-menu-must-offer-portaliq-only-to-users-who-may-open-it
+	 * @spec openspec/specs/admin-ui/spec.md#requirement-the-app-menu-must-offer-portaliq-only-to-users-who-may-open-it
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof LoadAdditionalEntriesEvent === false) {
