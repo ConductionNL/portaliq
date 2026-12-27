@@ -413,6 +413,7 @@ install SHALL NOT be changed.
 - **WHEN** an administrator installs `mijn-conduction` again
 - **THEN** its portal's `logo` is the address of `img/example-sites/conduction-emblem.svg`
 - **AND** a portal title the administrator changed stays as they set it
+- @e2e exclude covered in part by tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php::testAReinstallAddsAPortalKeyTheInstalledPortalLacks (phpunit: a reinstall writes a declared portal `logo` the installed portal lacks and keeps the title an administrator changed, and reports the portal as kept and updated); the resolution of `logoAsset` to the address of `img/example-sites/conduction-emblem.svg` is not asserted by that test (ExampleSitePortalBindingTest checks the bound `logoAsset` and that its file exists)
 
 #### Scenario: A portal that was there before is left alone
 - **GIVEN** a portal `zuiddrecht` that the site did not install
