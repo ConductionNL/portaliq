@@ -400,13 +400,19 @@ function sizeText(bytes, locale) {
  */
 export function actionUrl(field, row) {
 	const value = field ? row?.[field] : ''
-	if (typeof value !== 'string') {
-		return ''
-	}
-	const url = value.trim()
+	return typeof value === 'string' && isActionAddress(value.trim())
+		? value.trim()
+		: ''
+}
+
+/**
+ * @param {string} url A trimmed address.
+ * @return {boolean} True for an https address or a path on this site.
+ */
+function isActionAddress(url) {
 	// A browser reads a slash and a backslash like two slashes (another host), so that is refused too.
 	const onSite = url.startsWith('/') && !'/\\'.includes(url.charAt(1) || 'x')
-	return onSite || url.startsWith('https://') ? url : ''
+	return onSite || url.startsWith('https://')
 }
 
 /**
