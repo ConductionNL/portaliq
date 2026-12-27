@@ -98,6 +98,7 @@ relations to other glossary terms, scoped to a website.
 - **WHEN** the first declares a relation to the second
 - **THEN** the relation resolves through OpenRegister's own relation handling,
   not a string reference
+- @e2e exclude covered by CmsContentModelTest::testATermRelatesToAnotherTermByItsIdentifierNotByItsName (phpunit)
 
 #### Scenario: A term on another website is not a valid relation target
 
