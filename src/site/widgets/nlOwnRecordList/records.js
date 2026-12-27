@@ -332,6 +332,81 @@ export async function readPapers({ api, collection, rows, group }) {
 }
 
 /**
+ * The portal api with its document reads kept for one page load: the first
+ * read of a row's documents asks the api, every later read of the same row
+ * in the same collection gets that answer, a failed read included. The
+ * SLA, Privacy and Rapportages folders all read the papers of the same
+ * contracts, so a client with N contracts makes N document requests, not 3N.
+ *
+ * @param {object|null} api The portal api.
+ * @return {object|null} An api whose `fetchCollectionDocuments` reads each row once; the api itself when it cannot list documents.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+export function documentsReadOnce(api) {
+	if (!listsDocuments(api)) {
+		return api
+	}
+	const reads = new Map()
+	return {
+		...api,
+		fetchCollectionDocuments(collection, owner) {
+			if (!reads.has(collection)) {
+				reads.set(collection, new Map())
+			}
+			const byOwner = reads.get(collection)
+			if (!byOwner.has(owner)) {
+				byOwner.set(
+					owner,
+					Promise.resolve()
+						.then(() => api.fetchCollectionDocuments(collection, owner))
+						.catch(() => null),
+				)
+			}
+			return byOwner.get(owner)
+		},
+	}
+}
+
+/**
+ * Open a paper through the row it hangs on: the collection of the source
+ * the paper row came from, the contract the paper belongs to and the paper
+ * itself go to the portal api's download.
+ *
+ * @param {{api: object|null, collections: Object<string, object>, row: {key: string, paper?: {owner: string, entry: object}}}} open The portal api, the collections per source key and the paper row.
+ * @return {Promise<boolean>} Whether the download was asked.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+export async function downloadPaper({ api, collections, row }) {
+	const collection = collectionOfRow(collections, row)
+	if (!collection || !row.paper || !downloads(api)) {
+		return false
+	}
+	await api.downloadCollectionDocument(collection, row.paper.owner, row.paper.entry)
+	return true
+}
+
+/**
+ * @param {Object<string, object>|null} collections The collections per source key.
+ * @param {{key: string}|null} row A table row.
+ * @return {object|null} The collection of the source the row came from.
+ */
+function collectionOfRow(collections, row) {
+	const key = String(row?.key || '')
+	const source = Object.keys(collections || {}).find((name) =>
+		key.startsWith(`${name}:`),
+	)
+	return source ? collections[source] : null
+}
+
+/**
+ * @param {object|null} api The portal api.
+ * @return {boolean} Whether it can download a row's document.
+ */
+function downloads(api) {
+	return typeof api?.downloadCollectionDocument === 'function'
+}
+
+/**
  * @param {object|null} api The portal api.
  * @return {boolean} Whether it can list a row's documents.
  */
