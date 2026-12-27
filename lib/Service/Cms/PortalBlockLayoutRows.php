@@ -140,21 +140,27 @@ class PortalBlockLayoutRows {
 			}
 		}
 
-		$own = $this->byStatus(
-			values: ($words['subtitleTemplates'] ?? null),
-			keep: fn (mixed $text): ?string => $this->ownSentence(value: $text)
-		);
-		if ($own !== []) {
-			$out['subtitleTemplates'] = $own;
-		}
-
-		$labels = $this->statusLabels(words: $words);
-		if ($labels !== []) {
-			$out['statusLabels'] = $labels;
-		}
-
-		return $out;
+		return $out + $this->statusWords(words: $words);
 	}//end sentences()
+
+	/**
+	 * The words that differ per stored status: the line under the title and the chip.
+	 *
+	 * @param array<mixed> $words The keys or one translation.
+	 *
+	 * @return array<string, array<string, string>> The maps given, by key.
+	 */
+	private function statusWords(array $words): array {
+		$maps = [
+			'subtitleTemplates' => $this->byStatus(
+				values: ($words['subtitleTemplates'] ?? null),
+				keep: fn (mixed $text): ?string => $this->ownSentence(value: $text)
+			),
+			'statusLabels'      => $this->statusLabels(words: $words),
+		];
+
+		return array_filter($maps, static fn (array $map): bool => $map !== []);
+	}//end statusWords()
 
 	/**
 	 * The chip's word per stored status, per language through `translations` (board commonground/PtStart).
