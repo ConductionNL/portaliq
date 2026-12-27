@@ -14,6 +14,9 @@
 
 export default {
 	nl: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} gebruikt',
+		'valid until {date}': 'geldig tot {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Je logt in met je Nextcloud-account.',
@@ -103,6 +106,7 @@ export default {
 		Unknown: 'Onbekend',
 		// client-environment-status task 2: the availability block (REQ-CES-004)
 		'Availability per day': 'Beschikbaarheid per dag',
+		'Availability, last 30 days': 'Beschikbaarheid, laatste 30 dagen',
 		'Outage on {date}': 'Storing op {date}',
 		'{minutes} min. down on {date}': '{minutes} min. storing op {date}',
 		// client-environment-status task 2: the changes block (REQ-CES-009)
@@ -123,6 +127,16 @@ export default {
 		'Copy elsewhere': 'Kopie op een andere plek',
 		'Restore test': 'Terugzettest',
 		'Last restore test': 'Laatste hersteltest',
+		'Access details': 'Toegangsgegevens',
+		'{count} is ready': '{count} staat klaar',
+		'{count} are ready': '{count} staan klaar',
+		'From {name}, to view once. Expires {date}.': 'Van {name}, één keer te bekijken. Vervalt {date}.',
+		'To view once. Expires {date}.': 'Eén keer te bekijken. Vervalt {date}.',
+		'From {name}, to view once.': 'Van {name}, één keer te bekijken.',
+		'To view once.': 'Eén keer te bekijken.',
+		'Viewed, waiting for your confirmation.': 'Bekeken, wacht op je bevestiging.',
+		'Rotation requested, ready by {date}.': 'Rotatie aangevraagd, uiterlijk {date} klaar.',
+		'Rotation requested.': 'Rotatie aangevraagd.',
 		'Address of the workplace': 'Adres van de werkplek',
 		'Other addresses': 'Andere adressen',
 		'Certificate valid until': 'Certificaat geldig tot',
@@ -158,6 +172,9 @@ export default {
 		Action: 'Actie',
 		'Everything, the team too': 'Alles, ook het team',
 		'Everything except the team': 'Alles behalve het team',
+		Roles: 'Rollen',
+		'Everyone has one role. Change it in the table above.':
+			'Elke collega heeft één rol. Wijzig die in de tabel hierboven.',
 		'Not signed in yet': 'Nog niet ingelogd',
 		"That's you": 'Dat ben jij',
 		'Withdraw access': 'Toegang intrekken',
@@ -321,6 +338,9 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} used',
+		'valid until {date}': 'valid until {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'You sign in with your Nextcloud account.',
@@ -408,6 +428,7 @@ export default {
 		Unknown: 'Unknown',
 		// client-environment-status task 2: the availability block (REQ-CES-004)
 		'Availability per day': 'Availability per day',
+		'Availability, last 30 days': 'Availability, last 30 days',
 		'Outage on {date}': 'Outage on {date}',
 		'{minutes} min. down on {date}': '{minutes} min. down on {date}',
 		// client-environment-status task 2: the changes block (REQ-CES-009)
@@ -428,6 +449,16 @@ export default {
 		'Copy elsewhere': 'Copy elsewhere',
 		'Restore test': 'Restore test',
 		'Last restore test': 'Last restore test',
+		'Access details': 'Access details',
+		'{count} is ready': '{count} is ready',
+		'{count} are ready': '{count} are ready',
+		'From {name}, to view once. Expires {date}.': 'From {name}, to view once. Expires {date}.',
+		'To view once. Expires {date}.': 'To view once. Expires {date}.',
+		'From {name}, to view once.': 'From {name}, to view once.',
+		'To view once.': 'To view once.',
+		'Viewed, waiting for your confirmation.': 'Viewed, waiting for your confirmation.',
+		'Rotation requested, ready by {date}.': 'Rotation requested, ready by {date}.',
+		'Rotation requested.': 'Rotation requested.',
 		'Address of the workplace': 'Address of the workplace',
 		'Other addresses': 'Other addresses',
 		'Certificate valid until': 'Certificate valid until',
@@ -463,6 +494,9 @@ export default {
 		Action: 'Action',
 		'Everything, the team too': 'Everything, the team too',
 		'Everything except the team': 'Everything except the team',
+		Roles: 'Roles',
+		'Everyone has one role. Change it in the table above.':
+			'Everyone has one role. Change it in the table above.',
 		'Not signed in yet': 'Not signed in yet',
 		"That's you": "That's you",
 		'Withdraw access': 'Withdraw access',
@@ -618,6 +652,9 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} utilisées',
+		'valid until {date}': "valable jusqu'au {date}",
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Vous vous connectez avec votre compte Nextcloud.',
@@ -706,6 +743,7 @@ export default {
 		Unknown: 'Inconnu',
 		// client-environment-status task 2: the availability block (REQ-CES-004)
 		'Availability per day': 'Disponibilité par jour',
+		'Availability, last 30 days': 'Disponibilité, 30 derniers jours',
 		'Outage on {date}': 'Panne le {date}',
 		'{minutes} min. down on {date}': '{minutes} min. de panne le {date}',
 		// client-environment-status task 2: the changes block (REQ-CES-009)
@@ -726,6 +764,16 @@ export default {
 		'Copy elsewhere': 'Copie ailleurs',
 		'Restore test': 'Test de restauration',
 		'Last restore test': 'Dernier test de restauration',
+		'Access details': 'Données d\'accès',
+		'{count} is ready': '{count} est prêt',
+		'{count} are ready': '{count} sont prêts',
+		'From {name}, to view once. Expires {date}.': 'De {name}, à consulter une fois. Expire le {date}.',
+		'To view once. Expires {date}.': 'À consulter une fois. Expire le {date}.',
+		'From {name}, to view once.': 'De {name}, à consulter une fois.',
+		'To view once.': 'À consulter une fois.',
+		'Viewed, waiting for your confirmation.': 'Consulté, en attente de votre confirmation.',
+		'Rotation requested, ready by {date}.': 'Rotation demandée, prête au plus tard le {date}.',
+		'Rotation requested.': 'Rotation demandée.',
 		'Address of the workplace': 'Adresse du poste de travail',
 		'Other addresses': 'Autres adresses',
 		'Certificate valid until': "Certificat valable jusqu'au",
@@ -761,6 +809,9 @@ export default {
 		Action: 'Action',
 		'Everything, the team too': "Tout, l'équipe aussi",
 		'Everything except the team': "Tout sauf l'équipe",
+		Roles: 'Rôles',
+		'Everyone has one role. Change it in the table above.':
+			'Chaque collègue a un seul rôle. Modifiez-le dans le tableau ci-dessus.',
 		'Not signed in yet': 'Pas encore connecté',
 		"That's you": "C'est vous",
 		'Withdraw access': "Retirer l'accès",
@@ -922,6 +973,9 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} verbraucht',
+		'valid until {date}': 'gültig bis {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Sie melden sich mit Ihrem Nextcloud-Konto an.',
@@ -1012,6 +1066,7 @@ export default {
 		Unknown: 'Unbekannt',
 		// client-environment-status task 2: the availability block (REQ-CES-004)
 		'Availability per day': 'Verfügbarkeit pro Tag',
+		'Availability, last 30 days': 'Verfügbarkeit, letzte 30 Tage',
 		'Outage on {date}': 'Störung am {date}',
 		'{minutes} min. down on {date}': '{minutes} Min. Störung am {date}',
 		// client-environment-status task 2: the changes block (REQ-CES-009)
@@ -1032,6 +1087,16 @@ export default {
 		'Copy elsewhere': 'Kopie an anderem Ort',
 		'Restore test': 'Wiederherstellungstest',
 		'Last restore test': 'Letzter Wiederherstellungstest',
+		'Access details': 'Zugangsdaten',
+		'{count} is ready': '{count} liegt bereit',
+		'{count} are ready': '{count} liegen bereit',
+		'From {name}, to view once. Expires {date}.': 'Von {name}, einmal anzusehen. Läuft am {date} ab.',
+		'To view once. Expires {date}.': 'Einmal anzusehen. Läuft am {date} ab.',
+		'From {name}, to view once.': 'Von {name}, einmal anzusehen.',
+		'To view once.': 'Einmal anzusehen.',
+		'Viewed, waiting for your confirmation.': 'Angesehen, wartet auf Ihre Bestätigung.',
+		'Rotation requested, ready by {date}.': 'Rotation angefordert, bis spätestens {date} fertig.',
+		'Rotation requested.': 'Rotation angefordert.',
 		'Address of the workplace': 'Adresse des Arbeitsplatzes',
 		'Other addresses': 'Weitere Adressen',
 		'Certificate valid until': 'Zertifikat gültig bis',
@@ -1067,6 +1132,9 @@ export default {
 		Action: 'Aktion',
 		'Everything, the team too': 'Alles, auch das Team',
 		'Everything except the team': 'Alles außer dem Team',
+		Roles: 'Rollen',
+		'Everyone has one role. Change it in the table above.':
+			'Jede Kollegin und jeder Kollege hat eine Rolle. Ändere sie in der Tabelle oben.',
 		'Not signed in yet': 'Noch nicht angemeldet',
 		"That's you": 'Das bist du',
 		'Withdraw access': 'Zugang entziehen',

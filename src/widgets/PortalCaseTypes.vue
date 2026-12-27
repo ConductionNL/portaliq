@@ -88,17 +88,12 @@
 				}}
 			</NcNoteCard>
 
-			<NcNoteCard v-if="notice" type="success">
-				{{ notice }}
-			</NcNoteCard>
-
-			<NcButton
-				variant="primary"
-				:disabled="saving || !dirty"
-				data-testid="case-types-save"
-				@click="save">
-				{{ t('portaliq', 'Save') }}
-			</NcButton>
+			<SaveChoiceFooter
+				:notice="notice"
+				:saving="saving"
+				:dirty="dirty"
+				testid="case-types-save"
+				@save="save" />
 		</template>
 	</div>
 </template>
@@ -113,6 +108,7 @@ import {
 	NcNoteCard,
 } from '@nextcloud/vue'
 import CaseTypeColumns from './CaseTypeColumns.vue'
+import SaveChoiceFooter from './SaveChoiceFooter.vue'
 import { caseTypesUrl, hiddenFrom, hidesMore } from '../lib/caseTypeVisibility.js'
 
 /**
@@ -144,6 +140,7 @@ export default {
 	name: 'PortalCaseTypes',
 
 	components: {
+		SaveChoiceFooter,
 		CaseTypeColumns,
 		NcButton,
 		NcCheckboxRadioSwitch,

@@ -11,8 +11,30 @@
 	incidents are written out (client-environment-status task 2, REQ-CES-004).
 -->
 <template>
-	<div class="pq-availability">
+	<div class="pq-availability" :class="{ 'pq-availability--card': card }">
+		<div v-if="card" class="pq-availability__head">
+			<div class="pq-availability__title">
+				<slot name="heading" />
+				<p
+					v-if="incidents.length > 0"
+					class="utrecht-paragraph pq-availability__summary"
+					data-testid="nl-own-availability-summary">
+					<template
+						v-for="(incident, index) in incidents"
+						:key="incident.key">
+						<time :datetime="incident.day">{{ incident.text }}</time
+						>{{ index < incidents.length - 1 ? '. ' : '' }}
+					</template>
+				</p>
+			</div>
+			<p
+				class="utrecht-paragraph pq-availability__figure"
+				data-testid="nl-own-availability-figure">
+				{{ figure }}
+			</p>
+		</div>
 		<p
+			v-else
 			class="utrecht-paragraph pq-availability__figure"
 			data-testid="nl-own-availability-figure">
 			{{ figure }}
@@ -33,7 +55,14 @@
 				<span class="pq-availability__hidden">{{ mark.label }}</span>
 			</li>
 		</ol>
-		<ul v-if="incidents.length > 0" class="pq-availability__incidents">
+		<p
+			v-if="card && range"
+			class="utrecht-paragraph pq-availability__range"
+			data-testid="nl-own-availability-range">
+			<time :datetime="range.from">{{ range.fromText }}</time>
+			<time :datetime="range.to">{{ range.toText }}</time>
+		</p>
+		<ul v-if="!card && incidents.length > 0" class="pq-availability__incidents">
 			<li
 				v-for="incident in incidents"
 				:key="incident.key"
@@ -60,6 +89,10 @@ export default {
 		incidents: { type: Array, default: () => [] },
 		/** What the row of marks is, for a screen reader. */
 		marksLabel: { type: String, default: '' },
+		/** Draw as board conduction/PtEnvironment's card: the heading slot and the incidents beside the figure, the period's first and last day under the marks. */
+		card: { type: Boolean, default: false },
+		/** The period's first and last day, for the card: `{from, to, fromText, toText}`, or null. */
+		range: { type: Object, default: null },
 	},
 }
 </script>
@@ -69,6 +102,40 @@ export default {
 	font-size: 1.75rem;
 	font-weight: 600;
 	margin-block: 0 0.5rem;
+}
+
+.pq-availability__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	margin-block-end: 0.75rem;
+}
+
+.pq-availability__title {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	min-inline-size: 0;
+}
+
+.pq-availability__summary {
+	margin: 0;
+	font-size: 0.875rem;
+	color: var(--utrecht-document-muted-color, inherit);
+}
+
+.pq-availability--card .pq-availability__figure {
+	margin: 0;
+}
+
+.pq-availability__range {
+	display: flex;
+	justify-content: space-between;
+	margin: 0;
+	font-size: 0.8125rem;
+	color: var(--utrecht-document-muted-color, inherit);
 }
 
 .pq-availability__marks {
