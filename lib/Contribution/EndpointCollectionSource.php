@@ -71,7 +71,10 @@ final class EndpointCollectionSource {
 			}
 
 			if ($app !== '' && is_string($actionId) === true && $this->readable(actions: $actions, id: $actionId) === true) {
-				$collection[self::KEY] = ['app' => $app, 'action' => $actionId];
+				$collection[self::KEY] = array_merge(
+					['app' => $app, 'action' => $actionId],
+					$this->extras(declared: $declared, actions: $actions)
+				);
 			}
 
 			$collections[$index] = $collection;
@@ -101,4 +104,48 @@ final class EndpointCollectionSource {
 
 		return false;
 	}//end readable()
+
+	/**
+	 * What a source keeps beside its list action: `idField`, the row field a
+	 * row without an `id` takes its id from (keepiq `itemId`), and `log`, the
+	 * declared, readable action that answers one record's log with the record
+	 * id under its `rowField` (credential-done-step).
+	 *
+	 * @param array<string, mixed>       $declared The source as declared.
+	 * @param array<int|string, mixed>   $actions  The contribution's actions.
+	 *
+	 * @return array<string, mixed> The kept keys.
+	 *
+	 * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-its-log-from-an-endpoint-action
+	 */
+	private function extras(array $declared, array $actions): array {
+		$kept = [];
+		if ($this->isField(value: ($declared['idField'] ?? null)) === true) {
+			$kept['idField'] = $declared['idField'];
+		}
+
+		$log = ($declared['log'] ?? null);
+		if (is_array($log) === true
+			&& is_string($log['action'] ?? null) === true
+			&& $this->readable(actions: $actions, id: $log['action']) === true
+		) {
+			$kept['log'] = ['action' => $log['action']];
+			if ($this->isField(value: ($log['rowField'] ?? null)) === true) {
+				$kept['log']['rowField'] = $log['rowField'];
+			}
+		}
+
+		return $kept;
+	}//end extras()
+
+	/**
+	 * Whether a value is a plain field name.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private function isField(mixed $value): bool {
+		return is_string($value) === true && preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,79}$/', $value) === 1;
+	}//end isField()
 }//end class

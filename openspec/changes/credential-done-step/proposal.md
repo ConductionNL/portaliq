@@ -19,4 +19,5 @@ The done step is the record page of one handover, filled from its row. Both port
 
 - New spec delta: `specs/portal-contribution-contract/spec.md` (three requirements above).
 - Changed: the site bundle's row-action completion (`src/site/modals/c/RowActionConfirm.vue`, `src/site/pages/collections/ContributionPage.vue`), the note placement in `src/site/components/mijn/blockNotes.js`, a log block for an endpoint-read record log; the two site files.
-- No PHP change: the relay and keepiq's actions are in place. No secret value is read or drawn on the done step.
+- PHP: `EndpointCollectionSource` keeps a source's `idField` and its `log` read (a declared, readable action); `BlockNoteRowFilter` keeps `whenRecord`. No secret value is read or drawn on the done step.
+- keepiq declares `thenOpen`, `source.idField` and the record page: ConductionNL/keepiq#2673.
