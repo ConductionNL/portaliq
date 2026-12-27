@@ -166,6 +166,7 @@ The edit mode on the portal SHALL show its own labels, and the labels of the nex
 - **AND** the portal serves the page with `lang="nl"`
 - **WHEN** the editor opens the menu under the buildiq square
 - **THEN** it reads "Edit page", "Add widget… (while editing)", "Pages…", "Menu…" and "Open in the admin environment"
+- @e2e exclude covered by tests/buildiq-square.spec.mjs 'the square speaks the signed-in editor’s Nextcloud language, not the page’s' and 'the menu is English source strings, and every site language translates them' (node)
 - **AND** for an editor whose Nextcloud language is Dutch it reads "Pagina bewerken", "Widget toevoegen… (bij bewerken)", "Pagina’s…", "Menu…" and "In de beheeromgeving openen"
 
 ### Requirement: The widget picker's cards read in the editor's language
