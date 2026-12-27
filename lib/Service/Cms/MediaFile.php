@@ -78,8 +78,24 @@ class MediaFile implements MediaFileInterface {
 			return null;
 		}
 
+		$newest = $this->newestFileId(itemId: $item['id']);
+		if ($newest === null) {
+			return null;
+		}
+
+		return $this->files->streamFile(register: 'portaliq', schema: 'media', id: $item['id'], fileId: $newest);
+	}//end stream()
+
+	/**
+	 * The id of the item's newest file (the highest id), or null when it has none.
+	 *
+	 * @param string $itemId The item id.
+	 *
+	 * @return string|null
+	 */
+	private function newestFileId(string $itemId): ?string {
 		$newest = null;
-		foreach ($this->files->listFiles(register: 'portaliq', schema: 'media', id: $item['id']) as $file) {
+		foreach ($this->files->listFiles(register: 'portaliq', schema: 'media', id: $itemId) as $file) {
 			if (isset($file['id']) === true && ($newest === null || (int)$file['id'] > (int)$newest)) {
 				$newest = $file['id'];
 			}
@@ -89,8 +105,8 @@ class MediaFile implements MediaFileInterface {
 			return null;
 		}
 
-		return $this->files->streamFile(register: 'portaliq', schema: 'media', id: $item['id'], fileId: (string)$newest);
-	}//end stream()
+		return (string)$newest;
+	}//end newestFileId()
 
 	/**
 	 * Whether the portal's content is readable without signing in.
