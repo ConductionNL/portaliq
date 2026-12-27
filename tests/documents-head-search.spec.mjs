@@ -121,4 +121,8 @@ test('the search field draws a magnifier that screen readers skip', () => {
 	const input = css.match(/\.nl-search-field__input\.nl-own-record-list__search-field \{([^}]*)\}/)
 	assert.ok(input, 'the field has its own rule')
 	assert.match(input[1], /padding-inline-start: 36px/, 'the text starts after the icon')
+	const name = css.match(/\.nl-search-field > \.sr-only \{([^}]*)\}/)
+	assert.ok(name, 'the name for screen readers is anchored in the field')
+	assert.match(name[1], /inset-inline-start: 0/, 'so it cannot stand past a phone screen')
+	assert.match(css, /\.nl-search-field \{\s*position: relative;/)
 })

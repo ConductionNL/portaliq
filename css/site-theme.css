@@ -7300,10 +7300,18 @@ button.pq-password-signin__lost {
    conduction/PtDocuments 'Zoek op naam of factuurnummer' on the right of the
    head band). It keeps to the right end of its cell, level with the lead. */
 .nl-search-field {
+	position: relative;
 	display: flex;
 	justify-content: flex-end;
 	align-items: center;
 	block-size: 100%;
+}
+
+/* The field's name for screen readers is anchored at the start of the field,
+   so its one pixel cannot stand past the right edge of a phone screen. */
+.nl-search-field > .sr-only {
+	inset-block-start: 0;
+	inset-inline-start: 0;
 }
 
 /* The field and its magnifier (board conduction/PtDocuments draws the icon at
