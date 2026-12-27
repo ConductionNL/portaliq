@@ -639,20 +639,31 @@ class PortalShell {
 		}
 
 		$out = ['accountMenu' => (($tools['accountMenu'] ?? false) === true)];
-		$kinds = ['notifications', 'help', 'organisation'];
-		if ($out['accountMenu'] === true) {
-			$kinds[] = 'accountEntryRoute';
-		}
-
-		foreach ($kinds as $kind) {
+		foreach (['notifications', 'help', 'organisation'] as $kind) {
 			$route = ($tools[$kind] ?? null);
 			if (is_string($route) === true && str_starts_with($route, '/') === true) {
 				$out[$kind] = $route;
 			}
 		}
 
-		return array_merge($out, self::headerMenuTools(tools: $tools));
+		return array_merge($out, self::headerMenuTools(tools: $tools), self::accountEntryRoute(tools: $tools));
 	}//end headerTools()
+
+	/**
+	 * The route the account menu's first entry opens, only with the menu itself and only as a route.
+	 *
+	 * @param array<string, mixed> $tools The portal's `headerTools`.
+	 *
+	 * @return array<string, string> The route as `accountEntryRoute`, or nothing.
+	 *
+	 * @spec openspec/changes/account-menu-opens-account/specs/site-chrome/spec.md#requirement-a-portal-may-name-the-route-of-the-account-menus-first-entry
+	 */
+	private static function accountEntryRoute(array $tools): array {
+		$route = ($tools['accountEntryRoute'] ?? null);
+		$valid = (($tools['accountMenu'] ?? false) === true && is_string($route) === true && str_starts_with($route, '/') === true);
+
+		return ($valid === true) ? ['accountEntryRoute' => $route] : [];
+	}//end accountEntryRoute()
 
 	/**
 	 * What the account menu and the signed-out header add: the menu's own entries, the other

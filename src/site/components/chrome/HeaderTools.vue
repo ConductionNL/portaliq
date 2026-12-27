@@ -463,6 +463,15 @@ export default {
 
 	computed: {
 		/**
+		 * @return {string} Where the own-area entry points: the portal's account route, else the own area.
+		 */
+		ownEntryHref() {
+			return this.accountEntryRoute
+				? this.hrefFor(this.accountEntryRoute)
+				: this.accountLink?.href
+		},
+
+		/**
 		 * The menu entries before the languages: the own area when it comes
 		 * first, then the portal's own entries.
 		 *
@@ -476,10 +485,7 @@ export default {
 							{
 								key: 'own-area',
 								own: true,
-								href: this.accountEntryRoute
-									? this.hrefFor(this.accountEntryRoute)
-									: this.accountLink.href,
-
+								href: this.ownEntryHref,
 								label: this.accountLink.label,
 							},
 						]
