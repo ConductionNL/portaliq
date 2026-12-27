@@ -557,7 +557,24 @@ export default {
 			if (!second || !second.action || !offersRowAction(second.action, this.detailRow)) {
 				return null
 			}
-			return second
+			const words = this.cardWords.secondary || {}
+			return {
+				...second,
+				label: words.label || second.label,
+				button: words.button || second.button,
+			}
+		},
+
+		/**
+		 * The card's words the portal wrote for the page language, else none.
+		 *
+		 * @return {object} `{label, textTemplate, buttonTemplate, secondary}`, parts optional.
+		 * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-a-records-action-card-has-words-per-language-req-csa-005
+		 */
+		cardWords() {
+			const all = (this.cardAction && this.cardAction.labels) || {}
+			const locale = String(this.locale || '')
+			return all[locale] || all[locale.split('-')[0]] || {}
 		},
 
 		/**
@@ -577,7 +594,8 @@ export default {
 			) {
 				return null
 			}
-			const button = filled(card.buttonTemplate || '', this.detailRow, {
+			const words = this.cardWords
+			const button = filled(words.buttonTemplate || card.buttonTemplate || '', this.detailRow, {
 				locale: this.locale,
 				t: this.t,
 			})
@@ -586,9 +604,9 @@ export default {
 			}
 			return {
 				action: card.action,
-				label: card.label || '',
+				label: words.label || card.label || '',
 				// The line may name the record's fields, as the button does.
-				text: filled(card.text || '', this.detailRow, {
+				text: filled(words.textTemplate || card.text || '', this.detailRow, {
 					locale: this.locale,
 					t: this.t,
 				}),

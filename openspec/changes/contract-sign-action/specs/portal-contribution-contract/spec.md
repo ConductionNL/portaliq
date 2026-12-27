@@ -108,3 +108,21 @@ project SHALL be dropped and the card SHALL stay.
 - **GIVEN** a contract card whose line reads "Je tekent namens {clientName}." and a collection that projects `clientName`
 - **WHEN** a contract of Gemeente Zuiddrecht is opened
 - **THEN** the line reads "Je tekent namens Gemeente Zuiddrecht."
+
+### Requirement: A record's action card has words per language (REQ-CSA-005)
+
+A `detailAction` MAY carry `labels`, a map from a language code (`en`, `de`, `nl-BE`) to that language's
+words for the card: `label`, `textTemplate`, `buttonTemplate` and a `secondary` with `label` and `button`.
+Each part SHALL meet the rule of the same part in the main words (a line and a button text may name
+projected fields; a heading and the second action's words have no places). A part that fails is dropped
+alone, a language with no valid part is dropped, and at most eight languages are kept. The portal SHALL
+show the words of the page language (the full code, else its language part) and fall back to the main
+words for any part that language did not write.
+
+#### Scenario: The card in English
+@e2e exclude Normaliser and render of a contribution; pinned by CollectionDetailActionKeyTest::testTheCardKeepsItsWordsPerLanguage and tests/detail-card-words.spec.mjs
+
+- **GIVEN** a contract card whose main words are Dutch and whose `labels.en` says "Sign" and "You sign for {clientName}."
+- **WHEN** an English reader opens a contract of Gemeente Zuiddrecht
+- **THEN** the card reads "Sign" and "You sign for Gemeente Zuiddrecht."
+- **AND** a Dutch reader still sees "Ondertekenen" and "Je tekent namens Gemeente Zuiddrecht."

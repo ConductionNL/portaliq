@@ -47,6 +47,11 @@ class CollectionDetailActionKey {
 	private const MAX_LABEL_LENGTH = 200;
 
 	/**
+	 * The most languages of words kept on a card.
+	 */
+	private const MAX_LANGUAGES = 8;
+
+	/**
 	 * Keep a well-formed card: an action id, a button text whose places name
 	 * fields the collection projects (as a note's text), an optional heading
 	 * and an optional line without places. The key goes when the action or
@@ -98,9 +103,89 @@ class CollectionDetailActionKey {
 			$card['secondary'] = $secondary;
 		}
 
+		$labels = $this->wordsPerLanguage(declared: ($declared['labels'] ?? null), projected: ($collection['fields'] ?? null));
+		if ($labels !== []) {
+			$card['labels'] = $labels;
+		}
+
 		$collection[self::KEY] = $card;
 		return $collection;
 	}//end normalise()
+
+	/**
+	 * The card's words in other languages (`labels`, language code to words),
+	 * each part held to the rules of the same part in the main language;
+	 * a language with no valid part is left out.
+	 *
+	 * @param mixed $declared  The declared `labels`.
+	 * @param mixed $projected The collection's projected `fields`, or null.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-a-records-action-card-has-words-per-language-req-csa-005
+	 */
+	private function wordsPerLanguage(mixed $declared, mixed $projected): array {
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach (array_slice($declared, 0, self::MAX_LANGUAGES, true) as $language => $words) {
+			if (is_string($language) === false || preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $language) !== 1 || is_array($words) === false) {
+				continue;
+			}
+
+			$kept = $this->wordsOf(words: $words, projected: $projected);
+			if ($kept !== []) {
+				$out[$language] = $kept;
+			}
+		}
+
+		return $out;
+	}//end wordsPerLanguage()
+
+	/**
+	 * One language's words: heading, line, button and the second action's line and button.
+	 *
+	 * @param array<mixed, mixed> $words     The declared words.
+	 * @param mixed               $projected The collection's projected `fields`, or null.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-a-records-action-card-has-words-per-language-req-csa-005
+	 */
+	private function wordsOf(array $words, mixed $projected): array {
+		$kept  = [];
+		$notes = new CollectionDetailNotesKey();
+		$label = $this->plainText(value: ($words['label'] ?? ''));
+		if ($label !== null) {
+			$kept['label'] = $label;
+		}
+
+		foreach (['textTemplate', 'buttonTemplate'] as $key) {
+			$text = ($words[$key] ?? null);
+			if ($notes->isText(text: $text, projected: $projected) === true && mb_strlen($text) <= self::MAX_LABEL_LENGTH) {
+				$kept[$key] = trim($text);
+			}
+		}
+
+		$secondary = ($words['secondary'] ?? null);
+		if (is_array($secondary) === true) {
+			$second = [];
+			foreach (['label', 'button'] as $key) {
+				$text = $this->plainText(value: ($secondary[$key] ?? ''));
+				if ($text !== null) {
+					$second[$key] = $text;
+				}
+			}
+
+			if ($second !== []) {
+				$kept['secondary'] = $second;
+			}
+		}
+
+		return $kept;
+	}//end wordsOf()
 
 	/**
 	 * A second row action offered under the card's button as a line and a

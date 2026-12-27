@@ -104,6 +104,44 @@ class CollectionDetailActionKeyTest extends TestCase {
 		$this->assertSame('pay', $hidden['action']);
 	}//end testTheLineMayNameAProjectedField()
 
+	/**
+	 * The card's words in another language stay, each part held to the rules of the main language.
+	 *
+	 * @return void
+	 */
+	public function testTheCardKeepsItsWordsPerLanguage(): void {
+		$key      = new CollectionDetailActionKey();
+		$declared = self::PAY + [
+			'labels' => [
+				'en'      => [
+					'label'          => 'Sign',
+					'textTemplate'   => 'You sign for {clientName}.',
+					'buttonTemplate' => 'Sign now',
+					'secondary'      => ['label' => 'Rather not sign?', 'button' => 'Refuse with this reason', 'action' => 'ignored'],
+				],
+				'de'      => ['label' => 'Unterschreiben', 'textTemplate' => 'Du unterschreibst fuer {bsn}.'],
+				'English' => ['label' => 'Not a language code'],
+				'fr'      => ['label' => ''],
+			],
+		];
+
+		$card = $key->normalise(collection: ['fields' => ['grossAmount', 'clientName'], 'detailAction' => $declared])['detailAction'];
+
+		$this->assertSame(
+			expected: [
+				'en' => [
+					'label'          => 'Sign',
+					'textTemplate'   => 'You sign for {clientName}.',
+					'buttonTemplate' => 'Sign now',
+					'secondary'      => ['label' => 'Rather not sign?', 'button' => 'Refuse with this reason'],
+				],
+				'de' => ['label' => 'Unterschreiben'],
+			],
+			actual: $card['labels']
+		);
+		$this->assertArrayNotHasKey('labels', $key->normalise(collection: ['fields' => ['grossAmount'], 'detailAction' => self::PAY + ['labels' => 'en']])['detailAction']);
+	}//end testTheCardKeepsItsWordsPerLanguage()
+
 	public function testAMalformedCardGoes(): void {
 		$key = new CollectionDetailActionKey();
 		foreach ([

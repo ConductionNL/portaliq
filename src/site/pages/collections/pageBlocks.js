@@ -384,6 +384,7 @@ export function cardActionOf(found) {
 		text: stringOrEmpty(card.textTemplate),
 		buttonTemplate: card.buttonTemplate,
 		secondary: secondaryOf(card.secondary, found.rowActions || []),
+		labels: card.labels && typeof card.labels === 'object' ? card.labels : {},
 	}
 }
 
