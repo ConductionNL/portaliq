@@ -409,7 +409,7 @@ export async function readRowFiles({ api, collection, rows }) {
 	}
 	const read = []
 	for (const row of rows) {
-		const documents = await documentsOf(api, collection, row)
+		const documents = await documentsOf({ api, collection }, row)
 		if (documents === null) {
 			return rows
 		}
@@ -419,12 +419,11 @@ export async function readRowFiles({ api, collection, rows }) {
 }
 
 /**
- * @param {object} api The portal api.
- * @param {object} collection The collection.
+ * @param {{api: object, collection: object}} read The portal api and the collection.
  * @param {object} row One stored row.
  * @return {Promise<Array<object>|null>} The row's documents, [] for a row without an id, null when the read failed.
  */
-async function documentsOf(api, collection, row) {
+async function documentsOf({ api, collection }, row) {
 	const owner = rowId(row)
 	if (!owner) {
 		return []
@@ -552,7 +551,7 @@ function rowLines(source, row, locale) {
 		amount: amountOf(source, row, locale),
 		size: source.size ? formatSize(row[source.size], locale) : '',
 		date: termText(dateText(dateValueOf(source, row), locale), end),
-		...statusLine(source, row, locale, end),
+		...statusLine(source, { row, locale, end }),
 	}
 }
 
@@ -560,22 +559,18 @@ function rowLines(source, row, locale) {
  * The row's status in words, with its end and due dates, and its tone.
  *
  * @param {object} source The source the row came from.
- * @param {object} row The stored row.
- * @param {string} locale The page language.
- * @param {string} end The row's end date in words.
+ * @param {{row: object, locale: string, end: string}} line The stored row, the page language and the row's end date in words.
  * @return {{status: string, tone: string}} The status line.
  */
-function statusLine(source, row, locale, end) {
-	const status = statusOf(source, row)
+function statusLine(source, line) {
+	const status = statusOf(source, line.row)
 	const label = source.statuses[status] || ''
 	if (label === '') {
 		return { status: '', tone: '' }
 	}
+	const due = dateText(dueValueOf(source, line.row), line.locale)
 	return {
-		status: statusWithDue(
-			statusWithEnd(label, end),
-			dueText(source, row, locale),
-		),
+		status: statusWithDue(statusWithEnd(label, line.end), due),
 		tone: source.tones?.[status] || '',
 	}
 }
@@ -583,11 +578,10 @@ function statusLine(source, row, locale, end) {
 /**
  * @param {object} source The source.
  * @param {object} row The stored row.
- * @param {string} locale The page language.
- * @return {string} The row's due date in words, '' when the source names none or the row has none.
+ * @return {unknown} The row's due date as stored, '' when the source names no due field.
  */
-function dueText(source, row, locale) {
-	return source.due ? dateText(row[source.due], locale) : ''
+function dueValueOf(source, row) {
+	return source.due ? row[source.due] : ''
 }
 
 /**
