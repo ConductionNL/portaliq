@@ -108,4 +108,24 @@ class PortalOverviewStatusLineTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $out);
 	}//end testAHeadingStateWithoutARuleIsLeftOut()
+
+	/**
+	 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-heading-state-may-stay-silent-while-its-collection-is-empty
+	 *
+	 * @return void
+	 */
+	public function testAHeadingStateKeepsSilentWhenEmptyOnlyWhenItIsTrue(): void {
+		$source = ['app' => 'stackiq', 'collection' => 'clientEnvironmentChecks', 'where' => ['field' => 'state', 'in' => ['failed', 'warning']]];
+		$when   = [['below' => 1, 'state' => 'alles werkt']];
+		$line   = new PortalOverviewStatusLine();
+
+		$this->assertSame(
+			expected: ['headingState' => ['source' => $source, 'silentWhenEmpty' => true, 'when' => $when]],
+			actual: $line->project(block: ['headingState' => ['source' => $source, 'silentWhenEmpty' => true, 'when' => $when]])
+		);
+		$this->assertSame(
+			expected: ['headingState' => ['source' => $source, 'when' => $when]],
+			actual: $line->project(block: ['headingState' => ['source' => $source, 'silentWhenEmpty' => 'yes', 'when' => $when]])
+		);
+	}//end testAHeadingStateKeepsSilentWhenEmptyOnlyWhenItIsTrue()
 }//end class

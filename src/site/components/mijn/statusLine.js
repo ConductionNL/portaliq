@@ -11,7 +11,10 @@
 // while the number is `from` or more and `below` the other bound; `{count}`
 // in the state is that number). A clause whose rows are unknown, could not
 // be read or match no rule says nothing; a sentence without a clause is left
-// out. Plain functions, so node tests them.
+// out. A clause with `silentWhenEmpty` also says nothing while its collection
+// holds no rows at all, before `where` and `inMonth` keep any: a count of
+// failed checks is 0 both when every check passed and when there is no check.
+// Plain functions, so node tests them.
 //
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
 import {
@@ -65,10 +68,31 @@ function clauseIn(clause, locale) {
 	if (!source || when.length === 0) {
 		return null
 	}
-	const inMonth = typeof clause.inMonth === 'string' ? clause.inMonth : ''
-	const inYear = typeof clause.inYear === 'string' ? clause.inYear : ''
-	const earliest = typeof clause.earliest === 'string' ? clause.earliest : ''
-	return { source, inMonth, inYear, earliest, when }
+	return {
+		source,
+		inMonth: textKeyOf(clause, 'inMonth'),
+		inYear: textKeyOf(clause, 'inYear'),
+		earliest: textKeyOf(clause, 'earliest'),
+		when,
+		...silenceOf(clause),
+	}
+}
+
+/**
+ * @param {object} clause A declared clause.
+ * @param {string} key An optional key naming a field (`inMonth`, `inYear`, `earliest`).
+ * @return {string} The field it names, '' without one.
+ */
+function textKeyOf(clause, key) {
+	return typeof clause[key] === 'string' ? clause[key] : ''
+}
+
+/**
+ * @param {object} clause A declared clause.
+ * @return {object} `{silentWhenEmpty: true}` when it says so, else nothing.
+ */
+function silenceOf(clause) {
+	return clause.silentWhenEmpty === true ? { silentWhenEmpty: true } : {}
 }
 
 /**
@@ -260,9 +284,9 @@ function filledState(state, { clause, rows, amount, now, locale }) {
  * @return {string} The clause.
  */
 function clauseText(clause, { rowsBySource, now, locale = 'nl' }) {
-	const { source, when } = clause
+	const { source, when, silentWhenEmpty } = clause
 	const rows = (rowsBySource || {})[`${source.app}:${source.collection}`]
-	if (!Array.isArray(rows)) {
+	if (!Array.isArray(rows) || (silentWhenEmpty === true && rows.length === 0)) {
 		return ''
 	}
 	const dated = datedRows(clause, rows, now)
