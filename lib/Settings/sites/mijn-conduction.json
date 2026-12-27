@@ -4148,8 +4148,8 @@
 							"cards": true,
 							"heading": "Taal en weergave",
 							"descriptions": {
-								"nl": "Het portaal in het Nederlands",
-								"en": "Het portaal in het Engels"
+								"nl": "Datums als 22 december 2026",
+								"en": "Dates as 22 December 2026"
 							}
 						}
 					},
@@ -4272,8 +4272,8 @@
 							"cards": true,
 							"heading": "Language and display",
 							"descriptions": {
-								"nl": "The portal in Dutch",
-								"en": "The portal in English"
+								"nl": "Dates as 22 december 2026",
+								"en": "Dates as 22 December 2026"
 							}
 						}
 					},
