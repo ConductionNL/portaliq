@@ -58,6 +58,11 @@ export const metaOf = {
 			label: 'Bronnen (app, collection, folder, kind, title, meta, amount, date, until, status, statuses, href, documents)',
 		},
 		{ name: 'search', kind: 'boolean', label: 'Zoekveld boven de tabel' },
+		{
+			name: 'searchFrom',
+			kind: 'text',
+			label: 'Doorzocht door het zoekveld met dit doel (in plaats van een eigen veld)',
+		},
 		{ name: 'card', kind: 'boolean', label: 'Op een witte kaart' },
 		{ name: 'limit', kind: 'number', label: 'Aantal' },
 	],

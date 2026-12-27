@@ -11,7 +11,12 @@ the documents pages stood on the page ground. Story ConductionNL/portaliq#5264.
   A set may name `--nldesign-website-band-surface` and `--nldesign-website-band-surface-rule`.
 - The six documents pages of mijn-conduction (Documenten, Contracten and Facturen, nl and en) put
   their head rows 0 and 1 on a surface band.
+- A search field widget, `nlSearchField`, that narrows a documents list elsewhere on the page. The
+  list names the field's target in its new `searchFrom` and then draws no field of its own.
+- The six documents pages put the search ('Zoek op naam of factuurnummer', on the contracts pages
+  'Zoek op naam of contractnummer') on the right of the head band, aimed at their Alle documenten
+  list.
 
 ## Not in this change
-The search on the right of the head band ('Zoek op naam of factuurnummer'): the search stays in the
-"Alle documenten" card for now and moves in a follow-up change on the same story.
+The linked client's invoices and the 390 px render against board conduction/PtDocumentsPhone; both
+follow on the same story.
