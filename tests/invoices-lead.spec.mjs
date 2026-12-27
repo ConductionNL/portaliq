@@ -58,11 +58,20 @@ const open = (dueDate, lifecycleState = 'issued') => ({ dueDate, lifecycleState 
 
 test('the earliest date of a field, as day and month in the page language', () => {
 	const rows = [open('2027-02-05'), open('2027-01-05'), { dueDate: '' }, {}]
-	assert.equal(earliestDayOf(rows, 'dueDate', 'nl'), '5 januari')
-	assert.equal(earliestDayOf(rows, 'dueDate', 'en'), 'January 5')
-	assert.equal(earliestDayOf([{ dueDate: 'nonsense' }], 'dueDate', 'nl'), '')
-	assert.equal(earliestDayOf([], 'dueDate', 'nl'), '')
-	assert.equal(earliestDayOf(null, 'dueDate', 'nl'), '')
+	assert.equal(
+		earliestDayOf(rows, { field: 'dueDate', locale: 'nl' }),
+		'5 januari',
+	)
+	assert.equal(
+		earliestDayOf(rows, { field: 'dueDate', locale: 'en' }),
+		'January 5',
+	)
+	assert.equal(
+		earliestDayOf([{ dueDate: 'nonsense' }], { field: 'dueDate', locale: 'nl' }),
+		'',
+	)
+	assert.equal(earliestDayOf([], { field: 'dueDate', locale: 'nl' }), '')
+	assert.equal(earliestDayOf(null, { field: 'dueDate', locale: 'nl' }), '')
 })
 
 test('one open invoice says when to pay it; paid ones do not count', () => {

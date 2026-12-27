@@ -181,12 +181,11 @@ function inMonthOf(value, now) {
  * page language ("5 januari"), '' when no row holds a date.
  *
  * @param {Array<object>} rows The rows the clause counts.
- * @param {string} field The date field.
- * @param {string} locale The page language.
+ * @param {{field: string, locale: string}} reading The date field and the page language.
  * @return {string} The day.
  * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-clause-may-name-the-earliest-date-of-its-rows
  */
-export function earliestDayOf(rows, field, locale) {
+export function earliestDayOf(rows, { field, locale }) {
 	const earliest = earliestDateOf(rows, field)
 	return earliest === null ? '' : dayAndMonth(earliest, locale)
 }
@@ -243,11 +242,10 @@ function inYearOf(value, now) {
  * and whose `inYear` date falls in this year, when it names them.
  *
  * @param {object} clause A clause from {@link statusLineIn}.
- * @param {Array<object>} rows The source's rows.
- * @param {Date} now The moment that counts as now.
+ * @param {{rows: Array<object>, now: Date}} reading The source's rows and the moment that counts as now.
  * @return {Array<object>} The rows.
  */
-function datedRows(clause, rows, now) {
+function datedRows(clause, { rows, now }) {
 	const { inMonth = '', inYear = '' } = clause
 	return rows.filter(
 		(row) =>
@@ -313,7 +311,10 @@ function withEarliest(said, { clause, rows, locale }) {
 		return said
 	}
 	const day = clause.earliest
-		? earliestDayOf(matchingRows(clause.source, rows), clause.earliest, locale)
+		? earliestDayOf(matchingRows(clause.source, rows), {
+				field: clause.earliest,
+				locale,
+			})
 		: ''
 	return day === '' ? '' : said.replace(/\{earliest\}/g, () => day)
 }
@@ -331,7 +332,7 @@ function clauseText(clause, { rowsBySource, now, locale }) {
 	if (!Array.isArray(rows) || (silentWhenEmpty === true && rows.length === 0)) {
 		return ''
 	}
-	const dated = datedRows(clause, rows, now)
+	const dated = datedRows(clause, { rows, now })
 	const amount = figureAmountOf(source, dated)
 	const rule = stateRuleFor(when, amount)
 	return rule
