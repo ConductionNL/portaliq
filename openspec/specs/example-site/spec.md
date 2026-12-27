@@ -213,6 +213,7 @@ Rijksoverheid, and every name, number and organisation in it SHALL be fictional.
 #### Scenario: Installing the site
 - **WHEN** an administrator runs `occ portaliq:example-site:install mijnoverheid-voorbeeld`
 - **THEN** the portal `mijnoverheid-voorbeeld`, its start page and its six linked pages exist, and the list of installable sites names `mijnoverheid-voorbeeld`
+- @e2e exclude covered by ExampleSiteInstallerTest::testInstallingMijnoverheidVoorbeeldCreatesItsPortalStartPageAndLinkedPages (phpunit)
 
 #### Scenario: A visitor opens the start page
 - **GIVEN** the site is installed
