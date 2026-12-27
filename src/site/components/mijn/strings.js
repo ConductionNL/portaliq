@@ -168,6 +168,9 @@ export default {
 		Action: 'Actie',
 		'Everything, the team too': 'Alles, ook het team',
 		'Everything except the team': 'Alles behalve het team',
+		Roles: 'Rollen',
+		'Everyone has one role. Change it in the table above.':
+			'Elke collega heeft één rol. Wijzig die in de tabel hierboven.',
 		'Not signed in yet': 'Nog niet ingelogd',
 		"That's you": 'Dat ben jij',
 		'Withdraw access': 'Toegang intrekken',
@@ -483,6 +486,9 @@ export default {
 		Action: 'Action',
 		'Everything, the team too': 'Everything, the team too',
 		'Everything except the team': 'Everything except the team',
+		Roles: 'Roles',
+		'Everyone has one role. Change it in the table above.':
+			'Everyone has one role. Change it in the table above.',
 		'Not signed in yet': 'Not signed in yet',
 		"That's you": "That's you",
 		'Withdraw access': 'Withdraw access',
@@ -791,6 +797,9 @@ export default {
 		Action: 'Action',
 		'Everything, the team too': "Tout, l'équipe aussi",
 		'Everything except the team': "Tout sauf l'équipe",
+		Roles: 'Rôles',
+		'Everyone has one role. Change it in the table above.':
+			'Chaque collègue a un seul rôle. Modifiez-le dans le tableau ci-dessus.',
 		'Not signed in yet': 'Pas encore connecté',
 		"That's you": "C'est vous",
 		'Withdraw access': "Retirer l'accès",
@@ -1107,6 +1116,9 @@ export default {
 		Action: 'Aktion',
 		'Everything, the team too': 'Alles, auch das Team',
 		'Everything except the team': 'Alles außer dem Team',
+		Roles: 'Rollen',
+		'Everyone has one role. Change it in the table above.':
+			'Jede Kollegin und jeder Kollege hat eine Rolle. Ändere sie in der Tabelle oben.',
 		'Not signed in yet': 'Noch nicht angemeldet',
 		"That's you": 'Das bist du',
 		'Withdraw access': 'Zugang entziehen',
