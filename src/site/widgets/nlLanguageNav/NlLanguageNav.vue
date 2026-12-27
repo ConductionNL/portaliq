@@ -209,7 +209,7 @@ export default {
 		if (stored !== null) {
 			this.scheme = stored
 			applyScheme(
-				typeof document === 'undefined' ? null : document.documentElement,
+				typeof document === 'undefined' ? null : document.body,
 				stored,
 			)
 		}
@@ -244,7 +244,7 @@ export default {
 			}
 			this.scheme = saved
 			applyScheme(
-				typeof document === 'undefined' ? null : document.documentElement,
+				typeof document === 'undefined' ? null : document.body,
 				saved,
 			)
 		},

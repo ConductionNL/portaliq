@@ -3,7 +3,8 @@
 //
 // The display scheme a person chose (board conduction/PtAccount and
 // PtAccountDark): read and stored over the bearer's own route, and applied
-// to the page root as data-theme, or left to the device.
+// to the page body as data-theme-dark or data-theme-light (the attributes
+// thematiq's dark sets key on), or left to the device.
 //
 // @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
 
@@ -18,7 +19,7 @@ import {
 	themeOf,
 } from '../src/site/displayScheme.js'
 
-/** A root element that records its attributes. */
+/** A body element that records its attributes. */
 function fakeRoot() {
 	const attributes = {}
 	return {
@@ -52,21 +53,21 @@ test('a known scheme is kept and anything else follows the device', () => {
 	assert.equal(knownScheme(undefined), 'device')
 })
 
-test('light and dark set the theme, following the device sets none', () => {
-	assert.equal(themeOf('dark'), 'dark')
-	assert.equal(themeOf('light'), 'light')
+test('light and dark set their body attribute, following the device sets none', () => {
+	assert.equal(themeOf('dark'), 'data-theme-dark')
+	assert.equal(themeOf('light'), 'data-theme-light')
 	assert.equal(themeOf('device'), null)
 	assert.equal(themeOf('sepia'), null)
 })
 
-test('the scheme is applied on the root, and following the device removes it', () => {
-	const root = fakeRoot()
-	applyScheme(root, 'dark')
-	assert.equal(root.attributes['data-theme'], 'dark')
-	applyScheme(root, 'light')
-	assert.equal(root.attributes['data-theme'], 'light')
-	applyScheme(root, 'device')
-	assert.equal('data-theme' in root.attributes, false)
+test('the scheme is applied on the body, one attribute at a time, and following the device removes both', () => {
+	const body = fakeRoot()
+	applyScheme(body, 'dark')
+	assert.deepEqual(body.attributes, { 'data-theme-dark': '' })
+	applyScheme(body, 'light')
+	assert.deepEqual(body.attributes, { 'data-theme-light': '' })
+	applyScheme(body, 'device')
+	assert.deepEqual(body.attributes, {})
 	assert.doesNotThrow(() => applyScheme(null, 'dark'))
 })
 
@@ -195,19 +196,19 @@ test('the stored scheme is applied on every page once the person is signed in', 
 		),
 		'dark',
 	)
-	assert.equal(root.attributes['data-theme'], 'dark')
+	assert.deepEqual(root.attributes, { 'data-theme-dark': '' })
 	assert.equal(
 		await applyOwnScheme(fakeApi({ ok: false, status: 401 }), root),
 		null,
 	)
-	assert.equal(
-		root.attributes['data-theme'],
-		'dark',
+	assert.deepEqual(
+		root.attributes,
+		{ 'data-theme-dark': '' },
 		'an unreadable scheme leaves the page as it is',
 	)
 
 	const { readFileSync } = await import('node:fs')
 	const app = readFileSync(new URL('../src/site/App.vue', import.meta.url), 'utf8')
 	assert.match(app, /'mijnContext\.api': \{\s*immediate: true,/)
-	assert.match(app, /applyOwnScheme\(api, document\.documentElement\)/)
+	assert.match(app, /applyOwnScheme\(api, document\.body\)/)
 })

@@ -2629,7 +2629,7 @@ export default {
 			immediate: true,
 			handler(api) {
 				if (api) {
-					applyOwnScheme(api, document.documentElement)
+					applyOwnScheme(api, document.body)
 				}
 			},
 		},
