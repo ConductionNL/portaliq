@@ -228,6 +228,7 @@ also signs the current browser out.
   'Computer, Firefox' with 'Uitloggen'
 - AND choosing 'Uitloggen' ends the laptop's session, and the laptop is signed out at its next
   request
+- @e2e exclude partly covered by tests/sign-in-devices.spec.mjs 'the board names: a phone by its system, a computer and a tablet by their browser' and 'the portal API reads the devices and signs one or all out with the bearer' (node); the laptop failing its next request is not driven by either
 
 #### Scenario: an id of someone else
 
