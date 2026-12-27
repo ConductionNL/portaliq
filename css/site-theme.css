@@ -7304,8 +7304,24 @@ button.pq-password-signin__lost {
 	border-radius: 50%;
 }
 
+/* A pointy-top hexagon in the board's proportions (36 by 41 in the list,
+   40 by 46 beside the open text; board conduction/PtMessages), filled to its
+   edges so the badge reads as a hexagon and not as a squeezed square. */
 .pq-inbox-split__avatar--hex {
-	clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+	clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+	block-size: 41px;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.pq-inbox-split__said .pq-inbox-split__avatar--hex {
+	inline-size: 40px;
+	block-size: 46px;
+	font-size: 13px;
+}
+
+.pq-inbox-split__said--avatar:has(.pq-inbox-split__avatar--hex) {
+	grid-template-columns: 40px minmax(0, 1fr);
 }
 
 .pq-inbox-split__item-text {
