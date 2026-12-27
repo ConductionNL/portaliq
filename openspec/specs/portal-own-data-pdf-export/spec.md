@@ -44,6 +44,7 @@ The PDF SHALL carry only the fields the collection projects for the screen, labe
 - **GIVEN** a collection whose projection leaves out an internal note field
 - **WHEN** a resident exports it
 - **THEN** the PDF has no column for the internal note
+- @e2e exclude covered by ContributionExportPdfTest::testOnlyProjectedFieldsReachTheRenderer (phpunit)
 
 ### Requirement: The portal renders through OpenRegister and handles its limits (REQ-OPX-004)
 
@@ -63,3 +64,4 @@ Every successful export SHALL be recorded in the portal audit trail with the `do
 - **GIVEN** a resident who exports their budget plan
 - **WHEN** an administrator reads the portal audit trail
 - **THEN** a `download` entry names the plan's register, schema and id
+- @e2e exclude covered by ContributionExportPdfTest::testExportIsAudited (phpunit)
