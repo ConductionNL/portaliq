@@ -85,6 +85,7 @@ export function authoredSources(sources, locale = '') {
 			...sourceFields(entry),
 			statuses: statusLabels(entry.statuses, language),
 			tones: statusTones(entry.statuses),
+			files: fileLabels(entry.files),
 			href: link ? link.href : '',
 			route: link ? link.route : '',
 		}
@@ -298,7 +299,93 @@ function recordEntry(source, key, row, index, locale) {
 		...rowLines(source, row, locale),
 		time: timeOf(dateValueOf(source, row)),
 		...linkOf(source, row),
+		files: rowFiles(source, row),
 	}
+}
+
+/**
+ * The file kinds a source offers on each row, as board conduction/PtDocuments
+ * offers "PDF" and "UBL" beside an invoice: mime type to a short label.
+ *
+ * @param {unknown} files The authored `files`, such as `{"application/pdf": "PDF"}`.
+ * @return {Object<string, string>} The mime types that have a label of at most six letters or digits.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+ */
+export function fileLabels(files) {
+	const labels = {}
+	if (!files || typeof files !== 'object' || Array.isArray(files)) {
+		return labels
+	}
+	for (const [mime, label] of Object.entries(files)) {
+		const kind = kindIn(label)
+		if (/^[a-z]+\/[a-z0-9.+-]+$/.test(mime) && kind !== '') {
+			labels[mime] = kind
+		}
+	}
+	return labels
+}
+
+/**
+ * The files of one row to download, one per kind the source offers, in the
+ * order the source names them: the newest document of each mime type. The
+ * documents come from the row's `documents` provider and were stored on the
+ * row as `_documents` when the widget read it.
+ *
+ * @param {object} source The source the row came from.
+ * @param {object} row The stored row, with its `_documents` when it has any.
+ * @return {Array<{label: string, owner: string, entry: {id: string, title: string}}>} The files.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+ */
+export function rowFiles(source, row) {
+	const documents = Array.isArray(row?._documents) ? row._documents : []
+	const owner = rowId(row)
+	if (!owner) {
+		return []
+	}
+	return Object.entries(source.files || {}).flatMap(([mime, label]) => {
+		const found = documents
+			.filter(
+				(paper) =>
+					paper && paper.mimeType === mime && textIn(paper.id) !== '',
+			)
+			.sort((a, b) => textIn(b.date).localeCompare(textIn(a.date)))[0]
+		return found
+			? [
+					{
+						label,
+						owner,
+						entry: { id: textIn(found.id), title: textIn(found.title) },
+					},
+				]
+			: []
+	})
+}
+
+/**
+ * Each row with the documents its provider lists, read one row at a time,
+ * so the table can offer the row's files. A failed read keeps the rows and
+ * offers no files.
+ *
+ * @param {{api: object|null, collection: object, rows: Array<object>|null}} read The portal api, the collection and the visitor's own rows.
+ * @return {Promise<Array<object>|null>} The rows, each with `_documents`.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+ */
+export async function readRowFiles({ api, collection, rows }) {
+	if (!Array.isArray(rows) || !listsDocuments(api)) {
+		return rows
+	}
+	const read = []
+	for (const row of rows) {
+		const owner = rowId(row)
+		const answer = owner
+			? await api.fetchCollectionDocuments(collection, owner)
+			: null
+		if (answer === null && owner) {
+			return rows
+		}
+		read.push({ ...row, _documents: answer?.documents || [] })
+	}
+	return read
 }
 
 /**

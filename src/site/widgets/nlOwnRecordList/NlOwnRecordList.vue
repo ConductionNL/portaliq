@@ -114,6 +114,20 @@
 										class="utrecht-paragraph nl-own-record-list__meta">
 										{{ row.meta }}
 									</span>
+									<span
+										v-if="row.files && row.files.length > 0"
+										class="nl-own-record-list__files"
+										data-testid="nl-own-record-list-files">
+										<a
+											v-for="file in row.files"
+											:key="file.label"
+											class="utrecht-link nl-own-record-list__file"
+											href="#"
+											data-testid="nl-own-record-list-file"
+											@click.prevent="downloadFile(row, file)"
+											>{{ file.label }}</a
+										>
+									</span>
 								</span>
 							</span>
 						</th>
@@ -184,6 +198,7 @@ import {
 	hasAmounts,
 	hasSizes,
 	readPapers,
+	readRowFiles,
 	recordCount,
 	recordRows,
 	rowLimit,
@@ -214,10 +229,14 @@ async function readSource(mijn, source) {
 	const rows = await ownRows(mijn, collection)
 	const group = source.documents
 	const read = { api: mijn?.api, collection, rows, group }
+	let shown = group ? await readPapers(read) : rows
+	if (!group && Object.keys(source.files || {}).length > 0) {
+		shown = await readRowFiles(read)
+	}
 	return {
 		key: sourceKey(source),
 		collection,
-		rows: group ? await readPapers(read) : rows,
+		rows: shown,
 	}
 }
 
@@ -425,6 +444,28 @@ export default {
 					collection,
 					row.paper.owner,
 					row.paper.entry,
+				)
+			}
+		},
+
+		/**
+		 * Download one of a row's files through the row it hangs on.
+		 *
+		 * @param {{key: string}} row The row.
+		 * @param {{owner: string, entry: object}} file The file.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+		 */
+		async downloadFile(row, file) {
+			const source = Object.keys(this.collections).find((key) =>
+				row.key.startsWith(`${key}:`),
+			)
+			const collection = source ? this.collections[source] : null
+			if (collection && this.mijn?.api?.downloadCollectionDocument) {
+				await this.mijn.api.downloadCollectionDocument(
+					collection,
+					file.owner,
+					file.entry,
 				)
 			}
 		},

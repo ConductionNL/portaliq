@@ -4368,6 +4368,10 @@
 									},
 									"date": "invoiceDate",
 									"due": "dueDate",
+									"files": {
+										"application/pdf": "PDF",
+										"application/xml": "UBL"
+									},
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
@@ -4504,6 +4508,10 @@
 									},
 									"date": "invoiceDate",
 									"due": "dueDate",
+									"files": {
+										"application/pdf": "PDF",
+										"application/xml": "UBL"
+									},
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
@@ -4648,6 +4656,10 @@
 									},
 									"date": "invoiceDate",
 									"due": "dueDate",
+									"files": {
+										"application/pdf": "PDF",
+										"application/xml": "UBL"
+									},
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
@@ -4775,6 +4787,10 @@
 									},
 									"date": "invoiceDate",
 									"due": "dueDate",
+									"files": {
+										"application/pdf": "PDF",
+										"application/xml": "UBL"
+									},
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
@@ -5138,6 +5154,10 @@
 									},
 									"date": "invoiceDate",
 									"due": "dueDate",
+									"files": {
+										"application/pdf": "PDF",
+										"application/xml": "UBL"
+									},
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
@@ -5569,6 +5589,10 @@
 									},
 									"date": "invoiceDate",
 									"due": "dueDate",
+									"files": {
+										"application/pdf": "PDF",
+										"application/xml": "UBL"
+									},
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {

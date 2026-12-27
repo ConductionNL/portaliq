@@ -7173,6 +7173,13 @@ button.pq-password-signin__lost {
 	min-inline-size: 0;
 }
 
+/* A row's files to download, after its title (board conduction/PtDocuments: "PDF · UBL"). */
+.nl-own-record-list__files {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--nldesign-space-row-sm, 0.5rem);
+}
+
 /* A status in its tone (board conduction/PtDocuments: an open invoice in the warning tone). */
 .nl-own-record-list__status--success {
 	color: var(--nldesign-color-success, currentcolor);
