@@ -263,6 +263,8 @@
 			"search": true,
 			"itemAvatar": "hex",
 			"threadTitle": true,
+			"threadPosts": true,
+			"threadParticipants": true,
 			"itemHead": "sender",
 			"itemPreview": true,
 			"endActions": false,
@@ -358,6 +360,10 @@
 			"--nldesign-website-account-figures-over-edge-padding-inline": "0px",
 			"--nldesign-website-account-figures-gap": "20px",
 			"--nldesign-website-account-figure-border-color": "#b6c2dd",
+			"--nldesign-website-head-link-font-size": "0.875rem",
+			"--nldesign-website-head-link-font-weight": "600",
+			"--nldesign-website-head-link-text-decoration": "none",
+			"--nldesign-website-record-pairs-rule-color": "#b6c2dd",
 			"--nldesign-website-head-link-arrow-size": "16px",
 			"--nldesign-website-head-link-arrow-gap": "6px",
 			"--nldesign-website-account-figure-box-shadow": "none",
@@ -568,6 +574,8 @@
 			"en": {
 				"Volgende stap": "Next step",
 				"Je team bij Conduction": "Your team at Conduction",
+				"Hulp nodig?": "Need help?",
+				"Support op werkdagen van 8.30 tot 17.30 uur. Storingen dag en nacht.": "Support on working days from 8:30 to 17:30. Incidents day and night.",
 				"Support op werkdagen van 8.30 tot 17.30 uur": "Support on working days from 8:30 to 17:30",
 				"Storingen dag en nacht: 085 303 6840": "Incidents day and night: 085 303 6840",
 				"Afspraak": "Agreement",
@@ -1064,6 +1072,16 @@
 					]
 				}
 			],
+			"descriptions": {
+				"pipelinq:organisationRequests": {
+					"nl": "Je meldingen, vragen en wensen volgen",
+					"en": "Follow your reports, questions and wishes"
+				},
+				"/aanvragen": {
+					"nl": "Een nieuwe app of omgeving bij ons aanvragen",
+					"en": "Ask us for a new app or environment"
+				}
+			},
 			"labels": {
 				"pipelinq:organisationRequests": {
 					"nl": "Tickets",
@@ -1156,6 +1174,14 @@
 			"outage": {
 				"text": "Storingen dag en nacht: 085 303 6840",
 				"href": "tel:+31853036840"
+			},
+			"translations": {
+				"en": {
+					"hours": "Support on weekdays from 8.30 to 17.30",
+					"outage": {
+						"text": "Outages, day and night: 085 303 6840"
+					}
+				}
 			}
 		},
 		"footer": {
@@ -1752,6 +1778,10 @@
 				"app": "pipelinq",
 				"page": "organisationRequests",
 				"display": "conversation",
+				"label": "Gesprek",
+				"labels": {
+					"en": "Conversation"
+				},
 				"askOpen": true,
 				"oldestFirst": true,
 				"askLabel": "Je antwoord",
@@ -1763,8 +1793,20 @@
 					"en": "Conduction support"
 				},
 				"askForm": {
+					"label": "Reageren",
+					"labels": {
+						"en": "Reply"
+					},
+					"submitLabel": "Verstuur antwoord",
+					"submitLabels": {
+						"en": "Send reply"
+					},
 					"fields": {
 						"description": {
+							"label": "Je antwoord",
+							"labels": {
+								"en": "Your reply"
+							},
 							"placeholder": "Schrijf je antwoord. Je behandelaar leest het in het ticket.",
 							"placeholders": {
 								"en": "Write your answer. Your handler reads it in the ticket."
@@ -2084,6 +2126,48 @@
 					"relations"
 				],
 				"fieldWords": {
+					"reference": {
+						"label": "Nummer",
+						"labels": {
+							"en": "Number"
+						}
+					},
+					"priority": {
+						"label": "Prioriteit",
+						"labels": {
+							"en": "Priority"
+						},
+						"values": {
+							"urgent": {
+								"nl": "P1, uitval",
+								"en": "P1, outage"
+							},
+							"high": {
+								"nl": "P2, verstoring zonder uitval",
+								"en": "P2, disruption without an outage"
+							},
+							"normal": {
+								"nl": "P3, vraag of klein probleem",
+								"en": "P3, question or small problem"
+							},
+							"low": {
+								"nl": "P4, wens",
+								"en": "P4, wish"
+							}
+						}
+					},
+					"handlerName": {
+						"label": "Behandelaar",
+						"labels": {
+							"en": "Handler"
+						}
+					},
+					"followerNames": {
+						"label": "Volgers",
+						"labels": {
+							"en": "Followers"
+						}
+					},
 					"appName": {
 						"label": "App",
 						"labels": {
@@ -2098,6 +2182,10 @@
 						"render": "moment"
 					},
 					"agreement": {
+						"label": "Afspraak",
+						"labels": {
+							"en": "Agreement"
+						},
 						"note": "De klok staat stil zolang het ticket op jou wacht.",
 						"notes": {
 							"en": "The clock stands still while the ticket waits on you."
@@ -2701,6 +2789,62 @@
 				"app": "keepiq",
 				"collection": "credentialHandovers",
 				"type": "collection",
+				"at": "top",
+				"text": "Staat klaar: {ready} · Rotatie loopt: {rotating} · Verlopen: {expired}",
+				"counts": {
+					"ready": {
+						"where": {
+							"field": "status",
+							"in": ["sent"]
+						}
+					},
+					"rotating": {
+						"where": {
+							"field": "status",
+							"in": ["rotation_requested"]
+						}
+					},
+					"expired": {
+						"where": {
+							"field": "status",
+							"in": ["expired"]
+						}
+					}
+				},
+				"translations": {
+					"en": {
+						"text": "Ready: {ready} · Rotation running: {rotating} · Expired: {expired}"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"at": "top",
+				"fromRecord": true,
+				"fromRow": {
+					"field": "status",
+					"in": ["sent"]
+				},
+				"title": "Staat klaar",
+				"text": "{label}, verloopt {expiresAt}\nOpen eerst je eigen wachtwoordkluis. Je ziet het gegeven één keer, daarna is het hier weg.",
+				"action": "revealCredential",
+				"link": {
+					"label": "Nu bekijken"
+				},
+				"translations": {
+					"en": {
+						"label": "View it now",
+						"title": "Ready",
+						"text": "{label}, expires {expiresAt}\nOpen your own password vault first. You see the value once, after that it is gone from here."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
 				"place": "aside",
 				"at": "top",
 				"display": "rows",
@@ -2719,11 +2863,18 @@
 				"type": "collection",
 				"place": "aside",
 				"title": "Wie mag bekijken",
-				"text": "Contactpersonen met de rol beheer.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Team](/team)",
+				"counts": {
+					"recipients": {
+						"names": {
+							"field": "recipients"
+						}
+					}
+				},
+				"text": "Contactpersonen met de rol beheer: {recipients}.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Team](/team)",
 				"translations": {
 					"en": {
 						"title": "Who may view",
-						"text": "Contacts with the administrator role.\nWhoever opens it first sees it. The other sees who and when.\n[Change roles under Team](/team)"
+						"text": "Contacts with the administrator role: {recipients}.\nWhoever opens it first sees it. The other sees who and when.\n[Change roles under Team](/team)"
 					}
 				}
 			},
@@ -3871,6 +4022,7 @@
 						"gridHeight": 2,
 						"props": {
 							"heading": "Instellingen",
+							"headingHidden": true,
 							"display": "side",
 							"links": [
 								{
@@ -3985,6 +4137,7 @@
 						"gridHeight": 2,
 						"props": {
 							"heading": "Settings",
+							"headingHidden": true,
 							"display": "side",
 							"links": [
 								{
@@ -4086,6 +4239,7 @@
 						"gridHeight": 5,
 						"props": {
 							"heading": "Instellingen",
+							"headingHidden": true,
 							"display": "side",
 							"links": [
 								{
@@ -4123,7 +4277,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "Mijn gegevens"
+							"label": "Mijn gegevens",
+							"intro": "Zo zien je collega's en Conduction je in tickets en berichten."
 						}
 					},
 					{
@@ -4148,6 +4303,7 @@
 						"props": {
 							"cards": true,
 							"heading": "Taal en weergave",
+							"intro": "In welke taal je het portaal leest.",
 							"descriptions": {
 								"nl": "Datums als 22 december 2026",
 								"en": "Dates as 22 December 2026"
@@ -4212,6 +4368,7 @@
 						"gridHeight": 5,
 						"props": {
 							"heading": "Settings",
+							"headingHidden": true,
 							"display": "side",
 							"links": [
 								{
@@ -4249,7 +4406,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "My details"
+							"label": "My details",
+							"intro": "This is how your colleagues and Conduction see you in tickets and messages."
 						}
 					},
 					{
@@ -4274,6 +4432,7 @@
 						"props": {
 							"cards": true,
 							"heading": "Language and display",
+							"intro": "The language you read the portal in.",
 							"descriptions": {
 								"nl": "Dates as 22 december 2026",
 								"en": "Dates as 22 December 2026"
@@ -4303,6 +4462,13 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-01",
@@ -4330,12 +4496,25 @@
 						}
 					},
 					{
+						"id": "mc-docs-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Zoek op naam of factuurnummer",
+							"label": "Zoek in documenten",
+							"target": "mc-docs-all"
+						}
+					},
+					{
 						"id": "mc-docs-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Mappen",
 							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
@@ -4439,7 +4618,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-all",
 							"label": "Alle documenten",
 							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
@@ -4579,6 +4758,13 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-en-01",
@@ -4606,12 +4792,25 @@
 						}
 					},
 					{
+						"id": "mc-docs-en-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Search by name or invoice number",
+							"label": "Search documents",
+							"target": "mc-docs-en-all"
+						}
+					},
+					{
 						"id": "mc-docs-en-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Folders",
 							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
@@ -4715,7 +4914,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-en-all",
 							"label": "All documents",
 							"lede": "{count} documents, newest first",
 							"sources": [
@@ -4846,6 +5045,13 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-contracten-01",
@@ -4873,12 +5079,25 @@
 						}
 					},
 					{
+						"id": "mc-docs-contracten-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Zoek op naam of contractnummer",
+							"label": "Zoek in contracten",
+							"target": "mc-docs-contracten-all"
+						}
+					},
+					{
 						"id": "mc-docs-contracten-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Mappen",
 							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
@@ -4989,7 +5208,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-contracten-all",
 							"label": "Contracten",
 							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
@@ -5054,6 +5273,13 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-facturen-01",
@@ -5156,6 +5382,19 @@
 						}
 					},
 					{
+						"id": "mc-docs-facturen-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Zoek op naam of factuurnummer",
+							"label": "Zoek in documenten",
+							"target": "mc-docs-facturen-all"
+						}
+					},
+					{
 						"id": "mc-docs-facturen-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
@@ -5250,7 +5489,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-facturen-all",
 							"label": "Facturen",
 							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
@@ -5268,6 +5507,8 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
+									"description": "invoiceNote",
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
@@ -5379,6 +5620,13 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-contracten-en-01",
@@ -5406,12 +5654,25 @@
 						}
 					},
 					{
+						"id": "mc-docs-contracten-en-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Search by name or contract number",
+							"label": "Search contracts",
+							"target": "mc-docs-contracten-en-all"
+						}
+					},
+					{
 						"id": "mc-docs-contracten-en-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Folders",
 							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
@@ -5522,7 +5783,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-contracten-en-all",
 							"label": "Contracts",
 							"lede": "{count} documents, newest first",
 							"sources": [
@@ -5587,6 +5848,13 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-facturen-en-01",
@@ -5689,6 +5957,19 @@
 						}
 					},
 					{
+						"id": "mc-docs-facturen-en-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Search by name or invoice number",
+							"label": "Search documents",
+							"target": "mc-docs-facturen-en-all"
+						}
+					},
+					{
 						"id": "mc-docs-facturen-en-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
@@ -5783,7 +6064,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-facturen-en-all",
 							"label": "Invoices",
 							"lede": "{count} documents, newest first",
 							"sources": [
@@ -5801,6 +6082,8 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
+									"description": "invoiceNote",
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {

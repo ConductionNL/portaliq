@@ -128,8 +128,9 @@ class CollectionConfigNormaliser {
 		$collection = (new CaseMessagesProviderMethod())->normalise(collection: $collection);
 		$collection = (new DocumentsProviderMethod())->normalise(collection: $collection);
 		// The appointments marked for the person one record is about
-		// (case-appointments-in-the-side-column).
-		$collection = (new AppointmentsProviderMethod())->normalise(collection: $collection);
+		// (case-appointments-in-the-side-column), and how the operator did this month against the agreed service levels
+		// (client-support-contract REQ-CSP-004): both are `{label, provider}`.
+		$collection = (new LabelledProviderKey())->normalise(collection: $collection, keys: ['appointments', ServiceLevelsProviderMethod::KEY]);
 		$collection = $this->normaliseDefaults(collection: $collection);
 		$collection = $this->normaliseFileFlags(collection: $collection);
 		$collection = $this->normaliseKind(collection: $collection);

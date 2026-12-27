@@ -285,3 +285,28 @@ test("the yearly total sums this year's invoices without VAT", () => {
 	)
 	assert.equal(statesHeading(placement('mc-docs-facturen-total')), true)
 })
+
+test('an invoice dated 1 January counts in its own year in every zone', async () => {
+	const { execFileSync } = await import('node:child_process')
+	const script = `
+		import { headingStateIn, headingStateOf } from './src/site/components/mijn/statusLine.js'
+		const clause = { source: { app: 'a', collection: 'c', field: 'n', aggregate: 'sum' }, inYear: 'd', when: [{ from: 0.01, state: '{count}' }] }
+		const rows = { 'a:c': [{ d: '2027-01-01', n: 5 }, { d: '2026-12-31', n: 7 }] }
+		process.stdout.write(headingStateOf(headingStateIn(clause, 'nl'), { rowsBySource: rows, locale: 'nl', now: new Date(2027, 0, 15) }))
+	`
+	for (const zone of ['UTC', 'America/Los_Angeles', 'Pacific/Auckland']) {
+		const said = execFileSync(
+			process.execPath,
+			['--input-type=module', '-e', script],
+			{
+				cwd: new URL('..', import.meta.url),
+				env: { ...process.env, TZ: zone },
+			},
+		).toString()
+		assert.equal(
+			said,
+			'5',
+			`${zone}: only the invoice of 1 January 2027 counts in 2027`,
+		)
+	}
+})

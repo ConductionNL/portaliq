@@ -186,5 +186,7 @@
 	"Next planned maintenance": "Nächste geplante Wartung",
 	"The next planned maintenance of your own environment in one line: when, what changes and how long it is down.": "Die nächste geplante Wartung Ihrer eigenen Umgebung in einer Zeile: wann, was sich ändert und wie lange sie nicht erreichbar ist.",
 	"People of your own record": "Personen Ihres eigenen Datensatzes",
-	"The people one of your own records names, each with a role and one action, such as your team at the supplier.": "Die Personen, die einer Ihrer eigenen Datensätze nennt, jeweils mit einer Rolle und einer Aktion, etwa Ihr Team beim Anbieter."
+	"The people one of your own records names, each with a role and one action, such as your team at the supplier.": "Die Personen, die einer Ihrer eigenen Datensätze nennt, jeweils mit einer Rolle und einer Aktion, etwa Ihr Team beim Anbieter.",
+	"Search field": "Suchfeld",
+	"A search field that narrows a list elsewhere on the page.": "Ein Suchfeld, das eine Liste an anderer Stelle der Seite eingrenzt."
 }
