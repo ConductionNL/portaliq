@@ -39,6 +39,7 @@ export default {
 
 	inject: {
 		siteOrganisationName: { default: () => () => '' },
+		sitePersonName: { default: () => () => '' },
 	},
 
 	props: {
@@ -49,7 +50,7 @@ export default {
 		/**
 		 * A short line above the heading (board conduction/PtTeam 'Account en
 		 * team · {organisationName}'); `{organisationName}` is the signed-in
-		 * organisation.
+		 * organisation and `{personName}` the signed-in person (board PtAccount).
 		 */
 		eyebrow: { type: String, default: '' },
 	},
@@ -58,9 +59,13 @@ export default {
 		/**
 		 * @return {string} The line above the heading, or ''.
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/account-eyebrow-person-name/tasks.md#task-1
 		 */
 		eyebrowText() {
-			return eyebrowLine(this.eyebrow, this.siteOrganisationName())
+			return eyebrowLine(this.eyebrow, {
+				organisationName: this.siteOrganisationName(),
+				personName: this.sitePersonName(),
+			})
 		},
 
 		/**

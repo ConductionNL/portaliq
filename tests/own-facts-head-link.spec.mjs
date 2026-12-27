@@ -18,7 +18,10 @@ test('the facts widget draws the link beside its heading and follows it inside t
 	// The heading and its link are the shared WidgetHeading (widget-head-link),
 	// which follows a path in the site without reloading the page.
 	const heading = read('src/site/widgets/WidgetHeading.vue')
-	assert.match(widget, /<WidgetHeading\s+:label="label"\s+:link="link"/)
+	assert.match(
+		widget,
+		/<WidgetHeading\s+:label="label"\s+:labels="labels"\s+:link="link"/,
+	)
 	assert.match(widget, /@navigate="\$emit\('navigate', \$event\)"/)
 	assert.match(widget, /link: \{ type: Object, default: null \}/)
 	assert.match(heading, /return cardLink\(this\.link, this\.language\)/)

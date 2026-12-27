@@ -451,7 +451,7 @@ class PortalBlockNotesTest extends TestCase {
 		// Mijn-commonground stands its three cards in a row under the list (board
 		// commonground/PtTickets, notes-in-a-row-under-the-page).
 		$places = ['mijn-conduction' => 'aside', 'mijn-commonground' => 'foot'];
-		foreach (['mijn-conduction' => 'Je afspraken', 'mijn-commonground' => 'Reactietijden'] as $site => $agreements) {
+		foreach (['mijn-conduction' => 'Je afspraken', 'mijn-commonground' => 'Reactietijden deze maand'] as $site => $agreements) {
 			$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/'.$site.'.json'), true);
 			$notes = array_values(
 				array_filter(
