@@ -104,12 +104,13 @@ OpenRegister refuses a menu write by anyone else.
 
 ### Requirement: The editor names a block by its widget's name
 
-The page editor MUST name a placed block by its widget's name, the same name the widget picker shows: the registry entry's `displayName` ("Tekst (markdown)"), else its key written as words. This holds for the block's bar on the page, its accessible name and the title of its configuration dialog. The raw key ("markdown") MUST NOT be shown where a name exists.
+The page editor MUST name a placed block by its widget's name, the same name the widget picker shows: the public label the portal gives it ("Tekst" for `markdown`), else the registry entry's `displayName`, else its key written as words. This holds for the block's bar on the page, its accessible name and the title of its configuration dialog. The raw key ("markdown") MUST NOT be shown where a name exists.
 
 #### Scenario: A text block on the page
 - **GIVEN** an editor places a `markdown` block
 - **WHEN** the page is in edit mode and the editor chooses Configure on it
-- **THEN** the block's bar reads "Tekst (markdown)" and the dialog's title names "Tekst (markdown)"
+- **THEN** the block's bar reads "Tekst" and the dialog's title reads "Widget settings: Tekst"
+- @e2e exclude covered by tests/page-editor.spec.mjs 'a widget reads by its name: the public label, the registry name, else the key in words', 'a widget’s public label outranks its registry name, in the bar and in the dialog title' and 'the editor shows the widget name, never the raw key, in the cell bar, the item name and the inspector' (node)
 
 ### Requirement: The editor's notices must read at AA contrast
 
