@@ -1657,6 +1657,13 @@
 		],
 		"blockLayout": [
 			{
+				"type": "collection",
+				"collection": "clientEnvironmentBackups",
+				"app": "stackiq",
+				"page": "environment",
+				"hidden": true
+			},
+			{
 				"type": "richText",
 				"collection": "",
 				"app": "pipelinq",
