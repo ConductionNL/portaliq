@@ -80,7 +80,7 @@ trait PublicContentGate {
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-all-content-must-be-scoped-to-a-portal
 	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
 	 */
 	private function refuseUnlessPermitted(array $portal): ?JSONResponse {
 		if ($this->readsClosedPortalSignedOut(portal: $portal) === true) {
@@ -138,7 +138,7 @@ trait PublicContentGate {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
 	 */
 	private function readsClosedPortalSignedOut(array $portal): bool {
 		if ((new ClosedPortal())->isClosed(portal: $portal) === false) {

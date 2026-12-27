@@ -73,17 +73,7 @@ class PreviewAccounts {
 	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
 	 */
 	public function offered(array $portal): array {
-		$offered = [];
-		foreach ($this->residents->residentsOf(portal: (string)($portal['slug'] ?? '')) as $resident) {
-			$offered[] = [
-				'id'      => 'example:'.$resident['set'].'/'.$resident['key'],
-				'name'    => $resident['name'],
-				'role'    => '',
-				'kind'    => 'example',
-				'account' => $resident['uid'],
-			];
-		}
-
+		$offered = $this->exampleResidents(portal: $portal);
 		foreach ($this->listed(portal: $portal) as $entry) {
 			$row = $this->store->get(register: self::REGISTER, schema: self::ACCOUNT_SCHEMA, id: $entry['account']);
 			if ($row === null) {
@@ -101,6 +91,28 @@ class PreviewAccounts {
 
 		return self::once(accounts: $offered);
 	}//end offered()
+
+	/**
+	 * The example residents the portal offers for preview.
+	 *
+	 * @param array<string, mixed> $portal The serving portal.
+	 *
+	 * @return list<array<string, string>> One row per example resident.
+	 */
+	private function exampleResidents(array $portal): array {
+		$rows = [];
+		foreach ($this->residents->residentsOf(portal: (string)($portal['slug'] ?? '')) as $resident) {
+			$rows[] = [
+				'id'      => 'example:'.$resident['set'].'/'.$resident['key'],
+				'name'    => $resident['name'],
+				'role'    => '',
+				'kind'    => 'example',
+				'account' => $resident['uid'],
+			];
+		}
+
+		return $rows;
+	}//end exampleResidents()
 
 	/**
 	 * The offered account with this id, or null for any id this portal does
