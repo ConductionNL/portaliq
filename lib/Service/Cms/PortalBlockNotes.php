@@ -155,6 +155,7 @@ class PortalBlockNotes {
 			$this->placing(note: $note),
 			$figures->filling(note: $note),
 			(new BlockNoteRowFilter())->project(note: $note),
+			(new BlockNoteLogFilter())->project(note: $note),
 			array_filter(['widget' => $head['widget']]),
 			$figures->counting(note: $note)
 		);

@@ -4564,6 +4564,25 @@
                                         }
                                     }
                                 },
+                                "log": {
+                                    "title": "Log",
+                                    "type": "object",
+                                    "description": "On a note at a block: show the merged log of the block's rows. The own area calls the block's endpoint action `action` once per row (at most ten), forwarding the row id under `rowField`, and draws the answered lines newest first, at most twenty (board commonground/PtCredentials: the log of the access details). A sensitive action is refused.",
+                                    "properties": {
+                                        "action": {
+                                            "title": "Action",
+                                            "type": "string",
+                                            "description": "The id of the endpoint action that answers a row's log lines, such as `credentialLog`.",
+                                            "example": "credentialLog"
+                                        },
+                                        "rowField": {
+                                            "title": "Row field",
+                                            "type": "string",
+                                            "description": "The row field whose value is forwarded as the row id.",
+                                            "example": "itemId"
+                                        }
+                                    }
+                                },
                                 "counts": {
                                     "type": "object",
                                     "title": "Counts",
