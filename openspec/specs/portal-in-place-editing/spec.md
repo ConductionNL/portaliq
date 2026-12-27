@@ -239,3 +239,4 @@ In edit mode the portal SHALL show one edit bar across the top of the page (boar
 - **GIVEN** a page with a saved draft
 - **WHEN** the editor chooses Weggooien and confirms
 - **THEN** the draft is gone and visitors still see the published version
+- @e2e exclude covered by tests/page-editor.spec.mjs 'discarding a draft of a markdown page leaves its body as it was' and tests/page-editor-regions.spec.mjs 'discarding a draft keeps the published regions as they were' (node); the confirmation before it runs is asserted in tests/site-edit-mode.spec.mjs 'the edit bar offers the six actions of REQ-PGW-006 and no dashboard controls'
