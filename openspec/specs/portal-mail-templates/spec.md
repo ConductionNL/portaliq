@@ -16,6 +16,7 @@ The admin screen E-mailsjablonen SHALL list one row per template key with its su
 - **WHEN** an admin changes the status mail's body to start with "Beste {voornaam}," and saves
 - **THEN** the next status mail of that portal starts with "Beste Sanne,"
 - **AND** another portal on the instance still gets the default text
+- @e2e exclude covered in part by tests/Unit/Service/Mail/MailTemplateRendererTest.php::testStoredTextOverridesAndFillsVariables and ::testDefaultWhenNothingIsStored (phpunit: a stored active text replaces the default and its variables are filled, and with nothing stored the default text is used); that a second portal keeps the default while the first has a stored text, and the `{voornaam}` variable of the status mail, are not asserted
 
 #### Scenario: Back to the default
 - **WHEN** the admin chooses "Standaardtekst terugzetten"
@@ -38,10 +39,12 @@ Every mail the portal sends SHALL be logged with time, masked recipient, templat
 #### Scenario: Resending a failed mail
 - **WHEN** a status mail failed with "mailbox vol" and the admin chooses "Opnieuw versturen"
 - **THEN** a new log row is added with status In de wachtrij, linked to the failed one
+- @e2e exclude covered in part by tests/Unit/Service/Mail/MailLogTest.php::testQueueRetry (phpunit: retrying a failed row writes a new row with status `queued` and `retryOf` set to the failed row, and a row that did not fail or does not exist is refused); the admin button "Opnieuw versturen" and the "mailbox vol" reason are not exercised here
 
 #### Scenario: Old rows go
 - **WHEN** a log row is 91 days old
 - **THEN** the daily job removes it
+- @e2e exclude covered in part by tests/Unit/Service/Mail/MailLogTest.php::testPurgeRemovesOnlyExpiredRows and ::testJobPurges (phpunit: rows older than 90 days are deleted, a row without a date stays, and the daily job asks the log to purge); the 91-day boundary itself is not asserted, the test rows are 129 and 7 days old
 
 ### Requirement: An admin can send a test mail (REQ-PMT-004)
 
