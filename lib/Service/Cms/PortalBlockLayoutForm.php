@@ -99,6 +99,23 @@ class PortalBlockLayoutForm {
 			return [];
 		}
 
+		// The steps and fields, then the words of the action's own button and of its submit button.
+		$out = array_merge($this->structure(form: $form), $this->wordsOf(raw: $form, keys: self::BUTTON_WORDS));
+		if ($out === []) {
+			return [];
+		}
+
+		return ['form' => $out];
+	}//end forEntry()
+
+	/**
+	 * The form's well formed steps and fields, each only when it keeps any.
+	 *
+	 * @param array<string, mixed> $form The form as stored.
+	 *
+	 * @return array<string, array<int|string, mixed>> `steps` and `fields`, or empty.
+	 */
+	private function structure(array $form): array {
 		$out   = [];
 		$steps = $this->steps(steps: ($form['steps'] ?? null));
 		if ($steps !== []) {
@@ -110,15 +127,8 @@ class PortalBlockLayoutForm {
 			$out['fields'] = $fields;
 		}
 
-		// The words of the action's own button and of its submit button.
-		$out = array_merge($out, $this->wordsOf(raw: $form, keys: self::BUTTON_WORDS));
-
-		if ($out === []) {
-			return [];
-		}
-
-		return ['form' => $out];
-	}//end forEntry()
+		return $out;
+	}//end structure()
 
 	/**
 	 * At most eight steps, each with an id and a title, and either field names or
