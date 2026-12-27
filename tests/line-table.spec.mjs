@@ -146,3 +146,21 @@ test('the detail card draws a chip cell as a data badge, left-aligned', async ()
 	assert.match(html, /data-badge--success|success/)
 	assert.doesNotMatch(html, /pq-detail__num[^>]*>\s*<[^>]*Actief/)
 })
+
+// Board commonground/PtEnvironment at 390 px: the apps table is wider than a
+// phone, so it scrolls in its own focusable box instead of widening the page.
+test('the lines table sits in its own labelled scroll box', async () => {
+	const html = await renderSfc('src/site/components/collections/DetailCard.vue', {
+		collection: { ...environment, fieldConfigs: { apps: { ...environment.fieldConfigs.apps, label: 'Apps' } } },
+		row: environmentRow,
+	})
+	const box = html.match(/<div[^>]*data-testid="detail-card-lines-scroll"[^>]*>/)
+	assert.ok(box, 'the table has a scroll box')
+	assert.match(box[0], /tabindex="0"/)
+	assert.match(box[0], /role="region"/)
+	assert.match(box[0], /aria-label="Apps"/)
+	assert.ok(
+		html.indexOf('data-testid="detail-card-lines-scroll"') < html.indexOf('pq-detail__lines-table'),
+		'the table is inside the box',
+	)
+})
