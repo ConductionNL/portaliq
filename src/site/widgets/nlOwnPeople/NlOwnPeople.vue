@@ -139,7 +139,7 @@ export default {
 
 		/**
 		 * @return {{initials: string, text: string}|null} The one line of the `line` display, or null.
-		 * @spec openspec/changes/own-people-line/specs/site-mijn-omgeving/spec.md#requirement-the-people-block-may-draw-its-first-person-as-one-line
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-people-block-may-draw-its-first-person-as-one-line
 		 */
 		line() {
 			if (this.display !== 'line') {

@@ -8,7 +8,7 @@ Board conduction/PtChrome (design-system#1592) closes the header bar's Tickets f
 - `ResidentMenuSummaries` keeps it in shape: item names only, at most 10 items, texts under language codes, at most 5 named counts of plain values; `count` is reserved. `ResidentMenuBadges::where()` is reused. `PortalResidentMenu` projects it.
 - The site builds the line from the rows the shell already loads for the badge, in the page language. The first summarised item of a dropdown with counted rows draws it; with no counted rows there is no line. `SiteMenu` draws it as the last row of the dropdown.
 - mijn-conduction's Tickets reads "{count} open, {waiting} wachten op jou" / "{count} open, {waiting} waiting for you", with waiting the rows in status `awaiting_customer`.
-- Register 0.264.0, portal schema 0.147.0.
+- Register 0.266.0, portal schema 0.149.0.
 
 ## Impact
 Additive. A portal without `summaries` is unchanged.

@@ -502,3 +502,47 @@ test('on Mijn overzicht the acting-for bar stands above the e-mail prompt', asyn
 	assert.ok(bar > -1 && prompt > -1, 'both are in the content column')
 	assert.ok(bar < prompt, 'the acting-for bar comes before the prompt')
 })
+
+// Every contribution page on the overview gets the page's api, contributions,
+// menu, translator and language (one shared context, not five props each).
+test('the overview hands each contribution page its shared context', async () => {
+	const PageStub = await loadSfc('src/site/components/mijn/MijnHome.vue', {
+		'../../pages/collections/ContributionPage.vue':
+			"import { h } from 'vue'\nexport default { props: ['entry', 'session', 'api', 'contributions', 'nav', 't', 'locale'], render() { return h('div', { 'data-testid': 'page-stub', 'data-entry': this.entry.page.id, 'data-api': this.api ? 'yes' : 'no', 'data-contributions': this.contributions ? 'yes' : 'no', 'data-nav': this.nav.length, 'data-t': this.t('Loading'), 'data-locale': this.locale, 'data-session': this.session ? 'yes' : 'no' }) } }\n",
+	})
+	const nav = buildNav([LEARNIQ], t, { cases: true })
+	const html = await renderComponent(inState(PageStub, { tasks: [], tasksFailed: false }), {
+		session: { displayName: 'Wilma Brands' },
+		nav,
+		contributions: { contributions: [LEARNIQ] },
+		api: {},
+		t: (text) => `T:${text}`,
+		locale: 'en',
+	})
+	assert.match(html, /data-testid="page-stub" data-entry="overview" data-api="yes" data-contributions="yes" data-nav="\d+" data-t="T:Loading" data-locale="en" data-session="yes"/)
+	assert.doesNotMatch(html, /data-nav="0"/)
+})
+
+test('the task list gets the failed read and goes back to the home for a retry or an open row', async () => {
+	const props = {
+		session: { displayName: 'Sanne de Vries' },
+		nav: [],
+		contributions: { contributions: [] },
+		api: {},
+		locale: 'nl',
+	}
+	const failed = await renderComponent(
+		inState(MijnHome, { tasks: [], tasksFailed: true }),
+		props,
+	)
+	assert.doesNotMatch(
+		failed,
+		/U hoeft nu niets te doen\./,
+		'a failed read is not "nothing to do"',
+	)
+
+	const home = instance(MijnHome, props)
+	const list = home.taskList
+	assert.equal(list.onRetry, home.loadTasks, 'a retry reads the tasks again')
+	assert.equal(list.onOpen, home.openTask, 'a row opens through the home')
+})

@@ -43,14 +43,6 @@ class PortalResidentMenu {
 	public const MAX_LEFT_OUT = 60;
 
 	/**
-	 * The on/off settings projected only when true: only the declared groups (a
-	 * contributed page the layout does not place is left out instead of standing
-	 * under its app's own name), the menu in the header bar instead of beside the
-	 * content, and the acting-for chooser beside the name in the header.
-	 */
-	private const SWITCHES = ['onlyDeclared', 'inHeader', 'actingForInHeader'];
-
-	/**
 	 * The resident menu's card label, groups and left-out items, each only
 	 * when the portal names them.
 	 *
@@ -87,16 +79,30 @@ class PortalResidentMenu {
 			static fn ($part): bool => $part !== '' && $part !== []
 		);
 
-		// Only the declared groups (env-portal-match-1220), the menu in the header bar,
-		// and the acting-for chooser beside the name: each only when asked for.
-		foreach (self::SWITCHES as $switch) {
-			if (($menu[$switch] ?? false) === true) {
-				$projected[$switch] = true;
+		return $projected + $this->flags(menu: $menu);
+	}//end project()
+
+	/**
+	 * The switches a menu carries, each present only when it was asked for.
+	 *
+	 * The flag onlyDeclared leaves out a contributed page the layout does not
+	 * place (env-portal-match-1220); inHeader puts the menu in the header bar;
+	 * actingForInHeader puts the acting-for chooser beside the name.
+	 *
+	 * @param array<string, mixed> $menu The declared resident menu.
+	 *
+	 * @return array<string, true>
+	 */
+	private function flags(array $menu): array {
+		$flags = [];
+		foreach (['onlyDeclared', 'inHeader', 'actingForInHeader'] as $flag) {
+			if (($menu[$flag] ?? false) === true) {
+				$flags[$flag] = true;
 			}
 		}
 
-		return $projected;
-	}//end project()
+		return $flags;
+	}//end flags()
 
 	/**
 	 * The portal's own groups: each a title and its items by name, at most
@@ -151,13 +157,24 @@ class PortalResidentMenu {
 		$out = [];
 		foreach ($titles as $locale => $title) {
 			$text = $this->text(value: $title);
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
+			if (self::isLocale(locale: $locale) === true && $text !== '') {
 				$out[$locale] = $text;
 			}
 		}
 
 		return $out;
 	}//end titles()
+
+	/**
+	 * Whether a key is a language code such as `nl` or `en-GB`.
+	 *
+	 * @param mixed $locale The key.
+	 *
+	 * @return bool
+	 */
+	private static function isLocale(mixed $locale): bool {
+		return is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1;
+	}//end isLocale()
 
 	/**
 	 * The item names of one group, at most 20, and its plain links

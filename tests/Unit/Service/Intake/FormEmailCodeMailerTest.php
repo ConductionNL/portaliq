@@ -37,6 +37,7 @@ use RuntimeException;
  * refusing mail server is a false that never quotes the transport.
  *
  * @covers \OCA\Portaliq\Service\Intake\FormEmailCodeMailer
+ * @uses \OCA\Portaliq\Service\Intake\FormSiteLanguage
  *
  * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
