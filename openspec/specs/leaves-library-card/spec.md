@@ -15,3 +15,4 @@ SHALL draw nothing and SHALL report `{ count, noun, rows }` once read, and nothi
 
 - **GIVEN** a record with no waiting proposals in a library card
 - **THEN** the card shows a 0 badge and the library empty state "No proposals are waiting on this record."
+- @e2e exclude covered by tests/proposal-queue-leaf-card.spec.mjs 'a record with no waiting proposals reports a 0 badge and the library empty state' (node --test, run by check:specs)

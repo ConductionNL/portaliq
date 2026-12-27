@@ -247,33 +247,13 @@ class PlanEndReminderService implements PlanEndReminderServiceInterface {
 	 * @return bool
 	 */
 	private function remind(object $objectService, array $plan, string $id, int $open, string $today): bool {
-		$end    = substr((string)$plan['endDate'], 0, 10);
-		$left   = $this->rules->daysLeft(endDate: $end, today: $today);
+		$end     = substr((string)$plan['endDate'], 0, 10);
+		$left    = $this->rules->daysLeft(endDate: $end, today: $today);
 		$members = array_filter((array)($plan['participants'] ?? []), 'is_string');
 		$people  = array_values(array_unique(array_merge([(string)($plan['owner'] ?? '')], $members)));
 		try {
 			foreach ($this->reachable(people: $people) as $ref) {
-				$objectService->saveObject(
-					object: [
-						'subjectRef' => $ref,
-						'organisation' => (string)($plan['organisation'] ?? ''),
-						'subject' => 'Het plan ' . (string)($plan['title'] ?? '') . ' loopt over ' . (string)$left . ' dagen af',
-						'body' => 'Het plan "' . (string)($plan['title'] ?? '') . '" eindigt op ' . $end . '. Er staan nog ' . $open . ' acties open.',
-						'read' => false,
-						'receivedAt' => gmdate('c'),
-						'ruleKey' => self::RULE_KEY,
-					],
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'portalMessage')),
-					_rbac: false,
-					_multitenancy: false
-				);
-				$this->mail?->send(
-					subjectRef: $ref,
-					organisation: (string)($plan['organisation'] ?? ''),
-					plan: (string)($plan['title'] ?? ''),
-					endDate: $end,
-					open: $open
-				);
+				$this->notify(objectService: $objectService, message: ['subjectRef' => $ref] + $this->message(plan: $plan, due: compact('end', 'left', 'open')));
 			}
 
 			$objectService->saveObject(
@@ -292,4 +272,44 @@ class PlanEndReminderService implements PlanEndReminderServiceInterface {
 
 		return true;
 	}//end remind()
+
+	/**
+	 * The reminder text of a plan, the same for every person it goes to.
+	 *
+	 * @param array<string, mixed>                       $plan The plan row.
+	 * @param array{end: string, left: int, open: int} $due  The end date (`Y-m-d`), the days left and the open actions.
+	 *
+	 * @return array<string, int|string> The organisation, subject, body, plan title, endDate and open count.
+	 */
+	private function message(array $plan, array $due): array {
+		$title = (string)($plan['title'] ?? '');
+		return [
+			'organisation' => (string)($plan['organisation'] ?? ''),
+			'subject' => 'Het plan ' . $title . ' loopt over ' . (string)$due['left'] . ' dagen af',
+			'body' => 'Het plan "' . $title . '" eindigt op ' . $due['end'] . '. Er staan nog ' . $due['open'] . ' acties open.',
+			'plan' => $title,
+			'endDate' => $due['end'],
+			'open' => $due['open'],
+		];
+	}//end message()
+
+	/**
+	 * Write one person's reminder message and send the mail.
+	 *
+	 * @param object                    $objectService OpenRegister's ObjectService.
+	 * @param array<string, int|string> $message       The person's subjectRef plus the plan's reminder text (see message()).
+	 *
+	 * @return void
+	 */
+	private function notify(object $objectService, array $message): void {
+		$objectService->saveObject(
+			object: array_intersect_key($message, array_flip(['subjectRef', 'organisation', 'subject', 'body']))
+				+ ['read' => false, 'receivedAt' => gmdate('c'), 'ruleKey' => self::RULE_KEY],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'portalMessage')),
+			_rbac: false,
+			_multitenancy: false
+		);
+		[$ref, $org, $plan, $end, $open] = [$message['subjectRef'], $message['organisation'], $message['plan'], $message['endDate'], $message['open']];
+		$this->mail?->send(subjectRef: (string)$ref, organisation: (string)$org, plan: (string)$plan, endDate: (string)$end, open: (int)$open);
+	}//end notify()
 }//end class

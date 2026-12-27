@@ -39,11 +39,9 @@ class CollectionSumsKey {
 	public const KEY = 'sums';
 
 	/**
-	 * The most sums, and the most values in one `where`, kept.
+	 * The most sums kept (a `where` keeps CollectionDetailNotesKey's value bound).
 	 */
 	private const MAX_SUMS = 4;
-
-	private const MAX_VALUES = 20;
 
 	/**
 	 * The longest label kept.
@@ -105,14 +103,14 @@ class CollectionSumsKey {
 		$label = ($sum['label'] ?? null);
 		$field = ($sum['field'] ?? null);
 		if (is_string($label) === false || trim($label) === '' || mb_strlen($label) > self::MAX_LABEL_LENGTH
-			|| $this->isField(field: $field, projected: $projected) === false
+			|| (new CollectionDetailNotesKey())->isField(field: $field, projected: $projected) === false
 		) {
 			return [];
 		}
 
 		$entry = ['label' => trim($label), 'field' => $field];
 		if (array_key_exists('where', $sum) === true) {
-			$where = $this->where(where: $sum['where'], projected: $projected);
+			$where = (new CollectionDetailNotesKey())->where(where: $sum['where'], projected: $projected);
 			if ($where === []) {
 				// A condition that does not hold would sum every row: drop the sum.
 				return [];
@@ -123,48 +121,4 @@ class CollectionSumsKey {
 
 		return $entry;
 	}//end sum()
-
-	/**
-	 * A well-formed `where`: a field and its values, or [].
-	 *
-	 * @param mixed $where     The declared condition.
-	 * @param mixed $projected The collection's projected `fields`, or null.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function where(mixed $where, mixed $projected): array {
-		if (is_array($where) === false || $this->isField(field: ($where['field'] ?? null), projected: $projected) === false) {
-			return [];
-		}
-
-		$values = [];
-		foreach (array_slice((array)($where['values'] ?? []), 0, self::MAX_VALUES) as $value) {
-			if (is_string($value) === true && $value !== '' && mb_strlen($value) <= self::MAX_LABEL_LENGTH) {
-				$values[] = $value;
-			}
-		}
-
-		if ($values === []) {
-			return [];
-		}
-
-		return ['field' => $where['field'], 'values' => $values];
-	}//end where()
-
-	/**
-	 * Whether a value names a field the collection projects (any field name,
-	 * when it projects none).
-	 *
-	 * @param mixed $field     The value.
-	 * @param mixed $projected The collection's projected `fields`, or null.
-	 *
-	 * @return bool
-	 */
-	private function isField(mixed $field, mixed $projected): bool {
-		if (is_string($field) === false || preg_match('/^[A-Za-z0-9_.@-]{1,100}$/', $field) !== 1) {
-			return false;
-		}
-
-		return is_array($projected) === false || in_array($field, $projected, true) === true;
-	}//end isField()
 }//end class
