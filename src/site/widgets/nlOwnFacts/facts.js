@@ -60,7 +60,7 @@ const CHIP_TONES = ['neutral', 'success', 'warning', 'error', 'info']
  * @return {Array<{field: string, label: string, link: string, render: string, prefix: string, suffix: string, itemLabel: string, itemCount: string, itemAmount: string, itemState: string, from: {app: string, collection: string}|null, chip: string, chipTones: object, valueLabels: object}>} The facts.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
  * @spec openspec/changes/facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
- * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+ * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
  * @spec openspec/changes/fact-second-value/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-add-a-second-value
  */
@@ -178,7 +178,7 @@ function factValueLabels(entry, language) {
  *
  * @param {unknown} from The fact's `from`.
  * @return {{app: string, collection: string}|null} The source, or null.
- * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+ * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  */
 export function sourceOf(from) {
 	const app = textIn(from?.app)
@@ -191,7 +191,7 @@ export function sourceOf(from) {
  *
  * @param {Array<{from: {app: string, collection: string}|null}>} facts The facts.
  * @return {Array<{app: string, collection: string}>} The sources.
- * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+ * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  */
 export function factSources(facts) {
 	const seen = new Map()
@@ -221,7 +221,7 @@ export function sourceKey(source) {
  * @param {Array<object>|null|undefined} rows The source's rows.
  * @param {string} field The fact's field.
  * @return {object|null} The row.
- * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+ * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  */
 export function newestRow(rows, field) {
 	if (!Array.isArray(rows)) {
@@ -446,7 +446,7 @@ function nameOfObject(value) {
  * @param {{rows?: object, collections?: object}} [sources] The second sources' rows and collections, by `sourceKey`.
  * @return {Array<{key: string, label: string, value: string, href: string, linkLabel: string, slot: boolean, chip?: {text: string, tone: string}}>} The items.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
- * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+ * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  */
 export function factItems(row, facts, locale = '', sources = {}) {
 	if (!row || typeof row !== 'object') {
@@ -519,7 +519,7 @@ export function withSecondValue(item, context) {
  * @param {{chip?: string, chipTones?: object}} fact The fact.
  * @param {object|null} [collection] The collection the row belongs to.
  * @return {{text: string, tone: string}|null} The chip.
- * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+ * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  */
 export function factChip(row, fact, collection = null) {
 	const value = fact.chip ? factText(row?.[fact.chip]) : ''

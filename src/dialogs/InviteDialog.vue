@@ -89,11 +89,7 @@ import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
 import EmailFastOutline from 'vue-material-design-icons/EmailFastOutline.vue'
-import {
-	audienceOption,
-	audienceOptions,
-	audienceValue,
-} from '../lib/audienceOptions.js'
+import { audienceSelection } from '../lib/audienceOptions.js'
 import { closeOrRefuse } from './submitDialog.js'
 
 export default {
@@ -107,6 +103,8 @@ export default {
 		NcSelect,
 		NcTextField,
 	},
+
+	mixins: [audienceSelection],
 
 	props: {
 		/** The look to draw in; a spawned dialog gets the app's (src/lib/dialogLook.js). */
@@ -130,24 +128,6 @@ export default {
 			refusal: '',
 			busy: false,
 		}
-	},
-
-	computed: {
-		/** The audience as a select option. */
-		audience: {
-			get() {
-				return audienceOption(this.fields.audience)
-			},
-
-			set(option) {
-				this.fields.audience = audienceValue(option)
-			},
-		},
-
-		/** The audiences to pick from. */
-		audiences() {
-			return audienceOptions()
-		},
 	},
 
 	methods: {

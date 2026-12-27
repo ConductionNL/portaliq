@@ -50,25 +50,11 @@
 				{{ nextStep.button.label }}
 			</button>
 		</p>
-		<div
+		<CaseOutcome
 			v-if="outcome"
-			class="pq-case-outcome pq-case-outcome--block"
-			data-testid="case-outcome">
-			<h3 class="utrecht-heading-3">
-				{{ t('Outcome') }}
-			</h3>
-			<p
-				class="utrecht-paragraph pq-case-outcome-label"
-				data-testid="case-outcome-label">
-				<strong>{{ outcome.label }}</strong>
-			</p>
-			<p
-				v-if="outcome.description"
-				class="utrecht-paragraph"
-				data-testid="case-outcome-description">
-				{{ outcome.description }}
-			</p>
-		</div>
+			:outcome="outcome"
+			:heading="t('Outcome')"
+			block />
 	</template>
 	<template v-else-if="!caseId">
 		<!-- Under a detail card on the same collection, the card says it. -->
@@ -216,25 +202,10 @@
 			:hrefOf="taskHref"
 			@open="openTask" />
 
-		<div
+		<CaseOutcome
 			v-if="!actionsOnly && outcome"
-			class="pq-case-outcome"
-			data-testid="case-outcome">
-			<h3 class="utrecht-heading-3">
-				{{ t('Outcome') }}
-			</h3>
-			<p
-				class="utrecht-paragraph pq-case-outcome-label"
-				data-testid="case-outcome-label">
-				<strong>{{ outcome.label }}</strong>
-			</p>
-			<p
-				v-if="outcome.description"
-				class="utrecht-paragraph"
-				data-testid="case-outcome-description">
-				{{ outcome.description }}
-			</p>
-		</div>
+			:outcome="outcome"
+			:heading="t('Outcome')" />
 
 		<div
 			v-if="!actionsOnly && writableSet.status && writableSet.status.label"
@@ -287,26 +258,12 @@
 			</div>
 		</dl>
 
-		<div
+		<OkNotice
 			v-if="actionsOnly && !windowOpen && !ended && windowReason"
-			class="utrecht-alert utrecht-alert--ok pq-case-ok"
-			role="status"
+			class="pq-case-ok"
 			data-testid="case-window-closed">
-			<svg
-				class="pq-case-ok__icon"
-				viewBox="0 0 24 24"
-				aria-hidden="true"
-				focusable="false">
-				<path
-					d="M5 12.5l4.5 4.5L19 7"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2.4"
-					stroke-linecap="round"
-					stroke-linejoin="round" />
-			</svg>
-			<p class="utrecht-paragraph pq-case-ok__text">{{ windowReason }}</p>
-		</div>
+			{{ windowReason }}
+		</OkNotice>
 		<p
 			v-else-if="!windowOpen && !ended"
 			class="utrecht-paragraph pq-case-closed"
@@ -486,8 +443,10 @@
 <script>
 import WithdrawCaseConfirm from '../../modals/e/WithdrawCaseConfirm.vue'
 import FileItem from '../mijn/FileItem.vue'
+import OkNotice from '../OkNotice.vue'
 import CaseActionForm from './CaseActionForm.vue'
 import CaseField from './CaseField.vue'
+import CaseOutcome from './CaseOutcome.vue'
 import CaseTasksBanner from './CaseTasksBanner.vue'
 import { groupDocuments } from '../../../shared/caseDocuments.js'
 import { caseOutcome } from '../../../shared/caseOutcome.js'
@@ -527,8 +486,10 @@ export default {
 	components: {
 		CaseActionForm,
 		CaseField,
+		CaseOutcome,
 		CaseTasksBanner,
 		FileItem,
+		OkNotice,
 		WithdrawCaseConfirm,
 	},
 
@@ -1445,42 +1406,5 @@ export default {
 		var(--nldesign-color-error, currentcolor)
 	);
 	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
-}
-
-/* The closed window as a notice in the ok tone: a tick and one sentence. */
-.pq-case-ok {
-	display: flex;
-	align-items: center;
-	gap: 0.75rem;
-	padding: 1rem 1.25rem;
-	border: 1px solid
-		var(
-			--utrecht-alert-ok-border-color,
-			var(--nldesign-color-success, currentcolor)
-		);
-	border-radius: var(--utrecht-alert-border-radius, 0.25rem);
-	background-color: var(
-		--utrecht-alert-ok-background-color,
-		var(
-			--nldesign-component-status-badge-success-background-color,
-			rgba(var(--nldesign-color-success-rgb, 57, 135, 12), 0.12)
-		)
-	);
-	color: var(--utrecht-alert-ok-color, inherit);
-}
-
-.pq-case-ok__icon {
-	flex: none;
-	inline-size: 1.375rem;
-	block-size: 1.375rem;
-	color: var(
-		--utrecht-alert-icon-ok-color,
-		var(--nldesign-color-success, currentcolor)
-	);
-}
-
-.pq-case-ok__text {
-	margin: 0;
-	font-size: 1.125rem;
 }
 </style>
