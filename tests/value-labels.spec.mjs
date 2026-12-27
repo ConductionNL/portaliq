@@ -5,7 +5,7 @@
 // column's `valueLabels` turn "approved" into "Goedgekeurd" in the table and
 // on the detail card; an unlabelled value reads as before.
 //
-// @spec openspec/changes/contribution-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-column-and-a-form-field-may-declare-how-their-values-read
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-column-and-a-form-field-may-declare-how-their-values-read
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -112,7 +112,7 @@ test('the detail card shows the label', async () => {
 
 // A detail field that is no column reads through the collection's own
 // `fieldConfigs` (resident-sees-words-not-codes).
-// @spec openspec/changes/resident-sees-words-not-codes/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-say-how-the-values-of-any-of-its-fields-read
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-say-how-the-values-of-any-of-its-fields-read
 
 const complaints = {
 	id: 'klachten',

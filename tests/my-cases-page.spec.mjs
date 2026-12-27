@@ -366,7 +366,7 @@ test('site: opening a case hands the shell the target and the row', async () => 
 
 // A case's status reads in words, never as the status type's uuid
 // (resident-sees-words-not-codes).
-// @spec openspec/changes/resident-sees-words-not-codes/specs/portal-my-cases/spec.md#requirement-a-case-on-my-cases-shows-its-status-in-words-never-a-code
+// @spec openspec/specs/portal-my-cases/spec.md#requirement-a-case-on-my-cases-shows-its-status-in-words-never-a-code
 
 const STATUS_UUID = '3c0f5a00-0000-4000-a000-00000000b001'
 

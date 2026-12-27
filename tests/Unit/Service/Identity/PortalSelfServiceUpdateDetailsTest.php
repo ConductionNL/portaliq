@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * calls are refused (null, nothing written, no secret minted) and exactly
  * what an allowed call writes and answers.
  *
- * @spec openspec/changes/portal-identity-and-the-organisations-cases/specs/portal-identity-and-the-organisations-cases/spec.md
+ * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
  */
 class PortalSelfServiceUpdateDetailsTest extends TestCase {
 	use PortalIdentityStoreTrait;

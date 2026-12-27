@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * PortalManifestNormaliser, the one entry point the registry uses, so the
  * test also proves the page resolver hands the blocks their collections.
  *
- * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
  */
 class PortalBlockResolverTest extends TestCase {
 	/**
@@ -540,7 +540,7 @@ class PortalBlockResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-show-its-rows-as-cards-with-a-progress-figure-req-smo-028
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-show-its-rows-as-cards-with-a-progress-figure-req-smo-028
 	 */
 	public function testACardsBlockSaysWhatNamesEachCard(): void {
 		$cards = ['type' => 'collection', 'collection' => 'vragenAanU', 'display' => 'cards'];
