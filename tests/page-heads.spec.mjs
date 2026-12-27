@@ -168,6 +168,7 @@ for (const [site, keys] of [
 		[
 			'shillinq:salesInvoices',
 			'pipelinq:organisationRequests',
+			'stackiq:environment',
 			'stackiq:clientEnvironments',
 			'stackiq:clientMaintenance',
 			'keepiq:credentialHandovers',

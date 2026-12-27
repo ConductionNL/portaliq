@@ -9,6 +9,10 @@ The site MUST NOT take the entry's eyebrow, lede or buttons on a record page:
 those stay with the record head. A record page whose entry has no tabs MUST draw
 no tab row.
 
+A record page's route never equals a tab's route, so a tab MAY name the pages on
+which it is the current one in `currentOn` (an `app:page` key or a section, or a
+list of them). The site MUST mark such a tab current there, with `aria-current`.
+
 #### Scenario: Board commonground/PtEnvironment, the environment's own page
 - **GIVEN** mijn-commonground's `stackiq:environment` head carries the tabs Apps, Updates and Toegangsgegevens
 - **WHEN** Sanne de Vries of Gemeente Noorderwaard opens noorderwaard.commonground.nu from the environment list, in Dutch or in English

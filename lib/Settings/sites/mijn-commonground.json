@@ -160,6 +160,7 @@
 				"tabs": [
 					{
 						"route": "/mijn/stackiq/clientEnvironments",
+						"currentOn": "stackiq:environment",
 						"label": "Apps",
 						"labels": {
 							"en": "Apps"
