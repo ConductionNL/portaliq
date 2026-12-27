@@ -1363,6 +1363,7 @@
 				"figures": [
 					{
 						"key": "uptime",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Omgeving",
 						"labels": {
 							"en": "Environment"
@@ -1404,6 +1405,7 @@
 					},
 					{
 						"key": "tickets",
+						"href": "/mijn/pipelinq/organisationRequests",
 						"label": "Tickets",
 						"labels": {
 							"en": "Tickets"
@@ -1432,6 +1434,7 @@
 					},
 					{
 						"key": "invoices",
+						"href": "/mijn/shillinq/salesInvoices",
 						"label": "Facturen",
 						"labels": {
 							"en": "Invoices"
@@ -1473,6 +1476,7 @@
 					},
 					{
 						"key": "nextUpdate",
+						"href": "/mijn/stackiq/clientMaintenance",
 						"label": "Volgende update",
 						"labels": {
 							"en": "Next update"
@@ -4379,6 +4383,7 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
 							"label": "Facturen",
 							"lede": "Op factuur, geen automatische incasso.",
 							"limit": 3,
@@ -4433,6 +4438,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Alle documenten",
 							"lede": "{count} documenten, nieuwste eerst",
@@ -4653,6 +4659,7 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
 							"label": "Invoices",
 							"lede": "By invoice, no direct debit.",
 							"limit": 3,
@@ -4707,6 +4714,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "All documents",
 							"lede": "{count} documents, newest first",
@@ -4918,6 +4926,7 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
 							"label": "Te tekenen",
 							"lede": "{count} offertes. Een getekende offerte is je contract.",
 							"sources": [
@@ -4979,6 +4988,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Contracten",
 							"lede": "{count} documenten, nieuwste eerst",
@@ -5137,6 +5147,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Facturen",
 							"lede": "{count} documenten, nieuwste eerst",
@@ -5346,6 +5357,7 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
 							"label": "Quotes to sign",
 							"lede": "{count} quotes. A signed quote is your contract.",
 							"sources": [
@@ -5407,6 +5419,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Contracts",
 							"lede": "{count} documents, newest first",
@@ -5565,6 +5578,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Invoices",
 							"lede": "{count} documents, newest first",
