@@ -540,7 +540,7 @@ class PortalRuntimeConfigResolverTest extends TestCase {
 	 * @return PortalRuntimeConfigResolver
 	 */
 	private function demoResolver(string $switch): PortalRuntimeConfigResolver {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(true);
 		$config->method('getAppValue')->willReturnCallback(
 			static function (string $app, string $key, mixed $default = '') use ($switch): string {
@@ -551,7 +551,7 @@ class PortalRuntimeConfigResolverTest extends TestCase {
 				return (string)$default;
 			}
 		);
-		$residents = $this->createMock(originalClassName: ExampleSetResidents::class);
+		$residents = $this->createMock(ExampleSetResidents::class);
 		$residents->method('available')->willReturn(true);
 		$residents->method('residentsOf')->willReturnCallback(
 			static fn (string $portal): array => (
@@ -560,9 +560,9 @@ class PortalRuntimeConfigResolverTest extends TestCase {
 		);
 
 		return new PortalRuntimeConfigResolver(
-			portalResolver: $this->createMock(originalClassName: PortalResolver::class),
+			portalResolver: $this->createMock(PortalResolver::class),
 			orgResolver: $this->orgResolverDouble(),
-			themeResolver: $this->createMock(originalClassName: PortalThemeResolver::class),
+			themeResolver: $this->createMock(PortalThemeResolver::class),
 			config: $config,
 			waysIn: null,
 			exampleResidents: $residents

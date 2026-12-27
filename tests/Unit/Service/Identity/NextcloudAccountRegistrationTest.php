@@ -397,8 +397,8 @@ class NextcloudAccountRegistrationTest extends TestCase {
 			new ContactAddressValues(),
 			new RequestedPortal(),
 			new SiteReturnAddress(
-				portalResolver: $this->createMock(originalClassName: PortalResolverInterface::class),
-				request: $this->createMock(originalClassName: IRequest::class)
+				portalResolver: $this->createMock(PortalResolverInterface::class),
+				request: $this->createMock(IRequest::class)
 			),
 			null,
 			$this->door(published: [$portal], provisioner: new NextcloudAccountProvisioner($reader, $writer, $users, $published))

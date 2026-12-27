@@ -145,7 +145,7 @@ class DestinationSubmitClosedTest extends TestCase {
 		$closed = $this->closed(available: true);
 		$closed->expects($this->once())->method('run')->with('zuid', $this->isType('callable'))
 			->willReturnCallback(static fn (string $portal, callable $operation): mixed => $operation());
-		$schemas = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemas = $this->createMock(PortalSchemaReader::class);
 		$schemas->method('readSchema')->willReturn(['properties' => ['title' => ['type' => 'string']]]);
 
 		$intake = new DestinationIntake(

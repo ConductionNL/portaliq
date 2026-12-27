@@ -160,12 +160,12 @@ class DestinationIntakeTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 	 */
 	public function testAnUnansweredSubmitGetsAnErrorCodeAndALogLine(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'gemeente-x/bezwaar answered 503'));
 		$failures = new SubmitFailureLog(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			logger: $logger,
-			time: $this->createMock(originalClassName: ITimeFactory::class)
+			time: $this->createMock(ITimeFactory::class)
 		);
 
 		$result = $this->intake(fake: new FormSubmitFake(outcome: new \RuntimeException('down')), failures: $failures)
@@ -183,12 +183,12 @@ class DestinationIntakeTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 	 */
 	public function testARefusalAndASuccessCarryNoErrorCode(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 		$failures = new SubmitFailureLog(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			logger: $logger,
-			time: $this->createMock(originalClassName: ITimeFactory::class)
+			time: $this->createMock(ITimeFactory::class)
 		);
 
 		$refused = $this->intake(fake: new FormSubmitFake(outcome: FormSubmitFake::refusal(status: 422, findings: [])), failures: $failures)
@@ -212,12 +212,12 @@ class DestinationIntakeTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 	 */
 	public function testABindingWithoutADestinationIsALoggedFailure(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'The form names no destination.'));
 		$failures = new SubmitFailureLog(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			logger: $logger,
-			time: $this->createMock(originalClassName: ITimeFactory::class)
+			time: $this->createMock(ITimeFactory::class)
 		);
 
 		$result = $this->intake(fake: new FormSubmitFake(outcome: ['reference' => 'r']), failures: $failures)
@@ -231,7 +231,7 @@ class DestinationIntakeTest extends TestCase {
 		$fake     = new FormSubmitFake(outcome: ['reference' => 'r', 'id' => 'u-1']);
 		$accounts = $this->getMockBuilder(PortalAccountLookup::class)->disableOriginalConstructor()->onlyMethods(['bySubjectRef'])->getMock();
 		$accounts->expects($this->once())->method('bySubjectRef')->with('sub-123')->willReturn(['claims' => ['portaliq' => ['kvkNumber' => '12345678']]]);
-		$schemas  = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemas  = $this->createMock(PortalSchemaReader::class);
 		$schemas->method('readSchema')->willReturn(json_decode((string)file_get_contents(__DIR__ . '/../../../Fixtures/dossiq-case-schema-d179.json'), true)['schema']);
 		$intake   = new DestinationIntake(
 			submitter: new DestinationSubmit($fake->container([]), $this->createMock(LoggerInterface::class)),
@@ -264,7 +264,7 @@ class DestinationIntakeTest extends TestCase {
 	 */
 	private function intake(FormSubmitFake $fake, bool $realValidator = false, ?SubmitFailureLog $failures = null): DestinationIntake {
 		$schema  = json_decode((string)file_get_contents(__DIR__ . '/../../../Fixtures/dossiq-case-schema-d179.json'), true)['schema'];
-		$schemas = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemas = $this->createMock(PortalSchemaReader::class);
 		$schemas->method('readSchema')->willReturn($schema);
 
 		$more = [];

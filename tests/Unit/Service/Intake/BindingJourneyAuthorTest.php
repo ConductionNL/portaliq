@@ -166,15 +166,15 @@ class BindingJourneyAuthorTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutBuildiqTheBindingSavesAsItWas(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
-		$bindings = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$bindings = $this->createMock(PortalFormBindingResolverInterface::class);
 		$bindings->method('publishedForm')->willReturn(value: ['uuid' => 'form-1']);
 
 		$journeys = new BindingJourneyAuthor(
 			container: $container,
 			bindings: $bindings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			authorContract: 'OCA\\Buildiq\\Kernel\\Contracts\\NoSuchAuthorInterface'
 		);
 
@@ -190,15 +190,15 @@ class BindingJourneyAuthorTest extends TestCase {
 	 * @return BindingJourneyAuthor
 	 */
 	private function journeys(FakeFormJourneyAuthor $author, ?array $form): BindingJourneyAuthor {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn(value: $author);
-		$bindings = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$bindings = $this->createMock(PortalFormBindingResolverInterface::class);
 		$bindings->method('publishedForm')->willReturn(value: $form);
 
 		return new BindingJourneyAuthor(
 			container: $container,
 			bindings: $bindings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			authorContract: FakeFormJourneyAuthor::class
 		);
 	}//end journeys()
@@ -210,7 +210,7 @@ class BindingJourneyAuthorTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingResolverOrAnUnbuildableAuthorLeavesTheBindingAsItWas(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->exactly(2))->method('info')->willReturnCallback(
 			function (string $message, array $context): void {
 				$this->assertContains(
@@ -222,29 +222,29 @@ class BindingJourneyAuthorTest extends TestCase {
 				);
 			}
 		);
-		$failing = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$failing = $this->createMock(PortalFormBindingResolverInterface::class);
 		$failing->method('publishedForm')->willThrowException(new RuntimeException('register offline'));
 		$author = new FakeFormJourneyAuthor(answer: ['journeyRef' => self::JOURNEY, 'findings' => []]);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn(value: $author);
 
 		$noForm = new BindingJourneyAuthor(container: $container, bindings: $failing, logger: $logger, authorContract: FakeFormJourneyAuthor::class);
 		$this->assertSame(expected: self::BINDING, actual: $noForm->withJourney(binding: self::BINDING));
 		$this->assertSame(expected: [], actual: $author->calls);
 
-		$bindings = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$bindings = $this->createMock(PortalFormBindingResolverInterface::class);
 		$bindings->method('publishedForm')->willReturn(value: ['uuid' => 'form-1']);
-		$unbuildable = $this->createMock(originalClassName: ContainerInterface::class);
+		$unbuildable = $this->createMock(ContainerInterface::class);
 		$unbuildable->method('get')->willThrowException(new RuntimeException('not wired'));
 		$journeys = new BindingJourneyAuthor(container: $unbuildable, bindings: $bindings, logger: $logger, authorContract: FakeFormJourneyAuthor::class);
 		$this->assertSame(expected: self::BINDING, actual: $journeys->withJourney(binding: self::BINDING));
 
-		$methodless = $this->createMock(originalClassName: ContainerInterface::class);
+		$methodless = $this->createMock(ContainerInterface::class);
 		$methodless->method('get')->willReturn(value: new \stdClass());
 		$journeys = new BindingJourneyAuthor(
 			container: $methodless,
 			bindings: $bindings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			authorContract: FakeFormJourneyAuthor::class
 		);
 		$this->assertSame(expected: self::BINDING, actual: $journeys->withJourney(binding: self::BINDING));

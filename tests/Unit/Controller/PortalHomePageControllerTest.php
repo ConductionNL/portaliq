@@ -75,7 +75,7 @@ class PortalHomePageControllerTest extends TestCase {
 		$homePage->expects($this->never())->method('verdict');
 
 		$controller = new PortalHomePageController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			homePage: $homePage,
 			scope: $this->scope(administers: false),
 		);
@@ -108,7 +108,7 @@ class PortalHomePageControllerTest extends TestCase {
 			->willReturn(['state' => 'missing', 'route' => '/', 'pageId' => null, 'pageTitle' => null]);
 
 		$controller = new PortalHomePageController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			homePage: $homePage,
 			scope: $this->scope(administers: true),
 		);
@@ -131,7 +131,7 @@ class PortalHomePageControllerTest extends TestCase {
 		$homePage->method('verdict')->willReturn($verdict);
 
 		return new PortalHomePageController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			homePage: $homePage,
 			scope: $this->scope(administers: true),
 		);

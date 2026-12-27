@@ -57,9 +57,9 @@ class CreateBodyNamedTest extends TestCase {
 	 * @return void
 	 */
 	public function testWiredTheStepSwapsTheNumber(): void {
-		$accounts = $this->createMock(originalClassName: PortalAccountServiceInterface::class);
+		$accounts = $this->createMock(PortalAccountServiceInterface::class);
 		$accounts->method('provision')->willReturn(['subjectRef' => 'subject-co', 'isNew' => true, 'status' => 'pending']);
-		$step = new NamedResident(accounts: $accounts, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$step = new NamedResident(accounts: $accounts, logger: $this->createMock(LoggerInterface::class));
 
 		$out = (new CreateBody(namedResidents: $step))->named(
 			action: self::ACTION,

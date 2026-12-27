@@ -49,7 +49,7 @@ class PortalItemReaderTest extends TestCase {
 
 		return new PortalItemReader(
 			locator: $locator,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			timelineMethod: new TimelineProviderMethod(),
 		);
 	}//end reader()

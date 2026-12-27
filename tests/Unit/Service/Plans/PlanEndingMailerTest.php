@@ -193,7 +193,7 @@ class PlanEndingMailerTest extends TestCase {
 			return true;
 		});
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(function (string $message, array $context = []): void {
 			$this->infos[] = ['message' => $message, 'context' => $context];
 		});

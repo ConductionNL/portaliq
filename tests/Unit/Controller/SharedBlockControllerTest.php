@@ -29,7 +29,7 @@ class SharedBlockControllerTest extends TestCase {
 	 */
 	public function testAnEditorGetsThePages(): void {
 		$pages      = [['id' => 'p-home', 'title' => 'Home', 'route' => '/', 'status' => 'published', 'portal' => 'inwoners', 'portalTitle' => 'Inwoners']];
-		$placements = $this->createMock(originalClassName: SharedBlockPlacementsInterface::class);
+		$placements = $this->createMock(SharedBlockPlacementsInterface::class);
 		$placements->expects($this->once())->method('pagesOf')->with('block-1')->willReturn($pages);
 
 		$response = $this->controller(mayEdit: true, placements: $placements)->pages(id: 'block-1');
@@ -45,7 +45,7 @@ class SharedBlockControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSomeoneWhoMayNotEditReadsNothing(): void {
-		$placements = $this->createMock(originalClassName: SharedBlockPlacementsInterface::class);
+		$placements = $this->createMock(SharedBlockPlacementsInterface::class);
 		$placements->expects($this->never())->method('pagesOf');
 
 		$response = $this->controller(mayEdit: false, placements: $placements)->pages(id: 'block-1');
@@ -60,7 +60,7 @@ class SharedBlockControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlockTheEditorCannotReadIsNotFound(): void {
-		$placements = $this->createMock(originalClassName: SharedBlockPlacementsInterface::class);
+		$placements = $this->createMock(SharedBlockPlacementsInterface::class);
 		$placements->method('pagesOf')->willReturn(null);
 
 		$response = $this->controller(mayEdit: true, placements: $placements)->pages(id: 'block-1');
@@ -78,9 +78,9 @@ class SharedBlockControllerTest extends TestCase {
 	 * @return SharedBlockController
 	 */
 	private function controller(bool $mayEdit, SharedBlockPlacementsInterface $placements): SharedBlockController {
-		$editor = $this->createMock(originalClassName: PageEditorServiceInterface::class);
+		$editor = $this->createMock(PageEditorServiceInterface::class);
 		$editor->method('mayEdit')->willReturn($mayEdit);
 
-		return new SharedBlockController(request: $this->createMock(originalClassName: IRequest::class), pageEditor: $editor, placements: $placements);
+		return new SharedBlockController(request: $this->createMock(IRequest::class), pageEditor: $editor, placements: $placements);
 	}//end controller()
 }//end class

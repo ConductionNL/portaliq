@@ -118,7 +118,7 @@ class PortalObjectReaderTest extends TestCase {
 				throw new RuntimeException(message: 'store down');
 			}//end findAll()
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method(constraint: 'warning')
 			->with('Portaliq: OR read failed', ['schema' => 'exampleDocument', 'reason' => 'store down']);
@@ -181,7 +181,7 @@ class PortalObjectReaderTest extends TestCase {
 
 		$reader = new PortalObjectReader(
 			container: $this->container(objectService: $objectService),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			projector: $this->projector()
 		);
 
@@ -524,7 +524,7 @@ class PortalObjectReaderTest extends TestCase {
 	 */
 	public function testAClaimIsRefusedWhenItCannotBeChecked(): void {
 		$objectService = $this->companyStore();
-		$container     = $this->createMock(originalClassName: ContainerInterface::class);
+		$container     = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objectService): object {
 				if ($id === self::OS) {
@@ -536,7 +536,7 @@ class PortalObjectReaderTest extends TestCase {
 		);
 		$reader = new PortalObjectReader(
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			projector: $this->projector()
 		);
 
@@ -568,7 +568,7 @@ class PortalObjectReaderTest extends TestCase {
 	private function employerReader(object $objectService): PortalObjectReader {
 		return new PortalObjectReader(
 			container: $this->container(objectService: $objectService),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			projector: $this->projector()
 		);
 	}//end employerReader()
@@ -2319,7 +2319,7 @@ class PortalObjectReaderTest extends TestCase {
 	}//end testANonArrayOrAnswerContributesNothing()
 
 	private function container(object $objectService): ContainerInterface {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
 				if ($event instanceof PortalClaimScopeEvent === true) {

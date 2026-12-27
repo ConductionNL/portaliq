@@ -81,7 +81,7 @@ class ActionReminderServiceTest extends TestCase {
 
 		$service = new ActionReminderService(
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			accounts: $accounts,
 			mail: $mail
 		);
@@ -127,7 +127,7 @@ class ActionReminderServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAssigneeIsMailedOnceBesideTheMessage(): void {
-		$mail = $this->createMock(originalClassName: ActionDueMailer::class);
+		$mail = $this->createMock(ActionDueMailer::class);
 		$mail->expects($this->once())->method('send')->with('mark', 'gemeente-x', 'Bankafschriften uploaden', '2026-10-14')->willReturn(true);
 		[$service] = $this->service(actions: [self::action(extra: ['assignee' => 'mark', 'endDate' => '2026-10-14T00:00:00+02:00'])], mail: $mail);
 
@@ -142,7 +142,7 @@ class ActionReminderServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedMailStillRecordsTheReminder(): void {
-		$mail = $this->createMock(originalClassName: ActionDueMailer::class);
+		$mail = $this->createMock(ActionDueMailer::class);
 		$mail->method('send')->willReturn(false);
 		[$service, $store] = $this->service(actions: [self::action()], mail: $mail);
 
@@ -156,9 +156,9 @@ class ActionReminderServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWithdrawnAssigneeIsNotMailed(): void {
-		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts = $this->createMock(PortalAccountService::class);
 		$accounts->method('findBySubjectRef')->willReturn(['id' => 'account-sanne', 'status' => 'void']);
-		$mail = $this->createMock(originalClassName: ActionDueMailer::class);
+		$mail = $this->createMock(ActionDueMailer::class);
 		$mail->expects($this->never())->method('send');
 		[$service] = $this->service(actions: [self::action()], accounts: $accounts, mail: $mail);
 
@@ -189,7 +189,7 @@ class ActionReminderServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWithdrawnAssigneeGetsNoReminder(): void {
-		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts = $this->createMock(PortalAccountService::class);
 		$accounts->method('findBySubjectRef')->willReturnCallback(
 			static fn (string $subjectRef): array => match ($subjectRef) {
 				'mark' => ['id' => 'account-mark', 'subjectRef' => 'mark', 'status' => 'void'],

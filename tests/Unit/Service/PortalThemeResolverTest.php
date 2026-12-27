@@ -556,10 +556,10 @@ class PortalThemeResolverTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function testTheFontStylesheetIsVersionedAndSkippedWithoutFonts(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(static fn (string $id): bool => $id === 'thematiq');
 		$settings = [];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static function (string $app, string $key, string $default) use (&$settings): string {
 				return ($app === 'thematiq' && array_key_exists($key, $settings) === true) ? $settings[$key] : $default;
@@ -587,9 +587,9 @@ class PortalThemeResolverTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function testUnreadableFontSettingsLinkTheStylesheetUnversioned(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(static fn (string $id): bool => $id === 'thematiq');
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getAppValue')->willThrowException(new \RuntimeException('settings store down'));
 
 		$resolver = new PortalThemeResolver(appManager: $appManager, config: $config);

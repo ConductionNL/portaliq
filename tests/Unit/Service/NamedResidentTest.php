@@ -68,8 +68,8 @@ class NamedResidentTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->accounts = $this->createMock(originalClassName: PortalAccountServiceInterface::class);
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->accounts = $this->createMock(PortalAccountServiceInterface::class);
+		$this->logger   = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**

@@ -53,9 +53,9 @@ class FormUploadControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->grants = $this->createMock(originalClassName: FormUploadGrantsInterface::class);
-		$this->policy = $this->createMock(originalClassName: PortalFileFieldPolicyInterface::class);
-		$this->files  = $this->createMock(originalClassName: PortalFileWriterInterface::class);
+		$this->grants = $this->createMock(FormUploadGrantsInterface::class);
+		$this->policy = $this->createMock(PortalFileFieldPolicyInterface::class);
+		$this->files  = $this->createMock(PortalFileWriterInterface::class);
 	}//end setUp()
 
 	/**
@@ -175,7 +175,7 @@ class FormUploadControllerTest extends TestCase {
 	 * @return FormUploadController
 	 */
 	private function controller(string $token = 'tok-abc'): FormUploadController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static function (string $name) use ($token): string {
 				if ($name === FormUploadController::TOKEN_HEADER) {

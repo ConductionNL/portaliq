@@ -133,7 +133,7 @@ class BindingJourneyRefListenerTest extends TestCase {
 			->onlyMethods(methods: ['findByApplicationAndSlug'])
 			->getMock();
 		$schemas->method('findByApplicationAndSlug')->willReturn(value: $schema);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn(value: $schemas);
 
 		$times = $this->never();
@@ -141,7 +141,7 @@ class BindingJourneyRefListenerTest extends TestCase {
 			$times = $this->once();
 		}
 
-		$journeys = $this->createMock(originalClassName: BindingJourneyAuthorInterface::class);
+		$journeys = $this->createMock(BindingJourneyAuthorInterface::class);
 		$journeys->expects($times)->method('withJourney')->willReturnCallback(
 			callback: static fn (array $binding): array => $binding + ['journeyRef' => 'journey-' . $binding['route']]
 		);

@@ -134,7 +134,7 @@ class ContributionControllerTest extends TestCase {
 	 */
 	public function testIndexWithoutAPortalReadsNoGridsAndAnswers200(): void {
 		$aggregate = $this->aggregate(collections: [['register' => 'r1', 'schema' => 'a']]);
-		$pageGrids = $this->createMock(originalClassName: \OCA\Portaliq\Service\Cms\PortalPageGrids::class);
+		$pageGrids = $this->createMock(\OCA\Portaliq\Service\Cms\PortalPageGrids::class);
 		$pageGrids->expects($this->once())->method('withGrids')
 			->with($this->anything(), '')
 			->willReturnArgument(0);
@@ -1352,11 +1352,11 @@ class ContributionControllerTest extends TestCase {
 		);
 
 		$captured = [];
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getBody')->willReturn(value: '{}');
 		$response->method('getStatusCode')->willReturn(value: 200);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('post')->willReturnCallback(
 			function (string $uri, array $options) use (&$captured, $response) {
 				$captured = $options;
@@ -1364,7 +1364,7 @@ class ContributionControllerTest extends TestCase {
 			}
 		);
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(IClientService::class);
 		$clientService->method('newClient')->willReturn(value: $client);
 
 		// The request fixture carries 'title' => 'X': named as the task field,
@@ -1458,11 +1458,11 @@ class ContributionControllerTest extends TestCase {
 	 * @return IClientService
 	 */
 	private function capturingClient(array &$captured): IClientService {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getBody')->willReturn(value: '{}');
 		$response->method('getStatusCode')->willReturn(value: 200);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('post')->willReturnCallback(
 			function (string $uri, array $options) use (&$captured, $response) {
 				$captured = $options;
@@ -1470,7 +1470,7 @@ class ContributionControllerTest extends TestCase {
 			}
 		);
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(IClientService::class);
 		$clientService->method('newClient')->willReturn(value: $client);
 
 		return $clientService;

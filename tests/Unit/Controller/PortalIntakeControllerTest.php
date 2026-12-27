@@ -203,7 +203,7 @@ class PortalIntakeControllerTest extends TestCase {
 			'id-anna' => '',
 		];
 		foreach ($names as $displayName => $expected) {
-			$accounts = $this->createMock(originalClassName: \OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface::class);
+			$accounts = $this->createMock(\OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface::class);
 			$accounts->method('findBySubjectRef')->with('bsn:999993653')->willReturn(['displayName' => $displayName, 'identityRef' => 'id-anna']);
 			$controller = $this->controller(
 				render: $this->hostedForm(),

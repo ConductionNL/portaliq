@@ -172,15 +172,15 @@ class PagePortalGuardListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnrelatedEventIsIgnored(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
-		$portals = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$portals = $this->createMock(ScopedCollectionReaderInterface::class);
 		$portals->expects($this->never())->method('readCollection');
 
 		$listener = new PagePortalGuardListener(
 			container: $container,
 			portals: $portals,
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 			logger: new NullLogger()
 		);
 
@@ -200,11 +200,11 @@ class PagePortalGuardListenerTest extends TestCase {
 			$this->markTestSkipped(message: 'OpenRegister is not installed in this environment.');
 		}
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no mapper'));
-		$portals = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$portals = $this->createMock(ScopedCollectionReaderInterface::class);
 		$portals->expects($this->never())->method('readCollection');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Portaliq: page portal guard could not read the schema',
 			['reason' => 'no mapper']
@@ -213,7 +213,7 @@ class PagePortalGuardListenerTest extends TestCase {
 		$listener = new PagePortalGuardListener(
 			container: $container,
 			portals: $portals,
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 			logger: $logger
 		);
 
@@ -252,17 +252,17 @@ class PagePortalGuardListenerTest extends TestCase {
 			->onlyMethods(methods: ['findByApplicationAndSlug'])
 			->getMock();
 		$schemas->method('findByApplicationAndSlug')->willReturn($schema);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($schemas);
 
-		$portals = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$portals = $this->createMock(ScopedCollectionReaderInterface::class);
 		$portals->method('readCollection')->willReturnCallback(
 			static fn (string $register, string $schema, string $scopeField, string $subjectRef): array => array_values(
 				array_filter(array: [['slug' => 'open-tilburg']], callback: static fn (array $row): bool => $row['slug'] === $subjectRef)
 			)
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $params = []): string => vsprintf(format: $text, values: $params)
 		);

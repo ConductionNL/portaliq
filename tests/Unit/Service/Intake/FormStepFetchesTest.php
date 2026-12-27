@@ -67,7 +67,7 @@ class FormStepFetchesTest extends TestCase {
 	 * @return PortalFormFetch
 	 */
 	private function fetches(?callable $answer, array &$dispatched = []): PortalFormFetch {
-		$events = $this->createMock(originalClassName: IEventDispatcher::class);
+		$events = $this->createMock(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use ($answer, &$dispatched): void {
 				$dispatched[] = $event;
@@ -79,7 +79,7 @@ class FormStepFetchesTest extends TestCase {
 
 		return new PortalFormFetch(
 			events: $events,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			fetchEvent: ServiceFetchEventFake::class
 		);
 	}//end fetches()

@@ -326,16 +326,16 @@ class PortalAccountAdminControllerTest extends TestCase {
 	 * @return PortalAccountAdminController
 	 */
 	private function resending(bool $allowed, array $resent, bool $mailed = true, int $resends = 1, ?int $mails = null): PortalAccountAdminController {
-		$actionAuth = $this->createMock(originalClassName: ActionAuthService::class);
+		$actionAuth = $this->createMock(ActionAuthService::class);
 		if ($allowed === false) {
 			$actionAuth->method('requireAction')->willThrowException(exception: new OCSForbiddenException(message: 'nope'));
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(value: $this->user(uid: 'clerk-anna'));
-		$invitations = $this->createMock(originalClassName: PortalInvitationService::class);
+		$invitations = $this->createMock(PortalInvitationService::class);
 		$invitations->expects($this->exactly(count: $resends))->method('resend')->willReturn(value: $resent);
-		$mailer = $this->createMock(originalClassName: PortalIdentityMailer::class);
+		$mailer = $this->createMock(PortalIdentityMailer::class);
 		if ($mails !== null) {
 			$mailer->expects($this->exactly(count: $mails))->method('send')->willReturn(value: $mailed);
 		} else {
@@ -343,8 +343,8 @@ class PortalAccountAdminControllerTest extends TestCase {
 		}
 
 		return new PortalAccountAdminController(
-			request: $this->createMock(originalClassName: IRequest::class),
-			accounts: $this->createMock(originalClassName: PortalAccountService::class),
+			request: $this->createMock(IRequest::class),
+			accounts: $this->createMock(PortalAccountService::class),
 			actionAuth: $actionAuth,
 			userSession: $session,
 			invitations: $invitations,

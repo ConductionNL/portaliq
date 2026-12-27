@@ -286,7 +286,7 @@ class PortalFormBindingResolverTest extends TestCase {
 	public function testTheRenderCarriesTheFormsFee(): void {
 		$fee = ['amount' => 25, 'currency' => 'EUR', 'description' => 'Leges standplaats'];
 		$this->seedForm(audience: 'client', fields: [['name' => 'kenteken', 'order' => 1]], extra: ['fee' => $fee]);
-		$reader = $this->createMock(originalClassName: \OCA\Portaliq\Service\CaseTypeReader::class);
+		$reader = $this->createMock(\OCA\Portaliq\Service\CaseTypeReader::class);
 		$reader->method('readCaseType')->willReturn(['portalFee' => ['amount' => '38.50', 'currency' => 'EUR', 'payAction' => 'create-payment']]);
 		$resolver = new PortalFormBindingResolver(
 			reader: $this->fakeReader(),
