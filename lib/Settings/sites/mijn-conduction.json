@@ -1147,6 +1147,14 @@
 			"outage": {
 				"text": "Storingen dag en nacht: 085 303 6840",
 				"href": "tel:+31853036840"
+			},
+			"translations": {
+				"en": {
+					"hours": "Support on weekdays from 8.30 to 17.30",
+					"outage": {
+						"text": "Outages, day and night: 085 303 6840"
+					}
+				}
 			}
 		},
 		"footer": {
@@ -1510,6 +1518,9 @@
 					"widgetKey": "nlOwnApps",
 					"props": {
 						"label": "Je omgeving",
+						"labels": {
+							"en": "Your environment"
+						},
 						"app": "stackiq",
 						"collection": "clientEnvironments",
 						"appsField": "apps",
