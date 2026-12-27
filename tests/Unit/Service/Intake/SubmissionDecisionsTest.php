@@ -47,4 +47,24 @@ class SubmissionDecisionsTest extends TestCase {
 			$decisions->workedOut(render: ['fields' => [], 'steps' => [['id' => 'gewoon']]], answers: ['a' => 1])
 		);
 	}//end testADeclaredDecisionNeedsADecisionService()
+
+	/**
+	 * A visitor's body may carry names the form never declared; none of them
+	 * is kept, so a destination never receives them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#scenario-a-field-not-declared-on-the-form-is-dropped-never-persisted
+	 */
+	public function testAFieldNotDeclaredOnTheFormIsDropped(): void {
+		$decisions = new SubmissionDecisions(calculator: null, decision: null);
+
+		$known = $decisions->knownAnswers(
+			fields: [['name' => 'name'], ['name' => 'email']],
+			answers: ['name' => 'Sanne', 'email' => 'sanne@example.nl', 'isAdmin' => true]
+		);
+
+		$this->assertSame(expected: ['name' => 'Sanne', 'email' => 'sanne@example.nl'], actual: $known);
+		$this->assertArrayNotHasKey(key: 'isAdmin', array: $known);
+	}//end testAFieldNotDeclaredOnTheFormIsDropped()
 }//end class

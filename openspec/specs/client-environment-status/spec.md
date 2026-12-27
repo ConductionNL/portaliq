@@ -28,18 +28,21 @@ SHALL follow the link inside the site. The heading itself MAY likewise take
 - **GIVEN** mijn-commonground's overview with the usage, apps and contract widgets
 - **WHEN** Sanne opens the overview in Dutch
 - **THEN** "Uitbreiden" stands beside "Opslag en gebruikers", "Beheren" beside "Apps" and "Bekijken" beside "Contract en facturen"
+- @e2e exclude covered by tests/widget-head-link.spec.mjs 'mijn-commonground places the three links of board commonground/PtStart', 'a link stands beside the heading, in the page language' and 'the usage, facts and apps widgets draw their heading through it and offer the link to the editor' (node --test, run by check:specs)
 
 #### Scenario: A link that leaves the site
 
 - **GIVEN** a widget whose `link.href` is `https://elders.example/x`
 - **WHEN** the widget draws
 - **THEN** it draws its plain heading and no link
+- @e2e exclude covered by tests/widget-head-link.spec.mjs 'without a usable link the heading is the plain heading it was' (node --test, run by check:specs)
 
 #### Scenario: The heading in English
 
 - **GIVEN** the usage widget placed with `label` "Opslag en gebruikers" and `labels.en` "Storage and users"
 - **WHEN** Sanne opens the overview in English
 - **THEN** the heading reads "Storage and users"; in Dutch it keeps "Opslag en gebruikers"
+- @e2e exclude covered by tests/widget-head-link.spec.mjs 'a heading in the page language replaces the plain label' (node)
 
 ### Requirement: A fact may be read from the newest row of a second collection
 
@@ -61,15 +64,18 @@ tone `chipTones` names for the value (else neutral). A fact MAY declare a
 - **AND** the visitor's invoices of 1 October (overdue), 1 November (paid) and 1 December 2026 (paid)
 - **WHEN** the card shows
 - **THEN** it reads "Laatste factuur  december 2026" with the chip "Betaald" in the success tone
+- @e2e exclude covered by tests/fact-from-second-source.spec.mjs 'the newest row is the one whose field is the latest' and 'the card reads the newest invoice with its chip beside the contract' (node --test, run by check:specs)
 
 #### Scenario: The second source is unknown
 
 - **GIVEN** the same card while the invoices cannot be read
 - **WHEN** the card shows
 - **THEN** the other facts show and "Laatste factuur" is left out
+- @e2e exclude covered by tests/fact-from-second-source.spec.mjs 'while the second source is unknown its fact draws nothing' (node --test, run by check:specs)
 
 #### Scenario: A signed agreement
 
 - **GIVEN** a fact on `processingAgreementSignedOn` with `render: shortDate` and `prefix: getekend`
 - **WHEN** the agreement was signed on 3 March 2026
 - **THEN** it reads "getekend 3 mrt 2026"
+- @e2e exclude covered by tests/fact-from-second-source.spec.mjs 'a month and a short day read as the board writes them' and 'the card reads the newest invoice with its chip beside the contract' (node --test, run by check:specs)

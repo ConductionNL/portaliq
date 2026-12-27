@@ -31,7 +31,7 @@ use RuntimeException;
  * saved, so a typed slug cannot store a page nobody sees. Checked with the
  * real OpenRegister event classes.
  *
- * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/specs/portaliq-cms/spec.md#requirement-publishing-must-refuse-content-that-would-render-broken
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-publishing-must-refuse-content-that-would-render-broken
  */
 #[CoversClass(PagePortalGuardListener::class)]
 #[UsesClass(PortalSlugLookup::class)]
