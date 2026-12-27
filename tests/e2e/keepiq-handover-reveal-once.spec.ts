@@ -107,7 +107,7 @@ const ROW = {
  *
  * @param page The page.
  * @param request The request fixture.
- * @return The addresses of the reveal requests the portal sent.
+ * @return The item ids the portal asked keepiq to reveal, one per request.
  */
 async function openHandovers(
 	page: Page,
@@ -129,22 +129,25 @@ async function openHandovers(
 		(route: Route) => route.fulfill({ json: { items: [ROW] } }),
 	)
 	const reveals: string[] = []
-	await page.route('**/actions/revealCredential?**', (route: Route) => {
-		reveals.push(route.request().url())
-		if (reveals.length > 1) {
-			return route.fulfill({ status: 404, json: { message: 'Not found' } })
-		}
-		return route.fulfill({
-			json: {
-				fields: [
-					{ label: 'API-sleutel', value: KEY },
-					{ label: 'Basis-URL', value: BASE_URL },
-				],
-				shownAt: '2026-12-12T09:48:12+00:00',
-				hideAfterSeconds: 60,
-			},
-		})
-	})
+	await page.route(
+		'**/portal/api/actions/keepiq/revealCredential',
+		(route: Route) => {
+			reveals.push(String(route.request().postDataJSON()?.itemId ?? ''))
+			if (reveals.length > 1) {
+				return route.fulfill({ status: 404, json: { message: 'Not found' } })
+			}
+			return route.fulfill({
+				json: {
+					fields: [
+						{ label: 'API-sleutel', value: KEY },
+						{ label: 'Basis-URL', value: BASE_URL },
+					],
+					shownAt: '2026-12-12T09:48:12+00:00',
+					hideAfterSeconds: 60,
+				},
+			})
+		},
+	)
 	await page.goto(siteAddress())
 	await accountLink(page, 'keepiq/credentialHandovers').first().click()
 	await expect(page.getByText('API-sleutel OpenRegister')).toBeVisible()
@@ -175,11 +178,11 @@ test.describe('keepiq portal handover: the one-time reveal', () => {
 		// The countdown starts from a minute.
 		await expect(reveal.getByRole('status')).toContainText('1:00')
 		// The portal asked once, for this item only.
-		expect(reveals).toHaveLength(1)
-		expect(reveals[0]).toContain(ITEM_ID)
+		expect(reveals).toEqual([ITEM_ID])
 
 		// After the minute the values are gone and are not shown again here.
-		await page.clock.fastForward(61_000)
+		// runFor fires every tick of the one-second countdown; fastForward would fire it once.
+		await page.clock.runFor(61_000)
 		await expect(reveal.getByTestId('sensitive-reveal-hidden')).toBeVisible()
 		await expect(values).toHaveCount(0)
 		await expect(page.getByText(KEY)).toHaveCount(0)
