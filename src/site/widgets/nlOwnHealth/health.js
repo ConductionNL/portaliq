@@ -8,6 +8,8 @@
 // subject-scoped read only, so a check of another organisation's
 // environment is never among them (REQ-CES-001).
 
+import { ofEnvironment, wantedEnvironment } from '../ownEnvironment.js'
+
 /** The services in the order the board lists them (stackiq `environmentCheck.service`). */
 export const SERVICES = [
 	'workplace',
@@ -100,20 +102,6 @@ export function environmentChecks(rows, routeParam) {
 }
 
 /**
- * The environment the checks are about: the route's, else the first row's.
- *
- * @param {Array<object>} rows The check rows.
- * @param {string} routeParam The environment id the route carries, or ''.
- * @return {string} The environment id, or ''.
- */
-function wantedEnvironment(rows, routeParam) {
-	if (String(routeParam || '') !== '') {
-		return String(routeParam)
-	}
-	return String(rows.find((row) => row && row.environment)?.environment ?? '')
-}
-
-/**
  * The newest check of each service within the wanted environment.
  *
  * @param {Array<object>} rows The check rows.
@@ -145,7 +133,7 @@ function belongsTo(row, wanted) {
 	if (!isServiceRow(row)) {
 		return false
 	}
-	return wanted === '' || String(row.environment ?? '') === wanted
+	return ofEnvironment(row, wanted)
 }
 
 /**

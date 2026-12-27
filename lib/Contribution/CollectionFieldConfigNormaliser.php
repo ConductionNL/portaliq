@@ -159,38 +159,62 @@ class CollectionFieldConfigNormaliser {
 	 * @return array<string, mixed>
 	 */
 	private function entry(array $config): array {
-		$entry = [];
-		$label = ($config['label'] ?? null);
-		if (is_string($label) === true && trim($label) === '') {
-			// An empty label is a choice: the field reads without one (the
-			// address in a product's meta line, board ThemeOverview), and the
-			// schema's title is not filled in for it.
-			$entry['label'] = '';
-		} else if (is_string($label) === true && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
-			$entry['label'] = $label;
-		}
-
+		$entry  = $this->labelOf(label: ($config['label'] ?? null));
 		$format = ($config['format'] ?? null);
 		if (in_array($format, self::FORMATS, true) === true) {
 			$entry['format'] = $format;
 		}
 
-		// A template writes the value inside its own words in a product's
-		// meta line ("Nog {value} bezoekersuren over", board ThemeOverview).
-		$template = ($config['template'] ?? null);
-		if (is_string($template) === true
-			&& str_contains($template, '{value}') === true
-			&& mb_strlen($template) <= self::MAX_LABEL_LENGTH
-		) {
-			$entry['template'] = $template;
-		}
-
+		$entry += $this->templateOf(template: ($config['template'] ?? null));
 		if (($entry['format'] ?? null) === 'lines') {
 			$entry = $this->withLines(entry: $entry, config: $config);
 		}
 
 		return (new ValueLabelsNormaliser())->apply(entry: $entry, source: $config);
 	}//end entry()
+
+	/**
+	 * The label a field config keeps: its text, or an empty one when it is blank.
+	 *
+	 * An empty label is a choice: the field reads without one (the address in a
+	 * product's meta line, board ThemeOverview), and the schema's title is not
+	 * filled in for it.
+	 *
+	 * @param mixed $label The declared label.
+	 *
+	 * @return array{label?: string}
+	 */
+	private function labelOf(mixed $label): array {
+		if (is_string($label) === true && trim($label) === '') {
+			return ['label' => ''];
+		}
+
+		if (is_string($label) === true && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
+			return ['label' => $label];
+		}
+
+		return [];
+	}//end labelOf()
+
+	/**
+	 * The template a field config keeps: a text holding `{value}`, which writes
+	 * the value inside its own words in a product's meta line ("Nog {value}
+	 * bezoekersuren over", board ThemeOverview).
+	 *
+	 * @param mixed $template The declared template.
+	 *
+	 * @return array{template?: string}
+	 */
+	private function templateOf(mixed $template): array {
+		if (is_string($template) === true
+			&& str_contains($template, '{value}') === true
+			&& mb_strlen($template) <= self::MAX_LABEL_LENGTH
+		) {
+			return ['template' => $template];
+		}
+
+		return [];
+	}//end templateOf()
 
 	/**
 	 * A line field's `columns` and `totals`: each a field name with a label
