@@ -24,6 +24,7 @@
     "stylelint-fix": "stylelint src/**/*.vue src/**/*.scss src/**/*.css --fix",
     "check:apart-target": "node --test tests/apart-target.spec.mjs",
     "check:own-notices-intro": "node --test tests/own-notices-intro.spec.mjs",
+    "check:account-card-intros": "node --test tests/account-card-intros.spec.mjs",
     "check:mijn-account-language-lines": "node --test tests/mijn-account-language-lines.spec.mjs",
     "check:usage-line-notes": "node --test tests/usage-line-notes.spec.mjs",
     "check:fact-value-labels": "node --test tests/fact-value-labels.spec.mjs",
