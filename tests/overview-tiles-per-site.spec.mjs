@@ -50,7 +50,11 @@ test('two portals show their own tiles in their own order', () => {
 test('every tile links to its page and names what to say when its source is silent', () => {
 	for (const site of ['mijn-conduction', 'mijn-commonground']) {
 		for (const tile of tilesOf(site)) {
-			assert.match(tile.href, /^\/mijn\//, `${site} ${tile.key} links inside the portal`)
+			assert.match(
+				tile.href,
+				/^\/mijn\//,
+				`${site} ${tile.key} links inside the portal`,
+			)
 			assert.equal(tile.unavailable, 'Nu niet beschikbaar')
 		}
 	}
@@ -85,7 +89,10 @@ test('a figure without an unavailable text keeps the calm empty value', () => {
 		[{ label: 'X', empty: 'Nog niet', source: { app: 'a', collection: 'c' } }],
 		'nl',
 	)
-	const shown = figureShownOf(tile, { rowsBySource: { 'a:c': 'failed' }, locale: 'nl' })
+	const shown = figureShownOf(tile, {
+		rowsBySource: { 'a:c': 'failed' },
+		locale: 'nl',
+	})
 	assert.equal(shown.value, 'Nog niet')
 	assert.equal(shown.unavailable, false)
 })
@@ -108,14 +115,20 @@ test('the block links a tile label and shows the unavailable text of a silent so
 				label: 'Omgeving',
 				href: '/mijn/stackiq/clientEnvironments',
 				unavailable: 'Nu niet beschikbaar',
-				source: { app: 'stackiq', collection: 'clientEnvironmentAvailability' },
+				source: {
+					app: 'stackiq',
+					collection: 'clientEnvironmentAvailability',
+				},
 			},
 		],
 	}
 	const view = await mountSfc('src/site/components/mijn/FiguresBlock.vue', {
 		block,
 		contributions: [
-			{ app: 'stackiq', collections: [{ id: 'clientEnvironmentAvailability' }] },
+			{
+				app: 'stackiq',
+				collections: [{ id: 'clientEnvironmentAvailability' }],
+			},
 		],
 		api: {
 			fetchCollection: async () => {
@@ -129,4 +142,37 @@ test('the block links a tile label and shows the unavailable text of a silent so
 	assert.equal(link.props.href, '/mijn/stackiq/clientEnvironments')
 	const [figure] = view.findAll((n) => n.props?.['data-testid'] === 'mijn-figure')
 	assert.match(String(figure.props.class), /pq-figures__figure--unavailable/)
+})
+
+test('a tile reads its source again once the contributions arrive after the first read', async () => {
+	const { mountSfc } = await import('./support/mount-sfc.mjs')
+	const { reactive } = await import('vue')
+	const props = reactive({
+		block: {
+			type: 'figures',
+			figures: [
+				{
+					key: 'a',
+					label: 'Omgeving',
+					unavailable: 'Nu niet beschikbaar',
+					source: { app: 'stackiq', collection: 'clientEnvironments' },
+				},
+			],
+		},
+		contributions: [],
+		api: { fetchCollection: async () => [{ id: 'env-1' }] },
+		locale: 'nl',
+	})
+	const view = await mountSfc('src/site/components/mijn/FiguresBlock.vue', props)
+	await view.flush()
+	props.contributions = [
+		{ app: 'stackiq', collections: [{ id: 'clientEnvironments' }] },
+	]
+	await view.flush()
+	const [figure] = view.findAll((n) => n.props?.['data-testid'] === 'mijn-figure')
+	assert.doesNotMatch(
+		String(figure.props.class),
+		/pq-figures__figure--unavailable/,
+	)
+	assert.doesNotMatch(view.text(), /Nu niet beschikbaar/)
 })

@@ -139,6 +139,10 @@ export default {
 
 	watch: {
 		figures: { handler: 'load', immediate: true },
+		// The contributions load apart from the page and may arrive after the
+		// first read; read again then, so a source is not left marked as not
+		// answering only because its contribution had not arrived yet.
+		contributions: 'load',
 	},
 
 	methods: {
