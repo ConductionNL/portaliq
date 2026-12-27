@@ -112,7 +112,7 @@ final class ExampleSiteFingerprint {
 	 * @return mixed
 	 *
 	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	public function canonical(mixed $value): mixed {
 		if (is_array($value) === false) {

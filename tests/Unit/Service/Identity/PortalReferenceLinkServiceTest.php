@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
  * a vergunning that declares `account` only never offers the route, and a
  * link that has been followed admits nobody a second time.
  *
- * @spec openspec/changes/portal-identity-and-the-organisations-cases/specs/portal-identity-and-the-organisations-cases/spec.md
+ * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
  */
 class PortalReferenceLinkServiceTest extends TestCase {
 	use PortalIdentityStoreTrait;

@@ -159,6 +159,29 @@
 			"stackiq:clientEnvironments": {
 				"eyebrow": "Omgeving en apps",
 				"lede": "Zet apps aan of uit. Een wijziging staat binnen een minuut in de werkplek.",
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"label": "Apps",
+						"labels": {
+							"en": "Apps"
+						}
+					},
+					{
+						"route": "/mijn/stackiq/clientMaintenance",
+						"label": "Updates",
+						"labels": {
+							"en": "Updates"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						}
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Environment and apps",
@@ -166,13 +189,77 @@
 					}
 				}
 			},
-			"keepiq:credentialHandovers": {
+			"stackiq:clientMaintenance": {
 				"eyebrow": "Omgeving en apps",
-				"lede": "Sleutels en wachtwoorden voor je omgeving. Je bekijkt elk gegeven één keer, hier, nooit per mail.",
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"label": "Apps",
+						"labels": {
+							"en": "Apps"
+						}
+					},
+					{
+						"route": "/mijn/stackiq/clientMaintenance",
+						"label": "Updates",
+						"labels": {
+							"en": "Updates"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						}
+					}
+				],
 				"translations": {
 					"en": {
-						"eyebrow": "Environment and apps",
-						"lede": "Keys and passwords for your environment. You view each one once, here, never by mail."
+						"eyebrow": "Environment and apps"
+					}
+				}
+			},
+			"keepiq:credentialHandovers": {
+				"eyebrow": "Omgeving en apps · toegangsgegevens",
+				"lede": "Sleutels en wachtwoorden voor je omgeving. Je bekijkt elk gegeven één keer, hier, nooit per mail.",
+				"filledTitle": "Mijn toegangsgegevens",
+				"filledLede": "Sleutels en wachtwoorden voor {host}. Je bekijkt elk gegeven één keer, hier, nooit per mail.",
+				"rows": [
+					{
+						"app": "stackiq",
+						"collection": "clientEnvironments"
+					}
+				],
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"label": "Apps",
+						"labels": {
+							"en": "Apps"
+						}
+					},
+					{
+						"route": "/mijn/stackiq/clientMaintenance",
+						"label": "Updates",
+						"labels": {
+							"en": "Updates"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"eyebrow": "Environment and apps · access details",
+						"lede": "Keys and passwords for your environment. You view each one once, here, never by mail.",
+						"filledTitle": "My access details",
+						"filledLede": "Keys and passwords for {host}. You view each one once, here, never by mail."
 					}
 				}
 			},
@@ -945,6 +1032,14 @@
 			"outage": {
 				"text": "Storingen: 24 uur per dag, support@commonground.nu",
 				"href": "mailto:support@commonground.nu"
+			},
+			"translations": {
+				"en": {
+					"hours": "Working days 8:00 to 18:00",
+					"outage": {
+						"text": "Outages: 24 hours a day, support@commonground.nu"
+					}
+				}
 			}
 		},
 		"footer": {
@@ -1013,6 +1108,7 @@
 							]
 						}
 					},
+					"silentWhenEmpty": true,
 					"when": [
 						{
 							"below": 1,
@@ -1039,6 +1135,7 @@
 				"figures": [
 					{
 						"key": "availability",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Beschikbaarheid",
 						"labels": {
 							"en": "Availability"
@@ -1087,6 +1184,7 @@
 					},
 					{
 						"key": "users",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Gebruikers",
 						"labels": {
 							"en": "Users"
@@ -1134,6 +1232,7 @@
 					},
 					{
 						"key": "storage",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Opslag",
 						"labels": {
 							"en": "Storage"
@@ -1185,6 +1284,7 @@
 					},
 					{
 						"key": "apps",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Apps",
 						"labels": {
 							"en": "Apps"
@@ -1215,6 +1315,7 @@
 					},
 					{
 						"key": "tickets",
+						"href": "/mijn/pipelinq/organisationRequests",
 						"label": "Tickets",
 						"labels": {
 							"en": "Tickets"
@@ -1346,6 +1447,7 @@
 				"display": "list",
 				"place": "main",
 				"limit": 3,
+				"lead": [],
 				"rows": {
 					"titleTemplate": "{title}",
 					"subtitleTemplate": "{reference} · {handlerName} werkt eraan · {agreement.dueAt:soon} antwoord",
@@ -1367,6 +1469,12 @@
 							"subtitleTemplates": {
 								"new": "{reference} · asked by {reporterName}",
 								"awaiting_customer": "{reference} · waiting for your approval since {@self.updated:relative}"
+							},
+							"statusLabels": {
+								"new": "Received",
+								"open": "Open",
+								"in_progress": "In progress",
+								"awaiting_customer": "Waiting for your reply"
 							}
 						}
 					}
@@ -1461,6 +1569,17 @@
 								"label": "Pakket",
 								"labels": {
 									"en": "Package"
+								},
+								"and": {
+									"field": "contractedSeats",
+									"from": {
+										"app": "shillinq",
+										"collection": "subscriptions"
+									},
+									"suffix": "licenties",
+									"suffixes": {
+										"en": "licences"
+									}
 								}
 							},
 							{
@@ -1487,6 +1606,14 @@
 									"collection": "salesInvoices"
 								},
 								"chip": "lifecycleState",
+								"valueLabelsByLanguage": {
+									"en": {
+										"paid": "Paid",
+										"issued": "Issued",
+										"disputed": "Disputed",
+										"overdue": "Overdue"
+									}
+								},
 								"chipTones": {
 									"paid": "success",
 									"issued": "warning",
@@ -1654,7 +1781,186 @@
 						"en": "Search by number or subject"
 					}
 				},
-				"heading": false
+				"heading": false,
+				"columns": [
+					{
+						"field": "title",
+						"label": "Onderwerp",
+						"labels": {
+							"en": "Subject"
+						}
+					},
+					{
+						"field": "category",
+						"label": "Categorie",
+						"labels": {
+							"en": "Category"
+						}
+					},
+					{
+						"field": "priority",
+						"label": "Prioriteit",
+						"labels": {
+							"en": "Priority"
+						}
+					},
+					{
+						"field": "status",
+						"label": "Status",
+						"labels": {
+							"en": "Status"
+						}
+					},
+					{
+						"field": "occurredAt",
+						"label": "Ingediend",
+						"labels": {
+							"en": "Submitted"
+						}
+					},
+					{
+						"field": "agreement",
+						"label": "Afspraak",
+						"labels": {
+							"en": "Agreement"
+						}
+					},
+					{
+						"field": "@self.updated",
+						"label": "Laatste update",
+						"labels": {
+							"en": "Last update"
+						}
+					},
+					{
+						"field": "handlerName",
+						"label": "Behandelaar",
+						"labels": {
+							"en": "Handler"
+						}
+					}
+				],
+				"valueLabels": {
+					"status": {
+						"new": {
+							"nl": "Ontvangen",
+							"en": "Received"
+						},
+						"open": {
+							"nl": "open",
+							"en": "Open"
+						},
+						"in_progress": {
+							"nl": "In behandeling",
+							"en": "In progress"
+						},
+						"awaiting_customer": {
+							"nl": "Wacht op je reactie",
+							"en": "Waiting for your reply"
+						},
+						"resolved": {
+							"nl": "Opgelost",
+							"en": "Resolved"
+						},
+						"completed": {
+							"nl": "Afgerond",
+							"en": "Completed"
+						},
+						"rejected": {
+							"nl": "Afgewezen",
+							"en": "Rejected"
+						},
+						"converted": {
+							"nl": "Omgezet in een zaak",
+							"en": "Converted into a case"
+						},
+						"closed": {
+							"nl": "Gesloten",
+							"en": "Closed"
+						}
+					},
+					"priority": {
+						"low": {
+							"nl": "Laag",
+							"en": "Low"
+						},
+						"normal": {
+							"nl": "Normaal",
+							"en": "Normal"
+						},
+						"high": {
+							"nl": "Hoog",
+							"en": "High"
+						},
+						"urgent": {
+							"nl": "Urgent",
+							"en": "Urgent"
+						}
+					},
+					"category": {
+						"omgeving": {
+							"nl": "Omgeving",
+							"en": "Environment"
+						},
+						"werkplek": {
+							"nl": "Werkplek",
+							"en": "Workplace"
+						},
+						"contract": {
+							"nl": "Contract",
+							"en": "Contract"
+						}
+					}
+				},
+				"leads": {
+					"en": [
+						{
+							"where": {
+								"field": "status",
+								"values": [
+									"new",
+									"open",
+									"in_progress",
+									"awaiting_customer"
+								]
+							},
+							"one": "1 open.",
+							"many": "{count} open."
+						},
+						{
+							"where": {
+								"field": "status",
+								"values": [
+									"awaiting_customer"
+								]
+							},
+							"one": "1 is waiting for your answer.",
+							"many": "{count} are waiting for your answer."
+						},
+						{
+							"where": [
+								{
+									"field": "status",
+									"values": [
+										"new",
+										"open",
+										"in_progress",
+										"awaiting_customer"
+									]
+								},
+								{
+									"field": "agreement.state",
+									"values": [
+										"breached"
+									]
+								}
+							],
+							"none": "Everything within the agreed time.",
+							"one": "1 ticket past the agreed time.",
+							"many": "{count} tickets past the agreed time."
+						}
+					]
+				}
 			},
 			{
 				"type": "action",
@@ -2160,11 +2466,11 @@
 				"at": "top",
 				"display": "rows",
 				"title": "Zo werkt het",
-				"text": "Eén keer bekijken | Je toont een gegeven één keer en zet het in je eigen wachtwoordkluis. Daarna is het hier weg.\nWat het platform ziet | Wanneer je het bekeken of bevestigd hebt. Niet waar je het opslaat, niet wie het daarna gebruikt.\nKwijt of twijfel | Vraag rotatie aan. Je krijgt een nieuw gegeven, het oude stopt. Bij misbruik binnen 4 kantooruren.",
+				"text": "Eén keer bekijken | Je toont een gegeven één keer en zet het in je eigen wachtwoordkluis. Daarna is het hier weg.\nWat het platform ziet | Wanneer je het bekijkt en of je bevestigt. Niet waar je het opslaat, niet wie het daarna gebruikt.\nKwijt of twijfel | Vraag rotatie aan. Je krijgt een nieuw gegeven, het oude stopt. Bij misbruik binnen 4 kantooruren.",
 				"translations": {
 					"en": {
 						"title": "How it works",
-						"text": "View once | You show a value once and put it in your own password vault. After that it is gone from here.\nWhat the platform sees | When you viewed or confirmed it. Not where you keep it, not who uses it afterwards.\nLost or in doubt | Ask for a rotation. You get a new value and the old one stops. In case of misuse within 4 office hours."
+						"text": "View once | You show a value once and put it in your own password vault. After that it is gone from here.\nWhat the platform sees | When you view it and whether you confirm. Not where you keep it, not who uses it afterwards.\nLost or in doubt | Ask for a rotation. You get a new value and the old one stops. In case of misuse within 4 office hours."
 					}
 				}
 			},

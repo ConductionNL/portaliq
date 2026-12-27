@@ -62,8 +62,8 @@ import DataBadge from '../../components/mijn/DataBadge.vue'
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { dateLocale } from '../../components/mijn/dates.js'
 import { staysInSite } from '../../components/mijn/links.js'
-import { mijnTranslator } from '../../components/mijn/translator.js'
-import { ownCollection, ownRows, ownShell } from '../ownData.js'
+import { ownCollection, ownRows } from '../ownData.js'
+import { ownSignedIn } from '../ownSignedIn.js'
 import { authoredTiles, tileItems, tileSources } from './tiles.js'
 
 import '@utrecht/heading-2-css/dist/index.css'
@@ -76,17 +76,11 @@ export default {
 
 	components: { DataBadge, SignInPrompt },
 
+	mixins: [ownSignedIn],
+
 	props: {
-		/** The heading. */
-		label: { type: String, default: '' },
 		/** The tiles, in order: label, app, collection, value, where, stateField, state, note, href. */
 		tiles: { type: Array, default: () => [] },
-		/** The shell's signed-in data; handed down by the grid, never authored. */
-		mijn: { type: Object, default: null },
-		/** The portal's ways in, for the signed-out prompt. */
-		signInRoutes: { type: Array, default: () => [] },
-		/** The page language, for the signed-out prompt. */
-		locale: { type: String, default: 'nl' },
 	},
 
 	emits: ['navigate'],
@@ -96,26 +90,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * @return {boolean} Whether the shell holds a signed-in visitor.
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
-		 */
-		signedIn() {
-			return ownShell(this.mijn) !== null
-		},
-
-		/**
-		 * @return {{label: string, signInRoutes: Array<object>, locale: string}} The signed-out prompt's props.
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
-		 */
-		promptProps() {
-			return {
-				label: this.label,
-				signInRoutes: this.signInRoutes,
-				locale: this.locale,
-			}
-		},
-
 		/**
 		 * @return {Array<object>} The placement's tiles, cleaned.
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
@@ -134,17 +108,6 @@ export default {
 				this.answers,
 				this.tr,
 				dateLocale(this.mijn?.locale || this.locale),
-			)
-		},
-
-		/**
-		 * @return {(key: string, vars?: object) => string} The translator.
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
-		 */
-		tr() {
-			return mijnTranslator(
-				this.mijn?.t || null,
-				this.mijn?.locale || this.locale,
 			)
 		},
 	},

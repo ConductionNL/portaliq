@@ -89,6 +89,7 @@ whose account id the set did not make or adopt, MUST NOT make anyone the example
 - GIVEN the shipped `zuiddrecht.json`
 - WHEN its objects are read
 - THEN they MUST hold the five cases, "Verlichting fietspad Lindelaan" first, with the question and the four messages
+@e2e exclude covered in part by tests/example-resident.spec.mjs 'zuiddrecht.json keeps the six cases of the Woo journey, the Lindelaan case's related cases and the resident boards' (node --test, run by check:specs). Spec drift: the test holds more cases than the five this scenario names, and its list starts with 'Aanleg fietspad Lindelaan', not 'Verlichting fietspad Lindelaan'. Not covered: the question and the four messages. Needs the spec corrected.
 
 ### Requirement: The old install can be removed for one release
 `occ portaliq:example-resident:remove <site>` MUST remain for one release after the install

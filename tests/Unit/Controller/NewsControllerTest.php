@@ -171,7 +171,7 @@ class NewsControllerTest extends TestCase {
 	 * Publishing stamps the moment on the item, from the server clock;
 	 * taking it back clears it, so a draft never shows a publish date.
 	 *
-	 * @spec openspec/changes/news-publish-date/specs/portaliq-cms/spec.md#requirement-a-news-item-carries-the-moment-it-was-published
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-carries-the-moment-it-was-published
 	 */
 	public function testPublishStampsTheMomentAndTakeBackClearsIt(): void {
 		$objectService = new class {

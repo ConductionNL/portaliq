@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * refused rather than queued as cases. A refused submission is itself counted,
  * so being refused buys no fresh budget.
  *
- * @spec openspec/changes/embedded-intake-form/specs/embedded-intake-form/spec.md
+ * @spec openspec/specs/embedded-intake-form/spec.md
  */
 class PortalEmbedThrottleTest extends TestCase {
 
