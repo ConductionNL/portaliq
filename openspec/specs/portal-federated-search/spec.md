@@ -252,11 +252,13 @@ The federated search block MUST read its term from `_search`, or from `q` when o
 - GIVEN a link to `/zoeken?q=Lindelaan`
 - WHEN the resident opens it
 - THEN the search field holds "Lindelaan" and the results are for Lindelaan
+- @e2e exclude covered by tests/federated-search.spec.mjs ("a link with q": ?q= opens the search for that term) (node, seen failing with the term reader broken)
 
 #### Scenario: She searches again
 - GIVEN the resident arrived with `?q=Lindelaan`
 - WHEN she searches for "fietspad"
 - THEN the address reads `q=fietspad` and reopening it shows the same search
+- @e2e exclude covered by tests/federated-search.spec.mjs ("a link with q": a visitor who came with q keeps q, now with the new term, and that address opens the new search again) (node, seen failing with the writer broken)
 
 ### Requirement: The organisation filter reads the organisation's name
 
@@ -818,6 +820,7 @@ The search block SHALL let a visitor sort results by publication date, newest fi
 #### Scenario: Newest first
 - **WHEN** a visitor searching for "subsidie" chooses "Newest first"
 - **THEN** the results are ordered by publication date, newest first, and the page address carries that order
+- @e2e exclude covered by tests/federated-search-sort-by-date.spec.mjs ("newest first": offered, travels in the page address, asks the catalogue for publicationDate DESC) (node, seen failing with the sort not written)
 
 ### Requirement: A fresh install creates no portal
 
