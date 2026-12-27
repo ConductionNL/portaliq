@@ -74,6 +74,7 @@ const PUBLIC_LABELS = {
 	nlOwnMaintenance: 'Gepland onderhoud van je omgeving',
 	nlOwnApps: 'Apps in je omgeving',
 	nlOwnBackups: 'Back-ups van je omgeving',
+	nlOwnHandovers: 'Toegangsgegevens die voor je klaarstaan',
 	nlOwnUsage: 'Opslag en gebruikers van je omgeving',
 	nlOwnTiles: 'Overzichtstegels',
 	nlOwnTeam: 'Team van je organisatie',
