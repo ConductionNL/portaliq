@@ -8760,6 +8760,28 @@ button.pq-password-signin__lost {
 	outline-offset: 2px;
 }
 
+/* A tab's count of the visitor's own rows (board conduction/PtEnvironment,
+ * "Toegangsgegevens 2"). */
+.pq-account__tab-count {
+	display: inline-block;
+	min-inline-size: 1.5em;
+	padding-inline: 6px;
+	margin-inline-start: 6px;
+	border-radius: 999px;
+	background: var(
+		--nldesign-website-head-tab-count-background-color,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	color: var(
+		--nldesign-website-head-tab-count-color,
+		var(--nldesign-color-primary-inverse, Canvas)
+	);
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.5;
+	text-align: center;
+}
+
 .pq-account__tab--current {
 	border-block-end-color: var(
 		--nldesign-website-head-tab-current-border-color,
