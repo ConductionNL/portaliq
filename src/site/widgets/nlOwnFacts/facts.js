@@ -427,7 +427,21 @@ export function factText(value) {
  * @return {unknown} Its name, title or label, '' when it has none.
  */
 function nameOfObject(value) {
-	return value.name ?? value.title ?? value.label ?? ''
+	return value.name ?? value.title ?? value.label ?? addressOf(value)
+}
+
+/**
+ * A postal address object (`street`, `houseNumber`, `postcode`, `city`) as
+ * the line it is written on: "Lindelaan 14, 3312 AB Zuiddrecht".
+ *
+ * @param {object} value An object value.
+ * @return {string} The address line, '' when the object holds none.
+ */
+function addressOf(value) {
+	const part = (key) => (typeof value[key] === 'string' ? value[key].trim() : '')
+	const street = [part('street'), part('houseNumber')].filter(Boolean).join(' ')
+	const town = [part('postcode'), part('city')].filter(Boolean).join(' ')
+	return [street, town].filter(Boolean).join(', ')
 }
 
 /**

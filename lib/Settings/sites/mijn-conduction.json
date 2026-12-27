@@ -5240,6 +5240,10 @@
 									"label": "Naar"
 								},
 								{
+									"field": "address",
+									"label": "Factuuradres"
+								},
+								{
 									"field": "purchaseOrderNumber",
 									"label": "Inkoopnummer",
 									"from": {
@@ -5689,6 +5693,10 @@
 								{
 									"field": "invoiceEmail",
 									"label": "Sent to"
+								},
+								{
+									"field": "address",
+									"label": "Billing address"
 								},
 								{
 									"field": "purchaseOrderNumber",
