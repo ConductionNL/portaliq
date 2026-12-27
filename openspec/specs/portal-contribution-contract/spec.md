@@ -5687,6 +5687,52 @@ they are.
   ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
   it archives.
 
+### Requirement: The next maintenance may draw as a card with what it means and what to do
+
+The `nlOwnMaintenance` widget MAY take `display: "card"`. It SHALL then draw
+its heading as an eyebrow, the next planned window's subject (`Nextcloud
+{version}` for a core update, else the window's title) with its moment written
+out as the title, and what the window means: how long the environment is
+unreachable (`downtimeMinutes`) and, once `testedOnTestEnvironmentAt` lies in
+the past, that the test environment already had the update. It SHALL draw the
+authored `actions` as buttons, the first as the main one, each only with its
+words in the page language and a site path or an http(s) address. Without a
+planned window it SHALL keep the calm line. Board commonground/PtStart
+"Volgende update" places it in the overview aside.
+
+#### Scenario: the municipality sees the next update and can move it
+
+- GIVEN a planned window on Saturday 19 December at 02.00 updating Nextcloud to 33.0.2 with 10 minutes downtime, tested on the test environment the week before
+- WHEN a contact of Gemeente Noorderwaard opens `/mijn` on mijn-commonground
+- THEN the aside shows "Volgende update", "Nextcloud 33.0.2, zaterdag 19 december, 02.00 uur", "Je omgeving is 10 minuten niet bereikbaar. Je testomgeving kreeg de update al: kijk of je koppelingen nog werken." and the buttons "Wat verandert er" and "Verplaatsen"
+- @e2e exclude covered by tests/own-maintenance.spec.mjs 'the card display names the update and its moment, then what it means (board commonground/PtStart)' (node)
+
+#### Scenario: an unsafe link is dropped
+
+- GIVEN a card action whose `href` is `javascript:alert(1)`
+- WHEN the widget draws the card
+- THEN that button does not show
+- @e2e exclude covered by tests/own-maintenance.spec.mjs 'the card links keep their words in the page language and only a safe address' (node)
+
+
+### Requirement: A portal may walk an action's form in its own steps and words
+
+A `blockLayout` entry on an `action` block MAY carry `form` with steps and field
+words. The site SHALL apply it only to fields and option values the action
+declares, and SHALL NOT add a field or an option value.
+
+#### Scenario: The new-ticket form walks the board's steps
+
+- GIVEN mijn-conduction's entry for pipelinq `createRequest` carries a form with steps Wat wil je, Details, Bevestig
+- WHEN a client opens 'Nieuw ticket'
+- THEN the form asks the request kind as choice cards first, then the subject and description, then shows a review
+
+#### Scenario: A form naming an undeclared field changes nothing for it
+
+- GIVEN a form whose step names a field the action does not declare
+- WHEN the site lays the form over the action
+- THEN that field is left out of the step and no field config is added for it
+
 ### Requirement: A collection table block may draw a column of its own
 
 A collection table block's `columns` MAY hold, next to field names that pick
@@ -5726,12 +5772,103 @@ SHALL leave its sentence out; when none is left the portal SHALL write no line.
 - **GIVEN** a tickets table with tab Open (`{count} open.`) and tab Wacht op jou (`{count} wacht op je antwoord.`)
 - **WHEN** the page has loaded three open tickets and one awaiting the client
 - **THEN** the line over the tabs reads "3 open. 1 wacht op je antwoord."
+- @e2e exclude covered by tests/tabs-counted-line.spec.mjs 'the line counts the tabs that carry a sentence, in their order' (node)
 
 #### Scenario: Nothing waits for the client
 
 - **GIVEN** the same tabs
 - **WHEN** the page has loaded one open ticket and none awaiting the client
 - **THEN** the line reads "1 open."
+- @e2e exclude covered by tests/tabs-counted-line.spec.mjs 'a tab that holds no row leaves its sentence out' (node)
+
+### Requirement: A side-column note may show a chip from the visitor's own row
+
+A block note MAY declare `chip` with `app`, `collection` and `field`, each a plain name. The site MUST read the visitor's own rows of that collection only through the contributions the server answered for the signed-in visitor, and MUST draw the first non-empty text or number of the field (at most 40 characters) as a chip beside the note's title. Without a word, signed out, or with a malformed chip, no chip MUST draw and the note MUST lay out as before.
+
+#### Scenario: SLA Plus beside Je afspraken
+- GIVEN mijn-conduction's note "Je afspraken" names `stackiq` / `clientEnvironments` / `supportTier`
+- AND the signed-in client's environment has `supportTier` "SLA Plus"
+- WHEN the tickets page shows the side column
+- THEN "SLA Plus" stands as a chip beside "Je afspraken"
+
+@e2e exclude covered by tests/note-chip.spec.mjs (node): the chip word is the first short text or number of the visitor's own row, and the note draws it beside its title.
+
+#### Scenario: a malformed chip is dropped
+- GIVEN a note whose chip names the field `a.b`
+- WHEN the portal is projected
+- THEN the note carries no chip
+
+@e2e exclude covered by PortalBlockNotesTest::testAChipKeepsOnlyPlainNames (phpunit) and tests/note-chip.spec.mjs (node): the server's sanitiser is not visible in a browser.
+
+
+
+### Requirement: A side-column note may draw a live widget
+
+A portal's `blockNotes` entry MAY name a `widget`: a public site widget by its
+`widgetKey` with plain `props`. In the side column the note MUST draw that
+widget under its title, above its text, and MAY then leave out its text. A key
+that is not a public widget MUST draw nothing.
+
+#### Scenario: the environment's state beside the tickets
+
+- **GIVEN** mijn-commonground's note 'Storingen en onderhoud' on pipelinq's `clientRequests` with widget `nlOwnHealth` (`summaryOnly: true`)
+- **WHEN** Sanne opens the tickets page
+- **THEN** the side column shows 'Storingen en onderhoud' with the one-line state of her own environment under it
+- @e2e exclude covered by tests/block-notes.spec.mjs (node): the note keeps its public widget and the page draws it under the title
+
+#### Scenario: an editor-only key
+
+- **GIVEN** a note whose widget names `mijnCases`
+- **THEN** the note draws no widget, and without a text it is not drawn
+- @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAPublicWidgetWithPlainProps (phpunit)
+
+#### Scenario: props that are not plain values
+
+- **GIVEN** a note widget whose props hold a list
+- **THEN** the server keeps the widget without that prop
+- @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAPublicWidgetWithPlainProps (phpunit)
+
+### Requirement: A side-column note may draw several live widgets
+
+A portal's `blockNotes` entry MAY give `widget` as a list of at most three
+public site widgets. The note MUST draw them in the given order under its
+title. Entries that are not a public widget MUST be dropped; entries past the
+third MUST be dropped.
+
+#### Scenario: state and maintenance in one card
+
+- **GIVEN** mijn-commonground's note 'Storingen en onderhoud' with widgets `nlOwnHealth` then `nlOwnMaintenance`
+- **WHEN** Sanne opens the tickets page
+- **THEN** the card shows the state of her environment and under it the next planned maintenance
+- @e2e exclude covered by tests/block-notes.spec.mjs (node): the note keeps its widgets in the given order and the page draws each under the title
+
+#### Scenario: an ill-formed entry in the list
+
+- **GIVEN** a note whose widget list holds `mijnCases` between two public widgets
+- **THEN** the note draws the two public widgets only
+- @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAListOfAtMostThreeWidgets (phpunit)
+
+### Requirement: A side-column note may show the next planned maintenance
+
+The public widget `nlOwnMaintenance` MUST show the earliest maintenance window
+of the visitor's own environment whose status is planned and that is not yet
+over, in one line: the moment, what changes (the Nextcloud update's version,
+else the window's title) and the downtime. Without such a window it MUST say
+that no maintenance is planned. It MUST read only the visitor's own rows
+through the subject-scoped read; signed out it MUST read nothing.
+
+#### Scenario: the next update
+
+- **GIVEN** a planned window on Sunday 20 December at 02.00 updating Nextcloud to 33.0.2 with 10 minutes downtime
+- **WHEN** the page is in Dutch
+- **THEN** the line reads 'Gepland: zo 20 dec 02.00 uur, update naar 33.0.2, 10 minuten.'
+- @e2e exclude covered by tests/own-maintenance.spec.mjs 'the line reads as the board in Dutch and English' (node)
+
+#### Scenario: nothing planned
+
+- **GIVEN** only completed or cancelled windows
+- **THEN** the line reads 'Geen onderhoud gepland.'
+- @e2e exclude covered by tests/own-maintenance.spec.mjs 'no window says nothing is planned' (node)
 
 ### Requirement: An action MAY name its save-for-later button
 
