@@ -143,7 +143,16 @@ class ListBlockNormaliserTest extends TestCase {
 			['type' => 'serviceLevels', 'collection' => 'clientOrganisation'],
 			$this->blocks->recordBlock('serviceLevels', ['collection' => 'clientOrganisation'], $collections)
 		);
+		$this->assertSame(
+			['type' => 'serviceLevels', 'collection' => 'clientOrganisation', 'eachRecord' => true],
+			$this->blocks->recordBlock('serviceLevels', ['collection' => 'clientOrganisation', 'eachRecord' => true], $collections)
+		);
 		$this->assertNull($this->blocks->recordBlock('serviceLevels', ['collection' => 'aanvraag'], $this->collections));
+
+		// For each record, the block stays on a page whose record is another collection.
+		$block = ['type' => 'serviceLevels', 'collection' => 'clientOrganisation', 'eachRecord' => true];
+		$this->assertSame([$block], $this->blocks->recordPageOnly([$block], ['clientRequests']));
+		$this->assertSame([], $this->blocks->recordPageOnly([['type' => 'serviceLevels', 'collection' => 'clientOrganisation']], ['clientRequests']));
 	}//end testAServiceLevelsBlockNeedsACollectionThatDeclaresIt()
 
 

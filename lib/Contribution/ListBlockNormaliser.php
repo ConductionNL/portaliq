@@ -263,6 +263,13 @@ class ListBlockNormaliser {
 			$entry += (new DocumentsBlockKeys())->keys(block: $block, collection: $collection);
 		}
 
+		// The service levels of every record it can read: a client reads only its own
+		// organisation, so a tickets page shows it without opening that record
+		// (client-support-contract REQ-CSP-004).
+		if ($type === 'serviceLevels' && ($block['eachRecord'] ?? null) === true) {
+			$entry['eachRecord'] = true;
+		}
+
 		// The steps as a row of bars, as the school boards draw them (steps-as-bars).
 		if ($type === 'steps' && ($block['display'] ?? null) === 'bars') {
 			$entry['display'] = 'bars';

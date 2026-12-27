@@ -1069,6 +1069,21 @@
 					<!-- This month against the agreed service levels
 			     (client-support-contract REQ-CSP-004, board
 			     conduction/PtTickets 'De maand tegen de afspraken'). -->
+					<template
+						v-else-if="
+							item.kind === 'serviceLevels' && item.block.eachRecord
+						">
+						<ServiceLevelsBlock
+							v-for="row in loadedOf(item.collection).objects"
+							:key="`${item.index}-${eachRowKey(row)}`"
+							:block="item.block"
+							:collection="item.collection"
+							:record="row"
+							:api="api"
+							:level="sectionLevel"
+							:t="tr"
+							:locale="lang" />
+					</template>
 					<ServiceLevelsBlock
 						v-else-if="item.kind === 'serviceLevels'"
 						:block="item.block"

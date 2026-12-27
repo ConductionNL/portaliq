@@ -8,7 +8,10 @@ about (pipelinq's `clientOrganisation`, whose record is the client organisation 
 declaration MUST be held to exactly `label` and `provider`, and a declaration whose provider is not
 a name portaliq may call MUST be dropped, as for `timeline` and `appointments`. A page MAY place a
 `serviceLevels` block on such a collection; a block on a collection without the declaration MUST be
-dropped. Board: conduction/PtTickets ("De maand tegen de afspraken").
+dropped. A `serviceLevels` block MAY declare `eachRecord: true`: it then reads every row of its own
+collection, one block per row, and stays on a page whose record is another collection. A client reads
+only its own organisation, so the tickets page shows that organisation's month without opening it.
+Board: conduction/PtTickets ("De maand tegen de afspraken").
 
 #### Scenario: The declaration is kept
 @e2e exclude covered by ServiceLevelsProviderMethodTest
@@ -27,6 +30,12 @@ dropped. Board: conduction/PtTickets ("De maand tegen de afspraken").
 - GIVEN a page block `{type: serviceLevels, collection: clientOrganisation}`
 - WHEN the collection declares `serviceLevels`
 - THEN the block is kept, and on a collection that does not declare it the block is dropped
+
+#### Scenario: The tickets page shows the organisation's month
+@e2e exclude covered by ListBlockNormaliserTest and tests/service-levels-block.spec.mjs; the tickets page's e2e test lands with pipelinq's placement of the block
+- GIVEN pipelinq's tickets page, whose record is `clientRequests`, with a block `{type: serviceLevels, collection: clientOrganisation, eachRecord: true}`
+- WHEN Fatima opens the tickets page
+- THEN the block is kept, the page loads `clientOrganisation`, and the block reads the service levels of her organisation's row
 
 ### Requirement: One record's service levels are served to its organisation
 

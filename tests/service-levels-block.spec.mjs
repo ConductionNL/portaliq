@@ -19,6 +19,7 @@ import {
 	serviceLevelRows,
 } from '../src/site/components/mijn/serviceLevelRows.js'
 import { mijnTranslator } from '../src/site/components/mijn/translator.js'
+import { collectionIdsFor } from '../src/site/pages/collections/collectionLoader.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 const nl = mijnTranslator(null, 'nl')
@@ -151,5 +152,27 @@ test('the block is registered, drawn on a contribution page and translated in ev
 	assert.match(
 		read('appinfo/routes.php'),
 		/portalServiceLevels#show.*\/service-levels/,
+	)
+})
+
+test('a block for each record loads its own collection, so a tickets page shows the organisation', () => {
+	const page = {
+		record: { collection: 'clientRequests' },
+		blocks: [
+			{
+				type: 'serviceLevels',
+				collection: 'clientOrganisation',
+				eachRecord: true,
+			},
+			{ type: 'serviceLevels', collection: 'other' },
+		],
+	}
+	assert.deepEqual(collectionIdsFor(page), [
+		'clientRequests',
+		'clientOrganisation',
+	])
+	assert.match(
+		read('src/site/pages/collections/ContributionPage.vue'),
+		/item\.kind === 'serviceLevels' && item\.block\.eachRecord/,
 	)
 })
