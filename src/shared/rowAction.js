@@ -434,6 +434,46 @@ export async function runRowAction(
 }
 
 /**
+ * The id of the row whose record page opens after a row action answered, or
+ * '' to stay where the resident is. Only an action that says
+ * `thenOpen: "record"` opens one, and only after a plain success: a
+ * redirect, a refusal, a form error or a one-time reveal keeps the step open
+ * (credential-done-step, boards commonground/PtCredentialDone and
+ * conduction/PtCredentialDone).
+ *
+ * @param {object|null} action The endpoint row action.
+ * @param {object|null} row The row it ran on.
+ * @param {object|null} outcome What runRowAction answered.
+ * @return {string} The row's id, or ''.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-row-action-may-open-its-rows-record-page-when-it-succeeds
+ */
+export function recordToOpenAfter(action, row, outcome) {
+	if (action?.thenOpen !== 'record' || !outcome || outcome.redirect) {
+		return ''
+	}
+	if (outcome.errors || outcome.revealed || outcome.messageKey !== 'Done.') {
+		return ''
+	}
+	const id = rowIdOf(row)
+	return id === undefined || id === null || id === '' ? '' : String(id)
+}
+
+/**
+ * The record page of one row on a page's route (`<route>/<id>`), or '' when
+ * either is missing.
+ *
+ * @param {string} route The page's route, for example `/mijn/keepiq/credentialHandovers`.
+ * @param {string|undefined} id The row's id.
+ * @return {string} The record page's route, or ''.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-row-action-may-open-its-rows-record-page-when-it-succeeds
+ */
+export function recordPageRoute(route, id) {
+	const base = String(route || '').replace(/\/+$/, '')
+	const own = String(id ?? '')
+	return base !== '' && own !== '' ? `${base}/${encodeURIComponent(own)}` : ''
+}
+
+/**
  * @param {object|null} row The row.
  * @return {string|undefined} The row's id.
  */

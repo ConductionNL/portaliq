@@ -157,7 +157,12 @@
 import ActionFields from '../../components/c/ActionFields.vue'
 import SensitiveReveal from './SensitiveReveal.vue'
 import { fileFields } from '../../../shared/fileFieldSubmit.js'
-import { rowInputsOf, rowNotice, runRowAction } from '../../../shared/rowAction.js'
+import {
+	recordToOpenAfter,
+	rowInputsOf,
+	rowNotice,
+	runRowAction,
+} from '../../../shared/rowAction.js'
 import { revealSeconds } from '../../../shared/sensitiveReveal.js'
 import {
 	fieldConfig,
@@ -402,7 +407,10 @@ export default {
 			}
 			this.message = doneMessage(this, outcome)
 			this.link = outcome.link || ''
-			this.$emit('done')
+			// An action that says `thenOpen: "record"` hands its row's id up, so
+			// the page opens that record's page (credential-done-step).
+			const openRecord = recordToOpenAfter(this.action, this.row, outcome)
+			this.$emit('done', openRecord !== '' ? { openRecord } : undefined)
 		},
 
 		/**
