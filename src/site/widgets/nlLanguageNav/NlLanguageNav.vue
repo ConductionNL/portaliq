@@ -18,6 +18,9 @@
 				class="utrecht-form-fieldset__legend utrecht-form-fieldset__legend--html-legend">
 				{{ heading || label }}
 			</legend>
+			<p v-if="intro" class="nl-language-nav__intro" data-testid="nl-language-intro">
+				{{ intro }}
+			</p>
 			<ChoiceCards
 				:id="cardsId"
 				:options="cardOptions"
@@ -93,6 +96,8 @@ export default {
 		cards: { type: Boolean, default: false },
 		/** The cards' heading, such as "Taal en weergave". */
 		heading: { type: String, default: '' },
+		/** One line under the cards' heading, in the portal's own words (board conduction/PtAccount). */
+		intro: { type: String, default: '' },
 		/** A line under each card's language name, per language tag. */
 		descriptions: { type: Object, default: null },
 		/** Locales to draw in place of the shell's, shaped as `locales`. A gallery miniature hands them in. */

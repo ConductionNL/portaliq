@@ -4044,7 +4044,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "Mijn gegevens"
+							"label": "Mijn gegevens",
+							"intro": "Zo zien je collega's en Conduction je in tickets en berichten."
 						}
 					},
 					{
@@ -4069,6 +4070,7 @@
 						"props": {
 							"cards": true,
 							"heading": "Taal en weergave",
+							"intro": "In welke taal je het portaal leest.",
 							"descriptions": {
 								"nl": "Het portaal in het Nederlands",
 								"en": "Het portaal in het Engels"
@@ -4169,7 +4171,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "My details"
+							"label": "My details",
+							"intro": "This is how your colleagues and Conduction see you in tickets and messages."
 						}
 					},
 					{
@@ -4194,6 +4197,7 @@
 						"props": {
 							"cards": true,
 							"heading": "Language and display",
+							"intro": "The language you read the portal in.",
 							"descriptions": {
 								"nl": "The portal in Dutch",
 								"en": "The portal in English"

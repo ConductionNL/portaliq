@@ -35,6 +35,12 @@
 						>{{ card.subline }}</span
 					>
 				</div>
+				<p
+					v-if="intro"
+					class="nl-own-account__intro"
+					data-testid="nl-own-account-intro">
+					{{ intro }}
+				</p>
 				<label v-if="card.email" class="nl-own-account__label">
 					{{ tr('E-mail address') }}
 					<input
@@ -100,6 +106,8 @@ export default {
 	props: {
 		/** The card's name for a screen reader. */
 		label: { type: String, default: '' },
+		/** One line above the fields, in the portal's own words (board conduction/PtAccount). */
+		intro: { type: String, default: '' },
 		/** The signed-in shell's data, handed down after the authored props. */
 		mijn: { type: Object, default: null },
 		/** The ways in a signed-out visitor is offered. */
@@ -241,6 +249,11 @@ export default {
 	color: var(--nldesign-color-primary-text, Canvas);
 	font-size: 30px;
 	font-weight: 700;
+}
+
+.nl-own-account__intro {
+	margin: 0;
+	font-size: 14px;
 }
 
 .nl-own-account__body {
