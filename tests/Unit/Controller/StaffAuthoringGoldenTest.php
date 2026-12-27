@@ -56,6 +56,7 @@ use OCA\Portaliq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Portaliq\Service\PortalObjectWriter
  * @uses   \OCA\Portaliq\Service\ObjectServiceLookup
  * @uses   \OCA\Portaliq\Service\ObjectRowNormaliser
+ * @uses   \OCA\Portaliq\Service\PortalRowRefs
  * @uses   \OCA\Portaliq\Service\Tenancy\PortalTenantContext
  */
 class StaffAuthoringGoldenTest extends TestCase {
