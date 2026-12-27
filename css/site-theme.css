@@ -8857,6 +8857,15 @@ button.pq-password-signin__lost {
 		margin-inline-end: 4px;
 	}
 
+	/* The language button is its code alone, as the board draws it, so the
+	   logo keeps its emblem on a 390px row. The code still names the button. */
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools--compact-menu
+		:is(.pq-language-menu__globe, .pq-language-menu__chevron) {
+		display: none;
+	}
+
 	/* Its own cell at the end of the logo row: the full-width column of the
 	   Menu bar rule above would otherwise lay it over the logo. */
 	.pq-site
