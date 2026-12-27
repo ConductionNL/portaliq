@@ -2425,6 +2425,21 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
+				"display": "rows",
+				"fromRecord": true,
+				"title": "Domein en inloggen",
+				"text": "Adres | {host}\nCertificaat | geldig tot {certificateValidUntil}\nInloggen | {identityProvider}\nGroepen | {groupSync}",
+				"translations": {
+					"en": {
+						"title": "Domain and sign-in",
+						"text": "Address | {host}\nCertificate | valid until {certificateValidUntil}\nSign-in | {identityProvider}\nGroups | {groupSync}"
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
 				"title": "Toegangsgegevens",
 				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
 				"link": {
