@@ -105,3 +105,17 @@ test('the greeting says nothing when the health source does not answer', () => {
 	assert.equal(headingStateOf(clause, { rowsBySource: { [checksKey]: 'failed' } }), '')
 	assert.equal(headingStateOf(clause, { rowsBySource: { [checksKey]: null } }), '')
 })
+
+test('the greeting says nothing while the environment has no checks at all', () => {
+	const clause = headingStateIn(greeting.headingState, 'en')
+	assert.equal(headingStateOf(clause, { rowsBySource: { [checksKey]: [] } }), '')
+})
+
+test('silentWhenEmpty is carried only when it is true', () => {
+	const source = { app: 'stackiq', collection: 'clientEnvironmentChecks' }
+	const when = [{ below: 1, state: 'alles werkt' }]
+	assert.equal(headingStateIn({ source, when, silentWhenEmpty: true }, 'nl').silentWhenEmpty, true)
+	assert.equal('silentWhenEmpty' in headingStateIn({ source, when, silentWhenEmpty: 'yes' }, 'nl'), false)
+	// Without it, an empty collection counts as 0.
+	assert.equal(headingStateOf(headingStateIn({ source, when }, 'nl'), { rowsBySource: { 'stackiq:clientEnvironmentChecks': [] } }), 'alles werkt')
+})

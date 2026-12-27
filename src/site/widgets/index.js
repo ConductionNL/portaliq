@@ -75,6 +75,7 @@ import { metaOf as ownBackupsMeta } from './nlOwnBackups/meta.js'
 import { metaOf as ownChangesMeta } from './nlOwnChanges/meta.js'
 import { metaOf as ownDomainMeta } from './nlOwnDomain/meta.js'
 import { metaOf as ownFactsMeta } from './nlOwnFacts/meta.js'
+import { metaOf as ownHandoversMeta } from './nlOwnHandovers/meta.js'
 import { metaOf as ownHealthMeta } from './nlOwnHealth/meta.js'
 import { metaOf as ownMaintenanceMeta } from './nlOwnMaintenance/meta.js'
 import { metaOf as ownNoticesMeta } from './nlOwnNotices/meta.js'
@@ -191,6 +192,7 @@ export const metas = {
 	nlOwnMaintenance: ownMaintenanceMeta,
 	nlOwnApps: ownAppsMeta,
 	nlOwnBackups: ownBackupsMeta,
+	nlOwnHandovers: ownHandoversMeta,
 	nlOwnUsage: ownUsageMeta,
 	nlOwnTiles: ownTilesMeta,
 	nlOwnTeam: ownTeamMeta,
