@@ -92,6 +92,19 @@ export function blockNoteFor(notes, where, locale) {
 }
 
 /**
+ * Whether a note under a block stands above it instead (`at: top`, board
+ * commonground/PtCredentials: the summary line over the list). Without `at`
+ * it stands under its block, where every block note stood before.
+ *
+ * @param {object|null} note A note from {@link blockNoteFor}.
+ * @return {boolean} Whether it stands above its block.
+ * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
+ */
+export function noteStandsAbove(note) {
+	return Boolean(note) && note.at === 'top'
+}
+
+/**
  * @param {object|undefined} where The block's collection, app and type.
  * @param {string} key The entry to read.
  * @return {string} The entry as text, '' when there is none.

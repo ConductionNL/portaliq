@@ -2455,6 +2455,44 @@
 				"app": "keepiq",
 				"collection": "credentialHandovers",
 				"type": "collection",
+				"at": "top",
+				"text": "Staat klaar: {ready} · Rotatie loopt: {rotating} · Verlopen: {expired}",
+				"counts": {
+					"ready": {
+						"where": {
+							"field": "status",
+							"in": [
+								"sent"
+							]
+						}
+					},
+					"rotating": {
+						"where": {
+							"field": "status",
+							"in": [
+								"rotation_requested"
+							]
+						}
+					},
+					"expired": {
+						"where": {
+							"field": "status",
+							"in": [
+								"expired"
+							]
+						}
+					}
+				},
+				"translations": {
+					"en": {
+						"text": "Ready: {ready} · Rotation running: {rotating} · Expired: {expired}"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
 				"place": "aside",
 				"at": "top",
 				"display": "rows",

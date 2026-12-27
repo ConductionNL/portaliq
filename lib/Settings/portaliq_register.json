@@ -4540,7 +4540,7 @@
                                         "",
                                         "top"
                                     ],
-                                    "description": "Where a side-column note stands among the blocks placed there: by default under them, or `top`, above them (board kvk/PtStatus \"Termijn\" over \"Afspraak\").",
+                                    "description": "Where a note stands: a side-column note among the blocks placed there, a note without a place beside its own block. By default under them, or `top`, above them (board kvk/PtStatus \"Termijn\" over \"Afspraak\"; board commonground/PtCredentials: the summary line over the list).",
                                     "example": "top"
                                 },
                                 "counts": {

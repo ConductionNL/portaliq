@@ -347,6 +347,17 @@
 						@action="openFromAction" />
 				</template>
 				<template v-for="item in part.items" :key="item.index">
+					<!-- The portal's note ABOVE its block (`at: top`, board
+				     commonground/PtCredentials: the line counting what waits,
+				     what rotates and what expired, over the list). -->
+					<BlockNote
+						v-if="
+							(item.kind === 'table' || item.kind === 'detail')
+							&& blockNoteAbove(item)
+						"
+						:note="blockNoteAbove(item)"
+						data-testid="contribution-page-note-above"
+						@navigate="$emit('navigate', $event)" />
 					<RichTextBlock
 						v-if="item.kind === 'richText'"
 						:markdown="item.block.markdown || ''" />
@@ -1180,15 +1191,15 @@
 					<BlockNote
 						v-if="
 							(item.kind === 'table' || item.kind === 'detail')
-							&& blockNoteOf(item)
+							&& blockNoteUnder(item)
 						"
-						:note="blockNoteOf(item)"
+						:note="blockNoteUnder(item)"
 						@navigate="$emit('navigate', $event)">
 						<!-- The live widgets the note names, as beside or under the
 						     page (board conduction/PtEnvironment "Opslag",
 						     "Gebruikers" under the environment). -->
 						<GridFreeWidget
-							v-for="widget in blockNoteOf(item).widgets || []"
+							v-for="widget in blockNoteUnder(item).widgets || []"
 							:key="widget.id"
 							:widget="widget"
 							:portal="String((portal && portal.slug) || '')"
@@ -1314,6 +1325,7 @@ import {
 	noteForRecord,
 	notesAsk,
 	notesAt,
+	noteStandsAbove,
 	noteWithCounts,
 } from '../../components/mijn/blockNotes.js'
 import {
@@ -3878,7 +3890,7 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
 		 */
 		blockNoteOf(item) {
-			return blockNoteFor(
+			const note = blockNoteFor(
 				this.portal?.blockNotes,
 				{
 					app: this.currentContribution?.app || '',
@@ -3887,6 +3899,35 @@ export default {
 				},
 				this.lang,
 			)
+			// A note counting its block's rows draws only once they are known.
+			return note
+				? noteWithCounts(note, this.countedRowsOf(note), new Date(), this.lang)
+				: null
+		},
+
+		/**
+		 * The portal's note above a collection block (`at: top`), or null.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object|null} The note.
+		 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
+		 */
+		blockNoteAbove(item) {
+			const note = this.blockNoteOf(item)
+			return note && noteStandsAbove(note) ? note : null
+		},
+
+		/**
+		 * The portal's note under a collection block, where every block note
+		 * stood before `at`, or null.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object|null} The note.
+		 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
+		 */
+		blockNoteUnder(item) {
+			const note = this.blockNoteOf(item)
+			return note && !noteStandsAbove(note) ? note : null
 		},
 
 		/**

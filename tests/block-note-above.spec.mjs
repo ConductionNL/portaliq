@@ -1,0 +1,105 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// A portal may place a note above its block (`at: top`, board
+// commonground/PtCredentials: the summary line over the list).
+//
+// @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import {
+	blockNoteFor,
+	noteStandsAbove,
+	noteWithCounts,
+} from '../src/site/components/mijn/blockNotes.js'
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+
+const WHERE = {
+	app: 'keepiq',
+	collection: 'credentialHandovers',
+	type: 'collection',
+}
+const ROWS = [
+	{ status: 'sent' },
+	{ status: 'sent' },
+	{ status: 'rotation_requested' },
+	{ status: 'expired' },
+	{ status: 'confirmed' },
+]
+
+/** The site's own notes, as the installer reads them. */
+function siteNotes() {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const found = []
+	const walk = (node) => {
+		if (Array.isArray(node)) {
+			node.forEach(walk)
+		} else if (node && typeof node === 'object') {
+			if (Array.isArray(node.blockNotes)) {
+				found.push(...node.blockNotes)
+			}
+			Object.values(node).forEach(walk)
+		}
+	}
+	walk(site)
+	return found
+}
+
+test('Mijn Commonground counts what waits, rotates and expired above the access details, nl and en', () => {
+	const nl = blockNoteFor(siteNotes(), WHERE, 'nl')
+	assert.ok(noteStandsAbove(nl), 'the note stands above the list')
+	assert.equal(
+		noteWithCounts(nl, ROWS, new Date(), 'nl').text,
+		'Staat klaar: 2 · Rotatie loopt: 1 · Verlopen: 1',
+	)
+	const en = blockNoteFor(siteNotes(), WHERE, 'en')
+	assert.equal(
+		noteWithCounts(en, ROWS, new Date(), 'en').text,
+		'Ready: 2 · Rotation running: 1 · Expired: 1',
+	)
+})
+
+test('the line is not drawn while the rows are unknown', () => {
+	const nl = blockNoteFor(siteNotes(), WHERE, 'nl')
+	assert.equal(noteWithCounts(nl, null, new Date(), 'nl'), null)
+})
+
+test('a note without `at` stands under its block, as before', () => {
+	const note = blockNoteFor(
+		[
+			{
+				collection: 'clientInstallations',
+				title: 'Onderhoudscontract',
+				text: 'Kies Basis of Zeker.',
+			},
+		],
+		{ collection: 'clientInstallations', type: 'collection' },
+		'nl',
+	)
+	assert.equal(noteStandsAbove(note), false)
+	assert.equal(noteStandsAbove(null), false)
+	assert.equal(
+		noteStandsAbove(
+			blockNoteFor(
+				[{ collection: 'x', at: 'bottom', text: 'Onder.' }],
+				{ collection: 'x', type: 'collection' },
+				'nl',
+			),
+		),
+		false,
+		'only `top` moves a note',
+	)
+})
+
+test('the page draws a note above its block before the block and the rest under it', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	const above = page.indexOf('data-testid="contribution-page-note-above"')
+	const block = page.indexOf('v-if="item.kind === \'richText\'"')
+	const under = page.indexOf(':note="blockNoteUnder(item)"')
+	assert.ok(above > 0 && above < block, 'the note above stands before the block')
+	assert.ok(under > block, 'the note under stands after the block')
+	assert.match(page, /blockNoteOf\(item\) \{[\s\S]*?noteWithCounts\(/)
+})
