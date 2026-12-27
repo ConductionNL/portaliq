@@ -201,7 +201,7 @@ class NotificationRuleNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/claim-addressed-change-notices/specs/portal-notifications-and-preferences/spec.md
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md
 	 */
 	public function testKeepsAClaimAddressedRuleOnAViaCollection(): void {
 		$messages = [
@@ -235,7 +235,7 @@ class NotificationRuleNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/claim-addressed-change-notices/specs/portal-notifications-and-preferences/spec.md
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md
 	 */
 	public function testDropsAForeignClaimAMalformedRecipientAndAnUnprojectedPlaceholder(): void {
 		$on = ['field' => 'lifecycle', 'operator' => 'changed'];

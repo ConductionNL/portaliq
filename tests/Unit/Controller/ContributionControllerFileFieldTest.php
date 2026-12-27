@@ -44,7 +44,7 @@ use OCA\Portaliq\Service\WriteRefusal;
  * reference to somebody else's file; the writer must receive everything but
  * that field, on the authenticated create, the anonymous create and update.
  *
- * @spec openspec/changes/assignment-portal-file-upload/specs/portal-contribution-contract/spec.md#requirement-a-file-field-must-never-be-written-from-a-request-body
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-file-field-must-never-be-written-from-a-request-body
  */
 class ContributionControllerFileFieldTest extends TestCase {
 	/**

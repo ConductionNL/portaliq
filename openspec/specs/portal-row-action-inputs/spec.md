@@ -19,13 +19,11 @@ required MAY be left empty.
 - **GIVEN** a customer signed in to the portal with an active subscription in shillinq's `subscriptions` collection, whose `cancel-subscription` row action declares an optional `reasonCode` with a static list of reasons
 - **WHEN** the customer presses Cancel subscription on that row, picks Switched provider and confirms
 - **THEN** shillinq receives `reasonCode: switched-provider` with the subscription's id stamped by portaliq
-- @e2e exclude covered by tests/case-actions-row-inputs.spec.mjs 'a member cancels and says why: the picked reason is forwarded' (node)
 
 #### Scenario: A member cancels without a reason
 - **GIVEN** the same customer
 - **WHEN** they leave the reason empty and confirm
 - **THEN** the forward carries no `reasonCode` and is not refused by portaliq
-- @e2e exclude covered by tests/case-actions-row-inputs.spec.mjs 'a member cancels without a reason: the forward carries no reasonCode' (node)
 
 ### Requirement: A row action collects the inputs its row declares (REQ-RAI-002)
 
@@ -39,6 +37,7 @@ empty.
 - **GIVEN** a resident with a signing request in filinq's signer collection whose row declares one required input `iban` labelled "Bank account"
 - **WHEN** the resident opens Sign on that row, types an IBAN and confirms
 - **THEN** filinq receives `fields: {iban: "<typed value>"}` beside the stamped signing request id
+- @e2e exclude covered in part by tests/row-action-inputs-answers.spec.mjs 'the forward a row action sends, with and without files' (node: the typed answers go to the forward beside the row's id, `{ a: 1 }` for row `r`) and 'the inputs a row declares: named, once, with a label, required flag and type'. Not covered: filinq itself receiving `fields`, and the Sign dialog in a browser.
 
 #### Scenario: An input the row does not declare is dropped
 - **GIVEN** the same row

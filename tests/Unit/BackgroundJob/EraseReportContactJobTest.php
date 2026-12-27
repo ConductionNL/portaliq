@@ -35,7 +35,7 @@ use ReflectionMethod;
  * @covers \OCA\Portaliq\Service\Publication\PublicationReportService
  * @uses   \OCA\Portaliq\Service\Publication\PublicPublicationRead
  *
- * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+ * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
  */
 class EraseReportContactJobTest extends TestCase {
 	/**

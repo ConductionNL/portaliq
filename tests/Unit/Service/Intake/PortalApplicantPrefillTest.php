@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * block with no hint that a value existed, and no other identity's claim ever
  * appears in the answer.
  *
- * @spec openspec/changes/portal-intake-form-as-an-object/specs/portal-intake-form/spec.md
+ * @spec openspec/specs/portal-intake-form/spec.md
  */
 class PortalApplicantPrefillTest extends TestCase {
 

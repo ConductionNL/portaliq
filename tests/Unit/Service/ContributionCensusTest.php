@@ -37,7 +37,7 @@ use OCA\Portaliq\Contribution\ProviderAudiences;
  * @covers \OCA\Portaliq\Service\ContributionCensus
  * @uses   \OCA\Portaliq\Contribution\ProviderAudiences
  *
- * @spec openspec/changes/contributing-apps-census/specs/portal-contribution-contract/spec.md#requirement-an-administrator-can-see-which-apps-contribute-to-the-portal-req-cac-001
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-administrator-can-see-which-apps-contribute-to-the-portal-req-cac-001
  */
 class ContributionCensusTest extends TestCase {
 

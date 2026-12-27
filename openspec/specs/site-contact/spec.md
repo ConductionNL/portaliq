@@ -17,7 +17,6 @@ The site SHALL offer a `contactForm` block bound to a contribution create action
 #### Scenario: Signed out
 - **WHEN** a visitor without a session opens the form
 - **THEN** the block shows "Log in om een vraag te stellen" and posts nothing
-- @e2e exclude covered by tests/contact-form.spec.mjs 'signed out: no form, the sign-in routes, and nothing is read' (node)
 
 ### Requirement: The resident gets a confirmation mail (REQ-SCN-002)
 
@@ -26,6 +25,7 @@ After a successful question the portal SHALL mail "Wij hebben uw vraag ontvangen
 #### Scenario: Confirmation without content
 - **WHEN** a resident sends a question about "Afval"
 - **THEN** she receives a mail naming "Afval" with a link, and the question text is not in it
+- @e2e exclude covered by ContactConfirmationMailerTest::testTheMailNamesTheSubjectAndNeverTheQuestion (phpunit: the mail goes to the account's address, names "Afval", links to the portal, and neither the question nor a word of it appears in the subject, texts or button)
 
 ### Requirement: The example contact page follows the Contact board (REQ-SCN-003)
 

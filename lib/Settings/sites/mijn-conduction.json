@@ -358,6 +358,8 @@
 			"--nldesign-website-account-figures-over-edge-padding-inline": "0px",
 			"--nldesign-website-account-figures-gap": "20px",
 			"--nldesign-website-account-figure-border-color": "#b6c2dd",
+			"--nldesign-website-head-link-arrow-size": "16px",
+			"--nldesign-website-head-link-arrow-gap": "6px",
 			"--nldesign-website-account-figure-box-shadow": "none",
 			"--nldesign-website-account-figure-border-radius": "10px",
 			"--nldesign-website-account-figure-row-gap": "8px",
@@ -4168,7 +4170,8 @@
 						"gridWidth": 9,
 						"gridHeight": 2,
 						"props": {
-							"label": "Beveiliging"
+							"label": "Beveiliging",
+							"showDevices": true
 						}
 					}
 				]
@@ -4293,7 +4296,8 @@
 						"gridWidth": 9,
 						"gridHeight": 2,
 						"props": {
-							"label": "Security"
+							"label": "Security",
+							"showDevices": true
 						}
 					}
 				]
@@ -5069,7 +5073,45 @@
 						"props": {
 							"text": "Facturen",
 							"level": 1,
-							"eyebrow": "Documenten · {organisationName}"
+							"eyebrow": "Documenten · {organisationName}",
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"where": {
+										"field": "lifecycleState",
+										"in": [
+											"issued",
+											"overdue"
+										]
+									}
+								},
+								"earliest": "dueDate",
+								"when": [
+									{
+										"below": 1,
+										"state": "geen factuur open",
+										"states": {
+											"en": "no invoice open"
+										}
+									},
+									{
+										"from": 1,
+										"below": 2,
+										"state": "één factuur open, betaal voor {earliest}",
+										"states": {
+											"en": "one invoice open, pay by {earliest}"
+										}
+									},
+									{
+										"from": 2,
+										"state": "{count} facturen open, betaal de eerste voor {earliest}",
+										"states": {
+											"en": "{count} invoices open, pay the first by {earliest}"
+										}
+									}
+								]
+							}
 						}
 					},
 					{
@@ -5094,7 +5136,31 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Elke factuur, nieuwste eerst. Op factuur, geen automatische incasso.",
-							"lead": true
+							"lead": true,
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "myBilling",
+									"field": "paymentTermDays"
+								},
+								"when": [
+									{
+										"from": 14,
+										"below": 15,
+										"state": "je betaaltermijn is 14 dagen, de standaard bij Conduction.",
+										"states": {
+											"en": "your payment term is 14 days, Conduction's standard."
+										}
+									},
+									{
+										"from": 1,
+										"state": "je betaaltermijn is {count} dagen, zo afgesproken in je contract. De standaard bij Conduction is 14 dagen.",
+										"states": {
+											"en": "your payment term is {count} days, as agreed in your contract. Conduction's standard is 14 days."
+										}
+									}
+								]
+							}
 						}
 					},
 					{
@@ -5144,10 +5210,50 @@
 						}
 					},
 					{
+						"id": "mc-docs-facturen-total",
+						"widgetKey": "nlParagraph",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 1,
+						"props": {
+							"text": "Bedragen zonder btw.",
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"field": "netAmount",
+									"aggregate": "sum",
+									"decimals": 2,
+									"prefix": "€ ",
+									"where": {
+										"field": "lifecycleState",
+										"in": [
+											"issued",
+											"overdue",
+											"disputed",
+											"paid"
+										]
+									}
+								},
+								"inYear": "invoiceDate",
+								"when": [
+									{
+										"from": 0.01,
+										"state": "facturen {year} · totaal {value} zonder btw",
+										"states": {
+											"en": "invoices {year} · total {value} excl. VAT"
+										}
+									}
+								]
+							}
+						}
+					},
+					{
 						"id": "mc-docs-facturen-all",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 3,
-						"gridY": 2,
+						"gridY": 3,
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
@@ -5500,7 +5606,45 @@
 						"props": {
 							"text": "Invoices",
 							"level": 1,
-							"eyebrow": "Documents · {organisationName}"
+							"eyebrow": "Documents · {organisationName}",
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"where": {
+										"field": "lifecycleState",
+										"in": [
+											"issued",
+											"overdue"
+										]
+									}
+								},
+								"earliest": "dueDate",
+								"when": [
+									{
+										"below": 1,
+										"state": "geen factuur open",
+										"states": {
+											"en": "no invoice open"
+										}
+									},
+									{
+										"from": 1,
+										"below": 2,
+										"state": "één factuur open, betaal voor {earliest}",
+										"states": {
+											"en": "one invoice open, pay by {earliest}"
+										}
+									},
+									{
+										"from": 2,
+										"state": "{count} facturen open, betaal de eerste voor {earliest}",
+										"states": {
+											"en": "{count} invoices open, pay the first by {earliest}"
+										}
+									}
+								]
+							}
 						}
 					},
 					{
@@ -5525,7 +5669,31 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Every invoice, newest first. By invoice, no direct debit.",
-							"lead": true
+							"lead": true,
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "myBilling",
+									"field": "paymentTermDays"
+								},
+								"when": [
+									{
+										"from": 14,
+										"below": 15,
+										"state": "je betaaltermijn is 14 dagen, de standaard bij Conduction.",
+										"states": {
+											"en": "your payment term is 14 days, Conduction's standard."
+										}
+									},
+									{
+										"from": 1,
+										"state": "je betaaltermijn is {count} dagen, zo afgesproken in je contract. De standaard bij Conduction is 14 dagen.",
+										"states": {
+											"en": "your payment term is {count} days, as agreed in your contract. Conduction's standard is 14 days."
+										}
+									}
+								]
+							}
 						}
 					},
 					{
@@ -5575,10 +5743,50 @@
 						}
 					},
 					{
+						"id": "mc-docs-facturen-en-total",
+						"widgetKey": "nlParagraph",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 1,
+						"props": {
+							"text": "Amounts excl. VAT.",
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"field": "netAmount",
+									"aggregate": "sum",
+									"decimals": 2,
+									"prefix": "€ ",
+									"where": {
+										"field": "lifecycleState",
+										"in": [
+											"issued",
+											"overdue",
+											"disputed",
+											"paid"
+										]
+									}
+								},
+								"inYear": "invoiceDate",
+								"when": [
+									{
+										"from": 0.01,
+										"state": "facturen {year} · totaal {value} zonder btw",
+										"states": {
+											"en": "invoices {year} · total {value} excl. VAT"
+										}
+									}
+								]
+							}
+						}
+					},
+					{
 						"id": "mc-docs-facturen-en-all",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 3,
-						"gridY": 2,
+						"gridY": 3,
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
