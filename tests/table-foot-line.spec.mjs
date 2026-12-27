@@ -84,6 +84,7 @@ test('footLine draws nothing for a block without a foot', () => {
 		sentence: '',
 		sumLabel: '',
 		total: '',
+		download: '',
 	})
 })
 

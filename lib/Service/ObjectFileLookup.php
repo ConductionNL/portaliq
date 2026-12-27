@@ -31,9 +31,12 @@ use Throwable;
  *
  * The using class provides `$container`, `$logger`, the `FILE_SERVICE` and
  * `OBJECT_SERVICE` ids, and `ENTITY_LOOKUP_WARNING`, the message logged when
- * the object cannot be resolved.
+ * the object cannot be resolved. PortalFileReader reads through it for one
+ * file's stream (streamFile) and for the file itself, which the many-row zip
+ * packs (fileOf).
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-file-attachment-on-a-subject-owned-object
+ * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
  */
 trait ObjectFileLookup {
 	/**

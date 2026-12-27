@@ -139,4 +139,23 @@ class PortalBlockLayoutFootTest extends TestCase {
 		);
 		$this->assertSame(expected: 'invoiceDate', actual: $found[0]['foot']['yearField']);
 	}//end testAFootKeepsAWellFormedYearField()
+
+	/**
+	 * A foot keeps its download words per language, and only beside a sentence or a sum.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	public function testAFootKeepsItsDownloadWords(): void {
+		$foot = new PortalBlockLayoutFoot();
+		$this->assertSame(
+			expected: ['foot' => ['sentence' => 'x', 'download' => 'alles downloaden (zip)', 'downloads' => ['en' => 'download all (zip)']]],
+			actual: $foot->forEntry(
+				entry: ['foot' => ['sentence' => 'x', 'download' => 'alles downloaden (zip)', 'downloads' => ['en' => 'download all (zip)']]]
+			),
+		);
+		$this->assertSame(expected: ['foot' => ['sentence' => 'x']], actual: $foot->forEntry(entry: ['foot' => ['sentence' => 'x', 'download' => '  ']]));
+		$this->assertSame(expected: [], actual: $foot->forEntry(entry: ['foot' => ['download' => 'alles downloaden (zip)']]));
+	}//end testAFootKeepsItsDownloadWords()
 }//end class

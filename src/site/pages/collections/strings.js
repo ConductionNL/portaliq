@@ -46,6 +46,10 @@ export default {
 			'Dit staat niet in uw lijst, dus we tonen er niets van.',
 		'In this dossier': 'In dit dossier',
 		'The items could not be loaded.': 'De inhoud kon niet worden geladen.',
+		'Too many documents for one zip; choose a shorter period.':
+			'Te veel documenten voor een zip; kies een kortere periode.',
+		'The documents could not be downloaded.':
+			'De documenten konden niet worden gedownload.',
 		'Try again': 'Opnieuw proberen',
 		'Removed.': 'Verwijderd.',
 		'This can no longer be done for this item.':
@@ -110,6 +114,10 @@ export default {
 			'This record is not in your list, so nothing of it is shown.',
 		'In this dossier': 'In this dossier',
 		'The items could not be loaded.': 'The items could not be loaded.',
+		'Too many documents for one zip; choose a shorter period.':
+			'Too many documents for one zip; choose a shorter period.',
+		'The documents could not be downloaded.':
+			'The documents could not be downloaded.',
 		'Try again': 'Try again',
 		'Removed.': 'Removed.',
 		'This can no longer be done for this item.':
