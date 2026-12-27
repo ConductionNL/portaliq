@@ -3,7 +3,7 @@
 
 <!--
  The staff settings behind the client environment users page
- (client-organisation-users REQ-COU-011): the platform API broker's
+ (client-organisation-users REQ-COU-012): the platform API broker's
  address, token and timeout, the consent per environment (off until staff
  turn it on) and which environment belongs to which client organisation.
  The token is never shown back; the server says only whether one is stored.
@@ -214,7 +214,7 @@ export default {
 		/**
 		 * Save the form; on a refusal, mark the refused fields and keep what was typed.
 		 *
-		 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+		 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
 		 * @return {Promise<void>}
 		 */
 		async save() {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// client-organisation-users REQ-COU-011: the admin settings' "Client
+// client-organisation-users REQ-COU-012: the admin settings' "Client
 // environment users" section loads the broker settings, consent per
 // environment and each client's environment, never shows the token, and
 // sends only what staff typed.

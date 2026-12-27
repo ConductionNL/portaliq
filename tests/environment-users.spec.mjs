@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The environment users page state and filters (client-organisation-users REQ-COU-007 to REQ-COU-011).
+ * The environment users page state and filters (client-organisation-users REQ-COU-007 to REQ-COU-012).
  */
 
 import assert from 'node:assert/strict'

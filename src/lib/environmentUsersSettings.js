@@ -7,7 +7,7 @@
  * environment of each client organisation. Pure around an http client so a
  * plain node test can drive it.
  *
- * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
  */
 
 /**
@@ -17,7 +17,7 @@
  * @param {object} data The server's answer.
  * @return {{brokerUrl: string, token: string, tokenSet: boolean, clearToken: boolean, timeout: string, environments: Array<{environment: string, consent: boolean}>, clients: Array<{organisation: string, environment: string}>}} The form.
  *
- * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
  */
 export function settingsForm(data) {
 	const rows = (list, map) => (Array.isArray(list) ? list.map(map) : [])
@@ -46,7 +46,7 @@ export function settingsForm(data) {
  * @param {object} form The form state.
  * @return {object} The body.
  *
- * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
  */
 export function settingsBody(form) {
 	const body = {
@@ -80,7 +80,7 @@ export function settingsBody(form) {
  * @param {object} error The axios error.
  * @return {string[]} The refused field names.
  *
- * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
  */
 export function refusedFields(error) {
 	const refused =
@@ -96,7 +96,7 @@ export function refusedFields(error) {
  * @param {string} url The route.
  * @return {Promise<object>} The form.
  *
- * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
  */
 export async function loadEnvironmentUsersSettings(http, url) {
 	const { data } = await http.get(url)
@@ -111,7 +111,7 @@ export async function loadEnvironmentUsersSettings(http, url) {
  * @param {object} form The form state.
  * @return {Promise<object>} The form as stored.
  *
- * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
  */
 export async function saveEnvironmentUsersSettings(http, url, form) {
 	const { data } = await http.put(url, settingsBody(form))

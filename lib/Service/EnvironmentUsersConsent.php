@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IAppConfig;
 /**
  * The per-environment consent to read its users, off by default.
  *
- * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
  */
 class EnvironmentUsersConsent {
 	/**
@@ -58,7 +58,7 @@ class EnvironmentUsersConsent {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
 	 */
 	public function allows(string $environment): bool {
 		if (trim($environment) === '') {
@@ -76,7 +76,7 @@ class EnvironmentUsersConsent {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
 	 */
 	public function environmentOf(string $clientOrganisation): string {
 		if (trim($clientOrganisation) === '') {
@@ -96,7 +96,7 @@ class EnvironmentUsersConsent {
 	 *
 	 * @throws InvalidArgumentException When the environment has no name.
 	 *
-	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
 	 */
 	public function set(string $environment, bool $allowed): void {
 		if (trim($environment) === '') {

@@ -51,7 +51,7 @@ the environment owns them.
   belongs to the platform; the portal side is built against that contract and tested with a fake.
   Before any user call the portal reads the environment's consent, the app setting
   `environmentUsersConsent.<environment>`: off by default, set by operator staff. Without consent no
-  request reaches the broker and the page keeps sending the client to a ticket (REQ-COU-011). A
+  request reaches the broker and the page keeps sending the client to a ticket (REQ-COU-012). A
   broker or environment that does not answer within the timeout
   (`environmentUsersBrokerTimeout`, seconds, default 10) is the "cannot be read" state of
   REQ-COU-010, never an empty list.

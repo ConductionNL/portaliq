@@ -5,7 +5,7 @@
 
 <!--
 	The users of the client's environment, read through the platform API broker
-	(client-organisation-users task 6, REQ-COU-007 to REQ-COU-011). Without the
+	(client-organisation-users task 6, REQ-COU-007 to REQ-COU-012). Without the
 	environment's consent, or for a member, it shows the authored ticket text and
 	button as before. An environment that does not answer shows "cannot be read
 	right now" with no list and no actions. Signed out it shows a sign-in prompt.

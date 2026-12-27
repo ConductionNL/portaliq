@@ -1059,7 +1059,7 @@ export const SITE_COMPOSITIONS = [
 	{
 		key: 'nlEnvironmentUsers',
 		composes: ['Table'],
-		why: "The users of the client's environment in a table with filters, read through the platform broker only with the environment's consent; without it the authored ticket text (client-organisation-users task 6, REQ-COU-007 to REQ-COU-011).",
+		why: "The users of the client's environment in a table with filters, read through the platform broker only with the environment's consent; without it the authored ticket text (client-organisation-users task 6, REQ-COU-007 to REQ-COU-012).",
 	},
 	{
 		key: 'nlOwnDomain',

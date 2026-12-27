@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * The environment users page over HTTP against a fake broker (REQ-COU-007 to REQ-COU-011).
+ * The environment users page over HTTP against a fake broker (REQ-COU-007 to REQ-COU-012).
  */
 class EnvironmentUsersControllerTest extends TestCase {
 	/** @var array<string, mixed> */

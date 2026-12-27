@@ -1217,7 +1217,7 @@ export function createPortalApi(config, store = {}) {
 
 		/**
 		 * The users of the client's environment, optionally of one group, through the
-		 * platform API broker (client-organisation-users REQ-COU-007, REQ-COU-010, REQ-COU-011).
+		 * platform API broker (client-organisation-users REQ-COU-007, REQ-COU-010, REQ-COU-012).
 		 * `state` is 'read', 'no-consent' or 'unavailable'; a failed request reads as unavailable.
 		 *
 		 * @param {string} group The group to filter on, or '' for every user.

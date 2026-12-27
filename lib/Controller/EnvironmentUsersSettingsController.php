@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IRequest;
 /**
  * Reads and writes the environment users settings.
  *
- * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
  */
 class EnvironmentUsersSettingsController extends Controller {
 	/**
@@ -59,7 +59,7 @@ class EnvironmentUsersSettingsController extends Controller {
 	 *
 	 * @auth admin-only Names the client environments and the broker; Nextcloud requires an administrator because no opt-out attribute is declared.
 	 *
-	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
 	 */
 	public function index(): JSONResponse {
 		return new JSONResponse($this->settings->read());
@@ -73,7 +73,7 @@ class EnvironmentUsersSettingsController extends Controller {
 	 * @auth admin-only Turns on reading a client environment's users and sets the broker token;
 	 *       Nextcloud requires an administrator because no opt-out attribute is declared.
 	 *
-	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
 	 */
 	public function update(): JSONResponse {
 		$data    = $this->request->getParams();

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 //
 // What the environment users page shows (client-organisation-users task 6,
-// REQ-COU-007 to REQ-COU-011): pure, so a unit test reaches it without a browser.
+// REQ-COU-007 to REQ-COU-012): pure, so a unit test reaches it without a browser.
 
 /**
  * Which view the page shows for an answer of `fetchEnvironmentUsers`.

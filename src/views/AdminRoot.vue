@@ -275,7 +275,7 @@
 				</NcSettingsSection>
 
 				<!-- The users of a client's environment, read through the platform
-				API broker (client-organisation-users REQ-COU-011). -->
+				API broker (client-organisation-users REQ-COU-012). -->
 				<EnvironmentUsersSettingsSection />
 			</div>
 		</template>
