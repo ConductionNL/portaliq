@@ -5,5 +5,5 @@
 - [x] 1.3 Register description of `at` names block notes.
 - [x] 1.4 mijn-commonground summary line above `credentialHandovers` (nl + en).
 - [x] 1.5 node spec tests/block-note-above.spec.mjs (check:block-note-above) and PortalBlockNotesTest.
-- [x] 1.6 `names` count part (blockNotes.js `namesText`, BlockNoteFigures, register) and the recipients in "Wie mag bekijken".
+- [x] 1.6 `names` count part (blockNotes.js `distinctNames`, `namesList`, BlockNoteFigures, register) and the recipients in "Wie mag bekijken".
 - [ ] 2.1 Render check signed in at 1440 and 390 against board commonground/PtCredentials.

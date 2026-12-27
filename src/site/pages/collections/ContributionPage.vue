@@ -3899,10 +3899,12 @@ export default {
 				},
 				this.lang,
 			)
+			if (!note) {
+				return null
+			}
 			// A note counting its block's rows draws only once they are known.
-			return note
-				? noteWithCounts(note, this.countedRowsOf(note), new Date(), this.lang)
-				: null
+			const rows = this.countedRowsOf(note)
+			return noteWithCounts(note, rows, new Date(), this.lang)
 		},
 
 		/**

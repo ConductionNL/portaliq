@@ -12,7 +12,8 @@ import { test } from 'node:test'
 import {
 	asideNotesFor,
 	blockNoteFor,
-	namesText,
+	distinctNames,
+	namesList,
 	noteStandsAbove,
 	noteWithCounts,
 } from '../src/site/components/mijn/blockNotes.js'
@@ -137,8 +138,9 @@ test('names are distinct, keep their first order and read – when there are non
 		{ who: 7 },
 		{},
 	]
-	assert.equal(namesText(rows, 'who', 'nl'), 'Cor en Anna')
-	assert.equal(namesText(rows, 'who', 'en'), 'Cor and Anna')
-	assert.equal(namesText([], 'who', 'nl'), '–')
-	assert.equal(namesText([{ who: 'Anna' }], 'who', 'xx-not-a-tag!'), 'Anna')
+	assert.deepEqual(distinctNames(rows, 'who'), ['Cor', 'Anna'])
+	assert.equal(namesList(distinctNames(rows, 'who'), 'nl'), 'Cor en Anna')
+	assert.equal(namesList(distinctNames(rows, 'who'), 'en'), 'Cor and Anna')
+	assert.equal(namesList([], 'nl'), '–')
+	assert.equal(namesList(['Anna'], 'xx-not-a-tag!'), 'Anna')
 })
