@@ -13,10 +13,12 @@ Every dialog in `src/dialogs` SHALL render nextcloud-vue's `CnDialog` and SHALL 
 - **GIVEN** the portaliq manifest declares `look: "board"`
 - **WHEN** staff open "Iemand uitnodigen" on the invitations page
 - **THEN** the dialog is 640px wide with the board header and its close button
+- @e2e exclude covered in part by tests/admin-dialogs-board-look.spec.mjs 'every dialog renders CnDialog and passes its look prop on' and 'the media picker is the wide dialog, the others keep the form width' (node --test, run by check:specs: the invite dialog is a CnDialog that passes `look` on and sets no width of its own); the 640px width and the board header are drawn by the library and no test measures them here
 
 #### Scenario: The media picker is the wide dialog
 - **WHEN** an editor opens Media in the page layout designer
 - **THEN** the dialog takes the `wizard` width, 720px
+- @e2e exclude covered in part by tests/admin-dialogs-board-look.spec.mjs 'the media picker is the wide dialog, the others keep the form width' (node --test, run by check:specs: MediaPickerDialog sets `width="wizard"` and no other dialog sets a width); the 720px the library draws for `wizard` is not measured here
 
 ### Requirement: A spawned dialog takes the app's look
 
@@ -26,6 +28,7 @@ A dialog opened with `spawnDialog` SHALL be opened through `spawnLookDialog`, wh
 - **GIVEN** the portaliq manifest declares `look: "board"`
 - **WHEN** staff press "Account uitgeven"
 - **THEN** the dialog opens with `look` set to `board`
+- @e2e exclude covered by tests/admin-dialogs-board-look.spec.mjs 'every spawned dialog goes through spawnLookDialog' and 'spawnLookDialog hands the manifest look over, and an explicit look wins' (node --test, run by check:specs: the account dialog is opened through `spawnLookDialog`, which passes `board` because the manifest declares it)
 
 ### Requirement: An admin dialog names where it was opened
 
@@ -34,11 +37,13 @@ In the board look a dialog SHALL carry the boards' context line above its title:
 #### Scenario: The invite dialog names the invitations page
 - **WHEN** staff open "Iemand uitnodigen"
 - **THEN** "Uitnodigingen" stands above the title
+- @e2e exclude covered in part by tests/admin-dialogs-board-look.spec.mjs 'the invite, issue and media dialogs carry the boards' context line' (node --test, run by check:specs: InviteDialog passes `t('portaliq', 'Invitations')` as its eyebrow and the Dutch catalogue reads "Uitnodigingen"); no test opens the dialog and reads the line above the title
 
 #### Scenario: The media picker names the page
 - **GIVEN** the page "Afval scheiden en ophalen" is open in the layout designer
 - **WHEN** the editor opens Media
 - **THEN** "Afval scheiden en ophalen, media kiezen" stands above the title
+- @e2e exclude covered in part by tests/admin-dialogs-board-look.spec.mjs 'the invite, issue and media dialogs carry the boards' context line' (node --test, run by check:specs: the designer passes the page title to the picker, whose eyebrow is "{title}, choose media", and the Dutch catalogue reads "{title}, media kiezen"); no test opens the picker and reads the rendered line
 
 ### Requirement: The media picker draws the library as cards
 
@@ -49,8 +54,10 @@ The media picker SHALL draw the portal's published library items as a grid of ca
 - **WHEN** the editor opens Media and presses the card of the first image
 - **THEN** three cards show, the first selected, each with its file name and alt text
 - **AND** the action bar offers "Use as hero image", "Use as share image" and "Copy for a text" for the selected image
+- @e2e exclude covered in part by tests/admin-dialogs-board-look.spec.mjs 'the media picker draws the library as selectable cards with one action bar' (node --test, run by check:specs: the picker source has the card grid, the selected state, the file name and alt text on each card, and the hero, share and reference buttons in one bar under the grid) and tests/media-library.spec.mjs for the thumbnail and file name; the source is read, so no test shows three cards for two images and one file
 
 #### Scenario: A file offers only the text reference
 - **WHEN** the editor selects the card of a file
 - **THEN** the action bar offers only "Copy for a text"
 - **AND** after copying, "Copied. Paste it into a text widget." is announced
+- @e2e exclude covered in part by tests/admin-dialogs-board-look.spec.mjs 'the media picker draws the library as selectable cards with one action bar' (node --test, run by check:specs: the page-image buttons sit behind `v-if="selected.kind === 'image'"` and the copy confirmation is in a `role="status"` region); no test selects a file card and reads the bar
