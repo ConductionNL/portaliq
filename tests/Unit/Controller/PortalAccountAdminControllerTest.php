@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
  * should be refused is an ordinary authenticated user without the action, and
  * an anonymous caller before them.
  *
- * @spec openspec/changes/portal-identity-space/specs/portal-identity-space/spec.md
+ * @spec openspec/specs/portal-identity-space/spec.md
  */
 class PortalAccountAdminControllerTest extends TestCase {
 
@@ -396,7 +396,7 @@ class PortalAccountAdminControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
+	 * @spec openspec/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
 	 */
 	public function testStaffChangeASignInAddressAndEveryRefusalIsToldApart(): void {
 		$account = ['subjectRef' => 's-1'];

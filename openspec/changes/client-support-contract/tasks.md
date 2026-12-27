@@ -8,7 +8,7 @@
 - [ ] 5. Support hours and outage report from site configuration (REQ-CSP-005).
   - [x] 5a. Support hours and outage line shown on every signed-in page (portaliq#5151). Reporting an outage stays open (portaliq#5104, needs a ticket priority).
   - [x] 5b. A side-column note may carry a `preset`; Mijn Conduction's "Meld een storing" opens the new ticket with `requestType: storing` (portaliq#5104). That the request then gets P1 is pipelinq's part.
-- [ ] 6. Contract block and contract documents with signing (REQ-CSP-006), after Q2 and Q3.
+- [ ] 6. Contract block and contract documents with signing (REQ-CSP-006), after Q2 and Q3. Q3 is decided in design.md: the paper to sign is a filinq signing request; waits on ConductionNL/filinq#3303.
 - [ ] 7. Invoices with PDF and UBL, yearly total and zip, cost per month with a table alternative, billing address (REQ-CSP-007).
 - [x] 8. Document folders (REQ-CSP-008).
 - [ ] 9. Support hour budget (REQ-CSP-009), after Q4.
