@@ -120,13 +120,18 @@ class PortalAccountServiceTest extends TestCase {
 		$this->assertTrue($service->setClaims(account: ['id' => 'acc-3', 'claims' => $claims, 'clientOrganisation' => 'client-1'], appId: 'pipelinq', values: ['clientOrganisation' => null, 'contactId' => null]));
 		// Claims that do not name a client organisation leave the field alone.
 		$this->assertTrue($service->setClaims(account: ['id' => 'acc-4', 'clientOrganisation' => 'client-1'], appId: 'other', values: ['seat' => '2']));
+		// An invited person has no contact behind them: a sign-in without a link keeps their organisation.
+		$this->assertTrue($service->setClaims(account: ['id' => 'acc-5', 'clientOrganisation' => 'client-1'], appId: 'pipelinq', values: ['clientOrganisation' => null, 'contactId' => null]));
+		// A link to another client moves the person there.
+		$this->assertTrue($service->setClaims(account: ['id' => 'acc-6', 'claims' => $claims, 'clientOrganisation' => 'client-1'], appId: 'pipelinq', values: ['clientOrganisation' => 'client-2', 'contactId' => 'contact-2']));
 
-		$this->assertSame(['acc-1', 'acc-3', 'acc-4'], array_column($writes, 0));
+		$this->assertSame(['acc-1', 'acc-3', 'acc-4', 'acc-6'], array_column($writes, 0));
 		$this->assertSame('client-1', $writes[0][1]['clientOrganisation']);
 		$this->assertSame($claims, $writes[0][1]['claims']);
 		$this->assertSame('', $writes[1][1]['clientOrganisation']);
 		$this->assertArrayNotHasKey('pipelinq', $writes[1][1]['claims']);
 		$this->assertArrayNotHasKey('clientOrganisation', $writes[2][1]);
+		$this->assertSame('client-2', $writes[3][1]['clientOrganisation']);
 
 	}//end testClientClaimsCarryTheClientOrganisationOntoTheAccount()
 

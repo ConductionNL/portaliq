@@ -58,7 +58,7 @@ class AccountClaimsWrite
 		$claims    = (array)($account['claims'] ?? []);
 		$appClaims = (array)($claims[$this->appId] ?? []);
 		$next      = $this->nextClaims(claims: $appClaims);
-		$data      = $this->organisationChange(account: $account);
+		$data      = $this->organisationChange(account: $account, linked: (string)($appClaims['clientOrganisation'] ?? ''));
 		if ($next === $appClaims && $data === []) {
 			return null;
 		}
@@ -93,20 +93,32 @@ class AccountClaimsWrite
 	}//end nextClaims()
 
 	/**
-	 * The account's own `clientOrganisation` when the values name one that
-	 * differs from it, else nothing.
+	 * The change to the account's own `clientOrganisation`, else nothing. A
+	 * client organisation the values name is written when it differs. When
+	 * the values empty it (the link is gone), the field empties only if it
+	 * still holds the organisation the link wrote: an organisation set by an
+	 * invitation or by staff has no contact behind it, and a sign-in must not
+	 * take the person off their team (client-organisation-users REQ-COU-003).
 	 *
 	 * @param array<string, mixed> $account The account.
+	 * @param string               $linked  The organisation the link's claim held before this write.
 	 *
 	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
 	 */
-	private function organisationChange(array $account): array {
+	private function organisationChange(array $account, string $linked): array {
 		if (array_key_exists('clientOrganisation', $this->values) === false) {
 			return [];
 		}
 
 		$organisation = (string)($this->values['clientOrganisation'] ?? '');
-		if ($organisation === (string)($account['clientOrganisation'] ?? '')) {
+		$current      = (string)($account['clientOrganisation'] ?? '');
+		if ($organisation === $current) {
+			return [];
+		}
+
+		if ($organisation === '' && $current !== $linked) {
 			return [];
 		}
 
