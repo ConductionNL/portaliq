@@ -50,7 +50,7 @@ export default {
 		 * @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
 		 */
 		announce() {
-			announceSearch(this.target, this.query)
+			announceSearch({ widget: this.target, query: this.query })
 		},
 	},
 }

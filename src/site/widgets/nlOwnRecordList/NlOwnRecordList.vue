@@ -432,9 +432,18 @@ export default {
 		},
 	},
 
+	/**
+	 * Listen for a search field elsewhere on the page that narrows this list, then load the rows.
+	 *
+	 * @return {void}
+	 * @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
+	 */
 	mounted() {
-		this.stopSearch = listenForSearch(this.searchFrom, (query) => {
-			this.query = query
+		this.stopSearch = listenForSearch({
+			widget: this.searchFrom,
+			handler: (query) => {
+				this.query = query
+			},
 		})
 		this.load()
 	},

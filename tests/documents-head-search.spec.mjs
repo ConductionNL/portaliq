@@ -25,15 +25,15 @@ test("a query reaches the list that listens under the field's target, and no oth
 	const bus = new EventTarget()
 	const heard = []
 	const other = []
-	const stop = listenForSearch('mc-docs-all', (query) => heard.push(query), bus)
-	listenForSearch('mc-docs-invoices', (query) => other.push(query), bus)
+	const stop = listenForSearch({ widget: 'mc-docs-all', handler: (query) => heard.push(query), target: bus })
+	listenForSearch({ widget: 'mc-docs-invoices', handler: (query) => other.push(query), target: bus })
 
-	assert.equal(announceSearch('mc-docs-all', 'F-2026', bus), true)
+	assert.equal(announceSearch({ widget: 'mc-docs-all', query: 'F-2026', target: bus }), true)
 	assert.deepEqual(heard, ['F-2026'])
 	assert.deepEqual(other, [])
 
 	stop()
-	announceSearch('mc-docs-all', 'later', bus)
+	announceSearch({ widget: 'mc-docs-all', query: 'later', target: bus })
 	assert.deepEqual(heard, ['F-2026'], 'a stopped list hears nothing more')
 })
 
@@ -41,25 +41,25 @@ test('without a target nothing is announced and nothing listens', () => {
 	const bus = new EventTarget()
 	let events = 0
 	bus.addEventListener(WIDGET_SEARCH_EVENT, () => events++)
-	assert.equal(announceSearch('', 'x', bus), false)
-	assert.equal(announceSearch(undefined, 'x', bus), false)
+	assert.equal(announceSearch({ widget: '', query: 'x', target: bus }), false)
+	assert.equal(announceSearch({ widget: undefined, query: 'x', target: bus }), false)
 	assert.equal(events, 0)
 
-	const stop = listenForSearch(
-		'',
-		() => assert.fail('no list listens without a name'),
-		bus,
-	)
+	const stop = listenForSearch({
+		widget: '',
+		handler: () => assert.fail('no list listens without a name'),
+		target: bus,
+	})
 	assert.equal(typeof stop, 'function')
-	announceSearch('mc-docs-all', 'x', bus)
+	announceSearch({ widget: 'mc-docs-all', query: 'x', target: bus })
 	assert.equal(events, 1)
 })
 
 test('a query that is not text reads as empty, and an empty query keeps every row', () => {
 	const bus = new EventTarget()
 	const heard = []
-	listenForSearch('list', (query) => heard.push(query), bus)
-	announceSearch('list', null, bus)
+	listenForSearch({ widget: 'list', handler: (query) => heard.push(query), target: bus })
+	announceSearch({ widget: 'list', query: null, target: bus })
 	assert.deepEqual(heard, [''])
 
 	const rows = [
@@ -86,7 +86,7 @@ test('the list hides its own field and filters when a search field elsewhere nar
 	const vue = read('src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue')
 	assert.match(vue, /v-if="search && !searchFrom && allRows\.length > 0"/)
 	assert.match(vue, /if \(!this\.search && !this\.searchFrom\)/)
-	assert.match(vue, /listenForSearch\(this\.searchFrom,/)
+	assert.match(vue, /listenForSearch\(\{\s*widget: this\.searchFrom,/)
 	assert.match(vue, /beforeUnmount\(\) \{\s*this\.stopSearch\?\.\(\)/)
 })
 

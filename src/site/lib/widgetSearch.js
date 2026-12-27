@@ -32,22 +32,42 @@ function carriesEvents(target) {
 }
 
 /**
+ * Whether a value names a placement: a string that is not empty.
+ *
+ * @param {unknown} widget The value.
+ * @return {boolean} True for a placement id.
+ * @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
+ */
+function isPlacementId(widget) {
+	return typeof widget === 'string' && widget !== ''
+}
+
+/**
+ * The target to use: the one given, else the window.
+ *
+ * @param {EventTarget|undefined} target The target given, or none.
+ * @return {EventTarget|undefined} The target.
+ * @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
+ */
+function eventTarget(target) {
+	return target === undefined ? globalThis.window : target
+}
+
+/**
  * Announce a search field's query to the placement it narrows.
  *
- * @param {string} widget The id of the placement to narrow.
- * @param {string} query What the visitor typed.
- * @param {EventTarget} [target] Where to announce it; the window by default.
+ * @param {{widget: string, query: string, target?: EventTarget}} search The id of the placement to narrow, what the visitor typed, and where to announce it (the window by default).
  * @return {boolean} True when it was announced.
  * @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
  */
-export function announceSearch(widget, query, target = globalThis.window) {
-	if (typeof widget !== 'string' || widget === '' || !carriesEvents(target)) {
+export function announceSearch({ widget, query, target }) {
+	const on = eventTarget(target)
+	if (!isPlacementId(widget) || !carriesEvents(on)) {
 		return false
 	}
-	target.dispatchEvent(
-		new CustomEvent(WIDGET_SEARCH_EVENT, {
-			detail: { widget, query: typeof query === 'string' ? query : '' },
-		}),
+	const text = typeof query === 'string' ? query : ''
+	on.dispatchEvent(
+		new CustomEvent(WIDGET_SEARCH_EVENT, { detail: { widget, query: text } }),
 	)
 	return true
 }
@@ -55,14 +75,13 @@ export function announceSearch(widget, query, target = globalThis.window) {
 /**
  * Listen for the queries addressed to one placement.
  *
- * @param {string} widget The id of the placement that listens.
- * @param {(query: string) => void} handler Called with each query for it.
- * @param {EventTarget} [target] Where to listen; the window by default.
+ * @param {{widget: string, handler: (query: string) => void, target?: EventTarget}} listening The id of the placement that listens, the function called with each query for it, and where to listen (the window by default).
  * @return {() => void} Stops listening.
  * @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
  */
-export function listenForSearch(widget, handler, target = globalThis.window) {
-	if (typeof widget !== 'string' || widget === '' || !carriesEvents(target)) {
+export function listenForSearch({ widget, handler, target }) {
+	const on = eventTarget(target)
+	if (!isPlacementId(widget) || !carriesEvents(on)) {
 		return () => {}
 	}
 	const listener = (event) => {
@@ -70,6 +89,6 @@ export function listenForSearch(widget, handler, target = globalThis.window) {
 			handler(String(event.detail.query ?? ''))
 		}
 	}
-	target.addEventListener(WIDGET_SEARCH_EVENT, listener)
-	return () => target.removeEventListener(WIDGET_SEARCH_EVENT, listener)
+	on.addEventListener(WIDGET_SEARCH_EVENT, listener)
+	return () => on.removeEventListener(WIDGET_SEARCH_EVENT, listener)
 }
