@@ -103,6 +103,8 @@ class AccountProvision extends Command {
 	 * Name and describe the command.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/provision-client-administrator/specs/portal-nextcloud-account-login/spec.md#requirement-an-operator-shall-be-able-to-appoint-a-provisioned-account-as-its-clients-administrator
 	 */
 	protected function configure(): void {
 		$this->setName(name: 'portaliq:account:provision');
@@ -116,12 +118,7 @@ class AccountProvision extends Command {
 			mode: InputOption::VALUE_NONE,
 			description: 'You checked that this address belongs to this person; needs --email'
 		);
-		$this->addOption(
-			name: 'client-role',
-			mode: InputOption::VALUE_REQUIRED,
-			description: 'Appoint the account as its client\'s administrator or member (administrator, member)',
-			default: ''
-		);
+		$this->addOption(name: 'client-role', mode: InputOption::VALUE_REQUIRED, description: 'Appoint as client administrator or member', default: '');
 	}//end configure()
 
 	/**
@@ -135,67 +132,103 @@ class AccountProvision extends Command {
 	 * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$portal   = trim((string)$input->getArgument('portal'));
-		$uid      = trim((string)$input->getArgument('uid'));
-		$email    = trim((string)$input->getOption('email'));
-		$verified = (bool)$input->getOption('verified-email');
-		$role     = trim((string)$input->getOption('client-role'));
-
-		// The address is vouched for only when the operator names it: the
-		// user's own Nextcloud address is never taken as verified.
-		if ($verified === true && $email === '') {
-			$output->writeln('<error>--verified-email needs --email: name the address you checked.</error>');
+		$account = $this->accountFrom(input: $input);
+		$refused = $this->inputRefusal(account: $account);
+		if ($refused !== null) {
+			$output->writeln('<error>'.$refused.'</error>');
 			return 1;
 		}
 
-		if ($role !== '' && in_array($role, self::CLIENT_ROLES, true) === false) {
-			$output->writeln('<error>--client-role is administrator or member.</error>');
-			return 1;
-		}
-
-		$account = [
-			'uid'      => $uid,
-			'portal'   => $portal,
-			'audience' => trim((string)$input->getOption('audience')),
-			'email'    => $email,
-			'verified' => $verified,
-		];
-		$answer  = $this->provision(account: $account);
-
+		$answer = $this->provision(account: $account);
 		if (is_string($answer) === true) {
 			$output->writeln($this->refusal(answer: $answer));
 			return 1;
 		}
 
 		$output->writeln($this->summary(isNew: $answer['isNew'], account: $account));
-		if ($role === '') {
-			return 0;
-		}
-
-		return $this->appoint(subjectRef: (string)($answer['subjectRef'] ?? $uid), role: $role, output: $output);
+		return $this->appointIfAsked(account: $account + ['subjectRef' => (string)($answer['subjectRef'] ?? $account['uid'])], output: $output);
 	}//end execute()
 
 	/**
-	 * Write the account's client role and say so.
+	 * The account the operator asks for, read from the command input.
 	 *
-	 * @param string          $subjectRef The account's subject.
-	 * @param string          $role       administrator or member.
-	 * @param OutputInterface $output     The command output.
+	 * @param InputInterface $input The command input.
 	 *
-	 * @return int 0 when the role is written, 1 when it is not.
+	 * @return array{uid: string, portal: string, audience: string, email: string, verified: bool, role: string}
+	 *
+	 * @spec openspec/changes/provision-client-administrator/specs/portal-nextcloud-account-login/spec.md#requirement-an-operator-shall-be-able-to-appoint-a-provisioned-account-as-its-clients-administrator
+	 */
+	private function accountFrom(InputInterface $input): array {
+		return [
+			'uid'      => trim((string)$input->getArgument('uid')),
+			'portal'   => trim((string)$input->getArgument('portal')),
+			'audience' => trim((string)$input->getOption('audience')),
+			'email'    => trim((string)$input->getOption('email')),
+			'verified' => (bool)$input->getOption('verified-email'),
+			'role'     => trim((string)$input->getOption('client-role')),
+		];
+	}//end accountFrom()
+
+	/**
+	 * Why the input is refused before anything is provisioned, or null.
+	 *
+	 * @param array{email: string, verified: bool, role: string} $account The account asked for.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/provision-client-administrator/specs/portal-nextcloud-account-login/spec.md#requirement-an-operator-shall-be-able-to-appoint-a-provisioned-account-as-its-clients-administrator
+	 */
+	private function inputRefusal(array $account): ?string {
+		// The address is vouched for only when the operator names it: the
+		// user's own Nextcloud address is never taken as verified.
+		if ($account['verified'] === true && $account['email'] === '') {
+			return '--verified-email needs --email: name the address you checked.';
+		}
+
+		return $this->roleRefusal(role: $account['role']);
+	}//end inputRefusal()
+
+	/**
+	 * Why a `--client-role` value is refused, or null when it is empty or a client role.
+	 *
+	 * @param string $role The value given.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/provision-client-administrator/specs/portal-nextcloud-account-login/spec.md#requirement-an-operator-shall-be-able-to-appoint-a-provisioned-account-as-its-clients-administrator
+	 */
+	private function roleRefusal(string $role): ?string {
+		if ($role !== '' && in_array($role, self::CLIENT_ROLES, true) === false) {
+			return '--client-role is administrator or member.';
+		}
+
+		return null;
+	}//end roleRefusal()
+
+	/**
+	 * Write the account's client role when the operator asked for one, and say so.
+	 *
+	 * @param array{role: string, subjectRef: string} $account The account and its subject.
+	 * @param OutputInterface                         $output  The command output.
+	 *
+	 * @return int 0 when no role was asked or it is written, 1 when it is not.
 	 *
 	 * @spec openspec/changes/provision-client-administrator/specs/portal-nextcloud-account-login/spec.md#scenario-the-operator-appoints-the-first-client-administrator
 	 */
-	private function appoint(string $subjectRef, string $role, OutputInterface $output): int {
-		$stored = $this->accounts?->findBySubjectRef(subjectRef: $subjectRef);
-		if ($this->team === null || $stored === null || $this->team->setRole(account: $stored, role: $role) === false) {
+	private function appointIfAsked(array $account, OutputInterface $output): int {
+		if ($account['role'] === '') {
+			return 0;
+		}
+
+		$stored = $this->accounts?->findBySubjectRef(subjectRef: $account['subjectRef']);
+		if ($this->team === null || $stored === null || $this->team->setRole(account: $stored, role: $account['role']) === false) {
 			$output->writeln('<error>The account exists, but its client role could not be written.</error>');
 			return 1;
 		}
 
-		$output->writeln('"'.$subjectRef.'" is now a client '.$role.'.');
+		$output->writeln('"'.$account['subjectRef'].'" is now a client '.$account['role'].'.');
 		return 0;
-	}//end appoint()
+	}//end appointIfAsked()
 
 	/**
 	 * Ask the provisioner for the account.
