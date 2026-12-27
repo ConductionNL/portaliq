@@ -146,7 +146,7 @@ class ActionOptionsNormaliser {
 	 *
 	 * @param array<mixed> $declared The declared options.
 	 *
-	 * @return array<int, array{value: string, label: string}>
+	 * @return array<int, array{value: string, label: string, description?: string}>
 	 */
 	private function staticOptions(array $declared): array {
 		$options = [];
@@ -165,20 +165,30 @@ class ActionOptionsNormaliser {
 	}//end staticOptions()
 
 	/**
-	 * One option, when its value is a string or an integer and its label a string.
+	 * One option, when its value is a string or an integer and its label a
+	 * string, with its `description` when that is a non-empty string: the
+	 * second line a choice card shows under the label.
 	 *
 	 * @param array<string, mixed> $option The declared option.
 	 *
-	 * @return array{value: string, label: string}|null
+	 * @return array{value: string, label: string, description?: string}|null
+	 *
+	 * @spec openspec/changes/static-option-description/specs/site-forms/spec.md#requirement-a-static-choice-may-carry-a-second-line
 	 */
 	private function staticOption(array $option): array|null {
 		$value = ($option['value'] ?? null);
 		$label = ($option['label'] ?? null);
-		if ((is_string($value) === true || is_int($value) === true) && is_string($label) === true) {
-			return ['value' => (string)$value, 'label' => $label];
+		if ((is_string($value) === false && is_int($value) === false) || is_string($label) === false) {
+			return null;
 		}
 
-		return null;
+		$kept        = ['value' => (string)$value, 'label' => $label];
+		$description = ($option['description'] ?? null);
+		if (is_string($description) === true && trim($description) !== '') {
+			$kept['description'] = trim($description);
+		}
+
+		return $kept;
 	}//end staticOption()
 
 	/**
