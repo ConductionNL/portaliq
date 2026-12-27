@@ -116,15 +116,26 @@ final class BlockNotePreset {
 			return null;
 		}
 
-		$text = '';
-		if (is_string($value) === true) {
-			$text = trim(strip_tags($value));
-		}
-
+		$text = $this->textOf(value: $value);
 		if ($text === '' || mb_strlen($text) > self::MAX_LENGTH) {
 			return null;
 		}
 
 		return $text;
 	}//end value()
+
+	/**
+	 * A value as plain text: a string without markup and surrounding space, else ''.
+	 *
+	 * @param mixed $value The value as stored.
+	 *
+	 * @return string The text, or ''.
+	 */
+	private function textOf(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return trim(strip_tags($value));
+	}//end textOf()
 }//end class
