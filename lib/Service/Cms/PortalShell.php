@@ -662,7 +662,11 @@ class PortalShell {
 		$route = ($tools['accountEntryRoute'] ?? null);
 		$valid = (($tools['accountMenu'] ?? false) === true && is_string($route) === true && str_starts_with($route, '/') === true);
 
-		return ($valid === true) ? ['accountEntryRoute' => $route] : [];
+		if ($valid === true) {
+			return ['accountEntryRoute' => $route];
+		}
+
+		return [];
 	}//end accountEntryRoute()
 
 	/**
