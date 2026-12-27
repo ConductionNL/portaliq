@@ -69,7 +69,7 @@
 			:t="translate"
 			:app="app"
 			:send="endpoint ? sendForward : null"
-			:preset="preset"
+			:preset="sentValues"
 			:initial="initial"
 			@submitted="state = 'sent'" />
 	</div>
@@ -85,7 +85,11 @@ import {
 	storeSessionToken,
 } from '../lib/authApi.js'
 import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
-import { findFormAction } from '../lib/formAction.js'
+import {
+	findFormAction,
+	valuesFromQuery,
+	withFieldOverrides,
+} from '../lib/formAction.js'
 import { blockLinkAddress } from '../lib/siteLink.js'
 import formStrings from '../pages/c/strings.js'
 import { pageLocale, withBundles } from '../pages/inbox/translate.js'
@@ -158,6 +162,18 @@ export default {
 		preset: { type: Object, default: () => ({}) },
 		/** Values the form starts from and the reader may change, by field. */
 		initial: { type: Object, default: () => ({}) },
+		/**
+		 * The site's own presentation of the action's fields, by field name:
+		 * a label, a widget such as `choices`, and static `options` with a
+		 * `description` each. Only fields the action declares are touched.
+		 */
+		fieldConfigs: { type: Object, default: () => ({}) },
+		/**
+		 * Fields filled from the page address, as { queryParameter: field }:
+		 * a step that opens for one item reads which one from the link.
+		 * They are sent and not asked, like `preset`.
+		 */
+		fromQuery: { type: Object, default: () => ({}) },
 		/** The reader's locale; the page language when empty. */
 		locale: { type: String, default: '' },
 		/** The portal api (test seam); built from the page's session otherwise. */
@@ -178,6 +194,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The preset values plus those the page address hands over.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/credential-rotate-page/specs/portal-contribution-contract/spec.md
+		 */
+		sentValues() {
+			const search = typeof window === 'undefined' ? '' : window.location.search
+			return { ...this.preset, ...valuesFromQuery(search, this.fromQuery) }
+		},
+
 		/**
 		 * Whether the action is an endpoint action: its answers go to the
 		 * contributing app through the portal's forward, not to a create path.
@@ -278,7 +305,7 @@ export default {
 			try {
 				const answer = await this.api.getContributions()
 				const found = findFormAction(answer?.contributions, this.app, this.action)
-				this.resolved = found || null
+				this.resolved = withFieldOverrides(found, this.fieldConfigs) || null
 			} catch {
 				this.resolved = null
 			}

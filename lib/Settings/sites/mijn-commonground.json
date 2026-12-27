@@ -886,6 +886,13 @@
 								"en": "Move planned maintenance"
 							},
 							"link": "/onderhoud-verplaatsen"
+						},
+						{
+							"name": "Rotatie van een toegangsgegeven aanvragen",
+							"names": {
+								"en": "Request a rotation of an access detail"
+							},
+							"link": "/toegangsgegevens/roteren"
 						}
 					]
 				},
@@ -3888,6 +3895,380 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "This website only sets the cookies needed to log in and remember your language. We do not track you and set no advertising cookies."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/toegangsgegevens/roteren",
+			"title": "Rotatie aanvragen",
+			"summary": "Vraag een nieuw toegangsgegeven aan. Het oude stopt.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-rot-nl-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Rotatie aanvragen",
+							"level": 1,
+							"eyebrow": "Toegangsgegevens"
+						}
+					},
+					{
+						"id": "cg-rot-nl-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Je krijgt een nieuw gegeven via dit portaal en het oude stopt. Zeg waarom, dan weten we hoe snel.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-rot-nl-03",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 12,
+						"props": {
+							"app": "keepiq",
+							"action": "requestCredentialRotation",
+							"fromQuery": {
+								"item": "itemId"
+							},
+							"questionsRoute": "/mijn/keepiq/credentialHandovers",
+							"fieldConfigs": {
+								"reason": {
+									"label": "Waarom",
+									"widget": "choices",
+									"options": [
+										{
+											"value": "suspected-misuse",
+											"label": "Vermoeden van misbruik",
+											"description": "Het gegeven is mogelijk gelekt of gebruikt door iemand die dat niet mag. Wij melden het als incident."
+										},
+										{
+											"value": "someone-left",
+											"label": "Iemand is vertrokken",
+											"description": "Een medewerker of leverancier die het gegeven kende, werkt niet meer voor jullie."
+										},
+										{
+											"value": "lost",
+											"label": "Kwijt",
+											"description": "Niemand bij jullie kan er meer bij, bijvoorbeeld na het leegmaken van een kluis."
+										},
+										{
+											"value": "periodic",
+											"label": "Periodieke rotatie",
+											"description": "Jullie beleid vraagt om een nieuw gegeven. Geen haast."
+										},
+										{
+											"value": "expired",
+											"label": "Te laat bekeken of verlopen",
+											"description": "Het stond klaar in het portaal, maar is niet op tijd getoond."
+										},
+										{
+											"value": "other",
+											"label": "Anders",
+											"description": "Leg het uit in de toelichting."
+										}
+									]
+								},
+								"urgency": {
+									"label": "Hoe snel",
+									"widget": "choices",
+									"options": [
+										{
+											"value": "today",
+											"label": "Vandaag, een korte onderbreking is goed",
+											"description": "Binnen 4 kantooruren. Je krijgt bericht als het nieuwe gegeven klaarstaat."
+										},
+										{
+											"value": "next-update",
+											"label": "Bij de volgende update",
+											"description": "Geen onderbreking overdag."
+										}
+									]
+								},
+								"note": {
+									"label": "Toelichting",
+									"size": "large",
+									"help": "Noem geen wachtwoord of sleutel. Alleen wat het platform moet weten om te handelen."
+								},
+								"itemId": {
+									"label": "Toegangsgegeven",
+									"help": "Kies het gegeven in je lijst met toegangsgegevens."
+								}
+							},
+							"wording": {
+								"signIn": "Log in om een rotatie aan te vragen.",
+								"missing": "Je kunt nu geen rotatie aanvragen. Mail support@commonground.nu, dan regelen we het.",
+								"sent": "Je verzoek is binnen. Alleen beheerders van de omgeving krijgen bericht en mogen het nieuwe gegeven bekijken.",
+								"questions": "Naar je toegangsgegevens"
+							}
+						}
+					},
+					{
+						"id": "cg-rot-nl-04",
+						"widgetKey": "nlSteps",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 5,
+						"props": {
+							"display": "list",
+							"steps": [
+								{
+									"label": "Nieuw gegeven",
+									"state": "upcoming",
+									"text": "Het platform maakt meteen na je verzoek een nieuw gegeven in de kluis."
+								},
+								{
+									"label": "Omgeving bijwerken",
+									"state": "upcoming",
+									"text": "De omgeving krijgt het nieuwe gegeven. Een dienst stokt hooguit vijf minuten."
+								},
+								{
+									"label": "Klaar voor jou",
+									"state": "upcoming",
+									"text": "Het nieuwe gegeven staat voor jou klaar onder Toegangsgegevens. Je krijgt een mail zonder het gegeven erin."
+								},
+								{
+									"label": "Jij bevestigt",
+									"state": "upcoming",
+									"text": "Jij toont het één keer, slaat het op en bevestigt daarna. Dat sluit het verzoek."
+								}
+							]
+						}
+					},
+					{
+						"id": "cg-rot-nl-05",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Het oude gegeven",
+							"text": "Stopt bij stap 2. Wie het nog had, kan er niets meer mee. Het verzoek, de reden en het moment komen in het logboek van de omgeving."
+						}
+					},
+					{
+						"id": "cg-rot-nl-06",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "tint",
+							"heading": "Is er nu misbruik?",
+							"text": "Kies dan Vermoeden van misbruik en bel daarna de storingslijn. Die staat onder Tickets, 24 uur per dag.",
+							"buttons": [
+								{
+									"label": "Naar je tickets",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/toegangsgegevens/roteren",
+			"title": "Request a rotation",
+			"summary": "Ask for a new access value. The old one stops.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-rot-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Request a rotation",
+							"level": 1,
+							"eyebrow": "Access details"
+						}
+					},
+					{
+						"id": "cg-rot-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "You get a new value through this portal and the old one stops. Say why, so we know how fast to act.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-rot-en-03",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 12,
+						"props": {
+							"app": "keepiq",
+							"action": "requestCredentialRotation",
+							"fromQuery": {
+								"item": "itemId"
+							},
+							"questionsRoute": "/mijn/keepiq/credentialHandovers",
+							"fieldConfigs": {
+								"reason": {
+									"label": "Why",
+									"widget": "choices",
+									"options": [
+										{
+											"value": "suspected-misuse",
+											"label": "Suspected misuse",
+											"description": "The value may have leaked or been used by someone who should not. We report it as an incident."
+										},
+										{
+											"value": "someone-left",
+											"label": "Someone left",
+											"description": "An employee or supplier who knew the value no longer works for you."
+										},
+										{
+											"value": "lost",
+											"label": "Lost",
+											"description": "Nobody at your side can reach it any more, for example after a vault was emptied."
+										},
+										{
+											"value": "periodic",
+											"label": "Periodic rotation",
+											"description": "Your policy asks for a new value. No rush."
+										},
+										{
+											"value": "expired",
+											"label": "Looked at too late or expired",
+											"description": "It was ready in the portal but not shown in time."
+										},
+										{
+											"value": "other",
+											"label": "Other",
+											"description": "Explain it in the note."
+										}
+									]
+								},
+								"urgency": {
+									"label": "How fast",
+									"widget": "choices",
+									"options": [
+										{
+											"value": "today",
+											"label": "Today, a short interruption is fine",
+											"description": "Within 4 office hours. You are told when the new value is ready."
+										},
+										{
+											"value": "next-update",
+											"label": "At the next update",
+											"description": "No interruption during the day."
+										}
+									]
+								},
+								"note": {
+									"label": "Explanation",
+									"size": "large",
+									"help": "Do not type a password or key. Only what the platform needs to know to act."
+								},
+								"itemId": {
+									"label": "Access detail",
+									"help": "Pick the access detail from your list."
+								}
+							},
+							"wording": {
+								"signIn": "Log in to request a rotation.",
+								"missing": "You cannot request a rotation right now. Mail support@commonground.nu and we sort it out.",
+								"sent": "Your request is in. Only administrators of the environment are told and may view the new value.",
+								"questions": "Go to your access details"
+							}
+						}
+					},
+					{
+						"id": "cg-rot-en-04",
+						"widgetKey": "nlSteps",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 5,
+						"props": {
+							"display": "list",
+							"steps": [
+								{
+									"label": "New value",
+									"state": "upcoming",
+									"text": "Right after your request the platform makes a new value in the vault."
+								},
+								{
+									"label": "Environment updated",
+									"state": "upcoming",
+									"text": "The environment gets the new value. A service stalls for five minutes at most."
+								},
+								{
+									"label": "Ready for you",
+									"state": "upcoming",
+									"text": "The new value waits for you under Access details. You get a mail without the value in it."
+								},
+								{
+									"label": "You confirm",
+									"state": "upcoming",
+									"text": "You show it once, store it and then confirm. That closes the request."
+								}
+							]
+						}
+					},
+					{
+						"id": "cg-rot-en-05",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "The old value",
+							"text": "Stops at step 2. Anyone who still had it can do nothing with it. The request, the reason and the moment go in the environment's log."
+						}
+					},
+					{
+						"id": "cg-rot-en-06",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "tint",
+							"heading": "Is it being misused now?",
+							"text": "Then pick Suspected misuse and call the fault line afterwards. You find it under Tickets, 24 hours a day.",
+							"buttons": [
+								{
+									"label": "Go to your tickets",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
 						}
 					}
 				]

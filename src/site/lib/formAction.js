@@ -29,3 +29,57 @@ export function findFormAction(contributions, app, actionId) {
 	)
 	return found || null
 }
+
+/**
+ * Lay a site's own field presentation over an action. The app declares which
+ * fields an action takes; how a field reads (its label, a choice drawn as
+ * cards with a line under each option) is the site's wording. Only fields the
+ * action declares are touched, and the declared field list never changes, so
+ * the server's whitelist still decides what is kept.
+ *
+ * @param {object|null} action The action as the app contributes it.
+ * @param {Record<string, object>} overrides The field config per field name.
+ * @return {object|null} The action with the overrides merged in.
+ */
+export function withFieldOverrides(action, overrides) {
+	if (!action || !overrides || typeof overrides !== 'object') {
+		return action
+	}
+	const declared = Array.isArray(action.fields) ? action.fields : []
+	const fieldConfigs = { ...(action.fieldConfigs || {}) }
+	const optionsProviders = { ...(action.optionsProviders || {}) }
+	for (const [field, config] of Object.entries(overrides)) {
+		if (!declared.includes(field) || !config || typeof config !== 'object') {
+			continue
+		}
+		const { options, ...rest } = config
+		fieldConfigs[field] = { ...(fieldConfigs[field] || {}), ...rest }
+		if (Array.isArray(options)) {
+			optionsProviders[field] = { type: 'static', options }
+		}
+	}
+	return { ...action, fieldConfigs, optionsProviders }
+}
+
+/**
+ * The values a page address hands to a form: each field mapped to the query
+ * parameter it reads, empty ones left out.
+ *
+ * @param {string} search The address query string, such as '?item=abc'.
+ * @param {Record<string, string>} map The form field per query parameter name.
+ * @return {Record<string, string>} The values by field.
+ */
+export function valuesFromQuery(search, map) {
+	const out = {}
+	if (!map || typeof map !== 'object') {
+		return out
+	}
+	const params = new URLSearchParams(typeof search === 'string' ? search : '')
+	for (const [param, field] of Object.entries(map)) {
+		const value = params.get(param)
+		if (typeof field === 'string' && value !== null && value !== '') {
+			out[field] = value
+		}
+	}
+	return out
+}
