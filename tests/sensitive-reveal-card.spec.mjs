@@ -60,3 +60,19 @@ test('the head names the lock as decoration and reads the time left for assistiv
 		/role="status"[^>]*aria-live="polite"[^>]*aria-label="Hides in 1:30"/,
 	)
 })
+
+test('the card names the three steps of the handover and marks the current one', async () => {
+	const html = await renderSfc(FILE, { fields: FIELDS, seconds: 60, t })
+	assert.match(html, /aria-label="Steps of the handover"/)
+	const steps = [
+		...html.matchAll(
+			/<li class="pq-reveal__step[^"]*"([^>]*)>\s*([^<]+?)\s*<\/li>/g,
+		),
+	]
+	assert.deepEqual(
+		steps.map((m) => m[2]),
+		['Step read', 'Show', 'Confirm'],
+	)
+	assert.equal((html.match(/aria-current="step"/g) || []).length, 1)
+	assert.match(html, /aria-current="step">\s*Show/)
+})

@@ -6,6 +6,22 @@
 <template>
 	<div class="pq-reveal" data-testid="sensitive-reveal">
 		<template v-if="shown.length > 0">
+			<ol
+				class="pq-reveal__steps"
+				:aria-label="translate('Steps of the handover')"
+				data-testid="sensitive-reveal-steps">
+				<li class="pq-reveal__step pq-reveal__step--done">
+					{{ translate('Step read') }}
+				</li>
+				<li
+					class="pq-reveal__step pq-reveal__step--current"
+					aria-current="step">
+					{{ translate('Show') }}
+				</li>
+				<li class="pq-reveal__step">
+					{{ translate('Confirm') }}
+				</li>
+			</ol>
 			<header class="pq-reveal__head">
 				<span class="pq-reveal__lock" aria-hidden="true">
 					<svg
@@ -214,6 +230,22 @@ export default {
 </script>
 
 <style scoped>
+.pq-reveal__steps {
+	display: flex;
+	gap: var(--utrecht-space-inline-md, 1rem);
+	margin: 0;
+	padding: var(--utrecht-space-block-sm, 0.75rem)
+		var(--utrecht-space-inline-lg, 1.5rem);
+	list-style: none;
+	font-size: 0.875rem;
+}
+.pq-reveal__step--done {
+	color: var(--pq-reveal-step-done, #4a5878);
+}
+.pq-reveal__step--current {
+	font-weight: 700;
+	border-block-end: 2px solid var(--pq-reveal-accent, #c64e0b);
+}
 .pq-reveal__head {
 	display: flex;
 	align-items: center;
