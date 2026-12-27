@@ -273,7 +273,7 @@ export function notesAt(notes, where) {
  *
  * @param {object} note The note.
  * @return {{id: string, widgetKey: string, props: object}|null} The placement.
- * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
  */
 export function noteWidgetOf(note) {
 	return placementOf(note?.widget)
@@ -287,7 +287,7 @@ export function noteWidgetOf(note) {
  *
  * @param {object} note The note.
  * @return {Array<{id: string, widgetKey: string, props: object}>} The placements.
- * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
  */
 export function noteWidgetsOf(note) {
 	const given = note?.widget
@@ -535,7 +535,7 @@ const CHIP_NAMES = {
  *
  * @param {object|undefined} note The note.
  * @return {{app: string, collection: string, field: string}|null} The chip.
- * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
  */
 export function noteChipOf(note) {
 	const chip = note?.chip
@@ -557,7 +557,7 @@ export function noteChipOf(note) {
  * @param {Array<object>|null} rows The visitor's own rows.
  * @param {string} field The field.
  * @return {string} The word, at most 40 characters.
- * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
  */
 export function chipWord(rows, field) {
 	for (const row of Array.isArray(rows) ? rows : []) {
@@ -1203,12 +1203,30 @@ function recordNote(note, fill) {
 	const { values, locale } = fill
 	const lines = filledLines(note, fill)
 	const figure = note.figure ? filledLine(note.figure, { values, locale }) : null
-	if (lines.length === 0 && !figure) {
+	const widgets = widgetsOf(note)
+	if (hasNothingToShow({ lines, figure, widgets })) {
 		return null
 	}
 	const out = recordNoteBase(note, lines)
+	addWidgets(out, widgets)
 	addRecordNoteFields(out, { ...fill, note, figure })
 	return drawable(note, withLineShape(out, { display: note.display, lines }))
+}
+
+/**
+ * @param {object} note The note in the page language.
+ * @return {Array<object>} The live widgets the note draws, or [].
+ */
+function widgetsOf(note) {
+	return Array.isArray(note.widgets) ? note.widgets : []
+}
+
+/**
+ * @param {{lines: Array<string>, figure: object|null, widgets: Array<object>}} parts What the note would draw.
+ * @return {boolean} Whether the note has no line, no figure and no widget.
+ */
+function hasNothingToShow({ lines, figure, widgets }) {
+	return lines.length === 0 && !figure && widgets.length === 0
 }
 
 /**
@@ -1338,8 +1356,7 @@ export function notesAsk(notes, name) {
  */
 function noteForViewer(note, { values, locale }) {
 	const text = String(note.text || '')
-	const fills = /\{(viewer|mandates|address|bsn)\}/.test(text)
-	if (!DISPLAYS.includes(note.display) && !fills) {
+	if (staysAsIs(note, text)) {
 		return note
 	}
 	const kept = keptLines(text, { values, locale })
@@ -1351,6 +1368,22 @@ function noteForViewer(note, { values, locale }) {
 	out.text = lines.join('\n')
 	const shaped = withLineShape(out, { display: note.display, lines })
 	return emphasised(shaped, { first: kept[0], values, note })
+}
+
+/**
+ * Whether the viewer fill leaves a note as it is: it has no placeholder and no
+ * display to shape, or it is only its widgets and has no text line to keep.
+ *
+ * @param {object} note The note in the page language.
+ * @param {string} text The note text.
+ * @return {boolean} True when the note is drawn unchanged.
+ */
+function staysAsIs(note, text) {
+	const fills = /\{(viewer|mandates|address|bsn)\}/.test(text)
+	if (!DISPLAYS.includes(note.display) && !fills) {
+		return true
+	}
+	return text.trim() === '' && noteWidgetsOf(note).length > 0
 }
 
 /**
