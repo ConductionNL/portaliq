@@ -143,7 +143,9 @@ test('the file mark, download icons, download at the end and compact file button
 	assert.match(vue, /v-if="splitConfig\.fileIconPath"/)
 	assert.match(vue, /v-if="\s*splitConfig\.downloadAtEnd\s*===\s*true\s*&&\s*attachments\(\s*chosen,?\s*\)\.length\s*>\s*0\s*"/)
 	assert.match(vue, /'pq-inbox-split__file-actions--compact':\s*splitConfig\.compactFileButtons\s*===\s*true/)
-	assert.equal((vue.match(/v-if="splitConfig\.downloadIconPath"/g) || []).length, 2)
+	assert.equal((vue.match(/:iconPath="splitConfig\.downloadIconPath \|\| ''"/g) || []).length, 2)
+	const download = readFileSync(new URL('../src/site/components/inbox/DownloadButton.vue', import.meta.url), 'utf8')
+	assert.match(download, /<svg\s+v-if="iconPath"/)
 	const settings = readFileSync(new URL('../src/site/components/inbox/NotificationSettings.vue', import.meta.url), 'utf8')
 	assert.match(settings, /v-if="iconPath"/)
 	const css = readFileSync(new URL('../css/site-theme.css', import.meta.url), 'utf8')
@@ -204,24 +206,26 @@ test('a message the split inbox reads by itself stays open, so the next unread o
 	assert.equal(openBeside(inbox, 'a').id, 'a')
 })
 
-test('mijn-conduction words the line under its Berichten heading as board conduction/PtMessages does, in nl and en', () => {
+test('mijn-conduction says the line under its Berichten heading once, as board conduction/PtMessages does, in nl and en', () => {
 	const site = JSON.parse(
 		readFileSync(
 			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
 			'utf8',
 		),
 	)
-	const split = site.portal.inboxSplit
+	const head = site.portal.pageHeads.inbox
 	assert.equal(
-		split.intro,
+		head.lede,
 		'Gesprekken met je team bij Conduction. Tickets hebben hun eigen gesprek.',
 	)
 	assert.equal(
-		split.intros.en,
+		head.translations.en.lede,
 		'Conversations with your team at Conduction. Tickets have their own conversation.',
 	)
-	// The board's segmented control holds Alles and Ongelezen only.
-	assert.deepEqual(split.tabs, ['all', 'unread'])
-	// No count placeholder is left unfilled.
-	assert.doesNotMatch(withCounts(split.intro, { count: 3, unread: 2 }), /[{}]/)
+	// The page head already says it, so the split adds no second line under it.
+	const split = site.portal.inboxSplit
+	assert.equal(split.intro, undefined)
+	assert.equal(split.intros, undefined)
+	// The board's segmented control holds Alles, Ongelezen and Gearchiveerd (#4963).
+	assert.deepEqual(split.tabs, ['all', 'unread', 'archived'])
 })

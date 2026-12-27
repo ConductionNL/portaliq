@@ -70,29 +70,20 @@
 				</li>
 			</ul>
 
-			<NcNoteCard v-if="notice" type="success">
-				{{ notice }}
-			</NcNoteCard>
-
-			<NcButton
-				v-if="items.length > 0"
-				variant="primary"
-				:disabled="saving || !dirty"
-				data-testid="account-pages-save"
-				@click="save">
-				{{ t('portaliq', 'Save') }}
-			</NcButton>
+			<SaveChoiceFooter
+				:notice="notice"
+				:empty="items.length === 0"
+				:saving="saving"
+				:dirty="dirty"
+				testid="account-pages-save"
+				@save="save" />
 		</template>
 	</div>
 </template>
 
 <script>
-import {
-	NcButton,
-	NcCheckboxRadioSwitch,
-	NcLoadingIcon,
-	NcNoteCard,
-} from '@nextcloud/vue'
+import { NcCheckboxRadioSwitch, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import SaveChoiceFooter from './SaveChoiceFooter.vue'
 import { accountPagesUrl, hiddenPagesFrom } from '../lib/portalNavigation.js'
 import { pageChoiceEditor } from './pageChoiceEditor.js'
 
@@ -100,7 +91,7 @@ export default {
 	name: 'PortalAccountPages',
 
 	components: {
-		NcButton,
+		SaveChoiceFooter,
 		NcCheckboxRadioSwitch,
 		NcLoadingIcon,
 		NcNoteCard,

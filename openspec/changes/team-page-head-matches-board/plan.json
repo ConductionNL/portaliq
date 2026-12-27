@@ -1,0 +1,13 @@
+{
+  "change": "team-page-head-matches-board",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5229,
+  "feature_branch": "feature/5229/team-page-head-matches-board",
+  "created": "2026-12-25",
+  "tasks": [
+    {"id": 1, "title": "Team page heading, eyebrow and lead as on PtTeam", "status": "done"},
+    {"id": 2, "title": "Roles, organisation and sign-on blocks, then render comparison", "status": "pending"}
+  ]
+}

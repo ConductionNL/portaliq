@@ -236,5 +236,14 @@ test('a block lead stands for its collection lead, in the page language (board c
 	assert.equal(blockLead({ lead: nlLead, leads: { en: enLead } }, 'nl'), nlLead)
 	assert.equal(blockLead({ lead: nlLead, leads: { en: enLead } }, 'en-GB'), enLead)
 	assert.equal(blockLead({ lead: true }, 'nl'), null)
+	// An empty list is a lead that says nothing: board commonground/PtStart's
+	// "Open tickets" has no counted line above its rows.
+	const { collectionLead } = await import('../src/site/components/collections/lead.js')
+	const silent = blockLead({ lead: [] }, 'en')
+	assert.deepEqual(silent, [])
+	assert.equal(
+		collectionLead({ lead: silent }, [{ status: 'open' }], { locale: 'en', t: (key) => key }),
+		'',
+	)
 	assert.equal(blockLead(null, 'nl'), null)
 })

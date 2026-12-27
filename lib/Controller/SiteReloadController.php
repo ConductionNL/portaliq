@@ -17,6 +17,9 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * @link https://conduction.nl
  *
  * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
@@ -127,7 +130,7 @@ class SiteReloadController extends Controller {
 	 *
 	 * @return ExampleSiteReloadMode|null
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	private function modeOf(string $unrecorded): ?ExampleSiteReloadMode {
 		$paths = $this->settingPaths(apply: $this->request->getParam('apply', []));
@@ -145,7 +148,7 @@ class SiteReloadController extends Controller {
 	 *
 	 * @return array<int, string>|null
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	private function settingPaths(mixed $apply): ?array {
 		if (is_array($apply) === false || array_is_list($apply) === false) {
@@ -167,7 +170,7 @@ class SiteReloadController extends Controller {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	private function isSettingPath(mixed $path): bool {
 		return is_string($path) === true && preg_match(self::SETTING_PATH, $path) === 1;

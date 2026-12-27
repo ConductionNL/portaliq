@@ -1561,6 +1561,27 @@ class PortalObjectReaderTest extends TestCase {
 	}//end testASubjectScopedReadStillKeepsItsRowWithoutAnOrganisation()
 
 	/**
+	 * A supplier reads only their own contracts: another supplier's row and another tenant's row never come back.
+	 */
+	public function testASupplierSeesOnlyTheirOwnContractsInTheirOwnOrganisation(): void {
+		$objectService = $this->objectService(
+			[
+				'supplierContract' => [
+					['id' => 'c-own', 'supplierRef' => 'S1', 'organisation' => 'O1'],
+					['id' => 'c-other-supplier', 'supplierRef' => 'S2', 'organisation' => 'O1'],
+					['id' => 'c-other-tenant', 'supplierRef' => 'S1', 'organisation' => 'O2'],
+				],
+			]
+		);
+
+		$reader = new PortalObjectReader($this->container($objectService), $this->createMock(LoggerInterface::class), $this->projector());
+		$rows = $reader->readCollection(register: 'procest', schema: 'supplierContract', scopeField: 'supplierRef', subjectRef: 'S1', organisation: 'O1');
+
+		$this->assertSame(['c-own'], array_column($rows, 'id'));
+
+	}//end testASupplierSeesOnlyTheirOwnContractsInTheirOwnOrganisation()
+
+	/**
 	 * A system read by id that names no tenant is left as it was.
 	 */
 	public function testAReadThatNamesNoTenantIsUnchanged(): void {

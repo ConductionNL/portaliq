@@ -20,7 +20,7 @@ use OCA\Portaliq\Service\RequestedPortal;
  * `PortalPageController::index()` resolves, and the service worker route
  * answers with the right content type and scope header.
  *
- * @spec openspec/changes/parent-pwa-installability/specs/parent-pwa-installability/spec.md
+ * @spec openspec/specs/parent-pwa-installability/spec.md
  */
 class PortalManifestControllerTest extends TestCase {
 
@@ -167,7 +167,7 @@ class PortalManifestControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parent-pwa-installability/specs/parent-pwa-installability/spec.md#requirement-the-service-worker-caches-the-app-shell-and-never-the-api
+	 * @spec openspec/specs/parent-pwa-installability/spec.md#requirement-the-service-worker-caches-the-app-shell-and-never-the-api
 	 */
 	public function testTheWorkerMayFetchItsOwnOriginAndNothingElse(): void {
 		$policy = $this->controller(orgSlug: '')->serviceWorker()->getContentSecurityPolicy()->buildPolicy();
@@ -211,7 +211,7 @@ class PortalManifestControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-the-service-worker-must-cache-the-site-shell-req-srp-045
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-service-worker-must-cache-the-site-shell-req-srp-045
 	 */
 	#[DataProvider('workerAddresses')]
 	public function testTheAllowedScopeIsTheScopeTheSiteRegisters(string $requestUri, string $scope): void {
@@ -229,7 +229,7 @@ class PortalManifestControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-the-service-worker-must-cache-the-site-shell-req-srp-045
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-service-worker-must-cache-the-site-shell-req-srp-045
 	 */
 	public function testWithoutTheWorkerAddressTheRouteGivesTheScope(): void {
 		$routed = $this->controller(orgSlug: '', requestUri: '', workerRoute: '/apps/portaliq/portal/sw.js');

@@ -11,7 +11,10 @@
 //   node --test tests/mijn-lists.spec.mjs
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
 	itemsInRange,
 	listOrder,
@@ -138,6 +141,50 @@ test('today only, this month, and no range', () => {
 	)
 	assert.equal(itemsInRange(items, undefined, FRIDAY).length, 3)
 	assert.equal(rangeSpan('year', FRIDAY), null)
+})
+
+test('a limited table whose heading links on draws no second link under its rows', () => {
+	// board commonground/PtStart: "Open tickets" leads to all tickets beside
+	// its heading only ("Alle tickets"), not again under the rows.
+	const source = readFileSync(
+		join(dirname(fileURLToPath(import.meta.url)), '../src/site/pages/collections/ContributionPage.vue'),
+		'utf8',
+	)
+	const more = source.slice(0, source.indexOf('data-testid="contribution-page-more"'))
+	const condition = more.slice(more.lastIndexOf('v-if="'))
+	assert.match(condition, /tableWindow\(item\)\.more/)
+	assert.match(condition, /&& !item\.block\.headLink/)
+
+	const contribution = {
+		app: 'pipelinq',
+		collections: [{ id: 'clientRequests', label: 'Verzoeken van je organisatie' }],
+	}
+	const overview = {
+		key: 'pipelinq:overview',
+		label: 'Overzicht',
+		contribution,
+		page: {
+			id: 'overview',
+			blocks: [
+				{
+					type: 'collection',
+					collection: 'clientRequests',
+					limit: 3,
+					headLink: { label: 'Alle tickets', page: 'organisationRequests' },
+				},
+			],
+		},
+	}
+	const ctx = instance(ContributionPage, {
+		entry: overview,
+		nav: [overview],
+		t,
+		locale: 'nl',
+		initialData: { clientRequests: { loading: false, objects: GRADES } },
+	})
+	const item = ctx.blocks[0]
+	assert.equal(ctx.tableWindow(item).more, true, 'there are more rows than the block shows')
+	assert.ok(item.block.headLink, 'the heading links on, so the more link stays out')
 })
 
 test('a limited table shows its first rows and leads to all of them', () => {

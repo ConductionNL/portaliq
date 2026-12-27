@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
  * before the first message, if the message never comes, and if the site's web
  * team pasted the iframe without the listener at all.
  *
- * @spec openspec/changes/embedded-intake-form/specs/embedded-intake-form/spec.md
+ * @spec openspec/specs/embedded-intake-form/spec.md
  */
 class PortalEmbedHeightTest extends TestCase {
 

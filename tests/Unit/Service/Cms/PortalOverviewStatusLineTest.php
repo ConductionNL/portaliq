@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * greeting-status-line: a greeting block's status line reaches the site
  * well formed only (sentences of clauses with a source and worded rules).
  *
- * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
  */
 class PortalOverviewStatusLineTest extends TestCase {
 
@@ -83,4 +83,49 @@ class PortalOverviewStatusLineTest extends TestCase {
 		$this->assertCount(expectedCount: PortalOverviewStatusLine::MAX_SENTENCES, haystack: $line['statusLine']);
 		$this->assertCount(expectedCount: PortalOverviewStatusLine::MAX_CLAUSES, haystack: $line['statusLine'][0]);
 	}//end testSentencesAndClausesStopAtTheMost()
+	/**
+	 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+	 */
+	public function testTheGreetingKeepsAWellFormedHeadingState(): void {
+		$source = ['app' => 'stackiq', 'collection' => 'clientEnvironmentAvailability', 'field' => 'uptimePercent', 'aggregate' => 'mean'];
+		$out    = (new PortalOverviewStatusLine())->project(
+			block: ['headingState' => ['source' => $source, 'when' => [['from' => 99.5, 'state' => 'alles werkt', 'states' => ['en' => 'everything works']]]]]
+		);
+
+		$this->assertSame(
+			expected: ['headingState' => ['source' => $source, 'when' => [['from' => 99.5, 'state' => 'alles werkt', 'states' => ['en' => 'everything works']]]]],
+			actual: $out
+		);
+	}//end testTheGreetingKeepsAWellFormedHeadingState()
+
+	/**
+	 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+	 */
+	public function testAHeadingStateWithoutARuleIsLeftOut(): void {
+		$out = (new PortalOverviewStatusLine())->project(
+			block: ['headingState' => ['source' => ['app' => 'stackiq', 'collection' => 'clientEnvironmentAvailability'], 'when' => []]]
+		);
+
+		$this->assertSame(expected: [], actual: $out);
+	}//end testAHeadingStateWithoutARuleIsLeftOut()
+
+	/**
+	 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-heading-state-may-stay-silent-while-its-collection-is-empty
+	 *
+	 * @return void
+	 */
+	public function testAHeadingStateKeepsSilentWhenEmptyOnlyWhenItIsTrue(): void {
+		$source = ['app' => 'stackiq', 'collection' => 'clientEnvironmentChecks', 'where' => ['field' => 'state', 'in' => ['failed', 'warning']]];
+		$when   = [['below' => 1, 'state' => 'alles werkt']];
+		$line   = new PortalOverviewStatusLine();
+
+		$this->assertSame(
+			expected: ['headingState' => ['source' => $source, 'silentWhenEmpty' => true, 'when' => $when]],
+			actual: $line->project(block: ['headingState' => ['source' => $source, 'silentWhenEmpty' => true, 'when' => $when]])
+		);
+		$this->assertSame(
+			expected: ['headingState' => ['source' => $source, 'when' => $when]],
+			actual: $line->project(block: ['headingState' => ['source' => $source, 'silentWhenEmpty' => 'yes', 'when' => $when]])
+		);
+	}//end testAHeadingStateKeepsSilentWhenEmptyOnlyWhenItIsTrue()
 }//end class

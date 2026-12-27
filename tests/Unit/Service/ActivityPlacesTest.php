@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * sign-ups belong to an activity, who holds a place, the waiting-list order
  * and a child's sign-up that still counts.
  *
- * @spec openspec/changes/extracurricular-activity-offer/specs/portaliq-cms/spec.md#requirement-a-freed-place-must-go-to-the-child-who-waited-longest
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-freed-place-must-go-to-the-child-who-waited-longest
  */
 class ActivityPlacesTest extends TestCase {
 	/**

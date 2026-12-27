@@ -782,7 +782,7 @@ class PortalThemeResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
 	 */
 	public function testALogoVariantResolvesWhenTheSetShipsIt(): void {
 		mkdir($this->themeRoot . '/img/logos', 0o777, true);
@@ -814,7 +814,7 @@ class PortalThemeResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
 	 */
 	public function testALogoVariantNeedsItsFileAndAResolvedSet(): void {
 		mkdir($this->themeRoot . '/img/logos', 0o777, true);
@@ -887,7 +887,7 @@ class PortalThemeResolverTest extends TestCase {
 	 * resolves, and a portal with no theme at all, are not
 	 * (portal-theme-application, an unresolvable theme is obvious).
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-portal-theme-application/specs/portaliq-cms/spec.md#requirement-an-unresolvable-theme-must-be-obvious-not-silently-default
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-unresolvable-theme-must-be-obvious-not-silently-default
 	 *
 	 * @return void
 	 */
@@ -908,7 +908,7 @@ class PortalThemeResolverTest extends TestCase {
 	 * A named theme on an installation without the theme app names the
 	 * missing app as the cause.
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-portal-theme-application/specs/portaliq-cms/spec.md#requirement-portaliq-must-declare-its-dependency-on-themiq
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-portaliq-must-declare-its-dependency-on-themiq
 	 *
 	 * @return void
 	 */

@@ -61,7 +61,6 @@ a line of at most 40rem unless the set names another size.
 - GIVEN a hero with a search box and `headingVisible: false`
 - WHEN it renders
 - THEN the heading is for screen readers only and its text labels the box, visibly
-- @e2e exclude covered by tests/site-look/hero-heading.spec.mjs 'an author who hides the heading gets the old band: the heading names the box' (node)
 
 ### Requirement: A page must have one title heading
 
@@ -72,7 +71,6 @@ a `publicationDetail` or an `nlHeading` at level 1.
 - GIVEN the wilgenboom page "Uw kind afwezig melden" whose first block is an `nlHeading` at level 1
 - WHEN it renders
 - THEN "Uw kind afwezig melden" shows once, as the page's only h1
-- @e2e exclude covered by tests/site-look/page-layout.spec.mjs 'a page that opens with a level 1 heading block gets no second title' (node)
 
 #### Scenario: A section heading
 - GIVEN a page whose first block is an `nlHeading` at level 2
@@ -130,6 +128,7 @@ such label MUST link as a whole; a line without an address MUST be text.
 - GIVEN the contact line "E-mail: [e-mailadres]" with `href: "mailto:info@example.org"`
 - WHEN the footer renders
 - THEN "E-mail: " is text and only "[e-mailadres]" is a link
+- @e2e exclude covered by tests/site-look/home-boards.spec.mjs 'only the address of a contact line is a link' (node, check:site-look)
 
 ### Requirement: A hero action may be a text link or carry a chevron
 
@@ -140,6 +139,7 @@ with `chevron: true` MUST show a chevron after its label. Any other value keeps 
 - GIVEN the actions "Kom kennismaken" with a chevron and "Lees wat er speelt op school" as a link
 - WHEN the hero renders
 - THEN the first is a button with a chevron and the second an underlined link beside it
+- @e2e exclude covered by tests/site-look/home-boards.spec.mjs 'a hero action may be an underlined text link, and a button may carry a chevron' (node, check:site-look)
 
 ### Requirement: The hero aside and date tiles follow the set
 
@@ -167,7 +167,6 @@ crumb MUST read the page's own title when it has one; the crumbs above it keep t
 - GIVEN a portal without `breadcrumb`
 - WHEN a visitor opens a page the menu links to as "Afval"
 - THEN the last crumb reads "Afval"
-- @e2e exclude covered by tests/site-look/breadcrumb-words.spec.mjs 'every other portal keeps the menu words (Zuiddrecht, "Home › Afval")' (node)
 
 ### Requirement: The sign-in page is named sign-in in the breadcrumb
 
@@ -428,3 +427,19 @@ A grid page MAY name the crumbs above itself in `body.trail`, each `{label, rout
 - GIVEN Mijn Lindenmark's service page /verhuizing-doorgeven, which names "Alle diensten" and "Wonen en verhuizen"
 - WHEN a visitor opens it
 - THEN the trail reads "Alle diensten › Wonen en verhuizen › Verhuizing doorgeven", both crumbs leading to /diensten
+
+### Requirement: The house mark takes its shape from the set
+
+The site's house marks (the heading eyebrow, a figure's state mark, the greeting eyebrow, the link rows mark, and the own-account, own-team and maintenance marks) MUST take their shape from the portal token `--nldesign-website-house-mark-clip-path`. Without the token a mark MUST be a plain block. No site component MAY draw a fixed hexagon: the hexagon is Conduction's mark and only a Conduction portal sets it.
+
+#### Scenario: A commonground ticket's 'Hoort bij'
+- GIVEN mijn.commonground.nu, whose tokens set the house mark to its diamond
+- WHEN a signed-in visitor opens a ticket
+- THEN the marks before 'Hoort bij' rows are diamonds, not hexagons
+- @e2e exclude covered by tests/house-mark-tokens.spec.mjs 'Conduction sets the hexagon, commonground its diamond, no other portal a hexagon' and 'the house marks read the token, a plain block without it' (node); the seeded ticket has no linked app, so a browser run shows no 'Hoort bij' row
+
+#### Scenario: Conduction keeps its hexagon
+- GIVEN mijn.conduction.nl, whose tokens set the house mark to the pointy-top hexagon
+- WHEN a signed-in visitor opens a ticket or the start page
+- THEN the marks read as hexagons, as before
+- @e2e exclude covered by tests/house-mark-tokens.spec.mjs 'Conduction sets the hexagon, commonground its diamond, no other portal a hexagon' (node); the signed-in render is recorded in the archived change's task 2.1

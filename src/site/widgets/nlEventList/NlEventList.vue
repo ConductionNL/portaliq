@@ -59,14 +59,10 @@
 						{{ row.note }}
 					</span>
 				</span>
-				<svg
+				<PathGlyph
 					v-if="row.link && mode === 'tiles'"
 					class="nl-event-list__arrow"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					focusable="false">
-					<path d="M9 5l7 7-7 7" />
-				</svg>
+					d="M9 5l7 7-7 7" />
 			</li>
 		</ul>
 		<p v-else class="utrecht-paragraph" data-testid="nl-event-list-empty">
@@ -82,6 +78,7 @@
 
 <script>
 import DateTile from '../../components/mijn/DateTile.vue'
+import PathGlyph from '../../components/PathGlyph.vue'
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 import { fetchCatalogue } from '../../lib/publicCatalogue.js'
 import { eventItemsOf, sourceQuery } from '../nlCatalogue/catalogue.js'
@@ -119,7 +116,7 @@ function eventQuery(source) {
 export default {
 	name: 'NlEventList',
 
-	components: { DateTile },
+	components: { PathGlyph, DateTile },
 
 	inject: {
 		/**

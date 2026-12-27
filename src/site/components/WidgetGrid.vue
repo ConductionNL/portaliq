@@ -96,9 +96,11 @@ import HeroBlock from './HeroBlock.vue'
 import MarkdownBlock from './MarkdownBlock.vue'
 import { assistantAvailable } from '../lib/assistantAvailable.js'
 import {
+	countsLinks,
 	heroInnerBlocks,
 	heroWithPortalImage,
 	languageNavProps,
+	statesHeading,
 	withoutStyling,
 } from '../lib/blockProps.js'
 import {
@@ -933,8 +935,14 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		widgetProps(widget) {
-			return SIGNED_IN_WIDGETS.includes(widget.widgetKey)
-				? this.signedInProps(withoutStyling(widget.props))
+			if (SIGNED_IN_WIDGETS.includes(widget.widgetKey)) {
+				return this.signedInProps(withoutStyling(widget.props))
+			}
+			return countsLinks(widget) || statesHeading(widget)
+				? {
+						...this.propsFor(widget),
+						mijn: this.signedIn === true ? this.mijn : null,
+					}
 				: this.propsFor(widget)
 		},
 
