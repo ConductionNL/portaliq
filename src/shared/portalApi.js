@@ -431,6 +431,55 @@ async function threadsIn(res, failed) {
 }
 
 /**
+ * Where a sourced collection's record log is read (`source.log: {action,
+ * rowField}`, keepiq `credentialLog` with `itemId`), or null when it names
+ * none.
+ *
+ * @param {object|null} collection The collection.
+ * @return {{app: string, action: string, rowField: string}|null} The read.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-its-log-from-an-endpoint-action
+ */
+export function sourcedLogOf(collection) {
+	const source = collection?.source
+	const log = source?.log
+	const name = /^[A-Za-z][A-Za-z0-9_]{0,79}$/
+	if (!source?.app || !log || !name.test(String(log.action || ''))) {
+		return null
+	}
+	const rowField = name.test(String(log.rowField || '')) ? log.rowField : 'id'
+	return { app: String(source.app), action: String(log.action), rowField }
+}
+
+/**
+ * A log an app answered (`{results: [{event, at, actorName, text}]}`) as a
+ * timeline: each line's text (else its event) and its moment, nothing the
+ * answer does not carry. Null when the answer holds no list.
+ *
+ * @param {unknown} body The answer.
+ * @return {{label: string, entries: Array<object>}|null} The timeline.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-its-log-from-an-endpoint-action
+ */
+export function logAsTimeline(body) {
+	const lines = sourcedRows(body)
+	if (lines === null) {
+		return null
+	}
+	const entries = lines
+		.map((line, index) => ({
+			id: String(index),
+			message: String(line.text || line.event || '').trim(),
+			...(typeof line.at === 'string' && line.at !== ''
+				? { occurredAt: line.at }
+				: {}),
+			...(typeof line.actorName === 'string' && line.actorName !== ''
+				? { actorName: line.actorName }
+				: {}),
+		}))
+		.filter((entry) => entry.message !== '')
+	return { label: '', entries }
+}
+
+/**
  * The rows an endpoint action answered for a sourced collection, or null
  * when the answer holds no list.
  *
@@ -1954,6 +2003,15 @@ export function createPortalApi(config, store = {}) {
 		 * @return {Promise<object|null>} The timeline, or null.
 		 */
 		async fetchTimeline(collection, id, mandateId = '') {
+			const log = sourcedLogOf(collection)
+			if (log) {
+				// The app keeps the log itself (keepiq `credentialLog`): read it
+				// through its endpoint action with the record id (credential-done-step).
+				const res = await this.forwardAction(log.app, log.action, {
+					[log.rowField]: String(id),
+				}).catch(() => null)
+				return res && res.ok ? logAsTimeline(res.body) : null
+			}
 			const body = await get(
 				`${col(collection.register, collection.schema)}/${encodeURIComponent(id)}/timeline?collection=${encodeURIComponent(collection.id)}${mandateQuery(mandateId)}`,
 			)

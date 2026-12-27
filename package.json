@@ -373,6 +373,7 @@
     "check:sensitive-reveal": "node --test tests/sensitive-reveal.spec.mjs",
     "check:row-action-then-open": "node --test tests/row-action-then-open.spec.mjs",
     "check:record-note-states": "node --test tests/record-note-states.spec.mjs",
+    "check:record-log-from-action": "node --test tests/record-log-from-action.spec.mjs",
     "check:collection-groups": "node --test tests/collection-groups.spec.mjs",
     "check:record-page": "node --test tests/record-page.spec.mjs tests/portal-language.spec.mjs",
     "check:array-cells": "node --test tests/array-cells.spec.mjs",
