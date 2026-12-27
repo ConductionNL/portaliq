@@ -34,6 +34,7 @@
     "check:schema-l10n": "node scripts/check-schema-l10n.js",
     "check:timeline-lifecycle": "node --test tests/timeline-lifecycle.spec.mjs",
     "check:manifest": "node tests/validate-manifest.js",
+    "check:tile-contrast": "node --test tests/manifest-tile-contrast.spec.mjs",
     "check:portal-overview-no-object-tables": "node --test tests/portal-overview-no-object-tables.spec.mjs",
     "check:manifest-library-widgets": "node --test tests/validate-manifest-library-widgets.spec.mjs",
     "l10n:build": "node scripts/build-l10n-js.js",
@@ -489,7 +490,8 @@
     "check:own-balance": "node --test tests/own-balance.spec.mjs",
     "check:link-list-side-menu": "node --test tests/link-list-side-menu.spec.mjs",
     "check:widget-head-link": "node --test tests/widget-head-link.spec.mjs",
-    "check:foot-notes": "node --test tests/foot-notes.spec.mjs tests/tab-count-tone.spec.mjs"
+    "check:foot-notes": "node --test tests/foot-notes.spec.mjs tests/tab-count-tone.spec.mjs",
+    "check:block-note-above": "node --test tests/block-note-above.spec.mjs"
   },
   "browserslist": [
     "extends @nextcloud/browserslist-config"
