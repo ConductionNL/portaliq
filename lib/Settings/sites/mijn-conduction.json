@@ -412,6 +412,7 @@
 			"--nldesign-website-detail-card-border-color": "#b6c2dd",
 			"--nldesign-website-detail-card-border-radius": "10px",
 			"--nldesign-website-detail-card-background": "#ffffff",
+			"--nldesign-website-reply-field-padding": "14px 16px",
 			"--nldesign-website-account-figure-padding-block": "20px",
 			"--nldesign-website-account-figure-padding-inline": "24px",
 			"--nldesign-website-masthead-height": "72px",
