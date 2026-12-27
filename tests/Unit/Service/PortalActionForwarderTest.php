@@ -17,7 +17,7 @@ use RuntimeException;
  * The endpoint rule every forward shares (contribution-pay-screen): an
  * instance-local path and an allowed method, nothing else.
  *
- * @spec openspec/changes/contribution-pay-screen/specs/portal-contribution-contract/spec.md#requirement-a-row-scoped-forward-must-prove-the-row-before-it-forwards
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-row-scoped-forward-must-prove-the-row-before-it-forwards
  */
 class PortalActionForwarderTest extends TestCase {
 	/**
@@ -283,7 +283,7 @@ class PortalActionForwarderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contribution-pay-screen/specs/portal-contribution-contract/spec.md#requirement-a-row-scoped-forward-must-prove-the-row-before-it-forwards
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-row-scoped-forward-must-prove-the-row-before-it-forwards
 	 */
 	public function testTheRawBodyIsRelayedWhenTheRequestHidesGetContent(): void {
 		$forwarder = new class(
