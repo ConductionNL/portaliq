@@ -8,3 +8,4 @@
 - [x] 2.3 The six mijn-conduction documents pages put the search on row 1, columns 8 to 12, aimed at their Alle documenten list.
 - [x] 2.4 The search field draws a magnifier at its start, hidden from screen readers (board conduction/PtDocuments).
 - [x] 2.5 A link list may draw its heading as an eyebrow, a folder icon before each link and a note under its links after a rule; the six documents pages' folders use them (board conduction/PtDocuments).
+- [ ] 2.6 The search stands beside the heading on the documents and contracts pages; on the invoices pages, where a button stands beside the heading, it stays beside the lead (board conduction/PtDocuments). Not yet checked in a render.

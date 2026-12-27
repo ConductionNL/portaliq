@@ -4327,7 +4327,7 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Documenten",
@@ -4351,7 +4351,7 @@
 						"id": "mc-docs-search",
 						"widgetKey": "nlSearchField",
 						"gridX": 8,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
@@ -4625,7 +4625,7 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Documents",
@@ -4649,7 +4649,7 @@
 						"id": "mc-docs-en-search",
 						"widgetKey": "nlSearchField",
 						"gridX": 8,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
@@ -4914,7 +4914,7 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Contracten",
@@ -4938,7 +4938,7 @@
 						"id": "mc-docs-contracten-search",
 						"widgetKey": "nlSearchField",
 						"gridX": 8,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
@@ -5491,7 +5491,7 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Contracts",
@@ -5515,7 +5515,7 @@
 						"id": "mc-docs-contracten-en-search",
 						"widgetKey": "nlSearchField",
 						"gridX": 8,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {

@@ -10,10 +10,10 @@ field whose target it does not name. A field without a target SHALL NOT be drawn
 `searchFrom`, a list SHALL behave as before.
 
 #### Scenario: The documents search on the right of the head band
-- **GIVEN** the documents page of `mijn-conduction` with an `nlSearchField` on row 1, columns 8 to 12, its placeholder 'Zoek op naam of factuurnummer' and its target `mc-docs-all`
+- **GIVEN** the documents page of `mijn-conduction` with an `nlSearchField` on row 0, columns 8 to 12 (row 1 on the invoices pages, where a button stands beside the heading), its placeholder 'Zoek op naam of factuurnummer' and its target `mc-docs-all`
 - **AND** the Alle documenten list with `searchFrom: mc-docs-all`
 - **WHEN** a signed-in client opens the page at 1440 px
-- **THEN** the search stands on the right of the white head band, level with the lead (board conduction/PtDocuments)
+- **THEN** the search stands on the right of the white head band, level with the heading (board conduction/PtDocuments)
 - **AND** the Alle documenten card shows no search field of its own
 - @e2e exclude covered by tests/documents-head-search.spec.mjs 'every mijn-conduction documents page puts the search on the right of its head band' (node); the place on the band is checked by the 1440 px render on the story
 

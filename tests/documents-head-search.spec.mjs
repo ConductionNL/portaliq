@@ -100,7 +100,16 @@ test('every mijn-conduction documents page puts the search on the right of its h
 		const widgets = page.body.widgets
 		const field = widgets.find((widget) => widget.widgetKey === 'nlSearchField')
 		assert.ok(field, `${page.route} (${page.locale}) has a search field`)
-		assert.equal(field.gridY, 1, 'on the head band')
+		const besideHeading = !widgets.some(
+			(widget) => widget !== field && widget.gridY === 0 && widget.gridX >= 8,
+		)
+		assert.equal(
+			field.gridY,
+			besideHeading ? 0 : 1,
+			'beside the heading, or beside the lead when a button stands beside the heading',
+		)
+		const heading = widgets.find((widget) => widget.widgetKey === 'nlHeading' && widget.gridY === 0)
+		assert.ok(heading.gridX + heading.gridWidth <= field.gridX || field.gridY === 1, 'the heading leaves room for the field')
 		assert.equal(field.gridX + field.gridWidth, 12, 'on its right edge')
 		assert.ok(field.props.placeholder !== '')
 		const list = widgets.find((widget) => widget.id === field.props.target)
