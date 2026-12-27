@@ -47,7 +47,7 @@ the environment owns them.
   one broker, whose base URL and credential are admin settings of the portal
   (`environmentUsersBrokerUrl`, `environmentUsersBrokerToken`, the token stored sensitive); the
   broker relays the Nextcloud OCS Provisioning and Guests calls of the environment it names
-  (`GET {broker}/environments/{environment}/users`, optionally `?group=`). The broker endpoint
+  (`GET {broker}/environments/{environment}/users`, optionally `?group=`). Writes are JSON posts below the same path: `POST .../users/{id}/licence` with `{"licensed": false, "keepFiles": true}` to revoke a licence and keep the files, and `POST .../guests` with `{"email", "displayName", "secondFactor": true}` to invite a guest; only a 2xx answer counts as done. The broker endpoint
   belongs to the platform; the portal side is built against that contract and tested with a fake.
   Before any user call the portal reads the environment's consent, the app setting
   `environmentUsersConsent.<environment>`: off by default, set by operator staff. Without consent no

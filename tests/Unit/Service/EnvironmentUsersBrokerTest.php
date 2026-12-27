@@ -130,4 +130,27 @@ class EnvironmentUsersBrokerTest extends TestCase {
 
 		$this->assertSame('unavailable', $this->broker->users('noorderwaard')['state']);
 	}
+
+	public function testWriteWithoutConsentSendsNothing(): void {
+		$this->client->expects($this->never())->method('post');
+
+		$this->assertFalse($this->broker->write('noorderwaard', '/guests', ['email' => 'k@westerbrug.nl']));
+	}
+
+	public function testWritePostsTheJsonBodyAndTrustsOnlyA2xx(): void {
+		$this->settings['environmentUsersConsent.noorderwaard'] = true;
+		$this->client->expects($this->exactly(2))->method('post')
+			->with('https://broker.example.org/environments/noorderwaard/guests', $this->callback(fn (array $o) => $o['json'] === ['email' => 'k@westerbrug.nl']))
+			->willReturnOnConsecutiveCalls($this->answer(201, ''), $this->answer(409, ''));
+
+		$this->assertTrue($this->broker->write('noorderwaard', '/guests', ['email' => 'k@westerbrug.nl']));
+		$this->assertFalse($this->broker->write('noorderwaard', '/guests', ['email' => 'k@westerbrug.nl']));
+	}
+
+	public function testAWriteThatTimesOutFails(): void {
+		$this->settings['environmentUsersConsent.noorderwaard'] = true;
+		$this->client->method('post')->willThrowException(new RuntimeException('timed out'));
+
+		$this->assertFalse($this->broker->write('noorderwaard', '/users/u1/licence', ['licensed' => false]));
+	}
 }

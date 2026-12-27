@@ -99,6 +99,36 @@ class EnvironmentUsersBroker {
 	}//end users()
 
 	/**
+	 * Send one change to the environment through the broker: true only on a 2xx answer.
+	 *
+	 * Consent is read first, as for every read; without it nothing is sent.
+	 *
+	 * @param string               $environment The environment's name.
+	 * @param string               $path        The path below the environment, starting with a slash.
+	 * @param array<string, mixed> $payload     The JSON body.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-not-shown-when-the-environment-cannot-be-reached-req-cou-010
+	 */
+	public function write(string $environment, string $path, array $payload): bool {
+		$base = rtrim($this->config->getValueString(AppIdentity::APP_ID, 'environmentUsersBrokerUrl', ''), '/');
+		if ($base === '' || $this->consent->allows(environment: $environment) === false) {
+			return false;
+		}
+
+		$url = $base . '/environments/' . rawurlencode($environment) . $path;
+		try {
+			$status = $this->clientService->newClient()->post($url, $this->options() + ['json' => $payload])->getStatusCode();
+		} catch (Throwable $e) {
+			$this->logger->warning('An environment change could not be sent through the broker: ' . $e->getMessage(), ['app' => AppIdentity::APP_ID]);
+			return false;
+		}
+
+		return $status >= 200 && $status < 300;
+	}//end write()
+
+	/**
 	 * The broker URL of an environment's users, with the group as a query when given.
 	 *
 	 * @param string      $base        The broker's base URL without a trailing slash.
