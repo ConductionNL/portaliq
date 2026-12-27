@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { blockNotesFor } from '../src/site/components/mijn/blockNotes.js'
 import {
+	buttonActionsOf,
 	logOf,
 	MAX_LINES,
 	MAX_ROWS,
@@ -217,4 +218,27 @@ test('mijn-commonground places the log under the access details, nl and en', () 
 	assert.deepEqual(log.log, { action: 'credentialLog', rowField: 'itemId' })
 	assert.match(log.text, /hetzelfde als wat het platform ziet/)
 	assert.match(log.translations.en.text, /same as what the platform sees/)
+})
+
+test('the action a note shows as its log gets no button on the rows', () => {
+	const actions = [
+		{ id: 'revealCredential' },
+		{ id: 'credentialLog' },
+		{ id: 'confirmCredential' },
+	]
+	const notes = [
+		{ title: 'Zo werkt het' },
+		note({ action: 'credentialLog', rowField: 'itemId' }),
+	]
+	assert.deepEqual(
+		buttonActionsOf(actions, notes).map((action) => action.id),
+		['revealCredential', 'confirmCredential'],
+	)
+})
+
+test('without a log note every row action keeps its button', () => {
+	const actions = [{ id: 'revealCredential' }, { id: 'credentialLog' }]
+	assert.deepEqual(buttonActionsOf(actions, [{ title: 'Zo werkt het' }]), actions)
+	assert.deepEqual(buttonActionsOf(actions, undefined), actions)
+	assert.deepEqual(buttonActionsOf(undefined, []), [])
 })

@@ -5,4 +5,5 @@
 - [x] 1.3 `BlockNoteLogFilter` keeps a well-formed `log` (the sensitive-action refusal is `logOf` in the browser, which knows the app's actions); register schema `log`; PortalBlockNotesTest unchanged.
 - [x] 1.4 mijn-commonground log block (nl + en) under the access details list.
 - [x] 1.5 node spec tests/handover-log.spec.mjs and BlockNoteLogFilterTest.
+- [x] 1.6 A row action a note reads as its log gets no button on the rows (`buttonActionsOf`), so keepiq can offer `credentialLog` as a row action (keepiq story for `rowField: itemId`).
 - [ ] 2.1 Render check signed in at 1440 and 390 against board commonground/PtCredentials.

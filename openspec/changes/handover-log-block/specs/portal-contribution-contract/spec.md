@@ -30,3 +30,8 @@ relay as any endpoint action; a `sensitive` action SHALL NOT be accepted for a l
 - **GIVEN** a note naming `log: {action: revealCredential, rowField: itemId}`
 - **WHEN** the portal's notes are read
 - **THEN** the log is left out and no call is made
+
+#### Scenario: The logged action gets no row button
+- **GIVEN** a block whose row actions are `revealCredential`, `credentialLog` and `confirmCredential`, and a note on it naming `log: {action: credentialLog, rowField: itemId}`
+- **WHEN** the block's table is drawn
+- **THEN** each row shows the buttons of `revealCredential` and `confirmCredential` only, and `credentialLog` is read for the note's log

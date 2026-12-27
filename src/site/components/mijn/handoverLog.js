@@ -130,3 +130,23 @@ export async function readLog(call, ids) {
 	)
 	return mergeLog(answers)
 }
+
+/**
+ * The row actions a block shows as buttons: an action a note of the block
+ * already shows as its log is read for the log only and gets no button of its
+ * own on every row.
+ *
+ * @param {Array<object>} actions The block's row actions.
+ * @param {Array<object>} notes The block's notes.
+ * @return {Array<object>} The actions to show as buttons.
+ */
+export function buttonActionsOf(actions, notes) {
+	const logged = new Set(
+		(Array.isArray(notes) ? notes : [])
+			.map((note) => rawLogOf(note)?.action)
+			.filter(Boolean),
+	)
+	return (Array.isArray(actions) ? actions : []).filter(
+		(action) => !logged.has(action?.id),
+	)
+}

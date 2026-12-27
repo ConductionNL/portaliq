@@ -1361,7 +1361,12 @@ import {
 	greetingOrganisationFor,
 	portalTextIn,
 } from '../../components/mijn/greeting.js'
-import { logOf, readLog, rowIdsFor } from '../../components/mijn/handoverLog.js'
+import {
+	buttonActionsOf,
+	logOf,
+	readLog,
+	rowIdsFor,
+} from '../../components/mijn/handoverLog.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnContextOf } from '../../components/mijn/mijnContext.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
@@ -3888,7 +3893,7 @@ export default {
 				loading: this.loadedOf(item.collection).loading,
 				selectable: true,
 				selectedRow: this.selectedOf(item.collection),
-				rowActions: item.tableActions,
+				rowActions: this.buttonActionsOf(item),
 				offers: this.offers,
 				busyRow: this.busyRow,
 				t: this.tr,
@@ -3979,6 +3984,17 @@ export default {
 		 */
 		logKey(item, note) {
 			return `${item.collection?.id || ''}:${note.log?.action || ''}`
+		},
+
+		/**
+		 * The row actions of a block that show as buttons: not the one a note
+		 * of the block reads as its log.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {Array<object>} The actions.
+		 */
+		buttonActionsOf(item) {
+			return buttonActionsOf(item.tableActions, this.blockNotesOf(item))
 		},
 
 		/**
@@ -4281,8 +4297,8 @@ export default {
 				}
 				props.onNavigate = (target) => this.$emit('navigate', target)
 			}
-			if ((item.tableActions || []).length) {
-				props.rowActions = item.tableActions
+			if (this.buttonActionsOf(item).length) {
+				props.rowActions = this.buttonActionsOf(item)
 				props.offers = this.offers
 				props.busyRow = this.busyRow
 				props.onRowAction = (action, row) =>
