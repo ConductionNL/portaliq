@@ -168,7 +168,7 @@ export function balanceCard(rows, view) {
 		return null
 	}
 	const { left, total } = balanceFigures(row, view)
-	const lines = figureLines(left, total, view)
+	const lines = figureLines({ left, total }, view)
 	return {
 		figure: lines.figure,
 		share: left / total,
@@ -180,37 +180,23 @@ export function balanceCard(rows, view) {
 /**
  * The big figure and the used line: what is left over the total with what was
  * used under the bar, or with `display: 'used'` what was used of the total
- * and no used line.
+ * ("3 van 8 uur gebruikt") and no used line.
  *
- * @param {number} left What is left.
- * @param {number} total What was bought.
+ * @param {{left: number, total: number}} figures What is left and what was bought.
  * @param {{display?: string, unit: string, tr: (key: string, vars?: object) => string, locale: string}} view The placement, translator and page language.
  * @return {{figure: string, used: string}} The two texts.
  */
-function figureLines(left, total, view) {
+function figureLines({ left, total }, view) {
 	const unit = view.unit ? ` ${view.unit}` : ''
 	const text = (value) => figureText(value, view.locale)
-	const all = `${text(total)}${unit}`
+	const vars = { used: text(total - left), total: `${text(total)}${unit}` }
 	if (view.display === 'used') {
-		return { figure: usedOf(text(total - left), all, view.tr), used: '' }
+		return { figure: view.tr('{used} of {total} used', vars), used: '' }
 	}
-	const used = `${text(total - left)}${unit}`
 	return {
-		figure: `${text(left)} / ${all}`,
-		used: view.tr('{amount} used', { amount: used }),
+		figure: `${text(left)} / ${vars.total}`,
+		used: view.tr('{amount} used', { amount: `${vars.used}${unit}` }),
 	}
-}
-
-/**
- * What was used of the total, as the board writes it ("3 van 8 uur gebruikt").
- *
- * @param {string} used The used figure.
- * @param {string} total The total with its unit.
- * @param {(key: string, vars?: object) => string} tr The translator.
- * @return {string} The text.
- */
-function usedOf(used, total, tr) {
-	return tr('{used} of {total} used', { used, total })
 }
 
 /**
