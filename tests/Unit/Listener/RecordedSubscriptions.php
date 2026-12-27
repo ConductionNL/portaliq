@@ -58,11 +58,13 @@ trait RecordedSubscriptions {
 			return [];
 		}
 
+		// OpenRegister keys a subscription by the event's `::class` name, which has no
+		// leading backslash; a key with one finds nothing.
 		$pairs = [];
 		foreach (self::OBJECT_EVENTS as $name) {
-			$event = '\\OCA\\OpenRegister\\Event\\' . $name;
+			$event = 'OCA\\OpenRegister\\Event\\' . $name;
 			foreach ($subscriber::subscriptionsFor($event) as $entry) {
-				$pairs[] = [ltrim($event, '\\'), $entry['listener']];
+				$pairs[] = [$event, $entry['listener']];
 			}
 		}
 
