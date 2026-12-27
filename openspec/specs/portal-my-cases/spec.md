@@ -107,6 +107,7 @@ Each case on the site's "My cases" page MUST show its status as the status's pub
 - GIVEN a case with `status: 3c0f5a00-...-b001` (the status type's uuid) and `statusPublicLabel: "Ontvangen"`
 - WHEN the resident opens "Mijn zaken"
 - THEN the row reads the title, "Dossiq" and "Ontvangen", and no uuid
+- @e2e exclude partly covered by tests/Unit/Service/PortalCaseListReaderTest.php::testEachRowCarriesTheStatusWordsTheCollectionNames (phpunit): the row carries the declared status words as `_statusLabel` and only for a row that has them; the rendered "Mijn zaken" row is not driven
 
 #### Scenario: A status known only by its uuid
 - GIVEN a case whose only status value is a uuid
