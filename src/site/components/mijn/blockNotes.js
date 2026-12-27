@@ -398,6 +398,41 @@ function addRecordFields(shaped, from) {
 	if (fromRow) {
 		shaped.fromRow = fromRow
 	}
+	const whenRecord = whenRecordOf(from.note)
+	if (whenRecord) {
+		shaped.whenRecord = whenRecord
+	}
+}
+
+/**
+ * Which states of the open record a note filled from it is drawn for
+ * (`whenRecord: {field, in}`, board commonground/PtCredentialDone: only a
+ * confirmed handover), or null when it names none.
+ *
+ * @param {object} note The note.
+ * @return {{field: string, in: Array<string>}|null} The filter.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-a-main-column-note-may-be-filled-from-the-open-record-and-shown-for-some-of-its-states
+ */
+function whenRecordOf(note) {
+	const given = note?.whenRecord
+	return isRowFilter(given)
+		? { field: given.field, in: given.in.slice(0, 12).map(String) }
+		: null
+}
+
+/**
+ * Whether the open record is in a state the note is drawn for: always for a
+ * note without `whenRecord`.
+ *
+ * @param {object} note The note.
+ * @param {object} record The open record.
+ * @return {boolean} Whether to draw it.
+ */
+function recordMatches(note, record) {
+	const filter = whenRecordOf(note)
+	return (
+		filter === null || filter.in.includes(String(record?.[filter.field] ?? ''))
+	)
 }
 
 /**
@@ -1323,7 +1358,7 @@ export function noteForRecord(note, record, context) {
 			locale,
 		})
 	}
-	if (!record) {
+	if (!record || !recordMatches(note, record)) {
 		return null
 	}
 	const values = {

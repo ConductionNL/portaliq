@@ -4567,6 +4567,27 @@
                                         }
                                     }
                                 },
+                                "whenRecord": {
+                                    "title": "When the record",
+                                    "type": "object",
+                                    "description": "With `fromRecord`: draw the note only while the open record's `field` is one of `in`, and nothing for any other state (board commonground/PtCredentialDone: \"Opgeslagen en bevestigd\" only on a confirmed handover).",
+                                    "properties": {
+                                        "field": {
+                                            "title": "Field",
+                                            "type": "string",
+                                            "description": "The record field whose value decides, such as `status`.",
+                                            "example": "status"
+                                        },
+                                        "in": {
+                                            "title": "Values",
+                                            "type": "array",
+                                            "description": "The values for which the note is drawn.",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                },
                                 "counts": {
                                     "type": "object",
                                     "title": "Counts",
