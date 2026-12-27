@@ -5,7 +5,8 @@
 // page with the environment's address, lists its Nextcloud version, country,
 // package and test environment on one line, opens the test environment and the
 // workplace, and links the sibling pages Apps, Updates and Toegangsgegevens as
-// tabs. Configuration over the generic page head; every word comes from the
+// tabs; under the environment the apps that are on draw as a grid. Configuration
+// over the generic page head and block notes; every word comes from the
 // client's own environment row.
 //
 // @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md
@@ -14,6 +15,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import {
+	asideNotesFor,
+	blockNoteFor,
+} from '../src/site/components/mijn/blockNotes.js'
 import {
 	filledHead,
 	hostHeadButtons,
@@ -98,5 +103,32 @@ test('Apps, Updates and Toegangsgegevens are tabs on each of the three pages, th
 	assert.deepEqual(
 		pageHeadFor(heads, entry, 'en').tabs.map((one) => one.label),
 		['Apps', 'Updates', 'Access details'],
+	)
+})
+
+test('the apps on in the environment draw as a grid under the environment, not in the side column', () => {
+	const notes = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url),
+			'utf8',
+		),
+	).portal.blockNotes
+	const block = { app: 'stackiq', collection: 'clientEnvironments', type: 'collection' }
+	for (const [locale, title] of [
+		['nl', 'Aan in je omgeving'],
+		['en', 'On in your environment'],
+	]) {
+		const note = blockNoteFor(notes, block, locale)
+		assert.equal(note.title, title)
+		assert.equal(note.widgets.length, 1)
+		assert.equal(note.widgets[0].widgetKey, 'nlOwnApps')
+		assert.equal(note.widgets[0].props.display, 'grid')
+		assert.equal(note.widgets[0].props.appsField, 'apps')
+	}
+	assert.equal(
+		asideNotesFor(notes, { app: 'stackiq', blocks: [block] }, 'nl').some(
+			(note) => note.title === 'Aan in je omgeving',
+		),
+		false,
 	)
 })

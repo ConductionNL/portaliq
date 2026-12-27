@@ -2210,6 +2210,33 @@
 			{
 				"app": "stackiq",
 				"collection": "clientEnvironments",
+				"title": "Aan in je omgeving",
+				"text": "Een wijziging staat binnen een minuut in de werkplek.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnApps",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"appsField": "apps",
+							"display": "grid",
+							"empty": {
+								"nl": "Je apps staan hier zodra je omgeving is ingericht.",
+								"en": "Your apps show here as soon as your environment is set up."
+							}
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "On in your environment",
+						"text": "A change reaches the workplace within a minute."
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
 				"place": "aside",
 				"display": "widget",
 				"widget": [
