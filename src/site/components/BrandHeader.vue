@@ -50,8 +50,7 @@
 					     commonground/PtHeader). -->
 					<OrganisationChip
 						v-if="session && headerTools.organisation"
-						:organisation="headerTools.organisation"
-						:hrefFor="hrefFor"
+						v-bind="organisationChipProps"
 						@navigate="$emit('navigate', $event)" />
 					<NlLanguageNav
 						v-if="headerShowsLanguages"
@@ -65,36 +64,8 @@
 					     whom the resident acts for (board frankendesk/PtHeader). -->
 					<slot v-if="session" name="account" />
 					<HeaderTools
-						:searchBox="searchBox"
-						:searchLabel="searchLabel"
-						:accountLabel="accountLabel"
-						:accountHref="accountHref"
-						:session="session"
-						:accountLink="accountLink"
-						:pillLabel="pillLabel"
-						:signedInLabel="signedInLabel"
-						:signOutLabel="signOutLabel"
-						:actions="headerTools.actions"
-						:accountMenu="headerTools.accountMenu"
-						:accountEntryFirst="headerTools.accountEntryFirst === true"
-						:languageLinks="menuLanguageLinks"
-						:languageMenu="languageMenuEntries"
-						:languageCurrent="languages.current || ''"
-						:languageLabel="languageLabel"
-						:organisations="switchOrganisations"
-						:organisationLabel="organisationLabel"
-						:menuItems="headerTools.menuItems || []"
-						:signIn="headerTools.signIn || ''"
-						:accountMenuLabel="accountMenuLabel"
-						:hrefFor="hrefFor"
-						:hasMenu="showNavigation && menus.length > 0"
-						:menuOpen="menuOpen"
-						:menuLabel="menuLabel"
-						@search="$emit('search', $event)"
-						@navigate="$emit('navigate', $event)"
-						@signout="$emit('signout')"
-						@chooseOrganisation="$emit('chooseOrganisation', $event)"
-						@toggleMenu="menuOpen = !menuOpen" />
+						v-bind="{ ...headerToolsAccount, ...headerToolsMenu }"
+						v-on="headerToolsListeners" />
 					<!-- The buildiq square beside the signed-in pill, for an
 					     editor only (REQ-PGW-004). -->
 					<slot v-if="$slots.beheer" name="beheer" />
@@ -255,8 +226,7 @@
 				<SiteMenu
 					v-for="menu in menus"
 					:key="menu.title"
-					:menu="menu"
-					:currentRoute="currentRoute"
+					v-bind="menuProps(menu)"
 					@navigate="$emit('navigate', $event)" />
 			</div>
 
@@ -289,12 +259,10 @@
 				<template v-if="designed && !utilityBar">
 					<!-- The portal's languages before the search, as board
 					     zuiddrecht/Header draws them; only with two or more. -->
-					<!-- The signed-in organisation, left of the languages (board
-					     commonground/PtHeader). -->
+					<!-- The signed-in organisation again, for a header without a utility line. -->
 					<OrganisationChip
 						v-if="session && headerTools.organisation"
-						:organisation="headerTools.organisation"
-						:hrefFor="hrefFor"
+						v-bind="organisationChipProps"
 						@navigate="$emit('navigate', $event)" />
 					<NlLanguageNav
 						v-if="headerShowsLanguages"
@@ -312,36 +280,8 @@
 					     utility line (board frankendesk/PtHeader: 'Handelend voor'). -->
 					<slot v-if="session" name="account" />
 					<HeaderTools
-						:searchBox="searchBox"
-						:searchLabel="searchLabel"
-						:accountLabel="accountLabel"
-						:accountHref="accountHref"
-						:session="session"
-						:accountLink="accountLink"
-						:pillLabel="pillLabel"
-						:signedInLabel="signedInLabel"
-						:signOutLabel="signOutLabel"
-						:actions="headerTools.actions"
-						:accountMenu="headerTools.accountMenu"
-						:accountEntryFirst="headerTools.accountEntryFirst === true"
-						:languageLinks="menuLanguageLinks"
-						:languageMenu="languageMenuEntries"
-						:languageCurrent="languages.current || ''"
-						:languageLabel="languageLabel"
-						:organisations="switchOrganisations"
-						:organisationLabel="organisationLabel"
-						:menuItems="headerTools.menuItems || []"
-						:signIn="headerTools.signIn || ''"
-						:accountMenuLabel="accountMenuLabel"
-						:hrefFor="hrefFor"
-						:hasMenu="showNavigation && menus.length > 0"
-						:menuOpen="menuOpen"
-						:menuLabel="menuLabel"
-						@search="$emit('search', $event)"
-						@navigate="$emit('navigate', $event)"
-						@signout="$emit('signout')"
-						@chooseOrganisation="$emit('chooseOrganisation', $event)"
-						@toggleMenu="menuOpen = !menuOpen" />
+						v-bind="{ ...headerToolsAccount, ...headerToolsMenu }"
+						v-on="headerToolsListeners" />
 				</template>
 				<div
 					v-else-if="
@@ -429,8 +369,7 @@
 					<SiteMenu
 						v-for="menu in menus"
 						:key="menu.title"
-						:menu="menu"
-						:currentRoute="currentRoute"
+						v-bind="menuProps(menu)"
 						@navigate="$emit('navigate', $event)" />
 				</div>
 			</div>
@@ -651,6 +590,35 @@ export default {
 
 	computed: {
 		/**
+		 * What the signed-in organisation chip is given.
+		 *
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+		 */
+		organisationChipProps() {
+			return {
+				organisation: this.headerTools.organisation,
+				hrefFor: this.hrefFor,
+			}
+		},
+
+		/**
+		 * What the header tools tell the shell.
+		 *
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+		 */
+		headerToolsListeners() {
+			return {
+				search: (term) => this.$emit('search', term),
+				navigate: (target) => this.$emit('navigate', target),
+				signout: () => this.$emit('signout'),
+				chooseOrganisation: (organisation) => this.$emit('chooseOrganisation', organisation),
+				toggleMenu: () => {
+					this.menuOpen = !this.menuOpen
+				},
+			}
+		},
+
+		/**
 		 * The signed-in line split around the resident's name, so the name stays
 		 * untranslated and "Ingelogd als" does not.
 		 *
@@ -804,6 +772,67 @@ export default {
 				&& this.headerTools.accountMenu
 				&& this.headerTools.languagesInMenu === true,
 			)
+		},
+
+		/**
+		 * What HeaderTools gets about the account and the search, the same in
+		 * the utility line and in a designed header without one.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
+		headerToolsAccount() {
+			return {
+				searchBox: this.searchBox,
+				searchLabel: this.searchLabel,
+				accountLabel: this.accountLabel,
+				accountHref: this.accountHref,
+				session: this.session,
+				accountLink: this.accountLink,
+				pillLabel: this.pillLabel,
+				signedInLabel: this.signedInLabel,
+				signOutLabel: this.signOutLabel,
+				signIn: this.headerTools.signIn || '',
+			}
+		},
+
+		/**
+		 * The switches in the account menu: its language links and its organisations.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
+		headerToolsSwitches() {
+			return {
+				languageLinks: this.menuLanguageLinks,
+				languageMenu: this.languageMenuEntries,
+				languageCurrent: this.languages.current || '',
+				languageLabel: this.languageLabel,
+				organisations: this.switchOrganisations,
+				organisationLabel: this.organisationLabel,
+			}
+		},
+
+		/**
+		 * What HeaderTools gets about its menus: the account menu, its
+		 * language links and the site menu button.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
+		headerToolsMenu() {
+			return {
+				actions: this.headerTools.actions,
+				accountMenu: this.headerTools.accountMenu,
+				accountEntryFirst: this.headerTools.accountEntryFirst === true,
+				...this.headerToolsSwitches,
+				menuItems: this.headerTools.menuItems || [],
+				accountMenuLabel: this.accountMenuLabel,
+				hrefFor: this.hrefFor,
+				hasMenu: this.showNavigation && this.menus.length > 0,
+				menuOpen: this.menuOpen,
+				menuLabel: this.menuLabel,
+			}
 		},
 
 		/**
@@ -970,6 +999,18 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * What a menu is given.
+		 *
+		 * @param {object} menu The menu.
+		 * @return {object} The props of SiteMenu.
+		 *
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+		 */
+		menuProps(menu) {
+			return { menu, currentRoute: this.currentRoute }
+		},
+
 		/**
 		 * A way in's link: a way whose fields sit in the portal's sign-in
 		 * page leads to that page, never to the platform's staff login.
