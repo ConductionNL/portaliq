@@ -106,3 +106,20 @@ export async function saveOwnScheme(api, scheme) {
 	const answer = await api.request('PUT', ROUTE, { displayScheme: scheme })
 	return answer?.ok ? knownScheme(answer.json?.displayScheme) : null
 }
+
+/**
+ * Read the bearer's own scheme and apply it to the page root, so the choice
+ * holds on every page and every device they sign in on. Leaves the page as
+ * it is when the scheme cannot be read.
+ *
+ * @param {{request?: (method: string, path: string, body?: object) => Promise<object>}|null} api The portal api.
+ * @param {{setAttribute?: (name: string, value: string) => void, removeAttribute?: (name: string) => void}|null} root The root element.
+ * @return {Promise<string|null>} The applied scheme, or null.
+ */
+export async function applyOwnScheme(api, root) {
+	const stored = await fetchOwnScheme(api)
+	if (stored !== null) {
+		applyScheme(root, stored)
+	}
+	return stored
+}

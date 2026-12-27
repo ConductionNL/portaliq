@@ -184,3 +184,30 @@ test('the language card draws the Weergave choice from the shell, and the editor
 		'the shell is never authored',
 	)
 })
+
+test('the stored scheme is applied on every page once the person is signed in', async () => {
+	const { applyOwnScheme } = await import('../src/site/displayScheme.js')
+	const root = fakeRoot()
+	assert.equal(
+		await applyOwnScheme(
+			fakeApi({ ok: true, json: { displayScheme: 'dark' } }),
+			root,
+		),
+		'dark',
+	)
+	assert.equal(root.attributes['data-theme'], 'dark')
+	assert.equal(
+		await applyOwnScheme(fakeApi({ ok: false, status: 401 }), root),
+		null,
+	)
+	assert.equal(
+		root.attributes['data-theme'],
+		'dark',
+		'an unreadable scheme leaves the page as it is',
+	)
+
+	const { readFileSync } = await import('node:fs')
+	const app = readFileSync(new URL('../src/site/App.vue', import.meta.url), 'utf8')
+	assert.match(app, /'mijnContext\.api': \{\s*immediate: true,/)
+	assert.match(app, /applyOwnScheme\(api, document\.documentElement\)/)
+})
