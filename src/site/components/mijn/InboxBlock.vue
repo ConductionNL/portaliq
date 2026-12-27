@@ -692,8 +692,22 @@ export default {
 	margin: 0;
 }
 
-.pq-inbox-block__all-link {
-	font-weight: 600;
+/* The head link takes the shared head-link tokens, like WidgetHeading. The
+   head class lifts it above `.utrecht-link:any-link`, which ties otherwise. */
+.pq-inbox-block__head .pq-inbox-block__all-link {
+	font-size: var(--nldesign-website-head-link-font-size, inherit);
+	font-weight: var(--nldesign-website-head-link-font-weight, 600);
+	text-decoration-line: var(
+		--nldesign-website-head-link-text-decoration,
+		var(
+			--_utrecht-link-state-text-decoration,
+			var(--utrecht-link-text-decoration, underline)
+		)
+	);
+}
+
+.pq-inbox-block__head .pq-inbox-block__all-link:is(:hover, :focus-visible) {
+	text-decoration-line: underline;
 }
 
 /* Recent changes: the change and its line stacked, the button plain. A zero

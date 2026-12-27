@@ -189,6 +189,7 @@ test('every head link reads the shared head-link tokens; mijn-commonground sets 
 		'src/site/widgets/WidgetHeading.vue',
 		'src/site/components/mijn/DateRows.vue',
 		'src/site/widgets/nlOwnApps/NlOwnApps.vue',
+		'src/site/components/mijn/InboxBlock.vue',
 	]) {
 		const vue = read(file)
 		for (const token of ['font-size', 'font-weight', 'text-decoration']) {
