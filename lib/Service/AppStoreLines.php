@@ -93,6 +93,8 @@ class AppStoreLines {
 	 * @param array<string, string>      $config The collection's `appStore`.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
 	 */
 	public static function marked(array $line, ?array $newest, array $config): array {
 		if ($newest === null) {
@@ -104,19 +106,31 @@ class AppStoreLines {
 			return $line + ['availableVersion' => null, 'availableVersionState' => 'unknown'];
 		}
 
-		$installed = (string)($line[$config['installedKey']] ?? '');
-		$state     = 'current';
-		if ($installed !== '' && version_compare($available, $installed, '>') === true) {
-			$state = 'update';
-		}
+		return self::withAvailable(line: $line, available: $available, config: $config);
+	}//end marked()
 
-		$marked = ($line + ['availableVersion' => $available, 'availableVersionState' => $state]);
-		if ($state === 'update') {
+	/**
+	 * An installed app marked with a store release: current, or an update with
+	 * the page of its release notes.
+	 *
+	 * @param array<string, mixed>  $line      The installed app.
+	 * @param string                $available The store's newest version.
+	 * @param array<string, string> $config    The collection's `appStore`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+	 */
+	private static function withAvailable(array $line, string $available, array $config): array {
+		$installed = (string)($line[$config['installedKey']] ?? '');
+		$update    = ($installed !== '' && version_compare($available, $installed, '>') === true);
+		$marked    = ($line + ['availableVersion' => $available, 'availableVersionState' => ($update === true ? 'update' : 'current')]);
+		if ($update === true) {
 			$marked['releaseNotesUrl'] = self::releaseNotesUrl(appId: (string)($line[$config['idKey']] ?? ''));
 		}
 
 		return $marked;
-	}//end marked()
+	}//end withAvailable()
 
 	/**
 	 * The app store page that lists an app's releases with their notes.
@@ -124,6 +138,8 @@ class AppStoreLines {
 	 * @param string $appId The app id.
 	 *
 	 * @return string The address.
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
 	 */
 	private static function releaseNotesUrl(string $appId): string {
 		return 'https://apps.nextcloud.com/apps/' . rawurlencode($appId) . '/releases';
