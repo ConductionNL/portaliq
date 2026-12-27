@@ -512,12 +512,70 @@ function noteIn(note, locale) {
 	addRecordFields(shaped, { note, words })
 	addDisplayFields(shaped, note)
 	addEmptyAndEmphasis(shaped, { note, words })
+	addChipAndPreset(shaped, note)
+	const lines = lineList(words.text)
+	return lines.length > 1 ? { ...shaped, lines } : shaped
+}
+
+/** A field name a preset may fill in. */
+const PRESET_FIELD = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
+
+/**
+ * The fields a note's button fills in when it opens its call to action
+ * (board conduction/PtTickets: "Meld een storing" opens "Nieuw ticket" with
+ * `requestType: storing`), or null without one: at most five fields, each a
+ * plain name with a short text. The form fills in only the fields its action
+ * asks.
+ *
+ * @param {object|undefined} note The note.
+ * @return {object|null} The preset.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
+ */
+export function notePresetOf(note) {
+	const preset = note?.preset
+	if (!isNoteObject(preset) || Array.isArray(preset)) {
+		return null
+	}
+	const kept = Object.entries(preset)
+		.filter(isPresetEntry)
+		.slice(0, 5)
+		.map(([field, value]) => [field, value.trim()])
+	return kept.length > 0 ? Object.fromEntries(kept) : null
+}
+
+/**
+ * Whether a preset entry is a plain field name with a short text.
+ *
+ * @param {Array} entry The field and its value.
+ * @return {boolean}
+ */
+function isPresetEntry(entry) {
+	const [field, value] = entry
+	return (
+		PRESET_FIELD.test(field)
+		&& typeof value === 'string'
+		&& value.trim() !== ''
+		&& value.length <= 200
+	)
+}
+
+/**
+ * Add the note's chip and, for a note whose button opens an action, its
+ * preset (changes the shaped note in place).
+ *
+ * @param {object} shaped The note being shaped.
+ * @param {object} note The note.
+ * @return {void}
+ */
+function addChipAndPreset(shaped, note) {
 	const chip = noteChipOf(note)
 	if (chip) {
 		shaped.chip = chip
 	}
-	const lines = lineList(words.text)
-	return lines.length > 1 ? { ...shaped, lines } : shaped
+	const preset = shaped.action ? notePresetOf(note) : null
+	if (preset) {
+		shaped.preset = preset
+	}
 }
 
 /** An app's name, a collection id and a field name a chip may read. */
