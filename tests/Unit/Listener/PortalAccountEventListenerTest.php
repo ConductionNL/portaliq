@@ -21,7 +21,7 @@ use RuntimeException;
  * name, and a failure is a word in the slot rather than an exception crossing
  * the app boundary.
  *
- * @spec openspec/changes/portal-identity-space/specs/portal-identity-space/spec.md
+ * @spec openspec/specs/portal-identity-space/spec.md
  */
 class PortalAccountEventListenerTest extends TestCase {
 

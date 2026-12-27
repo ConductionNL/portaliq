@@ -69,6 +69,15 @@ class DestinationAnswerFitTest extends TestCase {
 		$this->assertSame(self::PHOTO, $fitted['answers']['photos']);
 	}
 
+	public function testTheSummaryTravelsAsAFreeTextFieldOnTheSummaryProperty(): void {
+		$properties = $this->properties();
+		unset($properties['photos']);
+		$fitted = (new DestinationAnswerFit())->fitted(binding: $this->binding(), fields: $this->fields(), answers: $this->answers(), properties: $properties);
+
+		$summaryFields = array_values(array_filter($fitted['fields'], static fn (array $field): bool => $field['name'] === 'description'));
+		$this->assertSame('textarea', $summaryFields[count($summaryFields) - 1]['type']);
+	}
+
 	public function testAFileTheDestinationHasNoPlaceForIsNamedInTheSummary(): void {
 		$properties = $this->properties();
 		unset($properties['photos']);

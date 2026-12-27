@@ -133,6 +133,8 @@ class PlainPageRendererTest extends TestCase {
 	 * An intake form says it needs JavaScript, by its label, with a link to
 	 * the full page that keeps the route and the search.
 	 *
+	 * @spec openspec/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
+	 *
 	 * @return void
 	 */
 	public function testAnInteractiveWidgetSaysItNeedsJavascript(): void {
@@ -253,9 +255,30 @@ class PlainPageRendererTest extends TestCase {
 	}//end testAPublicationRouteOpensItsParentPage()
 
 	/**
+	 * A record its list does not hold answers 404 (REQ-SCR-006); a list that is
+	 * gone shows its sentence and keeps the 200.
+	 *
+	 * @return void
+	 */
+	public function testARecordTheListDoesNotHoldAnswers404(): void {
+		$props = ['app' => 'decidiq', 'list' => 'memberVotingRecords', 'recordHeading' => 'Stemgedrag van {title}'];
+		$page  = $this->gridPage(widgets: [['widgetKey' => 'publicRecords', 'props' => $props]]);
+		$renderer = $this->renderer(pages: ['/raad' => $page]);
+
+		$stale = $renderer->render(self::PORTAL, '/raad', 'nl', ['query' => '', 'page' => 1, 'record' => 'weg'], $this->address());
+		$list  = $renderer->render(self::PORTAL, '/raad', 'nl', ['query' => '', 'page' => 1], $this->address());
+
+		$this->assertSame('gone', $stale['blocks'][0]['state']);
+		$this->assertSame(404, $stale['status']);
+		$this->assertSame(200, $list['status']);
+	}//end testARecordTheListDoesNotHoldAnswers404()
+
+	/**
 	 * A route without a published page, and a request without a portal,
 	 * answer 404 with the not-found words; a markdown page renders its body.
 	 * Every read names the anonymous audience.
+	 *
+	 * @spec openspec/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
 	 *
 	 * @return void
 	 */

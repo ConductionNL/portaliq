@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  * against the form it was rendered from, the error is on the field, and
  * nothing a client invented survives into the answers a create would see.
  *
- * @spec openspec/changes/portal-intake-form-as-an-object/specs/portal-intake-form/spec.md
+ * @spec openspec/specs/portal-intake-form/spec.md
  */
 class PortalFormValidatorTest extends TestCase {
 
@@ -81,6 +81,14 @@ class PortalFormValidatorTest extends TestCase {
 	}//end testAMultiAnswerWithOneEntryIsAnswered()
 
 
+	/**
+	 * On submit only the declared fields are accepted, so an extra name in the
+	 * visitor's body never reaches the destination.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#scenario-a-field-not-declared-on-the-form-is-dropped-never-persisted
+	 */
 	public function testAFieldTheFormDoesNotDeclareNeverReachesTheAnswers(): void {
 		$validator = $this->validator();
 
@@ -151,7 +159,7 @@ class PortalFormValidatorTest extends TestCase {
 	 * intake-conditional-questions-and-drafts REQ-ICQ-002: a required field
 	 * the resident never saw does not block their submission.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-the-server-skips-a-hidden-field-req-icq-002
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-server-skips-a-hidden-field-req-icq-002
 	 *
 	 * @return void
 	 */
@@ -182,7 +190,7 @@ class PortalFormValidatorTest extends TestCase {
 	 * hidden answer, and the answer whose condition hangs on it, never reach
 	 * the case.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-the-server-skips-a-hidden-field-req-icq-002
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-server-skips-a-hidden-field-req-icq-002
 	 *
 	 * @return void
 	 */

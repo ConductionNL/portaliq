@@ -158,7 +158,7 @@ class RecordPageNormaliserTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/kpi-unit-singular-and-plural/specs/portal-contribution-contract/spec.md#requirement-a-figure-cards-unit-may-name-its-singular-and-plural
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-figure-cards-unit-may-name-its-singular-and-plural
 	 */
 	public function testAKpiUnitMayNameItsSingularAndPlural(): void {
 		$blocks = $this->blocks(
