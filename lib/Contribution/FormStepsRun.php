@@ -165,14 +165,14 @@ final class FormStepsRun {
 	 * @spec openspec/changes/ticket-new-board/specs/site-forms/spec.md#requirement-a-step-may-name-its-forward-button
 	 */
 	private function withDetails(array $clean, array $step): array {
-		$clean = $this->withText(clean: $clean, step: $step, key: 'description');
+		$clean = array_merge($clean, $this->wordedTexts(step: $step, keys: ['description']));
 		if (($step['review'] ?? false) === true) {
 			$clean['review'] = true;
 			return $clean;
 		}
 
 		// The forward button's own words, "Verder naar bijlagen" (board conduction/PtTicketNew).
-		$clean = $this->withText(clean: $clean, step: $step, key: 'nextLabel');
+		$clean = array_merge($clean, $this->wordedTexts(step: $step, keys: ['nextLabel']));
 
 		// "Goed om te weten" under the step's questions (board zuidwaard/PtQuote).
 		$note = $this->note(note: ($step['note'] ?? null));
@@ -195,24 +195,26 @@ final class FormStepsRun {
 	}//end withDetails()
 
 	/**
-	 * A kept step with one of the declared step's texts, cleaned, when it has words.
+	 * The declared step's texts under the given keys, cleaned, that have words.
 	 *
-	 * @param array<string, mixed> $clean The kept step so far.
-	 * @param array<string, mixed> $step  The declared step.
-	 * @param string               $key   The text's key: `description` or `nextLabel`.
+	 * @param array<string, mixed> $step The declared step.
+	 * @param array<int, string>   $keys The texts' keys, such as `description` or `nextLabel`.
 	 *
-	 * @return array<string, mixed> The step.
+	 * @return array<string, string> Per key its cleaned text.
 	 *
 	 * @spec openspec/changes/ticket-new-board/specs/site-forms/spec.md#requirement-a-step-may-name-its-forward-button
 	 */
-	private function withText(array $clean, array $step, string $key): array {
-		$text = $this->text->clean(value: ($step[$key] ?? null));
-		if ($text !== '') {
-			$clean[$key] = $text;
+	private function wordedTexts(array $step, array $keys): array {
+		$texts = [];
+		foreach ($keys as $key) {
+			$text = $this->text->clean(value: ($step[$key] ?? null));
+			if ($text !== '') {
+				$texts[$key] = $text;
+			}
 		}
 
-		return $clean;
-	}//end withText()
+		return $texts;
+	}//end wordedTexts()
 
 	/**
 	 * A step's note as text: its title, text and items that have words.
