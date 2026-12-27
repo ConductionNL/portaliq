@@ -165,21 +165,14 @@ final class FormStepsRun {
 	 * @spec openspec/changes/ticket-new-board/specs/site-forms/spec.md#requirement-a-step-may-name-its-forward-button
 	 */
 	private function withDetails(array $clean, array $step): array {
-		$description = $this->text->clean(value: ($step['description'] ?? null));
-		if ($description !== '') {
-			$clean['description'] = $description;
-		}
-
+		$clean = $this->withText(clean: $clean, step: $step, key: 'description');
 		if (($step['review'] ?? false) === true) {
 			$clean['review'] = true;
 			return $clean;
 		}
 
 		// The forward button's own words, "Verder naar bijlagen" (board conduction/PtTicketNew).
-		$nextLabel = $this->text->clean(value: ($step['nextLabel'] ?? null));
-		if ($nextLabel !== '') {
-			$clean['nextLabel'] = $nextLabel;
-		}
+		$clean = $this->withText(clean: $clean, step: $step, key: 'nextLabel');
 
 		// "Goed om te weten" under the step's questions (board zuidwaard/PtQuote).
 		$note = $this->note(note: ($step['note'] ?? null));
@@ -200,6 +193,26 @@ final class FormStepsRun {
 
 		return $clean;
 	}//end withDetails()
+
+	/**
+	 * A kept step with one of the declared step's texts, cleaned, when it has words.
+	 *
+	 * @param array<string, mixed> $clean The kept step so far.
+	 * @param array<string, mixed> $step  The declared step.
+	 * @param string               $key   The text's key: `description` or `nextLabel`.
+	 *
+	 * @return array<string, mixed> The step.
+	 *
+	 * @spec openspec/changes/ticket-new-board/specs/site-forms/spec.md#requirement-a-step-may-name-its-forward-button
+	 */
+	private function withText(array $clean, array $step, string $key): array {
+		$text = $this->text->clean(value: ($step[$key] ?? null));
+		if ($text !== '') {
+			$clean[$key] = $text;
+		}
+
+		return $clean;
+	}//end withText()
 
 	/**
 	 * A step's note as text: its title, text and items that have words.
