@@ -7306,6 +7306,31 @@ button.pq-password-signin__lost {
 	block-size: 100%;
 }
 
+/* The field and its magnifier (board conduction/PtDocuments draws the icon at
+   the start of the field). The icon is drawn over the field's padding. */
+.nl-search-field__box {
+	position: relative;
+	display: block;
+	inline-size: 100%;
+	max-inline-size: 360px;
+}
+
+.nl-search-field__icon {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 12px;
+	inline-size: 16px;
+	block-size: 16px;
+	transform: translateY(-50%);
+	color: var(--nldesign-color-text-secondary, currentcolor);
+	pointer-events: none;
+}
+
+.nl-search-field__input.nl-own-record-list__search-field {
+	max-inline-size: none;
+	padding-inline-start: 36px;
+}
+
 /* The sender's initials before each row (inboxSplit.itemAvatar; board
    conduction/PtMessages). Hex is the Conduction motif, so only a portal that
    asks for it gets one; round is the neutral look. */

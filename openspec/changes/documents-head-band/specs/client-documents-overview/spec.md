@@ -17,6 +17,12 @@ field whose target it does not name. A field without a target SHALL NOT be drawn
 - **AND** the Alle documenten card shows no search field of its own
 - @e2e exclude covered by tests/documents-head-search.spec.mjs 'every mijn-conduction documents page puts the search on the right of its head band' (node); the place on the band is checked by the 1440 px render on the story
 
+#### Scenario: The search field shows a magnifier
+- **GIVEN** an `nlSearchField` with a target
+- **WHEN** the page draws it
+- **THEN** a magnifier stands at the start of the field, hidden from screen readers, and the typed text starts after it (board conduction/PtDocuments)
+- @e2e exclude covered by tests/documents-head-search.spec.mjs 'the search field draws a magnifier that screen readers skip' (node); the look is checked by the 1440 px render on the story
+
 #### Scenario: Typing in the head band narrows the table
 - **GIVEN** the same page, with an invoice 'Factuur F-2026-014' and an SLA in Alle documenten
 - **WHEN** the client types 'f-2026' in the search in the head band

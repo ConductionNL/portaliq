@@ -109,3 +109,16 @@ test('every mijn-conduction documents page puts the search on the right of its h
 		assert.equal(list.props.searchFrom, field.props.target)
 	}
 })
+
+test('the search field draws a magnifier that screen readers skip', () => {
+	const vue = read('src/site/widgets/nlSearchField/NlSearchField.vue')
+	const icon = vue.match(/<svg[^>]*class="nl-search-field__icon"[^>]*>/)
+	assert.ok(icon, 'the field has a magnifier')
+	assert.match(icon[0], /aria-hidden="true"/)
+	assert.match(icon[0], /focusable="false"/)
+	assert.match(vue, /class="[^"]*nl-search-field__input[^"]*"/)
+	const css = read('css/site-theme.css')
+	const input = css.match(/\.nl-search-field__input\.nl-own-record-list__search-field \{([^}]*)\}/)
+	assert.ok(input, 'the field has its own rule')
+	assert.match(input[1], /padding-inline-start: 36px/, 'the text starts after the icon')
+})
