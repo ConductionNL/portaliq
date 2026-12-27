@@ -2716,6 +2716,62 @@
 				"app": "keepiq",
 				"collection": "credentialHandovers",
 				"type": "collection",
+				"at": "top",
+				"text": "Staat klaar: {ready} · Rotatie loopt: {rotating} · Verlopen: {expired}",
+				"counts": {
+					"ready": {
+						"where": {
+							"field": "status",
+							"in": ["sent"]
+						}
+					},
+					"rotating": {
+						"where": {
+							"field": "status",
+							"in": ["rotation_requested"]
+						}
+					},
+					"expired": {
+						"where": {
+							"field": "status",
+							"in": ["expired"]
+						}
+					}
+				},
+				"translations": {
+					"en": {
+						"text": "Ready: {ready} · Rotation running: {rotating} · Expired: {expired}"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"at": "top",
+				"fromRecord": true,
+				"fromRow": {
+					"field": "status",
+					"in": ["sent"]
+				},
+				"title": "Staat klaar",
+				"text": "{label}, verloopt {expiresAt}\nOpen eerst je eigen wachtwoordkluis. Je ziet het gegeven één keer, daarna is het hier weg.",
+				"action": "revealCredential",
+				"link": {
+					"label": "Nu bekijken"
+				},
+				"translations": {
+					"en": {
+						"label": "View it now",
+						"title": "Ready",
+						"text": "{label}, expires {expiresAt}\nOpen your own password vault first. You see the value once, after that it is gone from here."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
 				"place": "aside",
 				"at": "top",
 				"display": "rows",
@@ -2734,11 +2790,18 @@
 				"type": "collection",
 				"place": "aside",
 				"title": "Wie mag bekijken",
-				"text": "Contactpersonen met de rol beheer.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Team](/team)",
+				"counts": {
+					"recipients": {
+						"names": {
+							"field": "recipients"
+						}
+					}
+				},
+				"text": "Contactpersonen met de rol beheer: {recipients}.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Team](/team)",
 				"translations": {
 					"en": {
 						"title": "Who may view",
-						"text": "Contacts with the administrator role.\nWhoever opens it first sees it. The other sees who and when.\n[Change roles under Team](/team)"
+						"text": "Contacts with the administrator role: {recipients}.\nWhoever opens it first sees it. The other sees who and when.\n[Change roles under Team](/team)"
 					}
 				}
 			},
