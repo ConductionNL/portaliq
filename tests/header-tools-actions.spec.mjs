@@ -304,7 +304,8 @@ test('compactMenu only holds as true, and mijn-conduction asks for it', () => {
 
 test('with compactMenu the phone header puts an icon-only menu button on the logo row', () => {
 	const header = read('src/site/components/BrandHeader.vue')
-	assert.equal((header.match(/:compactMenu="headerTools\.compactMenu === true"/g) || []).length, 2)
+	assert.match(header, /compactMenu: this\.headerTools\.compactMenu === true,/)
+	assert.equal((header.match(/v-bind="\{ \.\.\.headerToolsAccount, \.\.\.headerToolsMenu \}"/g) || []).length, 2)
 	const tools = read('src/site/components/chrome/HeaderTools.vue')
 	assert.match(tools, /:class="\{ 'pq-header-tools--compact-menu': compactMenu \}"/)
 	assert.match(tools, /<span class="pq-header-tools__menu-label">\{\{ menuLabel \}\}<\/span>/)
