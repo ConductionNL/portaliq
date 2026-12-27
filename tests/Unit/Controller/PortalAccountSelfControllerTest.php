@@ -169,7 +169,7 @@ class PortalAccountSelfControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/translated-message-notice/specs/guardian-message-translation/spec.md#requirement-a-guardian-chooses-the-language-messages-are-shown-in
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-a-guardian-chooses-the-language-messages-are-shown-in
 	 */
 	public function testTheMessageLanguageIsForwardedToTheService(): void {
 		$controller = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'school-x']);
@@ -210,7 +210,7 @@ class PortalAccountSelfControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/translated-message-notice/specs/guardian-message-translation/spec.md#requirement-a-guardian-chooses-the-language-messages-are-shown-in
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-a-guardian-chooses-the-language-messages-are-shown-in
 	 */
 	public function testDetailsAreTheBearersOwn(): void {
 		$details = ['displayName' => 'Ans', 'email' => 'a@example.org', 'emailNotifications' => true, 'messageLanguage' => 'ar'];
