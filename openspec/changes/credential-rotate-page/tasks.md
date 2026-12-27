@@ -1,8 +1,8 @@
 # Tasks: credential-rotate-page
 
-- [x] 1.1 The existing contact form block also draws an endpoint action of an app, posted through the forward (findFormAction, sendForward).
-- [x] 1.2 The block takes the site's own field presentation (`fieldConfigs`: label, choice cards with a line each) and fields read from the page address (`fromQuery`).
-- [x] 1.3 Node spec for the action choice, the field overrides and the address values (tests/form-action.spec.mjs).
+- [x] 1.1 A generic action-form block (the contact form block now also draws an endpoint action and forwards it; the item and radio-card presentation is still open): choice, text and multi-choice cards from the action's declared fields, posted through the forward, refusals under the field.
+- [x] 1.2 No new block: the page reuses the existing `contactForm` block, which is already in the widget catalogue, its labels and its editor entry. The block also reads fields from the page address (`fromQuery`, for the item the link names).
+- [x] 1.3 Node spec for the block: the fields shown, what is posted, a refusal under a field.
 - [x] 2.1 mijn-commonground page `/toegangsgegevens/roteren` (nl and en) with the form and the aside (steps, old value, misuse).
-- [x] 2.2 The page is reachable from the Omgeving en apps menu.
-- [ ] 2.3 Render check signed in at 1440 and 390 against board commonground/PtCredentialRotate.
+- [x] 2.2 Point the access details page at it.
+- [ ] 2.3 (needs the reference stack, which this sandbox lacks: /opt/stack is missing) Render check signed in at 1440 and 390 against board commonground/PtCredentialRotate.

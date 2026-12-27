@@ -31,37 +31,6 @@ export function findFormAction(contributions, app, actionId) {
 }
 
 /**
- * Lay a site's own field presentation over an action. The app declares which
- * fields an action takes; how a field reads (its label, a choice drawn as
- * cards with a line under each option) is the site's wording. Only fields the
- * action declares are touched, and the declared field list never changes, so
- * the server's whitelist still decides what is kept.
- *
- * @param {object|null} action The action as the app contributes it.
- * @param {Record<string, object>} overrides The field config per field name.
- * @return {object|null} The action with the overrides merged in.
- */
-export function withFieldOverrides(action, overrides) {
-	if (!action || !overrides || typeof overrides !== 'object') {
-		return action
-	}
-	const declared = Array.isArray(action.fields) ? action.fields : []
-	const fieldConfigs = { ...(action.fieldConfigs || {}) }
-	const optionsProviders = { ...(action.optionsProviders || {}) }
-	for (const [field, config] of Object.entries(overrides)) {
-		if (!declared.includes(field) || !config || typeof config !== 'object') {
-			continue
-		}
-		const { options, ...rest } = config
-		fieldConfigs[field] = { ...(fieldConfigs[field] || {}), ...rest }
-		if (Array.isArray(options)) {
-			optionsProviders[field] = { type: 'static', options }
-		}
-	}
-	return { ...action, fieldConfigs, optionsProviders }
-}
-
-/**
  * The values a page address hands to a form: each field mapped to the query
  * parameter it reads, empty ones left out.
  *

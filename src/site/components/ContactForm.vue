@@ -79,17 +79,14 @@
 import SchemaForm from './c/SchemaForm.vue'
 import { createPortalApi } from '../../shared/portalApi.js'
 import { redirectTarget } from '../../shared/rowAction.js'
+import { actionFormIn, withActionForm } from '../lib/actionForm.js'
 import {
 	adoptSessionToken,
 	authBaseFrom,
 	storeSessionToken,
 } from '../lib/authApi.js'
 import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
-import {
-	findFormAction,
-	valuesFromQuery,
-	withFieldOverrides,
-} from '../lib/formAction.js'
+import { findFormAction, valuesFromQuery } from '../lib/formAction.js'
 import { blockLinkAddress } from '../lib/siteLink.js'
 import formStrings from '../pages/c/strings.js'
 import { pageLocale, withBundles } from '../pages/inbox/translate.js'
@@ -163,11 +160,11 @@ export default {
 		/** Values the form starts from and the reader may change, by field. */
 		initial: { type: Object, default: () => ({}) },
 		/**
-		 * The site's own presentation of the action's fields, by field name:
-		 * a label, a widget such as `choices`, and static `options` with a
-		 * `description` each. Only fields the action declares are touched.
+		 * The portal's own words and choice cards for the action's fields, as a
+		 * block layout's `form` (`fields` with label, help and options). It only
+		 * shapes what the action declares; the server checks the same answers.
 		 */
-		fieldConfigs: { type: Object, default: () => ({}) },
+		form: { type: Object, default: null },
 		/**
 		 * Fields filled from the page address, as { queryParameter: field }:
 		 * a step that opens for one item reads which one from the link.
@@ -305,7 +302,10 @@ export default {
 			try {
 				const answer = await this.api.getContributions()
 				const found = findFormAction(answer?.contributions, this.app, this.action)
-				this.resolved = withFieldOverrides(found, this.fieldConfigs) || null
+				this.resolved = withActionForm(
+					found || null,
+					actionFormIn(this.form, pageLocale(this.locale)),
+				)
 			} catch {
 				this.resolved = null
 			}
