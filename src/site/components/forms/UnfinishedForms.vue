@@ -17,10 +17,8 @@
 			class="pq-unfinished__card"
 			data-testid="unfinished-form">
 			<span class="pq-unfinished__kind">
-				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-					<path
-						d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M8,12V14H16V12H8M8,16V18H13V16H8Z" />
-				</svg>
+				<PathGlyph
+					d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M8,12V14H16V12H8M8,16V18H13V16H8Z" />
 				{{ t('Unfinished form') }}
 			</span>
 			<span class="pq-unfinished__name">{{
@@ -44,6 +42,7 @@
 </template>
 
 <script>
+import PathGlyph from '../PathGlyph.vue'
 import { runtimeConfig } from '../../lib/contentApi.js'
 import { addressOfRoute } from '../../lib/siteAddress.js'
 import { fullDay } from '../mijn/documents.js'
@@ -51,6 +50,8 @@ import { formRoute } from './unfinished.js'
 
 export default {
 	name: 'UnfinishedForms',
+
+	components: { PathGlyph },
 
 	props: {
 		/** The portal api; `listDrafts()` reads the live drafts. */

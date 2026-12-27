@@ -263,6 +263,7 @@
 			"search": true,
 			"itemAvatar": "hex",
 			"itemHead": "sender",
+			"itemPreview": true,
 			"endActions": false,
 			"empty": {
 				"title": "Je hebt nog geen berichten",
@@ -563,6 +564,10 @@
 			"en": {
 				"Volgende stap": "Next step",
 				"Je team bij Conduction": "Your team at Conduction",
+				"Support op werkdagen van 8.30 tot 17.30 uur": "Support on working days from 8:30 to 17:30",
+				"Storingen dag en nacht: 085 303 6840": "Incidents day and night: 085 303 6840",
+				"Afspraak": "Agreement",
+				"Behandelaar": "Handler",
 				"Alle tickets": "All tickets",
 				"Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.": "Support reachable on working days from 8:30 to 17:30. Incidents 24/7.",
 				"Je team staat hier zodra we het voor je hebben samengesteld.": "Your team shows here as soon as we have put it together for you.",
@@ -1514,6 +1519,9 @@
 					"widgetKey": "nlOwnApps",
 					"props": {
 						"label": "Je omgeving",
+						"labels": {
+							"en": "Your environment"
+						},
 						"app": "stackiq",
 						"collection": "clientEnvironments",
 						"appsField": "apps",
@@ -2418,6 +2426,9 @@
 					"label": "Meld een storing"
 				},
 				"action": "createRequest",
+				"preset": {
+					"requestType": "storing"
+				},
 				"tone": "inverse",
 				"icon": "Alert",
 				"translations": {
@@ -2532,7 +2543,39 @@
 						"widgetKey": "nlOwnUsage",
 						"props": {
 							"app": "stackiq",
-							"collection": "clientEnvironments"
+							"collection": "clientEnvironments",
+							"contractApp": "shillinq",
+							"contractCollection": "subscriptions",
+							"storageField": "contractedStorageBytes",
+							"licencesField": "contractedSeats"
+						}
+					},
+					{
+						"widgetKey": "nlOwnAvailability",
+						"props": {
+							"label": "Availability, last 30 days",
+							"app": "stackiq",
+							"collection": "clientEnvironmentAvailability",
+							"days": 30,
+							"display": "card"
+						}
+					},
+					{
+						"widgetKey": "nlOwnApps",
+						"props": {
+							"label": "Apps",
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"appsField": "apps",
+							"display": "card",
+							"lede": {
+								"nl": "Updates plannen we met jou, nooit zomaar.",
+								"en": "We plan updates with you, never out of the blue."
+							},
+							"empty": {
+								"nl": "Je apps staan hier zodra we je omgeving hebben ingericht.",
+								"en": "Your apps show here as soon as we have set up your environment."
+							}
 						}
 					}
 				],
@@ -3799,22 +3842,14 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 2,
 						"props": {
 							"heading": "Instellingen",
 							"display": "side",
 							"links": [
 								{
-									"label": "Mijn account",
-									"href": "#mc-team-account"
-								},
-								{
-									"label": "Team",
+									"label": "Mensen",
 									"href": "#mc-team-03"
-								},
-								{
-									"label": "Meldingen",
-									"href": "#mc-team-notices"
 								},
 								{
 									"label": "Organisatie",
@@ -3828,21 +3863,10 @@
 						}
 					},
 					{
-						"id": "mc-team-account",
-						"widgetKey": "nlOwnAccount",
-						"gridX": 3,
-						"gridY": 2,
-						"gridWidth": 9,
-						"gridHeight": 3,
-						"props": {
-							"label": "Je account"
-						}
-					},
-					{
 						"id": "mc-team-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 3,
-						"gridY": 5,
+						"gridY": 2,
 						"gridWidth": 9,
 						"gridHeight": 6,
 						"props": {
@@ -3850,22 +3874,11 @@
 						}
 					},
 					{
-						"id": "mc-team-notices",
-						"widgetKey": "nlOwnNotices",
-						"gridX": 3,
-						"gridY": 11,
-						"gridWidth": 5,
-						"gridHeight": 3,
-						"props": {
-							"label": "Meldingen"
-						}
-					},
-					{
 						"id": "mc-team-organisation",
 						"widgetKey": "nlOwnFacts",
-						"gridX": 8,
-						"gridY": 11,
-						"gridWidth": 4,
+						"gridX": 3,
+						"gridY": 8,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Organisatie",
@@ -3877,16 +3890,16 @@
 									"label": "Organisatie"
 								},
 								{
+									"field": "customerNumber",
+									"label": "Klantnummer"
+								},
+								{
 									"field": "website",
 									"label": "Domein"
 								},
 								{
-									"field": "address",
-									"label": "Adres"
-								},
-								{
 									"field": "email",
-									"label": "E-mailadres"
+									"label": "Factuuradres"
 								}
 							]
 						}
@@ -3947,22 +3960,14 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 2,
 						"props": {
 							"heading": "Settings",
 							"display": "side",
 							"links": [
 								{
-									"label": "My account",
-									"href": "#mc-team-en-account"
-								},
-								{
-									"label": "Team",
+									"label": "People",
 									"href": "#mc-team-en-03"
-								},
-								{
-									"label": "Notifications",
-									"href": "#mc-team-en-notices"
 								},
 								{
 									"label": "Organisation",
@@ -3976,21 +3981,10 @@
 						}
 					},
 					{
-						"id": "mc-team-en-account",
-						"widgetKey": "nlOwnAccount",
-						"gridX": 3,
-						"gridY": 2,
-						"gridWidth": 9,
-						"gridHeight": 3,
-						"props": {
-							"label": "Your account"
-						}
-					},
-					{
 						"id": "mc-team-en-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 3,
-						"gridY": 5,
+						"gridY": 2,
 						"gridWidth": 9,
 						"gridHeight": 6,
 						"props": {
@@ -3998,22 +3992,11 @@
 						}
 					},
 					{
-						"id": "mc-team-en-notices",
-						"widgetKey": "nlOwnNotices",
-						"gridX": 3,
-						"gridY": 11,
-						"gridWidth": 5,
-						"gridHeight": 3,
-						"props": {
-							"label": "Notifications"
-						}
-					},
-					{
 						"id": "mc-team-en-organisation",
 						"widgetKey": "nlOwnFacts",
-						"gridX": 8,
-						"gridY": 11,
-						"gridWidth": 4,
+						"gridX": 3,
+						"gridY": 8,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Organisation",
@@ -4025,16 +4008,16 @@
 									"label": "Organisation"
 								},
 								{
+									"field": "customerNumber",
+									"label": "Customer number"
+								},
+								{
 									"field": "website",
 									"label": "Domain"
 								},
 								{
-									"field": "address",
-									"label": "Address"
-								},
-								{
 									"field": "email",
-									"label": "Email address"
+									"label": "Billing address"
 								}
 							]
 						}
