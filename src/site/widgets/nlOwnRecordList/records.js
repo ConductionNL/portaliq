@@ -395,10 +395,31 @@ function rowLines(source, row, locale) {
 		amount: amountOf(source, row, locale),
 		size: source.size ? formatSize(row[source.size], locale) : '',
 		date: termText(dateText(dateValueOf(source, row), locale), end),
-		due: source.due ? dateText(row[source.due], locale) : '',
-		description: source.description ? lineOf(row[source.description]) : '',
+		due: dueOf(source, row, locale),
+		description: descriptionOf(source, row),
 		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
 	}
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @param {string} locale The page language.
+ * @return {string} The row's pay-by date in words, '' when the source names none.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+ */
+function dueOf(source, row, locale) {
+	return source.due ? dateText(row[source.due], locale) : ''
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {string} The row's description, '' when the source names none.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+ */
+function descriptionOf(source, row) {
+	return source.description ? lineOf(row[source.description]) : ''
 }
 
 /**
