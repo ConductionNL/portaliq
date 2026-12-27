@@ -127,6 +127,13 @@
 					<span v-if="item.usage" class="pq-apps__usage">{{
 						item.usage
 					}}</span>
+					<a
+						v-if="item.releaseNotes"
+						class="utrecht-link pq-apps__notes"
+						data-testid="nl-own-apps-release-notes"
+						:href="item.releaseNotes"
+						target="_blank"
+						rel="noopener noreferrer">{{ tr('Release notes') }}</a>
 				</li>
 			</ul>
 		</template>
@@ -348,6 +355,11 @@ export default {
 	color: var(--utrecht-document-muted-color, inherit);
 	font-family: var(--nldesign-website-own-apps-lede-font-family, inherit);
 	font-size: var(--nldesign-website-own-apps-lede-font-size, 0.75rem);
+}
+
+/* The release notes link of an app with an update waiting. */
+.pq-apps__notes {
+	font-size: var(--nldesign-website-head-link-font-size, 0.875rem);
 }
 
 /* The head link takes the shared head-link tokens, like WidgetHeading. */

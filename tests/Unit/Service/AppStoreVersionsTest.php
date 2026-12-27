@@ -85,11 +85,13 @@ class AppStoreVersionsTest extends TestCase {
 		$config = self::COLLECTION['appStore'];
 
 		$this->assertSame(
-			expected: ['appId' => 'dossiq', 'installedVersion' => '2.4.1', 'availableVersion' => '2.5.0', 'availableVersionState' => 'update'],
+			expected: ['appId' => 'dossiq', 'installedVersion' => '2.4.1', 'availableVersion' => '2.5.0', 'availableVersionState' => 'update', 'releaseNotesUrl' => 'https://apps.nextcloud.com/apps/dossiq/releases'],
 			actual: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: ['dossiq' => '2.5.0'], config: $config)
 		);
 		$this->assertSame(expected: 'current', actual: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.5.0'], newest: ['dossiq' => '2.5.0'], config: $config)['availableVersionState']);
 		$this->assertSame(expected: 'unknown', actual: AppStoreLines::marked(line: ['appId' => 'own'], newest: ['dossiq' => '2.5.0'], config: $config)['availableVersionState']);
+
+		$this->assertArrayNotHasKey(key: 'releaseNotesUrl', array: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.5.0'], newest: ['dossiq' => '2.5.0'], config: $config));
 
 		$unreadable = AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: null, config: $config);
 		$this->assertNull(actual: $unreadable['availableVersion']);

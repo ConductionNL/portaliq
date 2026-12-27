@@ -110,6 +110,22 @@ class AppStoreLines {
 			$state = 'update';
 		}
 
-		return $line + ['availableVersion' => $available, 'availableVersionState' => $state];
+		$marked = ($line + ['availableVersion' => $available, 'availableVersionState' => $state]);
+		if ($state === 'update') {
+			$marked['releaseNotesUrl'] = self::releaseNotesUrl(appId: (string)($line[$config['idKey']] ?? ''));
+		}
+
+		return $marked;
 	}//end marked()
+
+	/**
+	 * The app store page that lists an app's releases with their notes.
+	 *
+	 * @param string $appId The app id.
+	 *
+	 * @return string The address.
+	 */
+	private static function releaseNotesUrl(string $appId): string {
+		return 'https://apps.nextcloud.com/apps/' . rawurlencode($appId) . '/releases';
+	}//end releaseNotesUrl()
 }//end class
