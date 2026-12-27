@@ -107,7 +107,7 @@ class ConnectionReportCallersTest extends TestCase {
 	 * @return ConnectionReporter&MockObject
 	 */
 	private function reporter(string $method): ConnectionReporter&MockObject {
-		return $this->getMockBuilder(className: ConnectionReporter::class)
+		return $this->getMockBuilder(ConnectionReporter::class)
 			->disableOriginalConstructor()
 			->onlyMethods([$method])
 			->getMock();

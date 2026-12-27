@@ -128,7 +128,7 @@ class BindingJourneyRefListenerTest extends TestCase {
 	private function listener(bool $asked): BindingJourneyRefListener {
 		$schema = new Schema();
 		$schema->setId(self::BINDING_SCHEMA);
-		$schemas = $this->getMockBuilder(className: SchemaMapper::class)
+		$schemas = $this->getMockBuilder(SchemaMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods(methods: ['findByApplicationAndSlug'])
 			->getMock();

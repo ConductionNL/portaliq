@@ -111,7 +111,7 @@ class PortalFamilyMembersTest extends TestCase {
 	 * @return PortalFamilyMembers
 	 */
 	private function withFamilyLookup(array $answer, ?object &$provider = null): PortalFamilyMembers {
-		$accounts = $this->getMockBuilder(className: PortalAccountLookup::class)
+		$accounts = $this->getMockBuilder(PortalAccountLookup::class)
 			->disableOriginalConstructor()
 			->onlyMethods(methods: ['bySubjectRef'])
 			->getMock();
@@ -229,7 +229,7 @@ class PortalFamilyMembersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFamilyLookupThatThrowsIsLoggedAsUpstreamDown(): void {
-		$accounts = $this->getMockBuilder(className: PortalAccountLookup::class)
+		$accounts = $this->getMockBuilder(PortalAccountLookup::class)
 			->disableOriginalConstructor()
 			->onlyMethods(methods: ['bySubjectRef'])
 			->getMock();

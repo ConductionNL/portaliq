@@ -68,7 +68,7 @@ class PortalHomePageControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSomeoneWhoDoesNotAdministerThePortalIsRefused(): void {
-		$homePage = $this->getMockBuilder(className: PortalHomePage::class)
+		$homePage = $this->getMockBuilder(PortalHomePage::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['verdict'])
 			->getMock();
@@ -144,7 +144,7 @@ class PortalHomePageControllerTest extends TestCase {
 	 * @return PortalAdminScope The scope.
 	 */
 	private function scope(bool $administers): PortalAdminScope {
-		$scope = $this->getMockBuilder(className: PortalAdminScope::class)
+		$scope = $this->getMockBuilder(PortalAdminScope::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['mayAdministerSlug'])
 			->getMock();

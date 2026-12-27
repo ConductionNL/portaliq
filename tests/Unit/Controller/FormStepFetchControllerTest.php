@@ -124,7 +124,7 @@ class FormStepFetchControllerTest extends TestCase {
 	 * @return mixed
 	 */
 	private function double(string $class, array $methods): mixed {
-		return $this->getMockBuilder(className: $class)
+		return $this->getMockBuilder($class)
 			->disableOriginalConstructor()
 			->onlyMethods($methods)
 			->getMock();

@@ -143,7 +143,7 @@ class PortalReportOwnerGuardListenerTest extends TestCase {
 	private function listener(): PortalReportOwnerGuardListener {
 		$schema = new Schema();
 		$schema->setId(self::PORTAL_SCHEMA);
-		$schemas = $this->getMockBuilder(className: SchemaMapper::class)->disableOriginalConstructor()->onlyMethods(['findByApplicationAndSlug'])->getMock();
+		$schemas = $this->getMockBuilder(SchemaMapper::class)->disableOriginalConstructor()->onlyMethods(['findByApplicationAndSlug'])->getMock();
 		$schemas->method('findByApplicationAndSlug')->with('portal', Application::APP_ID)->willReturn($schema);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($schemas);

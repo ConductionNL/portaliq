@@ -140,7 +140,7 @@ final class PortalImagesGuardListenerTest extends TestCase {
 	private function listener(PortalImageChoiceInterface $images): PortalImagesGuardListener {
 		$schema = new Schema();
 		$schema->setId(self::PORTAL_SCHEMA);
-		$schemas = $this->getMockBuilder(className: SchemaMapper::class)
+		$schemas = $this->getMockBuilder(SchemaMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['findByApplicationAndSlug'])
 			->getMock();

@@ -247,7 +247,7 @@ class PagePortalGuardListenerTest extends TestCase {
 	private function listener(): PagePortalGuardListener {
 		$schema = new Schema();
 		$schema->setId(self::PAGE_SCHEMA);
-		$schemas = $this->getMockBuilder(className: SchemaMapper::class)
+		$schemas = $this->getMockBuilder(SchemaMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods(methods: ['findByApplicationAndSlug'])
 			->getMock();
