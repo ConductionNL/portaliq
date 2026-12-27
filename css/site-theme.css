@@ -8857,10 +8857,13 @@ button.pq-password-signin__lost {
 		margin-inline-end: 4px;
 	}
 
+	/* Its own cell at the end of the logo row: the full-width column of the
+	   Menu bar rule above would otherwise lay it over the logo. */
 	.pq-site
 		.pq-site__header--designed
-		.pq-header-tools--compact-menu
+		.pq-header-tools.pq-header-tools--compact-menu
 		.pq-header-tools__menu {
+		grid-area: menu;
 		justify-content: center;
 		inline-size: 44px;
 		min-block-size: 44px;
