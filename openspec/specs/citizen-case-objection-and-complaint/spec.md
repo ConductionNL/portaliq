@@ -103,3 +103,4 @@ After a successful submission the case screen SHALL replace the form with a noti
 - **WHEN** the server answers with reference K-2026-0311
 - **THEN** the case page shows "Uw klacht is ontvangen. Kenmerk K-2026-0311."
 - **AND** "Klacht indienen" is still offered
+- @e2e exclude covered in part by tests/case-page-objection-and-complaint.spec.mjs 'the receipt gives the reference and where the new case is' (node --test: the receipt names the reference and says the submission is now a case of its own). Spec drift: the receipt reads "We have received it. Reference <ref>.", not "Uw klacht is ontvangen. Kenmerk <ref>.". Not covered: the button staying offered after the receipt. Needs the spec corrected.
