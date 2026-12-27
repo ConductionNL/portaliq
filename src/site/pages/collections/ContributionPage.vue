@@ -359,7 +359,8 @@
 							:widget="widget"
 							:portal="String((portal && portal.slug) || '')"
 							:mijn="mijnContext"
-							:locale="locale" />
+							:locale="locale"
+							:record="String(recordId || '')" />
 					</BlockNote>
 				</template>
 				<template v-for="item in part.items" :key="item.index">
@@ -1259,7 +1260,8 @@
 							:widget="widget"
 							:portal="String((portal && portal.slug) || '')"
 							:mijn="mijnContext"
-							:locale="locale" />
+							:locale="locale"
+							:record="String(recordId || '')" />
 					</BlockNote>
 				</template>
 				<!-- The portal's notes for the side column ("Uw rechten"), under
@@ -1281,7 +1283,8 @@
 							:widget="widget"
 							:portal="String((portal && portal.slug) || '')"
 							:mijn="mijnContext"
-							:locale="locale" />
+							:locale="locale"
+							:record="String(recordId || '')" />
 					</BlockNote>
 				</template>
 			</div>
@@ -1307,7 +1310,8 @@
 					:widget="widget"
 					:portal="String((portal && portal.slug) || '')"
 					:mijn="mijnContext"
-					:locale="locale" />
+					:locale="locale"
+					:record="String(recordId || '')" />
 			</BlockNote>
 		</div>
 		<!-- The portal's links under the record (recordHeads `foot`, board
@@ -1446,6 +1450,7 @@ import {
 	headAttachedActions,
 	headButtonsFor,
 	headLinks,
+	headStepAction,
 	recordHeadFor,
 	trailCurrentOf,
 	withoutHeadActions,
@@ -1711,7 +1716,7 @@ export default {
 		 * the live widgets of a grid cell or a side note read their rows from it.
 		 *
 		 * @return {object|null} The context.
-		 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
 		 */
 		mijnContext() {
 			if (!this.session || !this.api) {
@@ -3093,7 +3098,7 @@ export default {
 				this.pending = {
 					collectionId: this.headRecordCollection?.id || '',
 					index: -1,
-					action,
+					action: headStepAction(button, action),
 					row,
 					dialog: endpoint ? dialogFor(action) : 'form',
 					fromHead: button.key,
@@ -3147,14 +3152,19 @@ export default {
 		 * head button for that action does (board kvk/PtStatus "Vraag
 		 * stellen" under "Behandeld door").
 		 *
+		 * A note's preset fills in its fields ("Meld een storing" opens the
+		 * request as an outage).
+		 *
 		 * @param {string} action The action.
+		 * @param {object|null} preset The fields the note fills in, or null.
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-person
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
 		 */
-		openFromAction(action) {
+		openFromAction(action, preset = null) {
 			const button = this.ownHeadButtons.find((one) => one.action === action)
 			if (button) {
-				this.openFromHead(button)
+				this.openFromHead(preset ? { ...button, preset } : button)
 				return
 			}
 			// The page head's 'Exporteren' downloads the page's table (board
@@ -3173,6 +3183,7 @@ export default {
 					key: '',
 					action,
 					label: '',
+					...(preset ? { preset } : {}),
 					n: (this.headPick?.n || 0) + 1,
 				}
 				return
@@ -3541,7 +3552,7 @@ export default {
 		 *
 		 * @param {object} item The table block.
 		 * @return {{sentence: string, sumLabel: string, total: string}} The parts.
-		 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
 		 */
 		footOf(item) {
 			return footLine(item.block.foot, {
@@ -4050,7 +4061,7 @@ export default {
 		 *
 		 * @param {object} item The page block.
 		 * @return {{label: string, route: string, href: string}|null}
-		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
 		 */
 		tableHeadLinkOf(item) {
 			const head = headLinkEntry(
@@ -4071,7 +4082,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {{route: string}} link The head link.
 		 * @return {void}
-		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
 		 */
 		followTableHeadLink(event, link) {
 			if (
