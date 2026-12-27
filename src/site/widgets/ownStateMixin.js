@@ -29,6 +29,17 @@ export function openedState(said) {
 	return opened.charAt(0).toLocaleUpperCase() + opened.slice(1)
 }
 
+/**
+ * @param {{app: string, collection: string}} source The state's source.
+ * @param {unknown} rows What the read answered.
+ * @return {object|null} The rows keyed `app:collection`, null when the read gave no list.
+ */
+function stateRowsOf(source, rows) {
+	return Array.isArray(rows)
+		? { [`${source.app}:${source.collection}`]: rows }
+		: null
+}
+
 export default {
 	props: {
 		/**
@@ -100,12 +111,11 @@ export default {
 				this.stateRows = null
 				return
 			}
-			const { app, collection } = this.stateClause.source
 			try {
-				const rows = await ownRows(this.mijn, declared)
-				this.stateRows = Array.isArray(rows)
-					? { [`${app}:${collection}`]: rows }
-					: null
+				this.stateRows = stateRowsOf(
+					this.stateClause.source,
+					await ownRows(this.mijn, declared),
+				)
 			} catch {
 				this.stateRows = null
 			}

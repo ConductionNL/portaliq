@@ -68,14 +68,18 @@ function clauseIn(clause, locale) {
 	if (!source || when.length === 0) {
 		return null
 	}
-	return {
-		source,
-		inMonth: textKeyOf(clause, 'inMonth'),
-		inYear: textKeyOf(clause, 'inYear'),
-		earliest: textKeyOf(clause, 'earliest'),
-		when,
-		...silenceOf(clause),
-	}
+	return { source, ...fieldKeysOf(clause), when, ...silenceOf(clause) }
+}
+
+/** The optional keys of a clause that name a field of its rows. */
+const FIELD_KEYS = ['inMonth', 'inYear', 'earliest']
+
+/**
+ * @param {object} clause A declared clause.
+ * @return {{inMonth: string, inYear: string, earliest: string}} The fields its optional keys name, '' for each it leaves out.
+ */
+function fieldKeysOf(clause) {
+	return Object.fromEntries(FIELD_KEYS.map((key) => [key, textKeyOf(clause, key)]))
 }
 
 /**
@@ -183,23 +187,39 @@ function inMonthOf(value, now) {
  * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-clause-may-name-the-earliest-date-of-its-rows
  */
 export function earliestDayOf(rows, field, locale) {
+	const earliest = earliestDateOf(rows, field)
+	return earliest === null ? '' : dayAndMonth(earliest, locale)
+}
+
+/**
+ * @param {Array<object>} rows The rows.
+ * @param {string} field The date field.
+ * @return {Date|null} The earliest valid date the field holds, null when none does.
+ */
+function earliestDateOf(rows, field) {
 	const times = (Array.isArray(rows) ? rows : [])
 		.map((row) => fieldIn(row, field))
 		.filter((value) => typeof value === 'string' && value.trim() !== '')
 		.map((value) => new Date(value))
 		.filter((date) => Number.isFinite(date.getTime()))
 		.sort((a, b) => a.getTime() - b.getTime())
-	if (times.length === 0) {
-		return ''
-	}
+	return times.length === 0 ? null : times[0]
+}
+
+/**
+ * @param {Date} date The date.
+ * @param {string} locale The page language.
+ * @return {string} Day and month in the page language ("5 januari").
+ */
+function dayAndMonth(date, locale) {
 	try {
 		return new Intl.DateTimeFormat(locale || 'nl', {
 			day: 'numeric',
 			month: 'long',
 			timeZone: 'UTC',
-		}).format(times[0])
+		}).format(date)
 	} catch {
-		return times[0].toISOString().slice(0, 10)
+		return date.toISOString().slice(0, 10)
 	}
 }
 
@@ -347,20 +367,22 @@ function opening(clauses, lang) {
  */
 export function statusLineOf(sentences, { rowsBySource, locale, now = new Date() }) {
 	const lang = String(locale || 'nl').split('-')[0] || 'nl'
+	const context = { rowsBySource, now, locale: lang }
 	return sentences
 		.map((clauses) =>
-			sentenceOf(
-				opening(
-					clauses
-						.map((clause) =>
-							clauseText(clause, { rowsBySource, now, locale: lang }),
-						)
-						.filter((text) => text !== ''),
-					lang,
-				),
-				lang,
-			),
+			sentenceOf(opening(saidClauses(clauses, context), lang), lang),
 		)
 		.filter((sentence) => sentence !== '')
 		.join(' ')
+}
+
+/**
+ * @param {Array<object>} clauses The clauses of one sentence.
+ * @param {{rowsBySource: object, now: Date, locale: string}} context Rows per `app:collection`, now and the page language.
+ * @return {Array<string>} The clauses that say something, in words.
+ */
+function saidClauses(clauses, context) {
+	return clauses
+		.map((clause) => clauseText(clause, context))
+		.filter((text) => text !== '')
 }
