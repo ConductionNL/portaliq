@@ -129,6 +129,25 @@ class ListBlockNormaliserTest extends TestCase {
 
 
 	/**
+	 * A service-levels block needs a collection that declares its provider
+	 * (client-support-contract REQ-CSP-004).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#scenario-a-page-shows-the-month-against-the-targets
+	 */
+	public function testAServiceLevelsBlockNeedsACollectionThatDeclaresIt(): void {
+		$collections = [['id' => 'clientOrganisation', 'serviceLevels' => ['label' => 'De maand', 'provider' => 'clientServiceLevels']]];
+
+		$this->assertSame(
+			['type' => 'serviceLevels', 'collection' => 'clientOrganisation'],
+			$this->blocks->recordBlock('serviceLevels', ['collection' => 'clientOrganisation'], $collections)
+		);
+		$this->assertNull($this->blocks->recordBlock('serviceLevels', ['collection' => 'aanvraag'], $this->collections));
+	}//end testAServiceLevelsBlockNeedsACollectionThatDeclaresIt()
+
+
+	/**
 	 * A documents block for each record keeps only the title fields the collection projects.
 	 *
 	 * @return void

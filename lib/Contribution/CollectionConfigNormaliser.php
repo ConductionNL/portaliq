@@ -130,6 +130,9 @@ class CollectionConfigNormaliser {
 		// The appointments marked for the person one record is about
 		// (case-appointments-in-the-side-column).
 		$collection = (new AppointmentsProviderMethod())->normalise(collection: $collection);
+		// How the operator did this month against the agreed service levels
+		// (client-support-contract REQ-CSP-004).
+		$collection = (new ServiceLevelsProviderMethod())->normalise(collection: $collection);
 		$collection = $this->normaliseDefaults(collection: $collection);
 		$collection = $this->normaliseFileFlags(collection: $collection);
 		$collection = $this->normaliseKind(collection: $collection);
