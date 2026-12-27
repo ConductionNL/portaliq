@@ -71,7 +71,7 @@ class PortalRowIdentityTest extends TestCase {
 			'@self' => ['id' => 'c', 'uuid' => 'd'],
 		]);
 
-		$this->assertSame(['a', 'b', 'c', 'd'], $ids);
+		$this->assertSame(expected: ['a', 'b', 'c', 'd'], actual: $ids);
 	}//end testRowIdsListsTopLevelThenSelfIdentifiers()
 
 	/**
@@ -86,8 +86,8 @@ class PortalRowIdentityTest extends TestCase {
 			'@self' => ['id' => ['x'], 'uuid' => 'u-1'],
 		]);
 
-		$this->assertSame(['7', 'u-1'], $ids);
-		$this->assertSame([], $this->probe()->ids(row: []));
+		$this->assertSame(expected: ['7', 'u-1'], actual: $ids);
+		$this->assertSame(expected: [], actual: $this->probe()->ids(row: []));
 	}//end testRowIdsSkipsEmptyAndNonScalarValues()
 
 	/**
@@ -98,8 +98,8 @@ class PortalRowIdentityTest extends TestCase {
 	public function testOrganisationMatchesComparesTheRowOrganisation(): void {
 		$probe = $this->probe();
 
-		$this->assertTrue($probe->matches(row: ['organisation' => 'org-1'], organisation: 'org-1'));
-		$this->assertFalse($probe->matches(row: ['organisation' => 'org-2'], organisation: 'org-1'));
+		$this->assertTrue(condition: $probe->matches(row: ['organisation' => 'org-1'], organisation: 'org-1'));
+		$this->assertFalse(condition: $probe->matches(row: ['organisation' => 'org-2'], organisation: 'org-1'));
 	}//end testOrganisationMatchesComparesTheRowOrganisation()
 
 	/**
@@ -110,8 +110,8 @@ class PortalRowIdentityTest extends TestCase {
 	public function testOrganisationMatchesIsOpenWhenEitherSideIsEmpty(): void {
 		$probe = $this->probe();
 
-		$this->assertTrue($probe->matches(row: ['organisation' => 'org-2'], organisation: ''));
-		$this->assertTrue($probe->matches(row: [], organisation: 'org-1'));
-		$this->assertTrue($probe->matches(row: ['organisation' => ''], organisation: 'org-1'));
+		$this->assertTrue(condition: $probe->matches(row: ['organisation' => 'org-2'], organisation: ''));
+		$this->assertTrue(condition: $probe->matches(row: [], organisation: 'org-1'));
+		$this->assertTrue(condition: $probe->matches(row: ['organisation' => ''], organisation: 'org-1'));
 	}//end testOrganisationMatchesIsOpenWhenEitherSideIsEmpty()
 }//end class
