@@ -98,13 +98,34 @@ class AppStoreLines {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
 	 */
 	public static function marked(array $line, ?array $newest, array $config): array {
+		$marked = self::markedState(line: $line, newest: $newest, config: $config);
+		$update = null;
+		if ($marked['availableVersionState'] === 'update') {
+			$update = $marked['availableVersion'];
+		}
+
+		return $marked + ['updateVersion' => $update];
+	}//end marked()
+
+	/**
+	 * The line with the store's newest version and its state.
+	 *
+	 * @param array<string, mixed>       $line   The installed app.
+	 * @param array<string, string>|null $newest The store's newest versions, or null when unreadable.
+	 * @param array<string, string>      $config The collection's `appStore`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
+	 */
+	private static function markedState(array $line, ?array $newest, array $config): array {
 		if ($newest === null) {
-			return $line + ['availableVersion' => null, 'availableVersionState' => 'unreadable', 'updateVersion' => null];
+			return $line + ['availableVersion' => null, 'availableVersionState' => 'unreadable'];
 		}
 
 		$available = ($newest[(string)($line[$config['idKey']] ?? '')] ?? null);
 		if ($available === null) {
-			return $line + ['availableVersion' => null, 'availableVersionState' => 'unknown', 'updateVersion' => null];
+			return $line + ['availableVersion' => null, 'availableVersionState' => 'unknown'];
 		}
 
 		$installed = (string)($line[$config['installedKey']] ?? '');
@@ -113,14 +134,6 @@ class AppStoreLines {
 			$state = 'update';
 		}
 
-		// The release to update to, only when it is newer than the installed one,
-		// so a column reads it as 'geen' for a current app (board
-		// conduction/PtEnvironment 'Beschikbaar').
-		$update = null;
-		if ($state === 'update') {
-			$update = $available;
-		}
-
-		return $line + ['availableVersion' => $available, 'availableVersionState' => $state, 'updateVersion' => $update];
-	}//end marked()
+		return $line + ['availableVersion' => $available, 'availableVersionState' => $state];
+	}//end markedState()
 }//end class

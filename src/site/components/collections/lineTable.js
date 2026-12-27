@@ -95,11 +95,30 @@ function chipTone(value, tones) {
  * @return {(line: object, column: object) => string}
  */
 function lineCell(context) {
+	const plain = plainLineCell(context)
+	return (line, column) => emptyWord(line[column.field], column) || plain(line, column)
+}
+
+/**
+ * A column's word for a line without a value, or '' when there is none to say.
+ *
+ * @param {unknown} value The line's value.
+ * @param {{emptyText?: string}} column The column.
+ * @return {string}
+ */
+function emptyWord(value, column) {
+	return isEmpty(value) ? column.emptyText || '' : ''
+}
+
+/**
+ * The cell of a line that holds a value, as its column renders it.
+ *
+ * @param {{locale: string, t: (key: string) => string}} context How to write it.
+ * @return {(line: object, column: object) => string}
+ */
+function plainLineCell(context) {
 	return (line, column) => {
 		const value = line[column.field]
-		if (isEmpty(value) && column.emptyText) {
-			return column.emptyText
-		}
 		if (column.render !== 'chip') {
 			return cellText(value, column.render, context)
 		}

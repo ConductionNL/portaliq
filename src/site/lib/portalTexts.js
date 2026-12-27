@@ -161,16 +161,26 @@ function wordedFieldConfig(config, word) {
 	if (isObject(config.valueLabels)) {
 		changed.valueLabels = wordedValueLabels(config.valueLabels, word)
 	}
+	return Object.assign(changed, wordedLineParts(config, word))
+}
+
+/**
+ * The words of a column's `emptyText` and of the columns of a field of lines
+ * (`format: lines`), which are worded like any other column.
+ *
+ * @param {object} config The column or field config.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The worded parts that are present.
+ */
+function wordedLineParts(config, word) {
+	const parts = {}
 	if (typeof config.emptyText === 'string') {
-		changed.emptyText = word(config.emptyText)
+		parts.emptyText = word(config.emptyText)
 	}
-	// The columns of a field of lines (format: lines) are worded the same way.
 	if (Array.isArray(config.columns)) {
-		changed.columns = config.columns.map((column) =>
-			wordedFieldConfig(column, word),
-		)
+		parts.columns = config.columns.map((column) => wordedFieldConfig(column, word))
 	}
-	return changed
+	return parts
 }
 
 /**

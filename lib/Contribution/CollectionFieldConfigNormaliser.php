@@ -282,6 +282,23 @@ class CollectionFieldConfigNormaliser {
 	 * @return array<string, mixed>|null
 	 */
 	private function lineEntry(array $item, bool $withEmphasis): ?array {
+		$line = $this->plainLineEntry(item: $item, withEmphasis: $withEmphasis);
+		if ($line === null) {
+			return null;
+		}
+
+		return (new ColumnEmptyTextNormaliser())->apply(entry: $line, source: $item, allowed: $withEmphasis === false);
+	}//end lineEntry()
+
+	/**
+	 * One entry of a line field's `columns` or `totals` without its empty word.
+	 *
+	 * @param array<mixed> $item         The declared entry.
+	 * @param bool         $withEmphasis Whether the entry may carry `emphasis`.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function plainLineEntry(array $item, bool $withEmphasis): ?array {
 		$field = ($item['field'] ?? null);
 		if (is_string($field) === false || preg_match('/^[A-Za-z0-9_.@-]{1,100}$/', $field) !== 1) {
 			return null;
@@ -301,30 +318,8 @@ class CollectionFieldConfigNormaliser {
 			$line['emphasis'] = true;
 		}
 
-		if ($withEmphasis === false) {
-			$line = $this->withEmptyText(line: $line, item: $item);
-		}
-
 		return $line;
-	}//end lineEntry()
-
-	/**
-	 * A column's word for a line without a value ('geen' under Beschikbaar on
-	 * board conduction/PtEnvironment); totals never carry one.
-	 *
-	 * @param array<string, mixed> $line The entry so far.
-	 * @param array<mixed>         $item The declared entry.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function withEmptyText(array $line, array $item): array {
-		$emptyText = ($item['emptyText'] ?? null);
-		if (is_string($emptyText) === true && $emptyText !== '' && mb_strlen($emptyText) <= self::MAX_LABEL_LENGTH) {
-			$line['emptyText'] = $emptyText;
-		}
-
-		return $line;
-	}//end withEmptyText()
+	}//end plainLineEntry()
 
 	/**
 	 * A line entry with its known render; a `chip` column also keeps its
