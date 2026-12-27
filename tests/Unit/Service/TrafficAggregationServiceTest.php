@@ -421,7 +421,7 @@ class TrafficAggregationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-traffic-reporting/specs/portal-traffic-reporting/spec.md#requirement-a-segment-must-be-a-saved-filter-over-sessions
+	 * @spec openspec/specs/portal-traffic-reporting/spec.md#requirement-a-segment-must-be-a-saved-filter-over-sessions
 	 */
 	public function testASegmentGetsItsOwnRecordAndAStaleOneIsRemoved(): void {
 		$segment = ['id' => 'desktop', 'name' => 'Desktop', 'conditions' => [['dimension' => 'deviceType', 'operator' => 'is', 'value' => 'desktop']]];
@@ -458,7 +458,7 @@ class TrafficAggregationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-traffic-reporting/specs/portal-traffic-reporting/spec.md#requirement-a-roll-up-portal-must-sum-its-members-and-never-count-its-own
+	 * @spec openspec/specs/portal-traffic-reporting/spec.md#requirement-a-roll-up-portal-must-sum-its-members-and-never-count-its-own
 	 */
 	public function testARollUpPortalSumsItsMembersAndNeverCountsItself(): void {
 		$this->portals = [
@@ -501,7 +501,7 @@ class TrafficAggregationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-page-traffic/specs/portal-page-traffic/spec.md#requirement-retained-raw-events-must-be-re-aggregated-into-the-new-page-fields
+	 * @spec openspec/specs/portal-page-traffic/spec.md#requirement-retained-raw-events-must-be-re-aggregated-into-the-new-page-fields
 	 */
 	public function testARetainedDayGainsThePerPageCountsOnce(): void {
 		$this->daily['old'] = [
@@ -538,7 +538,7 @@ class TrafficAggregationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-page-traffic/specs/portal-page-traffic/spec.md#requirement-retained-raw-events-must-be-re-aggregated-into-the-new-page-fields
+	 * @spec openspec/specs/portal-page-traffic/spec.md#requirement-retained-raw-events-must-be-re-aggregated-into-the-new-page-fields
 	 */
 	public function testAPartlyPurgedDayKeepsItsOldRecord(): void {
 		$stored = [
@@ -595,7 +595,7 @@ class TrafficAggregationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-traffic-reporting/specs/portal-traffic-reporting/spec.md#requirement-a-roll-up-portal-must-sum-its-members-and-never-count-its-own
+	 * @spec openspec/specs/portal-traffic-reporting/spec.md#requirement-a-roll-up-portal-must-sum-its-members-and-never-count-its-own
 	 */
 	public function testTheWalkedPortalsMatchTheGolden(): void {
 		$golden = __DIR__ . '/../../Fixtures/Golden/traffic-portal-walk.json';

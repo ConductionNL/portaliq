@@ -21,7 +21,7 @@ use RuntimeException;
  * registry; plus the state token and the PKCE pair.
  *
  * @spec openspec/changes/archive/2026-07-24-portal-oidc-broker-login/tasks.md#T03
- * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-portaliq-conn-003-a-broker-call-reports-what-the-broker-answered-throttled
+ * @spec openspec/specs/app-connections/spec.md#requirement-req-portaliq-conn-003-a-broker-call-reports-what-the-broker-answered-throttled
  */
 #[CoversClass(OidcClientService::class)]
 final class OidcClientServiceExchangeTest extends TestCase {

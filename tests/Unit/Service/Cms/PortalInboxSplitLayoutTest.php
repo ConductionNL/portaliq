@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
  * and open-message layout (board frankendesk/PtMessages) are held to a fixed
  * shape; without them the split inbox draws as before.
  *
- * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-filter-by-record-and-answer-in-the-open-message
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-filter-by-record-and-answer-in-the-open-message
  */
 class PortalInboxSplitLayoutTest extends TestCase {
 

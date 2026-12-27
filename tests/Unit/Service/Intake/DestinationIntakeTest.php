@@ -164,7 +164,7 @@ class DestinationIntakeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
+	 * @spec openspec/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 	 */
 	public function testAnUnansweredSubmitGetsAnErrorCodeAndALogLine(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
@@ -187,7 +187,7 @@ class DestinationIntakeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
+	 * @spec openspec/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 	 */
 	public function testARefusalAndASuccessCarryNoErrorCode(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
@@ -216,7 +216,7 @@ class DestinationIntakeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
+	 * @spec openspec/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 	 */
 	public function testABindingWithoutADestinationIsALoggedFailure(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);

@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Which bucket a call counts in, and the answer when it is full.
  *
- * @spec openspec/changes/portal-subject-rate-limit/specs/portal-contribution-contract/spec.md#requirement-a-signed-in-portal-session-must-be-rate-limited-per-subject
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-signed-in-portal-session-must-be-rate-limited-per-subject
  */
 class PortalRateLimitTest extends TestCase {
 	/**
