@@ -87,6 +87,21 @@ export function authoredSources(sources, locale = '') {
 	})
 }
 
+/** The row fields a source may name, each by the field that holds it. */
+const SOURCE_FIELDS = [
+	'title',
+	'meta',
+	'amount',
+	'size',
+	'download',
+	'share',
+	'date',
+	'until',
+	'due',
+	'description',
+	'status',
+]
+
 /**
  * The row fields an authored source names, each '' when it names none.
  *
@@ -95,19 +110,7 @@ export function authoredSources(sources, locale = '') {
  */
 function sourceFields(entry) {
 	const fields = {}
-	for (const name of [
-		'title',
-		'meta',
-		'amount',
-		'size',
-		'download',
-		'share',
-		'date',
-		'until',
-		'due',
-		'description',
-		'status',
-	]) {
+	for (const name of SOURCE_FIELDS) {
 		fields[name] = fieldIn(entry[name])
 	}
 	return fields
@@ -383,7 +386,11 @@ export async function downloadPaper({ api, collections, row }) {
 	if (!collection || !row.paper || !downloads(api)) {
 		return false
 	}
-	await api.downloadCollectionDocument(collection, row.paper.owner, row.paper.entry)
+	await api.downloadCollectionDocument(
+		collection,
+		row.paper.owner,
+		row.paper.entry,
+	)
 	return true
 }
 
@@ -474,9 +481,23 @@ function rowLines(source, row, locale) {
 		download: actionUrl(source.download, row),
 		share: actionUrl(source.share, row),
 		date: termText(dateText(dateValueOf(source, row), locale), end),
-		due: dueOf(source, { row, locale }),
-		description: descriptionOf(source, row),
+		...dueAndDescriptionOf(source, { row, locale }),
 		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
+	}
+}
+
+/**
+ * The row's pay-by date and description, each '' when the source names none.
+ *
+ * @param {object} source The source.
+ * @param {{row: object, locale: string}} reading The stored row and the page language.
+ * @return {{due: string, description: string}} The two lines.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+ */
+function dueAndDescriptionOf(source, reading) {
+	return {
+		due: dueOf(source, reading),
+		description: descriptionOf(source, reading.row),
 	}
 }
 
