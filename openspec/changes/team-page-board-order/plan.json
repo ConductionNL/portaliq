@@ -1,0 +1,13 @@
+{
+  "change": "team-page-board-order",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5229,
+  "feature_branch": "feature/5229/team-page-board-order",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1. The team page of mijn-conduction holds the people and organisation cards only, with the board's rail and organisation facts.", "status": "done"},
+    {"id": 2, "title": "2. Render the team page at 1440 and 390 px and compare it with board PtTeam.", "status": "pending"}
+  ]
+}
