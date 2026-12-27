@@ -1033,7 +1033,7 @@ export default {
 		},
 
 		labelOf(field) {
-			return fieldLabel(this.action, field)
+			return fieldLabel(this.action, field, this.values)
 		},
 
 		configOf(field) {

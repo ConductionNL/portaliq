@@ -98,8 +98,66 @@ class ActionFormShape {
 	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
 	 */
 	public function dependsOnOthers(array $entry, array $config): array {
-		return $this->optionsFrom(entry: $this->visibleWhen(entry: $entry, config: $config), config: $config);
+		$entry = $this->labelWhen(entry: $this->visibleWhen(entry: $entry, config: $config), config: $config);
+		return $this->optionsFrom(entry: $entry, config: $config);
 	}//end dependsOnOthers()
+
+	/**
+	 * Keep a field's `labelWhen`: labels that replace its own while another
+	 * answer holds, first match first (a request type's own words). An entry
+	 * is kept only with a non-empty label and a condition `{field, op, value}`
+	 * whose op is `eq` (a string value) or `in` (a list of strings).
+	 *
+	 * @param array<string, mixed> $entry  The entry built so far.
+	 * @param array<string, mixed> $config The declared field config.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/action-field-label-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-another-label-while-another-answer-holds
+	 */
+	private function labelWhen(array $entry, array $config): array {
+		$kept = [];
+		foreach ((array) ($config['labelWhen'] ?? []) as $variant) {
+			if (is_array($variant) === false || $this->isLabelCondition(condition: ($variant['when'] ?? null)) === false) {
+				continue;
+			}
+
+			$label = ($variant['label'] ?? null);
+			if (is_string($label) === false || trim($label) === '') {
+				continue;
+			}
+
+			$kept[] = ['when' => $variant['when'], 'label' => trim($label)];
+		}
+
+		if ($kept !== []) {
+			$entry['labelWhen'] = $kept;
+		}
+
+		return $entry;
+	}//end labelWhen()
+
+	/**
+	 * Whether a label condition is `{field, op: eq, value: string}` or
+	 * `{field, op: in, value: string[]}`.
+	 *
+	 * @param mixed $condition The declared condition.
+	 *
+	 * @return bool
+	 */
+	private function isLabelCondition(mixed $condition): bool {
+		if (is_array($condition) === false || is_string($condition['field'] ?? null) === false || $condition['field'] === '') {
+			return false;
+		}
+
+		$value = ($condition['value'] ?? null);
+		$op    = ($condition['op'] ?? null);
+		if ($op === 'eq') {
+			return is_string($value);
+		}
+
+		return $op === 'in' && is_array($value) === true && $value !== [] && array_filter($value, 'is_string') === $value;
+	}//end isLabelCondition()
 
 	/**
 	 * The widget hint and the profile prefill source on ONE field config,

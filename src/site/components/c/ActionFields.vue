@@ -93,7 +93,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-case-actions-row-inputs-and-conditions/specs/portal-row-action-inputs/spec.md#requirement-a-row-action-collects-the-fields-it-declares-req-rai-001
 		 */
 		labelOf(field) {
-			return fieldLabel(this.action, field)
+			return fieldLabel(this.action, field, this.values)
 		},
 
 		/**

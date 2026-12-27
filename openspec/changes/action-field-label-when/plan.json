@@ -1,0 +1,10 @@
+{
+  "change": "action-field-label-when",
+  "tracking_issue": 5310,
+  "feature_branch": "feature/5310/ticket-new-label-when",
+  "tasks": [
+    { "id": 1, "title": "ActionFormShape keeps a well-formed labelWhen", "status": "done" },
+    { "id": 2, "title": "The site's fieldLabel takes the first matching labelWhen label", "status": "done" },
+    { "id": 3, "title": "Unit test and node spec", "status": "done" }
+  ]
+}
