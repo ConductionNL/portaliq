@@ -39,6 +39,8 @@ class PortalEmbedSnippetDescriptionTest extends TestCase {
 	 * One allowed origin reads as a sentence, not a list.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/embedded-intake-form/spec.md#scenario-an-admin-copies-a-snippet-for-one-form
 	 */
 	public function testOneOriginReadsAsASentence(): void {
 		$described = $this->description->describe(
