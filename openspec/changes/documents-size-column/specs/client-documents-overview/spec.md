@@ -37,3 +37,22 @@ address.
 - **GIVEN** sources that name no download or share field, or rows whose value is not an address
 - **WHEN** the table is drawn
 - **THEN** it has no Actions column
+
+### Requirement: A documents list may sit on a white card (REQ-CDO-012)
+
+The own-record list MAY be set to `card`. A card list SHALL sit on a white card, and its search SHALL
+sit on the right of its heading when the row has room, as board conduction/PtDocuments draws Mappen,
+the open invoices and Alle documenten. Every searchable documents list of mijn-conduction SHALL be a
+card.
+
+#### Scenario: A card list with a search
+
+- **GIVEN** an own-record list with `card` and `search`
+- **WHEN** the signed-in documents page is drawn at 1440 px
+- **THEN** the list sits on a white card, with the search on the right of its heading
+
+#### Scenario: A list without card
+
+- **GIVEN** an own-record list without `card`
+- **WHEN** it is drawn
+- **THEN** it has no card, and the search still follows its heading

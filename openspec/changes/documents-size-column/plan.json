@@ -13,6 +13,7 @@
     {"id": 4, "title": "2.1 `download` and `share` on a source; a row keeps only a site link or an https address (`actionUrl`).", "status": "done"},
     {"id": 5, "title": "2.2 The table draws an Actions column with Download and Share links when a row has one (nl, en, fr, de).", "status": "done"},
     {"id": 6, "title": "2.3 node spec tests/documents-size-column.spec.mjs covers the addresses and the column.", "status": "done"},
-    {"id": 7, "title": "3.1 `card` on the own-record list: a white card with the search on the right of the heading.", "status": "done"}
+    {"id": 7, "title": "3.1 `card` on the own-record list: a white card with the search on the right of the heading.", "status": "done"},
+    {"id": 8, "title": "3.2 REQ-CDO-012 and its node spec: the card, the head row, and every searchable mijn-conduction list set to card.", "status": "done"}
   ]
 }

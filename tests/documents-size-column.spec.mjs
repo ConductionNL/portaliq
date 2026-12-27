@@ -7,6 +7,7 @@
 // @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import strings from '../src/site/components/mijn/strings.js'
 import {
@@ -79,7 +80,13 @@ test('the column heading is worded in every language', () => {
 })
 
 test('a download or share address is a site link or an https address', () => {
-	const row = { a: '/files/1', b: 'https://example.org/x', c: 'javascript:alert(1)', d: '//evil.test', e: 5 }
+	const row = {
+		a: '/files/1',
+		b: 'https://example.org/x',
+		c: 'javascript:alert(1)',
+		d: '//evil.test',
+		e: 5,
+	}
 	assert.equal(actionUrl('a', row), '/files/1')
 	assert.equal(actionUrl('b', row), 'https://example.org/x')
 	assert.equal(actionUrl('c', row), '')
@@ -122,5 +129,66 @@ test('the action words exist in every language', () => {
 				assert.ok(words[key], `${language} words ${key}`)
 			}
 		}
+	}
+})
+
+const VUE = readFileSync(
+	new URL(
+		'../src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue',
+		import.meta.url,
+	),
+	'utf8',
+)
+const THEME = readFileSync(new URL('../css/site-theme.css', import.meta.url), 'utf8')
+
+test('the actions sit in a span, so their cell stays a table cell', () => {
+	assert.match(
+		VUE,
+		/<td v-if="withActions" class="utrecht-table__cell">\s*<span class="nl-own-record-list__actions">/,
+	)
+	assert.doesNotMatch(VUE, /<td[^>]*nl-own-record-list__actions/)
+})
+
+test('a card list sits on a white card with the search on the right of its heading', () => {
+	assert.match(VUE, /card: \{ type: Boolean, default: false \}/)
+	assert.match(VUE, /:class="\{ 'nl-own-record-list--card': card \}"/)
+	const card = THEME.match(/\.nl-own-record-list--card \{[^}]*\}/)
+	assert.ok(card, 'the card rule exists')
+	assert.match(
+		card[0],
+		/background-color: var\(--nldesign-website-card-background-color, Canvas\)/,
+	)
+	assert.match(
+		THEME,
+		/\.nl-own-record-list__head \.nl-own-record-list__search \{\s*margin-inline-start: auto;/,
+	)
+})
+
+test('every searchable documents list of mijn-conduction is a card', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const lists = []
+	const walk = (node) => {
+		if (Array.isArray(node)) {
+			node.forEach(walk)
+		} else if (node && typeof node === 'object') {
+			if (
+				node.props
+				&& node.props.search === true
+				&& Array.isArray(node.props.sources)
+			) {
+				lists.push(node.props)
+			}
+			Object.values(node).forEach(walk)
+		}
+	}
+	walk(site)
+	assert.ok(lists.length > 0, 'the site has searchable documents lists')
+	for (const props of lists) {
+		assert.equal(props.card, true, `${props.label} is a card`)
 	}
 })
