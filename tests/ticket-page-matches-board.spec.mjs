@@ -8,7 +8,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { headLinks } from '../src/site/lib/recordHead.js'
+import { headLinks, withoutHeadActions } from '../src/site/lib/recordHead.js'
 import { withBlockLayout } from '../src/site/lib/blockLayout.js'
 
 const PAGE = {
@@ -51,4 +51,33 @@ test('the head menu is the in-site links in the page language', () => {
 		{ label: 'Alle tickets', route: '/mijn/pipelinq/organisationRequests' },
 	])
 	assert.deepEqual(headLinks({}, 'menu', 'nl'), [])
+})
+
+test('a detail block takes the actions its card leaves out', () => {
+	const page = {
+		id: 'tickets',
+		blocks: [{ type: 'detail', collection: 'clientRequests' }],
+	}
+	const out = withBlockLayout(
+		page,
+		[
+			{
+				type: 'detail',
+				collection: 'clientRequests',
+				omitActions: ['answerRequest', 'bad id', 3],
+			},
+		],
+		'pipelinq',
+		'nl',
+	)
+	assert.deepEqual(out.blocks[0].omitActions, ['answerRequest'])
+})
+
+test('the card does not offer an attached action the layout leaves out', () => {
+	const collection = {
+		id: 'clientRequests',
+		attachedActions: [{ id: 'answerRequest' }, { id: 'resolveRequest' }],
+	}
+	const kept = withoutHeadActions(collection, 'clientRequests', ['answerRequest'])
+	assert.deepEqual(kept.attachedActions, [{ id: 'resolveRequest' }])
 })

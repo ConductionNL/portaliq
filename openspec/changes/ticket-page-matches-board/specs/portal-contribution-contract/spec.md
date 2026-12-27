@@ -15,3 +15,11 @@ A timeline block with `card: true` SHALL draw in a card with the detail card's t
 - **GIVEN** the ticket page
 - **WHEN** its aside is compared with the board
 - **THEN** Tijdlijn sits in a card
+
+### Requirement: A detail block may leave actions out
+A detail block's `omitActions` SHALL name attached actions its card does not offer, because the page offers them elsewhere.
+
+#### Scenario: Aside
+- **GIVEN** the ticket page, whose reply stands in its own card
+- **WHEN** its Details card is drawn
+- **THEN** Details has no extra "Reageren" button

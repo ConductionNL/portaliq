@@ -651,6 +651,7 @@ function applyDetailLists({ changed, entry, locale }) {
 		fieldOrder: fieldOrderIn(entry.fieldOrder),
 		joinFacts: joinFactsIn(entry.joinFacts, locale),
 		apartFields: omittedFields(entry.apartFields),
+		omitActions: omittedFields(entry.omitActions),
 	}
 	for (const key of Object.keys(lists)) {
 		if (lists[key].length > 0) {
