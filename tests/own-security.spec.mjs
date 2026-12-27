@@ -203,7 +203,7 @@ test('the devices list reads only the own devices route, and null when it fails'
 
 test('each device is a row with its name and line, this device marked', () => {
 	const today = new Date('2026-12-27T12:00:00Z')
-	const rows = deviceRows(DEVICES, nlT, 'nl', today)
+	const rows = deviceRows(DEVICES, { t: nlT, locale: 'nl', today })
 	assert.equal(rows.length, 2)
 	assert.equal(rows[0].id, 'a1')
 	assert.equal(rows[0].title, 'Computer, Firefox')
@@ -218,8 +218,8 @@ test('each device is a row with its name and line, this device marked', () => {
 })
 
 test('a row without an id is left out, and no list gives no rows', () => {
-	assert.deepEqual(deviceRows([{ device: {} }, null], nlT, 'nl'), [])
-	assert.deepEqual(deviceRows(null, nlT, 'nl'), [])
+	assert.deepEqual(deviceRows([{ device: {} }, null], { t: nlT, locale: 'nl' }), [])
+	assert.deepEqual(deviceRows(null, { t: nlT, locale: 'nl' }), [])
 })
 
 test('signing a device out deletes that device only', async () => {

@@ -113,13 +113,11 @@ export async function fetchOwnDevices(api) {
  * device, as board conduction/PtAccount draws them.
  *
  * @param {Array<object>} devices The devices list.
- * @param {(key: string, vars?: object) => string} t The translator.
- * @param {string} locale The page language.
- * @param {Date} [today] Today.
+ * @param {{t: (key: string, vars?: object) => string, locale: string, today?: Date}} reader The translator, the page language and today.
  * @return {Array<{id: string, title: string, meta: string, current: boolean}>} The rows.
  * @spec openspec/changes/account-signed-in-devices/specs/portal-profile/spec.md#requirement-the-account-page-lists-where-the-person-is-signed-in-req-ipp-008
  */
-export function deviceRows(devices, t, locale, today = new Date()) {
+export function deviceRows(devices, { t, locale, today = new Date() }) {
 	if (!Array.isArray(devices)) {
 		return []
 	}

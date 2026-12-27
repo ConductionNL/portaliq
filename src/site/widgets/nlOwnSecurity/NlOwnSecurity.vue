@@ -175,11 +175,10 @@ export default {
 		 * @spec openspec/changes/account-signed-in-devices/specs/portal-profile/spec.md#requirement-the-account-page-lists-where-the-person-is-signed-in-req-ipp-008
 		 */
 		rows() {
-			return deviceRows(
-				this.deviceList,
-				this.tr,
-				this.mijn?.locale || this.locale,
-			)
+			return deviceRows(this.deviceList, {
+				t: this.tr,
+				locale: this.mijn?.locale || this.locale,
+			})
 		},
 	},
 
