@@ -56,7 +56,7 @@ export function withStatementLink(links, label, columns = []) {
  * @param {Array<{label: string, href: string}>} links The portal's legal links.
  * @param {Array<{items?: Array<{name?: string, link?: string}>}>} [columns] The footer's link columns.
  * @return {Array<{label: string, href: string}>}
- * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
  */
 export function signInFootLinks(links, columns = []) {
 	const column = asArray(columns).find((menu) =>
