@@ -12,6 +12,6 @@
     {"id": 3, "title": "Site draws the list in the side column while a record is open", "status": "done"},
     {"id": 4, "title": "Configure it on mijn-commonground's tickets page", "status": "done"},
     {"id": 5, "title": "Tests for each scenario", "status": "done"},
-    {"id": 6, "title": "Render check on the sandbox stack", "status": "pending"}
+    {"id": 6, "title": "Render check on the sandbox stack", "status": "done"}
   ]
 }
