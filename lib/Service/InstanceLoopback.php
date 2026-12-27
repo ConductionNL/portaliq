@@ -119,7 +119,7 @@ class InstanceLoopback {
 	 * @spec openspec/specs/instance-loopback/spec.md#requirement-a-transport-failure-on-the-absolute-url-is-retried-on-the-addresses-this-server-answers-on
 	 */
 	public function request(string $method, string $path, array $options = []): IResponse {
-		$absolute = $this->urlGenerator->getAbsoluteURL($path);
+		$absolute = $this->urlGenerator->getAbsoluteURL($this->frontControllerPath(path: $path));
 		$options['nextcloud'] = array_merge((array)($options['nextcloud'] ?? []), ['allow_local_address' => true]);
 
 		$configured = $this->internalBaseUrl->configured();
@@ -137,6 +137,33 @@ class InstanceLoopback {
 
 		return $this->sendAbsolute(method: $method, absolute: $absolute, options: $options);
 	}//end request()
+
+	/**
+	 * An app path as this instance routes it.
+	 *
+	 * A bare app path (`/apps/keepiq/api/...`) reaches the app only through
+	 * index.php when the instance has no pretty URLs, so it gets the
+	 * `/index.php` prefix then. The instance's own route URLs tell which case
+	 * holds. Any other path travels unchanged.
+	 *
+	 * @param string $path A path on this instance.
+	 *
+	 * @return string The path to send.
+	 *
+	 * @spec openspec/specs/instance-loopback/spec.md#requirement-an-app-path-reaches-the-app-with-and-without-pretty-urls
+	 */
+	private function frontControllerPath(string $path): string {
+		if (str_starts_with($path, '/apps/') === false) {
+			return $path;
+		}
+
+		$route = $this->urlGenerator->linkToRoute('core.login.showLoginForm');
+		if (str_contains($route, '/index.php/') === false) {
+			return $path;
+		}
+
+		return '/index.php' . $path;
+	}//end frontControllerPath()
 
 	/**
 	 * Send to the absolute URL; a connect-phase failure is retried on the loopback.
