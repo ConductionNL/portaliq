@@ -197,6 +197,7 @@ A resident MUST be able to delete one or several of their own inbox messages. Po
 - GIVEN the question is on the page
 - WHEN the parent presses "Annuleren"
 - THEN nothing is deleted
+- @e2e exclude covered by tests/inbox-delete.spec.mjs ("deleting one message asks first on the page, and Cancel deletes nothing": the question reads in Dutch, no call is made, and Annuleren clears it) (node, seen failing with cancel no longer clearing the question)
 
 #### Scenario: Several messages at once
 - GIVEN three notices
