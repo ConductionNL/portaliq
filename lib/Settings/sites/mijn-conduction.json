@@ -3833,6 +3833,7 @@
 						"gridHeight": 2,
 						"props": {
 							"heading": "Instellingen",
+							"headingHidden": true,
 							"display": "side",
 							"links": [
 								{
@@ -3951,6 +3952,7 @@
 						"gridHeight": 2,
 						"props": {
 							"heading": "Settings",
+							"headingHidden": true,
 							"display": "side",
 							"links": [
 								{
@@ -4056,6 +4058,7 @@
 						"gridHeight": 5,
 						"props": {
 							"heading": "Instellingen",
+							"headingHidden": true,
 							"display": "side",
 							"links": [
 								{
@@ -4180,6 +4183,7 @@
 						"gridHeight": 5,
 						"props": {
 							"heading": "Settings",
+							"headingHidden": true,
 							"display": "side",
 							"links": [
 								{
