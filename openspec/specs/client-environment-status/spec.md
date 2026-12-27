@@ -64,15 +64,18 @@ tone `chipTones` names for the value (else neutral). A fact MAY declare a
 - **AND** the visitor's invoices of 1 October (overdue), 1 November (paid) and 1 December 2026 (paid)
 - **WHEN** the card shows
 - **THEN** it reads "Laatste factuur  december 2026" with the chip "Betaald" in the success tone
+- @e2e exclude covered by tests/fact-from-second-source.spec.mjs 'the newest row is the one whose field is the latest' and 'the card reads the newest invoice with its chip beside the contract' (node --test, run by check:specs)
 
 #### Scenario: The second source is unknown
 
 - **GIVEN** the same card while the invoices cannot be read
 - **WHEN** the card shows
 - **THEN** the other facts show and "Laatste factuur" is left out
+- @e2e exclude covered by tests/fact-from-second-source.spec.mjs 'while the second source is unknown its fact draws nothing' (node --test, run by check:specs)
 
 #### Scenario: A signed agreement
 
 - **GIVEN** a fact on `processingAgreementSignedOn` with `render: shortDate` and `prefix: getekend`
 - **WHEN** the agreement was signed on 3 March 2026
 - **THEN** it reads "getekend 3 mrt 2026"
+- @e2e exclude covered by tests/fact-from-second-source.spec.mjs 'a month and a short day read as the board writes them' and 'the card reads the newest invoice with its chip beside the contract' (node --test, run by check:specs)
