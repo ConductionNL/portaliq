@@ -22,6 +22,19 @@ reached through a row button. Part of portaliq#5382, the twin of mijn-conduction
   declares, never a page for one action.
 - The breadcrumb and the Cancel link return to the access details page.
 
+## Design notes (found while reading the code, 27 Dec 2026)
+
+- keepiq declares `requestCredentialRotation` as an endpoint **row** action (`rowField: itemId`,
+  fields `itemId`, `reason`, `urgency`, `note`, `notify`, `minTrust: substantial`), not a create
+  action, so the existing `contactForm` block (create actions only, drawn by `SchemaForm`) cannot be
+  reused as it is.
+- The row-action dialog (portal-row-action-inputs REQ-RAI-001) already collects declared fields
+  with `fieldConfigs`. The new block reuses that field handling and the trust step and differs only
+  in being a page: the row is chosen in the form (a select over the visitor's `credentialHandovers`)
+  or preselected from the route.
+- Reason and urgency need a radio-card presentation with a hint line per option, so a field config
+  gains an optional `hint` per option.
+
 ## Out of scope
 
 The Phone board is not drawn for this page; at 390 px the two columns stack, aside below the form.
