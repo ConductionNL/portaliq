@@ -5193,6 +5193,22 @@
 						}
 					},
 					{
+						"id": "mc-docs-facturen-cost",
+						"widgetKey": "nlOwnCostPerMonth",
+						"gridX": 3,
+						"gridY": 10,
+						"gridWidth": 9,
+						"gridHeight": 5,
+						"props": {
+							"label": "Kosten per maand",
+							"app": "shillinq",
+							"collection": "salesInvoices",
+							"dateField": "invoiceDate",
+							"amountField": "netAmount",
+							"currency": "EUR"
+						}
+					},
+					{
 						"id": "mc-docs-facturen-terms",
 						"widgetKey": "nlOwnFacts",
 						"gridX": 0,
@@ -5625,6 +5641,22 @@
 								"label": "Ask for a document",
 								"href": "/mijn/pipelinq/organisationRequests"
 							}
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-cost",
+						"widgetKey": "nlOwnCostPerMonth",
+						"gridX": 3,
+						"gridY": 10,
+						"gridWidth": 9,
+						"gridHeight": 5,
+						"props": {
+							"label": "Cost per month",
+							"app": "shillinq",
+							"collection": "salesInvoices",
+							"dateField": "invoiceDate",
+							"amountField": "netAmount",
+							"currency": "EUR"
 						}
 					},
 					{

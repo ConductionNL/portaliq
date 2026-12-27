@@ -304,6 +304,9 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// draws; the line display keeps Utrecht's paragraph. Layout and theme
 		// tokens only.
 		'nlOwnMaintenance',
+		// client-support-contract task 7 (REQ-CSP-007): the cost per month as bars
+		// beside a table, which no Utrecht component draws; layout and theme tokens only.
+		'nlOwnCostPerMonth',
 	]
 
 	for (const { key, source } of components()) {

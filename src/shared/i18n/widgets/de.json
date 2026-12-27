@@ -167,6 +167,8 @@
 	"The keys and passwords handed to you that still wait for you, with how many are ready to view. Never shows a secret value.": "Die Schlüssel und Passwörter, die für Sie bereitliegen, mit der Anzahl, die angesehen werden kann. Zeigt nie einen geheimen Wert.",
 	"Storage and users of your environment": "Speicher und Benutzer Ihrer Umgebung",
 	"Storage and users in use in your own environment, against what your contract holds.": "Belegter Speicher und Benutzer in Ihrer eigenen Umgebung, verglichen mit Ihrem Vertrag.",
+	"Cost per month of your invoices": "Kosten pro Monat Ihrer Rechnungen",
+	"The yearly total and the cost per month of your own invoices, as bars with a table alternative.": "Die Jahressumme und die Kosten pro Monat Ihrer eigenen Rechnungen, als Balken mit einer Tabelle als Alternative.",
 	"Overview tiles": "Übersichtskacheln",
 	"A row of tiles, each with a state, a number, a short note and a link, each number read from the app that owns it.": "Eine Reihe von Kacheln, jede mit einem Status, einer Zahl, einem kurzen Hinweis und einem Link; jede Zahl stammt aus der App, die sie verwaltet.",
 	"Team of your organisation": "Team Ihrer Organisation",

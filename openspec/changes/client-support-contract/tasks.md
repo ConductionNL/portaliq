@@ -12,6 +12,7 @@
 - [ ] 7. Invoices with PDF and UBL, yearly total and zip, cost per month with a table alternative, billing address (REQ-CSP-007).
   - [x] 7a. On the documents page an open invoice names its due date in the warning tone, an overdue one in the error tone: `nlOwnRecordList` sources take `due` and a `tone` per status (portaliq#5104). PDF and UBL per invoice wait on shillinq (Q2).
   - [x] 7b. Each invoice row offers its files to download by mime type, "PDF" and "UBL", from shillinq's `invoiceDocuments` provider (`files` on an `nlOwnRecordList` source). The pdf reaches the portal today; the UBL file waits on ConductionNL/shillinq#4500.
+  - [x] 7c. The documents page of both client portals shows the cost per month of the invoices' year as bars with the same figures in a table (`nlOwnCostPerMonth`, portaliq#5104). The zip of a year and the billing address stay open.
 - [ ] 8. Document folders (REQ-CSP-008).
 - [ ] 9. Support hour budget (REQ-CSP-009), after Q4.
 - [ ] 10. Contact people on the overview (REQ-CSP-010), after Q5.

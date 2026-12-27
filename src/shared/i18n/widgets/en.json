@@ -167,6 +167,8 @@
 	"The keys and passwords handed to you that still wait for you, with how many are ready to view. Never shows a secret value.": "The keys and passwords handed to you that still wait for you, with how many are ready to view. Never shows a secret value.",
 	"Storage and users of your environment": "Storage and users of your environment",
 	"Storage and users in use in your own environment, against what your contract holds.": "Storage and users in use in your own environment, against what your contract holds.",
+	"Cost per month of your invoices": "Cost per month of your invoices",
+	"The yearly total and the cost per month of your own invoices, as bars with a table alternative.": "The yearly total and the cost per month of your own invoices, as bars with a table alternative.",
 	"Overview tiles": "Overview tiles",
 	"A row of tiles, each with a state, a number, a short note and a link, each number read from the app that owns it.": "A row of tiles, each with a state, a number, a short note and a link, each number read from the app that owns it.",
 	"Team of your organisation": "Team of your organisation",

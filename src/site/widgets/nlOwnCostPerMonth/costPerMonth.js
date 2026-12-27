@@ -10,7 +10,7 @@
 /**
  * A row's amount as a number, or null when it holds none.
  *
- * @param {*} value The raw field value (number or numeric string).
+ * @param {unknown} value The raw field value (number or numeric string).
  * @return {number|null} The amount.
  */
 function amountOf(value) {
@@ -21,7 +21,7 @@ function amountOf(value) {
 /**
  * The year and month (0 to 11) a date string falls in, read as written.
  *
- * @param {*} value An ISO date or date-time.
+ * @param {unknown} value An ISO date or date-time.
  * @return {{year: number, month: number}|null} The month, or null.
  */
 function monthOf(value) {
@@ -76,5 +76,8 @@ export function costPerMonth(rows, { dateField, amountField, year }) {
 	for (const entry of months) {
 		entry.total = cents(entry.total)
 	}
-	return { months, total: cents(months.reduce((sum, entry) => sum + entry.total, 0)) }
+	return {
+		months,
+		total: cents(months.reduce((sum, entry) => sum + entry.total, 0)),
+	}
 }

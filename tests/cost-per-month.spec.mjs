@@ -42,7 +42,10 @@ test('sums the invoices of the year per month, January first', () => {
 test('leaves out rows with no usable date or amount', () => {
 	const { months } = costPerMonth(rows, { ...fields, year: 2026 })
 	assert.equal(months[3].count, 0)
-	assert.equal(months.reduce((n, entry) => n + entry.count, 0), 3)
+	assert.equal(
+		months.reduce((n, entry) => n + entry.count, 0),
+		3,
+	)
 })
 
 test('another year sums only its own invoices', () => {
