@@ -338,6 +338,14 @@
 												({{ tr('New') }})</span
 											>
 										</span>
+										<!-- The start of its text on one line
+										     (inboxSplit.itemPreview, board conduction/PtMessages). -->
+										<span
+											v-if="previewOf(message) !== ''"
+											class="pq-inbox-split__item-preview"
+											data-testid="inbox-split-item-preview"
+											>{{ previewOf(message) }}</span
+										>
 										<span class="pq-inbox-split__item-meta">
 											<span>{{ itemMeta(message) }}</span>
 											<span
@@ -947,6 +955,7 @@ import {
 	keepRecordToOpen,
 	keepTaskToOpen,
 	listHead,
+	listPreview,
 	markedRead,
 	markedUnread,
 	messagesMatching,
@@ -1638,6 +1647,20 @@ export default {
 			return this.splitConfig?.itemHead === 'sender'
 				? listHead(message, this.listMoment(message?.receivedAt))
 				: null
+		},
+
+		/**
+		 * The preview line under a listed message when the portal draws one
+		 * (inboxSplit.itemPreview): the start of its shown text, else ''.
+		 *
+		 * @param {object} message The message.
+		 * @return {string} The preview.
+		 * @spec openspec/changes/inbox-split-item-preview/tasks.md#t2
+		 */
+		previewOf(message) {
+			return this.splitConfig?.itemPreview === true
+				? listPreview(this.shownBody(message))
+				: ''
 		},
 
 		/**

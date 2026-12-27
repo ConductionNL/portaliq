@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { linkAddress } from '../src/site/lib/shellData.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const app = readFileSync(join(ROOT, 'src/site/App.vue'), 'utf8')
@@ -119,6 +120,20 @@ test('the languages and legal links stay reachable inside the page', () => {
 	assert.match(foot, /data-testid="site-signin-foot-language"/)
 	assert.match(foot, /data-testid="site-signin-foot-legal"/)
 	assert.match(foot, /@click="onSignInFootLink\(\$event, item\.href\)"/)
+})
+
+test('a legal link to another site keeps its own address on the sign-in', () => {
+	const foot = app.slice(app.indexOf('class="pq-site__signin-foot"') - 200)
+	const legal = foot.slice(0, foot.indexOf('data-testid="site-signin-foot-legal"'))
+	assert.match(legal, /:href="signInFootHref\(item\.href\)"/)
+	assert.doesNotMatch(legal.slice(legal.lastIndexOf('<a')), /hrefForRoute\(item\.href\)/)
+	assert.match(legal, /:target="isExternalLink\(item\.href\) \? '_blank' : undefined"/)
+	assert.match(app, /signInFootHref\(link\) \{\s*return linkAddress\(link, \(route\) => this\.hrefForRoute\(route\)\)/)
+
+	const route = (r) => `/index.php/apps/portaliq/site?portal=mijn-commonground&route=${encodeURIComponent(r)}`
+	const here = 'http://127.0.0.1:8080/index.php/apps/portaliq/site?portal=mijn-commonground'
+	assert.equal(linkAddress('https://www.conduction.nl/privacy/', route, here), 'https://www.conduction.nl/privacy/')
+	assert.equal(linkAddress('/toegankelijkheid', route, here), route('/toegankelijkheid'))
 })
 
 test('the split fills the viewport and lets go of the reading width', () => {
