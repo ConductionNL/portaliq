@@ -57,7 +57,7 @@ const STACKIQ = {
  *
  * @param page The page.
  * @param slug The portal's slug.
- * @param failing Collection ids whose read fails.
+ * @param failing Schemas (the last segment of the read's URL) whose read fails.
  */
 async function openOverview(
 	page: Page,
@@ -77,8 +77,8 @@ async function openOverview(
 		route.fulfill({ json: { contributions: [STACKIQ] } }),
 	)
 	await page.route('**/portal/api/collections/stackiq/**', (route: Route) => {
-		const id = route.request().url().split('/').pop()?.split('?')[0] ?? ''
-		if (failing.includes(id)) {
+		const schema = route.request().url().split('/').pop()?.split('?')[0] ?? ''
+		if (failing.includes(schema)) {
 			return route.fulfill({ status: 503, json: { error: 'down' } })
 		}
 		return route.fulfill({
@@ -126,9 +126,8 @@ test.describe('overview tiles per portal', () => {
 
 	test('a tile whose source does not answer says so', async ({ page }) => {
 		// @e2e client-environment-status::two-portals-two-rows-of-tiles-one-code-path
-		await openOverview(page, 'mijn-conduction', [
-			'clientEnvironmentAvailability',
-		])
+		// The read's URL ends in the collection's schema, not its id.
+		await openOverview(page, 'mijn-conduction', ['availability'])
 		const first = page.getByTestId('mijn-figure').first()
 		await expect(first).toContainText('Nu niet beschikbaar')
 		await expect(first).not.toContainText('Nog niet gemeten')
