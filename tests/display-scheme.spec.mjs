@@ -115,3 +115,27 @@ test('a chosen scheme is stored over the bearer route; an unknown one never is',
 		null,
 	)
 })
+
+test('the Weergave choice speaks Dutch, English, French and German', async () => {
+	const { default: strings } =
+		await import('../src/site/components/mijn/strings.js')
+	assert.equal(strings.nl.Display, 'Weergave')
+	assert.equal(
+		strings.nl['Light, dark or follow your device.'],
+		'Licht, donker of volg je apparaat.',
+	)
+	for (const locale of ['nl', 'en', 'fr', 'de']) {
+		for (const option of schemeOptions((text) => strings[locale][text])) {
+			assert.equal(
+				typeof option.label,
+				'string',
+				`${locale} names ${option.value}`,
+			)
+			assert.notEqual(option.label, '', `${locale} names ${option.value}`)
+		}
+	}
+	assert.deepEqual(
+		schemeOptions((text) => strings.nl[text]).map((option) => option.label),
+		['Volg mijn apparaat', 'Licht', 'Donker'],
+	)
+})

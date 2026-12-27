@@ -35,6 +35,12 @@ export default {
 		'Signed in on {date}': 'Ingelogd op {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Waar je bent ingelogd",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Weergave",
+		"Light, dark or follow your device.": "Licht, donker of volg je apparaat.",
+		"Follow my device": "Volg mijn apparaat",
+		"Light": "Licht",
+		"Dark": "Donker",
 		"This device": "Dit apparaat",
 		"Sign that device out": "Log uit",
 		"Phone": "Telefoon",
@@ -392,6 +398,12 @@ export default {
 		'Signed in on {date}': 'Signed in on {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Where you are signed in",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Display",
+		"Light, dark or follow your device.": "Light, dark or follow your device.",
+		"Follow my device": "Follow my device",
+		"Light": "Light",
+		"Dark": "Dark",
 		"This device": "This device",
 		"Sign that device out": "Sign out",
 		"Phone": "Phone",
@@ -739,6 +751,12 @@ export default {
 		'Signed in on {date}': 'Connecté le {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Où vous êtes connecté",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Affichage",
+		"Light, dark or follow your device.": "Clair, sombre ou selon votre appareil.",
+		"Follow my device": "Suivre mon appareil",
+		"Light": "Clair",
+		"Dark": "Sombre",
 		"This device": "Cet appareil",
 		"Sign that device out": "Déconnecter",
 		"Phone": "Téléphone",
@@ -1093,6 +1111,12 @@ export default {
 		'Signed in on {date}': 'Angemeldet am {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Wo Sie angemeldet sind",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Darstellung",
+		"Light, dark or follow your device.": "Hell, dunkel oder wie Ihr Gerät.",
+		"Follow my device": "Wie mein Gerät",
+		"Light": "Hell",
+		"Dark": "Dunkel",
 		"This device": "Dieses Gerät",
 		"Sign that device out": "Abmelden",
 		"Phone": "Telefon",
