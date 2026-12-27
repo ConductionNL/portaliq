@@ -17,18 +17,22 @@ draw no link.
 - **AND** the client's invoices each carry a released pdf
 - **WHEN** the client follows "alles downloaden (zip)"
 - **THEN** one zip arrives holding the pdf of every invoice the table holds, named after the invoice
+- @e2e exclude Live: needs a signed-in client with released invoice pdfs in an installed portal; pinned by CollectionDocumentsZipTest::testPacksEveryFileNamedAfterItsRow, PortalCollectionDocumentsControllerTest::testTheZipPacksOnlyTheSubjectsOwnRows and tests/table-foot-documents-zip.spec.mjs (the page draws the link and asks the zip for the held rows)
 
 #### Scenario: A forged row id
 - **GIVEN** a request for the zip names an invoice of another organisation
 - **WHEN** the portal packs the zip
 - **THEN** that invoice's files are not in it
+- @e2e exclude refusal at the server seam; pinned by PortalCollectionDocumentsControllerTest::testTheZipPacksOnlyTheSubjectsOwnRows
 
 #### Scenario: Too many documents
 - **GIVEN** the table holds 140 rows
 - **WHEN** the client follows the link
 - **THEN** no zip arrives and the page says "Te veel documenten voor een zip; kies een kortere periode."
+- @e2e exclude bound at the server seam; pinned by PortalCollectionDocumentsControllerTest::testTheZipRefusesTooManyRowsBeforeReadingAny and CollectionDocumentsZipTest::testBoundsAndEmptyRows
 
 #### Scenario: A collection without documents
 - **GIVEN** a table foot with download words over a collection without a documents provider
 - **WHEN** the table is drawn
 - **THEN** the foot draws no link
+- @e2e exclude Node: tests/table-foot-documents-zip.spec.mjs (the line offers the download only over a collection that lists documents)
