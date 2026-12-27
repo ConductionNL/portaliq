@@ -1,0 +1,9 @@
+{
+  "change": "inbox-sender-name",
+  "tracking_issue": 5225,
+  "feature_branch": "feature/5225/inbox-sender-hex",
+  "tasks": [
+    { "id": "t1", "title": "senderName() for the list head and the badge initials", "status": "done" },
+    { "id": "t2", "title": "The hexagonal badge in the board's proportions", "status": "done" }
+  ]
+}

@@ -756,7 +756,7 @@ class ExampleSiteInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	public function testAnUntouchedPortalTakesTheShippedSettings(): void {
 		$site = $this->zuiddrecht();
@@ -781,7 +781,7 @@ class ExampleSiteInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-never-writes-the-portals-instance-wiring
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-never-writes-the-portals-instance-wiring
 	 */
 	public function testAReloadNeverWritesTheInstanceWiring(): void {
 		$site = $this->zuiddrecht();
@@ -833,7 +833,7 @@ class ExampleSiteInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	public function testAnEditedPortalIsKeptAndItsDifferencesNamed(): void {
 		$site = $this->zuiddrecht();
@@ -858,7 +858,7 @@ class ExampleSiteInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	public function testTheApplyListTakesOnlyTheNamedSettings(): void {
 		$site = $this->zuiddrecht();
@@ -889,7 +889,7 @@ class ExampleSiteInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	public function testAnUnrecordedPortalIsKeptUntilConfirmed(): void {
 		$site = $this->zuiddrecht();

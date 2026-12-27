@@ -26,7 +26,7 @@ Every server-to-server request portaliq sends to its own Nextcloud instance MUST
 - GIVEN the public address does not answer from inside the server
 - WHEN the probe checks a portal
 - THEN it reaches the site and the health check on the loopback and reports the portal available
-- @e2e exclude covered by AvailabilityProbeTest::testAnUnreachablePublicAddressStillProbesThroughTheLoopback (phpunit)
+- @e2e exclude pinned by `AvailabilityProbeTest::testAnUnreachablePublicAddressStillProbesThroughTheLoopback` (phpunit)
 
 ### Requirement: A transport failure on the absolute URL is retried on the addresses this server answers on
 
@@ -56,7 +56,7 @@ Without a configured address the service MUST call the absolute URL first. When 
 - GIVEN a loopback address connected and then timed out
 - WHEN portaliq completes a task
 - THEN no further address is tried and the completion is not sent again
-- @e2e exclude covered by InstanceLoopbackTest::testAnOriginThatTimedOutAfterConnectingEndsTheRetries (phpunit)
+- @e2e exclude pinned by `InstanceLoopbackTest::testAnOriginThatTimedOutAfterConnectingEndsTheRetries` (phpunit)
 
 ### Requirement: A real HTTP answer is never retried
 
