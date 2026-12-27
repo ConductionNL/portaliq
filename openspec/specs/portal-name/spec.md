@@ -14,6 +14,7 @@ apps can name the portal. An empty value SHALL mean no name is set.
 
 - **GIVEN** `portalName` is "Mijn Zuiddrecht"
 - **THEN** dossiq's outbound message line reads "Ontvangstbevestiging via Mijn Zuiddrecht, ..."
+- @e2e exclude covered in part by tests/Unit/Service/Identity/PortalAccountPresenceTest.php (phpunit: the portal serves the name "Mijn Zuiddrecht" that other apps read); the message line itself is dossiq's code and is asserted in dossiq, not here
 
 ### Requirement: An installed site names the portal when none is set
 

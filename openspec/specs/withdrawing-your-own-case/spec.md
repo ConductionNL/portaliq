@@ -118,6 +118,7 @@ the withdrawal.
 - **GIVEN** a case withdrawn by an employee under an organisation mandate
 - **WHEN** a handler opens the case
 - **THEN** the identity and the mandate are on the withdrawal record
+- @e2e exclude covered in part by tests/Unit/Service/CitizenWriteRecorderTest.php::testTheWithdrawalNamesTheCaseAndWhoActedUnderWhichMandate (phpunit: the withdrawal names the identity, the mandate and the organisation it was made for) and ::testTheWithdrawalIsAuditedAgainstTheCitizen (phpunit: the audit names the citizen); the handler's screen showing it is the case system's, not portaliq's
 
 ### Requirement: A withdrawal raises its own event (REQ-WOC-006)
 
