@@ -733,7 +733,7 @@ test('a search keeps the rows that hold every word, ignoring case and accents', 
 test('the page draws the search field over its table and filters the rows it shows', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	// Whitespace-tolerant: Prettier wraps long attribute values over lines.
-	assert.match(page, /v-if="\s*item\.block\.search && groupsOf\(item\)\.length === 0\s*"/)
+	assert.match(page, /v-if="\s*item\.block\.search\s*&&\s*groupsOf\(item\)\.length === 0\s*"/)
 	assert.match(page, /rowsMatching\(\s*rowsInTab\(/)
 	assert.match(page, /@input="\s*searchTable\(item, \$event\.target\.value\)\s*"/)
 })
