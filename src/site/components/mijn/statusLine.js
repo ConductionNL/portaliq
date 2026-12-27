@@ -169,10 +169,9 @@ function fieldIn(row, field) {
  * @return {boolean} Whether it is a date in the month of now.
  */
 function inMonthOf(value, now) {
-	const at = typeof value === 'string' && value !== '' ? new Date(value) : null
+	const at = typeof value === 'string' ? toDate(value) : null
 	return (
 		at !== null
-		&& !Number.isNaN(at.getTime())
 		&& at.getFullYear() === now.getFullYear()
 		&& at.getMonth() === now.getMonth()
 	)
@@ -213,12 +212,8 @@ function earliestDateOf(rows, field) {
  * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-clause-may-name-the-earliest-date-of-its-rows
  */
 function inYearOf(value, now) {
-	const at = typeof value === 'string' && value !== '' ? new Date(value) : null
-	return (
-		at !== null
-		&& !Number.isNaN(at.getTime())
-		&& at.getFullYear() === now.getFullYear()
-	)
+	const at = typeof value === 'string' ? toDate(value) : null
+	return at !== null && at.getFullYear() === now.getFullYear()
 }
 
 /**
