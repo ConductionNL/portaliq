@@ -469,6 +469,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.263.0 (portal 0.146.0): `residentMenu.descriptions`, a one-line description under a dropdown item (board conduction/PtChrome). Additive; written as 0.244.0, moved past main's 0.262.0 (portal 0.145.0) at merge time.
 		// 0.256.0 (portal 0.139.0): `blockNotes` holds at most 24 entries instead of 12; mijn-conduction places 13 (block-notes-limit). Widening only.
 		$this->assertSame(expected: 24, actual: self::$register['components']['schemas']['portal']['properties']['blockNotes']['maxItems']);
+		// 0.262.0 (portal 0.145.0): a status-line or heading-state clause's `silentWhenEmpty`, saying nothing while its collection holds no rows (client-environment-status, portaliq#5326). Additive.
+		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['overview']['items']['properties']['statusLine']['items']['items']['properties']['silentWhenEmpty']['type']);
 		// 0.261.0 (portal 0.144.0): an overview collection block's `columns` may hold `{field, label, labels}`, a column it heads itself (overview-column-heading, board conduction/PtHome). Widening only.
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['overview']['items']['properties']['columns']['items']['oneOf'][1]['type']);
 		// 0.260.0 (portal 0.143.0): `greetingLineFacts`, facts of the greeting line from the client's rows (greeting-line-row-facts, board commonground/PtStart). Additive; above #5248's 0.259.0.
@@ -682,7 +684,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.227.0 (portal 0.110.0): `authentication.signInPage.panel.holds` "help" (sign-in-panel-holds-help, board
 		// commonground/PtSignIn). Additive; unset, the card keeps its head and help. portal 0.109.0 was bumped on main
 		// without this pin, which left it red.
-		// 0.264.0 (portal 0.147.0): residentMenu.summaries, after residentMenu.descriptions' 0.263.0 (portal 0.146.0). main had moved portal to 0.145.0 (the environment tabs row) without this pin.
+		// 0.264.0 (portal 0.147.0): residentMenu.summaries, after residentMenu.descriptions' 0.263.0 (portal 0.146.0).
 		$this->assertSame(expected: '0.147.0', actual: self::$register['components']['schemas']['portal']['version']);
 		// 0.117.0 (portalPage 0.11.0): a collection's `messages` provider and the `messages` block with its `askAction` and `askLabel` (capability-rows-said-and-planned T07). Additive; moved past 0.116.0 (portal-identity-from-the-admin) at merge time.
 		$this->assertContains(needle: 'messages', haystack: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['type']['enum']);
@@ -912,7 +914,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(['admin'], self::$register['components']['schemas']['portalTrafficRecording']['authorization']['read']);
 		$this->assertContains('portalTrafficRecording', self::$register['components']['registers']['portaliq']['schemas']);
 		$this->assertSame(expected: '0.12.0', actual: self::$register['components']['schemas']['page']['version']);
-		// 0.264.0 (portal 0.147.0): residentMenu.summaries, after residentMenu.descriptions' 0.263.0 (portal 0.146.0). main had moved portal to 0.145.0 (the environment tabs row) without this pin.
+		// 0.264.0 (portal 0.147.0): residentMenu.summaries, after residentMenu.descriptions' 0.263.0 (portal 0.146.0).
 		$this->assertSame(expected: '0.147.0', actual: self::$register['components']['schemas']['portal']['version']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['greetingLines']['additionalProperties']['type']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['residentMenu']['properties']['cardLabels']['additionalProperties']['type']);

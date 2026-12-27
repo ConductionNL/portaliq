@@ -78,9 +78,10 @@ test('the widget is registered, signed-in only, and draws switches that save', (
 	}
 })
 
-test('Mijn Conduction puts the notice switches on /team in both languages', () => {
+test('Mijn Conduction puts the notice switches on /account in both languages', () => {
+	// Board conduction/PtAccount 'Meldingen'; board PtTeam draws no notices.
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
-	const pages = (site.pages || []).filter((page) => page.route === '/team')
+	const pages = (site.pages || []).filter((page) => page.route === '/account')
 	assert.ok(pages.length >= 2)
 	for (const page of pages) {
 		assert.ok(

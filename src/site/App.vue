@@ -662,7 +662,13 @@
 					<li v-for="item in signInLegalLinks" :key="item.href">
 						<a
 							class="utrecht-link"
-							:href="hrefForRoute(item.href)"
+							:href="signInFootHref(item.href)"
+							:target="isExternalLink(item.href) ? '_blank' : undefined"
+							:rel="
+								isExternalLink(item.href)
+									? 'noopener noreferrer'
+									: undefined
+							"
 							data-testid="site-signin-foot-legal"
 							@click="onSignInFootLink($event, item.href)">
 							{{ item.label }}
@@ -823,6 +829,7 @@ import {
 	headerSearchOf,
 	headerVariantOf,
 	legalLinksOf,
+	linkAddress,
 	menuLabelFor,
 	menusWithAddresses,
 	registerRouteOf,
@@ -846,7 +853,7 @@ import {
 	showsGeneratedSearch,
 } from './lib/siteSearch.js'
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
-import { supportBlockOf } from './lib/supportBlock.js'
+import { supportBlockOf, supportInLanguage } from './lib/supportBlock.js'
 import { isSurveyRoute, surveyAnchor } from './lib/surveyRoute.js'
 import { hasWayInLink, waysInFrom } from './lib/waysInBoot.js'
 import {
@@ -896,7 +903,7 @@ const CLAIM_STORAGE_KEY = 'portaliq.claimInvitation'
  *
  * @return {object} The initial boot state.
  *
- * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
  */
 function bootState() {
 	return {
@@ -1277,7 +1284,7 @@ export default {
 		 *
 		 * @return {boolean} True for a closed portal.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
 		closedPortal() {
 			return this.site.closed === true || runtimeConfig().closed === true
@@ -1291,7 +1298,7 @@ export default {
 		 *
 		 * @return {boolean} True while the closed portal holds.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
 		closedBootHold() {
 			return this.closedPortal && !this.bootSettled
@@ -1306,7 +1313,7 @@ export default {
 		 *
 		 * @return {boolean} True when the sign-in fills the page.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
 		 */
 		fullPageSignIn() {
 			return (
@@ -1322,7 +1329,7 @@ export default {
 		 *
 		 * @return {boolean} True on the sign-in screen, signed out.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
 		 */
 		signedOutOnSignIn() {
 			return (
@@ -1338,7 +1345,7 @@ export default {
 		 *
 		 * @return {boolean} True when the sign-in is not on screen.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
 		 */
 		signInReplaced() {
 			return Boolean(
@@ -1354,7 +1361,7 @@ export default {
 		 *
 		 * @return {Array<object>} `{locale, label, href}` entries.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
 		 */
 		signInLanguages() {
 			return Array.isArray(this.languages.locales)
@@ -2461,7 +2468,7 @@ export default {
 		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
 		 */
 		supportBlock() {
-			return supportBlockOf(this.site?.support, this.session !== null)
+			return supportBlockOf(supportInLanguage(this.site?.support, this.locale), this.session !== null)
 		},
 
 		/**
@@ -2501,7 +2508,7 @@ export default {
 		 *
 		 * @return {Array} `{label, href}` entries.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
 		 */
 		signInLegalLinks() {
 			return withStatementLink(
@@ -2669,7 +2676,7 @@ export default {
 	 *
 	 * @return {Promise<void>} Resolves when booted.
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 	 */
 	async mounted() {
 		// The landing's campaign parameters are captured HERE, on every page
@@ -2894,7 +2901,7 @@ export default {
 		 *
 		 * @return {Promise<Array>} The site, the menus and the glossary.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
 		readPortal() {
 			return Promise.all([
@@ -2919,7 +2926,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when read, or at once signed out.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
 		async catchUpSignedIn() {
 			if (!this.session) {
@@ -3099,7 +3106,7 @@ export default {
 		 *     menu's counts and record rows after the account settled.
 		 * @return {Promise<void>} Resolves when the account loaded.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
 		async enterAccount({ countsLater = false } = {}) {
 			if (this.session) {
@@ -4557,8 +4564,31 @@ export default {
 		 * @param {Event} event The click.
 		 * @param {string} link The route.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
 		 */
+		/**
+		 * The href of a legal link in the full-page sign-in's foot row: a site
+		 * route in the site's own addressing, a link to another site as authored.
+		 *
+		 * @param {string} link The authored link.
+		 * @return {string} The href.
+		 *
+		 * @spec openspec/changes/signin-legal-links-keep-external/specs/site-navigation/spec.md#requirement-a-menu-link-to-a-site-page-carries-the-sites-own-address
+		 */
+		signInFootHref(link) {
+			return linkAddress(link, (route) => this.hrefForRoute(route))
+		},
+
+		/**
+		 * Whether a link goes to another site, as the footer decides it.
+		 *
+		 * @param {string} link The authored link.
+		 * @return {boolean} True for an http(s) address.
+		 */
+		isExternalLink(link) {
+			return /^https?:\/\//i.test(String(link || ''))
+		},
+
 		onSignInFootLink(event, link) {
 			if (!String(link || '').startsWith('/')) {
 				return
