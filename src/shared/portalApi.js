@@ -431,6 +431,29 @@ async function threadsIn(res, failed) {
 }
 
 /**
+ * Sourced rows with an `id` taken from the field the collection names
+ * (`source.idField`, keepiq `itemId`) where the row has none, so a record
+ * page can open one of them; the rows as they are without it.
+ *
+ * @param {Array<object>|null} rows The rows.
+ * @param {object} collection The collection.
+ * @return {Array<object>|null} The rows.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-row-action-may-open-its-rows-record-page-when-it-succeeds
+ */
+export function withSourcedIds(rows, collection) {
+	const field = collection?.source?.idField
+	if (!Array.isArray(rows) || typeof field !== 'string' || field === '') {
+		return rows
+	}
+	return rows.map((row) =>
+		row.id === undefined
+		&& (typeof row[field] === 'string' || typeof row[field] === 'number')
+			? { ...row, id: String(row[field]) }
+			: row,
+	)
+}
+
+/**
  * Where a sourced collection's record log is read (`source.log: {action,
  * rowField}`, keepiq `credentialLog` with `itemId`), or null when it names
  * none.
@@ -909,7 +932,9 @@ function portalTransport(config, store) {
 					body: '{}',
 				},
 			)
-			rows = res.ok ? sourcedRows(await jsonOf(res, null)) : null
+			rows = res.ok
+				? withSourcedIds(sourcedRows(await jsonOf(res, null)), collection)
+				: null
 		} catch {
 			rows = null
 		}

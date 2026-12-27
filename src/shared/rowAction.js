@@ -419,7 +419,7 @@ export async function runRowAction(
 	api,
 	{ collection, row, action, answers = {}, files = [] },
 ) {
-	const rowId = rowIdOf(row)
+	const rowId = actionRowIdOf(action, row)
 	if (![api, rowId].every(Boolean)) {
 		return refusedOutcome()
 	}
@@ -454,8 +454,29 @@ export function recordToOpenAfter(action, row, outcome) {
 	if (outcome.errors || outcome.revealed || outcome.messageKey !== 'Done.') {
 		return ''
 	}
-	const id = rowIdOf(row)
+	const id = actionRowIdOf(action, row)
 	return id === undefined || id === null || id === '' ? '' : String(id)
+}
+
+/**
+ * The id a row action runs on: the row's own id, else the value under the
+ * action's `rowField` (keepiq's handover rows carry `itemId` and no `id`).
+ *
+ * @param {object|null} action The row action.
+ * @param {object|null} row The row.
+ * @return {string|undefined} The id.
+ */
+function actionRowIdOf(action, row) {
+	const own = rowIdOf(row)
+	if (own) {
+		return own
+	}
+	const field = action?.rowField
+	const value =
+		typeof field === 'string' && field !== '' ? row?.[field] : undefined
+	return typeof value === 'string' || typeof value === 'number'
+		? String(value)
+		: undefined
 }
 
 /**

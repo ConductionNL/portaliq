@@ -58,3 +58,18 @@ test('the record page sits under the page route, its id encoded', () => {
 	assert.equal(recordPageRoute('/mijn/keepiq/credentialHandovers', ''), '')
 	assert.equal(recordPageRoute('/mijn/keepiq/credentialHandovers', undefined), '')
 })
+
+test('a keepiq row without id runs and opens under its rowField (itemId)', async () => {
+	const keepiqRow = { itemId: 'item-9', label: 'Client secret Entra ID', status: 'shown' }
+	const calls = []
+	const api = {
+		async forwardAction(...args) {
+			calls.push(args)
+			return { ok: true, status: 200, body: { itemId: 'item-9', status: 'confirmed' } }
+		},
+	}
+	const outcome = await runRowAction(api, { collection: SOURCED, row: keepiqRow, action: CONFIRM })
+	assert.deepEqual(calls, [['keepiq', 'confirmCredential', { itemId: 'item-9' }]])
+	assert.equal(recordToOpenAfter(CONFIRM, keepiqRow, outcome), 'item-9')
+	assert.equal(recordToOpenAfter(CONFIRM, { itemId: { x: 1 } }, outcome), '')
+})

@@ -12,7 +12,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createPortalApi, logAsTimeline, sourcedLogOf } from '../src/shared/portalApi.js'
+import { createPortalApi, logAsTimeline, sourcedLogOf, withSourcedIds } from '../src/shared/portalApi.js'
 
 const HANDOVERS = {
 	id: 'credentialHandovers',
@@ -73,4 +73,16 @@ test('a refused or failed log read draws nothing', async () => {
 	assert.equal(await api.fetchTimeline.call(refused, HANDOVERS, 'item-1'), null)
 	const broken = { ...api, forwardAction: async () => { throw new Error('network') } }
 	assert.equal(await api.fetchTimeline.call(broken, HANDOVERS, 'item-1'), null)
+})
+
+test('sourced rows take their id from source.idField where they have none', () => {
+	const collection = { source: { app: 'keepiq', action: 'listCredentialHandovers', idField: 'itemId' } }
+	assert.deepEqual(withSourcedIds([{ itemId: 'item-1' }, { id: 'own', itemId: 'item-2' }, { label: 'x' }], collection), [
+		{ itemId: 'item-1', id: 'item-1' },
+		{ id: 'own', itemId: 'item-2' },
+		{ label: 'x' },
+	])
+	const rows = [{ itemId: 'item-1' }]
+	assert.equal(withSourcedIds(rows, { source: { app: 'keepiq' } }), rows)
+	assert.equal(withSourcedIds(null, collection), null)
 })

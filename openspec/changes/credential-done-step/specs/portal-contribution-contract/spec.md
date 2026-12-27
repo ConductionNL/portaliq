@@ -4,7 +4,7 @@
 
 ### Requirement: An endpoint row action MAY open its row's record page when it succeeds
 
-An endpoint row action MAY say `thenOpen: "record"`. When the action answers 2xx, the site SHALL read the collection again and open the record page of the row the action ran on, at `<collection route>/<row id>`. A refused or failed answer SHALL keep the dialog and its message as before. Without `thenOpen` an action SHALL behave as before.
+An endpoint row action MAY say `thenOpen: "record"`. A row without an `id` SHALL be run and opened under the value of the action's `rowField` (keepiq's handover rows carry `itemId`), and a sourced collection MAY name `source.idField` so its rows without an `id` take it from that field and a record page can open them. When the action answers 2xx, the site SHALL read the collection again and open the record page of the row the action ran on, at `<collection route>/<row id>`. A refused or failed answer SHALL keep the dialog and its message as before. Without `thenOpen` an action SHALL behave as before.
 
 #### Scenario: Confirming a handover opens its done step
 
