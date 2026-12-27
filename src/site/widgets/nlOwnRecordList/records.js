@@ -395,7 +395,7 @@ function rowLines(source, row, locale) {
 		amount: amountOf(source, row, locale),
 		size: source.size ? formatSize(row[source.size], locale) : '',
 		date: termText(dateText(dateValueOf(source, row), locale), end),
-		due: dueOf(source, row, locale),
+		due: dueOf(source, { row, locale }),
 		description: descriptionOf(source, row),
 		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
 	}
@@ -403,12 +403,11 @@ function rowLines(source, row, locale) {
 
 /**
  * @param {object} source The source.
- * @param {object} row The stored row.
- * @param {string} locale The page language.
+ * @param {{row: object, locale: string}} reading The stored row and the page language.
  * @return {string} The row's pay-by date in words, '' when the source names none.
  * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
  */
-function dueOf(source, row, locale) {
+function dueOf(source, { row, locale }) {
 	return source.due ? dateText(row[source.due], locale) : ''
 }
 
