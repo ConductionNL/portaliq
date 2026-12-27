@@ -260,30 +260,6 @@ final class BlockNoteFigures {
 	}//end filling()
 
 	/**
-	 * The first row of its block a note filled from the record is filled
-	 * from (`fromRow: {field, in}`, board commonground/PtCredentials "Staat
-	 * klaar"), only when well formed.
-	 *
-	 * @param array<string, mixed> $note The note as stored.
-	 *
-	 * @return array<string, mixed> `['fromRow' => ...]`, or nothing.
-	 *
-	 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
-	 */
-	public function rowFilter(array $note): array {
-		if (($note['fromRecord'] ?? null) !== true) {
-			return [];
-		}
-
-		$fromRow = $this->countWhere(part: ($note['fromRow'] ?? null));
-		if ($fromRow === null) {
-			return [];
-		}
-
-		return ['fromRow' => $fromRow];
-	}//end rowFilter()
-
-	/**
 	 * The term a record-filled note counts: `from` (at most four fields, tried
 	 * in order), `until` and, when well formed, `endedField`.
 	 *
