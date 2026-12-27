@@ -19,7 +19,7 @@
  *
  * @param {{shown: Array<object>, all: Array<object>, locale: string, documents?: boolean}} rows The rows shown, the rows held, the page language and whether the collection lists documents.
  * @return {{sentence: string, sumLabel: string, total: string, download: string}} The parts of the line: the sentence, the total's label, the total and the download words.
- * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
  * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
  * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
  */

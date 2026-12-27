@@ -439,7 +439,8 @@ export function factItems(row, facts, locale = '', sources = {}) {
 
 /**
  * The chip after a fact's value: the word of the row's `chip` field in the
- * collection's `fieldConfigs.<chip>.valueLabels`, else the value itself, in
+ * fact's own `valueLabels` (in the page language) over the collection's
+ * `fieldConfigs.<chip>.valueLabels`, else the value itself, in
  * the tone `chipTones` gives that value (neutral otherwise); null when the
  * fact names no chip or the row holds no value for it.
  *
@@ -450,20 +451,32 @@ export function factItems(row, facts, locale = '', sources = {}) {
  * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  */
 export function factChip(row, fact, collection = null) {
-	if (!fact.chip) {
-		return null
-	}
-	const value = factText(row?.[fact.chip])
+	const value = fact.chip ? factText(row?.[fact.chip]) : ''
 	if (value === '') {
 		return null
 	}
-	const words = collection?.fieldConfigs?.[fact.chip]?.valueLabels
-	const text =
-		typeof words?.[value] === 'string' && words[value].trim() !== ''
-			? words[value].trim()
-			: value
 	const tone = fact.chipTones?.[value]
-	return { text, tone: CHIP_TONES.includes(tone) ? tone : 'neutral' }
+	const words = {
+		...collection?.fieldConfigs?.[fact.chip]?.valueLabels,
+		...fact.valueLabels,
+	}
+	return {
+		text: chipWord(value, words),
+		tone: CHIP_TONES.includes(tone) ? tone : 'neutral',
+	}
+}
+
+/**
+ * The words a chip value reads as: the fact's own over the collection's, else the value.
+ *
+ * @param {string} value The row's value.
+ * @param {object} words The words per value.
+ * @return {string} The words.
+ */
+function chipWord(value, words) {
+	return typeof words[value] === 'string' && words[value].trim() !== ''
+		? words[value].trim()
+		: value
 }
 
 /**
