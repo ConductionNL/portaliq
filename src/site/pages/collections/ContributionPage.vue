@@ -3141,14 +3141,19 @@ export default {
 		 * head button for that action does (board kvk/PtStatus "Vraag
 		 * stellen" under "Behandeld door").
 		 *
+		 * A note's preset fills in its fields ("Meld een storing" opens the
+		 * request as an outage).
+		 *
 		 * @param {string} action The action.
+		 * @param {object|null} preset The fields the note fills in, or null.
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-person
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
 		 */
-		openFromAction(action) {
+		openFromAction(action, preset = null) {
 			const button = this.ownHeadButtons.find((one) => one.action === action)
 			if (button) {
-				this.openFromHead(button)
+				this.openFromHead(preset ? { ...button, preset } : button)
 				return
 			}
 			// The page head's 'Exporteren' downloads the page's table (board
@@ -3167,6 +3172,7 @@ export default {
 					key: '',
 					action,
 					label: '',
+					...(preset ? { preset } : {}),
 					n: (this.headPick?.n || 0) + 1,
 				}
 				return
@@ -3535,7 +3541,7 @@ export default {
 		 *
 		 * @param {object} item The table block.
 		 * @return {{sentence: string, sumLabel: string, total: string}} The parts.
-		 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
 		 */
 		footOf(item) {
 			return footLine(item.block.foot, {

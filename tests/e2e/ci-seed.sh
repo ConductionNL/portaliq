@@ -19,13 +19,12 @@
 # ------------------------------------------------------------
 #  1. THE REGISTER. `occ app:enable portaliq` runs the `InitializeSettings`
 #     post-migration repair step, which calls
-#     `SettingsService::loadConfiguration(force: false)`. Two things make that
-#     unreliable as the sole fresh-install path and BOTH fail silently: a
-#     repair step historically ran with no user session (OpenRegister's RBAC
-#     then denies the import outright — `User 'Anonymous' does not have
-#     permission to 'create' objects in schema '…'`), and the non-forced path
-#     is version-guarded, so it can record "already current" without having
-#     applied anything. `InitializeSettings::run()` catches `\Throwable` and
+#     `SettingsService::loadConfiguration(force: true)`. That is still
+#     unreliable as the sole fresh-install path, and silently so: a repair
+#     step historically ran with no user session (OpenRegister's RBAC then
+#     denies the import outright — `User 'Anonymous' does not have
+#     permission to 'create' objects in schema '…'`). Until #5415 the step
+#     also skipped a register whose version did not move. `InitializeSettings::run()` catches `\Throwable` and
 #     downgrades it to `$output->warning(...)`, so `occ app:enable portaliq`
 #     exits 0 either way. The app enables, the SPA boots, and the register
 #     simply is not there.

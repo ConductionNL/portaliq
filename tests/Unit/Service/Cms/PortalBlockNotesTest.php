@@ -797,7 +797,7 @@ class PortalBlockNotesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
 	 */
 	public function testANoteKeepsAWellFormedWithinCount(): void {
 		$notes = (new PortalBlockNotes())->project(
