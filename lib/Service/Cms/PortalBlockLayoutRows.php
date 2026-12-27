@@ -148,9 +148,25 @@ class PortalBlockLayoutRows {
 			$out['subtitleTemplates'] = $own;
 		}
 
-		// The chip's word per stored status, per language through `translations` (board commonground/PtStart).
-		// @spec openspec/changes/list-status-words-per-language/specs/portal-contribution-contract/spec.md#requirement-a-list-block-may-word-its-status-chips-per-language
-		$labels = $this->byStatus(
+		$labels = $this->statusLabels(words: $words);
+		if ($labels !== []) {
+			$out['statusLabels'] = $labels;
+		}
+
+		return $out;
+	}//end sentences()
+
+	/**
+	 * The chip's word per stored status, per language through `translations` (board commonground/PtStart).
+	 *
+	 * @param array<mixed> $words The keys or one translation.
+	 *
+	 * @return array<string, string> The words, by status.
+	 *
+	 * @spec openspec/changes/list-status-words-per-language/specs/portal-contribution-contract/spec.md#requirement-a-list-block-may-word-its-status-chips-per-language
+	 */
+	private function statusLabels(array $words): array {
+		return $this->byStatus(
 			values: ($words['statusLabels'] ?? null),
 			keep: function (mixed $text): ?string {
 				$word = $this->text(value: $text);
@@ -161,12 +177,7 @@ class PortalBlockLayoutRows {
 				return $word;
 			}
 		);
-		if ($labels !== []) {
-			$out['statusLabels'] = $labels;
-		}
-
-		return $out;
-	}//end sentences()
+	}//end statusLabels()
 
 	/**
 	 * A map by stored status, each value kept by `$keep`.
