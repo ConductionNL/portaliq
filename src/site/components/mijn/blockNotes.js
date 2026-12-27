@@ -1356,8 +1356,7 @@ export function notesAsk(notes, name) {
  */
 function noteForViewer(note, { values, locale }) {
 	const text = String(note.text || '')
-	const fills = /\{(viewer|mandates|address|bsn)\}/.test(text)
-	if (!DISPLAYS.includes(note.display) && !fills) {
+	if (staysAsIs(note, text)) {
 		return note
 	}
 	const kept = keptLines(text, { values, locale })
@@ -1369,6 +1368,22 @@ function noteForViewer(note, { values, locale }) {
 	out.text = lines.join('\n')
 	const shaped = withLineShape(out, { display: note.display, lines })
 	return emphasised(shaped, { first: kept[0], values, note })
+}
+
+/**
+ * Whether the viewer fill leaves a note as it is: it has no placeholder and no
+ * display to shape, or it is only its widgets and has no text line to keep.
+ *
+ * @param {object} note The note in the page language.
+ * @param {string} text The note text.
+ * @return {boolean} True when the note is drawn unchanged.
+ */
+function staysAsIs(note, text) {
+	const fills = /\{(viewer|mandates|address|bsn)\}/.test(text)
+	if (!DISPLAYS.includes(note.display) && !fills) {
+		return true
+	}
+	return text.trim() === '' && noteWidgetsOf(note).length > 0
 }
 
 /**
