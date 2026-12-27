@@ -2503,8 +2503,13 @@
 				},
 				"title": "Staat klaar",
 				"text": "{label}, verloopt {expiresAt}\nOpen eerst je eigen wachtwoordkluis. Je ziet het gegeven één keer, daarna is het hier weg.",
+				"action": "revealCredential",
+				"link": {
+					"label": "Nu bekijken"
+				},
 				"translations": {
 					"en": {
+						"label": "View it now",
 						"title": "Ready",
 						"text": "{label}, expires {expiresAt}\nOpen your own password vault first. You see the value once, after that it is gone from here."
 					}

@@ -357,7 +357,8 @@
 							:key="`note-above-${n}`"
 							:note="note"
 							data-testid="contribution-page-note-above"
-							@navigate="$emit('navigate', $event)" />
+							@navigate="$emit('navigate', $event)"
+							@action="(name) => openNoteRowAction(item, note, name)" />
 					</template>
 					<RichTextBlock
 						v-if="item.kind === 'richText'"
@@ -3922,14 +3923,44 @@ export default {
 					noteWithCounts(note, this.countedRowsOf(note), new Date(), this.lang),
 				)
 				// A note filled from the first row that matches ("Staat klaar").
-				.map((note) =>
-					note?.fromRow
-						? noteForRecord(note, firstRowFor(note, rows()), {
-								locale: this.lang,
-							})
-						: note,
-				)
+				.map((note) => (note?.fromRow ? this.noteFromRow(note, rows()) : note))
 				.filter((note) => note !== null)
+		},
+
+		/**
+		 * A note filled from the first of the rows that matches, carrying that
+		 * row so its button can open the row's action; null without one.
+		 *
+		 * @param {object} note The note in the page language.
+		 * @param {Array<object>|null} rows The block's rows, or null when unknown.
+		 * @return {object|null} The note.
+		 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+		 */
+		noteFromRow(note, rows) {
+			const row = firstRowFor(note, rows)
+			const filled = noteForRecord(note, row, { locale: this.lang })
+			return filled ? { ...filled, row } : null
+		},
+
+		/**
+		 * Open the row action a note's button names, for the row the note was
+		 * filled from (board commonground/PtCredentials "Bekijk de API-sleutel"),
+		 * as the row's own button would; nothing when the block offers no such
+		 * row action.
+		 *
+		 * @param {object} item The resolved table block.
+		 * @param {object} note The note.
+		 * @param {string} name The action the button names.
+		 * @return {void}
+		 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+		 */
+		openNoteRowAction(item, note, name) {
+			const action = (item.tableActions || []).find(
+				(one) => String(one?.id || '') === String(name || ''),
+			)
+			if (action && note?.row) {
+				this.onRowAction(item, action, note.row)
+			}
 		},
 
 		/**

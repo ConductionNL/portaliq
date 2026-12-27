@@ -34,8 +34,8 @@
     },
     {
       "id": 6,
-      "title": "2.1 The \"Bekijk de API-sleutel\" button opening keepiq's reveal for that row.",
-      "status": "todo"
+      "title": "2.1 The highlight's button opens keepiq's `revealCredential` row action for that row.",
+      "status": "done"
     },
     {
       "id": 7,

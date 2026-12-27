@@ -190,3 +190,23 @@ test('a block keeps every note placed at it: both above, and one under', () => {
 	)
 	assert.deepEqual(blockNotesFor(null, { collection: 'c' }, 'nl'), [])
 })
+
+test('the highlight offers to view the waiting value, through the row action of that row', () => {
+	const nl = blockNotesFor(siteNotes(), WHERE, 'nl').find((note) => note.fromRow)
+	const filled = noteForRecord(
+		nl,
+		{ status: 'sent', label: 'API-sleutel', expiresAt: '2026-12-30' },
+		{ locale: 'nl' },
+	)
+	assert.deepEqual(
+		[filled.action, filled.label],
+		['revealCredential', 'Nu bekijken'],
+	)
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /@action="\(name\) => openNoteRowAction\(item, note, name\)"/)
+	assert.match(
+		page,
+		/openNoteRowAction\(item, note, name\) \{[\s\S]*?item\.tableActions[\s\S]*?this\.onRowAction\(item, action, note\.row\)/,
+	)
+	assert.match(page, /return filled \? \{ \.\.\.filled, row \} : null/)
+})

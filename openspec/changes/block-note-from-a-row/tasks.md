@@ -5,5 +5,5 @@
 - [x] 1.3 `BlockNoteFigures::filling` keeps `fromRow`; register schema `fromRow`.
 - [x] 1.4 mijn-commonground "Staat klaar" highlight (nl + en).
 - [x] 1.5 node spec tests/block-note-above.spec.mjs and PortalBlockNotesTest.
-- [ ] 2.1 The "Bekijk de API-sleutel" button opening keepiq's reveal for that row.
+- [x] 2.1 The highlight's button opens keepiq's `revealCredential` row action for that row (`noteFromRow`, `openNoteRowAction`).
 - [ ] 2.2 Render check signed in at 1440 and 390 against board commonground/PtCredentials.

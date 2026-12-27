@@ -17,8 +17,11 @@ only one note. Builds on block-note-above-its-block (portaliq#5596). Part of por
 - mijn-commonground places "Staat klaar" above keepiq's list: the label of the first handover with
   status `sent`, its expiry in words, and the vault warning, in Dutch and English.
 
+- The note's button (`action`) opens the block's row action of that name for the row the note was
+  filled from, through the page's own row-action path (`onRowAction`), so keepiq's sensitive
+  `revealCredential` keeps its trust step and its dialog. The highlight reads "Nu bekijken".
+
 ## Out of scope
 
-The highlight's "Bekijk de API-sleutel" button. Revealing is a sensitive row action in keepiq
-(`revealCredential`, per item, trust substantial); a note button opens only calls to action of the
-page, so the button needs a way to open a row's action from a note. That is the next step.
+The board words the button after the item ("Bekijk de API-sleutel"); note labels take no
+placeholders, so it reads "Nu bekijken" for now.
