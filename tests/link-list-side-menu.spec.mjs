@@ -233,9 +233,16 @@ test("mijn-conduction's Mappen cards count contracts, invoices and both", () => 
 			assert.deepEqual(byHref['/documenten'], [CONTRACTS, INVOICES])
 			assert.deepEqual(byHref['/documenten/contracten'], [CONTRACTS])
 			assert.deepEqual(byHref['/documenten/facturen'], [INVOICES])
+			for (const slug of ['sla', 'privacy', 'rapportages']) {
+				assert.deepEqual(
+					byHref[`/documenten/${slug}`],
+					[],
+					'a paper folder counts nothing: its papers hang on each contract',
+				)
+			}
 		}
 	}
-	assert.equal(cards, 6)
+	assert.equal(cards, 12)
 })
 
 test('each counted collection is read once, in the order the links name it', () => {

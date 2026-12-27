@@ -2462,6 +2462,27 @@
 										"en": "Invoices"
 									},
 									"href": "/documenten/facturen"
+								},
+								{
+									"label": "SLA",
+									"labels": {
+										"en": "SLA"
+									},
+									"href": "/documenten/sla"
+								},
+								{
+									"label": "Privacy",
+									"labels": {
+										"en": "Privacy"
+									},
+									"href": "/documenten/privacy"
+								},
+								{
+									"label": "Rapportages",
+									"labels": {
+										"en": "Reports"
+									},
+									"href": "/documenten/rapportages"
 								}
 							]
 						}
@@ -2509,6 +2530,27 @@
 									},
 									"href": "/documenten/facturen",
 									"current": true
+								},
+								{
+									"label": "SLA",
+									"labels": {
+										"en": "SLA"
+									},
+									"href": "/documenten/sla"
+								},
+								{
+									"label": "Privacy",
+									"labels": {
+										"en": "Privacy"
+									},
+									"href": "/documenten/privacy"
+								},
+								{
+									"label": "Rapportages",
+									"labels": {
+										"en": "Reports"
+									},
+									"href": "/documenten/rapportages"
 								}
 							]
 						}
@@ -4337,6 +4379,18 @@
 										"app": "shillinq",
 										"collection": "salesInvoices"
 									}
+								},
+								{
+									"label": "SLA",
+									"href": "/documenten/sla"
+								},
+								{
+									"label": "Privacy",
+									"href": "/documenten/privacy"
+								},
+								{
+									"label": "Rapportages",
+									"href": "/documenten/rapportages"
 								}
 							]
 						}
@@ -4611,6 +4665,18 @@
 										"app": "shillinq",
 										"collection": "salesInvoices"
 									}
+								},
+								{
+									"label": "SLA",
+									"href": "/documenten/sla"
+								},
+								{
+									"label": "Privacy",
+									"href": "/documenten/privacy"
+								},
+								{
+									"label": "Reports",
+									"href": "/documenten/rapportages"
 								}
 							]
 						}
@@ -4876,6 +4942,18 @@
 										"app": "shillinq",
 										"collection": "salesInvoices"
 									}
+								},
+								{
+									"label": "SLA",
+									"href": "/documenten/sla"
+								},
+								{
+									"label": "Privacy",
+									"href": "/documenten/privacy"
+								},
+								{
+									"label": "Rapportages",
+									"href": "/documenten/rapportages"
 								}
 							]
 						}
@@ -5095,6 +5173,18 @@
 										"app": "shillinq",
 										"collection": "salesInvoices"
 									}
+								},
+								{
+									"label": "SLA",
+									"href": "/documenten/sla"
+								},
+								{
+									"label": "Privacy",
+									"href": "/documenten/privacy"
+								},
+								{
+									"label": "Rapportages",
+									"href": "/documenten/rapportages"
 								}
 							]
 						}
@@ -5304,6 +5394,18 @@
 										"app": "shillinq",
 										"collection": "salesInvoices"
 									}
+								},
+								{
+									"label": "SLA",
+									"href": "/documenten/sla"
+								},
+								{
+									"label": "Privacy",
+									"href": "/documenten/privacy"
+								},
+								{
+									"label": "Reports",
+									"href": "/documenten/rapportages"
 								}
 							]
 						}
@@ -5523,6 +5625,18 @@
 										"app": "shillinq",
 										"collection": "salesInvoices"
 									}
+								},
+								{
+									"label": "SLA",
+									"href": "/documenten/sla"
+								},
+								{
+									"label": "Privacy",
+									"href": "/documenten/privacy"
+								},
+								{
+									"label": "Reports",
+									"href": "/documenten/rapportages"
 								}
 							]
 						}
@@ -5914,6 +6028,774 @@
 								"missing": "You cannot send a message from the portal right now. Mail info@conduction.nl and we read it there.",
 								"sent": "Your message is in as a ticket. Your team answers in that ticket.",
 								"questions": "Go to your tickets"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/sla",
+			"title": "SLA",
+			"summary": "Je afspraken over beschikbaarheid en reactietijd, nieuwste eerst.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-sla-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "SLA",
+							"level": 1,
+							"eyebrow": "Documenten · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-sla-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Je afspraken over beschikbaarheid en reactietijd, nieuwste eerst.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-sla-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Mappen",
+							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"display": "side",
+							"links": [
+								{
+									"label": "Alles",
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
+								},
+								{
+									"label": "Contracten",
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"label": "Facturen",
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
+								},
+								{
+									"label": "SLA",
+									"href": "/documenten/sla",
+									"current": true
+								},
+								{
+									"label": "Privacy",
+									"href": "/documenten/privacy"
+								},
+								{
+									"label": "Rapportages",
+									"href": "/documenten/rapportages"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-sla-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"search": true,
+							"label": "SLA",
+							"lede": "{count} documenten, nieuwste eerst",
+							"sources": [
+								{
+									"app": "pipelinq",
+									"collection": "clientContracts",
+									"documents": "SLA",
+									"folder": "SLA",
+									"folders": {
+										"en": "SLA"
+									},
+									"kind": "PDF",
+									"title": "title",
+									"date": "date",
+									"size": "size"
+								}
+							],
+							"empty": "Er staat nog geen stuk in deze map.",
+							"emptyAction": {
+								"label": "Vraag een document aan",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/privacy",
+			"title": "Privacy",
+			"summary": "Je verwerkersovereenkomsten, nieuwste eerst.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-privacy-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Privacy",
+							"level": 1,
+							"eyebrow": "Documenten · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-privacy-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Je verwerkersovereenkomsten, nieuwste eerst.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-privacy-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Mappen",
+							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"display": "side",
+							"links": [
+								{
+									"label": "Alles",
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
+								},
+								{
+									"label": "Contracten",
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"label": "Facturen",
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
+								},
+								{
+									"label": "SLA",
+									"href": "/documenten/sla"
+								},
+								{
+									"label": "Privacy",
+									"href": "/documenten/privacy",
+									"current": true
+								},
+								{
+									"label": "Rapportages",
+									"href": "/documenten/rapportages"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-privacy-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"search": true,
+							"label": "Privacy",
+							"lede": "{count} documenten, nieuwste eerst",
+							"sources": [
+								{
+									"app": "pipelinq",
+									"collection": "clientContracts",
+									"documents": "Privacy",
+									"folder": "Privacy",
+									"folders": {
+										"en": "Privacy"
+									},
+									"kind": "PDF",
+									"title": "title",
+									"date": "date",
+									"size": "size"
+								}
+							],
+							"empty": "Er staat nog geen stuk in deze map.",
+							"emptyAction": {
+								"label": "Vraag een document aan",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/rapportages",
+			"title": "Rapportages",
+			"summary": "Je maandrapportages, nieuwste eerst.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-rapportages-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Rapportages",
+							"level": 1,
+							"eyebrow": "Documenten · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-rapportages-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Je maandrapportages, nieuwste eerst.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-rapportages-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Mappen",
+							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"display": "side",
+							"links": [
+								{
+									"label": "Alles",
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
+								},
+								{
+									"label": "Contracten",
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"label": "Facturen",
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
+								},
+								{
+									"label": "SLA",
+									"href": "/documenten/sla"
+								},
+								{
+									"label": "Privacy",
+									"href": "/documenten/privacy"
+								},
+								{
+									"label": "Rapportages",
+									"href": "/documenten/rapportages",
+									"current": true
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-rapportages-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"search": true,
+							"label": "Rapportages",
+							"lede": "{count} documenten, nieuwste eerst",
+							"sources": [
+								{
+									"app": "pipelinq",
+									"collection": "clientContracts",
+									"documents": "Rapportages",
+									"folder": "Rapportages",
+									"folders": {
+										"en": "Reports"
+									},
+									"kind": "PDF",
+									"title": "title",
+									"date": "date",
+									"size": "size"
+								}
+							],
+							"empty": "Er staat nog geen stuk in deze map.",
+							"emptyAction": {
+								"label": "Vraag een document aan",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/sla",
+			"title": "SLA",
+			"summary": "Your agreements on availability and response time, newest first.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-sla-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "SLA",
+							"level": 1,
+							"eyebrow": "Documents · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-sla-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Your agreements on availability and response time, newest first.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-sla-en-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Folders",
+							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"display": "side",
+							"links": [
+								{
+									"label": "All",
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
+								},
+								{
+									"label": "Contracts",
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"label": "Invoices",
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
+								},
+								{
+									"label": "SLA",
+									"href": "/documenten/sla",
+									"current": true
+								},
+								{
+									"label": "Privacy",
+									"href": "/documenten/privacy"
+								},
+								{
+									"label": "Reports",
+									"href": "/documenten/rapportages"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-sla-en-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"search": true,
+							"label": "SLA",
+							"lede": "{count} documents, newest first",
+							"sources": [
+								{
+									"app": "pipelinq",
+									"collection": "clientContracts",
+									"documents": "SLA",
+									"folder": "SLA",
+									"folders": {
+										"en": "SLA"
+									},
+									"kind": "PDF",
+									"title": "title",
+									"date": "date",
+									"size": "size"
+								}
+							],
+							"empty": "There is no paper in this folder yet.",
+							"emptyAction": {
+								"label": "Ask for a document",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/privacy",
+			"title": "Privacy",
+			"summary": "Your processing agreements, newest first.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-privacy-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Privacy",
+							"level": 1,
+							"eyebrow": "Documents · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-privacy-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Your processing agreements, newest first.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-privacy-en-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Folders",
+							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"display": "side",
+							"links": [
+								{
+									"label": "All",
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
+								},
+								{
+									"label": "Contracts",
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"label": "Invoices",
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
+								},
+								{
+									"label": "SLA",
+									"href": "/documenten/sla"
+								},
+								{
+									"label": "Privacy",
+									"href": "/documenten/privacy",
+									"current": true
+								},
+								{
+									"label": "Reports",
+									"href": "/documenten/rapportages"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-privacy-en-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"search": true,
+							"label": "Privacy",
+							"lede": "{count} documents, newest first",
+							"sources": [
+								{
+									"app": "pipelinq",
+									"collection": "clientContracts",
+									"documents": "Privacy",
+									"folder": "Privacy",
+									"folders": {
+										"en": "Privacy"
+									},
+									"kind": "PDF",
+									"title": "title",
+									"date": "date",
+									"size": "size"
+								}
+							],
+							"empty": "There is no paper in this folder yet.",
+							"emptyAction": {
+								"label": "Ask for a document",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/rapportages",
+			"title": "Reports",
+			"summary": "Your monthly reports, newest first.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-rapportages-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Reports",
+							"level": 1,
+							"eyebrow": "Documents · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-rapportages-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Your monthly reports, newest first.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-rapportages-en-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Folders",
+							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"display": "side",
+							"links": [
+								{
+									"label": "All",
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
+								},
+								{
+									"label": "Contracts",
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"label": "Invoices",
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
+								},
+								{
+									"label": "SLA",
+									"href": "/documenten/sla"
+								},
+								{
+									"label": "Privacy",
+									"href": "/documenten/privacy"
+								},
+								{
+									"label": "Reports",
+									"href": "/documenten/rapportages",
+									"current": true
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-rapportages-en-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"search": true,
+							"label": "Reports",
+							"lede": "{count} documents, newest first",
+							"sources": [
+								{
+									"app": "pipelinq",
+									"collection": "clientContracts",
+									"documents": "Rapportages",
+									"folder": "Rapportages",
+									"folders": {
+										"en": "Reports"
+									},
+									"kind": "PDF",
+									"title": "title",
+									"date": "date",
+									"size": "size"
+								}
+							],
+							"empty": "There is no paper in this folder yet.",
+							"emptyAction": {
+								"label": "Ask for a document",
+								"href": "/mijn/pipelinq/organisationRequests"
 							}
 						}
 					}
