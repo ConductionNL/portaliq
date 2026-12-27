@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Portaliq\Service\CaseRowMarker
  * @uses   \OCA\Portaliq\Service\CaseStatusView
  *
- * @spec openspec/changes/what-the-citizen-may-write-on-their-own-case/specs/citizen-writes-on-their-own-case/spec.md
+ * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
  */
 class CitizenWritableSetResolverTest extends TestCase {
 	private const CASE_ROW = [
@@ -320,7 +320,7 @@ class CitizenWritableSetResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/personal-data-left-untranslated/specs/site-chrome/spec.md#scenario-a-personal-field-of-a-contribution
+	 * @spec openspec/specs/site-chrome/spec.md#scenario-a-personal-field-of-a-contribution
 	 */
 	public function testAPersonalFieldCarriesItsMarkAndNothingMore(): void {
 		$action = (new CitizenWriteConfigNormaliser())->normaliseAction(action: array_merge(

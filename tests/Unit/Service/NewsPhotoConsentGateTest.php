@@ -9,7 +9,7 @@ use OCA\Portaliq\Service\NewsPhotoConsentGate;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/news-and-newsletter-authoring/specs/portaliq-cms/spec.md#requirement-photos-in-a-news-item-are-gated-by-the-target-childs-photo-consent
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-photos-in-a-news-item-are-gated-by-the-target-childs-photo-consent
  */
 class NewsPhotoConsentGateTest extends TestCase {
 

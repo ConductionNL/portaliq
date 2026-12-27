@@ -22,7 +22,7 @@ use OCA\Portaliq\Service\Identity\MandateParties;
  * "Mijn zaken" answers the subject its own cases, and answers a caller with
  * no session 401 without saying anything about any account.
  *
- * @spec openspec/changes/portal-identity-space/specs/portal-identity-space/spec.md
+ * @spec openspec/specs/portal-identity-space/spec.md
  */
 class MyCasesControllerTest extends TestCase {
 

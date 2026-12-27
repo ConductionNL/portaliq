@@ -373,7 +373,7 @@ class ReportController extends Controller {
 	 *
 	 * @return JSONResponse `{results, total}`.
 	 *
-	 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-handlers-see-reports-through-the-projection-only-req-irp-004
+	 * @spec openspec/specs/report-pages/spec.md#requirement-handlers-see-reports-through-the-projection-only-req-irp-004
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -455,7 +455,7 @@ class ReportController extends Controller {
 	 *
 	 * @return JSONResponse `{results, total}`, each with the report's subject.
 	 *
-	 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
+	 * @spec openspec/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
 	 */
 	#[NoAdminRequired]
 	public function revealRequests(): JSONResponse {

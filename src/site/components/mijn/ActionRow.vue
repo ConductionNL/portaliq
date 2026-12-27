@@ -41,18 +41,9 @@
 						:state="badge.state || 'neutral'"
 						:datetime="badge.datetime || ''" />
 				</span>
-				<svg
+				<StrokeChevron
 					v-if="tag !== 'div'"
-					class="denhaag-action__link-icon pq-action-row__chevron"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					focusable="false">
-					<path
-						d="M9 6l6 6-6 6"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2" />
-				</svg>
+					class="denhaag-action__link-icon pq-action-row__chevron" />
 			</span>
 		</component>
 	</li>
@@ -60,6 +51,7 @@
 
 <script>
 import DataBadge from './DataBadge.vue'
+import StrokeChevron from './StrokeChevron.vue'
 import { siteHref } from './siteHref.js'
 
 /**
@@ -68,7 +60,7 @@ import { siteHref } from './siteHref.js'
 export default {
 	name: 'ActionRow',
 
-	components: { DataBadge },
+	components: { DataBadge, StrokeChevron },
 
 	props: {
 		/** The row's name, which is also the control's name. */

@@ -42,6 +42,21 @@ function outageOf(line) {
 }
 
 /**
+ * The site's support laid over with its words in the page language
+ * (`support.translations[lang]`), else the portal's own words.
+ *
+ * @param {object|null|undefined} support The public site's `support`.
+ * @param {string} locale The page language.
+ * @return {object|null|undefined} The support, with the language's hours and outage text.
+ * @spec openspec/changes/commonground-tickets-english/specs/portal-contribution-contract/spec.md
+ */
+export function supportInLanguage(support, locale) {
+	const words = objectOr(objectOr(objectOr(support).translations)[String(locale).slice(0, 2).toLowerCase()])
+	const outage = { ...objectOr(objectOr(support).outage), ...objectOr(words.outage) }
+	return { ...objectOr(support), ...words, outage }
+}
+
+/**
  * What the block shows, or null when the site configures neither part.
  *
  * @param {object|null|undefined} support The public site's `support`.

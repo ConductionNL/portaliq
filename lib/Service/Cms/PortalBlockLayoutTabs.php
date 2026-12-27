@@ -84,27 +84,37 @@ class PortalBlockLayoutTabs {
 			return [];
 		}
 
-		$items = [];
-		$seen  = [];
-		foreach ($tabs['items'] as $item) {
-			$one = $this->tab(item: $item);
-			if ($one === null || isset($seen[$one['id']]) === true) {
-				continue;
-			}
-
-			$seen[$one['id']] = true;
-			$items[]          = $one;
-			if (count($items) === self::MAX_TABS) {
-				break;
-			}
-		}
-
+		$items = $this->distinctTabs(declared: $tabs['items']);
 		if ($items === []) {
 			return [];
 		}
 
 		return ['tabs' => array_merge(['field' => $tabs['field'], 'items' => $items], $this->clear(clear: ($tabs['clear'] ?? null)))];
 	}//end forEntry()
+
+	/**
+	 * The tabs of a list, each id once, up to the most a block may have.
+	 *
+	 * @param array<mixed> $declared The tabs as written.
+	 *
+	 * @return list<array<string, mixed>> The kept tabs.
+	 */
+	private function distinctTabs(array $declared): array {
+		// Keyed by id, so a repeated id keeps its first tab.
+		$items = [];
+		foreach ($declared as $item) {
+			$one = $this->tab(item: $item);
+			if ($one !== null && isset($items[$one['id']]) === false) {
+				$items[$one['id']] = $one;
+			}
+
+			if (count($items) === self::MAX_TABS) {
+				break;
+			}
+		}
+
+		return array_values($items);
+	}//end distinctTabs()
 
 	/**
 	 * The closing words of the counted line (`clear`): a field, or a field of

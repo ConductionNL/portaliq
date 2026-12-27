@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use OCA\Portaliq\Service\Cms\PortalBlockLayout;
+use OCA\Portaliq\Service\Cms\PortalBlockLayoutTabs;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -154,6 +155,26 @@ class PortalBlockLayoutTabsTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'columns', array: ($out[2] ?? []));
 	}//end testACollectionTableKeepsTheColumnsItPicks()
 
+	public function testTabsAreCappedAtSixAndDuplicateIdsAreDropped(): void {
+		$items = [['id' => 'a', 'label' => 'first'], ['id' => 'a', 'label' => 'second']];
+		foreach (range(1, 10) as $number) {
+			$items[] = ['id' => 't' . $number, 'label' => 'T' . $number];
+		}
+
+		$out = (new \OCA\Portaliq\Service\Cms\PortalBlockLayoutTabs())->forEntry(['tabs' => ['field' => 'status', 'items' => $items]]);
+
+		$this->assertCount(6, $out['tabs']['items']);
+		$this->assertSame(['a', 't1', 't2', 't3', 't4', 't5'], array_column($out['tabs']['items'], 'id'));
+		$this->assertSame('first', $out['tabs']['items'][0]['label']);
+	}//end testTabsAreCappedAtSixAndDuplicateIdsAreDropped()
+
+	public function testNoUsableTabYieldsNoTabs(): void {
+		$tabs = new \OCA\Portaliq\Service\Cms\PortalBlockLayoutTabs();
+
+		$this->assertSame([], $tabs->forEntry(['tabs' => ['field' => 'status', 'items' => ['x', 5, ['id' => '1bad', 'label' => 'A'], ['id' => 'ok', 'label' => ' ']]]]));
+		$this->assertSame([], $tabs->forEntry(['tabs' => ['field' => 'status', 'items' => []]]));
+	}//end testNoUsableTabYieldsNoTabs()
+
 	/**
 	 * The tabs keep the closing words of their counted line, a summary's field included; an unusable `clear` is left out.
 	 *
@@ -232,4 +253,25 @@ class PortalBlockLayoutTabsTest extends TestCase {
 			$this->assertArrayNotHasKey(key: 'paging', array: ($out[$index] ?? []));
 		}
 	}//end testACollectionTableKeepsItsPaging()
+
+	/**
+	 * At most six tabs are kept, the first six in order.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 *
+	 * @return void
+	 */
+	public function testAtMostSixTabsAreKept(): void {
+		$items = [];
+		foreach (range(start: 1, end: 8) as $n) {
+			$items[] = ['id' => "tab$n", 'label' => "Tab $n"];
+		}
+
+		$out = (new PortalBlockLayoutTabs())->forEntry(entry: ['tabs' => ['field' => 'status', 'items' => $items]]);
+
+		$this->assertSame(
+			expected: ['tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'tab6'],
+			actual: array_column($out['tabs']['items'], 'id')
+		);
+	}//end testAtMostSixTabsAreKept()
 }//end class
