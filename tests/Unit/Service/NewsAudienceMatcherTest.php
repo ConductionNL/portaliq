@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
  * Pins the "school OR group OR child, any match" rule, including the
  * fail-closed empty-target case.
  *
- * @spec openspec/changes/news-and-newsletter-authoring/specs/portaliq-cms/spec.md#requirement-a-newsitem-is-authored-per-school-group-or-child-and-tracks-read-receipts
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-newsitem-is-authored-per-school-group-or-child-and-tracks-read-receipts
  */
 class NewsAudienceMatcherTest extends TestCase {
 

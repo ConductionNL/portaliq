@@ -34,7 +34,7 @@ use RuntimeException;
  * The portal admin listener: the write gate's refusal stops a pre-write event,
  * and a written portal's admin groups go to the grants.
  *
- * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md#requirement-each-organisation-looks-after-its-own-portal-on-a-shared-installation-req-opo-005
+ * @spec openspec/specs/portal-tenancy/spec.md#requirement-each-organisation-looks-after-its-own-portal-on-a-shared-installation-req-opo-005
  */
 #[CoversClass(PortalAdminListener::class)]
 #[UsesClass(PortalAdminGroups::class)]

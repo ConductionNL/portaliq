@@ -32,6 +32,7 @@ accepted; a withdrawn invitation SHALL admit nobody.
 - **GIVEN** an invitation that was sent and not accepted
 - **WHEN** a clerk chooses "Withdraw invitation" and the invitee then follows the link
 - **THEN** the list shows the invitation as withdrawn and the invitee reads "Deze uitnodiging is niet meer geldig." (board PtInvitations)
+- @e2e exclude covered by PortalInvitationServiceTest::testAWithdrawnInvitationAdmitsNobody (phpunit) and tests/ways-in-screens.spec.mjs 'a withdrawn invitation reads "Deze uitnodiging is niet meer geldig." for the invitee' (node)
 
 ### Requirement: Staff issue and withdraw accounts through the validated actions (REQ-ISA-003)
 
@@ -49,7 +50,6 @@ offer it.
 - **GIVEN** an account already exists for identity reference 999993653
 - **WHEN** a clerk issues another account for 999993653
 - **THEN** the dialog shows the refusal and no second account is made
-- @e2e exclude covered by tests/staff-account-screens.spec.mjs 'a duplicate identity is refused in words and no second account is claimed' (node)
 
 ### Requirement: Staff set the registration policy and approve registrations (REQ-ISA-004)
 
@@ -83,6 +83,7 @@ An instance administrator SHALL be able to revoke one portal session by its toke
 #### Scenario: From the session to its account
 - **WHEN** a clerk chooses "Naar het account" on a session row
 - **THEN** the account the session was issued for opens
+- @e2e exclude covered by tests/session-row-actions.spec.mjs 'the account link opens the account the session was issued for' (node --test, run by check:specs)
 
 ### Requirement: Staff send an invitation again (REQ-ISA-011)
 
@@ -93,6 +94,7 @@ A clerk holding `portal.provision` SHALL be able to send an invitation that is s
 - **THEN** ans@example.org receives a new link valid for a week
 - **AND** the link from the first mail admits nobody
 - **AND** the clerk reads "Uitnodiging opnieuw verstuurd naar ans@example.org" with the new date
+- @e2e exclude covered by PortalInvitationServiceTest::testResendingReplacesTheSecretAndRestartsTheWindow (phpunit) and tests/invitation-resend.spec.mjs 'sending again posts the resend route with the row organisation and never shows the secret' (node)
 
 #### Scenario: Already accepted
 - **WHEN** a clerk sends an accepted invitation again
@@ -112,12 +114,13 @@ Staff who may manage portal accounts SHALL be able to withdraw an account that i
 - **GIVEN** a pending portal account issued to the wrong e-mail address
 - **WHEN** a staff member chooses "Withdraw this account" and gives the reason "wrong address"
 - **THEN** the account is withdrawn with that reason, and its activation link answers that it no longer works
+- @e2e exclude covered by PortalAccountAdminControllerTest::testWithdrawingAPendingAccountSaysItIsVoid (phpunit) and tests/staff-account-screens.spec.mjs 'only a pending account offers withdrawal, and withdrawing needs a reason' (node)
 @e2e tests/e2e/identity-staff-account-screens.spec.ts (unit: tests/Unit/Controller/PortalAccountAdminControllerTest.php; the link refusal: PortalAccountLookup skips void rows)
 
 #### Scenario: An active account offers no withdraw
 - **WHEN** a staff member opens an account that is already active
 - **THEN** no "Withdraw this account" action is offered
-@e2e tests/e2e/identity-staff-account-screens.spec.ts (node: tests/staff-account-screens.spec.mjs)
+- @e2e exclude covered by tests/staff-account-screens.spec.mjs 'only a pending account offers withdrawal, and withdrawing needs a reason' (node)
 
 ### Requirement: Staff close an active account with a reason (REQ-ISA-012)
 

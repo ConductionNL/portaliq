@@ -18,7 +18,7 @@ use OCA\Portaliq\Contribution\FormStepsNormaliser;
  * published catalogue says at the moment it is opened. An entry withdrawn from
  * the catalogue is gone without a portal change, because nothing was kept.
  *
- * @spec openspec/changes/portal-intake-form-as-an-object/specs/portal-intake-form/spec.md
+ * @spec openspec/specs/portal-intake-form/spec.md
  */
 class PortalCatalogueReaderTest extends TestCase {
 	use PortalIdentityStoreTrait;

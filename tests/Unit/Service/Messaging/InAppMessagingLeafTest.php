@@ -10,7 +10,7 @@ use OCA\Portaliq\Service\Messaging\MessageThreadAccessGuard;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/guardian-direct-messages/specs/guardian-direct-messaging/spec.md#requirement-a-guardian-may-start-a-direct-thread-with-a-teacher-who-teaches-their-childs-group
+ * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-a-guardian-may-start-a-direct-thread-with-a-teacher-who-teaches-their-childs-group
  */
 class InAppMessagingLeafTest extends TestCase {
 
@@ -161,7 +161,7 @@ class InAppMessagingLeafTest extends TestCase {
 	 * The first read by someone other than the sender stamps `readAt` once;
 	 * the sender's own read and a second reader leave it as it is.
 	 *
-	 * @spec openspec/changes/message-read-time/specs/guardian-direct-messaging/spec.md#requirement-a-message-records-when-the-other-side-first-read-it
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-a-message-records-when-the-other-side-first-read-it
 	 */
 	public function testTheFirstReadByTheOtherSideRecordsWhen(): void {
 		$saved = $this->savedOnRead(message: ['senderRef' => 'guardian-1', 'readBy' => ['guardian-1']], readerRef: 'staff-1');
@@ -206,7 +206,7 @@ class InAppMessagingLeafTest extends TestCase {
 	 * the contact's name, and starts with the resident's message, already
 	 * read by her (site-messages-per-record).
 	 *
-	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	public function testAContactThreadCarriesItsRecordAndFirstMessage(): void {
 		$saved = [];
@@ -317,6 +317,27 @@ class InAppMessagingLeafTest extends TestCase {
 		$this->assertSame([$mine], $leaf->listThreads('guardian-1', false));
 		$this->assertSame([], $leaf->listThreads('', false));
 	}//end testListThreadsKeepsOnlyThoseTheSubjectTakesPartIn()
+
+	/**
+	 * A teacher who is no participant lists his staff threads without that thread, and one who is, with it.
+	 *
+	 * @spec openspec/specs/example-set-wilgenboom/spec.md#scenario-only-the-participants-read-it
+	 *
+	 * @return void
+	 */
+	public function testATeacherWhoIsNoParticipantDoesNotListTheThread(): void {
+		$thread = ['id' => 't1', 'kind' => 'direct', 'recordRef' => 'po-leerling-147', 'participantRefs' => ['po-ouder-009', 'po-leerkracht-09']];
+		$store  = $this->createMock(MessageStore::class);
+		$store->method('findAll')->with('messageThread')->willReturn([$thread]);
+		$access = $this->createMock(MessageThreadAccessGuard::class);
+		$access->method('isParticipant')->willReturnCallback(
+			static fn (array $thread, string $subjectRef, bool $isStaff): bool => $isStaff === true && in_array($subjectRef, $thread['participantRefs'], true)
+		);
+		$leaf = new InAppMessagingLeaf($store, $access);
+
+		$this->assertSame([], $leaf->listThreads('po-leerkracht-03', true));
+		$this->assertSame([$thread], $leaf->listThreads('po-leerkracht-09', true));
+	}//end testATeacherWhoIsNoParticipantDoesNotListTheThread()
 
 	public function testMarkThreadReadOfAThreadOutsideReachIsFalse(): void {
 		$store = $this->createMock(MessageStore::class);

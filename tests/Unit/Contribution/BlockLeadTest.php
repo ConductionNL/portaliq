@@ -10,6 +10,8 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
+ * @spec exclude Pure normalisation of a declared portal contribution, no functional requirement of its own.
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -57,4 +59,40 @@ class BlockLeadTest extends TestCase {
 		$this->assertSame(expected: [], actual: $lead->keys(block: ['lead' => 'open']));
 		$this->assertSame(expected: [], actual: $lead->keys(block: ['lead' => ['many' => 3]]));
 	}//end testNoOrMalformedLeadLeavesNothing()
+
+	/**
+	 * A block without a lead has no keys.
+	 *
+	 * @return void
+	 */
+	public function testNoLeadNoKeys(): void {
+		$this->assertSame(expected: [], actual: (new BlockLead())->keys(block: ['title' => 'Cases']));
+	}//end testNoLeadNoKeys()
+
+	/**
+	 * A lead with a plain "none" text is kept.
+	 *
+	 * @return void
+	 */
+	public function testLeadIsKept(): void {
+		$keys = (new BlockLead())->keys(block: ['lead' => ['none' => ' You have no cases ']]);
+
+		$this->assertSame(expected: ['lead' => ['none' => 'You have no cases']], actual: $keys);
+	}//end testLeadIsKept()
+
+	/**
+	 * Per-language leads are kept for two-letter lowercase codes only.
+	 *
+	 * @return void
+	 */
+	public function testPerLanguageLeadsKeepTwoLetterCodes(): void {
+		$keys = (new BlockLead())->keys(block: ['leads' => [
+			'nl' => ['none' => 'Geen zaken'],
+			'EN' => ['none' => 'No cases'],
+			'eng' => ['none' => 'No cases'],
+			'de' => ['none' => '{braces are not plain text}'],
+		]]);
+
+		$this->assertSame(expected: ['leads' => ['nl' => ['none' => 'Geen zaken']]], actual: $keys);
+	}//end testPerLanguageLeadsKeepTwoLetterCodes()
 }//end class
