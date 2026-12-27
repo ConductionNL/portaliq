@@ -369,12 +369,8 @@ function tableOf(spot, found) {
  */
 export function cardActionOf(found) {
 	const card = found?.collection?.detailAction
-	if (!isCardDeclaration(card)) {
-		return null
-	}
-	const action = (found.rowActions || []).find(
-		(a) => a && a.id === card.action && isEndpointRowAction(a),
-	)
+	const rowActions = found?.rowActions || []
+	const action = isCardDeclaration(card) ? endpointActionNamed(rowActions, card.action) : null
 	if (!action) {
 		return null
 	}
@@ -383,8 +379,8 @@ export function cardActionOf(found) {
 		label: stringOrEmpty(card.label),
 		text: stringOrEmpty(card.textTemplate),
 		buttonTemplate: card.buttonTemplate,
-		secondary: secondaryOf(card.secondary, found.rowActions || []),
-		labels: card.labels && typeof card.labels === 'object' ? card.labels : {},
+		secondary: secondaryOf(card.secondary, rowActions),
+		labels: objectOrEmpty(card.labels),
 	}
 }
 
@@ -401,13 +397,20 @@ function secondaryOf(declared, rowActions) {
 	if (!declared || typeof declared.action !== 'string' || typeof declared.button !== 'string') {
 		return null
 	}
-	const action = rowActions.find(
-		(a) => a && a.id === declared.action && isEndpointRowAction(a),
-	)
-	if (!action) {
-		return null
-	}
-	return { action, label: stringOrEmpty(declared.label), button: declared.button }
+	const action = endpointActionNamed(rowActions, declared.action)
+	return action ? { action, label: stringOrEmpty(declared.label), button: declared.button } : null
+}
+
+/**
+ * The endpoint row action with this id, or null.
+ *
+ * @param {Array<object>} rowActions The collection's resolved row actions.
+ * @param {string} id The action id.
+ * @return {object|null} The row action.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+ */
+function endpointActionNamed(rowActions, id) {
+	return rowActions.find((a) => a && a.id === id && isEndpointRowAction(a)) || null
 }
 
 /**
@@ -432,6 +435,16 @@ function isCardDeclaration(card) {
  */
 function stringOrEmpty(value) {
 	return typeof value === 'string' ? value : ''
+}
+
+/**
+ * A value when it is an object, else an empty one.
+ *
+ * @param {unknown} value The value.
+ * @return {object} The object.
+ */
+function objectOrEmpty(value) {
+	return value && typeof value === 'object' ? value : {}
 }
 
 /**
