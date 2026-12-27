@@ -69,6 +69,7 @@ class FakeFormJourneyAuthor {
  * The journey a saved binding names.
  *
  * @covers \OCA\Portaliq\Service\Intake\BindingJourneyAuthor
+ * @uses   \OCA\Portaliq\AppInfo\OpenRegisterAutoloader
  *
  * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
