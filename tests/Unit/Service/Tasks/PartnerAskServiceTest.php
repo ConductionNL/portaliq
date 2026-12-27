@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * KvK number and an address, the due date and upload rules are frozen onto the
  * task, and a subjectRef nobody answers to raises nothing.
  *
- * @spec openspec/changes/partner-tasks-in-the-portal/specs/partner-tasks-in-the-portal/spec.md
+ * @spec openspec/specs/partner-tasks-in-the-portal/spec.md
  */
 class PartnerAskServiceTest extends TestCase {
 

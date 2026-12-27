@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  * subject sees only their own audience/organisation and only their own
  * response, and a response is idempotent (create once, update after).
  *
- * @spec openspec/changes/parent-polls/specs/parent-polls/spec.md
+ * @spec openspec/specs/parent-polls/spec.md
  */
 class PollServiceTest extends TestCase {
 	use PortalIdentityStoreTrait;

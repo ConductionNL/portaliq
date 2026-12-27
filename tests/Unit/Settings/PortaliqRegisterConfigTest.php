@@ -1367,7 +1367,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
 	 */
 	public function testThePortalDeclaresItsChrome(): void {
 		$schema = self::$register['components']['schemas']['portal'];
@@ -1423,7 +1423,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-registered-details/specs/registered-details/spec.md#requirement-a-resident-can-ask-for-a-correction-req-ird-004
+	 * @spec openspec/specs/registered-details/spec.md#requirement-a-resident-can-ask-for-a-correction-req-ird-004
 	 */
 	public function testThePortalNamesTheFormsOfMyDetails(): void {
 		$schema = self::$register['components']['schemas']['portal'];

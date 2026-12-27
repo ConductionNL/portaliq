@@ -199,6 +199,8 @@ class ExampleSiteInstallerTest extends TestCase {
 	 * administrator set alone.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-name/spec.md#requirement-an-installed-site-names-the-portal-when-none-is-set
 	 */
 	public function testTheInstallNamesThePortalOnlyWhenNoneIsSet(): void {
 		$this->installer()->install(site: $this->zuiddrecht());
