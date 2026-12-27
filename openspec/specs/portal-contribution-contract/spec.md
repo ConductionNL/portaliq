@@ -2288,16 +2288,19 @@ The site MUST draw a code and a link for a `qr` value only when it is an `http` 
 - GIVEN a certificate row whose `walletOfferUri` is `openid-credential-offer://?credential_offer_uri=https%3A%2F%2Fexample.org%2Foffers%2F42`
 - WHEN the participant opens it on the detail card
 - THEN the card shows a QR code that encodes exactly that address, and a link "Add to wallet" to it
+- @e2e exclude covered by tests/site-qr-field.spec.mjs ("a wallet offer is drawn, and the drawn code reads back as the offer") (node)
 
 #### Scenario: A script address is never drawn
 - GIVEN a `qr` value `javascript:alert(1)`
 - WHEN the row is rendered
 - THEN the cell shows the text and contains no code and no link
+- @e2e exclude covered by tests/site-qr-field.spec.mjs ("a refused scheme renders as text and a path is made absolute": no link, no button, no code) (node, seen failing with the scheme check widened to javascript)
 
 #### Scenario: A path becomes a full address
 - GIVEN a site at `https://portaal.example.nl/` and a `qr` value `/zaken/123`
 - WHEN the detail card is rendered
 - THEN the code encodes `https://portaal.example.nl/zaken/123`
+- @e2e exclude covered by tests/site-qr-field.spec.mjs ("a refused scheme renders as text and a path is made absolute") (node)
 
 #### Scenario: No offer, no code
 - GIVEN a certificate whose `walletOfferUri` is empty
