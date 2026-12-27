@@ -4308,6 +4308,13 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-01",
@@ -4584,6 +4591,13 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-en-01",
@@ -4851,6 +4865,13 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-contracten-01",
@@ -5059,6 +5080,13 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-facturen-01",
@@ -5384,6 +5412,13 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-contracten-en-01",
@@ -5592,6 +5627,13 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-facturen-en-01",
