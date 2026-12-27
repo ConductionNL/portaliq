@@ -224,15 +224,11 @@
 							<!-- The button's icon (pageHeads `icon`, board
 							     conduction/PtTickets): decorative, the words
 							     carry the meaning. -->
-							<svg
+							<PathGlyph
 								v-if="headIconPath(button)"
 								class="pq-account__head-action-icon"
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false"
-								data-testid="site-account-head-action-icon">
-								<path :d="headIconPath(button)" />
-							</svg>
+								data-testid="site-account-head-action-icon"
+								:d="headIconPath(button)" />
 							{{ button.label }}
 						</button>
 					</div>
@@ -254,6 +250,12 @@
 						:aria-current="tab.current ? 'page' : null"
 						@click.prevent="$emit('navigate', tab.route)">
 						{{ tab.label }}
+						<span
+							v-if="tab.number"
+							class="pq-account__tab-count"
+							data-testid="site-account-head-tab-count"
+							>{{ tab.number }}</span
+						>
 					</a>
 				</nav>
 				<PageHelp
@@ -289,6 +291,7 @@
 <script>
 import { defineAsyncComponent, markRaw } from 'vue'
 import PlaceholderPage from '../pages/PlaceholderPage.vue'
+import PathGlyph from './PathGlyph.vue'
 import ResidentMenu from './ResidentMenu.vue'
 import WaysIn from './WaysIn.vue'
 import { navKeyFor, OPEN_STORAGE_KEY } from '../../shared/openRecord.js'
@@ -299,6 +302,7 @@ import {
 } from '../../shared/portalNav.js'
 import { sectionOf } from '../lib/help.js'
 import {
+	countedTabs,
 	filledHead,
 	headIconPath,
 	hostHeadButtons,
@@ -343,6 +347,7 @@ export default {
 	name: 'AccountArea',
 
 	components: {
+		PathGlyph,
 		PageHelp: defineAsyncComponent(() => import('./PageHelp.vue')),
 		// Loaded only while the resident acts for someone else.
 		ActingForBar: defineAsyncComponent(() => import('./mijn/ActingForBar.vue')),
@@ -490,9 +495,13 @@ export default {
 		 * commonground/PtInvoices), or none.
 		 *
 		 * @return {Array<{route: string, label: string, current: boolean}>}
+		 * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
 		 */
 		headTabs() {
-			return this.pageHead?.tabs || []
+			return countedTabs(this.pageHead?.tabs || [], {
+				head: this.pageHead,
+				rows: this.headRowsRead,
+			})
 		},
 
 		/**
@@ -1038,6 +1047,15 @@ export default {
 	/* A set may name the room above the page title (board conduction/PtTickets:
 	   32px under the header); unset it stays 24px. */
 	padding-block-start: var(--nldesign-website-account-padding-block-start, 24px);
+}
+
+/* Below the designed layout's 1280px the shell keeps the page's side margin,
+   so the title, head buttons, tabs and search field start where the header
+   does and never touch the screen edge. From 1280px up the site theme sets it. */
+@media (max-width: 1279px) {
+	.container.pq-account {
+		padding-inline: var(--nldesign-website-page-gutter, 16px);
+	}
 }
 
 /* The menu beside the content from tablet width up; on a phone the menu

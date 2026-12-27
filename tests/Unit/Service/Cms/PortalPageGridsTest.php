@@ -151,6 +151,15 @@ class PortalPageGridsTest extends TestCase {
 		$this->assertSame('list', $grid['widgets'][1]['props']['block']['blockDisplay']);
 	}//end testOneBlockIsPlacedOnceAndTwoBlocksOnOneCollectionAreToldApart()
 
+	public function testSeveralAddedBlocksStackBelowEachOtherByTheAddedHeight(): void {
+		$page = ['id' => 'p', 'blocks' => [['type' => 'messages', 'collection' => 'm'], ['type' => 'timeline', 'collection' => 't']]];
+
+		$grid = PortalPageGrids::arranged(body: ['type' => 'grid', 'widgets' => []], page: $page, app: 'a');
+
+		$this->assertSame(['added-1', 'added-2'], array_column($grid['widgets'], 'id'));
+		$this->assertSame([0, PortalPageGrids::ADDED_HEIGHT], array_column($grid['widgets'], 'gridY'));
+	}//end testSeveralAddedBlocksStackBelowEachOtherByTheAddedHeight()
+
 	public function testOnlyTheStoredWidgetShapeIsHandedOn(): void {
 		$body                          = self::BODY;
 		$body['widgets'][2]['private'] = 'not for the site';

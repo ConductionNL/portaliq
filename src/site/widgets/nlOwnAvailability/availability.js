@@ -8,6 +8,8 @@
 // `clientEnvironmentAvailability` rows (`availabilityDay`). The rows come from
 // the shell's subject-scoped read only (REQ-CES-001).
 
+import { ofEnvironment, wantedEnvironment } from '../ownEnvironment.js'
+
 /**
  * A day as `YYYY-MM-DD` in UTC, the way stackiq counts days.
  *
@@ -61,18 +63,6 @@ export function rowsByDay(rows, routeParam) {
 }
 
 /**
- * @param {Array<object>} rows The visitor's rows.
- * @param {string} routeParam The environment id the route carries, or ''.
- * @return {string} The environment id wanted, '' for any.
- */
-function wantedEnvironment(rows, routeParam) {
-	if (String(routeParam || '') !== '') {
-		return String(routeParam)
-	}
-	return String(rows.find((row) => row && row.environment)?.environment ?? '')
-}
-
-/**
  * @param {object} row A row.
  * @param {string} wanted The environment id wanted, '' for any.
  * @return {boolean} Whether it is a dated row of that environment.
@@ -81,7 +71,7 @@ function isDayRowOf(row, wanted) {
 	if (!row || typeof row.date !== 'string') {
 		return false
 	}
-	return wanted === '' || String(row.environment ?? '') === wanted
+	return ofEnvironment(row, wanted)
 }
 
 /**

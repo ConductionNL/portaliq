@@ -6,6 +6,7 @@
 // before the link can be sent again. Framework-free, so the node tests import
 // it directly.
 
+import { fillPlaceholders } from './placeholders.js'
 import { authenticationIn } from './signInText.js'
 
 /** The event the e-mail form sends on window once a link was asked for. */
@@ -121,9 +122,5 @@ export function secondsLeft(at, now) {
  * @return {string}
  */
 export function filled(text, vars) {
-	let out = String(text || '')
-	for (const [name, value] of Object.entries(vars || {})) {
-		out = out.split(`{${name}}`).join(String(value))
-	}
-	return out
+	return fillPlaceholders(text || '', vars)
 }

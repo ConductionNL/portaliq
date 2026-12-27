@@ -40,14 +40,10 @@
 				:for="id"
 				class="utrecht-button utrecht-button--secondary-action pq-file-upload__button"
 				data-testid="file-upload-button">
-				<svg
+				<PathGlyph
 					v-if="dropText"
 					class="pq-file-upload__icon"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					focusable="false">
-					<path d="M9,16V10H5L12,3L19,10H15V16H9M5,20V18H19V20H5Z" />
-				</svg>
+					d="M9,16V10H5L12,3L19,10H15V16H9M5,20V18H19V20H5Z" />
 				{{ buttonLabel }}
 			</label>
 		</div>
@@ -81,6 +77,8 @@
 </template>
 
 <script>
+import PathGlyph from '../PathGlyph.vue'
+
 import '@utrecht/button-css/dist/index.css'
 
 /**
@@ -94,6 +92,8 @@ import '@utrecht/button-css/dist/index.css'
  */
 export default {
 	name: 'FileUpload',
+
+	components: { PathGlyph },
 
 	props: {
 		/** The input's id. */

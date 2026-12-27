@@ -25,6 +25,7 @@ SHALL leave a name already set.
 - **GIVEN** no portal name is set
 - **WHEN** the Zuiddrecht example site is installed
 - **THEN** `portalName` is "Mijn Zuiddrecht"
+- @e2e exclude covered by ExampleSiteInstallerTest::testTheInstallNamesThePortalOnlyWhenNoneIsSet (phpunit)
 
 #### Scenario: an administrator's name stays
 

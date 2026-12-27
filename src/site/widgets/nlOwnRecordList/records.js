@@ -78,6 +78,7 @@ export function authoredSources(sources, locale = '') {
 			folder: textInLanguage(entry, 'folder', 'folders', language),
 			prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
 			kind: kindIn(entry.kind),
+			documents: textIn(entry.documents),
 			...sourceFields(entry),
 			statuses: statusLabels(entry.statuses, language),
 			href: link ? link.href : '',
@@ -99,6 +100,8 @@ function sourceFields(entry) {
 		'meta',
 		'amount',
 		'size',
+		'download',
+		'share',
 		'date',
 		'until',
 		'status',
@@ -235,7 +238,7 @@ export function rowLimit(limit) {
  * @return {Array<object>} The source's entries, each with its time.
  */
 function sourceEntries(source, store, locale) {
-	const key = `${source.app}:${source.collection}`
+	const key = sourceKey(source)
 	const objects = Array.isArray(store?.[key]) ? store[key] : []
 	return objects
 		.map((row, index) => recordEntry(source, key, row, index, locale))
@@ -263,15 +266,190 @@ function recordEntry(source, key, row, index, locale) {
 	if (name === '') {
 		return null
 	}
-	const dateValue = dateValueOf(source, row)
 	return {
-		key: `${key}:${rowId(row) || index}`,
+		key: `${key}:${entryKey(row, index)}`,
 		title: titleOf(source, name),
 		...rowLines(source, row, locale),
-		time: timeOf(dateValue),
-		href: source.href,
-		route: source.route,
+		time: timeOf(dateValueOf(source, row)),
+		...linkOf(source, row),
 	}
+}
+
+/**
+ * @param {object} row The stored row.
+ * @param {number} index Its place in the source.
+ * @return {string} The row's key within its source, unique across the papers of several rows.
+ */
+function entryKey(row, index) {
+	const owner = row.paperOf ? `${row.paperOf}:` : ''
+	return `${owner}${rowId(row) || index}`
+}
+
+/**
+ * How a row opens: a plain source links to its page, a papers source
+ * opens the paper through the row it hangs on.
+ *
+ * @param {object} source The source the row came from.
+ * @param {object} row The stored row.
+ * @return {{href: string, route: string, paper?: object}} The link.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+function linkOf(source, row) {
+	if (!source.documents) {
+		return { href: source.href, route: source.route }
+	}
+	if (!row.paperOf) {
+		return { href: '', route: '' }
+	}
+	return {
+		href: '',
+		route: '',
+		paper: { owner: row.paperOf, entry: { id: row.id, title: row.title } },
+	}
+}
+
+/**
+ * The papers of one group on the given rows, read through the portal api
+ * one row at a time; null when the api cannot list documents or a read failed.
+ *
+ * @param {{api: object|null, collection: object, rows: Array<object>|null, group: string}} read The portal api, the collection, the visitor's own rows and the group the source names.
+ * @return {Promise<Array<object>|null>} The papers.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+export async function readPapers({ api, collection, rows, group }) {
+	if (!Array.isArray(rows) || !listsDocuments(api)) {
+		return null
+	}
+	const answers = []
+	for (const owner of rows.map(rowId).filter(Boolean)) {
+		const answer = await api.fetchCollectionDocuments(collection, owner)
+		if (answer === null) {
+			return null
+		}
+		answers.push({ owner, documents: answer.documents })
+	}
+	return papersOf(answers, group)
+}
+
+/**
+ * The portal api with its document reads kept for one page load: the first
+ * read of a row's documents asks the api, every later read of the same row
+ * in the same collection gets that answer, a failed read included. The
+ * SLA, Privacy and Rapportages folders all read the papers of the same
+ * contracts, so a client with N contracts makes N document requests, not 3N.
+ *
+ * @param {object|null} api The portal api.
+ * @return {object|null} An api whose `fetchCollectionDocuments` reads each row once; the api itself when it cannot list documents.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+export function documentsReadOnce(api) {
+	if (!listsDocuments(api)) {
+		return api
+	}
+	const reads = new Map()
+	return {
+		...api,
+		fetchCollectionDocuments(collection, owner) {
+			if (!reads.has(collection)) {
+				reads.set(collection, new Map())
+			}
+			const byOwner = reads.get(collection)
+			if (!byOwner.has(owner)) {
+				byOwner.set(
+					owner,
+					Promise.resolve()
+						.then(() => api.fetchCollectionDocuments(collection, owner))
+						.catch(() => null),
+				)
+			}
+			return byOwner.get(owner)
+		},
+	}
+}
+
+/**
+ * Open a paper through the row it hangs on: the collection of the source
+ * the paper row came from, the contract the paper belongs to and the paper
+ * itself go to the portal api's download.
+ *
+ * @param {{api: object|null, collections: Object<string, object>, row: {key: string, paper?: {owner: string, entry: object}}}} open The portal api, the collections per source key and the paper row.
+ * @return {Promise<boolean>} Whether the download was asked.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+export async function downloadPaper({ api, collections, row }) {
+	const collection = collectionOfRow(collections, row)
+	if (!collection || !row.paper || !downloads(api)) {
+		return false
+	}
+	await api.downloadCollectionDocument(collection, row.paper.owner, row.paper.entry)
+	return true
+}
+
+/**
+ * @param {Object<string, object>|null} collections The collections per source key.
+ * @param {{key: string}|null} row A table row.
+ * @return {object|null} The collection of the source the row came from.
+ */
+function collectionOfRow(collections, row) {
+	const key = String(row?.key || '')
+	const source = Object.keys(collections || {}).find((name) =>
+		key.startsWith(`${name}:`),
+	)
+	return source ? collections[source] : null
+}
+
+/**
+ * @param {object|null} api The portal api.
+ * @return {boolean} Whether it can download a row's document.
+ */
+function downloads(api) {
+	return typeof api?.downloadCollectionDocument === 'function'
+}
+
+/**
+ * @param {object|null} api The portal api.
+ * @return {boolean} Whether it can list a row's documents.
+ */
+function listsDocuments(api) {
+	return typeof api?.fetchCollectionDocuments === 'function'
+}
+
+/**
+ * Where a source's rows are kept: `<app>:<collection>`, or, for a source
+ * that lists the papers of its rows, `<app>:<collection>#<group>`, so the
+ * contracts and their SLA papers can both be sources of one table.
+ *
+ * @param {{app: string, collection: string, documents?: string}} source One source.
+ * @return {string} The key.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+export function sourceKey(source) {
+	const key = `${source.app}:${source.collection}`
+	return source.documents ? `${key}#${source.documents}` : key
+}
+
+/**
+ * The papers of one group from the documents each row of a collection
+ * lists, each marked with the row it hangs on so it can be opened again
+ * through that row. A paper of another group is left out.
+ *
+ * @param {Array<{owner: string, documents: Array<object>}>} answers The documents per row.
+ * @param {string} group The group the source names, e.g. `SLA`.
+ * @return {Array<object>} The papers.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+export function papersOf(answers, group) {
+	return (Array.isArray(answers) ? answers : []).flatMap((answer) =>
+		(Array.isArray(answer?.documents) ? answer.documents : [])
+			.filter(
+				(paper) =>
+					paper
+					&& typeof paper === 'object'
+					&& paper.group === group
+					&& textIn(paper.id) !== '',
+			)
+			.map((paper) => ({ ...paper, paperOf: answer.owner })),
+	)
 }
 
 /**
@@ -290,6 +468,8 @@ function rowLines(source, row, locale) {
 		folder: source.folder,
 		amount: amountOf(source, row, locale),
 		size: source.size ? formatSize(row[source.size], locale) : '',
+		download: actionUrl(source.download, row),
+		share: actionUrl(source.share, row),
 		date: termText(dateText(dateValueOf(source, row), locale), end),
 		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
 	}
@@ -383,6 +563,44 @@ function sizeText(bytes, locale) {
 		maximumFractionDigits: step === 1 ? 0 : 1,
 	}).format(bytes / step)
 	return `${number} ${unit}`
+}
+
+/**
+ * The address a row's download or share action opens: the field's value when
+ * it is a link on this site or an https address, '' otherwise.
+ *
+ * @param {string} field The source's field name, '' when it names none.
+ * @param {object} row The stored row.
+ * @return {string} The address, '' when the row has none.
+ * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
+ */
+export function actionUrl(field, row) {
+	const value = field ? row?.[field] : ''
+	return typeof value === 'string' && isActionAddress(value.trim())
+		? value.trim()
+		: ''
+}
+
+/**
+ * @param {string} url A trimmed address.
+ * @return {boolean} True for an https address or a path on this site.
+ */
+function isActionAddress(url) {
+	// A browser reads a slash and a backslash like two slashes (another host), so that is refused too.
+	const onSite = url.startsWith('/') && !'/\\'.includes(url.charAt(1) || 'x')
+	return onSite || url.startsWith('https://')
+}
+
+/**
+ * Whether any row can be downloaded or shared, so the table only draws the
+ * actions column when it has an action to show.
+ *
+ * @param {Array<{download: string, share: string}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a download or a share address.
+ * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
+ */
+export function hasActions(rows) {
+	return Array.isArray(rows) && rows.some((row) => row.download || row.share)
 }
 
 /**

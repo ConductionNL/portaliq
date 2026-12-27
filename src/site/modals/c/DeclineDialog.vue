@@ -54,8 +54,7 @@
 </template>
 
 <script>
-import { outcome } from '../../../shared/signing.js'
-import { rowIdOf, translatorOr } from '../../components/c/forms.js'
+import { rowActionDialog } from './rowActionDialog.js'
 
 import '@utrecht/form-field-css/dist/index.css'
 import '@utrecht/textarea-css/dist/index.css'
@@ -70,18 +69,7 @@ import '@utrecht/textarea-css/dist/index.css'
 export default {
 	name: 'DeclineDialog',
 
-	props: {
-		/** The resolved `decline` row action. */
-		action: { type: Object, required: true },
-		/** The collection the row belongs to. */
-		collection: { type: Object, required: true },
-		/** The row. */
-		row: { type: Object, required: true },
-		/** The portal api (`forwardRowAction`). */
-		api: { type: Object, required: true },
-		/** The translator `t(key, vars)`. */
-		t: { type: Function, default: null },
-	},
+	mixins: [rowActionDialog],
 
 	emits: ['done', 'close'],
 
@@ -94,24 +82,12 @@ export default {
 	},
 
 	computed: {
-		translate() {
-			return translatorOr(this.t)
-		},
-
-		rowId() {
-			return rowIdOf(this.row)
-		},
-
 		documentName() {
 			return (this.row && this.row.documentName) || ''
 		},
 
 		label() {
 			return this.translate(this.action.label || 'Decline to sign')
-		},
-
-		done() {
-			return this.message !== null && this.message.done === true
 		},
 
 		fieldId() {
@@ -138,19 +114,7 @@ export default {
 				this.message = { done: false, key: 'Give a reason.' }
 				return
 			}
-			this.busy = true
-			const result = await this.api.forwardRowAction(
-				this.collection,
-				this.rowId,
-				this.action.id,
-				{ reason: this.reason.trim() },
-			)
-			const answer = outcome('decline', result, this.documentName)
-			this.busy = false
-			this.message = answer
-			if (answer.done) {
-				this.$emit('done')
-			}
+			await this.forward('decline', { reason: this.reason.trim() })
 		},
 	},
 }

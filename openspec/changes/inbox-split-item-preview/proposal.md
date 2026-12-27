@@ -21,5 +21,5 @@ conversation to see what it was about (portaliq#5225, PtMessages point 2).
 ## Impact
 
 Generic: any portal with a split inbox. Without the option nothing changes.
-No new API; the text is already in each listed message. Register 0.262.0,
-schema `portal` 0.145.0.
+No new API; the text is already in each listed message. Register 0.263.0,
+schema `portal` 0.146.0.

@@ -1622,12 +1622,16 @@ function foldedText(text) {
  * row): the first letter of the first word and of the last, in capitals.
  * Empty when the sender has no letters to show.
  *
+ * A sender written as "Name, role" gives the initials of the name only
+ * ("Noor de Vries, consultant" reads NV, not NC).
+ *
  * @param {unknown} sender The sender's name or role.
  * @return {string} At most two capitals.
  * @spec openspec/changes/inbox-split-avatars/tasks.md#t2
+ * @spec openspec/changes/inbox-sender-name/tasks.md#t1
  */
 export function senderInitials(sender) {
-	const words = String(typeof sender === 'string' ? sender : '')
+	const words = senderName(sender)
 		.split(/\s+/)
 		.map((word) => word.replace(/[^\p{L}\p{N}]/gu, ''))
 		.filter((word) => word !== '')
@@ -1636,6 +1640,24 @@ export function senderInitials(sender) {
 	}
 	const last = words.length > 1 ? words[words.length - 1][0] : ''
 	return (words[0][0] + last).toUpperCase()
+}
+
+/**
+ * The name part of a sender. pipelinq's `portalSender` is written as
+ * "Name, role" ("Kees Rozendaal, monteur"); the name is the text before the
+ * first comma, trimmed. A sender without a comma is its own name; anything
+ * that is not text gives ''.
+ *
+ * @param {unknown} sender The sender as the message carries it.
+ * @return {string} The name.
+ * @spec openspec/changes/inbox-sender-name/tasks.md#t1
+ */
+export function senderName(sender) {
+	if (typeof sender !== 'string') {
+		return ''
+	}
+	const comma = sender.indexOf(',')
+	return (comma === -1 ? sender : sender.slice(0, comma)).trim()
 }
 
 /**
@@ -1691,15 +1713,17 @@ export function listPreview(text) {
 }
 
 /**
- * Who a listed message is from: its sender's role, else the label of the app
- * it came from, trimmed; '' when neither is filled.
+ * Who a listed message is from: its sender's name (the role after the first
+ * comma left out, board conduction/PtMessages), else the label of the app it
+ * came from, trimmed; '' when neither is filled.
  *
  * @param {object} message The message.
  * @return {string} The sender.
  * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
+ * @spec openspec/changes/inbox-sender-name/tasks.md#t1
  */
 export function listSender(message) {
-	const named = [message?.senderRole, message?._source?.label].find(
+	const named = [senderName(message?.senderRole), message?._source?.label].find(
 		(value) => typeof value === 'string' && value.trim() !== '',
 	)
 	return named ? named.trim() : ''
