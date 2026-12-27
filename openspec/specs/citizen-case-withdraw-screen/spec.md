@@ -13,16 +13,19 @@ The citizen case screen SHALL read the `withdrawal` state the server returns wit
 - **GIVEN** a running request whose case type declares withdrawal open in its current status
 - **WHEN** the resident opens it on the portal case screen
 - **THEN** an "Aanvraag intrekken" button is shown
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'the screen shows exactly what the server declares' and 'site: the case offers withdrawal exactly as the server declares, and shows the withdrawn state' (node)
 
 #### Scenario: A type without withdrawal shows nothing
 - **GIVEN** a request whose case type declares no withdrawal
 - **WHEN** the resident opens it
 - **THEN** no withdrawal button and no withdrawal sentence are shown
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'the screen shows exactly what the server declares' and 'site: the case offers withdrawal exactly as the server declares, and shows the withdrawn state' (node)
 
 #### Scenario: A decided request says why
 - **GIVEN** a request past its withdrawal window
 - **WHEN** the resident opens it
 - **THEN** the case app's closed reason is shown and no button
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'the screen shows exactly what the server declares' and 'site: the case offers withdrawal exactly as the server declares, and shows the withdrawn state' (node)
 
 ### Requirement: Withdrawing takes a confirmation, with an optional reason (REQ-WDS-002)
 
@@ -32,16 +35,19 @@ Pressing "Aanvraag intrekken" SHALL open a confirmation step (board WithdrawCase
 - **GIVEN** a resident on the confirmation step
 - **WHEN** they press "Aanvraag houden"
 - **THEN** no request is sent and the request is still running after a reload
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'site: cancelling sends nothing and puts focus back on the withdraw button; confirming withdraws and reads the case again' (node)
 
 #### Scenario: A resident withdraws with a reason
 - **GIVEN** a resident on the confirmation step
 - **WHEN** they type "Ik ben toch niet verhuisd." and press "Withdraw request"
 - **THEN** the screen says "Your request has been withdrawn." and the case carries that reason
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'withdrawCitizenCase posts only the reason, with the bearer, to the withdraw route' and 'site: cancelling sends nothing and puts focus back on the withdraw button; confirming withdraws and reads the case again' (node)
 
 #### Scenario: The server refuses
 - **GIVEN** a window that closed while the resident had the screen open
 - **WHEN** they confirm the withdrawal
 - **THEN** the screen shows the server's sentence and the request is unchanged
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'site: a refused withdrawal shows the server sentence and leaves the request as it was' and 'a refusal comes back with the server sentence' (node)
 
 ### Requirement: A withdrawn request stays readable and cannot be undone from the portal (REQ-WDS-003)
 
@@ -51,6 +57,7 @@ After a withdrawal the case screen SHALL show the answers read-only, "Ingetrokke
 - **GIVEN** a request the resident withdrew with a reason
 - **WHEN** they reload the case screen
 - **THEN** it shows the answers, "Ingetrokken op" with the date, and their reason, and no withdraw or undo control
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'site: the case offers withdrawal exactly as the server declares, and shows the withdrawn state' and 'a withdrawn case offers no way to reverse it: no withdraw button, no closed notice, no dialog' (node)
 
 ### Requirement: The case screen lists the resident's answers and asks for a case once
 
@@ -60,6 +67,7 @@ The case screen MUST list only the fields the writable set names, each with its 
 - GIVEN dossiq's `mijnZaken` page has a `collection`, a `detail` and a `citizenCase` block on `mijnZaken`
 - WHEN the resident opens the page without choosing a case
 - THEN the page shows "Kies een item." and not "Kies een zaak."
+- @e2e exclude covered by tests/site-collections.spec.mjs 'a case screen under a detail card on its collection waits quietly for a case' (node --test, run by check:site-collections in check:specs)
 
 #### Scenario: Only answers are listed
 - GIVEN a case whose writable set names `naam`
