@@ -32,12 +32,14 @@ use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalObjectReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
+use OCA\Portaliq\Service\CollectionYearBundle;
 use OCA\Portaliq\Service\DocumentOpening;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IL10N;
@@ -67,6 +69,7 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 	 * @param PortalObjectReaderInterface $reader The scoped single-object read.
 	 * @param CollectionDocumentsInterface $documents Lists and opens the documents.
 	 * @param IL10N $l10n The sentence a refused opening is given with.
+	 * @param CollectionYearBundle $yearBundle Packs a year's papers of the collection.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -75,6 +78,7 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 		private readonly PortalObjectReaderInterface $reader,
 		private readonly CollectionDocumentsInterface $documents,
 		private readonly IL10N $l10n,
+		private readonly CollectionYearBundle $yearBundle,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -250,6 +254,48 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 
 		return $stream;
 	}//end bundle()
+
+	/**
+	 * The papers of one year of the subject's own collection, as one zip
+	 * (client-support-contract, "The year in one download").
+	 *
+	 * @param string $register The register of the collection.
+	 * @param string $schema   The schema of the collection.
+	 * @param int    $year     The year asked for.
+	 *
+	 * @return Response The zip, or 401 / 404.
+	 *
+	 * @spec openspec/changes/client-support-contract/tasks.md#task-7
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 10, period: 60)]
+	public function year(string $register, string $schema, int $year): Response {
+		$subject = $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
+		if ($subject === null) {
+			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$notFound = new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+		$match    = $this->trustedCollection(subject: $subject, register: $register, schema: $schema);
+		if ($match === null || $year < 1900 || $year > 9999) {
+			return $notFound;
+		}
+
+		$zip = $this->yearBundle->build(
+			subject: $subject,
+			app: $match['app'],
+			collection: $match['collection'],
+			register: $register,
+			schema: $schema,
+			year: $year
+		);
+		if ($zip === null) {
+			return $notFound;
+		}
+
+		return new DataDownloadResponse($zip, $schema . '-' . $year . '.zip', 'application/zip');
+	}//end year()
 
 	/**
 	 * One listed document of a proven object, as the documents service takes it.

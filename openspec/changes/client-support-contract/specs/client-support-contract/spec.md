@@ -128,7 +128,7 @@ conduction/PtDocuments ("Facturen", "PDF", "UBL").
 - THEN the invoice shows open with its due date in the warning tone, with PDF and UBL
 
 #### Scenario: The year in one download
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude the zip is built server-side, proven by tests/Unit/Service/CollectionYearBundleTest.php, tests/Unit/Service/DocumentYearArchiveTest.php and tests/Unit/Controller/PortalCollectionDocumentsControllerTest.php; the e2e test lands with the download button
 - GIVEN seven invoices in 2026
 - WHEN Sanne downloads all
 - THEN she gets one zip with the seven invoices, and the page shows the total for 2026

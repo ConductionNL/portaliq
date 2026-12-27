@@ -118,4 +118,19 @@ interface PortalFileReaderInterface {
 	 * @spec openspec/specs/supplier-portal/spec.md#scoped-file-download-re-verifies-ownership-before-serving-a-byte
 	 */
 	public function streamFile(string $register, string $schema, string $id, string $fileId): ?StreamResponse;
+
+	/**
+	 * The name and content of one file of an owned object, for packing into a zip;
+	 * the same strict, ownership-already-verified resolve as streamFile().
+	 *
+	 * @param string $register The register slug/id.
+	 * @param string $schema   The schema slug/id.
+	 * @param string $id       The owned object's id (ownership already verified).
+	 * @param string $fileId   The file's id, scoped to the owned object's folder.
+	 *
+	 * @return array{name: string, content: string}|null
+	 *
+	 * @spec openspec/changes/client-support-contract/tasks.md#task-7
+	 */
+	public function readFile(string $register, string $schema, string $id, string $fileId): ?array;
 }//end interface
