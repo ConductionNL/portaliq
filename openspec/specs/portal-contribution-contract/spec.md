@@ -5971,9 +5971,15 @@ that is not a public widget MUST draw nothing.
 
 #### Scenario: props that are not plain values
 
-- **GIVEN** a note widget whose props hold a list
+- **GIVEN** a note widget whose props hold a list of text values
 - **THEN** the server keeps the widget without that prop
 - @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAPublicWidgetWithPlainProps (phpunit)
+
+#### Scenario: a list prop keeps its entries and their words
+
+- **GIVEN** a note widget with a list prop whose entries are maps, one holding `role: {nl: 'Je consultant', en: 'Your consultant', de: 5}`
+- **THEN** the server keeps at most twelve entries, each with its plain names only, drops an entry that is not a map, and keeps `role` with its words per language, a number such as `de: 5` as it is
+- @e2e exclude covered by PortalNoteWidgetTest::testAListPropKeepsItsEntriesAndTheirWords (phpunit): the entry keeps its plain names and the words per language one level deeper, and a number stays a number
 
 ### Requirement: A side-column note may draw several live widgets
 
