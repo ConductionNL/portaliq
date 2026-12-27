@@ -5,7 +5,8 @@
  *
  * The key figures of a `figures` block in a portal-declared overview, held to
  * a fixed shape: each a label, a calm empty value, a note and a state (each
- * optionally per language) and an optional source, the collection of an app
+ * optionally per language), an optional `href` (a path in the site the figure
+ * opens) and an optional source, the collection of an app
  * it reads: a count, a filtered count (`where`) or one field of the first
  * row. A figure without a label is left out; a source without app or
  * collection is dropped, so the figure shows its empty value. Also holds the
@@ -157,6 +158,7 @@ class PortalOverviewFigures {
 			...$this->wording(entry: $figure, field: 'noteFrom'),
 			...$this->wording(entry: $figure, field: 'noteCounted'),
 			...$this->wording(entry: $figure, field: 'state'),
+			...(new PortalSitePath())->field(value: ($figure['href'] ?? null)),
 		];
 	}//end wordings()
 
