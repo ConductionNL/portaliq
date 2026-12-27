@@ -2573,6 +2573,70 @@
 						"text": "You created it yourself when the environment started. The platform never had that password and cannot see it. Lost it? Recover it through platform.commonground.nu."
 					}
 				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"at": "top",
+				"fromRecord": true,
+				"whenRecord": {
+					"field": "status",
+					"in": [
+						"confirmed"
+					]
+				},
+				"display": "rows",
+				"title": "Opgeslagen en bevestigd",
+				"text": "Door jou, {confirmedByName}, {confirmedAt}. | De sleutel staat niet meer in het portaal.\nGetoond | {revealedAt}, één keer\nBevestigd | {confirmedAt}\nHet platform ziet | deze twee regels, niets meer",
+				"translations": {
+					"en": {
+						"title": "Saved and confirmed",
+						"text": "By you, {confirmedByName}, {confirmedAt}. | The key is no longer in the portal.\nShown | {revealedAt}, once\nConfirmed | {confirmedAt}\nThe platform sees | these two lines, nothing more"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"fromRecord": true,
+				"whenRecord": {
+					"field": "status",
+					"in": [
+						"confirmed"
+					]
+				},
+				"display": "rows",
+				"title": "Wat er nu gebeurt",
+				"text": "De sleutel werkt vanaf nu | Zet hem in de instellingen waar hij hoort. Hij vervalt op {expiresAt}; je krijgt op tijd een nieuwe klaargezet.\nKwijt, gelekt of iemand weg? | Vraag rotatie aan. Je krijgt een nieuwe sleutel via dezelfde weg en de oude stopt. Bij vermoeden van misbruik binnen 4 kantooruren, anders bij de volgende update.",
+				"translations": {
+					"en": {
+						"title": "What happens now",
+						"text": "The key works from now on | Put it in the settings where it belongs. It expires on {expiresAt}; you get a new one set ready in time.\nLost, leaked or someone gone? | Ask for a rotation. You get a new key the same way and the old one stops. On suspected misuse within 4 office hours, otherwise at the next update."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"fromRecord": true,
+				"whenRecord": {
+					"field": "status",
+					"in": [
+						"confirmed"
+					]
+				},
+				"place": "aside",
+				"title": "Goed om te weten",
+				"text": "Het platform vraagt je nooit om een sleutel of wachtwoord terug te sturen. Ook niet per telefoon.\nNieuwe gegevens komen altijd hier. Een mail of chat met een wachtwoord erin is niet van ons.\nJe beheerdersaccount van de omgeving is van jou. Dat wachtwoord kent het platform niet.",
+				"translations": {
+					"en": {
+						"title": "Good to know",
+						"text": "The platform never asks you to send a key or password back. Not by phone either.\nNew details always arrive here. A mail or chat with a password in it is not from us.\nThe administrator account of your environment is yours. The platform does not know that password."
+					}
+				}
 			}
 		],
 		"recordHeads": [
@@ -2692,6 +2756,52 @@
 								"EU": "European Union"
 							}
 						}
+					}
+				}
+			},
+			{
+				"collection": "credentialHandovers",
+				"app": "keepiq",
+				"hint": false,
+				"eyebrow": "Toegangsgegeven · {environmentLabel}",
+				"meta": "{type} · Klaargezet door {sentByName}, {sentAt}.",
+				"trail": [
+					{
+						"label": "Omgeving en apps",
+						"labels": {
+							"en": "Environment and apps"
+						},
+						"route": "/mijn/stackiq/clientEnvironments"
+					},
+					{
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						},
+						"route": "/mijn/keepiq/credentialHandovers"
+					}
+				],
+				"trailCurrent": "{label}",
+				"foot": [
+					{
+						"label": "Terug naar mijn toegangsgegevens",
+						"labels": {
+							"en": "Back to my access details"
+						},
+						"route": "/mijn/keepiq/credentialHandovers"
+					},
+					{
+						"label": "Naar de omgeving",
+						"labels": {
+							"en": "To the environment"
+						},
+						"route": "/mijn/stackiq/clientEnvironments"
+					}
+				],
+				"translations": {
+					"en": {
+						"eyebrow": "Access detail · {environmentLabel}",
+						"meta": "{type} · Set ready by {sentByName}, {sentAt}."
 					}
 				}
 			}
