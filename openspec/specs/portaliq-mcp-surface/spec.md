@@ -137,6 +137,7 @@ tool invocation MUST NOT bypass any server-side authorization the equivalent UI 
 - WHEN it invokes the tool
 - THEN the invocation is denied without reaching `PortalObjectWriter`
 - AND the denial is the governor's decision, not a portaliq 500
+- @e2e exclude covered in part by tests/Unit/Mcp/PortaliqToolProviderTest.php::testEveryToolDeclaresScopeReachAndHints and ::testTheApprovalRequiredSetIsPinned (phpunit: the declarations the governor decides on) and ::testEveryToolRefusesACallWithoutANextcloudUser (phpunit: a call without a user reaches nothing behind it); the grant check itself is hermiq's governor and is asserted there, so no test here makes a governor deny a call
 
 #### Scenario: The tool layer adds no authorization bypass
 
