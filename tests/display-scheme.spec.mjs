@@ -1,0 +1,117 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// The display scheme a person chose (board conduction/PtAccount and
+// PtAccountDark): read and stored over the bearer's own route, and applied
+// to the page root as data-theme, or left to the device.
+//
+// @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+	applyScheme,
+	fetchOwnScheme,
+	knownScheme,
+	saveOwnScheme,
+	schemeOptions,
+	themeOf,
+} from '../src/site/displayScheme.js'
+
+/** A root element that records its attributes. */
+function fakeRoot() {
+	const attributes = {}
+	return {
+		attributes,
+		setAttribute(name, value) {
+			attributes[name] = value
+		},
+		removeAttribute(name) {
+			delete attributes[name]
+		},
+	}
+}
+
+/** A portal api that answers every call with this answer and records the calls. */
+function fakeApi(answer) {
+	const calls = []
+	return {
+		calls,
+		async request(method, path, body = null) {
+			calls.push({ method, path, body })
+			return answer
+		},
+	}
+}
+
+test('a known scheme is kept and anything else follows the device', () => {
+	assert.equal(knownScheme('dark'), 'dark')
+	assert.equal(knownScheme('light'), 'light')
+	assert.equal(knownScheme('device'), 'device')
+	assert.equal(knownScheme('sepia'), 'device')
+	assert.equal(knownScheme(undefined), 'device')
+})
+
+test('light and dark set the theme, following the device sets none', () => {
+	assert.equal(themeOf('dark'), 'dark')
+	assert.equal(themeOf('light'), 'light')
+	assert.equal(themeOf('device'), null)
+	assert.equal(themeOf('sepia'), null)
+})
+
+test('the scheme is applied on the root, and following the device removes it', () => {
+	const root = fakeRoot()
+	applyScheme(root, 'dark')
+	assert.equal(root.attributes['data-theme'], 'dark')
+	applyScheme(root, 'light')
+	assert.equal(root.attributes['data-theme'], 'light')
+	applyScheme(root, 'device')
+	assert.equal('data-theme' in root.attributes, false)
+	assert.doesNotThrow(() => applyScheme(null, 'dark'))
+})
+
+test('the choice offers follow my device, light and dark, translated', () => {
+	const dutch = {
+		'Follow my device': 'Volg mijn apparaat',
+		Light: 'Licht',
+		Dark: 'Donker',
+	}
+	assert.deepEqual(
+		schemeOptions((text) => dutch[text] ?? text),
+		[
+			{ value: 'device', label: 'Volg mijn apparaat' },
+			{ value: 'light', label: 'Licht' },
+			{ value: 'dark', label: 'Donker' },
+		],
+	)
+})
+
+test('the own scheme is read over the bearer route, and null when it fails', async () => {
+	const api = fakeApi({ ok: true, json: { displayScheme: 'dark' } })
+	assert.equal(await fetchOwnScheme(api), 'dark')
+	assert.deepEqual(api.calls, [
+		{ method: 'GET', path: '/identity/display-scheme', body: null },
+	])
+	assert.equal(await fetchOwnScheme(fakeApi({ ok: false, status: 401 })), null)
+	assert.equal(await fetchOwnScheme(null), null)
+})
+
+test('a chosen scheme is stored over the bearer route; an unknown one never is', async () => {
+	const api = fakeApi({ ok: true, json: { displayScheme: 'light' } })
+	assert.equal(await saveOwnScheme(api, 'light'), 'light')
+	assert.deepEqual(api.calls, [
+		{
+			method: 'PUT',
+			path: '/identity/display-scheme',
+			body: { displayScheme: 'light' },
+		},
+	])
+
+	const never = fakeApi({ ok: true, json: { displayScheme: 'dark' } })
+	assert.equal(await saveOwnScheme(never, 'sepia'), null)
+	assert.equal(never.calls.length, 0)
+	assert.equal(
+		await saveOwnScheme(fakeApi({ ok: false, status: 400 }), 'dark'),
+		null,
+	)
+})
