@@ -220,7 +220,7 @@
 			     rijkshuisstijl/PtCase): each opens the page's call to action
 			     for its action in place, under its own label. -->
 			<div
-				v-if="ownHeadButtons.length"
+				v-if="ownHeadButtons.length || ownMenu.length"
 				class="pq-record__actions"
 				data-testid="record-head-actions">
 				<template v-for="button in ownHeadButtons">
@@ -267,6 +267,13 @@
 						{{ button.label }}
 					</button>
 				</template>
+				<!-- The overflow button beside them (recordHeads `menu`, board
+				     conduction/PtTicket). -->
+				<RecordHeadMenu
+					v-if="ownMenu.length"
+					:links="ownMenu"
+					:label="tr('More actions for this case')"
+					@navigate="$emit('navigate', $event)" />
 			</div>
 			<!-- A head button that runs a row action on the open record (board
 			     conduction/PtTicket "Zet op opgelost") takes its step here. -->
@@ -1276,6 +1283,7 @@ import CollectionTable from '../../components/collections/CollectionTable.vue'
 import DetailCard from '../../components/collections/DetailCard.vue'
 import KpiCards from '../../components/collections/KpiCards.vue'
 import NewsBlock from '../../components/collections/NewsBlock.vue'
+import RecordHeadMenu from '../../components/collections/RecordHeadMenu.vue'
 import RichTextBlock from '../../components/collections/RichTextBlock.vue'
 import RowActionStep from '../../components/collections/RowActionStep.vue'
 import SlotHost from '../../components/collections/SlotHost.vue'
@@ -1483,6 +1491,7 @@ export default {
 
 	components: {
 		PartsFrame,
+		RecordHeadMenu,
 		// On demand: only a grid with a widget that names no block loads it.
 		GridFreeWidget: defineAsyncComponent(() => import('./GridFreeWidget.vue')),
 		AsideNoteList: defineAsyncComponent(() => import('./AsideNoteList.vue')),
@@ -2144,6 +2153,26 @@ export default {
 			const current =
 				trailCurrentOf(head, this.activeRecord, this.lang) || this.recordName
 			return current ? [...links, { label: current, route: '' }] : links
+		},
+
+		/**
+		 * The portal's links behind the head's overflow button.
+		 *
+		 * @return {Array<{label: string, route: string}>} The links.
+		 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
+		 */
+		ownMenu() {
+			if (!this.activeRecord) {
+				return []
+			}
+			return headLinks(
+				recordHeadFor(this.portal?.recordHeads, {
+					app: this.currentContribution?.app || '',
+					collection: this.recordPage?.collection || '',
+				}),
+				'menu',
+				this.lang,
+			)
 		},
 
 		/**
@@ -4744,6 +4773,36 @@ export default {
 	margin-block-end: var(--utrecht-space-block-md, 1rem);
 }
 
+/* A portal's head band (--nldesign-website-record-head-band-*, board
+   conduction/PtTicket): the trail and the head stand on one band as wide as
+   the screen, closed by a rule. Unset, nothing is drawn. */
+.pq-record__head {
+	position: relative;
+	isolation: isolate;
+	padding-block-end: var(--nldesign-website-record-head-band-padding, 0);
+}
+
+.pq-record__trail::before,
+.pq-record__head::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset-block: 0;
+	inset-inline: -100vmax;
+	background: var(--nldesign-website-record-head-band-background, transparent);
+	pointer-events: none;
+}
+
+.pq-record__head::after {
+	content: '';
+	position: absolute;
+	inset-inline: -100vmax;
+	inset-block-end: 0;
+	border-block-end: 1px solid
+		var(--nldesign-website-record-head-band-rule-color, transparent);
+	pointer-events: none;
+}
+
 .pq-record__title {
 	margin: 0;
 }
@@ -4890,8 +4949,11 @@ export default {
    16px chevrons, the record's own crumb muted. A set may pull it up into the
    page's top padding (--nldesign-website-record-trail-offset). */
 .pq-record__trail {
-	margin-block: var(--nldesign-website-record-trail-offset, 0)
+	margin-block: var(--nldesign-website-record-trail-offset, 0) 0;
+	padding-block: var(--nldesign-website-record-head-band-padding, 0)
 		var(--utrecht-space-block-md, 1rem);
+	position: relative;
+	isolation: isolate;
 	font-size: var(--nldesign-website-record-trail-font-size, 0.9375rem);
 }
 

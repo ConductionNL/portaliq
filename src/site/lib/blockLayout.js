@@ -549,6 +549,7 @@ function applyMessages({ changed, entry, locale }) {
  * `{label, labels?}`), with the word that stands where their moment would
  * (`notYet`, per language in `notYets`). Board conduction/PtTicket 'Tijdlijn':
  * Ontvangen .. Wacht op jouw antwoord, then Oplossing and Gesloten 'nog niet'.
+ * `card: true` draws it in a card like the detail card.
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @param part.changed
@@ -559,6 +560,10 @@ function applyMessages({ changed, entry, locale }) {
 function applyTimeline({ changed, entry, locale }) {
 	if (entry.oldestFirst === true) {
 		changed.oldestFirst = true
+	}
+	// The timeline in a card of its own (board conduction/PtTicket 'Tijdlijn').
+	if (entry.card === true) {
+		changed.card = true
 	}
 	const upcoming = (Array.isArray(entry.upcoming) ? entry.upcoming : [])
 		.map((step) =>

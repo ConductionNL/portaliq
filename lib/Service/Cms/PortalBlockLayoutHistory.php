@@ -129,13 +129,13 @@ final class PortalBlockLayoutHistory {
 
 	/**
 	 * What a timeline block takes (board conduction/PtTicket 'Tijdlijn'): oldest
-	 * first (`oldestFirst`, kept only as true), the steps still to come after
+	 * first (`oldestFirst`, kept only as true), in a card of its own (`card`, kept only as true), the steps still to come after
 	 * what happened (`upcoming`, at most twelve `{label, labels?}`) and the word
 	 * where their moment would stand (`notYet`, `notYets` per language).
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
-	 * @return array<string, mixed> The oldestFirst, upcoming, notYet and notYets, each only when kept.
+	 * @return array<string, mixed> The oldestFirst, card, upcoming, notYet and notYets, each only when kept.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-records-timeline-as-a-lifecycle
 	 */
@@ -143,6 +143,10 @@ final class PortalBlockLayoutHistory {
 		$out = [];
 		if (($entry['oldestFirst'] ?? null) === true) {
 			$out['oldestFirst'] = true;
+		}
+
+		if (($entry['card'] ?? null) === true) {
+			$out['card'] = true;
 		}
 
 		$steps = $this->upcoming(given: ($entry['upcoming'] ?? null));

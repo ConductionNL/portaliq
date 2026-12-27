@@ -2189,6 +2189,7 @@
 				"notYets": {
 					"en": "not yet"
 				},
+				"card": true,
 				"place": "aside"
 			},
 			{
@@ -2948,6 +2949,22 @@
 							"en": "Tickets"
 						},
 						"route": "/mijn/pipelinq/organisationRequests"
+					}
+				],
+				"menu": [
+					{
+						"label": "Alle tickets",
+						"labels": {
+							"en": "All tickets"
+						},
+						"route": "/mijn/pipelinq/organisationRequests"
+					},
+					{
+						"label": "Nieuw ticket",
+						"labels": {
+							"en": "New ticket"
+						},
+						"route": "/tickets/nieuw"
 					}
 				],
 				"trailCurrent": "{reference}",

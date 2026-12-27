@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.267.0"
+        "version": "0.268.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.267.0",
+                "version": "0.268.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -4961,6 +4961,42 @@
                                         }
                                     }
                                 },
+                                "menu": {
+                                    "title": "Menu",
+                                    "type": "array",
+                                    "maxItems": 4,
+                                    "description": "Links behind the overflow button beside the head's buttons (board conduction/PtTicket, the three dots). In-site routes only.",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "label",
+                                            "route"
+                                        ],
+                                        "properties": {
+                                            "label": {
+                                                "title": "Label",
+                                                "description": "Label for the menu of the portal.",
+                                                "type": "string",
+                                                "maxLength": 80
+                                            },
+                                            "labels": {
+                                                "title": "Labels",
+                                                "description": "Labels for the menu of the portal.",
+                                                "type": "object",
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "route": {
+                                                "title": "Route",
+                                                "description": "Route for the menu of the portal.",
+                                                "type": "string",
+                                                "maxLength": 200,
+                                                "example": "/mijn/cases"
+                                            }
+                                        }
+                                    }
+                                },
                                 "buttons": {
                                     "title": "Buttons",
                                     "type": "array",
@@ -5395,6 +5431,11 @@
                                     "type": "boolean",
                                     "description": "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). A timeline block draws what happened oldest first, as a lifecycle. Without it the newest stands on top.",
                                     "example": true
+                                },
+                                "card": {
+                                    "title": "Card",
+                                    "type": "boolean",
+                                    "description": "A timeline block stands in a card like the detail card (board conduction/PtTicket 'Tijdlijn'). Only true is kept."
                                 },
                                 "upcoming": {
                                     "title": "Upcoming steps",
