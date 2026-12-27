@@ -248,31 +248,53 @@ function datedRows(clause, rows, now) {
  * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-clause-may-name-the-earliest-date-of-its-rows
  */
 function filledState(state, { clause, rows, amount, now, locale }) {
-	let said = state
+	const said = state
 		.replace(/\{count\}/g, String(amount))
 		.replace(/\{year\}/g, String(now.getFullYear()))
-	if (said.includes('{value}')) {
-		const { value, known } = figureValueOf(
-			{ source: clause.source },
-			rows,
-			false,
-			locale,
-			now,
-		)
-		if (!known) {
-			return ''
-		}
-		said = said.replace(/\{value\}/g, () => value)
+	const valued = withValue(said, { clause, rows, now, locale })
+	return valued === '' ? '' : withEarliest(valued, { clause, rows, locale })
+}
+
+/**
+ * The words with `{value}` filled by the clause's figure, '' when the
+ * figure is not known; words without `{value}` as they are.
+ *
+ * @param {string} said The words so far.
+ * @param {{clause: object, rows: Array<object>, now: Date, locale: string}} context What the clause read.
+ * @return {string} The words.
+ * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-clause-may-name-its-value-the-year-and-this-years-rows
+ */
+function withValue(said, { clause, rows, now, locale }) {
+	if (!said.includes('{value}')) {
+		return said
 	}
+	const { value, known } = figureValueOf(
+		{ source: clause.source },
+		rows,
+		false,
+		locale,
+		now,
+	)
+	return known ? said.replace(/\{value\}/g, () => value) : ''
+}
+
+/**
+ * The words with `{earliest}` filled by the earliest day of the clause's
+ * `earliest` field, '' when no row holds one; words without `{earliest}` as
+ * they are, so a half line never shows.
+ *
+ * @param {string} said The words so far.
+ * @param {{clause: object, rows: Array<object>, locale: string}} context What the clause read.
+ * @return {string} The words.
+ * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-clause-may-name-the-earliest-date-of-its-rows
+ */
+function withEarliest(said, { clause, rows, locale }) {
 	if (!said.includes('{earliest}')) {
 		return said
 	}
-	const { earliest = '' } = clause
-	const day =
-		earliest === ''
-			? ''
-			: earliestDayOf(matchingRows(clause.source, rows), earliest, locale)
-	// A state that names a day it cannot know says nothing, never a half line.
+	const day = clause.earliest
+		? earliestDayOf(matchingRows(clause.source, rows), clause.earliest, locale)
+		: ''
 	return day === '' ? '' : said.replace(/\{earliest\}/g, () => day)
 }
 
@@ -280,10 +302,10 @@ function filledState(state, { clause, rows, amount, now, locale }) {
  * One clause in words, or '' when it says nothing.
  *
  * @param {object} clause A clause from {@link statusLineIn}.
- * @param {{rowsBySource: object, now: Date, locale?: string}} context Rows per `app:collection`, now and the page language.
+ * @param {{rowsBySource: object, now: Date, locale: string}} context Rows per `app:collection`, now and the page language.
  * @return {string} The clause.
  */
-function clauseText(clause, { rowsBySource, now, locale = 'nl' }) {
+function clauseText(clause, { rowsBySource, now, locale }) {
 	const { source, when, silentWhenEmpty } = clause
 	const rows = (rowsBySource || {})[`${source.app}:${source.collection}`]
 	if (!Array.isArray(rows) || (silentWhenEmpty === true && rows.length === 0)) {

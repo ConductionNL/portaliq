@@ -95,17 +95,12 @@ export default {
 		 * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-heading-may-be-said-from-the-visitors-own-rows
 		 */
 		async readState() {
-			const clause = this.stateClause
-			if (!clause || ownShell(this.mijn) === null) {
-				this.stateRows = null
-				return
-			}
-			const { app, collection } = clause.source
-			const declared = ownCollection(this.mijn, app, collection)
+			const declared = this.declaredStateCollection()
 			if (!declared) {
 				this.stateRows = null
 				return
 			}
+			const { app, collection } = this.stateClause.source
 			try {
 				const rows = await ownRows(this.mijn, declared)
 				this.stateRows = Array.isArray(rows)
@@ -114,6 +109,25 @@ export default {
 			} catch {
 				this.stateRows = null
 			}
+		},
+
+		/**
+		 * The collection the state reads, when signed in and the visitor's
+		 * contributions declare it; else null.
+		 *
+		 * @return {object|null} The declared collection.
+		 * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-heading-may-be-said-from-the-visitors-own-rows
+		 */
+		declaredStateCollection() {
+			const clause = this.stateClause
+			if (!clause || ownShell(this.mijn) === null) {
+				return null
+			}
+			return ownCollection(
+				this.mijn,
+				clause.source.app,
+				clause.source.collection,
+			)
 		},
 	},
 }

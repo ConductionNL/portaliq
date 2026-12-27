@@ -42,6 +42,18 @@ function placement(id) {
 
 const clause = placement('mc-docs-facturen-01').props.state
 
+/**
+ * Run the mixin's read with a stand-in `this` that carries its helper.
+ *
+ * @param {object} self The stand-in component.
+ * @return {Promise<void>}
+ */
+function readStateOf(self) {
+	self.declaredStateCollection =
+		ownStateMixin.methods.declaredStateCollection.bind(self)
+	return ownStateMixin.methods.readState.call(self)
+}
+
 const open = (dueDate, lifecycleState = 'issued') => ({ dueDate, lifecycleState })
 
 test('the earliest date of a field, as day and month in the page language', () => {
@@ -147,7 +159,7 @@ test('signed out the heading reads nothing and keeps its text', async () => {
 		stateClause: headingStateIn(clause, 'nl'),
 		stateRows: 'untouched',
 	}
-	await ownStateMixin.methods.readState.call(self)
+	await readStateOf(self)
 	assert.equal(self.stateRows, null)
 })
 
@@ -218,7 +230,7 @@ test('signed in the state reads only a collection the visitor was handed', async
 		contributions: [{ app: 'shillinq', collections: [{ id: 'salesInvoices' }] }],
 	}
 	const self = { mijn, stateClause: headingStateIn(clause, 'nl'), stateRows: null }
-	await ownStateMixin.methods.readState.call(self)
+	await readStateOf(self)
 	assert.deepEqual(read, ['salesInvoices'])
 	assert.equal(self.stateRows['shillinq:salesInvoices'].length, 1)
 
@@ -227,7 +239,7 @@ test('signed in the state reads only a collection the visitor was handed', async
 		stateClause: headingStateIn(clause, 'nl'),
 		stateRows: 'untouched',
 	}
-	await ownStateMixin.methods.readState.call(other)
+	await readStateOf(other)
 	assert.equal(other.stateRows, null)
 	assert.deepEqual(read, ['salesInvoices'], 'an undeclared collection is not read')
 })
