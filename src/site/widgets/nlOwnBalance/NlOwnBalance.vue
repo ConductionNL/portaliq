@@ -37,7 +37,9 @@
 					:style="{ inlineSize: `${Math.round(card.share * 100)}%` }" />
 			</span>
 			<p class="pq-balance__meta">
-				<span data-testid="nl-own-balance-used">{{ card.used }}</span>
+				<span v-if="card.used" data-testid="nl-own-balance-used">{{
+					card.used
+				}}</span>
 				<span v-if="card.until" data-testid="nl-own-balance-until">{{
 					card.until
 				}}</span>
@@ -82,6 +84,10 @@ export default {
 		totalField: { type: String, default: '' },
 		/** The field with the date the balance holds until (`periodEnd`), or ''. */
 		untilField: { type: String, default: '' },
+		/** The field with the last day of the balance (`periodEnd`); the card says what is not used lapses the day after. Replaces `untilField` when set. */
+		lapseField: { type: String, default: '' },
+		/** `left` draws what is left over the total (`14,5 / 40 uur`); `used` draws what was used of it (`3 van 8 uur gebruikt`). */
+		display: { type: String, default: 'left' },
 		/** The unit after each figure (`uur`). */
 		unit: { type: String, default: '' },
 		/** The unit per language (`{en: 'hours'}`); `unit` stays the fallback. */
@@ -118,6 +124,8 @@ export default {
 				valueField: this.valueField,
 				totalField: this.totalField,
 				untilField: this.untilField,
+				lapseField: this.lapseField,
+				display: this.display,
 				unit: inLanguage(
 					{ plain: this.unit, all: this.units },
 					this.language,

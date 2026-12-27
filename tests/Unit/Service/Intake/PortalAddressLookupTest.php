@@ -63,7 +63,7 @@ class PortalAddressLookupTest extends TestCase {
 	 *
 	 * Live 28 Nov 2026: OpenRegister's own lookup found 3077AW 31 (Boterdiep, Rotterdam) and this one answered 404.
 	 *
-	 * @spec openspec/changes/archive/2026-11-28-intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md#requirement-the-intake-catalogue-and-the-address-lookup-answer-without-a-sign-in-req-pifo-009
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-intake-catalogue-and-the-address-lookup-answer-without-a-sign-in-req-pifo-009
 	 *
 	 * @return void
 	 */

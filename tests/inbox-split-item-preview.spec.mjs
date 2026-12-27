@@ -53,7 +53,8 @@ test('the page asks for a preview only when itemPreview is true', () => {
 	const page = read('../src/site/pages/inbox/InboxPage.vue')
 	assert.match(
 		page,
-		/this\.splitConfig\?\.itemPreview === true\s*\?\s*listPreview\(this\.shownBody\(message\)\)\s*:\s*''/,
+		// The preview is of the message the row is named after (inbox-thread-title).
+		/this\.splitConfig\?\.itemPreview === true\s*\?\s*listPreview\(this\.shownBody\(this\.headMessageOf\(message\)\)\)\s*:\s*''/,
 	)
 	assert.match(
 		page,

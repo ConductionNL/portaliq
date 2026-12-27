@@ -21,7 +21,7 @@ use RuntimeException;
  * The event is the real class, so a listener calling an accessor it does not
  * have fails here.
  *
- * @spec openspec/changes/invitation-secret-joins-the-signed-in-account/specs/portal-identity-space/spec.md
+ * @spec openspec/specs/portal-identity-space/spec.md
  */
 class PortalAccountInvitationListenerTest extends TestCase {
 
@@ -102,7 +102,7 @@ class PortalAccountInvitationListenerTest extends TestCase {
 	 * invitation-code-from-a-letter REQ-PIS-009: for a letter the code is
 	 * answered to the app, which prints it, and nothing is mailed.
 	 *
-	 * @spec openspec/changes/invitation-code-from-a-letter/specs/portal-identity-space/spec.md
+	 * @spec openspec/specs/portal-identity-space/spec.md
 	 */
 	public function testALetterGetsACodeAndNoMail(): void {
 		$invitations = $this->invitations();
