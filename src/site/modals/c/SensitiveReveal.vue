@@ -6,13 +6,48 @@
 <template>
 	<div class="pq-reveal" data-testid="sensitive-reveal">
 		<template v-if="shown.length > 0">
-			<p
-				class="utrecht-paragraph pq-reveal__warning"
-				role="status"
-				aria-live="polite">
-				<strong>{{ translate('Shown once') }}.</strong>
-				{{ translate('Hides in {time}', { time: left }) }}
-			</p>
+			<header class="pq-reveal__head">
+				<span class="pq-reveal__lock" aria-hidden="true">
+					<svg
+						width="20"
+						height="20"
+						viewBox="0 0 24 24"
+						fill="currentColor">
+						<path
+							d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z" />
+					</svg>
+				</span>
+				<div class="pq-reveal__intro">
+					<h3 class="pq-reveal__title">
+						{{ translate('This is what you see now, and only now') }}
+					</h3>
+					<p class="pq-reveal__sub">
+						{{ translate('Shown at {time}', { time: shownAt }) }}.
+						{{ translate('Hides in {time}', { time: left }) }}.
+						{{
+							translate(
+								'We see that you showed it, not what you do with it.',
+							)
+						}}
+					</p>
+				</div>
+				<span
+					class="pq-reveal__clock"
+					role="status"
+					aria-live="polite"
+					:aria-label="translate('Hides in {time}', { time: left })"
+					>{{ left }}</span
+				>
+			</header>
+			<div
+				class="pq-reveal__bar"
+				role="progressbar"
+				:aria-label="translate('Time until it hides')"
+				aria-valuemin="0"
+				:aria-valuemax="seconds"
+				:aria-valuenow="Math.max(0, remaining)">
+				<span class="pq-reveal__fill" :style="{ width: progress }" />
+			</div>
 			<dl class="pq-reveal__values">
 				<div
 					v-for="(field, index) in shown"
@@ -41,13 +76,20 @@
 					</dd>
 				</div>
 			</dl>
-			<button
-				type="button"
-				class="utrecht-button utrecht-button--primary-action"
-				data-testid="sensitive-reveal-hide"
-				@click="hide">
-				{{ translate('Hide now') }}
-			</button>
+			<footer class="pq-reveal__foot">
+				<span class="pq-reveal__hint">{{
+					translate(
+						'Copied? Paste it into your password vault right away, then close this screen.',
+					)
+				}}</span>
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--secondary-action"
+					data-testid="sensitive-reveal-hide"
+					@click="hide">
+					{{ translate('Hide now') }}
+				</button>
+			</footer>
 		</template>
 		<p
 			v-else
@@ -95,6 +137,12 @@ export default {
 			})),
 
 			remaining: this.seconds,
+			shownAt: new Date().toLocaleTimeString([], {
+				hour: '2-digit',
+				minute: '2-digit',
+				second: '2-digit',
+			}),
+
 			copied: -1,
 			timer: null,
 		}
@@ -107,6 +155,12 @@ export default {
 
 		left() {
 			return timeLeft(this.remaining)
+		},
+
+		/** The share of the time that is left, as a CSS width. */
+		progress() {
+			const share = this.seconds > 0 ? this.remaining / this.seconds : 0
+			return `${Math.round(Math.min(1, Math.max(0, share)) * 100)}%`
 		},
 	},
 
@@ -156,21 +210,88 @@ export default {
 </script>
 
 <style scoped>
-.pq-reveal__warning {
-	padding: var(--utrecht-space-block-sm, 0.5rem)
-		var(--utrecht-space-inline-md, 0.75rem);
-	border-inline-start: 4px solid
-		var(--utrecht-alert-warning-border-color, var(--color-warning, #a36a00));
-	background: var(
-		--utrecht-alert-warning-background-color,
-		var(--color-background-hover, transparent)
-	);
+.pq-reveal__head {
+	display: flex;
+	align-items: center;
+	gap: var(--utrecht-space-inline-md, 0.875rem);
+	padding: var(--utrecht-space-block-md, 1rem)
+		var(--utrecht-space-inline-lg, 1.5rem);
+	background: var(--pq-reveal-head-background, #0a172f);
+	color: var(--pq-reveal-head-color, #fff);
+}
+
+.pq-reveal__lock {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 41px;
+	background: var(--pq-reveal-accent, #c64e0b);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
+}
+
+.pq-reveal__intro {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.pq-reveal__title {
+	margin: 0;
+	font-size: 1.0625rem;
+	font-weight: 700;
+	color: inherit;
+}
+
+.pq-reveal__sub {
+	margin: 2px 0 0;
+	font-size: 0.875rem;
+}
+
+.pq-reveal__clock {
+	flex: none;
+	font-family: var(--utrecht-code-font-family, ui-monospace, monospace);
+	font-size: 1.25rem;
+}
+
+.pq-reveal__bar {
+	display: flex;
+	height: 6px;
+	background: var(--pq-reveal-track, #dce3f0);
+}
+
+.pq-reveal__fill {
+	background: var(--pq-reveal-accent, #c64e0b);
+	transition: width 1s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pq-reveal__fill {
+		transition: none;
+	}
+}
+
+.pq-reveal__foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--utrecht-space-inline-md, 1rem);
+	padding: var(--utrecht-space-block-sm, 0.75rem)
+		var(--utrecht-space-inline-lg, 1.5rem);
+	border-block-start: 1px solid var(--utrecht-textbox-border-color, #b6c2dd);
+}
+
+.pq-reveal__hint {
+	font-size: 0.875rem;
 }
 
 .pq-reveal__values {
 	display: grid;
 	gap: var(--utrecht-space-block-sm, 0.5rem);
-	margin: var(--utrecht-space-block-md, 1rem) 0;
+	margin: 0;
+	padding: var(--utrecht-space-block-md, 1rem)
+		var(--utrecht-space-inline-lg, 1.5rem);
 }
 
 .pq-reveal__label {
