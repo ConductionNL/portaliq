@@ -25,7 +25,7 @@ test('a confirmed handover opens its own record', async () => {
 		},
 	}
 	const outcome = await runRowAction(api, { collection: SOURCED, row: ROW, action: CONFIRM })
-	assert.equal(recordToOpenAfter(CONFIRM, ROW, outcome), 'item-1')
+	assert.equal(recordToOpenAfter({ action: CONFIRM, row: ROW, outcome }), 'item-1')
 })
 
 test('a refused confirm opens nothing', async () => {
@@ -35,20 +35,20 @@ test('a refused confirm opens nothing', async () => {
 		},
 	}
 	const outcome = await runRowAction(api, { collection: SOURCED, row: ROW, action: CONFIRM })
-	assert.equal(recordToOpenAfter(CONFIRM, ROW, outcome), '')
-	assert.equal(recordToOpenAfter(CONFIRM, ROW, { redirect: null, messageKey: 'This can no longer be done for this item.' }), '')
+	assert.equal(recordToOpenAfter({ action: CONFIRM, row: ROW, outcome }), '')
+	assert.equal(recordToOpenAfter({ action: CONFIRM, row: ROW, outcome: { redirect: null, messageKey: 'This can no longer be done for this item.' } }), '')
 })
 
 test('without thenOpen, a redirect, a form error or a reveal, nothing opens', () => {
 	const done = { redirect: null, messageKey: 'Done.' }
-	assert.equal(recordToOpenAfter({ id: 'confirmCredential' }, ROW, done), '')
-	assert.equal(recordToOpenAfter({ ...CONFIRM, thenOpen: 'list' }, ROW, done), '')
-	assert.equal(recordToOpenAfter(CONFIRM, ROW, { redirect: 'https://x.example/', messageKey: '' }), '')
-	assert.equal(recordToOpenAfter(CONFIRM, ROW, { ...done, errors: { note: 'Te lang' } }), '')
-	assert.equal(recordToOpenAfter(CONFIRM, ROW, { redirect: null, messageKey: '', revealed: [{ label: 'a', value: 'b' }] }), '')
-	assert.equal(recordToOpenAfter(CONFIRM, {}, done), '')
-	assert.equal(recordToOpenAfter(CONFIRM, ROW, null), '')
-	assert.equal(recordToOpenAfter(CONFIRM, { '@self': { id: 'env-7' } }, done), 'env-7')
+	assert.equal(recordToOpenAfter({ action: { id: 'confirmCredential' }, row: ROW, outcome: done }), '')
+	assert.equal(recordToOpenAfter({ action: { ...CONFIRM, thenOpen: 'list' }, row: ROW, outcome: done }), '')
+	assert.equal(recordToOpenAfter({ action: CONFIRM, row: ROW, outcome: { redirect: 'https://x.example/', messageKey: '' } }), '')
+	assert.equal(recordToOpenAfter({ action: CONFIRM, row: ROW, outcome: { ...done, errors: { note: 'Te lang' } } }), '')
+	assert.equal(recordToOpenAfter({ action: CONFIRM, row: ROW, outcome: { redirect: null, messageKey: '', revealed: [{ label: 'a', value: 'b' }] } }), '')
+	assert.equal(recordToOpenAfter({ action: CONFIRM, row: {}, outcome: done }), '')
+	assert.equal(recordToOpenAfter({ action: CONFIRM, row: ROW, outcome: null }), '')
+	assert.equal(recordToOpenAfter({ action: CONFIRM, row: { '@self': { id: 'env-7' } }, outcome: done }), 'env-7')
 })
 
 test('the record page sits under the page route, its id encoded', () => {
@@ -70,6 +70,6 @@ test('a keepiq row without id runs and opens under its rowField (itemId)', async
 	}
 	const outcome = await runRowAction(api, { collection: SOURCED, row: keepiqRow, action: CONFIRM })
 	assert.deepEqual(calls, [['keepiq', 'confirmCredential', { itemId: 'item-9' }]])
-	assert.equal(recordToOpenAfter(CONFIRM, keepiqRow, outcome), 'item-9')
-	assert.equal(recordToOpenAfter(CONFIRM, { itemId: { x: 1 } }, outcome), '')
+	assert.equal(recordToOpenAfter({ action: CONFIRM, row: keepiqRow, outcome }), 'item-9')
+	assert.equal(recordToOpenAfter({ action: CONFIRM, row: { itemId: { x: 1 } }, outcome }), '')
 })

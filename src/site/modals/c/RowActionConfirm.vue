@@ -192,6 +192,21 @@ function rowRequest(step) {
 }
 
 /**
+ * What the dialog hands up when its action is done: an action that says
+ * `thenOpen: "record"` hands its row's id up, so the page opens that
+ * record's page (credential-done-step); any other action hands up nothing.
+ *
+ * @param {object} vm The dialog.
+ * @param {object} outcome What runRowAction answered.
+ * @return {{openRecord: string}|undefined} The payload.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-row-action-may-open-its-rows-record-page-when-it-succeeds
+ */
+function donePayload(vm, outcome) {
+	const openRecord = recordToOpenAfter({ action: vm.action, row: vm.row, outcome })
+	return openRecord !== '' ? { openRecord } : undefined
+}
+
+/**
  * The sentence once the action ran: the target's own, else the
  * contribution's success text, else ours.
  *
@@ -407,10 +422,7 @@ export default {
 			}
 			this.message = doneMessage(this, outcome)
 			this.link = outcome.link || ''
-			// An action that says `thenOpen: "record"` hands its row's id up, so
-			// the page opens that record's page (credential-done-step).
-			const openRecord = recordToOpenAfter(this.action, this.row, outcome)
-			this.$emit('done', openRecord !== '' ? { openRecord } : undefined)
+			this.$emit('done', donePayload(this, outcome))
 		},
 
 		/**

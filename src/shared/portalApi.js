@@ -445,12 +445,21 @@ export function withSourcedIds(rows, collection) {
 	if (!Array.isArray(rows) || typeof field !== 'string' || field === '') {
 		return rows
 	}
-	return rows.map((row) =>
-		row.id === undefined
-		&& (typeof row[field] === 'string' || typeof row[field] === 'number')
-			? { ...row, id: String(row[field]) }
-			: row,
-	)
+	return rows.map((row) => withIdFrom(row, field))
+}
+
+/**
+ * A row with an `id` taken from a field when it has none of its own and the
+ * field holds a string or number; the row as it is otherwise.
+ *
+ * @param {object} row The row.
+ * @param {string} field The field the id is taken from.
+ * @return {object} The row.
+ */
+function withIdFrom(row, field) {
+	const value = row[field]
+	const usable = typeof value === 'string' || typeof value === 'number'
+	return row.id === undefined && usable ? { ...row, id: String(value) } : row
 }
 
 /**
@@ -463,14 +472,29 @@ export function withSourcedIds(rows, collection) {
  * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-its-log-from-an-endpoint-action
  */
 export function sourcedLogOf(collection) {
-	const source = collection?.source
-	const log = source?.log
-	const name = /^[A-Za-z][A-Za-z0-9_]{0,79}$/
-	if (!source?.app || !log || !name.test(String(log.action || ''))) {
+	const source = collection?.source ?? {}
+	const log = source.log ?? {}
+	const action = plainNameOr(log.action, null)
+	if (!source.app || action === null) {
 		return null
 	}
-	const rowField = name.test(String(log.rowField || '')) ? log.rowField : 'id'
-	return { app: String(source.app), action: String(log.action), rowField }
+	return {
+		app: String(source.app),
+		action,
+		rowField: plainNameOr(log.rowField, 'id'),
+	}
+}
+
+/**
+ * A plain action or field name as a string, else the fallback.
+ *
+ * @param {unknown} value The value.
+ * @param {string|null} fallback What a value that is not a plain name gives.
+ * @return {string|null} The name, or the fallback.
+ */
+function plainNameOr(value, fallback) {
+	const name = String(value ?? '')
+	return /^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(name) ? name : fallback
 }
 
 /**
@@ -920,18 +944,7 @@ function portalTransport(config, store) {
 	async function readSourced(collection, orNull) {
 		let rows
 		try {
-			const res = await fetch(
-				`${base}/actions/${encodeURIComponent(collection.source.app)}/${encodeURIComponent(collection.source.action)}`,
-				{
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json',
-						Accept: 'application/json',
-						...authHeaders(),
-					},
-					body: '{}',
-				},
-			)
+			const res = await postSourced(collection)
 			rows = res.ok
 				? withSourcedIds(sourcedRows(await jsonOf(res, null)), collection)
 				: null
@@ -939,6 +952,28 @@ function portalTransport(config, store) {
 			rows = null
 		}
 		return rows === null && !orNull ? [] : rows
+	}
+
+	/**
+	 * Ask the app a sourced collection names for its rows, through the
+	 * collection's endpoint action.
+	 *
+	 * @param {object} collection Manifest collection with `source`.
+	 * @return {Promise<Response>} The answer.
+	 */
+	function postSourced(collection) {
+		return fetch(
+			`${base}/actions/${encodeURIComponent(collection.source.app)}/${encodeURIComponent(collection.source.action)}`,
+			{
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					Accept: 'application/json',
+					...authHeaders(),
+				},
+				body: '{}',
+			},
+		)
 	}
 
 	return {
@@ -2030,17 +2065,30 @@ export function createPortalApi(config, store = {}) {
 		async fetchTimeline(collection, id, mandateId = '') {
 			const log = sourcedLogOf(collection)
 			if (log) {
-				// The app keeps the log itself (keepiq `credentialLog`): read it
-				// through its endpoint action with the record id (credential-done-step).
-				const res = await this.forwardAction(log.app, log.action, {
-					[log.rowField]: String(id),
-				}).catch(() => null)
-				return res && res.ok ? logAsTimeline(res.body) : null
+				return this.fetchSourcedLog(log, id)
 			}
 			const body = await get(
 				`${col(collection.register, collection.schema)}/${encodeURIComponent(id)}/timeline?collection=${encodeURIComponent(collection.id)}${mandateQuery(mandateId)}`,
 			)
 			return body && Array.isArray(body.entries) ? body : null
+		},
+
+		/**
+		 * The log of one record an app keeps itself (keepiq `credentialLog`),
+		 * read through its endpoint action with the record id under the log's
+		 * `rowField` (credential-done-step), as a timeline; null when it
+		 * could not be read.
+		 *
+		 * @param {{app: string, action: string, rowField: string}} log Where the log is read.
+		 * @param {string} id The record id.
+		 * @return {Promise<object|null>} The timeline, or null.
+		 * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-its-log-from-an-endpoint-action
+		 */
+		async fetchSourcedLog(log, id) {
+			const res = await this.forwardAction(log.app, log.action, {
+				[log.rowField]: String(id),
+			}).catch(() => null)
+			return res?.ok ? logAsTimeline(res.body) : null
 		},
 
 		/**

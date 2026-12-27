@@ -59,29 +59,40 @@ final class EndpointCollectionSource {
 	 */
 	public function resolve(array $collections, array $actions, string $app): array {
 		foreach ($collections as $index => $collection) {
-			if (is_array($collection) === false || array_key_exists(self::KEY, $collection) === false) {
-				continue;
+			if (is_array($collection) === true && array_key_exists(self::KEY, $collection) === true) {
+				$collections[$index] = $this->resolved(collection: $collection, actions: $actions, app: $app);
 			}
-
-			$declared = $collection[self::KEY];
-			unset($collection[self::KEY]);
-			$actionId = null;
-			if (is_array($declared) === true) {
-				$actionId = ($declared['action'] ?? null);
-			}
-
-			if ($app !== '' && is_string($actionId) === true && $this->readable(actions: $actions, id: $actionId) === true) {
-				$collection[self::KEY] = array_merge(
-					['app' => $app, 'action' => $actionId],
-					$this->extras(declared: $declared, actions: $actions)
-				);
-			}
-
-			$collections[$index] = $collection;
 		}
 
 		return $collections;
 	}//end resolve()
+
+	/**
+	 * One collection with its `source` kept only when it resolves.
+	 *
+	 * @param array<string, mixed>             $collection The collection, which declares a source.
+	 * @param array<int, array<string, mixed>> $actions    The normalised actions.
+	 * @param string                           $app        The contributing app.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function resolved(array $collection, array $actions, string $app): array {
+		$declared = $collection[self::KEY];
+		unset($collection[self::KEY]);
+		$actionId = null;
+		if (is_array($declared) === true) {
+			$actionId = ($declared['action'] ?? null);
+		}
+
+		if ($app !== '' && is_string($actionId) === true && $this->readable(actions: $actions, id: $actionId) === true) {
+			$collection[self::KEY] = array_merge(
+				['app' => $app, 'action' => $actionId],
+				$this->extras(declared: $declared, actions: $actions)
+			);
+		}
+
+		return $collection;
+	}//end resolved()
 
 	/**
 	 * Whether the named action can answer rows: present, instance-local and
@@ -124,19 +135,38 @@ final class EndpointCollectionSource {
 			$kept['idField'] = $declared['idField'];
 		}
 
-		$log = ($declared['log'] ?? null);
-		if (is_array($log) === true
-			&& is_string($log['action'] ?? null) === true
-			&& $this->readable(actions: $actions, id: $log['action']) === true
-		) {
-			$kept['log'] = ['action' => $log['action']];
-			if ($this->isField(value: ($log['rowField'] ?? null)) === true) {
-				$kept['log']['rowField'] = $log['rowField'];
-			}
+		$log = $this->logOf(log: ($declared['log'] ?? null), actions: $actions);
+		if ($log !== null) {
+			$kept['log'] = $log;
 		}
 
 		return $kept;
 	}//end extras()
+
+	/**
+	 * The kept `log` of a source: its action when that action is declared and
+	 * readable, with its `rowField` when that is a plain field name.
+	 *
+	 * @param mixed                    $log     The `log` as declared.
+	 * @param array<int|string, mixed> $actions The contribution's actions.
+	 *
+	 * @return array<string, string>|null The kept log, or null when it does not resolve.
+	 */
+	private function logOf(mixed $log, array $actions): ?array {
+		if (is_array($log) === false
+			|| is_string($log['action'] ?? null) === false
+			|| $this->readable(actions: $actions, id: $log['action']) === false
+		) {
+			return null;
+		}
+
+		$kept = ['action' => $log['action']];
+		if ($this->isField(value: ($log['rowField'] ?? null)) === true) {
+			$kept['rowField'] = $log['rowField'];
+		}
+
+		return $kept;
+	}//end logOf()
 
 	/**
 	 * Whether a value is a plain field name.

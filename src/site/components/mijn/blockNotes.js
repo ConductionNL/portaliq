@@ -421,12 +421,23 @@ function whenRecordOf(note) {
 }
 
 /**
- * Whether the open record is in a state the note is drawn for: always for a
- * note without `whenRecord`.
+ * Whether a record is open and in a state the note is drawn for.
  *
  * @param {object} note The note.
- * @param {object} record The open record.
+ * @param {object|null} record The open record.
  * @return {boolean} Whether to draw it.
+ */
+function matchingRecord(note, record) {
+	return Boolean(record) && recordMatches(note, record)
+}
+
+/**
+ * Whether the open record holds one of the values a note's `whenRecord`
+ * names; a note without one matches every record.
+ *
+ * @param {object} note The note.
+ * @param {object|null} record The open record.
+ * @return {boolean} Whether the note is drawn for this record.
  */
 export function recordMatches(note, record) {
 	const filter = whenRecordOf(note)
@@ -1358,7 +1369,7 @@ export function noteForRecord(note, record, context) {
 			locale,
 		})
 	}
-	if (!record || !recordMatches(note, record)) {
+	if (!matchingRecord(note, record)) {
 		return null
 	}
 	const values = {

@@ -441,21 +441,35 @@ export async function runRowAction(
  * (credential-done-step, boards commonground/PtCredentialDone and
  * conduction/PtCredentialDone).
  *
- * @param {object|null} action The endpoint row action.
- * @param {object|null} row The row it ran on.
- * @param {object|null} outcome What runRowAction answered.
+ * @param {object} ran The action that ran and its answer.
+ * @param {object|null} ran.action The endpoint row action.
+ * @param {object|null} ran.row The row it ran on.
+ * @param {object|null} ran.outcome What runRowAction answered.
  * @return {string} The row's id, or ''.
  * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-row-action-may-open-its-rows-record-page-when-it-succeeds
  */
-export function recordToOpenAfter(action, row, outcome) {
-	if (action?.thenOpen !== 'record' || !outcome || outcome.redirect) {
+export function recordToOpenAfter({ action, row, outcome }) {
+	if (action?.thenOpen !== 'record' || !succeededPlainly(outcome)) {
 		return ''
 	}
-	if (outcome.errors || outcome.revealed || outcome.messageKey !== 'Done.') {
-		return ''
-	}
-	const id = actionRowIdOf(action, row)
-	return id === undefined || id === null || id === '' ? '' : String(id)
+	return String(actionRowIdOf(action, row) ?? '')
+}
+
+/**
+ * Whether a row action answered a plain success: no redirect, no refusal,
+ * no form error and no one-time reveal.
+ *
+ * @param {object|null} outcome What runRowAction answered.
+ * @return {boolean} Whether it is a plain success.
+ */
+function succeededPlainly(outcome) {
+	return (
+		Boolean(outcome)
+		&& !outcome.redirect
+		&& !outcome.errors
+		&& !outcome.revealed
+		&& outcome.messageKey === 'Done.'
+	)
 }
 
 /**
@@ -467,13 +481,30 @@ export function recordToOpenAfter(action, row, outcome) {
  * @return {string|undefined} The id.
  */
 function actionRowIdOf(action, row) {
-	const own = rowIdOf(row)
-	if (own) {
-		return own
-	}
-	const field = action?.rowField
-	const value =
-		typeof field === 'string' && field !== '' ? row?.[field] : undefined
+	return rowIdOf(row) || rowFieldValue(row, action?.rowField)
+}
+
+/**
+ * The value under a field of a row as a string, or undefined when the field
+ * is not named or holds no string or number.
+ *
+ * @param {object|null} row The row.
+ * @param {unknown} field The field name.
+ * @return {string|undefined} The value.
+ */
+function rowFieldValue(row, field) {
+	return typeof field === 'string' && field !== ''
+		? scalarString(row?.[field])
+		: undefined
+}
+
+/**
+ * A string or number as a string, anything else as undefined.
+ *
+ * @param {unknown} value The value.
+ * @return {string|undefined} The string.
+ */
+function scalarString(value) {
 	return typeof value === 'string' || typeof value === 'number'
 		? String(value)
 		: undefined
