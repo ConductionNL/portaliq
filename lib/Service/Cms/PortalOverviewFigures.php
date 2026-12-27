@@ -108,7 +108,6 @@ class PortalOverviewFigures {
 				...$this->keyed(figure: $figure),
 				...$label,
 				...$this->wordings(figure: $figure),
-				...(new PortalFigureLink())->project(figure: $figure),
 			];
 
 			$rules = (new PortalFigureStateRules())->project(rules: ($figure['stateRules'] ?? null));
@@ -147,11 +146,13 @@ class PortalOverviewFigures {
 	}//end keyed()
 
 	/**
-	 * A figure's wordings besides its label, per language.
+	 * A figure's wordings besides its label, per language, and its link.
 	 *
 	 * @param array<string, mixed> $figure The figure.
 	 *
-	 * @return array<string, string> The wordings.
+	 * @return array<string, mixed> The wordings.
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
 	 */
 	private function wordings(array $figure): array {
 		return [
@@ -162,6 +163,7 @@ class PortalOverviewFigures {
 			...$this->wording(entry: $figure, field: 'noteFrom'),
 			...$this->wording(entry: $figure, field: 'noteCounted'),
 			...$this->wording(entry: $figure, field: 'state'),
+			...(new PortalFigureLink())->project(figure: $figure),
 		];
 	}//end wordings()
 

@@ -1133,6 +1133,21 @@ export function figureMeasureOf(figure, { rowsBySource, amount, locale }) {
 }
 
 /**
+ * A figure whose source did not answer, and that names what to say then,
+ * shows that text in place of its empty value and note.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {{failed: boolean, shown: object}} read Whether reading failed and the figure as shown.
+ * @return {object} The shown figure with `unavailable` set.
+ */
+function silentOr(figure, { failed, shown }) {
+	if (failed && figure?.unavailable) {
+		return { ...shown, note: '', value: figure.unavailable, unavailable: true }
+	}
+	return { ...shown, unavailable: false }
+}
+
+/**
  * A figure as the block shows it: its value read from the rows of its
  * source, with the note and the state that go with that value.
  *
@@ -1146,7 +1161,6 @@ export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }
 	const read = Array.isArray(rows) ? rows : null
 	const failed = rows === 'failed'
 	const { value, known } = figureValueOf(figure, read, failed, locale, now)
-	const unavailable = failed && figure?.unavailable ? figure.unavailable : ''
 	const amount = known ? figureAmountOf(figure?.source, read) : null
 	const measured = figureMeasureOf(figure, { rowsBySource, amount, locale })
 	const fromRow = figureNoteFromRow(figure, {
@@ -1158,10 +1172,8 @@ export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }
 	})
 	const note = shownNoteOf(figure, { fromRow, known, rows: read })
 	const shown = { value, known, amount, share: measured.share, locale }
-	const state = shownWithState(figure, shown)
-	if (unavailable !== '') {
-		// A source that did not answer says so, in place of the calm empty value.
-		return { ...figure, known, note: '', ...state, value: unavailable, unavailable: true }
-	}
-	return { ...figure, known, note, ...state, unavailable: false }
+	return silentOr(figure, {
+		failed,
+		shown: { ...figure, known, note, ...shownWithState(figure, shown) },
+	})
 }
