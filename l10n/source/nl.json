@@ -4545,6 +4545,7 @@
         "Empty for the figures of the portal.": "Leeg voor de cijfers van het portaal.",
         "Empty note": "Lege notitie",
         "Empty note for the figures of the portal.": "Lege notitie voor de cijfers van het portaal.",
+        "A path in the site, such as /mijn/pipelinq/clientRequests, that the figure opens. Anything that is not a path in the site is dropped.": "Een pad in de site, zoals /mijn/pipelinq/clientRequests, dat het cijfer opent. Alles wat geen pad in de site is, wordt weggelaten.",
         "Empty notes": "Lege notities",
         "Empty notes for the figures of the portal.": "Lege notities voor de cijfers van het portaal.",
         "Empty text": "Lege tekst",

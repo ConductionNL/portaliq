@@ -333,7 +333,7 @@ final class PortalBlockLayoutTyped {
 
 		$names = [];
 		foreach ($omit as $name) {
-			if (is_string($name) === true && preg_match(self::FIELD_NAME, $name) === 1 && in_array($name, $names, true) === false) {
+			if (self::isNewFieldName(name: $name, names: $names) === true) {
 				$names[] = $name;
 			}
 		}
@@ -344,4 +344,16 @@ final class PortalBlockLayoutTyped {
 
 		return ['omit' => array_slice($names, 0, 20)];
 	}//end omitted()
+
+	/**
+	 * Whether a value is a field name that is not in the list yet.
+	 *
+	 * @param mixed              $name  The candidate.
+	 * @param array<int, string> $names The names kept so far.
+	 *
+	 * @return bool
+	 */
+	private static function isNewFieldName(mixed $name, array $names): bool {
+		return is_string($name) === true && preg_match(self::FIELD_NAME, $name) === 1 && in_array($name, $names, true) === false;
+	}//end isNewFieldName()
 }//end class
