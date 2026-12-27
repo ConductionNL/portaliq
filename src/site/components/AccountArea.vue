@@ -410,6 +410,8 @@ export default {
 		portal: { type: Object, default: null },
 		/** The resident menu's groups, from residentMenuGroups(); empty shows none. */
 		menuGroups: { type: Array, default: () => [] },
+		/** The resident menu's groups wherever it is drawn, for the counts on the head's tabs; empty falls back to menuGroups. */
+		countGroups: { type: Array, default: () => [] },
 		/** The route on screen, to mark the current item in the menu. */
 		currentRoute: { type: String, default: '' },
 	},
@@ -498,7 +500,10 @@ export default {
 		 * @return {Array<{route: string, label: string, current: boolean}>}
 		 */
 		headTabs() {
-			return tabsWithCounts(this.pageHead?.tabs || [], this.menuGroups)
+			return tabsWithCounts(
+				this.pageHead?.tabs || [],
+				this.countGroups.length > 0 ? this.countGroups : this.menuGroups,
+			)
 		},
 
 		/**

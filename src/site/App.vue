@@ -339,6 +339,7 @@
 							:locale="locale"
 							:portal="site"
 							:menuGroups="residentMenu"
+							:countGroups="residentMenuForCounts"
 							:currentRoute="route"
 							@devlogin="devLogin"
 							@navigate="goSection"
@@ -1902,6 +1903,19 @@ export default {
 			if (this.residentMenuInHeader) {
 				return []
 			}
+			return this.residentMenuForCounts
+		},
+
+		/**
+		 * The resident menu's groups wherever the menu is drawn, beside the
+		 * content or in the header bar, so a head tab can show the count its
+		 * menu entry shows (board commonground/PtEnvironment "Updates 1").
+		 *
+		 * @return {Array<object>} The groups.
+		 *
+		 * @spec openspec/changes/page-head-tab-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-shows-the-count-its-menu-entry-shows
+		 */
+		residentMenuForCounts() {
 			const lib = this.residentMenuLib
 			if (!lib || !lib.showsResidentMenu(this.session, this.route, this.nav)) {
 				return []
