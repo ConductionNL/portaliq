@@ -582,7 +582,7 @@ class PortalBlockNotesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
 	 */
 	public function testAnAsideNoteKeepsAPublicWidgetWithPlainProps(): void {
 		$notes = (new PortalBlockNotes())->project(
@@ -633,7 +633,7 @@ class PortalBlockNotesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
 	 */
 	public function testAWidgetPropMayBeAListOfPlainEntries(): void {
 		$many  = array_fill(0, 20, ['field' => 'title']);
@@ -705,7 +705,7 @@ class PortalBlockNotesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
 	 */
 	public function testAnAsideNoteKeepsAListOfAtMostThreeWidgets(): void {
 		$health = ['widgetKey' => 'nlOwnHealth', 'props' => ['summaryOnly' => true]];
