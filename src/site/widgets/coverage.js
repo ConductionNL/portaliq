@@ -1044,7 +1044,7 @@ export const SITE_COMPOSITIONS = [
 	{
 		key: 'nlOwnPrepaidHours',
 		composes: ['Data Badge'],
-		why: "Each prepaid hour bundle (strip card) of the signed-in visitor's own organisation as a card: hours left of the hours bought, a bar of what is used, the term and a state in a data badge whose text says it (board conduction/PtStripCards, client-documents-overview REQ-CDO-010).",
+		why: "Each prepaid hour bundle (strip card) of the signed-in visitor's own organisation as a card: hours left of the hours bought, a bar of what is used, the term and a state in a data badge whose text says it (board conduction/PtStripCards, client-documents-overview REQ-CDO-014).",
 	},
 	{
 		key: 'nlOwnBalance',

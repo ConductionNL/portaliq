@@ -177,7 +177,7 @@ export default {
 		'{used} in use': '{used} in gebruik',
 		'{used} of {contracted}': '{used} van {contracted}',
 		'Almost full': 'Bijna vol',
-		// client-documents-overview REQ-CDO-010: the prepaid-hours block (board conduction/PtStripCards)
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
 		Valid: 'Loopt',
 		'Used up': 'Op',
 		Ended: 'Verlopen',
@@ -541,7 +541,7 @@ export default {
 		'{used} in use': '{used} in use',
 		'{used} of {contracted}': '{used} of {contracted}',
 		'Almost full': 'Almost full',
-		// client-documents-overview REQ-CDO-010: the prepaid-hours block (board conduction/PtStripCards)
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
 		Valid: 'Valid',
 		'Used up': 'Used up',
 		Ended: 'Ended',
@@ -898,7 +898,7 @@ export default {
 		'{used} in use': '{used} utilisés',
 		'{used} of {contracted}': '{used} sur {contracted}',
 		'Almost full': 'Presque plein',
-		// client-documents-overview REQ-CDO-010: the prepaid-hours block (board conduction/PtStripCards)
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
 		Valid: 'En cours',
 		'Used up': 'Épuisée',
 		Ended: 'Expirée',
@@ -1263,7 +1263,7 @@ export default {
 		'{used} in use': '{used} belegt',
 		'{used} of {contracted}': '{used} von {contracted}',
 		'Almost full': 'Fast voll',
-		// client-documents-overview REQ-CDO-010: the prepaid-hours block (board conduction/PtStripCards)
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
 		Valid: 'Läuft',
 		'Used up': 'Aufgebraucht',
 		Ended: 'Abgelaufen',
