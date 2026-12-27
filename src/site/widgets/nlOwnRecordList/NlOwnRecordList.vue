@@ -227,17 +227,31 @@ async function readSource(mijn, source) {
 		return null
 	}
 	const rows = await ownRows(mijn, collection)
-	const group = source.documents
-	const read = { api: mijn?.api, collection, rows, group }
-	let shown = group ? await readPapers(read) : rows
-	if (!group && Object.keys(source.files || {}).length > 0) {
-		shown = await readRowFiles(read)
-	}
+	const read = { api: mijn?.api, collection, rows, group: source.documents }
 	return {
 		key: sourceKey(source),
 		collection,
-		rows: shown,
+		rows: await shownRows(source, read),
 	}
+}
+
+/**
+ * The rows a source shows: the papers of its group, its rows with their
+ * files, or its rows as they are.
+ *
+ * @param {object} source One source.
+ * @param {{api: object|null, collection: object, rows: Array<object>|null, group: string}} read The read so far.
+ * @return {Promise<Array<object>|null>} The rows.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+ */
+async function shownRows(source, read) {
+	if (read.group) {
+		return readPapers(read)
+	}
+	if (Object.keys(source.files || {}).length > 0) {
+		return readRowFiles(read)
+	}
+	return read.rows
 }
 
 export default {
@@ -435,21 +449,11 @@ export default {
 		 * @spec openspec/changes/client-documents-overview/tasks.md#task-4
 		 */
 		async download(row) {
-			const source = Object.keys(this.collections).find((key) =>
-				row.key.startsWith(`${key}:`),
-			)
-			const collection = source ? this.collections[source] : null
-			if (collection && this.mijn?.api?.downloadCollectionDocument) {
-				await this.mijn.api.downloadCollectionDocument(
-					collection,
-					row.paper.owner,
-					row.paper.entry,
-				)
-			}
+			await this.downloadFile(row, row.paper)
 		},
 
 		/**
-		 * Download one of a row's files through the row it hangs on.
+		 * Download one of a row's files, or its paper, through the row it hangs on.
 		 *
 		 * @param {{key: string}} row The row.
 		 * @param {{owner: string, entry: object}} file The file.

@@ -58,6 +58,21 @@ function textInLanguage(entry, key, plural, language) {
 /** The tones a status may be drawn in, after the portal's badge tones. */
 const STATUS_TONES = ['success', 'warning', 'error']
 
+/** The row fields a source may name. */
+const SOURCE_FIELDS = [
+	'title',
+	'meta',
+	'amount',
+	'size',
+	'date',
+	'until',
+	'due',
+	'status',
+]
+
+/** A mime type as a source names it, such as `application/pdf`. */
+const MIME_TYPE = /^[a-z]+\/[a-z0-9.+-]+$/
+
 /**
  * The sources a placement names, kept to what can be read and drawn: each
  * needs an app, a collection and a title field. Labels are resolved to the
@@ -83,13 +98,26 @@ export function authoredSources(sources, locale = '') {
 			kind: kindIn(entry.kind),
 			documents: textIn(entry.documents),
 			...sourceFields(entry),
-			statuses: statusLabels(entry.statuses, language),
-			tones: statusTones(entry.statuses),
-			files: fileLabels(entry.files),
+			...sourceStates(entry, language),
 			href: link ? link.href : '',
 			route: link ? link.route : '',
 		}
 	})
+}
+
+/**
+ * A source's status words and tones, and the files it offers on each row.
+ *
+ * @param {object} entry One authored source.
+ * @param {string} language The page language.
+ * @return {{statuses: Object<string, string>, tones: Object<string, string>, files: Object<string, string>}} The states.
+ */
+function sourceStates(entry, language) {
+	return {
+		statuses: statusLabels(entry.statuses, language),
+		tones: statusTones(entry.statuses),
+		files: fileLabels(entry.files),
+	}
 }
 
 /**
@@ -100,16 +128,7 @@ export function authoredSources(sources, locale = '') {
  */
 function sourceFields(entry) {
 	const fields = {}
-	for (const name of [
-		'title',
-		'meta',
-		'amount',
-		'size',
-		'date',
-		'until',
-		'due',
-		'status',
-	]) {
+	for (const name of SOURCE_FIELDS) {
 		fields[name] = fieldIn(entry[name])
 	}
 	return fields
@@ -172,16 +191,32 @@ function statusLabels(statuses, language) {
  */
 export function statusTones(statuses) {
 	const tones = {}
-	if (!statuses || typeof statuses !== 'object') {
-		return tones
-	}
-	for (const [value, label] of Object.entries(statuses)) {
-		const tone = label && typeof label === 'object' ? textIn(label.tone) : ''
-		if (STATUS_TONES.includes(tone)) {
+	for (const [value, label] of entriesOf(statuses)) {
+		const tone = toneOf(label)
+		if (tone !== '') {
 			tones[value] = tone
 		}
 	}
 	return tones
+}
+
+/**
+ * @param {unknown} value An authored map.
+ * @return {Array<Array>} Its entries, none when it is not a plain object.
+ */
+function entriesOf(value) {
+	return value && typeof value === 'object' && !Array.isArray(value)
+		? Object.entries(value)
+		: []
+}
+
+/**
+ * @param {unknown} label One authored status label.
+ * @return {string} Its tone when the portal knows it, '' otherwise.
+ */
+function toneOf(label) {
+	const tone = label && typeof label === 'object' ? textIn(label.tone) : ''
+	return STATUS_TONES.includes(tone) ? tone : ''
 }
 
 /**
@@ -313,12 +348,9 @@ function recordEntry(source, key, row, index, locale) {
  */
 export function fileLabels(files) {
 	const labels = {}
-	if (!files || typeof files !== 'object' || Array.isArray(files)) {
-		return labels
-	}
-	for (const [mime, label] of Object.entries(files)) {
-		const kind = kindIn(label)
-		if (/^[a-z]+\/[a-z0-9.+-]+$/.test(mime) && kind !== '') {
+	for (const [mime, label] of entriesOf(files)) {
+		const kind = MIME_TYPE.test(mime) ? kindIn(label) : ''
+		if (kind !== '') {
 			labels[mime] = kind
 		}
 	}
@@ -343,22 +375,23 @@ export function rowFiles(source, row) {
 		return []
 	}
 	return Object.entries(source.files || {}).flatMap(([mime, label]) => {
-		const found = documents
-			.filter(
-				(paper) =>
-					paper && paper.mimeType === mime && textIn(paper.id) !== '',
-			)
-			.sort((a, b) => textIn(b.date).localeCompare(textIn(a.date)))[0]
-		return found
-			? [
-					{
-						label,
-						owner,
-						entry: { id: textIn(found.id), title: textIn(found.title) },
-					},
-				]
-			: []
+		const found = newestOfType(documents, mime)
+		const entry = found && { id: textIn(found.id), title: textIn(found.title) }
+		return found ? [{ label, owner, entry }] : []
 	})
+}
+
+/**
+ * @param {Array<object>} documents A row's documents.
+ * @param {string} mime The mime type.
+ * @return {object|undefined} The newest document of that type that has an id.
+ */
+function newestOfType(documents, mime) {
+	return documents
+		.filter(
+			(paper) => paper && paper.mimeType === mime && textIn(paper.id) !== '',
+		)
+		.sort((a, b) => textIn(b.date).localeCompare(textIn(a.date)))[0]
 }
 
 /**
@@ -376,16 +409,28 @@ export async function readRowFiles({ api, collection, rows }) {
 	}
 	const read = []
 	for (const row of rows) {
-		const owner = rowId(row)
-		const answer = owner
-			? await api.fetchCollectionDocuments(collection, owner)
-			: null
-		if (answer === null && owner) {
+		const documents = await documentsOf(api, collection, row)
+		if (documents === null) {
 			return rows
 		}
-		read.push({ ...row, _documents: answer?.documents || [] })
+		read.push({ ...row, _documents: documents })
 	}
 	return read
+}
+
+/**
+ * @param {object} api The portal api.
+ * @param {object} collection The collection.
+ * @param {object} row One stored row.
+ * @return {Promise<Array<object>|null>} The row's documents, [] for a row without an id, null when the read failed.
+ */
+async function documentsOf(api, collection, row) {
+	const owner = rowId(row)
+	if (!owner) {
+		return []
+	}
+	const answer = await api.fetchCollectionDocuments(collection, owner)
+	return answer === null ? null : answer?.documents || []
 }
 
 /**
@@ -500,9 +545,6 @@ export function papersOf(answers, group) {
  */
 function rowLines(source, row, locale) {
 	const end = dateText(untilValueOf(source, row), locale)
-	const due = dateText(source.due ? row[source.due] : '', locale)
-	const status = statusOf(source, row)
-	const label = source.statuses[status] || ''
 	return {
 		meta: metaOf(source, row),
 		kind: source.kind || '',
@@ -510,9 +552,42 @@ function rowLines(source, row, locale) {
 		amount: amountOf(source, row, locale),
 		size: source.size ? formatSize(row[source.size], locale) : '',
 		date: termText(dateText(dateValueOf(source, row), locale), end),
-		status: statusWithDue(statusWithEnd(label, end), due),
-		tone: label !== '' ? (source.tones || {})[status] || '' : '',
+		...statusLine(source, row, locale, end),
 	}
+}
+
+/**
+ * The row's status in words, with its end and due dates, and its tone.
+ *
+ * @param {object} source The source the row came from.
+ * @param {object} row The stored row.
+ * @param {string} locale The page language.
+ * @param {string} end The row's end date in words.
+ * @return {{status: string, tone: string}} The status line.
+ */
+function statusLine(source, row, locale, end) {
+	const status = statusOf(source, row)
+	const label = source.statuses[status] || ''
+	if (label === '') {
+		return { status: '', tone: '' }
+	}
+	return {
+		status: statusWithDue(
+			statusWithEnd(label, end),
+			dueText(source, row, locale),
+		),
+		tone: source.tones?.[status] || '',
+	}
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @param {string} locale The page language.
+ * @return {string} The row's due date in words, '' when the source names none or the row has none.
+ */
+function dueText(source, row, locale) {
+	return source.due ? dateText(row[source.due], locale) : ''
 }
 
 /**
