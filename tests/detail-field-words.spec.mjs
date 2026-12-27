@@ -5,7 +5,7 @@
 // board conduction/PtTicket reads pipelinq's "Ingediend 18-12-2026" as
 // "Gemeld 9 december, 11:20".
 //
-// @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

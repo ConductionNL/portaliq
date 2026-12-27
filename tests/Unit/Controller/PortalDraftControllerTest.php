@@ -89,7 +89,7 @@ class PortalDraftControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/create-action-field-map/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-say-where-each-answer-lands
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-say-where-each-answer-lands
 	 */
 	public function testAMappedDraftIsSavedAtItsPathsAndReadsBackByName(): void {
 		$action     = ['fields' => ['onderwerp', 'periodeVan'], 'fieldMap' => ['onderwerp' => 'title', 'periodeVan' => 'wooRequest.periodeVan']] + self::ACTION;

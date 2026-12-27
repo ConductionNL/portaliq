@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  * yields the reason rather than an action, and an already withdrawn request is
  * never open again.
  *
- * @spec openspec/changes/withdrawing-your-own-case-from-the-portal/specs/withdrawing-your-own-case/spec.md
+ * @spec openspec/specs/withdrawing-your-own-case/spec.md
  */
 class CitizenWithdrawalResolutionTest extends TestCase {
 

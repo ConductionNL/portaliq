@@ -315,7 +315,7 @@ class NextcloudAccountProvisionerTest extends TestCase {
 	 * An app that names the portal but not its organisation gets the account
 	 * in the portal's organisation.
 	 *
-	 * @spec openspec/changes/an-app-provisions-on-the-portals-organisation/specs/portal-identity-space/spec.md#requirement-an-app-may-leave-the-organisation-to-the-portal
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-an-app-may-leave-the-organisation-to-the-portal
 	 *
 	 * @return void
 	 */
@@ -342,7 +342,7 @@ class NextcloudAccountProvisionerTest extends TestCase {
 	 * Without an organisation, a portal that is unknown or bound to none is
 	 * refused, and a portal bound since the memoised read is read fresh.
 	 *
-	 * @spec openspec/changes/an-app-provisions-on-the-portals-organisation/specs/portal-identity-space/spec.md#requirement-an-app-may-leave-the-organisation-to-the-portal
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-an-app-may-leave-the-organisation-to-the-portal
 	 *
 	 * @return void
 	 */
