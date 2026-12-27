@@ -110,6 +110,7 @@ class PlainWidgetLabels {
 		'nlOwnNotices'       => 'Je meldingen',
 		'nlOwnSecurity'      => 'Je inloggen',
 		'nlParagraph'        => 'Alinea',
+		'nlSearchField'      => 'Zoekveld',
 		'nlPortalCounts'     => 'Aantallen',
 		'nlProductFinder'    => 'Productzoeker',
 		'nlProgressBar'      => 'Voortgangsbalk',

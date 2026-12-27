@@ -86,6 +86,7 @@ const PUBLIC_LABELS = {
 	nlOwnSecurity: 'Je inloggen',
 	nlOwnAccount: 'Je eigen account',
 	nlParagraph: 'Alinea',
+	nlSearchField: 'Zoekveld',
 	nlPortalCounts: 'Aantallen',
 	nlProductFinder: 'Productzoeker',
 	nlProgressBar: 'Voortgangsbalk',

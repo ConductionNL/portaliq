@@ -589,6 +589,7 @@ const BLOCK_RESOLVERS = new Map([
 	['timeline', resolveCollectionView],
 	['messages', resolveMessages],
 	['appointments', resolveCollectionView],
+	['serviceLevels', resolveCollectionView],
 	['greeting', resolveGreeting],
 	['cta', resolveAction],
 	['action', resolveAction],
