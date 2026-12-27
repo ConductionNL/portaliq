@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * Which fields read as a user's name, and what a value that names no user
  * becomes (contribution-user-display-name).
  *
- * @spec openspec/changes/contribution-user-display-name/specs/portal-contribution-contract/spec.md#requirement-a-column-may-show-a-nextcloud-user-by-name
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-column-may-show-a-nextcloud-user-by-name
  */
 class PortalUserDisplayNamesTest extends TestCase {
 	/**

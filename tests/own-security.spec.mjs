@@ -13,10 +13,13 @@ import { test } from 'node:test'
 import strings from '../src/site/components/mijn/strings.js'
 import { metaOf } from '../src/site/widgets/nlOwnSecurity/meta.js'
 import {
+	deviceRows,
+	fetchOwnDevices,
 	fetchOwnSecurity,
 	safeUrl,
 	secondStepRow,
 	signedInDate,
+	signOutOwnDevice,
 	wayInText,
 } from '../src/site/widgets/nlOwnSecurity/security.js'
 
@@ -28,7 +31,10 @@ test('Nextcloud, DigiD and eHerkenning are named, any other as the organisation 
 	assert.equal(wayInText('nextcloud'), 'You sign in with your Nextcloud account.')
 	assert.equal(wayInText('digid'), 'You sign in with DigiD.')
 	assert.equal(wayInText('eherkenning'), 'You sign in with eHerkenning.')
-	assert.equal(wayInText('oidc'), "You sign in through your organisation's account.")
+	assert.equal(
+		wayInText('oidc'),
+		"You sign in through your organisation's account.",
+	)
 	assert.equal(
 		wayInText(undefined),
 		"You sign in through your organisation's account.",
@@ -138,9 +144,134 @@ test('mijn-conduction shows the card on its account page, in both languages', ()
 		const card = page.body.widgets.find((w) => w.id === id)
 		assert.equal(card.widgetKey, 'nlOwnSecurity')
 		assert.equal(card.props.label, label)
+		assert.equal(card.props.showDevices, true)
 		const rail = page.body.widgets.find((w) => w.widgetKey === 'nlLinkList')
 		assert.ok(
 			rail.props.links.some((l) => l.href === `#${id}` && l.label === label),
 		)
 	}
+})
+
+// account-signed-in-devices (REQ-IPP-008): where the person is signed in.
+
+const DEVICES = [
+	{
+		id: 'a1',
+		device: { kind: 'computer', system: 'Windows', browser: 'Firefox' },
+		lastActive: '2026-12-27T07:58:00Z',
+		signedIn: '2026-12-20T09:00:00Z',
+		current: true,
+		way: 'oidc',
+	},
+	{
+		id: 'b2',
+		device: { kind: 'phone', system: 'iOS', browser: 'Safari' },
+		lastActive: '2026-12-26T18:42:00Z',
+		signedIn: '2026-12-26T18:00:00Z',
+		current: false,
+		way: 'oidc',
+	},
+]
+
+function nlT(key, vars = {}) {
+	return Object.entries(vars).reduce(
+		(text, [name, value]) => text.split(`{${name}}`).join(String(value)),
+		strings.nl[key] || key,
+	)
+}
+
+test('the devices list reads only the own devices route, and null when it fails', async () => {
+	const calls = []
+	const api = {
+		request: async (method, path) => {
+			calls.push(`${method} ${path}`)
+			return { ok: true, json: { devices: DEVICES } }
+		},
+	}
+	assert.deepEqual(await fetchOwnDevices(api), DEVICES)
+	assert.deepEqual(calls, ['GET /session/devices'])
+	assert.equal(
+		await fetchOwnDevices({ request: async () => ({ ok: false, json: null }) }),
+		null,
+	)
+	assert.equal(
+		await fetchOwnDevices({ request: async () => ({ ok: true, json: {} }) }),
+		null,
+	)
+	assert.equal(await fetchOwnDevices(null), null)
+})
+
+test('each device is a row with its name and line, this device marked', () => {
+	const today = new Date('2026-12-27T12:00:00Z')
+	const rows = deviceRows(DEVICES, { t: nlT, locale: 'nl', today })
+	assert.equal(rows.length, 2)
+	assert.equal(rows[0].id, 'a1')
+	assert.equal(rows[0].title, 'Computer, Firefox')
+	assert.equal(rows[0].current, true)
+	assert.match(
+		rows[0].meta,
+		/^Laatst actief vandaag .* · ingelogd op 20 december$/,
+	)
+	assert.equal(rows[1].title, 'Telefoon, iOS')
+	assert.equal(rows[1].current, false)
+	assert.match(rows[1].meta, /^Laatst actief 26 december /)
+})
+
+test('a row without an id is left out, and no list gives no rows', () => {
+	assert.deepEqual(deviceRows([{ device: {} }, null], { t: nlT, locale: 'nl' }), [])
+	assert.deepEqual(deviceRows(null, { t: nlT, locale: 'nl' }), [])
+})
+
+test('signing a device out deletes that device only', async () => {
+	const calls = []
+	const api = {
+		request: async (method, path) => {
+			calls.push(`${method} ${path}`)
+			return { ok: true, json: { signedOut: true } }
+		},
+	}
+	assert.equal(await signOutOwnDevice(api, 'b/2'), true)
+	assert.deepEqual(calls, ['DELETE /session/devices/b%2F2'])
+	assert.equal(await signOutOwnDevice(api, ''), false)
+	assert.equal(
+		await signOutOwnDevice({ request: async () => ({ ok: false }) }, 'b2'),
+		false,
+	)
+})
+
+test("the devices words exist in every language, and the board's Dutch", () => {
+	// Its own key: the site catalogue turns a plain 'Sign out' into
+	// 'Uitloggen', the board writes 'Log uit'.
+	const words = [
+		'Where you are signed in',
+		'This device',
+		'Sign that device out',
+		'Phone',
+		'Tablet',
+		'Computer',
+		'Unknown device',
+		'Last active {when}',
+		'Last active {when} · signed in on {date}',
+		'Last active {when} · signed in with the link of {date}',
+		'Your devices could not be loaded.',
+	]
+	for (const lang of ['nl', 'en', 'fr', 'de']) {
+		for (const word of words) {
+			assert.ok(strings[lang][word], `${lang}: ${word}`)
+		}
+	}
+	assert.equal(strings.nl['Where you are signed in'], 'Waar je bent ingelogd')
+	assert.equal(strings.nl['This device'], 'Dit apparaat')
+	assert.equal(strings.nl['Sign that device out'], 'Log uit')
+})
+
+test('the editor offers the devices list as a switch', () => {
+	assert.ok(
+		metaOf.fields.some((f) => f.name === 'showDevices' && f.kind === 'boolean'),
+	)
+})
+
+test('with the devices list the separate session row is left out', () => {
+	const sfc = read('src/site/widgets/nlOwnSecurity/NlOwnSecurity.vue')
+	assert.match(sfc, /v-if="since && !showDevices"/)
 })

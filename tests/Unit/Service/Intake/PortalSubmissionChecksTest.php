@@ -92,6 +92,35 @@ class PortalSubmissionChecksTest extends TestCase {
 	}//end testFamilyRefs()
 
 	/**
+	 * Sanne chooses Henk, Noor and Daan: every one checks out against the BRP
+	 * and the submission names the three as moving with her.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-form-data/spec.md#requirement-a-resident-can-choose-family-members-from-the-brp-req-dif-004
+	 */
+	public function testTheChosenFamilyMembersMoveWithTheSubmission(): void {
+		$render = ['fields' => [['name' => 'meeverhuizers', 'label' => 'Wie verhuist er mee', 'type' => 'familyMembers']]];
+		$family = $this->createMock(PortalFamilyMembers::class);
+		$family->expects($this->once())->method('forged')
+			->with('sub-sanne', ['ref-henk', 'ref-noor', 'ref-daan'])
+			->willReturn([]);
+
+		$prepared = (new PortalSubmissionChecks($this->validator(), $family))->prepare(
+			$render,
+			[],
+			'/r',
+			['meeverhuizers' => ['ref-henk', 'ref-noor', 'ref-daan']],
+			['subjectRef' => 'sub-sanne'],
+			[],
+			[]
+		);
+
+		$this->assertIsArray($prepared);
+		$this->assertSame(['ref-henk', 'ref-noor', 'ref-daan'], $prepared['answers']['meeverhuizers']);
+	}//end testTheChosenFamilyMembersMoveWithTheSubmission()
+
+	/**
 	 * Unverified e-mail answers are a 400; the verified record is returned.
 	 *
 	 * @return void

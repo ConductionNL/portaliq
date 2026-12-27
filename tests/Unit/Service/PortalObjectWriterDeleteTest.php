@@ -17,7 +17,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * shared with someone else and an unknown id are never deleted, and all
  * answer the same false.
  *
- * @spec openspec/changes/inbox-delete-own-messages/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
  */
 class PortalObjectWriterDeleteTest extends TestCase {
 	/**

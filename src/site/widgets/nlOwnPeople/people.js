@@ -75,7 +75,7 @@ export function peopleOf(record, field = '') {
  * @param {string} sentence The authored sentence, '' for the name alone.
  * @param {(key: string, vars?: object) => string} translate The page translator.
  * @return {{initials: string, text: string}|null} The line, or null when the list names nobody.
- * @spec openspec/changes/own-people-line/specs/site-mijn-omgeving/spec.md#requirement-the-people-block-may-draw-its-first-person-as-one-line
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-people-block-may-draw-its-first-person-as-one-line
  */
 export function contactLine(people, sentence, translate) {
 	const person = Array.isArray(people) ? people[0] : null

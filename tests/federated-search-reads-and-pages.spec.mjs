@@ -14,6 +14,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+	buildRequestUrl,
 	lockedFiltersOf,
 	paginationItems,
 	readSearchState,
@@ -22,6 +23,7 @@ import {
 	subjectSlug,
 	toBuckets,
 	toResult,
+	writeSearchState,
 } from '../src/site/lib/federatedSearch.js'
 
 test('a subject slug is a plain address part from the row or its envelope', () => {
@@ -107,6 +109,35 @@ test('the search state reads every filter from the address, the old _facets as t
 	assert.equal(readSearchState('?_page=x', []).page, 1)
 	assert.deepEqual(readSearchState('', ['a']), { query: '', page: 1, sort: '', facets: { a: [] }, periodFrom: '', periodTo: '' })
 	assert.deepEqual(readSearchState(null, []), { query: '', page: 1, sort: '', facets: {}, periodFrom: '', periodTo: '' })
+})
+
+test('page 3 of a search travels in the address and in the request (REQ-CRG-009)', () => {
+	// Scenario "A visitor shares page 3": the first visitor goes to page 3, the
+	// address names it, and the second visitor's request asks for the same page.
+	const state = { query: 'fietspad', page: 3, sort: '', facets: {} }
+	const shared = writeSearchState(new URL('https://portaal.example/zoeken'), state, [])
+	assert.equal(shared.searchParams.get('_page'), '3', 'the address names page 3')
+	assert.equal(shared.searchParams.get('_search'), 'fietspad')
+
+	const second = readSearchState(shared.search, [])
+	assert.equal(second.page, 3, 'the second visitor reads page 3 from the address')
+	assert.equal(second.query, 'fietspad')
+
+	const request = new URL(buildRequestUrl({
+		endpoint: '/index.php/apps/opencatalogi/api/federation/publications',
+		origin: 'https://portaal.example',
+		pageSize: 10,
+		page: second.page,
+		query: second.query,
+		facetField: 'categories',
+		selectedFacets: [],
+		sort: second.sort,
+	}))
+	assert.equal(request.searchParams.get('_page'), '3', 'the request carries _page=3')
+	assert.equal(request.searchParams.get('_search'), 'fietspad', 'for the same search')
+
+	const first = writeSearchState(new URL('https://portaal.example/zoeken'), { ...state, page: 1 }, [])
+	assert.equal(first.searchParams.has('_page'), false, 'page 1 leaves the address short')
 })
 
 test('the saved-search query names C2 filters from either field name', () => {
