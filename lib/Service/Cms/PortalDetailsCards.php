@@ -116,16 +116,7 @@ class PortalDetailsCards {
 			return null;
 		}
 
-		$link = ($card['link'] ?? null);
-		if (is_array($link) === false) {
-			$link = [];
-		}
-
-		$route = $this->route(value: ($link['route'] ?? ''));
-		$label = $this->siteText->text(value: ($link['label'] ?? ''), length: 80);
-		if ($route !== '' && $label !== '') {
-			$words['link'] = ['label' => $label, 'route' => $route];
-		}
+		$words = array_merge($words, $this->cardLink(card: $card));
 
 		$translations = $this->translations(translations: ($card['translations'] ?? null));
 		if ($translations !== []) {
@@ -134,6 +125,28 @@ class PortalDetailsCards {
 
 		return $words;
 	}//end card()
+
+	/**
+	 * A card's link as `{link: {label, route}}`, or [] without both a route and a label.
+	 *
+	 * @param array<mixed> $card The card as stored.
+	 *
+	 * @return array<string, array<string, string>> The link, or none.
+	 */
+	private function cardLink(array $card): array {
+		$link = ($card['link'] ?? null);
+		if (is_array($link) === false) {
+			$link = [];
+		}
+
+		$route = $this->route(value: ($link['route'] ?? ''));
+		$label = $this->siteText->text(value: ($link['label'] ?? ''), length: 80);
+		if ($route === '' || $label === '') {
+			return [];
+		}
+
+		return ['link' => ['label' => $label, 'route' => $route]];
+	}//end cardLink()
 
 	/**
 	 * A card's words: heading, rows and closing line.
