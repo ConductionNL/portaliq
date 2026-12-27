@@ -1100,6 +1100,30 @@ export default {
 	clip-path: inset(0 -100vmax);
 }
 
+/* A head on the page's surface (board conduction/PtDocuments): the band is
+   white against the grey page ground and closes with a rule under it. */
+.pq-row-band--surface {
+	background: var(--nldesign-website-band-surface, var(--color-main-background, #ffffff));
+	box-shadow: 0 0 0 100vmax var(--nldesign-website-band-surface, var(--color-main-background, #ffffff));
+	clip-path: inset(0 -100vmax -1px);
+	position: relative;
+}
+
+/* The rule under the band, as wide as the window; the band's clip keeps its
+   pixel. The layer is only as wide as the band and reaches the window edges
+   with its shadow, clipped to its own pixel row: a layer set 100vmax past the
+   band would widen the page's scroll area and scroll it sideways. */
+.pq-row-band--surface::after {
+	content: '';
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: -1px;
+	block-size: 1px;
+	background: var(--nldesign-website-band-surface-rule, var(--color-border, #b6c2dd));
+	box-shadow: 0 0 0 100vmax var(--nldesign-website-band-surface-rule, var(--color-border, #b6c2dd));
+	clip-path: inset(0 -100vmax);
+}
+
 /* Two halves (board commonground/PtSignIn): the ground is a layer as wide as
    the window behind the run, its left half one tone and its right half the
    other, split at the middle of the window. */
