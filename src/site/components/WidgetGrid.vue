@@ -96,6 +96,7 @@ import HeroBlock from './HeroBlock.vue'
 import MarkdownBlock from './MarkdownBlock.vue'
 import { assistantAvailable } from '../lib/assistantAvailable.js'
 import {
+	choosesScheme,
 	countsLinks,
 	heroInnerBlocks,
 	heroWithPortalImage,
@@ -938,7 +939,9 @@ export default {
 			if (SIGNED_IN_WIDGETS.includes(widget.widgetKey)) {
 				return this.signedInProps(withoutStyling(widget.props))
 			}
-			return countsLinks(widget) || statesHeading(widget)
+			return countsLinks(widget)
+				|| statesHeading(widget)
+				|| choosesScheme(widget)
 				? {
 						...this.propsFor(widget),
 						mijn: this.signedIn === true ? this.mijn : null,

@@ -139,3 +139,48 @@ test('the Weergave choice speaks Dutch, English, French and German', async () =>
 		['Volg mijn apparaat', 'Licht', 'Donker'],
 	)
 })
+
+test('only a language card that shows the Weergave choice gets the signed-in shell', async () => {
+	const { choosesScheme } = await import('../src/site/lib/blockProps.js')
+	assert.equal(
+		choosesScheme({
+			widgetKey: 'nlLanguageNav',
+			props: { cards: true, showScheme: true },
+		}),
+		true,
+	)
+	assert.equal(
+		choosesScheme({ widgetKey: 'nlLanguageNav', props: { cards: true } }),
+		false,
+	)
+	assert.equal(
+		choosesScheme({ widgetKey: 'nlLinkList', props: { showScheme: true } }),
+		false,
+	)
+	assert.equal(choosesScheme(null), false)
+})
+
+test('the language card draws the Weergave choice from the shell, and the editor offers it', async () => {
+	const { readFileSync } = await import('node:fs')
+	const vue = readFileSync(
+		new URL(
+			'../src/site/widgets/nlLanguageNav/NlLanguageNav.vue',
+			import.meta.url,
+		),
+		'utf8',
+	)
+	assert.match(vue, /v-if="schemeShell"/)
+	assert.match(vue, /data-testid="nl-display-scheme"/)
+	assert.match(vue, /saveOwnScheme\(this\.schemeShell\?\.api, scheme\)/)
+	assert.match(vue, /fetchOwnScheme\(this\.schemeShell\.api\)/)
+	const { metaOf } = await import('../src/site/widgets/nlLanguageNav/meta.js')
+	assert.ok(
+		metaOf.fields.some(
+			(field) => field.name === 'showScheme' && field.kind === 'boolean',
+		),
+	)
+	assert.ok(
+		!metaOf.fields.some((field) => field.name === 'mijn'),
+		'the shell is never authored',
+	)
+})
