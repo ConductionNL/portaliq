@@ -6,4 +6,5 @@
 - [x] 1.4 mijn-commonground log block (nl + en) under the access details list.
 - [x] 1.5 node spec tests/handover-log.spec.mjs and BlockNoteLogFilterTest.
 - [x] 1.6 A row action a note reads as its log gets no button on the rows (`buttonActionsOf`), so keepiq can offer `credentialLog` as a row action (keepiq story for `rowField: itemId`).
+- [x] 1.7 An own-area page title breaks a word too long for a 390px phone (`overflow-wrap`, `hyphens`), so the access details page does not overflow.
 - [ ] 2.1 Render check signed in at 1440 and 390 against board commonground/PtCredentials.
