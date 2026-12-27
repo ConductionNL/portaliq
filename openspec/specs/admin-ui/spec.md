@@ -43,6 +43,7 @@ that the app has a dedicated place to render its configuration form.
 - AND `SettingsSection::getName()` MUST return a localised display name (via `IL10N::t()`)
 - AND `SettingsSection::getPriority()` MUST return an integer controlling ordering (template uses `75`)
 - AND `SettingsSection::getIcon()` MUST return an image path produced by `IURLGenerator::imagePath()` (template uses `portaliq/app-dark.svg`)
+- @e2e exclude covered in part by tests/Unit/Sections/SettingsSectionTest.php::testIdIsTheAppId, ::testNameMatchesTheAppDisplayName and ::testPriorityIsAStableValueInTheSectionRange (phpunit: the id, the display name and the priority of the section). Not covered: Nextcloud listing the section in its admin navigation.
 
 ### Requirement: Render the admin settings form (ISettings) (REQ-UI-002)
 
@@ -63,6 +64,7 @@ the admin UI can display it.
 - WHEN Nextcloud resolves which section the form belongs to
 - THEN `AdminSettings::getSection()` MUST return the same string that `SettingsSection::getID()` returns
 - AND `AdminSettings::getPriority()` MUST return an integer controlling the form's position within the section
+- @e2e exclude covered by tests/Unit/Settings/AdminSettingsTest.php::testThePageSitsInPortaliqsSectionAtPriorityTen (phpunit: `getSection()` is `portaliq`, as `SettingsSectionTest::testIdIsTheAppId` asserts for the section id, and `getPriority()` is the integer 10).
 
 ### Requirement: The app menu must show a user only the pages their role may use
 
@@ -147,12 +149,14 @@ The portaliq admin page MUST be one `CnAdminSettingsShell` with the board look a
 - WHEN they open /settings/admin/portaliq#access
 - THEN the Sign-in and access tab MUST be open, with the portal auth edge, the e-mail link sign-in and the internal address
 - AND the sections of the other tabs MUST NOT be mounted
+- @e2e exclude covered by tests/e2e/admin-settings-tabs.spec.ts 'a fragment opens its tab, a click writes the fragment' (playwright) and tests/admin-settings-tabs.spec.mjs 'the shell draws four tabs, underline, lazy, the tab in the fragment, the version card on General' (node --test, run by check:specs). Not run in the sandbox that wrote this marker.
 
 #### Scenario: A link to a section opens its tab
 - GIVEN the address /settings/admin/portaliq#section-visitor-geography
 - WHEN the page loads
 - THEN the address MUST read /settings/admin/portaliq#visitors
 - AND the Visitors tab MUST be open and the page MUST scroll to the Visitor geography section
+- @e2e exclude covered by tests/e2e/admin-settings-tabs.spec.ts 'a link to a section opens its tab' (playwright) and tests/admin-settings-tabs.spec.mjs 'a link to a section opens its tab and scrolls to it once; a tab fragment stays as it is' (node --test, run by check:specs). Not run in the sandbox that wrote this marker.
 
 #### Scenario: The page can be delegated
 - GIVEN appinfo/info.xml
