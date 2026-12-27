@@ -1375,7 +1375,7 @@ class ContributionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
 	 */
 	public function testActionWithDeclaredFieldsAlsoForwardsItsTaskField(): void {
 		$aggregate = $this->aggregate(

@@ -226,7 +226,7 @@ class PortalBlockResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-steps-as-bars/specs/site-mijn-omgeving/spec.md#requirement-the-steps-may-draw-as-a-row-of-bars
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-steps-may-draw-as-a-row-of-bars
 	 */
 	public function testAStepsBlockMayDrawAsBars(): void {
 		$this->assertSame(

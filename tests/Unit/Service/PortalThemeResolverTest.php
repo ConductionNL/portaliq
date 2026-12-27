@@ -887,7 +887,7 @@ class PortalThemeResolverTest extends TestCase {
 	 * resolves, and a portal with no theme at all, are not
 	 * (portal-theme-application, an unresolvable theme is obvious).
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-portal-theme-application/specs/portaliq-cms/spec.md#requirement-an-unresolvable-theme-must-be-obvious-not-silently-default
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-unresolvable-theme-must-be-obvious-not-silently-default
 	 *
 	 * @return void
 	 */
@@ -908,7 +908,7 @@ class PortalThemeResolverTest extends TestCase {
 	 * A named theme on an installation without the theme app names the
 	 * missing app as the cause.
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-portal-theme-application/specs/portaliq-cms/spec.md#requirement-portaliq-must-declare-its-dependency-on-themiq
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-portaliq-must-declare-its-dependency-on-themiq
 	 *
 	 * @return void
 	 */
