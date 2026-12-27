@@ -393,7 +393,7 @@ class BrokerLoginTest extends TestCase {
 		// (signin-session-idle-warning-and-sso D6), no company KVK number
 		// (site-mandates-the-represented-manage D8), and a DigiD envelope carries
 		// no disclosed attributes (resident-identity-in-forms T05).
-		$this->assertSame(['subject-9', 'client', 'gemeente-x', 'substantial', ['client:read'], '', '', '', [], ''], $this->sessionCalls[0]);
+		$this->assertSame(['subject-9', 'client', 'gemeente-x', 'substantial', ['client:read'], '', '', '', [], '', 'digid'], $this->sessionCalls[0]);
 	}//end testEnvelopeMintsASessionWithItsTrust()
 
 
@@ -440,7 +440,7 @@ class BrokerLoginTest extends TestCase {
 
 		$this->assertSame(['yivi', 'pseudonym-3f2a', 'gemeente-x', 'client', null, ''], $this->accountCalls[0]);
 		$this->assertSame(
-			['subject-9', 'client', 'gemeente-x', 'low', ['client:read'], '', '', '', ['pbdf.gemeente.personalData.fullname' => 'Sanne de Vries'], ''],
+			['subject-9', 'client', 'gemeente-x', 'low', ['client:read'], '', '', '', ['pbdf.gemeente.personalData.fullname' => 'Sanne de Vries'], '', 'yivi'],
 			$this->sessionCalls[0]
 		);
 	}//end testAYiviEnvelopeMintsASessionWithTheDisclosedAttributes()
@@ -462,6 +462,10 @@ class BrokerLoginTest extends TestCase {
 		$this->assertSame(['eherkenning', 'kvk-12345678', 'gemeente-x', 'supplier', null, ''], $this->accountCalls[0]);
 		$this->assertSame('supplier', $this->sessionCalls[0][1]);
 		$this->assertSame(['supplier:read'], $this->sessionCalls[0][4]);
+		// The way in reaches the session for the Beveiliging card, while
+		// `provider` stays empty: it picks the OIDC sign-out and the mandate party.
+		$this->assertSame('', $this->sessionCalls[0][6]);
+		$this->assertSame('eherkenning', $this->sessionCalls[0][10]);
 	}//end testAnEherkenningEnvelopeMintsASupplierSession()
 
 

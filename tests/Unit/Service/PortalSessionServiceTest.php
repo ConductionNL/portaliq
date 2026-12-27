@@ -325,7 +325,7 @@ class PortalSessionServiceTest extends TestCase {
 		$subject = $service->resolveFromBearer('Bearer ' . $issued['token']);
 
 		$this->assertSame(
-			['subjectRef', 'audience', 'organisation', 'trust', 'roles', 'jti', 'authTime', 'branch', 'branchRestricted', 'provider', 'expiresAt', 'kvk', 'attributes', 'portal'],
+			['subjectRef', 'audience', 'organisation', 'trust', 'roles', 'jti', 'authTime', 'branch', 'branchRestricted', 'provider', 'wayIn', 'expiresAt', 'kvk', 'attributes', 'portal'],
 			array_keys($subject)
 		);
 		$this->assertSame('s1', $subject['subjectRef']);

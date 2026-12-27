@@ -243,6 +243,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	 * @param string $kvk The KVK number of the company an eHerkenning login signs in for, or ''.
 	 * @param array<string, string> $attributes The attributes a Yivi login disclosed, or [].
 	 * @param string $portal The slug of the portal the login happened on, binding the session to it; '' binds it to none.
+	 * @param string $wayIn The way in a broker login came through (digid, eherkenning, ...), shown on the Beveiliging card; never `nextcloud`.
 	 *
 	 * @return array{token: string, jti: string, expiresAt: int, hardExpiresAt: int, idleTimeout: int}|null The minted
 	 *         bearer token, its id and the session's times, or null when the edge is not yet configured.
@@ -267,6 +268,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 		string $kvk = '',
 		array $attributes = [],
 		string $portal = '',
+		string $wayIn = '',
 	): ?array {
 		// A branch from the login restricts the session to it
 		// (signin-eherkenning-branch D1); a malformed one is never signed.
@@ -282,6 +284,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 				'kvk' => $kvk,
 				'attributes' => $attributes,
 				'portal' => $portal,
+				'wayIn' => $wayIn,
 			]
 		);
 		if ($issued === null) {
@@ -668,6 +671,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 				'number' => (string)($subject['branch'] ?? ''),
 				'restricted' => (($subject['branchRestricted'] ?? false) === true),
 				'provider' => (string)($subject['provider'] ?? ''),
+				'wayIn' => (string)($subject['wayIn'] ?? ''),
 				'kvk' => (string)($subject['kvk'] ?? ''),
 				// The disclosed Yivi attributes stay with the session chain,
 				// as they were disclosed (resident-identity-in-forms T05).
@@ -711,6 +715,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 				'number' => $number,
 				'restricted' => false,
 				'provider' => (string)($subject['provider'] ?? ''),
+				'wayIn' => (string)($subject['wayIn'] ?? ''),
 				'kvk' => (string)($subject['kvk'] ?? ''),
 				'attributes' => (array)($subject['attributes'] ?? []),
 				// A rotation stays on the portal the session was minted on.

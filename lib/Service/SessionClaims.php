@@ -69,6 +69,8 @@ final class SessionClaims {
 			// Change signin-session-idle-warning-and-sso: the OIDC provider
 			// ('' for none) and when this bearer expires.
 			'provider' => (string)($claims['provider'] ?? ''),
+			// The way in of a broker login ('' for none), for the Beveiliging card.
+			'wayIn' => (string)($claims['wayIn'] ?? ''),
 			'expiresAt' => (int)($claims['exp'] ?? 0),
 			// Change site-mandates-the-represented-manage D8: the company an
 			// eHerkenning session signs in for ('' for none).

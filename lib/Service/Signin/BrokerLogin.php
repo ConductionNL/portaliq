@@ -252,7 +252,10 @@ class BrokerLogin implements BrokerLoginInterface {
 			roles: [$audience . ':read'],
 			attributes: (array)($claims['attributes'] ?? []),
 			// Bound to the portal the login started on (portal-scoping-and-auth Task 4).
-			portal: (string)($pending['portal'] ?? '')
+			portal: (string)($pending['portal'] ?? ''),
+			// The way in for the Beveiliging card (REQ-IPP-007). Not `provider`:
+			// that one picks the OIDC sign-out and the mandate party.
+			wayIn: (string)$claims['provider']
 		);
 		if ($issued === null) {
 			return null;

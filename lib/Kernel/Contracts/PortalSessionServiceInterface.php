@@ -86,6 +86,7 @@ interface PortalSessionServiceInterface {
 	 * @param string $kvk The KVK number of the company an eHerkenning login signs in for, or ''.
 	 * @param array<string, string> $attributes The attributes a Yivi login disclosed, or [].
 	 * @param string $portal The slug of the portal the login happened on, binding the session to it; '' binds it to none.
+	 * @param string $wayIn The way in a broker login came through (digid, eherkenning, ...), shown on the Beveiliging card; never `nextcloud`.
 	 *
 	 * @return array{token: string, jti: string, expiresAt: int, hardExpiresAt: int, idleTimeout: int}|null The minted
 	 *         bearer token, its id and the session's times, or null when the edge is not yet configured.
@@ -110,6 +111,7 @@ interface PortalSessionServiceInterface {
 		string $kvk = '',
 		array $attributes = [],
 		string $portal = '',
+		string $wayIn = '',
 	): ?array;
 
 	/**
