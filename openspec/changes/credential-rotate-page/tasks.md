@@ -5,4 +5,5 @@
 - [x] 1.3 Node spec for the block: the fields shown, what is posted, a refusal under a field.
 - [x] 2.1 mijn-commonground page `/toegangsgegevens/roteren` (nl and en) with the form and the aside (steps, old value, misuse).
 - [x] 2.2 Point the access details page at it.
-- [ ] 2.3 (needs the reference stack, which this sandbox lacks: /opt/stack is missing) Render check signed in at 1440 and 390 against board commonground/PtCredentialRotate.
+- [ ] 2.3 (needs the reference stack, which this sandbox lacks) Render check signed in at 1440 and 390 against board commonground/PtCredentialRotate.
+- [x] 2.4 The item, reason and urgency choices come from keepiq's own action declaration (`fieldConfigs.itemId.optionsFrom` over credentialHandovers, `optionsProviders` for reason and urgency; keepiq PR 2701), drawn as choice cards by the generic form. No site-file change is needed.
