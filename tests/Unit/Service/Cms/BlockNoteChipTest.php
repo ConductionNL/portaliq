@@ -1,18 +1,21 @@
 <?php
 
 /**
- * Unit tests for BlockNoteChip: a note chip names an app, a collection and a field, all well-formed.
+ * Unit tests for the chip a side-column note may show.
  *
- * @category Tests
+ * @category Test
  * @package  OCA\Portaliq\Tests\Unit\Service\Cms
- * @author   Conduction B.V. <info@conduction.nl>
- * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link     https://github.com/ConductionNL/portaliq
  *
- * @spec exclude Pure projection of a declared portal block, no functional requirement of its own.
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
  */
 
 declare(strict_types=1);
@@ -24,50 +27,68 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The chip on a block note.
+ * A chip is kept only when its app, collection and field are plain names.
  */
 class BlockNoteChipTest extends TestCase {
 
 	/**
-	 * A well-formed chip is projected as it is.
+	 * A well formed chip is kept as written, with names only.
 	 *
 	 * @return void
 	 */
-	public function testWellFormedChipIsProjected(): void {
-		$chip = ['app' => 'pipelinq', 'collection' => 'lead-items', 'field' => 'status_1'];
+	public function testAWellFormedChipIsKept(): void {
+		$chip = ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'supportTier', 'value' => 'never kept'];
 
-		$this->assertSame(['chip' => $chip], (new BlockNoteChip())->project(['chip' => $chip + ['extra' => 'x']]));
-	}
+		$kept = (new BlockNoteChip())->project(note: ['chip' => $chip]);
+
+		$this->assertSame(
+			expected: ['chip' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'supportTier']],
+			actual: $kept
+		);
+	}//end testAWellFormedChipIsKept()
 
 	/**
-	 * Notes whose chip is missing or malformed.
+	 * Chips that are not made of plain names, or are missing a part.
 	 *
 	 * @return array<string, array{0: array<string, mixed>}>
 	 */
-	public static function malformed(): array {
-		$ok = ['app' => 'pipelinq', 'collection' => 'leads', 'field' => 'status'];
+	public static function badChips(): array {
+		$good = ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'supportTier'];
 
 		return [
-			'no chip' => [[]],
-			'chip not an array' => [['chip' => 'x']],
-			'app with capital' => [['chip' => ['app' => 'Pipelinq'] + $ok]],
-			'app starts with a digit' => [['chip' => ['app' => '1app'] + $ok]],
-			'collection with a space' => [['chip' => ['collection' => 'a b'] + $ok]],
-			'field with a dash' => [['chip' => ['field' => 'a-b'] + $ok]],
-			'field missing' => [['chip' => ['app' => 'pipelinq', 'collection' => 'leads']]],
-			'app not text' => [['chip' => ['app' => 5] + $ok]],
+			'no chip'                  => [[]],
+			'a chip that is no map'    => [['chip' => 'stackiq']],
+			'an app with a capital'    => [['chip' => [...$good, 'app' => 'Stackiq']]],
+			'an app with a dash'       => [['chip' => [...$good, 'app' => 'stack-iq']]],
+			'an app that is no string' => [['chip' => [...$good, 'app' => 7]]],
+			'no collection'            => [['chip' => ['app' => 'stackiq', 'field' => 'supportTier']]],
+			'a collection with a path' => [['chip' => [...$good, 'collection' => '../secret']]],
+			'a field with a dash'      => [['chip' => [...$good, 'field' => 'support-tier']]],
+			'a field starting with 1'  => [['chip' => [...$good, 'field' => '1tier']]],
+			'no field'                 => [['chip' => ['app' => 'stackiq', 'collection' => 'clientEnvironments']]],
 		];
-	}
+	}//end badChips()
 
 	/**
-	 * A malformed chip projects to nothing.
+	 * A chip with a malformed part is dropped whole.
 	 *
-	 * @param array<string, mixed> $note The note.
+	 * @param array<string, mixed> $note The note as stored.
 	 *
 	 * @return void
 	 */
-	#[DataProvider('malformed')]
-	public function testMalformedChipProjectsToNothing(array $note): void {
-		$this->assertSame([], (new BlockNoteChip())->project($note));
-	}
+	#[DataProvider('badChips')]
+	public function testAMalformedChipIsDropped(array $note): void {
+		$this->assertSame(expected: [], actual: (new BlockNoteChip())->project(note: $note));
+	}//end testAMalformedChipIsDropped()
+
+	/**
+	 * A collection may carry dashes and capitals, an app and a field may not carry dashes.
+	 *
+	 * @return void
+	 */
+	public function testACollectionMayCarryADash(): void {
+		$kept = (new BlockNoteChip())->project(note: ['chip' => ['app' => 'keepiq', 'collection' => 'credential-Handovers', 'field' => 'status']]);
+
+		$this->assertSame(expected: 'credential-Handovers', actual: $kept['chip']['collection']);
+	}//end testACollectionMayCarryADash()
 }//end class
