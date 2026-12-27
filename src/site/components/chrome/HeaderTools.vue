@@ -464,6 +464,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} Where the own-area entry points: the portal's account route, else the own area.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-put-the-own-area-first-in-the-account-menu
 		 */
 		ownEntryHref() {
 			return this.accountEntryRoute
