@@ -17,11 +17,14 @@ client had to find the open invoice and its due date in the list (portaliq#5245)
   visitor's contributions declare it, and says the state when a rule holds, its first letter capitalised
   (Dutch "Eén", not "Één"). Signed out, while the rows are unknown, or when no rule holds, it reads its
   `text` as before.
+- A paragraph (`nlParagraph`) may carry a `state` the same way; heading and paragraph share
+  `ownStateMixin.js`.
 - mijn-conduction's invoices pages (Dutch and English) say "geen factuur open", "één factuur open, betaal
   voor {earliest}" or "{count} facturen open, betaal de eerste voor {earliest}" over the issued and
-  overdue salesInvoices and their dueDate.
+  overdue salesInvoices and their dueDate, and the lead paragraph says the agreed payment term from
+  shillinq's myBilling against Conduction's standard of 14 days.
 
 ## Not in this change
 
-The payment term line and the yearly total of the board, and the render at 1440 and 390 px, stay as the
+The yearly total of the board, and the render at 1440 and 390 px, stay as the
 next tasks of portaliq#5245. The pay-by and description columns are portaliq#5505.

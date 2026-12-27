@@ -29,11 +29,11 @@ SHALL say nothing when no counted row holds a date in that field.
 
 ### Requirement: A heading may be said from the visitor's own rows
 
-A heading MAY carry `state`, one clause in the shape of a status-line clause. Signed in, the heading SHALL
+A heading or a paragraph MAY carry `state`, one clause in the shape of a status-line clause. Signed in, the heading SHALL
 read the clause's collection when the visitor's contributions declare it and SHALL show the clause's words,
-first letter capitalised, when a rule holds. Signed out, while the rows are unknown, when the read fails or
+first letter capitalised (Dutch "Eén", not "Één"), when a rule holds. Signed out, while the rows are unknown, when the read fails or
 when no rule holds, it SHALL show its `text`. The grid SHALL hand the shell's signed-in data only to a
-heading that carries a state.
+heading or paragraph that carries a state.
 
 #### Scenario: The invoices page heading
 
@@ -46,3 +46,10 @@ heading that carries a state.
 - **GIVEN** the same heading
 - **WHEN** nobody is signed in, or the invoices are not read yet
 - **THEN** the h1 reads "Facturen"
+
+#### Scenario: The payment term line
+
+- **GIVEN** mijn-conduction's invoices page and a client whose myBilling paymentTermDays is 30
+- **WHEN** the page is opened in Dutch
+- **THEN** the lead paragraph reads "Je betaaltermijn is 30 dagen, zo afgesproken in je contract. De standaard bij Conduction is 14 dagen."
+- **AND** with 14 days it reads "Je betaaltermijn is 14 dagen, de standaard bij Conduction."

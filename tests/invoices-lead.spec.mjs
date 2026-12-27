@@ -17,6 +17,7 @@ import {
 	headingStateOf,
 } from '../src/site/components/mijn/statusLine.js'
 import { statesHeading } from '../src/site/lib/blockProps.js'
+import ownStateMixin, { openedState } from '../src/site/widgets/ownStateMixin.js'
 
 const site = JSON.parse(
 	readFileSync(
@@ -101,7 +102,7 @@ test('no open invoice, unknown rows or a missing day say what they can', () => {
 	)
 })
 
-test('only a heading with a state is handed the signed-in data', () => {
+test('only a heading or paragraph with a state is handed the signed-in data', () => {
 	assert.equal(statesHeading(placement('mc-docs-facturen-01')), true)
 	assert.equal(statesHeading(placement('mc-docs-facturen-en-01')), true)
 	assert.equal(
@@ -109,7 +110,7 @@ test('only a heading with a state is handed the signed-in data', () => {
 		false,
 	)
 	assert.equal(
-		statesHeading({ widgetKey: 'nlParagraph', props: { state: {} } }),
+		statesHeading({ widgetKey: 'nlLinkList', props: { state: {} } }),
 		false,
 	)
 	assert.equal(statesHeading(null), false)
@@ -141,13 +142,92 @@ test('the heading reads the state when its rows are known, else its text', async
 })
 
 test('signed out the heading reads nothing and keeps its text', async () => {
-	const { loadSfc } = await import('./support/render-sfc.mjs')
-	const component = await loadSfc('src/site/widgets/nlHeading/NlHeading.vue')
 	const self = {
 		mijn: null,
 		stateClause: headingStateIn(clause, 'nl'),
 		stateRows: 'untouched',
 	}
-	await component.methods.readState.call(self)
+	await ownStateMixin.methods.readState.call(self)
 	assert.equal(self.stateRows, null)
+})
+
+const term = placement('mc-docs-facturen-02').props.state
+
+test('the payment term line says the agreed term against the standard', () => {
+	const said = (days, locale = 'nl') =>
+		headingStateOf(headingStateIn(term, locale), {
+			rowsBySource: { 'shillinq:myBilling': [{ paymentTermDays: days }] },
+			locale,
+		})
+	assert.equal(
+		said(30),
+		'je betaaltermijn is 30 dagen, zo afgesproken in je contract. De standaard bij Conduction is 14 dagen.',
+	)
+	assert.equal(
+		said(14),
+		'je betaaltermijn is 14 dagen, de standaard bij Conduction.',
+	)
+	assert.equal(
+		said(30, 'en'),
+		"your payment term is 30 days, as agreed in your contract. Conduction's standard is 14 days.",
+	)
+	assert.equal(said(undefined), '', 'no term, no line: the authored text stays')
+})
+
+test('a said state opens a sentence', () => {
+	assert.equal(openedState('één factuur open'), 'Eén factuur open')
+	assert.equal(openedState('je betaaltermijn'), 'Je betaaltermijn')
+	assert.equal(openedState('one invoice'), 'One invoice')
+	assert.equal(openedState(''), '')
+	assert.equal(openedState(null), '')
+})
+
+test('the paragraph reads the payment term when known, else its text', async () => {
+	const { loadSfc, renderComponent } = await import('./support/render-sfc.mjs')
+	const component = await loadSfc('src/site/widgets/nlParagraph/NlParagraph.vue')
+	const props = {
+		...placement('mc-docs-facturen-02').props,
+		mijn: { locale: 'nl' },
+	}
+	const before = await renderComponent(component, props)
+	assert.match(before, /Elke factuur, nieuwste eerst/u)
+	const known = {
+		...component,
+		data() {
+			return { stateRows: { 'shillinq:myBilling': [{ paymentTermDays: 30 }] } }
+		},
+	}
+	const after = await renderComponent(known, props)
+	assert.match(
+		after,
+		/Je betaaltermijn is 30 dagen, zo afgesproken in je contract\./u,
+	)
+	assert.equal(statesHeading(placement('mc-docs-facturen-02')), true)
+})
+
+test('signed in the state reads only a collection the visitor was handed', async () => {
+	const read = []
+	const mijn = {
+		locale: 'nl',
+		api: {
+			async fetchCollection(collection) {
+				read.push(collection.id)
+				return [open('2027-01-05')]
+			},
+		},
+		contributions: [{ app: 'shillinq', collections: [{ id: 'salesInvoices' }] }],
+	}
+	const self = { mijn, stateClause: headingStateIn(clause, 'nl'), stateRows: null }
+	await ownStateMixin.methods.readState.call(self)
+	assert.deepEqual(read, ['salesInvoices'])
+	assert.equal(self.stateRows['shillinq:salesInvoices'].length, 1)
+
+	const other = {
+		mijn: { ...mijn, contributions: [{ app: 'pipelinq', collections: [] }] },
+		stateClause: headingStateIn(clause, 'nl'),
+		stateRows: 'untouched',
+	}
+	await ownStateMixin.methods.readState.call(other)
+	assert.equal(other.stateRows, null)
+	assert.deepEqual(read, ['salesInvoices'], 'an undeclared collection is not read')
 })

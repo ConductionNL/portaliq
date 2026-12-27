@@ -5088,7 +5088,31 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Elke factuur, nieuwste eerst. Op factuur, geen automatische incasso.",
-							"lead": true
+							"lead": true,
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "myBilling",
+									"field": "paymentTermDays"
+								},
+								"when": [
+									{
+										"from": 14,
+										"below": 15,
+										"state": "je betaaltermijn is 14 dagen, de standaard bij Conduction.",
+										"states": {
+											"en": "your payment term is 14 days, Conduction's standard."
+										}
+									},
+									{
+										"from": 1,
+										"state": "je betaaltermijn is {count} dagen, zo afgesproken in je contract. De standaard bij Conduction is 14 dagen.",
+										"states": {
+											"en": "your payment term is {count} days, as agreed in your contract. Conduction's standard is 14 days."
+										}
+									}
+								]
+							}
 						}
 					},
 					{
@@ -5554,7 +5578,31 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Every invoice, newest first. By invoice, no direct debit.",
-							"lead": true
+							"lead": true,
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "myBilling",
+									"field": "paymentTermDays"
+								},
+								"when": [
+									{
+										"from": 14,
+										"below": 15,
+										"state": "je betaaltermijn is 14 dagen, de standaard bij Conduction.",
+										"states": {
+											"en": "your payment term is 14 days, Conduction's standard."
+										}
+									},
+									{
+										"from": 1,
+										"state": "je betaaltermijn is {count} dagen, zo afgesproken in je contract. De standaard bij Conduction is 14 dagen.",
+										"states": {
+											"en": "your payment term is {count} days, as agreed in your contract. Conduction's standard is 14 days."
+										}
+									}
+								]
+							}
 						}
 					},
 					{

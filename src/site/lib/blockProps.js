@@ -258,9 +258,9 @@ export function countsLinks(widget) {
 }
 
 /**
- * Whether a placement is a heading said from the visitor's own rows (board
- * conduction/PtInvoices): only then does the grid hand it the shell's
- * signed-in data, so no other heading ever reads it.
+ * Whether a placement is a heading or paragraph said from the visitor's own
+ * rows (board conduction/PtInvoices): only then does the grid hand it the
+ * shell's signed-in data, so no other text widget ever reads it.
  *
  * @param {object} widget The placement.
  * @return {boolean}
@@ -269,7 +269,7 @@ export function countsLinks(widget) {
 export function statesHeading(widget) {
 	return (
 		Boolean(widget)
-		&& widget.widgetKey === 'nlHeading'
+		&& ['nlHeading', 'nlParagraph'].includes(widget.widgetKey)
 		&& Boolean(widget.props?.state)
 		&& typeof widget.props.state === 'object'
 	)

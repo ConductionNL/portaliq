@@ -25,8 +25,7 @@
 </template>
 
 <script>
-import { headingStateIn, headingStateOf } from '../../components/mijn/statusLine.js'
-import { ownCollection, ownRows, ownShell } from '../ownData.js'
+import ownStateMixin from '../ownStateMixin.js'
 import { eyebrowLine } from './eyebrow.js'
 
 import '@utrecht/heading-1-css/dist/index.css'
@@ -38,6 +37,8 @@ import '@utrecht/heading-6-css/dist/index.css'
 
 export default {
 	name: 'NlHeading',
+
+	mixins: [ownStateMixin],
 
 	inject: {
 		siteOrganisationName: { default: () => () => '' },
@@ -55,52 +56,15 @@ export default {
 		 * organisation and `{personName}` the signed-in person (board PtAccount).
 		 */
 		eyebrow: { type: String, default: '' },
-		/**
-		 * A heading said from the signed-in visitor's own rows, in the shape of
-		 * a status-line clause (source, inMonth, earliest, when; board
-		 * conduction/PtInvoices 'Eén factuur open, betaal voor 5 januari').
-		 * `{count}` is the number of rows, `{earliest}` the earliest date of the
-		 * `earliest` field. While the rows are unknown, signed out or no rule
-		 * holds, the heading reads `text`.
-		 */
-		state: { type: Object, default: null },
-		/** The shell's signed-in data; handed down by the grid, never authored. */
-		mijn: { type: Object, default: null },
-	},
-
-	data() {
-		return {
-			/** The state's rows per `app:collection`, null while unknown. */
-			stateRows: null,
-		}
 	},
 
 	computed: {
-		/**
-		 * @return {object|null} The authored state clause, or null.
-		 * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-heading-may-be-said-from-the-visitors-own-rows
-		 */
-		stateClause() {
-			return headingStateIn(this.state, this.mijn?.locale || 'nl')
-		},
-
 		/**
 		 * @return {string} The state when it says something, else the text.
 		 * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-heading-may-be-said-from-the-visitors-own-rows
 		 */
 		shownText() {
-			const said = this.stateRows
-				? headingStateOf(this.stateClause, {
-						rowsBySource: this.stateRows,
-						locale: this.mijn?.locale || 'nl',
-					})
-				: ''
-			if (said === '') {
-				return this.text
-			}
-			// Dutch opens a sentence with "Eén", not "Één".
-			const opened = said.replace(/^één(?=\s|$)/u, 'eén')
-			return opened.charAt(0).toLocaleUpperCase() + opened.slice(1)
+			return this.stateText || this.text
 		},
 
 		/**
@@ -138,47 +102,6 @@ export default {
 		 */
 		headingClass() {
 			return `utrecht-heading-${this.safeLevel}`
-		},
-	},
-
-	watch: {
-		mijn() {
-			this.readState()
-		},
-	},
-
-	mounted() {
-		this.readState()
-	},
-
-	methods: {
-		/**
-		 * Read the state's collection when signed in and the visitor's
-		 * contributions declare it; anything else leaves the text standing.
-		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-heading-may-be-said-from-the-visitors-own-rows
-		 */
-		async readState() {
-			const clause = this.stateClause
-			if (!clause || ownShell(this.mijn) === null) {
-				this.stateRows = null
-				return
-			}
-			const { app, collection } = clause.source
-			const declared = ownCollection(this.mijn, app, collection)
-			if (!declared) {
-				this.stateRows = null
-				return
-			}
-			try {
-				const rows = await ownRows(this.mijn, declared)
-				this.stateRows = Array.isArray(rows)
-					? { [`${app}:${collection}`]: rows }
-					: null
-			} catch {
-				this.stateRows = null
-			}
 		},
 	},
 }
