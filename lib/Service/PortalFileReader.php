@@ -285,22 +285,12 @@ class PortalFileReader implements PortalFileReaderInterface {
 	 * @spec openspec/changes/client-support-contract/tasks.md#task-7
 	 */
 	public function readFile(string $register, string $schema, string $id, string $fileId): ?array {
-		$fileService = $this->fileService();
-		if ($fileService === null) {
-			return null;
-		}
-
-		$entity = $this->resolveObjectEntity(register: $register, schema: $schema, id: $id);
-		if ($entity === null) {
+		$file = $this->ownedFile(register: $register, schema: $schema, id: $id, fileId: $fileId);
+		if ($file === null) {
 			return null;
 		}
 
 		try {
-			$file = $fileService->getFile(object: $entity, file: $fileId);
-			if ($file instanceof File === false) {
-				return null;
-			}
-
 			return ['name' => $file->getName(), 'content' => $file->getContent()];
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: OR file read failed', ['reason' => $e->getMessage()]);

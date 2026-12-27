@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\Files\File;
 use Throwable;
 
 /**
@@ -54,6 +55,39 @@ trait ObjectFileLookup {
 
 		return null;
 	}//end fileService()
+
+	/**
+	 * One file of an owned object, resolved strictly within the object's own
+	 * folder, or null when OpenRegister, the object or the file cannot be
+	 * resolved. The caller re-verified ownership already.
+	 *
+	 * @param string $register The register slug/id.
+	 * @param string $schema   The schema slug/id.
+	 * @param string $id       The owned object's UUID.
+	 * @param string $fileId   The file's id, scoped to the object's folder.
+	 *
+	 * @return File|null
+	 */
+	private function ownedFile(string $register, string $schema, string $id, string $fileId): ?File {
+		$fileService = $this->fileService();
+		$entity      = $this->resolveObjectEntity(register: $register, schema: $schema, id: $id);
+		if ($fileService === null || $entity === null) {
+			return null;
+		}
+
+		try {
+			$file = $fileService->getFile(object: $entity, file: $fileId);
+		} catch (Throwable $e) {
+			$this->logger->warning('Portaliq: OR file resolve failed', ['reason' => $e->getMessage()]);
+			return null;
+		}
+
+		if ($file instanceof File) {
+			return $file;
+		}
+
+		return null;
+	}//end ownedFile()
 
 	/**
 	 * Resolve an object UUID to a full OpenRegister ObjectEntity via the object
