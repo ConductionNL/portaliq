@@ -5650,6 +5650,27 @@ and the CSV export SHALL leave the column out.
 - **WHEN** the portal lays out the table
 - **THEN** the column reads as text and no button is drawn
 
+### Requirement: A side-column note may show the share of its rows done within a time
+
+A note count MAY declare `within: {from, to, minutes}`. The portal SHALL
+replace `{name}` with the whole percentage of the counted rows holding both
+moments whose `to` came at most `minutes` after `from`, and with '–' when no
+row holds both. A line of a `rows` note MAY carry a fourth part after ` | `;
+when that part, filled, reads as a percentage from 0 to 100 the portal SHALL
+draw it as a bar in the row, and SHALL draw no bar otherwise.
+
+#### Scenario: First responses within four hours
+
+- **GIVEN** a `rows` note on `clientRequests` with the line `Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand | {onTime}`, counting `onTime` since `occurredAt` this month within 240 minutes from `occurredAt` to `firstResponseAt`
+- **WHEN** the page has loaded four tickets this month answered after 1, 2, 3 and 6 hours
+- **THEN** the row draws a bar three quarters full, labelled 75%
+
+#### Scenario: Nothing measured
+
+- **GIVEN** the same note
+- **WHEN** no ticket this month has a first response
+- **THEN** the row reads its head, target and line under it, without a bar
+
 ### Requirement: The apps block may draw as a grid of tiles
 
 The apps widget MAY have `display: "grid"`. It SHALL then draw the block's
@@ -5922,6 +5943,28 @@ through the subject-scoped read; signed out it MUST read nothing.
 - **GIVEN** only completed or cancelled windows
 - **THEN** the line reads 'Geen onderhoud gepland.'
 - @e2e exclude covered by tests/own-maintenance.spec.mjs 'no window says nothing is planned' (node)
+
+### Requirement: A record head button may run a row action on the open record
+
+A record head button SHALL also be drawn when its `action` names a row action
+of the open record's collection that the record offers: an update or endpoint
+action whose `rowWhen` the record meets. Pressing it SHALL run that action on
+the open record as the record's row button would. A record read under a
+mandate SHALL offer no row action to its head, and a record that does not
+meet the action's `rowWhen` SHALL draw no such button.
+
+#### Scenario: A ticket that is being handled
+
+- **GIVEN** a ticket head with a button for `resolveRequest`, offered while the status is `in_progress` or `awaiting_customer`
+- **WHEN** the open ticket waits on the customer
+- **THEN** the head draws "Zet op opgelost" and pressing it opens the action's step under the head
+
+#### Scenario: A resolved ticket
+
+- **GIVEN** the same head
+- **WHEN** the open ticket is resolved
+- **THEN** the head draws no such button
+- @e2e exclude covered by tests/record-head.spec.mjs 'head buttons: a row action the open record offers runs on the record (board conduction/PtTicket "Zet op opgelost")' (node)
 
 ### Requirement: An action MAY name its save-for-later button
 
