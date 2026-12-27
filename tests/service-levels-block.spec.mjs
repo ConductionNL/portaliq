@@ -10,7 +10,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { createPortalApi } from '../src/shared/portalApi.js'
 import { blocks } from '../src/site/components/mijn/index.js'
 import {
 	durationLabel,
@@ -18,6 +17,7 @@ import {
 	marginOf,
 	serviceLevelRows,
 } from '../src/site/components/mijn/serviceLevelRows.js'
+import { serviceLevelsReader } from '../src/site/components/mijn/serviceLevelsApi.js'
 import { mijnTranslator } from '../src/site/components/mijn/translator.js'
 import { collectionIdsFor } from '../src/site/pages/collections/collectionLoader.js'
 
@@ -97,39 +97,55 @@ test('a month over the target warns, nothing measured has no margin, and a row w
 	assert.deepEqual(serviceLevelRows(null, nl), [])
 })
 
-test("the api reads the record's service levels and a failed read is null", async () => {
-	const calls = []
-	globalThis.fetch = async (url) => {
-		calls.push(String(url))
-		return {
-			ok: true,
-			status: 200,
-			json: async () => ({ label: 'De maand', serviceLevels: [] }),
-			text: async () => '',
-		}
+test("the reader asks for the record's service levels and a failed read is null", async () => {
+	const asked = []
+	const api = {
+		request: async (method, path) => {
+			asked.push([method, path])
+			return {
+				ok: true,
+				status: 200,
+				json: { label: 'De maand', serviceLevels: [] },
+			}
+		},
 	}
-	const api = createPortalApi(
-		{ apiBase: '/apps/portaliq' },
-		{ getToken: () => 't', setToken: () => {} },
-	)
-	const answer = await api.fetchServiceLevels(
-		{ id: 'clientOrganisation', register: 'pipelinq', schema: 'client' },
+	const collection = {
+		id: 'clientOrganisation',
+		register: 'pipelinq',
+		schema: 'client',
+	}
+	const answer = await serviceLevelsReader(api).fetchServiceLevels(
+		collection,
 		'org 1',
 	)
 	assert.deepEqual(answer, { label: 'De maand', serviceLevels: [] })
-	assert.match(
-		calls[0],
-		/\/collections\/pipelinq\/client\/org%201\/service-levels\?collection=clientOrganisation/,
-	)
+	assert.deepEqual(asked, [
+		[
+			'GET',
+			'/collections/pipelinq/client/org%201/service-levels?collection=clientOrganisation',
+		],
+	])
 
-	globalThis.fetch = async () => ({
-		ok: false,
-		status: 502,
-		json: async () => ({ error: 'service_levels_unavailable' }),
-		text: async () => '',
-	})
+	const failing = {
+		request: async () => ({
+			ok: false,
+			status: 502,
+			json: { error: 'service_levels_unavailable' },
+		}),
+	}
 	assert.equal(
-		await api.fetchServiceLevels({ id: 'c', register: 'r', schema: 's' }, 'x'),
+		await serviceLevelsReader(failing).fetchServiceLevels(collection, 'x'),
+		null,
+	)
+	const empty = {
+		request: async () => ({ ok: true, status: 200, json: { label: 'x' } }),
+	}
+	assert.equal(
+		await serviceLevelsReader(empty).fetchServiceLevels(collection, 'x'),
+		null,
+	)
+	assert.equal(
+		await serviceLevelsReader(null).fetchServiceLevels(collection, 'x'),
 		null,
 	)
 })

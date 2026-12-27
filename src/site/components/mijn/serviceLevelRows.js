@@ -9,30 +9,31 @@
  * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-sees-how-the-operator-met-the-service-levels-req-csp-004
  */
 
-const DURATION = /^(-)?P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/
+const DURATION =
+	/^(-)?P(?=\d|T\d)(?:(\d+)D)?(?:T(?=\d)(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/
+
+/** Minutes per day, hour and minute; seconds round to the nearest minute. */
+const MINUTES = [1440, 60, 1]
 
 /**
  * An ISO 8601 duration in whole minutes, signed; null when it is not one.
- * Seconds are rounded away: a service level is promised in minutes.
  *
  * @param {unknown} value The duration, such as `PT1H40M` or `-PT2H`.
  * @return {number|null} The minutes.
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-one-records-service-levels-are-served-to-its-organisation
  */
 export function durationMinutes(value) {
-	if (typeof value !== 'string' || value === 'P' || value.endsWith('T')) {
+	const match = typeof value === 'string' ? DURATION.exec(value) : null
+	if (match === null) {
 		return null
 	}
-	const match = DURATION.exec(value)
-	if (match === null || match.slice(2).every((part) => part === undefined)) {
-		return null
-	}
-	const [, minus, days, hours, minutes, seconds] = match.map((part) => part ?? '0')
+	const [days, hours, minutes, seconds] = match
+		.slice(2)
+		.map((part) => Number(part ?? 0))
 	const total =
-		Number(days) * 1440
-		+ Number(hours) * 60
-		+ Number(minutes)
-		+ Math.round(Number(seconds) / 60)
-	return minus === '-' ? -total : total
+		[days, hours, minutes].reduce((sum, part, at) => sum + part * MINUTES[at], 0)
+		+ Math.round(seconds / 60)
+	return match[1] === '-' ? -total : total
 }
 
 /**
@@ -42,18 +43,25 @@ export function durationMinutes(value) {
  * @param {number} minutes The minutes, not negative.
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @return {string} Such as "1 uur 40 min".
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-the-month-against-the-targets
  */
 export function durationLabel(minutes, tr) {
-	const hours = Math.floor(minutes / 60)
-	const rest = minutes % 60
-	if (hours === 0) {
-		return tr('{minutes} min', { minutes: rest })
-	}
-	if (rest === 0) {
-		return tr('{hours} h', { hours })
-	}
-	return tr('{hours} h {minutes} min', { hours, minutes: rest })
+	const vars = { hours: Math.floor(minutes / 60), minutes: minutes % 60 }
+	const key =
+		vars.hours === 0
+			? '{minutes} min'
+			: vars.minutes === 0
+				? '{hours} h'
+				: '{hours} h {minutes} min'
+	return tr(key, vars)
 }
+
+/** The margin's three sides, by the sign of the margin: over, on and within the target. */
+const SIDES = [
+	{ key: '{duration} over the target', tone: 'warning' },
+	{ key: 'Exactly on the target', tone: 'success' },
+	{ key: '{duration} within the target', tone: 'success' },
+]
 
 /**
  * How far within the target the month is, with its tone.
@@ -61,27 +69,81 @@ export function durationLabel(minutes, tr) {
  * @param {number|null} margin The margin in minutes; negative is over the target.
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @return {{label: string, tone: string}|null} Null when nothing was measured.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-the-month-against-the-targets
  */
 export function marginOf(margin, tr) {
 	if (margin === null) {
 		return null
 	}
-	if (margin === 0) {
-		return { label: tr('Exactly on the target'), tone: 'success' }
-	}
-	if (margin > 0) {
-		return {
-			label: tr('{duration} within the target', {
-				duration: durationLabel(margin, tr),
-			}),
-			tone: 'success',
-		}
-	}
+	const side = SIDES[Math.sign(margin) + 1]
 	return {
-		label: tr('{duration} over the target', {
-			duration: durationLabel(-margin, tr),
-		}),
-		tone: 'warning',
+		label: tr(side.key, { duration: durationLabel(Math.abs(margin), tr) }),
+		tone: side.tone,
+	}
+}
+
+/**
+ * This month's average as the block says it, or that nothing was measured.
+ *
+ * @param {number|null} average The average in minutes.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {string} The line.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-the-month-against-the-targets
+ */
+function averageLine(average, tr) {
+	if (average === null) {
+		return tr('Nothing measured this month')
+	}
+	return tr('This month on average {duration}', {
+		duration: durationLabel(average, tr),
+	})
+}
+
+/**
+ * A duration that is a measured length of time, in minutes, or null.
+ *
+ * @param {unknown} value The duration.
+ * @return {number|null} The minutes, never negative.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-the-month-against-the-targets
+ */
+function measuredMinutes(value) {
+	const minutes = durationMinutes(value)
+	return minutes !== null && minutes >= 0 ? minutes : null
+}
+
+/**
+ * The row's name: its label, else its kind.
+ *
+ * @param {object} row The served row.
+ * @return {string} The name.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-the-month-against-the-targets
+ */
+function nameOf(row) {
+	return String(row.label || row.kind || '')
+}
+
+/**
+ * One served row as the block draws it, or null when it has no sound target.
+ * Without a measured average there is no margin to show.
+ *
+ * @param {object} row The served row.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {object|null} The row: key, label, target, average and margin.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-the-month-against-the-targets
+ */
+function drawnRow(row, tr) {
+	const target = measuredMinutes(row?.target)
+	if (target === null) {
+		return null
+	}
+	const average = measuredMinutes(row.average)
+	const margin = average === null ? null : durationMinutes(row.margin)
+	return {
+		key: String(row.kind),
+		label: nameOf(row),
+		target: tr('Within {duration}', { duration: durationLabel(target, tr) }),
+		average: averageLine(average, tr),
+		margin: marginOf(margin, tr),
 	}
 }
 
@@ -90,34 +152,11 @@ export function marginOf(margin, tr) {
  *
  * @param {Array<object>|null|undefined} serviceLevels The rows the portal served.
  * @param {(key: string, vars?: object) => string} tr The translator.
- * @return {Array<{key: string, label: string, target: string, average: string, margin: object|null}>} The rows.
+ * @return {Array<object>} The rows.
  * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-the-month-against-the-targets
  */
 export function serviceLevelRows(serviceLevels, tr) {
-	if (!Array.isArray(serviceLevels)) {
-		return []
-	}
-	return serviceLevels.flatMap((row) => {
-		const target = durationMinutes(row?.target)
-		if (target === null || target < 0) {
-			return []
-		}
-		const average = durationMinutes(row.average)
-		const measured = average !== null && average >= 0
-		return [
-			{
-				key: String(row.kind || ''),
-				label: String(row.label || row.kind || ''),
-				target: tr('Within {duration}', {
-					duration: durationLabel(target, tr),
-				}),
-				average: measured
-					? tr('This month on average {duration}', {
-							duration: durationLabel(average, tr),
-						})
-					: tr('Nothing measured this month'),
-				margin: measured ? marginOf(durationMinutes(row.margin), tr) : null,
-			},
-		]
-	})
+	return (Array.isArray(serviceLevels) ? serviceLevels : [])
+		.map((row) => drawnRow(row, tr))
+		.filter((row) => row !== null)
 }

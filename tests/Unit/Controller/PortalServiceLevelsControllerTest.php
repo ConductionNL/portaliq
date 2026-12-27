@@ -38,8 +38,6 @@ use PHPUnit\Framework\TestCase;
  * An organisation's month against its service levels reaches the portal only
  * after the scoped read proved the record is the caller's own organisation.
  *
- * @covers \OCA\Portaliq\Controller\PortalServiceLevelsController
- *
  * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md
  */
 class PortalServiceLevelsControllerTest extends TestCase {
@@ -84,7 +82,7 @@ class PortalServiceLevelsControllerTest extends TestCase {
 				]
 			);
 
-		$response = $controller->show(register: 'pipelinq', schema: 'client', id: 'org-zuiddrecht');
+		$response = $controller->show(id: 'org-zuiddrecht');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(
@@ -107,7 +105,7 @@ class PortalServiceLevelsControllerTest extends TestCase {
 		$controller = $this->controller(owned: null);
 		$this->providers->expects($this->never())->method('entries');
 
-		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->show(register: 'pipelinq', schema: 'client', id: 'org-noorderwaard')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->show(id: 'org-noorderwaard')->getStatus());
 	}//end testAnotherOrganisationsRecordIsA404WithoutAskingTheProvider()
 
 	/**
@@ -121,7 +119,7 @@ class PortalServiceLevelsControllerTest extends TestCase {
 		$controller = $this->controller(subject: null);
 		$this->providers->expects($this->never())->method('entries');
 
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $controller->show(register: 'pipelinq', schema: 'client', id: 'org-zuiddrecht')->getStatus());
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $controller->show(id: 'org-zuiddrecht')->getStatus());
 	}//end testNoSessionIsA401()
 
 	/**
@@ -135,14 +133,14 @@ class PortalServiceLevelsControllerTest extends TestCase {
 	public function testAFailedReadIsA502AndNoDeclarationIsA404(): void {
 		$failing = $this->controller();
 		$this->providers->method('entries')->willReturn(null);
-		$failed = $failing->show(register: 'pipelinq', schema: 'client', id: 'org-zuiddrecht');
+		$failed = $failing->show(id: 'org-zuiddrecht');
 		$this->assertSame([Http::STATUS_BAD_GATEWAY, ['error' => 'service_levels_unavailable']], [$failed->getStatus(), $failed->getData()]);
 
 		$collection = self::COLLECTION;
 		unset($collection['serviceLevels']);
 		$none = $this->controller(collection: $collection);
 		$this->providers->expects($this->never())->method('entries');
-		$this->assertSame(Http::STATUS_NOT_FOUND, $none->show(register: 'pipelinq', schema: 'client', id: 'org-zuiddrecht')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $none->show(id: 'org-zuiddrecht')->getStatus());
 	}//end testAFailedReadIsA502AndNoDeclarationIsA404()
 
 	/**
@@ -160,6 +158,8 @@ class PortalServiceLevelsControllerTest extends TestCase {
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => match ($key) {
 				'collection' => 'clientOrganisation',
+				'register' => 'pipelinq',
+				'schema' => 'client',
 				default => $default,
 			}
 		);

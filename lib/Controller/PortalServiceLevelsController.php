@@ -71,11 +71,10 @@ class PortalServiceLevelsController extends Controller implements PortalProtecte
 	/**
 	 * The month against the targets for one record the subject may read: what
 	 * its app's `serviceLevels` provider answers, held to
-	 * `{kind, label, month, target, average, measured, margin}`.
+	 * `{kind, label, month, target, average, measured, margin}`. The register
+	 * and schema come from the route, as for the timeline.
 	 *
-	 * @param string $register The register of the collection.
-	 * @param string $schema   The schema of the collection.
-	 * @param string $id       The record id (never trusted; ownership proven first).
+	 * @param string $id The record id (never trusted; ownership proven first).
 	 *
 	 * @return JSONResponse `{label, serviceLevels}`, or 401 / 403 / 404 / 502.
 	 *
@@ -84,26 +83,40 @@ class PortalServiceLevelsController extends Controller implements PortalProtecte
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
-	public function show(string $register, string $schema, string $id): JSONResponse {
-		$proven = $this->proof->prove(
-			request: $this->request,
-			target: ['register' => $register, 'schema' => $schema, 'id' => $id, 'key' => ServiceLevelsProviderMethod::KEY]
-		);
+	public function show(string $id): JSONResponse {
+		$target = [
+			'register' => (string)$this->request->getParam('register', ''),
+			'schema'   => (string)$this->request->getParam('schema', ''),
+			'id'       => $id,
+			'key'      => ServiceLevelsProviderMethod::KEY,
+		];
+		$proven = $this->proof->prove(request: $this->request, target: $target);
 		if ($proven instanceof JSONResponse) {
 			return $proven;
 		}
 
-		$entries = $this->providers->entries(appId: $proven['app'], method: $proven['declared']['provider'], id: $id);
+		return $this->answer(proven: $proven, id: $id);
+	}//end show()
+
+	/**
+	 * The provider's rows under the declared label, or a 502 when they could not be read.
+	 *
+	 * @param array{app: string, declared: array<string, mixed>} $proven The proven app and declaration.
+	 * @param string                                             $id     The record id.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-one-records-service-levels-are-served-to-its-organisation
+	 */
+	private function answer(array $proven, string $id): JSONResponse {
+		$entries = $this->providers->entries(appId: $proven['app'], method: (string)$proven['declared']['provider'], id: $id);
 		if ($entries === null) {
 			// Figures that could not be read are not a month without tickets.
 			return new JSONResponse(['error' => 'service_levels_unavailable'], Http::STATUS_BAD_GATEWAY);
 		}
 
-		return new JSONResponse(
-			[
-				'label'         => (string)($proven['declared']['label'] ?? ''),
-				'serviceLevels' => (new ServiceLevelsProviderMethod())->rows(entries: $entries),
-			]
-		);
-	}//end show()
+		$rows = (new ServiceLevelsProviderMethod())->rows(entries: $entries);
+
+		return new JSONResponse(['label' => (string)($proven['declared']['label'] ?? ''), 'serviceLevels' => $rows]);
+	}//end answer()
 }//end class

@@ -30,8 +30,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * A collection's `serviceLevels` declaration and the rows its provider answers.
  *
- * @covers \OCA\Portaliq\Contribution\ServiceLevelsProviderMethod
- *
  * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md
  */
 class ServiceLevelsProviderMethodTest extends TestCase {

@@ -47,6 +47,16 @@ class ServiceLevelsProviderMethod {
 	private const MAX_ROWS = 10;
 
 	/**
+	 * A target kind: a name such as `firstResponse`.
+	 */
+	private const KIND = '/^[A-Za-z][A-Za-z0-9_-]{0,39}$/';
+
+	/**
+	 * A month as `YYYY-MM`.
+	 */
+	private const MONTH = '/^\d{4}-(0[1-9]|1[0-2])$/';
+
+	/**
 	 * An ISO 8601 duration of days, hours, minutes and seconds (`PT4H`, `PT1H40M`, `P2D`).
 	 */
 	private const DURATION = '/^P(?=\d|T\d)(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+S)?)?$/';
@@ -61,24 +71,7 @@ class ServiceLevelsProviderMethod {
 	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-declare-the-service-levels-of-one-record
 	 */
 	public function normalise(array $collection): array {
-		if (array_key_exists(self::KEY, $collection) === false) {
-			return $collection;
-		}
-
-		$declared = $collection[self::KEY];
-		unset($collection[self::KEY]);
-		if (is_array($declared) === false || (new TimelineProviderMethod())->accepts(name: ($declared['provider'] ?? null)) === false) {
-			return $collection;
-		}
-
-		$label = ($declared['label'] ?? '');
-		if (is_string($label) === false) {
-			$label = '';
-		}
-
-		$collection[self::KEY] = ['label' => $label, 'provider' => $declared['provider']];
-
-		return $collection;
+		return (new LabelledProviderKey())->normalise(collection: $collection, keys: [self::KEY]);
 	}//end normalise()
 
 	/**
@@ -95,15 +88,9 @@ class ServiceLevelsProviderMethod {
 	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-one-records-service-levels-are-served-to-its-organisation
 	 */
 	public function rows(array $entries): array {
-		$out = [];
-		foreach ($entries as $entry) {
-			$one = $this->rowOf(entry: $entry);
-			if ($one !== null) {
-				$out[] = $one;
-			}
-		}
+		$rows = array_map(fn (mixed $entry): ?array => $this->rowOf(entry: $entry), array_values($entries));
 
-		return array_slice($out, 0, self::MAX_ROWS);
+		return array_slice(array_values(array_filter($rows, static fn (?array $row): bool => $row !== null)), 0, self::MAX_ROWS);
 	}//end rows()
 
 	/**
@@ -112,42 +99,105 @@ class ServiceLevelsProviderMethod {
 	 * @param mixed $entry The entry.
 	 *
 	 * @return array{kind: string, label: string, month: string, target: string, average: ?string, measured: int, margin: ?string}|null
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#scenario-a-malformed-row-is-dropped
 	 */
 	private function rowOf(mixed $entry): ?array {
-		if (is_array($entry) === false) {
+		if (is_array($entry) === false || $this->identified(entry: $entry) === false) {
 			return null;
 		}
 
-		$kind   = $entry['kind'] ?? null;
-		$month  = $entry['month'] ?? null;
 		$target = $this->duration(value: ($entry['target'] ?? null), signed: false);
-		if (is_string($kind) === false || preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,39}$/', $kind) !== 1
-			|| is_string($month) === false || preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month) !== 1
-			|| $target === null
-		) {
+		if ($target === null) {
 			return null;
 		}
 
-		$label = $entry['label'] ?? '';
-		if (is_string($label) === false) {
-			$label = '';
-		}
+		return $this->row(entry: $entry, target: $target);
+	}//end rowOf()
 
-		$measured = $entry['measured'] ?? 0;
-		if (is_int($measured) === false || $measured < 0) {
-			$measured = 0;
-		}
-
+	/**
+	 * A sound entry held to the row's keys.
+	 *
+	 * @param array<string, mixed> $entry  The entry, with a kind and a month.
+	 * @param string               $target Its target, already checked.
+	 *
+	 * @return array{kind: string, label: string, month: string, target: string, average: ?string, measured: int, margin: ?string}
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#scenario-the-month-against-the-targets-is-served
+	 */
+	private function row(array $entry, string $target): array {
 		return [
-			'kind'     => $kind,
-			'label'    => mb_substr(trim(preg_replace('/\s+/u', ' ', $label) ?? ''), 0, 120),
-			'month'    => $month,
+			'kind'     => (string)$entry['kind'],
+			'label'    => $this->line(value: ($entry['label'] ?? '')),
+			'month'    => (string)$entry['month'],
 			'target'   => $target,
 			'average'  => $this->duration(value: ($entry['average'] ?? null), signed: false),
-			'measured' => $measured,
+			'measured' => $this->count(value: ($entry['measured'] ?? null)),
 			'margin'   => $this->duration(value: ($entry['margin'] ?? null), signed: true),
 		];
-	}//end rowOf()
+	}//end row()
+
+	/**
+	 * Whether the entry names a target kind and a month.
+	 *
+	 * @param array<string, mixed> $entry The entry.
+	 *
+	 * @return boolean
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#scenario-a-malformed-row-is-dropped
+	 */
+	private function identified(array $entry): bool {
+		return $this->matches(value: ($entry['kind'] ?? null), pattern: self::KIND) === true
+			&& $this->matches(value: ($entry['month'] ?? null), pattern: self::MONTH) === true;
+	}//end identified()
+
+	/**
+	 * The number of tickets measured: a whole number, never below zero.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return integer
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#scenario-a-malformed-row-is-dropped
+	 */
+	private function count(mixed $value): int {
+		if (is_int($value) === false) {
+			return 0;
+		}
+
+		return max(0, $value);
+	}//end count()
+
+	/**
+	 * Whether the value is text that matches the pattern.
+	 *
+	 * @param mixed  $value   The value.
+	 * @param string $pattern The pattern.
+	 *
+	 * @return boolean
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#scenario-a-malformed-row-is-dropped
+	 */
+	private function matches(mixed $value, string $pattern): bool {
+		return is_string($value) === true && preg_match($pattern, $value) === 1;
+	}//end matches()
+
+	/**
+	 * A trimmed single line of at most 120 characters, or ''.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#scenario-the-month-against-the-targets-is-served
+	 */
+	private function line(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return mb_substr(trim(preg_replace('/\s+/u', ' ', $value) ?? ''), 0, 120);
+	}//end line()
 
 	/**
 	 * The value as an ISO 8601 duration, or null. Only a margin may carry a
@@ -157,21 +207,19 @@ class ServiceLevelsProviderMethod {
 	 * @param bool  $signed Whether a leading minus is allowed.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#scenario-a-malformed-row-is-dropped
 	 */
 	private function duration(mixed $value, bool $signed): ?string {
-		if (is_string($value) === false) {
-			return null;
-		}
-
 		$bare = $value;
-		if ($signed === true && str_starts_with($value, '-') === true) {
+		if ($signed === true && is_string($value) === true && str_starts_with($value, '-') === true) {
 			$bare = substr($value, 1);
 		}
 
-		if (preg_match(self::DURATION, $bare) !== 1) {
+		if ($this->matches(value: $bare, pattern: self::DURATION) === false) {
 			return null;
 		}
 
-		return $value;
+		return (string)$value;
 	}//end duration()
 }//end class

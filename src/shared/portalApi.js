@@ -1951,26 +1951,6 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
-		 * How the operator did this month against the service levels of the
-		 * organisation one record is (client-support-contract REQ-CSP-004):
-		 * `{ label, serviceLevels }`, each row
-		 * `{ kind, label, month, target, average, measured, margin }`. Null
-		 * when the collection declares none, the record is not the subject's,
-		 * or the figures could not be read.
-		 *
-		 * @param {object} collection Manifest collection: `{ id, register, schema }`.
-		 * @param {string} id The record id.
-		 * @param {string} [mandateId] The mandate the record is read under.
-		 * @return {Promise<object|null>} The service levels, or null.
-		 */
-		async fetchServiceLevels(collection, id, mandateId = '') {
-			const body = await get(
-				`${col(collection.register, collection.schema)}/${encodeURIComponent(id)}/service-levels?collection=${encodeURIComponent(collection.id)}${mandateQuery(mandateId)}`,
-			).catch(() => null)
-			return body && Array.isArray(body.serviceLevels) ? body : null
-		},
-
-		/**
 		 * The declared history of one object the subject owns (portaliq#723):
 		 * `{ label, entries }`, the entries exactly as the contributing app
 		 * returned them. Null when the collection declares none, the object is

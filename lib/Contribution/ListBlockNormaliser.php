@@ -263,20 +263,35 @@ class ListBlockNormaliser {
 			$entry += (new DocumentsBlockKeys())->keys(block: $block, collection: $collection);
 		}
 
-		// The service levels of every record it can read: a client reads only its own
-		// organisation, so a tickets page shows it without opening that record
-		// (client-support-contract REQ-CSP-004).
-		if ($type === 'serviceLevels' && ($block['eachRecord'] ?? null) === true) {
-			$entry['eachRecord'] = true;
-		}
-
-		// The steps as a row of bars, as the school boards draw them (steps-as-bars).
-		if ($type === 'steps' && ($block['display'] ?? null) === 'bars') {
-			$entry['display'] = 'bars';
-		}
-
-		return $entry;
+		return $entry + $this->displayKeys(type: $type, block: $block);
 	}//end recordBlock()
+
+	/**
+	 * How a record block draws: the steps as a row of bars, as the school boards
+	 * draw them (steps-as-bars), and the service levels of every record it can
+	 * read (client-support-contract REQ-CSP-004): a client reads only its own
+	 * organisation, so a tickets page shows it without opening that record.
+	 *
+	 * @param string               $type  The block type.
+	 * @param array<string, mixed> $block The block as declared.
+	 *
+	 * @return array<string, mixed> `display` or `eachRecord`, when they apply.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-steps-as-bars/specs/site-mijn-omgeving/spec.md#requirement-the-steps-may-draw-as-a-row-of-bars
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#scenario-the-tickets-page-shows-the-organisations-month
+	 */
+	private function displayKeys(string $type, array $block): array {
+		if ($type === 'steps' && ($block['display'] ?? null) === 'bars') {
+			return ['display' => 'bars'];
+		}
+
+		if ($type === 'serviceLevels' && ($block['eachRecord'] ?? null) === true) {
+			return ['eachRecord' => true];
+		}
+
+		return [];
+	}//end displayKeys()
+
 
 	/**
 	 * The blocks without a `steps`, `documents` or `timeline` block that does
