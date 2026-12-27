@@ -50,6 +50,26 @@ test('a user cell draws the initials beside the name, hidden from assistive tech
 	)
 })
 
+test('a user cell without a handler is empty: no mark, no person', async () => {
+	const html = await renderSfc(
+		'src/site/components/collections/CollectionTable.vue',
+		{
+			collection,
+			objects: [
+				{ id: 'a', title: 'Nog niet opgepakt', handlerName: '' },
+				{ id: 'b', title: 'Ook nog niet', handlerName: null },
+				{ id: 'c', title: 'Nooit gezet' },
+			],
+			loading: false,
+			t: (key) => key,
+			locale: 'nl-NL',
+		},
+	)
+	assert.match(html, /Nog niet opgepakt/, 'the rows themselves are drawn')
+	assert.doesNotMatch(html, /pq-collection-table__initials/)
+	assert.doesNotMatch(html, /data-testid="collection-table-person"/)
+})
+
 test('the PHP normaliser keeps the user render', () => {
 	const php = readFileSync(
 		new URL(

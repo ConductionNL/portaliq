@@ -14,13 +14,7 @@
 		class="pq-bars"
 		:aria-labelledby="label ? headingId : undefined"
 		data-testid="mijn-bars">
-		<component
-			:is="`h${level}`"
-			v-if="label"
-			:id="headingId"
-			class="utrecht-heading-3">
-			{{ label }}
-		</component>
+		<LevelHeading v-if="label" :id="headingId" :level="level" :text="label" />
 		<Skeleton v-if="loading && bars.length === 0" :label="tr('Loading')" />
 		<EmptyState v-else-if="bars.length === 0" :text="tr('Nothing here yet.')" />
 		<div v-else class="pq-bars__card">
@@ -50,9 +44,10 @@
 
 <script>
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import Skeleton from './Skeleton.vue'
+import { displayBlock } from './displayBlock.js'
 import { barRows, textOf } from './displays.js'
-import { mijnTranslator } from './translator.js'
 
 let counter = 0
 
@@ -62,26 +57,9 @@ let counter = 0
 export default {
 	name: 'GradeBars',
 
-	components: { EmptyState, Skeleton },
+	components: { LevelHeading, EmptyState, Skeleton },
 
-	props: {
-		/** The rows. */
-		rows: { type: Array, required: true },
-		/** The block, with its display keys. */
-		block: { type: Object, required: true },
-		/** The collection, for its value labels. */
-		collection: { type: Object, default: null },
-		/** The heading. */
-		label: { type: String, default: '' },
-		/** The heading level. */
-		level: { type: Number, default: 2 },
-		/** Whether the rows are still loading. */
-		loading: { type: Boolean, default: false },
-		/** The site translator. */
-		t: { type: Function, default: null },
-		/** The page language. */
-		locale: { type: String, default: 'nl' },
-	},
+	mixins: [displayBlock],
 
 	data() {
 		counter += 1
@@ -89,14 +67,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * @return {Function} The translator.
-		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
-		 */
-		tr() {
-			return mijnTranslator(this.t, this.locale)
-		},
-
 		/**
 		 * @return {Array<object>} The bars.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards

@@ -30,7 +30,7 @@ use OCA\Portaliq\Contribution\RowIdentifier;
  * reached. The manifest is shillinq's parent manifest after its rowField
  * follow-up.
  *
- * @spec openspec/changes/contribution-pay-screen/specs/portal-contribution-contract/spec.md#requirement-a-row-scoped-forward-must-prove-the-row-before-it-forwards
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-row-scoped-forward-must-prove-the-row-before-it-forwards
  */
 class PortalRowActionControllerTest extends TestCase {
 	/**
@@ -698,7 +698,7 @@ class PortalRowActionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-journey-entry-points/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-attach-to-another-apps-collection-req-wje-004
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-attach-to-another-apps-collection-req-wje-004
 	 */
 	public function testAttachedActionForwardsWithTheProvenRow(): void {
 		$reader = $this->createMock(PortalObjectReader::class);
@@ -726,7 +726,7 @@ class PortalRowActionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-journey-entry-points/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-attach-to-another-apps-collection-req-wje-004
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-attach-to-another-apps-collection-req-wje-004
 	 */
 	public function testAttachedActionOnAForeignRow(): void {
 		$reader = $this->createMock(PortalObjectReader::class);
@@ -743,7 +743,7 @@ class PortalRowActionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-journey-entry-points/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-attach-to-another-apps-collection-req-wje-004
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-attach-to-another-apps-collection-req-wje-004
 	 */
 	public function testAnUnlistedAttachedActionIsForbidden(): void {
 		$reader = $this->createMock(PortalObjectReader::class);
@@ -820,7 +820,7 @@ class PortalRowActionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/attach-to-own-collection/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-be-able-to-name-one-collection-and-its-own-app-req-ato-001
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-be-able-to-name-one-collection-and-its-own-app-req-ato-001
 	 */
 	public function testAnActionAttachedToItsOwnCollectionForwards(): void {
 		$reader = $this->createMock(PortalObjectReader::class);
@@ -849,7 +849,7 @@ class PortalRowActionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/attach-to-own-collection/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-carry-its-rowwhen-to-the-renderer-req-ato-002
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-carry-its-rowwhen-to-the-renderer-req-ato-002
 	 */
 	public function testAnAttachedActionOutsideItsRowWhenIs409(): void {
 		$reader = $this->createMock(PortalObjectReader::class);

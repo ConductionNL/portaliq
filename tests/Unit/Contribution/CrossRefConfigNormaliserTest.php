@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * takes its action with it, because dropping the block alone would leave the
  * write standing unguarded.
  *
- * @spec openspec/changes/portal-create-cross-refs/specs/portal-contribution-contract/spec.md
+ * @spec openspec/specs/portal-contribution-contract/spec.md
  */
 class CrossRefConfigNormaliserTest extends TestCase {
 	/**

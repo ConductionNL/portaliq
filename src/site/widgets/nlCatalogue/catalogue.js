@@ -10,6 +10,7 @@
 
 import { textLanguage } from '../../../shared/readingLanguage.js'
 import { authoredLink } from '../../components/mijn/links.js'
+import { fillPlaceholders } from '../../lib/placeholders.js'
 
 /** The sorts a visitor may choose, in the order the menu shows them. */
 export const SORTS = ['relevance', 'date', 'dateDesc', 'title']
@@ -76,11 +77,10 @@ export const strings = {
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
  */
 export function word(lang, key, vars = {}) {
-	let text = (strings[textLanguage(lang)] || strings.en)[key] || key
-	for (const [name, value] of Object.entries(vars)) {
-		text = text.split(`{${name}}`).join(String(value))
-	}
-	return text
+	return fillPlaceholders(
+		(strings[textLanguage(lang)] || strings.en)[key] || key,
+		vars,
+	)
 }
 
 /**

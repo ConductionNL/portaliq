@@ -203,17 +203,27 @@ final class SubmissionReceiptPdf {
 			return null;
 		}
 
-		if (is_array($message) === false
-			|| ($message['subjectRef'] ?? null) !== $subjectRef
-			|| is_string($message['referenceId'] ?? null) === false
-			|| $message['referenceId'] === ''
-			|| is_array($message['dataCopy'] ?? null) === false
-		) {
+		if (is_array($message) === false || $this->isOwnReceipt(message: $message, subjectRef: $subjectRef) === false) {
 			return null;
 		}
 
 		return $message;
 	}//end ownReceipt()
+
+	/**
+	 * Whether a message is the subject's own and carries a reference and a data copy.
+	 *
+	 * @param array<string, mixed> $message    The message.
+	 * @param string               $subjectRef The subject reference.
+	 *
+	 * @return bool
+	 */
+	private function isOwnReceipt(array $message, string $subjectRef): bool {
+		return ($message['subjectRef'] ?? null) === $subjectRef
+			&& is_string($message['referenceId'] ?? null) === true
+			&& $message['referenceId'] !== ''
+			&& is_array($message['dataCopy'] ?? null) === true;
+	}//end isOwnReceipt()
 
 	/**
 	 * One answer as text: a list joined by commas, a yes/no as `true`/`false`,
