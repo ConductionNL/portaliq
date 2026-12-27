@@ -35,3 +35,16 @@ relay as any endpoint action; a `sensitive` action SHALL NOT be accepted for a l
 - **GIVEN** a block whose row actions are `revealCredential`, `credentialLog` and `confirmCredential`, and a note on it naming `log: {action: credentialLog, rowField: itemId}`
 - **WHEN** the block's table is drawn
 - **THEN** each row shows the buttons of `revealCredential` and `confirmCredential` only, and `credentialLog` is read for the note's log
+
+### Requirement: A note above its block may draw its rows as cards
+A block note with `display: cards` MUST split its lines like `rows` (the words before ` | ` as the head, the words after it under it) and MUST draw each row as a card, the cards side by side across the column and wrapping under each other on a narrow screen. An unknown display MUST be dropped.
+
+#### Scenario: How it works as three cards
+- **GIVEN** mijn-commonground's note on keepiq's `credentialHandovers` with `at: top`, `display: cards` and the lines "Eén keer bekijken | ...", "Wat het platform ziet | ..." and "Kwijt of twijfel | ..."
+- **WHEN** the access details page is opened at 1440 px
+- **THEN** the three cards stand side by side above the list, before the summary line, and not in the side column
+
+#### Scenario: Cards on a phone
+- **GIVEN** the same note
+- **WHEN** the page is 390 px wide
+- **THEN** the cards stand under each other and nothing overflows the screen

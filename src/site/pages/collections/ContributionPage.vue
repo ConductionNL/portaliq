@@ -3976,6 +3976,12 @@ export default {
 				)
 				// A note filled from the first row that matches ("Staat klaar").
 				.map((note) => (note?.fromRow ? this.noteFromRow(note, rows()) : note))
+				// Cards split their lines into rows, as an aside note's do.
+				.map((note) =>
+					note?.display === 'cards'
+						? noteForRecord(note, null, { locale: this.lang })
+						: note,
+				)
 				.filter((note) => note !== null)
 		},
 
