@@ -735,7 +735,7 @@ class CitizenCaseControllerTest extends TestCase {
 	public function testTheCaseAnswerCarriesTheLayoutAskedAsTheVisitor(): void {
 		$layout = $this->createMock(CasePageLayout::class);
 		$layout->expects($this->once())->method('forCase')
-			->with(['register' => 'zaken', 'schema' => 'zaak', 'id' => self::CASE_ID], $this->isType(type: 'array'), $this->isType(type: 'array'))
+			->with(['register' => 'zaken', 'schema' => 'zaak', 'id' => self::CASE_ID], $this->callback(static fn (mixed $value): bool => is_array($value)), $this->callback(static fn (mixed $value): bool => is_array($value)))
 			->willReturn(['header' => ['fields' => ['identifier']], 'tabs' => []]);
 
 		$data = $this->controller(pageLayout: $layout)->show('zaken', 'zaak', self::CASE_ID)->getData();

@@ -53,7 +53,7 @@ class DestinationSubmitClosedTest extends TestCase {
 		$fake   = new FormSubmitFake(outcome: ['reference' => 'Z-1']);
 		$closed = $this->closed(available: true);
 		$closed->expects($this->once())->method('run')
-			->with('zuid', $this->isType('callable'))
+			->with('zuid', $this->callback(static fn (mixed $value): bool => is_callable($value)))
 			->willReturnCallback(static fn (string $portal, callable $operation): mixed => $operation());
 
 		$result = $this->submitter(fake: $fake, grant: ['create' => ['app:portaliq']], closed: $closed)
@@ -143,7 +143,7 @@ class DestinationSubmitClosedTest extends TestCase {
 		};
 		$fake   = new FormSubmitFake(outcome: ['reference' => 'Z-2']);
 		$closed = $this->closed(available: true);
-		$closed->expects($this->once())->method('run')->with('zuid', $this->isType('callable'))
+		$closed->expects($this->once())->method('run')->with('zuid', $this->callback(static fn (mixed $value): bool => is_callable($value)))
 			->willReturnCallback(static fn (string $portal, callable $operation): mixed => $operation());
 		$schemas = $this->createMock(PortalSchemaReader::class);
 		$schemas->method('readSchema')->willReturn(['properties' => ['title' => ['type' => 'string']]]);
