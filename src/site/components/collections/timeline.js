@@ -35,6 +35,33 @@ export function newestFirst(entries) {
 }
 
 /**
+ * The entries in the page language: an entry whose app sent its words per
+ * other language in `messages` (pipelinq's ticket timeline sends
+ * `messages.en`, as a block carries `label` and `labels`) reads the words for
+ * the page language, or for its base language ('en' for 'en-GB'), as its
+ * `message`. Entries without them keep their `message`; the list it was
+ * given is not changed.
+ *
+ * @param {Array<object>} entries The entries as returned.
+ * @param {string} locale The page language.
+ * @return {Array<object>} The entries in the page language.
+ * @spec openspec/changes/timeline-entry-languages/specs/site-chrome/spec.md#requirement-a-timeline-entry-reads-in-the-page-language-its-app-sent
+ */
+export function inPageLanguage(entries, locale) {
+	const list = Array.isArray(entries) ? entries : []
+	const code = String(locale || '')
+	const base = code.split(/[-_]/)[0]
+	return list.map((entry) => {
+		const words = entry && typeof entry === 'object' ? entry.messages : null
+		if (!words || typeof words !== 'object') {
+			return entry
+		}
+		const own = [code, base].find((language) => typeof words[language] === 'string' && words[language] !== '')
+		return own === undefined ? entry : { ...entry, message: words[own] }
+	})
+}
+
+/**
  * The entries with the portal's own words for what the app wrote: an entry's
  * `message`, `label` or `title` whose text, exactly as the app sent it, is a
  * key of the portal's `texts` for the page language reads the portal's words
