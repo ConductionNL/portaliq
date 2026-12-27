@@ -460,7 +460,7 @@ class PortalManifestNormaliserTest extends TestCase {
 	 * it names a projected field, so "My cases" never reads words from a field
 	 * the rows lack.
 	 *
-	 * @spec openspec/changes/citizen-case-shows-only-its-fields/specs/portal-my-cases/spec.md
+	 * @spec openspec/specs/portal-my-cases/spec.md
 	 */
 	public function testAStatusLabelFieldIsKeptOnlyWhenItNamesAProjectedField(): void {
 		$out = $this->normaliser()->normalise(

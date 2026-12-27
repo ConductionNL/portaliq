@@ -20,6 +20,7 @@ A field of type `signature` SHALL offer a drawing box with "Opnieuw tekenen" and
 #### Scenario: Typing instead of drawing
 - **WHEN** a keyboard user chooses "Typ uw naam in plaats van te tekenen" and types "Sanne de Vries"
 - **THEN** the field counts as signed and the image shows the typed name
+- @e2e exclude covered by tests/identity-in-forms.spec.mjs 'the signature box offers the typed name as an alternative to dragging' and 'a typed name is drawn as the signature, and an empty one is no signature' (node)
 
 ### Requirement: A form can require a verified e-mail address (REQ-RIF-002)
 
@@ -28,6 +29,7 @@ An `email` field with `verify: true` SHALL send a six-digit code to the address,
 #### Scenario: The right code
 - **WHEN** Sanne enters the code from the mail within 15 minutes
 - **THEN** the field shows the address as checked and the form can be sent
+- @e2e exclude covered by PortalEmailVerificationTest::testARightCodeAnswersAProofAndTheCodeIsKeptOnlyAsAHash (phpunit)
 
 #### Scenario: An unverified address
 - **WHEN** a submission arrives with a verified field whose address never received a matching code
@@ -63,6 +65,7 @@ not found.
 #### Scenario: A wrong code
 - **WHEN** somebody signs in with DigiD and opens the co-sign page of Sanne's case with a code that is not the one mailed to Henk
 - **THEN** the portal answers that the request is not found, and nothing changes on the case
+- @e2e exclude covered by PortalCosignControllerTest::testEachRefusalHasItsStatus (phpunit)
 
 #### Scenario: The deadline passes
 - **WHEN** nobody co-signs before 22 October 2026
@@ -80,10 +83,12 @@ An organisation SHALL be able to route a `yivi` sign-in through its broker. A fo
 #### Scenario: Name and e-mail from Yivi
 - **WHEN** a form asks for full name and e-mail and the resident discloses them in Yivi
 - **THEN** the name and e-mail fields are filled and nothing else about the resident is stored
+- @e2e exclude covered by YiviAttributesTest::testNameAndEmailFillTheirFieldsAndNothingElseIsKept (phpunit)
 
 #### Scenario: Not enough assurance
 - **WHEN** a form needs level substantial and the broker states basic for the Yivi session
 - **THEN** the form does not open and says which sign-in it needs
+- @e2e exclude covered by PortalIntakeControllerTest::testAFormDoesNotOpenForASessionBelowItsLevelAndNamesTheLevel (phpunit)
 
 ### Requirement: An employee can fill in a form for a resident or company (REQ-RIF-005)
 
@@ -92,6 +97,7 @@ A binding with `staffMayFill` SHALL show "Voor medewerkers" on its sign-in choic
 #### Scenario: At the desk
 - **WHEN** an employee continues as Inwoner with Sanne's BSN and sends the Woo request
 - **THEN** the case names Sanne as applicant and the employee as the one who filled it in, and the audit log has the lookup
+- @e2e exclude covered by PortalIntakeControllerTest::testAnEmployeeSendsTheFormForAResidentAndBothAreRecorded and OnBehalfFillingTest::testAPersonLookupIsAuditedWithTheEmployeeAndTheBrp (phpunit)
 
 #### Scenario: Not in the desk group
 - **WHEN** a Nextcloud user outside the desk group tries "Inloggen met werkaccount"

@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * its message text in `content` and its date in `sentAt`; without the map the
  * inbox showed a subject line only.
  *
- * @spec openspec/changes/inbox-reads-each-apps-message-fields/specs/supplier-portal/spec.md#requirement-an-inbox-collection-names-its-own-message-fields-req-imf-001
+ * @spec openspec/specs/supplier-portal/spec.md#requirement-an-inbox-collection-names-its-own-message-fields-req-imf-001
  */
 class InboxMessageFieldsTest extends TestCase {
 
@@ -148,7 +148,7 @@ class InboxMessageFieldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inbox-reads-each-apps-message-fields/specs/supplier-portal/spec.md#requirement-mark-read-writes-the-collections-own-read-field-req-imf-002
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-mark-read-writes-the-collections-own-read-field-req-imf-002
 	 */
 	public function testReadPayloadWritesTheNamedField(): void {
 		$fields = new InboxMessageFields();
@@ -350,7 +350,7 @@ class InboxMessageFieldsTest extends TestCase {
 	 * `recordField` and `recordCollection` give the row a `recordLink`, so
 	 * "Naar uw zaak" and the case card open that record's page.
 	 *
-	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
+	 * @spec openspec/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
 	 *
 	 * @return void
 	 */

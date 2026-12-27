@@ -54,6 +54,24 @@ class PortalSignInText {
 	public const MODES = ['nextcloud', 'local', 'oidc', 'digid', 'eherkenning', 'eidas', 'email-link'];
 
 	/**
+	 * The texts a sign-in card may carry.
+	 */
+	private const CARD_KEYS = [
+		'title',
+		'text',
+		'button',
+		'hint',
+		'icon',
+		'form',
+		'userLabel',
+		'userPlaceholder',
+		'passwordLabel',
+		'lostPasswordLabel',
+		'resetButtonLabel',
+		'resetSentLabel',
+	];
+
+	/**
 	 * The sign-in keys of an authentication block that say something.
 	 *
 	 * @param array<array-key, mixed> $auth The portal's authentication block.
@@ -155,23 +173,7 @@ class PortalSignInText {
 			}
 
 			// `form: password` draws the account's fields in the page (portal-sign-in-in-page).
-			$texts = $this->words->texts(
-				source: $card,
-				keys: [
-					'title',
-					'text',
-					'button',
-					'hint',
-					'icon',
-					'form',
-					'userLabel',
-					'userPlaceholder',
-					'passwordLabel',
-					'lostPasswordLabel',
-					'resetButtonLabel',
-					'resetSentLabel',
-				]
-			);
+			$texts = $this->words->texts(source: $card, keys: self::CARD_KEYS);
 			if ($texts !== []) {
 				$kept[$mode] = $texts;
 			}

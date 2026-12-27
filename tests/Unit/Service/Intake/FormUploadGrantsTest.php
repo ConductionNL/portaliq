@@ -40,6 +40,8 @@ class FormUploadGrantsTest extends TestCase {
 	/**
 	 * A token names its object and field config, and a field takes one file.
 	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#scenario-a-token-takes-one-file-per-field
+	 *
 	 * @return void
 	 */
 	public function testATokenGrantsOneFilePerFieldOfItsObject(): void {
