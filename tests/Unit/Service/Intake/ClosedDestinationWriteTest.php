@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\Portaliq\Service\Intake\ClosedDestinationWrite
@@ -113,9 +114,7 @@ class ClosedDestinationWriteTest extends TestCase {
 		];
 	}//end schemas()
 
-	/**
-	 * @dataProvider schemas
-	 */
+	#[DataProvider('schemas')]
 	public function testOnlyACreateRuleNamingPortaliqGrantsIt(?object $schema, bool $grants): void {
 		$this->assertSame($grants, $this->write(objectService: self::objectService())->grants(schema: $schema));
 	}//end testOnlyACreateRuleNamingPortaliqGrantsIt()

@@ -34,6 +34,7 @@ use OCA\Portaliq\Service\Tenancy\CannotActAsApp;
 use OCA\Portaliq\Tests\Unit\Service\Intake\Fakes\FormSubmitFake;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\Portaliq\Service\Intake\DestinationSubmit
@@ -116,13 +117,12 @@ class DestinationSubmitClosedTest extends TestCase {
 	}//end audiences()
 
 	/**
-	 * @dataProvider audiences
-	 *
 	 * @param array<string, mixed> $grant    The schema's authorization block.
 	 * @param bool                 $can      Whether OpenRegister can act as an app.
 	 * @param bool                 $wired    Whether the closed-destination writer is wired.
 	 * @param string               $audience The expected audience.
 	 */
+	#[DataProvider('audiences')]
 	public function testTheBindingIsCheckedAsPortalSystemOnlyWhenItCanBeSent(array $grant, bool $can, bool $wired, string $audience): void {
 		$closed = null;
 		if ($wired === true) {

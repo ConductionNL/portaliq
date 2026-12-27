@@ -29,6 +29,7 @@ use OCA\Portaliq\Controller\SettingsController;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * These five routed methods are admin-only ON PURPOSE.
@@ -124,9 +125,8 @@ class AdminOnlyPostureTest extends TestCase {
 	 * @param string $method The method name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider adminOnlyMethodProvider
 	 */
+	#[DataProvider('adminOnlyMethodProvider')]
 	public function testMethodDeclaresNoAccessWideningAttribute(string $class, string $method): void {
 		$reflection = new ReflectionMethod($class, $method);
 
@@ -156,9 +156,8 @@ class AdminOnlyPostureTest extends TestCase {
 	 * @param string $method The method name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider adminOnlyMethodProvider
 	 */
+	#[DataProvider('adminOnlyMethodProvider')]
 	public function testMethodDeclaresNoAccessWideningAnnotation(string $class, string $method): void {
 		$doc = (string)(new ReflectionMethod($class, $method))->getDocComment();
 
@@ -183,9 +182,8 @@ class AdminOnlyPostureTest extends TestCase {
 	 * @param string $method The method name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider adminOnlyMethodProvider
 	 */
+	#[DataProvider('adminOnlyMethodProvider')]
 	public function testMethodDeclaresItsAdminOnlyPosture(string $class, string $method): void {
 		$doc = (string)(new ReflectionMethod($class, $method))->getDocComment();
 

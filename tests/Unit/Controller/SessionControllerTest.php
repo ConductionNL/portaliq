@@ -25,6 +25,7 @@ use OCA\Portaliq\Service\Identity\ContactAddressValues;
 use OCA\Portaliq\Service\RequestedPortal;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Service\Signin\SiteReturnAddress;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * portal-controller-http-test-coverage: the three HTTP-facing behaviours
@@ -600,9 +601,8 @@ class SessionControllerTest extends TestCase {
 	 * verification failure, unmappable claims, account/session mint failure
 	 * — returns the EXACT SAME generic error (status + body), never a
 	 * distinguishing detail (no oracle).
-	 *
-	 * @dataProvider oidcCallbackFailureProvider
 	 */
+	#[DataProvider('oidcCallbackFailureProvider')]
 	public function testOidcCallbackEveryFailureModeIsTheIdenticalGenericError(callable $scenario): void {
 		$s = $scenario($this);
 

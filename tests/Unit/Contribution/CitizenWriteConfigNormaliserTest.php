@@ -13,6 +13,7 @@ namespace OCA\Portaliq\Tests\Unit\Contribution;
 
 use OCA\Portaliq\Contribution\CitizenWriteConfigNormaliser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A declaration the portal cannot trust is dropped whole, and a dropped
@@ -75,10 +76,9 @@ class CitizenWriteConfigNormaliserTest extends TestCase {
 	 * key, a non-string key, a non-array declaration, and an action that is
 	 * not an update.
 	 *
-	 * @dataProvider malformedDeclarations
-	 *
 	 * @param array<string, mixed> $action The action as declared.
 	 */
+	#[DataProvider('malformedDeclarations')]
 	public function testAMalformedDeclarationIsDropped(array $action): void {
 		$normalised = (new CitizenWriteConfigNormaliser())->normaliseAction(action: $action);
 
