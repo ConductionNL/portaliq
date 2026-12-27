@@ -262,6 +262,7 @@
 			"reply": true,
 			"search": true,
 			"itemAvatar": "hex",
+			"threadTitle": true,
 			"itemHead": "sender",
 			"itemPreview": true,
 			"endActions": false,
