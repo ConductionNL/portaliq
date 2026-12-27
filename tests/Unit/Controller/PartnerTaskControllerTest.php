@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  * least privileged principal here is an authenticated user the guard says no
  * about, and before them an anonymous caller.
  *
- * @spec openspec/changes/partner-tasks-in-the-portal/specs/partner-tasks-in-the-portal/spec.md
+ * @spec openspec/specs/partner-tasks-in-the-portal/spec.md
  */
 class PartnerTaskControllerTest extends TestCase {
 

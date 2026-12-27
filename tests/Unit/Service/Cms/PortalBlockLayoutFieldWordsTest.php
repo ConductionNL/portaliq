@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ use OCA\Portaliq\Service\Cms\PortalBlockLayout;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
  */
 class PortalBlockLayoutFieldWordsTest extends TestCase {
 
@@ -35,7 +35,7 @@ class PortalBlockLayoutFieldWordsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
 	 */
 	public function testTheTicketDetailsReadTheReportedMomentAsTheBoardWordsIt(): void {
 		$layout = (new PortalBlockLayout())->project(
@@ -70,7 +70,7 @@ class PortalBlockLayoutFieldWordsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
 	 */
 	public function testBadFieldWordsAreLeftOut(): void {
 		$layout = (new PortalBlockLayout())->project(
@@ -110,7 +110,7 @@ class PortalBlockLayoutFieldWordsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
 	 */
 	public function testAMeterFieldKeepsItsPausedNote(): void {
 		$layout = (new PortalBlockLayout())->project(

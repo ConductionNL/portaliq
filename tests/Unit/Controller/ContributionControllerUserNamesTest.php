@@ -39,7 +39,7 @@ use OCA\Portaliq\Service\WriteRefusal;
  * on the list and on the single object, and the user id never leaves the
  * server (contribution-user-display-name).
  *
- * @spec openspec/changes/contribution-user-display-name/specs/portal-contribution-contract/spec.md#requirement-a-column-may-show-a-nextcloud-user-by-name
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-column-may-show-a-nextcloud-user-by-name
  */
 class ContributionControllerUserNamesTest extends TestCase {
 	/**

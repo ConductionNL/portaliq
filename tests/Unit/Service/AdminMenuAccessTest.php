@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The flags the app menu reads, per role (admin-menu-follows-roles).
  *
- * @spec openspec/changes/admin-menu-follows-roles/specs/admin-ui/spec.md#requirement-the-app-menu-must-show-a-user-only-the-pages-their-role-may-use
+ * @spec openspec/specs/admin-ui/spec.md#requirement-the-app-menu-must-show-a-user-only-the-pages-their-role-may-use
  */
 class AdminMenuAccessTest extends TestCase {
 
@@ -78,7 +78,7 @@ class AdminMenuAccessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/close-portaliq-register-to-staff/specs/admin-ui/spec.md#requirement-only-staff-may-open-portaliqs-nextcloud-app-and-read-its-register
+	 * @spec openspec/specs/admin-ui/spec.md#requirement-only-staff-may-open-portaliqs-nextcloud-app-and-read-its-register
 	 */
 	public function testStaffIsAdminStaffGroupEditorOrActionHolder(): void {
 		$this->assertTrue($this->staff(admin: true)->isStaff(), 'administrator');
@@ -93,7 +93,7 @@ class AdminMenuAccessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/close-portaliq-register-to-staff/specs/admin-ui/spec.md#requirement-only-staff-may-open-portaliqs-nextcloud-app-and-read-its-register
+	 * @spec openspec/specs/admin-ui/spec.md#requirement-only-staff-may-open-portaliqs-nextcloud-app-and-read-its-register
 	 */
 	public function testWithoutAUserNobodyIsStaff(): void {
 		$session = $this->createMock(IUserSession::class);
