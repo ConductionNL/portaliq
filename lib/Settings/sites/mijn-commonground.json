@@ -493,7 +493,15 @@
 			"--nldesign-website-head-link-font-size": "0.875rem",
 			"--nldesign-website-head-link-font-weight": "600",
 			"--nldesign-website-head-link-text-decoration": "none",
-			"--nldesign-website-head-tab-current-border-color": "#f6ad00"
+			"--nldesign-website-head-tab-current-border-color": "#f6ad00",
+			"--nldesign-website-head-tab-count-size": "26px",
+			"--nldesign-website-head-tab-count-padding-inline": "0",
+			"--nldesign-website-head-tab-count-border-radius": "0",
+			"--nldesign-website-head-tab-count-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+			"--nldesign-website-head-tab-count-background-color": "#f6ad00",
+			"--nldesign-website-head-tab-count-color": "#143462",
+			"--nldesign-website-head-tab-count-font-size": "11px",
+			"--nldesign-website-head-tab-count-font-weight": "800"
 		},
 		"texts": {
 			"en": {
@@ -1014,6 +1022,14 @@
 							"open",
 							"in_progress",
 							"awaiting_customer"
+						]
+					}
+				},
+				"stackiq:clientMaintenance": {
+					"collection": "clientMaintenance",
+					"where": {
+						"status": [
+							"planned"
 						]
 					}
 				}

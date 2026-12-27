@@ -8770,6 +8770,34 @@ button.pq-password-signin__lost {
 }
 
 /*
+ * A tab's count (board commonground/PtEnvironment "Updates 1",
+ * "Toegangsgegevens 2"): the count the resident menu shows beside the same
+ * page. A pill by default; a portal draws the board's diamond with the
+ * clip-path token.
+ */
+.pq-account__tab-count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: var(--nldesign-website-head-tab-count-size, 22px);
+	block-size: var(--nldesign-website-head-tab-count-size, 22px);
+	margin-inline-start: 6px;
+	padding-inline: var(--nldesign-website-head-tab-count-padding-inline, 6px);
+	box-sizing: border-box;
+	border-radius: var(--nldesign-website-head-tab-count-border-radius, 999px);
+	clip-path: var(--nldesign-website-head-tab-count-clip-path, none);
+	background-color: var(
+		--nldesign-website-head-tab-count-background-color,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	color: var(--nldesign-website-head-tab-count-color, Canvas);
+	font-size: var(--nldesign-website-head-tab-count-font-size, 0.6875rem);
+	font-weight: var(--nldesign-website-head-tab-count-font-weight, 700);
+	line-height: 1;
+	vertical-align: middle;
+}
+
+/*
  * THE PHONE HEADER'S SIGNED-IN ROW (board conduction/PtHeader at 390 px).
  * The bell and the account menu were grid items without an area, because the
  * tools box is display: contents. Auto-placement put the bell in the logo

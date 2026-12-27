@@ -11,6 +11,7 @@
 //
 // @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md
 // @spec openspec/changes/page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-draw-tabs-to-its-sibling-pages
+// @spec openspec/changes/page-head-tab-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-shows-the-count-its-menu-entry-shows
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -23,6 +24,7 @@ import {
 	filledHead,
 	hostHeadButtons,
 	pageHeadFor,
+	tabsWithCounts,
 } from '../src/site/lib/pageHead.js'
 
 const heads = JSON.parse(
@@ -131,4 +133,47 @@ test('the apps on in the environment draw as a grid under the environment, not i
 		),
 		false,
 	)
+})
+
+test('a tab shows the count the menu shows beside the same page, and none where the menu shows none', () => {
+	const tabs = [
+		{ route: '/mijn/stackiq/clientEnvironments', label: 'Apps', current: true },
+		{ route: '/mijn/stackiq/clientMaintenance', label: 'Updates', current: false },
+		{ route: '/mijn/keepiq/credentialHandovers', label: 'Toegangsgegevens', current: false },
+	]
+	const groups = [
+		{
+			title: 'Omgeving en apps',
+			items: [
+				{ link: '/mijn/stackiq/clientEnvironments', name: 'Je omgeving' },
+				{ link: '/mijn/stackiq/clientMaintenance', name: 'Updates', badge: '1', badgeLabel: '1 open' },
+				{ link: '/mijn/keepiq/credentialHandovers', name: 'Toegangsgegevens' },
+			],
+		},
+	]
+	assert.deepEqual(
+		tabsWithCounts(tabs, groups).map((tab) => [tab.label, tab.count, tab.countLabel]),
+		[
+			['Apps', undefined, undefined],
+			['Updates', '1', '1 open'],
+			['Toegangsgegevens', undefined, undefined],
+		],
+	)
+	assert.deepEqual(tabsWithCounts(tabs, null), tabs)
+	assert.deepEqual(tabsWithCounts(null, groups), [])
+})
+
+test('mijn-commonground counts the planned updates in the menu, so the Updates tab shows them', () => {
+	const portal = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url),
+			'utf8',
+		),
+	).portal
+	const text = JSON.stringify(portal)
+	assert.match(
+		text,
+		/"stackiq:clientMaintenance":\{"collection":"clientMaintenance","where":\{"status":\["planned"\]\}\}/,
+	)
+	assert.match(text, /"--nldesign-website-head-tab-count-background-color":"#f6ad00"/)
 })

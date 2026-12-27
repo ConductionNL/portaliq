@@ -254,6 +254,11 @@
 						:aria-current="tab.current ? 'page' : null"
 						@click.prevent="$emit('navigate', tab.route)">
 						{{ tab.label }}
+						<span
+							v-if="tab.count"
+							class="pq-account__tab-count"
+							:aria-label="tab.countLabel || null"
+							data-testid="site-account-head-tab-count">{{ tab.count }}</span>
 					</a>
 				</nav>
 				<PageHelp
@@ -305,6 +310,7 @@ import {
 	listHeadOf,
 	pageHeadFor,
 	tabRowMenuRoute,
+	tabsWithCounts,
 	withHostButtons,
 } from '../lib/pageHead.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
@@ -492,7 +498,7 @@ export default {
 		 * @return {Array<{route: string, label: string, current: boolean}>}
 		 */
 		headTabs() {
-			return this.pageHead?.tabs || []
+			return tabsWithCounts(this.pageHead?.tabs || [], this.menuGroups)
 		},
 
 		/**

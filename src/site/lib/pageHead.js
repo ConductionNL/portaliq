@@ -695,6 +695,35 @@ function isPlainHttps(url) {
 }
 
 /**
+ * The head's tabs with the count the resident menu shows beside the same page
+ * (board commonground/PtEnvironment "Updates 1", "Toegangsgegevens 2"). A tab
+ * takes the `badge` of the menu item whose link is its route; a tab whose page
+ * shows no count in the menu stays as it is, so a tab never counts what the
+ * menu does not.
+ *
+ * @param {Array<object>|null} tabs The head's tabs, as headTabs gives them.
+ * @param {Array<{items?: Array<object>}>|null} groups The resident menu's groups.
+ * @return {Array<object>} The tabs, each with `count` and `countLabel` when its page has one.
+ * @spec openspec/changes/page-head-tab-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-shows-the-count-its-menu-entry-shows
+ */
+export function tabsWithCounts(tabs, groups) {
+	const counts = new Map()
+	for (const group of Array.isArray(groups) ? groups : []) {
+		for (const item of Array.isArray(group?.items) ? group.items : []) {
+			if (isObject(item) && item.link && item.badge && !counts.has(item.link)) {
+				counts.set(item.link, item)
+			}
+		}
+	}
+	return (Array.isArray(tabs) ? tabs : []).map((tab) => {
+		const item = counts.get(tab.route)
+		return item
+			? { ...tab, count: String(item.badge), countLabel: String(item.badgeLabel || '') }
+			: tab
+	})
+}
+
+/**
  * The head's buttons with the address each `hostField` button takes from the
  * visitor's own rows. A host button whose rows hold no safe address is left
  * out; every other button stays as it is.
