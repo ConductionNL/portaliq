@@ -6,6 +6,6 @@ The words that pipelinq's contribution brings in Dutch now have an English form 
 
 The reply button and the submit button come from pipelinq's action in Dutch, so a form (and a messages block's `askForm`) may now word the action's own button (`label`) and its submit button (`submitLabel`) per language, as it already words its fields; the register's portal schema moves to 0.152.0 (register 0.269.0), additive.
 
-Still to do, after a signed-in render: the timeline's event names, which come from pipelinq's timeline contribution and may need a words key in the generic block, or a story in pipelinq.
+The timeline's event names ("Toegewezen aan ...") are built in pipelinq without the page language, so they are ConductionNL/pipelinq#6249.
 
 Story: ConductionNL/portaliq#5339. Content stays configuration over generic widgets (ADR-109, ADR-017).
