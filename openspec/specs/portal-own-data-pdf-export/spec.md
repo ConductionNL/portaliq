@@ -13,6 +13,7 @@ A collection MAY declare `exportPdf: true`. The portal SHALL show "Downloaden al
 - **GIVEN** a statements collection that declares `exportPdf: true`
 - **WHEN** a resident opens their statements page and presses "Downloaden als pdf"
 - **THEN** a PDF of the list they see downloads
+- @e2e exclude covered in part by tests/pdf-download.spec.mjs 'the button shows only for a collection that opted in, and only with an api' and 'the api asks the list and the record routes with the bearer' (node --test, run by check:specs) and ContributionExportPdfTest::testListExportUsesTheScopedRead (phpunit: the list is read through the scoped read and rendered). Not covered: the browser download of the file itself.
 
 #### Scenario: A collection without the flag offers nothing
 - **GIVEN** a collection that does not declare `exportPdf`
