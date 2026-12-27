@@ -270,3 +270,8 @@ test('the editor offers the devices list as a switch', () => {
 		metaOf.fields.some((f) => f.name === 'showDevices' && f.kind === 'boolean'),
 	)
 })
+
+test('with the devices list the separate session row is left out', () => {
+	const sfc = read('src/site/widgets/nlOwnSecurity/NlOwnSecurity.vue')
+	assert.match(sfc, /v-if="since && !showDevices"/)
+})

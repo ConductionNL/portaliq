@@ -45,8 +45,9 @@
 					{{ tr('Manage') }}
 				</a>
 			</div>
+			<!-- The devices list marks this device itself (board PtAccount). -->
 			<div
-				v-if="since"
+				v-if="since && !showDevices"
 				class="nl-own-security__row"
 				data-testid="nl-own-security-session">
 				<span class="nl-own-security__text">
