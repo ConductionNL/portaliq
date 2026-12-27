@@ -1,3 +1,5 @@
+import { dayAndMonth } from '../../pages/e/format.js'
+import { toDate } from './dates.js'
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 //
@@ -198,28 +200,10 @@ export function earliestDayOf(rows, { field, locale }) {
 function earliestDateOf(rows, field) {
 	const times = (Array.isArray(rows) ? rows : [])
 		.map((row) => fieldIn(row, field))
-		.filter((value) => typeof value === 'string' && value.trim() !== '')
-		.map((value) => new Date(value))
-		.filter((date) => Number.isFinite(date.getTime()))
+		.map((value) => toDate(value))
+		.filter((date) => date !== null)
 		.sort((a, b) => a.getTime() - b.getTime())
 	return times.length === 0 ? null : times[0]
-}
-
-/**
- * @param {Date} date The date.
- * @param {string} locale The page language.
- * @return {string} Day and month in the page language ("5 januari").
- */
-function dayAndMonth(date, locale) {
-	try {
-		return new Intl.DateTimeFormat(locale || 'nl', {
-			day: 'numeric',
-			month: 'long',
-			timeZone: 'UTC',
-		}).format(date)
-	} catch {
-		return date.toISOString().slice(0, 10)
-	}
 }
 
 /**
