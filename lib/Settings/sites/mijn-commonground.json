@@ -1000,6 +1000,35 @@
 				"eyebrow": "Overzicht",
 				"eyebrows": {
 					"en": "Overview"
+				},
+				"headingState": {
+					"source": {
+						"app": "stackiq",
+						"collection": "clientEnvironmentChecks",
+						"where": {
+							"field": "state",
+							"in": [
+								"failed",
+								"warning"
+							]
+						}
+					},
+					"when": [
+						{
+							"below": 1,
+							"state": "alles werkt",
+							"states": {
+								"en": "everything works"
+							}
+						},
+						{
+							"from": 1,
+							"state": "niet alles werkt",
+							"states": {
+								"en": "not everything works"
+							}
+						}
+					]
 				}
 			},
 			{
@@ -1198,6 +1227,19 @@
 						"notes": {
 							"en": "open tickets"
 						},
+						"noteCounted": "open tickets, {waitingCount} wacht op jou",
+						"noteCounteds": {
+							"en": "open tickets, {waitingCount} waiting on you"
+						},
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"awaiting_customer"
+								],
+								"as": "waitingCount"
+							}
+						],
 						"source": {
 							"app": "pipelinq",
 							"collection": "clientRequests",
@@ -1251,9 +1293,34 @@
 					"widgetKey": "nlOwnUsage",
 					"props": {
 						"label": "Opslag en gebruikers",
+						"labels": {
+							"en": "Storage and users"
+						},
 						"app": "stackiq",
 						"collection": "clientEnvironments",
-						"extendHref": "/bestellen",
+						"contractApp": "shillinq",
+						"contractCollection": "subscriptions",
+						"storageField": "contractedStorageBytes",
+						"licencesField": "contractedSeats",
+						"notes": {
+							"storage": {
+								"note": "Back-ups tellen niet mee.",
+								"notes": {
+									"en": "Back-ups do not count."
+								},
+								"warning": "Bijna vol. Breid je opslag uit, of ruim oude versies op.",
+								"warnings": {
+									"en": "Almost full. Extend your storage, or clear out old versions."
+								}
+							},
+							"users": {
+								"warns": false,
+								"note": "{left} licenties vrij. Het aantal mag elke maand anders zijn.",
+								"notes": {
+									"en": "{left} licences free. The number may differ every month."
+								}
+							}
+						},
 						"link": {
 							"label": "Uitbreiden",
 							"labels": {
@@ -1488,9 +1555,19 @@
 							"placeholders": {
 								"en": "Write your reply."
 							},
-							"help": "Je antwoord gaat naar je behandelaar. Iedereen met de rol Beheerder leest mee.",
+							"help": "Je antwoord gaat naar {handlerName}. Iedereen met de rol Beheerder leest mee.",
 							"helps": {
+								"en": "Your reply goes to {handlerName}. Everyone with the Administrator role reads along."
+							},
+							"fallbackHelp": "Je antwoord gaat naar je behandelaar. Iedereen met de rol Beheerder leest mee.",
+							"fallbackHelps": {
 								"en": "Your reply goes to your handler. Everyone with the Administrator role reads along."
+							}
+						},
+						"attachmentIds": {
+							"label": "Bestand toevoegen",
+							"labels": {
+								"en": "Add a file"
 							}
 						}
 					}
@@ -1506,6 +1583,26 @@
 				"label": "Je tickets",
 				"labels": {
 					"en": "Your tickets"
+				},
+				"display": "list",
+				"rows": {
+					"titleTemplate": "{title}",
+					"subtitleTemplate": "{occurredAt:relative} · {reference} · door {reporterName}",
+					"statusField": "status",
+					"statusTones": {
+						"new": "neutral",
+						"open": "neutral",
+						"in_progress": "neutral",
+						"awaiting_customer": "warning",
+						"resolved": "success",
+						"closed": "neutral"
+					},
+					"numbered": true,
+					"translations": {
+						"en": {
+							"subtitleTemplate": "{occurredAt:relative} · {reference} · by {reporterName}"
+						}
+					}
 				},
 				"tabs": {
 					"field": "status",
@@ -1987,12 +2084,24 @@
 				"type": "collection",
 				"place": "foot",
 				"display": "rows",
-				"title": "Reactietijden",
-				"text": "Afspraak | 4 uur op werkdagen\nStoring | 15 minuten, dag en nacht",
+				"title": "Reactietijden deze maand",
+				"text": "Eerste antwoord | {replyTime} gemiddeld\nAfspraak | 4 uur op werkdagen\nStoring | 15 minuten, dag en nacht",
+				"counts": {
+					"replyTime": {
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"average": {
+							"from": "occurredAt",
+							"to": "firstResponseAt"
+						}
+					}
+				},
 				"translations": {
 					"en": {
-						"title": "Response times",
-						"text": "Agreement | 4 hours on working days\nOutage | 15 minutes, day and night"
+						"title": "Response times this month",
+						"text": "First answer | {replyTime} on average\nAgreement | 4 hours on working days\nOutage | 15 minutes, day and night"
 					}
 				}
 			},
@@ -2098,8 +2207,46 @@
 				"collection": "clientRequests",
 				"app": "pipelinq",
 				"hint": false,
-				"meta": "{reference}",
-				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
+				"eyebrow": "Tickets",
+				"meta": "{reference} · aangemaakt {occurredAt} door {reporterName} · behandelaar {handlerName}",
+				"badgeFields": [
+					"status",
+					"category"
+				],
+				"badgeLabels": {
+					"status": {
+						"new": {
+							"nl": "Nieuw",
+							"en": "New"
+						},
+						"open": {
+							"nl": "Open",
+							"en": "Open"
+						},
+						"in_progress": {
+							"nl": "In behandeling",
+							"en": "In progress"
+						},
+						"awaiting_customer": {
+							"nl": "Wacht op jou",
+							"en": "Waiting for you"
+						},
+						"resolved": {
+							"nl": "Opgelost",
+							"en": "Resolved"
+						},
+						"closed": {
+							"nl": "Gesloten",
+							"en": "Closed"
+						}
+					},
+					"category": {
+						"omgeving": {
+							"nl": "Omgeving",
+							"en": "Environment"
+						}
+					}
+				},
 				"buttons": [
 					{
 						"action": "resolveRequest",
@@ -2123,7 +2270,8 @@
 				],
 				"translations": {
 					"en": {
-						"intro": "Reported on {occurredAt}. Handled by {handlerName}."
+						"eyebrow": "Tickets",
+						"meta": "{reference} · created {occurredAt} by {reporterName} · handler {handlerName}"
 					}
 				}
 			},
@@ -2175,9 +2323,34 @@
 				}
 			}
 		],
-		"greetingLine": "DAWO van {organisationName}",
+		"greetingComma": false,
+		"greetingLine": "DAWO van {organisationName} · {host} · pakket {package} · laatste controle {lastCheck} uur",
 		"greetingLines": {
-			"en": "DAWO of {organisationName}"
+			"en": "DAWO of {organisationName} · {host} · {package} package · last check {lastCheck}"
+		},
+		"greetingLineFacts": {
+			"host": {
+				"source": {
+					"app": "stackiq",
+					"collection": "clientEnvironments"
+				},
+				"field": "host"
+			},
+			"package": {
+				"source": {
+					"app": "stackiq",
+					"collection": "clientEnvironments"
+				},
+				"field": "packageName"
+			},
+			"lastCheck": {
+				"source": {
+					"app": "stackiq",
+					"collection": "clientEnvironmentChecks"
+				},
+				"field": "checkedAt",
+				"format": "time"
+			}
 		},
 		"greetingActions": [
 			{

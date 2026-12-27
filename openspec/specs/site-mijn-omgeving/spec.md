@@ -423,3 +423,100 @@ over pipelinq's `clientOrganisation.portalTeam`.
 - GIVEN the portal's own words (`texts.en`) carry English for the heading, the line and the empty sentence
 - WHEN the client reads `/mijn` in English
 - THEN the card says "Your team at Conduction" and the English line
+
+### Requirement: The overview inbox may list its messages by sender
+
+A declared overview `inbox` block MAY take `display: "senders"`. It SHALL then
+draw each message as one link to it: the sender's initials in a mark, the
+sender and the day the message came in, the subject, and the first line of the
+text without markup. An unread message SHALL read in bold and say "Nieuw" to
+screen readers; "Alle berichten" SHALL stand beside the heading. The mark's
+shape, size and colours SHALL come from the portal's
+`--nldesign-website-inbox-sender-*` tokens, a round mark in the primary colour
+(pale once read) without them. Any other display than `list` or `senders` SHALL
+be dropped from an inbox block. Board conduction/PtHome "Berichten" places it in
+the overview aside.
+
+#### Scenario: the client reads who wrote what on the overview
+
+- GIVEN a contact of a Conduction client with an unread message from Noor de Vries today and a read one from Fenna Smit on 9 December
+- WHEN they open `/mijn` on mijn-conduction
+- THEN "Berichten" lists NV in a cobalt hexagon with "Noor de Vries", "Vandaag", the subject in bold and the first line of the text, then FS in a light hexagon with the subject in regular weight, and "Alle berichten" beside the heading
+- @e2e exclude covered by tests/home-inbox-senders.spec.mjs 'display senders draws a row per message by its sender, unread first in weight' (node)
+
+#### Scenario: an unknown display is dropped
+
+- GIVEN a portal overview with an inbox block whose display is `cards`
+- WHEN the portal is saved
+- THEN the block keeps no display and draws its action rows
+- @e2e exclude covered by tests/Unit/Service/Cms/PortalOverviewTest.php testInboxKeepsAKnownDisplay (PHPUnit)
+
+### Requirement: An overview collection may link to its page beside its heading
+
+A declared overview `collection` block MAY carry `headLink`: `label`, the `page`
+id it opens and, for another app's page, `app`. The portal SHALL keep it only
+when the label is set (at most 80 characters) and page and app are plain ids.
+A table SHALL then draw the label, in the page language, as a link beside its
+heading, and only when the visitor is offered that page; a plain click SHALL
+stay in the site. Board conduction/PtHome draws "Alle tickets" beside "Open
+tickets".
+
+#### Scenario: the client opens all tickets from the overview
+
+- GIVEN mijn-conduction's overview "Open tickets" with `headLink` "Alle tickets" to `organisationRequests`
+- WHEN a contact who is offered the tickets page opens `/mijn`
+- THEN "Alle tickets" stands beside "Open tickets" and opens the tickets page
+- @e2e exclude covered by tests/home-inbox-senders.spec.mjs 'a table links to its page beside its heading only when the visitor is offered it' (node)
+
+#### Scenario: a malformed head link is dropped
+
+- GIVEN an overview collection block whose `headLink` page is `../evil` or whose label is empty
+- WHEN the portal is saved
+- THEN the block keeps no head link
+- @e2e exclude covered by tests/Unit/Service/Cms/PortalOverviewTest.php testCollectionKeepsAWellFormedHeadLink (PHPUnit)
+
+### Requirement: A figure may be measured against a second source
+
+A key figure MAY declare `against`, a second source with an `app`, a
+`collection` and a `field` (and optionally `aggregate`, `format` and `where`),
+read like a field figure. Once both the figure's number and the other value
+are known, the portal SHALL fill `{against}` in the figure's `noteFrom` with
+the other value in its own format and `{left}` with what remains of it, never
+below zero. A state rule with `share: true` SHALL hold its `from` and `below`
+against the figure's number as a percentage of the other value. While the
+other value is unknown, unreadable or zero, the plain `note` SHALL stand and
+no share rule SHALL hold. Each collection SHALL be read once per block.
+
+#### Scenario: Storage measured against the contracted storage
+
+- **GIVEN** a storage figure of 1,84 TB measured against a subscription of 2 TB, with the note "van {against}" and the share rule `from 90: Bijna vol (warn)`
+- **WHEN** the block shows it
+- **THEN** its note reads "van 2 TB" and its chip reads "Bijna vol" in the warning tone
+
+#### Scenario: Seats left
+
+- **GIVEN** a users figure of 412 measured against 420 seats, with the note "{left} licenties vrij"
+- **WHEN** the block shows it
+- **THEN** its note reads "8 licenties vrij"
+
+#### Scenario: The other source is unknown
+
+- **GIVEN** the same storage figure while the subscription cannot be read
+- **WHEN** the block shows it
+- **THEN** its note is its plain note and no share rule holds
+
+### Requirement: A greeting says a status line from the client's rows
+
+A greeting block MAY declare `statusLine`: at most three sentences, each a list of at most four clauses. A clause names a `source` as a key figure does (with `where`), MAY name `inMonth`, a date field that keeps only the rows whose date falls in the current month, and lists `when` rules in the shape of a figure's `stateRules` (figure-state-from-value): a `state`, per language in `states`, said while the clause's number is `from` or more and `below` the other bound; `{count}` in the state is that number. The server MUST drop a clause without a source or a rule with a state and a sentence without a clause. The site MUST read each source once, MUST say each clause as the text of its first rule that holds and MUST say nothing for a clause whose rows are unknown, could not be read or match no rule. It MUST join a sentence's clauses as a list, capitalise and close it (Dutch writes a leading "één" as "Eén"), and MUST show the sentences after the portal's own line under the greeting.
+
+#### Scenario: Fatima's environment runs and two things wait on her
+- GIVEN mijn-conduction's greeting declares the environment, tickets and invoices clauses
+- WHEN the mean uptime is 99,96%, one open ticket waits on the client and one issued invoice falls due this month
+- THEN the line under the greeting reads "Je omgeving draait. Eén ticket wacht op je antwoord en één factuur vervalt deze maand."
+- @e2e exclude covered by `node --test tests/mijn-figure-states.spec.mjs`
+
+#### Scenario: A source that cannot be read says nothing
+- GIVEN the availability collection cannot be read and two tickets wait on the client
+- WHEN the overview opens
+- THEN the line reads "2 tickets wachten op je antwoord."
+- @e2e exclude covered by `node --test tests/mijn-figure-states.spec.mjs`
