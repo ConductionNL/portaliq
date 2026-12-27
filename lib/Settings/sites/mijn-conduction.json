@@ -2068,6 +2068,95 @@
 				}
 			},
 			{
+				"type": "action",
+				"collection": "",
+				"app": "keepiq",
+				"page": "credentialHandovers",
+				"order": 2,
+				"behindButton": true,
+				"label": "Vraag rotatie aan",
+				"labels": {
+					"en": "Ask for a rotation"
+				},
+				"form": {
+					"steps": [
+						{
+							"id": "rotate",
+							"title": "Vraag rotatie aan",
+							"titles": {
+								"en": "Ask for a rotation"
+							},
+							"description": "Kwijt of twijfel je? Je krijgt een nieuw gegeven en het oude stopt.",
+							"descriptions": {
+								"en": "Lost it or in doubt? You get a new value and the old one stops."
+							},
+							"fields": [
+								"itemId",
+								"reason",
+								"urgency",
+								"note"
+							]
+						}
+					],
+					"fields": {
+						"itemId": {
+							"label": "Welk gegeven",
+							"labels": {
+								"en": "Which value"
+							}
+						},
+						"reason": {
+							"label": "Waarom",
+							"labels": {
+								"en": "Why"
+							},
+							"widget": "choices"
+						},
+						"urgency": {
+							"label": "Hoe snel",
+							"labels": {
+								"en": "How fast"
+							},
+							"widget": "choices",
+							"options": [
+								{
+									"value": "today",
+									"label": "Vandaag",
+									"labels": {
+										"en": "Today"
+									},
+									"text": "Het oude gegeven stopt zodra het nieuwe er is.",
+									"texts": {
+										"en": "The old value stops as soon as the new one is there."
+									}
+								},
+								{
+									"value": "maintenance_window",
+									"label": "In het volgende onderhoudsvenster",
+									"labels": {
+										"en": "In the next maintenance window"
+									},
+									"text": "Past bij de planning van je omgeving.",
+									"texts": {
+										"en": "Fits your environment's planning."
+									}
+								}
+							]
+						},
+						"note": {
+							"label": "Toelichting en bericht",
+							"labels": {
+								"en": "Explanation and message"
+							},
+							"placeholder": "Wat moeten we weten?",
+							"placeholders": {
+								"en": "What should we know?"
+							}
+						}
+					}
+				}
+			},
+			{
 				"type": "detail",
 				"collection": "clientRequests",
 				"app": "pipelinq",

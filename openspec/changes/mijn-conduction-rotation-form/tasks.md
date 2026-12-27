@@ -1,0 +1,8 @@
+## 1. Layout
+- [x] 1.1 Lay out keepiq's rotateCredential action on the access details page.
+- [x] 1.2 Test the layout against what keepiq declares.
+
+## 2. Still open (story 5234)
+- [ ] 2.1 The side card "Wat er daarna gebeurt" as a notes aside.
+- [ ] 2.2 The contacts to notify.
+- [ ] 2.3 The 1440 and 390 comparison with the board.

@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// The mijn-conduction access details page walks keepiq's rotation form in the
+// portal's own words (board conduction/PtCredentialRotate): one step with the
+// value, the reason, the urgency and the note, drawn only from what keepiq
+// declares.
+//
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { actionFormIn, withActionForm } from '../src/site/lib/actionForm.js'
+
+const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url), 'utf8'))
+const block = site.portal.blockLayout.find((entry) => entry.type === 'action' && entry.app === 'keepiq')
+
+// What keepiq's rotateCredential declares (lib/Portal/PortalContribution.php).
+const ACTION = {
+	id: 'rotateCredential',
+	type: 'endpoint-forward',
+	fields: ['itemId', 'reason', 'urgency', 'note', 'notify'],
+	fieldConfigs: {
+		itemId: { label: 'Which value', required: true, optionsFrom: { app: 'keepiq', collection: 'credentialHandovers', value: 'itemId', label: 'label' } },
+		reason: { label: 'Why do you want a new value?', required: true },
+		urgency: { label: 'How fast', required: true },
+		note: { label: 'Explanation' },
+	},
+	optionsProviders: {
+		reason: { type: 'static', options: ['suspected_misuse', 'person_left', 'lost', 'periodic', 'viewed_too_late', 'other'].map((value) => ({ value, label: value })) },
+		urgency: { type: 'static', options: [{ value: 'today', label: 'Today' }, { value: 'maintenance_window', label: 'Window' }] },
+	},
+}
+
+test('the access details page offers the rotation form behind a button', () => {
+	assert.ok(block, 'a keepiq action block is laid out')
+	assert.equal(block.page, 'credentialHandovers')
+	assert.equal(block.behindButton, true)
+})
+
+test('the form walks one step with the four questions, in Dutch and English', () => {
+	for (const [locale, title] of [['nl', 'Vraag rotatie aan'], ['en', 'Ask for a rotation']]) {
+		const form = actionFormIn(block.form, locale)
+		assert.equal(form.steps.length, 1)
+		assert.equal(form.steps[0].title, title)
+		assert.deepEqual(form.steps[0].fields, ['itemId', 'reason', 'urgency', 'note'])
+	}
+})
+
+test('the urgency cards keep the values keepiq offers and nothing else', () => {
+	const drawn = withActionForm(ACTION, actionFormIn(block.form, 'nl'))
+	const values = drawn.optionsProviders.urgency.options.map((option) => option.value)
+	assert.deepEqual(values, ['today', 'maintenance_window'])
+	assert.equal(drawn.fieldConfigs.urgency.widget, 'choices')
+	assert.equal(drawn.fieldConfigs.reason.widget, 'choices')
+	assert.equal(drawn.fieldConfigs.itemId.label, 'Welk gegeven')
+	assert.deepEqual(drawn.fieldConfigs.itemId.optionsFrom, ACTION.fieldConfigs.itemId.optionsFrom)
+})
