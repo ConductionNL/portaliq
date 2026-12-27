@@ -67,6 +67,8 @@
 			:action="resolved"
 			:api="api"
 			:t="translate"
+			:app="app"
+			:send="endpoint ? sendForward : null"
 			:preset="preset"
 			:initial="initial"
 			@submitted="state = 'sent'" />
@@ -76,15 +78,18 @@
 <script>
 import SchemaForm from './c/SchemaForm.vue'
 import { createPortalApi } from '../../shared/portalApi.js'
+import { redirectTarget } from '../../shared/rowAction.js'
 import {
 	adoptSessionToken,
 	authBaseFrom,
 	storeSessionToken,
 } from '../lib/authApi.js'
 import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
+import { findFormAction } from '../lib/formAction.js'
 import { blockLinkAddress } from '../lib/siteLink.js'
 import formStrings from '../pages/c/strings.js'
 import { pageLocale, withBundles } from '../pages/inbox/translate.js'
+import { forwardResult, isEndpointAction } from './c/forms.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -174,6 +179,17 @@ export default {
 
 	computed: {
 		/**
+		 * Whether the action is an endpoint action: its answers go to the
+		 * contributing app through the portal's forward, not to a create path.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/credential-rotate-page/specs/portal-contribution-contract/spec.md
+		 */
+		endpoint() {
+			return this.resolved !== null && isEndpointAction(this.resolved)
+		},
+
+		/**
 		 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t01
 		 */
 		words() {
@@ -261,17 +277,35 @@ export default {
 			this.state = 'loading'
 			try {
 				const answer = await this.api.getContributions()
-				const contribution = (answer?.contributions || []).find(
-					(entry) => !this.app || entry?.app === this.app,
-				)
-				const found = (contribution?.actions || []).find(
-					(entry) => entry?.id === this.action && entry?.type === 'create',
-				)
+				const found = findFormAction(answer?.contributions, this.app, this.action)
 				this.resolved = found || null
 			} catch {
 				this.resolved = null
 			}
 			this.state = this.resolved ? 'ready' : 'missing'
+		},
+
+		/**
+		 * Send an endpoint action's answers to the contributing app through the
+		 * portal, and follow a checked redirect the app answers with.
+		 *
+		 * @param {object} body The typed answers.
+		 * @param {{submissionKey?: string}} [options] The form's submission key.
+		 * @return {Promise<object>} The result in the form's send shape.
+		 * @spec openspec/changes/credential-rotate-page/specs/portal-contribution-contract/spec.md
+		 */
+		async sendForward(body, options = {}) {
+			const result = await this.api.forwardAction(
+				this.resolved.app || this.app,
+				this.resolved.id,
+				body,
+				options,
+			)
+			const redirect = redirectTarget(result)
+			if (redirect) {
+				window.location.assign(redirect)
+			}
+			return forwardResult(result)
 		},
 	},
 }
