@@ -520,6 +520,7 @@ its answer SHALL NOT carry a password.
 - **GIVEN** a Nextcloud user `fenna@example.org`
 - **WHEN** the clerk creates an account for an object with that address
 - **THEN** no password is set or returned and the user's name and address are unchanged
+- @e2e exclude covered by ObjectAccountServiceTest::testAnExistingUserGetsNoPassword (phpunit)
 
 #### Scenario: An object the clerk cannot read
 - **WHEN** the object cannot be read as the clerk
@@ -530,6 +531,7 @@ its answer SHALL NOT carry a password.
 - **GIVEN** a portal that does not offer the `nextcloud` mode
 - **WHEN** the clerk creates an account
 - **THEN** the answer is 409 `mode_not_offered` and the user this call created is deleted
+- @e2e exclude covered by ObjectAccountServiceTest::testARefusalDeletesTheCreatedUser (phpunit)
 
 #### Scenario: Without the right
 - **WHEN** a user without `portal.provision` posts
@@ -585,6 +587,7 @@ the portal names none. An audience named in the ask SHALL win.
 - **GIVEN** a portal `mijn-kvk` whose `authentication.registration.businessAudience` is `business`
 - **WHEN** a clerk creates an account for an organisation object on it without naming an audience
 - **THEN** the account's audience is `business`
+- @e2e exclude covered by ObjectAccountServiceTest::testThePortalsBusinessAudienceIsTheDefault (phpunit)
 
 #### Scenario: The portal names none
 - **GIVEN** a portal without `authentication.registration.businessAudience`
@@ -596,6 +599,7 @@ the portal names none. An audience named in the ask SHALL win.
 - **GIVEN** a portal whose business audience is `business`
 - **WHEN** the ask names `audience: "supplier"`
 - **THEN** the account's audience is `supplier`
+- @e2e exclude covered by ObjectAccountServiceTest::testTheAskedAudienceWins (phpunit)
 
 ### Requirement: An object account's claims can be composed (REQ-PIS-OBJ-004)
 
