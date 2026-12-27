@@ -341,6 +341,7 @@ address and "Bekijk de link" for any other. An address outside this site SHALL s
 - **GIVEN** a notice body with an address on another origin, or outside `/apps/portaliq/site`
 - **WHEN** the resident opens the inbox
 - **THEN** the address shows as plain text and no link is made of it
+- @e2e exclude covered by tests/inbox-links-and-routes.spec.mjs ("only an http(s) address on this origin under the site becomes a named link": another origin, plain http and a path outside /apps/portaliq/site stay text) (node, seen failing with the origin check removed and with the path check removed)
 
 ### Requirement: Another app's notice with a declared rule key MUST be sent by email (REQ-WJE-006)
 
