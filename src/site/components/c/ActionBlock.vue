@@ -516,7 +516,28 @@ export default {
 	box-sizing: border-box;
 }
 
-.pq-action-block__form--open :deep(.pq-schema-form__buttons) {
+/* The file line and the send button share the last row: the file field
+   on the left, the buttons at the end (board conduction/PtTicket). Every
+   other child of the form keeps the full width. */
+.pq-action-block__form--open :deep(.pq-schema-form) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: var(--utrecht-space-inline-md, 1rem);
+	align-items: center;
+}
+
+.pq-action-block__form--open :deep(.pq-schema-form > *) {
+	grid-column: 1 / -1;
+}
+
+.pq-action-block__form--open
+	:deep(.pq-schema-form > .pq-field:has(input[type='file'])) {
+	grid-column: 1;
+}
+
+.pq-action-block__form--open :deep(.pq-schema-form > .pq-schema-form__buttons) {
+	grid-column: 2;
 	justify-content: flex-end;
+	margin-block-start: 0;
 }
 </style>
