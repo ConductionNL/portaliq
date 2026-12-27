@@ -1,0 +1,27 @@
+# Invoices page: the heading says what is open and by when to pay
+
+## Why
+
+Board conduction/PtInvoices heads the invoices page with a sentence worked out from the client's own
+invoices: "Eén factuur open, betaal voor 5 januari". mijn-conduction's page only said "Facturen", so the
+client had to find the open invoice and its due date in the list (portaliq#5245).
+
+## What changes
+
+- A status-line clause may name `earliest`, a date field. `{earliest}` in its state is the earliest date
+  that field holds among the rows the clause counts, written as day and month in the page language
+  ("5 januari", "January 5"). A state that names `{earliest}` while no counted row has a date says
+  nothing, so a half sentence never shows.
+- A heading (`nlHeading`) may carry such a clause as `state`. Signed in, the grid hands the heading the
+  shell's data (only a heading with a state gets it), the heading reads the clause's collection when the
+  visitor's contributions declare it, and says the state when a rule holds, its first letter capitalised
+  (Dutch "Eén", not "Één"). Signed out, while the rows are unknown, or when no rule holds, it reads its
+  `text` as before.
+- mijn-conduction's invoices pages (Dutch and English) say "geen factuur open", "één factuur open, betaal
+  voor {earliest}" or "{count} facturen open, betaal de eerste voor {earliest}" over the issued and
+  overdue salesInvoices and their dueDate.
+
+## Not in this change
+
+The payment term line and the yearly total of the board, and the render at 1440 and 390 px, stay as the
+next tasks of portaliq#5245. The pay-by and description columns are portaliq#5505.

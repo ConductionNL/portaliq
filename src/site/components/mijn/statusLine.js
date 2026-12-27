@@ -14,7 +14,13 @@
 // out. Plain functions, so node tests them.
 //
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
-import { figureAmountOf, sourceOf, stateRuleFor, stateRulesIn } from './figures.js'
+import {
+	figureAmountOf,
+	matchingRows,
+	sourceOf,
+	stateRuleFor,
+	stateRulesIn,
+} from './figures.js'
 import { sentenceOf } from './greeting.js'
 
 /** The most sentences a status line says. */
@@ -59,7 +65,8 @@ function clauseIn(clause, locale) {
 		return null
 	}
 	const inMonth = typeof clause.inMonth === 'string' ? clause.inMonth : ''
-	return { source, inMonth, when }
+	const earliest = typeof clause.earliest === 'string' ? clause.earliest : ''
+	return { source, inMonth, earliest, when }
 }
 
 /**
@@ -82,12 +89,15 @@ export function headingStateIn(clause, locale) {
  * could not be read or match no rule.
  *
  * @param {object|null} clause The clause from {@link headingStateIn}.
- * @param {{rowsBySource: object, now?: Date}} context Rows per `app:collection` and now.
+ * @param {{rowsBySource: object, now?: Date, locale?: string}} context Rows per `app:collection`, now and the page language.
  * @return {string} The state.
  * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
  */
-export function headingStateOf(clause, { rowsBySource, now = new Date() }) {
-	return clause ? clauseText(clause, { rowsBySource, now }) : ''
+export function headingStateOf(
+	clause,
+	{ rowsBySource, now = new Date(), locale = 'nl' },
+) {
+	return clause ? clauseText(clause, { rowsBySource, now, locale }) : ''
 }
 
 /**
@@ -137,14 +147,45 @@ function inMonthOf(value, now) {
 }
 
 /**
+ * The earliest date a field holds among the rows, as day and month in the
+ * page language ("5 januari"), '' when no row holds a date.
+ *
+ * @param {Array<object>} rows The rows the clause counts.
+ * @param {string} field The date field.
+ * @param {string} locale The page language.
+ * @return {string} The day.
+ * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-clause-may-name-the-earliest-date-of-its-rows
+ */
+export function earliestDayOf(rows, field, locale) {
+	const times = (Array.isArray(rows) ? rows : [])
+		.map((row) => fieldIn(row, field))
+		.filter((value) => typeof value === 'string' && value.trim() !== '')
+		.map((value) => new Date(value))
+		.filter((date) => Number.isFinite(date.getTime()))
+		.sort((a, b) => a.getTime() - b.getTime())
+	if (times.length === 0) {
+		return ''
+	}
+	try {
+		return new Intl.DateTimeFormat(locale || 'nl', {
+			day: 'numeric',
+			month: 'long',
+			timeZone: 'UTC',
+		}).format(times[0])
+	} catch {
+		return times[0].toISOString().slice(0, 10)
+	}
+}
+
+/**
  * One clause in words, or '' when it says nothing.
  *
  * @param {object} clause A clause from {@link statusLineIn}.
- * @param {{rowsBySource: object, now: Date}} context Rows per `app:collection` and now.
+ * @param {{rowsBySource: object, now: Date, locale?: string}} context Rows per `app:collection`, now and the page language.
  * @return {string} The clause.
  */
-function clauseText(clause, { rowsBySource, now }) {
-	const { source, inMonth, when } = clause
+function clauseText(clause, { rowsBySource, now, locale = 'nl' }) {
+	const { source, inMonth, earliest = '', when } = clause
 	const rows = (rowsBySource || {})[`${source.app}:${source.collection}`]
 	if (!Array.isArray(rows)) {
 		return ''
@@ -154,7 +195,18 @@ function clauseText(clause, { rowsBySource, now }) {
 	)
 	const amount = figureAmountOf(source, dated)
 	const rule = stateRuleFor(when, amount)
-	return rule ? rule.state.replace(/\{count\}/g, String(amount)) : ''
+	if (!rule) {
+		return ''
+	}
+	const said = rule.state.replace(/\{count\}/g, String(amount))
+	if (!said.includes('{earliest}')) {
+		return said
+	}
+	const day = earliestDayOf(matchingRows(source, dated), earliest, locale)
+	// A state that names a day it cannot know says nothing, never a half line.
+	return day === '' || earliest === ''
+		? ''
+		: said.replace(/\{earliest\}/g, () => day)
 }
 
 /**
@@ -190,7 +242,9 @@ export function statusLineOf(sentences, { rowsBySource, locale, now = new Date()
 			sentenceOf(
 				opening(
 					clauses
-						.map((clause) => clauseText(clause, { rowsBySource, now }))
+						.map((clause) =>
+							clauseText(clause, { rowsBySource, now, locale: lang }),
+						)
 						.filter((text) => text !== ''),
 					lang,
 				),

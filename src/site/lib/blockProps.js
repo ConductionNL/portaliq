@@ -256,3 +256,21 @@ export function countsLinks(widget) {
 	const links = Array.isArray(widget.props?.links) ? widget.props.links : []
 	return links.some((link) => Boolean(link) && Boolean(link.count))
 }
+
+/**
+ * Whether a placement is a heading said from the visitor's own rows (board
+ * conduction/PtInvoices): only then does the grid hand it the shell's
+ * signed-in data, so no other heading ever reads it.
+ *
+ * @param {object} widget The placement.
+ * @return {boolean}
+ * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-heading-may-be-said-from-the-visitors-own-rows
+ */
+export function statesHeading(widget) {
+	return (
+		Boolean(widget)
+		&& widget.widgetKey === 'nlHeading'
+		&& Boolean(widget.props?.state)
+		&& typeof widget.props.state === 'object'
+	)
+}

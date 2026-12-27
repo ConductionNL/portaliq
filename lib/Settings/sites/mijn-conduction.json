@@ -5025,7 +5025,45 @@
 						"props": {
 							"text": "Facturen",
 							"level": 1,
-							"eyebrow": "Documenten · {organisationName}"
+							"eyebrow": "Documenten · {organisationName}",
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"where": {
+										"field": "lifecycleState",
+										"in": [
+											"issued",
+											"overdue"
+										]
+									}
+								},
+								"earliest": "dueDate",
+								"when": [
+									{
+										"below": 1,
+										"state": "geen factuur open",
+										"states": {
+											"en": "no invoice open"
+										}
+									},
+									{
+										"from": 1,
+										"below": 2,
+										"state": "één factuur open, betaal voor {earliest}",
+										"states": {
+											"en": "one invoice open, pay by {earliest}"
+										}
+									},
+									{
+										"from": 2,
+										"state": "{count} facturen open, betaal de eerste voor {earliest}",
+										"states": {
+											"en": "{count} invoices open, pay the first by {earliest}"
+										}
+									}
+								]
+							}
 						}
 					},
 					{
@@ -5453,7 +5491,45 @@
 						"props": {
 							"text": "Invoices",
 							"level": 1,
-							"eyebrow": "Documents · {organisationName}"
+							"eyebrow": "Documents · {organisationName}",
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"where": {
+										"field": "lifecycleState",
+										"in": [
+											"issued",
+											"overdue"
+										]
+									}
+								},
+								"earliest": "dueDate",
+								"when": [
+									{
+										"below": 1,
+										"state": "geen factuur open",
+										"states": {
+											"en": "no invoice open"
+										}
+									},
+									{
+										"from": 1,
+										"below": 2,
+										"state": "één factuur open, betaal voor {earliest}",
+										"states": {
+											"en": "one invoice open, pay by {earliest}"
+										}
+									},
+									{
+										"from": 2,
+										"state": "{count} facturen open, betaal de eerste voor {earliest}",
+										"states": {
+											"en": "{count} invoices open, pay the first by {earliest}"
+										}
+									}
+								]
+							}
 						}
 					},
 					{
