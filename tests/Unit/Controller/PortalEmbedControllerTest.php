@@ -29,7 +29,7 @@ use ReflectionClass;
  * the form, sets no cookie, carries no session at all, and its submissions go
  * down the ordinary anonymous intake path with the origin recorded.
  *
- * @spec openspec/changes/embedded-intake-form/specs/embedded-intake-form/spec.md
+ * @spec openspec/specs/embedded-intake-form/spec.md
  */
 class PortalEmbedControllerTest extends TestCase {
 
@@ -399,7 +399,7 @@ class PortalEmbedControllerTest extends TestCase {
 	 * REQ-PIFO-004: the destination's refusal comes back on its field; an
 	 * outage says try again later.
 	 *
-	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
 	 */
 	public function testTheDestinationsRefusalComesBackThroughTheFrame(): void {
 		$controller = $this->controller(origin: 'https://www.gemeente.nl');

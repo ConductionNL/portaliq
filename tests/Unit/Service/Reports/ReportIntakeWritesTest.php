@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * exact fields: the report row, the separate contact record, the link between
  * them, and the calls that are refused before anything is written.
  *
- * @spec openspec/changes/a-report-without-an-account-and-a-custodian-who-may-reveal-it/specs/report-without-an-account/spec.md
+ * @spec openspec/specs/report-without-an-account/spec.md
  */
 class ReportIntakeWritesTest extends TestCase {
 

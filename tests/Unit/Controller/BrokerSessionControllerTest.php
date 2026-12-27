@@ -135,7 +135,7 @@ class BrokerSessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-broker-login-keeps-the-portal/specs/portal-broker-envelope-login/spec.md
+	 * @spec openspec/specs/portal-broker-envelope-login/spec.md
 	 */
 	public function testALoginStartedFromAPortalReturnsToIt(): void {
 		$cases = [
@@ -165,7 +165,7 @@ class BrokerSessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-broker-login-keeps-the-portal/specs/portal-broker-envelope-login/spec.md
+	 * @spec openspec/specs/portal-broker-envelope-login/spec.md
 	 */
 	public function testAFailedLoginLandsOnThePortalItStartedFrom(): void {
 		$portals = $this->createMock(PortalResolver::class);
@@ -189,7 +189,7 @@ class BrokerSessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-broker-login-keeps-the-portal/specs/portal-broker-envelope-login/spec.md
+	 * @spec openspec/specs/portal-broker-envelope-login/spec.md
 	 */
 	public function testTheCallbackReadsIntegriqsRelayState(): void {
 		foreach ([['relayState' => 'r-1', 'state' => ''], ['relayState' => '', 'state' => 'r-1'], ['relayState' => 'r-1', 'state' => 'other']] as $args) {
@@ -249,7 +249,7 @@ class BrokerSessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-the-server-must-link-to-the-site-directly-req-srp-049
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-server-must-link-to-the-site-directly-req-srp-049
 	 */
 	public function testLoginsAndFailuresLandOnTheSiteNotThePortal(): void {
 		$done = $this->controller(login: $this->login(complete: ['token' => 't', 'returnTo' => '']))->callback(state: 's', code: 'c');

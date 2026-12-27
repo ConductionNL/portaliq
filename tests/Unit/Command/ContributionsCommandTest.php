@@ -33,7 +33,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  *
  * @covers \OCA\Portaliq\Command\Contributions
  *
- * @spec openspec/changes/contributing-apps-census/specs/portal-contribution-contract/spec.md#requirement-an-administrator-can-see-which-apps-contribute-to-the-portal-req-cac-001
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-administrator-can-see-which-apps-contribute-to-the-portal-req-cac-001
  */
 class ContributionsCommandTest extends TestCase {
 
