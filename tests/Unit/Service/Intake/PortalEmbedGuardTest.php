@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * wildcard, and the snippet is only offered for a form that can actually be
  * framed.
  *
- * @spec openspec/changes/embedded-intake-form/specs/embedded-intake-form/spec.md
+ * @spec openspec/specs/embedded-intake-form/spec.md
  */
 class PortalEmbedGuardTest extends TestCase {
 

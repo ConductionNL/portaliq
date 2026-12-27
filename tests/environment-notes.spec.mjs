@@ -242,7 +242,7 @@ test('the contribution page draws the widgets of a note under a block', () => {
 		),
 		'utf8',
 	)
-	assert.match(page, /v-for="widget in blockNoteOf\(item\)\.widgets \|\| \[\]"/)
+	assert.match(page, /v-for="widget in blockNote(?:Of|Under)\(item\)\.widgets \|\| \[\]"/)
 })
 
 test('a widget-only note with display widget survives the viewer fill (board conduction/PtEnvironment "Onderhoudsvenster")', () => {

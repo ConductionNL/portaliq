@@ -9,7 +9,7 @@
 // Usage:
 //   node --test tests/case-type-columns.spec.mjs
 //
-// @spec openspec/changes/case-type-columns-in-my-cases/specs/portal-case-type-visibility/spec.md
+// @spec openspec/specs/portal-case-type-visibility/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

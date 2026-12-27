@@ -23,7 +23,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Portaliq\Listener\BindingDestinationGuardListener
  * @uses \OCA\Portaliq\Listener\SchemaIdMemo
  *
- * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
+ * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
  */
 class BindingDestinationGuardListenerTest extends TestCase {
 

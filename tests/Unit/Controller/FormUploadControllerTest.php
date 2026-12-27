@@ -61,6 +61,8 @@ class FormUploadControllerTest extends TestCase {
 	/**
 	 * A missing, unknown or used token, or a field it does not name, reads no file.
 	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#scenario-an-upload-without-a-valid-token-is-refused
+	 *
 	 * @return void
 	 */
 	public function testWithoutAGrantNothingIsRead(): void {
@@ -76,6 +78,8 @@ class FormUploadControllerTest extends TestCase {
 
 	/**
 	 * A file over the field's size is refused and the token keeps its upload.
+	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#scenario-a-file-the-field-does-not-take-is-refused-before-it-is-written
 	 *
 	 * @return void
 	 */
@@ -105,6 +109,8 @@ class FormUploadControllerTest extends TestCase {
 
 	/**
 	 * An accepted file uses the upload and lands on the token's object, tagged with its field.
+	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#scenario-a-visitor-sends-a-file-with-a-landing-page-form
 	 *
 	 * @return void
 	 */
