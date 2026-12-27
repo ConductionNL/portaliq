@@ -94,6 +94,7 @@ signed in".
 - **WHEN** they search and open a publication
 - **THEN** neither "Bewaar deze zoekopdracht" nor "Bewaar in mijn dossier" shows
 - test: `tests/woo-entry-points.spec.mjs` ("anonymous sees no save action")
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs 'anonymous sees no save action' (node)
 
 #### Scenario: A portal without opencatalogi's actions
 - **GIVEN** a signed-in resident whose manifest has no opencatalogi `addToDossier` action
@@ -150,6 +151,7 @@ resident could have found".
 - **WHEN** they choose "Bewaar deze zoekopdracht", name it "Fietspaden" and keep "Dagelijks"
 - **THEN** the action receives `{ title: "Fietspaden", frequency: "daily", query: { text: "fietspad", filters: { informatiecategorie: ["infocat014"], organisation: [], periodFrom: "", periodTo: "" }, catalog: "" } }`
 - test: `tests/woo-entry-points.spec.mjs` ("save search body")
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs 'save search body' (node)
 
 ### Requirement: The search block MUST filter on information category and organisation (REQ-WSD-001)
 
@@ -167,6 +169,7 @@ publication".
 - **THEN** the request carries `wooCategory=infocat014` and only those publications are listed
 - **AND** the page address carries `f.wooCategory=infocat014`
 - test: `tests/federated-search.spec.mjs` ("facets per field")
+- @e2e exclude covered by tests/federated-search.spec.mjs 'facets per field' (node)
 
 #### Scenario: A link shared before this change still works
 - **GIVEN** a page address with `_facets=parkeren` from before this change
@@ -187,12 +190,14 @@ SHALL NOT be sent.
 - **WHEN** they set "Van" to 2026-01-01 and "Tot" to 2026-12-31
 - **THEN** the request carries `publicationDate[gte]=2026-01-01` and `publicationDate[lte]=2026-12-31T23:59:59Z`
 - test: `tests/federated-search.spec.mjs` ("period range")
+- @e2e exclude covered by tests/federated-search.spec.mjs 'period range' (node)
 
 #### Scenario: A typed date that is not a date
 - **GIVEN** a page address with `periodFrom=gisteren`
 - **WHEN** the block builds its request
 - **THEN** no `publicationDate[gte]` is sent
 - test: `tests/federated-search.spec.mjs` ("period range")
+- @e2e exclude covered by tests/federated-search.spec.mjs 'period range' (node)
 
 ### Requirement: Every filter MUST survive a shared link (REQ-WSD-003)
 
@@ -236,6 +241,7 @@ public, searchable publication".
 - **WHEN** a resident opens its page
 - **THEN** the section "Documenten" lists both with a download link, and "besluit.pdf" shows "PDF" and "120 kB"
 - test: `tests/publication-documents.spec.mjs` ("documents from the envelope")
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'documents from the envelope' (node)
 
 #### Scenario: A file with an unsafe link
 - **GIVEN** an attachment whose `downloadUrl` is `javascript:alert(1)`
