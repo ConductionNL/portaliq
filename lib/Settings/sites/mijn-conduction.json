@@ -5162,10 +5162,50 @@
 						}
 					},
 					{
+						"id": "mc-docs-facturen-total",
+						"widgetKey": "nlParagraph",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 1,
+						"props": {
+							"text": "Bedragen zonder btw.",
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"field": "netAmount",
+									"aggregate": "sum",
+									"decimals": 2,
+									"prefix": "€ ",
+									"where": {
+										"field": "lifecycleState",
+										"in": [
+											"issued",
+											"overdue",
+											"disputed",
+											"paid"
+										]
+									}
+								},
+								"inYear": "invoiceDate",
+								"when": [
+									{
+										"from": 0.01,
+										"state": "facturen {year} · totaal {value} zonder btw",
+										"states": {
+											"en": "invoices {year} · total {value} excl. VAT"
+										}
+									}
+								]
+							}
+						}
+					},
+					{
 						"id": "mc-docs-facturen-all",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 3,
-						"gridY": 2,
+						"gridY": 3,
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
@@ -5652,10 +5692,50 @@
 						}
 					},
 					{
+						"id": "mc-docs-facturen-en-total",
+						"widgetKey": "nlParagraph",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 1,
+						"props": {
+							"text": "Amounts excl. VAT.",
+							"state": {
+								"source": {
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"field": "netAmount",
+									"aggregate": "sum",
+									"decimals": 2,
+									"prefix": "€ ",
+									"where": {
+										"field": "lifecycleState",
+										"in": [
+											"issued",
+											"overdue",
+											"disputed",
+											"paid"
+										]
+									}
+								},
+								"inYear": "invoiceDate",
+								"when": [
+									{
+										"from": 0.01,
+										"state": "facturen {year} · totaal {value} zonder btw",
+										"states": {
+											"en": "invoices {year} · total {value} excl. VAT"
+										}
+									}
+								]
+							}
+						}
+					},
+					{
 						"id": "mc-docs-facturen-en-all",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 3,
-						"gridY": 2,
+						"gridY": 3,
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {

@@ -27,6 +27,20 @@ SHALL say nothing when no counted row holds a date in that field.
 - **WHEN** the clause is said
 - **THEN** it says nothing
 
+### Requirement: A clause may name its value, the year and this year's rows
+
+A status-line clause MAY name `inYear`, a date field; only rows whose date falls in the current year SHALL
+count. In the state of its rule, `{value}` SHALL be the clause's figure written as a key figure writes it
+(its prefix, aggregate and decimals) and `{year}` the current year. A state that names `{value}` SHALL say
+nothing when the figure is not known.
+
+#### Scenario: The yearly total
+
+- **GIVEN** a clause over salesInvoices that sums netAmount with prefix "€ " and 2 decimals, `inYear: invoiceDate`, and the rule "facturen {year} · totaal {value} zonder btw" from 0.01
+- **AND** invoices of 3490 (issued) and 3490 (paid) dated 2026, one of 9999 dated 2025 and a draft
+- **WHEN** the clause is said on a Dutch page in 2026
+- **THEN** it says "facturen 2026 · totaal € 6.980,00 zonder btw"
+
 ### Requirement: A heading may be said from the visitor's own rows
 
 A heading or a paragraph MAY carry `state`, one clause in the shape of a status-line clause. Signed in, the heading SHALL

@@ -29,7 +29,12 @@
     },
     {
       "id": 5,
-      "title": "1.5 node spec tests/invoices-lead.spec.mjs (check:invoices-lead).",
+      "title": "1.5 `inYear`, `{value}` and `{year}` on a clause; mijn-conduction's invoices pages say this year's total without VAT above the table.",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "1.6 node spec tests/invoices-lead.spec.mjs (check:invoices-lead).",
       "status": "done"
     }
   ]

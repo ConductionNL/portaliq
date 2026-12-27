@@ -16,6 +16,7 @@
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
 import {
 	figureAmountOf,
+	figureValueOf,
 	matchingRows,
 	sourceOf,
 	stateRuleFor,
@@ -65,8 +66,9 @@ function clauseIn(clause, locale) {
 		return null
 	}
 	const inMonth = typeof clause.inMonth === 'string' ? clause.inMonth : ''
+	const inYear = typeof clause.inYear === 'string' ? clause.inYear : ''
 	const earliest = typeof clause.earliest === 'string' ? clause.earliest : ''
-	return { source, inMonth, earliest, when }
+	return { source, inMonth, inYear, earliest, when }
 }
 
 /**
@@ -178,6 +180,79 @@ export function earliestDayOf(rows, field, locale) {
 }
 
 /**
+ * @param {unknown} value A date field's value.
+ * @param {Date} now The moment that counts as now.
+ * @return {boolean} Whether it is a date in the year of now.
+ * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-clause-may-name-the-earliest-date-of-its-rows
+ */
+function inYearOf(value, now) {
+	const at = typeof value === 'string' && value !== '' ? new Date(value) : null
+	return (
+		at !== null
+		&& !Number.isNaN(at.getTime())
+		&& at.getFullYear() === now.getFullYear()
+	)
+}
+
+/**
+ * The rows a clause counts: those whose `inMonth` date falls in this month
+ * and whose `inYear` date falls in this year, when it names them.
+ *
+ * @param {object} clause A clause from {@link statusLineIn}.
+ * @param {Array<object>} rows The source's rows.
+ * @param {Date} now The moment that counts as now.
+ * @return {Array<object>} The rows.
+ */
+function datedRows(clause, rows, now) {
+	const { inMonth = '', inYear = '' } = clause
+	return rows.filter(
+		(row) =>
+			(inMonth === '' || inMonthOf(fieldIn(row, inMonth), now))
+			&& (inYear === '' || inYearOf(fieldIn(row, inYear), now)),
+	)
+}
+
+/**
+ * A rule's state with its placeholders filled: `{count}` the clause's
+ * number, `{value}` the figure's value as a key figure writes it (prefix,
+ * decimals), `{year}` the current year and `{earliest}` the earliest date of
+ * the `earliest` field. '' when it names a day or a value it cannot know.
+ *
+ * @param {string} state The rule's state.
+ * @param {{clause: object, rows: Array<object>, amount: number, now: Date, locale: string}} context What the clause read.
+ * @return {string} The words.
+ * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-clause-may-name-the-earliest-date-of-its-rows
+ */
+function filledState(state, { clause, rows, amount, now, locale }) {
+	let said = state
+		.replace(/\{count\}/g, String(amount))
+		.replace(/\{year\}/g, String(now.getFullYear()))
+	if (said.includes('{value}')) {
+		const { value, known } = figureValueOf(
+			{ source: clause.source },
+			rows,
+			false,
+			locale,
+			now,
+		)
+		if (!known) {
+			return ''
+		}
+		said = said.replace(/\{value\}/g, () => value)
+	}
+	if (!said.includes('{earliest}')) {
+		return said
+	}
+	const { earliest = '' } = clause
+	const day =
+		earliest === ''
+			? ''
+			: earliestDayOf(matchingRows(clause.source, rows), earliest, locale)
+	// A state that names a day it cannot know says nothing, never a half line.
+	return day === '' ? '' : said.replace(/\{earliest\}/g, () => day)
+}
+
+/**
  * One clause in words, or '' when it says nothing.
  *
  * @param {object} clause A clause from {@link statusLineIn}.
@@ -185,28 +260,17 @@ export function earliestDayOf(rows, field, locale) {
  * @return {string} The clause.
  */
 function clauseText(clause, { rowsBySource, now, locale = 'nl' }) {
-	const { source, inMonth, earliest = '', when } = clause
+	const { source, when } = clause
 	const rows = (rowsBySource || {})[`${source.app}:${source.collection}`]
 	if (!Array.isArray(rows)) {
 		return ''
 	}
-	const dated = rows.filter(
-		(row) => inMonth === '' || inMonthOf(fieldIn(row, inMonth), now),
-	)
+	const dated = datedRows(clause, rows, now)
 	const amount = figureAmountOf(source, dated)
 	const rule = stateRuleFor(when, amount)
-	if (!rule) {
-		return ''
-	}
-	const said = rule.state.replace(/\{count\}/g, String(amount))
-	if (!said.includes('{earliest}')) {
-		return said
-	}
-	const day = earliestDayOf(matchingRows(source, dated), earliest, locale)
-	// A state that names a day it cannot know says nothing, never a half line.
-	return day === '' || earliest === ''
-		? ''
-		: said.replace(/\{earliest\}/g, () => day)
+	return rule
+		? filledState(rule.state, { clause, rows: dated, amount, now, locale })
+		: ''
 }
 
 /**

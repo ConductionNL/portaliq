@@ -231,3 +231,36 @@ test('signed in the state reads only a collection the visitor was handed', async
 	assert.equal(other.stateRows, null)
 	assert.deepEqual(read, ['salesInvoices'], 'an undeclared collection is not read')
 })
+
+test("the yearly total sums this year's invoices without VAT", () => {
+	const total = placement('mc-docs-facturen-total').props.state
+	const now = new Date('2026-12-27T10:00:00Z')
+	const rowsBySource = {
+		'shillinq:salesInvoices': [
+			{ invoiceDate: '2026-12-06', netAmount: 3490, lifecycleState: 'issued' },
+			{ invoiceDate: '2026-11-05', netAmount: 3490, lifecycleState: 'paid' },
+			{ invoiceDate: '2025-12-05', netAmount: 9999, lifecycleState: 'paid' },
+			{ invoiceDate: '2026-10-01', netAmount: 500, lifecycleState: 'draft' },
+		],
+	}
+	const said = (locale) =>
+		headingStateOf(headingStateIn(total, locale), { rowsBySource, locale, now })
+	assert.equal(
+		said('nl').replace(/\s/gu, ' '),
+		'facturen 2026 · totaal € 6.980,00 zonder btw',
+	)
+	assert.equal(
+		said('en').replace(/\s/gu, ' '),
+		'invoices 2026 · total € 6,980.00 excl. VAT',
+	)
+	assert.equal(
+		headingStateOf(headingStateIn(total, 'nl'), {
+			rowsBySource: { 'shillinq:salesInvoices': [] },
+			locale: 'nl',
+			now,
+		}),
+		'',
+		'no invoice this year, no total: the authored text stays',
+	)
+	assert.equal(statesHeading(placement('mc-docs-facturen-total')), true)
+})
