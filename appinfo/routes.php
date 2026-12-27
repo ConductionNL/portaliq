@@ -523,6 +523,9 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'environmentUsers#list', 'url' => '/portal/api/team/environment/users', 'verb' => 'GET'],
         ['name' => 'environmentUsers#revokeLicences', 'url' => '/portal/api/team/environment/licences/revoke', 'verb' => 'POST'],
         ['name' => 'environmentUsers#inviteGuest', 'url' => '/portal/api/team/environment/guests', 'verb' => 'POST'],
+        // The staff settings behind those pages: broker address, token and timeout, consent per environment, each client's environment. Admin-only.
+        ['name' => 'environmentUsersSettings#index', 'url' => '/api/settings/environment-users', 'verb' => 'GET'],
+        ['name' => 'environmentUsersSettings#update', 'url' => '/api/settings/environment-users', 'verb' => 'PUT'],
         ['name' => 'clientTeam#withdraw', 'url' => '/portal/api/team/{subjectRef}', 'verb' => 'DELETE'],
         // A person at several clients lists their organisations and switches the one they read
         // (client-organisation-switch REQ-CSW-002). Person from the bearer only; the choice is checked on the server.
