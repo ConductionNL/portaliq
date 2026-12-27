@@ -4366,7 +4366,7 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Mappen",
 							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
@@ -4662,7 +4662,7 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Folders",
 							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
@@ -4949,7 +4949,7 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Mappen",
 							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
@@ -5522,7 +5522,7 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Folders",
 							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
