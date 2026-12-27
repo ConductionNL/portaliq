@@ -22,6 +22,7 @@
 </template>
 
 <script>
+import { takePlainClick } from '../../lib/plainClick.js'
 import { siteHref } from './siteHref.js'
 
 /**
@@ -58,11 +59,9 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-loading-and-empty-states-must-say-what-is-happening-req-smo-009
 		 */
 		onClick(event) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', this.actionRoute)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', this.actionRoute)
 		},
 	},
 }

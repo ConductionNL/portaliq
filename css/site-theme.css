@@ -7167,6 +7167,12 @@ button.pq-password-signin__lost {
 	align-items: center;
 }
 
+.nl-own-record-list__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
 .nl-own-record-list__words {
 	display: flex;
 	flex-direction: column;
@@ -7250,6 +7256,32 @@ button.pq-password-signin__lost {
 	margin-block: 8px 12px;
 }
 
+/* Heading and search share a row; the search sits on the right when there is room. */
+.nl-own-record-list__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 24px;
+	align-items: flex-end;
+	justify-content: space-between;
+}
+
+.nl-own-record-list__head .nl-own-record-list__search {
+	margin-inline-start: auto;
+}
+
+/* A card list: a white card (board conduction/PtDocuments 'Alle documenten',
+   Mappen and the open invoices). */
+.nl-own-record-list--card {
+	box-sizing: border-box;
+	padding: 20px 24px;
+	border: 1px solid var(--nldesign-color-border, transparent);
+	border-radius: var(
+		--nldesign-website-card-border-radius,
+		var(--nldesign-border-radius-medium, 8px)
+	);
+	background-color: var(--nldesign-website-card-background-color, Canvas);
+}
+
 .nl-own-record-list__search-field {
 	box-sizing: border-box;
 	inline-size: 100%;
@@ -7304,8 +7336,24 @@ button.pq-password-signin__lost {
 	border-radius: 50%;
 }
 
+/* A pointy-top hexagon in the board's proportions (36 by 41 in the list,
+   40 by 46 beside the open text; board conduction/PtMessages), filled to its
+   edges so the badge reads as a hexagon and not as a squeezed square. */
 .pq-inbox-split__avatar--hex {
-	clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+	clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+	block-size: 41px;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.pq-inbox-split__said .pq-inbox-split__avatar--hex {
+	inline-size: 40px;
+	block-size: 46px;
+	font-size: 13px;
+}
+
+.pq-inbox-split__said--avatar:has(.pq-inbox-split__avatar--hex) {
+	grid-template-columns: 40px minmax(0, 1fr);
 }
 
 .pq-inbox-split__item-text {
@@ -7343,6 +7391,16 @@ button.pq-password-signin__lost {
 	color: var(--_pq-split-muted);
 	font-size: 13px;
 	font-weight: 300;
+	white-space: nowrap;
+}
+
+/* The preview line under a listed conversation's subject
+   (inboxSplit.itemPreview; board conduction/PtMessages): one line, cut off. */
+.pq-inbox-split__item-preview {
+	overflow: hidden;
+	color: var(--_pq-split-muted);
+	font-size: 14px;
+	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
@@ -8760,6 +8818,28 @@ button.pq-password-signin__lost {
 	outline-offset: 2px;
 }
 
+/* A tab's count of the visitor's own rows (board conduction/PtEnvironment,
+ * "Toegangsgegevens 2"). */
+.pq-account__tab-count {
+	display: inline-block;
+	min-inline-size: 1.5em;
+	padding-inline: 6px;
+	margin-inline-start: 6px;
+	border-radius: 999px;
+	background: var(
+		--nldesign-website-head-tab-count-background-color,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	color: var(
+		--nldesign-website-head-tab-count-color,
+		var(--nldesign-color-primary-inverse, Canvas)
+	);
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.5;
+	text-align: center;
+}
+
 .pq-account__tab--current {
 	border-block-end-color: var(
 		--nldesign-website-head-tab-current-border-color,
@@ -8826,5 +8906,75 @@ button.pq-password-signin__lost {
 		.pq-header-tools__account-menu
 		.pq-header-tools__chevron {
 		display: none;
+	}
+}
+
+/*
+ * record-head-band (board conduction/PtTicket): the trail and the record
+ * head stand on one band across the full width, with a rule under it.
+ *
+ *   --nldesign-website-record-head-band: on            opt in (a style query)
+ *   --nldesign-website-record-head-band-background     the band (Canvas)
+ *   --nldesign-website-record-head-band-padding        above the trail and
+ *                                                      under the head (24px)
+ *   --nldesign-website-record-head-band-rule-color     the line under it (GrayText)
+ *   --nldesign-website-record-head-band-gap            from the line to the
+ *                                                      page's content (24px)
+ *
+ * The band and its rule are spread shadows clipped to the trail and head
+ * rows. They reach the viewport's sides without moving anything, without
+ * widening the page (no box is positioned past it, so the page never scrolls
+ * sideways) and without painting over a panel background elsewhere. The row gap between
+ * the trail and the head is covered by both.
+ */
+@container style(--nldesign-website-record-head-band: on) {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> :is(.pq-record__trail, .pq-record__head--titled) {
+		position: relative;
+		background-color: var(
+			--nldesign-website-record-head-band-background,
+			Canvas
+		);
+		box-shadow: 0 0 0 100vmax
+			var(--nldesign-website-record-head-band-background, Canvas);
+	}
+
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-record__trail {
+		clip-path: inset(
+			calc(
+					-1 * var(--nldesign-website-record-head-band-padding, 24px)
+				) -100vmax
+				calc(-1 * var(--nldesign-website-record-row-gap, 24px))
+		);
+	}
+
+	.pq-site .pq-contribution-page > .pq-record__head--titled {
+		margin-block-end: calc(
+			var(--nldesign-website-record-head-band-padding, 24px) + 1px +
+				var(--nldesign-website-record-head-band-gap, 24px)
+		);
+		clip-path: inset(
+			calc(-1 * var(--nldesign-website-record-row-gap, 24px)) -100vmax
+				calc(
+					-1 * var(--nldesign-website-record-head-band-padding, 24px) - 1px
+				)
+		);
+	}
+
+	.pq-site .pq-contribution-page > .pq-record__head--titled::after {
+		content: '';
+		position: absolute;
+		inset-inline: 0;
+		inset-block-end: calc(
+			-1 * var(--nldesign-website-record-head-band-padding, 24px) - 1px
+		);
+		block-size: 1px;
+		background: var(--nldesign-website-record-head-band-rule-color, GrayText);
+		box-shadow: 0 0 0 100vmax
+			var(--nldesign-website-record-head-band-rule-color, GrayText);
+		clip-path: inset(0 -100vmax);
 	}
 }
