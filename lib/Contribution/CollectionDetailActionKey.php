@@ -74,12 +74,31 @@ class CollectionDetailActionKey {
 			return $collection;
 		}
 
+		$card = $this->card(declared: $declared, projected: ($collection['fields'] ?? null));
+		if ($card !== null) {
+			$collection[self::KEY] = $card;
+		}
+
+		return $collection;
+	}//end normalise()
+
+	/**
+	 * One declared card held to the rules: null without a valid action id or a valid button text.
+	 *
+	 * @param array<mixed, mixed> $declared  The declared card.
+	 * @param mixed               $projected The collection's projected `fields`, or null.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+	 */
+	private function card(array $declared, mixed $projected): ?array {
 		$action = ($declared['action'] ?? null);
 		$button = ($declared['buttonTemplate'] ?? null);
 		if (is_string($action) === false || preg_match('/^[A-Za-z0-9_.-]{1,100}$/', $action) !== 1
-			|| (new CollectionDetailNotesKey())->isText(text: $button, projected: ($collection['fields'] ?? null)) === false
+			|| (new CollectionDetailNotesKey())->isText(text: $button, projected: $projected) === false
 		) {
-			return $collection;
+			return null;
 		}
 
 		$card  = ['action' => $action];
@@ -90,11 +109,9 @@ class CollectionDetailActionKey {
 
 		// The line may name projected fields, as the button does ("Je tekent
 		// namens {clientName}", board conduction/PtContractSign, REQ-CSA-004).
-		$text = ($declared['textTemplate'] ?? null);
-		if (is_string($text) === true && mb_strlen($text) <= self::MAX_LABEL_LENGTH
-			&& (new CollectionDetailNotesKey())->isText(text: $text, projected: ($collection['fields'] ?? null)) === true
-		) {
-			$card['textTemplate'] = trim($text);
+		$text = $this->lineOf(text: ($declared['textTemplate'] ?? null), projected: $projected);
+		if ($text !== null) {
+			$card['textTemplate'] = $text;
 		}
 
 		$card['buttonTemplate'] = trim($button);
@@ -103,14 +120,31 @@ class CollectionDetailActionKey {
 			$card['secondary'] = $secondary;
 		}
 
-		$labels = $this->wordsPerLanguage(declared: ($declared['labels'] ?? null), projected: ($collection['fields'] ?? null));
+		$labels = $this->wordsPerLanguage(declared: ($declared['labels'] ?? null), projected: $projected);
 		if ($labels !== []) {
 			$card['labels'] = $labels;
 		}
 
-		$collection[self::KEY] = $card;
-		return $collection;
-	}//end normalise()
+		return $card;
+	}//end card()
+
+	/**
+	 * The card's line when it is short enough and its places name projected fields.
+	 *
+	 * @param mixed $text      The declared line.
+	 * @param mixed $projected The collection's projected `fields`, or null.
+	 *
+	 * @return string|null The trimmed line, or null.
+	 */
+	private function lineOf(mixed $text, mixed $projected): ?string {
+		if (is_string($text) === true && mb_strlen($text) <= self::MAX_LABEL_LENGTH
+			&& (new CollectionDetailNotesKey())->isText(text: $text, projected: $projected) === true
+		) {
+			return trim($text);
+		}
+
+		return null;
+	}//end lineOf()
 
 	/**
 	 * The card's words in other languages (`labels`, language code to words),
