@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Service\ExampleSite\ExampleSitePortalWiring
  *
- * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-never-writes-the-portals-instance-wiring
+ * @spec openspec/specs/example-site/spec.md#requirement-a-reload-never-writes-the-portals-instance-wiring
  */
 class ExampleSitePortalWiringTest extends TestCase {
 	public function testWithoutLeavesOutTheWiringAndKeepsThePresentation(): void {

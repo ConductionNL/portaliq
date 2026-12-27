@@ -117,13 +117,18 @@ class InitializeSettings implements IRepairStep {
 	 * Import the configuration and report how it went. A throw is caught and
 	 * logged, so the surrounding repair pass keeps running.
 	 *
+	 * The import is forced: without it OpenRegister skips a register whose
+	 * version did not move, so a changed register can stay unapplied while the
+	 * step reports success. The step only runs on install and upgrade, so the
+	 * extra import costs little.
+	 *
 	 * @param IOutput $output The output interface for progress reporting.
 	 *
 	 * @return void
 	 */
 	private function importConfiguration(IOutput $output): void {
 		try {
-			$this->reportImport(output: $output, result: $this->settingsService->loadConfiguration(force: false));
+			$this->reportImport(output: $output, result: $this->settingsService->loadConfiguration(force: true));
 		} catch (\Throwable $e) {
 			$output->warning('Could not auto-configure Portaliq: ' . $e->getMessage());
 			$this->logger->error(
@@ -143,10 +148,7 @@ class InitializeSettings implements IRepairStep {
 	 */
 	private function reportImport(IOutput $output, array $result): void {
 		if ($result['success'] === true) {
-			$version = ($result['version'] ?? 'unknown');
-			$output->info(
-				'Portaliq configuration imported successfully (version: ' . $version . ')'
-			);
+			$this->reportImported(output: $output, result: $result);
 			return;
 		}
 
@@ -155,6 +157,28 @@ class InitializeSettings implements IRepairStep {
 			'Portaliq configuration import issue: ' . $message
 		);
 	}//end reportImport()
+
+	/**
+	 * Tell the operator the import landed, and record its result in the
+	 * server log at info level.
+	 *
+	 * @param IOutput              $output The output interface for progress reporting.
+	 * @param array<string, mixed> $result The successful import's result.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/configuration-initialization/spec.md#REQ-INIT-002
+	 */
+	private function reportImported(IOutput $output, array $result): void {
+		$version = ($result['version'] ?? 'unknown');
+		$output->info(
+			'Portaliq configuration imported successfully (version: ' . $version . ')'
+		);
+		$this->logger->info(
+			'Portaliq: configuration imported',
+			['version' => $version, 'message' => ($result['message'] ?? '')]
+		);
+	}//end reportImported()
 
 	/**
 	 * Generate a dedicated `jwt_signing_secret` for the portal auth edge, only

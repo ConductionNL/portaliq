@@ -64,7 +64,7 @@ class PortalOverviewTest extends TestCase {
 	}//end testBlocksKeepAKnownTypeTheirAppAndTheirOrder()
 
 	/**
-	 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
 	 */
 	public function testInboxKeepsAKnownDisplay(): void {
 		$blocks = (new PortalOverview())->project(
@@ -86,7 +86,7 @@ class PortalOverviewTest extends TestCase {
 	}//end testInboxKeepsAKnownDisplay()
 
 	/**
-	 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
 	 */
 	public function testCollectionKeepsAWellFormedHeadLink(): void {
 		$blocks = (new PortalOverview())->project(

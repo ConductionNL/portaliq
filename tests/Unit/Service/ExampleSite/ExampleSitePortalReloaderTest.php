@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSiteStore
  * @uses   \OCA\Portaliq\Service\RowIdOf
  *
- * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+ * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
  */
 class ExampleSitePortalReloaderTest extends TestCase {
 	/**
