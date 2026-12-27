@@ -265,23 +265,13 @@ class CitizenWriteActionFinder {
 	 * @spec openspec/changes/archive/2026-11-24-case-outcome-on-the-case-page/specs/portal-contribution-contract/spec.md
 	 */
 	private function outcome(array $contribution, string $register, string $schema): ?array {
+		$case = ['register' => $register, 'schema' => $schema];
 		foreach (($contribution['collections'] ?? []) as $collection) {
-			if (is_array($collection) === false
-				|| ($collection['register'] ?? '') !== $register
-				|| ($collection['schema'] ?? '') !== $schema
-				|| is_array(($collection['outcome'] ?? null)) === false
-			) {
+			if ($this->declaresOutcomeFor(collection: $collection, case: $case) === false) {
 				continue;
 			}
 
-			$kept = [];
-			foreach (['labelField', 'descriptionField'] as $key) {
-				$field = ($collection['outcome'][$key] ?? null);
-				if (is_string($field) === true && $field !== '') {
-					$kept[$key] = $field;
-				}
-			}
-
+			$kept = $this->outcomeFields(outcome: $collection['outcome']);
 			if (isset($kept['labelField']) === true) {
 				return $kept;
 			}
@@ -289,4 +279,42 @@ class CitizenWriteActionFinder {
 
 		return null;
 	}//end outcome()
+
+	/**
+	 * Whether a collection is on the case's register and schema and declares an outcome.
+	 *
+	 * @param mixed                                   $collection One collection of the contribution.
+	 * @param array{register: string, schema: string} $case       The case's register and schema.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-case-outcome-on-the-case-page/specs/portal-contribution-contract/spec.md
+	 */
+	private function declaresOutcomeFor(mixed $collection, array $case): bool {
+		return is_array($collection) === true
+			&& ($collection['register'] ?? '') === $case['register']
+			&& ($collection['schema'] ?? '') === $case['schema']
+			&& is_array(($collection['outcome'] ?? null)) === true;
+	}//end declaresOutcomeFor()
+
+	/**
+	 * The outcome's label and description field names that are non-empty strings.
+	 *
+	 * @param array<string, mixed> $outcome The collection's outcome declaration.
+	 *
+	 * @return array{labelField?: string, descriptionField?: string}
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-case-outcome-on-the-case-page/specs/portal-contribution-contract/spec.md
+	 */
+	private function outcomeFields(array $outcome): array {
+		$kept = [];
+		foreach (['labelField', 'descriptionField'] as $key) {
+			$field = ($outcome[$key] ?? null);
+			if (is_string($field) === true && $field !== '') {
+				$kept[$key] = $field;
+			}
+		}
+
+		return $kept;
+	}//end outcomeFields()
 }//end class

@@ -263,6 +263,7 @@
 			"search": true,
 			"itemAvatar": "hex",
 			"itemHead": "sender",
+			"itemPreview": true,
 			"endActions": false,
 			"empty": {
 				"title": "Je hebt nog geen berichten",
@@ -563,6 +564,10 @@
 			"en": {
 				"Volgende stap": "Next step",
 				"Je team bij Conduction": "Your team at Conduction",
+				"Support op werkdagen van 8.30 tot 17.30 uur": "Support on working days from 8:30 to 17:30",
+				"Storingen dag en nacht: 085 303 6840": "Incidents day and night: 085 303 6840",
+				"Afspraak": "Agreement",
+				"Behandelaar": "Handler",
 				"Alle tickets": "All tickets",
 				"Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.": "Support reachable on working days from 8:30 to 17:30. Incidents 24/7.",
 				"Je team staat hier zodra we het voor je hebben samengesteld.": "Your team shows here as soon as we have put it together for you.",
@@ -1368,6 +1373,7 @@
 				"figures": [
 					{
 						"key": "uptime",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Omgeving",
 						"labels": {
 							"en": "Environment"
@@ -1409,6 +1415,7 @@
 					},
 					{
 						"key": "tickets",
+						"href": "/mijn/pipelinq/organisationRequests",
 						"label": "Tickets",
 						"labels": {
 							"en": "Tickets"
@@ -1437,6 +1444,7 @@
 					},
 					{
 						"key": "invoices",
+						"href": "/mijn/shillinq/salesInvoices",
 						"label": "Facturen",
 						"labels": {
 							"en": "Invoices"
@@ -1478,6 +1486,7 @@
 					},
 					{
 						"key": "nextUpdate",
+						"href": "/mijn/stackiq/clientMaintenance",
 						"label": "Volgende update",
 						"labels": {
 							"en": "Next update"
@@ -1520,6 +1529,9 @@
 					"widgetKey": "nlOwnApps",
 					"props": {
 						"label": "Je omgeving",
+						"labels": {
+							"en": "Your environment"
+						},
 						"app": "stackiq",
 						"collection": "clientEnvironments",
 						"appsField": "apps",
@@ -1681,6 +1693,28 @@
 								"href": "/mijn/stackiq/clientEnvironments"
 							}
 						]
+					}
+				}
+			},
+			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnBalance",
+					"props": {
+						"label": "Strippenkaart",
+						"labels": {
+							"en": "Strip card"
+						},
+						"app": "shillinq",
+						"collection": "myStripCards",
+						"valueField": "remainingHours",
+						"totalField": "purchasedHours",
+						"untilField": "bundles.0.validUntil",
+						"unit": "uur",
+						"units": {
+							"en": "hours"
+						}
 					}
 				}
 			},
@@ -4114,7 +4148,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "Meldingen"
+							"label": "Meldingen",
+							"intro": "Waarover we je een e-mail of sms sturen. De bel in de kop toont alles, wat je hier ook kiest."
 						}
 					},
 					{
@@ -4128,8 +4163,8 @@
 							"cards": true,
 							"heading": "Taal en weergave",
 							"descriptions": {
-								"nl": "Het portaal in het Nederlands",
-								"en": "Het portaal in het Engels"
+								"nl": "Datums als 22 december 2026",
+								"en": "Dates as 22 December 2026"
 							}
 						}
 					},
@@ -4238,7 +4273,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "Notifications"
+							"label": "Notifications",
+							"intro": "What we send you an e-mail or text message about. The bell in the header shows everything, whatever you choose here."
 						}
 					},
 					{
@@ -4252,8 +4288,8 @@
 							"cards": true,
 							"heading": "Language and display",
 							"descriptions": {
-								"nl": "The portal in Dutch",
-								"en": "The portal in English"
+								"nl": "Dates as 22 december 2026",
+								"en": "Dates as 22 December 2026"
 							}
 						}
 					},
@@ -4359,6 +4395,7 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
 							"label": "Facturen",
 							"lede": "Op factuur, geen automatische incasso.",
 							"limit": 3,
@@ -4413,6 +4450,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Alle documenten",
 							"lede": "{count} documenten, nieuwste eerst",
@@ -4633,6 +4671,7 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
 							"label": "Invoices",
 							"lede": "By invoice, no direct debit.",
 							"limit": 3,
@@ -4687,6 +4726,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "All documents",
 							"lede": "{count} documents, newest first",
@@ -4898,6 +4938,7 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
 							"label": "Te tekenen",
 							"lede": "{count} offertes. Een getekende offerte is je contract.",
 							"sources": [
@@ -4959,6 +5000,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Contracten",
 							"lede": "{count} documenten, nieuwste eerst",
@@ -5117,6 +5159,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Facturen",
 							"lede": "{count} documenten, nieuwste eerst",
@@ -5326,6 +5369,7 @@
 						"gridWidth": 9,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
 							"label": "Quotes to sign",
 							"lede": "{count} quotes. A signed quote is your contract.",
 							"sources": [
@@ -5387,6 +5431,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Contracts",
 							"lede": "{count} documents, newest first",
@@ -5545,6 +5590,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Invoices",
 							"lede": "{count} documents, newest first",

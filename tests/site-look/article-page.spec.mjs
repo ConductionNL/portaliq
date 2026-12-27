@@ -171,7 +171,7 @@ test('the article renders its facts as a grey key-value block and tells its subj
 test('the page listens for the subject and the header menu follows it', () => {
 	const app = read('src/site/App.vue')
 	assert.match(app, /:currentRoute="menuRoute"/)
-	assert.match(app, /@subject="onSubject"/)
+	assert.match(app, /subject: this\.onSubject,/)
 	assert.match(app, /return subjectCrumbs\(crumbs, this\.subject,/)
 	assert.match(app, /this\.signInNeeded = false\s*this\.subject = null/)
 	const grid = read('src/site/components/WidgetGrid.vue')
