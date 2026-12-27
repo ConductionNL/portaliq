@@ -91,3 +91,25 @@ test('ninety days is the boundary, as on the server', () => {
 	assert.equal(notSignedIn({ lastLogin: NOW - 90 * DAY }, NOW), true)
 	assert.equal(notSignedIn({}, NOW), true)
 })
+
+test('the commonground users page places nlEnvironmentUsers with the ticket as its no-consent view', async () => {
+	const { readFileSync } = await import('node:fs')
+	const site = JSON.parse(
+		readFileSync('lib/Settings/sites/mijn-commonground.json', 'utf8'),
+	)
+	const pages = site.pages.filter(
+		(entry) => entry.route === '/gebruikers-en-groepen',
+	)
+	assert.deepEqual(pages.map((entry) => entry.locale).sort(), ['en', 'nl'])
+	for (const page of pages) {
+		const block = page.body.widgets.find(
+			(widget) => widget.widgetKey === 'nlEnvironmentUsers',
+		)
+		assert.ok(block, `${page.locale} places the users block`)
+		assert.ok(
+			block.props.ticketText !== ''
+				&& block.props.ticketHref === '/mijn/pipelinq/organisationRequests',
+		)
+		assert.doesNotMatch(JSON.stringify(page), /—/, 'no em-dash')
+	}
+})
