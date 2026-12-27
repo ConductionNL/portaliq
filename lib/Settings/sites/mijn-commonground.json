@@ -156,6 +156,31 @@
 					}
 				}
 			},
+			"stackiq:environment": {
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"label": "Apps",
+						"labels": {
+							"en": "Apps"
+						}
+					},
+					{
+						"route": "/mijn/stackiq/clientMaintenance",
+						"label": "Updates",
+						"labels": {
+							"en": "Updates"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						}
+					}
+				]
+			},
 			"stackiq:clientEnvironments": {
 				"eyebrow": "Omgeving en apps",
 				"lede": "Zet apps aan of uit. Een wijziging staat binnen een minuut in de werkplek.",
