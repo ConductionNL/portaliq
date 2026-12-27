@@ -35,3 +35,4 @@ SHALL follow the link inside the site. The heading itself MAY likewise take
 - **GIVEN** the usage widget placed with `label` "Opslag en gebruikers" and `labels.en` "Storage and users"
 - **WHEN** Sanne opens the overview in English
 - **THEN** the heading reads "Storage and users"; in Dutch it keeps "Opslag en gebruikers"
+- @e2e exclude covered by tests/widget-head-link.spec.mjs 'a heading in the page language replaces the plain label' (node)
