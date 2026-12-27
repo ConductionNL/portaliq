@@ -4062,6 +4062,13 @@ reads "per maand, opzegbaar per maand", `hostingLocation` `NL` reads "Nederland"
 - **WHEN** the contract's `billingInterval` is `quarterly`
 - **THEN** the fact reads "quarterly"
 
+#### Scenario: The chip of a second-source fact takes the same words
+@e2e exclude covered by tests/fact-from-second-source.spec.mjs (node --test): the chip reads "Paid" on an English page, "Te laat" without words of the fact.
+
+- **GIVEN** a fact with a `chip` and `valueLabelsByLanguage.en` `paid: "Paid"`
+- **WHEN** the newest row of its second collection holds `paid` and the page is English
+- **THEN** the chip reads "Paid", and a value the fact has no words for keeps the collection's own words
+
 ### Requirement: A record form may send to an endpoint action
 
 A call to action with `withRecord` on a record page SHALL open the form of an
