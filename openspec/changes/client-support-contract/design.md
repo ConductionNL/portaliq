@@ -38,6 +38,13 @@
 - **Q2. Contract facts and UBL in shillinq.** Confirm the subscription carries licences, unit price,
   extras, term, start, purchase number and data location, and that each sales invoice offers its
   UBL file to the portal.
+  *Partly answered (27 Dec 2026):* shillinq's `salesInvoices` contribution has a `documents`
+  provider, `invoiceDocuments`, that lists the files shared on an invoice as
+  `{id, title, kind, date, file, mimeType, size}`, so the invoice pdf already reaches the portal.
+  A UBL file reaches it the same way only when it is shared on the invoice: the `ublRef` field is
+  listed but no UBL file is written as a share yet. The entries carry no `group`, so
+  `nlOwnRecordList`'s papers (which select by group) cannot list them as they are; the documents
+  page needs a per-row link by `mimeType` (pdf, xml) instead.
 - **Q3. A processing agreement to sign.** commonground/PtInvoices shows "versie 2027 klaar om te
   tekenen". Does that use `portal-document-signing` on a pipelinq contract document?
 - **Q4. Reports and the support hour budget.** No fleet app records a monthly report per client or
