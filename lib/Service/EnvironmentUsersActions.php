@@ -56,6 +56,20 @@ class EnvironmentUsersActions {
 	}//end __construct()
 
 	/**
+	 * Whether the actor is a client administrator of the organisation; the gate of every page call.
+	 *
+	 * @param array<string, mixed> $actor        The acting portal account.
+	 * @param string               $organisation The client organisation acted for.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-only-a-client-administrator-manages-people-req-cou-001
+	 */
+	public function mayManage(array $actor, string $organisation): bool {
+		return $this->rules->mayManage(actor: $actor, organisation: $organisation);
+	}//end mayManage()
+
+	/**
 	 * Revoke the licence of each user; their files stay. Says how many lost it and what
 	 * the next month counts.
 	 *

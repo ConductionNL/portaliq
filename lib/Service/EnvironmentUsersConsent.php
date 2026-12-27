@@ -69,6 +69,24 @@ class EnvironmentUsersConsent {
 	}//end allows()
 
 	/**
+	 * The environment of a client organisation: the app setting `clientEnvironment.<organisation>`,
+	 * set by operator staff. Empty when none is set, which no consent allows.
+	 *
+	 * @param string $clientOrganisation The client organisation.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-011
+	 */
+	public function environmentOf(string $clientOrganisation): string {
+		if (trim($clientOrganisation) === '') {
+			return '';
+		}
+
+		return trim($this->config->getValueString(AppIdentity::APP_ID, 'clientEnvironment.' . $clientOrganisation, ''));
+	}//end environmentOf()
+
+	/**
 	 * Set the environment's consent; operator staff only, checked by the caller.
 	 *
 	 * @param string $environment The environment's name.

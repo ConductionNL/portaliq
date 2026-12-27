@@ -519,6 +519,10 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'clientOwnCard#show', 'url' => '/portal/api/team/me', 'verb' => 'GET'],
         ['name' => 'clientTeam#changeRole', 'url' => '/portal/api/team/{subjectRef}/role', 'verb' => 'PATCH'],
         ['name' => 'clientTeam#invite', 'url' => '/portal/api/team/invitations', 'verb' => 'POST'],
+        // The users of the client's environment, through the platform API broker and only with consent (client-organisation-users REQ-COU-007 to REQ-COU-011).
+        ['name' => 'environmentUsers#list', 'url' => '/portal/api/team/environment/users', 'verb' => 'GET'],
+        ['name' => 'environmentUsers#revokeLicences', 'url' => '/portal/api/team/environment/licences/revoke', 'verb' => 'POST'],
+        ['name' => 'environmentUsers#inviteGuest', 'url' => '/portal/api/team/environment/guests', 'verb' => 'POST'],
         ['name' => 'clientTeam#withdraw', 'url' => '/portal/api/team/{subjectRef}', 'verb' => 'DELETE'],
         // A person at several clients lists their organisations and switches the one they read
         // (client-organisation-switch REQ-CSW-002). Person from the bearer only; the choice is checked on the server.

@@ -109,4 +109,10 @@ class EnvironmentUsersActionsTest extends TestCase {
 
 		$this->assertSame('failed', $this->actions->inviteGuest(self::ADMIN, 'noorderwaard', 'noorderwaard', 'k@westerbrug.nl', 'Kees'));
 	}
+
+	public function testOnlyAnAdministratorOfTheOrganisationMayManage(): void {
+		$this->assertTrue($this->actions->mayManage(self::ADMIN, 'noorderwaard'));
+		$this->assertFalse($this->actions->mayManage(self::MEMBER, 'noorderwaard'));
+		$this->assertFalse($this->actions->mayManage(self::ADMIN, 'westerbrug'));
+	}
 }

@@ -66,4 +66,18 @@ class EnvironmentUsersConsentTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		(new EnvironmentUsersConsent(config: $config))->set('', true);
 	}
+
+	public function testTheEnvironmentOfAClientIsSetByStaff(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->with('portaliq', 'clientEnvironment.noorderwaard', '')->willReturn(' noorderwaard-prod ');
+
+		$this->assertSame('noorderwaard-prod', (new EnvironmentUsersConsent(config: $config))->environmentOf('noorderwaard'));
+	}
+
+	public function testAClientWithoutOrganisationHasNoEnvironment(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->expects($this->never())->method('getValueString');
+
+		$this->assertSame('', (new EnvironmentUsersConsent(config: $config))->environmentOf(''));
+	}
 }
