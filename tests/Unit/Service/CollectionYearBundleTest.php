@@ -105,11 +105,11 @@ class CollectionYearBundleTest extends TestCase {
 			]
 		);
 		$this->files->method('readFile')->willReturnCallback(
-			static fn (string $register, string $schema, string $id, string $fileId): array => ['name' => $id . '.' . $fileId, 'content' => 'bytes of ' . $id]
+			static fn (array $file): array => ['name' => $file['id'] . '.' . $file['fileId'], 'content' => 'bytes of ' . $file['id']]
 		);
 		$this->audit->expects(self::exactly(7))->method('download');
 
-		$zip = $this->bundle()->build(subject: self::SUBJECT, app: 'shillinq', collection: $this->collection(), register: 'r', schema: 's', year: 2026);
+		$zip = $this->bundle()->build(ask: ['subject' => self::SUBJECT, 'app' => 'shillinq', 'collection' => $this->collection(), 'register' => 'r', 'schema' => 's', 'year' => 2026]);
 
 		$names = $this->namesOf(bytes: (string)$zip);
 		self::assertCount(7, $names);
@@ -134,7 +134,7 @@ class CollectionYearBundleTest extends TestCase {
 		$terms['documents']['terms'] = 'termsOf';
 
 		foreach ([$noYear, $opened, $terms, ['scopeField' => 'clientId']] as $collection) {
-			self::assertNull($bundle->build(subject: self::SUBJECT, app: 'shillinq', collection: $collection, register: 'r', schema: 's', year: 2026));
+			self::assertNull($bundle->build(ask: ['subject' => self::SUBJECT, 'app' => 'shillinq', 'collection' => $collection, 'register' => 'r', 'schema' => 's', 'year' => 2026]));
 		}
 	}//end testNoBundleWithoutYearOrWithPerPaperCheck()
 
@@ -149,7 +149,7 @@ class CollectionYearBundleTest extends TestCase {
 		$this->files->method('readFile')->willReturn(null);
 		$this->audit->expects(self::never())->method('download');
 
-		self::assertNull($this->bundle()->build(subject: self::SUBJECT, app: 'shillinq', collection: $this->collection(), register: 'r', schema: 's', year: 2026));
+		self::assertNull($this->bundle()->build(ask: ['subject' => self::SUBJECT, 'app' => 'shillinq', 'collection' => $this->collection(), 'register' => 'r', 'schema' => 's', 'year' => 2026]));
 	}//end testNoBundleForAYearWithoutFiles()
 
 	/**

@@ -123,14 +123,12 @@ interface PortalFileReaderInterface {
 	 * The name and content of one file of an owned object, for packing into a zip;
 	 * the same strict, ownership-already-verified resolve as streamFile().
 	 *
-	 * @param string $register The register slug/id.
-	 * @param string $schema   The schema slug/id.
-	 * @param string $id       The owned object's id (ownership already verified).
-	 * @param string $fileId   The file's id, scoped to the owned object's folder.
+	 * @param array<string, string> $file The owned object (`register`, `schema`, `id`) and the file's `fileId`,
+	 *                                    as a documents provider lists it.
 	 *
 	 * @return array{name: string, content: string}|null
 	 *
 	 * @spec openspec/changes/client-support-contract/tasks.md#task-7
 	 */
-	public function readFile(string $register, string $schema, string $id, string $fileId): ?array;
+	public function readFile(array $file): ?array;
 }//end interface

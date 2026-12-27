@@ -47,7 +47,7 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 	private function controller(?array $subject, array $collections, ?array $owned=['id' => 'a1'], mixed $version='v2'): PortalCollectionDocumentsController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer x');
-		$request->method('getParam')->willReturnMap([['version', '', $version]]);
+		$request->method('getParam')->willReturnMap([['version', '', $version], ['year', 0, '2026']]);
 		$session = $this->createMock(PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn($subject);
 		$registry = $this->createMock(PortalContributionRegistry::class);
@@ -163,21 +163,21 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 	 */
 	public function testTheYearZipIsProvenByTheCollection(): void {
 		$noSession = $this->controller(subject: null, collections: [$this->collection()]);
-		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $noSession->year(register: 'decidiq', schema: 'agendaItem', year: 2026)->getStatus());
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $noSession->year(register: 'decidiq', schema: 'agendaItem')->getStatus());
 
 		$low = $this->controller(subject: ['subjectRef' => 'p', 'trust' => 'low'], collections: [$this->collection('substantial')]);
 		$this->yearBundle->expects($this->never())->method('build');
-		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $low->year(register: 'decidiq', schema: 'agendaItem', year: 2026)->getStatus());
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $low->year(register: 'decidiq', schema: 'agendaItem')->getStatus());
 
 		$none = $this->controller(subject: ['subjectRef' => 'p', 'trust' => 'substantial'], collections: []);
 		$this->yearBundle->expects($this->never())->method('build');
-		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $none->year(register: 'decidiq', schema: 'agendaItem', year: 2026)->getStatus());
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $none->year(register: 'decidiq', schema: 'agendaItem')->getStatus());
 
 		$empty = $this->controller(subject: ['subjectRef' => 'p', 'trust' => 'substantial'], collections: [$this->collection()]);
 		$this->yearBundle->expects($this->once())->method('build')
-			->with($this->anything(), 'decidiq', $this->anything(), 'decidiq', 'agendaItem', 2026)
+			->with($this->callback(static fn (array $ask): bool => $ask['app'] === 'decidiq' && $ask['register'] === 'decidiq' && $ask['schema'] === 'agendaItem' && $ask['year'] === 2026))
 			->willReturn(null);
-		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $empty->year(register: 'decidiq', schema: 'agendaItem', year: 2026)->getStatus());
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $empty->year(register: 'decidiq', schema: 'agendaItem')->getStatus());
 	}//end testTheYearZipIsProvenByTheCollection()
 
 	/**
@@ -196,7 +196,7 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 
 		$controller = $this->controller(subject: ['subjectRef' => 'p', 'trust' => 'substantial'], collections: [$this->collection()]);
 		$this->yearBundle->method('build')->willReturn('zip bytes');
-		$zip = $controller->year(register: 'decidiq', schema: 'agendaItem', year: 2026);
+		$zip = $controller->year(register: 'decidiq', schema: 'agendaItem');
 		$this->assertInstanceOf(expected: DataDownloadResponse::class, actual: $zip);
 		$this->assertSame(expected: 'zip bytes', actual: $zip->render());
 		$this->assertStringContainsString(needle: 'agendaItem-2026.zip', haystack: (string)$zip->getHeaders()['Content-Disposition']);

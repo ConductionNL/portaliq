@@ -36,7 +36,7 @@ class DocumentYearArchiveTest extends TestCase {
 			['id' => 'e', 'invoiceDate' => '2027-01-01'],
 		];
 
-		self::assertSame(['a', 'c', 'd'], (new DocumentYearArchive())->idsOfYear(rows: $rows, dateField: 'invoiceDate', year: 2026));
+		self::assertSame(['a', 'c', 'd'], (new DocumentYearArchive())->idsOfYear(rows: $rows, selection: ['dateField' => 'invoiceDate', 'year' => 2026]));
 	}//end testPicksTheRowsOfTheYear()
 
 	/**
@@ -54,7 +54,7 @@ class DocumentYearArchiveTest extends TestCase {
 			['id' => 'f', 'invoiceDate' => '2026-03-03'],
 		];
 
-		self::assertSame(['f'], (new DocumentYearArchive())->idsOfYear(rows: $rows, dateField: 'invoiceDate', year: 2026));
+		self::assertSame(['f'], (new DocumentYearArchive())->idsOfYear(rows: $rows, selection: ['dateField' => 'invoiceDate', 'year' => 2026]));
 	}//end testLeavesOutRowsWithoutIdOrDate()
 
 	/**

@@ -75,11 +75,64 @@ test('the api asks the portal for the year zip of the collection', async () => {
 	}
 	const answer = await documentsExtrasApi(api).downloadDocumentsYear(
 		{ register: 'shillinq', schema: 'SalesInvoice' },
-		'2026',
-		'Facturen 2026',
+		{ year: '2026', label: 'Facturen 2026' },
 	)
 	assert.deepEqual(asked, [
 		['GET', '/collections/shillinq/SalesInvoice/documents-year/2026'],
 	])
 	assert.deepEqual(answer, { ok: false, status: 404 })
+})
+
+const BUTTON = 'src/site/components/collections/YearDownloadButton.vue'
+const OFFER = { label: 'Download alle facturen van 2026', year: '2026' }
+const INVOICES = { register: 'shillinq', schema: 'SalesInvoice' }
+
+test('the button reads the foot words and saves the zip of the year', async () => {
+	const { loadSfc, renderSfc } = await import('./support/render-sfc.mjs')
+	assert.match(
+		await renderSfc(BUTTON, {
+			collection: INVOICES,
+			offer: OFFER,
+			api: null,
+			locale: 'nl',
+		}),
+		/Download alle facturen van 2026/,
+	)
+
+	const screen = await loadSfc(BUTTON)
+	const run = async (answer) => {
+		const asked = []
+		const vm = {
+			collection: INVOICES,
+			offer: OFFER,
+			locale: 'en',
+			busy: false,
+			failed: false,
+			api: {
+				async request(method, path) {
+					asked.push([method, path])
+					return answer
+				},
+			},
+		}
+		vm.save = screen.methods.save.bind(vm)
+		await screen.methods.download.call(vm)
+		return { vm, asked }
+	}
+
+	const failed = await run({ ok: false, status: 404 })
+	assert.deepEqual(failed.asked, [
+		['GET', '/collections/shillinq/SalesInvoice/documents-year/2026'],
+	])
+	assert.equal(failed.vm.failed, true)
+	assert.equal(failed.vm.busy, false)
+	assert.equal(
+		screen.computed.words.call({ locale: 'en' }).failed,
+		'The download did not work.',
+	)
+
+	const noApi = { ...failed.vm, api: null, failed: false }
+	noApi.save = screen.methods.save.bind(noApi)
+	await screen.methods.download.call(noApi)
+	assert.equal(noApi.failed, true, 'no api is a failure, not a silent click')
 })

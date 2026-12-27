@@ -257,11 +257,11 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 
 	/**
 	 * The papers of one year of the subject's own collection, as one zip
-	 * (client-support-contract, "The year in one download").
+	 * (client-support-contract, "The year in one download"). The year is the
+	 * route's `{year}`.
 	 *
 	 * @param string $register The register of the collection.
 	 * @param string $schema   The schema of the collection.
-	 * @param int    $year     The year asked for.
 	 *
 	 * @return Response The zip, or 401 / 404.
 	 *
@@ -270,32 +270,37 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 60)]
-	public function year(string $register, string $schema, int $year): Response {
+	public function year(string $register, string $schema): Response {
 		$subject = $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
 		if ($subject === null) {
 			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$notFound = new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
-		$match    = $this->trustedCollection(subject: $subject, register: $register, schema: $schema);
-		if ($match === null || $year < 1900 || $year > 9999) {
-			return $notFound;
-		}
-
-		$zip = $this->yearBundle->build(
-			subject: $subject,
-			app: $match['app'],
-			collection: $match['collection'],
-			register: $register,
-			schema: $schema,
-			year: $year
-		);
+		$target = ['register' => $register, 'schema' => $schema, 'year' => (int)$this->request->getParam('year', 0)];
+		$zip    = $this->yearZip(subject: $subject, target: $target);
 		if ($zip === null) {
-			return $notFound;
+			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		return new DataDownloadResponse($zip, $schema . '-' . $year . '.zip', 'application/zip');
+		return new DataDownloadResponse($zip, $schema . '-' . $target['year'] . '.zip', 'application/zip');
 	}//end year()
+
+	/**
+	 * The year's zip of the subject's own collection, or null when the collection, its trust or the year does not allow one.
+	 *
+	 * @param array<string, mixed>                          $subject The resolved subject.
+	 * @param array{register: string, schema: string, year: int} $target  The collection and the year.
+	 *
+	 * @return string|null
+	 */
+	private function yearZip(array $subject, array $target): ?string {
+		$match = $this->trustedCollection(subject: $subject, register: $target['register'], schema: $target['schema']);
+		if ($match === null || $target['year'] < 1900 || $target['year'] > 9999) {
+			return null;
+		}
+
+		return $this->yearBundle->build(ask: ['subject' => $subject, 'app' => $match['app'], 'collection' => $match['collection']] + $target);
+	}//end yearZip()
 
 	/**
 	 * One listed document of a proven object, as the documents service takes it.

@@ -253,7 +253,7 @@ class PortalFileReaderTest extends TestCase {
 		};
 
 		$reader = new PortalFileReader($this->containerFor($fileService, new stdClass()), $this->createMock(LoggerInterface::class));
-		$this->assertSame(['name' => 'factuur-2026-118.pdf', 'content' => '%PDF-1.7'], $reader->readFile(self::REGISTER, self::SCHEMA, 'd-1', '42'));
+		$this->assertSame(['name' => 'factuur-2026-118.pdf', 'content' => '%PDF-1.7'], $reader->readFile(['register' => self::REGISTER, 'schema' => self::SCHEMA, 'id' => 'd-1', 'fileId' => '42']));
 
 	}//end testReadFileReturnsNameAndContent()
 
@@ -274,7 +274,7 @@ class PortalFileReaderTest extends TestCase {
 
 		foreach ([$missing, $failing] as $fileService) {
 			$reader = new PortalFileReader($this->containerFor($fileService, new stdClass()), $this->createMock(LoggerInterface::class));
-			$this->assertNull($reader->readFile(self::REGISTER, self::SCHEMA, 'd-1', 'not-mine'));
+			$this->assertNull($reader->readFile(['register' => self::REGISTER, 'schema' => self::SCHEMA, 'id' => 'd-1', 'fileId' => 'not-mine']));
 		}
 
 	}//end testReadFileReturnsNullWhenFileDoesNotResolveOrThrows()

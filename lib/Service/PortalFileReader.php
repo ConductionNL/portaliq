@@ -275,23 +275,21 @@ class PortalFileReader implements PortalFileReaderInterface {
 	 * The same strict resolve as streamFile(): the caller MUST have verified
 	 * ownership, and the file is looked up only within the object's own folder.
 	 *
-	 * @param string $register The register slug/id.
-	 * @param string $schema   The schema slug/id.
-	 * @param string $id       The owned object's id (ownership already verified).
-	 * @param string $fileId   The file's id, scoped to the owned object's folder.
+	 * @param array<string, string> $file The owned object (`register`, `schema`, `id`) and the file's `fileId`,
+	 *                                    as a documents provider lists it.
 	 *
 	 * @return array{name: string, content: string}|null The file, or null when it cannot be resolved.
 	 *
 	 * @spec openspec/changes/client-support-contract/tasks.md#task-7
 	 */
-	public function readFile(string $register, string $schema, string $id, string $fileId): ?array {
-		$file = $this->ownedFile(register: $register, schema: $schema, id: $id, fileId: $fileId);
-		if ($file === null) {
+	public function readFile(array $file): ?array {
+		$found = $this->ownedFile(file: $file);
+		if ($found === null) {
 			return null;
 		}
 
 		try {
-			return ['name' => $file->getName(), 'content' => $file->getContent()];
+			return ['name' => $found->getName(), 'content' => $found->getContent()];
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: OR file read failed', ['reason' => $e->getMessage()]);
 			return null;

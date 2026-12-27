@@ -61,33 +61,48 @@ trait ObjectFileLookup {
 	 * folder, or null when OpenRegister, the object or the file cannot be
 	 * resolved. The caller re-verified ownership already.
 	 *
-	 * @param string $register The register slug/id.
-	 * @param string $schema   The schema slug/id.
-	 * @param string $id       The owned object's UUID.
-	 * @param string $fileId   The file's id, scoped to the object's folder.
+	 * @param array<string, string> $file The object (`register`, `schema`, `id`) and the file's `fileId`.
 	 *
 	 * @return File|null
 	 */
-	private function ownedFile(string $register, string $schema, string $id, string $fileId): ?File {
+	private function ownedFile(array $file): ?File {
+		$entity = $this->resolveObjectEntity(
+			register: (string)($file['register'] ?? ''),
+			schema: (string)($file['schema'] ?? ''),
+			id: (string)($file['id'] ?? '')
+		);
+		if ($entity === null) {
+			return null;
+		}
+
+		return $this->fileOfEntity(entity: $entity, fileId: (string)($file['fileId'] ?? ''));
+	}//end ownedFile()
+
+	/**
+	 * The file with the id in the entity's own folder, or null.
+	 *
+	 * @param object $entity The owned object's entity.
+	 * @param string $fileId The file's id.
+	 *
+	 * @return File|null
+	 */
+	private function fileOfEntity(object $entity, string $fileId): ?File {
 		$fileService = $this->fileService();
-		$entity      = $this->resolveObjectEntity(register: $register, schema: $schema, id: $id);
-		if ($fileService === null || $entity === null) {
+		if ($fileService === null) {
 			return null;
 		}
 
 		try {
-			$file = $fileService->getFile(object: $entity, file: $fileId);
+			$found = $fileService->getFile(object: $entity, file: $fileId);
+			if ($found instanceof File) {
+				return $found;
+			}
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: OR file resolve failed', ['reason' => $e->getMessage()]);
-			return null;
-		}
-
-		if ($file instanceof File) {
-			return $file;
 		}
 
 		return null;
-	}//end ownedFile()
+	}//end fileOfEntity()
 
 	/**
 	 * Resolve an object UUID to a full OpenRegister ObjectEntity via the object
