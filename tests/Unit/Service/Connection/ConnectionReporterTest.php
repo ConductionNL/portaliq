@@ -48,6 +48,7 @@ use RuntimeException;
  *
  * @covers \OCA\Portaliq\Service\Connection\ConnectionReporter
  * @uses   \OCA\Portaliq\Service\Connection\ConnectionObservations
+ * @uses   \OCA\Portaliq\AppInfo\OpenRegisterAutoloader
  */
 class ConnectionReporterTest extends TestCase {
 

@@ -9,13 +9,13 @@ app, priority and "reported by me", paging and an export. A ticket waiting on th
 out. Board: conduction/PtTickets, commonground/PtTickets.
 
 #### Scenario: A ticket waits on the client
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/block-layout.spec.mjs; the render follows the conduction demo check
 - GIVEN ticket T-2026-0871, priority P2, waits on Gemeente Zuiddrecht
 - WHEN Fatima opens the tickets page
 - THEN the ticket shows "Wacht op jou" in the warning tone, and the tab "Wacht op jou" counts 1
 
 #### Scenario: Another organisation's tickets are not listed
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude a server-side scope, not a browser journey: pipelinq's PortalContributionProviderTest::testClientCollectionsAreOrgScoped declares clientRequests scoped on `client` by the `clientId` claim, and portaliq's PortalObjectReaderViaQueryTest::testADeclaredFilterOnTheScopeFieldCannotWidenTheVia shows a filter cannot widen that scope
 - GIVEN tickets of Gemeente Noorderwaard exist
 - WHEN Fatima opens the tickets page
 - THEN none of them is listed or counted
@@ -35,7 +35,7 @@ and "Antwoord").
 - THEN the reply and the file are added to the conversation, and the ticket no longer waits on her
 
 #### Scenario: The client closes their own ticket
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/record-head.spec.mjs here and pipelinq's PortalTicketResolutionTest, which sets the status
 - GIVEN a ticket the handler answered
 - WHEN Fatima marks it as solved
 - THEN its status is solved and the timeline shows her step
@@ -48,7 +48,7 @@ clock as the owning app reports it and MUST NOT compute it. Board: conduction/Pt
 oplossing binnen 2 dagen gepauzeerd"), conduction/PtTickets (progress bar per row).
 
 #### Scenario: The clock is paused
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/meter-render.spec.mjs; the render follows the conduction demo check
 - GIVEN ticket T-2026-0871 waits on the client since yesterday 16:12
 - WHEN Fatima opens it
 - THEN the promise reads paused, with the line that the clock stands still while the ticket waits on her
@@ -140,7 +140,7 @@ contracts, service levels, privacy, invoices, reports), list them newest first w
 date, size and state, and say how to ask for a missing document. Board: conduction/PtDocuments.
 
 #### Scenario: Open one folder
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude built by client-documents-overview (REQ-CDO-006); covered by tests/own-record-list.spec.mjs and tests/e2e/mijn-zuidwaard-invoices.spec.ts
 - GIVEN 38 documents, 24 of them invoices
 - WHEN Fatima opens the folder Facturen
 - THEN she sees the 24 invoices, newest first
@@ -165,7 +165,7 @@ Conduction"), conduction/PtHomeMkb ("Je support bij Conduction"), commonground/P
 Bakker is je aanspreekpunt").
 
 #### Scenario: The contact person on the overview
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/own-people.spec.mjs; the render follows the commonground demo check
 - GIVEN Joris Bakker is the contact for Gemeente Noorderwaard
 - WHEN Sanne opens the overview
 - THEN she reads his name, his hours and how to reach him

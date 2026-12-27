@@ -4138,7 +4138,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "Meldingen"
+							"label": "Meldingen",
+							"intro": "Waarover we je een e-mail of sms sturen. De bel in de kop toont alles, wat je hier ook kiest."
 						}
 					},
 					{
@@ -4262,7 +4263,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "Notifications"
+							"label": "Notifications",
+							"intro": "What we send you an e-mail or text message about. The bell in the header shows everything, whatever you choose here."
 						}
 					},
 					{
