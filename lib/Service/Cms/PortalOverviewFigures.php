@@ -199,6 +199,22 @@ class PortalOverviewFigures {
 			return $out;
 		}
 
+		$languages = $this->languages(per: $per);
+		if ($languages !== []) {
+			$out[$plural] = $languages;
+		}
+
+		return $out;
+	}//end wording()
+
+	/**
+	 * The texts of a wording per language code, keeping only the well formed language codes and the non-empty texts.
+	 *
+	 * @param array<mixed> $per The wording per language as stored.
+	 *
+	 * @return array<string, string> The texts by language code.
+	 */
+	private function languages(array $per): array {
 		$languages = [];
 		foreach ($per as $locale => $value) {
 			$value = $this->text(value: $value);
@@ -207,12 +223,8 @@ class PortalOverviewFigures {
 			}
 		}
 
-		if ($languages !== []) {
-			$out[$plural] = $languages;
-		}
-
-		return $out;
-	}//end wording()
+		return $languages;
+	}//end languages()
 
 	/**
 	 * An identifier: letters, digits, dot, dash or underscore, else ''.
