@@ -439,12 +439,14 @@ the block's heading laid over it, read in the page language: `labels[<lang>]` wh
 - **AND** the tickets collection heads `title` "Onderwerp"
 - **WHEN** the client opens `/mijn` in Dutch or in English
 - **THEN** the table's first column reads "Ticket", followed by the collection's Status, Afspraak and Behandelaar columns
+- @e2e exclude covered by tests/table-own-columns.spec.mjs 'an own column on the overview reads its heading in the page language' (node): the overview's own column reads its heading in Dutch and in English over the collection's column.
 
 #### Scenario: A column without a plain field name is dropped
 
 - **GIVEN** an overview collection block whose `columns` holds `{field: "bad name"}` and `{label: "no field"}` beside `title`
 - **WHEN** the overview is projected for the site
 - **THEN** only `title` is kept
+- @e2e exclude covered by tests/Unit/Service/Cms/PortalOverviewTest.php testACollectionBlockHeadsAColumnItself (PHPUnit)
 
 ### Requirement: The overview inbox may list its messages by sender
 
