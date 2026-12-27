@@ -16,29 +16,22 @@
 				{{ day.label }}
 			</legend>
 			<div class="pq-time-choices__grid">
-				<label
+				<ChoiceCard
 					v-for="(time, t) in day.times"
+					:id="d === 0 && t === 0 ? id : `${id}-${d}-${t}`"
 					:key="time.value"
-					class="pq-choice-card pq-time-choices__card"
-					:class="{
-						'pq-choice-card--checked': modelValue === time.value,
-					}">
-					<input
-						:id="d === 0 && t === 0 ? id : `${id}-${d}-${t}`"
-						class="utrecht-radio-button utrecht-radio-button--html-input"
-						:class="{ 'utrecht-radio-button--invalid': invalid }"
-						type="radio"
-						:name="id"
-						:value="time.value"
-						:checked="modelValue === time.value"
-						:disabled="disabled"
-						:aria-required="required ? 'true' : undefined"
-						:aria-invalid="invalid ? 'true' : undefined"
-						:aria-label="
-							day.label ? `${day.label}, ${time.label}` : time.label
-						"
-						:data-testid="`${id}-time-${time.value}`"
-						@change="$emit('update:modelValue', time.value)" />
+					cardClass="pq-time-choices__card"
+					:name="id"
+					:checked="modelValue === time.value"
+					:required="required"
+					:invalid="invalid"
+					:disabled="disabled"
+					:value="time.value"
+					:aria-label="
+						day.label ? `${day.label}, ${time.label}` : time.label
+					"
+					:data-testid="`${id}-time-${time.value}`"
+					@change="$emit('update:modelValue', time.value)">
 					<span class="pq-choice-card__text">
 						<span class="pq-choice-card__label">{{ time.label }}</span>
 						<span
@@ -47,13 +40,14 @@
 							>{{ time.description }}</span
 						>
 					</span>
-				</label>
+				</ChoiceCard>
 			</div>
 		</fieldset>
 	</div>
 </template>
 
 <script>
+import ChoiceCard from './ChoiceCard.vue'
 import { timeDays } from './fields.js'
 
 import '@utrecht/radio-button-css/dist/index.css'
@@ -69,6 +63,8 @@ import '@utrecht/radio-button-css/dist/index.css'
  */
 export default {
 	name: 'TimeChoices',
+
+	components: { ChoiceCard },
 
 	props: {
 		/** The field's id: the radio group's name and the first radio's id. */

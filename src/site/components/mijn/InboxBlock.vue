@@ -17,9 +17,7 @@
 		<!-- Recent changes carry "Alles gezien" beside their heading while
 		     any is unread (board MyOverview, "Recent"). -->
 		<div v-if="label && recent" class="pq-inbox-block__head">
-			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
-				{{ label }}
-			</component>
+			<LevelHeading :id="headingId" :level="level" :text="label" />
 			<button
 				v-if="entries.some((entry) => entry.unread)"
 				type="button"
@@ -33,9 +31,7 @@
 		<!-- The plain list carries "Alle berichten" beside its heading
 		     (zuiddrecht-resident-pages-match-the-boards). -->
 		<div v-else-if="label && (plain || senders)" class="pq-inbox-block__head">
-			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
-				{{ label }}
-			</component>
+			<LevelHeading :id="headingId" :level="level" :text="label" />
 			<a
 				class="utrecht-link pq-inbox-block__all-link"
 				:href="allHref"
@@ -44,13 +40,11 @@
 				>{{ allText }}</a
 			>
 		</div>
-		<component
-			:is="`h${level}`"
+		<LevelHeading
 			v-else-if="label"
 			:id="headingId"
-			class="utrecht-heading-3">
-			{{ label }}
-		</component>
+			:level="level"
+			:text="label" />
 		<Skeleton
 			v-if="messages === null && !failed"
 			:label="tr('Loading')"
@@ -226,9 +220,11 @@
 <script>
 import ActionRow from './ActionRow.vue'
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import { routeForNav } from '../../../shared/portalNav.js'
+import { takePlainClick } from '../../lib/plainClick.js'
 import { filledLine } from '../../lib/recordHead.js'
 import {
 	keepRecordToOpen,
@@ -269,7 +265,7 @@ const INBOX_ROUTE = routeForNav({ special: 'inbox' })
 export default {
 	name: 'InboxBlock',
 
-	components: { ActionRow, EmptyState, LoadError, Skeleton },
+	components: { LevelHeading, ActionRow, EmptyState, LoadError, Skeleton },
 
 	props: {
 		/** The normalised block: `collection?`, `limit?`, `label?`. */
@@ -577,11 +573,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		openRow(event, entry) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.open(entry)
 			}
-			event?.preventDefault?.()
-			this.open(entry)
 		},
 
 		/**
@@ -654,11 +648,9 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		openAll(event) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', INBOX_ROUTE)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', INBOX_ROUTE)
 		},
 	},
 }

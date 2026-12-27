@@ -69,13 +69,7 @@
 					class="utrecht-link pq-not-found__link"
 					:data-testid="`not-found-${link.kind}`"
 					@click.prevent="$emit('navigate', link.route)">
-					<svg
-						class="pq-not-found__chevron"
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-						focusable="false">
-						<path d="M9 5l7 7-7 7" />
-					</svg>
+					<PathGlyph class="pq-not-found__chevron" d="M9 5l7 7-7 7" />
 					<span>{{ link.label }}</span>
 				</a>
 			</li>
@@ -91,6 +85,7 @@
 </template>
 
 <script>
+import PathGlyph from './PathGlyph.vue'
 import { fetchPages } from '../lib/contentApi.js'
 import { contactRouteOf } from '../lib/notFound.js'
 import { notFoundView } from '../lib/notFoundView.js'
@@ -122,6 +117,8 @@ const WORDS = {
  */
 export default {
 	name: 'NotFoundPage',
+
+	components: { PathGlyph },
 
 	props: {
 		/** The route that was asked for, kept for the traffic collector. */

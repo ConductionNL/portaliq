@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Intake;
 
 use DateTimeImmutable;
-use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\FormConfirmationMailerInterface;
 use OCA\Portaliq\Service\Mail\MailLog;
 use OCA\Portaliq\Service\Mail\MailTemplateRenderer;
@@ -46,8 +45,6 @@ use Throwable;
  * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
  */
 class FormConfirmationMailer implements FormConfirmationMailerInterface {
-	private const DEFAULT_LANGUAGE = 'nl';
-
 	/**
 	 * Constructor.
 	 *
@@ -136,13 +133,7 @@ class FormConfirmationMailer implements FormConfirmationMailerInterface {
 	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	private function l10nFor(array $site): IL10N {
-		$locales  = (array)($site['locales'] ?? []);
-		$language = self::DEFAULT_LANGUAGE;
-		if (is_string($locales[0] ?? null) === true && $locales[0] !== '') {
-			$language = $locales[0];
-		}
-
-		return $this->l10nFactory->get(AppIdentity::APP_ID, $language);
+		return (new FormSiteLanguage(l10nFactory: $this->l10nFactory))->l10n(site: $site);
 	}//end l10nFor()
 
 	/**

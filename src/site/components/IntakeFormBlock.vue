@@ -83,16 +83,10 @@
 			<!-- Board WooRequestSent: the green panel with the thanks, the reference and the mail. -->
 			<div class="pq-intake-done__panel">
 				<div class="pq-intake-done__title">
-					<svg
+					<FillGlyph
 						class="pq-intake-done__success"
-						width="44"
-						height="44"
-						viewBox="0 0 24 24"
-						fill="currentColor"
-						aria-hidden="true"
-						focusable="false">
-						<path :d="icons.success" />
-					</svg>
+						:d="icons.success"
+						:size="44" />
 					<h2
 						ref="doneHeading"
 						class="utrecht-heading-2"
@@ -131,15 +125,7 @@
 					v-if="mailedTo"
 					class="utrecht-paragraph pq-intake-done__mailed"
 					data-testid="intake-form-mailed">
-					<svg
-						width="22"
-						height="22"
-						viewBox="0 0 24 24"
-						fill="currentColor"
-						aria-hidden="true"
-						focusable="false">
-						<path :d="icons.mailSent" />
-					</svg>
+					<FillGlyph :d="icons.mailSent" :size="22" />
 					<span
 						>{{ mailedWords[0] }}<strong>{{ mailedTo }}</strong
 						>{{ mailedWords[1] }}</span
@@ -162,14 +148,7 @@
 						<span
 							class="pq-intake-done__badge pq-intake-done__badge--waiting"
 							aria-hidden="true">
-							<svg
-								width="20"
-								height="20"
-								viewBox="0 0 24 24"
-								fill="currentColor"
-								focusable="false">
-								<path :d="icons.waiting" />
-							</svg>
+							<FillGlyph :d="icons.waiting" :size="20" />
 						</span>
 						<strong class="pq-intake-done__line-text">{{
 							waiting
@@ -177,14 +156,7 @@
 					</li>
 					<li v-if="feeAmountText" class="pq-intake-done__line">
 						<span class="pq-intake-done__badge" aria-hidden="true">
-							<svg
-								width="20"
-								height="20"
-								viewBox="0 0 24 24"
-								fill="currentColor"
-								focusable="false">
-								<path :d="icons.fee" />
-							</svg>
+							<FillGlyph :d="icons.fee" :size="20" />
 						</span>
 						<strong
 							class="pq-intake-done__line-text"
@@ -199,14 +171,7 @@
 							class="pq-intake-done__badge"
 							:class="['pq-intake-done__badge--' + paymentTone]"
 							aria-hidden="true">
-							<svg
-								width="20"
-								height="20"
-								viewBox="0 0 24 24"
-								fill="currentColor"
-								focusable="false">
-								<path :d="icons[paymentTone]" />
-							</svg>
+							<FillGlyph :d="icons[paymentTone]" :size="20" />
 						</span>
 						<strong
 							class="pq-intake-done__line-text"
@@ -219,14 +184,7 @@
 						<span
 							class="pq-intake-done__badge pq-intake-done__badge--alert"
 							aria-hidden="true">
-							<svg
-								width="20"
-								height="20"
-								viewBox="0 0 24 24"
-								fill="currentColor"
-								focusable="false">
-								<path :d="icons.alert" />
-							</svg>
+							<FillGlyph :d="icons.alert" :size="20" />
 						</span>
 						<strong
 							class="pq-intake-done__line-text"
@@ -304,15 +262,7 @@
 					class="utrecht-button utrecht-button--secondary-action"
 					data-testid="intake-form-print"
 					@click="print">
-					<svg
-						width="20"
-						height="20"
-						viewBox="0 0 24 24"
-						fill="currentColor"
-						aria-hidden="true"
-						focusable="false">
-						<path :d="icons.print" />
-					</svg>
+					<FillGlyph :d="icons.print" :size="20" />
 					{{ text.print }}
 				</button>
 			</p>
@@ -878,6 +828,7 @@ import EmailCodeField from './forms/EmailCodeField.vue'
 import ErrorSummary from './forms/ErrorSummary.vue'
 import FamilyMembers from './forms/FamilyMembers.vue'
 import FieldShell from './forms/FieldShell.vue'
+import FillGlyph from './forms/FillGlyph.vue'
 import FormAside from './forms/FormAside.vue'
 import FormIntro from './forms/FormIntro.vue'
 import FormProgress from './forms/FormProgress.vue'
@@ -914,7 +865,8 @@ import {
 	myCasesAddress,
 	overviewAddress,
 } from '../lib/myCasesAddress.js'
-import { addressOfRoute, routeOfLocation } from '../lib/siteAddress.js'
+import { routeOfLocation } from '../lib/siteAddress.js'
+import { formLinkAddress } from '../lib/siteLink.js'
 import { addressLine, addressProblem } from './forms/address.js'
 import { calculatedValues } from './forms/calculate.js'
 import {
@@ -943,7 +895,7 @@ import { inLanguage } from './forms/formLanguage.js'
 import { groupCountErrors, itemLines } from './forms/group.js'
 import { ICON_PATHS, statusTone } from './forms/icons.js'
 import { identityWords, yiviAttributeName } from './forms/identityWords.js'
-import { asideCards, linkAddress, statementsHere } from './forms/linkedText.js'
+import { asideCards, statementsHere } from './forms/linkedText.js'
 import { locationAnswer } from './forms/locationAnswer.js'
 import { feeAmount, paymentView, returnedReference } from './forms/payment.js'
 import stepFlow from './forms/stepFlow.js'
@@ -1229,6 +1181,7 @@ export default {
 		StatementsBlock,
 		ErrorSummary,
 		FieldShell,
+		FillGlyph,
 		FormProgress,
 		FormTaskList,
 		FormUnavailable,
@@ -1748,13 +1701,7 @@ export default {
 			) {
 				out.back = {
 					label: String(back.label).trim(),
-					href: linkAddress(String(back.href), (route) =>
-						addressOfRoute(
-							route,
-							globalThis.location?.href ?? '',
-							runtimeConfig(),
-						).toString(),
-					),
+					href: formLinkAddress(String(back.href)),
 				}
 			}
 			return out

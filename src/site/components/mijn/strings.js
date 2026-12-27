@@ -14,6 +14,9 @@
 
 export default {
 	nl: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} gebruikt',
+		'valid until {date}': 'geldig tot {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Je logt in met je Nextcloud-account.',
@@ -80,6 +83,9 @@ export default {
 		Date: 'Datum',
 		Amount: 'Bedrag',
 		Size: 'Grootte',
+		Actions: 'Acties',
+		Download: 'Download',
+		Share: 'Delen',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Zoek in documenten',
 		'No documents match your search.':
@@ -335,6 +341,9 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} used',
+		'valid until {date}': 'valid until {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'You sign in with your Nextcloud account.',
@@ -400,6 +409,9 @@ export default {
 		Date: 'Date',
 		Amount: 'Amount',
 		Size: 'Size',
+		Actions: 'Actions',
+		Download: 'Download',
+		Share: 'Share',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Search documents',
 		'No documents match your search.': 'No documents match your search.',
@@ -646,6 +658,9 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} utilisées',
+		'valid until {date}': "valable jusqu'au {date}",
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Vous vous connectez avec votre compte Nextcloud.',
@@ -711,6 +726,9 @@ export default {
 		Date: 'Date',
 		Amount: 'Montant',
 		Size: 'Taille',
+		Actions: 'Actions',
+		Download: 'Télécharger',
+		Share: 'Partager',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Rechercher dans les documents',
 		'No documents match your search.':
@@ -964,6 +982,9 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
+		'{amount} used': '{amount} verbraucht',
+		'valid until {date}': 'gültig bis {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Sie melden sich mit Ihrem Nextcloud-Konto an.',
@@ -1030,6 +1051,9 @@ export default {
 		Date: 'Datum',
 		Amount: 'Betrag',
 		Size: 'Größe',
+		Actions: 'Aktionen',
+		Download: 'Herunterladen',
+		Share: 'Teilen',
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'In Dokumenten suchen',
 		'No documents match your search.':
