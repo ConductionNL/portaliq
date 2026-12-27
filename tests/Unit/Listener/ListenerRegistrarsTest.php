@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * What the three registrars bind.
  */
 class ListenerRegistrarsTest extends TestCase {
+	use RecordedSubscriptions;
 
 	/**
 	 * The registrars and the listener classes each is expected to bind at least.
@@ -70,6 +71,7 @@ class ListenerRegistrarsTest extends TestCase {
 	 */
 	#[DataProvider('registrars')]
 	public function testRegistrarBindsExistingListeners(string $registrar, array $expected): void {
+		$this->forgetSubscriptions();
 		$bound = [];
 		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
@@ -79,6 +81,7 @@ class ListenerRegistrarsTest extends TestCase {
 		);
 
 		(new $registrar())->register($context);
+		$bound = [...$bound, ...$this->recordedSubscriptions()];
 
 		$this->assertNotEmpty($bound);
 		foreach ($bound as [$event, $listener]) {

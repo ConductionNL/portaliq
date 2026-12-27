@@ -30,12 +30,15 @@ use PHPUnit\Framework\TestCase;
  * The badges of a record head.
  */
 class PortalAdminListenerRegistrarTest extends TestCase {
+	use RecordedSubscriptions;
+
 	/**
 	 * The listeners the registrar bound, as `[event, listener]` pairs.
 	 *
 	 * @return array<int, array<int, string>>
 	 */
 	private function bound(): array {
+		$this->forgetSubscriptions();
 		$context = $this->createMock(originalClassName: IRegistrationContext::class);
 		$seen    = [];
 		$context->method('registerEventListener')
@@ -48,7 +51,7 @@ class PortalAdminListenerRegistrarTest extends TestCase {
 
 		(new PortalAdminListenerRegistrar())->register(context: $context);
 
-		return $seen;
+		return [...$seen, ...$this->recordedSubscriptions()];
 	}//end bound()
 
 	/**
