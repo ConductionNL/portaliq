@@ -5731,10 +5731,12 @@ site's own links do. A button that names both an action and a route opens its ca
 - **THEN** "Pakket wijzigen" stands beside the title as the primary button
 - **WHEN** they press it
 - **THEN** the order page "Bestellen of uitbreiden" opens
+- @e2e exclude covered by tests/page-heads.spec.mjs 'mijn-commonground words Pakket wijzigen on its invoices head as a route to the order page' (node) and the signed-in render check recorded in the archived change's tasks.md
 
 #### Scenario: A route off the site
 - **GIVEN** a head button with `route: https://example.com` or `//example.com` and no action
 - **THEN** the head draws no such button
+- @e2e exclude covered by tests/Unit/Service/Cms/PortalPageHeadsTest.php::testButtonWithoutActionOpensARouteOfTheSite (phpunit) and tests/page-heads.spec.mjs 'a button without a call to action opens a page of the site by its route' (node)
 
 ### Requirement: A side-column note may count the rows of its collection
 
