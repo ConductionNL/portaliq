@@ -11,9 +11,12 @@
 // while the number is `from` or more and `below` the other bound; `{count}`
 // in the state is that number). A clause whose rows are unknown, could not
 // be read or match no rule says nothing; a sentence without a clause is left
-// out. Plain functions, so node tests them.
+// out. A clause with `silentWhenEmpty` also says nothing while its collection
+// holds no rows at all, before `where` and `inMonth` keep any: a count of
+// failed checks is 0 both when every check passed and when there is no check.
+// Plain functions, so node tests them.
 //
-// @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+// @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
 import { figureAmountOf, sourceOf, stateRuleFor, stateRulesIn } from './figures.js'
 import { sentenceOf } from './greeting.js'
 
@@ -30,7 +33,7 @@ const MAX_CLAUSES = 4
  * @param {unknown} sentences The block's `statusLine`.
  * @param {string} locale The page language.
  * @return {Array<Array<{source: object, inMonth: string, when: Array<object>}>>} The sentences.
- * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
  */
 export function statusLineIn(sentences, locale) {
 	return (Array.isArray(sentences) ? sentences : [])
@@ -58,8 +61,23 @@ function clauseIn(clause, locale) {
 	if (!source || when.length === 0) {
 		return null
 	}
-	const inMonth = typeof clause.inMonth === 'string' ? clause.inMonth : ''
-	return { source, inMonth, when }
+	return { source, inMonth: inMonthOfClause(clause), when, ...silenceOf(clause) }
+}
+
+/**
+ * @param {object} clause A declared clause.
+ * @return {string} Its `inMonth` date field, '' without one.
+ */
+function inMonthOfClause(clause) {
+	return typeof clause.inMonth === 'string' ? clause.inMonth : ''
+}
+
+/**
+ * @param {object} clause A declared clause.
+ * @return {object} `{silentWhenEmpty: true}` when it says so, else nothing.
+ */
+function silenceOf(clause) {
+	return clause.silentWhenEmpty === true ? { silentWhenEmpty: true } : {}
 }
 
 /**
@@ -144,9 +162,9 @@ function inMonthOf(value, now) {
  * @return {string} The clause.
  */
 function clauseText(clause, { rowsBySource, now }) {
-	const { source, inMonth, when } = clause
+	const { source, inMonth, when, silentWhenEmpty } = clause
 	const rows = (rowsBySource || {})[`${source.app}:${source.collection}`]
-	if (!Array.isArray(rows)) {
+	if (!Array.isArray(rows) || (silentWhenEmpty === true && rows.length === 0)) {
 		return ''
 	}
 	const dated = rows.filter(
@@ -181,7 +199,7 @@ function opening(clauses, lang) {
  * @param {Array<Array<object>>} sentences The sentences from {@link statusLineIn}.
  * @param {{rowsBySource: object, locale: string, now?: Date}} context Rows per `app:collection` (null while unknown, 'failed' on a failed read), the page language and now.
  * @return {string} The line.
- * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
  */
 export function statusLineOf(sentences, { rowsBySource, locale, now = new Date() }) {
 	const lang = String(locale || 'nl').split('-')[0] || 'nl'

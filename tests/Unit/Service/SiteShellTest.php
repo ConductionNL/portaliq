@@ -199,7 +199,7 @@ class SiteShellTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 	 */
 	public function testThePageConfigSaysWhetherThePortalIsClosed(): void {
 		[$closed] = $this->shell([], 'nl', ['slug' => 'mijn', 'closed' => true]);
@@ -219,7 +219,7 @@ class SiteShellTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 	 */
 	public function testThePageConfigNamesTheClosedPortalsFirstGround(): void {
 		$fullBleed = ['signInPage' => ['layout' => 'split', 'panel' => ['layout' => 'fullBleed']]];

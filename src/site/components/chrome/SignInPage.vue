@@ -463,7 +463,7 @@ import '@utrecht/button-link-css/dist/index.css'
  *
  * @return {Promise<Function>} mountHexWave.
  *
- * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
  */
 async function loadHexWave() {
 	const [{ mountHexWave }] = await Promise.all([
@@ -549,7 +549,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
 		 */
 		waveWanted() {
 			return this.split && this.panel?.motif === 'hex-wave'
@@ -701,7 +701,7 @@ export default {
 		/**
 		 * Draw or drop the wave when the panel starts or stops asking for it.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
 		 */
 		waveWanted() {
 			this.$nextTick(() => this.syncWave())
@@ -715,7 +715,7 @@ export default {
 	/**
 	 * Take the wave away with the page.
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
 	 */
 	beforeUnmount() {
 		this.dropWave()
@@ -731,7 +731,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
 		 */
 		async syncWave() {
 			if (!this.waveWanted) {
@@ -750,7 +750,7 @@ export default {
 		 * @param {Function} mountHexWave nextcloud-vue's mountHexWave.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
 		 */
 		mountWave(mountHexWave) {
 			const host = this.waveHost()
@@ -817,7 +817,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
 		 */
 		dropWave() {
 			this.narrow?.()

@@ -35,6 +35,52 @@ app).
 
 ## Requirements
 
+### Requirement: A row's sub line may name a day only when it is today or tomorrow
+
+A place in a row's sub line (`subtitleTemplate`, `subtitleTemplates`) MAY end
+in `:soon`. When its value is a day that is today or tomorrow, the portal SHALL
+write the page language's word for it ("vandaag", "morgen"). For any other day,
+or a value that is no day, the part of the sub line that holds the place SHALL
+be left out, as for any empty place.
+
+#### Scenario: The answer is due today
+
+- **GIVEN** an open-tickets list whose sub line reads "{reference} · {handlerName} werkt eraan · {agreement.dueAt:soon} antwoord"
+- **AND** ticket T-2026-0412, handled by Joris, whose answer is due today at 17:00
+- **WHEN** the list shows it on a Dutch page
+- **THEN** its sub line reads "T-2026-0412 · Joris werkt eraan · vandaag antwoord"
+
+#### Scenario: The answer is due later
+
+- **GIVEN** the same list and ticket T-2026-0420, handled by Joris, whose answer is due in two days
+- **WHEN** the list shows it
+- **THEN** its sub line reads "T-2026-0420 · Joris werkt eraan"
+
+### Requirement: A collection table may write a foot line under its rows
+
+A collection table MAY declare `foot` with `sentence` (per language in
+`sentences`), in which `{count}` stands for the rows the table shows after its
+limit and `{all}` for the rows its tab, search and filters hold, and with
+`sumField`, a field of the rows, and `sumLabel` (per language in
+`sumLabels`). The portal SHALL write under the table one line: the sentence on
+the left and, when a sum field is declared and at least one held row carries a
+number in it, the label and the total of that field over the held rows as an
+amount in euros on the right. Without such a row the portal SHALL leave the
+total out rather than write a zero. A foot without a sentence and without a
+well formed sum field SHALL be ignored.
+
+#### Scenario: The invoices of a client
+
+- **GIVEN** an invoices table with foot sentence `{count} van {all} facturen`, sum field `grossAmount` and sum label `Totaal`
+- **WHEN** the table holds four invoices of € 1.000,10, € 920,20, € 11.000,00 and € 5,00 and shows the first three
+- **THEN** the line under the table reads "3 van 4 facturen" on the left and "Totaal: € 12.925,30" on the right
+
+#### Scenario: No amount to add up
+
+- **GIVEN** the same foot
+- **WHEN** no held invoice carries a gross amount
+- **THEN** the line reads only "3 van 4 facturen", without a total
+
 ### Requirement: Multi-audience provider discovery
 
 `PortalContributionRegistry` MUST prefer a duck-typed `getAudiences(): array`
@@ -4062,6 +4108,13 @@ reads "per maand, opzegbaar per maand", `hostingLocation` `NL` reads "Nederland"
 - **WHEN** the contract's `billingInterval` is `quarterly`
 - **THEN** the fact reads "quarterly"
 
+#### Scenario: The chip of a second-source fact takes the same words
+@e2e exclude covered by tests/fact-from-second-source.spec.mjs (node --test): the chip reads "Paid" on an English page, "Te laat" without words of the fact.
+
+- **GIVEN** a fact with a `chip` and `valueLabelsByLanguage.en` `paid: "Paid"`
+- **WHEN** the newest row of its second collection holds `paid` and the page is English
+- **THEN** the chip reads "Paid", and a value the fact has no words for keeps the collection's own words
+
 ### Requirement: A record form may send to an endpoint action
 
 A call to action with `withRecord` on a record page SHALL open the form of an
@@ -5238,6 +5291,29 @@ render SHALL apply on the detail card of a row.
 - **THEN** the cell is empty and the detail card leaves the field out
 - @e2e exclude covered by tests/meter-cell-scenarios.spec.mjs 'an empty agreement leaves the cell empty and the card without the field' (node)
 
+### Requirement: A meter may name its agreed term
+
+A meter value MAY carry `kind` and `duration`. On a card the portal SHALL name
+the term over the bar when the kind is `resolution`, `firstResponse` or
+`acknowledgement` and the duration is an ISO 8601 duration of one unit (days,
+hours or minutes), in the reader language. Under a paused meter on a card the
+portal SHALL say that the clock stands still while it waits on the reader. A
+compact meter in a table cell SHALL draw neither.
+
+#### Scenario: A ticket that waits on the customer
+
+- **GIVEN** an agreement `{kind: resolution, duration: P2D, progress: 55, paused: true}`
+- **WHEN** the ticket card draws it in Dutch
+- **THEN** it reads "oplossing binnen 2 dagen" over the bar, "55%, gepauzeerd" under it and "De klok staat stil zolang het op jou wacht."
+- @e2e exclude covered by tests/meter-render.spec.mjs 'a meter names its agreed term and what a pause means, in the reader language (board conduction/PtTicket)' (node)
+
+#### Scenario: A term the portal cannot word
+
+- **GIVEN** an agreement with duration `P1DT2H`
+- **WHEN** the card draws it
+- **THEN** no term words are drawn and the bar reads as before
+- @e2e exclude covered by tests/meter-render.spec.mjs 'a meter names its agreed term and what a pause means, in the reader language (board conduction/PtTicket)' (node)
+
 ### Requirement: A user column may show the person's initials beside the name
 
 A collection column MAY declare `render: user`, a field that holds a person's
@@ -5449,6 +5525,172 @@ SHALL fill placeholders in that line as in the rest of the note.
 - **THEN** the row reads "Oplossing P2" and "< 2 dagen", with no line under them and no bar
 - @e2e exclude covered by tests/rows-note-line.spec.mjs 'a row leaves its line out when its count measured nothing, and draws no bar' (node)
 
+### Requirement: a record head may name its own words per value
+
+A `recordHeads` entry MAY carry `valueLabels`, a map from field name to a map from stored value to
+word, and each of its `translations` MAY carry its own `valueLabels`, laid over the base words field
+by field. The site MUST fill the head's meta line, intro and trail's last crumb with the word for a
+labelled value in the page language; a value without a word MUST read as stored, and the record
+itself MUST NOT change. The server MUST keep them in the shape a table block's `valueLabels` keeps.
+
+#### Scenario: the environment head on mijn.commonground.nu reads the hosting location in words
+@e2e exclude covered by tests/environment-notes.spec.mjs 'Mijn commonground.nu words the stored hosting location in the page language' (node) and PortalRecordHeadsTest::testValueLabelsAreHeldToTheirShape (phpunit)
+- GIVEN mijn-commonground's `clientEnvironments` head words `hostingLocation` `NL` as Nederland, in English the Netherlands
+- WHEN a client opens an environment hosted in `NL`
+- THEN the meta line reads "Nextcloud 33.0.1 · Nederland · pakket Gemeente"
+- AND in English "Nextcloud 33.0.1 · the Netherlands · Gemeente package"
+- AND an environment hosted in `BE`, which the head does not word, reads "BE"
+
+### Requirement: a detail block may word and render its own fields
+
+A portal's `detail` blockLayout entry MAY carry `fieldWords`, a map from field name to that field's
+`label`, `labels` per language tag and `render`. The detail card MUST read the label in the page
+language (`labels[<language>]`, else `label`) and the render for that field, laid over the label and
+render the app declares on its column and field config. A render MUST be one of `text`, `date`,
+`datetime` or `moment`; `moment` writes the day and month in words, the year only when it is not the
+current year, then the time ("9 december, 11:20"). A field MAY also carry `values`: per stored value the portal's word, a
+text or a text per language tag; the detail card MUST read that word in the page language (else the
+first one given) over the value labels the app declares, and keep the app's label for a value the
+portal does not word. A field MAY carry `note`, a sentence the meter reads under a pause, with
+`notes` per language tag; the meter MUST read it in the page language (else `note`), carry no
+sentence while it runs, and keep the site's own sentence when the portal gives none; a blank note or
+one over 120 characters is left out. The server MUST keep only plain field names
+(letters, digits and underscores, not starting with a digit) with a non-blank label, labels whose
+keys are language tags and whose values are text, and a known render, at most twenty fields, and
+MUST leave out anything else.
+
+#### Scenario: the ticket details on Mijn Conduction read the reported moment as the board words it
+@e2e exclude covered by PortalBlockLayoutFieldWordsTest::testTheTicketDetailsReadTheReportedMomentAsTheBoardWordsIt (phpunit) and tests/detail-field-words.spec.mjs (node): the entry keeps the words, the laid-out block carries them in the page language and the card's field reads them.
+- GIVEN mijn-conduction's ticket detail entry words `occurredAt` as "Gemeld" (en "Reported") with render `moment`
+- AND pipelinq words that field "Ingediend" with render `date`
+- WHEN a client opens a ticket reported on 9 December of this year at 11:20
+- THEN the details read "Gemeld" with "9 december, 11:20"
+- AND another portal's ticket details still read "Ingediend"
+
+#### Scenario: bad field words are left out
+@e2e exclude covered by PortalBlockLayoutFieldWordsTest::testBadFieldWordsAreLeftOut (phpunit): the server's sanitiser is not visible in a browser.
+- GIVEN a detail entry whose `fieldWords` names a field with a space in its name, words that are a string, an unknown render, a blank label and a label per language that is no text
+- WHEN the portal keeps the entry
+- THEN none of those is kept
+
+#### Scenario: a meter field reads the portal's own sentence under a pause
+@e2e exclude covered by PortalBlockLayoutFieldWordsTest::testAMeterFieldKeepsItsPausedNote (phpunit) and tests/detail-field-words.spec.mjs (node): the entry keeps the note per language and the card hands it to the meter.
+- GIVEN mijn-conduction's ticket detail entry gives `agreement` the note "De klok staat stil zolang het ticket op jou wacht." (en "The clock stands still while the ticket waits on you.")
+- WHEN a client opens a ticket that waits on them, its agreement meter paused
+- THEN the meter reads that sentence under it (board conduction/PtTicket Afspraak)
+- AND a meter that runs carries no sentence
+- AND a portal without a note keeps the site's own sentence
+
+#### Scenario: the ticket status reads the portal's word for a value, per language
+@e2e exclude covered by PortalBlockLayoutFieldWordsTest::testAFieldKeepsItsWordsPerValue (phpunit) and tests/detail-field-words.spec.mjs (node): the entry keeps the words per value, the laid-out block carries them in the page language and the card's field reads them over the app's value labels.
+- GIVEN mijn-conduction's ticket detail entry words the `status` value `awaiting_customer` as "Wacht op jou" (en "Waiting for you")
+- AND pipelinq words that value "Wacht op je reactie", in Dutch only
+- WHEN a client opens a ticket that waits on them
+- THEN the details read "Status" with "Wacht op jou" (board conduction/PtTicket), and "Waiting for you" on an English page
+- AND a status value the portal does not word keeps pipelinq's label
+
+### Requirement: a collection table block may name its own words per value
+
+A portal's `collection` blockLayout entry MAY carry `valueLabels`, a map from field name to a map
+from stored value to word. The portal MUST draw those words for those values in that table only,
+laid over the words the app declares for the column and for the field config, so the cell, its
+badge, the filter choices and the card read the same word. Values the block does not name keep the
+app's words. The server MUST keep only plain field names (letters, digits and underscores, not
+starting with a digit) with non-blank string words, at most twenty fields of fifty values each,
+and MUST leave out anything else.
+
+#### Scenario: the tickets table on Mijn Conduction reads priorities as P1 to P4
+@e2e exclude covered by PortalBlockLayoutValueLabelsTest::testTheTicketsTableReadsPrioritiesAsP1ToP4 (phpunit) and tests/block-layout.spec.mjs 'a table block lays its own words per value over the app's' (node): the entry keeps the words and the table's column and field config read them.
+- GIVEN mijn-conduction's tickets entry names `priority` words `urgent` P1, `high` P2, `normal` P3 and `low` P4
+- AND pipelinq names those values Urgent, Hoog, Normaal and Laag
+- WHEN a client opens Tickets
+- THEN a ticket of priority `high` reads P2 in the table
+- AND another portal's tickets table still reads Hoog
+
+#### Scenario: bad words are left out
+- GIVEN an entry whose `valueLabels` names a field with a space in its name, a field whose words are a string, and a blank word
+- WHEN the portal keeps the entry
+- THEN none of those is kept
+
+### Requirement: a detail block may name its own words per value
+
+A portal's `detail` blockLayout entry MAY carry `valueLabels` in the same shape and with the same
+limits as a collection table's. The detail card MUST read those words for those values, laid over
+the words the app declares for the field config and for the column of that field, so a record page
+reads the same value as the portal chooses to word it there. Values the block does not name keep the
+app's words, also when the app words the field only on its column.
+
+#### Scenario: the ticket details on Mijn Conduction read the priority as the board words it
+@e2e exclude covered by PortalBlockLayoutTest::testADetailEntryMayNameItsOwnWordsPerValue (phpunit) and tests/block-layout.spec.mjs 'a detail block carries its own words per value onto the card' (node): the entry keeps the words, the laid-out block carries them and the card's field words read them.
+- GIVEN mijn-conduction's ticket detail entry names `priority` word `high` as "P2, verstoring zonder uitval"
+- AND pipelinq names that value Hoog on its column
+- WHEN a client opens a ticket of priority `high`
+- THEN the details read "Prioriteit: P2, verstoring zonder uitval"
+- AND a value the entry does not name still reads pipelinq's word
+
+### Requirement: A table block column may open its row with one word
+
+A collection table block's own column MAY have `render` `open` with a `word`
+(per language in `words`, at most 40 characters). The portal SHALL draw that
+word in every row as a button that opens the row, as the row's first cell
+does, named for a screen reader with the word and the row's first cell. The
+column's heading SHALL be for screen readers only. Without a word the column
+SHALL read as text, a table that cannot open its rows SHALL draw no button,
+and the CSV export SHALL leave the column out.
+
+#### Scenario: An invoice opens from its papers cell
+
+- **GIVEN** an invoices table block whose last column is `{field: id, label: Documenten, render: open, word: "pdf · UBL"}`
+- **WHEN** the resident presses "pdf · UBL" on invoice F-2026-0412
+- **THEN** the invoice opens with its papers, and a screen reader names the button "pdf · UBL, F-2026-0412"
+
+#### Scenario: An open column without a word
+
+- **GIVEN** a block column `{field: id, render: open}` without a word
+- **WHEN** the portal lays out the table
+- **THEN** the column reads as text and no button is drawn
+
+### Requirement: A side-column note may show the share of its rows done within a time
+
+A note count MAY declare `within: {from, to, minutes}`. The portal SHALL
+replace `{name}` with the whole percentage of the counted rows holding both
+moments whose `to` came at most `minutes` after `from`, and with '–' when no
+row holds both. A line of a `rows` note MAY carry a fourth part after ` | `;
+when that part, filled, reads as a percentage from 0 to 100 the portal SHALL
+draw it as a bar in the row, and SHALL draw no bar otherwise.
+
+#### Scenario: First responses within four hours
+
+- **GIVEN** a `rows` note on `clientRequests` with the line `Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand | {onTime}`, counting `onTime` since `occurredAt` this month within 240 minutes from `occurredAt` to `firstResponseAt`
+- **WHEN** the page has loaded four tickets this month answered after 1, 2, 3 and 6 hours
+- **THEN** the row draws a bar three quarters full, labelled 75%
+
+#### Scenario: Nothing measured
+
+- **GIVEN** the same note
+- **WHEN** no ticket this month has a first response
+- **THEN** the row reads its head, target and line under it, without a bar
+
+### Requirement: The apps block may draw as a grid of tiles
+
+The apps widget MAY have `display: "grid"`. It SHALL then draw the block's
+heading and link like the card, and each installed app as a tile with its mark
+over its name, in as many columns as the set names (four when it names none),
+with the lede line under the tiles. The card and the plain list SHALL stay as
+they are.
+
+#### Scenario: Mijn commonground.nu shows its apps as tiles
+
+- **GIVEN** mijn-commonground's Apps widget with `display: "grid"` and the link "Beheren"
+- **WHEN** Sanne opens the overview at `/mijn` signed in with eight apps on her environment
+- **THEN** "Apps" shows eight tiles in two rows of four, each a mark over the app's name, and "Beheren" beside the heading
+
+#### Scenario: Without grid the block is unchanged
+
+- **GIVEN** an apps widget with `display: "card"` or no display
+- **WHEN** a resident opens the overview
+- **THEN** the apps show as the card's rows or the plain list, as before
+
 ## Non-Functional Requirements
 
 - **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
@@ -5518,3 +5760,256 @@ SHALL fill placeholders in that line as in the rest of the note.
   `openspec/specs/portal-contribution-contract/spec.md`,
   ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
   it archives.
+
+### Requirement: a record head chip may take its look from the portal's tokens
+
+Each chip over the title of an open record MUST carry its field and its stored value beside its
+words. Its mark colour and words colour MUST follow the portal's tokens for its value
+(`--nldesign-website-record-badge-<value>-color`, falling back to the tickets table's
+`--nldesign-website-table-badge-<value>-color`, and `-<value>-text-color`), and its pill, type and
+mark MUST follow the portal's tokens for its field over the head-wide tokens. Field and value MUST
+be reduced to lower-case letters, digits and dashes before they name a token. A portal that sets
+none of these tokens MUST see its chips as before.
+
+#### Scenario: the ticket head on Mijn Conduction draws its chips as the board does
+@e2e exclude covered by tests/record-head-chips.spec.mjs (node) and the signed-in render in the PR: the look is the portal's tokens applied to a pure function of the head and the record.
+- GIVEN mijn-conduction's `clientRequests` head shows status, priority and category as chips and the portal sets the record-badge tokens
+- WHEN a client opens ticket T-2026-0871, waiting for the client, priority high, app OpenCatalogi
+- THEN "Wacht op jou" reads with an orange hexagon and no pill
+- AND "P2" reads in an outlined mono pill with an orange hexagon
+- AND "OpenCatalogi" reads in the same pill without a mark
+
+#### Scenario: a portal without record-badge tokens keeps its chips
+@e2e exclude covered by tests/record-head-chips.spec.mjs (node): with no tokens set the custom properties fall back to the chip's earlier look.
+- GIVEN a portal whose tokens name no `--nldesign-website-record-badge-*`
+- WHEN a resident opens a case with a status chip
+- THEN the chip reads as a filled tag without a mark, as before
+
+### Requirement: The next maintenance may draw as a card with what it means and what to do
+
+The `nlOwnMaintenance` widget MAY take `display: "card"`. It SHALL then draw
+its heading as an eyebrow, the next planned window's subject (`Nextcloud
+{version}` for a core update, else the window's title) with its moment written
+out as the title, and what the window means: how long the environment is
+unreachable (`downtimeMinutes`) and, once `testedOnTestEnvironmentAt` lies in
+the past, that the test environment already had the update. It SHALL draw the
+authored `actions` as buttons, the first as the main one, each only with its
+words in the page language and a site path or an http(s) address. Without a
+planned window it SHALL keep the calm line. Board commonground/PtStart
+"Volgende update" places it in the overview aside.
+
+#### Scenario: the municipality sees the next update and can move it
+
+- GIVEN a planned window on Saturday 19 December at 02.00 updating Nextcloud to 33.0.2 with 10 minutes downtime, tested on the test environment the week before
+- WHEN a contact of Gemeente Noorderwaard opens `/mijn` on mijn-commonground
+- THEN the aside shows "Volgende update", "Nextcloud 33.0.2, zaterdag 19 december, 02.00 uur", "Je omgeving is 10 minuten niet bereikbaar. Je testomgeving kreeg de update al: kijk of je koppelingen nog werken." and the buttons "Wat verandert er" and "Verplaatsen"
+- @e2e exclude covered by tests/own-maintenance.spec.mjs 'the card display names the update and its moment, then what it means (board commonground/PtStart)' (node)
+
+#### Scenario: an unsafe link is dropped
+
+- GIVEN a card action whose `href` is `javascript:alert(1)`
+- WHEN the widget draws the card
+- THEN that button does not show
+- @e2e exclude covered by tests/own-maintenance.spec.mjs 'the card links keep their words in the page language and only a safe address' (node)
+
+
+### Requirement: A portal may walk an action's form in its own steps and words
+
+A `blockLayout` entry on an `action` block MAY carry `form` with steps and field
+words. The site SHALL apply it only to fields and option values the action
+declares, and SHALL NOT add a field or an option value.
+
+#### Scenario: The new-ticket form walks the board's steps
+
+- GIVEN mijn-conduction's entry for pipelinq `createRequest` carries a form with steps Wat wil je, Details, Bevestig
+- WHEN a client opens 'Nieuw ticket'
+- THEN the form asks the request kind as choice cards first, then the subject and description, then shows a review
+
+#### Scenario: A form naming an undeclared field changes nothing for it
+
+- GIVEN a form whose step names a field the action does not declare
+- WHEN the site lays the form over the action
+- THEN that field is left out of the step and no field config is added for it
+
+### Requirement: A collection table block may draw a column of its own
+
+A collection table block's `columns` MAY hold, next to field names that pick
+the app's declared columns, an object `{field, label, labels?, render?,
+itemField?}` for a field the rows carry. The portal SHALL draw it with the
+heading in the page language (`labels[<lang>]`, else `label`), over the app's
+column for that field when there is one and as a column of its own when there
+is none. `render` SHALL be one of text, date, month, currency, badge or
+number; `month` SHALL read a date as its month and year. With `itemField` a
+list value SHALL read as that field of each item, joined with commas. Each
+field SHALL be drawn once, at most twenty columns are kept, and an entry
+without a plain field name SHALL be ignored. The CSV export SHALL read the
+cells the same way.
+
+#### Scenario: The invoices of a client by period
+
+- **GIVEN** an invoices table block with columns `invoiceNumber`, `{field: invoiceDate, label: Periode, render: month}`, `{field: invoiceLines, label: Omschrijving, itemField: itemName}` and `{field: netAmount, label: Bedrag (zonder btw), render: currency}`
+- **WHEN** an invoice of 8 December 2026 has the lines "420 licenties Gemeente" and "2 TB extra opslag" and a net amount of 1340
+- **THEN** its row reads the number, "december 2026", "420 licenties Gemeente, 2 TB extra opslag" and "€ 1.340,00"
+
+#### Scenario: A column the block cannot keep
+
+- **GIVEN** a block column with field `bad name` or with render `script`
+- **WHEN** the portal lays out the table
+- **THEN** the column with the bad field is left out and the other is drawn as text
+
+### Requirement: Tabs may write a counted line over a table
+
+A tab of a collection table MAY declare `sentence` (per language in
+`sentences`) with `{count}` for the number of loaded rows it holds. The portal
+SHALL write over the tabs one line made of the sentence of every tab that has
+one and holds at least one row, in the tabs' order. A tab that holds no row
+SHALL leave its sentence out; when none is left the portal SHALL write no line.
+
+#### Scenario: Open and waiting tickets
+
+- **GIVEN** a tickets table with tab Open (`{count} open.`) and tab Wacht op jou (`{count} wacht op je antwoord.`)
+- **WHEN** the page has loaded three open tickets and one awaiting the client
+- **THEN** the line over the tabs reads "3 open. 1 wacht op je antwoord."
+- @e2e exclude covered by tests/tabs-counted-line.spec.mjs 'the line counts the tabs that carry a sentence, in their order' (node)
+
+#### Scenario: Nothing waits for the client
+
+- **GIVEN** the same tabs
+- **WHEN** the page has loaded one open ticket and none awaiting the client
+- **THEN** the line reads "1 open."
+- @e2e exclude covered by tests/tabs-counted-line.spec.mjs 'a tab that holds no row leaves its sentence out' (node)
+
+### Requirement: A side-column note may show a chip from the visitor's own row
+
+A block note MAY declare `chip` with `app`, `collection` and `field`, each a plain name. The site MUST read the visitor's own rows of that collection only through the contributions the server answered for the signed-in visitor, and MUST draw the first non-empty text or number of the field (at most 40 characters) as a chip beside the note's title. Without a word, signed out, or with a malformed chip, no chip MUST draw and the note MUST lay out as before.
+
+#### Scenario: SLA Plus beside Je afspraken
+- GIVEN mijn-conduction's note "Je afspraken" names `stackiq` / `clientEnvironments` / `supportTier`
+- AND the signed-in client's environment has `supportTier` "SLA Plus"
+- WHEN the tickets page shows the side column
+- THEN "SLA Plus" stands as a chip beside "Je afspraken"
+
+@e2e exclude covered by tests/note-chip.spec.mjs (node): the chip word is the first short text or number of the visitor's own row, and the note draws it beside its title.
+
+#### Scenario: a malformed chip is dropped
+- GIVEN a note whose chip names the field `a.b`
+- WHEN the portal is projected
+- THEN the note carries no chip
+
+@e2e exclude covered by PortalBlockNotesTest::testAChipKeepsOnlyPlainNames (phpunit) and tests/note-chip.spec.mjs (node): the server's sanitiser is not visible in a browser.
+
+
+
+### Requirement: A side-column note may draw a live widget
+
+A portal's `blockNotes` entry MAY name a `widget`: a public site widget by its
+`widgetKey` with plain `props`. In the side column the note MUST draw that
+widget under its title, above its text, and MAY then leave out its text. A key
+that is not a public widget MUST draw nothing.
+
+#### Scenario: the environment's state beside the tickets
+
+- **GIVEN** mijn-commonground's note 'Storingen en onderhoud' on pipelinq's `clientRequests` with widget `nlOwnHealth` (`summaryOnly: true`)
+- **WHEN** Sanne opens the tickets page
+- **THEN** the side column shows 'Storingen en onderhoud' with the one-line state of her own environment under it
+- @e2e exclude covered by tests/block-notes.spec.mjs (node): the note keeps its public widget and the page draws it under the title
+
+#### Scenario: an editor-only key
+
+- **GIVEN** a note whose widget names `mijnCases`
+- **THEN** the note draws no widget, and without a text it is not drawn
+- @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAPublicWidgetWithPlainProps (phpunit)
+
+#### Scenario: props that are not plain values
+
+- **GIVEN** a note widget whose props hold a list
+- **THEN** the server keeps the widget without that prop
+- @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAPublicWidgetWithPlainProps (phpunit)
+
+### Requirement: A side-column note may draw several live widgets
+
+A portal's `blockNotes` entry MAY give `widget` as a list of at most three
+public site widgets. The note MUST draw them in the given order under its
+title. Entries that are not a public widget MUST be dropped; entries past the
+third MUST be dropped.
+
+#### Scenario: state and maintenance in one card
+
+- **GIVEN** mijn-commonground's note 'Storingen en onderhoud' with widgets `nlOwnHealth` then `nlOwnMaintenance`
+- **WHEN** Sanne opens the tickets page
+- **THEN** the card shows the state of her environment and under it the next planned maintenance
+- @e2e exclude covered by tests/block-notes.spec.mjs (node): the note keeps its widgets in the given order and the page draws each under the title
+
+#### Scenario: an ill-formed entry in the list
+
+- **GIVEN** a note whose widget list holds `mijnCases` between two public widgets
+- **THEN** the note draws the two public widgets only
+- @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAListOfAtMostThreeWidgets (phpunit)
+
+### Requirement: A side-column note may show the next planned maintenance
+
+The public widget `nlOwnMaintenance` MUST show the earliest maintenance window
+of the visitor's own environment whose status is planned and that is not yet
+over, in one line: the moment, what changes (the Nextcloud update's version,
+else the window's title) and the downtime. Without such a window it MUST say
+that no maintenance is planned. It MUST read only the visitor's own rows
+through the subject-scoped read; signed out it MUST read nothing.
+
+#### Scenario: the next update
+
+- **GIVEN** a planned window on Sunday 20 December at 02.00 updating Nextcloud to 33.0.2 with 10 minutes downtime
+- **WHEN** the page is in Dutch
+- **THEN** the line reads 'Gepland: zo 20 dec 02.00 uur, update naar 33.0.2, 10 minuten.'
+- @e2e exclude covered by tests/own-maintenance.spec.mjs 'the line reads as the board in Dutch and English' (node)
+
+#### Scenario: nothing planned
+
+- **GIVEN** only completed or cancelled windows
+- **THEN** the line reads 'Geen onderhoud gepland.'
+- @e2e exclude covered by tests/own-maintenance.spec.mjs 'no window says nothing is planned' (node)
+
+### Requirement: A record head button may run a row action on the open record
+
+A record head button SHALL also be drawn when its `action` names a row action
+of the open record's collection that the record offers: an update or endpoint
+action whose `rowWhen` the record meets. Pressing it SHALL run that action on
+the open record as the record's row button would. A record read under a
+mandate SHALL offer no row action to its head, and a record that does not
+meet the action's `rowWhen` SHALL draw no such button.
+
+#### Scenario: A ticket that is being handled
+
+- **GIVEN** a ticket head with a button for `resolveRequest`, offered while the status is `in_progress` or `awaiting_customer`
+- **WHEN** the open ticket waits on the customer
+- **THEN** the head draws "Zet op opgelost" and pressing it opens the action's step under the head
+
+#### Scenario: A resolved ticket
+
+- **GIVEN** the same head
+- **WHEN** the open ticket is resolved
+- **THEN** the head draws no such button
+- @e2e exclude covered by tests/record-head.spec.mjs 'head buttons: a row action the open record offers runs on the record (board conduction/PtTicket "Zet op opgelost")' (node)
+
+### Requirement: An action MAY name its save-for-later button
+
+An action that keeps a `draft` MAY declare `draftLabel`, a string. The normaliser
+MUST keep `draftLabel` only when it is a string and MUST drop it otherwise; an
+attached action MUST carry it to the record's form. The site form MUST show the
+action's `draftLabel` on its "save for later" button when it is not blank, and
+portaliq's own words otherwise.
+
+#### Scenario: The trainer's form says "Bewaren voor later"
+
+- **GIVEN** learniq's `createWerkprocesAssessment` declares `draft` and `draftLabel` "Keep for later", which learniq translates to "Bewaren voor later"
+- **WHEN** the trainer opens the form on the esdoornveen portal
+- **THEN** the button that keeps her answers reads "Bewaren voor later"
+
+@e2e exclude covered by `node --test tests/site-form-drafts.spec.mjs`; the live walk is learniq's mbo-trainer-flows spec
+
+#### Scenario: Without a draftLabel the button keeps portaliq's words
+
+- **GIVEN** an action with `draft` and no `draftLabel`
+- **WHEN** the form opens
+- **THEN** the button reads "Opslaan en later verdergaan"
+
+@e2e exclude covered by `node --test tests/site-form-drafts.spec.mjs`

@@ -20,7 +20,8 @@
 			:widget="widget"
 			:portal="portal"
 			:mijn="mijn"
-			:locale="locale" />
+			:locale="locale"
+			:record="record" />
 	</BlockNote>
 </template>
 
@@ -58,6 +59,8 @@ export default {
 		mijn: { type: Object, default: null },
 		/** The page language. */
 		locale: { type: String, default: '' },
+		/** The id of the record open on the page, '' when none. */
+		record: { type: String, default: '' },
 	},
 
 	emits: ['navigate', 'action'],

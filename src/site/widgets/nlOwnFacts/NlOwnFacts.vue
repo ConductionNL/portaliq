@@ -20,6 +20,7 @@
 		<template v-else-if="items.length > 0">
 			<WidgetHeading
 				:label="label"
+				:labels="labels"
 				:link="link"
 				:language="language"
 				@navigate="$emit('navigate', $event)" />
@@ -95,7 +96,10 @@ export default {
 	mixins: [ownRowsMixin],
 
 	props: {
-		/** The facts to show: `{field, label, labels?, link?, render?}`, link being the label of a link that opens the value, labels the label per language, render `currency`, `date`, `shortDate` or `month`; with `itemLabel` (and `itemCount`, `itemAmount`) a list value draws one row per item; with `from` (`{app, collection}`) the fact reads the newest row of that collection, `chip` naming a field of it drawn as a chip toned by `chipTones`. */
+		/** Whether a note beside a record page reads the record that is open there instead of the first row (board conduction/PtContractSign "Wie tekent"). */
+		// eslint-disable-next-line vue/no-unused-properties -- read by GridFreeWidget, which hands the open record in as routeParam
+		ofOpenRecord: { type: Boolean, default: false },
+		/** The facts to show: `{field, label, labels?, link?, render?}`, link being the label of a link that opens the value, labels the label per language, render `currency`, `date`, `shortDate` or `month`; with `itemLabel` (and `itemCount`, `itemAmount`, `itemState`) a list value draws one row per item, `itemState` naming the item field written in the words of `valueLabels`; with `from` (`{app, collection}`) the fact reads the newest row of that collection, `chip` naming a field of it drawn as a chip toned by `chipTones`. */
 		fields: { type: Array, default: () => [] },
 		/** The link beside the heading: `{label, labels?, href}`, a path in the site (board commonground/PtStart "Bekijken"). */
 		link: { type: Object, default: null },
@@ -133,7 +137,7 @@ export default {
 
 		/**
 		 * @return {string} The page language the heading link is read in.
-		 * @spec openspec/changes/widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
+		 * @spec openspec/changes/archive/2026-12-26-widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
 		 */
 		language() {
 			return textLanguage(this.mijn?.locale || this.locale, MIJN_LANGUAGES)

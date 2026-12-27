@@ -61,6 +61,12 @@
 							class="utrecht-table__header-cell">
 							{{ tr('Amount') }}
 						</th>
+						<th
+							v-if="withSizes"
+							scope="col"
+							class="utrecht-table__header-cell">
+							{{ tr('Size') }}
+						</th>
 						<th scope="col" class="utrecht-table__header-cell">
 							{{ tr('Status') }}
 						</th>
@@ -94,6 +100,14 @@
 										@click="open($event, row)"
 										>{{ row.title }}</a
 									>
+									<a
+										v-else-if="row.paper"
+										class="utrecht-link"
+										href="#"
+										data-testid="own-record-list-paper"
+										@click.prevent="download(row)"
+										>{{ row.title }}</a
+									>
 									<span v-else>{{ row.title }}</span>
 									<span
 										v-if="row.meta"
@@ -113,6 +127,9 @@
 							v-if="withAmounts"
 							class="utrecht-table__cell utrecht-table__cell--numeric-column">
 							{{ row.amount }}
+						</td>
+						<td v-if="withSizes" class="utrecht-table__cell">
+							{{ row.size }}
 						</td>
 						<td class="utrecht-table__cell">
 							{{ row.status }}
@@ -156,10 +173,13 @@ import {
 	countedLede,
 	emptyState,
 	hasAmounts,
+	hasSizes,
+	readPapers,
 	recordCount,
 	recordRows,
 	rowLimit,
 	rowsMatching,
+	sourceKey,
 } from './records.js'
 
 import '@utrecht/link-css/dist/index.css'
@@ -169,6 +189,29 @@ import '@utrecht/table-css/dist/index.css'
 /**
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
+/**
+ * Read one source: its rows, or the papers of its group on its rows.
+ *
+ * @param {object|null} mijn The shell's signed-in data.
+ * @param {object} source One source.
+ * @return {Promise<{key: string, collection: object, rows: Array<object>|null}|null>} The read, null when the visitor's contributions do not declare it.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+async function readSource(mijn, source) {
+	const collection = ownCollection(mijn, source.app, source.collection)
+	if (!collection) {
+		return null
+	}
+	const rows = await ownRows(mijn, collection)
+	const group = source.documents
+	const read = { api: mijn?.api, collection, rows, group }
+	return {
+		key: sourceKey(source),
+		collection,
+		rows: group ? await readPapers(read) : rows,
+	}
+}
+
 export default {
 	name: 'NlOwnRecordList',
 
@@ -183,7 +226,7 @@ export default {
 		empty: { type: [String, Object], default: '' },
 		/** What an empty table offers: `{label, labels?, href}`. */
 		emptyAction: { type: Object, default: null },
-		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?}`. */
+		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?, documents?}`; `documents` names a group (such as `SLA`) and lists the papers of that group on each row instead of the rows. */
 		sources: { type: Array, default: () => [] },
 		/** Whether a search field narrows the table (board conduction/PtDocuments 'Zoek in documenten'). */
 		search: { type: Boolean, default: false },
@@ -200,7 +243,13 @@ export default {
 	emits: ['navigate'],
 
 	data() {
-		return { store: {}, loading: false, failed: false, query: '' }
+		return {
+			store: {},
+			collections: {},
+			loading: false,
+			failed: false,
+			query: '',
+		}
 	},
 
 	computed: {
@@ -256,6 +305,14 @@ export default {
 		 */
 		withAmounts() {
 			return hasAmounts(this.rows)
+		},
+
+		/**
+		 * @return {boolean} Whether the table draws a size column.
+		 * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-its-size-req-cdo-010
+		 */
+		withSizes() {
+			return hasSizes(this.rows)
 		},
 
 		/**
@@ -327,24 +384,40 @@ export default {
 			}
 			this.loading = true
 			this.failed = false
-			const store = {}
-			let failed = false
+			const reads = []
 			for (const source of this.ownSources) {
-				const collection = ownCollection(
-					this.mijn,
-					source.app,
-					source.collection,
-				)
-				if (!collection) {
-					continue
-				}
-				const rows = await ownRows(this.mijn, collection)
-				failed = failed || rows === null
-				store[`${source.app}:${source.collection}`] = rows || []
+				reads.push(await readSource(this.mijn, source))
 			}
-			this.store = store
+			const done = reads.filter(Boolean)
+			this.collections = Object.fromEntries(
+				done.map((read) => [read.key, read.collection]),
+			)
+			this.store = Object.fromEntries(
+				done.map((read) => [read.key, read.rows || []]),
+			)
+			this.failed = done.some((read) => read.rows === null)
 			this.loading = false
-			this.failed = failed
+		},
+
+		/**
+		 * Open a paper through the row it hangs on.
+		 *
+		 * @param {{key: string, paper: {owner: string, entry: object}}} row The row.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+		 */
+		async download(row) {
+			const source = Object.keys(this.collections).find((key) =>
+				row.key.startsWith(`${key}:`),
+			)
+			const collection = source ? this.collections[source] : null
+			if (collection && this.mijn?.api?.downloadCollectionDocument) {
+				await this.mijn.api.downloadCollectionDocument(
+					collection,
+					row.paper.owner,
+					row.paper.entry,
+				)
+			}
 		},
 
 		/**

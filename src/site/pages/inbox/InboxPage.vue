@@ -338,6 +338,14 @@
 												({{ tr('New') }})</span
 											>
 										</span>
+										<!-- The start of its text on one line
+										     (inboxSplit.itemPreview, board conduction/PtMessages). -->
+										<span
+											v-if="previewOf(message) !== ''"
+											class="pq-inbox-split__item-preview"
+											data-testid="inbox-split-item-preview"
+											>{{ previewOf(message) }}</span
+										>
 										<span class="pq-inbox-split__item-meta">
 											<span>{{ itemMeta(message) }}</span>
 											<span
@@ -925,6 +933,7 @@ import {
 	keepRecordToOpen,
 	keepTaskToOpen,
 	listHead,
+	listPreview,
 	markedRead,
 	markedUnread,
 	messagesMatching,
@@ -1123,7 +1132,7 @@ export default {
 
 		/**
 		 * @return {object|null} What the inbox shows while empty, in the page language (board conduction/PtMessagesEmpty).
-		 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
 		 */
 		emptyState() {
 			return inboxEmptyStateFor(this.splitConfig?.empty, this.lang)
@@ -1142,7 +1151,7 @@ export default {
 		 * null without a session.
 		 *
 		 * @return {object|null} `{api, contributions, nav, t, locale}`.
-		 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-the-empty-inbox-may-place-a-live-widget-beside-it
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-empty-inbox-may-place-a-live-widget-beside-it
 		 */
 		emptyAsideContext() {
 			if (!this.session || !this.emptyState?.aside) {
@@ -1618,6 +1627,20 @@ export default {
 			return this.splitConfig?.itemHead === 'sender'
 				? listHead(message, this.listMoment(message?.receivedAt))
 				: null
+		},
+
+		/**
+		 * The preview line under a listed message when the portal draws one
+		 * (inboxSplit.itemPreview): the start of its shown text, else ''.
+		 *
+		 * @param {object} message The message.
+		 * @return {string} The preview.
+		 * @spec openspec/changes/inbox-split-item-preview/tasks.md#t2
+		 */
+		previewOf(message) {
+			return this.splitConfig?.itemPreview === true
+				? listPreview(this.shownBody(message))
+				: ''
 		},
 
 		/**
