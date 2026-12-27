@@ -30,7 +30,7 @@ use OCA\Portaliq\Service\RequestedPortal;
  * reference route. The bearer's own account surfaces moved to
  * PortalAccountSelfControllerTest with the controller they belong to.
  *
- * @spec openspec/changes/portal-identity-and-the-organisations-cases/specs/portal-identity-and-the-organisations-cases/spec.md
+ * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
  */
 class PortalIdentityControllerTest extends TestCase {
 

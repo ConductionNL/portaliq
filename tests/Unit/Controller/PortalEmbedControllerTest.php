@@ -29,7 +29,7 @@ use ReflectionClass;
  * the form, sets no cookie, carries no session at all, and its submissions go
  * down the ordinary anonymous intake path with the origin recorded.
  *
- * @spec openspec/changes/embedded-intake-form/specs/embedded-intake-form/spec.md
+ * @spec openspec/specs/embedded-intake-form/spec.md
  */
 class PortalEmbedControllerTest extends TestCase {
 

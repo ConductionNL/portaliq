@@ -21,7 +21,7 @@ use OCA\Portaliq\Contribution\FormStepsNormaliser;
  * reaches the portal with no portal change, and an external binding names its
  * destination without anything being fetched from it.
  *
- * @spec openspec/changes/portal-intake-form-as-an-object/specs/portal-intake-form/spec.md
+ * @spec openspec/specs/portal-intake-form/spec.md
  */
 class PortalFormBindingResolverTest extends TestCase {
 	use PortalIdentityStoreTrait;

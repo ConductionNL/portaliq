@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * is recorded, the owner sees who asked and what for, and the answer reaches
  * the asker without anything new becoming visible to them.
  *
- * @spec openspec/changes/portal-identity-and-the-organisations-cases/specs/portal-identity-and-the-organisations-cases/spec.md
+ * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
  */
 class PortalAccessRequestServiceTest extends TestCase {
 	use PortalIdentityStoreTrait;

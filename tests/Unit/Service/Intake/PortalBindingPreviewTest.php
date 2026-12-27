@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  * the first person to find out is a citizen meeting an empty form on a
  * Saturday.
  *
- * @spec openspec/changes/portal-intake-form-as-an-object/specs/portal-intake-form/spec.md
+ * @spec openspec/specs/portal-intake-form/spec.md
  */
 class PortalBindingPreviewTest extends TestCase {
 

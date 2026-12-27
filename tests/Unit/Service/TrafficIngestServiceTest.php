@@ -254,7 +254,7 @@ class TrafficIngestServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-report-without-an-account-and-a-custodian-who-may-reveal-it/specs/report-without-an-account/spec.md
+	 * @spec openspec/specs/report-without-an-account/spec.md
 	 */
 	public function testAnEventOnAnExcludedSurfaceLeavesNoRow(): void {
 		$service = $this->service(portals: [$this->portal([

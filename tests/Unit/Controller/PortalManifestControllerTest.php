@@ -20,7 +20,7 @@ use OCA\Portaliq\Service\RequestedPortal;
  * `PortalPageController::index()` resolves, and the service worker route
  * answers with the right content type and scope header.
  *
- * @spec openspec/changes/parent-pwa-installability/specs/parent-pwa-installability/spec.md
+ * @spec openspec/specs/parent-pwa-installability/spec.md
  */
 class PortalManifestControllerTest extends TestCase {
 
