@@ -1216,6 +1216,89 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * The users of the client's environment, optionally of one group, through the
+		 * platform API broker (client-organisation-users REQ-COU-007, REQ-COU-010, REQ-COU-011).
+		 * `state` is 'read', 'no-consent' or 'unavailable'; a failed request reads as unavailable.
+		 *
+		 * @param {string} group The group to filter on, or '' for every user.
+		 * @return {Promise<{ok: boolean, status: number, state: string, users: object[], counts: object|null, actions: boolean}>}
+		 */
+		async fetchEnvironmentUsers(group = '') {
+			const query = group ? `?group=${encodeURIComponent(group)}` : ''
+			const res = await fetch(`${base}/team/environment/users${query}`, {
+				headers: {
+					Accept: 'application/json',
+					...portalHeader,
+					...authHeaders(),
+				},
+			}).catch(() => null)
+			const body = res ? await jsonOf(res, null) : null
+			return {
+				ok: res?.ok === true,
+				status: res?.status ?? 0,
+				state: typeof body?.state === 'string' ? body.state : 'unavailable',
+				users: Array.isArray(body?.users) ? body.users : [],
+				counts: body?.counts ?? null,
+				actions: body?.actions === true,
+			}
+		},
+
+		/**
+		 * Revoke the licences of the given environment users; their files stay (REQ-COU-008).
+		 *
+		 * @param {string[]} userIds The users whose licence goes.
+		 * @param {number} licensed The licences in use before the revoke.
+		 * @return {Promise<{ok: boolean, status: number, result: string, revoked: string[], nextMonth: number|null}>}
+		 */
+		async revokeEnvironmentLicences(userIds, licensed) {
+			const res = await fetch(`${base}/team/environment/licences/revoke`, {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					Accept: 'application/json',
+					...portalHeader,
+					...authHeaders(),
+				},
+				body: JSON.stringify({ userIds, licensed }),
+			}).catch(() => null)
+			const body = res ? await jsonOf(res, null) : null
+			return {
+				ok: res?.ok === true,
+				status: res?.status ?? 0,
+				result: typeof body?.result === 'string' ? body.result : '',
+				revoked: Array.isArray(body?.revoked) ? body.revoked : [],
+				nextMonth:
+					typeof body?.nextMonth === 'number' ? body.nextMonth : null,
+			}
+		},
+
+		/**
+		 * Invite a guest from another organisation to the environment (REQ-COU-009).
+		 *
+		 * @param {string} email The guest's address.
+		 * @param {string} name The guest's name.
+		 * @return {Promise<{ok: boolean, status: number, result: string}>}
+		 */
+		async inviteEnvironmentGuest(email, name) {
+			const res = await fetch(`${base}/team/environment/guests`, {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					Accept: 'application/json',
+					...portalHeader,
+					...authHeaders(),
+				},
+				body: JSON.stringify({ email, name }),
+			}).catch(() => null)
+			const body = res ? await jsonOf(res, null) : null
+			return {
+				ok: res?.ok === true,
+				status: res?.status ?? 0,
+				result: typeof body?.result === 'string' ? body.result : '',
+			}
+		},
+
+		/**
 		 * One portal task's detail through the proxy.
 		 *
 		 * @param {string} uuid The task uuid.
