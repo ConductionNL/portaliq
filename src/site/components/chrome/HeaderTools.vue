@@ -238,7 +238,7 @@
 					<li v-if="accountLink && !accountEntryFirst" role="none">
 						<a
 							role="menuitem"
-							:href="accountLink.href"
+							:href="ownEntryHref"
 							@click.prevent="openAccountLink"
 							>{{ accountLink.label }}</a
 						>
