@@ -279,6 +279,7 @@ The search block SHALL page its results by number, SHALL request the chosen page
 - **GIVEN** a search for "fietspad" with five pages of results
 - **WHEN** a visitor goes to page 3 and another visitor opens that page address
 - **THEN** the request carries `_page=3` and the second visitor sees page 3 of the same results
+- @e2e exclude covered by tests/federated-search-reads-and-pages.spec.mjs ("page 3 of a search travels in the address and in the request": the address names page 3, the second visitor reads it and the request carries _page=3) (node, seen failing with the page not written to the address and with the page not sent)
 
 ### Requirement: The result count is announced (REQ-CRG-010)
 
