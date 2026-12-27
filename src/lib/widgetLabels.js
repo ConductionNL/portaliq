@@ -76,6 +76,7 @@ const PUBLIC_LABELS = {
 	nlOwnBackups: 'Back-ups van je omgeving',
 	nlOwnHandovers: 'Toegangsgegevens die voor je klaarstaan',
 	nlOwnUsage: 'Opslag en gebruikers van je omgeving',
+	nlOwnBalance: 'Tegoed, zoals je strippenkaart',
 	nlOwnTiles: 'Overzichtstegels',
 	nlOwnTeam: 'Team van je organisatie',
 	nlOwnPeople: 'Mensen bij je record',

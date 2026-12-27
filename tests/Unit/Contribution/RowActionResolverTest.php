@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * The manifests below follow shillinq's parent manifest once it declares
  * `rowField`, and a portal-status-transitions update action.
  *
- * @spec openspec/changes/contribution-pay-screen/specs/portal-contribution-contract/spec.md#requirement-server-enforced-status-transitions
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-server-enforced-status-transitions
  */
 class RowActionResolverTest extends TestCase {
 	/**

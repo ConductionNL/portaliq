@@ -18,7 +18,7 @@ use Psr\Log\LoggerInterface;
  * one and a request with an unknown state stay as they are, and a second run
  * writes nothing.
  *
- * @spec openspec/changes/access-requests-open-first/specs/portal-identity/spec.md#requirement-open-access-requests-come-first
+ * @spec openspec/specs/portal-identity/spec.md#requirement-open-access-requests-come-first
  */
 class BackfillAccessRequestStateRankTest extends TestCase {
 	/**

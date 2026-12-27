@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Service\Identity\RegisteredDetailsShape
  *
- * @spec openspec/changes/identity-registered-details/specs/registered-details/spec.md
+ * @spec openspec/specs/registered-details/spec.md
  */
 class RegisteredDetailsShapeCasesTest extends TestCase {
 

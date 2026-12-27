@@ -17,7 +17,7 @@
 // Usage:
 //   node --test tests/example-site.spec.mjs
 //
-// @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md
+// @spec openspec/specs/example-site/spec.md
 
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'

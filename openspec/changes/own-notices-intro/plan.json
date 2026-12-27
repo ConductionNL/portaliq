@@ -1,0 +1,14 @@
+{
+  "change": "own-notices-intro",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5229,
+  "feature_branch": "feature/5229/notices-intro-line",
+  "created": "2026-12-26",
+  "tasks": [
+    { "id": 1, "title": "1. nlOwnNotices takes an optional intro and shows it under the heading; the editor offers the field.", "status": "done" },
+    { "id": 2, "title": "2. Mijn Conduction's Dutch and English account pages set the intro as board PtAccount words it.", "status": "done" },
+    { "id": 3, "title": "3. Node spec tests/own-notices-intro.spec.mjs for both scenarios.", "status": "done" }
+  ]
+}

@@ -13,3 +13,4 @@ The Zuiddrecht fragment SHALL declare as the files of `woo-fietspad` the files o
 - **GIVEN** the set is installed
 - **WHEN** a handler opens the Lindelaan case's documents
 - **THEN** the seven documents SHALL be listed, four of them with a Woo verdict
+- @e2e exclude covered by tests/Unit/Settings/ZuiddrechtLindelaanCaseFilesTest.php::testTheCaseCarriesTheSevenDocuments and tests/Unit/Settings/ZuiddrechtSanneLindelaanCaseTest.php::testFourOfSevenDocumentsAreAssessed (phpunit)

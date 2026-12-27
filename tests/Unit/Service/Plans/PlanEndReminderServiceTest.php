@@ -36,7 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * REQ-SPL-004: one reminder per end date, to every participant.
  *
- * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-a-plan-near-its-end-date-asks-for-action-req-spl-004
+ * @spec openspec/specs/resident-plans/spec.md#requirement-a-plan-near-its-end-date-asks-for-action-req-spl-004
  */
 class PlanEndReminderServiceTest extends TestCase {
 
@@ -147,6 +147,8 @@ class PlanEndReminderServiceTest extends TestCase {
 		$messages = array_values(array_filter($store->saved, static fn (array $s): bool => $s['schema'] === 'portalMessage'));
 		$this->assertSame(['sanne', 'mark'], array_column(array_column($messages, 'object'), 'subjectRef'));
 		$this->assertSame('plan-ending', $messages[0]['object']['ruleKey']);
+		$this->assertFalse(condition: $messages[0]['object']['read'], message: 'a new reminder starts unread');
+		$this->assertSame(expected: 'org-1', actual: $messages[0]['object']['organisation']);
 		$this->assertSame('Het plan Schuldhulp op orde loopt over 12 dagen af', $messages[0]['object']['subject']);
 		$this->assertStringContainsString('2026-10-20', $messages[0]['object']['body']);
 		$this->assertStringContainsString('3 acties', $messages[0]['object']['body']);

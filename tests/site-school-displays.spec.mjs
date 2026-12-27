@@ -684,6 +684,24 @@ test('a block with rowsWhen shows only the rows whose field holds one of its val
 	assert.equal(rowsWhen(rows, { rowsWhen: { field: 'status', in: [] } }).length, 3)
 })
 
+test('the next visit block shows the open commissioning only, not the visits already made', async () => {
+	const { windowRows } = await import('../src/shared/listWindow.js')
+	const visits = [
+		{ id: 'survey', status: 'done', startDate: '2026-09-02' },
+		{ id: 'mounting-1', status: 'done', startDate: '2026-10-12' },
+		{ id: 'mounting-2', status: 'done', startDate: '2026-10-13' },
+		{ id: 'commissioning', status: 'open', startDate: '2026-12-21' },
+	]
+	const block = {
+		rowsWhen: { field: 'status', in: ['open', 'in_progress'] },
+		sort: { field: 'startDate', direction: 'asc' },
+		limit: 1,
+	}
+	const shown = windowRows(visits, block)
+	assert.deepEqual(shown.rows.map((row) => row.id), ['commissioning'])
+	assert.equal(shown.more, false, 'nothing else is left to show')
+})
+
 // A dated row with a list under its text (board zuidwaard/PtProject, what the
 // client can prepare for the visit).
 test('a dated row lists the entries of its list field', async () => {

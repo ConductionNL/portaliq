@@ -159,6 +159,19 @@ test('the example contact page binds to the question action pipelinq contributes
 	assert.equal(block.props.action, 'askQuestion')
 })
 
+// @e2e site-contact::installing-the-example-site
+test('the example contact page carries the three channel cards, the hours table, and "Naar Berichten" opens the question form', () => {
+	const site = JSON.parse(readFileSync('lib/Settings/sites/zuiddrecht.json', 'utf8'))
+	const page = site.pages.find((entry) => entry.route === '/contact')
+	const cards = page.body.widgets.filter((widget) => widget.widgetKey === 'nlLinkList' && widget.props.display === 'card')
+	assert.deepEqual(cards.map((card) => card.props.heading), ['Bellen', 'Een bericht sturen', 'Langskomen'])
+	const message = cards.find((card) => card.props.heading === 'Een bericht sturen')
+	assert.deepEqual(message.props.links.map((link) => [link.label, link.href]), [['Naar Berichten', '/contact/vraag']])
+	const hours = page.body.widgets.find((widget) => widget.widgetKey === 'nlTable')
+	assert.deepEqual(hours.props.columns, ['Dag', 'Telefonisch', 'Stadskantoor'])
+	assert.ok(site.pages.some((entry) => entry.route === '/contact/vraag'), 'the question page exists')
+})
+
 // client-plan-order: an order page writes its order as a ticket through the
 // same block, in its own words, with a category it does not ask.
 test('a page may give the block its own lines; a line that is no text keeps the default', async () => {

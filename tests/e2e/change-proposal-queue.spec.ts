@@ -127,6 +127,7 @@ test.describe('change-proposal-queue', () => {
 		}
 	})
 
+	// @e2e change-proposal-queue::a-citizen-proposes-a-new-phone-number
 	test('a citizen proposes a change, it queues, and a reviewer accepts it onto the record', async ({
 		request,
 	}) => {
