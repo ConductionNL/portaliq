@@ -12,7 +12,7 @@
 - [ ] 7. Invoices with PDF and UBL, yearly total and zip, cost per month with a table alternative, billing address (REQ-CSP-007).
 - [x] 8. Document folders (REQ-CSP-008).
 - [ ] 9. Support hour budget (REQ-CSP-009), after Q4.
-  - [x] 9a. Q4 resolved: the bundle is shillinq's prepaid `RetainerPool`, already contributed as `myStripCards` (design.md). `nlOwnBalance` draws it as the board does: `display: used` gives "3 van 8 uur gebruikt", `lapseField` gives the day unused hours lapse (node tests in `tests/own-balance.spec.mjs`).
-  - [ ] 9b. Place the support-hours card on the Mijn Conduction overview with the link to Support plus, and the Playwright test of "Hours left this month".
+  - [x] 9a. Q4 resolved: the bundle is shillinq's periodic hour `RetainerPool`, contributed as `mySupportHours` (design.md, ConductionNL/shillinq#4637). `nlOwnBalance` draws it as the board does: `display: used` gives "3 van 8 uur gebruikt", `lapseField` gives the day unused hours lapse (node tests in `tests/own-balance.spec.mjs`).
+  - [ ] 9b. After shillinq#4637 merges: place the support-hours card (`collection: mySupportHours`, `valueField: hoursLeft`, `totalField: includedHours`, `lapseField: periodEnd`, `display: used`) on the Mijn Conduction overview with the link to Support plus, and the Playwright test of "Hours left this month".
 - [x] 10. Contact people on the overview (REQ-CSP-010), after Q5.
 - [ ] 11. Tests: PHPUnit for scoping and the folder grouping, Playwright per scenario; drop each `@e2e exclude` line as its test lands.
