@@ -4367,19 +4367,22 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
-											"label": "Open",
+											"label": "Open, vervalt {due}",
 											"labels": {
-												"en": "Open"
-											}
+												"en": "Open, due {due}"
+											},
+											"tone": "warning"
 										},
 										"overdue": {
-											"label": "Te laat",
+											"label": "Te laat, vervallen {due}",
 											"labels": {
-												"en": "Overdue"
-											}
+												"en": "Overdue, due {due}"
+											},
+											"tone": "error"
 										},
 										"paid": {
 											"label": "Betaald",
@@ -4500,19 +4503,22 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
-											"label": "Open",
+											"label": "Open, vervalt {due}",
 											"labels": {
-												"en": "Open"
-											}
+												"en": "Open, due {due}"
+											},
+											"tone": "warning"
 										},
 										"overdue": {
-											"label": "Te laat",
+											"label": "Te laat, vervallen {due}",
 											"labels": {
-												"en": "Overdue"
-											}
+												"en": "Overdue, due {due}"
+											},
+											"tone": "error"
 										},
 										"paid": {
 											"label": "Betaald",
@@ -4641,19 +4647,22 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
-											"label": "Open",
+											"label": "Open, vervalt {due}",
 											"labels": {
-												"en": "Open"
-											}
+												"en": "Open, due {due}"
+											},
+											"tone": "warning"
 										},
 										"overdue": {
-											"label": "Te laat",
+											"label": "Te laat, vervallen {due}",
 											"labels": {
-												"en": "Overdue"
-											}
+												"en": "Overdue, due {due}"
+											},
+											"tone": "error"
 										},
 										"paid": {
 											"label": "Betaald",
@@ -4765,19 +4774,22 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
-											"label": "Open",
+											"label": "Open, vervalt {due}",
 											"labels": {
-												"en": "Open"
-											}
+												"en": "Open, due {due}"
+											},
+											"tone": "warning"
 										},
 										"overdue": {
-											"label": "Te laat",
+											"label": "Te laat, vervallen {due}",
 											"labels": {
-												"en": "Overdue"
-											}
+												"en": "Overdue, due {due}"
+											},
+											"tone": "error"
 										},
 										"paid": {
 											"label": "Betaald",
@@ -5125,19 +5137,22 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
-											"label": "Open",
+											"label": "Open, vervalt {due}",
 											"labels": {
-												"en": "Open"
-											}
+												"en": "Open, due {due}"
+											},
+											"tone": "warning"
 										},
 										"overdue": {
-											"label": "Te laat",
+											"label": "Te laat, vervallen {due}",
 											"labels": {
-												"en": "Overdue"
-											}
+												"en": "Overdue, due {due}"
+											},
+											"tone": "error"
 										},
 										"paid": {
 											"label": "Betaald",
@@ -5553,19 +5568,22 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
-											"label": "Open",
+											"label": "Open, vervalt {due}",
 											"labels": {
-												"en": "Open"
-											}
+												"en": "Open, due {due}"
+											},
+											"tone": "warning"
 										},
 										"overdue": {
-											"label": "Te laat",
+											"label": "Te laat, vervallen {due}",
 											"labels": {
-												"en": "Overdue"
-											}
+												"en": "Overdue, due {due}"
+											},
+											"tone": "error"
 										},
 										"paid": {
 											"label": "Betaald",

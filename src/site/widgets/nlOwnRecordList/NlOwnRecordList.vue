@@ -132,7 +132,16 @@
 							{{ row.size }}
 						</td>
 						<td class="utrecht-table__cell">
-							{{ row.status }}
+							<span
+								v-if="row.tone"
+								class="nl-own-record-list__status"
+								:class="['nl-own-record-list__status--' + row.tone]"
+								data-testid="nl-own-record-list-status"
+								>{{ row.status }}</span
+							>
+							<template v-else>
+								{{ row.status }}
+							</template>
 						</td>
 					</tr>
 				</tbody>

@@ -55,6 +55,9 @@ function textInLanguage(entry, key, plural, language) {
 	return textIn(entry?.[plural]?.[language]) || textIn(entry?.[key])
 }
 
+/** The tones a status may be drawn in, after the portal's badge tones. */
+const STATUS_TONES = ['success', 'warning', 'error']
+
 /**
  * The sources a placement names, kept to what can be read and drawn: each
  * needs an app, a collection and a title field. Labels are resolved to the
@@ -81,6 +84,7 @@ export function authoredSources(sources, locale = '') {
 			documents: textIn(entry.documents),
 			...sourceFields(entry),
 			statuses: statusLabels(entry.statuses, language),
+			tones: statusTones(entry.statuses),
 			href: link ? link.href : '',
 			route: link ? link.route : '',
 		}
@@ -102,6 +106,7 @@ function sourceFields(entry) {
 		'size',
 		'date',
 		'until',
+		'due',
 		'status',
 	]) {
 		fields[name] = fieldIn(entry[name])
@@ -153,6 +158,29 @@ function statusLabels(statuses, language) {
 		}
 	}
 	return labels
+}
+
+/**
+ * The tone each status value is drawn in, as board conduction/PtDocuments
+ * marks an open invoice in the warning tone. A status without a known tone
+ * is left out and draws plain.
+ *
+ * @param {unknown} statuses The authored `statuses`, value to label.
+ * @return {Object<string, string>} Status value to `success`, `warning` or `error`.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+ */
+export function statusTones(statuses) {
+	const tones = {}
+	if (!statuses || typeof statuses !== 'object') {
+		return tones
+	}
+	for (const [value, label] of Object.entries(statuses)) {
+		const tone = label && typeof label === 'object' ? textIn(label.tone) : ''
+		if (STATUS_TONES.includes(tone)) {
+			tones[value] = tone
+		}
+	}
+	return tones
 }
 
 /**
@@ -381,10 +409,13 @@ export function papersOf(answers, group) {
  * @param {object} source The source the row came from.
  * @param {object} row The stored row.
  * @param {string} locale The page language, for the amount.
- * @return {{meta: string, kind: string, folder: string, amount: string, size: string, date: string, status: string}} The lines.
+ * @return {{meta: string, kind: string, folder: string, amount: string, size: string, date: string, status: string, tone: string}} The lines.
  */
 function rowLines(source, row, locale) {
 	const end = dateText(untilValueOf(source, row), locale)
+	const due = dateText(source.due ? row[source.due] : '', locale)
+	const status = statusOf(source, row)
+	const label = source.statuses[status] || ''
 	return {
 		meta: metaOf(source, row),
 		kind: source.kind || '',
@@ -392,8 +423,31 @@ function rowLines(source, row, locale) {
 		amount: amountOf(source, row, locale),
 		size: source.size ? formatSize(row[source.size], locale) : '',
 		date: termText(dateText(dateValueOf(source, row), locale), end),
-		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
+		status: statusWithDue(statusWithEnd(label, end), due),
+		tone: label !== '' ? (source.tones || {})[status] || '' : '',
 	}
+}
+
+/**
+ * A status label may name the row's due date as `{due}` ('Open, vervalt
+ * {due}'), as board conduction/PtDocuments words an open invoice.
+ *
+ * @param {string} label The status label in the page language.
+ * @param {string} due The row's due date in words, '' when it has none.
+ * @return {string} The label with the due date, or without the placeholder and its lead-in comma when there is none.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+ */
+export function statusWithDue(label, due) {
+	if (!label.includes('{due}')) {
+		return label
+	}
+	if (due !== '') {
+		return label.replace(/\{due\}/g, due)
+	}
+	return label
+		.replace(/\s*[,·][^,·{]*\{due\}/g, '')
+		.replace(/\s*\{due\}/g, '')
+		.trim()
 }
 
 /**

@@ -7173,6 +7173,21 @@ button.pq-password-signin__lost {
 	min-inline-size: 0;
 }
 
+/* A status in its tone (board conduction/PtDocuments: an open invoice in the warning tone). */
+.nl-own-record-list__status--success {
+	color: var(--nldesign-color-success, currentcolor);
+}
+
+.nl-own-record-list__status--warning {
+	color: var(--nldesign-color-warning, currentcolor);
+	font-weight: 500;
+}
+
+.nl-own-record-list__status--error {
+	color: var(--nldesign-color-error, currentcolor);
+	font-weight: 500;
+}
+
 .nl-own-record-list__kind {
 	display: inline-flex;
 	flex: none;
