@@ -116,7 +116,7 @@ class PortalRowActionController extends Controller implements PortalProtected {
 		}
 
 		$match = $this->authorisedRowAction(subject: $subject, register: $register, schema: $schema, actionId: $actionId);
-		if ($match === null || $this->clientRoleHolds(action: $match['action'], subject: $subject) === false) {
+		if ($this->permitted(authorised: $match, subject: $subject) === false) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -133,23 +133,28 @@ class PortalRowActionController extends Controller implements PortalProtected {
 	}//end forward()
 
 	/**
-	 * Whether the subject holds the client role the action asks for. An action
-	 * with a `clientRole` and no checker to prove it is refused (fail closed).
+	 * Whether an authorised action was found and the subject holds the client
+	 * role it asks for. An action with a `clientRole` and no checker to prove
+	 * it is refused (fail closed).
 	 *
-	 * @param array<string, mixed> $action  The authorised action.
-	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array<string, mixed>|null $authorised The authorised action match, or null.
+	 * @param array<string, mixed>      $subject    The resolved subject.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-an-action-may-require-a-client-role-req-csa-001
 	 */
-	private function clientRoleHolds(array $action, array $subject): bool {
-		if ($this->kit->clientRole === null) {
-			return array_key_exists('clientRole', $action) === false;
+	private function permitted(?array $authorised, array $subject): bool {
+		if ($authorised === null) {
+			return false;
 		}
 
-		return $this->kit->clientRole->holds(action: $action, subject: $subject);
-	}//end clientRoleHolds()
+		if ($this->kit->clientRole === null) {
+			return array_key_exists('clientRole', $authorised['action']) === false;
+		}
+
+		return $this->kit->clientRole->holds(action: $authorised['action'], subject: $subject);
+	}//end permitted()
 
 	/**
 	 * Forward the action for a row the subject's scope proved: refused when

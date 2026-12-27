@@ -93,39 +93,20 @@ class CollectionDetailActionKey {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
 	 */
 	private function card(array $declared, mixed $projected): ?array {
-		$action = ($declared['action'] ?? null);
+		$action = $this->actionId(value: ($declared['action'] ?? null));
 		$button = ($declared['buttonTemplate'] ?? null);
-		if (is_string($action) === false || preg_match('/^[A-Za-z0-9_.-]{1,100}$/', $action) !== 1
-			|| (new CollectionDetailNotesKey())->isText(text: $button, projected: $projected) === false
-		) {
+		if ($action === null || (new CollectionDetailNotesKey())->isText(text: $button, projected: $projected) === false) {
 			return null;
-		}
-
-		$card  = ['action' => $action];
-		$label = $this->plainText(value: ($declared['label'] ?? ''));
-		if ($label !== null) {
-			$card['label'] = $label;
 		}
 
 		// The line may name projected fields, as the button does ("Je tekent
 		// namens {clientName}", board conduction/PtContractSign, REQ-CSA-004).
-		$text = $this->lineOf(text: ($declared['textTemplate'] ?? null), projected: $projected);
-		if ($text !== null) {
-			$card['textTemplate'] = $text;
-		}
-
+		$card = ['action' => $action, 'label' => $this->plainText(value: ($declared['label'] ?? ''))];
+		$card['textTemplate']   = $this->lineOf(text: ($declared['textTemplate'] ?? null), projected: $projected);
 		$card['buttonTemplate'] = trim($button);
-		$secondary = $this->secondary(declared: ($declared['secondary'] ?? null));
-		if ($secondary !== null) {
-			$card['secondary'] = $secondary;
-		}
-
-		$labels = $this->wordsPerLanguage(declared: ($declared['labels'] ?? null), projected: $projected);
-		if ($labels !== []) {
-			$card['labels'] = $labels;
-		}
-
-		return $card;
+		$card['secondary']      = $this->secondary(declared: ($declared['secondary'] ?? null));
+		$card['labels']         = $this->wordsPerLanguage(declared: ($declared['labels'] ?? null), projected: $projected);
+		return $this->withoutEmpty(values: $card);
 	}//end card()
 
 	/**
@@ -165,17 +146,12 @@ class CollectionDetailActionKey {
 
 		$out = [];
 		foreach (array_slice($declared, 0, self::MAX_LANGUAGES, true) as $language => $words) {
-			if (is_string($language) === false || preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $language) !== 1 || is_array($words) === false) {
-				continue;
-			}
-
-			$kept = $this->wordsOf(words: $words, projected: $projected);
-			if ($kept !== []) {
-				$out[$language] = $kept;
+			if ($this->isLanguage(language: $language) === true && is_array($words) === true) {
+				$out[$language] = $this->wordsOf(words: $words, projected: $projected);
 			}
 		}
 
-		return $out;
+		return $this->withoutEmpty(values: $out);
 	}//end wordsPerLanguage()
 
 	/**
@@ -189,37 +165,50 @@ class CollectionDetailActionKey {
 	 * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-a-records-action-card-has-words-per-language-req-csa-005
 	 */
 	private function wordsOf(array $words, mixed $projected): array {
-		$kept  = [];
-		$notes = new CollectionDetailNotesKey();
-		$label = $this->plainText(value: ($words['label'] ?? ''));
-		if ($label !== null) {
-			$kept['label'] = $label;
-		}
-
-		foreach (['textTemplate', 'buttonTemplate'] as $key) {
-			$text = ($words[$key] ?? null);
-			if ($notes->isText(text: $text, projected: $projected) === true && mb_strlen($text) <= self::MAX_LABEL_LENGTH) {
-				$kept[$key] = trim($text);
-			}
-		}
-
-		$secondary = ($words['secondary'] ?? null);
-		if (is_array($secondary) === true) {
-			$second = [];
-			foreach (['label', 'button'] as $key) {
-				$text = $this->plainText(value: ($secondary[$key] ?? ''));
-				if ($text !== null) {
-					$second[$key] = $text;
-				}
-			}
-
-			if ($second !== []) {
-				$kept['secondary'] = $second;
-			}
-		}
-
-		return $kept;
+		return $this->withoutEmpty(
+			values: [
+				'label'          => $this->plainText(value: ($words['label'] ?? '')),
+				'textTemplate'   => $this->lineOf(text: ($words['textTemplate'] ?? null), projected: $projected),
+				'buttonTemplate' => $this->lineOf(text: ($words['buttonTemplate'] ?? null), projected: $projected),
+				'secondary'      => $this->secondaryWords(declared: ($words['secondary'] ?? null)),
+			]
+		);
 	}//end wordsOf()
+
+	/**
+	 * One language's words for the second action: its line and its button.
+	 *
+	 * @param mixed $declared The declared `secondary` words.
+	 *
+	 * @return array<string, string>|null The kept words, or null when not a map.
+	 *
+	 * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-a-records-action-card-has-words-per-language-req-csa-005
+	 */
+	private function secondaryWords(mixed $declared): ?array {
+		if (is_array($declared) === false) {
+			return null;
+		}
+
+		return $this->withoutEmpty(
+			values: [
+				'label'  => $this->plainText(value: ($declared['label'] ?? '')),
+				'button' => $this->plainText(value: ($declared['button'] ?? '')),
+			]
+		);
+	}//end secondaryWords()
+
+	/**
+	 * Whether the key is a language code such as `en` or `nl-BE`.
+	 *
+	 * @param mixed $language The declared key.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-a-records-action-card-has-words-per-language-req-csa-005
+	 */
+	private function isLanguage(mixed $language): bool {
+		return is_string($language) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $language) === 1;
+	}//end isLanguage()
 
 	/**
 	 * A second row action offered under the card's button as a line and a
@@ -238,20 +227,46 @@ class CollectionDetailActionKey {
 			return null;
 		}
 
-		$action = ($declared['action'] ?? null);
+		$action = $this->actionId(value: ($declared['action'] ?? null));
 		$button = $this->plainText(value: ($declared['button'] ?? ''));
-		if (is_string($action) === false || preg_match('/^[A-Za-z0-9_.-]{1,100}$/', $action) !== 1 || $button === null) {
+		if ($action === null || $button === null) {
 			return null;
 		}
 
-		$out   = ['action' => $action, 'button' => $button];
-		$label = $this->plainText(value: ($declared['label'] ?? ''));
-		if ($label !== null) {
-			$out['label'] = $label;
+		return $this->withoutEmpty(
+			values: ['action' => $action, 'button' => $button, 'label' => $this->plainText(value: ($declared['label'] ?? ''))]
+		);
+	}//end secondary()
+
+	/**
+	 * A row action id, or null when the value is not one.
+	 *
+	 * @param mixed $value The declared action id.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+	 */
+	private function actionId(mixed $value): ?string {
+		if (is_string($value) === false || preg_match('/^[A-Za-z0-9_.-]{1,100}$/', $value) !== 1) {
+			return null;
 		}
 
-		return $out;
-	}//end secondary()
+		return $value;
+	}//end actionId()
+
+	/**
+	 * The values without the ones that are null or an empty array, in their order.
+	 *
+	 * @param array<array-key, mixed> $values The values.
+	 *
+	 * @return array<array-key, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+	 */
+	private function withoutEmpty(array $values): array {
+		return array_filter($values, static fn (mixed $value): bool => $value !== null && $value !== []);
+	}//end withoutEmpty()
 
 	/**
 	 * A short plain text, trimmed, or null when the value is not one: empty,

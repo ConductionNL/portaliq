@@ -70,16 +70,30 @@ class ActionClientRole {
 			return false;
 		}
 
+		$account = $this->organisationAccount(subject: $subject);
+		return $account !== null && (new ClientTeamRules())->roleOf(account: $account) === $required;
+	}//end holds()
+
+	/**
+	 * The subject's own portal account when it belongs to a client organisation.
+	 *
+	 * @param array<string, mixed> $subject The resolved portal subject.
+	 *
+	 * @return array<string, mixed>|null The account, or null without one.
+	 *
+	 * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-an-action-may-require-a-client-role-req-csa-001
+	 */
+	private function organisationAccount(array $subject): ?array {
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
 		if ($subjectRef === '') {
-			return false;
+			return null;
 		}
 
 		$account = $this->accounts->findBySubjectRef(subjectRef: $subjectRef);
 		if ($account === null || (string)($account['clientOrganisation'] ?? '') === '') {
-			return false;
+			return null;
 		}
 
-		return (new ClientTeamRules())->roleOf(account: $account) === $required;
-	}//end holds()
+		return $account;
+	}//end organisationAccount()
 }//end class
