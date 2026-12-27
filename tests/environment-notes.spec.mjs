@@ -14,6 +14,8 @@ import { test } from 'node:test'
 import {
 	asideNotesFor,
 	blockNoteFor,
+	noteForRecord,
+	notesAt,
 } from '../src/site/components/mijn/blockNotes.js'
 import { filledHead, recordHeadFor } from '../src/site/lib/recordHead.js'
 
@@ -98,6 +100,45 @@ test('mijn-conduction puts the maintenance window above the access details (boar
 		)
 	}
 })
+
+test('mijn-commonground puts the planned update first beside the environment (board commonground/PtEnvironment "Update gepland")', () => {
+	const own = site('mijn-commonground').blockNotes
+	for (const locale of ['nl', 'en']) {
+		const [first, second] = asideNotesFor(own, where, locale)
+		assert.equal(first.display, 'widget')
+		const widget = first.widget
+		assert.equal(widget.widgetKey, 'nlOwnMaintenance')
+		assert.equal(widget.props.app, 'stackiq')
+		assert.equal(widget.props.collection, 'clientMaintenance')
+		assert.equal(widget.props.display, 'card')
+		assert.equal(widget.props.label, 'Planned update')
+		assert.deepEqual(
+			widget.props.actions.map((action) => action.href),
+			['/mijn/stackiq/clientMaintenance', '/onderhoud-verplaatsen'],
+		)
+		assert.equal(
+			second.title,
+			locale === 'nl' ? 'Domein en inloggen' : 'Domain and sign-in',
+		)
+	}
+})
+
+for (const name of ['mijn-conduction', 'mijn-commonground']) {
+	test(`${name} keeps its maintenance card after the viewer fill, as the page draws it`, () => {
+		for (const locale of ['nl', 'en']) {
+			const notes = notesAt(site(name).blockNotes, {
+				app: 'stackiq',
+				blocks: where.blocks,
+				locale,
+				place: 'aside',
+			})
+				.map((note) => noteForRecord(note, null, { locale }))
+				.filter((note) => note !== null)
+			assert.equal(notes[0].display, 'widget')
+			assert.equal(notes[0].widget.widgetKey, 'nlOwnMaintenance')
+		}
+	})
+}
 
 test('mijn-conduction draws the back-up runs and the latest changes beside the environment (board conduction/PtEnvironment)', () => {
 	const notes = asideNotesFor(site('mijn-conduction').blockNotes, where, 'nl')

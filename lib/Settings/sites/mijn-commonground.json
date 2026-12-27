@@ -2084,6 +2084,39 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
+				"display": "widget",
+				"widget": [
+					{
+						"widgetKey": "nlOwnMaintenance",
+						"props": {
+							"label": "Planned update",
+							"app": "stackiq",
+							"collection": "clientMaintenance",
+							"display": "card",
+							"actions": [
+								{
+									"label": "Wat verandert er",
+									"labels": {
+										"en": "What changes"
+									},
+									"href": "/mijn/stackiq/clientMaintenance"
+								},
+								{
+									"label": "Verplaatsen",
+									"labels": {
+										"en": "Move"
+									},
+									"href": "/onderhoud-verplaatsen"
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
 				"title": "Domein en inloggen",
 				"widget": [
 					{

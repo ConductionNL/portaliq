@@ -1342,6 +1342,11 @@ function noteForViewer(note, { values, locale }) {
 	if (!DISPLAYS.includes(note.display) && !fills) {
 		return note
 	}
+	// A widget note draws its own lines; without placeholders in a text of
+	// its own there is nothing to fill, so it stands as written.
+	if (note.display === 'widget' && !fills) {
+		return note
+	}
 	const kept = keptLines(text, { values, locale })
 	const out = bareNote(note)
 	if (kept.length === 0) {
