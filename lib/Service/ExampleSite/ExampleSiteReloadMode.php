@@ -42,7 +42,7 @@ final class ExampleSiteReloadMode {
 	 * @return void
 	 *
 	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	public function __construct(
 		public readonly bool $replacesUnrecorded,

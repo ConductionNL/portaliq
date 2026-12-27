@@ -123,21 +123,33 @@ final class RowStatusKeys {
 			return [];
 		}
 
-		$labels = [];
-		foreach ($block['statusLabels'] as $value => $label) {
-			if (is_string($value) === true && $value !== '' && is_string($label) === true && trim($label) !== ''
-				&& mb_strlen($label) <= self::MAX_TEXT
-			) {
-				$labels[$value] = trim($label);
-			}
-		}
-
+		$labels = array_filter(
+			$block['statusLabels'],
+			fn (mixed $label, int|string $value): bool => $this->isStatusLabel(value: $value, label: $label),
+			ARRAY_FILTER_USE_BOTH
+		);
 		if ($labels === []) {
 			return [];
 		}
 
-		return ['statusLabels' => array_slice($labels, 0, self::MAX_TONES, true)];
+		return ['statusLabels' => array_slice(array_map('trim', $labels), 0, self::MAX_TONES, true)];
 	}//end statusLabels()
+
+	/**
+	 * Whether a status value and its words may be kept: a non-empty value and
+	 * non-blank words of at most MAX_TEXT characters.
+	 *
+	 * @param int|string $value The stored status value.
+	 * @param mixed      $label The words as declared.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-name-the-words-of-its-status
+	 */
+	private function isStatusLabel(int|string $value, mixed $label): bool {
+		return is_string($value) === true && $value !== '' && is_string($label) === true
+			&& trim($label) !== '' && mb_strlen($label) <= self::MAX_TEXT;
+	}//end isStatusLabel()
 
 	/**
 	 * The line under the status pill per status value on rows: `statusNotes`,
