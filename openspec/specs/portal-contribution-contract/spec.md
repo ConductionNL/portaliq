@@ -659,6 +659,7 @@ the client left out SHALL refuse only when it is `required`.
   citizen's own cases
 - **WHEN** the body names a case that is not theirs
 - **THEN** the write SHALL be refused and nothing SHALL be stored
+- @e2e exclude server-side refusal before anything is stored; proven by tests/Unit/Service/PortalCrossRefGuardTest.php (testAReferenceOutsideTheSubjectsScopeRefuses, testTheRefusalIsA403NamingTheField, seen failing with the foreign-reference check disabled) (phpunit)
 
 #### Scenario: A citizen names their own case
 
@@ -1267,6 +1268,7 @@ A collection column MAY declare `"render": "user"`, meaning its value is a Nextc
 - GIVEN a `render: "user"` value that names no user on the instance
 - WHEN the row is answered
 - THEN the value is `''`
+- @e2e exclude covered by tests/Unit/Service/PortalUserDisplayNamesTest.php (testValuesBecomeNamesAndNothingElseLeaks: a value that names no user is '', seen failing with the id shown in place of an empty name) (phpunit)
 
 ### Requirement: A column and a form field may declare how their values read
 
@@ -1360,6 +1362,7 @@ A `kpi` card's `unit`, and the `label` of each of its `details`, MUST be either 
 - GIVEN a card with `unit: {one: "dag"}`
 - WHEN the contribution is normalised
 - THEN the card keeps no unit
+- @e2e exclude covered by tests/Unit/Contribution/RecordPageNormaliserTest.php (testAKpiUnitMayNameItsSingularAndPlural: a unit with only one form is dropped, seen failing with the plural form no longer required) (phpunit)
 
 ### Requirement: A collection MUST be able to declare an item list read from its app (REQ-MYD-001)
 
