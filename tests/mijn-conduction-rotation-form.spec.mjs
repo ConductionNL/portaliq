@@ -57,3 +57,12 @@ test('the urgency cards keep the values keepiq offers and nothing else', () => {
 	assert.equal(drawn.fieldConfigs.itemId.label, 'Welk gegeven')
 	assert.deepEqual(drawn.fieldConfigs.itemId.optionsFrom, ACTION.fieldConfigs.itemId.optionsFrom)
 })
+
+test('the access details head carries "Vraag rotatie aan" on the same action', () => {
+	const head = site.portal.pageHeads['keepiq:credentialHandovers']
+	const button = head.actions.find((entry) => entry.action === 'rotateCredential')
+	assert.ok(button, 'the head has a rotation button')
+	assert.equal(button.label, 'Vraag rotatie aan')
+	assert.equal(button.labels.en, 'Ask for a rotation')
+	assert.equal(block.label, button.label, 'the block under it opens with the same words')
+})

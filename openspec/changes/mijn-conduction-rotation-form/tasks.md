@@ -1,6 +1,7 @@
 ## 1. Layout
 - [x] 1.1 Lay out keepiq's rotateCredential action on the access details page.
 - [x] 1.2 Test the layout against what keepiq declares.
+- [x] 1.3 The page head carries "Vraag rotatie aan" on the same action.
 
 ## 2. Still open (story 5234)
 - [ ] 2.1 The side card "Wat er daarna gebeurt" as a notes aside.

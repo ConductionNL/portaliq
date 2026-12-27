@@ -203,6 +203,16 @@
 						"lede": "Keys and passwords Conduction hands to you. You view each one once, here, and never by mail."
 					}
 				},
+				"actions": [
+					{
+						"action": "rotateCredential",
+						"label": "Vraag rotatie aan",
+						"labels": {
+							"en": "Ask for a rotation"
+						},
+						"tone": "secondary"
+					}
+				],
 				"rows": [
 					{
 						"app": "keepiq",
