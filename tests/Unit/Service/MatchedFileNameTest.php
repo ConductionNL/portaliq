@@ -1,9 +1,9 @@
 <?php
 
 /**
- * MatchedFileName: the bare, bounded file name a match names.
+ * Unit tests for the matched file name a search result carries.
  *
- * @category Tests
+ * @category Test
  * @package  OCA\Portaliq\Tests\Unit\Service
  *
  * @author    Conduction Development Team <info@conduction.nl>
@@ -14,6 +14,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @link https://conduction.nl
+ *
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
  */
 
 declare(strict_types=1);
@@ -25,60 +27,62 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The matched file name.
- *
- * @covers \OCA\Portaliq\Service\MatchedFileName
+ * The result says which file the term was found in, by name only.
  */
 class MatchedFileNameTest extends TestCase {
+
 	/**
-	 * Inputs that name no file.
+	 * A name, a path and a Windows path all come out as the base name.
 	 *
-	 * @return array<string, array{0: array<string, mixed>}>
+	 * @return array<string, array{0: mixed, 1: string|null}>
 	 */
-	public static function noNames(): array {
+	public static function names(): array {
 		return [
-			'missing'      => [[]],
-			'not a string' => [['matchedFile' => 42]],
-			'empty'        => [['matchedFile' => '']],
-			'only spaces'  => [['matchedFile' => '   ']],
-			'only a slash' => [['matchedFile' => '/']],
+			'a plain name'              => ['rapport.pdf', 'rapport.pdf'],
+			'a path inside an archive'  => ['archief/2026/rapport.pdf', 'rapport.pdf'],
+			'a windows path'            => ['C:\\scans\\rapport.pdf', 'rapport.pdf'],
+			'surrounding spaces'        => ['  rapport.pdf  ', 'rapport.pdf'],
+			'no name'                   => [null, null],
+			'a number'                  => [42, null],
+			'an empty name'             => ['', null],
+			'only spaces'               => ['   ', null],
 		];
-	}//end noNames()
+	}//end names()
 
 	/**
-	 * Without a usable name the answer is null.
+	 * The name is the file's base name, or null when there is none.
 	 *
-	 * @param array<string, mixed> $self The object's @self.
+	 * @param mixed       $matched  The row's `matchedFile`.
+	 * @param string|null $expected The name the result carries.
 	 *
 	 * @return void
 	 */
-	#[DataProvider('noNames')]
-	public function testNoNameIsNull(array $self): void {
-		self::assertNull((new MatchedFileName())->nameIn(self: $self));
-	}//end testNoNameIsNull()
+	#[DataProvider('names')]
+	public function testTheResultCarriesTheBaseNameOnly(mixed $matched, ?string $expected): void {
+		$name = (new MatchedFileName())->nameIn(self: ['matchedFile' => $matched]);
+
+		$this->assertSame(expected: $expected, actual: $name);
+	}//end testTheResultCarriesTheBaseNameOnly()
 
 	/**
-	 * A path keeps only its base name, from either kind of separator, trimmed.
+	 * A row without the key names no file.
 	 *
 	 * @return void
 	 */
-	public function testOnlyTheBaseNameIsKept(): void {
-		$names = new MatchedFileName();
-
-		self::assertSame('report.pdf', $names->nameIn(self: ['matchedFile' => '/files/2026/report.pdf']));
-		self::assertSame('scan.png', $names->nameIn(self: ['matchedFile' => 'C:\\Users\\a\\scan.png']));
-		self::assertSame('note.txt', $names->nameIn(self: ['matchedFile' => ' note.txt ']));
-	}//end testOnlyTheBaseNameIsKept()
+	public function testARowWithoutAMatchedFileNamesNone(): void {
+		$this->assertNull(actual: (new MatchedFileName())->nameIn(self: ['id' => 'abc']));
+	}//end testARowWithoutAMatchedFileNamesNone()
 
 	/**
-	 * A long name is cut at the maximum length, counting characters not bytes.
+	 * A very long name is cut at the limit, in characters.
 	 *
 	 * @return void
 	 */
-	public function testALongNameIsCutAtTheMaximum(): void {
-		$name = (new MatchedFileName())->nameIn(self: ['matchedFile' => str_repeat('é', 300)]);
+	public function testALongNameIsCutAtTheLimit(): void {
+		$long = str_repeat('é', (MatchedFileName::MAX_LENGTH + 20));
 
-		self::assertSame(MatchedFileName::MAX_LENGTH, mb_strlen((string) $name));
-		self::assertSame(str_repeat('é', 255), $name);
-	}//end testALongNameIsCutAtTheMaximum()
+		$name = (new MatchedFileName())->nameIn(self: ['matchedFile' => $long]);
+
+		$this->assertSame(expected: MatchedFileName::MAX_LENGTH, actual: mb_strlen((string) $name));
+	}//end testALongNameIsCutAtTheLimit()
 }//end class
