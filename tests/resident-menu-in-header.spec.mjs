@@ -20,6 +20,7 @@ import {
 	descriptionOf,
 	residentBarMenu,
 	summaryOf,
+	withDescriptions,
 	withPortalBadges,
 } from '../src/site/lib/residentMenu.js'
 
@@ -235,7 +236,7 @@ test('the shell puts the bar menu in the header and empties the side column', ()
 	)
 	assert.match(
 		app,
-		/ownBarMenu\(\) \{\n\t+if \(!this\.residentMenuInHeader\) \{\n\t+return null/,
+		/ownBarMenu\(\) \{\n\t+const lib = this\.residentMenuInHeader \? this\.residentMenuLib : null\n\t+if \(!lib\) \{\n\t+return null/,
 	)
 })
 
@@ -310,7 +311,7 @@ test("a dropdown item carries the portal's one-line description in the page lang
 			'/mijn/taken': { nl: 'Wat je nog moet doen' },
 		},
 	}
-	const menu = residentBarMenu(GROUPS, { title: 'Mijn omgeving', ...describe })
+	const menu = withDescriptions(residentBarMenu(GROUPS, 'Mijn omgeving'), describe)
 	const group = menu.items.find((entry) => Array.isArray(entry.items))
 	const [cases, tasks] = group.items
 	assert.equal(cases.description, 'Your open cases')
@@ -327,7 +328,9 @@ test("a dropdown item carries the portal's one-line description in the page lang
 	// Without descriptions the menu is as before.
 	assert.deepEqual(
 		residentBarMenu(GROUPS, 'Mijn omgeving'),
-		residentBarMenu(GROUPS, { title: 'Mijn omgeving', descriptions: {} }),
+		withDescriptions(residentBarMenu(GROUPS, 'Mijn omgeving'), {
+			descriptions: {},
+		}),
 	)
 })
 
@@ -338,7 +341,7 @@ test("the dropdown draws the description under the child's name", () => {
 		/v-if="child\.description"[\s\S]*data-testid="site-menu-description"/,
 	)
 	const app = read('src', 'site', 'App.vue')
-	assert.match(app, /descriptions: menu\.descriptions/)
+	assert.match(app, /descriptions: this\.site\?\.residentMenu\?\.descriptions/)
 })
 
 test('mijn-conduction describes its Tickets dropdown in nl and en', () => {

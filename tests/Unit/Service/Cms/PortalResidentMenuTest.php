@@ -218,6 +218,8 @@ class PortalResidentMenuTest extends TestCase {
 						'//evil.example'                => ['nl' => 'Weg'],
 						'bad name!'                     => ['nl' => 'Iets'],
 						'inbox'                         => 'Post',
+						0                               => ['nl' => 'Geen naam'],
+						'cases'                         => ['nl' => ['Lijst'], 'en' => 'Cases', 7 => 'Zeven'],
 					],
 				],
 			]
@@ -226,6 +228,7 @@ class PortalResidentMenuTest extends TestCase {
 			expected: [
 				'pipelinq:organisationRequests' => ['nl' => 'Je meldingen', 'en' => 'Your reports'],
 				'/aanvragen'                    => ['nl' => 'Een app aanvragen'],
+				'cases'                         => ['en' => 'Cases'],
 			],
 			actual: $project['descriptions']
 		);

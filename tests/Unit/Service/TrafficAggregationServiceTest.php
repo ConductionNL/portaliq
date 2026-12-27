@@ -69,6 +69,13 @@ class TrafficAggregationServiceTest extends TestCase {
 	private int $purges = 0;
 
 	/**
+	 * How many times the raw events received since a watermark were read.
+	 *
+	 * @var int
+	 */
+	private int $sinceReads = 0;
+
+	/**
 	 * How many times the recording store's purgeExpired() was called.
 	 *
 	 * @var int
@@ -111,6 +118,7 @@ class TrafficAggregationServiceTest extends TestCase {
 		$this->events = [];
 		$this->daily = [];
 		$this->purges = 0;
+		$this->sinceReads = 0;
 		$this->recordingPurges = 0;
 		$this->portals = null;
 		$this->config = new FakeAppConfig();
@@ -139,7 +147,11 @@ class TrafficAggregationServiceTest extends TestCase {
 			))
 		);
 		$store->method('receivedSince')->willReturnCallback(
-			fn (string $since): array => array_values(array_filter($this->events, static fn (array $e): bool => $e['receivedAt'] >= $since))
+			function (string $since): array {
+				$this->sinceReads++;
+
+				return array_values(array_filter($this->events, static fn (array $e): bool => $e['receivedAt'] >= $since));
+			}
 		);
 		$store->method('findDaily')->willReturnCallback(
 			function (string $portal, string $date): ?array {
@@ -384,6 +396,23 @@ class TrafficAggregationServiceTest extends TestCase {
 		$this->assertSame(1, $this->rollupsFor('open-tilburg')['2026-09-04']['pageViews'], 'and did not leak into today');
 		$this->assertSame('2026-09-04T23:30:00Z', $this->config->values['portaliq/traffic_aggregated_open-tilburg']);
 	}//end testALateEventIsCountedUnderItsOwnDay()
+
+
+	/**
+	 * Portals that share a watermark read the late events once, not once
+	 * each: the run holds day sets, never a second copy of the rows.
+	 *
+	 * @return void
+	 */
+	public function testPortalsSharingAWatermarkReadTheLateEventsOnce(): void {
+		$this->events = [$this->event('open-tilburg', '2026-09-04T10:00:00.000Z', '/', receivedAt: '2026-09-04T10:00:01.000Z')];
+		$service = $this->service();
+		$service->run();
+		$this->assertSame(0, $this->sinceReads, 'the first run has no watermark to read from');
+
+		$service->run();
+		$this->assertSame(1, $this->sinceReads, 'two portals, one read');
+	}//end testPortalsSharingAWatermarkReadTheLateEventsOnce()
 
 
 	/**

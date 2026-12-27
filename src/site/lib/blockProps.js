@@ -239,3 +239,20 @@ export function languageNavProps(props, languages) {
 		current: portal.current || '',
 	}
 }
+
+/**
+ * Whether a placement is a link list with a link that counts a collection
+ * (board conduction/PtDocuments, "Mappen"): only then does the grid hand it
+ * the shell's signed-in data, so no other link list ever reads it.
+ *
+ * @param {object} widget The placement.
+ * @return {boolean}
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+ */
+export function countsLinks(widget) {
+	if (!widget || widget.widgetKey !== 'nlLinkList') {
+		return false
+	}
+	const links = Array.isArray(widget.props?.links) ? widget.props.links : []
+	return links.some((link) => Boolean(link) && Boolean(link.count))
+}

@@ -6,7 +6,8 @@
   to the 'Mappen' card on the contracts and invoices pages; 'Alle documenten' in the Documenten menu
   group (REQ-CDO-001, REQ-CDO-002).
 - [x] 3. Decide design.md Q1 (pipelinq contract attachments, scoped on clientId; 16 Dec 2026): the source of SLA, processing agreement and report documents.
-- [ ] 4. Once pipelinq exposes the contract attachments collection: the SLA, Privacy and Rapportages folders as sources of the same table.
+- [x] 4. Once pipelinq exposes the contract attachments collection: the SLA, Privacy and Rapportages folders as sources of the same table.
+  - Built (26 Dec 2026): pipelinq already lists each contract's released papers through the `clientContracts` collection's `documents` provider, grouped `SLA`, `Privacy` and `Rapportages` (pipelinq `ContractDocuments`, scoped on `clientId`). A `nlOwnRecordList` source may now name `documents: "<group>"`: the list reads the visitor's own rows of that collection, then the papers of that group on each row, and a paper opens through `downloadCollectionDocument` on the row it hangs on. The "Alle documenten" table of mijn-conduction (nl, en) has the three as sources (`tests/own-record-list-papers.spec.mjs`). Not added: a folder link and own Documenten page per new folder (REQ-CDO-006 shows only folders with a page); that is a follow-up story.
 - [ ] 5. Render check in the conduction demo: Documenten as fatima, nl and en.
 - [x] 6. The table counts its documents in the line under the heading (`{count}`), and an empty
   table says the site's sentence with an action to ask for a document through a ticket (REQ-CDO-003,
@@ -29,3 +30,13 @@
   newest pipelinq `clientContracts` row) and a 'Klopt er iets niet?' card that opens the tickets page
   (REQ-CDO-008, board conduction/PtInvoices). Guarded by `tests/invoice-payment-terms.spec.mjs`.
 - [x] 12. The Betaalafspraken card also reads how invoices arrive ('Factuur', site words per `deliveryMethod`) and where to ('Naar', `invoiceEmail`) from `myBilling` (shillinq#4207). REQ-CDO-008.
+
+- [x] 10. A link-list link may name the collections it counts (`count`); signed in, the side menu
+  shows the summed rows as a pill, and no number while a read is missing or failed. The grid hands
+  the signed-in data only to a link list with a counting link. mijn-conduction's 'Mappen' cards on
+  the three Documenten pages (nl, en) count contracts, invoices and both (REQ-CDO-007, board
+  conduction/PtDocuments). Unit tested in `tests/link-list-side-menu.spec.mjs`.
+
+- [x] 13. A source may name `kind` (the file type, at most six letters or digits); each of its rows
+  shows it as a badge in front of the name, and mijn-conduction's contracts and invoices say PDF
+  (REQ-CDO-009). Guarded by `tests/own-record-list.spec.mjs`.

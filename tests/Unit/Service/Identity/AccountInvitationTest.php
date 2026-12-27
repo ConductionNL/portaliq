@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The invitation mails Nextcloud's set-password link inside the portal's mail.
  *
- * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
  */
 class AccountInvitationTest extends TestCase {
 

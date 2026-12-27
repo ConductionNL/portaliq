@@ -196,7 +196,7 @@ class PortalBlockLayoutTabs {
 	 *
 	 * @return array<string, mixed> `sentence` and `sentences` when given, else empty.
 	 *
-	 * @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
 	 */
 	private function sentence(mixed $item): array {
 		$words    = (array) $item;

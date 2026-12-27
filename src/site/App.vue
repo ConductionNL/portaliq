@@ -1115,6 +1115,8 @@ export default {
 			siteContactRoute: () => this.site?.contactRoute || '',
 			// The signed-in organisation, for a heading's eyebrow (nlHeading).
 			siteOrganisationName: () => String(this.session?.organisationName || ''),
+			// The signed-in person, for an eyebrow's `{personName}` (board PtAccount).
+			sitePersonName: () => this.residentName,
 
 			siteHref: (route) => this.hrefForRoute(route),
 			// The DigiD way in a form's introduction offers to a visitor who is
@@ -1956,10 +1958,11 @@ export default {
 
 		/**
 		 * The bar menu's name with what its dropdowns read: the portal's
-		 * item descriptions and counted lines, the counts and rows those
-		 * read, and the page language (board conduction/PtChrome).
+		 * counted lines, the counts and rows those read, and the page
+		 * language (board conduction/PtChrome). Item descriptions come from
+		 * residentMenuDescribe.
 		 *
-		 * @return {object} `{title, descriptions, summaries, badges, recordRows, locale}`.
+		 * @return {object} `{title, summaries, badges, recordRows, locale}`.
 		 *
 		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
 		 */
@@ -1967,7 +1970,6 @@ export default {
 			const menu = this.site?.residentMenu || {}
 			return {
 				title: this.accountLabel || this.t('My area'),
-				descriptions: menu.descriptions,
 				summaries: menu.summaries,
 				badges: menu.badges,
 				recordRows: this.recordRows,
@@ -1984,17 +1986,32 @@ export default {
 		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
 		 */
 		ownBarMenu() {
-			if (!this.residentMenuInHeader) {
-				return null
-			}
-			const lib = this.residentMenuLib
+			const lib = this.residentMenuInHeader ? this.residentMenuLib : null
 			if (!lib) {
 				return null
 			}
-			return lib.residentBarMenu(
-				lib.residentMenuGroups(this.nav, this.residentMenuSource),
-				this.barMenuNamed,
+			return lib.withDescriptions(
+				lib.residentBarMenu(
+					lib.residentMenuGroups(this.nav, this.residentMenuSource),
+					this.barMenuNamed,
+				),
+				this.residentMenuDescribe,
 			)
+		},
+
+		/**
+		 * The portal's one-line descriptions of the bar's dropdown items and
+		 * the page language they are read in (board conduction/PtChrome).
+		 *
+		 * @return {{descriptions: object|undefined, locale: string}} The two.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		residentMenuDescribe() {
+			return {
+				descriptions: this.site?.residentMenu?.descriptions,
+				locale: this.locale,
+			}
 		},
 
 		/**
@@ -2390,7 +2407,7 @@ export default {
 		/**
 		 * @return {string} The sentence the sign-in header shows: a failed sign-in, else no access, else ''.
 		 *
-		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
 		 */
 		signinMessage() {
 			return this.signinFailed
@@ -2401,7 +2418,7 @@ export default {
 		/**
 		 * @return {string} The no-access sentence after the Nextcloud way in, or ''.
 		 *
-		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
 		 */
 		signinNoAccessMessage() {
 			if (!this.signinNoAccess) {
