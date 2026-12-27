@@ -1,57 +1,57 @@
-#!/usr/bin/env node
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
-// Copyright (C) 2026 Conduction B.V.
 //
-// own-signed-in.spec.mjs: a "Mijn omgeving" widget knows whether the visitor
-// is signed in (the shell handed down an api), passes the sign-in prompt its
-// props, and translates with the shell's own translator and locale first
-// (portaliq-cms REQ-SNW-012).
+// What the account card, the notice switches and the tiles share: whether
+// someone is signed in, the signed-out prompt's props and the translator.
 //
-// Usage:
-//   node --test tests/own-signed-in.spec.mjs
+// @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ownSignedIn } from '../src/site/widgets/ownSignedIn.js'
+import { instance } from './support/page-instance.mjs'
+import { loadSfc } from './support/render-sfc.mjs'
 
-function read(props) {
-	const defaults = { label: '', mijn: null, signInRoutes: [], locale: 'nl' }
-	const vm = { ...defaults, ...props }
-	for (const [name, fn] of Object.entries(ownSignedIn.computed)) {
-		Object.defineProperty(vm, name, { get: () => fn.call(vm) })
-	}
-	return vm
+const WIDGETS = [
+	'nlOwnAccount/NlOwnAccount',
+	'nlOwnNotices/NlOwnNotices',
+	'nlOwnTiles/NlOwnTiles',
+]
+const routes = [{ id: 'digid' }]
+
+for (const name of WIDGETS) {
+	const component = await loadSfc(`src/site/widgets/${name}.vue`)
+
+	test(`${name}: signed in only with a shell that carries an api`, () => {
+		assert.equal(instance(component, {}).signedIn, false)
+		assert.equal(instance(component, { mijn: { nav: [] } }).signedIn, false)
+		assert.equal(instance(component, { mijn: { api: {} } }).signedIn, true)
+	})
+
+	test(`${name}: the signed-out prompt gets the heading, the ways in and the page language`, () => {
+		const ctx = instance(component, {
+			label: 'Mijn gegevens',
+			signInRoutes: routes,
+			locale: 'en',
+		})
+		assert.deepEqual(ctx.promptProps, {
+			label: 'Mijn gegevens',
+			signInRoutes: routes,
+			locale: 'en',
+		})
+	})
+
+	test(`${name}: the shell's words and language go before the page's`, () => {
+		const shell = {
+			api: {},
+			t: (key) => (key === 'Own' ? 'Eigen' : key),
+			locale: 'en',
+		}
+		const ctx = instance(component, { mijn: shell, locale: 'nl' })
+		assert.equal(ctx.tr('Own'), 'Eigen')
+		assert.equal(ctx.tr('Loading'), 'Loading')
+		assert.equal(
+			instance(component, { locale: 'nl' }).tr('Loading'),
+			'Bezig met laden',
+		)
+	})
 }
-
-test('the visitor is signed in only when the shell handed down an api', () => {
-	assert.equal(read({ mijn: { api: {} } }).signedIn, true)
-	assert.equal(read({ mijn: {} }).signedIn, false)
-	assert.equal(read({ mijn: null }).signedIn, false)
-	assert.equal(read({ mijn: 'text' }).signedIn, false)
-})
-
-test('the sign-in prompt gets the label, the routes and the locale', () => {
-	const routes = [{ route: '/mijn' }]
-	assert.deepEqual(
-		read({ label: 'Mijn Baarn', signInRoutes: routes, locale: 'en' }).promptProps,
-		{ label: 'Mijn Baarn', signInRoutes: routes, locale: 'en' },
-	)
-})
-
-test('the widget translates with the shell translator and its locale', () => {
-	const mijn = { api: {}, locale: 'en', t: (key) => (key === 'Hello' ? 'Hi there' : key) }
-	const tr = read({ mijn, locale: 'nl' }).tr
-	assert.equal(tr('Hello'), 'Hi there')
-	assert.equal(tr('A key nobody translated'), 'A key nobody translated')
-})
-
-test('the locale of the shell wins over the widget locale', () => {
-	assert.equal(read({ mijn: { api: {}, locale: 'nl' }, locale: 'en' }).tr('Messages'), 'Berichten')
-	assert.equal(read({ mijn: { api: {}, locale: 'en' }, locale: 'nl' }).tr('Messages'), 'Messages')
-})
-
-test('without a shell translator the widget still answers, from its own words', () => {
-	const tr = read({ mijn: null }).tr
-	assert.equal(typeof tr, 'function')
-	assert.equal(tr('Some key'), 'Some key')
-})
