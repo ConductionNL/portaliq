@@ -295,6 +295,10 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// client-environment-status task 2 (REQ-CES-008): the back-up runs as rows
 		// with a result badge and the restore test apart; layout and theme tokens only.
 		'nlOwnBackups',
+		// environment-handover-list (board conduction/PtEnvironment "Toegangsgegevens"):
+		// the heading with the ready count beside it and the handovers as rows,
+		// which no Utrecht component draws; layout and theme tokens only.
+		'nlOwnHandovers',
 		// maintenance-card (board commonground/PtStart "Volgende update"): the
 		// next window as a dark card with buttons, which no Utrecht component
 		// draws; the line display keeps Utrecht's paragraph. Layout and theme
