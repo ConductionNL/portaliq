@@ -148,8 +148,8 @@ class FormStepFetchesTest extends TestCase {
 		$this->assertSame(expected: ['postcode' => '3311AB', 'eigenaar' => 'S. de Vries'], actual: $filled);
 
 		$down = new FormStepFetches(fetches: $this->fetches(answer: null));
-		$this->assertInstanceOf(expected: JSONResponse::class, actual: $down->filledAnswers(steps: $steps, answers: []));
-		$this->assertInstanceOf(expected: JSONResponse::class, actual: (new FormStepFetches())->filledAnswers(steps: $steps, answers: []));
+		$this->assertInstanceOf(JSONResponse::class, $down->filledAnswers(steps: $steps, answers: []));
+		$this->assertInstanceOf(JSONResponse::class, (new FormStepFetches())->filledAnswers(steps: $steps, answers: []));
 
 		$plain = (new FormStepFetches())->filledAnswers(steps: [['id' => 'x'], 'junk'], answers: ['a' => 1]);
 		$this->assertSame(expected: ['a' => 1], actual: $plain);

@@ -59,7 +59,7 @@ class PortalTenantContextTest extends TestCase {
 		$objectService = new ActingObjectService();
 		$scoped = $this->context(objectService: $objectService)->objectServiceFor(organisation: 'gemeente-a');
 
-		$this->assertInstanceOf(expected: OrganisationScopedObjectService::class, actual: $scoped);
+		$this->assertInstanceOf(OrganisationScopedObjectService::class, $scoped);
 		$scoped->setRegister(register: 'portaliq');
 		$scoped->setSchema(schema: 'portalMessage');
 		$scoped->findAll(config: ['limit' => 3], _rbac: false, _multitenancy: false);

@@ -404,7 +404,7 @@ class PortalSearchTest extends TestCase {
 		$this->assertSame(expected: 2, actual: $answer['facets'][1]['buckets'][1]['count'], message: 'the en bucket said 9');
 		foreach ($answer['facets'] as $facet) {
 			foreach ($facet['buckets'] as $bucket) {
-				$this->assertLessThanOrEqual(expected: $answer['total'], actual: $bucket['count']);
+				$this->assertLessThanOrEqual($answer['total'], $bucket['count']);
 			}
 		}
 	}

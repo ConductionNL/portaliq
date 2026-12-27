@@ -87,7 +87,7 @@ class DutchFormatsTest extends TestCase {
 			$this->assertSame(expected: $expected, actual: $checks[$format]($value), message: $format);
 		}
 
-		$this->assertEqualsCanonicalizing(expected: DutchFormats::FORMATS, actual: array_column(array: $cases, column_key: 0));
+		$this->assertEqualsCanonicalizing(DutchFormats::FORMATS, array_column(array: $cases, column_key: 0));
 	}//end testACheckRefusesATrailingNewline()
 
 	/**

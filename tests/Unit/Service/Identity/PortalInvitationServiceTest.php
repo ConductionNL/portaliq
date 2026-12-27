@@ -184,7 +184,7 @@ class PortalInvitationServiceTest extends TestCase {
 		$this->assertNotSame(expected: $first['token'], actual: $again['token']);
 		$this->assertNull(actual: $service->open(token: $first['token']));
 		$this->assertNotNull(actual: $service->open(token: $again['token']));
-		$this->assertGreaterThan(expected: strtotime(datetime: $first['expiresAt']), actual: strtotime(datetime: $again['expiresAt']));
+		$this->assertGreaterThan(strtotime(datetime: $first['expiresAt']), strtotime(datetime: $again['expiresAt']));
 		$this->assertSame(expected: hash(algo: 'sha256', data: $again['token']), actual: $this->storedRows(schema: 'portalInvitation')[0]['tokenHash']);
 	}//end testResendingReplacesTheSecretAndRestartsTheWindow()
 

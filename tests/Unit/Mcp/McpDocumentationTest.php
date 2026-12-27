@@ -180,7 +180,7 @@ class McpDocumentationTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $blocks, message: 'No derived MCP block was audited; the register moved.');
+		$this->assertGreaterThan(0, $blocks, message: 'No derived MCP block was audited; the register moved.');
 	}//end testTheDerivedCatalogueStaysReadOnly()
 
 	/**

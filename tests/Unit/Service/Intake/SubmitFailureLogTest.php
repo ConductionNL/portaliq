@@ -180,6 +180,6 @@ class SubmitFailureLogTest extends TestCase {
 			$this->assertMatchesRegularExpression(pattern: '/^OF-[0-9A-F]{4}$/', string: $code);
 		}
 
-		$this->assertGreaterThan(expected: 1, actual: count(array_unique($codes)));
+		$this->assertGreaterThan(1, count(array_unique($codes)));
 	}//end testCodesHaveTheirShape()
 }//end class

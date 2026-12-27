@@ -272,7 +272,7 @@ class DestinationSubmitEdgeTest extends TestCase {
 
 		$findings = $submit->findings(destination: ['register' => 'a', 'schema' => 'case'], mapping: [], audience: 'public');
 		$this->assertSame(expected: [], actual: $findings);
-		$this->assertInstanceOf(expected: \OCA\OpenRegister\Service\Form\FormDestination::class, actual: $validator->destination);
+		$this->assertInstanceOf(\OCA\OpenRegister\Service\Form\FormDestination::class, $validator->destination);
 		$this->assertSame(expected: $schema, actual: $validator->destination->schema);
 		$this->assertSame(expected: 'public', actual: $validator->destination->audience);
 	}//end testTheValidatorIsHandedTheSchemaAndTheAudienceAsOneDestination()

@@ -197,7 +197,7 @@ class ExampleResidentControllerTest extends TestCase {
 			exampleResidents: $parts['residents']
 		)->signIn(id: 'zuiddrecht', portal: 'zuiddrecht');
 
-		$this->assertInstanceOf(expected: RedirectResponse::class, actual: $response);
+		$this->assertInstanceOf(RedirectResponse::class, $response);
 		$this->assertSame(expected: 'https://demo.test/apps/portaliq/site?portal=zuiddrecht#token=tok.en', actual: $response->getRedirectURL());
 		// REQ-SEE-003: the bearer is in the fragment only; no query parameter holds it.
 		parse_str((string)parse_url($response->getRedirectURL(), PHP_URL_QUERY), $query);
@@ -273,7 +273,7 @@ class ExampleResidentControllerTest extends TestCase {
 			exampleResidents: $parts['residents']
 		)->signIn(id: 'zuiddrecht', portal: 'zuiddrecht', resident: 'linda');
 
-		$this->assertInstanceOf(expected: RedirectResponse::class, actual: $response);
+		$this->assertInstanceOf(RedirectResponse::class, $response);
 	}//end testTheOneClickSignInMintsForTheNamedResident()
 
 

@@ -1682,7 +1682,7 @@ class SessionControllerTest extends TestCase {
 
 		$response = $this->controller(session: $session, urlGenerator: $urlGenerator)->nextcloud(portal: 'demo');
 
-		$this->assertInstanceOf(expected: RedirectResponse::class, actual: $response);
+		$this->assertInstanceOf(RedirectResponse::class, $response);
 		$this->assertSame(expected: '/login?redirect_url=x', actual: $response->getRedirectURL());
 
 	}//end testNextcloudSignInSendsAnAnonymousVisitorToTheLoginForm()
@@ -1803,7 +1803,7 @@ class SessionControllerTest extends TestCase {
 			portals: $this->portalOffering(mode: 'nextcloud')
 		)->nextcloud(portal: 'demo', returnTo: '/apps/portaliq/site?portal=demo');
 
-		$this->assertInstanceOf(expected: RedirectResponse::class, actual: $response);
+		$this->assertInstanceOf(RedirectResponse::class, $response);
 		$this->assertSame(
 			expected: 'https://nc.example/apps/portaliq/site?portal=demo#token=tok%20en',
 			actual: $response->getRedirectURL()
@@ -1923,7 +1923,7 @@ class SessionControllerTest extends TestCase {
 			portals: $this->portalOffering(mode: 'nextcloud')
 		)->nextcloud(portal: 'demo');
 
-		$this->assertInstanceOf(expected: RedirectResponse::class, actual: $response);
+		$this->assertInstanceOf(RedirectResponse::class, $response);
 		$this->assertSame(expected: Http::STATUS_FOUND, actual: $response->getStatus());
 		$this->assertStringStartsWith('https://nc.example/apps/portaliq/site?portal=', $response->getRedirectURL());
 		$this->assertStringEndsWith('#token=t', $response->getRedirectURL());

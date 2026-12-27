@@ -47,7 +47,7 @@ class CreateBodyNamedTest extends TestCase {
 	public function testUnwiredTheDeclarationIsRefused(): void {
 		$out = (new CreateBody())->named(action: self::ACTION, data: ['coApplicantBsn' => '999993653'], subject: [], app: 'dossiq');
 
-		$this->assertInstanceOf(expected: JSONResponse::class, actual: $out);
+		$this->assertInstanceOf(JSONResponse::class, $out);
 		$this->assertSame(expected: 503, actual: $out->getStatus());
 	}//end testUnwiredTheDeclarationIsRefused()
 
