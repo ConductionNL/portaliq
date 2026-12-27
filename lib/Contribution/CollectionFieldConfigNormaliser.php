@@ -263,7 +263,7 @@ class CollectionFieldConfigNormaliser {
 				continue;
 			}
 
-			$line = $this->lineEntry(item: $item, withEmphasis: $withEmphasis);
+			$line = $this->decoratedEntry(item: $item, withEmphasis: $withEmphasis);
 			if ($line !== null) {
 				$entries[] = $line;
 			}
@@ -282,23 +282,6 @@ class CollectionFieldConfigNormaliser {
 	 * @return array<string, mixed>|null
 	 */
 	private function lineEntry(array $item, bool $withEmphasis): ?array {
-		$line = $this->plainLineEntry(item: $item, withEmphasis: $withEmphasis);
-		if ($line === null) {
-			return null;
-		}
-
-		return (new ColumnEmptyTextNormaliser())->apply(entry: $line, source: $item, allowed: $withEmphasis === false);
-	}//end lineEntry()
-
-	/**
-	 * One entry of a line field's `columns` or `totals` without its empty word.
-	 *
-	 * @param array<mixed> $item         The declared entry.
-	 * @param bool         $withEmphasis Whether the entry may carry `emphasis`.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function plainLineEntry(array $item, bool $withEmphasis): ?array {
 		$field = ($item['field'] ?? null);
 		if (is_string($field) === false || preg_match('/^[A-Za-z0-9_.@-]{1,100}$/', $field) !== 1) {
 			return null;
@@ -319,7 +302,25 @@ class CollectionFieldConfigNormaliser {
 		}
 
 		return $line;
-	}//end plainLineEntry()
+	}//end lineEntry()
+
+	/**
+	 * One entry of a line field's `columns` or `totals`, a column with its
+	 * empty word.
+	 *
+	 * @param array<mixed> $item         The declared entry.
+	 * @param bool         $withEmphasis Whether the entry may carry `emphasis` (a total, not a column).
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function decoratedEntry(array $item, bool $withEmphasis): ?array {
+		$line = $this->lineEntry(item: $item, withEmphasis: $withEmphasis);
+		if ($line === null || $withEmphasis === true) {
+			return $line;
+		}
+
+		return (new ColumnEmptyTextNormaliser())->apply(entry: $line, source: $item);
+	}//end decoratedEntry()
 
 	/**
 	 * A line entry with its known render; a `chip` column also keeps its

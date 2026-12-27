@@ -43,15 +43,14 @@ class ColumnEmptyTextNormaliser {
 	 *
 	 * @param array<string, mixed> $entry   The column so far.
 	 * @param array<mixed>         $source  The declared column.
-	 * @param bool                 $allowed Whether the entry is a column (a total never carries one).
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
 	 */
-	public function apply(array $entry, array $source, bool $allowed): array {
+	public function apply(array $entry, array $source): array {
 		$text = ($source['emptyText'] ?? null);
-		if ($allowed === true && is_string($text) === true && $text !== '' && mb_strlen($text) <= self::MAX_LENGTH) {
+		if (is_string($text) === true && $text !== '' && mb_strlen($text) <= self::MAX_LENGTH) {
 			$entry['emptyText'] = $text;
 		}
 

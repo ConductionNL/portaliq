@@ -77,7 +77,7 @@ class AppStoreLines {
 						return $line;
 					}
 
-					return self::marked(line: $line, newest: $newest, config: $config);
+					return self::withUpdateVersion(marked: self::marked(line: $line, newest: $newest, config: $config));
 				},
 				$row[$config['field']]
 			);
@@ -94,31 +94,8 @@ class AppStoreLines {
 	 * @param array<string, string>      $config The collection's `appStore`.
 	 *
 	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
 	 */
 	public static function marked(array $line, ?array $newest, array $config): array {
-		$marked = self::markedState(line: $line, newest: $newest, config: $config);
-		$update = null;
-		if ($marked['availableVersionState'] === 'update') {
-			$update = $marked['availableVersion'];
-		}
-
-		return $marked + ['updateVersion' => $update];
-	}//end marked()
-
-	/**
-	 * The line with the store's newest version and its state.
-	 *
-	 * @param array<string, mixed>       $line   The installed app.
-	 * @param array<string, string>|null $newest The store's newest versions, or null when unreadable.
-	 * @param array<string, string>      $config The collection's `appStore`.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
-	 */
-	private static function markedState(array $line, ?array $newest, array $config): array {
 		if ($newest === null) {
 			return $line + ['availableVersion' => null, 'availableVersionState' => 'unreadable'];
 		}
@@ -135,5 +112,25 @@ class AppStoreLines {
 		}
 
 		return $line + ['availableVersion' => $available, 'availableVersionState' => $state];
-	}//end markedState()
+	}//end marked()
+
+	/**
+	 * A marked line with `updateVersion`: the store's release only when it is
+	 * newer than the installed one, else null, so a column can read 'geen' for
+	 * a current app (board conduction/PtEnvironment 'Beschikbaar').
+	 *
+	 * @param array<string, mixed> $marked The line marked by `marked`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
+	 */
+	public static function withUpdateVersion(array $marked): array {
+		$update = null;
+		if (($marked['availableVersionState'] ?? '') === 'update') {
+			$update = $marked['availableVersion'];
+		}
+
+		return $marked + ['updateVersion' => $update];
+	}//end withUpdateVersion()
 }//end class
