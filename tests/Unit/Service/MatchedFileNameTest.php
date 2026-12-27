@@ -28,6 +28,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The result says which file the term was found in, by name only.
+ *
+ * @covers \OCA\Portaliq\Service\MatchedFileName
  */
 class MatchedFileNameTest extends TestCase {
 
@@ -46,6 +48,7 @@ class MatchedFileNameTest extends TestCase {
 			'a number'                  => [42, null],
 			'an empty name'             => ['', null],
 			'only spaces'               => ['   ', null],
+			'only a slash'              => ['/', null],
 		];
 	}//end names()
 
@@ -84,5 +87,6 @@ class MatchedFileNameTest extends TestCase {
 		$name = (new MatchedFileName())->nameIn(self: ['matchedFile' => $long]);
 
 		$this->assertSame(expected: MatchedFileName::MAX_LENGTH, actual: mb_strlen((string) $name));
+		$this->assertSame(expected: str_repeat('é', MatchedFileName::MAX_LENGTH), actual: $name);
 	}//end testALongNameIsCutAtTheLimit()
 }//end class
