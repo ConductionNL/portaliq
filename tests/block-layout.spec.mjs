@@ -921,6 +921,9 @@ test('a table block lays its own words per value over the app\'s', () => {
 	assert.equal(valueLabelsWorded(collection, { priority: { urgent: ' ' } }), collection)
 	assert.equal(valueLabelsWorded(null, words), null)
 	assert.equal(blockValueLabelsIn(['P1']), null)
+	const perLanguage = { status: { open: { nl: 'Open', en: 'Open' }, awaiting_customer: { nl: 'Wacht op jou', en: 'Waiting for you' }, new: 'Nieuw' } }
+	assert.deepEqual(blockValueLabelsIn(perLanguage, 'en'), { status: { open: 'Open', awaiting_customer: 'Waiting for you', new: 'Nieuw' } })
+	assert.deepEqual(blockValueLabelsIn(perLanguage, 'nl'), { status: { open: 'Open', awaiting_customer: 'Wacht op jou', new: 'Nieuw' } })
 })
 
 test('a layout entry carries its words per value onto the table block', () => {
@@ -954,4 +957,44 @@ test('a table filter offers the block\'s own words per value', async () => {
 	])
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /filterChoicesOf\(item, filter\) \{\s*return filterChoices\(filter, \{\s*rows: this\.rowsOf\(item\),\s*collection: valueLabelsWorded\(/)
+})
+
+// @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-sees-their-tickets-with-priority-and-the-promise-req-csp-001
+test('a ticket that waits on the client reads "Wacht op jou" in the warning tone, and its tab counts it (REQ-CSP-001)', async () => {
+	const { tabCounts } = await import('../src/site/lib/blockLayout.js')
+	const { chipLook, filledHead, recordHeadFor } =
+		await import('../src/site/lib/recordHead.js')
+	const portal = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	const page = withBlockLayout(
+		{
+			id: 'organisationRequests',
+			blocks: [{ type: 'collection', collection: 'clientRequests' }],
+		},
+		portal.blockLayout,
+		'pipelinq',
+		'nl',
+	)
+	const tickets = [
+		{ reference: 'T-2026-0871', priority: 'P2', status: 'awaiting_customer' },
+		{ reference: 'T-2026-0870', priority: 'P3', status: 'in_progress' },
+		{ reference: 'T-2026-0866', priority: 'P4', status: 'resolved' },
+	]
+	const counts = Object.fromEntries(
+		tabCounts(page.blocks[0].tabs, tickets).map((tab) => [tab.label, tab.count]),
+	)
+	assert.equal(counts['Wacht op jou'], 1)
+
+	const head = recordHeadFor(portal.recordHeads, {
+		app: 'pipelinq',
+		collection: 'clientRequests',
+	})
+	const drawn = filledHead(head, tickets[0], 'nl')
+	assert.ok(drawn.badges.includes('Wacht op jou'), drawn.badges.join(', '))
+	const chip = drawn.chips.find((entry) => entry.text === 'Wacht op jou')
+	assert.match(chipLook(chip)['--pq-chip-tone'], /badge-awaiting-customer-color/)
+	assert.equal(
+		portal.tokens['--nldesign-website-table-badge-awaiting-customer-color'],
+		portal.tokens['--nldesign-website-table-badge-high-color'],
+		'the waiting colour is the warning orange the board draws',
+	)
 })

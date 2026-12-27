@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/staff-only-app-menu-entry/specs/admin-ui/spec.md#requirement-the-app-menu-must-offer-portaliq-only-to-users-who-may-open-it
+ * @spec openspec/specs/admin-ui/spec.md#requirement-the-app-menu-must-offer-portaliq-only-to-users-who-may-open-it
  */
 
 declare(strict_types=1);

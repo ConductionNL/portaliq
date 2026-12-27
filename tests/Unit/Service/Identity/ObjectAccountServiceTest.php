@@ -645,7 +645,7 @@ class ObjectAccountServiceTest extends TestCase {
 	/**
 	 * A reset mails an invited and an active holder, and nobody else.
 	 *
-	 * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+	 * @spec openspec/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
 	 *
 	 * @return void
 	 */
