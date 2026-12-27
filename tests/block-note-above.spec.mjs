@@ -13,8 +13,9 @@ import {
 	asideNotesFor,
 	blockNoteFor,
 	blockNotesFor,
+	distinctNames,
 	firstRowFor,
-	namesText,
+	namesList,
 	noteForRecord,
 	noteStandsAbove,
 	noteWithCounts,
@@ -140,10 +141,11 @@ test('names are distinct, keep their first order and read – when there are non
 		{ who: 7 },
 		{},
 	]
-	assert.equal(namesText(rows, 'who', 'nl'), 'Cor en Anna')
-	assert.equal(namesText(rows, 'who', 'en'), 'Cor and Anna')
-	assert.equal(namesText([], 'who', 'nl'), '–')
-	assert.equal(namesText([{ who: 'Anna' }], 'who', 'xx-not-a-tag!'), 'Anna')
+	assert.deepEqual(distinctNames(rows, 'who'), ['Cor', 'Anna'])
+	assert.equal(namesList(distinctNames(rows, 'who'), 'nl'), 'Cor en Anna')
+	assert.equal(namesList(distinctNames(rows, 'who'), 'en'), 'Cor and Anna')
+	assert.equal(namesList([], 'nl'), '–')
+	assert.equal(namesList(['Anna'], 'xx-not-a-tag!'), 'Anna')
 })
 
 test('Mijn Commonground highlights the first handover that waits above the list, nl and en', () => {
@@ -152,13 +154,17 @@ test('Mijn Commonground highlights the first handover that waits above the list,
 		{ status: 'sent', label: 'API-sleutel', expiresAt: '2026-12-30' },
 		{ status: 'sent', label: 'Tweede sleutel', expiresAt: '2026-12-31' },
 	]
-	const nl = blockNotesFor(siteNotes(), WHERE, 'nl').find((note) => note.fromRow)
+	const nl = blockNotesFor(siteNotes(), { ...WHERE, locale: 'nl' }).find(
+		(note) => note.fromRow,
+	)
 	assert.ok(noteStandsAbove(nl), 'the highlight stands above the list')
 	const filled = noteForRecord(nl, firstRowFor(nl, rows), { locale: 'nl' })
 	assert.equal(filled.title, 'Staat klaar')
 	assert.match(filled.text, /^API-sleutel, verloopt /)
 	assert.match(filled.text, /wachtwoordkluis/)
-	const en = blockNotesFor(siteNotes(), WHERE, 'en').find((note) => note.fromRow)
+	const en = blockNotesFor(siteNotes(), { ...WHERE, locale: 'en' }).find(
+		(note) => note.fromRow,
+	)
 	assert.match(
 		noteForRecord(en, firstRowFor(en, rows), { locale: 'en' }).text,
 		/^API-sleutel, expires /,
@@ -166,7 +172,9 @@ test('Mijn Commonground highlights the first handover that waits above the list,
 })
 
 test('no highlight without a waiting row, or while the rows are unknown', () => {
-	const nl = blockNotesFor(siteNotes(), WHERE, 'nl').find((note) => note.fromRow)
+	const nl = blockNotesFor(siteNotes(), { ...WHERE, locale: 'nl' }).find(
+		(note) => note.fromRow,
+	)
 	assert.equal(firstRowFor(nl, [{ status: 'expired' }]), null)
 	assert.equal(firstRowFor(nl, null), null)
 	assert.equal(noteForRecord(nl, null, { locale: 'nl' }), null)
@@ -183,16 +191,22 @@ test('a block keeps every note placed at it: both above, and one under', () => {
 		{ collection: 'c', at: 'top', text: 'Twee' },
 		{ collection: 'c', place: 'aside', text: 'Opzij' },
 	]
-	const all = blockNotesFor(notes, { collection: 'c', type: 'collection' }, 'nl')
+	const all = blockNotesFor(notes, {
+		collection: 'c',
+		type: 'collection',
+		locale: 'nl',
+	})
 	assert.deepEqual(
 		all.map((note) => note.text),
 		['Een', 'Onder', 'Twee'],
 	)
-	assert.deepEqual(blockNotesFor(null, { collection: 'c' }, 'nl'), [])
+	assert.deepEqual(blockNotesFor(null, { collection: 'c', locale: 'nl' }), [])
 })
 
 test('the highlight offers to view the waiting value, through the row action of that row', () => {
-	const nl = blockNotesFor(siteNotes(), WHERE, 'nl').find((note) => note.fromRow)
+	const nl = blockNotesFor(siteNotes(), { ...WHERE, locale: 'nl' }).find(
+		(note) => note.fromRow,
+	)
 	const filled = noteForRecord(
 		nl,
 		{ status: 'sent', label: 'API-sleutel', expiresAt: '2026-12-30' },

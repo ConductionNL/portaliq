@@ -109,18 +109,17 @@ export function noteStandsAbove(note) {
  * portal's order: under it, and above it with `at: top`.
  *
  * @param {Array<object>|null} notes The portal's `blockNotes`.
- * @param {{app?: string, collection?: string, type?: string}} where The block's app, collection id and type.
- * @param {string} locale The page language.
+ * @param {{app?: string, collection?: string, type?: string, locale?: string}} where The block's app, collection id and type, and the page language.
  * @return {Array<object>} The notes.
  * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
  */
-export function blockNotesFor(notes, where, locale) {
+export function blockNotesFor(notes, where) {
 	if (!canMatch(notes, String(where?.collection || ''))) {
 		return []
 	}
 	return notes
 		.filter((candidate) => isBlockNote(candidate, where))
-		.map((note) => noteIn(note, locale))
+		.map((note) => noteIn(note, where?.locale))
 		.filter((note) => note !== null)
 }
 
@@ -411,12 +410,22 @@ function addRecordFields(shaped, from) {
  */
 function fromRowOf(note) {
 	const given = note?.fromRow
-	return given
+	return isRowFilter(given)
+		? { field: given.field, in: given.in.slice(0, 12).map(String) }
+		: null
+}
+
+/**
+ * @param {unknown} given A note's `fromRow`.
+ * @return {boolean} Whether it names a field and at least one value.
+ */
+function isRowFilter(given) {
+	return (
+		Boolean(given)
 		&& /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(String(given.field || ''))
 		&& Array.isArray(given.in)
 		&& given.in.length > 0
-		? { field: given.field, in: given.in.slice(0, 12).map(String) }
-		: null
+	)
 }
 
 /**
@@ -2027,9 +2036,6 @@ function percentText(share) {
  * @return {string} The text.
  */
 function countValue(count, rows, today, locale) {
-	if (count.names) {
-		return namesText(rowsOf(rows, { count, today }), count.names.field, locale)
-	}
 	if (count.within) {
 		return percentText(withinShare(rows, { count, today }))
 	}
@@ -2047,37 +2053,54 @@ function countValue(count, rows, today, locale) {
 
 /**
  * The distinct names a field holds over the rows (a text, or a list of
- * texts such as keepiq's `recipients`), in order of first appearance and
- * joined as a list in the page language ("Anna, Bram en Cor"); '–' when
- * there are none (board commonground/PtCredentials "Wie mag bekijken").
+ * texts such as keepiq's `recipients`), in order of first appearance.
  *
  * @param {Array<object>} rows The rows the count takes.
  * @param {string} field The field holding the names.
+ * @return {Array<string>} The names.
+ * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-name-the-distinct-values-of-a-field-over-its-rows
+ */
+export function distinctNames(rows, field) {
+	const all = rows.flatMap((row) => [row?.[field]].flat())
+	const names = all
+		.filter((one) => typeof one === 'string')
+		.map((one) => one.trim())
+		.filter((one) => one !== '')
+	return [...new Set(names)]
+}
+
+/**
+ * Names joined as a list in the page language ("Anna, Bram en Cor"), '–'
+ * when there are none (board commonground/PtCredentials "Wie mag bekijken").
+ *
+ * @param {Array<string>} names The names.
  * @param {string} locale The site language.
  * @return {string} The names as one text.
  * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-name-the-distinct-values-of-a-field-over-its-rows
  */
-export function namesText(rows, field, locale) {
-	const seen = []
-	for (const row of rows) {
-		const value = row?.[field]
-		for (const one of Array.isArray(value) ? value : [value]) {
-			const name = typeof one === 'string' ? one.trim() : ''
-			if (name !== '' && !seen.includes(name)) {
-				seen.push(name)
-			}
-		}
-	}
-	if (seen.length === 0) {
+export function namesList(names, locale) {
+	if (names.length === 0) {
 		return '–'
 	}
 	try {
 		return new Intl.ListFormat(String(locale || 'nl'), {
 			type: 'conjunction',
-		}).format(seen)
+		}).format(names)
 	} catch {
-		return seen.join(', ')
+		return names.join(', ')
 	}
+}
+
+/**
+ * The text of a `names` count over the rows it takes.
+ *
+ * @param {object} count The count definition.
+ * @param {{rows: Array<object>, today: Date, locale: string}} over The rows, today and the site language.
+ * @return {string} The names as one text.
+ */
+function namesValue(count, over) {
+	const taken = rowsOf(over.rows, { count, today: over.today })
+	return namesList(distinctNames(taken, count.names.field), over.locale)
 }
 
 /**
@@ -2093,7 +2116,9 @@ function countValues(counts, rows, today, locale) {
 	return Object.fromEntries(
 		Object.entries(counts).map(([name, count]) => [
 			name,
-			countValue(count, rows, today, locale),
+			count.names
+				? namesValue(count, { rows, today, locale })
+				: countValue(count, rows, today, locale),
 		]),
 	)
 }

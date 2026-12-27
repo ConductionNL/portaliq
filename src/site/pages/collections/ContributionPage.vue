@@ -3915,8 +3915,8 @@ export default {
 					app: this.currentContribution?.app || '',
 					collection: item.collection?.id || '',
 					type: item.block?.type || '',
+					locale: this.lang,
 				},
-				this.lang,
 			)
 				// A note counting its block's rows draws only once they are known.
 				.map((note) =>
