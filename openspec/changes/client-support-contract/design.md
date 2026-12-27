@@ -18,7 +18,7 @@
 | Invoices (commonground/PtInvoices, conduction/PtDocuments) | number, period, text, amount without VAT, status, due, PDF, UBL | shillinq | `shillinq:salesInvoices` | yes; UBL to verify (Q2) |
 | Cost per month chart (commonground/PtInvoices) | sum per month | computed from `salesInvoices` | | yes, computed |
 | Billing address (commonground/PtInvoices, conduction/PtTeam) | address, e-mail, OIN | shillinq customer billing | `shillinq:myBilling` | yes |
-| Support hour budget (conduction/PtHomeMkb) | hours contracted, used, lapse date | **unknown** | **no** (Q4) |
+| Support hour budget (conduction/PtHomeMkb) | hours contracted, used, lapse date | shillinq prepaid `RetainerPool` | `shillinq:myStripCards` | yes (Q4 resolved) |
 | Your contact (conduction/PtHome, PtHomeMkb, commonground/PtStart) | name, role, how to reach | pipelinq, the client's account owner | to verify (Q5) |
 
 ## Decisions
@@ -42,7 +42,14 @@
   tekenen". Does that use `portal-document-signing` on a pipelinq contract document?
 - **Q4. Reports and the support hour budget.** No fleet app records a monthly report per client or
   hours used against a support bundle. Candidates: planninq (time) or shillinq (a bundle on the
-  subscription).
+  subscription). Resolved for the hour budget (27 Dec 2026): shillinq
+  already records it. A support bundle is a prepaid `RetainerPool` (`poolKind: prepaid`) with
+  `purchasedHours`, the computed `remainingHours` and the period it covers (`periodStart`,
+  `periodEnd`), and shillinq contributes those rows to the client portals as `myStripCards`, scoped
+  on the client's own customer. Hours used are `purchasedHours` minus `remainingHours`; unused hours
+  lapse the day after `periodEnd`. The overview draws it with the existing `nlOwnBalance` widget,
+  which gains `display: used` ("3 van 8 uur gebruikt") and `lapseField` ("Wat je niet gebruikt,
+  vervalt op 1 jan 2027"). The monthly report stays open: no app records it.
 - **Q5. The client's contact person at the operator.** Where does "Joris Bakker is je aanspreekpunt"
   come from: the owner of the client in pipelinq? Resolved: the `portalTeam` list field of the client's own pipelinq
   `clientOrganisation` record, drawn by the `nlOwnPeople` widget on both overviews.

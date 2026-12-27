@@ -137,10 +137,29 @@ export function balanceFigures(row, fields) {
 }
 
 /**
+ * The day after a date: the first day a balance that holds until that date has lapsed.
+ *
+ * @param {unknown} value The stored last day (`2026-12-31`).
+ * @return {Date|null} The next day, or null when the value is no date.
+ */
+export function dayAfter(value) {
+	const date = toDate(value)
+	return date
+		? new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1)
+		: null
+}
+
+/**
  * The card's figures, or null when the visitor has no balance to show.
  *
+ * With `display: 'used'` the figure is what was used of the total (board
+ * conduction/PtHomeMkb "3 van 8 gebruikt") and no separate used line is
+ * drawn. With a `lapseField` the card says on which day what is not used
+ * lapses: the day after that field's date, so a December bundle lapses on
+ * 1 January (client-support-contract REQ-CSP-009).
+ *
  * @param {Array<object>} rows The visitor's own rows.
- * @param {{valueField: string, totalField: string, untilField: string, unit: string, tr: (key: string, vars?: object) => string, locale: string}} view The placement, translator and page language.
+ * @param {{valueField: string, totalField: string, untilField: string, lapseField?: string, display?: string, unit: string, tr: (key: string, vars?: object) => string, locale: string}} view The placement, translator and page language.
  * @return {{figure: string, share: number, used: string, until: string}|null} The card.
  */
 export function balanceCard(rows, view) {
@@ -151,11 +170,35 @@ export function balanceCard(rows, view) {
 	const { left, total } = balanceFigures(row, view)
 	const unit = view.unit ? ` ${view.unit}` : ''
 	const figure = (value) => `${figureText(value, view.locale)}${unit}`
-	const until = untilText(valueAt(row, view.untilField), view.locale)
+	const used = view.tr('{amount} used', { amount: figure(total - left) })
+	const showsUsed = view.display === 'used'
 	return {
-		figure: `${figureText(left, view.locale)} / ${figure(total)}`,
+		figure: showsUsed
+			? view.tr('{used} of {total} used', {
+					used: figureText(total - left, view.locale),
+					total: figure(total),
+				})
+			: `${figureText(left, view.locale)} / ${figure(total)}`,
 		share: left / total,
-		used: view.tr('{amount} used', { amount: figure(total - left) }),
-		until: until ? view.tr('valid until {date}', { date: until }) : '',
+		used: showsUsed ? '' : used,
+		until: endText(row, view),
 	}
+}
+
+/**
+ * The line on the end of the balance: when it lapses, else until when it holds.
+ *
+ * @param {object} row The row.
+ * @param {{untilField: string, lapseField?: string, tr: (key: string, vars?: object) => string, locale: string}} view The placement, translator and page language.
+ * @return {string} The line, or '' when the row names no date.
+ */
+function endText(row, view) {
+	if (view.lapseField) {
+		const lapse = untilText(dayAfter(valueAt(row, view.lapseField)), view.locale)
+		return lapse
+			? view.tr('What you do not use lapses on {date}', { date: lapse })
+			: ''
+	}
+	const until = untilText(valueAt(row, view.untilField), view.locale)
+	return until ? view.tr('valid until {date}', { date: until }) : ''
 }
