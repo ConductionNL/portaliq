@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Holds a note's widget to a fixed shape.
  *
- * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
  */
 class PortalNoteWidget {
 
@@ -65,7 +65,7 @@ class PortalNoteWidget {
 	 *
 	 * @return array<mixed>|null The widget or the list of widgets.
 	 *
-	 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
 	 */
 	public function projectAll(mixed $widget): ?array {
 		if (is_array($widget) === false || array_is_list($widget) === false) {
@@ -94,7 +94,7 @@ class PortalNoteWidget {
 	 *
 	 * @return array{widgetKey: string, props: array<string, mixed>}|null The widget.
 	 *
-	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
 	 */
 	public function project(mixed $widget): ?array {
 		if (is_array($widget) === false || array_is_list($widget) === true) {
@@ -123,7 +123,7 @@ class PortalNoteWidget {
 	 *
 	 * @return array<string, mixed> The props.
 	 *
-	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
 	 */
 	private function props(mixed $given): array {
 		if (is_array($given) === false) {
@@ -176,7 +176,7 @@ class PortalNoteWidget {
 	 *
 	 * @return array<int, array<string, mixed>> The entries.
 	 *
-	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
 	 */
 	private function entries(array $given): array {
 		$entries = [];
@@ -203,7 +203,7 @@ class PortalNoteWidget {
 	 *
 	 * @return array<string, mixed> The kept values.
 	 *
-	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
 	 */
 	private function entry(array $entry, int $mapDepth=0): array {
 		$one = [];
@@ -257,23 +257,29 @@ class PortalNoteWidget {
 	}//end words()
 
 	/**
-	 * One value of a words map: a string cut to length, a map of strings while
-	 * the depth allows one, else null.
+	 * One value of a words map: a string cut to length, a number or a yes/no
+	 * as it is (`warns: false`), a map of strings while the depth allows one,
+	 * and below that only the same words per language (`notes: {en: ...}`,
+	 * usage-meter-notes), else null.
 	 *
 	 * @param mixed $value    The value.
 	 * @param int   $mapDepth How many levels of maps may still stand here.
 	 *
-	 * @return string|array<string, string|array<string, string>>|null The word, or null to drop it.
+	 * @return string|int|float|bool|array<string, mixed>|null The word, or null to drop it.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
 	 */
-	private function word(mixed $value, int $mapDepth): string|array|null {
-		if (is_string($value) === true) {
-			return mb_substr(trim($value), 0, self::LENGTH);
+	private function word(mixed $value, int $mapDepth): string|int|float|bool|array|null {
+		if (is_scalar($value) === true) {
+			return $this->plain(value: $value);
 		}
 
-		if ($mapDepth < 1 || is_array($value) === false) {
+		if (is_array($value) === false) {
 			return null;
+		}
+
+		if ($mapDepth < 1) {
+			return (new PlainLanguageWords())->read(given: $value);
 		}
 
 		return $this->innerWords(given: $value, mapDepth: ($mapDepth - 1));

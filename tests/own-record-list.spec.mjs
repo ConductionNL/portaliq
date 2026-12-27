@@ -16,6 +16,7 @@ import {
 	countedLede,
 	emptyState,
 	hasAmounts,
+	kindIn,
 	recordCount,
 	recordRows,
 	rowLimit,
@@ -151,7 +152,7 @@ test("a source the store has no rows for lists nothing, so another organisation'
 	assert.deepEqual(recordRows(authoredSources(SOURCES, 'nl'), {}, 'nl'), [])
 })
 
-test('mijn-conduction has a documents page in both languages over contracts and invoices only (REQ-CDO-002)', () => {
+test('mijn-conduction has a documents page in both languages over contracts, their papers and invoices (REQ-CDO-002)', () => {
 	const site = JSON.parse(
 		readFileSync('lib/Settings/sites/mijn-conduction.json', 'utf8'),
 	)
@@ -164,8 +165,19 @@ test('mijn-conduction has a documents page in both languages over contracts and 
 		)
 		assert.ok(list, `${page.locale} places the table`)
 		assert.deepEqual(
-			list.props.sources.map((source) => `${source.app}:${source.collection}`),
-			['pipelinq:clientContracts', 'shillinq:salesInvoices'],
+			list.props.sources.map((source) =>
+				[source.app, source.collection, source.documents]
+					.filter(Boolean)
+					.join(':'),
+			),
+			[
+				'pipelinq:clientContracts:SLA',
+				'pipelinq:clientContracts:Privacy',
+				'pipelinq:clientContracts:Rapportages',
+				'pipelinq:clientContracts',
+				'shillinq:salesInvoices',
+			],
+			'the SLA, privacy and report papers on each contract are sources of the same table (task 4)',
 		)
 		const folders = page.body.widgets.find(
 			(widget) => widget.widgetKey === 'nlLinkList',
@@ -176,7 +188,7 @@ test('mijn-conduction has a documents page in both languages over contracts and 
 			'no folder without a source; each opens its own Documenten page (REQ-CDO-006)',
 		)
 		assert.equal(folders.props.links[0].current, true)
-		assert.doesNotMatch(JSON.stringify(page), /—|SLA|Rapportages/)
+		assert.doesNotMatch(JSON.stringify(page), /—/)
 	}
 	const group = site.portal.residentMenu.groups.find(
 		(entry) => entry.title === 'Documenten',
@@ -515,4 +527,42 @@ test('a status label may name the end date, and drops the placeholder when a row
 		'nl',
 	)
 	assert.match(rows[0].status, /^Eindigt .*2026$/)
+})
+
+test('a source may name the file type of its rows; anything else shows no badge (REQ-CDO-009)', () => {
+	assert.equal(kindIn('pdf'), 'PDF')
+	assert.equal(kindIn(' XLSX '), 'XLSX')
+	assert.equal(kindIn('<b>pdf</b>'), '')
+	assert.equal(kindIn('TOOLONGX'), '')
+	assert.equal(kindIn(42), '')
+	const [withKind, without] = authoredSources([
+		{
+			app: 'pipelinq',
+			collection: 'clientContracts',
+			title: 'title',
+			kind: 'pdf',
+		},
+		{ app: 'shillinq', collection: 'salesInvoices', title: 'invoiceNumber' },
+	])
+	assert.equal(withKind.kind, 'PDF')
+	assert.equal(without.kind, '')
+	const rows = recordRows([withKind, without], {
+		'pipelinq:clientContracts': [{ id: 'c1', title: 'Contract' }],
+		'shillinq:salesInvoices': [{ id: 'i1', invoiceNumber: 'CD-1' }],
+	})
+	assert.deepEqual(rows.map((row) => [row.title, row.kind]).sort(), [
+		['CD-1', ''],
+		['Contract', 'PDF'],
+	])
+})
+
+test('every documents source of mijn-conduction names its file type (REQ-CDO-009)', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const kinds = JSON.stringify(site).match(/"kind":"PDF"/g) || []
+	assert.equal(kinds.length, 16)
 })

@@ -208,13 +208,41 @@ function ownText(map, lang) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
  */
 export function greetingLineFor(template, session) {
+	return filledLine(template, { facts: factsOf(session), kept: [] })
+}
+
+/**
+ * The same line, leaving the placeholders the client's rows fill
+ * (`greetingLineFacts`) in it as they are, for the greeting to fill.
+ *
+ * @param {string} template The portal's `greetingLine`.
+ * @param {{session: object|null, rowFacts: Array<string>}} context The session and the row facts' names.
+ * @return {string} The line, or ''.
+ * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+ */
+export function greetingLineKeeping(template, { session, rowFacts }) {
+	return filledLine(template, {
+		facts: factsOf(session),
+		kept: Array.isArray(rowFacts) ? rowFacts : [],
+	})
+}
+
+/**
+ * @param {string} template A line with {placeholders}.
+ * @param {{facts: object, kept: Array<string>}} fill The values, and the names left as they are.
+ * @return {string} The filled line, or '' when a value is missing.
+ */
+function filledLine(template, { facts, kept }) {
 	const text = typeof template === 'string' ? template.trim() : ''
 	if (text === '') {
 		return ''
 	}
-	const facts = factsOf(session)
 	let missing = false
 	const line = text.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (match, name) => {
+		// A fact from the client's rows is filled by the greeting itself.
+		if (kept.includes(name)) {
+			return match
+		}
 		const value = Object.hasOwn(facts, name)
 			? String(facts[name] ?? '').trim()
 			: ''

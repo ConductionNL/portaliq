@@ -520,7 +520,7 @@ function formatMoment(value, withTime, locale) {
  * @param {string|number} value The value.
  * @param {string} locale The language.
  * @return {string}
- * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
  */
 export function monthOf(value, locale) {
 	const date = new Date(value)
@@ -955,7 +955,7 @@ export function fieldValue(row, field) {
  * @param {object|null} row The row.
  * @param {{field: string, itemField?: string}} column The column.
  * @return {unknown} The value, or undefined.
- * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
  */
 export function columnValue(row, column) {
 	const value = fieldValue(row, column?.field)

@@ -1,0 +1,13 @@
+{
+  "change": "fact-item-line-total",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5268,
+  "feature_branch": "feature/5268/fact-item-line-total",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1. A list item with a count and an amount states its total.", "status": "done"},
+    {"id": 2, "title": "2. Compare the render at 1440 and 390 px with board commonground/PtInvoices.", "status": "pending"}
+  ]
+}
