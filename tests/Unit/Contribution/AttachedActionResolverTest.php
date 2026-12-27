@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
  * Actions that attach to another app's collection (woo-journey-entry-points
  * D3): pipelinq's question and dossiq's Woo request on opencatalogi's dossier.
  *
- * @spec openspec/changes/woo-journey-entry-points/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-attach-to-another-apps-collection-req-wje-004
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-attach-to-another-apps-collection-req-wje-004
  */
 class AttachedActionResolverTest extends TestCase {
 	/**
@@ -255,7 +255,7 @@ class AttachedActionResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/attach-to-own-collection/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-be-able-to-name-one-collection-and-its-own-app-req-ato-001
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-be-able-to-name-one-collection-and-its-own-app-req-ato-001
 	 */
 	public function testAttachToCollectionNarrowsToThatCollection(): void {
 		$out = $this->ownQuestions();
@@ -271,7 +271,7 @@ class AttachedActionResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/attach-to-own-collection/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-carry-its-rowwhen-to-the-renderer-req-ato-002
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-carry-its-rowwhen-to-the-renderer-req-ato-002
 	 */
 	public function testTheListingCarriesRowWhen(): void {
 		$listed = $this->ownQuestions()[0]['collections'][1]['attachedActions'][0];
@@ -285,7 +285,7 @@ class AttachedActionResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/attach-to-own-collection/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-be-able-to-name-one-collection-and-its-own-app-req-ato-001
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-be-able-to-name-one-collection-and-its-own-app-req-ato-001
 	 */
 	public function testTheForwardLookupHonoursTheCollection(): void {
 		$resolver = new AttachedActionResolver();
@@ -305,7 +305,7 @@ class AttachedActionResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/attach-to-own-collection/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-be-able-to-name-one-collection-and-its-own-app-req-ato-001
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-be-able-to-name-one-collection-and-its-own-app-req-ato-001
 	 */
 	public function testAMalformedCollectionAttachesNothing(): void {
 		$out = (new AttachedActionResolver())->resolve(contributions: $this->contributions(action: $this->ask(['attachTo' => ['app' => 'opencatalogi', 'schema' => 'collection', 'collection' => ['x']]])));

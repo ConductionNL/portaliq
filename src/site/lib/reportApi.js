@@ -161,7 +161,7 @@ export function fillReport(text, vars = {}) {
  * @param {string} reach The e-mail address or phone number.
  * @return {{name?: string, email?: string, phone?: string}} The contact.
  *
- * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-a-reporter-files-a-report-on-a-public-page-and-keeps-a-code-req-irp-001
+ * @spec openspec/specs/report-pages/spec.md#requirement-a-reporter-files-a-report-on-a-public-page-and-keeps-a-code-req-irp-001
  */
 export function contactOf(name, reach) {
 	const contact = {}
@@ -201,7 +201,7 @@ function listOf(value) {
  * @param {(iso: string) => string} date Formats a moment as a date.
  * @return {{title: string, state: string, due: string}} The lines.
  *
- * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-a-reporter-follows-up-with-the-code-alone-req-irp-002
+ * @spec openspec/specs/report-pages/spec.md#requirement-a-reporter-follows-up-with-the-code-alone-req-irp-002
  */
 export function termLines(term, words, date) {
 	const title = fillReport(

@@ -38,6 +38,7 @@ For a change rule that names its recipients by an account claim, portaliq SHALL 
 - **GIVEN** a record of organisation `school-a` that holds a guardian reference
 - **WHEN** a claim-addressed rule looks for the accounts holding that reference
 - **THEN** the accounts are listed acting for `school-a`
+- @e2e exclude covered by tests/Unit/Service/Identity/PortalAccountsByClaimOrganisationTest.php::testTheAccountsAreListedActingForTheRecordsOrganisation (phpunit)
 
 ### Requirement: Existing rows get their organisation from a reported dry run, then an explicit apply (REQ-PAO-004)
 

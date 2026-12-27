@@ -27,7 +27,7 @@ use RuntimeException;
  * The providers below read that parameter during their call, the way the
  * L10N factory does when a provider's IL10N is resolved.
  *
- * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-the-portal-api-must-ask-contributing-apps-in-the-portals-language
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-portal-api-must-ask-contributing-apps-in-the-portals-language
  */
 class ContributionLanguageTest extends TestCase {
 

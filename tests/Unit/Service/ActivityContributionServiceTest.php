@@ -20,7 +20,7 @@ use Psr\Log\LoggerInterface;
  * reference into the sign-up. The store is in memory and the raiser a double
  * that records every payload.
  *
- * @spec openspec/changes/activity-offer-contract-fix/specs/portaliq-cms/spec.md#requirement-staff-must-be-able-to-raise-the-contribution-for-an-activitys-confirmed-places-and-portaliq-must-write-the-reference
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-staff-must-be-able-to-raise-the-contribution-for-an-activitys-confirmed-places-and-portaliq-must-write-the-reference
  */
 class ActivityContributionServiceTest extends TestCase {
 	/**
