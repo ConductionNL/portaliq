@@ -263,6 +263,8 @@
 			"search": true,
 			"itemAvatar": "hex",
 			"threadTitle": true,
+			"threadPosts": true,
+			"threadParticipants": true,
 			"itemHead": "sender",
 			"itemPreview": true,
 			"endActions": false,
@@ -357,6 +359,8 @@
 			"--nldesign-website-account-figures-over-edge-padding-inline": "0px",
 			"--nldesign-website-account-figures-gap": "20px",
 			"--nldesign-website-account-figure-border-color": "#b6c2dd",
+			"--nldesign-website-head-link-arrow-size": "16px",
+			"--nldesign-website-head-link-arrow-gap": "6px",
 			"--nldesign-website-account-figure-box-shadow": "none",
 			"--nldesign-website-account-figure-border-radius": "10px",
 			"--nldesign-website-account-figure-row-gap": "8px",
@@ -565,6 +569,8 @@
 			"en": {
 				"Volgende stap": "Next step",
 				"Je team bij Conduction": "Your team at Conduction",
+				"Hulp nodig?": "Need help?",
+				"Support op werkdagen van 8.30 tot 17.30 uur. Storingen dag en nacht.": "Support on working days from 8:30 to 17:30. Incidents day and night.",
 				"Support op werkdagen van 8.30 tot 17.30 uur": "Support on working days from 8:30 to 17:30",
 				"Storingen dag en nacht: 085 303 6840": "Incidents day and night: 085 303 6840",
 				"Afspraak": "Agreement",
@@ -1153,6 +1159,14 @@
 			"outage": {
 				"text": "Storingen dag en nacht: 085 303 6840",
 				"href": "tel:+31853036840"
+			},
+			"translations": {
+				"en": {
+					"hours": "Support on weekdays from 8.30 to 17.30",
+					"outage": {
+						"text": "Outages, day and night: 085 303 6840"
+					}
+				}
 			}
 		},
 		"footer": {
@@ -4167,7 +4181,8 @@
 						"gridWidth": 9,
 						"gridHeight": 2,
 						"props": {
-							"label": "Beveiliging"
+							"label": "Beveiliging",
+							"showDevices": true
 						}
 					}
 				]
@@ -4292,7 +4307,8 @@
 						"gridWidth": 9,
 						"gridHeight": 2,
 						"props": {
-							"label": "Security"
+							"label": "Security",
+							"showDevices": true
 						}
 					}
 				]

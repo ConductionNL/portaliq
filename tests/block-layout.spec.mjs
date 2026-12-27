@@ -733,7 +733,7 @@ test('a search keeps the rows that hold every word, ignoring case and accents', 
 test('the page draws the search field over its table and filters the rows it shows', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	// Whitespace-tolerant: Prettier wraps long attribute values over lines.
-	assert.match(page, /v-if="\s*item\.block\.search && groupsOf\(item\)\.length === 0\s*"/)
+	assert.match(page, /v-if="\s*item\.block\.search\s*&&\s*groupsOf\(item\)\.length === 0\s*"/)
 	assert.match(page, /rowsMatching\(\s*rowsInTab\(/)
 	assert.match(page, /@input="\s*searchTable\(item, \$event\.target\.value\)\s*"/)
 })
@@ -898,7 +898,7 @@ test('the page head may carry Exporteren: it exports the first exporting table, 
 })
 
 // A collection table block names its own words per value (board conduction/PtTickets: P1 to P4).
-// @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 test('a table block lays its own words per value over the app\'s', () => {
 	const collection = {
 		id: 'clientRequests',

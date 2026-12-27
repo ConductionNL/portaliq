@@ -17,8 +17,8 @@
  * on `e2e-ways-org` with policy `off`. Their own organisations keep the
  * e-mail sign-in off `dev-org`, whose portals other specs read.
  *
- * @spec openspec/changes/identity-ways-in-screens/specs/portal-ways-in/spec.md#requirement-you-can-create-an-account-where-the-portal-allows-it-req-iwi-002
- * @e2e openspec/changes/identity-ways-in-screens/specs/portal-ways-in/spec.md
+ * @spec openspec/specs/portal-ways-in/spec.md#requirement-you-can-create-an-account-where-the-portal-allows-it-req-iwi-002
+ * @e2e openspec/specs/portal-ways-in/spec.md
  */
 
 import { expect, test } from '@playwright/test'
@@ -75,6 +75,7 @@ test.describe('identity-ways-in-screens', () => {
 	})
 
 	// @e2e portal-ways-in::a-reference-link-arrives-by-mail
+	// @e2e portal-ways-in::a-resident-follows-their-case-without-an-account
 	test('A reference link arrives by mail and opens one case read only', async ({
 		page,
 	}) => {
@@ -114,6 +115,7 @@ test.describe('identity-ways-in-screens', () => {
 		await expect(opened.locator('input, textarea, button')).toHaveCount(0)
 	})
 
+	// @e2e portal-ways-in::an-invited-supplier-accepts
 	test('An invitation is accepted once', async ({ page }) => {
 		let accepted = 0
 		await page.route('**/portal/api/identity/invitation/accept', (route) => {
