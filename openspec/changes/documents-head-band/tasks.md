@@ -7,3 +7,4 @@
 - [x] 2.2 A search field widget `nlSearchField` and a `searchFrom` on the documents list (REQ-CDO-013), with the node spec tests/documents-head-search.spec.mjs.
 - [x] 2.3 The six mijn-conduction documents pages put the search on row 1, columns 8 to 12, aimed at their Alle documenten list.
 - [x] 2.4 The search field draws a magnifier at its start, hidden from screen readers (board conduction/PtDocuments).
+- [x] 2.5 A link list may draw its heading as an eyebrow, a folder icon before each link and a note under its links after a rule; the six documents pages' folders use them (board conduction/PtDocuments).

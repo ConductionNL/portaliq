@@ -4369,7 +4369,9 @@
 						"gridHeight": 12,
 						"props": {
 							"heading": "Mappen",
-							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
 							"display": "side",
 							"links": [
 								{
@@ -4665,7 +4667,9 @@
 						"gridHeight": 12,
 						"props": {
 							"heading": "Folders",
-							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Missing a document? Ask for it with a ticket and we put it here.",
 							"display": "side",
 							"links": [
 								{
@@ -4952,7 +4956,9 @@
 						"gridHeight": 12,
 						"props": {
 							"heading": "Mappen",
-							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
 							"display": "side",
 							"links": [
 								{
@@ -5255,7 +5261,9 @@
 						"gridHeight": 4,
 						"props": {
 							"heading": "Mappen",
-							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
 							"display": "side",
 							"links": [
 								{
@@ -5525,7 +5533,9 @@
 						"gridHeight": 12,
 						"props": {
 							"heading": "Folders",
-							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Missing a document? Ask for it with a ticket and we put it here.",
 							"display": "side",
 							"links": [
 								{
@@ -5828,7 +5838,9 @@
 						"gridHeight": 4,
 						"props": {
 							"heading": "Folders",
-							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Missing a document? Ask for it with a ticket and we put it here.",
 							"display": "side",
 							"links": [
 								{

@@ -33,6 +33,17 @@ export const metaOf = {
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop boven de lijst' },
 		{ name: 'intro', kind: 'text', label: 'Regel onder de kop' },
+		{
+			name: 'headingLook',
+			kind: 'string',
+			label: 'Kop als heading (standaard) of eyebrow (een kleine regel in hoofdletters boven de lijst)',
+		},
+		{
+			name: 'linkIcon',
+			kind: 'string',
+			label: 'Icoon voor elke link: folder, of leeg voor geen icoon',
+		},
+		{ name: 'note', kind: 'text', label: 'Regel onder de links, na een lijn' },
 		{ name: 'items', kind: 'json', label: 'Regels zonder link, voor de links' },
 		{
 			name: 'links',

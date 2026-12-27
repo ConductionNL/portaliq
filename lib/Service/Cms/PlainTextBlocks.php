@@ -132,8 +132,9 @@ class PlainTextBlocks {
 	}//end listBlock()
 
 	/**
-	 * A link list widget: its heading, intro and the links that have an
-	 * address this page may link, as `NlLinkList.vue` keeps them.
+	 * A link list widget: its heading, intro, the links that have an
+	 * address this page may link and the note under them, as `NlLinkList.vue`
+	 * keeps them.
 	 *
 	 * @param array<string, mixed> $props   The props.
 	 * @param PlainAddress         $address The addresses.
@@ -142,6 +143,7 @@ class PlainTextBlocks {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-an-index-of-cards-with-search-and-topics
+	 * @spec openspec/changes/documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
 	 */
 	public function linksBlock(array $props, PlainAddress $address): ?array {
 		$links = [];
@@ -165,6 +167,7 @@ class PlainTextBlocks {
 			'heading' => $this->text(value: $props['heading'] ?? null),
 			'intro' => $this->text(value: $props['intro'] ?? null),
 			'links' => $links,
+			'note' => $this->text(value: $props['note'] ?? null),
 		];
 	}//end linksBlock()
 

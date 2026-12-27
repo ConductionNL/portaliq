@@ -26,7 +26,11 @@
 		"
 		:aria-labelledby="heading ? headingId : undefined"
 		data-testid="nl-link-list">
-		<h2 v-if="heading" :id="headingId" class="utrecht-heading-3">
+		<h2
+			v-if="heading"
+			:id="headingId"
+			class="utrecht-heading-3"
+			:class="{ 'nl-link-list__eyebrow': headingShownAs === 'eyebrow' }">
 			{{ heading }}
 		</h2>
 		<p v-if="intro" class="utrecht-paragraph nl-link-list__intro">
@@ -145,6 +149,14 @@
 						:href="link.href"
 						:aria-current="link.current ? 'page' : undefined"
 						@click="open($event, link)"
+						><svg
+							v-if="iconPath"
+							class="nl-link-list__icon"
+							data-testid="nl-link-list-icon"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							focusable="false">
+							<path :d="iconPath" fill="currentColor" /></svg
 						>{{ link.label
 						}}<svg
 							v-if="isTile"
@@ -178,6 +190,14 @@
 					</ul>
 				</li>
 			</ul>
+			<!-- A note under the links, after a rule (board conduction/PtDocuments:
+			     "Mis je een document?" under the folders). -->
+			<p
+				v-if="note"
+				class="utrecht-paragraph nl-link-list__note"
+				data-testid="nl-link-list-note">
+				{{ note }}
+			</p>
 			<!-- Under the links: a caption, a line that may name the signed-in
 			     organisation and one link (board conduction/PtAccount: "Je
 			     organisatie", the name, "Naar Team"). -->
@@ -211,6 +231,7 @@ import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import { linkFacts } from './facts.js'
 import { listFooter } from './footer.js'
 import { gridColumns, groupsInView, linkTopics, topicList } from './linkIndex.js'
+import { headingLook, linkIconPath } from './look.js'
 import {
 	countKey,
 	currentLinkIndex,
@@ -256,6 +277,12 @@ export default {
 		display: { type: String, default: 'plain' },
 		/** A line under the heading, before the links. */
 		intro: { type: String, default: '' },
+		/** 'eyebrow' draws the heading as a small uppercase line over the list (board conduction/PtDocuments, "Mappen"); 'heading', the default, as a heading. */
+		headingLook: { type: String, default: 'heading' },
+		/** An icon before each link, such as 'folder'; none when absent or unknown. */
+		linkIcon: { type: String, default: '' },
+		/** A line under the links, after a rule, such as "Mis je een document? Vraag het via een ticket.". */
+		note: { type: String, default: '' },
 		/**
 		 * Lines that are no links, between the intro and the links, each
 		 * marked by a small square in the primary colour (board
@@ -327,6 +354,14 @@ export default {
 		 * @return {object|null} The footer with its words in the page language, or null.
 		 * @spec openspec/changes/link-list-footer/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-a-footer-under-its-links
 		 */
+		headingShownAs() {
+			return headingLook(this.headingLook)
+		},
+
+		iconPath() {
+			return linkIconPath(this.linkIcon)
+		},
+
 		footerShown() {
 			return listFooter(this.footer, {
 				language: pageLocale(),
@@ -776,6 +811,39 @@ export default {
 	background: var(--nldesign-color-primary-light, transparent);
 	box-shadow: inset 3px 0 0 var(--nldesign-color-primary, currentcolor);
 	font-weight: 700;
+}
+
+/* A heading drawn as an eyebrow (board conduction/PtDocuments, "Mappen"). */
+.nl-link-list__eyebrow {
+	margin: 0;
+	padding: 0.25rem 0.75rem 0.625rem;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--nldesign-color-text-secondary, inherit);
+}
+
+/* The icon before each link (linkIcon), in the link's own colour. */
+.nl-link-list__icon {
+	flex: none;
+	inline-size: 20px;
+	block-size: 20px;
+	margin-inline-end: 0.625rem;
+}
+
+/* A note under the links, set off by a rule (board conduction/PtDocuments). */
+.nl-link-list__note {
+	margin: 0.875rem 0.75rem 0;
+	padding-block-start: 0.875rem;
+	border-block-start: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border, currentcolor)
+		);
+	font-size: 0.8125rem;
+	line-height: 1.5;
+	color: var(--nldesign-color-text-secondary, inherit);
 }
 
 /* The part under the links (board conduction/PtAccount: "Je organisatie",
