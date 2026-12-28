@@ -27,10 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Cms;
 
-use OCA\Portaliq\Service\InstanceLoopback;
-use OCP\App\IAppManager;
-use OCP\Http\Client\IResponse;
-use Throwable;
 
 /**
  * Reads the two public opencatalogi lists the site's home page shows.
@@ -43,8 +39,6 @@ class SiteCatalogueRead {
 
 	public const PUBLICATIONS = '/index.php/apps/opencatalogi/api/federation/publications';
 
-	private const TIMEOUT = 5;
-
 	private const UNAVAILABLE = ['status' => 503, 'body' => null];
 
 	/**
@@ -53,12 +47,10 @@ class SiteCatalogueRead {
 	private const KEY = '~^(featured|_limit|_page|_facets\[[A-Za-z0-9_.]+\]\[(type|interval)\])$~';
 
 	/**
-	 * @param InstanceLoopback $loopback The instance's own front controller.
-	 * @param IAppManager      $appManager The app manager.
+	 * @param PlainPublicationReader $reader The anonymous opencatalogi reader the site already uses.
 	 */
 	public function __construct(
-		private readonly InstanceLoopback $loopback,
-		private readonly IAppManager $appManager,
+		private readonly PlainPublicationReader $reader,
 	) {
 	}//end __construct()
 
@@ -93,79 +85,17 @@ class SiteCatalogueRead {
 	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
 	 */
 	public function read(string $path, array $query): array {
-		if ($this->fixed(path: $path) === false || $this->catalogueIsThere() === false) {
+		if ($this->fixed(path: $path) === false) {
 			return self::UNAVAILABLE;
 		}
 
-		return $this->answerOf(response: $this->fetch(target: $this->target(path: $path, query: $query)));
+		$answer = $this->reader->get(endpoint: $path, suffix: '', params: $this->allowed(query: $query));
+		if ($answer === null || $answer['status'] !== 200 || is_array($answer['body']) === false) {
+			return self::UNAVAILABLE;
+		}
+
+		return ['status' => 200, 'body' => $answer['body']];
 	}//end read()
-
-	/**
-	 * The path with the query keys that may be passed on.
-	 *
-	 * @param string       $path  The fixed path.
-	 * @param array<mixed> $query What the visitor sent.
-	 *
-	 * @return string The path to ask.
-	 */
-	private function target(string $path, array $query): string {
-		$params = $this->allowed(query: $query);
-		if ($params === []) {
-			return $path;
-		}
-
-		return $path . '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
-	}//end target()
-
-	/**
-	 * Ask the instance's own front controller, as an anonymous visitor.
-	 *
-	 * @param string $target The path and query.
-	 *
-	 * @return IResponse|null The response, or null when the call failed.
-	 */
-	private function fetch(string $target): ?IResponse {
-		try {
-			// No cookie and no Authorization: the answer is what any anonymous visitor may read.
-			return $this->loopback->request(
-				method: 'GET',
-				path: $target,
-				options: [
-					'headers' => ['Accept' => 'application/json'],
-					'timeout' => self::TIMEOUT,
-					'connect_timeout' => self::TIMEOUT,
-					'http_errors' => false,
-				]
-			);
-		} catch (Throwable) {
-			return null;
-		}
-	}//end fetch()
-
-	/**
-	 * The answer of a response: its decoded body on a 200, else unavailable.
-	 *
-	 * @param IResponse|null $response What opencatalogi answered.
-	 *
-	 * @return array{status:int,body:mixed} The answer.
-	 */
-	private function answerOf(?IResponse $response): array {
-		if ($response === null || (int)$response->getStatusCode() !== 200) {
-			return self::UNAVAILABLE;
-		}
-
-		$body = $response->getBody();
-		$decoded = null;
-		if (is_string($body) === true) {
-			$decoded = json_decode($body, true);
-		}
-
-		if (is_array($decoded) === false) {
-			return self::UNAVAILABLE;
-		}
-
-		return ['status' => 200, 'body' => $decoded];
-	}//end answerOf()
 
 	/**
 	 * Whether the path is one of the two lists or one subject by a plain slug.
@@ -207,17 +137,4 @@ class SiteCatalogueRead {
 
 		return $flat;
 	}//end flatten()
-
-	/**
-	 * Whether opencatalogi is enabled.
-	 *
-	 * @return bool True when it is.
-	 */
-	private function catalogueIsThere(): bool {
-		try {
-			return $this->appManager->isEnabledForUser('opencatalogi') === true;
-		} catch (Throwable) {
-			return false;
-		}
-	}//end catalogueIsThere()
 }//end class

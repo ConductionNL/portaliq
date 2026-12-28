@@ -13,9 +13,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use OCA\Portaliq\Service\Cms\SiteCatalogueRead;
-use OCA\Portaliq\Service\InstanceLoopback;
-use OCP\App\IAppManager;
-use OCP\Http\Client\IResponse;
+use OCA\Portaliq\Service\Cms\PlainPublicationReader;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -26,28 +24,23 @@ use PHPUnit\Framework\TestCase;
 class SiteCatalogueReadTest extends TestCase {
 
 	/**
-	 * Build the read over an answer, recording the path it asked.
+	 * Build the read over what the reader answers, recording the path and query it was asked.
 	 *
-	 * @param array       $answer  The status and body opencatalogi answers, and whether it is enabled.
-	 * @param string|null $asked  The path asked, filled by reference.
+	 * @param array|null $answer What the reader gives, or null when it made no call.
+	 * @param array|null $asked  The path and query asked, filled by reference.
 	 *
 	 * @return SiteCatalogueRead The read.
 	 */
-	private function read(array $answer, ?string &$asked = null): SiteCatalogueRead {
-		$response = $this->createMock(IResponse::class);
-		$response->method('getStatusCode')->willReturn($answer['status']);
-		$response->method('getBody')->willReturn($answer['body']);
-		$loopback = $this->createMock(InstanceLoopback::class);
-		$loopback->method('request')->willReturnCallback(
-			function (string $method, string $path) use (&$asked, $response): IResponse {
-				$asked = $path;
-				return $response;
+	private function read(?array $answer, ?array &$asked = null): SiteCatalogueRead {
+		$reader = $this->createMock(PlainPublicationReader::class);
+		$reader->method('get')->willReturnCallback(
+			function (string $endpoint, string $suffix, array $params) use (&$asked, $answer): ?array {
+				$asked = [$endpoint, $params];
+				return $answer;
 			}
 		);
-		$apps = $this->createMock(IAppManager::class);
-		$apps->method('isEnabledForUser')->willReturn($answer['enabled'] ?? true);
 
-		return new SiteCatalogueRead(loopback: $loopback, appManager: $apps);
+		return new SiteCatalogueRead(reader: $reader);
 	}//end read()
 
 	/**
@@ -56,7 +49,7 @@ class SiteCatalogueReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTheListedQueryKeysPass(): void {
-		$read = $this->read(answer: ['enabled' => true, 'status' => 200, 'body' => '{}']);
+		$read = $this->read(answer: null);
 		$kept = $read->allowed(query: [
 			'featured' => 'true',
 			'_limit' => '0',
@@ -69,28 +62,28 @@ class SiteCatalogueReadTest extends TestCase {
 	}//end testOnlyTheListedQueryKeysPass()
 
 	/**
-	 * A good answer is returned and the path carries the allowed keys only.
+	 * A good answer is returned and the reader is asked the fixed route with the allowed keys only.
 	 *
 	 * @return void
 	 */
 	public function testAThemesReadAsksTheFixedRouteWithTheAllowedKeys(): void {
 		$asked = null;
-		$read = $this->read(answer: ['enabled' => true, 'status' => 200, 'body' => '{"results":[{"slug":"parkeren"}]}'], asked: $asked);
+		$read = $this->read(answer: ['status' => 200, 'body' => ['results' => [['slug' => 'parkeren']]]], asked: $asked);
 		$answer = $read->read(path: SiteCatalogueRead::THEMES, query: ['featured' => 'true', 'other' => '1']);
 
 		$this->assertSame(200, $answer['status']);
 		$this->assertSame('parkeren', $answer['body']['results'][0]['slug']);
-		$this->assertSame(SiteCatalogueRead::THEMES . '?featured=true', $asked);
+		$this->assertSame([SiteCatalogueRead::THEMES, ['featured' => 'true']], $asked);
 	}//end testAThemesReadAsksTheFixedRouteWithTheAllowedKeys()
 
 	/**
-	 * A route outside the two fixed ones is refused without asking.
+	 * A route outside the fixed ones is refused without asking.
 	 *
 	 * @return void
 	 */
 	public function testAnotherRouteIsRefused(): void {
 		$asked = null;
-		$read = $this->read(answer: ['enabled' => true, 'status' => 200, 'body' => '{}'], asked: $asked);
+		$read = $this->read(answer: ['status' => 200, 'body' => []], asked: $asked);
 
 		$this->assertSame(503, $read->read(path: '/index.php/apps/opencatalogi/api/objects', query: [])['status']);
 		$this->assertNull($asked);
@@ -103,21 +96,22 @@ class SiteCatalogueReadTest extends TestCase {
 	 */
 	public function testOneSubjectIsReadByPlainSlugOnly(): void {
 		$asked = null;
-		$read = $this->read(answer: ['enabled' => true, 'status' => 200, 'body' => '{"slug":"parkeren"}'], asked: $asked);
+		$read = $this->read(answer: ['status' => 200, 'body' => ['slug' => 'parkeren']], asked: $asked);
 
 		$this->assertSame(200, $read->read(path: SiteCatalogueRead::THEMES . '/parkeren', query: [])['status']);
-		$this->assertSame(SiteCatalogueRead::THEMES . '/parkeren', $asked);
+		$this->assertSame(SiteCatalogueRead::THEMES . '/parkeren', $asked[0]);
 		$this->assertSame(503, $read->read(path: SiteCatalogueRead::THEMES . '/../objects', query: [])['status']);
 	}//end testOneSubjectIsReadByPlainSlugOnly()
 
 	/**
-	 * opencatalogi missing, a failing answer and a body that is not JSON all read as unavailable.
+	 * No call made, a failing answer and a body that is not a list or object all read as unavailable.
 	 *
 	 * @return void
 	 */
 	public function testAMissingOrFailingCatalogueIsUnavailable(): void {
-		$this->assertSame(503, $this->read(answer: ['enabled' => false, 'status' => 200, 'body' => '{}'])->read(path: SiteCatalogueRead::THEMES, query: [])['status']);
-		$this->assertSame(503, $this->read(answer: ['enabled' => true, 'status' => 500, 'body' => '{}'])->read(path: SiteCatalogueRead::THEMES, query: [])['status']);
-		$this->assertSame(503, $this->read(answer: ['enabled' => true, 'status' => 200, 'body' => 'nope'])->read(path: SiteCatalogueRead::THEMES, query: [])['status']);
+		$path = SiteCatalogueRead::THEMES;
+		$this->assertSame(503, $this->read(answer: null)->read(path: $path, query: [])['status']);
+		$this->assertSame(503, $this->read(answer: ['status' => 500, 'body' => []])->read(path: $path, query: [])['status']);
+		$this->assertSame(503, $this->read(answer: ['status' => 200, 'body' => null])->read(path: $path, query: [])['status']);
 	}//end testAMissingOrFailingCatalogueIsUnavailable()
 }//end class

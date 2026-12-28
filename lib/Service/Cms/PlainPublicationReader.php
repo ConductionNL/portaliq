@@ -230,7 +230,7 @@ class PlainPublicationReader {
 	 *
 	 * @return array{status: int, body: mixed}|null
 	 */
-	private function get(string $endpoint, string $suffix, array $params): ?array {
+	public function get(string $endpoint, string $suffix, array $params): ?array {
 		if ($this->isLocal(endpoint: $endpoint) === false || $this->catalogueIsThere() === false) {
 			return null;
 		}
