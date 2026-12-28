@@ -81,7 +81,6 @@ export function authoredSources(sources, locale = '') {
 			documents: textIn(entry.documents),
 			...sourceFields(entry),
 			statuses: statusLabels(entry.statuses, language),
-			openStatuses: openStatusesIn(entry.openStatuses),
 			href: link ? link.href : '',
 			route: link ? link.route : '',
 		}
@@ -114,6 +113,7 @@ function sourceFields(entry) {
 	for (const name of SOURCE_FIELDS) {
 		fields[name] = fieldIn(entry[name])
 	}
+	fields.openStatuses = openStatusesIn(entry.openStatuses)
 	return fields
 }
 
