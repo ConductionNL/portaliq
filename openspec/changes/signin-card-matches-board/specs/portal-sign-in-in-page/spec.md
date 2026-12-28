@@ -17,3 +17,5 @@ The "Met een account" card of Mijn Zuiddrecht SHALL hold the e-mail and password
 
 - **GIVEN** the Mijn Zuiddrecht sign-in page
 - **THEN** the eHerkenning card shows the board's lock icon
+
+@e2e exclude covered in part by tests/sign-in-card-icon-over-mark.spec.mjs (node: the component's markText draws a named icon instead of the eH tile, and the site file names the lock in Dutch and English). Not asserted: the rendered card

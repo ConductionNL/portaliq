@@ -869,11 +869,18 @@ export default {
 		/**
 		 * The mark a government way in carries as text: DigiD and eHerkenning
 		 * are known by their name on a dark tile, as their own sites show it.
+		 * A card that names an icon draws that icon instead, as the board of
+		 * Mijn Zuiddrecht draws a lock on its eHerkenning card
+		 * (signin-card-matches-board).
 		 *
 		 * @param {object} way The route.
 		 * @return {string} The text, or '' to draw an icon.
+		 * @spec openspec/changes/signin-card-matches-board/specs/portal-sign-in-in-page/spec.md#scenario-the-eherkenning-card-carries-the-boards-icon
 		 */
 		markText(way) {
+			if (icons[way.card && way.card.icon]) {
+				return ''
+			}
 			return (
 				{ digid: 'DigiD', eherkenning: 'eH', eidas: 'eIDAS' }[way.mode] || ''
 			)

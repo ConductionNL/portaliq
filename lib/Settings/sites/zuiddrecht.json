@@ -40,7 +40,8 @@
                 "eherkenning": {
                     "title": "Namens een bedrijf",
                     "text": "Voor vergunningen, meldingen en zaken van uw organisatie.",
-                    "button": "Inloggen met eHerkenning"
+                    "button": "Inloggen met eHerkenning",
+                    "icon": "Lock"
                 },
                 "nextcloud": {
                     "title": "Met een account",
@@ -70,7 +71,8 @@
                         "eherkenning": {
                             "title": "On behalf of a business",
                             "text": "For permits, reports and cases of your organisation.",
-                            "button": "Log in with eHerkenning"
+                            "button": "Log in with eHerkenning",
+                            "icon": "Lock"
                         },
                         "nextcloud": {
                             "title": "With an account",
