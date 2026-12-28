@@ -105,7 +105,7 @@ class PortalAuditHook implements PortalAuditHookInterface {
 	/**
 	 * Record that a case document was served or refused, with the document and the result.
 	 *
-	 * @param array<string,string> $download Who asked (subjectRef, organisation), the case (register, schema, id), the documentId and the result (`served` or `refused`).
+	 * @param array<string,string> $download The subject, the case, the documentId and the result (`served` or `refused`).
 	 *
 	 * @return void
 	 *
