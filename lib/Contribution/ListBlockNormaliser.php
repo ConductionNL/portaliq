@@ -253,7 +253,7 @@ class ListBlockNormaliser {
 		$collection = $this->collection(id: ($block['collection'] ?? null), collections: $collections);
 		if (in_array($type, self::RECORD_BLOCKS, true) === false
 			|| $collection === null
-			|| is_array($collection[$type] ?? null) === false
+			|| $this->reads(type: $type, collection: $collection) === false
 		) {
 			return null;
 		}
@@ -265,6 +265,26 @@ class ListBlockNormaliser {
 
 		return $entry + $this->displayKeys(type: $type, block: $block);
 	}//end recordBlock()
+
+	/**
+	 * Whether the collection answers a record block of this type: through a
+	 * provider of that name, or for a timeline through its source's kept `log`
+	 * action (credential-done-step, list-log-over-rows).
+	 *
+	 * @param string               $type       The block type.
+	 * @param array<string, mixed> $collection The sanitised collection.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/list-log-over-rows/specs/portal-contribution-contract/spec.md#requirement-a-list-page-may-show-one-log-over-its-rows
+	 */
+	private function reads(string $type, array $collection): bool {
+		if (is_array($collection[$type] ?? null) === true) {
+			return true;
+		}
+
+		return $type === 'timeline' && is_array($collection['source']['log'] ?? null) === true;
+	}//end reads()
 
 	/**
 	 * How a record block draws: the steps as a row of bars, as the school boards

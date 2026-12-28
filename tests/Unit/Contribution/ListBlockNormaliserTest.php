@@ -157,15 +157,15 @@ class ListBlockNormaliserTest extends TestCase {
 
 
 	/**
-	 * A timeline block may read one log over the list's rows, and then stays
-	 * on a list page (list-log-over-rows).
+	 * A timeline block may read one log over the list's rows, also through a
+	 * source's `log` action, and then stays on a list page (list-log-over-rows).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/list-log-over-rows/specs/portal-contribution-contract/spec.md#requirement-a-list-page-may-show-one-log-over-its-rows
 	 */
 	public function testATimelineBlockMayReadOverTheListsRows(): void {
-		$collections = [['id' => 'credentialHandovers', 'timeline' => ['label' => 'Logboek', 'provider' => 'credentialLog']]];
+		$collections = [['id' => 'credentialHandovers', 'source' => ['app' => 'keepiq', 'action' => 'listCredentialHandovers', 'log' => ['action' => 'credentialLog', 'rowField' => 'itemId']]]];
 
 		$this->assertSame(
 			['type' => 'timeline', 'collection' => 'credentialHandovers', 'limit' => 6, 'overRows' => true],
@@ -176,6 +176,9 @@ class ListBlockNormaliserTest extends TestCase {
 			$this->blocks->recordBlock('timeline', ['collection' => 'credentialHandovers', 'overRows' => 'yes'], $collections),
 			'only a literal true reads over the rows'
 		);
+
+		// A sourced collection without a log answers no timeline.
+		$this->assertNull($this->blocks->recordBlock('timeline', ['collection' => 'credentialHandovers', 'overRows' => true], [['id' => 'credentialHandovers', 'source' => ['action' => 'listCredentialHandovers']]]));
 
 		$over = ['type' => 'timeline', 'collection' => 'credentialHandovers', 'overRows' => true];
 		$this->assertSame([$over], $this->blocks->recordPageOnly([$over], []));
