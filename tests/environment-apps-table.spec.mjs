@@ -78,34 +78,33 @@ test('a row action is the one authored for its kind, else the default', () => {
 	]
 	assert.deepEqual(
 		[
-			rowAction(actions, 'planned', 'nl')?.label,
-			rowAction(actions, 'update', 'en')?.label,
-			rowAction(actions, 'current', 'nl')?.label,
-			rowAction(actions, '', 'nl')?.label,
+			rowAction(actions, { kind: 'planned', language: 'nl' })?.label,
+			rowAction(actions, { kind: 'update', language: 'en' })?.label,
+			rowAction(actions, { kind: 'current', language: 'nl' })?.label,
+			rowAction(actions, { kind: '', language: 'nl' })?.label,
 		],
 		['Bekijk het plan', 'Plan the update', 'Details', 'Details'],
 	)
 	assert.equal(
-		rowAction(actions, 'planned', 'nl').href.endsWith(
+		rowAction(actions, { kind: 'planned', language: 'nl' }).href.endsWith(
 			'/mijn/stackiq/clientMaintenance',
 		),
 		true,
 	)
 	assert.equal(
-		rowAction([actions[1]], 'current', 'nl'),
+		rowAction([actions[1]], { kind: 'current', language: 'nl' }),
 		null,
 		'no action for a kind without one and no default',
 	)
 	assert.equal(
 		rowAction(
-			{ update: { label: 'Plan', href: 'https://elsewhere.example' } },
-			'update',
-			'nl',
+			[{ kind: 'update', label: 'Plan', href: 'https://elsewhere.example' }],
+			{ kind: 'update', language: 'nl' },
 		),
 		null,
 		'an address outside the site is not an action',
 	)
-	assert.equal(rowAction(null, 'update', 'nl'), null)
+	assert.equal(rowAction(null, { kind: 'update', language: 'nl' }), null)
 })
 
 test('the table draws the board columns and the action column only when an app has an action', () => {

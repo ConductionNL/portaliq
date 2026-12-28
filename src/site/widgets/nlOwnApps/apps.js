@@ -114,12 +114,11 @@ export function appKind(line) {
  * when neither is a label with a path in the site.
  *
  * @param {unknown} actions The placement's actions, one per kind.
- * @param {string} kind The row's kind (appKind).
- * @param {string} language The page language.
+ * @param {{kind: string, language: string}} row The row's kind (appKind) and the page language.
  * @return {{label: string, href: string, route: string}|null} The action.
  * @spec openspec/changes/environment-apps-table/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-table-with-an-action-per-app
  */
-export function rowAction(actions, kind, language) {
+export function rowAction(actions, { kind, language }) {
 	if (!Array.isArray(actions)) {
 		return null
 	}

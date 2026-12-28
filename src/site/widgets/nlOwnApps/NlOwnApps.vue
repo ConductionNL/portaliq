@@ -359,7 +359,10 @@ export default {
 		 * @spec openspec/changes/environment-apps-table/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-table-with-an-action-per-app
 		 */
 		actionOf(item) {
-			return rowAction(this.actions, item.kind, this.language)
+			return rowAction(this.actions, {
+				kind: item.kind,
+				language: this.language,
+			})
 		},
 
 		/**
