@@ -92,23 +92,25 @@ test('the limit caps the lines', () => {
 	)
 })
 
-test('mijn-conduction draws the card heading in the list, so the count sits beside it', () => {
-	const notes = JSON.parse(
-		readFileSync(
-			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
-			'utf8',
-		),
-	).portal.blockNotes
-	const card = notes.find((note) =>
-		[note.widget]
-			.flat()
-			.some((widget) => widget?.widgetKey === 'nlOwnHandovers'),
-	)
-	const [list] = [card.widget].flat()
-	assert.equal(card.title, undefined)
-	assert.equal(card.translations.en.title, undefined)
-	assert.equal(list.props.label, 'Access details')
-	assert.equal(list.props.headingLevel, 3)
-	assert.equal(list.props.collection, 'credentialHandovers')
-	assert.equal(card.link.route, '/mijn/keepiq/credentialHandovers')
-})
+for (const site of ['mijn-conduction', 'mijn-commonground']) {
+	test(`${site} draws the card heading in the list, so the count sits beside it`, () => {
+		const notes = JSON.parse(
+			readFileSync(
+				new URL(`../lib/Settings/sites/${site}.json`, import.meta.url),
+				'utf8',
+			),
+		).portal.blockNotes
+		const card = notes.find((note) =>
+			[note.widget]
+				.flat()
+				.some((widget) => widget?.widgetKey === 'nlOwnHandovers'),
+		)
+		const [list] = [card.widget].flat()
+		assert.equal(card.title, undefined)
+		assert.equal(card.translations.en.title, undefined)
+		assert.equal(list.props.label, 'Access details')
+		assert.equal(list.props.headingLevel, 3)
+		assert.equal(list.props.collection, 'credentialHandovers')
+		assert.equal(card.link.route, '/mijn/keepiq/credentialHandovers')
+	})
+}
