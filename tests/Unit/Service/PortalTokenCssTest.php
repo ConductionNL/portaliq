@@ -118,4 +118,21 @@ class PortalTokenCssTest extends TestCase {
 		$this->assertSame('', $c->css(tokens: []));
 		$this->assertSame('', $c->css(tokens: ['--other-x' => 'red']));
 	}//end testEveryTokenIsAsRecorded()
+
+	public function testDarkTokensApplyWhenTheBodyIsDarkOrTheDeviceIs(): void {
+		$css = (new PortalTokenCss())->darkCss(tokens: ['--nldesign-color-page-background' => '#0a172f', '--evil-x' => 'red']);
+		$this->assertSame(
+			'body[data-theme-dark]{--nldesign-color-page-background:#0a172f}'
+			. '@media (prefers-color-scheme: dark){body:not([data-theme-light]):not([data-theme-dark]){--nldesign-color-page-background:#0a172f}}',
+			$css
+		);
+	}//end testDarkTokensApplyWhenTheBodyIsDarkOrTheDeviceIs()
+
+	public function testDarkTokensKeepTheSameRules(): void {
+		$c = new PortalTokenCss();
+		$this->assertSame('', $c->darkCss(tokens: null));
+		$this->assertSame('', $c->darkCss(tokens: []));
+		$this->assertSame('', $c->darkCss(tokens: ['--c-x' => 'red}body{color:red']));
+		$this->assertSame('', $c->darkCss(tokens: ['--c-x' => 'url(x)']));
+	}//end testDarkTokensKeepTheSameRules()
 }//end class

@@ -69,6 +69,37 @@ class PortalTokenCss {
 	}//end css()
 
 	/**
+	 * The dark-scheme blocks for a portal's `tokensDark`, or '' when none survive.
+	 *
+	 * The same rules as css() decide what is kept. The declarations apply when
+	 * the page is set dark (`data-theme-dark` on the body), and when it follows
+	 * a device that prefers dark, the same selectors a thematiq set's dark file
+	 * uses. They sit on the body, so they win over the `:root` overrides for
+	 * everything on the page.
+	 *
+	 * @param mixed $tokens The portal's `tokensDark`: token name to value.
+	 *
+	 * @return string The CSS.
+	 *
+	 * @spec openspec/changes/portal-display-scheme-dark-tokens/specs/portaliq-cms/spec.md#requirement-a-portal-may-set-its-own-dark-tokens
+	 */
+	public function darkCss(mixed $tokens): string {
+		if (is_array($tokens) === false) {
+			return '';
+		}
+
+		$declarations = $this->declarations(tokens: $tokens);
+		if ($declarations === []) {
+			return '';
+		}
+
+		$block = '{' . implode(';', $declarations) . '}';
+
+		return 'body[data-theme-dark]' . $block
+			. '@media (prefers-color-scheme: dark){body:not([data-theme-light]):not([data-theme-dark])' . $block . '}';
+	}//end darkCss()
+
+	/**
 	 * The allowed tokens as `name:value` declarations, in their declared order.
 	 *
 	 * @param array<mixed> $tokens The portal's tokens.
