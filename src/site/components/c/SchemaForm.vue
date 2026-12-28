@@ -257,6 +257,15 @@
 				{{ cancelLabel !== '' ? cancelLabel : translate('Cancel') }}
 			</button>
 			<button
+				v-if="canSaveDraft"
+				type="button"
+				class="utrecht-button utrecht-button--subtle"
+				:disabled="submitting"
+				data-testid="schema-form-save-draft"
+				@click="askingToSave = true">
+				{{ draftLabel }}
+			</button>
+			<button
 				v-if="hasSteps && !onReview"
 				type="submit"
 				class="utrecht-button utrecht-button--primary-action pq-schema-form__forward"
@@ -290,15 +299,6 @@
 				data-testid="schema-form-skip-follow-up"
 				@click="saveOnly">
 				{{ followUp.skipLabel }}
-			</button>
-			<button
-				v-if="canSaveDraft"
-				type="button"
-				class="utrecht-button utrecht-button--subtle"
-				:disabled="submitting"
-				data-testid="schema-form-save-draft"
-				@click="askingToSave = true">
-				{{ draftLabel }}
 			</button>
 			<button
 				v-if="pending !== null"
