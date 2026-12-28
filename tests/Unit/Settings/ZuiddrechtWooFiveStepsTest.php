@@ -73,7 +73,7 @@ class ZuiddrechtWooFiveStepsTest extends TestCase {
 			}
 		}//end foreach
 
-		$this->assertGreaterThan(expected: 2, actual: $woo);
+		$this->assertGreaterThan(2, $woo);
 	}//end testEveryWooLookupIsOnVersionTwo()
 
 	/**

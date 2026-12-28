@@ -231,7 +231,7 @@ class StaffRowWriteGoldenTest extends TestCase {
 	 */
 	private function logger(): LoggerInterface {
 		$asked  = &$this->asked;
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['error', 'warning'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				static function (string $message, array $context = []) use (&$asked, $level): void {
@@ -245,7 +245,7 @@ class StaffRowWriteGoldenTest extends TestCase {
 
 	private function event(ContainerInterface $container): EventController {
 		return new EventController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $this->session(),
 			container: $container,
 			logger: $this->logger(),
@@ -258,7 +258,7 @@ class StaffRowWriteGoldenTest extends TestCase {
 		$time->method('getTime')->willReturn(1767225600);
 
 		return new NewsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $this->session(),
 			container: $container,
 			logger: $this->logger(),
@@ -272,7 +272,7 @@ class StaffRowWriteGoldenTest extends TestCase {
 		$preflight->method('sendIsRefused')->willReturn(false);
 
 		return new NewsletterController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $this->session(),
 			container: $container,
 			preflight: $preflight,
