@@ -915,6 +915,14 @@ export default {
 	inline-size: 100%;
 }
 
+/* In a narrow table (a phone) the cells stay apart and a long word breaks
+   instead of running into the next column. */
+.pq-collection-table .utrecht-table__header-cell,
+.pq-collection-table .utrecht-table__cell {
+	padding-inline-end: var(--utrecht-space-inline-sm, 0.5rem);
+	overflow-wrap: anywhere;
+}
+
 /* A header cell centres by browser default; the values below it start at the
    inline edge, so the label sat over the gap between two columns. */
 .pq-collection-table .utrecht-table__header-cell {
