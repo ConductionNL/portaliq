@@ -801,6 +801,14 @@
 									}}<strong>{{ footOf(item).total }}</strong></span
 								>
 							</p>
+							<!-- The papers of the year as one zip (blockLayout `foot.download`,
+							     client-support-contract "The year in one download"). -->
+							<YearDownloadButton
+								v-if="item.block.foot && yearDownloadOf(item)"
+								:collection="item.collection"
+								:offer="yearDownloadOf(item)"
+								:api="api"
+								:locale="lang" />
 						</div>
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
@@ -1460,7 +1468,7 @@ import {
 	tableCsv,
 } from '../../lib/tableExport.js'
 import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
-import { footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
+import { footDownload, footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -1550,6 +1558,11 @@ export default {
 		// On demand: only a collection that opted in with `exportPdf` loads it.
 		PdfDownloadButton: defineAsyncComponent(
 			() => import('../../components/collections/PdfDownloadButton.vue'),
+		),
+
+		// On demand: only a table whose foot offers a year download loads it.
+		YearDownloadButton: defineAsyncComponent(
+			() => import('../../components/collections/YearDownloadButton.vue'),
 		),
 
 		DetailCard,
@@ -3601,6 +3614,17 @@ export default {
 				all: this.tableRowsChosen(item),
 				locale: this.lang,
 			})
+		},
+
+		/**
+		 * The year download a table's foot offers, or null.
+		 *
+		 * @param {object} item The table block.
+		 * @return {{label: string, year: string}|null}
+		 * @spec openspec/changes/client-support-contract/tasks.md#task-7
+		 */
+		yearDownloadOf(item) {
+			return footDownload(item.block.foot, { all: this.tableRowsChosen(item) })
 		},
 
 		/**

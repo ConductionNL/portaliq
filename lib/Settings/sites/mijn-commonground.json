@@ -2205,7 +2205,11 @@
 					"sumLabels": {
 						"en": "Total {year}"
 					},
-					"yearField": "invoiceDate"
+					"yearField": "invoiceDate",
+					"download": "Download alle facturen van {year}",
+					"downloads": {
+						"en": "Download all invoices of {year}"
+					}
 				}
 			},
 			{
