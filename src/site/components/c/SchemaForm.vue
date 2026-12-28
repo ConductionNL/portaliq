@@ -254,7 +254,7 @@
 				:disabled="submitting"
 				data-testid="schema-form-cancel"
 				@click="$emit('cancel')">
-				{{ translate('Cancel') }}
+				{{ cancelLabel !== '' ? cancelLabel : translate('Cancel') }}
 			</button>
 			<button
 				v-if="hasSteps && !onReview"
@@ -484,6 +484,8 @@ export default {
 		 * emits `cancel` and its host decides where that leads.
 		 */
 		cancellable: { type: Boolean, default: false },
+		/** The cancel button's own words; empty reads the shared "Cancel". */
+		cancelLabel: { type: String, default: '' },
 		/**
 		 * Show the steps as the stepper alone: no "Stap 1 van 3" line and the
 		 * step heading for screen readers only, where it still takes focus at

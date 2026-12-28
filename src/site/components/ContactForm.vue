@@ -70,6 +70,7 @@
 			:preset="preset"
 			:initial="initial"
 			:cancellable="cancelRoute !== ''"
+			:cancelLabel="words.cancel"
 			:stepper="progress === 'stepper'"
 			@cancel="leave"
 			@submitted="state = 'sent'" />
@@ -98,6 +99,7 @@ const STRINGS = {
 		missing: 'U kunt nu geen vraag stellen. Probeer het later opnieuw.',
 		sent: 'Wij hebben uw vraag ontvangen. U vindt hem terug bij Mijn vragen.',
 		questions: 'Naar Mijn vragen',
+		cancel: 'Annuleren',
 	},
 	en: {
 		signIn: 'Log in to ask a question.',
@@ -105,6 +107,7 @@ const STRINGS = {
 		missing: 'You cannot ask a question right now. Try again later.',
 		sent: 'We have received your question. You find it back under My questions.',
 		questions: 'Go to My questions',
+		cancel: 'Cancel',
 	},
 }
 
@@ -216,7 +219,8 @@ export default {
 		 */
 		translate() {
 			const base = withBundles(formStrings, null, this.locale)
-			const own = this.sitePortalWords() || {}
+			const own =
+				(typeof this.sitePortalWords === 'function' && this.sitePortalWords()) || {}
 			if (Object.keys(own).length === 0) {
 				return base
 			}

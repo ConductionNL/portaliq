@@ -190,3 +190,11 @@ test('the ticket form reads the portal\'s own words: a je-portal does not say "u
 	assert.equal(own(key), 'Een veld zonder "niet verplicht" moet je invullen.')
 	assert.match(own('Cancel'), /Annuleren/)
 })
+
+test('a portal words the cancel button of the ticket form: Annuleer, else the shared Annuleren', async () => {
+	const screen = await loadSfc('src/site/components/ContactForm.vue')
+	const words = (wording) => screen.computed.words.call({ locale: 'nl', wording })
+	assert.equal(words({ cancel: 'Annuleer' }).cancel, 'Annuleer')
+	assert.equal(words({}).cancel, 'Annuleren')
+	assert.equal(words({ cancel: '  ' }).cancel, 'Annuleren')
+})

@@ -65,3 +65,9 @@ with "je" never shows the form's "u" sentence.
 - GIVEN a portal whose `texts` for nl word "A field without "optional" must be filled in." with "je"
 - WHEN a client opens Nieuw ticket on that portal
 - THEN the form says "Een veld zonder "niet verplicht" moet je invullen."
+
+#### Scenario: The cancel button reads Annuleer
+@e2e exclude Node: tests/ticket-new-board.spec.mjs ('a portal words the cancel button of the ticket form')
+- GIVEN a contact form block with a `cancelRoute` and `wording.cancel` "Annuleer"
+- WHEN the client opens Nieuw ticket
+- THEN the cancel button reads "Annuleer"; without `wording.cancel` it reads "Annuleren"

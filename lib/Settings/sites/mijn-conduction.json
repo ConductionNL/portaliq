@@ -3755,6 +3755,7 @@
 							},
 							"wording": {
 								"signIn": "Log in om een ticket te maken.",
+								"cancel": "Annuleer",
 								"missing": "Je kunt nu geen ticket maken vanuit het portaal. Mail info@conduction.nl, dan helpen we je verder.",
 								"sent": "Je ticket staat klaar. Je vindt het in je tickets.",
 								"questions": "Naar je tickets"
