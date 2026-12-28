@@ -26,6 +26,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Portaliq\Service\PortalObjectWriter
  * @uses \OCA\Portaliq\Service\UnownedSaveOptions
+ * @uses \OCA\Portaliq\Service\PortalRowRefs
  * @uses \OCA\Portaliq\Service\Tenancy\PortalTenantContext
  * @uses \OCA\Portaliq\Service\PortalWriteContext
  */

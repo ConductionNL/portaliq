@@ -18,7 +18,7 @@
 | Invoices (commonground/PtInvoices, conduction/PtDocuments) | number, period, text, amount without VAT, status, due, PDF, UBL | shillinq | `shillinq:salesInvoices` | yes; UBL to verify (Q2) |
 | Cost per month chart (commonground/PtInvoices) | sum per month | computed from `salesInvoices` | | yes, computed |
 | Billing address (commonground/PtInvoices, conduction/PtTeam) | address, e-mail, OIN | shillinq customer billing | `shillinq:myBilling` | yes |
-| Support hour budget (conduction/PtHomeMkb) | hours contracted, used, lapse date | **unknown** | **no** (Q4) |
+| Support hour budget (conduction/PtHomeMkb) | hours contracted, used, lapse date | shillinq periodic hour `RetainerPool` | `shillinq:mySupportHours` | after shillinq#4637 (Q4 resolved) |
 | Your contact (conduction/PtHome, PtHomeMkb, commonground/PtStart) | name, role, how to reach | pipelinq, the client's account owner | to verify (Q5) |
 
 ## Decisions
@@ -40,8 +40,24 @@
   UBL file to the portal.
 - **Q3. A processing agreement to sign.** commonground/PtInvoices shows "versie 2027 klaar om te
   tekenen". Does that use `portal-document-signing` on a pipelinq contract document?
+  **Decided (27 Dec 2026):** yes, the signature stays filinq's. The paper to sign is a filinq signing
+  request whose signer is the client's contact, not a pipelinq contract file: pipelinq lists only
+  released papers (`contractDocuments`) and has no signing state. The contract block places filinq's
+  `signerSigningRequests` collection next to the contract documents, and a pending request reads as
+  new with the `sign` row action. filinq contributes that collection only to the `signer` audience
+  today; ConductionNL/filinq#3303 adds the `client` audience, still scoped by the admitted
+  `filinq.signerEmail` claim. Task 6 waits on it.
 - **Q4. Reports and the support hour budget.** No fleet app records a monthly report per client or
   hours used against a support bundle. Candidates: planninq (time) or shillinq (a bundle on the
-  subscription).
+  subscription). Resolved for the hour budget (27 Dec 2026): shillinq
+  records it. A monthly support bundle is a periodic `RetainerPool` that counts in hours, with a
+  monthly period and `rolloverPolicy.resetBalance` (unused hours lapse). shillinq gives it to the
+  client portals as `mySupportHours` (ConductionNL/shillinq#4637), with the hours in the bundle
+  (`includedHours`), the hours used (`usedHours`, from its drawdowns) and the hours left
+  (`hoursLeft`), scoped like the strip cards in `myStripCards`. Unused hours lapse the day after
+  `periodEnd`. The overview draws it with the existing `nlOwnBalance` widget, which gains
+  `display: used` ("3 van 8 uur gebruikt") and `lapseField` ("Wat je niet gebruikt, vervalt op
+  1 jan 2027"). The monthly report stays open: no app records it.
 - **Q5. The client's contact person at the operator.** Where does "Joris Bakker is je aanspreekpunt"
-  come from: the owner of the client in pipelinq?
+  come from: the owner of the client in pipelinq? Resolved: the `portalTeam` list field of the client's own pipelinq
+  `clientOrganisation` record, drawn by the `nlOwnPeople` widget on both overviews.

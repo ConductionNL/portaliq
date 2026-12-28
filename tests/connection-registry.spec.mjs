@@ -16,7 +16,7 @@
 // The two formatters are @conduction/nextcloud-vue built-ins since 3.2.0, so
 // their names are checked against the installed library, not a local copy.
 //
-// @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-portaliq-conn-004-an-admin-reads-the-connections-on-an-integrations-page
+// @spec openspec/specs/app-connections/spec.md#requirement-req-portaliq-conn-004-an-admin-reads-the-connections-on-an-integrations-page
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

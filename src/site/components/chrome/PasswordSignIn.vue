@@ -200,7 +200,7 @@ export default {
 	computed: {
 		/**
 		 * @return {{url: string, portal: string}} The portal's own reset, from the account route.
-		 * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+		 * @spec openspec/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
 		 */
 		reset() {
 			return resetAddress(this.href)
@@ -208,7 +208,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether "Vergeten?" opens the portal's own reset.
-		 * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+		 * @spec openspec/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
 		 */
 		ownReset() {
 			return this.reset.url !== ''
@@ -251,7 +251,7 @@ export default {
 		 * Open or close the reset form, carrying the address already typed.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+		 * @spec openspec/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
 		 */
 		toggleReset() {
 			this.resetting = !this.resetting
@@ -264,7 +264,7 @@ export default {
 		 * Ask the portal's own reset for a link.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+		 * @spec openspec/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
 		 */
 		async sendReset() {
 			this.resetSending = true

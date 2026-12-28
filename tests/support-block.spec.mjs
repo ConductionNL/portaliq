@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { supportBlockOf } from '../src/site/lib/supportBlock.js'
+import { supportBlockOf, supportInLanguage } from '../src/site/lib/supportBlock.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -58,4 +58,40 @@ test('the block words are in every site language bundle', () => {
 
 test('an outage destination nobody can follow is dropped', () => {
 	assert.equal(supportBlockOf({ outage: { text: 'Bel', href: 'javascript:x' } }, true).outage.href, '')
+})
+
+test('the hours and the outage line go through the translator, so a portal words them per language', () => {
+	const view = read('src/site/components/SupportBlock.vue')
+	assert.match(view, /\{\{ t\(block\.hours\) \}\}/)
+	assert.equal((view.match(/t\(block\.outage\.text\)/g) || []).length, 2)
+})
+
+test('the site words the hours and the outage line per language', () => {
+	const support = {
+		hours: 'Werkdagen 8.00 tot 18.00 uur',
+		outage: { text: 'Storingen: 24 uur per dag', href: 'mailto:a@b.nl' },
+		translations: { en: { hours: 'Working days 8:00 to 18:00', outage: { text: 'Outages: 24 hours a day' } } },
+	}
+	assert.deepEqual(supportBlockOf(supportInLanguage(support, 'en'), true), {
+		hours: 'Working days 8:00 to 18:00',
+		outage: { text: 'Outages: 24 hours a day', href: 'mailto:a@b.nl' },
+	})
+	assert.deepEqual(supportBlockOf(supportInLanguage(support, 'nl'), true), {
+		hours: 'Werkdagen 8.00 tot 18.00 uur',
+		outage: { text: 'Storingen: 24 uur per dag', href: 'mailto:a@b.nl' },
+	})
+	assert.equal(supportBlockOf(supportInLanguage(support), true).hours, 'Werkdagen 8.00 tot 18.00 uur')
+})
+
+test('mijn-conduction gives the support strip and the environment card an English form', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const english = supportBlockOf(supportInLanguage(site.portal.support, 'en'), true)
+	assert.equal(english.hours, 'Support on weekdays from 8.30 to 17.30')
+	assert.equal(english.outage.text, 'Outages, day and night: 085 303 6840')
+	assert.equal(english.outage.href, 'tel:+31853036840')
+	const dutch = supportBlockOf(supportInLanguage(site.portal.support, 'nl'), true)
+	assert.equal(dutch.hours, 'Support op werkdagen van 8.30 tot 17.30 uur')
+	assert.equal(dutch.outage.text, 'Storingen dag en nacht: 085 303 6840')
+	const card = JSON.stringify(site).match(/"widgetKey": ?"nlOwnApps",\s*"props": ?\{\s*"label": ?"Je omgeving",\s*"labels": ?\{\s*"en": ?"([^"]+)"/)
+	assert.equal(card && card[1], 'Your environment')
 })

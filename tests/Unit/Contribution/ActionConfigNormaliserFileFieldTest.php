@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  * uses, so the test sees exactly what the portal SPA and the upload endpoint
  * will read.
  *
- * @spec openspec/changes/assignment-portal-file-upload/specs/portal-contribution-contract/spec.md#requirement-an-action-must-be-able-to-declare-a-file-field
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-must-be-able-to-declare-a-file-field
  */
 class ActionConfigNormaliserFileFieldTest extends TestCase {
 	/**

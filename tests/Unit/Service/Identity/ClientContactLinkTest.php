@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class ClientContactLinkTest extends TestCase {
 
@@ -100,12 +101,11 @@ class ClientContactLinkTest extends TestCase {
 	 * client id until they choose, then through the one they chose; a choice
 	 * of a client they are no contact of is ignored.
 	 *
-	 * @dataProvider chosenClients
-	 *
 	 * @param string $chosen   The chosen client claim, or ''.
 	 * @param string $current  The client the account reads now, or ''.
 	 * @param string $expected The client the claims name.
 	 */
+	#[DataProvider('chosenClients')]
 	public function testAPersonAtTwoClientsLinksThroughTheChosenOne(string $chosen, string $current, string $expected): void {
 		$reader = $this->readerAnswering(rows: [
 			['id' => 'c-b', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'client-b'],
@@ -154,9 +154,7 @@ class ClientContactLinkTest extends TestCase {
 		$this->assertSame(expected: 'Gemeente Zuiddrecht', actual: $claims['organisationName']);
 	}//end testTheClientNameIsReadWhenTheClientSchemaIsNamed()
 
-	/**
-	 * @dataProvider sinceValues
-	 */
+	#[DataProvider('sinceValues')]
 	public function testTheClientSinceYearIsReadFromTheNamedField(mixed $value, ?string $expected): void {
 		$portal = self::PORTAL;
 		$portal['clientLink']['clientSchema'] = 'client';
@@ -226,10 +224,9 @@ class ClientContactLinkTest extends TestCase {
 	}//end testAnUnverifiedAddressLinksNothingAndIsNotEvenLookedUp()
 
 	/**
-	 * @dataProvider noSingleClient
-	 *
 	 * @param array<int, array<string, mixed>> $rows The contacts the read answers.
 	 */
+	#[DataProvider('noSingleClient')]
 	public function testNoSingleContactWithAClientRemovesTheClaims(array $rows): void {
 		$link = new ClientContactLink(reader: $this->readerAnswering(rows: $rows), accounts: $this->createMock(PortalAccountServiceInterface::class), records: $this->noRecords(), logger: new NullLogger());
 
@@ -254,12 +251,11 @@ class ClientContactLinkTest extends TestCase {
 	 * Each way the link fails closed names its step, so an empty client
 	 * overview on a demo can be traced to it (env-portal-data-r5).
 	 *
-	 * @dataProvider noLinkReasons
-	 *
 	 * @param array<int, array<string, mixed>> $rows    The contacts the read answers.
 	 * @param array<string, mixed>             $account The account.
 	 * @param string                           $reason  The step the log names.
 	 */
+	#[DataProvider('noLinkReasons')]
 	public function testALinkThatFailsNamesItsStep(array $rows, array $account, string $reason): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with($this->stringEndsWith($reason), $this->arrayHasKey('register'));
@@ -288,6 +284,27 @@ class ClientContactLinkTest extends TestCase {
 
 		$this->assertNull(actual: $link->claimsFor(config: ClientLinkConfig::fromPortal(portal: self::PORTAL), account: self::ACCOUNT)['clientId']);
 	}//end testAReadThatFailsLinksNothing()
+
+	public function testClaimsThatCannotBeWrittenLeaveTheAccountAsItWasAndAreLogged(): void {
+		$rows = [['id' => 'contact-7', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'client-zuiddrecht']];
+
+		$throwing = $this->createMock(PortalAccountServiceInterface::class);
+		$throwing->method('setClaims')->willThrowException(new RuntimeException('write failed'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Portaliq could not write the client claims');
+		$link = new ClientContactLink(reader: $this->readerAnswering(rows: $rows), accounts: $throwing, records: $this->noRecords(), logger: $logger);
+		$this->assertSame(expected: self::ACCOUNT, actual: $link->refresh(portal: self::PORTAL, account: self::ACCOUNT));
+
+		$refusing = $this->createMock(PortalAccountServiceInterface::class);
+		$refusing->method('setClaims')->willReturn(false);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Portaliq could not store the client claims on the account',
+			['portal' => 'mijn-conduction']
+		);
+		$link = new ClientContactLink(reader: $this->readerAnswering(rows: $rows), accounts: $refusing, records: $this->noRecords(), logger: $logger);
+		$this->assertSame(expected: self::ACCOUNT, actual: $link->refresh(portal: self::PORTAL, account: self::ACCOUNT));
+	}//end testClaimsThatCannotBeWrittenLeaveTheAccountAsItWasAndAreLogged()
 
 	public function testAPortalWithoutALinkLeavesTheAccountAlone(): void {
 		$accounts = $this->createMock(PortalAccountServiceInterface::class);

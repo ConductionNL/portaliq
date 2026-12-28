@@ -268,11 +268,11 @@ class DestinationSubmitEdgeTest extends TestCase {
 		$schema    = self::schemaEntity();
 		$validator = self::validator(result: []);
 		$container = self::container(services: [self::VALIDATOR => $validator, self::MAPPER => self::mapper(result: [$schema])]);
-		$submit    = new DestinationSubmit(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$submit    = new DestinationSubmit(container: $container, logger: $this->createMock(LoggerInterface::class));
 
 		$findings = $submit->findings(destination: ['register' => 'a', 'schema' => 'case'], mapping: [], audience: 'public');
 		$this->assertSame(expected: [], actual: $findings);
-		$this->assertInstanceOf(expected: \OCA\OpenRegister\Service\Form\FormDestination::class, actual: $validator->destination);
+		$this->assertInstanceOf(\OCA\OpenRegister\Service\Form\FormDestination::class, $validator->destination);
 		$this->assertSame(expected: $schema, actual: $validator->destination->schema);
 		$this->assertSame(expected: 'public', actual: $validator->destination->audience);
 	}//end testTheValidatorIsHandedTheSchemaAndTheAudienceAsOneDestination()

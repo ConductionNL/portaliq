@@ -27,6 +27,8 @@ A form SHALL show "Hulp nodig?" when the portal or the form has help details. It
 - **WHEN** neither portal nor form has help details
 - **THEN** the form shows no "Hulp nodig?"
 
+@e2e exclude covered by tests/form-help.spec.mjs 'a form in steps without help details shows no "Hulp nodig?"' (node)
+
 ### Requirement: A page and each part of Mijn omgeving can carry a help text (REQ-HTF-002)
 
 An editor SHALL be able to set a help text per CMS page and per part of Mijn omgeving (overzicht, zaken, taken, berichten, contacten). Where a text exists the page SHALL show a closed disclosure "Hulp bij deze pagina" under its heading; where none exists it SHALL show nothing.
@@ -34,7 +36,9 @@ An editor SHALL be able to set a help text per CMS page and per part of Mijn omg
 #### Scenario: Help on Mijn taken
 - **WHEN** the portal sets `sectionHelp.tasks` to "Hier staat wat de gemeente van u nodig heeft."
 - **THEN** Mijn taken shows "Hulp bij deze pagina", which opens that text
+- @e2e exclude covered by tests/page-help.spec.mjs 'a text shows a closed disclosure with the summary line' and 'each part of Mijn omgeving finds its own text' (node)
 
 #### Scenario: A page without help
 - **WHEN** a page has no help text
 - **THEN** no help control shows
+- @e2e exclude covered by tests/page-help.spec.mjs 'no text, no control' (node)

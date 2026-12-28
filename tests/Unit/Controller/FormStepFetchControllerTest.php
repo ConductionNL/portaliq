@@ -73,7 +73,7 @@ class FormStepFetchControllerTest extends TestCase {
 		?array $binding = ['portal' => 'gemeente-x', 'route' => 'pand'],
 		?string $minTrust = null,
 	): FormStepFetchController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('');
 
 		$portals = $this->double(class: PortalResolver::class, methods: ['resolve']);
@@ -90,7 +90,7 @@ class FormStepFetchControllerTest extends TestCase {
 		$prefill = $this->double(class: PortalApplicantPrefill::class, methods: ['yiviRequest']);
 		$prefill->method('yiviRequest')->willReturn([]);
 
-		$events = $this->createMock(originalClassName: IEventDispatcher::class);
+		$events = $this->createMock(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(
 			static function (object $event): void {
 				$event->setOutputs(
@@ -101,7 +101,7 @@ class FormStepFetchControllerTest extends TestCase {
 		);
 		$fetches = new PortalFormFetch(
 			events: $events,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			fetchEvent: ServiceFetchEventFake::class
 		);
 
@@ -124,7 +124,7 @@ class FormStepFetchControllerTest extends TestCase {
 	 * @return mixed
 	 */
 	private function double(string $class, array $methods): mixed {
-		return $this->getMockBuilder(className: $class)
+		return $this->getMockBuilder($class)
 			->disableOriginalConstructor()
 			->onlyMethods($methods)
 			->getMock();

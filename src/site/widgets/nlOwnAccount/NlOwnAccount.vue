@@ -35,6 +35,12 @@
 						>{{ card.subline }}</span
 					>
 				</div>
+				<p
+					v-if="intro"
+					class="nl-own-account__intro"
+					data-testid="nl-own-account-intro">
+					{{ intro }}
+				</p>
 				<label v-if="card.email" class="nl-own-account__label">
 					{{ tr('E-mail address') }}
 					<input
@@ -77,8 +83,8 @@
 
 <script>
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
-import { mijnTranslator } from '../../components/mijn/translator.js'
 import { ownShell } from '../ownData.js'
+import { ownSignedIn } from '../ownSignedIn.js'
 import { accountCard, contactFields } from './account.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
@@ -93,19 +99,15 @@ export default {
 
 	components: { SignInPrompt },
 
+	mixins: [ownSignedIn],
+
 	inject: {
 		siteOrganisationName: { default: () => () => '' },
 	},
 
 	props: {
-		/** The card's name for a screen reader. */
-		label: { type: String, default: '' },
-		/** The signed-in shell's data, handed down after the authored props. */
-		mijn: { type: Object, default: null },
-		/** The ways in a signed-out visitor is offered. */
-		signInRoutes: { type: Array, default: () => [] },
-		/** The page language. */
-		locale: { type: String, default: 'nl' },
+		/** One line above the fields, in the portal's own words (board conduction/PtAccount). */
+		intro: { type: String, default: '' },
 	},
 
 	emits: ['navigate'],
@@ -115,26 +117,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * @return {boolean} Whether the visitor is signed in.
-		 * @spec openspec/specs/portal-profile/spec.md#requirement-you-see-your-own-account-req-ipp-001
-		 */
-		signedIn() {
-			return ownShell(this.mijn) !== null
-		},
-
-		/**
-		 * @return {object} The sign-in prompt's props.
-		 * @spec openspec/specs/portal-profile/spec.md#requirement-you-see-your-own-account-req-ipp-001
-		 */
-		promptProps() {
-			return {
-				label: this.label,
-				signInRoutes: this.signInRoutes,
-				locale: this.locale,
-			}
-		},
-
 		/**
 		 * @return {object|null} The card's content.
 		 * @spec openspec/specs/portal-profile/spec.md#requirement-you-see-your-own-account-req-ipp-001
@@ -154,17 +136,6 @@ export default {
 		 */
 		contact() {
 			return contactFields(this.ownCard)
-		},
-
-		/**
-		 * @return {Function} The translator.
-		 * @spec openspec/specs/portal-profile/spec.md#requirement-you-see-your-own-account-req-ipp-001
-		 */
-		tr() {
-			return mijnTranslator(
-				this.mijn?.t || null,
-				this.mijn?.locale || this.locale,
-			)
 		},
 	},
 
@@ -241,6 +212,11 @@ export default {
 	color: var(--nldesign-color-primary-text, Canvas);
 	font-size: 30px;
 	font-weight: 700;
+}
+
+.nl-own-account__intro {
+	margin: 0;
+	font-size: 14px;
 }
 
 .nl-own-account__body {

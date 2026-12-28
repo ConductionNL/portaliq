@@ -7,7 +7,7 @@
 // the e-mail, and the inbox showed it next to the row's own "Openen" button.
 // The fixtures are the apps' real Dutch notice texts.
 //
-// @spec openspec/changes/woo-inbox-notices/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-does-not-repeat-the-open-link-in-the-text-req-nap-012
+// @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-does-not-repeat-the-open-link-in-the-text-req-nap-012
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
