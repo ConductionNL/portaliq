@@ -65,12 +65,12 @@ class ProposalLabelsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachProposalIsTitledFromItsOwnSchemaReadOnce(): void {
-		$schemas = $this->createMock(originalClassName: PortalSchemaReaderInterface::class);
+		$schemas = $this->createMock(PortalSchemaReaderInterface::class);
 		$titles  = ['case' => 'Telefoonnummer', 'contact' => 'Telefoon'];
 		$schemas->expects($this->exactly(count: 2))->method('readSchema')->willReturnCallback(
 			static fn (string $slug): array => ['properties' => ['phone' => ['title' => $titles[$slug]]]]
 		);
-		$labels = new ProposalLabels(schemas: $schemas, users: $this->createMock(originalClassName: IUserManager::class));
+		$labels = new ProposalLabels(schemas: $schemas, users: $this->createMock(IUserManager::class));
 
 		$labelled = $labels->forProposals(
 			proposals: [
@@ -120,9 +120,9 @@ class ProposalLabelsTest extends TestCase {
 	 * @return ProposalLabels
 	 */
 	private function labels(?array $schema, array $names = []): ProposalLabels {
-		$schemas = $this->createMock(originalClassName: PortalSchemaReaderInterface::class);
+		$schemas = $this->createMock(PortalSchemaReaderInterface::class);
 		$schemas->method('readSchema')->willReturn($schema);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('getDisplayName')->willReturnMap($names);
 
 		return new ProposalLabels(schemas: $schemas, users: $users);

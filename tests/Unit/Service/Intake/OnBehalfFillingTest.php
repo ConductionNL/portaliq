@@ -152,6 +152,36 @@ class OnBehalfFillingTest extends TestCase {
 	}//end testAPersonLookupFillsTheAddressFieldsTheFormHas()
 
 	/**
+	 * REQ-RIF-005: a BSN lookup by an employee writes an audit line naming the employee, from the BRP.
+	 *
+	 * @return void
+	 */
+	public function testAPersonLookupIsAuditedWithTheEmployeeAndTheBrp(): void {
+		$this->audit->expects($this->once())->method('record')->with(
+			OnBehalfFilling::LOOKUP_VERB,
+			'balie1',
+			'org-x',
+			'brp',
+			'bsn',
+			'',
+			'',
+			\OCA\Portaliq\Kernel\AppIdentity::APP_ID,
+			['employee' => 'balie1', 'kind' => 'bsn', 'value' => '999993653']
+		);
+		$this->details->expects($this->once())->method('forBsn')->with('999993653')->willReturn(['available' => false, 'reason' => 'source_unavailable']);
+		$this->details->expects($this->never())->method('forKvkNumber');
+
+		$found = $this->filling->lookUp(
+			site: self::SITE,
+			employee: ['uid' => 'balie1', 'displayName' => 'Bart Balie'],
+			applicant: ['kind' => 'bsn', 'value' => '999993653'],
+			fields: []
+		);
+
+		$this->assertSame(['available' => false, 'prefill' => [], 'reason' => 'source_unavailable'], $found);
+	}//end testAPersonLookupIsAuditedWithTheEmployeeAndTheBrp()
+
+	/**
 	 * A nested path through a value that is not a record prefills nothing.
 	 *
 	 * @return void

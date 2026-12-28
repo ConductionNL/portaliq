@@ -40,7 +40,7 @@ use OCA\Portaliq\Contribution\NotificationRuleNormaliser;
  * of the record as each candidate. Outside a Nextcloud container, set
  * PORTALIQ_OPENREGISTER_LIB to an openregister checkout's lib/.
  *
- * @spec openspec/changes/claim-addressed-change-notices/specs/portal-notifications-and-preferences/spec.md
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md
  */
 class ClaimAddressedChangeNoticeTest extends TestCase {
 
@@ -143,7 +143,7 @@ class ClaimAddressedChangeNoticeTest extends TestCase {
 		$index = new PortalChangeRuleIndex(
 			registry: $registry,
 			container: $mappers,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			ruleNormaliser: new NotificationRuleNormaliser(),
 		);
 
@@ -254,8 +254,8 @@ class ClaimAddressedChangeNoticeTest extends TestCase {
 			}
 		};
 		// The owning app admits every claim: these accounts are all of the record's tenant.
-		$services  = [IEventDispatcher::class => $this->createMock(originalClassName: IEventDispatcher::class)];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$services  = [IEventDispatcher::class => $this->createMock(IEventDispatcher::class)];
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => ($services[$id] ?? $objectService)
 		);

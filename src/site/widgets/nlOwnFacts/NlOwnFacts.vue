@@ -20,6 +20,7 @@
 		<template v-else-if="items.length > 0">
 			<WidgetHeading
 				:label="label"
+				:labels="labels"
 				:link="link"
 				:language="language"
 				@navigate="$emit('navigate', $event)" />
@@ -95,7 +96,10 @@ export default {
 	mixins: [ownRowsMixin],
 
 	props: {
-		/** The facts to show: `{field, label, labels?, link?, render?}`, link being the label of a link that opens the value, labels the label per language, render `currency`, `date`, `shortDate` or `month`; with `itemLabel` (and `itemCount`, `itemAmount`) a list value draws one row per item; with `from` (`{app, collection}`) the fact reads the newest row of that collection, `chip` naming a field of it drawn as a chip toned by `chipTones`. */
+		/** Whether a note beside a record page reads the record that is open there instead of the first row (board conduction/PtContractSign "Wie tekent"). */
+		// eslint-disable-next-line vue/no-unused-properties -- read by GridFreeWidget, which hands the open record in as routeParam
+		ofOpenRecord: { type: Boolean, default: false },
+		/** The facts to show: `{field, label, labels?, link?, render?}`, link being the label of a link that opens the value, labels the label per language, render `currency`, `date`, `shortDate` or `month`; with `itemLabel` (and `itemCount`, `itemAmount`, `itemState`) a list value draws one row per item, `itemState` naming the item field written in the words of `valueLabels`; with `from` (`{app, collection}`) the fact reads the newest row of that collection, `chip` naming a field of it drawn as a chip toned by `chipTones`. */
 		fields: { type: Array, default: () => [] },
 		/** The link beside the heading: `{label, labels?, href}`, a path in the site (board commonground/PtStart "Bekijken"). */
 		link: { type: Object, default: null },
@@ -118,7 +122,7 @@ export default {
 
 		/**
 		 * @return {object} The collections of the facts' second sources, by source key, as the visitor's contributions declare them.
-		 * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+		 * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
 		 */
 		sourceCollections() {
 			return Object.fromEntries(
@@ -188,7 +192,7 @@ export default {
 		 * Read the second sources again when the shell's contributions arrive or change.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+		 * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
 		 */
 		sourceCollections() {
 			this.loadSources()
@@ -205,7 +209,7 @@ export default {
 		 * subject-scoped read; a source that cannot be read draws nothing.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+		 * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
 		 */
 		async loadSources() {
 			if (!this.signedIn) {

@@ -1,0 +1,10 @@
+{
+  "change": "inbox-own-posts",
+  "tracking_issue": 5225,
+  "feature_branch": "feature/5225/inbox-own-posts",
+  "tasks": [
+    { "id": "t1", "title": "directionField served as direction", "status": "done" },
+    { "id": "t2", "title": "The client's own post drawn pale", "status": "done" },
+    { "id": "t3", "title": "pipelinq names its direction field", "status": "todo" }
+  ]
+}

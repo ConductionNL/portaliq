@@ -517,7 +517,7 @@ class PortalBlockNotesTest extends TestCase {
 		$notes = array_values(
 			array_filter(
 				(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
-				static fn (array $note): bool => $note['collection'] === 'credentialHandovers'
+				static fn (array $note): bool => $note['collection'] === 'credentialHandovers' && ($note['place'] ?? '') === 'aside'
 			)
 		);
 
@@ -582,7 +582,7 @@ class PortalBlockNotesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
 	 */
 	public function testAnAsideNoteKeepsAPublicWidgetWithPlainProps(): void {
 		$notes = (new PortalBlockNotes())->project(
@@ -633,7 +633,7 @@ class PortalBlockNotesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
 	 */
 	public function testAWidgetPropMayBeAListOfPlainEntries(): void {
 		$many  = array_fill(0, 20, ['field' => 'title']);
@@ -705,7 +705,7 @@ class PortalBlockNotesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
 	 */
 	public function testAnAsideNoteKeepsAListOfAtMostThreeWidgets(): void {
 		$health = ['widgetKey' => 'nlOwnHealth', 'props' => ['summaryOnly' => true]];
@@ -735,7 +735,7 @@ class PortalBlockNotesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
 	 */
 	public function testANoteKeepsItsWellFormedCounts(): void {
 		$notes = (new PortalBlockNotes())->project(
@@ -797,7 +797,7 @@ class PortalBlockNotesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
 	 */
 	public function testANoteKeepsAWellFormedWithinCount(): void {
 		$notes = (new PortalBlockNotes())->project(
@@ -850,4 +850,82 @@ class PortalBlockNotesTest extends TestCase {
 		$this->assertSame(expected: 'nlOwnMaintenance', actual: $notes[0]['widget'][0]['widgetKey']);
 		$this->assertArrayNotHasKey(key: 'text', array: $notes[0]);
 	}//end testAWidgetDisplayIsKeptOnANoteWithoutText()
+
+
+	/**
+	 * A note without a place keeps `at: top` and its counts, so it stands
+	 * above its own block counted over the block's rows (board
+	 * commonground/PtCredentials); another `at` is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
+	 */
+	public function testANoteAboveItsBlockKeepsItsPositionAndCounts(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'app'        => 'keepiq',
+					'collection' => 'credentialHandovers',
+					'at'         => 'top',
+					'text'       => 'Staat klaar: {ready}',
+					'counts'     => ['ready' => ['where' => ['field' => 'status', 'in' => ['sent']]]],
+				],
+				['collection' => 'clientInstallations', 'at' => 'bottom', 'text' => 'Onder.'],
+			]
+		);
+		$this->assertCount(expectedCount: 2, haystack: $notes);
+		$this->assertSame(expected: 'top', actual: $notes[0]['at']);
+		$this->assertArrayNotHasKey(key: 'place', array: $notes[0]);
+		$this->assertSame(expected: ['sent'], actual: $notes[0]['counts']['ready']['where']['in']);
+		$this->assertArrayNotHasKey(key: 'at', array: $notes[1]);
+	}//end testANoteAboveItsBlockKeepsItsPositionAndCounts()
+
+
+	/**
+	 * A count may name the distinct values of a field (`names`); a `names`
+	 * part without a field name leaves the whole count out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-name-the-distinct-values-of-a-field-over-its-rows
+	 */
+	public function testANamesCountIsKeptWithAFieldName(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'credentialHandovers',
+					'place'      => 'aside',
+					'text'       => 'Beheerders: {recipients} {bad}',
+					'counts'     => [
+						'recipients' => ['names' => ['field' => 'recipients']],
+						'bad'        => ['names' => ['field' => 'not a field']],
+					],
+				],
+			]
+		);
+		$this->assertSame(expected: ['recipients' => ['names' => ['field' => 'recipients']]], actual: $notes[0]['counts']);
+	}//end testANamesCountIsKeptWithAFieldName()
+
+
+	/**
+	 * A note filled from the open record may name the first row of its block
+	 * it is filled from (`fromRow`); a malformed one is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+	 */
+	public function testANoteFromARowKeepsItsFilter(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'credentialHandovers', 'at' => 'top', 'fromRecord' => true, 'fromRow' => ['field' => 'status', 'in' => ['sent']], 'text' => '{label}'],
+				['collection' => 'credentialHandovers', 'fromRecord' => true, 'fromRow' => ['field' => 'status', 'in' => []], 'text' => '{label}'],
+				['collection' => 'credentialHandovers', 'fromRow' => ['field' => 'status', 'in' => ['sent']], 'text' => 'Plain'],
+			]
+		);
+		$this->assertSame(expected: ['field' => 'status', 'in' => ['sent']], actual: $notes[0]['fromRow']);
+		$this->assertArrayNotHasKey(key: 'fromRow', array: $notes[1]);
+		$this->assertArrayNotHasKey(key: 'fromRow', array: $notes[2]);
+	}//end testANoteFromARowKeepsItsFilter()
 }//end class

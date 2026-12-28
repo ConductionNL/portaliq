@@ -244,14 +244,14 @@ class PageHistoryVersionsTest extends TestCase {
 				};
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => match ($id) {
 				'OCA\OpenRegister\Db\AuditTrailMapper' => $trail,
 				'OCA\OpenRegister\Db\SchemaMapper' => $schemas,
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$this->assertSame(expected: [], actual: (new PageHistory(container: $container, logger: $logger))->versions(pageId: self::PAGE));

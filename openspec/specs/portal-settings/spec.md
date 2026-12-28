@@ -170,6 +170,7 @@ A portal domain SHALL accept `landingRoute`, a site route with a leading slash. 
 - GIVEN a domain whose `landingRoute` is `//evil.example`
 - WHEN a visitor opens the bare address of that host
 - THEN the home page is shown
+- @e2e exclude covered by tests/Unit/Service/SiteAddressingTest.php::testALandingRouteThatIsNotAPlainPathIsDropped and ::testTheRouteIsThePathThenTheParameterThenTheLandingPage (phpunit)
 
 ### Requirement: A host that resolves no portal must get no site (REQ-SRH-003)
 

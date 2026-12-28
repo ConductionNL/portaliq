@@ -14,7 +14,7 @@ use OCA\Portaliq\Contribution\TimelineProviderMethod;
 /**
  * Reading a dossier's items from its app (my-dossiers D2).
  *
- * @spec openspec/changes/my-dossiers/specs/portal-contribution-contract/spec.md#requirement-a-collection-must-be-able-to-declare-an-item-list-read-from-its-app-req-myd-001
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-must-be-able-to-declare-an-item-list-read-from-its-app-req-myd-001
  */
 class PortalItemReaderTest extends TestCase {
 	/**
@@ -49,7 +49,7 @@ class PortalItemReaderTest extends TestCase {
 
 		return new PortalItemReader(
 			locator: $locator,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			timelineMethod: new TimelineProviderMethod(),
 		);
 	}//end reader()
