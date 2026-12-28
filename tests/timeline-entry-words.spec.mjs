@@ -10,7 +10,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { withOwnEntryWords } from '../src/site/components/collections/timeline.js'
+import { inPageLanguage, withOwnEntryWords } from '../src/site/components/collections/timeline.js'
 import { withPortalTexts } from '../src/site/lib/portalTexts.js'
 
 const ENTRIES = [
@@ -85,4 +85,35 @@ test("the collections page's translator carries the portal's words to its blocks
 		'Wacht op jouw antwoord',
 	)
 	assert.equal(collectionsTranslator((key) => key, 'nl').portalWords, undefined)
+})
+
+// The ticket timeline pipelinq sends: Dutch message, English in messages.en.
+const TICKET = [
+	{ id: 'status-0', occurredAt: '2026-12-09T11:20:00+00:00', message: 'Ontvangen', messages: { en: 'Received' } },
+	{ id: 'assigned-0', occurredAt: '2026-12-09T11:34:00+00:00', message: 'Toegewezen aan Sam Pieters', messages: { en: 'Assigned to Sam Pieters' } },
+	{ id: 'status-1', occurredAt: '2026-12-09T12:05:00+00:00', message: 'In behandeling' },
+]
+
+test('an entry reads the words its app sent for the page language', () => {
+	const english = inPageLanguage(TICKET, 'en')
+	assert.deepEqual(
+		english.map((entry) => entry.message),
+		['Received', 'Assigned to Sam Pieters', 'In behandeling'],
+	)
+	assert.equal(TICKET[0].message, 'Ontvangen', 'the list it was given is not changed')
+	assert.equal(inPageLanguage(TICKET, 'en-GB')[1].message, 'Assigned to Sam Pieters', 'a regional language reads its base')
+})
+
+test('in Dutch, or without words for the language, an entry reads as before', () => {
+	assert.deepEqual(
+		inPageLanguage(TICKET, 'nl').map((entry) => entry.message),
+		['Ontvangen', 'Toegewezen aan Sam Pieters', 'In behandeling'],
+	)
+	assert.equal(inPageLanguage([{ message: 'Ontvangen', messages: { en: '' } }], 'en')[0].message, 'Ontvangen')
+	assert.deepEqual(inPageLanguage(null, 'en'), [])
+})
+
+test("the portal's own words still word an entry in the page language", () => {
+	const worded = withOwnEntryWords(inPageLanguage(TICKET, 'en'), { Received: 'Ticket received' })
+	assert.equal(worded[0].message, 'Ticket received')
 })

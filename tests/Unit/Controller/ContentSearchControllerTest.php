@@ -50,7 +50,7 @@ class ContentSearchControllerTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params = [], string $bearer = ''): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static function (string $name) use ($bearer): string {
 				if ($name === 'Authorization') {
@@ -78,7 +78,7 @@ class ContentSearchControllerTest extends TestCase {
 			$portal = ['slug' => 'open-tilburg', 'authentication' => ['modes' => $modes]];
 		}
 
-		$resolver = $this->createMock(originalClassName: PortalResolver::class);
+		$resolver = $this->createMock(PortalResolver::class);
 		$resolver->method('resolve')->willReturn($portal);
 
 		return $resolver;
@@ -103,7 +103,7 @@ class ContentSearchControllerTest extends TestCase {
 			$answer = null;
 		}
 
-		$search = $this->createMock(originalClassName: PortalSearch::class);
+		$search = $this->createMock(PortalSearch::class);
 		$search->method('search')->willReturnCallback(
 			function (string $portal, string $term, array $window = []) use ($answer): ?array {
 				$this->searched[] = ['portal' => $portal, 'term' => $term] + $window;
@@ -125,7 +125,7 @@ class ContentSearchControllerTest extends TestCase {
 	 * @return ContentSearchController
 	 */
 	private function controller(?array $modes, array $params = [], bool $failing = false, string $bearer = ''): ContentSearchController {
-		$session = $this->createMock(originalClassName: BearerSessionResolver::class);
+		$session = $this->createMock(BearerSessionResolver::class);
 		$session->method('resolveFromBearer')->willReturn(null);
 
 		return new ContentSearchController(
@@ -179,8 +179,8 @@ class ContentSearchControllerTest extends TestCase {
 			appName: 'portaliq',
 			request: $this->request(),
 			resolver: $this->resolver(modes: null),
-			session: $this->createMock(originalClassName: BearerSessionResolver::class),
-			news: $this->createMock(originalClassName: PublicNewsReader::class)
+			session: $this->createMock(BearerSessionResolver::class),
+			news: $this->createMock(PublicNewsReader::class)
 		);
 		$missing = $news->index();
 

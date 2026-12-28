@@ -65,6 +65,7 @@ function flowStep(step, titles) {
 		id: String(step.id || ''),
 		title: filledText(step.title) ? step.title : titles.other,
 		...(filledText(step.description) ? { description: step.description } : {}),
+		...(filledText(step.nextLabel) ? { nextLabel: step.nextLabel } : {}),
 		...stepNote(step.note),
 		fields: step.fields.filter((field) => typeof field === 'string'),
 		review: false,

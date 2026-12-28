@@ -325,7 +325,7 @@ class PortalSessionServiceTest extends TestCase {
 		$subject = $service->resolveFromBearer('Bearer ' . $issued['token']);
 
 		$this->assertSame(
-			['subjectRef', 'audience', 'organisation', 'trust', 'roles', 'jti', 'authTime', 'branch', 'branchRestricted', 'provider', 'expiresAt', 'kvk', 'attributes', 'portal'],
+			['subjectRef', 'audience', 'organisation', 'trust', 'roles', 'jti', 'authTime', 'branch', 'branchRestricted', 'provider', 'wayIn', 'expiresAt', 'kvk', 'attributes', 'portal'],
 			array_keys($subject)
 		);
 		$this->assertSame('s1', $subject['subjectRef']);
@@ -341,6 +341,30 @@ class PortalSessionServiceTest extends TestCase {
 		$this->assertGreaterThan($subject['authTime'], $subject['expiresAt']);
 
 	}//end testAResolvedSubjectHasItsFieldsInOrder()
+
+	/**
+	 * A broker session carries its way in through a refresh, sets no OIDC
+	 * provider, and a way in of `nextcloud` is never signed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
+	 */
+	public function testABrokerSessionCarriesItsWayInButNoProvider(): void {
+		$service = $this->service();
+		$login = ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'trust' => 'substantial', 'roles' => ['client:read'], 'attributes' => [], 'portal' => ''];
+
+		$issued = $service->issueBrokerSession(login: $login, wayIn: 'digid');
+		$subject = $service->resolveFromBearer('Bearer ' . $issued['token']);
+		$this->assertSame('digid', $subject['wayIn']);
+		$this->assertSame('', $subject['provider']);
+
+		$refreshed = $service->refreshSession('Bearer ' . $issued['token']);
+		$this->assertSame('digid', $service->resolveFromBearer('Bearer ' . $refreshed['token'])['wayIn']);
+
+		$forged = $service->issueBrokerSession(login: $login, wayIn: 'nextcloud');
+		$this->assertSame('', $service->resolveFromBearer('Bearer ' . $forged['token'])['wayIn']);
+	}//end testABrokerSessionCarriesItsWayInButNoProvider()
 
 	public function testNoDedicatedSecretRefusesIssuanceAndResolution(): void {
 		// Empty app config → NEVER falls back to a system/instance secret
@@ -466,7 +490,7 @@ class PortalSessionServiceTest extends TestCase {
 		$theirs = $issuer->issueSession(subjectRef: 's1', audience: 'supplier', organisation: 'org-1');
 
 		$seen = [];
-		$auditor = $this->createMock(originalClassName: AuditTrailService::class);
+		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->method('record')->willReturnCallback(
 			function (string $verb, string $subjectRef, string $organisation, string $register, string $schema, string $id, ...$rest) use (&$seen) {
 				$seen[] = [$verb, $subjectRef, $organisation, $id, ($rest[2] ?? [])];
@@ -490,7 +514,7 @@ class PortalSessionServiceTest extends TestCase {
 	 */
 	public function testAnAdminRevokeOfAnUnknownSessionDoesNothing(): void {
 		$store = [];
-		$auditor = $this->createMock(originalClassName: AuditTrailService::class);
+		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->expects($this->never())->method('record');
 
 		$this->assertFalse(condition: $this->service(store: $store, auditor: $auditor)->revokeByAdmin(jti: 'no-such-jti', admin: 'beheerder'));

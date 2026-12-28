@@ -4,13 +4,19 @@
   -->
 
 <template>
-	<nav class="pq-form-progress" :aria-label="label" data-testid="form-progress">
+	<nav
+		class="pq-form-progress"
+		:class="{ 'pq-form-progress--stepper': stepper }"
+		:aria-label="label"
+		data-testid="form-progress">
 		<p
+			v-if="!stepper"
 			class="utrecht-paragraph pq-form-progress__short"
 			data-testid="form-progress-short">
 			{{ shortText }}
 		</p>
 		<button
+			v-if="!stepper"
 			type="button"
 			class="utrecht-button utrecht-button--subtle pq-form-progress__toggle"
 			:aria-expanded="open ? 'true' : 'false'"
@@ -22,7 +28,7 @@
 		<ol
 			:id="`${idBase}-list`"
 			class="pq-form-progress__list"
-			:class="{ 'pq-form-progress__list--open': open }"
+			:class="{ 'pq-form-progress__list--open': open || stepper }"
 			data-testid="form-progress-list">
 			<li
 				v-for="(step, index) in steps"
@@ -88,6 +94,11 @@ export default {
 		doneLabel: { type: String, default: 'Klaar' },
 		currentLabel: { type: String, default: 'Huidige stap' },
 		todoLabel: { type: String, default: 'Nog te doen' },
+		/**
+		 * Draw only the stepper, at every width: no "Stap 1 van 3" line and no
+		 * toggle, the steps always in one row (board conduction/PtTicketNew).
+		 */
+		stepper: { type: Boolean, default: false },
 	},
 
 	data() {
@@ -246,6 +257,23 @@ export default {
 		var(--nldesign-color-text-muted, inherit)
 	);
 	font-size: 0.875rem;
+}
+
+/* The stepper alone: the steps in one row at every width, the state words
+   for screen readers only (the marker and aria-current carry the state). */
+.pq-form-progress--stepper .pq-form-progress__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 0.875rem;
+}
+
+.pq-form-progress--stepper .pq-form-progress__state {
+	block-size: 1px;
+	clip-path: inset(50%);
+	inline-size: 1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
 }
 
 /* On a wider screen the steps stand in one row on a grey band, joined by a

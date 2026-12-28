@@ -224,7 +224,11 @@ function poster(fetchImpl) {
 	return (url, body) => postJson(fetchImpl, { url, body })
 }
 
-/** The browser's fetch, looked up when called so a spec can replace it. */
+/**
+ * The browser's fetch, looked up when called so a spec can replace it.
+ *
+ * @param {...any} args
+ */
 const browserFetch = (...args) => fetch(...args)
 
 /** The headers of a request that asks for JSON. */

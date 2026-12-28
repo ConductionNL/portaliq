@@ -1,5 +1,3 @@
-import { dayAndMonth } from '../../pages/e/format.js'
-import { toDate } from './dates.js'
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 //
@@ -19,6 +17,8 @@ import { toDate } from './dates.js'
 // Plain functions, so node tests them.
 //
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+import { dayAndMonth } from '../../pages/e/format.js'
+import { toDate } from './dates.js'
 import {
 	figureAmountOf,
 	figureValueOf,
@@ -169,10 +169,9 @@ function fieldIn(row, field) {
  * @return {boolean} Whether it is a date in the month of now.
  */
 function inMonthOf(value, now) {
-	const at = typeof value === 'string' && value !== '' ? new Date(value) : null
+	const at = typeof value === 'string' ? toDate(value) : null
 	return (
 		at !== null
-		&& !Number.isNaN(at.getTime())
 		&& at.getFullYear() === now.getFullYear()
 		&& at.getMonth() === now.getMonth()
 	)
@@ -209,16 +208,12 @@ function earliestDateOf(rows, field) {
 /**
  * @param {unknown} value A date field's value.
  * @param {Date} now The moment that counts as now.
- * @return {boolean} Whether it is a date in the year of now.
+ * @return {boolean} Whether it is a date in the year of now; a date-only value is a calendar day, so 1 January counts in its own year in every zone.
  * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-clause-may-name-the-earliest-date-of-its-rows
  */
 function inYearOf(value, now) {
-	const at = typeof value === 'string' && value !== '' ? new Date(value) : null
-	return (
-		at !== null
-		&& !Number.isNaN(at.getTime())
-		&& at.getFullYear() === now.getFullYear()
-	)
+	const at = typeof value === 'string' ? toDate(value) : null
+	return at !== null && at.getFullYear() === now.getFullYear()
 }
 
 /**
