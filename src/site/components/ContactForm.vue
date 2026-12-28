@@ -301,18 +301,24 @@ export default {
 			this.state = 'loading'
 			try {
 				const answer = await this.api.getContributions()
-				const found = findFormAction(answer?.contributions, {
-					app: this.app,
-					action: this.action,
-				})
-				this.resolved = withActionForm(
-					found || null,
-					actionFormIn(this.form, pageLocale(this.locale)),
-				)
+				this.resolved = this.shapeAction(answer?.contributions)
 			} catch {
 				this.resolved = null
 			}
 			this.state = this.resolved ? 'ready' : 'missing'
+		},
+
+		/**
+		 * The named action among the contributions, with the block's own form words.
+		 *
+		 * @param {Array<object>} contributions The resident's contributions.
+		 * @return {object|null} The action, or null when it is not offered.
+		 */
+		shapeAction(contributions) {
+			const target = { app: this.app, action: this.action }
+			const found = findFormAction(contributions, target)
+			const words = actionFormIn(this.form, pageLocale(this.locale))
+			return withActionForm(found || null, words)
 		},
 
 		/**
