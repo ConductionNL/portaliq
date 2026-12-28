@@ -10,6 +10,20 @@
 import { isEndpointAction } from '../components/c/forms.js'
 
 /**
+ * Whether an action is one a form block can draw.
+ *
+ * @param {object} entry The action.
+ * @param {string} actionId The wanted id.
+ * @return {boolean} True for a create or endpoint action with that id.
+ */
+function isDrawable(entry, actionId) {
+	if (entry?.id !== actionId) {
+		return false
+	}
+	return entry.type === 'create' || isEndpointAction(entry)
+}
+
+/**
  * Find the action a form block names among the resident's contributions. An
  * `update` action is never drawn here: its transition has its own buttons.
  *
@@ -19,15 +33,22 @@ import { isEndpointAction } from '../components/c/forms.js'
  * @return {object|null} The action, or null when none of the app carries it.
  */
 export function findFormAction(contributions, app, actionId) {
-	const contribution = (Array.isArray(contributions) ? contributions : []).find(
-		(entry) => !app || entry?.app === app,
-	)
-	const found = (contribution?.actions || []).find(
-		(entry) =>
-			entry?.id === actionId
-			&& (entry?.type === 'create' || isEndpointAction(entry)),
-	)
-	return found || null
+	const list = Array.isArray(contributions) ? contributions : []
+	const contribution = list.find((entry) => !app || entry?.app === app)
+	const actions = contribution?.actions || []
+	return actions.find((entry) => isDrawable(entry, actionId)) || null
+}
+
+/**
+ * The value of one query parameter, or null when it is absent or empty.
+ *
+ * @param {URLSearchParams} params The parsed query.
+ * @param {string} name The parameter name.
+ * @return {string|null} The value.
+ */
+function paramValue(params, name) {
+	const value = params.get(name)
+	return value ? value : null
 }
 
 /**
@@ -39,16 +60,13 @@ export function findFormAction(contributions, app, actionId) {
  * @return {Record<string, string>} The values by field.
  */
 export function valuesFromQuery(search, map) {
-	const out = {}
 	if (!map || typeof map !== 'object') {
-		return out
+		return {}
 	}
 	const params = new URLSearchParams(typeof search === 'string' ? search : '')
-	for (const [param, field] of Object.entries(map)) {
-		const value = params.get(param)
-		if (typeof field === 'string' && value !== null && value !== '') {
-			out[field] = value
-		}
-	}
-	return out
+	const pairs = Object.entries(map)
+		.filter(([, field]) => typeof field === 'string')
+		.map(([param, field]) => [field, paramValue(params, param)])
+		.filter(([, value]) => value !== null)
+	return Object.fromEntries(pairs)
 }
