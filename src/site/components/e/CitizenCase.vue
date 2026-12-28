@@ -245,6 +245,25 @@
 			>
 		</p>
 
+		<div
+			v-if="!actionsOnly && deadline"
+			class="pq-case-deadline"
+			:class="`pq-case-deadline--${deadline.state}`"
+			role="status"
+			:data-testid="`case-deadline-${deadline.state}`">
+			<p class="utrecht-paragraph">
+				{{ deadline.text }}
+			</p>
+			<button
+				v-if="deadline.state === 'overdue'"
+				type="button"
+				class="utrecht-button utrecht-button--primary-action"
+				data-testid="case-ask-explanation"
+				@click="$emit('askExplanation', { message: deadline.message })">
+				{{ t('Ask for an explanation') }}
+			</button>
+		</div>
+
 		<dl
 			v-if="!actionsOnly && dateRows.length > 0"
 			class="pq-case-dates"
@@ -452,6 +471,8 @@ import { groupDocuments } from '../../../shared/caseDocuments.js'
 import { caseOutcome } from '../../../shared/caseOutcome.js'
 import {
 	bannerSentence,
+	deadlineState,
+	deadlineWords,
 	decisionDateRows,
 	nextStepView,
 	resultLinkOf,
@@ -536,7 +557,7 @@ export default {
 		initialQuestionStates: { type: Object, default: null },
 	},
 
-	emits: ['navigate', 'stepAction', 'offers'],
+	emits: ['navigate', 'stepAction', 'offers', 'askExplanation'],
 
 	data() {
 		return {
@@ -727,6 +748,21 @@ export default {
 		/**
 		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
+		/**
+		 * @return {{state: string, text: string, message: string}|null} The deadline notice, or null without a legal date.
+		 * @spec openspec/changes/resident-case-page-owns-its-log/specs/citizen-case-documents/spec.md#scenario-the-timeline-and-the-deadline
+		 */
+		deadline() {
+			const status = deadlineState(this.caseRow, new Date())
+			if (status === null || this.ended === true) {
+				return null
+			}
+			return {
+				state: status.state,
+				...deadlineWords(this.caseRow, status, this.t, readerLocale(this.locale)),
+			}
+		},
+
 		dateRows() {
 			return decisionDateRows(this.caseRow, this.t, readerLocale(this.locale))
 		},
@@ -1375,6 +1411,23 @@ export default {
 
 .pq-case-next-step {
 	color: var(--utrecht-color-grey-600, #5f6368);
+}
+
+.pq-case-deadline {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--utrecht-space-block-sm, 0.5rem);
+	padding: var(--utrecht-space-block-sm, 0.5rem) var(--utrecht-space-inline-md, 1rem);
+	border-inline-start: 4px solid var(--utrecht-feedback-info-border-color, currentcolor);
+}
+
+.pq-case-deadline--soon {
+	border-inline-start-color: var(--utrecht-feedback-warning-border-color, #b45f06);
+}
+
+.pq-case-deadline--overdue {
+	border-inline-start-color: var(--utrecht-feedback-danger-border-color, #cc0000);
 }
 
 .pq-case-dates {

@@ -1,5 +1,9 @@
 {
     "translations": {
+        "The deadline of {date} passed {days} days ago. We have not made a decision yet. You may ask us for an explanation.": "The deadline of {date} passed {days} days ago. We have not made a decision yet. You may ask us for an explanation.",
+        "The deadline of my case {reference} passed on {date}. Can you explain why there is no decision yet and when I can expect it?": "The deadline of my case {reference} passed on {date}. Can you explain why there is no decision yet and when I can expect it?",
+        "Time left until the deadline of {date}: {days} days.": "Time left until the deadline of {date}: {days} days.",
+        "Ask for an explanation": "Ask for an explanation",
         "Beside it": "Beside it",
         "The public live site widget the empty inbox places beside its card (`widgetKey`, `nl` and a capital, with its plain `props`), such as nlOwnPeople for who reads the message (board conduction/PtMessagesEmpty 'Wie leest je bericht'). Another key draws nothing.": "The public live site widget the empty inbox places beside its card (`widgetKey`, `nl` and a capital, with its plain `props`), such as nlOwnPeople for who reads the message (board conduction/PtMessagesEmpty 'Wie leest je bericht'). Another key draws nothing.",
         "The public site widget key.": "The public site widget key.",

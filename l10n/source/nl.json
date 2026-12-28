@@ -1,5 +1,9 @@
 {
     "translations": {
+        "The deadline of {date} passed {days} days ago. We have not made a decision yet. You may ask us for an explanation.": "De termijn van {date} is {days} dagen voorbij. Wij hebben nog geen besluit genomen. U mag ons om uitleg vragen.",
+        "The deadline of my case {reference} passed on {date}. Can you explain why there is no decision yet and when I can expect it?": "De termijn van mijn zaak {reference} is op {date} verstreken. Kunt u mij uitleggen waarom er nog geen besluit is en wanneer ik het kan verwachten?",
+        "Time left until the deadline of {date}: {days} days.": "Nog {days} dagen tot de termijn van {date}.",
+        "Ask for an explanation": "Vraag om uitleg",
         "Beside it": "Ernaast",
         "The public live site widget the empty inbox places beside its card (`widgetKey`, `nl` and a capital, with its plain `props`), such as nlOwnPeople for who reads the message (board conduction/PtMessagesEmpty 'Wie leest je bericht'). Another key draws nothing.": "Het openbare live sitewidget dat de lege inbox naast zijn kaart plaatst (`widgetKey`, `nl` en een hoofdletter, met zijn eigen `props`), zoals nlOwnPeople voor wie het bericht leest (board conduction/PtMessagesEmpty 'Wie leest je bericht'). Een andere sleutel toont niets.",
         "The public site widget key.": "De sleutel van het openbare sitewidget.",

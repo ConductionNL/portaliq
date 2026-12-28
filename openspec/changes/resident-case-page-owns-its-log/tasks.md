@@ -6,5 +6,6 @@
 
 ## 2. Case page
 
-- [ ] 2.1 Timeline, deadline states and empty list as manifest configuration over the existing widgets (board portaliq/CaseOverdue)
-- [ ] 2.2 Test per scenario
+- [x] 2.1a Deadline notice: time left, warning five days before, overdue with "Ask for an explanation"
+- [ ] 2.1b Timeline steps and empty list as drawn on board portaliq/CaseOverdue; the explanation action opens the case message prefilled
+- [ ] 2.2 Test per remaining scenario
