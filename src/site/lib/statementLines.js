@@ -29,35 +29,68 @@ const STATUS_WORDS = {
  */
 export function statementLines(statement, t, formatDate) {
 	const value = statement || {}
-	const status = STATUS_WORDS[value.status]
-		? t(STATUS_WORDS[value.status])
-		: t('This website has not been measured yet, so it has no status.')
-	const measurement = value.measurement || null
-	const audit = value.audit || null
 	return {
-		status,
+		status: statusLine(value, t),
 		automated: automatedLine(value, t),
 		auditExpired: value.auditExpired
 			? t('The last audit is older than three years and no longer counts.')
 			: '',
-		evidence: evidenceLine(measurement, t, formatDate),
-		audit: audit
-			? t('Audited by {party} on {date}.', {
-					party: audit.party,
-					date: formatDate(audit.date),
-				})
-			: '',
-		auditReport: audit ? String(audit.reportUrl || '') : '',
+		evidence: evidenceLine(value.measurement || null, t, formatDate),
+		...auditLines(value.audit || null, t, formatDate),
 		issues: (value.issues || []).map((issue) => issueLine(issue, t)),
 		notMeasured: (value.notMeasured || []).map((page) => ({
 			url: String(page.url || ''),
 			reason: String(page.reason || ''),
 		})),
 		registerUrl: String(value.registerUrl || ''),
-		contact: {
-			email: String(value.contact?.email || ''),
-			phone: String(value.contact?.phone || ''),
-		},
+		contact: contactLine(value.contact),
+	}
+}
+
+/**
+ * The status in the national model's words, or that there is none yet.
+ *
+ * @param {object} value The server's statement.
+ * @param {(key: string, vars?: object) => string} t The translator.
+ * @return {string}
+ */
+function statusLine(value, t) {
+	return STATUS_WORDS[value.status]
+		? t(STATUS_WORDS[value.status])
+		: t('This website has not been measured yet, so it has no status.')
+}
+
+/**
+ * Who audited the site and when, and the link to the report; both '' without an audit.
+ *
+ * @param {object|null} audit The server's audit.
+ * @param {(key: string, vars?: object) => string} t The translator.
+ * @param {(iso: string) => string} formatDate Writes a date for the visitor.
+ * @return {{audit: string, auditReport: string}}
+ */
+function auditLines(audit, t, formatDate) {
+	if (!audit) {
+		return { audit: '', auditReport: '' }
+	}
+	return {
+		audit: t('Audited by {party} on {date}.', {
+			party: audit.party,
+			date: formatDate(audit.date),
+		}),
+		auditReport: String(audit.reportUrl || ''),
+	}
+}
+
+/**
+ * The contact address and phone number, each '' when missing.
+ *
+ * @param {object|undefined} contact The server's contact.
+ * @return {{email: string, phone: string}}
+ */
+function contactLine(contact) {
+	return {
+		email: String(contact?.email || ''),
+		phone: String(contact?.phone || ''),
 	}
 }
 
