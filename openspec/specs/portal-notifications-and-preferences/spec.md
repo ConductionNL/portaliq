@@ -122,6 +122,7 @@ A resident SHALL be able to switch e-mail and push on or off separately for "Cha
 - **GIVEN** a resident's session
 - **WHEN** they send preferences naming another account
 - **THEN** only their own account changes
+- @e2e exclude covered by tests/Unit/Controller/PortalAccountSelfControllerTest.php::testPreferencesAreTheCallersOwn (phpunit: a body naming another subject or account writes only the session's own account)
 
 ### Requirement: The choices live on the inbox page (REQ-NAP-008)
 
@@ -132,6 +133,7 @@ The inbox page SHALL offer a "Notification settings" section with one labelled c
 - **WHEN** they open "Notification settings", clear "E-mail" for new messages and save
 - **THEN** the page says "Uw keuzes zijn opgeslagen." (board Berichten) and the box stays cleared after a reload
 - e2e: `tests/e2e/inbox-notifications-and-preferences.spec.ts`
+- @e2e exclude covered in part by tests/notification-settings-save.spec.mjs (node: a save takes the server's answer and the page says "Uw keuzes zijn opgeslagen.") and tests/e2e/inbox-notifications-and-preferences.spec.ts 'switching e-mail off for case changes survives a reload' (playwright, through the API); no test clicks the checkbox for new messages in the browser
 
 ### Requirement: A change rule may reach residents by a claim (REQ-NAP-012)
 

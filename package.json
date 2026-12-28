@@ -82,6 +82,7 @@
     "check:note-logo-and-emblem": "node --test tests/note-logo-and-emblem.spec.mjs",
     "check:resume-draft-moment": "node --test tests/resume-draft-moment.spec.mjs",
     "check:reading-language": "node --test tests/reading-language.spec.mjs",
+    "check:notification-settings-save": "node --test tests/notification-settings-save.spec.mjs",
     "check:start-page-lower-half": "node --test tests/start-page-lower-half.spec.mjs",
     "check:block-note-preset": "node --test tests/block-note-preset.spec.mjs",
     "check:block-notes": "node --test tests/block-notes.spec.mjs",
