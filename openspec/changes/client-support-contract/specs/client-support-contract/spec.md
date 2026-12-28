@@ -108,7 +108,6 @@ it. Board: commonground/PtInvoices ("Je contract", "Documenten"), conduction/PtD
 Contracten, SLA, Privacy), conduction/PtTeam (contract facts), conduction/PtHomeMkb ("Je contract").
 
 #### Scenario: A new processing agreement to sign
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the processing agreement 2027 is ready to sign
 - WHEN Sanne opens the contract block
 - THEN the document is marked new and offers to sign it
