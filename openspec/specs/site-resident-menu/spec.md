@@ -235,6 +235,7 @@ before.
 - WHEN Esther van Dam signs in and opens her overview
 - THEN the bar in the primary colour lists those five groups, Berichtenbox with her unread count
 - AND the overview has no menu column beside it
+- @e2e exclude covered in part by tests/Unit/Service/Cms/PortalResidentMenuTest.php::testTheMenuInTheHeaderBarIsProjectedOnlyWhenTrue (phpunit: `inHeader` reaches the site only as true); the bar's five groups and the unread count are not asserted for this portal
 
 #### Scenario: Signed out
 @e2e exclude Unit test in node: tests/resident-menu-in-header.spec.mjs
@@ -255,6 +256,7 @@ A portal's `residentMenu` MAY declare `labels`: per item name of a contributed p
 - GIVEN mijn-zuidwaard's `residentMenu.labels` names `shillinq:salesInvoices` `{nl: Facturen, en: Invoices}`, and shillinq calls the page "Mijn rekeningen"
 - WHEN Wilma Brands opens her invoices
 - THEN the menu item, the page heading and the breadcrumb read "Facturen" (English: "Invoices"), as on board zuidwaard/PtInvoices
+- @e2e exclude covered in part by tests/Unit/Service/Cms/PortalResidentMenuTest.php::testAPortalNamesAContributedPageItsOwnWay (phpunit: the portal's label for `shillinq:salesInvoices` reaches the site as Facturen and Invoices, and a malformed one is dropped); no test reads the menu item, the page heading and the breadcrumb on the rendered page
 
 ### Requirement: A portal may name a page that keeps out of the menu
 
