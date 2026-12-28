@@ -53,6 +53,8 @@ class PortalBlockLayout {
 
 	/**
 	 * The displays a portal may give a block, per block type.
+	 *
+	 * @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-collection-row-as-label-and-value-pairs
 	 */
 	public const DISPLAYS = [
 		'steps' => ['list', 'bars', 'highlight'],

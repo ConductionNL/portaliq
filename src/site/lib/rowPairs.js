@@ -11,6 +11,19 @@
 // @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-collection-row-as-label-and-value-pairs
 
 /**
+ * The columns that hold data: every column but the one that opens the row.
+ *
+ * @param {unknown} columns The table's columns.
+ * @return {Array<{label: string, render: string}>} The data columns.
+ * @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-collection-row-as-label-and-value-pairs
+ */
+function dataColumns(columns) {
+	return (Array.isArray(columns) ? columns : []).filter(
+		(column) => column?.render !== 'open',
+	)
+}
+
+/**
  * One row's pairs, in column order.
  *
  * @param {object} row The row.
@@ -19,15 +32,10 @@
  * @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-collection-row-as-label-and-value-pairs
  */
 export function rowPairs(row, { columns, cellText }) {
-	const pairs = []
-	for (const column of Array.isArray(columns) ? columns : []) {
-		if (column?.render === 'open') {
-			continue
-		}
-		const value = String(cellText(row, column) ?? '').trim()
-		if (value !== '') {
-			pairs.push({ label: String(column.label || ''), value })
-		}
-	}
-	return pairs
+	return dataColumns(columns)
+		.map((column) => ({
+			label: String(column.label || ''),
+			value: String(cellText(row, column) ?? '').trim(),
+		}))
+		.filter((pair) => pair.value !== '')
 }
