@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use OCA\Portaliq\Service\Cms\PortalBlockLayoutFacts;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -114,9 +115,7 @@ class PortalBlockLayoutFactsTest extends TestCase {
 		];
 	}//end refusedJoins()
 
-	/**
-	 * @dataProvider refusedJoins
-	 */
+	#[DataProvider('refusedJoins')]
 	public function testAMalformedJoinIsLeftOut(mixed $join): void {
 		$this->assertSame(expected: [], actual: $this->facts->forEntry(entry: ['joinFacts' => [$join]]));
 	}//end testAMalformedJoinIsLeftOut()
