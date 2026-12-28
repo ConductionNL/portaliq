@@ -71,55 +71,89 @@ export function uniqueNames(names) {
 	})
 }
 
+const ENCODER = new TextEncoder()
+
+/**
+ * @param {{name: Uint8Array, data: Uint8Array}} entry One file, its name encoded.
+ * @return {Uint8Array} The local header, the name and the data.
+ */
+function localPart(entry) {
+	const head = new DataView(new ArrayBuffer(30))
+	head.setUint32(0, 0x04034b50, true)
+	head.setUint16(4, 20, true)
+	head.setUint16(6, 0x0800, true)
+	head.setUint32(14, crc32(entry.data), true)
+	head.setUint32(18, entry.data.length, true)
+	head.setUint32(22, entry.data.length, true)
+	head.setUint16(26, entry.name.length, true)
+	return joinParts([new Uint8Array(head.buffer), entry.name, entry.data])
+}
+
+/**
+ * @param {{name: Uint8Array, data: Uint8Array}} entry One file, its name encoded.
+ * @param {number} offset Where its local part starts in the zip.
+ * @return {Uint8Array} The central directory record and the name.
+ */
+function centralPart(entry, offset) {
+	const record = new DataView(new ArrayBuffer(46))
+	record.setUint32(0, 0x02014b50, true)
+	record.setUint16(4, 20, true)
+	record.setUint16(6, 20, true)
+	record.setUint16(8, 0x0800, true)
+	record.setUint32(16, crc32(entry.data), true)
+	record.setUint32(20, entry.data.length, true)
+	record.setUint32(24, entry.data.length, true)
+	record.setUint16(28, entry.name.length, true)
+	record.setUint32(42, offset, true)
+	return joinParts([new Uint8Array(record.buffer), entry.name])
+}
+
+/**
+ * @param {number} count How many files.
+ * @param {{size: number, offset: number}} where The central directory's size and start.
+ * @return {Uint8Array} The end of central directory record.
+ */
+function endPart(count, where) {
+	const end = new DataView(new ArrayBuffer(22))
+	end.setUint32(0, 0x06054b50, true)
+	end.setUint16(8, count, true)
+	end.setUint16(10, count, true)
+	end.setUint32(12, where.size, true)
+	end.setUint32(16, where.offset, true)
+	return new Uint8Array(end.buffer)
+}
+
+/**
+ * @param {Uint8Array[]} parts The pieces.
+ * @return {Uint8Array} Them one after the other.
+ */
+function joinParts(parts) {
+	const joined = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0))
+	let at = 0
+	for (const part of parts) {
+		joined.set(part, at)
+		at += part.length
+	}
+	return joined
+}
+
 /**
  * @param {Array<{name: string, data: Uint8Array}>} files The files to put in.
  * @return {Uint8Array} A zip holding the files, stored without compression.
  */
 export function buildZip(files) {
-	const encoder = new TextEncoder()
 	const names = uniqueNames(files.map((file, index) => zipEntryName(file.name, index)))
-	const local = []
-	const central = []
+	const entries = files.map((file, index) => ({
+		name: ENCODER.encode(names[index]),
+		data: file.data,
+	}))
+	const locals = entries.map(localPart)
+	const offsets = []
 	let offset = 0
-	files.forEach((file, index) => {
-		const name = encoder.encode(names[index])
-		const crc = crc32(file.data)
-		const head = new DataView(new ArrayBuffer(30))
-		head.setUint32(0, 0x04034b50, true)
-		head.setUint16(4, 20, true)
-		head.setUint16(6, 0x0800, true)
-		head.setUint32(14, crc, true)
-		head.setUint32(18, file.data.length, true)
-		head.setUint32(22, file.data.length, true)
-		head.setUint16(26, name.length, true)
-		local.push(new Uint8Array(head.buffer), name, file.data)
-
-		const entry = new DataView(new ArrayBuffer(46))
-		entry.setUint32(0, 0x02014b50, true)
-		entry.setUint16(4, 20, true)
-		entry.setUint16(6, 20, true)
-		entry.setUint16(8, 0x0800, true)
-		entry.setUint32(16, crc, true)
-		entry.setUint32(20, file.data.length, true)
-		entry.setUint32(24, file.data.length, true)
-		entry.setUint16(28, name.length, true)
-		entry.setUint32(42, offset, true)
-		central.push(new Uint8Array(entry.buffer), name)
-		offset += 30 + name.length + file.data.length
-	})
-	const centralSize = central.reduce((sum, part) => sum + part.length, 0)
-	const end = new DataView(new ArrayBuffer(22))
-	end.setUint32(0, 0x06054b50, true)
-	end.setUint16(8, files.length, true)
-	end.setUint16(10, files.length, true)
-	end.setUint32(12, centralSize, true)
-	end.setUint32(16, offset, true)
-	const parts = [...local, ...central, new Uint8Array(end.buffer)]
-	const zip = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0))
-	let at = 0
-	for (const part of parts) {
-		zip.set(part, at)
-		at += part.length
+	for (const local of locals) {
+		offsets.push(offset)
+		offset += local.length
 	}
-	return zip
+	const central = joinParts(entries.map((entry, i) => centralPart(entry, offsets[i])))
+	return joinParts([...locals, central, endPart(files.length, { size: central.length, offset })])
 }
