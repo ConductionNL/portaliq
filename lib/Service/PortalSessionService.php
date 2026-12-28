@@ -243,7 +243,6 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	 * @param string $kvk The KVK number of the company an eHerkenning login signs in for, or ''.
 	 * @param array<string, string> $attributes The attributes a Yivi login disclosed, or [].
 	 * @param string $portal The slug of the portal the login happened on, binding the session to it; '' binds it to none.
-	 * @param string $wayIn The way in a broker login came through (digid, eherkenning, ...), shown on the Beveiliging card; never `nextcloud`.
 	 *
 	 * @return array{token: string, jti: string, expiresAt: int, hardExpiresAt: int, idleTimeout: int}|null The minted
 	 *         bearer token, its id and the session's times, or null when the edge is not yet configured.
@@ -268,15 +267,13 @@ class PortalSessionService implements PortalSessionServiceInterface {
 		string $kvk = '',
 		array $attributes = [],
 		string $portal = '',
-		string $wayIn = '',
 	): ?array {
 		// A branch from the login restricts the session to it
 		// (signin-eherkenning-branch D1); a malformed one is never signed.
 		$branchNumber = (new BranchNumber())->normalise(value: $branch);
-		$issued = $this->mintSession(
+		return $this->issueWith(
 			identity: ['subjectRef' => $subjectRef, 'audience' => $audience, 'organisation' => $organisation],
 			claims: ['trust' => $trust, 'roles' => $roles],
-			authTime: null,
 			context: [
 				'number' => $branchNumber,
 				'restricted' => ($branchNumber !== ''),
@@ -284,17 +281,61 @@ class PortalSessionService implements PortalSessionServiceInterface {
 				'kvk' => $kvk,
 				'attributes' => $attributes,
 				'portal' => $portal,
-				'wayIn' => $wayIn,
 			]
 		);
+	}//end issueSession()
+
+	/**
+	 * Mint a session for a broker login (DigiD, eHerkenning, eIDAS, Yivi).
+	 *
+	 * Like issueSession() without a branch, OIDC provider or KVK number, plus
+	 * the way in the broker came through, which the Beveiliging card names.
+	 * The way in is never signed as `nextcloud` (PortalJwtService).
+	 *
+	 * @param array{subjectRef: string, audience: string, organisation: string} $identity The account and its tenant.
+	 * @param array{trust: string, roles: array<int, string>}                    $claims   The trust and the roles.
+	 * @param array<string, string>                                              $attributes The attributes a Yivi login disclosed, or [].
+	 * @param string                                                             $portal   The portal the login started on, or ''.
+	 * @param string                                                             $wayIn    The broker's identity type (digid, eherkenning, ...).
+	 *
+	 * @return array{token: string, jti: string, expiresAt: int, hardExpiresAt: int, idleTimeout: int}|null
+	 *
+	 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
+	 */
+	public function issueBrokerSession(array $identity, array $claims, array $attributes, string $portal, string $wayIn): ?array {
+		return $this->issueWith(
+			identity: $identity,
+			claims: $claims,
+			context: ['attributes' => $attributes, 'portal' => $portal, 'wayIn' => $wayIn]
+		);
+	}//end issueBrokerSession()
+
+	/**
+	 * Mint the session and record the login.
+	 *
+	 * @param array{subjectRef: string, audience: string, organisation: string} $identity The account and its tenant.
+	 * @param array{trust: string, roles: array<int, string>}                    $claims   The trust and the roles.
+	 * @param array<string, mixed>                                               $context  The login's context.
+	 *
+	 * @return array{token: string, jti: string, expiresAt: int, hardExpiresAt: int, idleTimeout: int}|null
+	 */
+	private function issueWith(array $identity, array $claims, array $context): ?array {
+		$issued = $this->mintSession(identity: $identity, claims: $claims, authTime: null, context: $context);
 		if ($issued === null) {
 			return null;
 		}
 
-		$this->recordLogin(login: ['subjectRef' => $subjectRef, 'organisation' => $organisation, 'jti' => $issued['jti'], 'provider' => $provider]);
+		$this->recordLogin(
+			login: [
+				'subjectRef' => $identity['subjectRef'],
+				'organisation' => $identity['organisation'],
+				'jti' => $issued['jti'],
+				'provider' => (string)($context['provider'] ?? ''),
+			]
+		);
 
 		return $issued;
-	}//end issueSession()
+	}//end issueWith()
 
 	/**
 	 * Record the login entry; the way in rides with it, so an e-mail link

@@ -244,12 +244,9 @@ class BrokerLogin implements BrokerLoginInterface {
 		// The account's own audience wins over the preset's (the-account-names-
 		// the-audience-and-the-company): an employer an app invited stays one.
 		$audience = (string)($account['audience'] ?? $claims['audience']);
-		$issued   = $this->session->issueSession(
-			subjectRef: (string)$account['subjectRef'],
-			audience: $audience,
-			organisation: $pending['org'],
-			trust: $claims['trust'],
-			roles: [$audience . ':read'],
+		$issued   = $this->session->issueBrokerSession(
+			identity: ['subjectRef' => (string)$account['subjectRef'], 'audience' => $audience, 'organisation' => $pending['org']],
+			claims: ['trust' => $claims['trust'], 'roles' => [$audience . ':read']],
 			attributes: (array)($claims['attributes'] ?? []),
 			// Bound to the portal the login started on (portal-scoping-and-auth Task 4).
 			portal: (string)($pending['portal'] ?? ''),

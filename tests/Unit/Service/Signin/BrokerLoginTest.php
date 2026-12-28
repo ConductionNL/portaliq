@@ -166,10 +166,20 @@ class BrokerLoginTest extends TestCase {
 				return ['subjectRef' => 'subject-9', 'isNew' => true];
 			}
 		);
-		$session = $this->getMockBuilder(PortalSessionService::class)->disableOriginalConstructor()->onlyMethods(['issueSession'])->getMock();
-		$session->method('issueSession')->willReturnCallback(
-			function (...$args): ?array {
-				$this->sessionCalls[] = $args;
+		$session = $this->getMockBuilder(PortalSessionService::class)->disableOriginalConstructor()->onlyMethods(['issueBrokerSession'])->getMock();
+		$session->method('issueBrokerSession')->willReturnCallback(
+			function (array $identity, array $claims, array $attributes, string $portal, string $wayIn): ?array {
+				// subjectRef, audience, organisation, trust, roles, attributes, portal, way in.
+				$this->sessionCalls[] = [
+					$identity['subjectRef'],
+					$identity['audience'],
+					$identity['organisation'],
+					$claims['trust'],
+					$claims['roles'],
+					$attributes,
+					$portal,
+					$wayIn,
+				];
 				if ($this->failing === 'session') {
 					return null;
 				}
@@ -393,7 +403,7 @@ class BrokerLoginTest extends TestCase {
 		// (signin-session-idle-warning-and-sso D6), no company KVK number
 		// (site-mandates-the-represented-manage D8), and a DigiD envelope carries
 		// no disclosed attributes (resident-identity-in-forms T05).
-		$this->assertSame(['subject-9', 'client', 'gemeente-x', 'substantial', ['client:read'], '', '', '', [], '', 'digid'], $this->sessionCalls[0]);
+		$this->assertSame(['subject-9', 'client', 'gemeente-x', 'substantial', ['client:read'], [], '', 'digid'], $this->sessionCalls[0]);
 	}//end testEnvelopeMintsASessionWithItsTrust()
 
 
@@ -410,7 +420,7 @@ class BrokerLoginTest extends TestCase {
 		$state = $this->queryOf((string)$login->start(org: 'gemeente-x', provider: 'digid', returnTo: '/apps/portaliq/portal', callbackUrl: 'https://p/cb', portal: 'portal-a'))['relayState'];
 
 		$this->assertSame(['token' => 'bearer-1', 'returnTo' => '/apps/portaliq/portal'], $login->complete(state: $state, code: 'one-time-code'));
-		$this->assertSame('portal-a', $this->sessionCalls[0][9]);
+		$this->assertSame('portal-a', $this->sessionCalls[0][6]);
 	}//end testABrokerSessionIsBoundToThePortalTheLoginStartedOn()
 
 
@@ -440,7 +450,7 @@ class BrokerLoginTest extends TestCase {
 
 		$this->assertSame(['yivi', 'pseudonym-3f2a', 'gemeente-x', 'client', null, ''], $this->accountCalls[0]);
 		$this->assertSame(
-			['subject-9', 'client', 'gemeente-x', 'low', ['client:read'], '', '', '', ['pbdf.gemeente.personalData.fullname' => 'Sanne de Vries'], '', 'yivi'],
+			['subject-9', 'client', 'gemeente-x', 'low', ['client:read'], ['pbdf.gemeente.personalData.fullname' => 'Sanne de Vries'], '', 'yivi'],
 			$this->sessionCalls[0]
 		);
 	}//end testAYiviEnvelopeMintsASessionWithTheDisclosedAttributes()
@@ -462,10 +472,9 @@ class BrokerLoginTest extends TestCase {
 		$this->assertSame(['eherkenning', 'kvk-12345678', 'gemeente-x', 'supplier', null, ''], $this->accountCalls[0]);
 		$this->assertSame('supplier', $this->sessionCalls[0][1]);
 		$this->assertSame(['supplier:read'], $this->sessionCalls[0][4]);
-		// The way in reaches the session for the Beveiliging card, while
-		// `provider` stays empty: it picks the OIDC sign-out and the mandate party.
-		$this->assertSame('', $this->sessionCalls[0][6]);
-		$this->assertSame('eherkenning', $this->sessionCalls[0][10]);
+		// The way in reaches the session for the Beveiliging card; a broker
+		// session sets no OIDC `provider`, which picks the sign-out and the mandate party.
+		$this->assertSame('eherkenning', $this->sessionCalls[0][7]);
 	}//end testAnEherkenningEnvelopeMintsASupplierSession()
 
 
