@@ -311,6 +311,10 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// client-support-contract task 7 (REQ-CSP-007): the cost per month as bars
 		// beside a table, which no Utrecht component draws; layout and theme tokens only.
 		'nlOwnCostPerMonth',
+		// board conduction/PtDocumentsPhone: the own record list's rows as
+		// cards in a narrow box, which Utrecht's table does not draw; layout
+		// and theme tokens only.
+		'nlOwnRecordList',
 		// overview-strip-card (board conduction/PtHome "Strippenkaart"): what is
 		// left over what was bought as a large figure with a share bar, which no
 		// Utrecht component draws. Layout and theme tokens only.

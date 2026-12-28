@@ -34,6 +34,32 @@ export function footLine(foot, { shown, all, locale }) {
 }
 
 /**
+ * The year download a foot offers under its table (client-support-contract,
+ * "The year in one download"): the year of the held rows' newest
+ * `yearField` value and the foot's `download` words with `{year}` filled, or
+ * null when the foot offers none or no row gives a year.
+ *
+ * @param {{download?: string, yearField?: string}|null} foot The block's foot (footIn).
+ * @param {{all: Array<object>}} rows The rows the table holds.
+ * @return {{label: string, year: string}|null} The download.
+ * @spec openspec/changes/client-support-contract/tasks.md#task-7
+ */
+export function footDownload(foot, { all }) {
+	if (
+		!(foot instanceof Object)
+		|| typeof foot.download !== 'string'
+		|| foot.download === ''
+	) {
+		return null
+	}
+	const year = yearOf(foot, listOf(all))
+	if (year === '') {
+		return null
+	}
+	return { label: foot.download.split('{year}').join(year), year }
+}
+
+/**
  * The numbers a foot's words name: the rows shown, the rows held and their year.
  *
  * @param {{yearField?: string}} foot The block's foot.

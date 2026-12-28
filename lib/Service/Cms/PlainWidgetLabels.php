@@ -108,6 +108,7 @@ class PlainWidgetLabels {
 		'nlOwnPeople'        => 'Mensen bij je record',
 		'nlOwnDomain'        => 'Domein en inloggen van je omgeving',
 		'nlOwnRecordList'    => 'Je documenten uit meerdere bronnen',
+		'nlOwnPapers'        => 'Papieren van je eigen gegevens',
 		'nlOwnAccount'       => 'Je eigen account',
 		'nlOwnNotices'       => 'Je meldingen',
 		'nlOwnSecurity'      => 'Je inloggen',

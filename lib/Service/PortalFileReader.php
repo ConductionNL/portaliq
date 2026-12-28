@@ -270,6 +270,33 @@ class PortalFileReader implements PortalFileReaderInterface {
 	}//end streamFile()
 
 	/**
+	 * The name and content of one file of an owned object, for packing into a zip.
+	 *
+	 * The same strict resolve as streamFile(): the caller MUST have verified
+	 * ownership, and the file is looked up only within the object's own folder.
+	 *
+	 * @param array<string, string> $file The owned object (`register`, `schema`, `id`) and the file's `fileId`,
+	 *                                    as a documents provider lists it.
+	 *
+	 * @return array{name: string, content: string}|null The file, or null when it cannot be resolved.
+	 *
+	 * @spec openspec/changes/client-support-contract/tasks.md#task-7
+	 */
+	public function readFile(array $file): ?array {
+		$found = $this->ownedFile(file: $file);
+		if ($found === null) {
+			return null;
+		}
+
+		try {
+			return ['name' => $found->getName(), 'content' => $found->getContent()];
+		} catch (Throwable $e) {
+			$this->logger->warning('Portaliq: OR file read failed', ['reason' => $e->getMessage()]);
+			return null;
+		}
+	}//end readFile()
+
+	/**
 	 * The stream of one of the entity's files, or null when it is not a file or cannot be resolved.
 	 *
 	 * @param object $fileService OpenRegister's file service.

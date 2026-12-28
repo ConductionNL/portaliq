@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Cms;
 
 /**
- * Keeps a note's `fromRow` in shape. Built by PortalBlockNotes.
+ * Keeps a note's `fromRow` and `whenRecord` in shape. Built by PortalBlockNotes.
  *
  * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
  */
@@ -39,18 +39,41 @@ class BlockNoteRowFilter {
 	private const MAX_VALUES = 12;
 
 	/**
-	 * The note's `fromRow`, only on a note filled from the record and only
-	 * when it names a field and at least one value; values are kept as text.
+	 * The note's `fromRow` and `whenRecord`, only on a note filled from the
+	 * record and only when each names a field and at least one value; values
+	 * are kept as text.
 	 *
 	 * @param array<string, mixed> $note The note as stored.
 	 *
-	 * @return array<string, mixed> `['fromRow' => ['field' => ..., 'in' => [...]]]`, or nothing.
+	 * @return array<string, mixed> `fromRow` and `whenRecord` as `['field' => ..., 'in' => [...]]`, or nothing.
 	 *
 	 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
 	 */
 	public function project(array $note): array {
-		$given = ($note['fromRow'] ?? null);
-		if (($note['fromRecord'] ?? null) !== true || is_array($given) === false) {
+		if (($note['fromRecord'] ?? null) !== true) {
+			return [];
+		}
+
+		return array_merge(
+			$this->filter(key: 'fromRow', given: ($note['fromRow'] ?? null)),
+			$this->filter(key: 'whenRecord', given: ($note['whenRecord'] ?? null))
+		);
+	}//end project()
+
+	/**
+	 * One filter kept under its key, only when it names a field and at least
+	 * one value: `fromRow` picks the block's row, `whenRecord` the states of
+	 * the open record the note is drawn for (board commonground/PtCredentialDone).
+	 *
+	 * @param string $key   The filter's key.
+	 * @param mixed  $given The filter as stored.
+	 *
+	 * @return array<string, mixed> `[$key => ['field' => ..., 'in' => [...]]]`, or nothing.
+	 *
+	 * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-a-main-column-note-may-be-filled-from-the-open-record-and-shown-for-some-of-its-states
+	 */
+	private function filter(string $key, mixed $given): array {
+		if (is_array($given) === false) {
 			return [];
 		}
 
@@ -59,8 +82,8 @@ class BlockNoteRowFilter {
 			return [];
 		}
 
-		return ['fromRow' => ['field' => $given['field'], 'in' => $this->texts(values: $values)]];
-	}//end project()
+		return [$key => ['field' => $given['field'], 'in' => $this->texts(values: $values)]];
+	}//end filter()
 
 	/**
 	 * Whether a value is a field name a row may carry.
