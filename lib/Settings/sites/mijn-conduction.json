@@ -4585,7 +4585,7 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Documenten",
@@ -4609,7 +4609,7 @@
 						"id": "mc-docs-search",
 						"widgetKey": "nlSearchField",
 						"gridX": 8,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
@@ -4627,7 +4627,9 @@
 						"gridHeight": 12,
 						"props": {
 							"heading": "Mappen",
-							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
 							"display": "side",
 							"links": [
 								{
@@ -4885,7 +4887,7 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Documents",
@@ -4909,7 +4911,7 @@
 						"id": "mc-docs-en-search",
 						"widgetKey": "nlSearchField",
 						"gridX": 8,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
@@ -4927,7 +4929,9 @@
 						"gridHeight": 12,
 						"props": {
 							"heading": "Folders",
-							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Missing a document? Ask for it with a ticket and we put it here.",
 							"display": "side",
 							"links": [
 								{
@@ -5176,7 +5180,7 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Contracten",
@@ -5200,7 +5204,7 @@
 						"id": "mc-docs-contracten-search",
 						"widgetKey": "nlSearchField",
 						"gridX": 8,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
@@ -5218,7 +5222,9 @@
 						"gridHeight": 12,
 						"props": {
 							"heading": "Mappen",
-							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
 							"display": "side",
 							"links": [
 								{
@@ -5525,7 +5531,9 @@
 						"gridHeight": 4,
 						"props": {
 							"heading": "Mappen",
-							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
 							"display": "side",
 							"links": [
 								{
@@ -5860,7 +5868,7 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Contracts",
@@ -5884,7 +5892,7 @@
 						"id": "mc-docs-contracten-en-search",
 						"widgetKey": "nlSearchField",
 						"gridX": 8,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
@@ -5902,7 +5910,9 @@
 						"gridHeight": 12,
 						"props": {
 							"heading": "Folders",
-							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Missing a document? Ask for it with a ticket and we put it here.",
 							"display": "side",
 							"links": [
 								{
@@ -6209,7 +6219,9 @@
 						"gridHeight": 4,
 						"props": {
 							"heading": "Folders",
-							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Missing a document? Ask for it with a ticket and we put it here.",
 							"display": "side",
 							"links": [
 								{
