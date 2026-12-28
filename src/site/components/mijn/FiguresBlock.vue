@@ -34,6 +34,7 @@
 					'pq-figures__figure--empty': !figure.known,
 					'pq-figures__figure--stated': Boolean(figure.state),
 					'pq-figures__figure--linked': Boolean(figure.link),
+					'pq-figures__figure--unavailable': figure.unavailable,
 				}"
 				:data-figure="figure.key"
 				data-testid="mijn-figure">
@@ -147,6 +148,10 @@ export default {
 
 	watch: {
 		figures: { handler: 'load', immediate: true },
+		// The contributions load apart from the page and may arrive after the
+		// first read; read again then, so a source is not left marked as not
+		// answering only because its contribution had not arrived yet.
+		contributions: 'load',
 	},
 
 	methods: {
@@ -165,7 +170,10 @@ export default {
 			}
 		},
 
-		/** Read each source once; a source the api cannot read stays empty. */
+		/**
+		 * Read each source once; a source the api cannot read stays empty.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
+		 */
 		async load() {
 			if (typeof this.api?.fetchCollection !== 'function') {
 				return
@@ -175,6 +183,8 @@ export default {
 					const key = `${source.app}:${source.collection}`
 					const collection = figureCollectionOf(source, this.contributions)
 					if (!collection) {
+						// The app does not contribute it: the source does not answer.
+						this.rows = { ...this.rows, [key]: 'failed' }
 						return
 					}
 					let answer

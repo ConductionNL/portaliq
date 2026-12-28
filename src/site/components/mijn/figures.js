@@ -380,6 +380,7 @@ export function figuresIn(figures, locale) {
  * @param {object} figure The figure as declared.
  * @param {{i: number, locale: string}} at Its place in the block and the page language.
  * @return {object} `{key, label, empty, note, noteFrom, emptyNote, state, source, link, against?, shareAsValue?}`.
+ * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
  */
 function figureIn(figure, at) {
 	const { i, locale } = at
@@ -394,6 +395,7 @@ function figureIn(figure, at) {
 		noteCounted: text('noteCounted', 'noteCounteds'),
 		counts: figureCountsOf(figure?.counts),
 		emptyNote: text('emptyNote', 'emptyNotes'),
+		unavailable: text('unavailable', 'unavailables'),
 		state: text('state', 'states'),
 		stateRules: stateRulesIn(figure?.stateRules, locale),
 		source: sourceOf(figure?.source),
@@ -1136,6 +1138,22 @@ export function figureMeasureOf(figure, { rowsBySource, amount, locale }) {
 }
 
 /**
+ * A figure as shown, with the text of its `unavailable` in place of its
+ * empty value and note when its source did not answer and it names one.
+ *
+ * @param {{figure: object, rows: Array<object>|string|undefined, known: boolean, note: string, shown: object}} read The declared figure, its source's rows, whether its value is real, its note and the value read.
+ * @return {object} The shown figure with `unavailable` set.
+ * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
+ */
+function silentOr({ figure, rows, known, note, shown }) {
+	const out = { ...figure, known, note, ...shownWithState(figure, shown) }
+	if (rows === 'failed' && figure?.unavailable) {
+		return { ...out, note: '', value: figure.unavailable, unavailable: true }
+	}
+	return { ...out, unavailable: false }
+}
+
+/**
  * A figure as the block shows it: its value read from the rows of its
  * source, with the note and the state that go with that value.
  *
@@ -1160,5 +1178,5 @@ export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }
 	})
 	const note = shownNoteOf(figure, { fromRow, known, rows: read })
 	const shown = { value, known, amount, share: measured.share, locale }
-	return { ...figure, known, note, ...shownWithState(figure, shown) }
+	return silentOr({ figure, rows, known, note, shown })
 }
