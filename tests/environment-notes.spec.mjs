@@ -53,6 +53,15 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 			assert.deepEqual(
 				notes.map((note) => note.title || accessHeading(note, locale)),
 				[
+					// mijn-commonground's domain and sign-in rows come first, as
+					// on board commonground/PtEnvironment (portaliq#5269).
+					...(name === 'mijn-commonground'
+						? [
+								locale === 'nl'
+									? 'Domein en inloggen'
+									: 'Domain and sign-in',
+							]
+						: []),
 					locale === 'nl' ? 'Toegangsgegevens' : 'Access details',
 					'Back-ups',
 					...(name === 'mijn-conduction'
@@ -242,7 +251,10 @@ test('the contribution page draws the widgets of a note under a block', () => {
 		),
 		'utf8',
 	)
-	assert.match(page, /v-for="widget in blockNote(?:Of|Under)\(item\)\.widgets \|\| \[\]"/)
+	assert.match(
+		page,
+		/v-for="widget in blockNote(?:Of|Under)\(item\)\.widgets \|\| \[\]"/,
+	)
 })
 
 test('a widget-only note with display widget survives the viewer fill (board conduction/PtEnvironment "Onderhoudsvenster")', () => {

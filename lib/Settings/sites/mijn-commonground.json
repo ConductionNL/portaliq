@@ -158,7 +158,7 @@
 			},
 			"stackiq:clientEnvironments": {
 				"eyebrow": "Omgeving en apps",
-				"lede": "Zet apps aan of uit. Een wijziging staat binnen een minuut in de werkplek.",
+				"lede": "Dit staat aan in je omgeving. Wil je een app aan- of uitzetten? Vraag het aan met een ticket.",
 				"tabs": [
 					{
 						"route": "/mijn/stackiq/clientEnvironments",
@@ -185,7 +185,7 @@
 				"translations": {
 					"en": {
 						"eyebrow": "Environment and apps",
-						"lede": "Turn apps on or off. A change reaches the workplace within a minute."
+						"lede": "This is on in your environment. Want to turn an app on or off? Ask for it in a ticket."
 					}
 				}
 			},
@@ -2425,6 +2425,21 @@
 					"en": {
 						"title": "Fix it yourself",
 						"text": "[Restore a file from the back-up](/terugzetten)\n[Give a user access again](/gebruikers-en-groepen)\n[Turn an app on or off](/mijn/stackiq/clientEnvironments)"
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"display": "rows",
+				"fromRecord": true,
+				"title": "Domein en inloggen",
+				"text": "Adres | {host}\nCertificaat | geldig tot {certificateValidUntil}\nInloggen | {identityProvider}\nGroepen | {groupSync}",
+				"translations": {
+					"en": {
+						"title": "Domain and sign-in",
+						"text": "Address | {host}\nCertificate | valid until {certificateValidUntil}\nSign-in | {identityProvider}\nGroups | {groupSync}"
 					}
 				}
 			},
