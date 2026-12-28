@@ -41,7 +41,7 @@ class MailTemplateListTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryKindIsListedWithoutStoredTexts(): void {
-		$rows  = $this->list(container: $this->createMock(originalClassName: ContainerInterface::class))->merge(stored: []);
+		$rows  = $this->list(container: $this->createMock(ContainerInterface::class))->merge(stored: []);
 		$first = $rows[0];
 
 		self::assertSame(expected: array_keys(MailTemplateRendererInterface::TEMPLATES), actual: array_column($rows, 'templateKey'));
@@ -52,7 +52,7 @@ class MailTemplateListTest extends TestCase {
 		self::assertSame(expected: 2, actual: $first['variableCount']);
 		self::assertSame(expected: '', actual: $first['updated']);
 
-		$dutch = $this->list(container: $this->createMock(originalClassName: ContainerInterface::class))->merge(
+		$dutch = $this->list(container: $this->createMock(ContainerInterface::class))->merge(
 			stored: [],
 			translate: static fn (string $text): string => 'nl:'.$text
 		);
@@ -79,7 +79,7 @@ class MailTemplateListTest extends TestCase {
 			'not a row',
 		];
 
-		$rows    = $this->list(container: $this->createMock(originalClassName: ContainerInterface::class))->merge(stored: $stored);
+		$rows    = $this->list(container: $this->createMock(ContainerInterface::class))->merge(stored: $stored);
 		$invites = array_values(array_filter($rows, static fn (array $row): bool => $row['templateKey'] === 'invitation'));
 
 		self::assertCount(expectedCount: (count(MailTemplateRendererInterface::TEMPLATES) + 1), haystack: $rows);
@@ -100,7 +100,7 @@ class MailTemplateListTest extends TestCase {
 	 */
 	public function testRowsReadTheStoredTextsAndSurviveAFailedRead(): void {
 		$service   = new MailTemplateStoreStub();
-		$container = $this->createConfiguredMock(originalClassName: ContainerInterface::class, configuration: ['get' => $service]);
+		$container = $this->createConfiguredMock(ContainerInterface::class, configuration: ['get' => $service]);
 		$rows = $this->list(container: $container)->rows();
 
 		self::assertSame(expected: 'portalMailTemplate', actual: $service->schema);
@@ -120,8 +120,8 @@ class MailTemplateListTest extends TestCase {
 	private function list(ContainerInterface $container): MailTemplateList {
 		return new MailTemplateList(
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			l10n: $this->createConfiguredMock(originalClassName: IL10N::class, configuration: ['t' => 'label'])
+			logger: $this->createMock(LoggerInterface::class),
+			l10n: $this->createConfiguredMock(IL10N::class, configuration: ['t' => 'label'])
 		);
 	}//end list()
 }//end class
