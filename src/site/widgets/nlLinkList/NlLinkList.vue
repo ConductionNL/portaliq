@@ -360,8 +360,7 @@ export default {
 
 	computed: {
 		/**
-		 * @return {object|null} The footer with its words in the page language, or null.
-		 * @spec openspec/changes/link-list-footer/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-a-footer-under-its-links
+		 * @return {string} How the heading is drawn: 'heading' or 'eyebrow'.
 		 */
 		headingShownAs() {
 			return headingLook(this.headingLook)
@@ -371,6 +370,10 @@ export default {
 			return linkIconPath(this.linkIcon)
 		},
 
+		/**
+		 * @return {object|null} The footer with its words in the page language, or null.
+		 * @spec openspec/changes/link-list-footer/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-a-footer-under-its-links
+		 */
 		footerShown() {
 			return listFooter(this.footer, {
 				language: pageLocale(),
