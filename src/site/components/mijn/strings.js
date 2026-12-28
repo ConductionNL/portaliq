@@ -25,6 +25,7 @@ export default {
 			'Je logt in met je Nextcloud-account.',
 		'You sign in with DigiD.': 'Je logt in met DigiD.',
 		'You sign in with eHerkenning.': 'Je logt in met eHerkenning.',
+		'You sign in with a link sent to your e-mail address.': 'Je logt in met een link die we naar je e-mailadres sturen.',
 		"You sign in through your organisation's account.":
 			'Je logt in via het account van je organisatie.',
 		'Second step': 'Tweede stap',
@@ -391,6 +392,7 @@ export default {
 			'You sign in with your Nextcloud account.',
 		'You sign in with DigiD.': 'You sign in with DigiD.',
 		'You sign in with eHerkenning.': 'You sign in with eHerkenning.',
+		'You sign in with a link sent to your e-mail address.': 'You sign in with a link sent to your e-mail address.',
 		"You sign in through your organisation's account.":
 			"You sign in through your organisation's account.",
 		'Second step': 'Second step',
@@ -747,6 +749,7 @@ export default {
 			'Vous vous connectez avec votre compte Nextcloud.',
 		'You sign in with DigiD.': 'Vous vous connectez avec DigiD.',
 		'You sign in with eHerkenning.': 'Vous vous connectez avec eHerkenning.',
+		'You sign in with a link sent to your e-mail address.': 'Vous vous connectez avec un lien envoyé à votre adresse e-mail.',
 		"You sign in through your organisation's account.":
 			'Vous vous connectez via le compte de votre organisation.',
 		'Second step': 'Deuxième étape',
@@ -1110,6 +1113,7 @@ export default {
 			'Sie melden sich mit Ihrem Nextcloud-Konto an.',
 		'You sign in with DigiD.': 'Sie melden sich mit DigiD an.',
 		'You sign in with eHerkenning.': 'Sie melden sich mit eHerkenning an.',
+		'You sign in with a link sent to your e-mail address.': 'Sie melden sich mit einem Link an, der an Ihre E-Mail-Adresse gesendet wird.',
 		"You sign in through your organisation's account.":
 			'Sie melden sich über das Konto Ihrer Organisation an.',
 		'Second step': 'Zweiter Schritt',
