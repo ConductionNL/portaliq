@@ -1132,6 +1132,7 @@
 							:block="item.block"
 							:collection="item.collection"
 							:record="activeRecord"
+							:rows="logRowsOf(item)"
 							:api="api"
 							:level="sectionLevel"
 							:t="tr"
@@ -2916,6 +2917,31 @@ export default {
 					=== note.collection,
 			)
 			if (!item || !item.collection) {
+				return null
+			}
+			const loaded = this.loadedOf(item.collection)
+			if (
+				!loaded
+				|| loaded.loading
+				|| loaded.failed === true
+				|| !Array.isArray(loaded.objects)
+			) {
+				return null
+			}
+			return this.rowsOf(item)
+		},
+
+		/**
+		 * The rows a timeline block with `overRows: true` reads its log over
+		 * (board commonground/PtCredentials "Logboek"), or null for any other
+		 * timeline block and while the rows are unknown (loading, failed).
+		 *
+		 * @param {object} item The timeline block.
+		 * @return {Array<object>|null}
+		 * @spec openspec/changes/list-log-over-rows/specs/portal-contribution-contract/spec.md#requirement-a-list-page-may-show-one-log-over-its-rows
+		 */
+		logRowsOf(item) {
+			if (item?.block?.overRows !== true || !item.collection) {
 				return null
 			}
 			const loaded = this.loadedOf(item.collection)

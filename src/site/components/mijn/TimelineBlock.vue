@@ -82,6 +82,14 @@ export default {
 		},
 
 		/**
+		 * @return {string} The ids of the rows whose log is read, in order.
+		 * @spec openspec/changes/list-log-over-rows/specs/portal-contribution-contract/spec.md#requirement-a-list-page-may-show-one-log-over-its-rows
+		 */
+		rowsKey() {
+			return this.overRows ? this.rows.map((row) => String(rowIdOf(row) ?? '')).join('|') : ''
+		},
+
+		/**
 		 * @return {string} The heading when nobody names one.
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
@@ -105,7 +113,8 @@ export default {
 	},
 
 	watch: {
-		rows() {
+		// The ids, not the array: the page hands a fresh array on every render.
+		rowsKey() {
 			if (this.overRows) {
 				this.load()
 			}

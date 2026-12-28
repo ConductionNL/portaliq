@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
 import { MAX_LOGGED_ROWS, mergedTimeline, readRowsLog } from '../src/site/lib/rowsLog.js'
 
 const api = { label: '', entries: [{ id: '0', message: 'Verstuurd', occurredAt: '2026-12-10T09:00:00Z' }, { id: '1', message: 'Bekeken', occurredAt: '2026-12-12T10:00:00Z' }] }
@@ -37,4 +38,22 @@ test('the log is read for the first rows only, and a failed read is left out', a
 	}, 8)
 	assert.equal(asked.length, MAX_LOGGED_ROWS)
 	assert.deepEqual(merged.entries.map((e) => e.message), ['Bekeken', 'Verstuurd'])
+})
+
+const source = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+
+test('a list page hands its rows to a timeline block that reads over them', () => {
+	const page = source('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /<TimelineBlock[\s\S]*?:rows="logRowsOf\(item\)"/)
+	const method = page.slice(page.indexOf('\t\tlogRowsOf(item) {'), page.indexOf('\t\trowsOf(item) {'))
+	assert.match(method, /overRows !== true/)
+	assert.match(method, /loaded\.loading/)
+	assert.match(method, /return this\.rowsOf\(item\)/)
+})
+
+test('the timeline block reloads when the rows change, not on every render', () => {
+	const block = source('src/site/components/mijn/TimelineBlock.vue')
+	assert.match(block, /rowsKey\(\) \{\s*return this\.overRows \? this\.rows\.map/)
+	assert.match(block, /watch: \{[\s\S]*?rowsKey\(\) \{/)
+	assert.match(block, /readRowsLog\(/)
 })
