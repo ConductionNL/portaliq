@@ -54,6 +54,7 @@ use OCA\Portaliq\Tests\Support\LegacyObjectArgs;
  * @covers \OCA\Portaliq\Controller\NewsletterController
  * @covers \OCA\Portaliq\Controller\ActivityController
  * @uses   \OCA\Portaliq\Service\PortalObjectWriter
+ * @uses   \OCA\Portaliq\Service\PortalRowRefs
  * @uses   \OCA\Portaliq\Service\ObjectServiceLookup
  * @uses   \OCA\Portaliq\Service\ObjectRowNormaliser
  * @uses   \OCA\Portaliq\Service\Tenancy\PortalTenantContext

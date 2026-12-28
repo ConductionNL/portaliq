@@ -88,13 +88,13 @@ class PortalBearerReachesNoToolTest extends TestCase {
 	 * @return BearerSessionResolver
 	 */
 	private function resolver(): BearerSessionResolver {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnMap(
 			[
 				['portaliq', 'jwt_signing_secret', '', self::SECRET],
 			]
 		);
-		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
+		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->method('readCollection')->willReturnCallback(
 			static function (string $register, string $schema, string $scopeField, string $subjectRef): array {
 				if ($subjectRef !== 'live') {
@@ -104,11 +104,11 @@ class PortalBearerReachesNoToolTest extends TestCase {
 				return [['jti' => 'live', 'revoked' => false]];
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$revoker = new PortalSessionRevoker(
 			reader: $reader,
-			writer: $this->createMock(originalClassName: PortalObjectWriter::class),
-			auditor: $this->createMock(originalClassName: AuditTrailService::class),
+			writer: $this->createMock(PortalObjectWriter::class),
+			auditor: $this->createMock(AuditTrailService::class),
 			logger: $logger
 		);
 
@@ -127,21 +127,21 @@ class PortalBearerReachesNoToolTest extends TestCase {
 	 * @return PortaliqToolProvider
 	 */
 	private function provider(): PortaliqToolProvider {
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
-		$auditor = $this->createMock(originalClassName: AuditTrailService::class);
+		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->expects($this->never())->method('record');
 
 		return new PortaliqToolProvider(
 			userSession: $userSession,
-			groups: $this->createMock(originalClassName: IGroupManager::class),
-			editors: $this->createMock(originalClassName: PageEditorService::class),
-			objects: $this->createMock(originalClassName: StaffObjectStore::class),
+			groups: $this->createMock(IGroupManager::class),
+			editors: $this->createMock(PageEditorService::class),
+			objects: $this->createMock(StaffObjectStore::class),
 			regions: new PortalRegionResolver(),
-			themes: $this->createMock(originalClassName: PortalThemeChoice::class),
-			sessions: $this->createMock(originalClassName: PortalSessionService::class),
-			traffic: $this->createMock(originalClassName: TrafficEventStore::class),
-			numbers: $this->createMock(originalClassName: TrafficReportNumbers::class),
+			themes: $this->createMock(PortalThemeChoice::class),
+			sessions: $this->createMock(PortalSessionService::class),
+			traffic: $this->createMock(TrafficEventStore::class),
+			numbers: $this->createMock(TrafficReportNumbers::class),
 			auditor: $auditor,
 		);
 	}//end provider()
@@ -177,13 +177,13 @@ class PortalBearerReachesNoToolTest extends TestCase {
 		$subject = $this->resolver()->resolveFromBearer(authorizationHeader: $bearer);
 		$this->assertSame(expected: 'resident-1', actual: ($subject['subjectRef'] ?? null));
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnMap([['Authorization', $bearer]]);
 		$middleware = new PortalAuthMiddleware(
 			request: $request,
 			session: $this->resolver(),
-			registry: $this->createMock(originalClassName: PortalContributionRegistryInterface::class),
-			l10n: $this->createMock(originalClassName: IL10N::class)
+			registry: $this->createMock(PortalContributionRegistryInterface::class),
+			l10n: $this->createMock(IL10N::class)
 		);
 
 		// No exception: the guard accepts the session.

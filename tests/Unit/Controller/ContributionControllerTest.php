@@ -134,7 +134,7 @@ class ContributionControllerTest extends TestCase {
 	 */
 	public function testIndexWithoutAPortalReadsNoGridsAndAnswers200(): void {
 		$aggregate = $this->aggregate(collections: [['register' => 'r1', 'schema' => 'a']]);
-		$pageGrids = $this->createMock(originalClassName: \OCA\Portaliq\Service\Cms\PortalPageGrids::class);
+		$pageGrids = $this->createMock(\OCA\Portaliq\Service\Cms\PortalPageGrids::class);
 		$pageGrids->expects($this->once())->method('withGrids')
 			->with($this->anything(), '')
 			->willReturnArgument(0);
@@ -1391,11 +1391,11 @@ class ContributionControllerTest extends TestCase {
 		);
 
 		$captured = [];
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getBody')->willReturn(value: '{}');
 		$response->method('getStatusCode')->willReturn(value: 200);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('post')->willReturnCallback(
 			function (string $uri, array $options) use (&$captured, $response) {
 				$captured = $options;
@@ -1403,7 +1403,7 @@ class ContributionControllerTest extends TestCase {
 			}
 		);
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(IClientService::class);
 		$clientService->method('newClient')->willReturn(value: $client);
 
 		// The request fixture carries 'title' => 'X': named as the task field,
@@ -1497,11 +1497,11 @@ class ContributionControllerTest extends TestCase {
 	 * @return IClientService
 	 */
 	private function capturingClient(array &$captured): IClientService {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getBody')->willReturn(value: '{}');
 		$response->method('getStatusCode')->willReturn(value: 200);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('post')->willReturnCallback(
 			function (string $uri, array $options) use (&$captured, $response) {
 				$captured = $options;
@@ -1509,7 +1509,7 @@ class ContributionControllerTest extends TestCase {
 			}
 		);
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(IClientService::class);
 		$clientService->method('newClient')->willReturn(value: $client);
 
 		return $clientService;
@@ -2396,6 +2396,34 @@ class ContributionControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['message' => $row + ['_source' => ['appId' => 'portaliq']]], $response->getData());
 	}//end testMessageReadsNothingBeforeTheChecks()
+
+	/**
+	 * The message read is narrowed by the collection's own declared filter,
+	 * fields, scope claim and via, as the inbox list is.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
+	 */
+	public function testMessageReadCarriesTheCollectionsOwnNarrowing(): void {
+		$collection = ['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage', 'scopeField' => 'ownerRef', 'scopeClaim' => 'ownerRef', 'via' => 'case', 'fields' => ['subject'], 'filter' => ['kind' => 'letter']];
+		$aggregate  = $this->aggregate(collections: [$collection]);
+
+		$received = [];
+		$reader   = $this->createMock(PortalObjectReader::class);
+		$reader->method('resolveScopeValue')->willReturn('c-9');
+		$reader->expects($this->once())->method('readObject')->willReturnCallback(
+			function (...$args) use (&$received) {
+				$received = $args;
+				return null;
+			}
+		);
+
+		$this->controller(aggregate: $aggregate, reader: $reader)->message('portaliq', 'portalMessage', 'm-1');
+
+		$this->assertSame('ownerRef', $received[6]);
+		$this->assertSame('case', $received[8]);
+		$this->assertSame(['subject'], $received[10]);
+		$this->assertSame(['kind' => 'letter'], $received[11]);
+	}//end testMessageReadCarriesTheCollectionsOwnNarrowing()
 
 	public function testMarkReadUnauthenticatedIs401(): void {
 		$controller = $this->controller(aggregate: $this->aggregate(), subject: null);

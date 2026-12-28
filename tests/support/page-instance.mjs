@@ -27,13 +27,53 @@ function propDefaults(props = {}) {
 }
 
 /**
+ * The component's options with its mixins folded in: the component's own
+ * props, computed, methods and data win over a mixin's, as in Vue.
+ *
+ * @param {object} component The component options.
+ * @return {object} The options, without `mixins`.
+ */
+function withMixins(component) {
+	const mixins = (component.mixins || []).map(withMixins)
+	if (mixins.length === 0) {
+		return component
+	}
+	return {
+		...component,
+		mixins: undefined,
+		...mergedParts([...mixins, component]),
+	}
+}
+
+/**
+ * The props, computed, methods and data of the parts, a later part winning.
+ *
+ * @param {Array<object>} parts The mixins, then the component.
+ * @return {object} The merged options.
+ */
+function mergedParts(parts) {
+	const merged = (key) =>
+		Object.assign({}, ...parts.map((part) => part[key] || {}))
+	const datas = parts.map((part) => part.data).filter(Boolean)
+	return {
+		props: merged('props'),
+		computed: merged('computed'),
+		methods: merged('methods'),
+		data() {
+			return Object.assign({}, ...datas.map((data) => data.call(this)))
+		},
+	}
+}
+
+/**
  * A component's `this`, without Vue's reactivity.
  *
  * @param {object} component The component options.
  * @param {object} props The props.
  * @return {object} The instance, with `emitted` listing every `$emit`.
  */
-export function instance(component, props = {}) {
+export function instance(options, props = {}) {
+	const component = withMixins(options)
 	const ctx = { ...propDefaults(component.props), ...props, emitted: [] }
 	ctx.$emit = (name, value) => ctx.emitted.push([name, value])
 	for (const [name, getter] of Object.entries(component.computed || {})) {
@@ -47,13 +87,15 @@ export function instance(component, props = {}) {
 }
 
 /**
- * The component with chosen data and no `created` or `mounted` hook.
+ * The component with chosen data and no `created` or `mounted` hook (nor a
+ * mixin's).
  *
  * @param {object} component The component options.
  * @param {object} state Data to merge over the component's own.
  * @return {object} The wrapped component.
  */
-export function inState(component, state = {}) {
+export function inState(options, state = {}) {
+	const component = withMixins(options)
 	return {
 		...component,
 		data() {

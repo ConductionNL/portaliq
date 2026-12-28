@@ -238,6 +238,15 @@ test('a page names its row bands; a band without a range or a known tone is left
 	assert.equal(toneOfRow([{ from: 0, to: 4, tone: 'primary-light' }], 4), '')
 })
 
+test('a head band may stand on the surface tone', () => {
+	assert.deepEqual(
+		rowBandsOf({ bands: [{ from: 0, to: 2, tone: 'surface' }] }),
+		[{ from: 0, to: 2, tone: 'surface' }],
+	)
+	assert.equal(toneOfRow([{ from: 0, to: 2, tone: 'surface' }], 1), 'surface')
+	assert.equal(toneOfRow([{ from: 0, to: 2, tone: 'surface' }], 2), '')
+})
+
 test('the rows on a band form a run of their own tone; without bands the runs are as before', () => {
 	const widgets = [
 		{ widgetKey: 'nlHeading', gridX: 0, gridY: 0, gridWidth: 7, gridHeight: 1 },

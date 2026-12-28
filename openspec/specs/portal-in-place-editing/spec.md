@@ -122,6 +122,7 @@ The editor's success, error, warning and info notices, and the buttons drawn in 
 - GIVEN an editor publishes a page
 - WHEN the "Gepubliceerd." notice shows
 - THEN its text and its edge reach at least 4.5:1 against its background
+- @e2e exclude covered by tests/site-edit-mode.spec.mjs 'the editor notices and the delete button read at AA contrast, from tokens only' (node)
 
 ### Requirement: The site MUST show what an editor published, not a cached copy (REQ-SSP-001)
 
@@ -168,6 +169,7 @@ The edit mode on the portal SHALL show its own labels, and the labels of the nex
 - **AND** the portal serves the page with `lang="nl"`
 - **WHEN** the editor opens the menu under the buildiq square
 - **THEN** it reads "Edit page", "Add widget… (while editing)", "Pages…", "Menu…" and "Open in the admin environment"
+- @e2e exclude covered by tests/buildiq-square.spec.mjs 'the square speaks the signed-in editor’s Nextcloud language, not the page’s' and 'the menu is English source strings, and every site language translates them' (node)
 - **AND** for an editor whose Nextcloud language is Dutch it reads "Pagina bewerken", "Widget toevoegen… (bij bewerken)", "Pagina’s…", "Menu…" and "In de beheeromgeving openen"
 
 ### Requirement: The widget picker's cards read in the editor's language
@@ -222,7 +224,7 @@ A site address carrying `cn_edit=1` SHALL open that page's edit mode once, after
 - **GIVEN** an editor in the admin designer for `/over-ons`
 - **WHEN** they follow its link to the site
 - **THEN** `/over-ons` opens in edit mode and the address no longer carries `cn_edit`
-- @e2e exclude covered by tests/buildiq-square.spec.mjs 'the designer’s link to the site carries cn_edit=1', 'cn_edit=1 asks for edit mode, and is taken off the address afterwards' and 'the shell opens edit mode from the address only once the context said yes' (node; the last reads the shell's source, no browser mounts it)
+- @e2e exclude covered by tests/buildiq-square.spec.mjs 'cn_edit=1 asks for edit mode, and is taken off the address afterwards' and 'the designer’s link to the site carries cn_edit=1' (node)
 
 #### Scenario: On a custom portal domain nothing opens
 - **GIVEN** a visitor on the portal's own domain, where the editing context answers `canEdit: false`

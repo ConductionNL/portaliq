@@ -76,6 +76,7 @@ A `kind: inbox` collection MAY name `formAction`, the id of one of the same cont
 - **GIVEN** learniq's mentor-talk notice collection names `bookConferenceSlotAsPupil` as its form action
 - **WHEN** Fenna opens her Berichten
 - **THEN** the message "Kies een tijd voor het mentorgesprek" shows the free times and a button that books the chosen one (board vaartveld/Berichten)
+- @e2e exclude partly covered by tests/inbox-form-action.spec.mjs 'TimeChoices: a fieldset per day, a radio per time, the chosen one sends its value' and 'SchemaForm: the button names the chosen time when the action gives it words for it' (node): the times are listed per day with one radio each and the button names the chosen time; booking it and the message in a live Berichten page are not driven
 
 #### Scenario: Booking settles the message
 - **GIVEN** Fenna chose a time inside the message

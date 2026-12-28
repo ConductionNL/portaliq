@@ -56,7 +56,6 @@ the admin UI can display it.
 - WHEN Nextcloud invokes `AdminSettings::getForm()`
 - THEN the system MUST return a `TemplateResponse` rendering the `settings/admin` template
 - AND the response parameters MUST include the current app version (fetched via `IAppManager::getAppVersion()`)
-- @e2e exclude covered by AdminSettingsTest::testTheFormRendersTheAdminTemplateWithTheVersion (phpunit)
 
 #### Scenario: Section join key
 
@@ -147,15 +146,37 @@ The portaliq admin page MUST be one `CnAdminSettingsShell` with the board look a
 - WHEN they open /settings/admin/portaliq#access
 - THEN the Sign-in and access tab MUST be open, with the portal auth edge, the e-mail link sign-in and the internal address
 - AND the sections of the other tabs MUST NOT be mounted
+- @e2e exclude covered by tests/e2e/admin-settings-tabs.spec.ts 'a fragment opens its tab, a click writes the fragment' (playwright) and tests/admin-settings-tabs.spec.mjs 'the shell draws four tabs, underline, lazy, the tab in the fragment, the version card on General' (node --test, run by check:specs). Not run in the sandbox that wrote this marker.
 
 #### Scenario: A link to a section opens its tab
 - GIVEN the address /settings/admin/portaliq#section-visitor-geography
 - WHEN the page loads
 - THEN the address MUST read /settings/admin/portaliq#visitors
 - AND the Visitors tab MUST be open and the page MUST scroll to the Visitor geography section
+- @e2e exclude covered by tests/e2e/admin-settings-tabs.spec.ts 'a link to a section opens its tab' (playwright) and tests/admin-settings-tabs.spec.mjs 'a link to a section opens its tab and scrolls to it once; a tab fragment stays as it is' (node --test, run by check:specs). Not run in the sandbox that wrote this marker.
 
 #### Scenario: The page can be delegated
 - GIVEN appinfo/info.xml
 - WHEN Nextcloud registers the admin page
 - THEN the registered class MUST be `PortaliqAdmin`, an `IDelegatedSettings` that grants no app config key
 - @e2e exclude covered by PortaliqAdminTest::testInfoXmlRegistersTheDelegatedAdminPage, PortaliqAdminTest::testMarkerImplementsDelegatedSettings and PortaliqAdminTest::testMarkerGrantsNothingToDelegatedAdmins (phpunit)
+
+### Requirement: The app menu must offer portaliq only to users who may open it
+
+Nextcloud's app menu and top bar MUST show the Portaliq entry only to a signed-in user
+the dashboard lets in: a Nextcloud administrator, a member of the staff group, a page
+editor, or a user granted any staff action. Every other account MUST NOT see the entry,
+so it can never open a page that answers "access forbidden" from the menu. With nobody
+signed in no entry is added.
+
+#### Scenario: A staff member sees the entry
+- GIVEN a member of the staff group
+- WHEN they open any Nextcloud page
+- THEN the app menu shows Portaliq, linking to the dashboard
+- @e2e exclude covered by StaffNavigationTest::testAStaffMemberSeesTheEntry (phpunit)
+
+#### Scenario: A colleague who is not staff sees no entry
+- GIVEN `noor`, signed in, no administrator, not in the staff group, no editor group or action grant
+- WHEN she opens any Nextcloud page
+- THEN the app menu and the top bar show no Portaliq entry
+- @e2e exclude covered by StaffNavigationTest::testAUserWhoIsNotStaffSeesNoEntry (phpunit)

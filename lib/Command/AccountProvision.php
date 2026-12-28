@@ -10,7 +10,10 @@
  * nothing, and a portal without a registration group lets nobody in. The
  * operator who runs this command is the proof: with `--verified-email` they
  * vouch for the address given in `--email`, so the client link can match it to
- * the client's contact person.
+ * the client's contact person. With `--client-role=administrator` they also
+ * appoint the account as its client's administrator: a team invite or a role
+ * change needs an administrator already, so this is how a client's first one
+ * is seated (provision-client-administrator).
  *
  * @category Command
  * @package  OCA\Portaliq\Command
@@ -32,6 +35,8 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Command;
 
 use OCA\Portaliq\Kernel\Contracts\NextcloudAccountProvisionerInterface;
+use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
+use OCA\Portaliq\Service\ClientTeamAccounts;
 use OCP\IUserManager;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -52,6 +57,13 @@ class AccountProvision extends Command {
 	 * Recorded on the account as the provisioner.
 	 */
 	public const PROVISIONED_BY = 'occ';
+
+	/**
+	 * The client roles `--client-role` accepts, as ClientTeamAccounts stores them.
+	 *
+	 * @var array<int, string>
+	 */
+	public const CLIENT_ROLES = ['administrator', 'member'];
 
 	/**
 	 * What the command says for each refusal of the provisioner.
@@ -75,10 +87,14 @@ class AccountProvision extends Command {
 	 *
 	 * @param NextcloudAccountProvisionerInterface $provisioner Writes the account.
 	 * @param IUserManager                         $users       Reads the user's display name.
+	 * @param ClientTeamAccounts|null              $team        Writes the account's client role.
+	 * @param PortalAccountServiceInterface|null   $accounts    Reads the account back by its subject.
 	 */
 	public function __construct(
 		private readonly NextcloudAccountProvisionerInterface $provisioner,
 		private readonly IUserManager $users,
+		private readonly ?ClientTeamAccounts $team=null,
+		private readonly ?PortalAccountServiceInterface $accounts=null,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -87,6 +103,8 @@ class AccountProvision extends Command {
 	 * Name and describe the command.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/provision-client-administrator/specs/portal-nextcloud-account-login/spec.md#requirement-an-operator-shall-be-able-to-appoint-a-provisioned-account-as-its-clients-administrator
 	 */
 	protected function configure(): void {
 		$this->setName(name: 'portaliq:account:provision');
@@ -100,6 +118,7 @@ class AccountProvision extends Command {
 			mode: InputOption::VALUE_NONE,
 			description: 'You checked that this address belongs to this person; needs --email'
 		);
+		$this->addOption(name: 'client-role', mode: InputOption::VALUE_REQUIRED, description: 'Appoint as client administrator or member', default: '');
 	}//end configure()
 
 	/**
@@ -109,49 +128,159 @@ class AccountProvision extends Command {
 	 * @param OutputInterface $output The command output.
 	 *
 	 * @return int 0 or 1; see the class.
+	 *
+	 * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$portal   = trim((string)$input->getArgument('portal'));
-		$uid      = trim((string)$input->getArgument('uid'));
-		$email    = trim((string)$input->getOption('email'));
-		$verified = (bool)$input->getOption('verified-email');
+		$account = $this->accountFrom(input: $input);
+		$refused = $this->inputRefusal(account: $account);
+		if ($refused !== null) {
+			$output->writeln('<error>'.$refused.'</error>');
+			return 1;
+		}
 
+		$answer = $this->provision(account: $account);
+		if (is_string($answer) === true) {
+			$output->writeln($this->refusal(answer: $answer));
+			return 1;
+		}
+
+		$output->writeln($this->summary(isNew: $answer['isNew'], account: $account));
+		return $this->appointIfAsked(account: $account + ['subjectRef' => (string)($answer['subjectRef'] ?? $account['uid'])], output: $output);
+	}//end execute()
+
+	/**
+	 * The account the operator asks for, read from the command input.
+	 *
+	 * @param InputInterface $input The command input.
+	 *
+	 * @return array{uid: string, portal: string, audience: string, email: string, verified: bool, role: string}
+	 *
+	 * @spec openspec/changes/provision-client-administrator/specs/portal-nextcloud-account-login/spec.md#requirement-an-operator-shall-be-able-to-appoint-a-provisioned-account-as-its-clients-administrator
+	 */
+	private function accountFrom(InputInterface $input): array {
+		return [
+			'uid'      => trim((string)$input->getArgument('uid')),
+			'portal'   => trim((string)$input->getArgument('portal')),
+			'audience' => trim((string)$input->getOption('audience')),
+			'email'    => trim((string)$input->getOption('email')),
+			'verified' => (bool)$input->getOption('verified-email'),
+			'role'     => trim((string)$input->getOption('client-role')),
+		];
+	}//end accountFrom()
+
+	/**
+	 * Why the input is refused before anything is provisioned, or null.
+	 *
+	 * @param array{email: string, verified: bool, role: string} $account The account asked for.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/provision-client-administrator/specs/portal-nextcloud-account-login/spec.md#requirement-an-operator-shall-be-able-to-appoint-a-provisioned-account-as-its-clients-administrator
+	 */
+	private function inputRefusal(array $account): ?string {
 		// The address is vouched for only when the operator names it: the
 		// user's own Nextcloud address is never taken as verified.
-		if ($verified === true && $email === '') {
-			$output->writeln('<error>--verified-email needs --email: name the address you checked.</error>');
-			return 1;
+		if ($account['verified'] === true && $account['email'] === '') {
+			return '--verified-email needs --email: name the address you checked.';
 		}
 
-		$answer = $this->provisioner->provision(
-			appId: self::PROVISIONED_BY,
-			uid: $uid,
-			portal: $portal,
-			audience: trim((string)$input->getOption('audience')),
-			organisation: '',
-			email: $email,
-			displayName: (string)($this->users->get($uid)?->getDisplayName() ?? ''),
-			verifiedEmail: $verified
-		);
+		return $this->roleRefusal(role: $account['role']);
+	}//end inputRefusal()
 
-		if (is_string($answer) === true) {
-			$output->writeln('<error>'.(self::REFUSALS[$answer] ?? 'The account could not be provisioned ('.$answer.').').'</error>');
-			return 1;
+	/**
+	 * Why a `--client-role` value is refused, or null when it is empty or a client role.
+	 *
+	 * @param string $role The value given.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/provision-client-administrator/specs/portal-nextcloud-account-login/spec.md#requirement-an-operator-shall-be-able-to-appoint-a-provisioned-account-as-its-clients-administrator
+	 */
+	private function roleRefusal(string $role): ?string {
+		if ($role !== '' && in_array($role, self::CLIENT_ROLES, true) === false) {
+			return '--client-role is administrator or member.';
 		}
 
-		if ($answer['isNew'] === false) {
-			$output->writeln('"'.$uid.'" already has an active account on "'.$portal.'". Nothing was changed.');
+		return null;
+	}//end roleRefusal()
+
+	/**
+	 * Write the account's client role when the operator asked for one, and say so.
+	 *
+	 * @param array{role: string, subjectRef: string} $account The account and its subject.
+	 * @param OutputInterface                         $output  The command output.
+	 *
+	 * @return int 0 when no role was asked or it is written, 1 when it is not.
+	 *
+	 * @spec openspec/changes/provision-client-administrator/specs/portal-nextcloud-account-login/spec.md#scenario-the-operator-appoints-the-first-client-administrator
+	 */
+	private function appointIfAsked(array $account, OutputInterface $output): int {
+		if ($account['role'] === '') {
 			return 0;
+		}
+
+		$stored = $this->accounts?->findBySubjectRef(subjectRef: $account['subjectRef']);
+		if ($this->team === null || $stored === null || $this->team->setRole(account: $stored, role: $account['role']) === false) {
+			$output->writeln('<error>The account exists, but its client role could not be written.</error>');
+			return 1;
+		}
+
+		$output->writeln('"'.$account['subjectRef'].'" is now a client '.$account['role'].'.');
+		return 0;
+	}//end appointIfAsked()
+
+	/**
+	 * Ask the provisioner for the account.
+	 *
+	 * @param array{uid: string, portal: string, audience: string, email: string, verified: bool} $account The Nextcloud user id, the portal id,
+	 *        the audience, the address (or '') and whether the address was vouched for.
+	 *
+	 * @return array{isNew: bool}|string The answer, or the refusal code.
+	 */
+	private function provision(array $account): array|string {
+		return $this->provisioner->provision(
+			appId: self::PROVISIONED_BY,
+			uid: $account['uid'],
+			portal: $account['portal'],
+			audience: $account['audience'],
+			organisation: '',
+			email: $account['email'],
+			displayName: (string)($this->users->get($account['uid'])?->getDisplayName() ?? ''),
+			verifiedEmail: $account['verified']
+		);
+	}//end provision()
+
+	/**
+	 * The error line for a refused provisioning.
+	 *
+	 * @param string $answer The refusal code.
+	 *
+	 * @return string The line to print.
+	 */
+	private function refusal(string $answer): string {
+		return '<error>'.(self::REFUSALS[$answer] ?? 'The account could not be provisioned ('.$answer.').').'</error>';
+	}//end refusal()
+
+	/**
+	 * Say what the provisioning did.
+	 *
+	 * @param bool                                                                                  $isNew   Whether the account was created now.
+	 * @param array{uid: string, portal: string, audience: string, email: string, verified: bool} $account The account that was asked for.
+	 *
+	 * @return string The line to print.
+	 */
+	private function summary(bool $isNew, array $account): string {
+		['uid' => $uid, 'portal' => $portal, 'verified' => $verified] = $account;
+		if ($isNew === false) {
+			return '"'.$uid.'" already has an active account on "'.$portal.'". Nothing was changed.';
 		}
 
 		$created = 'Created the active account of "'.$uid.'" on "'.$portal.'"';
 		if ($verified === true) {
-			$output->writeln($created.' with a verified address.');
-			return 0;
+			return $created.' with a verified address.';
 		}
 
-		$output->writeln($created.'.');
-
-		return 0;
-	}//end execute()
+		return $created.'.';
+	}//end summary()
 }//end class

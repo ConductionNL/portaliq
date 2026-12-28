@@ -56,9 +56,9 @@ class PortalAudienceMediaControllerTest extends TestCase {
 	 * @return PortalAudienceMediaController
 	 */
 	private function controller(?array $subject, mixed $pages=null): PortalAudienceMediaController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer x');
-		$session = $this->createMock(originalClassName: PortalSessionServiceInterface::class);
+		$session = $this->createMock(PortalSessionServiceInterface::class);
 		$session->method('resolveFromBearer')->willReturn($subject);
 		$blocks   = [
 			['type' => 'tasks', 'extraGroups' => [['label' => 'X', 'register' => 'other', 'schema' => 'secret']]],
@@ -68,10 +68,10 @@ class PortalAudienceMediaControllerTest extends TestCase {
 				'extraGroups' => [['label' => 'Van school', 'register' => 'school-media', 'schema' => 'paper']],
 			],
 		];
-		$registry = $this->createMock(originalClassName: PortalContributionRegistryInterface::class);
+		$registry = $this->createMock(PortalContributionRegistryInterface::class);
 		$pages    = ($pages ?? [['id' => 'documenten', 'blocks' => $blocks]]);
 		$registry->method('aggregateFor')->willReturn(['contributions' => [['app' => 'learniq', 'pages' => $pages]]]);
-		$this->media = $this->createMock(originalClassName: AudienceMediaReader::class);
+		$this->media = $this->createMock(AudienceMediaReader::class);
 
 		return new PortalAudienceMediaController(request: $request, registry: $registry, session: $session, media: $this->media);
 	}//end controller()
@@ -113,7 +113,7 @@ class PortalAudienceMediaControllerTest extends TestCase {
 	 */
 	public function testADeclaredGroupListsAndOpensThroughTheReader(): void {
 		$controller = $this->controller(subject: ['subjectRef' => 'fatima', 'provider' => 'nextcloud']);
-		$stream     = $this->createMock(originalClassName: StreamResponse::class);
+		$stream     = $this->createMock(StreamResponse::class);
 		$this->media->method('list')->willReturn([['id' => 'guide', 'title' => 'Schoolgids']]);
 		$this->media->method('open')->willReturnOnConsecutiveCalls($stream, null);
 

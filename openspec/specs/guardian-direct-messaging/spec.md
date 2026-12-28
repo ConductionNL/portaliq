@@ -188,18 +188,22 @@ Portaliq's Nextcloud app MUST have a page `RecordConversations` (route `/convers
 - GIVEN Meester Daan's list shows Fatima's thread about Vera with 2 unread
 - WHEN he opens it, writes "Dat is goed" and sends it
 - THEN the thread was marked read, its badge is gone, the reply is posted to that thread, shows on the right and the reply box is empty
+- @e2e tests/e2e/record-conversations.spec.ts ("A teacher opens a parent's thread and replies"); also tests/record-conversations.spec.mjs ("the staff door calls the staff endpoints with the request token and never throws")
 
 #### Scenario: Filtering on one pupil
 - GIVEN threads about Vera, Lotte and Sem
 - WHEN Meester Daan chooses "Vera El-Amrani, Groep 7" in the record choice
 - THEN only the threads with that `recordRef` are listed and the filter counts follow
+- @e2e tests/e2e/record-conversations.spec.ts ("Filtering on one pupil"); also tests/record-conversations.spec.mjs ("choosing one record lists only its threads"; "the list is newest first and every filter counts within the record choice and the search")
 
 #### Scenario: Nothing yet
 - GIVEN `GET /api/staff/messages/threads` answers an empty list
 - WHEN the page loads
 - THEN it says in words that no resident has written yet and shows no thread or reply box
+- @e2e tests/e2e/record-conversations.spec.ts ("Nothing yet"); also tests/record-conversations.spec.mjs ("the page and the list say how many in words, and the empty page says no resident has written yet")
 
 #### Scenario: A thread the teacher is not party to
 - GIVEN the page opens a thread id for which `GET /api/staff/messages/threads/{id}/messages` answers 404
 - WHEN the thread view loads
 - THEN it says "This conversation was not found" and shows no reply box
+- @e2e tests/e2e/record-conversations.spec.ts ("A thread the teacher is not party to"); also tests/record-conversations.spec.mjs ("the page and the list say how many in words, and the empty page says no resident has written yet")

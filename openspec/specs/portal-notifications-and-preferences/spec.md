@@ -122,6 +122,7 @@ A resident SHALL be able to switch e-mail and push on or off separately for "Cha
 - **GIVEN** a resident's session
 - **WHEN** they send preferences naming another account
 - **THEN** only their own account changes
+- @e2e exclude covered by PortalAccountSelfControllerTest::testPreferencesAreTheCallersOwn (phpunit)
 
 ### Requirement: The choices live on the inbox page (REQ-NAP-008)
 
@@ -189,6 +190,7 @@ A change rule MAY declare `messages`, a map from a new value of its field to a `
 A resident MUST be able to delete one or several of their own inbox messages. Portaliq's own notices MAY always be deleted; a message in an app's inbox MAY be deleted only when its collection declares `deletable: true`. The server MUST check that the (register, schema) is an inbox the resident may read, MUST check the trust level again, and MUST delete a row only when its scope field holds the resident's own reference alone and its tenant matches. Another resident's message, a message shared with someone else and an unknown id MUST answer the same 404 with nothing deleted. The page MUST ask for confirmation on the page itself before deleting, never with a browser dialog, and MUST say afterwards what was deleted or that a message could not be deleted.
 
 #### Scenario: A parent deletes one message after confirming
+
 - GIVEN a parent with a notice in Berichten
 - WHEN she presses "Verwijderen" and then "Ja, verwijderen"
 - THEN the notice is gone from her inbox and the page says "Het bericht is verwijderd."
@@ -301,6 +303,7 @@ of loaded rows not marked read, also when notices arrived after sign-in.
 - **AND** a background job writes 6 more notices for them
 - **WHEN** they open the inbox
 - **THEN** the badge says 8
+- @e2e exclude covered by tests/inbox-unread.spec.mjs 'the unread count is the number of loaded rows not marked read' (node)
 
 ### Requirement: The inbox does not repeat the open link in the text (REQ-NAP-012)
 
@@ -335,11 +338,13 @@ address and "Bekijk de link" for any other. An address outside this site SHALL s
 - **GIVEN** the notice "Wij hebben het besluit ... gepubliceerd. Lees het besluit en de openbaar gemaakte documenten hier: <site>?route=/publicatie/<id>"
 - **WHEN** the resident opens the inbox
 - **THEN** the row reads "Wij hebben het besluit ... gepubliceerd." followed by the link "Bekijk de publicatie"
+- @e2e exclude covered by tests/inbox-open-link.spec.mjs 'the decision notice names its publication link in place of the lead-in' (node)
 
 #### Scenario: An address outside this site
 - **GIVEN** a notice body with an address on another origin, or outside `/apps/portaliq/site`
 - **WHEN** the resident opens the inbox
 - **THEN** the address shows as plain text and no link is made of it
+- @e2e exclude covered by tests/inbox-open-link.spec.mjs 'an address outside this site stays plain text, never a link' (node)
 
 ### Requirement: Another app's notice with a declared rule key MUST be sent by email (REQ-WJE-006)
 
@@ -579,11 +584,13 @@ and show it in a new tab opened on the click. Without the option only "Downloade
 - GIVEN mijn-kvk sets `openFiles` and her confirmation carries the letter
 - WHEN she chooses "Openen" on the Bijlage card
 - THEN the letter shows in a new tab
+- @e2e exclude covered in part by tests/inbox-open-file.spec.mjs 'choosing Openen fetches the letter into the tab opened on the click' and tests/site-inbox-split.spec.mjs 'an attachment offers Open beside Download only when the portal opts in (inbox-open-file)' (node); how the api writes the file into the tab is not asserted
 
 #### Scenario: the download is refused
 - GIVEN the file cannot be fetched
 - WHEN the resident chooses "Openen"
 - THEN the new tab closes and the inbox says the download did not work
+- @e2e exclude covered by tests/inbox-open-file.spec.mjs 'a refused download closes the tab and says it did not work' (node: the tab closes and downloadFailedFor names the message, which shows the download-failed line)
 
 ### Requirement: A resident may mark a message unread again
 The portal SHALL let a resident set one of their own inbox messages unread again, with the guards
@@ -660,6 +667,7 @@ lookup.
 - WHEN she opens it in Berichten
 - THEN the message shows the letter as an attachment and its download button
 - AND downloading it serves the PDF
+- @e2e exclude covered in part by tests/Unit/Service/PortalInboxReaderTest.php::testAnOwnMessageWithFilesListsThem (phpunit: a portal message with `withFiles: true` carries its files and its own collection for the download); no test downloads the PDF itself
 
 #### Scenario: another resident's message
 - GIVEN a portalMessage of another resident with a file
@@ -716,8 +724,11 @@ path and a mark that is not an SVG path SHALL be left out.
 - GIVEN mijn-conduction words its empty inbox "Je hebt nog geen berichten" with "Naar je tickets"
 - WHEN a signed-in client with no messages opens Berichten
 - THEN the inbox shows the mark, the sentence, the line under it and the button to their tickets
+- @e2e exclude covered by tests/inbox-empty-state.spec.mjs 'mijn-conduction words its empty inbox' and 'the inbox draws the empty state before its plain line' (node), and tests/Unit/Service/Cms/PortalInboxEmptyStateTest.php::testTheBoardsEmptyStateIsKept (phpunit: the sentence, its line, the mark and the button to the tickets reach the page)
 
 #### Scenario: A portal that words nothing
+
+@e2e exclude Covered at the projection by tests/Unit/Service/Cms/PortalInboxEmptyStateTest.php::testWithoutASentenceThereIsNone (phpunit: a portal that declares no sentence projects no empty state). The plain "No messages." line in the page is not driven there.
 
 - GIVEN a portal without `inboxSplit.empty`
 - WHEN a resident with no messages opens the inbox
@@ -735,9 +746,11 @@ client's message. A key that is not a public site widget SHALL draw nothing.
 - GIVEN mijn-conduction places nlOwnPeople "Wie leest je bericht" beside its empty inbox
 - WHEN a signed-in client with no messages opens Berichten
 - THEN the people of their organisation's team stand beside the empty inbox card
+- @e2e exclude covered by tests/inbox-empty-state.spec.mjs 'mijn-conduction places its team beside the empty inbox' and 'the empty inbox keeps a public live widget beside it', and tests/own-people.spec.mjs 'the widget is registered, signed-in only, and reads its own rows' (node), and tests/Unit/Service/Cms/PortalInboxEmptyStateTest.php::testTheWidgetBesideItIsKept (phpunit)
 
 #### Scenario: A key that is no public widget
 
 - GIVEN a portal whose `inboxSplit.empty.aside` names a key that is not a public site widget
 - WHEN a resident with no messages opens the inbox
 - THEN the empty inbox card stands alone
+- @e2e exclude covered by tests/inbox-empty-state.spec.mjs 'the empty inbox keeps a public live widget beside it' and tests/Unit/Service/Cms/PortalInboxEmptyStateTest.php::testTheWidgetBesideItIsKept (node, phpunit: an aside whose key is no public site widget is dropped, so the card stands alone)

@@ -175,6 +175,7 @@ The SPA MUST send the serving portal's slug with a login start, and the OIDC sta
 - GIVEN a parent who starts DigiD on `/apps/portaliq/portal?portal=wilgenboom`
 - WHEN the broker sends her back
 - THEN she lands on `/apps/portaliq/portal?portal=wilgenboom` and the header shows the portal's title
+- @e2e exclude partly covered by tests/broker-login.spec.mjs 'the login names the serving portal so it returns there (portal-signin-on-its-own-address T3)' (node) and tests/Unit/Service/Identity/SignInReturnTest.php::testAddressPrefersTheReturnThenThePortalSlug (phpunit): the start names the portal and the return address is built from its slug; the redirect back and the header title are not driven
 
 ### Requirement: An eHerkenning sign-in is a business sign-in (REQ-SEE-001)
 

@@ -88,6 +88,17 @@ class CmsContentModelTest extends TestCase {
 		$this->assertFalse($this->valid('media', ['title' => 'Foto', 'kind' => 'image', 'status' => 'draft']));
 	}//end testAContentObjectWithoutAPortalIsRejected()
 
+	/**
+	 * @spec openspec/specs/cms-content-model/spec.md#requirement-the-register-must-declare-a-glossary-term
+	 */
+	public function testATermRelatesToAnotherTermByItsIdentifierNotByItsName(): void {
+		$term = ['term' => 'Woo', 'definition' => 'Wet open overheid', 'portal' => 'gemeente'];
+
+		$this->assertTrue($this->valid('glossaryTerm', $term + ['relations' => ['0b1c7a52-5d0e-4f6e-9b0a-3f1f6a4c2d11']]));
+		$this->assertFalse($this->valid('glossaryTerm', $term + ['relations' => ['Wet open overheid']]));
+		$this->assertFalse($this->valid('glossaryTerm', $term + ['relations' => [['term' => 'Woo']]]));
+	}//end testATermRelatesToAnotherTermByItsIdentifierNotByItsName()
+
 	public function testAGridBodyMissingAWidgetPlacementIsRejected(): void {
 		$page = ['title' => 'Home', 'route' => '/', 'status' => 'draft', 'portal' => 'gemeente'];
 		$full = ['widgetKey' => 'markdown', 'gridX' => 0, 'gridY' => 0, 'gridWidth' => 12, 'gridHeight' => 2];

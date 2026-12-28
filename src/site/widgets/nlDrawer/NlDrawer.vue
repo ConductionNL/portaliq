@@ -43,6 +43,8 @@
 </template>
 
 <script>
+import { nativeDialog } from '../nativeDialog.js'
+
 import '@utrecht/drawer-css/dist/index.css'
 import '@utrecht/button-css/dist/index.css'
 import '@utrecht/heading-3-css/dist/index.css'
@@ -51,16 +53,7 @@ import '@utrecht/paragraph-css/dist/index.css'
 export default {
 	name: 'NlDrawer',
 
-	props: {
-		/** The text on the button that opens it. */
-		buttonLabel: { type: String, default: '' },
-		/** The heading inside. */
-		heading: { type: String, default: '' },
-		/** The text inside. */
-		text: { type: String, default: '' },
-		/** The text on the close button. */
-		closeLabel: { type: String, default: 'Sluiten' },
-	},
+	mixins: [nativeDialog],
 
 	methods: {
 		/**
@@ -72,32 +65,7 @@ export default {
 		 */
 		show() {
 			this.$refs.dialog?.showModal?.()
-			this.$nextTick(() => {
-				this.$refs.closeButton?.focus?.()
-			})
-		},
-
-		/**
-		 * Close it from the button.
-		 *
-		 * @return {void}
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
-		 */
-		hide() {
-			this.$refs.dialog?.close?.()
-		},
-
-		/**
-		 * However it was dismissed, Escape included, focus goes back to the
-		 * button that opened it.
-		 *
-		 * @return {void}
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
-		 */
-		onClose() {
-			this.$refs.openButton?.focus?.()
+			this.focusWayOut()
 		},
 	},
 }

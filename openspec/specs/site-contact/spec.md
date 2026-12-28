@@ -25,6 +25,7 @@ After a successful question the portal SHALL mail "Wij hebben uw vraag ontvangen
 #### Scenario: Confirmation without content
 - **WHEN** a resident sends a question about "Afval"
 - **THEN** she receives a mail naming "Afval" with a link, and the question text is not in it
+- @e2e exclude covered by ContactConfirmationMailerTest::testTheMailNamesTheSubjectAndNeverTheQuestion (phpunit: the mail goes to the account's address, names "Afval", links to the portal, and neither the question nor a word of it appears in the subject, texts or button)
 
 ### Requirement: The example contact page follows the Contact board (REQ-SCN-003)
 

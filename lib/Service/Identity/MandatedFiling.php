@@ -86,21 +86,13 @@ class MandatedFiling {
 			return null;
 		}
 
-		$held = $this->mandates->mandatesFor(
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			holders: $this->parties->holdersOf(subject: $subject)
-		);
-		$mandate = $this->mandates->activeMandate(mandates: $held, mandateId: $mandateId);
+		$mandate = $this->activeFor(subject: $subject, mandateId: $mandateId);
 		if ($mandate === null) {
 			return $this->refused();
 		}
 
 		$described = $this->mandates->describe(mandate: $mandate);
-		$root      = (string)($described['onBehalfOf'] ?? '');
-		if ($root === '') {
-			$root = (string)($described['organisation'] ?? '');
-		}
+		$root      = self::rootOf(described: $described);
 
 		$entity = $this->parties->untyped(value: $actingFor);
 		if ($entity === '') {
@@ -117,6 +109,40 @@ class MandatedFiling {
 
 		return (new MandateParties())->typed(value: $entity);
 	}//end partyFor()
+
+	/**
+	 * The active mandate the subject, or a party it holds, has under this id.
+	 *
+	 * @param array<string, mixed> $subject   The signed-in subject.
+	 * @param string               $mandateId The mandate the create was sent under.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function activeFor(array $subject, string $mandateId): ?array {
+		$held = $this->mandates->mandatesFor(
+			subjectRef: (string)($subject['subjectRef'] ?? ''),
+			organisation: (string)($subject['organisation'] ?? ''),
+			holders: $this->parties->holdersOf(subject: $subject)
+		);
+
+		return $this->mandates->activeMandate(mandates: $held, mandateId: $mandateId);
+	}//end activeFor()
+
+	/**
+	 * The party a mandate acts for: who it is on behalf of, else its organisation.
+	 *
+	 * @param array<string, mixed> $described The described mandate.
+	 *
+	 * @return string
+	 */
+	private static function rootOf(array $described): string {
+		$root = (string)($described['onBehalfOf'] ?? '');
+		if ($root === '') {
+			$root = (string)($described['organisation'] ?? '');
+		}
+
+		return $root;
+	}//end rootOf()
 
 	/**
 	 * The body with the mandate's party in the field the action names; the

@@ -40,9 +40,9 @@ class SignedInSubjectTest extends TestCase {
 	 * @return array<string, mixed>|null
 	 */
 	private function resolve(?array $answer): ?array {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->with('Authorization')->willReturn('Bearer abc');
-		$session = $this->createMock(originalClassName: BearerSessionResolverInterface::class);
+		$session = $this->createMock(BearerSessionResolverInterface::class);
 		$session->expects($this->once())->method('resolveFromBearer')->with('Bearer abc')->willReturn($answer);
 		return (new SignedInSubject())->resolve(session: $session, request: $request);
 	}//end resolve()

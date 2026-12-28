@@ -37,6 +37,7 @@ menu instead of the website's pages, never both.
 - **WHEN** they open a public page of the site
 - **THEN** the blue bar shows the website's pages and none of the resident's items
 - **AND** the page shows no resident menu and keeps its full width
+- @e2e exclude covered by tests/site-resident-menu.spec.mjs 'the blue bar holds the website menus only, never the resident items' and 'the menu shows signed in on a /mijn page only; a public page and a signed-out visitor get none' (node)
 
 ### Requirement: The resident's own items must sit in a menu beside the content (REQ-SRM-002)
 
@@ -61,6 +62,7 @@ count, read out in words.
 - **THEN** the menu beside the content shows the groups in that order
 - **AND** "Mijn verzoeken" is marked as the current page
 - **AND** dossiq's "Mijn afspraken" reads "Mijn afspraken (Dossiq)" beside the portal's own "Mijn afspraken"
+- @e2e exclude covered by tests/site-resident-menu.spec.mjs 'the resident items go into groups: the own area, cases and requests, one per app, then details', 'the menu is a named landmark with labelled groups and marks the current item' and 'two items of one name in a shared group are told apart by their app' (node)
 
 #### Scenario: A visitor who is not signed in
 
@@ -108,8 +110,8 @@ A page that declares `perRecord` MUST be named `<app>:<page>` in the resident me
 
 ### Requirement: A portal may leave items out of the resident menu
 
-A portal MAY declare `residentMenu.leaveOut`, a list of at most 40 item names (the normaliser keeps
-the first 40, each once). The site MUST leave those
+A portal MAY declare `residentMenu.leaveOut`, a list of at most 60 item names (the normaliser keeps
+the first 60, each once). The site MUST leave those
 items out of the resident menu and drop a group that is then empty. `overview` MUST always stay.
 Without the key the menu MUST be built as before.
 
@@ -123,6 +125,13 @@ Without the key the menu MUST be built as before.
 - GIVEN mijn-zuidwaard's layout Overzicht, Mijn project, Afspraken, Facturen, Berichten, Mijn gegevens and a `leaveOut` of 28 names, among them shillinq's quotes, orders, contracts and payment pages and pipelinq's customer card and bookings
 - WHEN Wilma Brands opens her own area
 - THEN the menu holds those six groups only, in that order, as board zuidwaard/PtHeader draws it
+
+#### Scenario: Mijn Conduction shows no app under its own name
+- GIVEN mijn-conduction's layout Overzicht, Tickets, Documenten, Berichten, Omgeving, Team and a `leaveOut` of 42 names, among them stackiq's service checks, availability, back-ups and changes and incidents
+- AND stackiq contributing six client pages, two of which the layout places under Omgeving
+- WHEN Fatima opens her own area
+- THEN the menu holds those six groups only, and no item named "Stackiq"
+- @e2e exclude covered by tests/mijn-conduction-menu-stackiq.spec.mjs 'mijn-conduction places or leaves out every stackiq client page: no raw app tab' (node)
 
 #### Scenario: Nothing declared
 - @e2e exclude covered by tests/site-look/resident-menu-leave-out.spec.mjs 'without leaveOut the site builds its "Mijn zaken en verzoeken" group' (node --test, run by check:site-look)
@@ -248,6 +257,7 @@ A portal's `residentMenu` MAY declare `labels`: per item name of a contributed p
 - GIVEN mijn-zuidwaard's `residentMenu.labels` names `shillinq:salesInvoices` `{nl: Facturen, en: Invoices}`, and shillinq calls the page "Mijn rekeningen"
 - WHEN Wilma Brands opens her invoices
 - THEN the menu item, the page heading and the breadcrumb read "Facturen" (English: "Invoices"), as on board zuidwaard/PtInvoices
+- @e2e exclude covered in part by tests/Unit/Service/Cms/PortalResidentMenuTest.php::testAPortalNamesAContributedPageItsOwnWay (phpunit: the portal's label for `shillinq:salesInvoices` reaches the site as Facturen and Invoices, and a malformed one is dropped); no test reads the menu item, the page heading and the breadcrumb on the rendered page
 
 ### Requirement: A portal may name a page that keeps out of the menu
 
@@ -294,3 +304,20 @@ case opened from "Mijn zaken" that is the "Mijn zaken" item. A portal without `i
 - WHEN Fenna opens a case from Mijn zaken (route `/mijn/dossiq/mijnZaken/<id>`)
 - THEN the "Mijn zaken" tab carries `aria-current="page"`
 - @e2e exclude covered by tests/site-resident-menu.spec.mjs 'on a case opened from "Mijn zaken" the menu marks "Mijn zaken"; a route of its own item stays its own' (node)
+
+### Requirement: A portal may make its declared groups the whole resident menu
+A portal's `residentMenu` MAY set `onlyDeclared: true`. The resident menu SHALL then hold only the groups
+the portal declares, and a contributed page those groups do not place SHALL be left out of the menu. Without
+the key, or with any other value, the pages the groups do not place SHALL follow them as before.
+
+#### Scenario: an app the layout does not place gets no tab
+- **GIVEN** mijn-conduction with `residentMenu.onlyDeclared: true` and an app that contributes a page its groups do not name
+- **WHEN** a signed-in client opens the own area
+- **THEN** no menu group reads the app's own name
+- @e2e exclude covered by tests/mijn-conduction-menu-stackiq.spec.mjs 'onlyDeclared leaves an unplaced app out of the menu' (node: with onlyDeclared no group reads the unplaced app's name)
+
+#### Scenario: other portals keep the rest of the pages
+- **GIVEN** a portal without `onlyDeclared`
+- **WHEN** an app contributes a page its groups do not name
+- **THEN** that page follows the declared groups in a group of its own
+- @e2e exclude covered by tests/mijn-conduction-menu-stackiq.spec.mjs 'onlyDeclared leaves an unplaced app out of the menu' (node: without onlyDeclared the unplaced app's page stands in a group of its own)

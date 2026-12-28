@@ -13,6 +13,10 @@
 //
 // @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-conversations-page-shows-the-staff-members-record-threads-and-lets-them-reply
 
+import { initialsOf } from '../../shared/initials.js'
+
+export { initialsOf }
+
 /** The filters above the list, in the order the board draws them. */
 export const FILTERS = ['all', 'unread', 'waiting']
 
@@ -217,24 +221,6 @@ function recordEntry(known, next) {
 		label: known?.label || String(thread?.recordLabel || '').trim() || key,
 		count: (known?.count || 0) + 1,
 	}
-}
-
-/**
- * The initials of a name: the first letter of its first and last word.
- *
- * @param {string} name The name.
- * @return {string}
- */
-export function initialsOf(name) {
-	const words = String(name || '')
-		.trim()
-		.split(/\s+/)
-		.filter(Boolean)
-	if (words.length === 0) {
-		return ''
-	}
-	const last = words.length > 1 ? words[words.length - 1] : ''
-	return (words[0][0] + (last ? last[0] : '')).toUpperCase()
 }
 
 /**
