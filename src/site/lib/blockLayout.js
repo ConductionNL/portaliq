@@ -719,33 +719,26 @@ function oneFieldWords(own, locale) {
 	// The sentence under a paused meter in the portal's own words (board
 	// conduction/PtTicket 'De klok staat stil zolang het ticket op jou wacht.').
 	const words = {
-		label: ownWord(own.labels, own.label, locale).slice(0, 80),
+		label: ownWord({ perLanguage: own.labels, plain: own.label }, locale).slice(0, 80),
 		render: FIELD_RENDERS.has(own.render) ? own.render : '',
-		note: ownWord(own.notes, own.note, locale).slice(0, 120),
+		note: ownWord({ perLanguage: own.notes, plain: own.note }, locale).slice(0, 120),
 		valueLabels: valueWordsIn(own.values, locale),
 	}
-	if (Object.keys(words.valueLabels).length === 0) {
-		delete words.valueLabels
-	}
-	for (const key of ['label', 'render', 'note']) {
-		if (words[key] === '') {
-			delete words[key]
-		}
-	}
-	return words
+	const empty = (key) => (key === 'valueLabels' ? Object.keys(words[key]).length === 0 : words[key] === '')
+
+	return Object.fromEntries(Object.entries(words).filter(([key]) => !empty(key)))
 }
 
 /**
  * A word in the page language from its per-language map, else its plain form.
  *
- * @param {unknown} perLanguage The word per language.
- * @param {unknown} plain The word without a language.
+ * @param {{perLanguage: unknown, plain: unknown}} word The word per language and without a language.
  * @param {string} locale The page language.
  * @return {string} The word, or ''.
  */
-function ownWord(perLanguage, plain, locale) {
-	return inLanguage(perLanguage, {
-		fallback: typeof plain === 'string' ? plain : '',
+function ownWord(word, locale) {
+	return inLanguage(word.perLanguage, {
+		fallback: typeof word.plain === 'string' ? word.plain : '',
 		locale,
 	})
 }

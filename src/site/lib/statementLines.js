@@ -36,7 +36,7 @@ export function statementLines(statement, t, formatDate) {
 			? t('The last audit is older than three years and no longer counts.')
 			: '',
 		evidence: evidenceLine(value.measurement || null, t, formatDate),
-		...auditLines(value.audit || null, t, formatDate),
+		...auditLines(value.audit || null, { t, formatDate }),
 		issues: (value.issues || []).map((issue) => issueLine(issue, t)),
 		notMeasured: (value.notMeasured || []).map((page) => ({
 			url: String(page.url || ''),
@@ -64,18 +64,17 @@ function statusLine(value, t) {
  * Who audited the site and when, and the link to the report; both '' without an audit.
  *
  * @param {object|null} audit The server's audit.
- * @param {(key: string, vars?: object) => string} t The translator.
- * @param {(iso: string) => string} formatDate Writes a date for the visitor.
+ * @param {{t: (key: string, vars?: object) => string, formatDate: (iso: string) => string}} words The translator and the date writer for the visitor.
  * @return {{audit: string, auditReport: string}}
  */
-function auditLines(audit, t, formatDate) {
+function auditLines(audit, words) {
 	if (!audit) {
 		return { audit: '', auditReport: '' }
 	}
 	return {
-		audit: t('Audited by {party} on {date}.', {
+		audit: words.t('Audited by {party} on {date}.', {
 			party: audit.party,
-			date: formatDate(audit.date),
+			date: words.formatDate(audit.date),
 		}),
 		auditReport: String(audit.reportUrl || ''),
 	}

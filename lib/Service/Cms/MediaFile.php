@@ -94,18 +94,20 @@ class MediaFile implements MediaFileInterface {
 	 * @return string|null
 	 */
 	private function newestFileId(string $itemId): ?string {
-		$newest = null;
+		$ids = [];
 		foreach ($this->files->listFiles(register: 'portaliq', schema: 'media', id: $itemId) as $file) {
-			if (isset($file['id']) === true && ($newest === null || (int)$file['id'] > (int)$newest)) {
-				$newest = $file['id'];
+			if (isset($file['id']) === true) {
+				$ids[] = $file['id'];
 			}
 		}
 
-		if ($newest === null) {
+		if ($ids === []) {
 			return null;
 		}
 
-		return (string)$newest;
+		usort($ids, static fn ($a, $b): int => ((int)$b <=> (int)$a));
+
+		return (string)$ids[0];
 	}//end newestFileId()
 
 	/**

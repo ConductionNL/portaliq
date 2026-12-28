@@ -23,16 +23,10 @@ export function stepButtonWords(own, address) {
 	if (!own || typeof own !== 'object') {
 		return {}
 	}
-	const out = {}
 	const next = typeof own.next === 'string' ? own.next.trim() : ''
-	if (next !== '') {
-		out.next = next
-	}
 	const back = backLink(own.back, address)
-	if (back) {
-		out.back = back
-	}
-	return out
+
+	return { ...(next === '' ? {} : { next }), ...(back ? { back } : {}) }
 }
 
 /**
@@ -43,12 +37,17 @@ export function stepButtonWords(own, address) {
  * @return {{label: string, href: string}|null} The link.
  */
 function backLink(back, address) {
-	if (!back || typeof back !== 'object') {
-		return null
-	}
-	const label = String(back.label || '').trim()
-	const href = String(back.href || '')
-	return label !== '' && BACK_HREF.test(href)
-		? { label, href: address(href) }
-		: null
+	const { label, href } = typeof back === 'object' ? backParts(back) : { label: '', href: '' }
+
+	return (label !== '' && BACK_HREF.test(href)) ? { label, href: address(href) } : null
+}
+
+/**
+ * The label and address a `back` names, each '' when missing.
+ *
+ * @param {object|null} back The step's `back`.
+ * @return {{label: string, href: string}} The parts.
+ */
+function backParts(back) {
+	return { label: String(back?.label || '').trim(), href: String(back?.href || '') }
 }
