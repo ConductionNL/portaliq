@@ -705,7 +705,6 @@ the client left out SHALL refuse only when it is `required`.
   citizen's own cases
 - **WHEN** the body names a case that is not theirs
 - **THEN** the write SHALL be refused and nothing SHALL be stored
-- @e2e exclude server-side refusal before anything is stored; proven by tests/Unit/Service/PortalCrossRefGuardTest.php (testAReferenceOutsideTheSubjectsScopeRefuses, testTheRefusalIsA403NamingTheField, seen failing with the foreign-reference check disabled) (phpunit)
 
 #### Scenario: A citizen names their own case
 
@@ -1314,7 +1313,6 @@ A collection column MAY declare `"render": "user"`, meaning its value is a Nextc
 - GIVEN a `render: "user"` value that names no user on the instance
 - WHEN the row is answered
 - THEN the value is `''`
-- @e2e exclude covered by tests/Unit/Service/PortalUserDisplayNamesTest.php (testValuesBecomeNamesAndNothingElseLeaks: a value that names no user is '', seen failing with the id shown in place of an empty name) (phpunit)
 
 ### Requirement: A column and a form field may declare how their values read
 
@@ -1408,7 +1406,6 @@ A `kpi` card's `unit`, and the `label` of each of its `details`, MUST be either 
 - GIVEN a card with `unit: {one: "dag"}`
 - WHEN the contribution is normalised
 - THEN the card keeps no unit
-- @e2e exclude covered by tests/Unit/Contribution/RecordPageNormaliserTest.php (testAKpiUnitMayNameItsSingularAndPlural: a unit with only one form is dropped, seen failing with the plural form no longer required) (phpunit)
 
 ### Requirement: A collection MUST be able to declare an item list read from its app (REQ-MYD-001)
 
@@ -1633,7 +1630,7 @@ A collection MAY declare `detailAction`: an `action` (the id of one of its row a
 
 ### Requirement: A detail field may read as a table of lines with totals
 
-A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`, a list of `{field, label?, render?}` naming the parts of each line, and `totals`, a list of `{field, label?, render?, emphasis?}` naming fields of the record itself. `render` is one of `text`, `number`, `currency`, `date` or `chip`; a `chip` column MAY carry `valueLabels` (the words per value) and `tones` (per value one of `neutral`, `success`, `warning`, `error` or `info`), a boolean value keyed as `true` or `false`, and the site MUST draw its cell as a status badge in that tone (neutral when none is declared) carrying the declared word, else the value. The normaliser MUST keep at most eight columns and eight totals, each with a field name, a string label of at most 200 characters and a known render, and `emphasis` only on a total; it MUST drop a malformed entry, and MUST drop the `lines` format when no column is left. On the detail card the site MUST draw such a field as a table, one row per line in the declared columns, with the totals that have a value under it (an emphasised total drawn as the closing total), and MUST NOT list the field among the facts.
+A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`, a list of `{field, label?, render?}` naming the parts of each line, and `totals`, a list of `{field, label?, render?, emphasis?}` naming fields of the record itself. `render` is one of `text`, `number`, `currency`, `date` or `chip`; a `chip` column MAY carry `valueLabels` (the words per value) and `tones` (per value one of `neutral`, `success`, `warning`, `error` or `info`), a boolean value keyed as `true` or `false`, and the site MUST draw its cell as a status badge in that tone (neutral when none is declared) carrying the declared word, else the value. A column MAY carry `emptyText`, a word of at most 200 characters the site MUST draw in a cell whose line holds no value for it (absent, null or empty); a total carries none. A portal's `texts` word a line column's `label`, `valueLabels` and `emptyText` the same way as a collection column's. The normaliser MUST keep at most eight columns and eight totals, each with a field name, a string label of at most 200 characters and a known render, and `emphasis` only on a total; it MUST drop a malformed entry, and MUST drop the `lines` format when no column is left. On the detail card the site MUST draw such a field as a table, one row per line in the declared columns, with the totals that have a value under it (an emphasised total drawn as the closing total), and MUST NOT list the field among the facts.
 
 #### Scenario: An invoice's lines read as a table with subtotal, VAT and total
 - GIVEN shillinq's salesInvoices declares `fieldConfigs.invoiceLines: {format: lines, columns: [itemName, quantity, netPrice, netAmount], totals: [netAmount, vatAmount, grossAmount (emphasis)]}`
@@ -1645,6 +1642,13 @@ A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`
 - GIVEN a collection declares `fieldConfigs.apps: {format: lines, columns: [name, version, {field: enabled, render: chip, valueLabels: {true: Actief, false: Uit}, tones: {true: success, false: neutral}}]}`
 - WHEN a client opens the environment card in Mijn Conduction
 - THEN each app reads with its version and a green 'Actief' badge, or a neutral 'Uit' badge, as on board conduction/PtHome 'Je omgeving'
+
+#### Scenario: An app with no newer release reads 'geen' under Beschikbaar
+- GIVEN stackiq's clientEnvironments declares the apps column `{field: updateVersion, label: Beschikbaar, emptyText: geen}` and the portal marks each app against the app store
+- AND Filinq 1.8.2 has 1.9.0 in the store while Integriq 1.2.3 is the newest release
+- WHEN a client opens the environment in Mijn Conduction
+- THEN Filinq reads 1.9.0 under Beschikbaar and Integriq reads 'geen', as on board conduction/PtEnvironment 'Apps'
+- AND in English, with the portal's texts, the column reads Available and the empty cell 'none'
 
 ### Requirement: A detail field may hold a list of facts, each read as a fact of its own
 
@@ -1676,14 +1680,12 @@ The page resolver MUST keep these page keys and drop malformed ones: `group` (a 
 - WHEN the guardian opens `/mijn/learniq/parentGrades` from a bookmark
 - THEN the page renders
 - AND the menu does not list it
-- @e2e exclude covered by tests/mijn-home.spec.mjs (REQ-SMO-020 scenario "Old routes stay, the menu shrinks") (node)
 
 #### Scenario: A page per child
 - GIVEN a page "Afwezigheid" with `record: { collection: parentChildren }` and `perRecord: parentChildren`
 - AND the guardian may read Vera and Sami
 - WHEN the menu renders
 - THEN "Afwezigheid" appears under "Vera" and under "Sami", each linking to that child's record
-- @e2e exclude covered by tests/mijn-home.spec.mjs (REQ-SMO-020 scenario "A page per child") (node)
 
 #### Scenario: A perRecord on another collection is dropped
 - GIVEN a page with `record: { collection: parentChildren }` and `perRecord: parentGrades`
@@ -1699,13 +1701,11 @@ The block resolver MUST accept the block types `tasks`, `inbox`, `cases`, `steps
 - AND the guardian's child has eight grades
 - WHEN the block renders
 - THEN it shows the three newest and a link to all grades
-- @e2e exclude covered by tests/mijn-lists.spec.mjs ("the three newest grades, and a link to all of them") (node, seen failing with the window one row too wide)
 
 #### Scenario: This week only
 - GIVEN a `calendar` block with `range: week`
 - WHEN the guardian opens the overview on Friday 2 October 2026
 - THEN the block lists only items from Monday 28 September to Sunday 4 October
-- @e2e exclude covered by tests/mijn-lists.spec.mjs ("this week only: Monday 28 September to Sunday 4 October") (node)
 
 #### Scenario: Today only
 - GIVEN a pupil's `calendar` block with `range: day`
@@ -2341,19 +2341,16 @@ The site MUST draw a code and a link for a `qr` value only when it is an `http` 
 - GIVEN a certificate row whose `walletOfferUri` is `openid-credential-offer://?credential_offer_uri=https%3A%2F%2Fexample.org%2Foffers%2F42`
 - WHEN the participant opens it on the detail card
 - THEN the card shows a QR code that encodes exactly that address, and a link "Add to wallet" to it
-- @e2e exclude covered by tests/site-qr-field.spec.mjs ("a wallet offer is drawn, and the drawn code reads back as the offer") (node)
 
 #### Scenario: A script address is never drawn
 - GIVEN a `qr` value `javascript:alert(1)`
 - WHEN the row is rendered
 - THEN the cell shows the text and contains no code and no link
-- @e2e exclude covered by tests/site-qr-field.spec.mjs ("a refused scheme renders as text and a path is made absolute": no link, no button, no code) (node, seen failing with the scheme check widened to javascript)
 
 #### Scenario: A path becomes a full address
 - GIVEN a site at `https://portaal.example.nl/` and a `qr` value `/zaken/123`
 - WHEN the detail card is rendered
 - THEN the code encodes `https://portaal.example.nl/zaken/123`
-- @e2e exclude covered by tests/site-qr-field.spec.mjs ("a refused scheme renders as text and a path is made absolute") (node)
 
 #### Scenario: No offer, no code
 - GIVEN a certificate whose `walletOfferUri` is empty
@@ -4359,7 +4356,6 @@ A text block filled from the record MAY declare `months`, a list of field names.
 - GIVEN a template "Klant sinds {customerSince}" with `months: ["customerSince"]` and a record whose `customerSince` is 2024-06-12
 - WHEN the page is read in Dutch
 - THEN it reads "Klant sinds juni 2024"
-- @e2e exclude covered by tests/details-sections.spec.mjs (fillTemplate writes the month and year) (node)
 
 ### Requirement: A rows block may draw a two-state status as a switch
 
@@ -5717,6 +5713,27 @@ they are.
   ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
   it archives.
 
+### Requirement: A page head button may open a page of the site
+
+A button of `pageHeads` `actions` MAY name a `route` instead of an `action`: a path of the site, one
+slash first and no second, without a scheme, a colon or white space, at most 200 characters. The
+shell MUST keep the route only on a button without an action and MUST leave out a button whose route
+is not such a path. Pressing the button MUST open that page of the site, in the same tab, as the
+site's own links do. A button that names both an action and a route opens its call to action.
+
+#### Scenario: Board commonground/PtInvoices, Pakket wijzigen
+- **GIVEN** Mijn commonground.nu's `shillinq:salesInvoices` head carries "Pakket wijzigen" with `route: /bestellen`, tone primary
+- **WHEN** a client opens Facturen en contract
+- **THEN** "Pakket wijzigen" stands beside the title as the primary button
+- **WHEN** they press it
+- **THEN** the order page "Bestellen of uitbreiden" opens
+- @e2e exclude covered by tests/page-heads.spec.mjs 'mijn-commonground words Pakket wijzigen on its invoices head as a route to the order page' (node) and the signed-in render check recorded in the archived change's tasks.md
+
+#### Scenario: A route off the site
+- **GIVEN** a head button with `route: https://example.com` or `//example.com` and no action
+- **THEN** the head draws no such button
+- @e2e exclude covered by tests/Unit/Service/Cms/PortalPageHeadsTest.php::testButtonWithoutActionOpensARouteOfTheSite (phpunit) and tests/page-heads.spec.mjs 'a button without a call to action opens a page of the site by its route' (node)
+
 ### Requirement: A side-column note may count the rows of its collection
 
 A side-column note MAY declare `counts`, a map from a placeholder name to a
@@ -5971,9 +5988,15 @@ that is not a public widget MUST draw nothing.
 
 #### Scenario: props that are not plain values
 
-- **GIVEN** a note widget whose props hold a list
+- **GIVEN** a note widget whose props hold a list of text values
 - **THEN** the server keeps the widget without that prop
 - @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAPublicWidgetWithPlainProps (phpunit)
+
+#### Scenario: a list prop keeps its entries and their words
+
+- **GIVEN** a note widget with a list prop whose entries are maps, one holding `role: {nl: 'Je consultant', en: 'Your consultant', de: 5}`
+- **THEN** the server keeps at most twelve entries, each with its plain names only, drops an entry that is not a map, and keeps `role` with its words per language, a number such as `de: 5` as it is
+- @e2e exclude covered by PortalNoteWidgetTest::testAListPropKeepsItsEntriesAndTheirWords (phpunit): the entry keeps its plain names and the words per language one level deeper, and a number stays a number
 
 ### Requirement: A side-column note may draw several live widgets
 

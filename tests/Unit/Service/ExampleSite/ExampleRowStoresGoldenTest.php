@@ -59,7 +59,7 @@ class ExampleRowStoresGoldenTest extends TestCase {
 			$site      = new ExampleSiteStore(
 				container: $container,
 				context: $this->context(),
-				writer: $this->createMock(originalClassName: PortalObjectWriter::class),
+				writer: $this->createMock(PortalObjectWriter::class),
 				logger: new NullLogger()
 			);
 			$resident  = new ExampleResidentStore(container: $container, logger: new NullLogger());
@@ -78,7 +78,7 @@ class ExampleRowStoresGoldenTest extends TestCase {
 			$site     = new ExampleSiteStore(
 				container: $this->container(rows: null),
 				context: $this->context(),
-				writer: $this->createMock(originalClassName: PortalObjectWriter::class),
+				writer: $this->createMock(PortalObjectWriter::class),
 				logger: new NullLogger()
 			);
 			$resident = new ExampleResidentStore(container: $this->container(rows: null), logger: new NullLogger());
@@ -161,7 +161,7 @@ class ExampleRowStoresGoldenTest extends TestCase {
 	 * @return PortalRegisterContext
 	 */
 	private function context(): PortalRegisterContext {
-		$context = $this->createMock(originalClassName: PortalRegisterContext::class);
+		$context = $this->createMock(PortalRegisterContext::class);
 		$context->method('apply')->willReturn(true);
 
 		return $context;
@@ -242,7 +242,7 @@ class ExampleRowStoresGoldenTest extends TestCase {
 			};
 		}
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($service): object {
 				if ($id === self::OS && $service !== null) {

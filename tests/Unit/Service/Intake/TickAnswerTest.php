@@ -6,6 +6,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Intake;
 
 use OCA\Portaliq\Service\Intake\TickAnswer;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\Portaliq\Service\Intake\TickAnswer
@@ -18,9 +19,7 @@ class TickAnswerTest extends TestCase {
 		$this->assertSame('checkbox', TickAnswer::TYPE);
 	}
 
-	/**
-	 * @dataProvider storedCases
-	 */
+	#[DataProvider('storedCases')]
 	public function testStored(mixed $value, bool $expected): void {
 		$this->assertSame($expected, (new TickAnswer())->stored($value));
 	}

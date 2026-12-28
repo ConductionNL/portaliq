@@ -466,7 +466,7 @@ class PortalSessionServiceTest extends TestCase {
 		$theirs = $issuer->issueSession(subjectRef: 's1', audience: 'supplier', organisation: 'org-1');
 
 		$seen = [];
-		$auditor = $this->createMock(originalClassName: AuditTrailService::class);
+		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->method('record')->willReturnCallback(
 			function (string $verb, string $subjectRef, string $organisation, string $register, string $schema, string $id, ...$rest) use (&$seen) {
 				$seen[] = [$verb, $subjectRef, $organisation, $id, ($rest[2] ?? [])];
@@ -490,7 +490,7 @@ class PortalSessionServiceTest extends TestCase {
 	 */
 	public function testAnAdminRevokeOfAnUnknownSessionDoesNothing(): void {
 		$store = [];
-		$auditor = $this->createMock(originalClassName: AuditTrailService::class);
+		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->expects($this->never())->method('record');
 
 		$this->assertFalse(condition: $this->service(store: $store, auditor: $auditor)->revokeByAdmin(jti: 'no-such-jti', admin: 'beheerder'));
