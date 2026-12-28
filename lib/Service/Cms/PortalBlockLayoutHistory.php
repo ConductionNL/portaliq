@@ -75,7 +75,7 @@ final class PortalBlockLayoutHistory {
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
-	 * @return array<string, mixed> The askOpen, oldestFirst, askLabel, askLabels, staffOrganisation(s) and askForm, each only when kept.
+	 * @return array<string, mixed> The askOpen, oldestFirst, askLabel, askLabels, staffOrganisation(s), askForm and askNotices, each only when kept.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-list-a-records-conversation-oldest-first
 	 */
@@ -100,8 +100,40 @@ final class PortalBlockLayoutHistory {
 			$out['askForm'] = $form['form'];
 		}
 
+		$notices = $this->notices(raw: ($entry['askNotices'] ?? null));
+		if ($notices !== []) {
+			$out['askNotices'] = $notices;
+		}
+
 		return $out;
 	}//end conversation()
+
+	/**
+	 * The notices a messages block shows above its reply form, by the open
+	 * record's status: at most twelve, each `{text, texts?}` as plain text.
+	 * A status without text is left out.
+	 *
+	 * @param mixed $raw The `askNotices` as stored.
+	 *
+	 * @return array<string, array<string, mixed>> Status => `{text, texts?}`.
+	 *
+	 * @spec openspec/changes/reply-notice-per-status/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-show-a-notice-for-the-open-records-status
+	 */
+	private function notices(mixed $raw): array {
+		if (is_array($raw) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach (array_slice($raw, 0, 12, true) as $status => $notice) {
+			$worded = $this->worded(entry: (array)$notice, one: 'text');
+			if (is_string($status) === true && isset($worded['text']) === true) {
+				$out[$status] = $worded;
+			}
+		}
+
+		return $out;
+	}//end notices()
 
 	/**
 	 * One text key of an entry and its per-language twin (`<one>s`), each kept

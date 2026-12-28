@@ -121,4 +121,25 @@ class PortalBlockLayoutHistoryTest extends TestCase {
 			actual: $out
 		);
 	}//end testAConversationKeepsItsKeys()
+	/**
+	 * A messages block keeps a notice per record status as plain text, and drops one without text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/reply-notice-per-status/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-show-a-notice-for-the-open-records-status
+	 */
+	public function testMessagesBlockKeepsANoticePerStatus(): void {
+		$layout = $this->history()->forEntry(
+			entry: [
+				'askNotices' => [
+					'awaiting_customer' => ['text' => ' Wacht op jou. ', 'texts' => ['en' => 'Waiting for you.']],
+					'in_progress' => ['text' => ''],
+				],
+			],
+			type: 'messages'
+		);
+
+		$expected = ['awaiting_customer' => ['text' => 'Wacht op jou.', 'texts' => ['en' => 'Waiting for you.']]];
+		$this->assertSame(expected: $expected, actual: $layout['askNotices']);
+	}//end testMessagesBlockKeepsANoticePerStatus()
 }//end class
