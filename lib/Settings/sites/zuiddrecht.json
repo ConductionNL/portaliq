@@ -45,7 +45,11 @@
                 "nextcloud": {
                     "title": "Met een account",
                     "text": "Voor wie publicaties volgt, dossiers bewaart of een vraag stelt. Geen DigiD nodig.",
-                    "button": "Inloggen met uw account"
+                    "button": "Inloggen",
+                    "form": "password",
+                    "userLabel": "E-mailadres",
+                    "passwordLabel": "Wachtwoord",
+                    "lostPasswordLabel": "Wachtwoord vergeten"
                 }
             },
             "signInPage": {
@@ -71,7 +75,10 @@
                         "nextcloud": {
                             "title": "With an account",
                             "text": "For anyone who follows publications, keeps files or asks a question. No DigiD needed.",
-                            "button": "Log in with your account"
+                            "button": "Log in",
+                            "userLabel": "E-mail address",
+                            "passwordLabel": "Password",
+                            "lostPasswordLabel": "Forgot your password"
                         }
                     },
                     "signInPage": {
