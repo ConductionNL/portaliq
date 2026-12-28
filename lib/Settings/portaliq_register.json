@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.270.0"
+        "version": "0.271.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.270.0",
+                "version": "0.271.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -865,7 +865,7 @@
                     ]
                 },
                 "icon": "AccountKey",
-                "version": "0.21.0",
+                "version": "0.22.0",
                 "configuration": {
                     "linkedTypes": [
                         "calendar"
@@ -1025,6 +1025,14 @@
                         "type": "string",
                         "description": "The language this person reads school messages in, as a language tag such as ar or tr. Messages from school are translated by AI into it and marked as such. Empty shows messages as written. Only the person themselves sets it.",
                         "example": "ar"
+                    },
+                    "displayScheme": {
+                        "title": "Display scheme",
+                        "type": "string",
+                        "enum": ["device", "light", "dark"],
+                        "default": "device",
+                        "description": "How the portal shows itself to this person: light, dark, or following their device's colour scheme. Stored on the account so the choice holds on every device they sign in on. Only the person themselves sets it.",
+                        "example": "dark"
                     },
                     "status": {
                         "title": "Status",
@@ -5128,6 +5136,8 @@
                                 "labels": {"type": "object", "title": "Labels", "description": "Labels for the overview of the portal."},
                                 "empty": {"type": "string", "maxLength": 300, "title": "Sentence without rows", "description": "A collection or detail block: the calm sentence it shows when it has no rows, instead of the standard one. The card stays.", "example": "Je hebt geen open tickets."},
                                 "empties": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}, "title": "Sentences without rows per language", "description": "The sentence without rows per page language, keyed by language code.", "example": {"en": "You have no open tickets."}},
+                                "more": {"type": "string", "maxLength": 80, "title": "Link to the row", "description": "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\"."},
+                                "mores": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}, "title": "Links to the row per language", "description": "The link under a next-step card per page language, keyed by language code.", "example": {"en": "See the plan"}},
                                 "eyebrow": {"type": "string", "maxLength": 120, "title": "Line over the greeting", "description": "A greeting block: the short line over the greeting instead of today's date, with what the signed-in account says in braces, as the line under the greeting takes them (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). A line with a value missing is not shown and the date stands. The previous sign-in, when the portal names it, goes first.", "example": "{organisationName}"},
                                 "eyebrows": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 120}, "title": "Line over the greeting per language", "description": "A greeting block: that line in another language of the site, by language code, with the same braces."},
                                 "motif": {"type": "string", "enum": ["hex-mesh"], "title": "Pattern on the greeting band", "description": "A greeting block shown as a band: the pattern drawn at the band's end edge. hex-mesh is the Conduction hexagon raster (board conduction/PtHome), in the band's deeper tone; without it the band is plain."},

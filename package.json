@@ -23,6 +23,7 @@
     "format:fix": "prettier --write \"**/*.{js,ts,vue,css,scss}\"",
     "stylelint-fix": "stylelint src/**/*.vue src/**/*.scss src/**/*.css --fix",
     "check:apart-target": "node --test tests/apart-target.spec.mjs",
+    "check:display-scheme": "node --test tests/display-scheme.spec.mjs",
     "check:own-notices-intro": "node --test tests/own-notices-intro.spec.mjs",
     "check:account-card-intros": "node --test tests/account-card-intros.spec.mjs",
     "check:mijn-account-language-lines": "node --test tests/mijn-account-language-lines.spec.mjs",
@@ -72,6 +73,7 @@
     "check:table-open-column": "node --test tests/table-open-column.spec.mjs",
     "check:home-inbox-senders": "node --test tests/home-inbox-senders.spec.mjs",
     "check:inbox-new-message": "node --test tests/inbox-new-message.spec.mjs",
+    "check:inbox-post-files": "node --test tests/inbox-post-files.spec.mjs",
     "check:inbox-own-posts": "node --test tests/inbox-own-posts.spec.mjs",
     "check:inbox-thread-participants": "node --test tests/inbox-thread-participants.spec.mjs",
     "check:inbox-thread-posts": "node --test tests/inbox-thread-posts.spec.mjs",
@@ -501,7 +503,8 @@
     "check:widget-head-link": "node --test tests/widget-head-link.spec.mjs",
     "check:foot-notes": "node --test tests/foot-notes.spec.mjs tests/tab-count-tone.spec.mjs",
     "check:block-note-above": "node --test tests/block-note-above.spec.mjs",
-    "check:environment-domain-note": "node --test tests/environment-domain-note.spec.mjs"
+    "check:environment-domain-note": "node --test tests/environment-domain-note.spec.mjs",
+    "check:ticket-clock-paused": "node --test tests/ticket-clock-paused.spec.mjs"
   },
   "browserslist": [
     "extends @nextcloud/browserslist-config"

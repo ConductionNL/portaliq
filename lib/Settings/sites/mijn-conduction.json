@@ -1780,6 +1780,36 @@
 				}
 			},
 			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnBalance",
+					"props": {
+						"label": "Supporturen deze maand",
+						"labels": {
+							"en": "Support hours this month"
+						},
+						"app": "shillinq",
+						"collection": "mySupportHours",
+						"valueField": "hoursLeft",
+						"totalField": "includedHours",
+						"lapseField": "periodEnd",
+						"display": "used",
+						"unit": "uur",
+						"units": {
+							"en": "hours"
+						},
+						"link": {
+							"label": "Meer uren nodig? Vraag Support plus aan",
+							"labels": {
+								"en": "Need more hours? Ask for Support plus"
+							},
+							"href": "/bericht"
+						}
+					}
+				}
+			},
+			{
 				"type": "inbox",
 				"label": "Berichten",
 				"labels": {
@@ -1800,7 +1830,9 @@
 						"collection": "clientOrganisation",
 						"field": "portalTeam",
 						"note": "Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.",
-						"empty": "Je team staat hier zodra we het voor je hebben samengesteld."
+						"empty": "Je team staat hier zodra we het voor je hebben samengesteld.",
+						"mark": "hex",
+						"titleSize": "card"
 					}
 				}
 			}
@@ -4428,6 +4460,7 @@
 						"gridHeight": 2,
 						"props": {
 							"cards": true,
+							"showScheme": true,
 							"heading": "Taal en weergave",
 							"intro": "In welke taal je het portaal leest.",
 							"descriptions": {
@@ -4557,6 +4590,7 @@
 						"gridHeight": 2,
 						"props": {
 							"cards": true,
+							"showScheme": true,
 							"heading": "Language and display",
 							"intro": "The language you read the portal in.",
 							"descriptions": {
