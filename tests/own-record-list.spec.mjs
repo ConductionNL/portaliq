@@ -184,8 +184,13 @@ test('mijn-conduction has a documents page in both languages over contracts, the
 		)
 		assert.deepEqual(
 			folders.props.links.map((link) => link.href),
-			['/documenten', '/documenten/contracten', '/documenten/facturen'],
-			'no folder without a source; each opens its own Documenten page (REQ-CDO-006)',
+			[
+				'/documenten',
+				'/documenten/contracten',
+				'/documenten/facturen',
+				'/documenten/strippenkaarten',
+			],
+			'no folder without a source; each opens its own Documenten page (REQ-CDO-006, REQ-CDO-014)',
 		)
 		assert.equal(folders.props.links[0].current, true)
 		assert.doesNotMatch(JSON.stringify(page), /—/)
