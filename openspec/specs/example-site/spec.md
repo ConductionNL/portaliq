@@ -219,6 +219,7 @@ Rijksoverheid, and every name, number and organisation in it SHALL be fictional.
 - **GIVEN** the site is installed
 - **WHEN** a visitor opens `/index.php/apps/portaliq/site?portal=mijnoverheid-voorbeeld`
 - **THEN** the page shows "MijnOverheid (voorbeeld)", the button "Inloggen met DigiD" with the note that no real DigiD is used, and the footer's example statement
+- @e2e tests/e2e/mijnoverheid-start-page.spec.ts
 
 ### Requirement: Portaliq ships a customer portal example site for the business example (REQ-EXS-MZ-001)
 
