@@ -270,13 +270,16 @@ export default {
 	list-style: none;
 	font-size: 0.875rem;
 }
+
 .pq-reveal__step--done {
 	color: var(--pq-reveal-step-done, #4a5878);
 }
+
 .pq-reveal__step--current {
 	font-weight: 700;
 	border-block-end: 2px solid var(--pq-reveal-accent, #c64e0b);
 }
+
 .pq-reveal__head {
 	display: flex;
 	align-items: center;
