@@ -36,9 +36,9 @@ class OwnAccountRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testALiveAccountIsFound(): void {
-		$lookup = $this->createMock(originalClassName: PortalAccountLookup::class);
+		$lookup = $this->createMock(PortalAccountLookup::class);
 		$lookup->expects($this->once())->method('bySubjectRef')->with('bsn-1')->willReturn(['id' => 'a1', 'status' => 'active']);
-		$rows = new OwnAccountRows(accounts: $lookup, writer: $this->createMock(originalClassName: PortalObjectWriter::class));
+		$rows = new OwnAccountRows(accounts: $lookup, writer: $this->createMock(PortalObjectWriter::class));
 		$this->assertSame(expected: ['id' => 'a1', 'status' => 'active'], actual: $rows->find(subjectRef: 'bsn-1'));
 	}//end testALiveAccountIsFound()
 
@@ -48,9 +48,9 @@ class OwnAccountRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARemovedOrMissingAccountIsNotFound(): void {
-		$lookup = $this->createMock(originalClassName: PortalAccountLookup::class);
+		$lookup = $this->createMock(PortalAccountLookup::class);
 		$lookup->method('bySubjectRef')->willReturnMap([['removed', ['id' => 'a1', 'status' => 'removed']], ['none', null]]);
-		$rows = new OwnAccountRows(accounts: $lookup, writer: $this->createMock(originalClassName: PortalObjectWriter::class));
+		$rows = new OwnAccountRows(accounts: $lookup, writer: $this->createMock(PortalObjectWriter::class));
 		$this->assertNull(actual: $rows->find(subjectRef: 'removed'));
 		$this->assertNull(actual: $rows->find(subjectRef: 'none'));
 	}//end testARemovedOrMissingAccountIsNotFound()
@@ -61,9 +61,9 @@ class OwnAccountRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptySubjectIsNeverLookedUp(): void {
-		$lookup = $this->createMock(originalClassName: PortalAccountLookup::class);
+		$lookup = $this->createMock(PortalAccountLookup::class);
 		$lookup->expects($this->never())->method('bySubjectRef');
-		$rows = new OwnAccountRows(accounts: $lookup, writer: $this->createMock(originalClassName: PortalObjectWriter::class));
+		$rows = new OwnAccountRows(accounts: $lookup, writer: $this->createMock(PortalObjectWriter::class));
 		$this->assertNull(actual: $rows->find(subjectRef: ''));
 	}//end testAnEmptySubjectIsNeverLookedUp()
 
@@ -73,11 +73,11 @@ class OwnAccountRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUpdateWritesTheAccountRow(): void {
-		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->expects($this->exactly(count: 2))->method('updateObject')
 			->with('portaliq', 'portalAccount', '', '', '', 'a1', ['email' => 'x@example.org'])
 			->willReturnOnConsecutiveCalls(['id' => 'a1'], null);
-		$rows = new OwnAccountRows(accounts: $this->createMock(originalClassName: PortalAccountLookup::class), writer: $writer);
+		$rows = new OwnAccountRows(accounts: $this->createMock(PortalAccountLookup::class), writer: $writer);
 		$this->assertTrue(condition: $rows->update(id: 'a1', data: ['email' => 'x@example.org']));
 		$this->assertFalse(condition: $rows->update(id: 'a1', data: ['email' => 'x@example.org']));
 	}//end testAnUpdateWritesTheAccountRow()
@@ -88,9 +88,9 @@ class OwnAccountRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUpdateWithoutAnIdWritesNothing(): void {
-		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->expects($this->never())->method('updateObject');
-		$rows = new OwnAccountRows(accounts: $this->createMock(originalClassName: PortalAccountLookup::class), writer: $writer);
+		$rows = new OwnAccountRows(accounts: $this->createMock(PortalAccountLookup::class), writer: $writer);
 		$this->assertFalse(condition: $rows->update(id: '', data: ['email' => 'x@example.org']));
 	}//end testAnUpdateWithoutAnIdWritesNothing()
 }//end class

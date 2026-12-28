@@ -19,3 +19,16 @@ card SHALL hide them at zero, on "Hide now" and when it leaves the page, as befo
 - **WHEN** it is read
 - **THEN** each value stands with its own "Copy <label>" button, and the foot says to paste it into the password vault right away and offers "Hide now"
 - @e2e exclude covered by tests/sensitive-reveal-card.spec.mjs (node render); the signed-in dialog needs a client stack
+
+#### Scenario: The steps of the handover
+- **GIVEN** the open card
+- **THEN** a step row reads "Read it", "Show" and "Confirm", with "Read it" done and "Show" marked as the current step (board conduction/PtCredentialReveal)
+- @e2e exclude covered by tests/sensitive-reveal-card.spec.mjs 'the card names the three steps of the handover and marks the current one' (node render); the signed-in dialog needs a client stack
+
+#### Scenario: The client confirms the value is saved
+- **GIVEN** the open card, with the box "I saved it in a password vault, not in mail, chat or a document." unticked
+- **WHEN** the client presses "I saved it"
+- **THEN** nothing happens: the button is disabled and the values stay shown
+- **WHEN** the client ticks the box and presses "I saved it"
+- **THEN** the card drops the values, tells the page it was hidden and that the client confirmed
+- @e2e exclude covered by tests/sensitive-reveal-card.spec.mjs '"I saved it" hides the values and tells the page only once the box is ticked' (node mount); the signed-in dialog needs a client stack
