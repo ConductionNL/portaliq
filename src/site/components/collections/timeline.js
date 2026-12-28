@@ -50,15 +50,27 @@ export function newestFirst(entries) {
 export function inPageLanguage(entries, locale) {
 	const list = Array.isArray(entries) ? entries : []
 	const code = String(locale || '')
-	const base = code.split(/[-_]/)[0]
+	const languages = [code, code.split(/[-_]/)[0]]
 	return list.map((entry) => {
-		const words = entry && typeof entry === 'object' ? entry.messages : null
-		if (!words || typeof words !== 'object') {
-			return entry
-		}
-		const own = [code, base].find((language) => typeof words[language] === 'string' && words[language] !== '')
-		return own === undefined ? entry : { ...entry, message: words[own] }
+		const words = wordsIn(entry, languages)
+		return words === null ? entry : { ...entry, message: words }
 	})
+}
+
+/**
+ * An entry's own words in the first of the languages it has them for.
+ *
+ * @param {object} entry A timeline entry.
+ * @param {Array<string>} languages The page language, then its base language.
+ * @return {string|null} The words, or null when the entry has none for them.
+ */
+function wordsIn(entry, languages) {
+	const words = entry?.messages
+	if (!words || typeof words !== 'object') {
+		return null
+	}
+	const own = languages.find((language) => typeof words[language] === 'string' && words[language] !== '')
+	return own === undefined ? null : words[own]
 }
 
 /**
