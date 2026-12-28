@@ -90,6 +90,22 @@ class PortalFigureStateRules {
 			return null;
 		}
 
+		$words = $this->ruleWords(rule: $rule);
+		if ($words === []) {
+			return null;
+		}
+
+		return [...$this->bounds(rule: $rule), ...$words, ...$this->marks(rule: $rule)];
+	}//end rule()
+
+	/**
+	 * A rule's `state` and `states`, each when it has words.
+	 *
+	 * @param array<mixed> $rule The declared rule.
+	 *
+	 * @return array<string, mixed> The words; empty without a state.
+	 */
+	private function ruleWords(array $rule): array {
 		$words = [];
 		$state = $this->text(value: ($rule['state'] ?? ''));
 		if ($state !== '') {
@@ -101,10 +117,17 @@ class PortalFigureStateRules {
 			$words['states'] = $states;
 		}
 
-		if ($words === []) {
-			return null;
-		}
+		return $words;
+	}//end ruleWords()
 
+	/**
+	 * A rule's `from` and `below`, each when it is a finite number.
+	 *
+	 * @param array<mixed> $rule The declared rule.
+	 *
+	 * @return array<string, int|float> The bounds.
+	 */
+	private function bounds(array $rule): array {
 		$out = [];
 		foreach (['from', 'below'] as $bound) {
 			$value = ($rule[$bound] ?? null);
@@ -113,8 +136,8 @@ class PortalFigureStateRules {
 			}
 		}
 
-		return [...$out, ...$words, ...$this->marks(rule: $rule)];
-	}//end rule()
+		return $out;
+	}//end bounds()
 
 	/**
 	 * A rule's `tone`, when known, and `share` (its bounds hold the figure's

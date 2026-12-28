@@ -84,12 +84,18 @@ class NewsReadReceiptServiceTest extends TestCase {
 		]);
 
 		// saveObject must NEVER be called on the idempotent no-op path.
-		$objectService = $this->getMockBuilder(\stdClass::class)->addMethods(['saveObject'])->getMock();
-		$objectService->expects($this->never())->method('saveObject');
+		$objectService = new class {
+			public int $saves = 0;
+
+			public function saveObject(mixed ...$arguments): void {
+				$this->saves++;
+			}
+		};
 
 		$service = new NewsReadReceiptService($this->container($objectService), $feedReader, $this->createMock(LoggerInterface::class));
 
 		$this->assertTrue($service->markRead('guardian-anna-devries', 'n1'));
+		$this->assertSame(0, $objectService->saves);
 	}//end testASecondReadDoesNotDuplicateTheReceipt()
 	public function testAnEmptySubjectOrIdIsRefusedWithoutReading(): void {
 		$feedReader = $this->createMock(NewsFeedReader::class);

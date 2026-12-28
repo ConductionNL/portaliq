@@ -23,13 +23,22 @@ export const metaOf = {
 		'security',
 		'sign-in',
 		'inloggen',
+		'apparaten',
+		'sessies',
 	],
 	description:
 		'How the signed-in person signs in, whether a second step is on, and a link to manage it.',
 	sampleContent: {
 		label: 'Beveiliging',
 	},
-	fields: [{ name: 'label', kind: 'string', label: 'Kop' }],
+	fields: [
+		{ name: 'label', kind: 'string', label: 'Kop' },
+		{
+			name: 'showDevices',
+			kind: 'boolean',
+			label: 'Toon waar je bent ingelogd',
+		},
+	],
 	defaultSize: { gridWidth: 4, gridHeight: 2 },
 	scope: 'signedIn',
 }

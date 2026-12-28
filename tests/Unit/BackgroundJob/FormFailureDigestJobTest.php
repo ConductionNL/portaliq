@@ -50,9 +50,9 @@ final class FormFailureDigestJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDigestRunsAtTheClocksTime(): void {
-		$digest = $this->createMock(originalClassName: FormFailureDigest::class);
+		$digest = $this->createMock(FormFailureDigest::class);
 		$digest->expects($this->once())->method('run')->with(self::NOW);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$this->runJob(job: $this->job(digest: $digest, logger: $logger));
@@ -64,9 +64,9 @@ final class FormFailureDigestJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingDigestIsLoggedNotThrown(): void {
-		$digest = $this->createMock(originalClassName: FormFailureDigest::class);
+		$digest = $this->createMock(FormFailureDigest::class);
 		$digest->method('run')->willThrowException(new RuntimeException(message: 'mail down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with(
 				'Portaliq: the digest of failed form submits did not run',
@@ -86,8 +86,8 @@ final class FormFailureDigestJobTest extends TestCase {
 	 */
 	public function testTheJobRunsHourly(): void {
 		$job = $this->job(
-			digest: $this->createMock(originalClassName: FormFailureDigest::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			digest: $this->createMock(FormFailureDigest::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: 3600, actual: $job->getInterval());
@@ -102,7 +102,7 @@ final class FormFailureDigestJobTest extends TestCase {
 	 * @return FormFailureDigestJob
 	 */
 	private function job(FormFailureDigest $digest, LoggerInterface $logger): FormFailureDigestJob {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 
 		return new FormFailureDigestJob(time: $time, digest: $digest, logger: $logger);

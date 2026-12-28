@@ -19,3 +19,4 @@ The Wilgenboom fragment SHALL declare a direct thread between Fatima Hulstkamp (
 - **GIVEN** the set is installed
 - **WHEN** a teacher who is no participant lists his staff threads
 - **THEN** the thread SHALL NOT be among them
+- @e2e exclude covered by tests/Unit/Service/Messaging/InAppMessagingLeafTest.php::testATeacherWhoIsNoParticipantDoesNotListTheThread (phpunit), which runs the real leaf over a thread shaped like the fragment's and a guard that admits only its participants; the guard itself is MessageThreadAccessGuardTest

@@ -11,6 +11,8 @@
 // each app with its version and an 'Actief' chip): `render: 'chip'` with the
 // words per value in `valueLabels` and the colour per value in `tones`
 // (neutral, success, warning, error, info). A boolean reads by 'true'/'false'.
+// A column may name its word for a line without a value in `emptyText` (board
+// conduction/PtEnvironment: 'geen' under Beschikbaar when no newer release is out).
 //
 // Imports plain modules only, so tests/site-line-table.spec.mjs runs it as node.
 //
@@ -93,6 +95,28 @@ function chipTone(value, tones) {
  * @return {(line: object, column: object) => string}
  */
 function lineCell(context) {
+	const plain = plainLineCell(context)
+	return (line, column) => emptyWord(line[column.field], column) || plain(line, column)
+}
+
+/**
+ * A column's word for a line without a value, or '' when there is none to say.
+ *
+ * @param {unknown} value The line's value.
+ * @param {{emptyText?: string}} column The column.
+ * @return {string}
+ */
+function emptyWord(value, column) {
+	return isEmpty(value) ? column.emptyText || '' : ''
+}
+
+/**
+ * The cell of a line that holds a value, as its column renders it.
+ *
+ * @param {{locale: string, t: (key: string) => string}} context How to write it.
+ * @return {(line: object, column: object) => string}
+ */
+function plainLineCell(context) {
 	return (line, column) => {
 		const value = line[column.field]
 		if (column.render !== 'chip') {
@@ -104,6 +128,16 @@ function lineCell(context) {
 		}
 		return typeof value === 'boolean' ? '' : formatCell(value, 'text', context)
 	}
+}
+
+/**
+ * Whether a line holds no value for a column: absent, null or ''.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isEmpty(value) {
+	return value === undefined || value === null || value === ''
 }
 
 /**
@@ -151,6 +185,9 @@ function columnsOf(config) {
 			field: c.field,
 			label: typeof c.label === 'string' ? c.label : '',
 			render: renderOf(c.render),
+			...(typeof c.emptyText === 'string' && c.emptyText !== ''
+				? { emptyText: c.emptyText }
+				: {}),
 			...(renderOf(c.render) === 'chip'
 				? { valueLabels: plainMap(c.valueLabels), tones: plainMap(c.tones) }
 				: {}),
