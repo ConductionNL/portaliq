@@ -22,8 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
+use OCA\Portaliq\Service\Cms\BlockNoteRowFilter;
 use OCA\Portaliq\Service\Cms\PortalHeadButtons;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
  */
 #[CoversClass(PortalHeadButtons::class)]
+#[UsesClass(BlockNoteRowFilter::class)]
 class PortalHeadButtonsTest extends TestCase {
 
 	/**
