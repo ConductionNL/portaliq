@@ -372,8 +372,8 @@ export default {
 		'This question has already been dealt with.':
 			'Deze vraag is al afgehandeld.',
 		'Next step: {step}': 'Volgende stap: {step}',
-		"The deadline of {date} passed {days} days ago. We have not made a decision yet. You may ask us for an explanation.": "De termijn van {date} is {days} dagen voorbij. Wij hebben nog geen besluit genomen. U mag ons om uitleg vragen.",
-		"The deadline of my case {reference} passed on {date}. Can you explain why there is no decision yet and when I can expect it?": "De termijn van mijn zaak {reference} is op {date} verstreken. Kunt u mij uitleggen waarom er nog geen besluit is en wanneer ik het kan verwachten?",
+		"The deadline of {date} passed {days} days ago. We have not made a decision yet. You may ask us for an explanation.": "De termijn van {date} is {days} dagen voorbij. Er is nog geen besluit genomen. Om uitleg vragen kan.",
+		"The deadline of my case {reference} passed on {date}. Can you explain why there is no decision yet and when I can expect it?": "De termijn van mijn zaak {reference} is op {date} verstreken. Wat is de reden dat er nog geen besluit is, en wanneer volgt het?",
 		"Time left until the deadline of {date}: {days} days.": "Nog {days} dagen tot de termijn van {date}.",
 		"Ask for an explanation": "Vraag om uitleg",
 		Outcome: 'Uitkomst',
