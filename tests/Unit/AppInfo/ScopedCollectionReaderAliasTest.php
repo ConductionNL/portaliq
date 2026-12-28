@@ -44,7 +44,7 @@ final class ScopedCollectionReaderAliasTest extends TestCase {
 	 */
 	public function testTheAppBindsTheScopedReaderToThePortalObjectReader(): void {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerServiceAlias')
 			->willReturnCallback(
 				callback: static function (string $alias, string $target) use (&$aliases): void {
