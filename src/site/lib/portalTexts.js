@@ -158,6 +158,9 @@ function wordedFieldConfig(config, word) {
 	if (typeof config.label === 'string') {
 		changed.label = word(config.label)
 	}
+	if (typeof config.help === 'string') {
+		changed.help = word(config.help)
+	}
 	if (isObject(config.valueLabels)) {
 		changed.valueLabels = wordedValueLabels(config.valueLabels, word)
 	}
@@ -208,12 +211,42 @@ export function withOwnCollectionWords(contribution, texts, locale) {
 		const mine = typeof value === 'string' ? own[value] : undefined
 		return typeof mine === 'string' && mine !== '' ? mine : value
 	}
-	return {
-		...contribution,
-		collections: contribution.collections.map((collection) =>
+	const worded = { ...contribution }
+	if (Array.isArray(contribution.collections)) {
+		worded.collections = contribution.collections.map((collection) =>
 			wordedCollection(collection, word),
-		),
+		)
 	}
+	if (Array.isArray(contribution.actions)) {
+		worded.actions = contribution.actions.map((action) =>
+			wordedAction(action, word),
+		)
+	}
+	return worded
+}
+
+/**
+ * One action with the portal's words for its `label`, its `submitLabel`, its
+ * `successMessage` and its field configs ("Reageren", "Bijlage").
+ *
+ * @param {object} action The action.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The action with the portal's words.
+ */
+function wordedAction(action, word) {
+	if (!isObject(action)) {
+		return action
+	}
+	const changed = { ...action }
+	for (const name of ['label', 'submitLabel', 'successMessage']) {
+		if (typeof action[name] === 'string') {
+			changed[name] = word(action[name])
+		}
+	}
+	if (isObject(action.fieldConfigs)) {
+		changed.fieldConfigs = wordedConfigs(action.fieldConfigs, word)
+	}
+	return changed
 }
 
 /**
@@ -226,7 +259,7 @@ export function withOwnCollectionWords(contribution, texts, locale) {
 function hasCollectionsAndWords(contribution, own) {
 	return (
 		Boolean(contribution)
-		&& Array.isArray(contribution.collections)
+		&& (Array.isArray(contribution.collections) || Array.isArray(contribution.actions))
 		&& Object.keys(own).length > 0
 	)
 }
