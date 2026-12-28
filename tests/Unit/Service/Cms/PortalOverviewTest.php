@@ -64,7 +64,7 @@ class PortalOverviewTest extends TestCase {
 	}//end testBlocksKeepAKnownTypeTheirAppAndTheirOrder()
 
 	/**
-	 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
 	 */
 	public function testInboxKeepsAKnownDisplay(): void {
 		$blocks = (new PortalOverview())->project(
@@ -86,7 +86,7 @@ class PortalOverviewTest extends TestCase {
 	}//end testInboxKeepsAKnownDisplay()
 
 	/**
-	 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
 	 */
 	public function testCollectionKeepsAWellFormedHeadLink(): void {
 		$blocks = (new PortalOverview())->project(
@@ -147,32 +147,25 @@ class PortalOverviewTest extends TestCase {
 	/**
 	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
 	 */
-	public function testFiguresKeepALinkInsideThePortalAndTheirUnavailableText(): void {
+	public function testFiguresKeepTheirUnavailableTextPerLanguage(): void {
 		$blocks = (new PortalOverview())->project(
 			overview: [
 				[
 					'type'    => 'figures',
 					'figures' => [
-						['label' => 'A', 'href' => '/mijn/stackiq/clientEnvironments', 'unavailable' => 'Nu niet beschikbaar', 'unavailables' => ['en' => 'Not available right now', 'xx-bad-1' => 'dropped']],
-						['label' => 'B', 'href' => 'https://example.org/status'],
-						['label' => 'C', 'href' => 'javascript:alert(1)'],
-						['label' => 'D', 'href' => '//evil.example/x'],
-						['label' => 'E', 'href' => '/mijn/with space'],
+						['label' => 'A', 'unavailable' => 'Nu niet beschikbaar', 'unavailables' => ['en' => 'Not available right now', 'xx-bad-1' => 'dropped']],
+						['label' => 'B'],
 					],
 				],
 			]
 		);
 
 		$figures = $blocks[0]['figures'];
-		$this->assertSame('/mijn/stackiq/clientEnvironments', $figures[0]['href']);
 		$this->assertSame('Nu niet beschikbaar', $figures[0]['unavailable']);
 		$this->assertSame(['en' => 'Not available right now'], $figures[0]['unavailables']);
-		$this->assertSame('https://example.org/status', $figures[1]['href']);
-		$this->assertArrayNotHasKey('href', $figures[2]);
-		$this->assertArrayNotHasKey('href', $figures[3]);
-		$this->assertArrayNotHasKey('href', $figures[4]);
 		$this->assertArrayNotHasKey('unavailable', $figures[1]);
-	}//end testFiguresKeepALinkInsideThePortalAndTheirUnavailableText()
+		$this->assertArrayNotHasKey('unavailables', $figures[1]);
+	}//end testFiguresKeepTheirUnavailableTextPerLanguage()
 
 	/**
 	 * A greeting keeps a known display (the band of board conduction/PtHome); an unknown one is dropped.
@@ -653,7 +646,7 @@ class PortalOverviewTest extends TestCase {
 	public function testTheClientPortalsDeclareTheirBoardsOverview(): void {
 		$expected = [
 			'mijn-conduction'   => [
-				['greeting', 'figures', 'widget', 'collection', 'widget', 'inbox', 'widget'],
+				['greeting', 'figures', 'widget', 'collection', 'widget', 'widget', 'inbox', 'widget'],
 				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
 			],
 			'mijn-commonground' => [

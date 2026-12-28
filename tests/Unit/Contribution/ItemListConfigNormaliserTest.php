@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The `itemList` declaration on a collection (my-dossiers D1).
  *
- * @spec openspec/changes/my-dossiers/specs/portal-contribution-contract/spec.md#requirement-a-collection-must-be-able-to-declare-an-item-list-read-from-its-app-req-myd-001
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-must-be-able-to-declare-an-item-list-read-from-its-app-req-myd-001
  */
 class ItemListConfigNormaliserTest extends TestCase {
 	/**

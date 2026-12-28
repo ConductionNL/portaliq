@@ -34,6 +34,7 @@ use OCA\Portaliq\Service\Tenancy\CannotActAsApp;
 use OCA\Portaliq\Tests\Unit\Service\Intake\Fakes\FormSubmitFake;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\Portaliq\Service\Intake\DestinationSubmit
@@ -53,7 +54,7 @@ class DestinationSubmitClosedTest extends TestCase {
 		$fake   = new FormSubmitFake(outcome: ['reference' => 'Z-1']);
 		$closed = $this->closed(available: true);
 		$closed->expects($this->once())->method('run')
-			->with('zuid', $this->isType('callable'))
+			->with('zuid', $this->callback(static fn (mixed $value): bool => is_callable($value)))
 			->willReturnCallback(static fn (string $portal, callable $operation): mixed => $operation());
 
 		$result = $this->submitter(fake: $fake, grant: ['create' => ['app:portaliq']], closed: $closed)
@@ -116,13 +117,12 @@ class DestinationSubmitClosedTest extends TestCase {
 	}//end audiences()
 
 	/**
-	 * @dataProvider audiences
-	 *
 	 * @param array<string, mixed> $grant    The schema's authorization block.
 	 * @param bool                 $can      Whether OpenRegister can act as an app.
 	 * @param bool                 $wired    Whether the closed-destination writer is wired.
 	 * @param string               $audience The expected audience.
 	 */
+	#[DataProvider('audiences')]
 	public function testTheBindingIsCheckedAsPortalSystemOnlyWhenItCanBeSent(array $grant, bool $can, bool $wired, string $audience): void {
 		$closed = null;
 		if ($wired === true) {
@@ -143,9 +143,9 @@ class DestinationSubmitClosedTest extends TestCase {
 		};
 		$fake   = new FormSubmitFake(outcome: ['reference' => 'Z-2']);
 		$closed = $this->closed(available: true);
-		$closed->expects($this->once())->method('run')->with('zuid', $this->isType('callable'))
+		$closed->expects($this->once())->method('run')->with('zuid', $this->callback(static fn (mixed $value): bool => is_callable($value)))
 			->willReturnCallback(static fn (string $portal, callable $operation): mixed => $operation());
-		$schemas = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemas = $this->createMock(PortalSchemaReader::class);
 		$schemas->method('readSchema')->willReturn(['properties' => ['title' => ['type' => 'string']]]);
 
 		$intake = new DestinationIntake(

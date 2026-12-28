@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.261.0"
+        "version": "0.270.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.261.0",
+                "version": "0.270.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.144.0",
+                "version": "0.153.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3789,6 +3789,10 @@
                             "endActions": {"type": "boolean", "description": "False: no read buttons at the end of the open message. Empty or true shows them.", "title": "End actions"},
                             "search": {"type": "boolean", "description": "True: a search field above the tabs narrows the listed conversations to those whose subject, sender, record or text holds every word typed (Zoek in berichten).", "title": "Search"},
                             "itemAvatar": {"type": "string", "enum": ["", "round", "hex"], "description": "The sender's initials before each listed conversation, in a round or hexagonal badge in the portal's primary colour. Empty draws none.", "title": "Item avatar"},
+                            "threadTitle": {"type": "boolean", "description": "True: a listed conversation shows the subject and preview of the message that opened it, while its sender, moment and unread state stay those of its newest message (Plan voor de upgrade naar Nextcloud 32 above a later reply).", "title": "Thread title"},
+                            "threadPosts": {"type": "boolean", "description": "True: the open conversation shows every loaded message of its thread, oldest first, each with its sender's badge, name, role and moment. Empty or false shows only the opened message.", "title": "Thread posts"},
+                            "threadParticipants": {"type": "boolean", "description": "True: under the open conversation's title, one chip per person who wrote in its thread, each once, first writer first (Noor de Vries, Fatima el Idrissi). Empty or false shows none.", "title": "Thread participants"},
+                            "itemPreview": {"type": "boolean", "description": "True: under a listed conversation's subject, the start of its text on one line, cut off with an ellipsis (Hoi Fatima, hierbij het draaiboek voor 18 december.).", "title": "Item preview"},
                             "itemHead": {"type": "string", "enum": ["", "sender"], "description": "sender: a listed conversation starts with a line holding its sender on the left and when it came in on the right, the subject under it; the grey line then keeps only the record. Empty keeps the subject first.", "title": "Item head"},
                             "empty": {"type": "object", "title": "Empty inbox", "description": "What the inbox shows while it holds no message (board conduction/PtMessagesEmpty): title the sentence, lede the line under it, iconPath an SVG path for the mark, actions at most two buttons like greetingActions ({label, route, labels?, primary?}). titles and ledes hold the texts per language. Without a title the inbox keeps its plain line.", "properties": {"title": {"type": "string", "title": "Sentence", "description": "The sentence an empty inbox shows."}, "titles": {"type": "object", "title": "Sentence per language", "description": "The sentence per language tag."}, "lede": {"type": "string", "title": "Line under it", "description": "The line under the sentence."}, "ledes": {"type": "object", "title": "Line per language", "description": "The line under the sentence per language tag."}, "iconPath": {"type": "string", "title": "Mark", "description": "An SVG path on a 24 px grid for the mark above the sentence."}, "actions": {"type": "array", "title": "Buttons", "description": "At most two buttons, each a label and an in-site route; the first, or the one marked primary, is the main one.", "items": {"type": "object"}}, "aside": {"type": "object", "title": "Beside it", "description": "The public live site widget the empty inbox places beside its card (`widgetKey`, `nl` and a capital, with its plain `props`), such as nlOwnPeople for who reads the message (board conduction/PtMessagesEmpty 'Wie leest je bericht'). Another key draws nothing.", "required": ["widgetKey"], "properties": {"widgetKey": {"type": "string", "title": "Widget", "description": "The public site widget key."}, "props": {"type": "object", "title": "Props", "description": "The widget's own fields."}}}}}
                         },
@@ -3866,6 +3870,7 @@
                         "properties": {
                             "accountMenu": { "type": "boolean", "default": false , "title": "Account menu", "description": "Account menu for the header tools of the portal."},
                             "accountEntryFirst": { "type": "boolean", "default": false, "title": "Own area first in the account menu", "description": "With the account menu on: the own-area entry (accountLabel) comes first, before the portal's own menuItems (board conduction/PtChrome: Account, Team, Uitloggen). Unset, the menuItems come first, as before." },
+                            "accountEntryRoute": { "type": "string", "title": "Route of the account entry", "description": "With the account menu on: the route the first entry (accountLabel, the own area) opens, such as /account (board conduction/PtChrome: Account opens PtAccount). Unset, it opens the own area as before." },
                             "organisationSwitch": { "type": "boolean", "default": false, "title": "Organisation switch in the account menu", "description": "With the account menu on: a person who is a contact at more than one client finds their organisations at the top of the account menu, the active one checked, and switches the one they read (board conduction/PtChrome). With one organisation nothing is drawn." },
                             "languageMenu": { "type": "boolean", "default": false, "title": "Languages as one button", "description": "The header draws the portal's languages as one button with a globe and the current language's code beside the bell, which opens the language list; no row of language links (board conduction/PtChrome). Unset, the header keeps its language links." },
                             "languagesInMenu": { "type": "boolean", "default": false, "title": "Languages in the account menu", "description": "With the account menu on: a signed-in person finds the other languages in the account menu and the header draws no language switch (board conduction/PtHeader). Signed out the switch stays in the header." },
@@ -3882,6 +3887,7 @@
                         "description": "When support answers and whom to call during an outage, shown on every page of the signed-in area. Both parts are optional; without either, no support block is drawn.",
                         "properties": {
                             "hours": { "type": "string", "title": "Support hours", "description": "When support answers, in the client's words.", "example": "ma-vr 08:30-17:00" },
+                            "translations": { "type": "object", "title": "Support words per language", "description": "The hours and the outage line in another page language, keyed by language code ({en: {hours, outage: {text}}}); the hours and text above are the portal's own language and the fallback.", "additionalProperties": { "type": "object", "properties": { "hours": { "type": "string", "title": "Support hours", "description": "When support answers, in this language." }, "outage": { "type": "object", "title": "Outage line", "description": "The outage line in this language.", "properties": { "text": { "type": "string", "title": "Outage line text", "description": "The words of the line in this language." } } } } } },
                             "outage": {
                                 "type": "object",
                                 "title": "Outage line",
@@ -3995,7 +4001,8 @@
                                         "properties": {
                                             "route": { "type": "string", "title": "Route", "description": "The page of the site the tab opens." },
                                             "label": { "type": "string", "title": "Label", "description": "The tab's words." },
-                                            "labels": { "type": "object", "title": "Labels per language", "description": "The tab's words per language tag.", "additionalProperties": { "type": "string" } }
+                                            "labels": { "type": "object", "title": "Labels per language", "description": "The tab's words per language tag.", "additionalProperties": { "type": "string" } },
+                                            "count": { "type": "string", "title": "Count", "description": "The name (as) of a counts rule of the head's rows; the tab shows that number of the visitor's own rows beside its words, and nothing when it is nought. Board conduction/PtEnvironment: Toegangsgegevens with the open handovers.", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" }
                                         },
                                         "required": ["route", "label"]
                                     }
@@ -4537,8 +4544,29 @@
                                         "",
                                         "top"
                                     ],
-                                    "description": "Where a side-column note stands among the blocks placed there: by default under them, or `top`, above them (board kvk/PtStatus \"Termijn\" over \"Afspraak\").",
+                                    "description": "Where a note stands: a side-column note among the blocks placed there, a note without a place beside its own block. By default under them, or `top`, above them (board kvk/PtStatus \"Termijn\" over \"Afspraak\"; board commonground/PtCredentials: the summary line over the list).",
                                     "example": "top"
+                                },
+                                "fromRow": {
+                                    "title": "From row",
+                                    "type": "object",
+                                    "description": "With `fromRecord`, on a note at a block: fill the note from the first of the block's rows whose `field` is one of `in`, and draw nothing while no row matches (board commonground/PtCredentials \"Staat klaar\": the first handover that waits).",
+                                    "properties": {
+                                        "field": {
+                                            "title": "Field",
+                                            "type": "string",
+                                            "description": "The row field whose value picks the row, such as `status`.",
+                                            "example": "status"
+                                        },
+                                        "in": {
+                                            "title": "Values",
+                                            "type": "array",
+                                            "description": "The values that pick a row; the first row whose field holds one of them fills the note.",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
                                 },
                                 "counts": {
                                     "type": "object",
@@ -4592,6 +4620,15 @@
                                             "mean": {
                                                 "type": "object",
                                                 "description": "Shows the mean of the row's numeric `field` over the counted rows, one decimal (\"4,8\"), '–' when no row holds a number.",
+                                                "properties": {
+                                                    "field": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "names": {
+                                                "type": "object",
+                                                "description": "Shows the distinct names the row's `field` holds over the counted rows (a text or a list of texts), joined as a list in the page language (\"Anna, Bram en Cor\"), '–' when there are none (board commonground/PtCredentials \"Wie mag bekijken\").",
                                                 "properties": {
                                                     "field": {
                                                         "type": "string"
@@ -4686,6 +4723,22 @@
                                     "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
                                     "description": "A note without a link route: its label draws as an outlined button that opens the call to action of the page with this action, as a record head button for that action does. Without such a head button on the page the note draws no button.",
                                     "example": "replyToMessage"
+                                },
+                                "preset": {
+                                    "title": "Preset",
+                                    "type": "object",
+                                    "maxProperties": 5,
+                                    "propertyNames": {
+                                        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                                    },
+                                    "additionalProperties": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                    },
+                                    "description": "A note whose button opens a call to action: the fields that form opens with, filled in (board conduction/PtTickets: \"Meld een storing\" opens the new ticket with requestType storing). The form fills in only the fields its action asks; a note without an action keeps none.",
+                                    "example": {
+                                        "requestType": "storing"
+                                    }
                                 },
                                 "widget": {
                                     "title": "Widget",
@@ -4909,6 +4962,42 @@
                                         }
                                     }
                                 },
+                                "menu": {
+                                    "title": "Menu",
+                                    "type": "array",
+                                    "maxItems": 4,
+                                    "description": "Links behind the overflow button beside the head's buttons (board conduction/PtTicket, the three dots). In-site routes only.",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "label",
+                                            "route"
+                                        ],
+                                        "properties": {
+                                            "label": {
+                                                "title": "Label",
+                                                "description": "Label for the menu of the portal.",
+                                                "type": "string",
+                                                "maxLength": 80
+                                            },
+                                            "labels": {
+                                                "title": "Labels",
+                                                "description": "Labels for the menu of the portal.",
+                                                "type": "object",
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "route": {
+                                                "title": "Route",
+                                                "description": "Route for the menu of the portal.",
+                                                "type": "string",
+                                                "maxLength": 200,
+                                                "example": "/mijn/cases"
+                                            }
+                                        }
+                                    }
+                                },
                                 "buttons": {
                                     "title": "Buttons",
                                     "type": "array",
@@ -5042,7 +5131,7 @@
                                 "eyebrow": {"type": "string", "maxLength": 120, "title": "Line over the greeting", "description": "A greeting block: the short line over the greeting instead of today's date, with what the signed-in account says in braces, as the line under the greeting takes them (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). A line with a value missing is not shown and the date stands. The previous sign-in, when the portal names it, goes first.", "example": "{organisationName}"},
                                 "eyebrows": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 120}, "title": "Line over the greeting per language", "description": "A greeting block: that line in another language of the site, by language code, with the same braces."},
                                 "motif": {"type": "string", "enum": ["hex-mesh"], "title": "Pattern on the greeting band", "description": "A greeting block shown as a band: the pattern drawn at the band's end edge. hex-mesh is the Conduction hexagon raster (board conduction/PtHome), in the band's deeper tone; without it the band is plain."},
-                                "headingState": {"type": "object", "title": "State after the greeting", "description": "A greeting block: one clause in the shape of a status-line clause (source, inMonth, when), said after the greeting (board commonground/PtStart: Goedemorgen Sanne, alles werkt). A state that cannot be read or matches no rule says nothing, and the greeting stands alone."}, "statusLine": {"type": "array", "maxItems": 3, "title": "Status line under the greeting", "description": "A greeting block: sentences said under the greeting from the client's own rows (board conduction/PtHome: Je omgeving draait. Eén ticket wacht op je antwoord en één factuur vervalt deze maand.). Each sentence lists at most four clauses; a clause reads a collection like a key figure (source with where), may keep only the rows whose date field falls in the current month (inMonth), and says the state of its first when rule that holds, in the shape of a figure's stateRules. A clause that cannot be read or matches no rule says nothing.", "items": {"type": "array", "maxItems": 4, "title": "Sentence", "description": "The clauses of one sentence, joined as a list.", "items": {"type": "object", "title": "Clause", "description": "One clause of the status line.", "properties": {"source": {"type": "object", "title": "Source", "description": "The collection the clause reads, as a key figure's source (app, collection, field, aggregate, where)."}, "inMonth": {"type": "string", "maxLength": 200, "title": "In this month", "description": "A date field; only rows whose date falls in the current month count."}, "when": {"type": "array", "maxItems": 4, "title": "When", "description": "Ordered rules; the first that holds says its state.", "items": {"type": "object", "properties": {"state": {"type": "string", "maxLength": 80, "title": "State", "description": "The clause this rule says; {count} is the clause's number."}, "states": {"type": "object", "title": "States", "description": "The clause per language."}, "from": {"type": "number", "title": "From", "description": "The rule holds only when the clause's number is at least this."}, "below": {"type": "number", "title": "Below", "description": "The rule holds only when the clause's number is less than this."}}}}}}}},
+                                "headingState": {"type": "object", "title": "State after the greeting", "description": "A greeting block: one clause in the shape of a status-line clause (source, inMonth, silentWhenEmpty, when), said after the greeting (board commonground/PtStart: Goedemorgen Sanne, alles werkt). A state that cannot be read or matches no rule says nothing, and the greeting stands alone."}, "statusLine": {"type": "array", "maxItems": 3, "title": "Status line under the greeting", "description": "A greeting block: sentences said under the greeting from the client's own rows (board conduction/PtHome: Je omgeving draait. Eén ticket wacht op je antwoord en één factuur vervalt deze maand.). Each sentence lists at most four clauses; a clause reads a collection like a key figure (source with where), may keep only the rows whose date field falls in the current month (inMonth), and says the state of its first when rule that holds, in the shape of a figure's stateRules. A clause that cannot be read or matches no rule says nothing.", "items": {"type": "array", "maxItems": 4, "title": "Sentence", "description": "The clauses of one sentence, joined as a list.", "items": {"type": "object", "title": "Clause", "description": "One clause of the status line.", "properties": {"source": {"type": "object", "title": "Source", "description": "The collection the clause reads, as a key figure's source (app, collection, field, aggregate, where)."}, "inMonth": {"type": "string", "maxLength": 200, "title": "In this month", "description": "A date field; only rows whose date falls in the current month count."}, "silentWhenEmpty": {"type": "boolean", "title": "Silent when empty", "description": "Say nothing while the collection holds no rows at all, before where and inMonth keep any, so a count of 0 failed checks does not read as everything works when there is no check."}, "when": {"type": "array", "maxItems": 4, "title": "When", "description": "Ordered rules; the first that holds says its state.", "items": {"type": "object", "properties": {"state": {"type": "string", "maxLength": 80, "title": "State", "description": "The clause this rule says; {count} is the clause's number."}, "states": {"type": "object", "title": "States", "description": "The clause per language."}, "from": {"type": "number", "title": "From", "description": "The rule holds only when the clause's number is at least this."}, "below": {"type": "number", "title": "Below", "description": "The rule holds only when the clause's number is less than this."}}}}}}}},
                                 "display": {"type": "string", "maxLength": 40, "title": "Display", "description": "Display for the overview of the portal."},
                                 "stateFirst": {"type": "boolean", "title": "State first", "description": "A figures block only. When true, each figure opens with its state chip, then its value and note, and its label is kept for screen readers only (board commonground/PtStart)."},
                                 "place": {"type": "string", "enum": ["top", "main", "aside"], "title": "Place", "description": "Place for the overview of the portal."},
@@ -5201,7 +5290,7 @@
                                             "emptyNotes": {"type": "object", "title": "Empty notes", "description": "Empty notes for the figures of the portal."},
                                             "unavailable": {"type": "string", "maxLength": 120, "title": "Not available", "description": "What the figure shows in place of its empty value when its source does not answer, such as Nu niet beschikbaar. Left out, the calm empty value stands."},
                                             "unavailables": {"type": "object", "title": "Not available per language", "description": "The not available text per language."},
-                                            "href": {"type": "string", "maxLength": 120, "title": "Link", "description": "Where the figure's label links to: a path inside the portal or an https address."},
+                                            "href": {"type": "string", "maxLength": 200, "title": "Link", "description": "A path in the site, such as /mijn/pipelinq/clientRequests, that the figure opens. Anything that is not a path in the site is dropped."},
                                             "noteFrom": {"type": "string", "maxLength": 200, "title": "Note from the row", "description": "A note filled from the row the figure's value comes from, such as {title}, {startsAt:time} tot {endsAt:time}."},
                                             "noteFroms": {"type": "object", "title": "Notes from the row", "description": "The note from the row per language."},
                                             "noteCounted": {"type": "string", "maxLength": 200, "title": "Note with counts", "description": "A note that names counts of the figure's own rows as {as}, such as open tickets, {waitingCount} wacht op jou. The plain note stands while a count it names is zero."},
@@ -5333,7 +5422,7 @@
                                 "form": {
                                     "title": "Form",
                                     "type": "object",
-                                    "description": "An action block's form in the portal's own steps and words (board conduction/PtRequest). `steps`: at most eight `{id, title, titles?, description?, descriptions?, fields}` or a review step `{id, title, review: true}`. `fields`: per field name `{label?, help?, placeholder?, otherLabel?, widget?: 'choices', options?: [{value, label, text?}]}`, each word per language under its plural key (`labels`, `helps`, `placeholders`, `otherLabels`, `titles`, `descriptions`, `texts`). The site applies it only to fields and option values the action itself declares, so a portal never adds a question or an answer the app does not check."
+                                    "description": "An action block's form in the portal's own steps and words (board conduction/PtRequest). `steps`: at most eight `{id, title, titles?, description?, descriptions?, fields}` or a review step `{id, title, review: true}`. `fields`: per field name `{label?, help?, placeholder?, otherLabel?, widget?: 'choices', options?: [{value, label, text?}]}`, each word per language under its plural key (`labels`, `helps`, `placeholders`, `otherLabels`, `titles`, `descriptions`, `texts`). `label` and `submitLabel` word the action's own button and its submit button (`labels`, `submitLabels` per language). The site applies it only to fields and option values the action itself declares, so a portal never adds a question or an answer the app does not check."
                                 },
                                 "askOpen": {
                                     "title": "Ask open",
@@ -5345,6 +5434,11 @@
                                     "type": "boolean",
                                     "description": "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). A timeline block draws what happened oldest first, as a lifecycle. Without it the newest stands on top.",
                                     "example": true
+                                },
+                                "card": {
+                                    "title": "Card",
+                                    "type": "boolean",
+                                    "description": "A timeline block stands in a card like the detail card (board conduction/PtTicket 'Tijdlijn'). Only true is kept."
                                 },
                                 "upcoming": {
                                     "title": "Upcoming steps",
@@ -5427,7 +5521,8 @@
                                 },
                                 "export": {"type": "object", "title": "Export", "description": "An export button over a collection table (board conduction/PtTickets: Exporteren): `{label, labels?}`. It downloads the rows the chosen tab, the search and the filters keep, every one of them in the table's order, as CSV with the table's columns and words.", "properties": {"label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The words on the export button."}, "labels": {"type": "object", "title": "Labels", "description": "The label per language."}}},
                                 "filters": {"type": "array", "maxItems": 5, "title": "Filters", "description": "Choice filters over a collection table (board conduction/PtTickets: Alle apps, Prioriteit): at most five `{field, label, labels?}`. Each draws a select whose first choice, its label, keeps every row; the other choices are the values the table's rows hold in that field, in the collection's words.", "items": {"type": "object", "properties": {"field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The rows' field the filter chooses on."}, "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The first choice, which keeps every row."}, "labels": {"type": "object", "title": "Labels", "description": "The label per language."}, "mine": {"type": "boolean", "title": "Own rows chip", "description": "Draws the filter as a chip that keeps the rows naming the signed-in person in its field (board conduction/PtTickets: Gemeld door mij)."}}}},
-                                "valueLabels": {"type": "object", "title": "Words per value", "description": "A collection table's or detail block's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4, conduction/PtTicket as 'P2, verstoring zonder uitval'): {field: {value: word}}. They replace the app's words for those values in this block only.", "additionalProperties": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}},
+                                "valueLabels": {"type": "object", "title": "Words per value", "description": "A collection table's or detail block's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4, conduction/PtTicket as 'P2, verstoring zonder uitval'): {field: {value: word}}. A word is one string, or per language ({nl: Ontvangen, en: Received}), read in the page language. They replace the app's words for those values in this block only.", "additionalProperties": {"type": "object", "additionalProperties": {"oneOf": [{"type": "string", "maxLength": 80}, {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}]}}},
+                                "leads": {"type": "object", "title": "Leads per language", "description": "A collection table block: its own lead per page language, keyed by language code, in the shape of an overview block's `lead` (`where`, `one`, `many`, `none`), in place of the app's lead in that language.", "additionalProperties": {"oneOf": [{"type": "object"}, {"type": "array", "maxItems": 4, "items": {"type": "object"}}]}},
                                 "paging": {"type": "object", "title": "Paging", "description": "Pages a collection table (board conduction/PtTickets): `size` rows per page, from 2 to 100, and the line under the table, {from}, {to} and {total} its numbers, per language in `lines`.", "properties": {"size": {"type": "integer", "minimum": 2, "maximum": 100, "title": "Rows per page", "description": "How many rows one page shows."}, "line": {"type": "string", "maxLength": 80, "title": "Line under the table", "description": "Which rows show, such as {from} tot {to} van {total} tickets."}, "lines": {"type": "object", "title": "Lines", "description": "The line under the table per language code."}}},
                                 "columns": {"type": "array", "maxItems": 20, "title": "Columns", "description": "A collection table: the collection's columns it draws, in this order (board conduction/PtTickets: Ticket, Prioriteit, Status, Afspraak, Behandelaar). A name the collection has no column for is skipped; without a name left the table draws every column. An object `{field, label, labels?, render?, itemField?, emphasis?, word?, words?}` draws a column of the block's own for a field the rows carry (board commonground/PtInvoices: Periode from the invoice date as a month, Omschrijving from the names of the invoice lines).", "items": {"oneOf": [{"type": "string", "maxLength": 80}, {"type": "object", "required": ["field"], "properties": {"field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The rows' field the column shows."}, "label": {"type": "string", "maxLength": 80, "title": "Heading", "description": "The column's heading."}, "labels": {"type": "object", "title": "Headings", "description": "The heading per language code."}, "render": {"type": "string", "enum": ["text", "date", "month", "currency", "badge", "number", "open"], "title": "Render", "description": "How a cell reads its value: month reads a date as its month and year (december 2026); open draws the column's word as a button that opens the row (board commonground/PtInvoices: pdf · UBL opens the invoice and its papers)."}, "itemField": {"type": "string", "maxLength": 80, "title": "Item field", "description": "For a list value: the field of each item the cell shows, joined with commas."}, "emphasis": {"type": "string", "enum": ["strong"], "title": "Emphasis", "description": "strong draws the column's cells in bold, in the colour the portal gives it (board commonground/PtInvoices: Periode and Bedrag)."}, "word": {"type": "string", "maxLength": 40, "title": "Word", "description": "For an open column: the word every row draws."}, "words": {"type": "object", "title": "Words", "description": "For an open column: the word per language code."}}}]}},
                                 "search": {
@@ -5865,6 +5960,19 @@
                                     "description": "A detail block only: fields drawn as a section of their own after the timeline instead of in the details card (board PtTicket 'Hoort bij').",
                                     "example": [
                                         "relations"
+                                    ]
+                                },
+                                "omitActions": {
+                                    "title": "Omit actions",
+                                    "type": "array",
+                                    "maxItems": 20,
+                                    "items": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}$"
+                                    },
+                                    "description": "A detail block only: ids of actions attached to the record that the card does not offer, because the page offers them elsewhere (board PtTicket: the reply stands in its own card, so Details has no 'Reageren' button).",
+                                    "example": [
+                                        "answerRequest"
                                     ]
                                 },
                                 "fieldWords": {
@@ -6542,6 +6650,23 @@
                                     "shillinq:salesInvoices": {
                                         "nl": "Facturen",
                                         "en": "Invoices"
+                                    }
+                                }
+                            },
+                            "descriptions": {
+                                "title": "Item descriptions",
+                                "type": "object",
+                                "description": "A one-line description under an item of the menu's dropdowns, by item name (app:page or a section) or, for a plain link, by its route (/aanvragen); each a text per language code. An item without one shows only its name.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    }
+                                },
+                                "example": {
+                                    "pipelinq:organisationRequests": {
+                                        "nl": "Je meldingen en vragen",
+                                        "en": "Your reports and questions"
                                     }
                                 }
                             },
@@ -8551,7 +8676,7 @@
             "page": {
                 "slug": "page",
                 "icon": "FileDocument",
-                "version": "0.12.0",
+                "version": "0.13.0",
                 "title": "Page",
                 "configuration": {
                     "objectNameField": "title",
@@ -8745,7 +8870,7 @@
                             "bands": {
                                 "title": "Rows on a band",
                                 "type": "array",
-                                "description": "For a grid body: rows painted edge to edge on a tone of the theme, such as the light band behind a start page's welcome and sign-in card. `from` is the first row, `to` the row after the last; `primary-light` paints the set's primary-light tint. A band without a range or with another tone paints nothing.",
+                                "description": "For a grid body: rows painted edge to edge on a tone of the theme, such as the light band behind a start page's welcome and sign-in card. `from` is the first row, `to` the row after the last; `primary-light` paints the set's primary-light tint, `surface` the page's surface colour with a rule under it. A band without a range or with another tone paints nothing.",
                                 "items": {
                                     "type": "object",
                                     "properties": {
@@ -8762,12 +8887,13 @@
                                             "minimum": 1
                                         },
                                         "tone": {
-                                            "description": "Tone for the bands of the page: primary-light (the set's light tint) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end).",
+                                            "description": "Tone for the bands of the page: primary-light (the set's light tint), surface (the page's surface colour with a rule under the band) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end).",
                                             "title": "Tone",
                                             "type": "string",
                                             "enum": [
                                                 "primary-light",
-                                                "split"
+                                                "split",
+                                                "surface"
                                             ]
                                         }
                                     },
@@ -8960,7 +9086,7 @@
                             "bands": {
                                 "title": "Rows on a band",
                                 "type": "array",
-                                "description": "For a grid body: rows painted edge to edge on a tone of the theme, such as the light band behind a start page's welcome and sign-in card. `from` is the first row, `to` the row after the last; `primary-light` paints the set's primary-light tint. A band without a range or with another tone paints nothing.",
+                                "description": "For a grid body: rows painted edge to edge on a tone of the theme, such as the light band behind a start page's welcome and sign-in card. `from` is the first row, `to` the row after the last; `primary-light` paints the set's primary-light tint, `surface` the page's surface colour with a rule under it. A band without a range or with another tone paints nothing.",
                                 "items": {
                                     "type": "object",
                                     "properties": {
@@ -8977,12 +9103,13 @@
                                             "minimum": 1
                                         },
                                         "tone": {
-                                            "description": "Tone for the bands of the page: primary-light (the set's light tint) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end).",
+                                            "description": "Tone for the bands of the page: primary-light (the set's light tint), surface (the page's surface colour with a rule under the band) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end).",
                                             "title": "Tone",
                                             "type": "string",
                                             "enum": [
                                                 "primary-light",
-                                                "split"
+                                                "split",
+                                                "surface"
                                             ]
                                         }
                                     },

@@ -111,3 +111,55 @@ test('a paid invoice and an invoice without an amount show no card', async () =>
 		assert.doesNotMatch(html, /data-testid="detail-card-action"/)
 	}
 })
+
+const refuse = {
+	id: 'refuseContract',
+	type: 'endpoint-forward',
+	endpoint: '/index.php/apps/pipelinq/api/portal/contracts/refuse',
+	rowField: 'contract',
+	rowWhen: { field: 'lifecycleState', in: ['issued'] },
+}
+const withSecondary = {
+	...detailAction,
+	secondary: { action: 'refuseContract', label: 'Liever niet tekenen?', button: 'Weiger met deze reden' },
+}
+
+test('a detailAction carries its second action, resolved among the row actions (REQ-CSA-003)', () => {
+	const card = cardActionOf({ collection: { detailAction: withSecondary }, rowActions: [pay, refuse] })
+	assert.equal(card.secondary.action.id, 'refuseContract')
+	assert.equal(card.secondary.label, 'Liever niet tekenen?')
+	assert.equal(card.secondary.button, 'Weiger met deze reden')
+})
+
+test('a second action that does not resolve is left out and the card stays (REQ-CSA-003)', () => {
+	const card = cardActionOf({ collection: { detailAction: withSecondary }, rowActions: [pay] })
+	assert.equal(card.action.id, 'pay')
+	assert.equal(card.secondary, null)
+	assert.equal(cardActionOf({ collection: { detailAction: { ...detailAction, secondary: { action: 'refuseContract' } } }, rowActions: [pay, refuse] }).secondary, null)
+})
+
+test('the card draws the second action as a line and a quiet button (REQ-CSA-003)', async () => {
+	const html = await renderSfc('src/site/components/collections/DetailCard.vue', {
+		collection: { ...collection, detailAction: withSecondary },
+		row: open,
+		cardAction: cardActionOf({ collection: { detailAction: withSecondary }, rowActions: [pay, refuse] }),
+		t: (key) => key,
+		locale: 'nl-NL',
+	})
+	assert.equal((html.match(/data-testid="detail-card-action-secondary"/g) || []).length, 1)
+	assert.match(html, /Liever niet tekenen\?/)
+	assert.match(html, />\s*Weiger met deze reden\s*</)
+})
+
+test('the card line fills the record fields it names (REQ-CSA-004)', async () => {
+	const named = { ...detailAction, textTemplate: 'Je tekent namens {invoiceNumber}.' }
+	const html = await renderSfc('src/site/components/collections/DetailCard.vue', {
+		collection: { ...collection, detailAction: named },
+		row: open,
+		cardAction: cardActionOf({ collection: { detailAction: named }, rowActions: [pay] }),
+		t: (key) => key,
+		locale: 'nl-NL',
+	})
+	assert.match(html, /Je tekent namens 2026-0944\./)
+	assert.doesNotMatch(html, /\{invoiceNumber\}/)
+})

@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * `records`, `perRecord` and `home`, read through the whole manifest
  * normaliser so the wiring from PortalPageResolver is what is tested.
  *
- * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-place-itself-in-the-menu-per-record-or-as-home-req-smo-020
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-place-itself-in-the-menu-per-record-or-as-home-req-smo-020
  */
 class PageMenuKeysTest extends TestCase {
 
@@ -151,7 +151,7 @@ class PageMenuKeysTest extends TestCase {
 	 * A badge counts a collection of the same contribution, with an optional
 	 * label; anything else is dropped (page-badge-key).
 	 *
-	 * @spec openspec/changes/page-badge-key/specs/portal-contribution-contract/spec.md#requirement-a-page-may-show-a-count-in-its-menu-entry
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-show-a-count-in-its-menu-entry
 	 */
 	public function testABadgeNamesACollectionOfTheContribution(): void {
 		$pages = $this->pages([$this->page(['badge' => ['collection' => 'parentGrades', 'label' => ' {count} nieuw ', 'colour' => 'red']])]);
@@ -173,8 +173,8 @@ class PageMenuKeysTest extends TestCase {
 	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
 	 */
 	public function testABadgeMayCountOnlyTheRowsItNames(): void {
-		$pages = $this->pages([$this->page(['badge' => ['collection' => 'parentGrades', 'where' => ['status' => 'sent', 'kind' => ['a', 'b'], 'bad field' => 'x', 'nested' => [['x']], 'empty' => []]]])]);
-		$this->assertSame(['collection' => 'parentGrades', 'where' => ['status' => ['sent'], 'kind' => ['a', 'b']]], $pages[0]['badge']);
+		$pages = $this->pages([$this->page(['badge' => ['collection' => 'parentGrades', 'where' => ['status' => 'sent', 'kind' => ['a', 'b'], 'bad field' => 'x', 'nested' => [['x']], 'mixed' => ['a', ['x']], str_repeat('f', 65) => 'x', str_repeat('g', 64) => 'y', 'empty' => []]]])]);
+		$this->assertSame(['collection' => 'parentGrades', 'where' => ['status' => ['sent'], 'kind' => ['a', 'b'], str_repeat('g', 64) => ['y']]], $pages[0]['badge']);
 
 		foreach ([['sent'], 'sent', ['status' => ['x' => 'sent']]] as $bad) {
 			$pages = $this->pages([$this->page(['badge' => ['collection' => 'parentGrades', 'where' => $bad]])]);

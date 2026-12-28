@@ -32,6 +32,13 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalHeadButtons {
 
 	/**
+	 * The name of a head-row count a tab shows beside its words.
+	 *
+	 * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
+	 */
+	private const TAB_COUNT = '/^[A-Za-z_][A-Za-z0-9_]{0,63}$/';
+
+	/**
 	 * A page head's buttons beside the title: each with the call to action it
 	 * opens (`action`) and its words (`label`, `labels` per language), and a
 	 * look (`tone`: primary, secondary or danger; anything else is left out).
@@ -101,7 +108,7 @@ class PortalHeadButtons {
 	 *
 	 * @return array<string, string>|null `['action' => name]`, `['route' => path]`, `['hostField' => field]` or null.
 	 *
-	 * @spec openspec/changes/page-head-route-button/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
 	 */
 	private function headTarget(array $one): ?array {
 		$action = $this->trimmed(value: ($one['action'] ?? null));
@@ -145,13 +152,15 @@ class PortalHeadButtons {
 	}//end tabs()
 
 	/**
-	 * One head tab: its route and words, or null without either.
+	 * One head tab: its route and words, or null without either, and the
+	 * name of the head-row count it shows when it names a well-formed one.
 	 *
 	 * @param mixed $one The tab as stored.
 	 *
 	 * @return array<string, mixed>|null The tab.
 	 *
 	 * @spec openspec/changes/page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-draw-tabs-to-its-sibling-pages
+	 * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
 	 */
 	private function tab(mixed $one): ?array {
 		if (is_array($one) === false) {
@@ -168,8 +177,26 @@ class PortalHeadButtons {
 			$tab['labels'] = $labels;
 		}
 
-		return $tab;
+		return $tab + $this->tabCount(one: $one);
 	}//end tab()
+
+	/**
+	 * The head-row count a tab names, when it is a well-formed one.
+	 *
+	 * @param array<mixed, mixed> $one The tab as stored.
+	 *
+	 * @return array<string, string> The `count` entry, or nothing.
+	 *
+	 * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
+	 */
+	private function tabCount(array $one): array {
+		$count = $this->trimmed(value: ($one['count'] ?? null));
+		if (preg_match(self::TAB_COUNT, $count) === 1) {
+			return ['count' => $count];
+		}
+
+		return [];
+	}//end tabCount()
 
 	/**
 	 * A head button's `route`: a path of the site (one slash first, no
@@ -181,7 +208,7 @@ class PortalHeadButtons {
 	 *
 	 * @return string The route, or empty.
 	 *
-	 * @spec openspec/changes/page-head-route-button/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
 	 */
 	private function headRoute(mixed $route): string {
 		$route = $this->trimmed(value: $route);

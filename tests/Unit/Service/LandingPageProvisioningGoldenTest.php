@@ -68,7 +68,7 @@ class LandingPageProvisioningGoldenTest extends TestCase {
 	private function trace(array $scenario): array {
 		$log = [];
 
-		$reader = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
 		$reader->method('readCollection')->willReturnCallback(
 			static function (
 				string $register,
@@ -92,7 +92,7 @@ class LandingPageProvisioningGoldenTest extends TestCase {
 			}
 		);
 
-		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->method('createAnonymousObject')->willReturnCallback(
 			static function (string $register, string $schema, array $data) use (&$log, $scenario): ?array {
 				$log[] = ['write', $register, $schema, $data];
@@ -104,7 +104,7 @@ class LandingPageProvisioningGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(static function (string $message, array $context = []) use (&$log): void {
 			$log[] = ['log.warning', $message, $context];
 		});

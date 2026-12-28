@@ -45,32 +45,84 @@ class RegisteredDetailsShape {
 	 * @spec openspec/changes/identity-registered-details/specs/registered-details/spec.md#requirement-a-resident-sees-their-own-brp-record-req-ird-001
 	 */
 	public function person(array $raw): array {
-		$name  = (array)($raw['naam'] ?? []);
-		$full  = trim((string)($name['volledigeNaam'] ?? ''));
-		if ($full === '') {
-			$full = $this->join(parts: [$name['voornamen'] ?? '', $name['voorvoegsel'] ?? '', $name['geslachtsnaam'] ?? '']);
+		return [
+			'name'               => $this->personName(raw: $raw),
+			'birthDate'          => $this->birthDate(raw: $raw),
+			'address'            => $this->residence(raw: $raw),
+			// The service fills the count from the BRP; the shape never guesses it.
+			'residentsAtAddress' => null,
+		];
+	}//end person()
+
+	/**
+	 * A person's full name: `volledigeNaam`, else first names, prefix and surname joined.
+	 *
+	 * @param array<string, mixed> $raw The person object.
+	 *
+	 * @return string The name.
+	 *
+	 * @spec openspec/changes/identity-registered-details/specs/registered-details/spec.md#requirement-a-resident-sees-their-own-brp-record-req-ird-001
+	 */
+	private function personName(array $raw): string {
+		$name = (array)($raw['naam'] ?? []);
+		$full = trim((string)($name['volledigeNaam'] ?? ''));
+		if ($full !== '') {
+			return $full;
 		}
 
+		return $this->join(parts: [$name['voornamen'] ?? '', $name['voorvoegsel'] ?? '', $name['geslachtsnaam'] ?? '']);
+	}//end personName()
+
+	/**
+	 * A person's birth date, written flat or nested one level under `datum`.
+	 *
+	 * @param array<string, mixed> $raw The person object.
+	 *
+	 * @return string The date, or ''.
+	 *
+	 * @spec openspec/changes/identity-registered-details/specs/registered-details/spec.md#requirement-a-resident-sees-their-own-brp-record-req-ird-001
+	 */
+	private function birthDate(array $raw): string {
 		$born = (($raw['geboorte'] ?? [])['datum'] ?? '');
 		if (is_array($born) === true) {
 			$born = ($born['datum'] ?? '');
 		}
 
+		return (string)$born;
+	}//end birthDate()
+
+	/**
+	 * A person's residence address: street, number, postcode and city.
+	 *
+	 * @param array<string, mixed> $raw The person object.
+	 *
+	 * @return array<string, string> The address.
+	 *
+	 * @spec openspec/changes/identity-registered-details/specs/registered-details/spec.md#requirement-a-resident-sees-their-own-brp-record-req-ird-001
+	 */
+	private function residence(array $raw): array {
 		$address = (array)((($raw['verblijfplaats'] ?? [])['verblijfadres'] ?? []));
 
 		return [
-			'name'               => $full,
-			'birthDate'          => (string)$born,
-			'address'            => [
-				'street'   => (string)($address['officieleStraatnaam'] ?? $address['korteStraatnaam'] ?? ''),
-				'number'   => $this->join(parts: [$address['huisnummer'] ?? '', $address['huisletter'] ?? '', $address['huisnummertoevoeging'] ?? ''], glue: ''),
-				'postcode' => (string)($address['postcode'] ?? ''),
-				'city'     => (string)($address['woonplaats'] ?? ''),
-			],
-			// The service fills the count from the BRP; the shape never guesses it.
-			'residentsAtAddress' => null,
+			'street'   => (string)($address['officieleStraatnaam'] ?? $address['korteStraatnaam'] ?? ''),
+			'number'   => $this->houseNumber(address: $address),
+			'postcode' => (string)($address['postcode'] ?? ''),
+			'city'     => (string)($address['woonplaats'] ?? ''),
 		];
-	}//end person()
+	}//end residence()
+
+	/**
+	 * The house number with its letter and addition, written together.
+	 *
+	 * @param array<string, mixed> $address The residence address.
+	 *
+	 * @return string The number, e.g. `12a`.
+	 *
+	 * @spec openspec/changes/identity-registered-details/specs/registered-details/spec.md#requirement-a-resident-sees-their-own-brp-record-req-ird-001
+	 */
+	private function houseNumber(array $address): string {
+		return $this->join(parts: [$address['huisnummer'] ?? '', $address['huisletter'] ?? '', $address['huisnummertoevoeging'] ?? ''], glue: '');
+	}//end houseNumber()
 
 	/**
 	 * A BSN as the resident may see it: four stars and its last four digits

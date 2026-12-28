@@ -24,6 +24,8 @@
 //
 // Plain syntax, no transpiler, like the client: see helpers.js.
 
+import { onHistoryChange } from './helpers.js'
+
 /**
  * Milliseconds between two recorded pointer positions.
  */
@@ -539,30 +541,6 @@ export function start(win) {
 	}
 
 	/**
-	 * Route pushState and replaceState through a navigation, like the
-	 * client does for its page views.
-	 *
-	 * @return {void}
-	 */
-	function patchHistory() {
-		const history = win.history
-		if (!history) {
-			return
-		}
-		;['pushState', 'replaceState'].forEach((method) => {
-			const original = history[method]
-			if (typeof original !== 'function') {
-				return
-			}
-			history[method] = function () {
-				const result = original.apply(this, arguments)
-				win.setTimeout(navigated, 0)
-				return result
-			}
-		})
-	}
-
-	/**
 	 * Post the queued events as one chunk, as text/plain like the client.
 	 *
 	 * @return {void}
@@ -792,7 +770,7 @@ export function start(win) {
 
 	cfg.stop = stop
 	listen()
-	patchHistory()
+	onHistoryChange(win, navigated)
 	observeChanges()
 	push({ k: 'v', t: 0, w: win.innerWidth, h: win.innerHeight })
 	snapshot()

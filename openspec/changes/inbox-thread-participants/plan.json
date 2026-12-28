@@ -1,0 +1,9 @@
+{
+  "change": "inbox-thread-participants",
+  "tracking_issue": 5225,
+  "feature_branch": "feature/5225/inbox-participant-chips",
+  "tasks": [
+    { "id": "t1", "title": "threadParticipants opt-in in the layout and the portal schema", "status": "done" },
+    { "id": "t2", "title": "The participant chips under the open conversation's title", "status": "done" }
+  ]
+}

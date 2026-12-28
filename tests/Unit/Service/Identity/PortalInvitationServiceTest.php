@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
  * invited into the portal, the sender sees what became of the invitation, and
  * an invitation past its expiry admits nobody.
  *
- * @spec openspec/changes/portal-identity-and-the-organisations-cases/specs/portal-identity-and-the-organisations-cases/spec.md
+ * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
  */
 class PortalInvitationServiceTest extends TestCase {
 	use PortalIdentityStoreTrait;
@@ -184,7 +184,7 @@ class PortalInvitationServiceTest extends TestCase {
 		$this->assertNotSame(expected: $first['token'], actual: $again['token']);
 		$this->assertNull(actual: $service->open(token: $first['token']));
 		$this->assertNotNull(actual: $service->open(token: $again['token']));
-		$this->assertGreaterThan(expected: strtotime(datetime: $first['expiresAt']), actual: strtotime(datetime: $again['expiresAt']));
+		$this->assertGreaterThan(strtotime(datetime: $first['expiresAt']), strtotime(datetime: $again['expiresAt']));
 		$this->assertSame(expected: hash(algo: 'sha256', data: $again['token']), actual: $this->storedRows(schema: 'portalInvitation')[0]['tokenHash']);
 	}//end testResendingReplacesTheSecretAndRestartsTheWindow()
 

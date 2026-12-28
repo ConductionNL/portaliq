@@ -193,11 +193,11 @@ import { refusalKind } from './editorRefusal.js'
 import {
 	buildPageTree,
 	canDeletePage,
-	createPortalObjects,
 	flattenPageTree,
 	isConflict,
 	movePagePayload,
 	newPagePayload,
+	portalObjectsOver,
 	renamePagePayload,
 } from './index.js'
 import { instanceUrl } from './instanceUrl.js'
@@ -223,16 +223,7 @@ export default {
 
 	data() {
 		return {
-			api: createPortalObjects({
-				get: (url, config) => axios.get(url, config),
-				post: (url, payload) => axios.post(url, payload),
-				put: (url, payload, config) => axios.put(url, payload, config),
-				del: (url) => axios.delete(url),
-				url: (schema, id) =>
-					instanceUrl(
-						`/apps/openregister/api/objects/portaliq/${schema}${id ? '/' + encodeURIComponent(id) : ''}`,
-					),
-			}),
+			api: portalObjectsOver(axios, instanceUrl),
 
 			pages: [],
 			loading: true,

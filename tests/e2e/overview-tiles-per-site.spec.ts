@@ -5,7 +5,7 @@
  * Each client portal shows its own overview tiles (client-environment-status,
  * REQ-CES-013): mijn-conduction draws environment, tickets, invoices and the
  * next update; mijn-commonground draws availability, users, storage, apps and
- * tickets, each tile linking to its page, and a tile whose source does not
+ * tickets, and a tile whose source does not
  * answer says "Nu niet beschikbaar".
  *
  * What is real: the example sites (`occ portaliq:example-site:install
@@ -91,7 +91,7 @@ async function openOverview(
 }
 
 test.describe('overview tiles per portal', () => {
-	test('mijn-conduction shows its four tiles in order, each linking to its page', async ({
+	test('mijn-conduction shows its four tiles in order', async ({
 		page,
 	}) => {
 		// @e2e client-environment-status::two-portals-two-rows-of-tiles-one-code-path
@@ -103,10 +103,6 @@ test.describe('overview tiles per portal', () => {
 			'Facturen',
 			'Volgende update',
 		])
-		await expect(page.getByTestId('mijn-figure-link').first()).toHaveAttribute(
-			'href',
-			/\/mijn\/stackiq\/clientEnvironments$/,
-		)
 		await expect(tiles.first()).toContainText('99,96%')
 	})
 
