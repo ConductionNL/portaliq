@@ -1,0 +1,10 @@
+{
+  "change": "inbox-thread-posts",
+  "tracking_issue": 5225,
+  "feature_branch": "feature/5225/inbox-thread-posts",
+  "tasks": [
+    { "id": "t1", "title": "threadPosts in the schema and the layout projection", "status": "done" },
+    { "id": "t2", "title": "threadPostsOf(), postHeadOf() and the posts in the open conversation", "status": "done" },
+    { "id": "t3", "title": "mijn-conduction sets threadPosts", "status": "done" }
+  ]
+}

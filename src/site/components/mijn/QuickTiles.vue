@@ -71,17 +71,7 @@
 					<span v-else class="pq-quick-tiles__label">{{
 						tile.label
 					}}</span>
-					<svg
-						class="pq-quick-tiles__icon"
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-						focusable="false">
-						<path
-							d="M9 6l6 6-6 6"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2" />
-					</svg>
+					<StrokeChevron class="pq-quick-tiles__icon" />
 				</a>
 			</li>
 		</ul>
@@ -93,17 +83,7 @@
 				:href="hrefOf(tile.route)"
 				data-testid="mijn-quick-tile"
 				@click="open($event, tile)">
-				<svg
-					class="pq-quick-tiles__icon"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					focusable="false">
-					<path
-						d="M9 6l6 6-6 6"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2" />
-				</svg>
+				<StrokeChevron class="pq-quick-tiles__icon" />
 				<span>{{ tile.label }}</span>
 			</a>
 		</li>
@@ -111,6 +91,8 @@
 </template>
 
 <script>
+import StrokeChevron from './StrokeChevron.vue'
+import { takePlainClick } from '../../lib/plainClick.js'
 import { iconPathOf } from '../../widgets/nlQuickTasks/iconPath.js'
 import { siteHref } from './siteHref.js'
 
@@ -122,6 +104,8 @@ let instances = 0
  */
 export default {
 	name: 'QuickTiles',
+
+	components: { StrokeChevron },
 
 	props: {
 		/** The tiles: `{key, label, route}`. */
@@ -188,11 +172,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 */
 		open(event, tile) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('open', tile)
 			}
-			event?.preventDefault?.()
-			this.$emit('open', tile)
 		},
 	},
 }

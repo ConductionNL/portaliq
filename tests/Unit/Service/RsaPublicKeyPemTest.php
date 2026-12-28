@@ -39,7 +39,7 @@ class RsaPublicKeyPemTest extends TestCase {
 	 */
 	private function keyPair(int $bits): OpenSSLAsymmetricKey {
 		$key = openssl_pkey_new(options: ['private_key_bits' => $bits, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-		$this->assertInstanceOf(expected: OpenSSLAsymmetricKey::class, actual: $key);
+		$this->assertInstanceOf(OpenSSLAsymmetricKey::class, $key);
 		return $key;
 	}//end keyPair()
 
@@ -113,7 +113,7 @@ class RsaPublicKeyPemTest extends TestCase {
 			$this->assertSame(expected: 64, actual: strlen($line));
 		}
 
-		$this->assertLessThanOrEqual(expected: 64, actual: strlen((string)end($lines)));
+		$this->assertLessThanOrEqual(64, strlen((string)end($lines)));
 	}//end testThePemIsWrappedAtSixtyFour()
 
 	/**

@@ -19,13 +19,11 @@
 		class="pq-appointments-block"
 		:aria-labelledby="heading ? headingId : undefined"
 		data-testid="mijn-appointments-block">
-		<component
-			:is="`h${level}`"
+		<LevelHeading
 			v-if="heading"
 			:id="headingId"
-			class="utrecht-heading-3">
-			{{ heading }}
-		</component>
+			:level="level"
+			:text="heading" />
 		<Skeleton
 			v-if="answer === null && !failed"
 			:label="tr('Loading')"
@@ -73,11 +71,11 @@
 </template>
 
 <script>
+import LevelHeading from './LevelHeading.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import { appointmentRows } from './appointmentRows.js'
-import { loadRecordAnswer, recordIdOf } from './recordAnswer.js'
-import { mijnTranslator } from './translator.js'
+import { recordBlock } from './recordBlock.js'
 
 /**
  * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-an-appointments-block-draws-an-appointment-as-a-date-tile-a-title-a-line-and-a-badge
@@ -85,67 +83,22 @@ import { mijnTranslator } from './translator.js'
 export default {
 	name: 'AppointmentsBlock',
 
-	components: { LoadError, Skeleton },
+	components: { LevelHeading, LoadError, Skeleton },
+
+	mixins: [
+		recordBlock({
+			kind: 'appointments',
+			fetch: 'fetchAppointments',
+			list: 'appointments',
+		}),
+	],
 
 	props: {
-		/** The normalised block: `collection`, `label?`. */
-		block: { type: Object, required: true },
-		/** The collection, with its `appointments` declaration. */
-		collection: { type: Object, default: null },
-		/** The open record (the case). */
-		record: { type: Object, default: null },
-		/** The shared portal api (`fetchAppointments`). */
-		api: { type: Object, default: null },
-		/** The heading level. */
-		level: { type: Number, default: 2 },
-		/** The site translator. */
-		t: { type: Function, default: null },
-		/** The page language. */
-		locale: { type: String, default: 'nl' },
 		/** Now; a test passes a fixed moment. */
 		today: { type: Date, default: null },
-		/** An answer to start from, for a test. */
-		initialAnswer: { type: Object, default: null },
-	},
-
-	data() {
-		return { answer: this.initialAnswer, failed: false }
 	},
 
 	computed: {
-		/**
-		 * @return {(key: string, vars?: object) => string} The translator.
-		 */
-		tr() {
-			return mijnTranslator(this.t, this.locale)
-		},
-
-		/**
-		 * @return {string} The open record's id, or ''.
-		 */
-		recordId() {
-			return recordIdOf(this.record)
-		},
-
-		/**
-		 * @return {string} The block's label, else the provider's.
-		 */
-		heading() {
-			return (
-				this.block?.label
-				|| this.answer?.label
-				|| this.collection?.appointments?.label
-				|| ''
-			)
-		},
-
-		/**
-		 * @return {string} The heading's id.
-		 */
-		headingId() {
-			return `pq-appointments-${String(this.block?.collection || '').replace(/[^A-Za-z0-9_-]/g, '')}`
-		},
-
 		/**
 		 * The rows: every appointment with its tile, line and badge.
 		 *
@@ -168,41 +121,6 @@ export default {
 		 */
 		empty() {
 			return this.answer !== null && !this.failed && this.rows.length === 0
-		},
-	},
-
-	watch: {
-		/**
-		 * Another record opened: read its appointments.
-		 *
-		 * @return {void}
-		 */
-		recordId() {
-			this.load()
-		},
-	},
-
-	/**
-	 * Read the open record's appointments on arrival.
-	 */
-	created() {
-		if (this.answer === null) {
-			this.load()
-		}
-	},
-
-	methods: {
-		/**
-		 * Read the appointments; a read that fails says so, it is not "none".
-		 *
-		 * @return {Promise<void>}
-		 */
-		load() {
-			return loadRecordAnswer(this, {
-				api: this.api,
-				fetch: 'fetchAppointments',
-				list: 'appointments',
-			})
 		},
 	},
 }

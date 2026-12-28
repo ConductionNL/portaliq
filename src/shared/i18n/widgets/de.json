@@ -165,10 +165,14 @@
 	"The apps installed in your own environment with their version, the newest version and a state.": "Die in Ihrer eigenen Umgebung installierten Apps mit ihrer Version, der neuesten Version und einem Status.",
 	"Back-ups of your environment": "Backups Ihrer Umgebung",
 	"The latest back-up runs of your own environment and the last restore test, each with its result.": "Die letzten Backups Ihrer eigenen Umgebung und der letzte Wiederherstellungstest, jeweils mit ihrem Ergebnis.",
+	"A balance of your own record": "Ein Guthaben Ihres eigenen Datensatzes",
+	"What is left of something you bought, such as hours on a strip card, with a bar, what you used and until when it holds.": "Was von etwas übrig ist, das Sie gekauft haben, etwa Stunden auf einer Stundenkarte, mit einem Balken, Ihrem Verbrauch und bis wann es gilt.",
 	"Your open credential handovers": "Ihre bereitliegenden Zugangsdaten",
 	"The keys and passwords handed to you that still wait for you, with how many are ready to view. Never shows a secret value.": "Die Schlüssel und Passwörter, die für Sie bereitliegen, mit der Anzahl, die angesehen werden kann. Zeigt nie einen geheimen Wert.",
 	"Storage and users of your environment": "Speicher und Benutzer Ihrer Umgebung",
 	"Storage and users in use in your own environment, against what your contract holds.": "Belegter Speicher und Benutzer in Ihrer eigenen Umgebung, verglichen mit Ihrem Vertrag.",
+	"Your prepaid hours": "Ihre vorausbezahlten Stunden",
+	"Each prepaid hour bundle of your organisation as a card: hours left of the hours bought, a bar of what is used and the term.": "Jedes vorausbezahlte Stundenkontingent Ihrer Organisation als Karte: verbleibende von den gekauften Stunden, ein Balken des Verbrauchs und die Laufzeit.",
 	"Overview tiles": "Übersichtskacheln",
 	"A row of tiles, each with a state, a number, a short note and a link, each number read from the app that owns it.": "Eine Reihe von Kacheln, jede mit einem Status, einer Zahl, einem kurzen Hinweis und einem Link; jede Zahl stammt aus der App, die sie verwaltet.",
 	"Team of your organisation": "Team Ihrer Organisation",
@@ -186,5 +190,7 @@
 	"Next planned maintenance": "Nächste geplante Wartung",
 	"The next planned maintenance of your own environment in one line: when, what changes and how long it is down.": "Die nächste geplante Wartung Ihrer eigenen Umgebung in einer Zeile: wann, was sich ändert und wie lange sie nicht erreichbar ist.",
 	"People of your own record": "Personen Ihres eigenen Datensatzes",
-	"The people one of your own records names, each with a role and one action, such as your team at the supplier.": "Die Personen, die einer Ihrer eigenen Datensätze nennt, jeweils mit einer Rolle und einer Aktion, etwa Ihr Team beim Anbieter."
+	"The people one of your own records names, each with a role and one action, such as your team at the supplier.": "Die Personen, die einer Ihrer eigenen Datensätze nennt, jeweils mit einer Rolle und einer Aktion, etwa Ihr Team beim Anbieter.",
+	"Search field": "Suchfeld",
+	"A search field that narrows a list elsewhere on the page.": "Ein Suchfeld, das eine Liste an anderer Stelle der Seite eingrenzt."
 }

@@ -134,6 +134,8 @@ class ContactInvitationLinkTest extends TestCase {
 		$this->assertSame('sent', $link->accept(subject: ['subjectRef' => 'n', 'organisation' => 'org-1'], token: 'secret', displayName: 'Nina', now: $now));
 		$this->assertSame(['n' => 'Nina'], $this->approvedOf('a'));
 		$this->assertSame(['a' => 'Anna'], $this->approvedOf('n'));
+		$back = array_values(array_filter($this->rows, static fn (array $r): bool => $r['owner'] === 'n' && $r['contactRef'] === 'a'));
+		$this->assertSame('contact', $back[0]['role'], 'the inviter is a plain contact of the new account');
 		$this->assertSame('', $this->rows['inv']['tokenHash']);
 		$this->assertSame('not_found', $link->accept(subject: ['subjectRef' => 'm', 'organisation' => 'org-1'], token: 'secret', displayName: 'M', now: $now), 'used');
 	}//end testFollowingTheLinkSignedInJoinsBothSidesOnce()

@@ -65,7 +65,7 @@ class MediaFileTest extends TestCase {
 	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
 	 */
 	public function testAPortalWithAMalformedBlockStillServesItsPublishedItem(): void {
-		$stream = $this->createMock(originalClassName: StreamResponse::class);
+		$stream = $this->createMock(StreamResponse::class);
 		$files  = $this->files(listing: [['id' => 1, 'name' => 'a.jpg']]);
 		$files->expects($this->once())->method('streamFile')->willReturn($stream);
 		$malformed = self::PORTAL + ['authentication' => ['modes' => ['digid', 'google']]];

@@ -86,11 +86,9 @@
 				data-testid="site-header-action"
 				:data-kind="action.kind"
 				@click.prevent="$emit('navigate', action.route)">
-				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-					<path
-						:d="action.kind === 'help' ? HELP : BELL"
-						fill="currentColor" />
-				</svg>
+				<PathGlyph
+					:d="action.kind === 'help' ? HELP : BELL"
+					fill="currentColor" />
 				<span
 					v-if="action.count"
 					class="pq-header-tools__count"
@@ -139,13 +137,10 @@
 						>,
 						{{ accountMenuLabel.replace('{name}', person.name) }}</span
 					>
-					<svg
+					<PathGlyph
 						class="pq-header-tools__chevron"
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-						focusable="false">
-						<path :d="CHEVRON" fill="currentColor" />
-					</svg>
+						:d="CHEVRON"
+						fill="currentColor" />
 				</button>
 				<ul
 					v-show="accountMenuOpen"
@@ -243,7 +238,7 @@
 					<li v-if="accountLink && !accountEntryFirst" role="none">
 						<a
 							role="menuitem"
-							:href="accountLink.href"
+							:href="ownEntryHref"
 							@click.prevent="openAccountLink"
 							>{{ accountLink.label }}</a
 						>
@@ -366,6 +361,7 @@
 </template>
 
 <script>
+import PathGlyph from '../PathGlyph.vue'
 import SearchSuggestions from '../SearchSuggestions.vue'
 import LanguageMenu from './LanguageMenu.vue'
 import { suggestionRoute } from '../../lib/searchSuggestions.js'
@@ -383,7 +379,7 @@ import '@utrecht/button-link-css/dist/index.css'
 export default {
 	name: 'HeaderTools',
 
-	components: { LanguageMenu, SearchSuggestions },
+	components: { LanguageMenu, PathGlyph, SearchSuggestions },
 
 	props: {
 		/** `{enabled, placeholder}` from headerSearchOf(). */
@@ -416,6 +412,10 @@ export default {
 		accountMenu: { type: Boolean, default: false },
 		/** Whether the own area comes first in the menu, before the menu's own entries. */
 		accountEntryFirst: { type: Boolean, default: false },
+
+		/** The route the own-area entry opens instead of the own area (headerTools.accountEntryRoute); empty keeps the own area. */
+		accountEntryRoute: { type: String, default: '' },
+
 		/** `[{route, label}]` from headerToolsOf(): the menu's own entries before the own area. */
 		menuItems: { type: Array, default: () => [] },
 		/** The other languages as menu links (`{locale, label, href}`), when the account menu lists them. */
@@ -459,6 +459,16 @@ export default {
 
 	computed: {
 		/**
+		 * @return {string} Where the own-area entry points: the portal's account route, else the own area.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-put-the-own-area-first-in-the-account-menu
+		 */
+		ownEntryHref() {
+			return this.accountEntryRoute
+				? this.hrefFor(this.accountEntryRoute)
+				: this.accountLink?.href
+		},
+
+		/**
 		 * The menu entries before the languages: the own area when it comes
 		 * first, then the portal's own entries.
 		 *
@@ -472,7 +482,7 @@ export default {
 							{
 								key: 'own-area',
 								own: true,
-								href: this.accountLink.href,
+								href: this.ownEntryHref,
 								label: this.accountLink.label,
 							},
 						]
@@ -507,10 +517,15 @@ export default {
 		 * Close the account menu and follow its account link.
 		 *
 		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-put-the-own-area-first-in-the-account-menu
 		 */
 		openAccountLink() {
 			this.accountMenuOpen = false
-			this.$emit('navigate', this.accountLink.route)
+			this.$emit(
+				'navigate',
+				this.accountEntryRoute || this.accountLink.route,
+			)
 		},
 
 		/**

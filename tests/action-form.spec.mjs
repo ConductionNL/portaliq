@@ -217,3 +217,53 @@ test('Mijn Conduction walks the new-ticket form in the board steps', () => {
 		}
 	}
 })
+
+test('a form words the action button and its submit button per language', () => {
+	const form = {
+		label: 'Reageren',
+		labels: { en: 'Reply' },
+		submitLabel: 'Verstuur antwoord',
+		submitLabels: { en: 'Send reply' },
+	}
+	assert.deepEqual(actionFormIn(form, 'nl'), {
+		steps: [],
+		fields: {},
+		label: 'Reageren',
+		submitLabel: 'Verstuur antwoord',
+	})
+	assert.deepEqual(actionFormIn(form, 'en'), {
+		steps: [],
+		fields: {},
+		label: 'Reply',
+		submitLabel: 'Send reply',
+	})
+})
+
+test('an action takes the button words of its form and keeps its own without them', () => {
+	const action = {
+		id: 'reply',
+		label: 'Reageren',
+		submitLabel: 'Verstuur antwoord',
+		fields: ['description'],
+	}
+	const worded = withActionForm(
+		action,
+		actionFormIn(
+			{
+				label: 'Reageren',
+				labels: { en: 'Reply' },
+				submitLabel: 'Verstuur antwoord',
+				submitLabels: { en: 'Send reply' },
+			},
+			'en',
+		),
+	)
+	assert.equal(worded.label, 'Reply')
+	assert.equal(worded.submitLabel, 'Send reply')
+	const plain = withActionForm(
+		action,
+		actionFormIn({ fields: { description: { placeholder: 'Typ hier' } } }, 'en'),
+	)
+	assert.equal(plain.label, 'Reageren')
+	assert.equal(plain.submitLabel, 'Verstuur antwoord')
+})

@@ -247,7 +247,7 @@ test('the multipart body carries the answers as fields and the files under the d
 // REQ-RAI-001: an endpoint row action that declares `fields` asks for them
 // in the dialog, with the schema form's own field renderer (ActionFields),
 // and sends only what was filled in.
-// @spec openspec/changes/archive/2026-11-24-case-actions-row-inputs-and-conditions/specs/portal-row-action-inputs/spec.md#requirement-a-row-action-collects-the-fields-it-declares-req-rai-001
+// @spec openspec/specs/portal-row-action-inputs/spec.md#requirement-a-row-action-collects-the-fields-it-declares-req-rai-001
 
 const cancel = {
 	id: 'cancel-subscription',
