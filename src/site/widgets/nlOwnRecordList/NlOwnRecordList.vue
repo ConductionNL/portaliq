@@ -559,7 +559,7 @@ export default {
 <style scoped>
 /* An invoice still to pay: its pay-by date reads in the warning tone. */
 .nl-own-record-list__due--warning {
-	color: var(--nldesign-color-warning, Mark);
+	color: var(--nldesign-color-warning, currentcolor);
 	font-weight: 600;
 }
 
