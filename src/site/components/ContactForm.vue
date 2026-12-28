@@ -206,14 +206,15 @@ export default {
 
 	computed: {
 		/**
-		 * The preset values plus those the page address hands over.
+		 * The values the page address hands over, under the preset values: a link
+		 * never overrides what the site itself configured.
 		 *
 		 * @return {object}
 		 * @spec openspec/changes/credential-rotate-page/specs/portal-contribution-contract/spec.md
 		 */
 		sentValues() {
 			const search = typeof window === 'undefined' ? '' : window.location.search
-			return { ...this.preset, ...valuesFromQuery(search, this.fromQuery) }
+			return { ...valuesFromQuery(search, this.fromQuery), ...this.preset }
 		},
 
 		/**

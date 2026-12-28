@@ -224,3 +224,43 @@ test('both client portals order through pipelinq createRequest, filed under Sale
 	const tickets = conduction.portal.residentMenu.groups.find((group) => group.title === 'Tickets')
 	assert.ok(tickets.items.some((item) => item?.link === '/aanvragen'), 'the request page is in the menu')
 })
+
+// credential-rotate-page: the rotation page acts through the portal's forward.
+test('the rotation request is forwarded with the item from the address and the typed answers only', async () => {
+	const screen = await loadSfc(FORM)
+	const previous = globalThis.window
+	globalThis.window = { location: { search: '?item=handover-7&reason=injected' } }
+	try {
+		const block = { preset: {}, fromQuery: { item: 'itemId' } }
+		const sent = screen.computed.sentValues.call(block)
+		assert.deepEqual(sent, { itemId: 'handover-7' })
+
+		const calls = []
+		const vm = {
+			app: 'keepiq',
+			resolved: { app: 'keepiq', id: 'requestCredentialRotation' },
+			api: { forwardAction: async (...args) => { calls.push(args); return { ok: true } } },
+		}
+		const answers = { itemId: 'handover-7', reason: 'lost', urgency: 'today', note: 'Kwijt', notify: 'admins' }
+		await screen.methods.sendForward.call(vm, answers, { submissionKey: 'k1' })
+		assert.equal(calls.length, 1)
+		assert.deepEqual(calls[0], ['keepiq', 'requestCredentialRotation', answers, { submissionKey: 'k1' }])
+	} finally {
+		globalThis.window = previous
+	}
+})
+
+test('a link never overrides a value the site configured as sent, not asked', async () => {
+	const screen = await loadSfc(FORM)
+	const previous = globalThis.window
+	globalThis.window = { location: { search: '?category=Spam&item=a' } }
+	try {
+		const sent = screen.computed.sentValues.call({
+			preset: { category: 'Sales' },
+			fromQuery: { category: 'category', item: 'itemId' },
+		})
+		assert.deepEqual(sent, { category: 'Sales', itemId: 'a' })
+	} finally {
+		globalThis.window = previous
+	}
+})

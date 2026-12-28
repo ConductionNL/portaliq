@@ -19,7 +19,7 @@ return to the page it names.
 - **GIVEN** the rotate page with reason "Iemand is vertrokken" and urgency "Vandaag" chosen and a note typed
 - **WHEN** the employee presses "Rotatie aanvragen"
 - **THEN** keepiq's `requestCredentialRotation` receives `itemId`, `reason`, `urgency`, `note` and `notify` and nothing else
-- @e2e exclude pending: covered by a node spec once the block exists (portaliq#5382)
+- @e2e exclude the forward and its fields are covered by the node spec tests/contact-form.spec.mjs ("the rotation request is forwarded with the item from the address and the typed answers only")
 
 #### Scenario: Phone width
 - **GIVEN** the same page at 390 px wide
