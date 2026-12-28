@@ -47,3 +47,14 @@ test("Mijn Zuiddrecht's eHerkenning card names the board's lock, in both languag
 	assert.equal(markText({ mode: 'eherkenning', card: cards.eherkenning }), '')
 	assert.equal(markText({ mode: 'digid', card: cards.digid }), 'DigiD', 'the DigiD tile stays')
 })
+
+test("the designed header's briefcase steps aside when the card draws its own icon", () => {
+	const css = readFileSync(join(ROOT, 'css/site-theme.css'), 'utf8')
+	const briefcase = /\.pq-signin__mark--eherkenning::before \{[^}]*mask:/
+	assert.match(css, briefcase, 'the briefcase is drawn for a card without an icon')
+	assert.match(
+		css,
+		/\.pq-signin__mark--eherkenning:has\(svg\)::before \{\s*content: none;\s*\}/,
+		'a mark holding an icon draws no briefcase beside it',
+	)
+})
