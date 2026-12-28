@@ -132,7 +132,7 @@ const PLACE = /\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})\}/g
  * its part out).
  */
 const SENTENCE_PLACE =
-	/\{(@?[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})(:relative|:soon)?\}/g
+	/\{(@?[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})(:relative|:soon|:time)?\}/g
 
 /**
  * The text at a place: a plain field reads as `textOf`; a path walks into the
@@ -675,6 +675,9 @@ function placeReading(row, place, reading) {
 	if (reading === ':soon') {
 		return soonDay(row, place)
 	}
+	if (reading === ':time') {
+		return dayAndTime(row, place)
+	}
 	return reading ? relativeDay(row, place) : sentenceValue(row, place)
 }
 
@@ -750,6 +753,40 @@ export function relativeDay(row, place) {
 		return dayWord(days, locale)
 	}
 	return sentenceValue(row, place)
+}
+
+/**
+ * A field's value in a sentence as a moment: the day as the sub line writes
+ * a day, with the clock time when the value is a date-time ("23 december om
+ * 09:48" on a Dutch page). A date without a time reads as the day alone, and
+ * a value that is no day as '', so its part is left out.
+ *
+ * @param {object} row The row.
+ * @param {{field: string, locale?: string, now: Date}} place The field, the page language and today.
+ * @return {string} The day and time, the day, or ''.
+ * @spec openspec/changes/row-sub-line-time/specs/portal-contribution-contract/spec.md#requirement-a-rows-sub-line-may-name-the-time-of-a-moment
+ */
+export function dayAndTime(row, place) {
+	const { field, locale, now } = place
+	const value = field.includes('.') ? null : row?.[field]
+	const day = dayAt(row, field)
+	if (day === null) {
+		return ''
+	}
+	const hasTime = typeof value === 'string' && value.includes('T')
+	if (!hasTime) {
+		return sentenceValue(row, place)
+	}
+	const options = {
+		day: 'numeric',
+		month: 'long',
+		hour: '2-digit',
+		minute: '2-digit',
+	}
+	if (day.getFullYear() !== now.getFullYear()) {
+		options.year = 'numeric'
+	}
+	return day.toLocaleString(formatTag(locale, MIJN_LANGUAGES), options)
 }
 
 /**
