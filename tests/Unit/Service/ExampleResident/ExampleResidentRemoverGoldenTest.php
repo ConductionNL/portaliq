@@ -68,7 +68,7 @@ class ExampleResidentRemoverGoldenTest extends TestCase {
 	 */
 	private function trace(array $world): array {
 		$log    = [];
-		$record = $this->createMock(originalClassName: ExampleResidentRecord::class);
+		$record = $this->createMock(ExampleResidentRecord::class);
 		$record->method('read')->willReturnCallback(
 			static function (string $id) use (&$log, $world): array {
 				$log[] = ['record.read', $id];
@@ -87,7 +87,7 @@ class ExampleResidentRemoverGoldenTest extends TestCase {
 			}
 		);
 
-		$store = $this->createMock(originalClassName: ExampleResidentStore::class);
+		$store = $this->createMock(ExampleResidentStore::class);
 		$store->method('available')->willReturnCallback(
 			static function () use (&$log, $world): bool {
 				$log[] = ['store.available'];
@@ -111,7 +111,7 @@ class ExampleResidentRemoverGoldenTest extends TestCase {
 			}
 		);
 
-		$wayIn = $this->createMock(originalClassName: ExampleResidentWayIn::class);
+		$wayIn = $this->createMock(ExampleResidentWayIn::class);
 		$wayIn->method('account')->willReturnCallback(
 			static function (string $id) use (&$log, $world): ?array {
 				$log[] = ['wayIn.account', $id];
@@ -145,7 +145,7 @@ class ExampleResidentRemoverGoldenTest extends TestCase {
 			}
 		);
 
-		$user = $this->createMock(originalClassName: ExampleResidentUser::class);
+		$user = $this->createMock(ExampleResidentUser::class);
 		$user->method('delete')->willReturnCallback(
 			static function (string $userId) use (&$log, $world): bool {
 				$log[] = ['user.delete', $userId];

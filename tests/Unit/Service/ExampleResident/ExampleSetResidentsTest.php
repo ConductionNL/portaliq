@@ -93,7 +93,7 @@ class ExampleSetResidentsTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function containerWith(?object $records): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($records): object {
 				if ($records === null) {
@@ -113,7 +113,7 @@ class ExampleSetResidentsTest extends TestCase {
 	 * @return ExampleResidentStore
 	 */
 	private function storeStandIn(): ExampleResidentStore {
-		$store = $this->createMock(originalClassName: ExampleResidentStore::class);
+		$store = $this->createMock(ExampleResidentStore::class);
 		$store->method('get')->willReturnCallback(fn (string $register, string $schema, string $id): ?array => ($this->accounts[$id] ?? null));
 
 		return $store;

@@ -28,6 +28,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * cosign-waits-on-the-case: the co-signer needs their own DigiD session at
@@ -120,9 +121,8 @@ class PortalCosignControllerTest extends TestCase {
 	 * @param string $error  The error answered.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testEachRefusalHasItsStatus(string $reason, int $status, string $error): void {
 		$this->flow->method('onCase')->willReturn(['ok' => false, 'reason' => $reason, 'submission' => [], 'reference' => '']);
 

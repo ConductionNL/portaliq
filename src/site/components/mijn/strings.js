@@ -177,6 +177,15 @@ export default {
 		'{used} in use': '{used} in gebruik',
 		'{used} of {contracted}': '{used} van {contracted}',
 		'Almost full': 'Bijna vol',
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
+		Valid: 'Loopt',
+		'Used up': 'Op',
+		Ended: 'Verlopen',
+		'Strip card': 'Strippenkaart',
+		'Bought on {date}.': 'Gekocht op {date}.',
+		'Valid until {date}.': 'Geldig tot {date}.',
+		'{left} hours left of {bought}': '{left} uur over van {bought}',
+		'{used} hours used': '{used} uur gebruikt',
 		Extend: 'Uitbreiden',
 		// client-organisation-users task 2: the team block (REQ-COU-002)
 		Administrator: 'Beheerder',
@@ -234,7 +243,7 @@ export default {
 			'De berichten konden niet worden geladen.',
 		'There are no messages about this case yet.':
 			'Er zijn nog geen berichten over deze zaak.',
-		'Ask a question about this case': 'Stel een vraag over deze zaak',
+		'Ask a question about this case': 'Een vraag over deze zaak?',
 		'You wrote': 'U schreef',
 		'{name} wrote': '{name} schreef',
 		'The organisation wrote': 'De organisatie schreef',
@@ -544,6 +553,15 @@ export default {
 		'{used} in use': '{used} in use',
 		'{used} of {contracted}': '{used} of {contracted}',
 		'Almost full': 'Almost full',
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
+		Valid: 'Valid',
+		'Used up': 'Used up',
+		Ended: 'Ended',
+		'Strip card': 'Strip card',
+		'Bought on {date}.': 'Bought on {date}.',
+		'Valid until {date}.': 'Valid until {date}.',
+		'{left} hours left of {bought}': '{left} hours left of {bought}',
+		'{used} hours used': '{used} hours used',
 		Extend: 'Extend',
 		// client-organisation-users task 2: the team block (REQ-COU-002)
 		Administrator: 'Administrator',
@@ -599,7 +617,7 @@ export default {
 		'The messages could not be loaded.': 'The messages could not be loaded.',
 		'There are no messages about this case yet.':
 			'There are no messages about this case yet.',
-		'Ask a question about this case': 'Ask a question about this case',
+		'Ask a question about this case': 'A question about this case?',
 		'You wrote': 'You wrote',
 		'{name} wrote': '{name} wrote',
 		'The organisation wrote': 'The organisation wrote',
@@ -904,6 +922,15 @@ export default {
 		'{used} in use': '{used} utilisés',
 		'{used} of {contracted}': '{used} sur {contracted}',
 		'Almost full': 'Presque plein',
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
+		Valid: 'En cours',
+		'Used up': 'Épuisée',
+		Ended: 'Expirée',
+		'Strip card': "Carte d'heures",
+		'Bought on {date}.': 'Achetée le {date}.',
+		'Valid until {date}.': "Valable jusqu'au {date}.",
+		'{left} hours left of {bought}': '{left} heures restantes sur {bought}',
+		'{used} hours used': '{used} heures utilisées',
 		Extend: 'Étendre',
 		// client-organisation-users task 2: the team block (REQ-COU-002)
 		Administrator: 'Administrateur',
@@ -960,7 +987,7 @@ export default {
 			"Les messages n'ont pas pu être chargés.",
 		'There are no messages about this case yet.':
 			"Il n'y a pas encore de messages sur ce dossier.",
-		'Ask a question about this case': 'Poser une question sur ce dossier',
+		'Ask a question about this case': 'Une question sur ce dossier ?',
 		'You wrote': 'Vous avez écrit',
 		'{name} wrote': '{name} a écrit',
 		'The organisation wrote': "L'organisation a écrit",
@@ -1272,6 +1299,15 @@ export default {
 		'{used} in use': '{used} belegt',
 		'{used} of {contracted}': '{used} von {contracted}',
 		'Almost full': 'Fast voll',
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
+		Valid: 'Läuft',
+		'Used up': 'Aufgebraucht',
+		Ended: 'Abgelaufen',
+		'Strip card': 'Stundenkontingent',
+		'Bought on {date}.': 'Gekauft am {date}.',
+		'Valid until {date}.': 'Gültig bis {date}.',
+		'{left} hours left of {bought}': '{left} Stunden übrig von {bought}',
+		'{used} hours used': '{used} Stunden verbraucht',
 		Extend: 'Erweitern',
 		// client-organisation-users task 2: the team block (REQ-COU-002)
 		Administrator: 'Administrator',
@@ -1331,7 +1367,7 @@ export default {
 			'Die Nachrichten konnten nicht geladen werden.',
 		'There are no messages about this case yet.':
 			'Zu diesem Vorgang gibt es noch keine Nachrichten.',
-		'Ask a question about this case': 'Eine Frage zu diesem Vorgang stellen',
+		'Ask a question about this case': 'Eine Frage zu diesem Vorgang?',
 		'You wrote': 'Sie schrieben',
 		'{name} wrote': '{name} schrieb',
 		'The organisation wrote': 'Die Organisation schrieb',

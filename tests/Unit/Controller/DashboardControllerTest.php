@@ -165,7 +165,7 @@ class DashboardControllerTest extends TestCase {
 		$preferences = new PreferencesController($this->createMock(IRequest::class), $config, $session);
 
 		$controller = new DashboardController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			access: $this->access(staff: true),
 			initialState: $state,
 			bootState: new PageBootState(preferences: $preferences)

@@ -14,6 +14,7 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * portal-session-hardening-v2 T05/T06/T12: the public session, collection,
@@ -68,11 +69,10 @@ class RateLimitAttributesTest extends TestCase {
 	}//end rateLimitedMethodProvider()
 
 	/**
-	 * @dataProvider rateLimitedMethodProvider
-	 *
 	 * @param class-string $class The controller class.
 	 * @param string $method The method name.
 	 */
+	#[DataProvider('rateLimitedMethodProvider')]
 	public function testMethodDeclaresAnAnonRateLimitWithASaneDefault(string $class, string $method): void {
 		$reflection = new ReflectionClass($class);
 		$attributes = $reflection->getMethod($method)->getAttributes(AnonRateLimit::class);
