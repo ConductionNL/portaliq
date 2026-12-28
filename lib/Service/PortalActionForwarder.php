@@ -218,7 +218,7 @@ class PortalActionForwarder implements PortalActionForwarderInterface {
 
 		return [
 			'X-Portal-Subject' => $this->session->issueAssertion(
-				subject: ($forward->subject + ['clientRole' => $this->requiredRole(action: $forward->action)]),
+				subject: $this->subjectFor(forward: $forward),
 				scopeClaim: $scopeClaim,
 				scopeValue: $forward->scopeValue
 			),
@@ -227,20 +227,21 @@ class PortalActionForwarder implements PortalActionForwarderInterface {
 	}//end forwardHeaders()
 
 	/**
-	 * The client role the action requires, which the guards checked before this forward; '' when it asks none.
+	 * The subject the assertion is minted for: the resolved subject, plus the client role the action
+	 * required (which the guards checked before this forward) when it required one.
 	 *
-	 * @param array<string, mixed> $action The normalised action.
+	 * @param ActionForward $forward The forward.
 	 *
-	 * @return string The role.
+	 * @return array<string, mixed>
 	 */
-	private function requiredRole(array $action): string {
-		$role = ($action['clientRole'] ?? '');
-		if (is_string($role) === true) {
-			return $role;
+	private function subjectFor(ActionForward $forward): array {
+		$role = ($forward->action['clientRole'] ?? '');
+		if (is_string($role) === true && $role !== '') {
+			return ($forward->subject + ['clientRole' => $role]);
 		}
 
-		return '';
-	}//end requiredRole()
+		return $forward->subject;
+	}//end subjectFor()
 
 	/**
 	 * Send the forward through the instance loopback; null on a transport

@@ -102,7 +102,7 @@ class PortalActionForwarderTest extends TestCase {
 		$session = $this->createMock(SubjectAssertionIssuer::class);
 		$session->method('issueAssertion')->willReturnCallback(
 			function (array $subject, string $scopeClaim = '', string $scopeValue = '') use (&$roles): string {
-				$roles[] = $subject['clientRole'];
+				$roles[] = ($subject['clientRole'] ?? '');
 				return 'minted-assertion';
 			}
 		);
