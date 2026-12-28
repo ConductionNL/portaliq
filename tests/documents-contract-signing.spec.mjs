@@ -30,7 +30,7 @@ const site = JSON.parse(
 	),
 )
 
-const widget = (id) => {
+function widget (id) {
 	for (const page of site.pages || []) {
 		const found = (page.body?.widgets || []).find((item) => item.id === id)
 		if (found) {
@@ -40,10 +40,11 @@ const widget = (id) => {
 	return {}
 }
 
-const signingSource = (list) =>
-	list.props.sources.find(
+function signingSource (list) {
+  return list.props.sources.find(
 		(source) => source.collection === 'signerSigningRequests',
 	)
+}
 
 const STORE = {
 	'filinq:signerSigningRequests': [
