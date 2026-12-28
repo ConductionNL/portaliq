@@ -201,7 +201,7 @@ class ContributionControllerRequiredFieldsTest extends TestCase {
 	 * @spec openspec/specs/site-forms/spec.md#requirement-a-refusal-by-the-records-own-app-must-read-as-no-longer-possible-req-orr-001
 	 */
 	public function testARefusalByTheOwningAppIsNoLongerPossible(): void {
-		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->expects($this->once())->method('createObject')->willReturn(null);
 		$writer->method('lastRefusedByOwner')->willReturn(true);
 		$writer->method('lastFailure')->willReturn("Property 'notes' is closed for reactions");
@@ -289,6 +289,27 @@ class ContributionControllerRequiredFieldsTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(['onderwerp' => 'Brug', 'omschrijving' => 'Alle besluiten'], json_decode($sent['body'], true));
 	}//end testAFilledEndpointActionIsForwarded()
+
+	/**
+	 * An action that asks a client role keeps it through normalisation and is
+	 * never forwarded on the non-row route, where nobody proves the role:
+	 * 403 and no outbound call (REQ-CSA-001).
+	 *
+	 * @return void
+	 */
+	public function testAnActionWithAClientRoleIsNotForwardedOnTheNonRowRoute(): void {
+		$sent       = [];
+		$controller = $this->controller(
+			params: ['onderwerp' => 'Brug', 'omschrijving' => 'Alle besluiten'],
+			action: $this->woo() + ['clientRole' => 'administrator'],
+			sent: $sent
+		);
+
+		$response = $controller->action('dossiq', 'startWooVerzoek');
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame([], $sent, 'no outbound call');
+	}//end testAnActionWithAClientRoleIsNotForwardedOnTheNonRowRoute()
 
 	/**
 	 * A controller whose registry serves one normalised action.

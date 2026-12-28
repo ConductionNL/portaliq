@@ -38,10 +38,10 @@ class SiteReturnAddressTest extends TestCase {
 	 * @return SiteReturnAddress
 	 */
 	private function address(?array $domain = null): SiteReturnAddress {
-		$resolver = $this->createMock(originalClassName: PortalResolverInterface::class);
+		$resolver = $this->createMock(PortalResolverInterface::class);
 		$resolver->method('servingDomain')->willReturn($domain);
 
-		return new SiteReturnAddress(portalResolver: $resolver, request: $this->createMock(originalClassName: IRequest::class));
+		return new SiteReturnAddress(portalResolver: $resolver, request: $this->createMock(IRequest::class));
 	}//end address()
 
 	/**
@@ -72,9 +72,9 @@ class SiteReturnAddressTest extends TestCase {
 		$notABool = $this->address(domain: ['host' => 'x.nl', 'servedAtRoot' => 'true']);
 		$this->assertSame(expected: '', actual: $notABool->accept(candidate: '/afval', sitePath: '/apps/portaliq/site'));
 
-		$failing = $this->createMock(originalClassName: PortalResolverInterface::class);
+		$failing = $this->createMock(PortalResolverInterface::class);
 		$failing->method('servingDomain')->willThrowException(new RuntimeException(message: 'register down'));
-		$address = new SiteReturnAddress(portalResolver: $failing, request: $this->createMock(originalClassName: IRequest::class));
+		$address = new SiteReturnAddress(portalResolver: $failing, request: $this->createMock(IRequest::class));
 		$this->assertSame(expected: '', actual: $address->accept(candidate: '/afval', sitePath: '/apps/portaliq/site'));
 	}//end testAShortAddressIsRefusedElsewhere()
 

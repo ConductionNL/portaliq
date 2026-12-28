@@ -156,9 +156,9 @@ class PortalObjectReaderSessionClaimTest extends TestCase {
 	 * @return PortalObjectReader
 	 */
 	private function reader(object $store): PortalObjectReader {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects(matcher: $this->any())->method(constraint: 'get')->willReturnCallback(
 			callback: static function (string $id) use ($store, $dispatcher) {
 				if ($id === self::OS) {

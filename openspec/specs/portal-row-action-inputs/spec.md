@@ -37,6 +37,7 @@ empty.
 - **GIVEN** a resident with a signing request in filinq's signer collection whose row declares one required input `iban` labelled "Bank account"
 - **WHEN** the resident opens Sign on that row, types an IBAN and confirms
 - **THEN** filinq receives `fields: {iban: "<typed value>"}` beside the stamped signing request id
+- @e2e exclude covered in part by tests/row-action-inputs-answers.spec.mjs 'the forward a row action sends, with and without files' (node: the typed answers go to the forward beside the row's id, `{ a: 1 }` for row `r`) and 'the inputs a row declares: named, once, with a label, required flag and type'. Not covered: filinq itself receiving `fields`, and the Sign dialog in a browser.
 
 #### Scenario: An input the row does not declare is dropped
 - **GIVEN** the same row
