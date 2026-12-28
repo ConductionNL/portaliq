@@ -6,7 +6,7 @@
 // invoice of another app's collection, and "Verwerkersovereenkomst  getekend
 // 3 mrt 2026".
 //
-// @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+// @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

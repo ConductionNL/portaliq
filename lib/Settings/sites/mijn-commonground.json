@@ -158,21 +158,108 @@
 			},
 			"stackiq:clientEnvironments": {
 				"eyebrow": "Omgeving en apps",
-				"lede": "Zet apps aan of uit. Een wijziging staat binnen een minuut in de werkplek.",
+				"lede": "Dit staat aan in je omgeving. Wil je een app aan- of uitzetten? Vraag het aan met een ticket.",
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"label": "Apps",
+						"labels": {
+							"en": "Apps"
+						}
+					},
+					{
+						"route": "/mijn/stackiq/clientMaintenance",
+						"label": "Updates",
+						"labels": {
+							"en": "Updates"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						}
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Environment and apps",
-						"lede": "Turn apps on or off. A change reaches the workplace within a minute."
+						"lede": "This is on in your environment. Want to turn an app on or off? Ask for it in a ticket."
+					}
+				}
+			},
+			"stackiq:clientMaintenance": {
+				"eyebrow": "Omgeving en apps",
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"label": "Apps",
+						"labels": {
+							"en": "Apps"
+						}
+					},
+					{
+						"route": "/mijn/stackiq/clientMaintenance",
+						"label": "Updates",
+						"labels": {
+							"en": "Updates"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"eyebrow": "Environment and apps"
 					}
 				}
 			},
 			"keepiq:credentialHandovers": {
-				"eyebrow": "Omgeving en apps",
+				"eyebrow": "Omgeving en apps · toegangsgegevens",
 				"lede": "Sleutels en wachtwoorden voor je omgeving. Je bekijkt elk gegeven één keer, hier, nooit per mail.",
+				"filledTitle": "Mijn toegangsgegevens",
+				"filledLede": "Sleutels en wachtwoorden voor {host}. Je bekijkt elk gegeven één keer, hier, nooit per mail.",
+				"rows": [
+					{
+						"app": "stackiq",
+						"collection": "clientEnvironments"
+					}
+				],
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"label": "Apps",
+						"labels": {
+							"en": "Apps"
+						}
+					},
+					{
+						"route": "/mijn/stackiq/clientMaintenance",
+						"label": "Updates",
+						"labels": {
+							"en": "Updates"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						}
+					}
+				],
 				"translations": {
 					"en": {
-						"eyebrow": "Environment and apps",
-						"lede": "Keys and passwords for your environment. You view each one once, here, never by mail."
+						"eyebrow": "Environment and apps · access details",
+						"lede": "Keys and passwords for your environment. You view each one once, here, never by mail.",
+						"filledTitle": "My access details",
+						"filledLede": "Keys and passwords for {host}. You view each one once, here, never by mail."
 					}
 				}
 			},
@@ -1048,6 +1135,7 @@
 				"figures": [
 					{
 						"key": "availability",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Beschikbaarheid",
 						"labels": {
 							"en": "Availability"
@@ -1096,6 +1184,7 @@
 					},
 					{
 						"key": "users",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Gebruikers",
 						"labels": {
 							"en": "Users"
@@ -1108,9 +1197,9 @@
 						"notes": {
 							"en": "users"
 						},
-						"noteFrom": "{left} licenties vrij",
+						"noteFrom": "gebruikers, {left} licenties vrij",
 						"noteFroms": {
-							"en": "{left} licences free"
+							"en": "users, {left} licences free"
 						},
 						"stateRules": [
 							{
@@ -1143,6 +1232,7 @@
 					},
 					{
 						"key": "storage",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Opslag",
 						"labels": {
 							"en": "Storage"
@@ -1194,6 +1284,7 @@
 					},
 					{
 						"key": "apps",
+						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Apps",
 						"labels": {
 							"en": "Apps"
@@ -1224,6 +1315,7 @@
 					},
 					{
 						"key": "tickets",
+						"href": "/mijn/pipelinq/organisationRequests",
 						"label": "Tickets",
 						"labels": {
 							"en": "Tickets"
@@ -1355,6 +1447,7 @@
 				"display": "list",
 				"place": "main",
 				"limit": 3,
+				"lead": [],
 				"rows": {
 					"titleTemplate": "{title}",
 					"subtitleTemplate": "{reference} · {handlerName} werkt eraan · {agreement.dueAt:soon} antwoord",
@@ -1376,6 +1469,12 @@
 							"subtitleTemplates": {
 								"new": "{reference} · asked by {reporterName}",
 								"awaiting_customer": "{reference} · waiting for your approval since {@self.updated:relative}"
+							},
+							"statusLabels": {
+								"new": "Received",
+								"open": "Open",
+								"in_progress": "In progress",
+								"awaiting_customer": "Waiting for your reply"
 							}
 						}
 					}
@@ -1557,6 +1656,13 @@
 			}
 		],
 		"blockLayout": [
+			{
+				"type": "collection",
+				"collection": "clientEnvironmentBackups",
+				"app": "stackiq",
+				"page": "environment",
+				"hidden": true
+			},
 			{
 				"type": "richText",
 				"collection": "",
@@ -2326,6 +2432,21 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
+				"display": "rows",
+				"fromRecord": true,
+				"title": "Domein en inloggen",
+				"text": "Adres | {host}\nCertificaat | geldig tot {certificateValidUntil}\nInloggen | {identityProvider}\nGroepen | {groupSync}",
+				"translations": {
+					"en": {
+						"title": "Domain and sign-in",
+						"text": "Address | {host}\nCertificate | valid until {certificateValidUntil}\nSign-in | {identityProvider}\nGroups | {groupSync}"
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
 				"title": "Toegangsgegevens",
 				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
 				"link": {
@@ -2347,6 +2468,16 @@
 				"display": "rows",
 				"title": "Back-ups",
 				"text": "Bewaard | 30 dagen, 12 weken, 12 maanden\nLocatie | tweede datacenter, Nederland",
+				"widget": [
+					{
+						"widgetKey": "nlOwnBackups",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentBackups",
+							"limit": 1
+						}
+					}
+				],
 				"link": {
 					"label": "Een bestand of map terugzetten",
 					"route": "/terugzetten"
@@ -2363,15 +2494,79 @@
 				"app": "keepiq",
 				"collection": "credentialHandovers",
 				"type": "collection",
+				"at": "top",
+				"text": "Staat klaar: {ready} · Rotatie loopt: {rotating} · Verlopen: {expired}",
+				"counts": {
+					"ready": {
+						"where": {
+							"field": "status",
+							"in": [
+								"sent"
+							]
+						}
+					},
+					"rotating": {
+						"where": {
+							"field": "status",
+							"in": [
+								"rotation_requested"
+							]
+						}
+					},
+					"expired": {
+						"where": {
+							"field": "status",
+							"in": [
+								"expired"
+							]
+						}
+					}
+				},
+				"translations": {
+					"en": {
+						"text": "Ready: {ready} · Rotation running: {rotating} · Expired: {expired}"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"at": "top",
+				"fromRecord": true,
+				"fromRow": {
+					"field": "status",
+					"in": [
+						"sent"
+					]
+				},
+				"title": "Staat klaar",
+				"text": "{label}, verloopt {expiresAt}\nOpen eerst je eigen wachtwoordkluis. Je ziet het gegeven één keer, daarna is het hier weg.",
+				"action": "revealCredential",
+				"link": {
+					"label": "Nu bekijken"
+				},
+				"translations": {
+					"en": {
+						"label": "View it now",
+						"title": "Ready",
+						"text": "{label}, expires {expiresAt}\nOpen your own password vault first. You see the value once, after that it is gone from here."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
 				"place": "aside",
 				"at": "top",
 				"display": "rows",
 				"title": "Zo werkt het",
-				"text": "Eén keer bekijken | Je toont een gegeven één keer en zet het in je eigen wachtwoordkluis. Daarna is het hier weg.\nWat het platform ziet | Wanneer je het bekeken of bevestigd hebt. Niet waar je het opslaat, niet wie het daarna gebruikt.\nKwijt of twijfel | Vraag rotatie aan. Je krijgt een nieuw gegeven, het oude stopt. Bij misbruik binnen 4 kantooruren.",
+				"text": "Eén keer bekijken | Je toont een gegeven één keer en zet het in je eigen wachtwoordkluis. Daarna is het hier weg.\nWat het platform ziet | Wanneer je het bekijkt en of je bevestigt. Niet waar je het opslaat, niet wie het daarna gebruikt.\nKwijt of twijfel | Vraag rotatie aan. Je krijgt een nieuw gegeven, het oude stopt. Bij misbruik binnen 4 kantooruren.",
 				"translations": {
 					"en": {
 						"title": "How it works",
-						"text": "View once | You show a value once and put it in your own password vault. After that it is gone from here.\nWhat the platform sees | When you viewed or confirmed it. Not where you keep it, not who uses it afterwards.\nLost or in doubt | Ask for a rotation. You get a new value and the old one stops. In case of misuse within 4 office hours."
+						"text": "View once | You show a value once and put it in your own password vault. After that it is gone from here.\nWhat the platform sees | When you view it and whether you confirm. Not where you keep it, not who uses it afterwards.\nLost or in doubt | Ask for a rotation. You get a new value and the old one stops. In case of misuse within 4 office hours."
 					}
 				}
 			},
@@ -2381,11 +2576,18 @@
 				"type": "collection",
 				"place": "aside",
 				"title": "Wie mag bekijken",
-				"text": "Beheerders van je omgeving.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Gebruikers en groepen](/gebruikers-en-groepen)",
+				"text": "Beheerders van je omgeving: {recipients}.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Gebruikers en groepen](/gebruikers-en-groepen)",
+				"counts": {
+					"recipients": {
+						"names": {
+							"field": "recipients"
+						}
+					}
+				},
 				"translations": {
 					"en": {
 						"title": "Who may view",
-						"text": "The administrators of your environment.\nWhoever opens it first sees it. The other sees who and when.\n[Change roles under Users and groups](/gebruikers-en-groepen)"
+						"text": "The administrators of your environment: {recipients}.\nWhoever opens it first sees it. The other sees who and when.\n[Change roles under Users and groups](/gebruikers-en-groepen)"
 					}
 				}
 			},

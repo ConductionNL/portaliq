@@ -235,7 +235,7 @@ test("mijn-conduction's Mappen cards count contracts, invoices and both", () => 
 			assert.deepEqual(byHref['/documenten/facturen'], [INVOICES])
 		}
 	}
-	assert.equal(cards, 6)
+	assert.equal(cards, 8, 'the six document pages and the two strip card pages')
 })
 
 test('each counted collection is read once, in the order the links name it', () => {
@@ -248,4 +248,39 @@ test('each counted collection is read once, in the order the links name it', () 
 	assert.deepEqual(distinctCountSources(links), [CONTRACTS, INVOICES])
 	assert.deepEqual(distinctCountSources(null), [])
 	assert.equal(countKey(CONTRACTS), 'pipelinq:clientContracts')
+})
+
+// account-rail-heading-hidden: the boards draw the Instellingen card bare,
+// with the menu's name only on the nav.
+test('a hidden heading still names the nav, but is not drawn', () => {
+	assert.match(SFC, /headingHidden: \{ type: Boolean, default: false \}/)
+	assert.match(SFC, /'nl-link-list__hidden': headingHidden/)
+	assert.match(SFC, /:aria-labelledby="heading \? headingId : undefined"/)
+	assert.ok(
+		metaOf.fields.some((f) => f.name === 'headingHidden' && f.kind === 'boolean'),
+	)
+})
+
+test('mijn-conduction draws its account and team rails without a heading', () => {
+	const site = JSON.parse(
+		readFileSync(join(ROOT, 'lib/Settings/sites/mijn-conduction.json'), 'utf8'),
+	)
+	const ids = ['mc-team-rail', 'mc-team-en-rail', 'mc-account-rail', 'mc-account-en-rail']
+	const rails = site.pages.flatMap((page) =>
+		(page.body?.widgets || []).filter((w) => ids.includes(w.id)),
+	)
+	assert.equal(rails.length, 4)
+	for (const rail of rails) {
+		assert.ok(rail.props.heading, `${rail.id} keeps its name`)
+		assert.equal(rail.props.headingHidden, true, rail.id)
+	}
+})
+
+test('the side menu sits on a white card, as the Mappen card of board conduction/PtDocuments', () => {
+	const rule = SFC.match(/\.nl-link-list--side \{[^}]*\}/)
+	assert.ok(rule, 'the side rule exists')
+	assert.match(
+		rule[0],
+		/background-color: var\(--nldesign-website-card-background-color, Canvas\)/,
+	)
 })

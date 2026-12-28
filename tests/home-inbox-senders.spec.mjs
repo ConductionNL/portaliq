@@ -189,6 +189,7 @@ test('every head link reads the shared head-link tokens; mijn-commonground sets 
 		'src/site/widgets/WidgetHeading.vue',
 		'src/site/components/mijn/DateRows.vue',
 		'src/site/widgets/nlOwnApps/NlOwnApps.vue',
+		'src/site/components/mijn/InboxBlock.vue',
 	]) {
 		const vue = read(file)
 		for (const token of ['font-size', 'font-weight', 'text-decoration']) {
@@ -207,5 +208,27 @@ test('every head link reads the shared head-link tokens; mijn-commonground sets 
 			line: site.portal.tokens['--nldesign-website-head-link-text-decoration'],
 		},
 		{ size: '0.875rem', weight: '600', line: 'none' },
+	)
+})
+
+test('mijn-conduction draws its head links and card rules as board conduction/PtHome does', () => {
+	// PtHome: "Alles over je omgeving" and "Alle berichten" are 14px, weight 600,
+	// not underlined (.cn-more); a card's rules are the card border #b6c2dd,
+	// not the ink colour the rule falls back to without a token.
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const tokens = site.portal.tokens
+	assert.deepEqual(
+		{
+			size: tokens['--nldesign-website-head-link-font-size'],
+			weight: tokens['--nldesign-website-head-link-font-weight'],
+			line: tokens['--nldesign-website-head-link-text-decoration'],
+			rule: tokens['--nldesign-website-record-pairs-rule-color'],
+		},
+		{ size: '0.875rem', weight: '600', line: 'none', rule: '#b6c2dd' },
+	)
+	assert.equal(
+		tokens['--nldesign-website-record-pairs-rule-color'],
+		tokens['--nldesign-website-account-figure-border-color'],
+		'the rules match the border of the figure cards above them',
 	)
 })

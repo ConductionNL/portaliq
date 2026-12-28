@@ -222,21 +222,34 @@ class ContactInvitationLink {
 			return PortalContactService::FAILED;
 		}
 
+		$this->linkBack(inviter: $inviter, newAccount: ['ref' => $newRef, 'organisation' => $organisation]);
+
+		return PortalContactService::SENT;
+	}//end join()
+
+	/**
+	 * Give the new account the inviter as a contact too.
+	 *
+	 * @param string                                  $inviter    The inviter's subject reference.
+	 * @param array{ref: string, organisation: string} $newAccount The new account and the tenant.
+	 *
+	 * @return void
+	 */
+	private function linkBack(string $inviter, array $newAccount): void {
 		$inviterAccount = $this->accounts->bySubjectRef(subjectRef: $inviter);
 		if (($inviterAccount['status'] ?? '') === PortalAccountLookup::STATUS_VOID) {
 			$inviterAccount = null;
 		}
+
 		$this->writer->createObject(
 			register: PortalContactService::REGISTER,
 			schema: PortalContactService::SCHEMA,
 			scopeField: 'owner',
-			subjectRef: $newRef,
-			organisation: $organisation,
+			subjectRef: $newAccount['ref'],
+			organisation: $newAccount['organisation'],
 			data: ['contactRef' => $inviter, 'role' => 'contact', 'displayName' => (string)($inviterAccount['displayName'] ?? ''), 'state' => 'approved']
 		);
-
-		return PortalContactService::SENT;
-	}//end join()
+	}//end linkBack()
 
 	/**
 	 * The open invitations a new account registered through: rows that

@@ -134,13 +134,13 @@ class TrafficPathExploreGoldenTest extends TestCase {
 	 * @return TrafficPathService
 	 */
 	private function service(array $traffic, int $maxEvents): TrafficPathService {
-		$portals = $this->createMock(originalClassName: PortalResolver::class);
+		$portals = $this->createMock(PortalResolver::class);
 		$portals->method('allPublishedPortals')->willReturn(
 			['not a portal', ['slug' => 'open-tilburg', 'traffic' => array_merge(['enabled' => true], $traffic)]]
 		);
 
 		$days  = $this->days();
-		$store = $this->createMock(originalClassName: TrafficEventStore::class);
+		$store = $this->createMock(TrafficEventStore::class);
 		$store->method('eventsForPaths')->willReturnCallback(
 			function (string $portal, string $from, string $to, int $limit) use ($days): array {
 				$day           = substr($from, 0, 10);
@@ -151,7 +151,7 @@ class TrafficPathExploreGoldenTest extends TestCase {
 			}
 		);
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturnCallback(fn (string $key): mixed => ($this->cached[$key] ?? null));
 		$cache->method('set')->willReturnCallback(
 			function (string $key, mixed $value): bool {
@@ -160,10 +160,10 @@ class TrafficPathExploreGoldenTest extends TestCase {
 				return true;
 			}
 		);
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-09-23 10:00:00', new DateTimeZone('UTC')));
 
 		return new TrafficPathService(

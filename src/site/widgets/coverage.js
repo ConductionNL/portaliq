@@ -1042,9 +1042,24 @@ export const SITE_COMPOSITIONS = [
 		why: "Storage and users in use in the signed-in visitor's own environment against the contract, above 90% an 'Almost full' data badge whose text says it and a link to extend (client-environment-status task 2, REQ-CES-006).",
 	},
 	{
+		key: 'nlOwnPrepaidHours',
+		composes: ['Data Badge'],
+		why: "Each prepaid hour bundle (strip card) of the signed-in visitor's own organisation as a card: hours left of the hours bought, a bar of what is used, the term and a state in a data badge whose text says it (board conduction/PtStripCards, client-documents-overview REQ-CDO-014).",
+	},
+	{
+		key: 'nlOwnBalance',
+		composes: ['Paragraph', 'Link'],
+		why: "What is left of something the signed-in visitor bought, such as hours on a strip card: left over bought, a bar, what was used and until when it holds; which fields is placement configuration (overview-strip-card, board conduction/PtHome 'Strippenkaart').",
+	},
+	{
 		key: 'nlOwnTiles',
 		composes: ['Card as Link', 'Data Badge'],
 		why: "The overview's row of tiles, each a link with a state in a data badge, a number read from the app that owns it and a short note; which tiles and in which order is site configuration (client-environment-status task 8, REQ-CES-013).",
+	},
+	{
+		key: 'nlSearchField',
+		composes: ['Text Input'],
+		why: "A search field placed apart from the list it narrows, such as the documents search on the right of the head band (board conduction/PtDocuments); the list names the field's target in its searchFrom (documents-head-band task 2.1).",
 	},
 	{
 		key: 'nlOwnTeam',

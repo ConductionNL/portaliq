@@ -22,6 +22,7 @@ The board's day is the case's start plus 14 days. A link that ends shows only it
 - **THEN** Partijen SHALL list the five parties by role, each with its details line and its period ("Tot", "Vanaf")
 - **AND** Rollen SHALL list them with Sanne first as primary, J. van Wijk with his mandate's end date and the residents' association with its indicator
 - **AND** each Rollen row SHALL read its role record's description after the role word, not the Partijen details line
+- @e2e exclude covered by tests/Unit/Settings/ZuiddrechtWooCasePartiesTest.php::testEachPartyRowHasTheBoardsDetailsAndPeriod and ::testEachRoleRecordCarriesTheRollenLine (phpunit, over the shipped zuiddrecht.json; seen failing with Sanne's details line changed)
 
 ### Requirement: The Lindelaan Woo case has a read-only link for Sanne
 
