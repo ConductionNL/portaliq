@@ -22,6 +22,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { resolveRelativeDates } from './support/relative-dates.mjs'
 
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
@@ -553,44 +554,6 @@ test('the Zuiddrecht site holds what the design shows', () => {
 	assert.equal(site.pages.length, 58)
 	assert.equal(site.news.length, 4)
 })
-
-/**
- * The news as the catalogue hands it out: ExampleSiteRelativeDates turns an
- * exact `{{date:N}}` or `{{datetime:N HH:MM}}` into a date N days from today,
- * so the schema sees a real date, never the placeholder.
- *
- * @param {*} value A news item or one of its values.
- * @return {*} The value with every exact placeholder resolved.
- */
-function resolveRelativeDates(value) {
-	if (Array.isArray(value)) {
-		return value.map(resolveRelativeDates)
-	}
-	if (value && typeof value === 'object') {
-		return Object.fromEntries(
-			Object.entries(value).map(([key, item]) => [
-				key,
-				resolveRelativeDates(item),
-			]),
-		)
-	}
-	const match =
-		typeof value === 'string'
-		&& /^\{\{(date|datetime):([+-]?\d{1,4})(?: ([01]\d|2[0-3]):([0-5]\d))?\}\}$/.exec(
-			value,
-		)
-	if (!match || (match[1] === 'datetime' && match[3] === undefined)) {
-		return value
-	}
-	const day = new Date()
-	day.setUTCHours(0, 0, 0, 0)
-	day.setUTCDate(day.getUTCDate() + Number(match[2]))
-	if (match[1] === 'date') {
-		return day.toISOString().slice(0, 10)
-	}
-	day.setUTCHours(Number(match[3]), Number(match[4]))
-	return day.toISOString()
-}
 
 test('the news placeholders resolve to dates relative to today', () => {
 	assert.match(resolveRelativeDates('{{date:-3}}'), /^\d{4}-\d{2}-\d{2}$/)
