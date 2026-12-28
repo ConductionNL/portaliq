@@ -175,9 +175,10 @@ test('mijn-conduction has a documents page in both languages over contracts, the
 				'pipelinq:clientContracts:Privacy',
 				'pipelinq:clientContracts:Rapportages',
 				'pipelinq:clientContracts',
+				'filinq:signerSigningRequests',
 				'shillinq:salesInvoices',
 			],
-			'the SLA, privacy and report papers on each contract are sources of the same table (task 4)',
+			'the SLA, privacy and report papers on each contract, and the papers to sign, are sources of the same table (task 4, REQ-CSP-006)',
 		)
 		const folders = page.body.widgets.find(
 			(widget) => widget.widgetKey === 'nlLinkList',
@@ -598,5 +599,7 @@ test('every documents source of mijn-conduction names its file type (REQ-CDO-009
 		),
 	)
 	const kinds = JSON.stringify(site).match(/"kind":"PDF"/g) || []
-	assert.equal(kinds.length, 16)
+	// 16 contract, invoice and paper sources, plus filinq's papers to sign in
+	// four lists (client-support-contract REQ-CSP-006).
+	assert.equal(kinds.length, 20)
 })

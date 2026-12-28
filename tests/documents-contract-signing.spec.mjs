@@ -65,6 +65,7 @@ const STORE = {
 
 const LISTS = [
 	['mc-docs-contracten-quotes', '/documenten/contracten', 'nl'],
+	['mc-docs-contracten-en-quotes', '/documenten/contracten', 'en'],
 	['mc-docs-all', '/documenten', 'nl'],
 	['mc-docs-en-all', '/documenten', 'en'],
 ]
@@ -113,10 +114,19 @@ test('the English documents page reads the request in English', () => {
 	assert.equal(en.folder, 'Contracts')
 })
 
-test('the quotes stay in the "Te tekenen" card beside the signing requests', () => {
-	const { widget: list } = widget('mc-docs-contracten-quotes')
-	assert.deepEqual(
-		list.props.sources.map((source) => `${source.app}:${source.collection}`),
-		['pipelinq:myQuotes', 'filinq:signerSigningRequests'],
+test('the quotes stay in the "Te tekenen" card beside the signing requests, in Dutch and English', () => {
+	for (const id of ['mc-docs-contracten-quotes', 'mc-docs-contracten-en-quotes']) {
+		const { widget: list } = widget(id)
+		assert.deepEqual(
+			list.props.sources.map((source) => `${source.app}:${source.collection}`),
+			['pipelinq:myQuotes', 'filinq:signerSigningRequests'],
+		)
+	}
+})
+
+test("filinq's page is in the documents menu, so its link opens a page the portal renders", () => {
+	const documents = site.portal.residentMenu.groups.find((group) =>
+		group.items.includes('pipelinq:quotes'),
 	)
+	assert.ok(documents.items.includes('filinq:signerSigningRequests'))
 })

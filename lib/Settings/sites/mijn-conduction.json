@@ -1052,6 +1052,7 @@
 						},
 						"pipelinq:contracts",
 						"pipelinq:quotes",
+						"filinq:signerSigningRequests",
 						"shillinq:salesInvoices",
 						{
 							"name": "Strippenkaarten",
@@ -6095,8 +6096,8 @@
 						"gridHeight": 4,
 						"props": {
 							"card": true,
-							"label": "Quotes to sign",
-							"lede": "{count} quotes. A signed quote is your contract.",
+							"label": "To sign",
+							"lede": "{count} papers to sign. A signed quote is your contract.",
 							"sources": [
 								{
 									"app": "pipelinq",
@@ -6143,9 +6144,42 @@
 										}
 									},
 									"href": "/mijn/pipelinq/quotes"
+								},
+								{
+									"app": "filinq",
+									"collection": "signerSigningRequests",
+									"folder": "Contracten",
+									"folders": {
+										"en": "Contracts"
+									},
+									"kind": "PDF",
+									"title": "documentName",
+									"until": "deadline",
+									"status": "status",
+									"statuses": {
+										"PENDING": {
+											"label": "Nieuw, teken voor {until}",
+											"labels": {
+												"en": "New, sign before {until}"
+											}
+										},
+										"IN_PROGRESS": {
+											"label": "Wordt getekend",
+											"labels": {
+												"en": "Being signed"
+											}
+										},
+										"COMPLETED": {
+											"label": "Getekend",
+											"labels": {
+												"en": "Signed"
+											}
+										}
+									},
+									"href": "/mijn/filinq/signerSigningRequests"
 								}
 							],
-							"empty": "There is no quote waiting for you."
+							"empty": "There is no quote or agreement waiting for you to sign."
 						}
 					},
 					{
