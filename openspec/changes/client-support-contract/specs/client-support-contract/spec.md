@@ -123,7 +123,7 @@ show the billing address with a way to change it. Board: commonground/PtInvoices
 conduction/PtDocuments ("Facturen", "PDF", "UBL").
 
 #### Scenario: An open invoice
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/invoice-due-warning-tone.spec.mjs; the render follows the conduction demo check
 - GIVEN invoice 2026-118 of € 4.840,00 is due on 20 December
 - WHEN Fatima opens her documents
 - THEN the invoice shows open with its due date in the warning tone, with PDF and UBL

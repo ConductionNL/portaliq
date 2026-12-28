@@ -10,6 +10,8 @@
   - [x] 5b. A side-column note may carry a `preset`; Mijn Conduction's "Meld een storing" opens the new ticket with `requestType: storing` (portaliq#5104). That the request then gets P1 is pipelinq's part.
 - [ ] 6. Contract block and contract documents with signing (REQ-CSP-006), after Q2 and Q3. Q3 is decided in design.md: the paper to sign is a filinq signing request; waits on ConductionNL/filinq#3303.
 - [ ] 7. Invoices with PDF and UBL, yearly total and zip, cost per month with a table alternative, billing address (REQ-CSP-007).
+  - [x] 7a. An open invoice draws its pay-by date in the warning tone: a source's `openStatuses` (Mijn Conduction: issued, overdue), node spec `tests/invoice-due-warning-tone.spec.mjs`.
+  - [ ] 7b. PDF and UBL per invoice, the yearly zip and the cost per month chart.
 - [x] 8. Document folders (REQ-CSP-008).
 - [ ] 9. Support hour budget (REQ-CSP-009), after Q4.
   - [x] 9a. Q4 resolved: the bundle is shillinq's periodic hour `RetainerPool`, contributed as `mySupportHours` (design.md, ConductionNL/shillinq#4637). `nlOwnBalance` draws it as the board does: `display: used` gives "3 van 8 uur gebruikt", `lapseField` gives the day unused hours lapse (node tests in `tests/own-balance.spec.mjs`).

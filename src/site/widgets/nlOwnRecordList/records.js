@@ -81,6 +81,7 @@ export function authoredSources(sources, locale = '') {
 			documents: textIn(entry.documents),
 			...sourceFields(entry),
 			statuses: statusLabels(entry.statuses, language),
+			openStatuses: openStatusesIn(entry.openStatuses),
 			href: link ? link.href : '',
 			route: link ? link.route : '',
 		}
@@ -141,6 +142,18 @@ function isReadableSource(entry) {
 		&& textIn(entry.collection) !== ''
 		&& fieldIn(entry.title) !== ''
 	)
+}
+
+/**
+ * The status values a source calls still to pay; a row in one of them draws
+ * its pay-by date in the warning tone.
+ *
+ * @param {unknown} value The authored `openStatuses`.
+ * @return {string[]} The status values, without blanks.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-an-open-invoice
+ */
+function openStatusesIn(value) {
+	return Array.isArray(value) ? value.map(textIn).filter((entry) => entry !== '') : []
 }
 
 /**
@@ -497,6 +510,7 @@ function rowLines(source, row, locale) {
 function dueAndDescriptionOf(source, reading) {
 	return {
 		due: dueOf(source, reading),
+		dueTone: dueToneOf(source, reading.row),
 		description: descriptionOf(source, reading.row),
 	}
 }
@@ -509,6 +523,18 @@ function dueAndDescriptionOf(source, reading) {
  */
 function dueOf(source, { row, locale }) {
 	return source.due ? dateText(row[source.due], locale) : ''
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {string} 'warning' when the row has a pay-by date and its status is one the source calls open, else ''.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-an-open-invoice
+ */
+export function dueToneOf(source, row) {
+	const open = Array.isArray(source.openStatuses) ? source.openStatuses : []
+	const raw = statusOf(source, row)
+	return source.due && lineOf(row[source.due]) !== '' && open.includes(raw) ? 'warning' : ''
 }
 
 /**
