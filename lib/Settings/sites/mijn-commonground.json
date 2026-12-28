@@ -1223,9 +1223,9 @@
 						"notes": {
 							"en": "users"
 						},
-						"noteFrom": "{left} licenties vrij",
+						"noteFrom": "gebruikers, {left} licenties vrij",
 						"noteFroms": {
-							"en": "{left} licences free"
+							"en": "users, {left} licences free"
 						},
 						"stateRules": [
 							{

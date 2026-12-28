@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.269.0"
+        "version": "0.270.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.269.0",
+                "version": "0.270.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.152.0",
+                "version": "0.153.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -5384,7 +5384,7 @@
                                 "form": {
                                     "title": "Form",
                                     "type": "object",
-                                    "description": "An action block's form in the portal's own steps and words (board conduction/PtRequest). `steps`: at most eight `{id, title, titles?, description?, descriptions?, fields}` or a review step `{id, title, review: true}`. `fields`: per field name `{label?, help?, placeholder?, otherLabel?, widget?: 'choices', options?: [{value, label, text?}]}`, each word per language under its plural key (`labels`, `helps`, `placeholders`, `otherLabels`, `titles`, `descriptions`, `texts`). The site applies it only to fields and option values the action itself declares, so a portal never adds a question or an answer the app does not check."
+                                    "description": "An action block's form in the portal's own steps and words (board conduction/PtRequest). `steps`: at most eight `{id, title, titles?, description?, descriptions?, fields}` or a review step `{id, title, review: true}`. `fields`: per field name `{label?, help?, placeholder?, otherLabel?, widget?: 'choices', options?: [{value, label, text?}]}`, each word per language under its plural key (`labels`, `helps`, `placeholders`, `otherLabels`, `titles`, `descriptions`, `texts`). `label` and `submitLabel` word the action's own button and its submit button (`labels`, `submitLabels` per language). The site applies it only to fields and option values the action itself declares, so a portal never adds a question or an answer the app does not check."
                                 },
                                 "askOpen": {
                                     "title": "Ask open",
@@ -8620,7 +8620,7 @@
             "page": {
                 "slug": "page",
                 "icon": "FileDocument",
-                "version": "0.12.0",
+                "version": "0.13.0",
                 "title": "Page",
                 "configuration": {
                     "objectNameField": "title",
@@ -8814,7 +8814,7 @@
                             "bands": {
                                 "title": "Rows on a band",
                                 "type": "array",
-                                "description": "For a grid body: rows painted edge to edge on a tone of the theme, such as the light band behind a start page's welcome and sign-in card. `from` is the first row, `to` the row after the last; `primary-light` paints the set's primary-light tint. A band without a range or with another tone paints nothing.",
+                                "description": "For a grid body: rows painted edge to edge on a tone of the theme, such as the light band behind a start page's welcome and sign-in card. `from` is the first row, `to` the row after the last; `primary-light` paints the set's primary-light tint, `surface` the page's surface colour with a rule under it. A band without a range or with another tone paints nothing.",
                                 "items": {
                                     "type": "object",
                                     "properties": {
@@ -8831,12 +8831,13 @@
                                             "minimum": 1
                                         },
                                         "tone": {
-                                            "description": "Tone for the bands of the page: primary-light (the set's light tint) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end).",
+                                            "description": "Tone for the bands of the page: primary-light (the set's light tint), surface (the page's surface colour with a rule under the band) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end).",
                                             "title": "Tone",
                                             "type": "string",
                                             "enum": [
                                                 "primary-light",
-                                                "split"
+                                                "split",
+                                                "surface"
                                             ]
                                         }
                                     },
@@ -9029,7 +9030,7 @@
                             "bands": {
                                 "title": "Rows on a band",
                                 "type": "array",
-                                "description": "For a grid body: rows painted edge to edge on a tone of the theme, such as the light band behind a start page's welcome and sign-in card. `from` is the first row, `to` the row after the last; `primary-light` paints the set's primary-light tint. A band without a range or with another tone paints nothing.",
+                                "description": "For a grid body: rows painted edge to edge on a tone of the theme, such as the light band behind a start page's welcome and sign-in card. `from` is the first row, `to` the row after the last; `primary-light` paints the set's primary-light tint, `surface` the page's surface colour with a rule under it. A band without a range or with another tone paints nothing.",
                                 "items": {
                                     "type": "object",
                                     "properties": {
@@ -9046,12 +9047,13 @@
                                             "minimum": 1
                                         },
                                         "tone": {
-                                            "description": "Tone for the bands of the page: primary-light (the set's light tint) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end).",
+                                            "description": "Tone for the bands of the page: primary-light (the set's light tint), surface (the page's surface colour with a rule under the band) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end).",
                                             "title": "Tone",
                                             "type": "string",
                                             "enum": [
                                                 "primary-light",
-                                                "split"
+                                                "split",
+                                                "surface"
                                             ]
                                         }
                                     },

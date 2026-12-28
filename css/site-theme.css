@@ -7296,6 +7296,16 @@ button.pq-password-signin__lost {
 	font-size: 14px;
 }
 
+/* A search field placed apart from the list it narrows (nlSearchField; board
+   conduction/PtDocuments 'Zoek op naam of factuurnummer' on the right of the
+   head band). It keeps to the right end of its cell, level with the lead. */
+.nl-search-field {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	block-size: 100%;
+}
+
 /* The sender's initials before each row (inboxSplit.itemAvatar; board
    conduction/PtMessages). Hex is the Conduction motif, so only a portal that
    asks for it gets one; round is the neutral look. */
