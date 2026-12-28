@@ -352,10 +352,9 @@ class PortalSessionServiceTest extends TestCase {
 	 */
 	public function testABrokerSessionCarriesItsWayInButNoProvider(): void {
 		$service = $this->service();
-		$identity = ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1'];
-		$claims = ['trust' => 'substantial', 'roles' => ['client:read']];
+		$login = ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'trust' => 'substantial', 'roles' => ['client:read'], 'attributes' => [], 'portal' => ''];
 
-		$issued = $service->issueBrokerSession(identity: $identity, claims: $claims, attributes: [], portal: '', wayIn: 'digid');
+		$issued = $service->issueBrokerSession(login: $login, wayIn: 'digid');
 		$subject = $service->resolveFromBearer('Bearer ' . $issued['token']);
 		$this->assertSame('digid', $subject['wayIn']);
 		$this->assertSame('', $subject['provider']);
@@ -363,7 +362,7 @@ class PortalSessionServiceTest extends TestCase {
 		$refreshed = $service->refreshSession('Bearer ' . $issued['token']);
 		$this->assertSame('digid', $service->resolveFromBearer('Bearer ' . $refreshed['token'])['wayIn']);
 
-		$forged = $service->issueBrokerSession(identity: $identity, claims: $claims, attributes: [], portal: '', wayIn: 'nextcloud');
+		$forged = $service->issueBrokerSession(login: $login, wayIn: 'nextcloud');
 		$this->assertSame('', $service->resolveFromBearer('Bearer ' . $forged['token'])['wayIn']);
 	}//end testABrokerSessionCarriesItsWayInButNoProvider()
 

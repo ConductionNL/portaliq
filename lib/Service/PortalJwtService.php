@@ -181,8 +181,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 			claims: array_replace(
 				$claims,
 				$this->branchClaims(context: $context),
-				$this->providerClaim(context: $context),
-				$this->wayInClaim(context: $context),
+				$this->providerClaim(context: $context) + $this->wayInClaim(context: $context),
 				$this->kvkClaim(context: $context),
 				$this->attributesClaim(context: $context),
 				$this->portalClaim(context: $context)

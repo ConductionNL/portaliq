@@ -244,20 +244,37 @@ class BrokerLogin implements BrokerLoginInterface {
 		// The account's own audience wins over the preset's (the-account-names-
 		// the-audience-and-the-company): an employer an app invited stays one.
 		$audience = (string)($account['audience'] ?? $claims['audience']);
-		$issued   = $this->session->issueBrokerSession(
-			identity: ['subjectRef' => (string)$account['subjectRef'], 'audience' => $audience, 'organisation' => $pending['org']],
-			claims: ['trust' => $claims['trust'], 'roles' => [$audience . ':read']],
-			attributes: (array)($claims['attributes'] ?? []),
-			// Bound to the portal the login started on (portal-scoping-and-auth Task 4).
-			portal: (string)($pending['portal'] ?? ''),
-			// The way in for the Beveiliging card (REQ-IPP-007). Not `provider`:
-			// that one picks the OIDC sign-out and the mandate party.
-			wayIn: (string)$claims['provider']
-		);
+		// The way in names the Beveiliging card's sentence (REQ-IPP-007). It is
+		// not `provider`: that one picks the OIDC sign-out and the mandate party.
+		$account = ['subjectRef' => (string)$account['subjectRef'], 'audience' => $audience];
+		$login   = self::loginOf(pending: $pending, claims: $account + $claims);
+		$issued  = $this->session->issueBrokerSession(login: $login, wayIn: (string)$claims['provider']);
 		if ($issued === null) {
 			return null;
 		}
 
 		return (string)$issued['token'];
 	}//end mint()
+
+	/**
+	 * The session a broker login asks for: the account, the org, the trust,
+	 * read access for the audience, the disclosed attributes and the portal
+	 * the login started on (portal-scoping-and-auth Task 4).
+	 *
+	 * @param array<string, string|bool> $pending The consumed state row.
+	 * @param array<string, mixed>       $claims  The checked claims with the account's subjectRef and audience.
+	 *
+	 * @return array<string, mixed> The subjectRef, audience, organisation, trust, roles, attributes and portal.
+	 */
+	private static function loginOf(array $pending, array $claims): array {
+		return [
+			'subjectRef' => $claims['subjectRef'],
+			'audience' => $claims['audience'],
+			'organisation' => (string)$pending['org'],
+			'trust' => (string)$claims['trust'],
+			'roles' => [$claims['audience'] . ':read'],
+			'attributes' => (array)($claims['attributes'] ?? []),
+			'portal' => (string)($pending['portal'] ?? ''),
+		];
+	}//end loginOf()
 }//end class

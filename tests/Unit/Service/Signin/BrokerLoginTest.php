@@ -168,16 +168,16 @@ class BrokerLoginTest extends TestCase {
 		);
 		$session = $this->getMockBuilder(PortalSessionService::class)->disableOriginalConstructor()->onlyMethods(['issueBrokerSession'])->getMock();
 		$session->method('issueBrokerSession')->willReturnCallback(
-			function (array $identity, array $claims, array $attributes, string $portal, string $wayIn): ?array {
+			function (array $login, string $wayIn): ?array {
 				// subjectRef, audience, organisation, trust, roles, attributes, portal, way in.
 				$this->sessionCalls[] = [
-					$identity['subjectRef'],
-					$identity['audience'],
-					$identity['organisation'],
-					$claims['trust'],
-					$claims['roles'],
-					$attributes,
-					$portal,
+					$login['subjectRef'],
+					$login['audience'],
+					$login['organisation'],
+					$login['trust'],
+					$login['roles'],
+					$login['attributes'],
+					$login['portal'],
 					$wayIn,
 				];
 				if ($this->failing === 'session') {

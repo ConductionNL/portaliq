@@ -116,17 +116,15 @@ interface PortalSessionServiceInterface {
 	 * Mint a session for a broker login, carrying the way in the broker came
 	 * through for the Beveiliging card; never as `nextcloud`.
 	 *
-	 * @param array{subjectRef: string, audience: string, organisation: string} $identity   The account and its tenant.
-	 * @param array{trust: string, roles: array<int, string>}                    $claims     The trust and the roles.
-	 * @param array<string, string>                                              $attributes The attributes a Yivi login disclosed, or [].
-	 * @param string                                                             $portal     The portal the login started on, or ''.
-	 * @param string                                                             $wayIn      The broker's identity type (digid, eherkenning, ...).
+	 * @param array<string, mixed> $login The account (subjectRef, audience, organisation), its trust,
+	 *                                    roles, disclosed attributes and portal.
+	 * @param string $wayIn The broker's identity type (digid, eherkenning, ...).
 	 *
 	 * @return array{token: string, jti: string, expiresAt: int, hardExpiresAt: int, idleTimeout: int}|null
 	 *
 	 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
 	 */
-	public function issueBrokerSession(array $identity, array $claims, array $attributes, string $portal, string $wayIn): ?array;
+	public function issueBrokerSession(array $login, string $wayIn): ?array;
 
 	/**
 	 * Re-issue a whole-company session for one branch, or for the whole
