@@ -551,6 +551,7 @@ class PortalBlockNotesTest extends TestCase {
 			array_filter(
 				(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
 				static fn (array $note): bool => $note['collection'] === 'credentialHandovers'
+					&& ($note['place'] ?? '') === 'aside'
 			)
 		);
 
