@@ -58,4 +58,29 @@ class BlockNoteRowFilterTest extends TestCase {
 		$this->assertSame(expected: [], actual: $filter->project(note: ['fromRecord' => true, 'fromRow' => 'status']));
 		$this->assertSame(expected: [], actual: $filter->project(note: ['fromRecord' => true]));
 	}//end testAMalformedFilterIsLeftOut()
+
+	/**
+	 * A note filled from the record keeps its `whenRecord` beside `fromRow`,
+	 * and a malformed one is left out on its own (credential-done-step).
+	 *
+	 * @return void
+	 */
+	public function testWhenRecordIsKeptBesideFromRow(): void {
+		$filter = new BlockNoteRowFilter();
+		$out    = $filter->project(
+			note: [
+				'fromRecord' => true,
+				'whenRecord' => ['field' => 'status', 'in' => ['confirmed']],
+				'fromRow'    => ['field' => 'status', 'in' => ['sent']],
+			]
+		);
+		$this->assertSame(expected: ['field' => 'status', 'in' => ['confirmed']], actual: $out['whenRecord']);
+		$this->assertSame(expected: ['field' => 'status', 'in' => ['sent']], actual: $out['fromRow']);
+
+		$only = $filter->project(note: ['fromRecord' => true, 'whenRecord' => ['field' => 'status', 'in' => ['confirmed']]]);
+		$this->assertSame(expected: ['whenRecord' => ['field' => 'status', 'in' => ['confirmed']]], actual: $only);
+
+		$this->assertSame(expected: [], actual: $filter->project(note: ['whenRecord' => ['field' => 'status', 'in' => ['confirmed']]]));
+		$this->assertSame(expected: [], actual: $filter->project(note: ['fromRecord' => true, 'whenRecord' => ['field' => 'status', 'in' => []]]));
+	}//end testWhenRecordIsKeptBesideFromRow()
 }//end class

@@ -285,7 +285,7 @@
 				:api="api"
 				:t="tr"
 				:locale="lang"
-				@done="afterWrite(headRecordCollection)"
+				@done="afterRowAction(headRecordCollection, $event)"
 				@close="headRowClosed" />
 			<!-- The record's name as an h2 only when the record is not the
 			     page's heading already: with no head buttons it read twice. -->
@@ -516,7 +516,7 @@
 							v-if="pendingHere(item)"
 							:key="pendingKey"
 							v-bind="rowActionStepProps(item)"
-							@done="afterWrite(item.collection)"
+							@done="afterRowAction(item.collection, $event)"
 							@close="pending = null" />
 					</template>
 
@@ -846,7 +846,7 @@
 							v-if="pendingHere(item)"
 							:key="pendingKey"
 							v-bind="rowActionStepProps(item)"
-							@done="afterWrite(item.collection)"
+							@done="afterRowAction(item.collection, $event)"
 							@close="pending = null" />
 					</div>
 
@@ -901,7 +901,7 @@
 							:api="api"
 							:t="tr"
 							:locale="lang"
-							@done="afterWrite(item.collection)"
+							@done="afterRowAction(item.collection, $event)"
 							@close="pending = null" />
 					</template>
 
@@ -1379,7 +1379,11 @@ import {
 	recordTitle,
 	withLookups,
 } from '../../../shared/recordPage.js'
-import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
+import {
+	isEndpointRowAction,
+	offersRowAction,
+	recordPageRoute,
+} from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
 import {
 	columnValue,
@@ -1400,6 +1404,7 @@ import {
 	notesAt,
 	noteStandsAbove,
 	noteWithCounts,
+	recordMatches,
 } from '../../components/mijn/blockNotes.js'
 import {
 	askBlockForRow,
@@ -4045,7 +4050,21 @@ export default {
 				)
 				// A note filled from the first row that matches ("Staat klaar").
 				.map((note) => (note?.fromRow ? this.noteFromRow(note, rows()) : note))
+				// A note filled from the open record, in its states only ("Opgeslagen en bevestigd").
+				.map((note) => (note?.fromRecord && !note.fromRow ? this.noteFromOpenRecord(note) : note))
 				.filter((note) => note !== null)
+		},
+
+		/**
+		 * A note above or under a block filled from the open record, drawn only
+		 * for the states its `whenRecord` names; null without an open record.
+		 *
+		 * @param {object} note The note in the page language.
+		 * @return {object|null} The note.
+		 * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-a-main-column-note-may-be-filled-from-the-open-record-and-shown-for-some-of-its-states
+		 */
+		noteFromOpenRecord(note) {
+			return noteForRecord(note, this.activeRecord, { locale: this.lang })
 		},
 
 		/**
@@ -4058,6 +4077,14 @@ export default {
 		 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
 		 */
 		noteFromRow(note, rows) {
+			// `whenRecord` speaks of the open record, not the row the note is
+			// filled from ("Nog één gegeven staat klaar" on a confirmed handover).
+			if (note.whenRecord) {
+				if (!this.activeRecord || !recordMatches(note, this.activeRecord)) {
+					return null
+				}
+				note = { ...note, whenRecord: undefined }
+			}
 			const row = firstRowFor(note, rows)
 			const filled = noteForRecord(note, row, { locale: this.lang })
 			return filled ? { ...filled, row } : null
@@ -4542,6 +4569,28 @@ export default {
 			this.messagesAsked = {
 				...this.messagesAsked,
 				[item.index]: (this.messagesAsked[item.index] || 0) + 1,
+			}
+		},
+
+		/**
+		 * After a row action: load its collection again and, when the action
+		 * handed up a row to open (`thenOpen: "record"`), open that row's
+		 * record page on this page's route (credential-done-step).
+		 *
+		 * @param {object} collection The collection the row belongs to.
+		 * @param {{openRecord?: string}} [done] What the step handed up.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-row-action-may-open-its-rows-record-page-when-it-succeeds
+		 */
+		async afterRowAction(collection, done) {
+			await this.afterWrite(collection)
+			const target = recordPageRoute(
+				this.entry ? routeForNav(this.entry) : '',
+				done?.openRecord,
+			)
+			if (target !== '') {
+				this.pending = null
+				this.$emit('navigate', target)
 			}
 		},
 
