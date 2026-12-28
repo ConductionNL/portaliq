@@ -11,7 +11,7 @@
 -->
 <template>
 	<section
-		v-if="recordId"
+		v-if="recordId || overRows"
 		class="pq-timeline-block"
 		:class="{ 'pq-timeline-block--card': block && block.card === true }"
 		:aria-labelledby="headingId"
@@ -46,7 +46,10 @@ import EmptyState from './EmptyState.vue'
 import LevelHeading from './LevelHeading.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
+import { readRowsLog } from '../../lib/rowsLog.js'
+import { rowIdOf } from '../collections/cells.js'
 import { inPageLanguage, withOwnEntryWords } from '../collections/timeline.js'
+import { loadRecordAnswer } from './recordAnswer.js'
 import { recordBlock } from './recordBlock.js'
 
 /**
@@ -61,7 +64,23 @@ export default {
 		recordBlock({ kind: 'timeline', fetch: 'fetchTimeline', list: 'entries' }),
 	],
 
+	props: {
+		/**
+		 * The list's rows, for a block with `overRows: true` on a list page
+		 * (board commonground/PtCredentials "Logboek"); null on a record page.
+		 */
+		rows: { type: Array, default: null },
+	},
+
 	computed: {
+		/**
+		 * @return {boolean} Whether the block shows one log over the list's rows.
+		 * @spec openspec/changes/list-log-over-rows/specs/portal-contribution-contract/spec.md#requirement-a-list-page-may-show-one-log-over-its-rows
+		 */
+		overRows() {
+			return this.block?.overRows === true && Array.isArray(this.rows) && !this.recordId
+		},
+
 		/**
 		 * @return {string} The heading when nobody names one.
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
@@ -82,6 +101,40 @@ export default {
 				inPageLanguage(entries, this.locale),
 				typeof this.t === 'function' ? this.t.portalWords : null,
 			)
+		},
+	},
+
+	watch: {
+		rows() {
+			if (this.overRows) {
+				this.load()
+			}
+		},
+	},
+
+	methods: {
+		/**
+		 * Read the block: the open record's timeline, or one log over the
+		 * list's rows (`overRows`), newest first; a log that cannot be read
+		 * leaves the block out.
+		 *
+		 * @return {Promise<void>} Resolves when read.
+		 * @spec openspec/changes/list-log-over-rows/specs/portal-contribution-contract/spec.md#requirement-a-list-page-may-show-one-log-over-its-rows
+		 */
+		async load() {
+			if (!this.overRows) {
+				return loadRecordAnswer(this, { api: this.api, fetch: 'fetchTimeline', list: 'entries' })
+			}
+			const api = this.api
+			if (!api || typeof api.fetchTimeline !== 'function') {
+				return
+			}
+			const answer = await readRowsLog(
+				this.rows,
+				(row) => api.fetchTimeline(this.collection, rowIdOf(row)),
+				Number(this.block?.limit) > 0 ? Number(this.block.limit) : 8,
+			)
+			this.answer = answer || { label: '', entries: [] }
 		},
 	},
 }
