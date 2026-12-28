@@ -22,19 +22,19 @@ const parts = [
 const button = { action: 'revealCredential', fromRow: { field: 'status', in: ['sent'] } }
 
 test('the button opens the row action on the first row in the named state', () => {
-	const target = headRowActionTarget(parts, button, () => rows)
+	const target = headRowActionTarget({ parts, rowsOf: () => rows }, button)
 	assert.equal(target.action, reveal)
 	assert.equal(target.row.id, 'b')
 	assert.equal(target.item.kind, 'table')
 })
 
 test('no matching row, no unknown rows and no offered action give nothing', () => {
-	assert.equal(headRowActionTarget(parts, button, () => [{ id: 'a', status: 'confirmed' }]), null)
-	assert.equal(headRowActionTarget(parts, button, () => null), null)
-	assert.equal(headRowActionTarget(parts, { ...button, action: 'other' }, () => rows), null)
+	assert.equal(headRowActionTarget({ parts, rowsOf: () => [{ id: 'a', status: 'confirmed' }] }, button), null)
+	assert.equal(headRowActionTarget({ parts, rowsOf: () => null }, button), null)
+	assert.equal(headRowActionTarget({ parts, rowsOf: () => rows }, { ...button, action: 'other' }), null)
 })
 
 test('a button without fromRow is not a row action', () => {
-	assert.equal(headRowActionTarget(parts, { action: 'revealCredential' }, () => rows), null)
-	assert.equal(headRowActionTarget(null, button, () => rows), null)
+	assert.equal(headRowActionTarget({ parts, rowsOf: () => rows }, { action: 'revealCredential' }), null)
+	assert.equal(headRowActionTarget({ parts: null, rowsOf: () => rows }, button), null)
 })

@@ -3238,9 +3238,11 @@ export default {
 				return
 			}
 			const target = headRowActionTarget(
-				this.parts,
+				{
+					parts: this.parts,
+					rowsOf: (item) => this.countedRowsOf({ collection: item.collection?.id || '', counts: true }),
+				},
 				headButton,
-				(item) => this.countedRowsOf({ collection: item.collection?.id || '', counts: true }),
 			)
 			if (target) {
 				this.onRowAction(target.item, target.action, target.row)
