@@ -172,7 +172,8 @@ class CitizenCaseDocuments implements CitizenCaseDocumentsInterface {
 			return null;
 		}
 
-		$this->record(context: $context, target: ['register' => $register, 'schema' => $schema, 'id' => $id, 'documentId' => $documentId], result: 'served');
+		$target = ['register' => $register, 'schema' => $schema, 'id' => $id, 'documentId' => $documentId];
+		$this->record(context: $context, target: $target, result: 'served');
 
 		return $stream;
 	}//end stream()
@@ -228,7 +229,12 @@ class CitizenCaseDocuments implements CitizenCaseDocumentsInterface {
 	 * @return bool
 	 */
 	private function isInternal(array $context, array $target): bool {
-		$entries = $this->organisationEntries(context: $context, register: $target['register'], schema: $target['schema'], id: $target['id']);
+		$entries = $this->organisationEntries(
+			context: $context,
+			register: $target['register'],
+			schema: $target['schema'],
+			id: $target['id']
+		);
 		foreach ($entries as $entry) {
 			if (($entry['id'] ?? null) === $target['documentId'] && ($entry['public'] ?? true) === false) {
 				return true;

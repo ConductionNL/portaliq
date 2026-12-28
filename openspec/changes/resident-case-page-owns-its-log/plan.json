@@ -8,6 +8,6 @@
   "created": "2026-12-28",
   "tasks": [
     { "id": 1, "title": "1. Download record and refusal of an internal document.", "status": "done" },
-    { "id": 2, "title": "2. Timeline, deadline states and empty list on the case page.", "status": "pending" }
+    { "id": 2, "title": "2. Deadline states and the explanation action on the case page.", "status": "done" }
   ]
 }

@@ -1149,6 +1149,7 @@
 							:t="tr"
 							:locale="lang"
 							:portalHelp="(portal && portal.help) || null"
+							:opening="openingFor({ block: askBlock(item) })"
 							@created="
 								(object, written) => afterAsk(item, written)
 							" />
@@ -1173,6 +1174,7 @@
 							:t="tr"
 							:locale="lang"
 							:portalHelp="(portal && portal.help) || null"
+							:opening="openingFor({ block: askBlock(item) })"
 							@created="
 								(object, written) => afterAsk(item, written)
 							" />
@@ -1210,6 +1212,7 @@
 						"
 						:stepsOnPage="hasStepsBlock"
 						@stepAction="stepAction = $event"
+						@askExplanation="askForExplanation"
 						@offers="caseOffers = $event"
 						@navigate="$emit('navigate', $event)" />
 
@@ -3237,6 +3240,33 @@ export default {
 			const offered = this.caseOffers?.[action]
 			if (typeof offered === 'function') {
 				offered()
+			}
+		},
+
+		/**
+		 * The case page's "Ask for an explanation" opens the messages block's
+		 * ask form with the explanation request filled in.
+		 *
+		 * @param {{message: string}} payload The prefilled message.
+		 * @return {void}
+		 * @spec openspec/changes/resident-case-page-owns-its-log/specs/citizen-case-documents/spec.md#scenario-the-timeline-and-the-deadline
+		 */
+		askForExplanation({ message }) {
+			const items = (this.parts || []).flatMap((part) => part.items || [])
+			const ask = items.find(
+				(item) => item.kind === 'messages' && item.action && item.block?.askAction,
+			)
+			if (!ask) {
+				return
+			}
+			const fields = ask.action.fields || []
+			const field = fields.find((name) => name !== ask.action.recordField) || ''
+			this.headPick = {
+				key: '',
+				action: String(ask.block.askAction),
+				label: '',
+				...(field && message ? { preset: { [field]: message } } : {}),
+				n: (this.headPick?.n || 0) + 1,
 			}
 		},
 

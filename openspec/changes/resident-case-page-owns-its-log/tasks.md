@@ -7,5 +7,5 @@
 ## 2. Case page
 
 - [x] 2.1a Deadline notice: time left, warning five days before, overdue with "Ask for an explanation"
-- [ ] 2.1b Timeline steps and empty list as drawn on board portaliq/CaseOverdue; the explanation action opens the case message prefilled
-- [ ] 2.2 Test per remaining scenario
+- [x] 2.1b The explanation action opens the messages ask form with the request filled in; the timeline steps and the empty case list were already drawn and tested
+- [x] 2.2 Tests per scenario (tests/case-page-deadline.spec.mjs, tests/mijn-cases.spec.mjs, the unit tests of CitizenCaseDocuments)

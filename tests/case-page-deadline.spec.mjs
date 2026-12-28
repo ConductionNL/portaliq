@@ -13,7 +13,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { deadlineState, deadlineWords } from '../src/shared/casePage.js'
 import { t } from './support/page-instance.mjs'
-import { renderSfc } from './support/render-sfc.mjs'
+import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
 const SITE_CASE = 'src/site/components/e/CitizenCase.vue'
 const NOW = new Date(2026, 9, 20, 14, 30)
@@ -89,4 +89,28 @@ test('site: a date in reach shows the time left in the warning state, a far one 
 
 test('site: a case without a legal date shows no deadline notice', async () => {
 	assert.doesNotMatch(await render(''), /case-deadline/)
+})
+
+test('the page opens the messages ask form with the explanation request in its text field', async () => {
+	const page = await loadSfc('src/site/pages/collections/ContributionPage.vue')
+	const ask = {
+		kind: 'messages',
+		block: { askAction: 'ask-question' },
+		action: { fields: ['zaak', 'bericht'], recordField: 'zaak' },
+	}
+	const vm = { headPick: null, parts: [{ items: [{ kind: 'table' }, ask] }] }
+
+	page.methods.askForExplanation.call(vm, { message: 'Explain, please.' })
+
+	assert.deepEqual(vm.headPick, {
+		key: '',
+		action: 'ask-question',
+		label: '',
+		preset: { bericht: 'Explain, please.' },
+		n: 1,
+	})
+
+	const none = { headPick: null, parts: [{ items: [{ kind: 'table' }] }] }
+	page.methods.askForExplanation.call(none, { message: 'x' })
+	assert.equal(none.headPick, null, 'no ask action on the page, nothing opens')
 })
