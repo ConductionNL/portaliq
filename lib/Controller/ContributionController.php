@@ -4003,7 +4003,11 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @return bool
 	 */
 	private function isForwardableAction(array $action, array $subject): bool {
-		if ($this->isLocalEndpoint(endpoint: ($action['endpoint'] ?? null)) === false) {
+		// An action that asks a client role is forwarded only row-scoped,
+		// where PortalRowActionController proves the role (REQ-CSA-001).
+		if (array_key_exists('clientRole', $action) === true
+			|| $this->isLocalEndpoint(endpoint: ($action['endpoint'] ?? null)) === false
+		) {
 			return false;
 		}
 
