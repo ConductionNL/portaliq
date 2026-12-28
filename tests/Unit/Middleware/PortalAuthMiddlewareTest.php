@@ -481,7 +481,7 @@ class PortalAuthMiddlewareTest extends TestCase {
 	 * @return PortalIntakeController
 	 */
 	private function intakeController(): PortalIntakeController {
-		return $this->getMockBuilder(className: PortalIntakeController::class)->disableOriginalConstructor()->getMock();
+		return $this->getMockBuilder(PortalIntakeController::class)->disableOriginalConstructor()->getMock();
 
 	}//end intakeController()
 

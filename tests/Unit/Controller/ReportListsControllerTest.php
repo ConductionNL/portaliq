@@ -171,10 +171,10 @@ class ReportListsControllerTest extends TestCase {
 	private function controller(array $groups, bool $signedIn = true, array $published = [['slug' => 'zuiddrecht']]): ReportController {
 		$rows = $this->rows;
 
-		$portals = $this->createMock(originalClassName: PortalResolver::class);
+		$portals = $this->createMock(PortalResolver::class);
 		$portals->method('allPublishedPortals')->willReturn(value: $published);
 
-		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
+		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->method('readCollection')->willReturnCallback(
 			function (string $register, string $schema, string $scopeField, string $subjectRef) use ($rows): array {
 				$this->readScopes[] = $subjectRef;
@@ -194,7 +194,7 @@ class ReportListsControllerTest extends TestCase {
 			}
 		);
 
-		$caseTypes = $this->createMock(originalClassName: CaseTypeReader::class);
+		$caseTypes = $this->createMock(CaseTypeReader::class);
 		$declarations = [
 			'misstand' => ['custodianGroup' => 'vertrouwenspersonen', 'handlerGroup' => 'meldpunt'],
 			'integriteit' => ['custodianGroup' => 'elders', 'handlerGroup' => 'elders'],
@@ -203,15 +203,15 @@ class ReportListsControllerTest extends TestCase {
 			static fn (string $register, string $schema, string $id): array => [ReportTermsService::DECLARATION => $declarations[$id]]
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $group): bool => in_array(needle: $group, haystack: $groups, strict: true)
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$staff   = null;
 		if ($signedIn === true) {
-			$staff = $this->createMock(originalClassName: IUser::class);
+			$staff = $this->createMock(IUser::class);
 			$staff->method('getUID')->willReturn(value: 'behandelaar-b');
 		}
 
@@ -219,26 +219,26 @@ class ReportListsControllerTest extends TestCase {
 
 		$reveals = new RevealService(
 			reader: $reader,
-			writer: $this->createMock(originalClassName: PortalObjectWriter::class),
+			writer: $this->createMock(PortalObjectWriter::class),
 			groupManager: $groupManager,
-			dispatcher: $this->createMock(originalClassName: IEventDispatcher::class)
+			dispatcher: $this->createMock(IEventDispatcher::class)
 		);
-		$threads = $this->createMock(originalClassName: ReportThreadService::class);
+		$threads = $this->createMock(ReportThreadService::class);
 		$threads->method('allMessages')->willReturn(value: []);
 
 		return new ReportController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			portals: $portals,
-			challenge: $this->createMock(originalClassName: PortalChallengeService::class),
-			intake: $this->createMock(originalClassName: ReportIntakeService::class),
+			challenge: $this->createMock(PortalChallengeService::class),
+			intake: $this->createMock(ReportIntakeService::class),
 			threads: $threads,
-			terms: $this->createMock(originalClassName: ReportTermsService::class),
+			terms: $this->createMock(ReportTermsService::class),
 			reveals: $reveals,
 			projection: new ReportProjection(),
 			reader: $reader,
 			caseTypes: $caseTypes,
 			userSession: $session, requestedPortal: new RequestedPortal(),
-			facts: $this->createMock(originalClassName: ReportThreadFactsInterface::class)
+			facts: $this->createMock(ReportThreadFactsInterface::class)
 		);
 	}//end controller()
 }//end class

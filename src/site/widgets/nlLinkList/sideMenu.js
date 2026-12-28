@@ -73,7 +73,7 @@ function ownLabel(link, language) {
  *
  * @param {object} link The authored link.
  * @return {Array<{app: string, collection: string}>} The sources, none when the link counts nothing.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
  */
 export function linkCountSources(link) {
 	const named = link && link.count
@@ -95,7 +95,7 @@ export function linkCountSources(link) {
  * @param {Array<{app: string, collection: string}>} sources The link's sources.
  * @param {object} store Rows per `app:collection` as read, null for a failed read.
  * @return {number|null} The count, or null when it cannot be told.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
  */
 export function linkCount(sources, store) {
 	if (!Array.isArray(sources) || sources.length === 0) {

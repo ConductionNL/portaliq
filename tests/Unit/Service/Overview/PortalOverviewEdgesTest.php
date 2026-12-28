@@ -129,20 +129,20 @@ class PortalOverviewEdgesTest extends TestCase {
 	 * @return PortalOverview
 	 */
 	private function overview(array $slugs, array $folds, array $reports, array &$asked): PortalOverview {
-		$portals = $this->createMock(originalClassName: PublishedPortals::class);
+		$portals = $this->createMock(PublishedPortals::class);
 		$portals->method('allPublishedPortals')->willReturn(
 			array_map(static fn (string $slug): array => ['slug' => $slug, 'title' => strtoupper($slug)], $slugs)
 		);
-		$traffic = $this->createMock(originalClassName: TrafficEventStore::class);
+		$traffic = $this->createMock(TrafficEventStore::class);
 		$traffic->method('dailyBetween')->willReturnCallback(
 			static function (string $portal, string $from, string $to) use (&$asked): array {
 				$asked[] = 'traffic ' . $portal . ' ' . $from . ' ' . $to;
 				return [['portal' => $portal]];
 			}
 		);
-		$numbers = $this->createMock(originalClassName: TrafficReportNumbers::class);
+		$numbers = $this->createMock(TrafficReportNumbers::class);
 		$numbers->method('fold')->willReturnCallback(static fn (array $records): array => $folds[$records[0]['portal']]);
-		$availability = $this->createMock(originalClassName: AvailabilityReport::class);
+		$availability = $this->createMock(AvailabilityReport::class);
 		$availability->method('forPortals')->willReturnCallback(
 			static function (array $portals, DateTimeImmutable $now, int $months) use (&$asked, $reports): array {
 				$read = [];

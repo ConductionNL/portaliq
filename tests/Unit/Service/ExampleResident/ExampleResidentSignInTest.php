@@ -30,11 +30,11 @@ class ExampleResidentSignInTest extends TestCase {
 	 * @return ExampleResidentSignIn
 	 */
 	private function signIn(string $switch, bool $withRecords = true): ExampleResidentSignIn {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $app, string $key, mixed $default = ''): string => ($key === 'example_resident_demo_login' ? $switch : (string)$default)
 		);
-		$residents = $this->createMock(originalClassName: ExampleSetResidents::class);
+		$residents = $this->createMock(ExampleSetResidents::class);
 		$residents->method('available')->willReturn($withRecords);
 		$residents->method('residentsOf')->willReturnCallback(
 			static fn (string $portal): array => (

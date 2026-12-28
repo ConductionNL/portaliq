@@ -125,10 +125,10 @@ class DestinationRulesTest extends TestCase {
 	 */
 	public function testTheSubmitGoesWhereTheRuleSendsItAndEveryDestinationIsChecked(): void {
 		$fake    = new FormSubmitFake(outcome: ['reference' => 'M-1', 'id' => 'u-1']);
-		$schemas = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemas = $this->createMock(PortalSchemaReader::class);
 		$schemas->method('readSchema')->willReturn(['properties' => ['onderwerp' => ['type' => 'string']]]);
 		$intake = new DestinationIntake(
-			submitter: new DestinationSubmit(container: $fake->container(), logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			submitter: new DestinationSubmit(container: $fake->container(), logger: $this->createMock(LoggerInterface::class)),
 			mapping: new DestinationMapping(),
 			schemas: $schemas
 		);

@@ -81,6 +81,7 @@ final class BlockNoteFigures {
 			'average' => $this->countAverage(...),
 			'mean'    => $this->countMean(...),
 			'within'  => $this->countWithin(...),
+			'names'   => $this->countMean(...),
 		];
 	}//end countReaders()
 
@@ -198,7 +199,9 @@ final class BlockNoteFigures {
 	}//end countWithin()
 
 	/**
-	 * A count's `mean` part: `{field}`, or null when malformed.
+	 * A count's `mean` part, and its `names` part (the distinct values of a
+	 * field over the rows, as a list of names): `{field}`, or null when
+	 * malformed.
 	 *
 	 * @param mixed $part The part as stored.
 	 *
