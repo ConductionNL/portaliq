@@ -1,0 +1,73 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters -- PHPUnit helpers take positional arguments.
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+
+namespace OCA\Portaliq\Tests\Unit\Controller;
+
+use OCA\Portaliq\Controller\SiteCatalogueController;
+use OCA\Portaliq\Service\Cms\SiteCatalogueRead;
+use OCP\AppFramework\Http;
+use OCP\IRequest;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The two public routes hand the visitor's query to the read and answer its result.
+ *
+ * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md
+ */
+class SiteCatalogueControllerTest extends TestCase {
+
+	/**
+	 * Build the controller over a read answer.
+	 *
+	 * @param array $answer The answer the read gives.
+	 * @param array $params The visitor's query.
+	 *
+	 * @return array{0:SiteCatalogueController,1:\PHPUnit\Framework\MockObject\MockObject} The controller and the read.
+	 */
+	private function controller(array $answer, array $params): array {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn($params);
+		$read = $this->createMock(SiteCatalogueRead::class);
+		$read->method('read')->willReturn($answer);
+
+		return [new SiteCatalogueController(appName: 'portaliq', request: $request, read: $read), $read];
+	}//end controller()
+
+	/**
+	 * The subjects route asks the themes route with the query and answers its body.
+	 *
+	 * @return void
+	 */
+	public function testSubjectsAnswersTheThemesBody(): void {
+		[$controller, $read] = $this->controller(answer: ['status' => 200, 'body' => ['results' => []]], params: ['featured' => 'true']);
+		$read->expects($this->once())->method('read')->with(SiteCatalogueRead::THEMES, ['featured' => 'true']);
+
+		$response = $controller->subjects();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['results' => []], $response->getData());
+	}//end testSubjectsAnswersTheThemesBody()
+
+	/**
+	 * An unavailable catalogue answers 503 without its body.
+	 *
+	 * @return void
+	 */
+	public function testPublicationsAnswers503WhenTheCatalogueIsUnavailable(): void {
+		[$controller] = $this->controller(answer: ['status' => 503, 'body' => null], params: []);
+
+		$response = $controller->publications();
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame(['message' => 'unavailable'], $response->getData());
+	}//end testPublicationsAnswers503WhenTheCatalogueIsUnavailable()
+}//end class

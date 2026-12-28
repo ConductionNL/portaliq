@@ -448,6 +448,9 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // A step's fetch, asked of integriq on the server (data-lookups-and-checks-in-forms).
         ['name' => 'formStepFetch#fetch', 'url' => '/portal/api/intake/fetch', 'verb' => 'POST'],
         ['name' => 'portalIntake#catalogue', 'url' => '/portal/api/intake/catalogue', 'verb' => 'GET'],
+        // The site's featured subjects and counts on the site's own origin (site-reads-catalog-same-origin).
+        ['name' => 'siteCatalogue#subjects', 'url' => '/portal/api/site/subjects', 'verb' => 'GET'],
+        ['name' => 'siteCatalogue#publications', 'url' => '/portal/api/site/publications', 'verb' => 'GET'],
         // Street and town for a postcode and house number (data-lookups-and-checks-in-forms).
         ['name' => 'portalIntake#address', 'url' => '/portal/api/intake/address', 'verb' => 'GET'],
         // Pay the fee of a submitted request (intake-pay-on-submit).
