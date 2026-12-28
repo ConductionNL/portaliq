@@ -100,7 +100,11 @@ function chipTone(value, tones) {
  */
 function lineCell(context) {
 	const plain = plainLineCell(context)
-	return (line, column) => emptyWord(line[column.field], column) || plain(line, column)
+	return (line, column) =>
+		emptyWord(line[column.field], column)
+		|| (column.render === 'link'
+			? linkWord(line[column.field], column)
+			: plain(line, column))
 }
 
 /**
@@ -123,9 +127,6 @@ function emptyWord(value, column) {
 function plainLineCell(context) {
 	return (line, column) => {
 		const value = line[column.field]
-		if (column.render === 'link') {
-			return linkHref(value, column) === '' ? '' : column.text
-		}
 		if (column.render !== 'chip') {
 			return cellText(value, column.render, context)
 		}
@@ -160,17 +161,45 @@ const SAFE_HREF = /^(https:\/\/[^/\s]+|\/(?!\/))\S*$/
  * @return {string}
  */
 export function linkHref(value, column) {
-	if (
-		column.render !== 'link'
-		|| typeof column.href !== 'string'
-		|| !SAFE_HREF.test(column.href)
-		|| !column.href.includes('{value}')
-		|| !['string', 'number'].includes(typeof value)
-		|| String(value) === ''
-	) {
-		return ''
-	}
-	return column.href.split('{value}').join(encodeURIComponent(String(value)))
+	const template = linkTemplate(column)
+	const text = plainText(value)
+	return template === '' || text === ''
+		? ''
+		: template.split('{value}').join(encodeURIComponent(text))
+}
+
+/**
+ * A link column's address template when it is safe and holds `{value}`, else ''.
+ *
+ * @param {{render: string, href?: string}} column The column.
+ * @return {string}
+ */
+function linkTemplate(column) {
+	const href = column.render === 'link' ? column.href : undefined
+	return typeof href === 'string' && SAFE_HREF.test(href) && href.includes('{value}')
+		? href
+		: ''
+}
+
+/**
+ * A text or number value as its text, '' for anything else.
+ *
+ * @param {unknown} value The value.
+ * @return {string}
+ */
+function plainText(value) {
+	return ['string', 'number'].includes(typeof value) ? String(value) : ''
+}
+
+/**
+ * The word a link cell reads: the column's `text` when the line links, else ''.
+ *
+ * @param {unknown} value The line's value.
+ * @param {{text?: string}} column The column.
+ * @return {string}
+ */
+function linkWord(value, column) {
+	return linkHref(value, column) === '' ? '' : column.text
 }
 
 /**
@@ -311,9 +340,7 @@ export function lineTable(collection, field, row, context) {
 		field,
 		label: typeof config.label === 'string' ? config.label : '',
 		columns,
-		rows: grid.rows,
-		tones: grid.tones,
-		links: grid.links,
+		...grid,
 		totals: totalsOf(config.totals, { row, context }),
 	}
 }
