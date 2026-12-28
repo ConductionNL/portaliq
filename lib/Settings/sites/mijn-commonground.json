@@ -2227,9 +2227,9 @@
 				"place": "aside",
 				"overRows": true,
 				"limit": 6,
-				"label": "Laatste gebeurtenissen",
+				"label": "Logboek",
 				"labels": {
-					"en": "Latest events"
+					"en": "Log"
 				}
 			}
 		],
@@ -2239,11 +2239,9 @@
 				"collection": "credentialHandovers",
 				"type": "collection",
 				"place": "aside",
-				"title": "Logboek",
 				"text": "Dit logboek is hetzelfde als wat het platform ziet. Niets meer, niets minder.",
 				"translations": {
 					"en": {
-						"title": "Log",
 						"text": "This log is the same as what the platform sees. Nothing more, nothing less."
 					}
 				}
