@@ -14,15 +14,19 @@
 		class="utrecht-paragraph"
 		:class="{ 'utrecht-paragraph--lead': lead }"
 		data-testid="nl-paragraph">
-		{{ text }}
+		{{ stateText || text }}
 	</p>
 </template>
 
 <script>
+import ownStateMixin from '../ownStateMixin.js'
+
 import '@utrecht/paragraph-css/dist/index.css'
 
 export default {
 	name: 'NlParagraph',
+
+	mixins: [ownStateMixin],
 
 	props: {
 		/** The text the visitor reads. */

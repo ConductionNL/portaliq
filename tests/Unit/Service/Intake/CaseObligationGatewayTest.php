@@ -27,6 +27,7 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * cosign-waits-on-the-case: the co-sign page reads and answers the case's
@@ -119,12 +120,11 @@ class CaseObligationGatewayTest extends TestCase {
 	}//end refusals()
 
 	/**
-	 * @dataProvider refusals
-	 *
 	 * @param int|null             $status   The case app's status, null for no answer.
 	 * @param array<string, mixed> $body     Its body.
 	 * @param string               $expected The portal's reason.
 	 */
+	#[DataProvider('refusals')]
 	public function testEachRefusalReadsAsThePortalsReason(?int $status, array $body, string $expected): void {
 		$answer = null;
 		if ($status !== null) {

@@ -1,0 +1,4 @@
+- [x] 1. The portal adds `updateVersion` to each app line, only when newer than the installed version.
+- [x] 2. A lines column passes `emptyText` through; the table draws it.
+- [x] 3. English texts for the apps table in mijn-conduction.
+- [ ] 4. stackiq's apps column reads `updateVersion` with `emptyText: 'geen'` (ConductionNL/stackiq#3008).

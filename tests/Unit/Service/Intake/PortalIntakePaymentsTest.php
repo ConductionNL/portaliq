@@ -230,9 +230,9 @@ class PortalIntakePaymentsTest extends TestCase {
 	 */
 	public function testThePayRouteChargesTheFormsFee(): void {
 		$this->lookup->method('find')->willReturn($this->found());
-		$reader = $this->createMock(originalClassName: CaseTypeReader::class);
+		$reader = $this->createMock(CaseTypeReader::class);
 		$reader->method('readCaseType')->willReturn(['portalFee' => ['amount' => '38.50', 'currency' => 'EUR', 'payAction' => 'pay']]);
-		$forms    = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$forms    = $this->createMock(PortalFormBindingResolverInterface::class);
 		$formFee  = ['fee' => ['amount' => 25, 'currency' => 'EUR', 'description' => 'Leges']];
 		$forms->expects($this->once())->method('publishedForm')->with($this->found()['binding'])->willReturn($formFee);
 		$charged  = static fn (array $body): bool => (string) $body['amount'] === '25.00' && $body['currency'] === 'EUR';
@@ -287,9 +287,9 @@ class PortalIntakePaymentsTest extends TestCase {
 			$declared['statusAction'] = 'feeStatus';
 		}
 
-		$reader = $this->createMock(originalClassName: CaseTypeReader::class);
+		$reader = $this->createMock(CaseTypeReader::class);
 		$reader->method('readCaseType')->willReturn(['portalFee' => $declared]);
-		$registry = $this->createMock(originalClassName: PortalContributionRegistry::class);
+		$registry = $this->createMock(PortalContributionRegistry::class);
 		$registry->method('aggregateFor')->willReturn(['contributions' => [['actions' => [['id' => 'pay'], ['id' => 'feeStatus']]]]]);
 		$this->registry = $registry;
 		$this->lookup->method('statusOf')->willReturn(['reference' => '2026-0042', 'status' => 'received']);
@@ -356,7 +356,7 @@ class PortalIntakePaymentsTest extends TestCase {
 	 */
 	public function testAnAnswerThatIsNoNewsLeavesTheStoredState(): void {
 		$this->lookup->method('find')->willReturn($this->found(paymentState: 'outstanding'));
-		$failed = $this->createMock(originalClassName: IResponse::class);
+		$failed = $this->createMock(IResponse::class);
 		$failed->method('getStatusCode')->willReturn(503);
 		$this->forwarder->method('forward')->willReturnOnConsecutiveCalls(null, $failed, $this->okResponse(), $this->okResponse());
 		$this->forwarder->method('decodeBody')->willReturnOnConsecutiveCalls(['paymentState' => 42], ['paymentState' => 'stale']);
@@ -461,7 +461,7 @@ class PortalIntakePaymentsTest extends TestCase {
 	 * @return PortalIntakePayments
 	 */
 	private function variantPayments(array $form): PortalIntakePayments {
-		$reader = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
 		$reader->expects(matcher: $this->any())->method(constraint: 'readCollection')->willReturn(
 			value: [
 				[
@@ -473,11 +473,11 @@ class PortalIntakePaymentsTest extends TestCase {
 			]
 		);
 		$variants = new ProductVariants(reader: $reader);
-		$forms    = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$forms    = $this->createMock(PortalFormBindingResolverInterface::class);
 		$forms->expects(matcher: $this->any())->method(constraint: 'getVariantFee')->willReturnCallback(
 			callback: static fn (array $binding, array $object): array => $variants->feeFor(form: $form, binding: $binding, object: $object)
 		);
-		$deepLinks = $this->createMock(originalClassName: PortalDeepLinkBuilder::class);
+		$deepLinks = $this->createMock(PortalDeepLinkBuilder::class);
 		$deepLinks->expects(matcher: $this->any())->method(constraint: 'forSite')->willReturn(value: 'https://portal.example/?portal=zuid');
 
 		return new PortalIntakePayments(

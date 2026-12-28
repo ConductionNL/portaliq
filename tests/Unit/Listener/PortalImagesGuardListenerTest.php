@@ -60,7 +60,7 @@ final class PortalImagesGuardListenerTest extends TestCase {
 		}
 
 		$event  = new ObjectCreatingEvent(object: $this->portal(data: ['logo' => 'huge.png']));
-		$images = $this->createMock(originalClassName: PortalImageChoiceInterface::class);
+		$images = $this->createMock(PortalImageChoiceInterface::class);
 		$images->expects($this->once())->method('refusal')
 			->with($this->callback(callback: static fn (array $portal): bool => $portal['slug'] === 'hhnk' && $portal['logo'] === 'huge.png'))
 			->willReturn('The logo is too large.');
@@ -82,7 +82,7 @@ final class PortalImagesGuardListenerTest extends TestCase {
 		}
 
 		$event  = new ObjectUpdatingEvent(newObject: $this->portal(data: ['logo' => 'small.png']), oldObject: $this->portal(data: []));
-		$images = $this->createMock(originalClassName: PortalImageChoiceInterface::class);
+		$images = $this->createMock(PortalImageChoiceInterface::class);
 		$images->expects($this->once())->method('refusal')
 			->with($this->callback(callback: static fn (array $portal): bool => $portal['slug'] === 'hhnk' && $portal['logo'] === 'small.png'))
 			->willReturn(null);
@@ -104,7 +104,7 @@ final class PortalImagesGuardListenerTest extends TestCase {
 
 		$entity = $this->portal(data: ['logo' => 'huge.png']);
 		$entity->setSchema('12');
-		$images = $this->createMock(originalClassName: PortalImageChoiceInterface::class);
+		$images = $this->createMock(PortalImageChoiceInterface::class);
 		$images->expects($this->never())->method('refusal');
 		$event = new ObjectCreatingEvent(object: $entity);
 
@@ -140,12 +140,12 @@ final class PortalImagesGuardListenerTest extends TestCase {
 	private function listener(PortalImageChoiceInterface $images): PortalImagesGuardListener {
 		$schema = new Schema();
 		$schema->setId(self::PORTAL_SCHEMA);
-		$schemas = $this->getMockBuilder(className: SchemaMapper::class)
+		$schemas = $this->getMockBuilder(SchemaMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['findByApplicationAndSlug'])
 			->getMock();
 		$schemas->method('findByApplicationAndSlug')->with('portal', 'portaliq')->willReturn($schema);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($schemas);
 
 		return new PortalImagesGuardListener(container: $container, images: $images, logger: new NullLogger());

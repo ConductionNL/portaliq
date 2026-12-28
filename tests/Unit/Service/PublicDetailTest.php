@@ -113,8 +113,8 @@ class PublicDetailTest extends TestCase {
 			apps: $apps,
 			locator: $locator,
 			news: $reader,
-			cache: new CatalogueCache(caches: $caches, l10n: $this->createMock(originalClassName: IFactory::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			cache: new CatalogueCache(caches: $caches, l10n: $this->createMock(IFactory::class)),
+			logger: $this->createMock(LoggerInterface::class),
 			publicDetailShape: new PublicDetailShape(),
 			publicIndexKinds: new PublicIndexKinds(),
 		);

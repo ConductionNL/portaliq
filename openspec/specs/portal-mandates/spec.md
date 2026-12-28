@@ -49,7 +49,6 @@ A business session MUST see every mandate and open invitation whose `onBehalfOf`
 - GIVEN a mandate on behalf of KVK 87654321
 - WHEN the session of KVK 12345678 asks to revoke it
 - THEN the answer is 404 and the mandate stays active
-- @e2e exclude covered by tests/Unit/Service/Identity/PortalMandateAdminServiceTest.php::testAnotherPartysMandateIsNotFound (phpunit); it asserts the service answers not_found for revoke and expiry change and that the mandate stays active
 
 ### Requirement: A party MUST invite, never look up, the person it authorises (REQ-SMR-003)
 

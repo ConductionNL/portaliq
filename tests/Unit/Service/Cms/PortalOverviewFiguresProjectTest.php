@@ -29,6 +29,10 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Portaliq\Service\Cms\PortalOverviewFigures
  * @uses   \OCA\Portaliq\Service\Cms\PortalFigureAgainst
  * @uses   \OCA\Portaliq\Service\Cms\PortalFigureStateRules
+ * @uses   \OCA\Portaliq\Service\Cms\PortalFigureCounts
+ * @uses   \OCA\Portaliq\Service\Cms\PortalFigureMeasures
+ * @uses   \OCA\Portaliq\Service\Cms\PortalFigureSource
+ * @uses   \OCA\Portaliq\Service\Cms\PortalSitePath
  *
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
  */
