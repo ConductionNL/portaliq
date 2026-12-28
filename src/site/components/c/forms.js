@@ -104,14 +104,24 @@ export function labelVariant(variants, values) {
 	if (!Array.isArray(variants)) {
 		return null
 	}
-	const hit = variants.find(
-		(variant) =>
-			variant
-			&& typeof variant.label === 'string'
-			&& variant.label !== ''
-			&& conditionHolds(variant.when, values),
-	)
+	const hit = variants.find((variant) => variantApplies(variant, values))
 	return hit ? hit.label : null
+}
+
+/**
+ * Whether a `labelWhen` entry has a label and the answers meet its condition.
+ *
+ * @param {{when: object, label: string}|undefined} variant The entry.
+ * @param {Record<string, unknown>} values The answers so far.
+ * @return {boolean} Whether it applies.
+ *
+ * @spec openspec/changes/action-field-label-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-another-label-while-another-answer-holds
+ */
+function variantApplies(variant, values) {
+	if (!variant || typeof variant.label !== 'string' || variant.label === '') {
+		return false
+	}
+	return conditionHolds(variant.when, values)
 }
 
 /** Per `labelWhen` op, whether an answer meets the condition's value. */
