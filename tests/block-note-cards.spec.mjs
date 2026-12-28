@@ -78,3 +78,13 @@ test('the cards draw side by side and wrap on a narrow screen', () => {
 		/\.pq-block-note--cards \.pq-block-note__rows \{[^}]*repeat\(auto-fit, minmax\(min\(100%, 12rem\), 1fr\)\)/,
 	)
 })
+
+test('the cards do not lay themselves over the block above', () => {
+	const vue = readFileSync(
+		new URL('../src/site/components/mijn/BlockNote.vue', import.meta.url),
+		'utf8',
+	)
+	// A note pulls itself up with a negative margin that its rule and padding
+	// make up for; cards drop both, so they drop the pull too.
+	assert.match(vue, /\.pq-block-note--cards \{[^}]*margin-block-start: 0;/)
+})

@@ -491,6 +491,9 @@ export default {
    side by side as cards across the column, and wrap under each other on a
    narrow screen. A set may name the card's surface and padding. */
 .pq-block-note--cards {
+	/* Without the rule and its padding, the note's pull towards the block
+	   above would lay the cards over the end of that block. */
+	margin-block-start: 0;
 	border-block-start: 0;
 	padding-block-start: 0;
 }
