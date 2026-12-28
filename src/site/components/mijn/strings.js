@@ -36,6 +36,12 @@ export default {
 		'Signed in on {date}': 'Ingelogd op {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Waar je bent ingelogd",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Weergave",
+		"Light, dark or follow your device.": "Licht, donker of volg je apparaat.",
+		"Follow my device": "Volg mijn apparaat",
+		"Light": "Licht",
+		"Dark": "Donker",
 		"This device": "Dit apparaat",
 		"Sign that device out": "Log uit",
 		"Phone": "Telefoon",
@@ -147,6 +153,8 @@ export default {
 		'Up to date': 'Actueel',
 		'Installed {version}': 'Geïnstalleerd {version}',
 		'Available {version}': 'Beschikbaar {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Release-notes',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Dagelijkse back-up',
 		'Database back-up': 'Back-up van de database',
@@ -408,6 +416,12 @@ export default {
 		'Signed in on {date}': 'Signed in on {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Where you are signed in",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Display",
+		"Light, dark or follow your device.": "Light, dark or follow your device.",
+		"Follow my device": "Follow my device",
+		"Light": "Light",
+		"Dark": "Dark",
 		"This device": "This device",
 		"Sign that device out": "Sign out",
 		"Phone": "Phone",
@@ -517,6 +531,8 @@ export default {
 		'Up to date': 'Up to date',
 		'Installed {version}': 'Installed {version}',
 		'Available {version}': 'Available {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Release notes',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Daily back-up',
 		'Database back-up': 'Database back-up',
@@ -770,6 +786,12 @@ export default {
 		'Signed in on {date}': 'Connecté le {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Où vous êtes connecté",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Affichage",
+		"Light, dark or follow your device.": "Clair, sombre ou selon votre appareil.",
+		"Follow my device": "Suivre mon appareil",
+		"Light": "Clair",
+		"Dark": "Sombre",
 		"This device": "Cet appareil",
 		"Sign that device out": "Déconnecter",
 		"Phone": "Téléphone",
@@ -880,6 +902,8 @@ export default {
 		'Up to date': 'À jour',
 		'Installed {version}': 'Installée {version}',
 		'Available {version}': 'Disponible {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Notes de version',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Sauvegarde quotidienne',
 		'Database back-up': 'Sauvegarde de la base de données',
@@ -1139,6 +1163,12 @@ export default {
 		'Signed in on {date}': 'Angemeldet am {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Wo Sie angemeldet sind",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Darstellung",
+		"Light, dark or follow your device.": "Hell, dunkel oder wie Ihr Gerät.",
+		"Follow my device": "Wie mein Gerät",
+		"Light": "Hell",
+		"Dark": "Dunkel",
 		"This device": "Dieses Gerät",
 		"Sign that device out": "Abmelden",
 		"Phone": "Telefon",
@@ -1251,6 +1281,8 @@ export default {
 		'Up to date': 'Aktuell',
 		'Installed {version}': 'Installiert {version}',
 		'Available {version}': 'Verfügbar {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Versionshinweise',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Tägliches Backup',
 		'Database back-up': 'Datenbank-Backup',

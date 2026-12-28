@@ -13,6 +13,7 @@
 	<section
 		v-if="recordId"
 		class="pq-timeline-block"
+		:class="{ 'pq-timeline-block--card': block && block.card === true }"
 		:aria-labelledby="headingId"
 		data-testid="mijn-timeline-block">
 		<LevelHeading :id="headingId" :level="level" :text="heading" />
@@ -89,5 +90,15 @@ export default {
 <style scoped>
 .pq-timeline-block {
 	margin-block-end: var(--utrecht-space-block-lg, 1.5rem);
+}
+
+/* A timeline that stands in a card (`card: true`, board conduction/PtTicket
+   'Tijdlijn'): the detail card's own tokens, so both cards match. */
+.pq-timeline-block--card {
+	padding: var(--nldesign-website-detail-card-padding, 0);
+	border: var(--nldesign-website-detail-card-border-width, 0) solid
+		var(--nldesign-website-detail-card-border-color, transparent);
+	border-radius: var(--nldesign-website-detail-card-border-radius, 0);
+	background: var(--nldesign-website-detail-card-background, transparent);
 }
 </style>

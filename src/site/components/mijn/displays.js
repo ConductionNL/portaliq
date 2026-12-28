@@ -737,7 +737,7 @@ export function soonDay(row, place) {
  * @param {object} row The row.
  * @param {{field: string, collection?: object|null, locale?: string, now: Date}} place The field or path, the collection, the page language and today.
  * @return {string} The text.
- * @spec openspec/changes/sentence-relative-day/specs/portal-contribution-contract/spec.md#requirement-a-rows-sub-line-may-name-when-the-record-last-changed-relative-to-today
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-sub-line-may-name-when-the-record-last-changed-relative-to-today
  */
 export function relativeDay(row, place) {
 	const { field, locale, now } = place
