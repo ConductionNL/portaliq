@@ -1764,6 +1764,36 @@
 				}
 			},
 			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnBalance",
+					"props": {
+						"label": "Supporturen deze maand",
+						"labels": {
+							"en": "Support hours this month"
+						},
+						"app": "shillinq",
+						"collection": "mySupportHours",
+						"valueField": "hoursLeft",
+						"totalField": "includedHours",
+						"lapseField": "periodEnd",
+						"display": "used",
+						"unit": "uur",
+						"units": {
+							"en": "hours"
+						},
+						"link": {
+							"label": "Meer uren nodig? Vraag Support plus aan",
+							"labels": {
+								"en": "Need more hours? Ask for Support plus"
+							},
+							"href": "/bericht"
+						}
+					}
+				}
+			},
+			{
 				"type": "inbox",
 				"label": "Berichten",
 				"labels": {
