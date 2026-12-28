@@ -291,6 +291,27 @@ class ContributionControllerRequiredFieldsTest extends TestCase {
 	}//end testAFilledEndpointActionIsForwarded()
 
 	/**
+	 * An action that asks a client role keeps it through normalisation and is
+	 * never forwarded on the non-row route, where nobody proves the role:
+	 * 403 and no outbound call (REQ-CSA-001).
+	 *
+	 * @return void
+	 */
+	public function testAnActionWithAClientRoleIsNotForwardedOnTheNonRowRoute(): void {
+		$sent       = [];
+		$controller = $this->controller(
+			params: ['onderwerp' => 'Brug', 'omschrijving' => 'Alle besluiten'],
+			action: $this->woo() + ['clientRole' => 'administrator'],
+			sent: $sent
+		);
+
+		$response = $controller->action('dossiq', 'startWooVerzoek');
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame([], $sent, 'no outbound call');
+	}//end testAnActionWithAClientRoleIsNotForwardedOnTheNonRowRoute()
+
+	/**
 	 * A controller whose registry serves one normalised action.
 	 *
 	 * @param array<string, mixed> $params The request params.
