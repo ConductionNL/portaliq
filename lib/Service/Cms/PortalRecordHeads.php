@@ -172,16 +172,7 @@ class PortalRecordHeads {
 			$extras['buttons'] = $buttons;
 		}
 
-		// No way back of the page's own where the trail is the way back
-		// (board rijkshuisstijl/PtCase) and no 'Open a name' hint over the
-		// list where the board draws none (board conduction/PtTicket); only
-		// an explicit false says so.
-		foreach (['back', 'hint'] as $part) {
-			if (($head[$part] ?? true) === false) {
-				$extras[$part] = false;
-			}
-		}
-
+		$extras      += $this->refusals(head: $head);
 		$translations = $this->translations(translations: ($head['translations'] ?? null));
 
 		if ($translations === []) {
@@ -190,6 +181,27 @@ class PortalRecordHeads {
 
 		return ($extras + ['translations' => $translations]);
 	}//end extras()
+
+	/**
+	 * The parts a head explicitly turns off: no way back of the page's own
+	 * where the trail is the way back (board rijkshuisstijl/PtCase) and no
+	 * 'Open a name' hint over the list where the board draws none (board
+	 * conduction/PtTicket). Only an explicit false says so.
+	 *
+	 * @param array<string, mixed> $head The head as stored.
+	 *
+	 * @return array<string, false> 'back' and 'hint', each only when turned off.
+	 */
+	private function refusals(array $head): array {
+		$refused = [];
+		foreach (['back', 'hint'] as $part) {
+			if (($head[$part] ?? true) === false) {
+				$refused[$part] = false;
+			}
+		}
+
+		return $refused;
+	}//end refusals()
 
 	/**
 	 * What the head is for: its collection, the app that owns it and the
