@@ -183,7 +183,7 @@ class ContributionControllerLandingDestinationTest extends TestCase {
 		$action['fields'][] = 'photo';
 		$action['fieldConfigs'] = ['photo' => ['type' => 'file', 'accept' => ['.pdf'], 'maxSizeMb' => 5]];
 
-		$grants = $this->createMock(originalClassName: FormUploadGrantsInterface::class);
+		$grants = $this->createMock(FormUploadGrantsInterface::class);
 		$grants->expects($this->once())->method('mint')
 			->with(
 				['register' => 'pipelinq', 'schema' => 'lead', 'id' => 'l-1'],
@@ -196,7 +196,7 @@ class ContributionControllerLandingDestinationTest extends TestCase {
 			)
 			->willReturn('tok-abc');
 
-		$writer   = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer   = $this->createMock(PortalObjectWriter::class);
 		$response = $this->controller(writer: $writer, outcome: ['reference' => 'LEAD-8', 'id' => 'l-1'], action: $action, grants: $grants)
 			->create('portaliq', 'landingPageSubmission');
 
@@ -214,10 +214,10 @@ class ContributionControllerLandingDestinationTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 	 */
 	public function testAFormWithoutAFileFieldMintsNoToken(): void {
-		$grants = $this->createMock(originalClassName: FormUploadGrantsInterface::class);
+		$grants = $this->createMock(FormUploadGrantsInterface::class);
 		$grants->expects($this->never())->method('mint');
 
-		$writer   = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer   = $this->createMock(PortalObjectWriter::class);
 		$response = $this->controller(writer: $writer, outcome: ['reference' => 'LEAD-9', 'id' => 'l-2'], grants: $grants)
 			->create('portaliq', 'landingPageSubmission');
 

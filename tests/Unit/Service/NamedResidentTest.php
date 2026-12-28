@@ -68,8 +68,8 @@ class NamedResidentTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->accounts = $this->createMock(originalClassName: PortalAccountServiceInterface::class);
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->accounts = $this->createMock(PortalAccountServiceInterface::class);
+		$this->logger   = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -137,7 +137,7 @@ class NamedResidentTest extends TestCase {
 
 		$out = $this->step()->apply(action: self::ACTION, data: ['coApplicantBsn' => '123456789'], subject: self::SESSION, app: 'dossiq');
 
-		$this->assertInstanceOf(expected: JSONResponse::class, actual: $out);
+		$this->assertInstanceOf(JSONResponse::class, $out);
 		$this->assertSame(expected: 422, actual: $out->getStatus());
 		$this->assertSame(expected: ['error' => 'invalid', 'invalid' => ['coApplicantBsn' => 'invalid']], actual: $out->getData());
 	}//end testANumberThatFailsTheElfproefIsRefusedOnItsField()
@@ -152,7 +152,7 @@ class NamedResidentTest extends TestCase {
 
 		$out = $this->step()->apply(action: self::ACTION, data: ['coApplicantBsn' => self::BSN], subject: self::SESSION, app: 'dossiq');
 
-		$this->assertInstanceOf(expected: JSONResponse::class, actual: $out);
+		$this->assertInstanceOf(JSONResponse::class, $out);
 		$this->assertSame(expected: ['error' => 'invalid', 'invalid' => ['coApplicantBsn' => 'self']], actual: $out->getData());
 	}//end testNamingOneselfIsRefused()
 
@@ -171,7 +171,7 @@ class NamedResidentTest extends TestCase {
 
 		foreach ([1, 2] as $attempt) {
 			$out = $this->step()->apply(action: self::ACTION, data: ['coApplicantBsn' => self::BSN], subject: self::SESSION, app: 'dossiq');
-			$this->assertInstanceOf(expected: JSONResponse::class, actual: $out, message: 'attempt ' . $attempt);
+			$this->assertInstanceOf(JSONResponse::class, $out, message: 'attempt ' . $attempt);
 			$this->assertSame(expected: 502, actual: $out->getStatus());
 		}
 	}//end testAFailedProvisioningStopsTheWrite()

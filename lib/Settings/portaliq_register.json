@@ -4962,6 +4962,42 @@
                                         }
                                     }
                                 },
+                                "menu": {
+                                    "title": "Menu",
+                                    "type": "array",
+                                    "maxItems": 4,
+                                    "description": "Links behind the overflow button beside the head's buttons (board conduction/PtTicket, the three dots). In-site routes only.",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "label",
+                                            "route"
+                                        ],
+                                        "properties": {
+                                            "label": {
+                                                "title": "Label",
+                                                "description": "Label for the menu of the portal.",
+                                                "type": "string",
+                                                "maxLength": 80
+                                            },
+                                            "labels": {
+                                                "title": "Labels",
+                                                "description": "Labels for the menu of the portal.",
+                                                "type": "object",
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "route": {
+                                                "title": "Route",
+                                                "description": "Route for the menu of the portal.",
+                                                "type": "string",
+                                                "maxLength": 200,
+                                                "example": "/mijn/cases"
+                                            }
+                                        }
+                                    }
+                                },
                                 "buttons": {
                                     "title": "Buttons",
                                     "type": "array",
@@ -5396,6 +5432,11 @@
                                     "type": "boolean",
                                     "description": "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). A timeline block draws what happened oldest first, as a lifecycle. Without it the newest stands on top.",
                                     "example": true
+                                },
+                                "card": {
+                                    "title": "Card",
+                                    "type": "boolean",
+                                    "description": "A timeline block stands in a card like the detail card (board conduction/PtTicket 'Tijdlijn'). Only true is kept."
                                 },
                                 "upcoming": {
                                     "title": "Upcoming steps",
@@ -5917,6 +5958,19 @@
                                     "description": "A detail block only: fields drawn as a section of their own after the timeline instead of in the details card (board PtTicket 'Hoort bij').",
                                     "example": [
                                         "relations"
+                                    ]
+                                },
+                                "omitActions": {
+                                    "title": "Omit actions",
+                                    "type": "array",
+                                    "maxItems": 20,
+                                    "items": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}$"
+                                    },
+                                    "description": "A detail block only: ids of actions attached to the record that the card does not offer, because the page offers them elsewhere (board PtTicket: the reply stands in its own card, so Details has no 'Reageren' button).",
+                                    "example": [
+                                        "answerRequest"
                                     ]
                                 },
                                 "fieldWords": {

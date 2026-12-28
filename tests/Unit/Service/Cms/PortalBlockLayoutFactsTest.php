@@ -212,4 +212,18 @@ class PortalBlockLayoutFactsTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'labels', array: $out['joinFacts'][0]);
 		$this->assertArrayNotHasKey(key: 'templates', array: $out['joinFacts'][0]);
 	}//end testAJoinNeedsItsLabelTemplateAndTwoToFourFacts()
+
+	/**
+	 * The actions a detail card leaves out are kept as names, never ones with a colon.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
+	 */
+	public function testTheActionsADetailCardLeavesOutAreKeptAsNames(): void {
+		$out = $this->facts->forEntry(entry: ['omitActions' => ['answerRequest', 'a:b', '', 3]]);
+
+		$this->assertSame(expected: ['omitActions' => ['answerRequest']], actual: $out);
+		$this->assertSame(expected: [], actual: $this->facts->forEntry(entry: ['omitActions' => 'answerRequest']));
+	}//end testTheActionsADetailCardLeavesOutAreKeptAsNames()
 }//end class

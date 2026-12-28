@@ -43,7 +43,8 @@ final class FakeAppConfig {
 	 * @return IAppConfig The double.
 	 */
 	public function mock(TestCase $test): IAppConfig {
-		$config = $test->getMockBuilder(IAppConfig::class)->getMock();
+		// createMock is protected, so ask it from inside the test's own scope.
+		$config = \Closure::bind(fn (): IAppConfig => $this->createMock(IAppConfig::class), $test, $test)();
 		$config->method('getValueInt')->willReturnCallback(
 			fn (string $app, string $key, int $default = 0): int => (int)($this->values[$app . '/' . $key] ?? $default)
 		);
