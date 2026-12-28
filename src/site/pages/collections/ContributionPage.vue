@@ -4814,24 +4814,34 @@ export default {
 	padding-block-end: var(--nldesign-website-record-head-band-padding, 0);
 }
 
+/* Each layer is only as wide as its box and reaches the window edges with its
+   shadow, clipped to its own rows: a layer set 100vmax past the box would widen
+   the page's scroll area and scroll it sideways (as in WidgetGrid's bands). The
+   clip sits on the layer, not the head, so the head's overflow menu still opens
+   below it. */
 .pq-record__trail::before,
 .pq-record__head::before {
 	content: '';
 	position: absolute;
 	z-index: -1;
-	inset-block: 0;
-	inset-inline: -100vmax;
+	inset: 0;
 	background: var(--nldesign-website-record-head-band-background, transparent);
+	box-shadow: 0 0 0 100vmax
+		var(--nldesign-website-record-head-band-background, transparent);
+	clip-path: inset(0 -100vmax);
 	pointer-events: none;
 }
 
 .pq-record__head::after {
 	content: '';
 	position: absolute;
-	inset-inline: -100vmax;
+	inset-inline: 0;
 	inset-block-end: 0;
-	border-block-end: 1px solid
+	block-size: 1px;
+	background: var(--nldesign-website-record-head-band-rule-color, transparent);
+	box-shadow: 0 0 0 100vmax
 		var(--nldesign-website-record-head-band-rule-color, transparent);
+	clip-path: inset(0 -100vmax);
 	pointer-events: none;
 }
 
