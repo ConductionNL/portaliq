@@ -88,7 +88,7 @@ class CitizenCaseDocumentsTest extends TestCase {
 		$this->files->method('listReleasedFiles')->willReturn([['id' => 'f1', 'name' => 'a.pdf']]);
 		$stream = $this->createMock(StreamResponse::class);
 		$this->files->expects($this->once())->method('streamFile')->with('reg', 'case', 'c-1', 'f1')->willReturn($stream);
-		$this->audit->expects($this->once())->method('download')->with('subj-1', 'org-1', 'reg', 'case', 'c-1');
+		$this->audit->expects($this->once())->method('download')->with('subj-1', 'org-1', 'reg', 'case', 'c-1', 'released:f1', 'served');
 
 		$context = ['filesDownload' => true, 'subject' => ['subjectRef' => 'subj-1', 'organisation' => 'org-1']];
 
@@ -101,7 +101,7 @@ class CitizenCaseDocumentsTest extends TestCase {
 		$this->uploads([['id' => '7', 'name' => 'mine.pdf']]);
 		$stream = $this->createMock(StreamResponse::class);
 		$this->files->expects($this->once())->method('streamFile')->with('reg', 'case', 'c-1', '7')->willReturn($stream);
-		$this->audit->expects($this->once())->method('download')->with('', '', 'reg', 'case', 'c-1');
+		$this->audit->expects($this->once())->method('download')->with('', '', 'reg', 'case', 'c-1', 'upload:7', 'served');
 
 		$this->assertSame($stream, $this->documents()->stream([], 'reg', 'case', 'c-1', 'upload:7'));
 	}
@@ -146,5 +146,33 @@ class CitizenCaseDocumentsTest extends TestCase {
 
 		$this->assertNotSame($forbidden, $response);
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}
+
+	public function testAnInternalDocumentIsRefusedWithA403AndTheRefusalIsRecorded(): void {
+		$this->published->method('entries')->willReturn([
+			['id' => 'd1', 'title' => 'Public.pdf', 'kind' => 'document', 'date' => '', 'file' => ['register' => 'r', 'schema' => 's', 'id' => 'o', 'fileId' => 'f1']],
+			['id' => 'd2', 'title' => 'Internal.pdf', 'kind' => 'document', 'date' => '', 'file' => ['register' => 'r', 'schema' => 's', 'id' => 'o', 'fileId' => 'f2'], 'public' => false],
+		]);
+		$this->files->expects($this->never())->method('streamFile');
+		$this->audit->expects($this->once())->method('download')->with('subj-1', 'org-1', 'reg', 'case', 'c-1', 'd2', 'refused');
+		$context = ['app' => 'dossiq', 'documents' => ['provider' => 'documents'], 'subject' => ['subjectRef' => 'subj-1', 'organisation' => 'org-1']];
+
+		$response = $this->documents()->open($context, 'reg', 'case', 'c-1', 'd2');
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(['error' => 'forbidden'], $response->getData());
+	}
+
+	public function testAnInternalDocumentIsNotListedAndNeverStreams(): void {
+		$this->published->method('entries')->willReturn([
+			['id' => 'd2', 'title' => 'Internal.pdf', 'kind' => 'document', 'date' => '', 'file' => ['register' => 'r', 'schema' => 's', 'id' => 'o', 'fileId' => 'f2'], 'public' => false],
+		]);
+		$this->files->method('listTaggedFiles')->willReturn([]);
+		$this->files->expects($this->never())->method('streamFile');
+		$context = ['app' => 'dossiq', 'documents' => ['provider' => 'documents']];
+
+		$this->assertSame([], $this->documents()->listFor($context, 'reg', 'case', 'c-1'));
+		$this->assertNull($this->documents()->stream($context, 'reg', 'case', 'c-1', 'd2'));
 	}
 }

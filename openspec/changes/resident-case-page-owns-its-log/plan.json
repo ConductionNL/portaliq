@@ -1,0 +1,13 @@
+{
+  "change": "resident-case-page-owns-its-log",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5677,
+  "feature_branch": "feature/5677/resident-document-download-record",
+  "created": "2026-12-28",
+  "tasks": [
+    { "id": 1, "title": "1. Download record and refusal of an internal document.", "status": "done" },
+    { "id": 2, "title": "2. Timeline, deadline states and empty list on the case page.", "status": "pending" }
+  ]
+}

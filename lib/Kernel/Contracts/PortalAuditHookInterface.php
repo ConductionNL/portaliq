@@ -46,10 +46,20 @@ interface PortalAuditHookInterface {
 	 * @param string $register The target register.
 	 * @param string $schema The target schema.
 	 * @param string $id The target object id.
+	 * @param string $documentId The document the download asked for, when it names one.
+	 * @param string $result `served` or `refused`, when the download names one.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/supplier-portal/spec.md#download-emits-an-audit-hook
 	 */
-	public function download(string $subjectRef, string $organisation, string $register, string $schema, string $id): void;
+	public function download(
+		string $subjectRef,
+		string $organisation,
+		string $register,
+		string $schema,
+		string $id,
+		string $documentId = '',
+		string $result = '',
+	): void;
 }//end interface

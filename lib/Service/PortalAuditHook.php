@@ -75,32 +75,62 @@ class PortalAuditHook implements PortalAuditHookInterface {
 	 * @param string $register The target register.
 	 * @param string $schema The target schema.
 	 * @param string $id The target object id.
+	 * @param string $documentId The document the download asked for, when it names one.
+	 * @param string $result `served` or `refused`, when the download names one.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/supplier-portal/spec.md#download-emits-an-audit-hook
 	 */
-	public function download(string $subjectRef, string $organisation, string $register, string $schema, string $id): void {
+	public function download(
+		string $subjectRef,
+		string $organisation,
+		string $register,
+		string $schema,
+		string $id,
+		string $documentId = '',
+		string $result = '',
+	): void {
 		$service = $this->auditService();
 		if ($service === null) {
 			return;
 		}
 
 		try {
-			$service->record(
-				verb: 'download',
-				subjectRef: $subjectRef,
-				organisation: $organisation,
-				register: $register,
-				schema: $schema,
-				id: $id
-			);
+			$detail = $this->detailOf(documentId: $documentId, result: $result);
+			// A download that names no document keeps the call as it was.
+			$extra = match ($detail) {
+				[] => [],
+				default => ['detail' => $detail],
+			};
+			$service->record(...(
+				[
+					'verb' => 'download',
+					'subjectRef' => $subjectRef,
+					'organisation' => $organisation,
+					'register' => $register,
+					'schema' => $schema,
+					'id' => $id,
+				] + $extra
+			));
 		} catch (Throwable $e) {
 			// Failure isolation: the download already succeeded — an audit
 			// gap is logged for reconciliation, never propagated.
 			$this->logger->warning('Portaliq: audit hook failed', ['verb' => 'download', 'reason' => $e->getMessage()]);
 		}
 	}//end download()
+
+	/**
+	 * The document and result of a download, as strings the audit trail keeps.
+	 *
+	 * @param string $documentId The document asked for, or ''.
+	 * @param string $result `served`, `refused` or ''.
+	 *
+	 * @return array<string,string>
+	 */
+	private function detailOf(string $documentId, string $result): array {
+		return array_filter(['documentId' => $documentId, 'result' => $result], static fn (string $value): bool => $value !== '');
+	}//end detailOf()
 
 	/**
 	 * Resolve the audit trail service, or null when unavailable (today: it
