@@ -165,3 +165,22 @@ conduction/PtDocuments.
 - GIVEN Fatima is on Documenten and her contract source names `kind: PDF`
 - WHEN the table shows her contract CON-2024-031
 - THEN the row shows the badge PDF in front of the contract's name
+
+### Requirement: The strip cards folder shows each strip card with the hours left (REQ-CDO-014)
+
+The 'Mappen' card MUST carry a folder Strippenkaarten that opens a Documenten page of its own. That
+page MUST show each prepaid hour bundle (strip card) of the visitor's own organisation as a card:
+its title and number, the hours left of the hours bought ("14,5 uur over van 40"), a bar of the
+share used, the term ("Gekocht op 1 september 2026. Geldig tot 1 september 2027.") and its state
+in a data badge whose text says it (Loopt, Op, Verlopen). Running cards come first. A bundle
+without hours bought is left out; the block never makes up a figure. The rows come from the
+subject-scoped collection the placement names (shillinq `myStripCards`), the field names are the
+placement's. The bookings table under the cards waits on the bookings collection (shillinq change
+portal-client-strip-cards, task 4) and is not part of this requirement. Board: conduction/PtStripCards.
+
+#### Scenario: Fatima sees how many hours are left on her strip card
+@e2e exclude render check in the conduction demo first; tests/prepaid-hours.spec.mjs covers the card
+- GIVEN Fatima's organisation bought a strip card of 40 hours and 25,5 hours are booked
+- WHEN she opens the folder Strippenkaarten in the 'Mappen' card
+- THEN she sees a card "14,5 uur over van 40" with the state Loopt and the term
+- AND Strippenkaarten is marked in the card

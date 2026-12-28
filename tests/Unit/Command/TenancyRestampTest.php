@@ -105,7 +105,7 @@ class TenancyRestampTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingThatResolvesIsSaid(): void {
-		$restamp = $this->createMock(originalClassName: PortalOrganisationRestamp::class);
+		$restamp = $this->createMock(PortalOrganisationRestamp::class);
 		$restamp->method('report')->willReturn(['apply' => false, 'organisations' => [], 'unresolved' => [], 'elsewhere' => [], 'unreadable' => []]);
 		$tester = new CommandTester(new TenancyRestamp(restamp: $restamp));
 
@@ -119,7 +119,7 @@ class TenancyRestampTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterItExitsOne(): void {
-		$restamp = $this->createMock(originalClassName: PortalOrganisationRestamp::class);
+		$restamp = $this->createMock(PortalOrganisationRestamp::class);
 		$restamp->method('report')->willThrowException(new RuntimeException('OpenRegister is not available, so nothing was read or written.'));
 		$tester = new CommandTester(new TenancyRestamp(restamp: $restamp));
 
@@ -145,7 +145,7 @@ class TenancyRestampTest extends TestCase {
 			'unreadable'    => ['portalPoll' => 'no such schema'],
 		];
 
-		$restamp = $this->createMock(originalClassName: PortalOrganisationRestamp::class);
+		$restamp = $this->createMock(PortalOrganisationRestamp::class);
 		$restamp->method('report')->willReturnCallback(
 			function () use ($report): array {
 				$this->ran[] = 'report';

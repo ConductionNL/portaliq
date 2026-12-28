@@ -50,18 +50,18 @@ class PageBootStateTest extends TestCase {
 	 * @return PreferencesController
 	 */
 	private function preferences(array $stored): PreferencesController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('medewerker');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserKeys')->willReturn(array_keys($stored));
 		$config->method('getUserValue')->willReturnCallback(
 			static fn (string $uid, string $app, string $key, string $default): string => ($stored[$key] ?? $default)
 		);
 
 		return new PreferencesController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			config: $config,
 			userSession: $session
 		);
@@ -75,7 +75,7 @@ class PageBootStateTest extends TestCase {
 	 * @return SetupController
 	 */
 	private function setupAnswering(array $status): SetupController {
-		$setup = $this->createMock(originalClassName: SetupController::class);
+		$setup = $this->createMock(SetupController::class);
 		$setup->method('status')->willReturn(new JSONResponse(data: $status));
 
 		return $setup;
@@ -135,7 +135,7 @@ class PageBootStateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherReaderGetsNoSetupStatus(): void {
-		$setup = $this->createMock(originalClassName: SetupController::class);
+		$setup = $this->createMock(SetupController::class);
 		$setup->expects($this->never())->method('status');
 		$state = new PageBootState(preferences: $this->preferences(stored: []), setup: $setup);
 
@@ -159,11 +159,11 @@ class PageBootStateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedPreferenceReadCarriesNoWalkthroughPreferences(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$preferences = new PreferencesController(
-			request: $this->createMock(originalClassName: IRequest::class),
-			config: $this->createMock(originalClassName: IConfig::class),
+			request: $this->createMock(IRequest::class),
+			config: $this->createMock(IConfig::class),
 			userSession: $session
 		);
 
@@ -176,9 +176,9 @@ class PageBootStateTest extends TestCase {
 	 * @return void
 	 */
 	public function testASetupStatusThatIsNotADocumentIsNotCarried(): void {
-		$response = $this->createMock(originalClassName: JSONResponse::class);
+		$response = $this->createMock(JSONResponse::class);
 		$response->method('getData')->willReturn(new \stdClass());
-		$setup = $this->createMock(originalClassName: SetupController::class);
+		$setup = $this->createMock(SetupController::class);
 		$setup->method('status')->willReturn($response);
 		$state = new PageBootState(preferences: $this->preferences(stored: []), setup: $setup);
 

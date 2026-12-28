@@ -61,7 +61,7 @@ class AvailabilityReportTest extends TestCase {
 	 * @return void
 	 */
 	public function testSummaryOverThePeriod(): void {
-		$store = $this->getMockBuilder(className: AvailabilityStore::class)
+		$store = $this->getMockBuilder(AvailabilityStore::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['dailyBetween', 'outagesBetween'])
 			->getMock();
@@ -104,7 +104,7 @@ class AvailabilityReportTest extends TestCase {
 	 * @return void
 	 */
 	public function testSummaryOfAnUnmeasuredPeriod(): void {
-		$store = $this->getMockBuilder(className: AvailabilityStore::class)
+		$store = $this->getMockBuilder(AvailabilityStore::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['dailyBetween', 'outagesBetween'])
 			->getMock();
@@ -144,7 +144,7 @@ class AvailabilityReportTest extends TestCase {
 			],
 			'mijn' => [],
 		];
-		$store   = $this->getMockBuilder(className: AvailabilityStore::class)
+		$store   = $this->getMockBuilder(AvailabilityStore::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['dailyBetween', 'outagesBetween', 'dailyBetweenFor', 'outagesBetweenFor'])
 			->getMock();

@@ -36,7 +36,7 @@ class McpToolProvidersListenerTest extends TestCase {
 	 * @return PortaliqToolProvider
 	 */
 	private function provider(): PortaliqToolProvider {
-		return $this->createMock(originalClassName: PortaliqToolProvider::class);
+		return $this->createMock(PortaliqToolProvider::class);
 	}//end provider()
 
 	/**
