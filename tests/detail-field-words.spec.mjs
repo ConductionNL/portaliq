@@ -241,3 +241,37 @@ test('a field reads the portal word per stored value in the page language', () =
 		'Wacht op jou',
 	)
 })
+
+test('a field keeps its note and value words in the page language and drops what is empty', () => {
+	const words = fieldWordsIn(
+		{
+			deadline: {
+				labels: { nl: 'Reactietermijn', en: 'Response time' },
+				notes: { nl: 'De klok staat stil zolang het ticket op jou wacht.' },
+				note: 'The clock stops while the ticket waits for you.',
+				values: {
+					' waiting ': 'Wacht op jou',
+					open: { en: 'Open', nl: 'Open staand' },
+					closed: { de: 'Geschlossen' },
+					empty: '  ',
+					'': 'no key',
+				},
+			},
+			plain: { note: 'Only a note', render: 'not-a-render' },
+			bare: { label: '   ', values: {} },
+		},
+		'nl',
+	)
+	assert.deepEqual(words, {
+		deadline: {
+			label: 'Reactietermijn',
+			note: 'De klok staat stil zolang het ticket op jou wacht.',
+			valueLabels: {
+				waiting: 'Wacht op jou',
+				open: 'Open staand',
+				closed: 'Geschlossen',
+			},
+		},
+		plain: { note: 'Only a note' },
+	})
+})
