@@ -70,4 +70,19 @@ class SiteCatalogueControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
 		$this->assertSame(['message' => 'unavailable'], $response->getData());
 	}//end testPublicationsAnswers503WhenTheCatalogueIsUnavailable()
+
+	/**
+	 * One subject asks the themes route with its slug and answers the body.
+	 *
+	 * @return void
+	 */
+	public function testSubjectAsksTheThemesRouteWithItsSlug(): void {
+		[$controller, $read] = $this->controller(answer: ['status' => 200, 'body' => ['slug' => 'parkeren']], params: []);
+		$read->expects($this->once())->method('read')->with(SiteCatalogueRead::THEMES . '/parkeren', []);
+
+		$response = $controller->subject(slug: 'parkeren');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['slug' => 'parkeren'], $response->getData());
+	}//end testSubjectAsksTheThemesRouteWithItsSlug()
 }//end class
