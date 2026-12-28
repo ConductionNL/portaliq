@@ -44,6 +44,27 @@ class PortalRecordHeadLinksTest extends TestCase {
 	}//end testMalformedLinksAreDroppedAndTheListIsCapped()
 
 	/**
+	 * The overflow menu of a head keeps its in-site links, like the trail.
+	 *
+	 * @return void
+	 */
+	public function testTheOverflowMenuKeepsItsInSiteLinks(): void {
+		$out = (new PortalRecordHeadLinks())->project(
+			head: [
+				'menu' => [
+					['label' => 'Alle tickets', 'route' => '/mijn/pipelinq/organisationRequests', 'labels' => ['en' => 'All tickets']],
+					['label' => 'Away', 'route' => 'https://example.com'],
+				],
+			]
+		);
+
+		$this->assertSame(['menu'], array_keys($out));
+		$this->assertCount(1, $out['menu']);
+		$this->assertSame('/mijn/pipelinq/organisationRequests', $out['menu'][0]['route']);
+		$this->assertSame(['en' => 'All tickets'], $out['menu'][0]['labels']);
+	}//end testTheOverflowMenuKeepsItsInSiteLinks()
+
+	/**
 	 * A route that leaves the site is refused.
 	 *
 	 * @return void
