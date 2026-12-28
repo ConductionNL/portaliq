@@ -16,6 +16,9 @@ export default {
 	nl: {
 		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
 		'{amount} used': '{amount} gebruikt',
+		'{used} of {total} used': '{used} van {total} gebruikt',
+		'What you do not use lapses on {date}':
+			'Wat je niet gebruikt, vervalt op {date}',
 		'valid until {date}': 'geldig tot {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
@@ -95,6 +98,8 @@ export default {
 		Date: 'Datum',
 		Amount: 'Bedrag',
 		Size: 'Grootte',
+		'Pay by': 'Betalen voor',
+		Description: 'Omschrijving',
 		Actions: 'Acties',
 		Download: 'Download',
 		Share: 'Delen',
@@ -145,12 +150,15 @@ export default {
 		'Access details': 'Toegangsgegevens',
 		'{count} is ready': '{count} staat klaar',
 		'{count} are ready': '{count} staan klaar',
-		'From {name}, to view once. Expires {date}.': 'Van {name}, één keer te bekijken. Vervalt {date}.',
+		'From {name}, to view once. Expires {date}.':
+			'Van {name}, één keer te bekijken. Vervalt {date}.',
 		'To view once. Expires {date}.': 'Eén keer te bekijken. Vervalt {date}.',
 		'From {name}, to view once.': 'Van {name}, één keer te bekijken.',
 		'To view once.': 'Eén keer te bekijken.',
-		'Viewed, waiting for your confirmation.': 'Bekeken, wacht op je bevestiging.',
-		'Rotation requested, ready by {date}.': 'Rotatie aangevraagd, uiterlijk {date} klaar.',
+		'Viewed, waiting for your confirmation.':
+			'Bekeken, wacht op je bevestiging.',
+		'Rotation requested, ready by {date}.':
+			'Rotatie aangevraagd, uiterlijk {date} klaar.',
 		'Rotation requested.': 'Rotatie aangevraagd.',
 		'Address of the workplace': 'Adres van de werkplek',
 		'Other addresses': 'Andere adressen',
@@ -214,7 +222,7 @@ export default {
 			'De berichten konden niet worden geladen.',
 		'There are no messages about this case yet.':
 			'Er zijn nog geen berichten over deze zaak.',
-		'Ask a question about this case': 'Stel een vraag over deze zaak',
+		'Ask a question about this case': 'Een vraag over deze zaak?',
 		'You wrote': 'U schreef',
 		'{name} wrote': '{name} schreef',
 		'The organisation wrote': 'De organisatie schreef',
@@ -280,6 +288,16 @@ export default {
 			'Uw gesprekken konden niet worden geladen.',
 		'Your appointments could not be loaded.':
 			'Uw afspraken konden niet worden geladen.',
+		'The service levels could not be loaded.': 'De servicenormen konden niet worden geladen.',
+		'{minutes} min': '{minutes} min',
+		'{hours} h': '{hours} uur',
+		'{hours} h {minutes} min': '{hours} uur {minutes} min',
+		'Exactly on the target': 'Precies op de afspraak',
+		'{duration} within the target': '{duration} binnen de afspraak',
+		'{duration} over the target': '{duration} over de afspraak',
+		'Within {duration}': 'Binnen {duration}',
+		'This month on average {duration}': 'Deze maand gemiddeld {duration}',
+		'Nothing measured this month': 'Deze maand nog niets gemeten',
 		'Took place': 'Geweest',
 		Planned: 'Gepland',
 		'Your cases could not be loaded.': 'Uw zaken konden niet worden geladen.',
@@ -355,6 +373,9 @@ export default {
 	en: {
 		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
 		'{amount} used': '{amount} used',
+		'{used} of {total} used': '{used} of {total} used',
+		'What you do not use lapses on {date}':
+			'What you do not use lapses on {date}',
 		'valid until {date}': 'valid until {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
@@ -433,6 +454,8 @@ export default {
 		Date: 'Date',
 		Amount: 'Amount',
 		Size: 'Size',
+		'Pay by': 'Pay by',
+		Description: 'Description',
 		Actions: 'Actions',
 		Download: 'Download',
 		Share: 'Share',
@@ -482,12 +505,15 @@ export default {
 		'Access details': 'Access details',
 		'{count} is ready': '{count} is ready',
 		'{count} are ready': '{count} are ready',
-		'From {name}, to view once. Expires {date}.': 'From {name}, to view once. Expires {date}.',
+		'From {name}, to view once. Expires {date}.':
+			'From {name}, to view once. Expires {date}.',
 		'To view once. Expires {date}.': 'To view once. Expires {date}.',
 		'From {name}, to view once.': 'From {name}, to view once.',
 		'To view once.': 'To view once.',
-		'Viewed, waiting for your confirmation.': 'Viewed, waiting for your confirmation.',
-		'Rotation requested, ready by {date}.': 'Rotation requested, ready by {date}.',
+		'Viewed, waiting for your confirmation.':
+			'Viewed, waiting for your confirmation.',
+		'Rotation requested, ready by {date}.':
+			'Rotation requested, ready by {date}.',
 		'Rotation requested.': 'Rotation requested.',
 		'Address of the workplace': 'Address of the workplace',
 		'Other addresses': 'Other addresses',
@@ -549,7 +575,7 @@ export default {
 		'The messages could not be loaded.': 'The messages could not be loaded.',
 		'There are no messages about this case yet.':
 			'There are no messages about this case yet.',
-		'Ask a question about this case': 'Ask a question about this case',
+		'Ask a question about this case': 'A question about this case?',
 		'You wrote': 'You wrote',
 		'{name} wrote': '{name} wrote',
 		'The organisation wrote': 'The organisation wrote',
@@ -609,6 +635,16 @@ export default {
 			'Your conversations could not be loaded.',
 		'Your appointments could not be loaded.':
 			'Your appointments could not be loaded.',
+		'The service levels could not be loaded.': 'The service levels could not be loaded.',
+		'{minutes} min': '{minutes} min',
+		'{hours} h': '{hours} h',
+		'{hours} h {minutes} min': '{hours} h {minutes} min',
+		'Exactly on the target': 'Exactly on the target',
+		'{duration} within the target': '{duration} within the target',
+		'{duration} over the target': '{duration} over the target',
+		'Within {duration}': 'Within {duration}',
+		'This month on average {duration}': 'This month on average {duration}',
+		'Nothing measured this month': 'Nothing measured this month',
 		'Took place': 'Took place',
 		Planned: 'Planned',
 		'Your cases could not be loaded.': 'Your cases could not be loaded.',
@@ -684,6 +720,9 @@ export default {
 	fr: {
 		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
 		'{amount} used': '{amount} utilisées',
+		'{used} of {total} used': '{used} sur {total} utilisées',
+		'What you do not use lapses on {date}':
+			"Ce que vous n'utilisez pas expire le {date}",
 		'valid until {date}': "valable jusqu'au {date}",
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
@@ -762,6 +801,8 @@ export default {
 		Date: 'Date',
 		Amount: 'Montant',
 		Size: 'Taille',
+		'Pay by': 'À payer avant le',
+		Description: 'Description',
 		Actions: 'Actions',
 		Download: 'Télécharger',
 		Share: 'Partager',
@@ -809,15 +850,18 @@ export default {
 		'Copy elsewhere': 'Copie ailleurs',
 		'Restore test': 'Test de restauration',
 		'Last restore test': 'Dernier test de restauration',
-		'Access details': 'Données d\'accès',
+		'Access details': "Données d'accès",
 		'{count} is ready': '{count} est prêt',
 		'{count} are ready': '{count} sont prêts',
-		'From {name}, to view once. Expires {date}.': 'De {name}, à consulter une fois. Expire le {date}.',
+		'From {name}, to view once. Expires {date}.':
+			'De {name}, à consulter une fois. Expire le {date}.',
 		'To view once. Expires {date}.': 'À consulter une fois. Expire le {date}.',
 		'From {name}, to view once.': 'De {name}, à consulter une fois.',
 		'To view once.': 'À consulter une fois.',
-		'Viewed, waiting for your confirmation.': 'Consulté, en attente de votre confirmation.',
-		'Rotation requested, ready by {date}.': 'Rotation demandée, prête au plus tard le {date}.',
+		'Viewed, waiting for your confirmation.':
+			'Consulté, en attente de votre confirmation.',
+		'Rotation requested, ready by {date}.':
+			'Rotation demandée, prête au plus tard le {date}.',
 		'Rotation requested.': 'Rotation demandée.',
 		'Address of the workplace': 'Adresse du poste de travail',
 		'Other addresses': 'Autres adresses',
@@ -880,7 +924,7 @@ export default {
 			"Les messages n'ont pas pu être chargés.",
 		'There are no messages about this case yet.':
 			"Il n'y a pas encore de messages sur ce dossier.",
-		'Ask a question about this case': 'Poser une question sur ce dossier',
+		'Ask a question about this case': 'Une question sur ce dossier ?',
 		'You wrote': 'Vous avez écrit',
 		'{name} wrote': '{name} a écrit',
 		'The organisation wrote': "L'organisation a écrit",
@@ -941,6 +985,16 @@ export default {
 			"Vos conversations n'ont pas pu être chargées.",
 		'Your appointments could not be loaded.':
 			"Vos rendez-vous n'ont pas pu être chargés.",
+		'The service levels could not be loaded.': "Les niveaux de service n'ont pas pu être chargés.",
+		'{minutes} min': '{minutes} min',
+		'{hours} h': '{hours} h',
+		'{hours} h {minutes} min': '{hours} h {minutes} min',
+		'Exactly on the target': "Exactement dans l'engagement",
+		'{duration} within the target': "{duration} sous l'engagement",
+		'{duration} over the target': "{duration} au-delà de l'engagement",
+		'Within {duration}': 'En {duration} maximum',
+		'This month on average {duration}': 'Ce mois-ci en moyenne {duration}',
+		'Nothing measured this month': 'Rien de mesuré ce mois-ci',
 		'Took place': 'A eu lieu',
 		Planned: 'Prévu',
 		'Your cases could not be loaded.': "Vos dossiers n'ont pas pu être chargés.",
@@ -1020,6 +1074,9 @@ export default {
 	de: {
 		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
 		'{amount} used': '{amount} verbraucht',
+		'{used} of {total} used': '{used} von {total} verbraucht',
+		'What you do not use lapses on {date}':
+			'Was Sie nicht nutzen, verfällt am {date}',
 		'valid until {date}': 'gültig bis {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
@@ -1099,6 +1156,8 @@ export default {
 		Date: 'Datum',
 		Amount: 'Betrag',
 		Size: 'Größe',
+		'Pay by': 'Zahlbar bis',
+		Description: 'Beschreibung',
 		Actions: 'Aktionen',
 		Download: 'Herunterladen',
 		Share: 'Teilen',
@@ -1150,12 +1209,15 @@ export default {
 		'Access details': 'Zugangsdaten',
 		'{count} is ready': '{count} liegt bereit',
 		'{count} are ready': '{count} liegen bereit',
-		'From {name}, to view once. Expires {date}.': 'Von {name}, einmal anzusehen. Läuft am {date} ab.',
+		'From {name}, to view once. Expires {date}.':
+			'Von {name}, einmal anzusehen. Läuft am {date} ab.',
 		'To view once. Expires {date}.': 'Einmal anzusehen. Läuft am {date} ab.',
 		'From {name}, to view once.': 'Von {name}, einmal anzusehen.',
 		'To view once.': 'Einmal anzusehen.',
-		'Viewed, waiting for your confirmation.': 'Angesehen, wartet auf Ihre Bestätigung.',
-		'Rotation requested, ready by {date}.': 'Rotation angefordert, bis spätestens {date} fertig.',
+		'Viewed, waiting for your confirmation.':
+			'Angesehen, wartet auf Ihre Bestätigung.',
+		'Rotation requested, ready by {date}.':
+			'Rotation angefordert, bis spätestens {date} fertig.',
 		'Rotation requested.': 'Rotation angefordert.',
 		'Address of the workplace': 'Adresse des Arbeitsplatzes',
 		'Other addresses': 'Weitere Adressen',
@@ -1221,7 +1283,7 @@ export default {
 			'Die Nachrichten konnten nicht geladen werden.',
 		'There are no messages about this case yet.':
 			'Zu diesem Vorgang gibt es noch keine Nachrichten.',
-		'Ask a question about this case': 'Eine Frage zu diesem Vorgang stellen',
+		'Ask a question about this case': 'Eine Frage zu diesem Vorgang?',
 		'You wrote': 'Sie schrieben',
 		'{name} wrote': '{name} schrieb',
 		'The organisation wrote': 'Die Organisation schrieb',
@@ -1284,6 +1346,16 @@ export default {
 			'Ihre Gespräche konnten nicht geladen werden.',
 		'Your appointments could not be loaded.':
 			'Ihre Termine konnten nicht geladen werden.',
+		'The service levels could not be loaded.': 'Die Servicelevels konnten nicht geladen werden.',
+		'{minutes} min': '{minutes} Min.',
+		'{hours} h': '{hours} Std.',
+		'{hours} h {minutes} min': '{hours} Std. {minutes} Min.',
+		'Exactly on the target': 'Genau auf der Vereinbarung',
+		'{duration} within the target': '{duration} innerhalb der Vereinbarung',
+		'{duration} over the target': '{duration} über der Vereinbarung',
+		'Within {duration}': 'Innerhalb von {duration}',
+		'This month on average {duration}': 'Diesen Monat durchschnittlich {duration}',
+		'Nothing measured this month': 'Diesen Monat noch nichts gemessen',
 		'Took place': 'Fand statt',
 		Planned: 'Geplant',
 		'Your cases could not be loaded.':

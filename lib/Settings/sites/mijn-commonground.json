@@ -1215,9 +1215,9 @@
 						"notes": {
 							"en": "users"
 						},
-						"noteFrom": "{left} licenties vrij",
+						"noteFrom": "gebruikers, {left} licenties vrij",
 						"noteFroms": {
-							"en": "{left} licences free"
+							"en": "users, {left} licences free"
 						},
 						"stateRules": [
 							{
@@ -1674,6 +1674,13 @@
 			}
 		],
 		"blockLayout": [
+			{
+				"type": "collection",
+				"collection": "clientEnvironmentBackups",
+				"app": "stackiq",
+				"page": "environment",
+				"hidden": true
+			},
 			{
 				"type": "richText",
 				"collection": "",
@@ -2464,6 +2471,16 @@
 				"display": "rows",
 				"title": "Back-ups",
 				"text": "Bewaard | 30 dagen, 12 weken, 12 maanden\nLocatie | tweede datacenter, Nederland",
+				"widget": [
+					{
+						"widgetKey": "nlOwnBackups",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentBackups",
+							"limit": 1
+						}
+					}
+				],
 				"link": {
 					"label": "Een bestand of map terugzetten",
 					"route": "/terugzetten"
