@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use OCA\Portaliq\Service\Cms\PortalNoteWidget;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -90,9 +91,7 @@ class PortalNoteWidgetTest extends TestCase {
 		];
 	}//end refusedWidgets()
 
-	/**
-	 * @dataProvider refusedWidgets
-	 */
+	#[DataProvider('refusedWidgets')]
 	public function testAWidgetWithoutALibraryKeyIsRefused(mixed $widget): void {
 		$this->assertNull(actual: $this->widgets->project(widget: $widget));
 	}//end testAWidgetWithoutALibraryKeyIsRefused()
