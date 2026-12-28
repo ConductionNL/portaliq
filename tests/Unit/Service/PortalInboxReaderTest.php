@@ -488,7 +488,7 @@ class PortalInboxReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inbox-shows-portal-messages/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
 	 */
 	public function testAResidentSeesTheirOwnPortalMessagesAlongsideAContributedInbox(): void {
 		$aggregate = ['contributions' => [[
@@ -542,7 +542,7 @@ class PortalInboxReaderTest extends TestCase {
 	 * Each row says whether the resident may delete it: portaliq's own
 	 * notices always, an app's inbox only when it declares `deletable: true`.
 	 *
-	 * @spec openspec/changes/inbox-delete-own-messages/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
 	 */
 	public function testEachRowSaysWhetherTheResidentMayDeleteIt(): void {
 		$aggregate = ['contributions' => [[
@@ -638,7 +638,7 @@ class PortalInboxReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inbox-shows-portal-messages/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
 	 */
 	public function testAnotherSubjectsPortalMessageNeverAppears(): void {
 		$reader = $this->createMock(PortalObjectReader::class);
@@ -664,7 +664,7 @@ class PortalInboxReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inbox-shows-portal-messages/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
 	 */
 	public function testADeclaredPortalMessageInboxShowsEachNoticeOnce(): void {
 		$aggregate = ['contributions' => [[
@@ -727,7 +727,7 @@ class PortalInboxReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inbox-reads-each-apps-message-fields/specs/supplier-portal/spec.md#requirement-an-inbox-collection-names-its-own-message-fields-req-imf-001
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-an-inbox-collection-names-its-own-message-fields-req-imf-001
 	 */
 	public function testDeclaredMessageFieldsFillTheInboxRow(): void {
 		[$aggregate, $reader] = $this->dossiqInbox([
@@ -749,7 +749,7 @@ class PortalInboxReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inbox-reads-each-apps-message-fields/specs/supplier-portal/spec.md#requirement-an-inbox-collection-names-its-own-message-fields-req-imf-001
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-an-inbox-collection-names-its-own-message-fields-req-imf-001
 	 */
 	public function testReadAtMarksARowRead(): void {
 		[$aggregate, $reader] = $this->dossiqInbox([
@@ -772,7 +772,7 @@ class PortalInboxReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inbox-reads-each-apps-message-fields/specs/supplier-portal/spec.md#requirement-an-inbox-collection-names-its-own-message-fields-req-imf-001
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-an-inbox-collection-names-its-own-message-fields-req-imf-001
 	 */
 	public function testMappedRowsSortByTheirOwnDate(): void {
 		[$aggregate, $reader] = $this->dossiqInbox([
@@ -852,7 +852,7 @@ class PortalInboxReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inbox-reply-with-attachments/specs/portal-inbox-reply/spec.md#requirement-files-that-came-with-a-message-open-req-ira-004
+	 * @spec openspec/specs/portal-inbox-reply/spec.md#requirement-files-that-came-with-a-message-open-req-ira-004
 	 */
 	public function testFilesOnlyWhenDeclared(): void {
 		$row = ['id' => 'b1', 'subject' => 'Besluit', 'sentAt' => '2026-10-02T10:00:00Z'];

@@ -33,7 +33,7 @@
  *
  *     NEXTCLOUD_URL=http://localhost:8080 npx playwright test leaf-integrations
  *
- * @spec openspec/changes/leaf-integrations/specs/portaliq-leaf-integrations/spec.md
+ * @spec openspec/specs/portaliq-leaf-integrations/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

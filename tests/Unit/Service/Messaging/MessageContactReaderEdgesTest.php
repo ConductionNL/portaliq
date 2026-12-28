@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use RuntimeException;
  * @uses   \OCA\Portaliq\Contribution\TimelineProviderMethod
  * @uses   \OCA\Portaliq\Kernel\Support\SessionTrust
  *
- * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
  */
 class MessageContactReaderEdgesTest extends TestCase {
 

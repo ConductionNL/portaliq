@@ -53,13 +53,15 @@ class FormUploadControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->grants = $this->createMock(originalClassName: FormUploadGrantsInterface::class);
-		$this->policy = $this->createMock(originalClassName: PortalFileFieldPolicyInterface::class);
-		$this->files  = $this->createMock(originalClassName: PortalFileWriterInterface::class);
+		$this->grants = $this->createMock(FormUploadGrantsInterface::class);
+		$this->policy = $this->createMock(PortalFileFieldPolicyInterface::class);
+		$this->files  = $this->createMock(PortalFileWriterInterface::class);
 	}//end setUp()
 
 	/**
 	 * A missing, unknown or used token, or a field it does not name, reads no file.
+	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#scenario-an-upload-without-a-valid-token-is-refused
 	 *
 	 * @return void
 	 */
@@ -76,6 +78,8 @@ class FormUploadControllerTest extends TestCase {
 
 	/**
 	 * A file over the field's size is refused and the token keeps its upload.
+	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#scenario-a-file-the-field-does-not-take-is-refused-before-it-is-written
 	 *
 	 * @return void
 	 */
@@ -105,6 +109,8 @@ class FormUploadControllerTest extends TestCase {
 
 	/**
 	 * An accepted file uses the upload and lands on the token's object, tagged with its field.
+	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#scenario-a-visitor-sends-a-file-with-a-landing-page-form
 	 *
 	 * @return void
 	 */
@@ -175,7 +181,7 @@ class FormUploadControllerTest extends TestCase {
 	 * @return FormUploadController
 	 */
 	private function controller(string $token = 'tok-abc'): FormUploadController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static function (string $name) use ($token): string {
 				if ($name === FormUploadController::TOKEN_HEADER) {

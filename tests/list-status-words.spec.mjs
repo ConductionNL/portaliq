@@ -61,3 +61,27 @@ test('the health summary badge wraps inside its note', async () => {
 		/\.pq-health__summary :deep\(\.pq-data-badge\) \{\s+max-inline-size: 100%;\s+white-space: normal;/,
 	)
 })
+
+test("mijn-commonground's open tickets list says its chips in English on an English page", async () => {
+	const { readFileSync } = await import('node:fs')
+	const { rowsIn } = await import('../src/site/lib/blockLayout.js')
+	const site = readFileSync(
+		new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url),
+		'utf8',
+	)
+	const found = []
+	JSON.parse(site, (key, value) => {
+		if (key === 'rows' && value?.translations?.en?.statusLabels) {
+			found.push(value)
+		}
+		return value
+	})
+	assert.ok(found.length > 0, 'a block names English status words')
+	const layout = rowsIn(found[0], 'en')
+	const words = { statusField: 'status', ...layout }
+	assert.equal(statusText({ status: 'awaiting_customer' }, words, collection, 'en'), 'Waiting for your reply')
+	assert.equal(statusText({ status: 'new' }, words, collection, 'en'), 'Received')
+	// The Dutch page keeps the collection's own words.
+	const dutch = { statusField: 'status', ...rowsIn(found[0], 'nl') }
+	assert.equal(statusText({ status: 'new' }, dutch, collection, 'nl'), 'Ontvangen')
+})

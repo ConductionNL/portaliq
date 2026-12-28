@@ -56,7 +56,7 @@ class ProductVariantsTest extends TestCase {
 	 * @return ProductVariants
 	 */
 	private function variants(): ProductVariants {
-		$reader = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
 		$reader->expects(matcher: $this->any())->method(constraint: 'readCollection')->willReturn(value: self::rows());
 
 		return new ProductVariants(reader: $reader);
@@ -90,7 +90,7 @@ class ProductVariantsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCatalogueIsReadFromOpencatalogisPublicationRegister(): void {
-		$reader = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
 		$reader->expects(matcher: $this->once())->method(constraint: 'readCollection')->with(
 			$this->identicalTo(value: 'publication'),
 			$this->identicalTo(value: 'publication'),
@@ -105,7 +105,7 @@ class ProductVariantsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCatalogueOffersNothing(): void {
-		$reader = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
 		$reader->expects(matcher: $this->any())->method(constraint: 'readCollection')->willThrowException(exception: new RuntimeException(message: 'down'));
 
 		$this->assertSame(expected: [], actual: (new ProductVariants(reader: $reader))->optionsOf(portal: 'zuid', product: 'parkeervergunning'));

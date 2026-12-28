@@ -67,7 +67,7 @@ class FormStepFetchesTest extends TestCase {
 	 * @return PortalFormFetch
 	 */
 	private function fetches(?callable $answer, array &$dispatched = []): PortalFormFetch {
-		$events = $this->createMock(originalClassName: IEventDispatcher::class);
+		$events = $this->createMock(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use ($answer, &$dispatched): void {
 				$dispatched[] = $event;
@@ -79,7 +79,7 @@ class FormStepFetchesTest extends TestCase {
 
 		return new PortalFormFetch(
 			events: $events,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			fetchEvent: ServiceFetchEventFake::class
 		);
 	}//end fetches()
@@ -148,8 +148,8 @@ class FormStepFetchesTest extends TestCase {
 		$this->assertSame(expected: ['postcode' => '3311AB', 'eigenaar' => 'S. de Vries'], actual: $filled);
 
 		$down = new FormStepFetches(fetches: $this->fetches(answer: null));
-		$this->assertInstanceOf(expected: JSONResponse::class, actual: $down->filledAnswers(steps: $steps, answers: []));
-		$this->assertInstanceOf(expected: JSONResponse::class, actual: (new FormStepFetches())->filledAnswers(steps: $steps, answers: []));
+		$this->assertInstanceOf(JSONResponse::class, $down->filledAnswers(steps: $steps, answers: []));
+		$this->assertInstanceOf(JSONResponse::class, (new FormStepFetches())->filledAnswers(steps: $steps, answers: []));
 
 		$plain = (new FormStepFetches())->filledAnswers(steps: [['id' => 'x'], 'junk'], answers: ['a' => 1]);
 		$this->assertSame(expected: ['a' => 1], actual: $plain);

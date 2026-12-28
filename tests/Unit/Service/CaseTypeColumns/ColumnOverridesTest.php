@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A case row carries the serving portal's column settings for its case type.
  *
- * @spec openspec/changes/case-type-columns-in-my-cases/specs/portal-case-type-visibility/spec.md#requirement-a-case-row-reads-with-its-case-types-columns
+ * @spec openspec/specs/portal-case-type-visibility/spec.md#requirement-a-case-row-reads-with-its-case-types-columns
  */
 class ColumnOverridesTest extends TestCase {
 	private const QR = ['field' => 'bewijs', 'render' => 'qr', 'linkLabel' => 'Toevoegen aan wallet'];

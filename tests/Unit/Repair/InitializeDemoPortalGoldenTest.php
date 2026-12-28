@@ -66,7 +66,7 @@ class InitializeDemoPortalGoldenTest extends TestCase {
 	private function trace(array $scenario): array {
 		$log = [];
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		// The step is opt-in; every scenario but the fresh install switches it on.
 		$values = ($scenario['config'] ?? []);
 		if (($scenario['unset'] ?? false) !== true) {
@@ -83,7 +83,7 @@ class InitializeDemoPortalGoldenTest extends TestCase {
 			}
 		);
 
-		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->method('countObjects')->willReturnCallback(
 			static function (string $register, string $schema, array $filters = []) use (&$log, $scenario): int {
 				$log[] = ['count', $register, $schema, $filters];
@@ -102,7 +102,7 @@ class InitializeDemoPortalGoldenTest extends TestCase {
 			}
 		);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(static function (string $message) use (&$log): void {
 			$log[] = ['info', $message];
 		});
@@ -110,7 +110,7 @@ class InitializeDemoPortalGoldenTest extends TestCase {
 			$log[] = ['warning', $message];
 		});
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(static function (string $message) use (&$log): void {
 			$log[] = ['log.warning', $message];
 		});
@@ -127,9 +127,9 @@ class InitializeDemoPortalGoldenTest extends TestCase {
 	 */
 	public function testTheStepNamesItself(): void {
 		$step = new InitializeDemoPortal(
-			writer: $this->createMock(originalClassName: PortalObjectWriter::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			writer: $this->createMock(PortalObjectWriter::class),
+			appConfig: $this->createMock(IAppConfig::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame('Provision the demo portal with search when demo_portal=yes', $step->getName());

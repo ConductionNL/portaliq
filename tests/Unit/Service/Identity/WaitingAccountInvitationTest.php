@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  * account's claims. Wrong, expired and used are one answer, and wrong
  * secrets lock the route for the account.
  *
- * @spec openspec/changes/invitation-secret-joins-the-signed-in-account/specs/portal-identity-space/spec.md
+ * @spec openspec/specs/portal-identity-space/spec.md
  */
 class WaitingAccountInvitationTest extends TestCase {
 	use PortalIdentityStoreTrait;
@@ -647,7 +647,7 @@ class WaitingAccountInvitationTest extends TestCase {
 	 * invitation-code-from-a-letter REQ-PIS-009: the short code is the same
 	 * secret in a form a person can type. Only its hash is stored.
 	 *
-	 * @spec openspec/changes/invitation-code-from-a-letter/specs/portal-identity-space/spec.md
+	 * @spec openspec/specs/portal-identity-space/spec.md
 	 */
 	public function testACodeForALetterIsStoredAsAHashAndShownInGroups(): void {
 		$waiting = $this->seedWaiting();
@@ -855,6 +855,16 @@ class WaitingAccountInvitationTest extends TestCase {
 		$this->assertArrayNotHasKey('claimTokenHash', $this->rows[$waiting]);
 
 	}//end testAnEmptySecretFromTheSecureSourceMintsNoLink()
+
+	public function testAnEmptySecretFromTheSecureSourceMintsNoCode(): void {
+		$waiting = $this->seedWaiting();
+		$random  = $this->createMock(ISecureRandom::class);
+		$random->method('generate')->willReturn('');
+
+		$this->assertNull($this->service(random: $random)->issueCode(subjectRef: 'waiting-1', appId: 'learniq'));
+		$this->assertArrayNotHasKey('claimCodeHash', $this->rows[$waiting]);
+
+	}//end testAnEmptySecretFromTheSecureSourceMintsNoCode()
 
 	public function testALinkTheStoreDoesNotWriteIsNotHandedOut(): void {
 		$waiting = $this->seedWaiting();

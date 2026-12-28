@@ -449,3 +449,33 @@ test('a split sign-in page sets the panel as the brand half with a label, a lead
 	const empty = await renderSfc('src/site/components/chrome/SignInPage.vue', { routes, page: { layout: 'split' } })
 	assert.doesNotMatch(empty, /pq-signin--split/, 'no split without a panel')
 })
+
+// Both places that draw the header tools (the utility line, and a designed
+// header without one) hand them the same account and menu facts.
+const HEADER_TOOLS_STUB = {
+	...LIBRARY,
+	'./chrome/HeaderTools.vue':
+		"import { h } from 'vue'\nexport default { props: ['searchBox', 'session', 'pillLabel', 'signIn', 'languageLinks', 'menuItems', 'hasMenu', 'menuOpen', 'accountMenuLabel'], render() { return h('div', { 'data-testid': 'tools-stub', 'data-pill': this.pillLabel, 'data-sign-in': this.signIn, 'data-items': this.menuItems.length, 'data-has-menu': String(this.hasMenu), 'data-open': String(this.menuOpen), 'data-menu-label': this.accountMenuLabel }) } }\n",
+}
+
+test('the header tools get the same facts with and without a utility line', async () => {
+	const props = {
+		title: 'Gemeente Zuiddrecht',
+		searchBox: { enabled: true },
+		session: { displayName: 'Sanne de Vries' },
+		pillLabel: 'Ingelogd als Sanne de Vries',
+		accountMenuLabel: 'Uw account',
+		headerTools: { signIn: 'Inloggen', menuItems: [{ label: 'Profiel', route: '/profiel' }] },
+		menus: [{ id: 'main', items: [] }],
+	}
+	for (const utilityTools of [true, false]) {
+		const html = await renderSfc('src/site/components/BrandHeader.vue', { ...props, utilityTools }, HEADER_TOOLS_STUB)
+		assert.equal(count(html, 'data-testid="tools-stub"'), 1, `utilityTools ${utilityTools}`)
+		assert.match(html, /data-pill="Ingelogd als Sanne de Vries"/)
+		assert.match(html, /data-sign-in="Inloggen"/)
+		assert.match(html, /data-items="1"/)
+		assert.match(html, /data-has-menu="true"/)
+		assert.match(html, /data-open="false"/)
+		assert.match(html, /data-menu-label="Uw account"/)
+	}
+})

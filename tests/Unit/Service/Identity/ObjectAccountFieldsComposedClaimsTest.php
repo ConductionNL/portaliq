@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-account-composed-claims/specs/portal-identity-space/spec.md
+ * @spec openspec/specs/portal-identity-space/spec.md
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Portaliq\Service\Identity\ObjectAccountFields
+ * @uses \OCA\Portaliq\Service\Identity\ObjectPathText
  */
 class ObjectAccountFieldsComposedClaimsTest extends TestCase {
 

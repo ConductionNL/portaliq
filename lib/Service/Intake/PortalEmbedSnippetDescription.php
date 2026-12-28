@@ -74,17 +74,7 @@ class PortalEmbedSnippetDescription implements PortalEmbedSnippetDescriptionInte
 		$embeddable = ($origins !== [] && $frameUrl !== '');
 
 		if ($embeddable === false) {
-			return [
-				'embeddable' => false,
-				'origins' => [],
-				'originSentence' => 'This form cannot be put on another website yet. Nobody is allowed to frame '
-					.'it, so a page that embeds it would show nothing at all. Add the website addresses that '
-					.'may show this form.',
-				'snippet' => '',
-				'listener' => '',
-				'minimumHeight' => PortalEmbedHeight::MINIMUM_HEIGHT,
-				'heightSentence' => '',
-			];
+			return $this->notEmbeddable();
 		}
 
 		$parts = $this->height->snippet(
@@ -99,14 +89,44 @@ class PortalEmbedSnippetDescription implements PortalEmbedSnippetDescriptionInte
 			'snippet' => $parts['iframe'],
 			'listener' => $parts['listener'],
 			'minimumHeight' => $parts['minimumHeight'],
-			'heightSentence' => sprintf(
-				'The form is at least %d pixels tall wherever it is placed. The second piece is optional: '
-				.'with it the form grows to fit its own content, and without it the form still works and '
-				.'scrolls inside that height.',
-				$parts['minimumHeight']
-			),
+			'heightSentence' => $this->heightSentence(minimum: $parts['minimumHeight']),
 		];
 	}//end describe()
+
+	/**
+	 * The sentence about the frame's minimum height.
+	 *
+	 * @param int $minimum The minimum height in pixels.
+	 *
+	 * @return string
+	 */
+	private function heightSentence(int $minimum): string {
+		return sprintf(
+			'The form is at least %d pixels tall wherever it is placed. The second piece is optional: '
+			.'with it the form grows to fit its own content, and without it the form still works and '
+			.'scrolls inside that height.',
+			$minimum
+		);
+	}//end heightSentence()
+
+	/**
+	 * What the snippet screen shows for a form nobody is allowed to frame.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function notEmbeddable(): array {
+		return [
+			'embeddable' => false,
+			'origins' => [],
+			'originSentence' => 'This form cannot be put on another website yet. Nobody is allowed to frame '
+				.'it, so a page that embeds it would show nothing at all. Add the website addresses that '
+				.'may show this form.',
+			'snippet' => '',
+			'listener' => '',
+			'minimumHeight' => PortalEmbedHeight::MINIMUM_HEIGHT,
+			'heightSentence' => '',
+		];
+	}//end notEmbeddable()
 
 	/**
 	 * The origin list as a sentence.

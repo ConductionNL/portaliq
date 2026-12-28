@@ -153,24 +153,26 @@ final class FormStepsRun {
 	}//end step()
 
 	/**
-	 * A kept step with its description, its review mark, or the decision and
-	 * the fetches a step that is not the review declares.
+	 * A kept step with its description, its review mark, or the forward
+	 * label, the decision and the fetches a step that is not the review
+	 * declares.
 	 *
 	 * @param array<string, mixed> $clean The kept step so far.
 	 * @param array<string, mixed> $step  The declared step.
 	 *
 	 * @return array<string, mixed> The step.
+	 *
+	 * @spec openspec/changes/ticket-new-board/specs/site-forms/spec.md#requirement-a-step-may-name-its-forward-button
 	 */
 	private function withDetails(array $clean, array $step): array {
-		$description = $this->text->clean(value: ($step['description'] ?? null));
-		if ($description !== '') {
-			$clean['description'] = $description;
-		}
-
+		$clean = array_merge($clean, $this->wordedTexts(step: $step, keys: ['description']));
 		if (($step['review'] ?? false) === true) {
 			$clean['review'] = true;
 			return $clean;
 		}
+
+		// The forward button's own words, "Verder naar bijlagen" (board conduction/PtTicketNew).
+		$clean = array_merge($clean, $this->wordedTexts(step: $step, keys: ['nextLabel']));
 
 		// "Goed om te weten" under the step's questions (board zuidwaard/PtQuote).
 		$note = $this->note(note: ($step['note'] ?? null));
@@ -191,6 +193,28 @@ final class FormStepsRun {
 
 		return $clean;
 	}//end withDetails()
+
+	/**
+	 * The declared step's texts under the given keys, cleaned, that have words.
+	 *
+	 * @param array<string, mixed> $step The declared step.
+	 * @param array<int, string>   $keys The texts' keys, such as `description` or `nextLabel`.
+	 *
+	 * @return array<string, string> Per key its cleaned text.
+	 *
+	 * @spec openspec/changes/ticket-new-board/specs/site-forms/spec.md#requirement-a-step-may-name-its-forward-button
+	 */
+	private function wordedTexts(array $step, array $keys): array {
+		$texts = [];
+		foreach ($keys as $key) {
+			$text = $this->text->clean(value: ($step[$key] ?? null));
+			if ($text !== '') {
+				$texts[$key] = $text;
+			}
+		}
+
+		return $texts;
+	}//end wordedTexts()
 
 	/**
 	 * A step's note as text: its title, text and items that have words.
@@ -214,12 +238,27 @@ final class FormStepsRun {
 			}
 		}
 
-		$items    = [];
-		$declared = ($note['items'] ?? []);
-		if (is_array($declared) === false) {
-			$declared = [];
+		$items = $this->noteItems(declared: ($note['items'] ?? []));
+		if ($items !== []) {
+			$out['items'] = $items;
 		}
 
+		return $out;
+	}//end note()
+
+	/**
+	 * The items of a note that have words.
+	 *
+	 * @param mixed $declared The declared items.
+	 *
+	 * @return list<string> The cleaned items.
+	 */
+	private function noteItems(mixed $declared): array {
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		$items = [];
 		foreach ($declared as $item) {
 			$value = $this->text->clean(value: $item);
 			if ($value !== '') {
@@ -227,12 +266,8 @@ final class FormStepsRun {
 			}
 		}
 
-		if ($items !== []) {
-			$out['items'] = $items;
-		}
-
-		return $out;
-	}//end note()
+		return $items;
+	}//end noteItems()
 
 	/**
 	 * Whether a step's fields can be kept: a review names none, any other
