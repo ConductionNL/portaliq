@@ -52,12 +52,15 @@ const SUBJECT = `subject-mpe-${STAMP}`
 const CASE_REFERENCE = `MPE-${STAMP}`
 const ACCOUNT_NAME = `Fenna Roelofs ${STAMP}`
 
-/** The paragraph's default content (portalWidgetEntries.js `markdown`). */
+/** The text the editor gives the paragraph. */
 const PARAGRAPH = 'Afval scheiden'
 
-/** A request that reads a resident's data, which sample content must not send. */
+/**
+ * A request that reads a resident's data, which sample content must not send.
+ * `/api/cms/preview-accounts` only lists who may be chosen, so it is not one.
+ */
 const SUBJECT_READ =
-	/\/portal\/api\/(objects|my-cases|tasks|inbox|contributions|timeline)\b|\/api\/cms\/preview\b/
+	/\/portal\/api\/(objects|my-cases|tasks|inbox|contributions|timeline)\b|\/api\/cms\/preview(?![\w-])/
 
 /** What this run created, as `schema/id`, to delete afterwards. */
 const created: string[] = []
@@ -280,13 +283,25 @@ test.describe('mijn page editing', () => {
 		).toContainText(CASE_REFERENCE, { timeout: 30_000 })
 
 		await page.getByTestId('site-edit-add').click()
-		const picker = page.getByTestId('cn-widget-picker')
+		const picker = page.getByTestId('designer-widget-picker')
 		await expect(picker).toBeVisible()
 		await picker.getByTestId('cn-widget-picker-card-markdown').click()
 		await picker.getByTestId('cn-widget-picker-add').click()
 		await expect(
 			canvas.locator('[data-testid^="designer-widget-markdown"]'),
 		).toHaveCount(1)
+		// The picker stays open after an add; closing it gives the bar back.
+		await picker.getByTestId('cn-widget-picker-cancel').click()
+		await expect(picker).toHaveCount(0)
+
+		// The paragraph is placed empty (its sample text is the picker's
+		// miniature only) and gets its text in the settings window.
+		await canvas.locator('[data-testid^="designer-configure-markdown"]').click()
+		const settings = page.getByTestId('designer-configure-dialog')
+		await settings.getByTestId('designer-field-markdown').fill(PARAGRAPH)
+		await settings.getByTestId('cn-widget-style-save').click()
+		await expect(settings).toHaveCount(0)
+		await expect(canvas).toContainText(PARAGRAPH)
 
 		await page.getByTestId('site-edit-publish').click()
 		await page.getByTestId('cn-publish-page-confirm').click()

@@ -84,3 +84,23 @@ test('a server render waits for the renderer and shows the markdown', async () =
 	const html = await renderComponent(block, { source: 'Openingstijden' })
 	assert.match(html, /<div class="pq-markdown"><p>Openingstijden<\/p><\/div>/)
 })
+
+test('a block placed empty asks for the renderer once it gets markdown', async () => {
+	const block = await freshBlock()
+	const hadWindow = 'window' in globalThis
+	globalThis.window = globalThis.window ?? {}
+	try {
+		const self = { source: '' }
+		self.askForRenderer = block.methods.askForRenderer.bind(self)
+		block.created.call(self)
+		assert.equal(globalThis.__markdownLoads, 0, 'an empty block asks for nothing')
+		self.source = '## Afval scheiden'
+		block.watch.source.call(self)
+		await new Promise((resolve) => setTimeout(resolve, 0))
+		assert.equal(globalThis.__markdownLoads, 1)
+	} finally {
+		if (!hadWindow) {
+			delete globalThis.window
+		}
+	}
+})

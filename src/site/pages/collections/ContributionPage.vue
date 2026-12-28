@@ -164,6 +164,12 @@
 			:style="part.style"
 			:data-place="part.place"
 			data-testid="contribution-page-part">
+			<!-- A widget of the grid that names no block (mijn-pages-on-grid REQ-MPG-006). -->
+			<component
+				:is="widgetFor(part.widget.widgetKey)"
+				v-if="part.widget && widgetFor(part.widget.widgetKey)"
+				v-bind="widgetProps(part.widget)"
+				:data-testid="`contribution-page-widget-${part.widget.id}`" />
 			<!-- A side-column note that stands ABOVE the blocks placed there
 			     (`at: top`, board kvk/PtStatus "Termijn" over "Afspraak");
 			     without it a note stands under them, as before. -->
@@ -787,6 +793,7 @@ import NewsBlock from '../../components/collections/NewsBlock.vue'
 import RichTextBlock from '../../components/collections/RichTextBlock.vue'
 import SlotHost from '../../components/collections/SlotHost.vue'
 import LoadError from '../../components/mijn/LoadError.vue'
+import { publicWidgetFor, publicWidgetProps } from '../../components/WidgetGrid.vue'
 import { asksInput } from '../../../shared/actionInput.js'
 import {
 	anyGrouped,
@@ -843,7 +850,7 @@ import {
 	pageParts,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
-import { gridOf, gridParts, withPageGrid } from '../../lib/pageGrid.js'
+import { freeWidgetParts, gridOf, gridParts, inReadingOrder, withPageGrid } from '../../lib/pageGrid.js'
 import { withOwnBlockWords } from '../../lib/portalTexts.js'
 import { filledHead, headButtons, headLinks, recordHeadFor, trailCurrentOf } from '../../lib/recordHead.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
@@ -1217,7 +1224,7 @@ export default {
 		 */
 		parts() {
 			if (this.pageGrid) {
-				return gridParts(this.visibleBlocks)
+				return inReadingOrder([...gridParts(this.visibleBlocks), ...freeWidgetParts(this.pageGrid)])
 			}
 			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
 		},
@@ -1639,6 +1646,26 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The component the public renderer mounts for a widget key, or null.
+		 *
+		 * @param {string} key The widget key.
+		 * @return {object|null} The component.
+		 */
+		widgetFor(key) {
+			return publicWidgetFor(key)
+		},
+
+		/**
+		 * The props the public renderer hands that widget on this page.
+		 *
+		 * @param {object} widget The placement.
+		 * @return {object} The component props.
+		 */
+		widgetProps(widget) {
+			return publicWidgetProps(widget, { portal: String(this.portal?.slug || ''), signedIn: true })
+		},
+
 		/**
 		 * On a record page, read the record collection again every few seconds
 		 * when the portal asks for it (`caseRefreshSeconds`), so the record's

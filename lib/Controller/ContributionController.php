@@ -474,7 +474,7 @@ class ContributionController extends Controller implements PortalProtected {
 			return $aggregate;
 		}
 
-		return $this->pageGrids->withGrids(aggregate: $aggregate, portal: $this->requestedPortal->slug(request: $this->request));
+		return $this->pageGrids->withGrids(aggregate: $aggregate, portal: ($this->requestedPortal->slug(request: $this->request) ?? ''));
 	}//end withPageGrids()
 
 	/**

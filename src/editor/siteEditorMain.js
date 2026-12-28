@@ -13,8 +13,11 @@
  * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-portal-editor-must-not-weigh-on-a-visitors-first-load-req-pie-007
  */
 
+import { setRequestToken } from '@nextcloud/auth'
 import { createApp, h, shallowRef } from 'vue'
 import SiteEditMode from './SiteEditMode.vue'
+import { instanceUrl } from './instanceUrl.js'
+import { primeRequestToken } from './requestToken.js'
 
 /**
  * Mount the editor for one page.
@@ -29,6 +32,7 @@ import SiteEditMode from './SiteEditMode.vue'
  */
 function mount(element, { pageId = '', portal, onLeave, onSaved, panel = '', mijn = null, blockLayout = [] }) {
 	const mode = shallowRef(null)
+	primeRequestToken({ fetch: window.fetch.bind(window), url: instanceUrl('/csrftoken'), set: setRequestToken })
 	const app = createApp({
 		render: () => h(SiteEditMode, { ref: mode, pageId: pageId || '', portal, onLeave, onSaved, initialPanel: panel, mijn, blockLayout }),
 	})
