@@ -60,7 +60,7 @@ final class EndpointCollectionSource {
 	public function resolve(array $collections, array $actions, string $app): array {
 		foreach ($collections as $index => $collection) {
 			if (is_array($collection) === true && array_key_exists(self::KEY, $collection) === true) {
-				$collections[$index] = $this->resolved(collection: $collection, actions: $actions, app: $app);
+				$collections[$index] = $this->resolved(collection: $collection, context: ['actions' => $actions, 'app' => $app]);
 			}
 		}
 
@@ -70,20 +70,17 @@ final class EndpointCollectionSource {
 	/**
 	 * One collection with its `source` kept only when it resolves.
 	 *
-	 * @param array<string, mixed>             $collection The collection, which declares a source.
-	 * @param array<int, array<string, mixed>> $actions    The normalised actions.
-	 * @param string                           $app        The contributing app.
+	 * @param array<string, mixed>                                            $collection The collection, which declares a source.
+	 * @param array{actions: array<int, array<string, mixed>>, app: string} $context    The normalised actions and the contributing app.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function resolved(array $collection, array $actions, string $app): array {
+	private function resolved(array $collection, array $context): array {
+		$actions  = $context['actions'];
+		$app      = $context['app'];
 		$declared = $collection[self::KEY];
 		unset($collection[self::KEY]);
-		$actionId = null;
-		if (is_array($declared) === true) {
-			$actionId = ($declared['action'] ?? null);
-		}
-
+		$actionId = $this->declaredAction(declared: $declared);
 		if ($app !== '' && is_string($actionId) === true && $this->readable(actions: $actions, id: $actionId) === true) {
 			$collection[self::KEY] = array_merge(
 				['app' => $app, 'action' => $actionId],
@@ -93,6 +90,21 @@ final class EndpointCollectionSource {
 
 		return $collection;
 	}//end resolved()
+
+	/**
+	 * The action a declared source names, or null when it names none.
+	 *
+	 * @param mixed $declared The source as declared.
+	 *
+	 * @return mixed
+	 */
+	private function declaredAction(mixed $declared): mixed {
+		if (is_array($declared) === false) {
+			return null;
+		}
+
+		return ($declared['action'] ?? null);
+	}//end declaredAction()
 
 	/**
 	 * Whether the named action can answer rows: present, instance-local and

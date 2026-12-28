@@ -498,6 +498,52 @@ function plainNameOr(value, fallback) {
 }
 
 /**
+ * The path, under the portal API base, of a sourced collection's endpoint
+ * action.
+ *
+ * @param {object} collection Manifest collection with `source`.
+ * @return {string} The path.
+ */
+function sourcedPath(collection) {
+	return `/actions/${encodeURIComponent(collection.source.app)}/${encodeURIComponent(collection.source.action)}`
+}
+
+/**
+ * The request that asks a sourced collection's app for its rows.
+ *
+ * @param {object} auth The signed-in person's headers.
+ * @return {object} The fetch options.
+ */
+function sourcedPost(auth) {
+	return {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+			Accept: 'application/json',
+			...auth,
+		},
+		body: '{}',
+	}
+}
+
+/**
+ * The log of one record an app keeps itself (keepiq `credentialLog`), read
+ * through its endpoint action with the record id under the log's `rowField`
+ * (credential-done-step), as a timeline; null when it could not be read.
+ *
+ * @param {object} api The portal API, whose forwardAction reads the log.
+ * @param {{app: string, action: string, rowField: string, id: string}} read Where the log is read, and the record id.
+ * @return {Promise<object|null>} The timeline, or null.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-its-log-from-an-endpoint-action
+ */
+async function readSourcedLog(api, read) {
+	const res = await api
+		.forwardAction(read.app, read.action, { [read.rowField]: String(read.id) })
+		.catch(() => null)
+	return res?.ok ? logAsTimeline(res.body) : null
+}
+
+/**
  * A log an app answered (`{results: [{event, at, actorName, text}]}`) as a
  * timeline: each line's text (else its event) and its moment, nothing the
  * answer does not carry. Null when the answer holds no list.
@@ -944,7 +990,10 @@ function portalTransport(config, store) {
 	async function readSourced(collection, orNull) {
 		let rows
 		try {
-			const res = await postSourced(collection)
+			const res = await fetch(
+				`${base}${sourcedPath(collection)}`,
+				sourcedPost(authHeaders()),
+			)
 			rows = res.ok
 				? withSourcedIds(sourcedRows(await jsonOf(res, null)), collection)
 				: null
@@ -952,28 +1001,6 @@ function portalTransport(config, store) {
 			rows = null
 		}
 		return rows === null && !orNull ? [] : rows
-	}
-
-	/**
-	 * Ask the app a sourced collection names for its rows, through the
-	 * collection's endpoint action.
-	 *
-	 * @param {object} collection Manifest collection with `source`.
-	 * @return {Promise<Response>} The answer.
-	 */
-	function postSourced(collection) {
-		return fetch(
-			`${base}/actions/${encodeURIComponent(collection.source.app)}/${encodeURIComponent(collection.source.action)}`,
-			{
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					Accept: 'application/json',
-					...authHeaders(),
-				},
-				body: '{}',
-			},
-		)
 	}
 
 	return {
@@ -2065,30 +2092,12 @@ export function createPortalApi(config, store = {}) {
 		async fetchTimeline(collection, id, mandateId = '') {
 			const log = sourcedLogOf(collection)
 			if (log) {
-				return this.fetchSourcedLog(log, id)
+				return readSourcedLog(this, { ...log, id })
 			}
 			const body = await get(
 				`${col(collection.register, collection.schema)}/${encodeURIComponent(id)}/timeline?collection=${encodeURIComponent(collection.id)}${mandateQuery(mandateId)}`,
 			)
 			return body && Array.isArray(body.entries) ? body : null
-		},
-
-		/**
-		 * The log of one record an app keeps itself (keepiq `credentialLog`),
-		 * read through its endpoint action with the record id under the log's
-		 * `rowField` (credential-done-step), as a timeline; null when it
-		 * could not be read.
-		 *
-		 * @param {{app: string, action: string, rowField: string}} log Where the log is read.
-		 * @param {string} id The record id.
-		 * @return {Promise<object|null>} The timeline, or null.
-		 * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-its-log-from-an-endpoint-action
-		 */
-		async fetchSourcedLog(log, id) {
-			const res = await this.forwardAction(log.app, log.action, {
-				[log.rowField]: String(id),
-			}).catch(() => null)
-			return res?.ok ? logAsTimeline(res.body) : null
 		},
 
 		/**
