@@ -31,7 +31,7 @@ the environment owns them.
 
 ## Open questions
 
-- **Q1. How does the portal reach a client's environment?** Reading and writing users needs a
+- **Q1. How does the portal reach a client's environment?** (decided, see below) Reading and writing users needs a
   service account on each client environment, or a platform API that brokers it. Neither exists.
   For the commonground.nu tenants on the Argo platform, the platform is the natural owner. For
   cloud.conduction.nl (AIO), there is no tenant per client at all.
@@ -41,6 +41,20 @@ the environment owns them.
   Listing an organisation's users to an external portal widens data exposure, so the build of
   REQ-COU-007 to REQ-COU-010 also needs an explicit consent or visibility field per environment
   before any card reads users.
+
+  **Decided (Ruben, 26 Dec 2026, hydra#895): the platform API broker (Argo), with a consent setting
+  per environment.** The portal never holds a service account on a client environment. It calls
+  one broker, whose base URL and credential are admin settings of the portal
+  (`environmentUsersBrokerUrl`, `environmentUsersBrokerToken`, the token stored sensitive); the
+  broker relays the Nextcloud OCS Provisioning and Guests calls of the environment it names
+  (`GET {broker}/environments/{environment}/users`, optionally `?group=`). Writes are JSON posts below the same path: `POST .../users/{id}/licence` with `{"licensed": false, "keepFiles": true}` to revoke a licence and keep the files, and `POST .../guests` with `{"email", "displayName", "secondFactor": true}` to invite a guest; only a 2xx answer counts as done. The broker endpoint
+  belongs to the platform; the portal side is built against that contract and tested with a fake.
+  Before any user call the portal reads the environment's consent, the app setting
+  `environmentUsersConsent.<environment>`: off by default, set by operator staff. Without consent no
+  request reaches the broker and the page keeps sending the client to a ticket (REQ-COU-012). A
+  broker or environment that does not answer within the timeout
+  (`environmentUsersBrokerTimeout`, seconds, default 10) is the "cannot be read" state of
+  REQ-COU-010, never an empty list.
 
 - **Q2. Sign in through the client's organisation.** PtSignIn on both portals offers "Log in met je
   organisatie". The broker configuration in `supplier-portal` is per organisation of the portal.

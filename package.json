@@ -476,6 +476,8 @@
     "check:own-account": "node --test tests/own-account.spec.mjs",
     "check:house-mark-tokens": "node --test tests/house-mark-tokens.spec.mjs",
     "check:own-people": "node --test tests/own-people.spec.mjs",
+    "check:environment-users": "node --test tests/environment-users.spec.mjs",
+    "check:environment-users-settings": "node --test tests/environment-users-settings.spec.mjs",
     "check:head-link-arrow": "node --test tests/head-link-arrow.spec.mjs",
     "check:heading-eyebrow": "node --test tests/heading-eyebrow.spec.mjs",
     "check:environment-notes": "node --test tests/environment-notes.spec.mjs",

@@ -50,6 +50,7 @@ import { metaOf as codeBlockMeta } from './nlCodeBlock/meta.js'
 import { metaOf as descriptionListMeta } from './nlDescriptionList/meta.js'
 import { metaOf as dialogMeta } from './nlDialog/meta.js'
 import { metaOf as drawerMeta } from './nlDrawer/meta.js'
+import { metaOf as environmentUsersMeta } from './nlEnvironmentUsers/meta.js'
 import { metaOf as eventListMeta } from './nlEventList/meta.js'
 import { metaOf as faqListMeta } from './nlFaqList/meta.js'
 import { metaOf as featuredSubjectsMeta } from './nlFeaturedSubjects/meta.js'
@@ -203,6 +204,7 @@ export const metas = {
 	nlOwnBalance: ownBalanceMeta,
 	nlOwnTiles: ownTilesMeta,
 	nlOwnTeam: ownTeamMeta,
+	nlEnvironmentUsers: environmentUsersMeta,
 	nlOwnPeople: ownPeopleMeta,
 	nlOwnDomain: ownDomainMeta,
 	nlOwnRecordList: ownRecordListMeta,

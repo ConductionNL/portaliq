@@ -1067,6 +1067,11 @@ export const SITE_COMPOSITIONS = [
 		why: "The people of the signed-in visitor's own organisation with their role in a data badge, last activity and the seats in use (client-organisation-users task 2, REQ-COU-002).",
 	},
 	{
+		key: 'nlEnvironmentUsers',
+		composes: ['Table'],
+		why: "The users of the client's environment in a table with filters, read through the platform broker only with the environment's consent; without it the authored ticket text (client-organisation-users task 6, REQ-COU-007 to REQ-COU-012).",
+	},
+	{
 		key: 'nlOwnDomain',
 		composes: ['Description List'],
 		why: "The address, certificate end and sign-in settings of the signed-in visitor's own environment as a description list (client-environment-status task 2, REQ-CES-010).",

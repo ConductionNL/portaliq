@@ -174,6 +174,8 @@
 	"Overview tiles": "Tuiles d'aperçu",
 	"A row of tiles, each with a state, a number, a short note and a link, each number read from the app that owns it.": "Une rangée de tuiles, chacune avec un statut, un nombre, une courte note et un lien ; chaque nombre provient de l'application qui le gère.",
 	"Team of your organisation": "Équipe de votre organisation",
+	"Users of your environment": "Utilisateurs de votre environnement",
+	"The users of the client's environment with group, search and 90-day filters, a CSV download, licence revoke and guest invite, read through the platform broker; without the environment's consent it shows the ticket text.": "Les utilisateurs de l'environnement du client avec des filtres par groupe, nom et 90 jours, un téléchargement CSV, le retrait de licence et l'invitation d'invités, lus via le broker de la plateforme ; sans le consentement de l'environnement, il affiche le texte du ticket.",
 	"The people of your organisation with access to the portal, their role, last activity and the seats in use.": "Les personnes de votre organisation ayant accès au portail, leur rôle, leur dernière activité et les places utilisées.",
 	"Your records from several collections": "Vos éléments de plusieurs collections",
 	"Your own rows of several collections in one table, newest first: title, folder, date and status.": "Vos propres lignes de plusieurs collections dans un tableau, les plus récentes d'abord : titre, dossier, date et statut.",

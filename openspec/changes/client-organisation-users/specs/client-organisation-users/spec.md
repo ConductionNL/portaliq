@@ -98,13 +98,11 @@ users not signed in for 90 days, and MUST export the list as CSV. It MUST say wh
 when they are synchronised from an identity provider. Board: commonground/PtUsers.
 
 #### Scenario: Filter on one group
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN Noorderwaard's environment has 412 users and the group Burgerzaken has 48
 - WHEN Sanne picks the group Burgerzaken
 - THEN she sees its 48 users with their status, and the counts of active, not signed in for 90 days and invited
 
 #### Scenario: Export the list
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN a filter on Burgerzaken
 - WHEN Sanne exports
 - THEN she gets a CSV of the filtered users with the visible columns
@@ -118,7 +116,6 @@ say what the next invoice counts. Board: commonground/PtUsers ("licentie intrekk
 wijzigen", "Niet ingelogd in 90 dagen").
 
 #### Scenario: Revoke the licences of inactive users
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN seven users have not signed in for 90 days
 - WHEN Sanne revokes their licences
 - THEN the seven lose their licence, their files stay, and the portal says next month counts 405
@@ -131,7 +128,6 @@ Board: commonground/PtUsers ("Gebruiker uitnodigen", "Iemand uitnodigen zonder E
 commonground/PtStart ("Gebruiker uitnodigen").
 
 #### Scenario: A guest from another municipality
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN Kees Mulder works for Gemeente Westerbrug
 - WHEN Sanne invites him as a guest
 - THEN he shows as a guest, and his sign-in asks for a second step
@@ -142,7 +138,6 @@ When the portal cannot reach the client's environment, the users page MUST say s
 an older list as current or accept a change it cannot carry out.
 
 #### Scenario: The environment does not answer
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN Noorderwaard's environment does not answer
 - WHEN Sanne opens the users page
 - THEN it says the users cannot be read right now, and the invite and licence actions are not offered
@@ -159,3 +154,14 @@ no `sinceField`, MUST leave the claim out.
 - GIVEN mijn-conduction's client link names `sinceField` customerSince and Gemeente Zuiddrecht's record holds 2024-03-01
 - WHEN Fatima signs in
 - THEN her account carries `clientSince` 2024 in the pipelinq claims
+
+### Requirement: Environment users are read only with the environment's consent (REQ-COU-012)
+
+The portal MUST read an environment's users only when that environment's consent setting allows it.
+The setting MUST be off by default and set by operator staff, and MUST be read before any call to
+the platform API broker. Without consent the users page MUST keep sending the client to a ticket.
+
+#### Scenario: No consent for this environment
+- GIVEN an environment whose consent setting does not allow the portal to read its users
+- WHEN its administrator opens the users page
+- THEN no user is read through the broker, and the page keeps sending the client to a ticket as it does today
