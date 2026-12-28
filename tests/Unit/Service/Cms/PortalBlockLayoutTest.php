@@ -468,6 +468,32 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testADetailEntryMayDrawPairsWithAHeadingLink()
 
 	/**
+	 * A collection block may draw its rows as label and value pairs; a
+	 * display the collection does not know is dropped (collection-row-pairs,
+	 * board conduction/PtEnvironment).
+	 *
+	 * @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-collection-row-as-label-and-value-pairs
+	 *
+	 * @return void
+	 */
+	public function testACollectionEntryMayDrawItsRowsAsPairs(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'collection', 'collection' => 'clientEnvironments', 'display' => 'pairs'],
+				['type' => 'collection', 'collection' => 'clientRequests', 'display' => 'checklist', 'order' => 1],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'collection', 'collection' => 'clientEnvironments', 'display' => 'pairs'],
+				['type' => 'collection', 'collection' => 'clientRequests', 'order' => 1],
+			],
+			actual: $layout,
+		);
+	}//end testACollectionEntryMayDrawItsRowsAsPairs()
+
+	/**
 	 * A detail block may leave fields out; names that are not field names,
 	 * repeats and `omit` on another type are dropped (detail-omit-fields,
 	 * board kvk/PtStatus).

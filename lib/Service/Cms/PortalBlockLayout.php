@@ -57,7 +57,8 @@ class PortalBlockLayout {
 	public const DISPLAYS = [
 		'steps' => ['list', 'bars', 'highlight'],
 		'cases' => ['folder', 'compact', 'row'],
-		'collection' => ['list'],
+		// A row as label and value pairs (collection-row-pairs, board conduction/PtEnvironment).
+		'collection' => ['list', 'pairs'],
 		// The facts as label-over-value pairs in two columns (detail-facts-as-pairs, board kvk/PtStatus).
 		'detail'     => ['pairs'],
 		// The tasks as a checklist with ticked rows (tasks-checklist-display, board kvk/PtStatus).
