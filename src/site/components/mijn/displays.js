@@ -780,18 +780,34 @@ function sentenceValue(row, place) {
 	}
 	const day = isoDay(row?.[field])
 	if (day !== null) {
-		const options = { day: 'numeric', month: 'long' }
-		if (day.getFullYear() !== now.getFullYear()) {
-			options.year = 'numeric'
-		}
-		const tag = formatTag(locale, MIJN_LANGUAGES)
-		const written = day.toLocaleDateString(tag, options)
-		return place.withTime === true && hasTimeOfDay(row[field], day)
-			? `${written} ${day.toLocaleTimeString(tag, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`
-			: written
+		return writtenDay(day, place, row[field])
 	}
 	return localText(row, field, collection, locale)
 }
+
+/**
+ * @param {Date} day The value as a moment.
+ * @param {{locale?: string, now: Date, withTime?: boolean}} place The page language, today and whether a time of day is written.
+ * @param {string} value The stored value.
+ * @return {string} The day in words, then its time of day when the place asks for it and the value has one.
+ */
+function writtenDay(day, place, value) {
+	const tag = formatTag(place.locale, MIJN_LANGUAGES)
+	const sameYear = day.getFullYear() === place.now.getFullYear()
+	const written = day.toLocaleDateString(tag, {
+		day: 'numeric',
+		month: 'long',
+		...(sameYear ? {} : { year: 'numeric' }),
+	})
+	if (place.withTime !== true || !hasTimeOfDay(value, day)) {
+		return written
+	}
+	const time = day.toLocaleTimeString(tag, TIME_OF_DAY)
+	return `${written} ${time}`
+}
+
+/** The time of day a sentence writes: "09:48". */
+const TIME_OF_DAY = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
 
 /**
  * @param {unknown} value A row's value, an ISO date or date-time.
