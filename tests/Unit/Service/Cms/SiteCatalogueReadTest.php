@@ -99,6 +99,20 @@ class SiteCatalogueReadTest extends TestCase {
 	}//end testAnotherRouteIsRefused()
 
 	/**
+	 * One subject by a plain slug is read; a slug with a path in it is refused.
+	 *
+	 * @return void
+	 */
+	public function testOneSubjectIsReadByPlainSlugOnly(): void {
+		$asked = null;
+		$read = $this->read(enabled: true, status: 200, body: '{"slug":"parkeren"}', asked: $asked);
+
+		$this->assertSame(200, $read->read(path: SiteCatalogueRead::THEMES . '/parkeren', query: [])['status']);
+		$this->assertSame(SiteCatalogueRead::THEMES . '/parkeren', $asked);
+		$this->assertSame(503, $read->read(path: SiteCatalogueRead::THEMES . '/../objects', query: [])['status']);
+	}//end testOneSubjectIsReadByPlainSlugOnly()
+
+	/**
 	 * opencatalogi missing, a failing answer and a body that is not JSON all read as unavailable.
 	 *
 	 * @return void

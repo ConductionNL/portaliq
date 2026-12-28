@@ -90,7 +90,7 @@ class SiteCatalogueRead {
 	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
 	 */
 	public function read(string $path, array $query): array {
-		if (in_array($path, [self::THEMES, self::PUBLICATIONS], true) === false || $this->catalogueIsThere() === false) {
+		if ($this->fixed(path: $path) === false || $this->catalogueIsThere() === false) {
 			return ['status' => 503, 'body' => null];
 		}
 
@@ -128,6 +128,21 @@ class SiteCatalogueRead {
 
 		return ['status' => 200, 'body' => $decoded];
 	}//end read()
+
+	/**
+	 * Whether the path is one of the two lists or one subject by a plain slug.
+	 *
+	 * @param string $path The path asked.
+	 *
+	 * @return bool True when it may be read.
+	 */
+	private function fixed(string $path): bool {
+		if (in_array($path, [self::THEMES, self::PUBLICATIONS], true) === true) {
+			return true;
+		}
+
+		return preg_match('~^' . preg_quote(self::THEMES, '~') . '/[A-Za-z0-9][A-Za-z0-9_-]*$~', $path) === 1;
+	}//end fixed()
 
 	/**
 	 * Flatten a nested query to the bracket keys the request carried.

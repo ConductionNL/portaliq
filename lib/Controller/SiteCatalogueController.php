@@ -69,6 +69,22 @@ class SiteCatalogueController extends Controller {
 	}//end subjects()
 
 	/**
+	 * One subject by its slug.
+	 *
+	 * @param string $slug The subject's slug.
+	 *
+	 * @return JSONResponse The subject, or 503 when it cannot be read.
+	 *
+	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 240, period: 60)]
+	public function subject(string $slug): JSONResponse {
+		return $this->answer(path: SiteCatalogueRead::THEMES . '/' . $slug);
+	}//end subject()
+
+	/**
 	 * The publications search the counts are read from.
 	 *
 	 * @return JSONResponse The answer, or 503 when opencatalogi does not answer.
