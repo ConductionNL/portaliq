@@ -120,6 +120,20 @@ const SAMPLE_API = Object.freeze({
 })
 
 /**
+ * The named action among the contributions, with the block's own form words.
+ *
+ * @param {{app: string, action: string, form: object|null, locale: string}} block The block's props.
+ * @param {Array<object>} contributions The resident's contributions.
+ * @return {object|null} The action, or null when it is not offered.
+ */
+function shapeAction(block, contributions) {
+	const target = { app: block.app, action: block.action }
+	const found = findFormAction(contributions, target)
+	const words = actionFormIn(block.form, pageLocale(block.locale))
+	return withActionForm(found || null, words)
+}
+
+/**
  * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t01
  */
 export default {
@@ -301,24 +315,11 @@ export default {
 			this.state = 'loading'
 			try {
 				const answer = await this.api.getContributions()
-				this.resolved = this.shapeAction(answer?.contributions)
+				this.resolved = shapeAction(this, answer?.contributions)
 			} catch {
 				this.resolved = null
 			}
 			this.state = this.resolved ? 'ready' : 'missing'
-		},
-
-		/**
-		 * The named action among the contributions, with the block's own form words.
-		 *
-		 * @param {Array<object>} contributions The resident's contributions.
-		 * @return {object|null} The action, or null when it is not offered.
-		 */
-		shapeAction(contributions) {
-			const target = { app: this.app, action: this.action }
-			const found = findFormAction(contributions, target)
-			const words = actionFormIn(this.form, pageLocale(this.locale))
-			return withActionForm(found || null, words)
 		},
 
 		/**
