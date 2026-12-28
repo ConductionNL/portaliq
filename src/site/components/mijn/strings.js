@@ -47,6 +47,7 @@ export default {
 		"Your devices could not be loaded.": "Je apparaten konden niet worden geladen.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Onderhoudsvenster',
+		'Update planned': 'Update gepland',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, {from} tot {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -404,6 +405,7 @@ export default {
 		"Your devices could not be loaded.": "Your devices could not be loaded.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Maintenance window',
+		'Update planned': 'Update planned',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, {from} to {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -751,6 +753,7 @@ export default {
 		"Your devices could not be loaded.": "Vos appareils n'ont pas pu être chargés.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Fenêtre de maintenance',
+		'Update planned': 'Mise à jour planifiée',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, de {from} à {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -1105,6 +1108,7 @@ export default {
 		"Your devices could not be loaded.": "Ihre Geräte konnten nicht geladen werden.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Wartungsfenster',
+		'Update planned': 'Update geplant',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, {from} bis {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)

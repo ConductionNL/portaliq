@@ -114,3 +114,23 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 		assert.equal(card.link.route, '/mijn/keepiq/credentialHandovers')
 	})
 }
+
+test('mijn-commonground puts the planned update above the access-details card', () => {
+	const notes = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url),
+			'utf8',
+		),
+	).portal.blockNotes
+	const keys = (note) => [note.widget].flat().map((widget) => widget?.widgetKey)
+	const maintenance = notes.findIndex((note) =>
+		keys(note).includes('nlOwnMaintenance'),
+	)
+	const handovers = notes.findIndex((note) =>
+		keys(note).includes('nlOwnHandovers'),
+	)
+	assert.ok(maintenance >= 0 && maintenance < handovers)
+	const [card] = [notes[maintenance].widget].flat()
+	assert.equal(card.props.label, 'Update planned')
+	assert.equal(card.props.collection, 'clientMaintenance')
+})

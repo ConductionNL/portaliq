@@ -13,3 +13,7 @@ Board commonground/PtEnvironment draws the "Toegangsgegevens" card in the side c
 
 - Changed: `lib/Settings/sites/mijn-commonground.json` (the access-details block note), `tests/environment-handover-list.spec.mjs` (checks both sites).
 - No new widget, no schema change, no register version bump.
+
+## Also
+
+- The side column gains the planned-update card of the board: the existing `nlOwnMaintenance` widget under the heading "Update gepland" ("Update planned"), above the access-details card, with the link to move it. The heading is a new string in all four site catalogues.

@@ -18,3 +18,13 @@ The access-details card of the mijn-commonground environment page SHALL list the
 - GIVEN a client without open handovers
 - WHEN the page is opened
 - THEN the card shows its text and link, with no count and no list
+
+### Requirement: The commonground environment page shows the planned update
+
+The side column of the mijn-commonground environment page SHALL show the next planned update of the environment as a card headed "Update gepland" (in English "Update planned"), above the access-details card, with a link to move it.
+
+#### Scenario: The planned update sits in the side column
+
+- GIVEN board commonground/PtEnvironment, the "Update gepland" card
+- WHEN a signed-in client with a planned update opens the environment page at 1440 px, in Dutch and in English
+- THEN the card shows the planned update under the heading "Update gepland" or "Update planned", with a link "Verplaatsen" or "Move" to the move-maintenance page
