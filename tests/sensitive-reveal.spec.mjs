@@ -13,7 +13,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { sourcedRows } from '../src/shared/portalApi.js'
 import { runRowAction } from '../src/shared/rowAction.js'
-import { revealedFields, revealedNote, revealedTrail, revealSeconds, timeLeft } from '../src/shared/sensitiveReveal.js'
+import { revealContext, revealedFields, revealedNote, revealedTrail, revealSeconds, revealState, timeLeft } from '../src/shared/sensitiveReveal.js'
 
 const SOURCED = { id: 'credentialHandovers', source: { app: 'keepiq', action: 'listCredentialHandovers' } }
 
@@ -120,4 +120,24 @@ test('a sensitive answer that carries a note and a trail hands both to the dialo
 	assert.deepEqual(outcome.note, { author: 'Noor', text: 'Per 18 december.' })
 	assert.deepEqual(outcome.trail, ['Toegangsgegevens', 'API-sleutel'])
 	assert.deepEqual(outcome.revealed, [{ label: 'Wachtwoord', value: 's3cr3t' }])
+})
+
+test('the reveal context carries only the parts an answer has', () => {
+	assert.deepEqual(revealContext({ note: { author: 'Noor', text: 'Hallo' }, trail: ['A', 'B'] }), {
+		note: { author: 'Noor', text: 'Hallo' },
+		trail: ['A', 'B'],
+	})
+	assert.deepEqual(revealContext({ trail: ['A'] }), { trail: ['A'] })
+	assert.deepEqual(revealContext({ fields: [] }), {})
+	assert.deepEqual(revealContext(null), {})
+})
+
+test('the dialog\'s reveal state holds the values, the note and the trail, with empty defaults', () => {
+	const fields = [{ label: 'Wachtwoord', value: 's3cr3t' }]
+	assert.deepEqual(revealState({ revealed: fields, note: { author: '', text: 'x' }, trail: ['A'] }), {
+		fields,
+		note: { author: '', text: 'x' },
+		trail: ['A'],
+	})
+	assert.deepEqual(revealState({ revealed: fields }), { fields, note: null, trail: [] })
 })
