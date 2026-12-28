@@ -785,6 +785,9 @@ function sentenceValue(row, place) {
 	return localText(row, field, collection, locale)
 }
 
+/** The time of day a sentence writes: "09:48". */
+const TIME_OF_DAY = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
+
 /**
  * @param {Date} day The value as a moment.
  * @param {{locale?: string, now: Date, withTime?: boolean}} place The page language, today and whether a time of day is written.
@@ -805,9 +808,6 @@ function writtenDay(day, place, value) {
 	const time = day.toLocaleTimeString(tag, TIME_OF_DAY)
 	return `${written} ${time}`
 }
-
-/** The time of day a sentence writes: "09:48". */
-const TIME_OF_DAY = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
 
 /**
  * @param {unknown} value A row's value, an ISO date or date-time.
