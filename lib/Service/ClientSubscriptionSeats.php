@@ -53,6 +53,20 @@ class ClientSubscriptionSeats {
 	];
 
 	/**
+	 * What of the shillinq subscriptions collection the read declares: the claim-scoped, one-hop-joined rows.
+	 */
+	private const COLLECTION = [
+		'register' => self::APP,
+		'schema' => 'RecurringInvoiceProfile',
+		'scopeField' => 'customerMasterId',
+		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
+		'contributingApp' => self::APP,
+		'via' => self::CUSTOMER_JOIN,
+		'audience' => 'client',
+		'fields' => ['status', 'contractedSeats'],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ScopedCollectionReaderInterface $reader Reads the subscription rows scoped to the account.
@@ -91,16 +105,9 @@ class ClientSubscriptionSeats {
 	private function subscriptionRows(string $subjectRef, string $tenant): array {
 		try {
 			return $this->reader->readCollection(
-				register: self::APP,
-				schema: 'RecurringInvoiceProfile',
-				scopeField: 'customerMasterId',
+				...self::COLLECTION,
 				subjectRef: $subjectRef,
-				organisation: $tenant,
-				scopeClaim: self::CLIENT_SCOPE_CLAIM,
-				contributingApp: self::APP,
-				via: self::CUSTOMER_JOIN,
-				audience: 'client',
-				fields: ['status', 'contractedSeats']
+				organisation: $tenant
 			);
 		} catch (\Throwable) {
 			return [];
