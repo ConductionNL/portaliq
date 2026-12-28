@@ -152,8 +152,18 @@ function noteWordsIn(raw, locale) {
 	const own = langWords(isObj(raw.translations) ? raw.translations : {}, locale)
 	const words = isObj(own) ? { ...raw, ...own } : raw
 	const items = listOf(words.items).filter(filled).map((item) => item.trim()).slice(0, MAX_NOTE_ITEMS)
-	const note = { title: filled(words.title) ? words.title.trim() : '', text: filled(words.text) ? words.text.trim() : '' }
+	const note = { title: trimmed(words.title), text: trimmed(words.text) }
 	return items.length > 0 ? { ...note, items } : note
+}
+
+/**
+ * A value as trimmed text; '' when it is not a string with something in it.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The text.
+ */
+function trimmed(value) {
+	return filled(value) ? value.trim() : ''
 }
 
 /**

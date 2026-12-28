@@ -163,10 +163,11 @@ class PortalBlockLayoutNote {
 	 * @return string The text.
 	 */
 	private function text(mixed $value): string {
-		if (is_scalar($value) === false) {
-			return '';
+		$plain = '';
+		if (is_scalar($value) === true) {
+			$plain = (string) $value;
 		}
 
-		return mb_substr(trim((string) $value), 0, self::TEXT_LENGTH);
+		return mb_substr(trim($plain), 0, self::TEXT_LENGTH);
 	}//end text()
 }//end class
