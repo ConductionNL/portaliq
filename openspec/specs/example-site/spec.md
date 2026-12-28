@@ -230,7 +230,8 @@ is fictional, and every name, number and address in it SHALL be fictional.
 
 #### Scenario: Installing the customer portal site
 - **WHEN** an administrator runs `occ portaliq:example-site:install mijn-zuidwaard`
-- **THEN** the portal `mijn-zuidwaard`, its three menus and its 17 pages exist in Dutch and in English, and the list of installable sites names `mijn-zuidwaard`
+- **THEN** the portal `mijn-zuidwaard`, its three menus and its 18 pages exist in Dutch and in English, and the list of installable sites names `mijn-zuidwaard`
+- @e2e exclude covered by ShippedPortalSitesTest::testTheCustomerPortalHasItsMenusAndPagesInDutchAndEnglish (phpunit), which reads the declaration the install command installs
 
 #### Scenario: A visitor opens the customer portal start page
 - **GIVEN** the site is installed
@@ -307,6 +308,7 @@ SHALL be fictional.
 #### Scenario: Installing the business portal site
 - **WHEN** an administrator runs `occ portaliq:example-site:install mijn-kvk`
 - **THEN** the portal `mijn-kvk` and its start page exist, and the list of installable sites names `mijn-kvk`
+- @e2e exclude covered by ShippedPortalSitesTest::testTheBusinessPortalHasItsPortalAndStartPage (phpunit), which reads the declaration the install command installs
 
 #### Scenario: A business signs in
 - **GIVEN** the site is installed and a clerk made an account for Bakkerij De Gouden Korst
