@@ -1,0 +1,14 @@
+{
+  "change": "portal-display-scheme-dark-tokens",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5544,
+  "feature_branch": "feature/5544/display-scheme-dark-tokens",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "1. A portal carries optional tokensDark, rendered under the dark selectors.", "status": "done"},
+    {"id": 2, "title": "2. Mijn Conduction gets dark values for its light surface, border, ink and sign-in tokens.", "status": "done"},
+    {"id": 3, "title": "3. Render /account light and dark at 1440 and 390 px against PtAccount and PtAccountDark.", "status": "pending"}
+  ]
+}
