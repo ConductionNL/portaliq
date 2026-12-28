@@ -217,7 +217,10 @@ test('the highlight offers to view the waiting value, through the row action of 
 		['revealCredential', 'Nu bekijken'],
 	)
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	assert.match(page, /@action="\(name\) => openNoteRowAction\(item, note, name\)"/)
+	assert.match(
+		page,
+		/@action="\s*\(name\) => openNoteRowAction\(item, note, name\)\s*"/,
+	)
 	assert.match(
 		page,
 		/openNoteRowAction\(item, note, name\) \{[\s\S]*?item\.tableActions[\s\S]*?this\.onRowAction\(item, action, note\.row\)/,
