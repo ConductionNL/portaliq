@@ -141,8 +141,12 @@ final class PortalBlockLayoutHistory {
 	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
 	 */
 	private function lifecycle(array $entry): array {
-		$out = array_fill_keys(
-			array_keys(array_filter(array: ['oldestFirst' => ($entry['oldestFirst'] ?? null), 'card' => ($entry['card'] ?? null)], callback: static fn (mixed $flag): bool => $flag === true)),
+		$flags = [
+			'oldestFirst' => ($entry['oldestFirst'] ?? null),
+			'card'        => ($entry['card'] ?? null),
+		];
+		$out   = array_fill_keys(
+			array_keys(array_filter(array: $flags, callback: static fn (mixed $flag): bool => $flag === true)),
 			true
 		);
 
