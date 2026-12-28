@@ -282,11 +282,11 @@ class AudienceMediaReaderTest extends TestCase {
 		$this->checkFails  = false;
 		$this->schemaFound = true;
 		$services          = $this->services();
-		$container         = $this->createMock(originalClassName: ContainerInterface::class);
+		$container         = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('userExists')->willReturn($userExists);
-		$this->files = $this->createMock(originalClassName: PortalFileReader::class);
+		$this->files = $this->createMock(PortalFileReader::class);
 		$this->files->method('listFiles')->willReturnCallback(
 			static function (string $register, string $schema, string $id): array {
 				if ($id === 'nofile') {
@@ -301,7 +301,7 @@ class AudienceMediaReaderTest extends TestCase {
 			container: $container,
 			users: $users,
 			files: $this->files,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end reader()
 
@@ -376,7 +376,7 @@ class AudienceMediaReaderTest extends TestCase {
 	public function testOpeningAsksOpenRegisterAgain(): void {
 		$reader         = $this->reader();
 		$this->readable = ['guide'];
-		$stream         = $this->createMock(originalClassName: StreamResponse::class);
+		$stream         = $this->createMock(StreamResponse::class);
 		$this->files->expects($this->once())->method('streamFile')->with('school-media', 'paper', 'guide', '7')->willReturn($stream);
 
 		$this->assertSame(expected: $stream, actual: $reader->open(subject: self::FATIMA, register: 'school-media', schema: 'paper', id: 'guide'));
@@ -485,17 +485,17 @@ class AudienceMediaReaderTest extends TestCase {
 				return [$this->schema];
 			}//end findBySlug()
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('userExists')->willReturn(true);
-		$files = $this->createMock(originalClassName: PortalFileReader::class);
+		$files = $this->createMock(PortalFileReader::class);
 		$files->method('listFiles')->willReturn([['id' => 7, 'name' => 'guide.pdf', 'size' => 2048]]);
 		$reader = new AudienceMediaReader(
 			container: $container,
 			users: $users,
 			files: $files,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$entries = $reader->list(subject: self::FATIMA, register: 'school-media', schema: 'paper');

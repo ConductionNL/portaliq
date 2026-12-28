@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * How a case type's column settings are cleaned before they are stored.
  *
- * @spec openspec/changes/case-type-columns-in-my-cases/specs/portal-case-type-visibility/spec.md#requirement-an-administrator-chooses-how-each-column-of-a-case-type-reads
+ * @spec openspec/specs/portal-case-type-visibility/spec.md#requirement-an-administrator-chooses-how-each-column-of-a-case-type-reads
  */
 class CaseTypeColumnsNormaliserTest extends TestCase {
 	public function testAQrColumnKeepsItsLinkText(): void {

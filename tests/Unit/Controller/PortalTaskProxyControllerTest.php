@@ -87,8 +87,8 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses   \OCA\Portaliq\Controller\TaskCompletionRun
  * @uses   \OCA\Portaliq\Contribution\CreateBody
  *
- * @spec openspec/changes/portal-task-delivery/specs/portal-task-delivery/spec.md#requirement-the-task-proxy-is-the-only-path-and-the-assertion-never-reaches-the-browser
- * @spec openspec/changes/portal-task-delivery/specs/portal-task-delivery/spec.md#requirement-mijn-taken-lists-details-and-completes-the-partys-open-tasks
+ * @spec openspec/specs/portal-task-delivery/spec.md#requirement-the-task-proxy-is-the-only-path-and-the-assertion-never-reaches-the-browser
+ * @spec openspec/specs/portal-task-delivery/spec.md#requirement-mijn-taken-lists-details-and-completes-the-partys-open-tasks
  * @spec openspec/specs/supplier-portal/spec.md#append-only-portal-audit-trail-on-every-mutation-download-and-session-event
  * @spec openspec/specs/supplier-portal/spec.md#automatic-ontvangstbevestiging-on-a-successful-create-action
  * @spec openspec/specs/supplier-portal/spec.md#proof-of-receipt-log-satisfying-the-wmebv-burden-of-proof
@@ -568,7 +568,7 @@ class PortalTaskProxyControllerTest extends TestCase {
 	 * A task is answered once. A second answer is refused with a sentence and
 	 * the answer already given, and the seam is never asked to complete it.
 	 *
-	 * @spec openspec/changes/what-the-citizen-may-write-on-their-own-case/specs/citizen-writes-on-their-own-case/spec.md
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
 	 */
 	public function testASecondAnswerIsRefusedWithASentence(): void {
 		$gateway = $this->createMock(PortalTaskGateway::class);
@@ -650,7 +650,7 @@ class PortalTaskProxyControllerTest extends TestCase {
 	 * rule can fire on. A partner answering its own task does not: that
 	 * audience is `partner-tasks-in-the-portal`, not this change.
 	 *
-	 * @spec openspec/changes/what-the-citizen-may-write-on-their-own-case/specs/citizen-writes-on-their-own-case/spec.md
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
 	 */
 	public function testAClientAnswerRaisesTheCitizenWriteEvent(): void {
 		foreach ([['client', 1], ['partner', 0]] as [$audience, $expected]) {
@@ -837,7 +837,7 @@ class PortalTaskProxyControllerTest extends TestCase {
 	 * session reaches it exactly as a client session does, and the subject the
 	 * gateway is given is the partner's own.
 	 *
-	 * @spec openspec/changes/partner-tasks-in-the-portal/specs/partner-tasks-in-the-portal/spec.md
+	 * @spec openspec/specs/partner-tasks-in-the-portal/spec.md
 	 */
 	public function testAPartnerSessionReachesTheTaskSurfaceWithItsOwnSubject(): void {
 		$seen = [];

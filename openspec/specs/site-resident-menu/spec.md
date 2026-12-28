@@ -104,16 +104,17 @@ A page that declares `perRecord` MUST be named `<app>:<page>` in the resident me
 - AND the portal's layout Mijn Wilgenboom (`overview`, `inbox`), Mijn kinderen (`learniq:child`), Regelen (`learniq:conferences`), Van school (`news`)
 - WHEN the guardian opens her own area
 - THEN the menu reads Mijn Wilgenboom, Mijn kinderen with Vera and Sami and their sublines, then Regelen with "Oudergesprekken" and its count
+- @e2e exclude covered by tests/resident-menu-badges.spec.mjs 'a portal layout places a per-record page with all its rows, in the board order (wilgenboom/MijnMenu)' (node)
 
 ### Requirement: A portal may leave items out of the resident menu
 
-A portal MAY declare `residentMenu.leaveOut`, a list of at most 40 item names (the normaliser keeps
-the first 40, each once). The site MUST leave those
+A portal MAY declare `residentMenu.leaveOut`, a list of at most 60 item names (the normaliser keeps
+the first 60, each once). The site MUST leave those
 items out of the resident menu and drop a group that is then empty. `overview` MUST always stay.
 Without the key the menu MUST be built as before.
 
 #### Scenario: A school portal without "Mijn zaken en verzoeken"
-@e2e exclude Unit test in node: tests/site-look/resident-menu-leave-out.spec.mjs; PHPUnit PortalShellTest
+- @e2e exclude covered by tests/site-look/resident-menu-leave-out.spec.mjs 'leaving its items out removes the group and nothing else' (node --test, run by check:site-look)
 - GIVEN a portal with `residentMenu.leaveOut` `["cases", "tasks", "access"]`
 - WHEN a signed-in guardian opens the own area
 - THEN the menu has no "Mijn zaken en verzoeken" group, and every other group is as before
@@ -123,8 +124,15 @@ Without the key the menu MUST be built as before.
 - WHEN Wilma Brands opens her own area
 - THEN the menu holds those six groups only, in that order, as board zuidwaard/PtHeader draws it
 
+#### Scenario: Mijn Conduction shows no app under its own name
+- GIVEN mijn-conduction's layout Overzicht, Tickets, Documenten, Berichten, Omgeving, Team and a `leaveOut` of 42 names, among them stackiq's service checks, availability, back-ups and changes and incidents
+- AND stackiq contributing six client pages, two of which the layout places under Omgeving
+- WHEN Fatima opens her own area
+- THEN the menu holds those six groups only, and no item named "Stackiq"
+- @e2e exclude covered by tests/mijn-conduction-menu-stackiq.spec.mjs 'mijn-conduction places or leaves out every stackiq client page: no raw app tab' (node)
+
 #### Scenario: Nothing declared
-@e2e exclude Unit test in node: tests/site-look/resident-menu-leave-out.spec.mjs
+- @e2e exclude covered by tests/site-look/resident-menu-leave-out.spec.mjs 'without leaveOut the site builds its "Mijn zaken en verzoeken" group' (node --test, run by check:site-look)
 - GIVEN a portal without `residentMenu.leaveOut`
 - WHEN the menu is built
 - THEN it holds the "Mijn zaken en verzoeken" group as before
@@ -210,6 +218,7 @@ Without `titles` the group MUST read as before.
 - WHEN Esther opens her own area with English chosen
 - THEN the menu's group headings MUST read in English
 - AND with Dutch chosen they MUST read Overzicht, Berichtenbox, Lopende zaken, Uw gegevens and Instellingen
+- @e2e exclude covered by tests/resident-menu-badges.spec.mjs 'the MijnOverheid (voorbeeld) menu groups read in English with English chosen and in Dutch with Dutch chosen' (node --test, run by check:resident-menu-badges; mutation-checked)
 
 ### Requirement: A portal may draw the resident menu in the header bar
 
@@ -256,6 +265,7 @@ A contributed page that declares `menu: false` MUST stay out of the resident men
 - WHEN Noor Lindqvist is signed in on Mijn Lindenmark
 - THEN the menu has "Documenten", as board frankendesk/PtHeader draws it
 - AND on a portal whose groups do not name it, no "Documenten" item appears
+- @e2e exclude covered by tests/site-resident-menu.spec.mjs 'a page that keeps out of the menu joins it only where the portal names it' (node)
 
 ### Requirement: A portal's layout may place a plain link
 A group in `residentMenu.groups` MAY hold, beside section and page names, a plain link
@@ -268,6 +278,7 @@ route. A link to another site, a protocol-relative link or a link without a name
 - GIVEN the portal `mijn-kvk` with the group "Wijziging doorgeven" holding `{name: "Wijziging doorgeven", link: "/verhuizing-doorgeven"}` and `residentMenu.inHeader: true`
 - WHEN Fenna is signed in
 - THEN the header bar shows "Wijziging doorgeven" after "Mijn gegevens", leading to `/verhuizing-doorgeven`
+- @e2e exclude covered by tests/resident-menu-link-items.spec.mjs 'the layout places a link item where it is declared, and the bar draws it as an entry' and 'the KVK portal draws its menu in the header bar as board kvk/PtHeader names it' (node)
 
 #### Scenario: a link elsewhere is left out
 - GIVEN a group holding `{name: "Elders", link: "https://example.com/"}`
@@ -290,3 +301,18 @@ case opened from "Mijn zaken" that is the "Mijn zaken" item. A portal without `i
 - WHEN Fenna opens a case from Mijn zaken (route `/mijn/dossiq/mijnZaken/<id>`)
 - THEN the "Mijn zaken" tab carries `aria-current="page"`
 - @e2e exclude covered by tests/site-resident-menu.spec.mjs 'on a case opened from "Mijn zaken" the menu marks "Mijn zaken"; a route of its own item stays its own' (node)
+
+### Requirement: A portal may make its declared groups the whole resident menu
+A portal's `residentMenu` MAY set `onlyDeclared: true`. The resident menu SHALL then hold only the groups
+the portal declares, and a contributed page those groups do not place SHALL be left out of the menu. Without
+the key, or with any other value, the pages the groups do not place SHALL follow them as before.
+
+#### Scenario: an app the layout does not place gets no tab
+- **GIVEN** mijn-conduction with `residentMenu.onlyDeclared: true` and an app that contributes a page its groups do not name
+- **WHEN** a signed-in client opens the own area
+- **THEN** no menu group reads the app's own name
+
+#### Scenario: other portals keep the rest of the pages
+- **GIVEN** a portal without `onlyDeclared`
+- **WHEN** an app contributes a page its groups do not name
+- **THEN** that page follows the declared groups in a group of its own

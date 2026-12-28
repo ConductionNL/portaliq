@@ -1,0 +1,13 @@
+{
+  "change": "account-rail-heading-hidden",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5229,
+  "feature_branch": "feature/5229/account-rail-heading-hidden",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "1. nlLinkList takes headingHidden; mijn-conduction's account and team rails set it.", "status": "done"},
+    {"id": 2, "title": "2. Compare the render at 1440 and 390 px with boards PtAccount and PtTeam.", "status": "pending"}
+  ]
+}

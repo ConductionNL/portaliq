@@ -58,6 +58,7 @@ class PortalBlockResolver {
 		'timeline',
 		'messages',
 		'appointments',
+		'serviceLevels',
 		'greeting',
 	];
 
@@ -85,6 +86,7 @@ class PortalBlockResolver {
 		'timeline',
 		'messages',
 		'appointments',
+		'serviceLevels',
 	];
 
 	/**

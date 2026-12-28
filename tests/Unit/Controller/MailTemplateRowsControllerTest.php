@@ -44,11 +44,11 @@ class MailTemplateRowsControllerTest extends TestCase {
 	 */
 	public function testRowsAnswerEveryKindWithItsTotalForAnAdminOnly(): void {
 		$list = $this->createConfiguredMock(
-			originalClassName: MailTemplateList::class,
+			MailTemplateList::class,
 			configuration: ['rows' => [['id' => 'default-invitation'], ['id' => 'r1']]]
 		);
 
-		$controller = new MailTemplateRowsController(request: $this->createMock(originalClassName: IRequest::class), list: $list);
+		$controller = new MailTemplateRowsController(request: $this->createMock(IRequest::class), list: $list);
 		$expected   = ['results' => [['id' => 'default-invitation'], ['id' => 'r1']], 'total' => 2];
 		self::assertSame(expected: $expected, actual: $controller->index()->getData());
 

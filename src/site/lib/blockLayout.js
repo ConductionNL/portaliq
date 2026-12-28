@@ -447,7 +447,7 @@ function applyColumns({ changed, entry, locale }) {
 	if (columns.length > 0) {
 		changed.columns = columns
 	}
-	const words = blockValueLabelsIn(entry.valueLabels)
+	const words = blockValueLabelsIn(entry.valueLabels, locale)
 	if (words) {
 		changed.valueLabels = words
 	}
@@ -544,11 +544,29 @@ function applyMessages({ changed, entry, locale }) {
 }
 
 /**
+ * A timeline block's true-only flags: oldest first, and in a card of its own
+ * (board conduction/PtTicket 'Tijdlijn').
+ *
+ * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @param part.changed
+ * @param part.entry
+ * @return {void}
+ */
+function applyTimelineFlags({ changed, entry }) {
+	for (const flag of ['oldestFirst', 'card']) {
+		if (entry[flag] === true) {
+			changed[flag] = true
+		}
+	}
+}
+
+/**
  * A timeline block that reads oldest first like a lifecycle (`oldestFirst:
  * true`), and the steps still to come after what happened (`upcoming`, each
  * `{label, labels?}`), with the word that stands where their moment would
  * (`notYet`, per language in `notYets`). Board conduction/PtTicket 'Tijdlijn':
  * Ontvangen .. Wacht op jouw antwoord, then Oplossing and Gesloten 'nog niet'.
+ * `card: true` draws it in a card like the detail card.
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @param part.changed
@@ -557,9 +575,7 @@ function applyMessages({ changed, entry, locale }) {
  * @return {void}
  */
 function applyTimeline({ changed, entry, locale }) {
-	if (entry.oldestFirst === true) {
-		changed.oldestFirst = true
-	}
+	applyTimelineFlags({ changed, entry })
 	const upcoming = (Array.isArray(entry.upcoming) ? entry.upcoming : [])
 		.map((step) =>
 			step && typeof step === 'object' ? labelIn(step, { locale }) : '',
@@ -597,11 +613,12 @@ function applyDetail(part) {
  * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
  * @param {object} part.changed The block being laid out.
  * @param {object} part.entry The layout entry.
+ * @param {string} part.locale The page language.
  * @return {void}
  * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-name-its-own-words-per-value
  */
-function applyDetailWords({ changed, entry }) {
-	const words = blockValueLabelsIn(entry.valueLabels)
+function applyDetailWords({ changed, entry, locale }) {
+	const words = blockValueLabelsIn(entry.valueLabels, locale)
 	if (words) {
 		changed.valueLabels = words
 	}
@@ -645,6 +662,7 @@ function applyDetailLists({ changed, entry, locale }) {
 		fieldOrder: fieldOrderIn(entry.fieldOrder),
 		joinFacts: joinFactsIn(entry.joinFacts, locale),
 		apartFields: omittedFields(entry.apartFields),
+		omitActions: omittedFields(entry.omitActions),
 	}
 	for (const key of Object.keys(lists)) {
 		if (lists[key].length > 0) {
@@ -1001,7 +1019,7 @@ const OWN_COLUMN_RENDERS = new Set([
  * @param {unknown} raw The block's `columns`.
  * @param {string} [locale] The page language.
  * @return {Array<string|object>} The columns.
- * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
  */
 export function blockColumnsIn(raw, locale = '') {
 	if (!Array.isArray(raw)) {
@@ -1060,7 +1078,7 @@ function ownColumnOf(item, locale) {
  * @param {object} column The column kept so far.
  * @param {string} word The column's word in the page language, or ''.
  * @return {object} The column.
- * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
  */
 function withOpenWord(column, word) {
 	if (column.render !== 'open') {
@@ -1081,7 +1099,7 @@ function withOpenWord(column, word) {
  * @param {object} item The stored column.
  * @param {string} locale The page language.
  * @return {string} The word, or ''.
- * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
  */
 function ownColumnWord(item, locale) {
 	const own = isPlainObject(item.words) ? item.words[locale] : undefined
@@ -1148,17 +1166,21 @@ function pickedColumn(declared, want) {
  * (board conduction/PtTickets reads priorities as P1 to P4). Only plain field
  * names with string words are kept; null when none is left.
  *
+ * A word may be one string, or per language (`{nl: 'Open', en: 'Open'}`):
+ * the page language, else the first one given.
+ *
  * @param {unknown} raw The block's `valueLabels`.
+ * @param {string} [locale] The page language, for words given per language.
  * @return {Record<string, Record<string, string>>|null} The words by field.
  * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
  */
-export function blockValueLabelsIn(raw) {
+export function blockValueLabelsIn(raw, locale) {
 	if (!isPlainObject(raw)) {
 		return null
 	}
 	const out = {}
 	for (const field of omittedFields(Object.keys(raw))) {
-		const words = wordsOf(raw[field])
+		const words = wordsOf(raw[field], locale)
 		if (words) {
 			out[field] = words
 		}
@@ -1170,14 +1192,15 @@ export function blockValueLabelsIn(raw) {
  * A map of value to non-blank word, or null when none is left.
  *
  * @param {unknown} map The words.
+ * @param {string} locale The page language.
  * @return {Record<string, string>|null} The words.
  */
-function wordsOf(map) {
+function wordsOf(map, locale) {
 	if (!isPlainObject(map)) {
 		return null
 	}
-	const words = Object.entries(map)
-		.filter(([, word]) => typeof word === 'string' && word.trim() !== '')
+	const words = Object.entries(valueWordsIn(map, locale))
+		.filter(([, word]) => word.trim() !== '')
 		.slice(0, 50)
 	return words.length > 0 ? Object.fromEntries(words) : null
 }
@@ -1556,7 +1579,7 @@ export function tabCounts(tabs, rows) {
  * @param {Array<{sentence?: string, count: number}>} counted The tabs with their counts (tabCounts).
  * @param {{clear?: object|null, field?: string, rows?: Array<object>}} [closing] The tabs' `clear`, their field and the rows they count.
  * @return {string} The line.
- * @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
  */
 export function tabsLine(counted, closing = {}) {
 	const tabs = Array.isArray(counted) ? counted : []
@@ -1746,7 +1769,7 @@ export function searchIn(raw, locale) {
  * @param {object|undefined} raw The entry's `foot`.
  * @param {string} locale The page language.
  * @return {{sentence: string, sumLabel: string, sumField: string, yearField?: string}|null} The foot.
- * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
  * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
  */
 export function footIn(raw, locale) {

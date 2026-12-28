@@ -24,6 +24,7 @@ use OCA\Portaliq\Service\Intake\FileAnswer;
 use OCA\Portaliq\Service\Intake\PortalFormValidator;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A file answer is a short list of named base64 data addresses; anything else
@@ -69,9 +70,7 @@ final class FileAnswerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedAnswers
-	 */
+	#[DataProvider('refusedAnswers')]
 	public function testARefusedAnswerAsksForTheFilesAgain(mixed $value): void {
 		$this->assertSame('Choose the files again.', $this->answer->error($value));
 	}
