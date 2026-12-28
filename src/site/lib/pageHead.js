@@ -248,9 +248,11 @@ function ruleWords(words) {
  * @return {boolean} True when the rule can be applied.
  */
 function isFieldRule(rule) {
-	return FIELD_NAME.test(rule.field)
+	return (
+		FIELD_NAME.test(rule.field)
 		&& FIELD_NAME.test(rule.as)
 		&& rule.values.length > 0
+	)
 }
 
 /**
