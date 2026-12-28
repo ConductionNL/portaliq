@@ -44,6 +44,13 @@ export default {
 			'Gekopieerd? Plak het meteen in je wachtwoordkluis en sluit daarna dit scherm.',
 		'Time until it hides':
 			'Tijd tot verbergen',
+		'Steps of the handover': 'Stappen van de overdracht',
+		'Read it': 'Lezen',
+		'Show': 'Tonen',
+		Confirm: 'Bevestigen',
+		'I saved it in a password vault, not in mail, chat or a document.':
+			'Ik heb het opgeslagen in een wachtwoordkluis, niet in mail, chat of een document.',
+		'I saved it': 'Ik heb het opgeslagen',
 		Send: 'Versturen',
 		Sign: 'Ondertekenen',
 		'Decline to sign': 'Ondertekenen weigeren',
@@ -173,6 +180,13 @@ export default {
 			'Copied? Paste it into your password vault right away, then close this screen.',
 		'Time until it hides':
 			'Time until it hides',
+		'Steps of the handover': 'Steps of the handover',
+		'Read it': 'Read it',
+		'Show': 'Show',
+		Confirm: 'Confirm',
+		'I saved it in a password vault, not in mail, chat or a document.':
+			'I saved it in a password vault, not in mail, chat or a document.',
+		'I saved it': 'I saved it',
 		Send: 'Send',
 		Sign: 'Sign',
 		'Decline to sign': 'Decline to sign',

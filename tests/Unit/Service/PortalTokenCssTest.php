@@ -7,6 +7,7 @@ namespace OCA\Portaliq\Tests\Unit\Service;
 use OCA\Portaliq\Service\PortalTokenCss;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * REQ-PTB-002: a portal's token overrides paint when valid and are dropped,
@@ -49,9 +50,7 @@ class PortalTokenCssTest extends TestCase {
 		$this->assertSame('', (new PortalTokenCss())->css(['--evil-background' => 'red', 'color' => 'red', '--nldesign' => 'red']));
 	}//end testAnUnknownFamilyIsDropped()
 
-	/**
-	 * @dataProvider hostileValues
-	 */
+	#[DataProvider('hostileValues')]
 	public function testAHostileValueIsDropped(string $value): void {
 		$this->assertSame('', (new PortalTokenCss())->css(['--c-token' => $value]));
 	}//end testAHostileValueIsDropped()

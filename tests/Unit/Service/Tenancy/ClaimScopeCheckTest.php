@@ -64,7 +64,7 @@ class ClaimScopeCheckTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(?\Closure $listener, ?object $objects=null): ContainerInterface {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (Event $event) use ($listener): void {
 				if ($event instanceof PortalClaimScopeEvent === true && $listener !== null) {
@@ -72,7 +72,7 @@ class ClaimScopeCheckTest extends TestCase {
 				}
 			}
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($listener, $dispatcher, $objects): object {
 				if ($id === IEventDispatcher::class && $listener !== null) {
@@ -146,7 +146,7 @@ class ClaimScopeCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAServiceThatIsNoDispatcherRefusesTheClaim(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn(new \stdClass());
 		$check = new ClaimScopeCheck(container: $container, logger: new NullLogger());
 
