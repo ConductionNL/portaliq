@@ -83,6 +83,38 @@ class ActionConfigNormaliserTest extends TestCase {
 	}//end testALocalVisibleWhenIsKeptAndAnUndecidableOneDropped()
 
 	/**
+	 * A `labelWhen` keeps only entries with a label and an eq or in
+	 * condition, in their declared order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/action-field-label-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-another-label-while-another-answer-holds
+	 */
+	public function testALabelWhenKeepsOnlyWellFormedEntries(): void {
+		$bug     = ['when' => ['field' => 'reasonKind', 'op' => 'in', 'value' => ['ziek', 'zorg']], 'label' => 'Wat is er?'];
+		$leave   = ['when' => ['field' => 'reasonKind', 'op' => 'eq', 'value' => 'verlof'], 'label' => 'Waarom verlof?'];
+		$configs = $this->absenceConfigs(
+			[
+				'reason'  => [
+					'label'     => 'Toelichting',
+					'labelWhen' => [
+						$bug,
+						['when' => ['field' => 'reasonKind', 'op' => '<', 'value' => 'x'], 'label' => 'Geen'],
+						['when' => ['field' => 'reasonKind', 'op' => 'eq', 'value' => 'x'], 'label' => '  '],
+						['when' => ['field' => 'reasonKind', 'op' => 'in', 'value' => [1]], 'label' => 'Geen'],
+						$leave,
+					],
+				],
+				'dateTo'  => ['labelWhen' => [['when' => 'reasonKind', 'label' => 'Tot']]],
+			]
+		);
+
+		$this->assertSame(expected: [$bug, $leave], actual: $configs['reason']['labelWhen']);
+		$this->assertSame(expected: 'Toelichting', actual: $configs['reason']['label']);
+		$this->assertArrayNotHasKey(key: 'labelWhen', array: $configs['dateTo'], message: 'a condition is an object');
+	}//end testALabelWhenKeepsOnlyWellFormedEntries()
+
+	/**
 	 * A well-formed `optionsFrom` reaches the field config; a malformed one is dropped.
 	 *
 	 * @return void
