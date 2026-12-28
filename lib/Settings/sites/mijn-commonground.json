@@ -159,6 +159,22 @@
 			"stackiq:clientEnvironments": {
 				"eyebrow": "Omgeving en apps",
 				"lede": "Dit staat aan in je omgeving. Wil je een app aan- of uitzetten? Vraag het aan met een ticket.",
+				"rows": [
+					{
+						"app": "keepiq",
+						"collection": "credentialHandovers",
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"sent",
+									"shown"
+								],
+								"as": "openHandovers"
+							}
+						]
+					}
+				],
 				"tabs": [
 					{
 						"route": "/mijn/stackiq/clientEnvironments",
@@ -179,7 +195,8 @@
 						"label": "Toegangsgegevens",
 						"labels": {
 							"en": "Access details"
-						}
+						},
+						"count": "openHandovers"
 					}
 				],
 				"translations": {
@@ -191,6 +208,22 @@
 			},
 			"stackiq:clientMaintenance": {
 				"eyebrow": "Omgeving en apps",
+				"rows": [
+					{
+						"app": "keepiq",
+						"collection": "credentialHandovers",
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"sent",
+									"shown"
+								],
+								"as": "openHandovers"
+							}
+						]
+					}
+				],
 				"tabs": [
 					{
 						"route": "/mijn/stackiq/clientEnvironments",
@@ -211,7 +244,8 @@
 						"label": "Toegangsgegevens",
 						"labels": {
 							"en": "Access details"
-						}
+						},
+						"count": "openHandovers"
 					}
 				],
 				"translations": {
@@ -229,6 +263,20 @@
 					{
 						"app": "stackiq",
 						"collection": "clientEnvironments"
+					},
+					{
+						"app": "keepiq",
+						"collection": "credentialHandovers",
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"sent",
+									"shown"
+								],
+								"as": "openHandovers"
+							}
+						]
 					}
 				],
 				"tabs": [
@@ -251,7 +299,8 @@
 						"label": "Toegangsgegevens",
 						"labels": {
 							"en": "Access details"
-						}
+						},
+						"count": "openHandovers"
 					}
 				],
 				"translations": {

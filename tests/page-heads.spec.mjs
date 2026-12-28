@@ -901,6 +901,38 @@ test('Mijn Conduction draws Overzicht and Toegangsgegevens under the environment
 	}
 })
 
+test('Mijn Commonground counts what waits on the Toegangsgegevens tab of every Omgeving en apps head (board commonground/PtEnvironment)', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	for (const key of ['stackiq:clientEnvironments', 'stackiq:clientMaintenance', 'keepiq:credentialHandovers']) {
+		const head = pageHeadFor(site.portal.pageHeads, { key }, 'nl')
+		const tab = head.tabs.find((one) => one.route === '/mijn/keepiq/credentialHandovers')
+		assert.equal(tab.label, 'Toegangsgegevens', key)
+		assert.equal(tab.count, 'openHandovers', key)
+		assert.ok(
+			head.rows.some(
+				(row) =>
+					row.app === 'keepiq'
+					&& row.collection === 'credentialHandovers'
+					&& row.counts?.some((rule) => rule.as === 'openHandovers'),
+			),
+			key,
+		)
+		const numbered = countedTabs(head.tabs, {
+			head,
+			rows: head.rows.map((row) =>
+				row.app === 'keepiq'
+					? [{ status: 'sent' }, { status: 'sent' }, { status: 'expired' }]
+					: [],
+			),
+		})
+		assert.equal(
+			numbered.find((one) => one.route === '/mijn/keepiq/credentialHandovers').number,
+			'2',
+			key,
+		)
+	}
+})
+
 test('a head with only tabs is still a head', () => {
 	const head = pageHeadFor(
 		{
