@@ -23,12 +23,14 @@ given.
 - **WHEN** someone with no account submits a report
 - **THEN** the report is created and no account exists for them
 - e2e: `tests/e2e/a-report-without-an-account-and-a-custodian-who-may-reveal-it.spec.ts`
+- @e2e exclude covered by ReportWithoutAnAccountTest::testAReportIsAcceptedWithNoAccountAndNoContactDetail (phpunit)
 
 #### Scenario: Contact details are optional
 - **GIVEN** the reporting form
 - **WHEN** it is rendered
 - **THEN** no contact field is required to submit
 - e2e: `tests/e2e/a-report-without-an-account-and-a-custodian-who-may-reveal-it.spec.ts`
+- @e2e exclude covered by ReportWithoutAnAccountTest::testAReportIsAcceptedWithNoAccountAndNoContactDetail (phpunit)
 
 ### Requirement: The receipt code is issued once and is the only key back in (REQ-RWA-002)
 
@@ -49,6 +51,7 @@ thread with the throttler.
 - **WHEN** a reporter looks for a way to recover a code
 - **THEN** none is offered, and filing a new report is what is offered instead
 - e2e: `tests/e2e/a-report-without-an-account-and-a-custodian-who-may-reveal-it.spec.ts`
+- @e2e exclude covered by ReportControllerTest::testAnAcceptedFilingAnswersTheCodeOnceAndSaysItCannotBeRecovered (phpunit)
 
 #### Scenario: Guessing is throttled
 - **GIVEN** repeated attempts with wrong codes from one caller
@@ -74,6 +77,7 @@ show only what the contribution declares visible to the reporter.
 - **WHEN** the reporter writes an answer
 - **THEN** it reaches the case and is recorded as the reporter's
 - e2e: `tests/e2e/a-report-without-an-account-and-a-custodian-who-may-reveal-it.spec.ts`
+- @e2e exclude covered by ReportControllerTest::testAWrittenAnswerSaysSo and ReportWithoutAnAccountTest::testAnInternalNoteNeverReachesTheReporter (phpunit)
 
 #### Scenario: An internal note stays internal
 - **GIVEN** a note the contribution does not declare visible to the reporter
@@ -85,6 +89,7 @@ show only what the contribution declares visible to the reporter.
 - **GIVEN** an app whose contribution lists the report's case type in `reportCaseTypes` and names a `reportThreadFacts` method
 - **WHEN** the reporter opens the thread
 - **THEN** the thread shows the facts that method answers for the report, a `status` fact as the pill beside the subject (board ReportConversation "In behandeling"), plain text only and ten at most; an app that declares no method shows nothing, and no other app is asked
+- @e2e exclude covered by ReportThreadFactsTest and ReportControllerTest::testAnOpenedThreadCarriesTheFactsTheAppDeclaresForTheReport (phpunit)
 
 ### Requirement: Contact details are held apart from the report (REQ-RWA-004)
 
@@ -119,6 +124,7 @@ request SHALL reveal nothing.
 - **WHEN** the custodian allows it
 - **THEN** the details are shown to the asker and a record names both of them
 - e2e: `tests/e2e/a-report-without-an-account-and-a-custodian-who-may-reveal-it.spec.ts`
+- @e2e exclude covered by ReportWithoutAnAccountTest::testTheCustodianRevealsAndTheRecordNamesEverybody (phpunit)
 
 #### Scenario: An administrator who is not the custodian cannot reveal
 - **GIVEN** an instance administrator without the custodian role
@@ -150,12 +156,14 @@ portaliq.
 - **WHEN** the reporter opens the thread
 - **THEN** the term and the time left on it are shown
 - e2e: `tests/e2e/a-report-without-an-account-and-a-custodian-who-may-reveal-it.spec.ts`
+- @e2e exclude covered by ReportWithoutAnAccountTest::testTheTermsComeFromTheDeclarationAndNeverFromAConstant (phpunit)
 
 #### Scenario: A reply the reporter may read meets the acknowledgement term
 - **GIVEN** a report whose acknowledgement term is not met
 - **WHEN** a handler writes the first message the reporter may read
 - **THEN** the report records the moment as `acknowledgedAt`, and the thread shows the acknowledgement term as met
 - **AND** an internal note, or a later reply, leaves that moment as it is
+- @e2e exclude covered by ReportAcknowledgedOnReplyTest::testAnUnacknowledgedReportIsAcknowledgedOnce and ReportControllerTest::testAVisibleReplyAcknowledgesTheReportAndANoteDoesNot (phpunit)
 
 #### Scenario: A reply marked as the feedback meets the feedback term
 - **GIVEN** a report whose feedback term is not met
@@ -163,11 +171,13 @@ portaliq.
 - **THEN** the report records the moment as `feedbackAt`, and the thread shows the feedback term as met
 - **AND** a reply not marked as the feedback, or a later one, leaves that moment as it is
 - **AND** a message marked as the feedback that the reporter may not read is refused and nothing is written
+- @e2e exclude covered by ReportAcknowledgedOnReplyTest::testMarkedFeedbackIsRecordedOnce and ReportControllerTest::testFeedbackTheReporterCannotReadIsRefusedBeforeAnythingIsWritten (phpunit)
 
 #### Scenario: A changed declaration changes what is rendered
 - **GIVEN** a case type whose feedback term is changed
 - **WHEN** the reporter opens the thread
 - **THEN** the rendered term is the declared one
+- @e2e exclude covered by ReportWithoutAnAccountTest::testTheTermsComeFromTheDeclarationAndNeverFromAConstant (phpunit)
 
 ### Requirement: The reporting surface records nothing that identifies the reporter (REQ-RWA-007)
 
@@ -180,6 +190,7 @@ of the form SHALL be the one the portal runs itself.
 - **GIVEN** analytics enabled on the portal
 - **WHEN** someone opens the reporting surface and submits
 - **THEN** no visitor row exists for that surface
+- @e2e exclude covered by TrafficIngestServiceTest::testAnEventOnAnExcludedSurfaceLeavesNoRow (phpunit)
 
 #### Scenario: Nothing leaves for a vendor
 - **GIVEN** the challenge enabled on the reporting form
@@ -209,6 +220,7 @@ report is still checked against the case type's own declaration.
 - **GIVEN** dossiq declares "Melding van een vermoeden van een misstand" in `reportCaseTypes`
 - **WHEN** an author places a report block in the page designer
 - **THEN** the case type field is a picker offering it, and choosing it sets the block's case type, register and schema
+- @e2e exclude covered by tests/report-case-types.spec.mjs 'the report block asks for its case type with the picker' (node, check:report-pages)
 
 #### Scenario: A malformed entry is not offered
 - **GIVEN** a contribution whose `reportCaseTypes` holds an entry without an id

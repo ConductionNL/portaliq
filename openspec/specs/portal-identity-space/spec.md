@@ -321,6 +321,7 @@ Portaliq SHALL offer `POST /portal/api/identity/invitation/redeem` to a portal s
 - **GIVEN** a visitor who opens the invitation link without a session
 - **WHEN** the page loads
 - **THEN** the secret is gone from the address bar, she is asked to sign in, and after the sign-in the site hands the secret back once
+- @e2e exclude covered by tests/invitation-secrets.spec.mjs 'claim: the secret is read, the address cleaned and the secret kept' and 'claim: redeemed once signed in; forgotten only after an answer about the invitation' (node)
 
 ### Requirement: An invitation after a sign-in joins the account that signed in (REQ-PIS-005)
 
@@ -500,38 +501,37 @@ The published-portal list is memoised for the request, and an occ command is one
 
 ### Requirement: A clerk may create an account for a register object (REQ-PIS-OBJ-001)
 
-Portaliq SHALL offer staff with the `portal.provision` right `POST /api/accounts/for-object`,
-which, for a register object the clerk can read, a published portal offering the `nextcloud`
-mode and an e-mail address, SHALL find or create the Nextcloud user whose id is that address
-(lower-cased), provision an active `nextcloud`-mode portal account for it in the portal's
-organisation, and write the claims `organisationName`, `objectRegister`, `objectSchema`,
-`objectId` and every mapped `claimFields` value under `claims.portaliq`. It SHALL NOT be named
-after, or limited to, any one register.
+For staff with `portal.provision`, `POST /api/accounts/for-object` SHALL take a readable register
+object, a portal offering the `nextcloud` mode and an address, find or create the Nextcloud user
+whose id is that address (lower-cased), provision an active `nextcloud`-mode account for it, and
+write the object's claims under `claims.portaliq`. It SHALL NOT be limited to any one register, and
+its answer SHALL NOT carry a password.
 
 #### Scenario: A new business account
 - **GIVEN** a clerk with `portal.provision`, an organisation object `{tradeName: "Bakkerij De Gouden Korst", kvkNumber: "90012345"}` and a portal `mijn-kvk` offering `nextcloud`
-- **WHEN** the clerk posts the object, the portal, `fenna@example.org` and `claimFields: {kvkNumber: kvkNumber}`
+- **WHEN** the clerk posts the object, the portal `mijn-kvk`, `fenna@example.org` and `claimFields: {kvkNumber: kvkNumber}`
 - **THEN** a Nextcloud user `fenna@example.org` exists with that address as its e-mail
 - **AND** an active account with `subjectRef` `fenna@example.org` and audience `supplier` is written
 - **AND** its `portaliq` claims hold `organisationName` "Bakkerij De Gouden Korst", the object's register, schema and id, and `kvkNumber` "90012345"
-- **AND** the answer carries the login name and the initial password
+- **AND** the answer carries the login name and `state: invited`, and no password
+- @e2e exclude covered by tests/Unit/Service/Identity/ObjectAccountServiceTest.php (testANewAccountCreatesTheUserAndWritesTheClaims: the user with its e-mail, the active supplier account and the claims; seen failing with the default audience changed) (phpunit)
 
 #### Scenario: The user already exists
 - **GIVEN** a Nextcloud user `fenna@example.org`
 - **WHEN** the clerk creates an account for an object with that address
 - **THEN** no password is set or returned and the user's name and address are unchanged
-- @e2e exclude covered by ObjectAccountServiceTest::testAnExistingUserGetsNoPassword and ObjectAccountControllerTest::testAnExistingAccountNamesNoPassword (phpunit)
+- @e2e exclude covered by ObjectAccountServiceTest::testAnExistingUserGetsNoPassword (phpunit)
 
 #### Scenario: An object the clerk cannot read
 - **WHEN** the object cannot be read as the clerk
 - **THEN** the answer is 404 `unknown_object` and no user or account is written
-- @e2e exclude covered by ObjectAccountServiceTest::testAnUnreadableObjectWritesNothing and ObjectAccountControllerTest::testARefusalHasItsStatus (phpunit)
+- @e2e exclude server-side refusal; proven by tests/Unit/Service/Identity/ObjectAccountServiceTest.php (testAnUnreadableObjectWritesNothing: unknown_object, no user and no account, seen failing with the unreadable-object check removed) and the 404 by tests/Unit/Controller/ObjectAccountControllerTest.php (testARefusalHasItsStatus) (phpunit)
 
 #### Scenario: The provisioner refuses
 - **GIVEN** a portal that does not offer the `nextcloud` mode
 - **WHEN** the clerk creates an account
 - **THEN** the answer is 409 `mode_not_offered` and the user this call created is deleted
-- @e2e exclude covered by ObjectAccountServiceTest::testARefusalDeletesTheCreatedUser and ObjectAccountControllerTest::testARefusalHasItsStatus (phpunit)
+- @e2e exclude covered by ObjectAccountServiceTest::testARefusalDeletesTheCreatedUser (phpunit)
 
 #### Scenario: Without the right
 - **WHEN** a user without `portal.provision` posts
@@ -540,15 +540,14 @@ after, or limited to, any one register.
 
 ### Requirement: The clerk's button shows only where a portal is named (REQ-PIS-OBJ-002)
 
-The deployment SHALL name the portal these accounts sign in to in the app setting
-`object_account_portal` (default empty). `GET /api/accounts/for-object` SHALL answer
-`{available: true, portal: <slug>}` only when that setting names a published portal and the
-caller holds `portal.provision`, else `{available: false, portal: ""}`. A create request without
-`portal` SHALL use the named portal. An app SHALL gate its button on this answer, so an instance
-that names no portal shows nothing new.
+`GET /api/accounts/for-object?portal=<slug>` SHALL answer `{available: true, portal: <slug>}`
+only when that slug names a published portal offering the `nextcloud` mode and the caller holds
+`portal.provision`, else `{available: false, portal: ""}`. An ask without `portal` SHALL use the
+app setting `object_account_portal` (default empty). An app SHALL gate its button on this answer,
+so a client without a portal shows nothing new.
 
 #### Scenario: No portal named
-- **GIVEN** `object_account_portal` is empty
+- **GIVEN** `object_account_portal` is empty and the ask names no portal
 - **WHEN** a clerk with `portal.provision` opens an organisation page
 - **THEN** `available` is false and no "Create account" button is drawn
 
@@ -556,8 +555,12 @@ that names no portal shows nothing new.
 - **GIVEN** `object_account_portal` is `mijn-kvk`, a published portal offering `nextcloud`
 - **WHEN** the clerk posts an object and an address without `portal`
 - **THEN** the account is made for `mijn-kvk`
-- @e2e exclude covered by ObjectAccountServiceTest::testTheConfiguredPortalMustBePublished (phpunit)
 
+#### Scenario: The client names its portal
+- **GIVEN** a client whose portal is `mijn-commonground`, a published portal offering `nextcloud`
+- **WHEN** the clerk's app asks availability with `portal=mijn-commonground`
+- **THEN** `available` is true and `portal` is `mijn-commonground`, whatever `object_account_portal` says
+- @e2e exclude covered by ObjectAccountControllerTest::testAvailabilityAsksForTheClientsPortal (phpunit)
 ### Requirement: The session serves the company's claims (REQ-PIS-GL-001)
 
 The session answer SHALL carry `organisationFacts`: the text and number claims of the first claim
@@ -569,12 +572,10 @@ namespace it SHALL be empty. Claims of other namespaces SHALL NOT be served.
 - **GIVEN** an account with `claims.portaliq = {organisationName: "Bakkerij De Gouden Korst", kvkNumber: "90012345"}` and `claims.other = {secret: "x"}`
 - **WHEN** the session is read
 - **THEN** `organisationFacts` is `{organisationName: "Bakkerij De Gouden Korst", kvkNumber: "90012345"}`
-- @e2e exclude covered by SessionControllerTest::testIndexServesTheCompanysClaims (phpunit)
 
 #### Scenario: No company
 - **GIVEN** an account without an `organisationName` claim
 - **THEN** `organisationFacts` is empty
-- @e2e exclude covered by SessionControllerTest::testIndexServesTheCompanysClaims (phpunit)
 
 ### Requirement: An account for a register object takes the portal's business audience (REQ-PIS-OBJ-003)
 
@@ -592,7 +593,7 @@ the portal names none. An audience named in the ask SHALL win.
 - **GIVEN** a portal without `authentication.registration.businessAudience`
 - **WHEN** a clerk creates an account without naming an audience
 - **THEN** the account's audience is `supplier`
-- @e2e exclude covered by ObjectAccountServiceTest::testANewAccountCreatesTheUserAndWritesTheClaims (phpunit)
+- @e2e exclude covered by tests/Unit/Service/Identity/ObjectAccountServiceTest.php (testANewAccountCreatesTheUserAndWritesTheClaims provisions the audience supplier for a portal without businessAudience; seen failing with the default audience changed) (phpunit)
 
 #### Scenario: The ask names an audience
 - **GIVEN** a portal whose business audience is `business`
@@ -612,13 +613,11 @@ equal each `where` value, and joins the values with `join` (", " by default), wi
 - **GIVEN** Groenwerk Van Dijk & Zn. VOF with address Polderweg 5, 8021 PD Zwolle, activity 81301 Hoveniers and officers Gerrit van Dijk and Mila van Dijk as Vennoot
 - **WHEN** a clerk creates its account with `address` `{address.streetName} {address.houseNumber}, {address.postcode} {address.place}`, `activity` `{activityCodes.0.code} {activityCodes.0.description}` and `partners` `{ path: officers.*.name, where: { role: Vennoot } }`
 - **THEN** the account claims "Polderweg 5, 8021 PD Zwolle", "81301 Hoveniers" and "Gerrit van Dijk, Mila van Dijk"
-- @e2e exclude covered by ObjectAccountFieldsComposedClaimsTest::testTheBoardsRowsAreComposed (phpunit)
 
 #### Scenario: A sole trader has no partners
 - **GIVEN** Bakkerij De Gouden Korst, an eenmanszaak whose one officer is Eigenaar
 - **WHEN** its account is created with the same fields
 - **THEN** it claims no partners
-- @e2e exclude covered by ObjectAccountFieldsComposedClaimsTest::testWhatIsMissingLeavesNoClaim (phpunit)
 
 ### Requirement: A login keeps the time of the sign-in before it
 
@@ -651,12 +650,10 @@ of digits only or a key that is no language code left out. Nothing of another ac
 - **GIVEN** Esther's account with salutation "mevrouw Van Dam" and salutations `{ "en": "Ms Van Dam" }`
 - **WHEN** her site asks for the session
 - **THEN** it answers salutation "mevrouw Van Dam" and salutations `{ "en": "Ms Van Dam" }`
-- @e2e exclude covered by SessionControllerTest::testIndexServesTheSalutationAndThePreviousSignIn (phpunit)
 
 #### Scenario: An account without one
 - **GIVEN** an account without a salutation
 - **THEN** the session answers salutation '' and salutations `{}`
-- @e2e exclude covered by SessionControllerTest::testIndexServesTheSalutationAndThePreviousSignIn (phpunit)
 
 ### Requirement: An app may leave the organisation to the portal
 
@@ -679,3 +676,69 @@ MUST be handled as before.
 - WHEN an app dispatches the event naming either portal and no organisation
 - THEN it is refused as `unknown_portal` and `no_organisation` respectively, and nothing is written
 - @e2e exclude covered by NextcloudAccountProvisionerTest::testWithoutAnOrganisationAnUnboundPortalIsRefused (phpunit)
+
+### Requirement: The new account holder sets their own password from a mailed link (REQ-PIS-OBJ-005)
+
+When `POST /api/accounts/for-object` creates a Nextcloud user, or finds one that never signed in,
+Portaliq SHALL mail the address a Nextcloud set-password link that names the portal and its
+sign-in address, and SHALL answer `503 mail_not_sent` when the mail does not leave. Staff SHALL
+never see a password or the link.
+
+#### Scenario: The contact sets a password and signs in
+- **GIVEN** a clerk created an account for `j.bos@example.org` on `mijn-conduction`
+- **WHEN** Jan opens the link in the mail and sets a password
+- **THEN** he signs in to `mijn-conduction` with his address and that password and sees his client's tickets
+
+#### Scenario: The mail does not leave
+- **GIVEN** the mail server refuses the message
+- **WHEN** the clerk creates the account
+- **THEN** the answer is 503 `mail_not_sent` and the clerk's screen says the invitation was not sent
+
+### Requirement: Staff see the account's state and send the link again (REQ-PIS-OBJ-006)
+
+The availability answer for an object and address SHALL carry `state`: `none` without an account
+on that portal, `invited` while its user never signed in, `active` after. `POST
+/api/accounts/for-object/resend` SHALL mail a new link for an `invited` account, behind
+`portal.provision` and held by Nextcloud's own rate limiter to ten an hour per clerk, and SHALL refuse an `active` one with
+`already_active`.
+
+#### Scenario: Send the invitation again
+- **GIVEN** an account in state `invited`
+- **WHEN** the clerk presses "Uitnodiging opnieuw sturen"
+- **THEN** a new link is mailed and the old one stops working
+
+#### Scenario: An active account
+- **GIVEN** a contact who signed in once
+- **WHEN** the clerk asks to send the link again
+- **THEN** the answer is 400 `already_active` and nothing is mailed
+- @e2e exclude covered by ObjectAccountControllerTest::testResendAnswersSentOrItsRefusal and ObjectAccountServiceTest::testResendMailsOnlyAnInvitedAccount (phpunit)
+
+### Requirement: A Nextcloud user without portal access gets a page, not JSON (REQ-PIS-OBJ-007)
+
+When a browser signs in through the `nextcloud` way in and the user has no account on that portal,
+Portaliq SHALL show the portal's own sign-in page with the sentence "Je account heeft nog geen
+toegang tot dit portaal. Vraag je contactpersoon bij {organisation} om toegang." ("Your account has
+no access to this portal yet. Ask your contact at {organisation} for access."), naming the portal's
+organisation. A request that asks for JSON SHALL keep the `no_portal_account` answer.
+
+#### Scenario: Ruben's case of 18 Dec
+- **GIVEN** a Nextcloud user without an account on `mijn-conduction`
+- **WHEN** they sign in to `mijn-conduction` with their Nextcloud account in a browser
+- **THEN** they see the sign-in page of `mijn-conduction` with the no-access sentence, not `{"error":"no_portal_account"}`
+
+### Requirement: The record's own address is a verified address (REQ-PIS-OBJ-008)
+
+An account made for a register object SHALL carry `verifiedEmail: true` only when the object itself
+holds the account's address in its `email` field, because the operator's own record vouches for it
+out of band. An address only typed into the ask SHALL leave the account unverified.
+
+#### Scenario: A contact's account links to its client
+- **GIVEN** a pipelinq contact whose `email` is `d.mulder@zuiddrecht.example` and whose `client` is a client
+- **WHEN** the clerk creates an account for that contact with that address
+- **THEN** the account's `verifiedEmail` is true, so the client link stamps the client claims at sign-in
+- **AND** the contact sees that client's tickets on the portal
+
+#### Scenario: A typed address
+- **WHEN** the clerk creates an account with an address the object does not hold
+- **THEN** the account's `verifiedEmail` is false
+- @e2e exclude covered by ObjectAccountServiceTest::testATypedAddressStaysUnverified (phpunit)

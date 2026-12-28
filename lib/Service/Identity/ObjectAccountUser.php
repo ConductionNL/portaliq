@@ -88,7 +88,7 @@ class ObjectAccountUser {
 	 *
 	 * @return IUser|null
 	 *
-	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 */
 	public function find(string $uid): ?IUser {
 		if ($uid === '') {

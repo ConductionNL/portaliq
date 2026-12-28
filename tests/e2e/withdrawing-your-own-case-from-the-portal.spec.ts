@@ -32,7 +32,7 @@
  *
  *     NEXTCLOUD_URL=http://localhost:8080 npx playwright test withdrawing-your-own-case
  *
- * @spec openspec/changes/withdrawing-your-own-case-from-the-portal/specs/withdrawing-your-own-case/spec.md
+ * @spec openspec/specs/withdrawing-your-own-case/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

@@ -49,9 +49,9 @@
  *     PLAYWRIGHT_BASE_URL=http://localhost:8080 PORTALIQ_E2E_CONTAINER=nextcloud \
  *     npx playwright test -c tests/e2e/playwright.config.ts woo-journey
  *
- * @spec openspec/changes/woo-search-and-detail/specs/portal-federated-search/spec.md
- * @spec openspec/changes/woo-journey-entry-points/specs/portal-contribution-contract/spec.md
- * @spec openspec/changes/my-dossiers/specs/portal-contribution-contract/spec.md
+ * @spec openspec/specs/portal-federated-search/spec.md
+ * @spec openspec/specs/portal-contribution-contract/spec.md
+ * @spec openspec/specs/portal-contribution-contract/spec.md
  */
 
 import type { APIRequestContext, APIResponse } from '@playwright/test'

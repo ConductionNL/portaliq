@@ -37,7 +37,7 @@ use RuntimeException;
  * @covers \OCA\Portaliq\Service\Identity\PortalRegisteredDetailsService
  * @uses   \OCA\Portaliq\Service\Identity\RegisteredDetailsShape
  *
- * @spec openspec/changes/identity-registered-details/specs/registered-details/spec.md
+ * @spec openspec/specs/registered-details/spec.md
  * @uses \OCA\Portaliq\Service\Identity\LinkedRecord
  * @uses \OCA\Portaliq\Service\Identity\OwnRecordExtras
  */

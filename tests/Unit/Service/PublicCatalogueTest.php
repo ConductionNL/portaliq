@@ -91,8 +91,8 @@ class PublicCatalogueTest extends TestCase {
 			apps: $apps,
 			locator: $locator,
 			news: $reader,
-			cache: new CatalogueCache(caches: $caches, l10n: $this->createMock(originalClassName: IFactory::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			cache: new CatalogueCache(caches: $caches, l10n: $this->createMock(IFactory::class)),
+			logger: $this->createMock(LoggerInterface::class),
 			publicDetailShape: new PublicDetailShape(),
 			publicIndexKinds: new PublicIndexKinds(),
 		);
@@ -150,18 +150,18 @@ class PublicCatalogueTest extends TestCase {
 	 */
 	public function testTheCacheKeepsOneEntryPerLanguage(): void {
 		$keys  = [];
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturnCallback(
 			static function (string $key) use (&$keys): mixed {
 				$keys[] = $key;
 				return null;
 			}
 		);
-		$caches = $this->createMock(originalClassName: ICacheFactory::class);
+		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($cache);
 
 		foreach (['nl', 'en', 'nl'] as $language) {
-			$l10n = $this->createMock(originalClassName: IFactory::class);
+			$l10n = $this->createMock(IFactory::class);
 			$l10n->method('findLanguage')->willReturn($language);
 			(new CatalogueCache(caches: $caches, l10n: $l10n))->get(portal: 'warmtepompacademie');
 		}
@@ -197,7 +197,7 @@ class PublicCatalogueTest extends TestCase {
 	 * site-catalogue-follows-the-school-boards: "Soort" and "Voor wie" on
 	 * De Wilgenboom's news, asked for by the block.
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-site-catalogue-follows-the-school-boards/specs/portal-public-catalogue/spec.md#requirement-a-catalogue-may-filter-by-kind-and-by-audience
+	 * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-a-catalogue-may-filter-by-kind-and-by-audience
 	 */
 	public function testABlockMayAskForAFacetByKindAndByAudience(): void {
 		$items = $this->catalogue(

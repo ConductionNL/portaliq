@@ -64,6 +64,7 @@ A link a page block draws to a page of the site (a path starting with one `/`) M
 - GIVEN the site is served at `/index.php/apps/portaliq/site?portal=zuiddrecht`
 - WHEN the home page's hero shows "Grof afval" for `/afval`
 - THEN its link is `/index.php/apps/portaliq/site?portal=zuiddrecht&route=%2Fafval`
+- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'a block link to a site route takes the site address; another link stays as authored' and 'the hero writes its popular links and actions in the site address' (node)
 
 #### Scenario: A count links to a filtered search
 - GIVEN a portal count links to `/zoeken?f.wooCategory=c1`
@@ -100,11 +101,13 @@ SHALL draw the trail as before.
 - **GIVEN** the portal `mijn-kvk` with `ownAreaBreadcrumb: false`
 - **WHEN** Fenna opens the overview at `/mijn` signed in
 - **THEN** the page shows no breadcrumb and the greeting follows the header
+- @e2e exclude covered by tests/not-found-without-breadcrumb.spec.mjs 'a portal with ownAreaBreadcrumb false draws no trail on its signed-in own area' (node --test, run by check:node-specs-rest; mutation-checked)
 
 #### Scenario: other portals keep their trail
 - **GIVEN** a portal record without `ownAreaBreadcrumb`
 - **WHEN** a resident opens `/mijn` signed in
 - **THEN** the breadcrumb reads "Home > Mijn omgeving > Overzicht" as before
+- @e2e exclude covered by tests/not-found-without-breadcrumb.spec.mjs 'a portal without ownAreaBreadcrumb keeps the trail: Home, Mijn omgeving, the page' (node --test, run by check:node-specs-rest; mutation-checked)
 
 ### Requirement: A portal may start in its own area
 A portal record MAY set `startsInOwnArea: true`. The site SHALL then open the own area (`/mijn`) when a
@@ -121,8 +124,10 @@ other value, `/` SHALL open the portal's start page as before.
 - **GIVEN** the same portal and a signed-in client
 - **WHEN** they open `/` or follow the logo
 - **THEN** the overview at `/mijn` opens (board conduction/PtHome)
+- @e2e exclude covered by tests/client-portal-chrome.spec.mjs 'mijn-conduction starts in its own area' (node)
 
 #### Scenario: other portals keep their start page
 - **GIVEN** a portal record without `startsInOwnArea`
 - **WHEN** a visitor opens `/`
 - **THEN** the portal's start page opens as before
+- @e2e exclude covered by tests/client-portal-chrome.spec.mjs 'mijn-conduction starts in its own area' (node) and PortalShellTest::testTheOwnAreaKeepsItsTrailUnlessThePortalSaysFalse (phpunit)

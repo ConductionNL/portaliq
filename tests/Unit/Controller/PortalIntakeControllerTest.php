@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  * app is called, an external binding accepts nothing, and the reference page
  * answers the submission's real state.
  *
- * @spec openspec/changes/portal-intake-form-as-an-object/specs/portal-intake-form/spec.md
+ * @spec openspec/specs/portal-intake-form/spec.md
  */
 class PortalIntakeControllerTest extends TestCase {
 
@@ -40,6 +40,13 @@ class PortalIntakeControllerTest extends TestCase {
 	 * @var array<string, mixed>
 	 */
 	private array $doubles = [];
+
+	/**
+	 * The status controller built beside the intake controller by controller().
+	 *
+	 * @var \OCA\Portaliq\Controller\PortalIntakeStatusController|null
+	 */
+	private ?\OCA\Portaliq\Controller\PortalIntakeStatusController $statusSide = null;
 
 	/**
 	 * OpenRegister's submit service, faked: the only writer a submit reaches.
@@ -203,7 +210,7 @@ class PortalIntakeControllerTest extends TestCase {
 			'id-anna' => '',
 		];
 		foreach ($names as $displayName => $expected) {
-			$accounts = $this->createMock(originalClassName: \OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface::class);
+			$accounts = $this->createMock(\OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface::class);
 			$accounts->method('findBySubjectRef')->with('bsn:999993653')->willReturn(['displayName' => $displayName, 'identityRef' => 'id-anna']);
 			$controller = $this->controller(
 				render: $this->hostedForm(),
@@ -224,7 +231,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$controller = $this->controller(render: $this->hostedForm());
 		$this->doubles['lookup']->method('find')->willReturn(null);
 
-		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->status(reference: 'AANVRAAG-NOPE')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->side($controller)->status(reference: 'AANVRAAG-NOPE')->getStatus());
 
 	}//end testAnUnknownReferenceIsNotFound()
 
@@ -255,7 +262,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$controller->catalogue(portal: 'gemeente-y');
 		$controller->form(route: 'aanvragen/verhuizing', portal: 'gemeente-y');
 		$controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'], portal: 'gemeente-y');
-		$controller->status(reference: 'AANVRAAG-1', portal: 'gemeente-y');
+		$this->side($controller)->status(reference: 'AANVRAAG-1', portal: 'gemeente-y');
 
 	}//end testTheSiteNamesItsPortalBySlugOnEveryIntakeEndpoint()
 
@@ -288,6 +295,26 @@ class PortalIntakeControllerTest extends TestCase {
 		$this->assertSame('substantial', $response->getData()['minTrust']);
 
 	}//end testAFormRequiringDigidIsNotRenderedToAnAnonymousVisitor()
+
+	/**
+	 * A form needing `substantial` does not open for a Yivi session the broker stated `low` for, and names the level it needs.
+	 *
+	 * @return void
+	 */
+	public function testAFormDoesNotOpenForASessionBelowItsLevelAndNamesTheLevel(): void {
+		$controller = $this->controller(
+			render: $this->hostedForm() + ['minTrust' => 'substantial'],
+			subject: ['subjectRef' => 'yivi:abc', 'trust' => 'low']
+		);
+		$this->doubles['prefill']->expects($this->never())->method('forSubject');
+
+		$response = $controller->form(route: 'aanvragen/verhuizing');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame('sign_in_required', $response->getData()['error']);
+		$this->assertSame('substantial', $response->getData()['minTrust']);
+
+	}//end testAFormDoesNotOpenForASessionBelowItsLevelAndNamesTheLevel()
 
 	public function testAFormRequiringDigidAcceptsNothingFromAnAnonymousVisitor(): void {
 		$controller = $this->controller(render: $this->hostedForm() + ['minTrust' => 'substantial']);
@@ -493,6 +520,19 @@ class PortalIntakeControllerTest extends TestCase {
 		);
 		$this->doubles['lookup'] = $this->createMock(DestinationLookup::class);
 
+		$this->statusSide = new \OCA\Portaliq\Controller\PortalIntakeStatusController(
+			request: $request,
+			portals: $portals,
+			session: $session,
+			bindings: $bindings,
+			fees: $pay['fees'] ?? null,
+			registry: $pay['registry'] ?? null,
+			forwarder: $pay['forwarder'] ?? null,
+			deepLinks: null,
+			lookup: $this->doubles['lookup'],
+			applicant: new \OCA\Portaliq\Service\Intake\IntakeApplicant(accountRecords: $accountRecords, accounts: $accounts, family: $family)
+		);
+
 		return new PortalIntakeController(
 			request: $request,
 			portals: $portals,
@@ -508,13 +548,9 @@ class PortalIntakeControllerTest extends TestCase {
 			confirmationMail: $mailer,
 			calculator: $calculator,
 			decision: $decision,
-			fees: $pay['fees'] ?? null,
 			registry: $pay['registry'] ?? null,
-			forwarder: $pay['forwarder'] ?? null,
-			deepLinks: null,
 			emailVerification: $pay['verification'] ?? null,
 			intake: $intake,
-			lookup: $this->doubles['lookup'],
 			destinationMapping: new DestinationMapping(),
 			availability: $availability,
 			onBehalf: $onBehalf,
@@ -750,14 +786,14 @@ class PortalIntakeControllerTest extends TestCase {
 		$family->method('homeOf')->willReturnMap([['sub-1', 'Lindelaan 14']]);
 		$subject = ['subjectRef' => 'sub-1'];
 
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(render: [], family: $family)->family()->getStatus());
-		$ok = $this->controller(render: [], subject: $subject, family: $family)->family();
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->side($this->controller(render: [], family: $family))->family()->getStatus());
+		$ok = $this->side($this->controller(render: [], subject: $subject, family: $family))->family();
 		$this->assertSame(Http::STATUS_OK, $ok->getStatus());
 		$this->assertSame('Henk', $ok->getData()['members'][0]['name']);
 		// Data-lookups-and-checks-in-forms T08: the board's line names the
 		// resident's own street and number.
 		$this->assertSame(expected: 'Lindelaan 14', actual: $ok->getData()['address']);
-		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller(render: [], subject: $subject)->family()->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->side($this->controller(render: [], subject: $subject))->family()->getStatus());
 	}//end testTheFamilyRouteNeedsASessionAndOffersOnlyWhatTheBrpBacks()
 
 	/**
@@ -778,6 +814,7 @@ class PortalIntakeControllerTest extends TestCase {
 			$request    = $this->createMock(IRequest::class);
 			$request->method('getParam')->willReturnCallback(static fn (string $key): mixed => ($key === 'sameAddressOnly' ? $raw : null));
 			(new \ReflectionProperty(\OCP\AppFramework\Controller::class, 'request'))->setValue($controller, $request);
+			(new \ReflectionProperty(\OCP\AppFramework\Controller::class, 'request'))->setValue($this->side($controller), $request);
 
 			// Only the list of the people at the address carries that address.
 			$expected = ['members' => [['ref' => $which . '-sub-1']]];
@@ -785,12 +822,12 @@ class PortalIntakeControllerTest extends TestCase {
 				$expected['address'] = 'Lindelaan 14';
 			}
 
-			$this->assertSame(expected: $expected, actual: $controller->family()->getData(), message: var_export(value: $raw, return: true));
+			$this->assertSame(expected: $expected, actual: $this->side($controller)->family()->getData(), message: var_export(value: $raw, return: true));
 		}
 
 		$unanswered = $this->double(\OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, ['forSubject']);
 		$unanswered->method('forSubject')->willReturn(null);
-		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller(render: [], subject: ['subjectRef' => 'sub-1'], family: $unanswered)->family()->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->side($this->controller(render: [], subject: ['subjectRef' => 'sub-1'], family: $unanswered))->family()->getStatus());
 	}//end testTheFamilyRouteReadsSameAddressOnlyAsABoundBool()
 
 	/**
@@ -1148,15 +1185,28 @@ class PortalIntakeControllerTest extends TestCase {
 	 * @param array<string, mixed>|null $subject The signed-in subject.
 	 * @param array<string, mixed>      $site    The portal.
 	 *
-	 * @return PortalIntakeController
+	 * @return \OCA\Portaliq\Controller\PortalIntakeStatusController
 	 */
-	private function payController(array $parts, ?array $subject = ['subjectRef' => 'sub-1'], array $site = ['slug' => 'gemeente-x', 'paymentHosts' => ['www.mollie.com']]): PortalIntakeController {
-		$controller = $this->controller(render: [], subject: $subject, site: $site, pay: $parts);
+	private function payController(array $parts, ?array $subject = ['subjectRef' => 'sub-1'], array $site = ['slug' => 'gemeente-x', 'paymentHosts' => ['www.mollie.com']]): \OCA\Portaliq\Controller\PortalIntakeStatusController {
+		$controller = $this->side($this->controller(render: [], subject: $subject, site: $site, pay: $parts));
 		$this->doubles['lookup']->method('find')->willReturn($parts['found']);
 		$this->doubles['lookup']->method('statusOf')->willReturn(['reference' => '2026-0042', 'state' => 'registered']);
 
 		return $controller;
 	}//end payController()
+
+	/**
+	 * The status controller that was built together with the given intake controller.
+	 *
+	 * @param PortalIntakeController $intake The controller controller() returned.
+	 *
+	 * @return \OCA\Portaliq\Controller\PortalIntakeStatusController
+	 */
+	private function side(PortalIntakeController $intake): \OCA\Portaliq\Controller\PortalIntakeStatusController {
+		$this->assertNotNull($intake);
+
+		return $this->statusSide;
+	}//end side()
 
 	/**
 	 * intake-pay-on-submit T04, decision 181: the case exists first, and the
@@ -1312,7 +1362,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$parts['fees'] = new \OCA\Portaliq\Service\Intake\PortalFee($this->createMock(\OCA\Portaliq\Service\CaseTypeReader::class));
 
 		$this->assertArrayNotHasKey('payment', $this->payController($parts)->status('2026-0042')->getData(), 'no payment state on the case, no payment state');
-		$source = (string)file_get_contents(__DIR__ . '/../../../lib/Controller/PortalIntakeController.php');
+		$source = (string)file_get_contents(__DIR__ . '/../../../lib/Controller/PortalIntakeStatusController.php');
 		$this->assertDoesNotMatchRegularExpression('/getParam\(\s*.status/', $source, 'the controller never reads a status from the address');
 	}//end testQueryStringDoesNotSetPaymentState()
 
@@ -1326,7 +1376,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$controller = $this->controller(render: $this->hostedForm());
 		$this->doubles['lookup']->expects($this->once())->method('find')->willReturn(null);
 
-		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->status('AANVRAAG-1')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->side($controller)->status('AANVRAAG-1')->getStatus());
 	}//end testAReferenceNoObjectCarriesIsNotFound()
 
 	/**
@@ -1334,7 +1384,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * field, and an unreachable destination says try again later; neither
 	 * stores anything in portaliq or sends the confirmation.
 	 *
-	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
 	 */
 	public function testADestinationRefusalComesBackOnTheFieldAndAnOutageSaysTryAgain(): void {
 		$mailer = $this->double(\OCA\Portaliq\Service\Intake\FormConfirmationMailer::class, ['addressIn', 'send']);
@@ -1388,7 +1438,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
+	 * @spec openspec/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
 	 */
 	public function testAnUnavailableFormShowsItsSituationAndRefusesSubmissions(): void {
 		$situation    = ['situation' => 'maintenance', 'from' => '2026-10-09T18:00', 'until' => '2026-10-09T22:00', 'text' => ''];
@@ -1483,7 +1533,7 @@ class PortalIntakeControllerTest extends TestCase {
 		foreach ([
 			$controller->catalogue(),
 			$controller->decide(route: 'parkeren', step: 'route'),
-			$controller->status(reference: '2026-0042'),
+			$this->side($controller)->status(reference: '2026-0042'),
 		] as $response) {
 			$this->assertSame([Http::STATUS_NOT_FOUND, ['error' => 'portal_not_found']], [$response->getStatus(), $response->getData()]);
 		}

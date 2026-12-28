@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-declare-the-appointments-of-one-record
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-declare-the-appointments-of-one-record
  */
 
 declare(strict_types=1);
@@ -30,8 +30,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Contribution\AppointmentsProviderMethod
  * @uses   \OCA\Portaliq\Contribution\TimelineProviderMethod
+ * @uses   \OCA\Portaliq\Contribution\LabelledProviderKey
  *
- * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-declare-the-appointments-of-one-record
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-declare-the-appointments-of-one-record
  */
 class AppointmentsProviderMethodTest extends TestCase {
 
