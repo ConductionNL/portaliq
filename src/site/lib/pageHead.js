@@ -202,27 +202,55 @@ function rowEvery(every) {
 	if (!isObject(every)) {
 		return {}
 	}
-	const values = (Array.isArray(every.values) ? every.values : [])
+	const rule = {
+		field: String(every.field || '').trim(),
+		values: ruleValues(every.values),
+		as: String(every.as || '').trim(),
+		word: String(every.word || '').trim(),
+		words: ruleWords(every.words),
+	}
+	return isFieldRule(rule) && rule.word !== '' ? { every: rule } : {}
+}
+
+/**
+ * A rule's `values`: its filled strings, trimmed, at most ten.
+ *
+ * @param {unknown} values The rule's `values`.
+ * @return {Array<string>} The values to match.
+ */
+function ruleValues(values) {
+	return (Array.isArray(values) ? values : [])
 		.filter((one) => typeof one === 'string' && one.trim() !== '')
 		.map((one) => one.trim())
 		.slice(0, 10)
-	const word = String(every.word || '').trim()
-	const words = {}
-	for (const [lang, text] of Object.entries(
-		isObject(every.words) ? every.words : {},
-	)) {
+}
+
+/**
+ * A rule's `words`: per language its filled text, trimmed.
+ *
+ * @param {unknown} words The rule's `words`.
+ * @return {object} The texts by language.
+ */
+function ruleWords(words) {
+	const kept = {}
+	for (const [lang, text] of Object.entries(isObject(words) ? words : {})) {
 		if (typeof text === 'string' && text.trim() !== '') {
-			words[lang] = text.trim()
+			kept[lang] = text.trim()
 		}
 	}
-	const field = String(every.field || '').trim()
-	const as = String(every.as || '').trim()
-	return FIELD_NAME.test(field)
-		&& FIELD_NAME.test(as)
-		&& values.length > 0
-		&& word !== ''
-		? { every: { field, values, as, word, words } }
-		: {}
+	return kept
+}
+
+/**
+ * Whether a rule names a valid `field` and `as` and has values to match.
+ *
+ * @param {{field: string, values: Array<string>, as: string}} rule The cleaned rule.
+ * @return {boolean} True when the rule can be applied.
+ */
+function isFieldRule(rule) {
+	return FIELD_NAME.test(rule.field)
+		&& FIELD_NAME.test(rule.as)
+		&& rule.values.length > 0
 }
 
 /**
@@ -243,18 +271,10 @@ function rowCounts(counts) {
 		.filter(isObject)
 		.map((one) => ({
 			field: String(one.field || '').trim(),
-			values: (Array.isArray(one.values) ? one.values : [])
-				.filter((value) => typeof value === 'string' && value.trim() !== '')
-				.map((value) => value.trim())
-				.slice(0, 10),
+			values: ruleValues(one.values),
 			as: String(one.as || '').trim(),
 		}))
-		.filter(
-			(one) =>
-				FIELD_NAME.test(one.field)
-				&& FIELD_NAME.test(one.as)
-				&& one.values.length > 0,
-		)
+		.filter(isFieldRule)
 		.slice(0, 3)
 	return rules.length > 0 ? { counts: rules } : {}
 }
