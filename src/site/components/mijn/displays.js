@@ -768,15 +768,35 @@ export function relativeDay(row, place) {
  */
 export function dayAndTime(row, place) {
 	const { field, locale, now } = place
-	const value = field.includes('.') ? null : row?.[field]
 	const day = dayAt(row, field)
 	if (day === null) {
 		return ''
 	}
-	const hasTime = typeof value === 'string' && value.includes('T')
-	if (!hasTime) {
+	if (!hasClockTime(row, field)) {
 		return sentenceValue(row, place)
 	}
+	return day.toLocaleString(
+		formatTag(locale, MIJN_LANGUAGES),
+		momentOptions(day, now),
+	)
+}
+
+/**
+ * @param {object} row The row.
+ * @param {string} field The field, or a path into one.
+ * @return {boolean} Whether the field holds a date-time rather than a date.
+ */
+function hasClockTime(row, field) {
+	const value = field.includes('.') ? null : row?.[field]
+	return typeof value === 'string' && value.includes('T')
+}
+
+/**
+ * @param {Date} day The moment.
+ * @param {Date} now Today.
+ * @return {object} The day, month, hours and minutes, and the year when it is not this year's.
+ */
+function momentOptions(day, now) {
 	const options = {
 		day: 'numeric',
 		month: 'long',
@@ -786,7 +806,7 @@ export function dayAndTime(row, place) {
 	if (day.getFullYear() !== now.getFullYear()) {
 		options.year = 'numeric'
 	}
-	return day.toLocaleString(formatTag(locale, MIJN_LANGUAGES), options)
+	return options
 }
 
 /**
