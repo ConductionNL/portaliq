@@ -2688,7 +2688,32 @@
 							"app": "stackiq",
 							"collection": "clientEnvironments",
 							"appsField": "apps",
-							"display": "card",
+							"display": "table",
+							"link": {
+								"label": "Plan alle updates",
+								"labels": {
+									"en": "Plan all updates"
+								},
+								"href": "/tickets/nieuw"
+							},
+							"actions": [
+								{
+									"kind": "planned",
+									"label": "Bekijk het plan",
+									"labels": {
+										"en": "See the plan"
+									},
+									"href": "/mijn/stackiq/clientMaintenance"
+								},
+								{
+									"kind": "update",
+									"label": "Plan de update",
+									"labels": {
+										"en": "Plan the update"
+									},
+									"href": "/tickets/nieuw"
+								}
+							],
 							"lede": {
 								"nl": "Updates plannen we met jou, nooit zomaar.",
 								"en": "We plan updates with you, never out of the blue."
