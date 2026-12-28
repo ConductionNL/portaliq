@@ -110,7 +110,8 @@ class PortalBlockLayoutHistoryTest extends TestCase {
 	 * @spec openspec/changes/list-log-over-rows/specs/portal-contribution-contract/spec.md#requirement-a-list-page-may-show-one-log-over-its-rows
 	 */
 	public function testATimelineKeepsOverRowsOnlyAsTrue(): void {
-		$this->assertSame(expected: ['card' => true, 'overRows' => true], actual: $this->history()->forEntry(entry: ['card' => true, 'overRows' => true], type: 'timeline'));
+		$out = $this->history()->forEntry(entry: ['card' => true, 'overRows' => true], type: 'timeline');
+		$this->assertSame(expected: ['card' => true, 'overRows' => true], actual: $out);
 		$this->assertSame(expected: [], actual: $this->history()->forEntry(entry: ['overRows' => 1], type: 'timeline'));
 	}//end testATimelineKeepsOverRowsOnlyAsTrue()
 
