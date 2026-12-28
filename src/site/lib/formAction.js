@@ -28,11 +28,11 @@ function isDrawable(entry, actionId) {
  * `update` action is never drawn here: its transition has its own buttons.
  *
  * @param {Array<object>} contributions The resident's contributions.
- * @param {string} app The contributing app; any app when empty.
- * @param {string} actionId The action's id.
+ * @param {{app: string, action: string}} target The contributing app (any app when empty) and the action's id.
  * @return {object|null} The action, or null when none of the app carries it.
  */
-export function findFormAction(contributions, app, actionId) {
+export function findFormAction(contributions, target) {
+	const { app, action: actionId } = target
 	const list = Array.isArray(contributions) ? contributions : []
 	const contribution = list.find((entry) => !app || entry?.app === app)
 	const actions = contribution?.actions || []

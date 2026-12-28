@@ -26,35 +26,34 @@ const CONTRIBUTIONS = [
 ]
 
 test('an endpoint action of the named app is found', () => {
-	const action = findFormAction(
-		CONTRIBUTIONS,
-		'keepiq',
-		'requestCredentialRotation',
-	)
+	const action = findFormAction(CONTRIBUTIONS, {
+		app: 'keepiq',
+		action: 'requestCredentialRotation',
+	})
 	assert.equal(action.rowField, 'itemId')
 })
 
 test('a create action of the named app is found', () => {
 	assert.equal(
-		findFormAction(CONTRIBUTIONS, 'pipelinq', 'createRequest').type,
+		findFormAction(CONTRIBUTIONS, { app: 'pipelinq', action: 'createRequest' }).type,
 		'create',
 	)
 })
 
 test('an update transition is never drawn as a form', () => {
-	assert.equal(findFormAction(CONTRIBUTIONS, 'keepiq', 'archive'), null)
+	assert.equal(findFormAction(CONTRIBUTIONS, { app: 'keepiq', action: 'archive' }), null)
 })
 
 test("another app's action is not found", () => {
 	assert.equal(
-		findFormAction(CONTRIBUTIONS, 'pipelinq', 'requestCredentialRotation'),
+		findFormAction(CONTRIBUTIONS, { app: 'pipelinq', action: 'requestCredentialRotation' }),
 		null,
 	)
 })
 
 test('without contributions nothing is found', () => {
 	assert.equal(
-		findFormAction(undefined, 'keepiq', 'requestCredentialRotation'),
+		findFormAction(undefined, { app: 'keepiq', action: 'requestCredentialRotation' }),
 		null,
 	)
 })

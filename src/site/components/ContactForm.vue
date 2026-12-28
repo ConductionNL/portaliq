@@ -301,7 +301,10 @@ export default {
 			this.state = 'loading'
 			try {
 				const answer = await this.api.getContributions()
-				const found = findFormAction(answer?.contributions, this.app, this.action)
+				const found = findFormAction(answer?.contributions, {
+					app: this.app,
+					action: this.action,
+				})
 				this.resolved = withActionForm(
 					found || null,
 					actionFormIn(this.form, pageLocale(this.locale)),
