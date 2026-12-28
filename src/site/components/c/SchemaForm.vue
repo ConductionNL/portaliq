@@ -75,10 +75,12 @@
 				:hideLabel="translate('Hide the steps')"
 				:doneLabel="translate('Done')"
 				:currentLabel="translate('Current step')"
-				:todoLabel="translate('To do')" />
+				:todoLabel="translate('To do')"
+				:stepper="stepper" />
 			<h2
 				ref="stepHeading"
 				class="utrecht-heading-2 pq-schema-form__step-heading"
+				:class="{ 'pq-schema-form__step-heading--hidden': stepper }"
 				tabindex="-1"
 				data-testid="schema-form-step-heading">
 				{{ stepHeadingText }}
@@ -259,7 +261,7 @@
 				type="submit"
 				class="utrecht-button utrecht-button--primary-action pq-schema-form__forward"
 				data-testid="schema-form-next">
-				{{ translate('Next step') }}
+				{{ nextStepLabel }}
 				<svg
 					class="pq-schema-form__chevron"
 					viewBox="0 0 16 16"
@@ -492,6 +494,12 @@ export default {
 		 * emits `cancel` and its host decides where that leads.
 		 */
 		cancellable: { type: Boolean, default: false },
+		/**
+		 * Show the steps as the stepper alone: no "Stap 1 van 3" line and the
+		 * step heading for screen readers only, where it still takes focus at
+		 * a step change (board conduction/PtTicketNew).
+		 */
+		stepper: { type: Boolean, default: false },
 		/** The portal's help details (`help` on the site), for "Hulp nodig?". */
 		portalHelp: { type: Object, default: null },
 	},
@@ -755,7 +763,25 @@ export default {
 			}
 			return this.onReview
 				? []
-				: this.currentStep.fields.filter((field) => this.isShownField(field))
+				: this.currentStep.fields.filter(
+						(field) =>
+							this.isShownField(field) && !(field in this.preset),
+					)
+		},
+
+		/**
+		 * The forward button's words: the current step's own `nextLabel`
+		 * ("Verder naar bijlagen"), else "Next step".
+		 *
+		 * @return {string} The words.
+		 *
+		 * @spec openspec/changes/ticket-new-board/specs/site-forms/spec.md#requirement-a-step-may-name-its-forward-button
+		 */
+		nextStepLabel() {
+			const own = this.currentStep && this.currentStep.nextLabel
+			return typeof own === 'string' && own.trim() !== ''
+				? own.trim()
+				: this.translate('Next step')
 		},
 
 		/**
@@ -1096,7 +1122,10 @@ export default {
 		 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
 		 */
 		followChosenRows() {
-			const served = servedOptions(this.action, { values: this.values, language: pageLanguage() })
+			const served = servedOptions(this.action, {
+				values: this.values,
+				language: pageLanguage(),
+			})
 			for (const [field, list] of Object.entries(served)) {
 				if (!this.configOf(field).optionsByRow) {
 					continue
@@ -1670,6 +1699,15 @@ export default {
 </script>
 
 <style scoped>
+.pq-schema-form__step-heading--hidden {
+	block-size: 1px;
+	clip-path: inset(50%);
+	inline-size: 1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+}
+
 .pq-schema-form {
 	display: block;
 	margin-block: var(--utrecht-space-block-md, 1rem);

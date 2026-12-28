@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
+ * @spec openspec/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
  */
 
 declare(strict_types=1);
@@ -277,14 +277,14 @@ class PortalFormAvailabilityTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLimitCountsOnlyThisFormsObjects(): void {
-		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->method('countObjects')->willReturnCallback(
 			function (string $register, string $schema, array $filters = []): int {
 				$this->counted[] = $filters;
 				return 3;
 			}
 		);
-		$schemas = $this->createMock(originalClassName: PortalSchemaReaderInterface::class);
+		$schemas = $this->createMock(PortalSchemaReaderInterface::class);
 		$schemas->method('readSchema')->willReturnCallback(
 			function (string $slug): ?array {
 				if ($slug !== 'case') {
@@ -314,7 +314,7 @@ class PortalFormAvailabilityTest extends TestCase {
 		$this->assertSame(expected: ['_rbac' => false, '_multitenancy' => false], actual: $this->counted[1]);
 
 		// A schema that cannot be read keeps the fixed values only.
-		$broken = $this->createMock(originalClassName: PortalSchemaReaderInterface::class);
+		$broken = $this->createMock(PortalSchemaReaderInterface::class);
 		$broken->method('readSchema')->willThrowException(exception: new \RuntimeException(message: 'down'));
 		(new PortalFormAvailability(mapping: new DestinationMapping(), objects: $writer, schemas: $broken))->counter(binding: $binding);
 		$this->assertSame(expected: ['_rbac' => false, '_multitenancy' => false, 'channel' => 'portal', 'urgent' => false], actual: $this->counted[2]);

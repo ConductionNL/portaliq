@@ -906,6 +906,31 @@ test('the theme page lists the portal task on its case beside the app\'s tasks a
 	}
 })
 
+// life-domain-themes "No products": a theme no contribution hands products
+// for draws its other blocks and no products block at all.
+test('a theme without a products collection shows no products block', async () => {
+	const entry = navWithTheme().find((e) => e.theme)
+	const withoutProducts = CONTRIBUTIONS.map((c) => ({ ...c, collections: c.collections.filter((col) => col.id !== PERMITS.id) }))
+	const page = await mountSfc('src/site/pages/e/ThemePage.vue', {
+		entry,
+		contributions: { contributions: withoutProducts },
+		api: { fetchCollection: async (collection) => (collection.id === 'parkingTasks' ? [{ id: 't1', title: 'Kenteken doorgeven', due: '2026-10-18' }] : []) },
+		t,
+		locale: 'nl',
+		today: TODAY,
+		currentRoute: '/mijn/thema/parkeren',
+		navigate: () => {},
+	})
+	for (let i = 0; i < 5; i++) {
+		await new Promise((resolve) => setTimeout(resolve, 10))
+		await page.flush()
+	}
+
+	assert.notEqual(page.find('theme-tasks'), null, 'the other blocks still draw')
+	assert.equal(page.find('theme-products'), null)
+	assert.equal(page.findAll((n) => n.props?.['data-testid'] === 'theme-product').length, 0)
+})
+
 // @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 test('an action with a start page is a link and one on a shown product is a button, both with the same name, line and arrow', async () => {
 	const went = []

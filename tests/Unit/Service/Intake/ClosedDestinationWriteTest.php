@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\Portaliq\Service\Intake\ClosedDestinationWrite
@@ -113,9 +114,7 @@ class ClosedDestinationWriteTest extends TestCase {
 		];
 	}//end schemas()
 
-	/**
-	 * @dataProvider schemas
-	 */
+	#[DataProvider('schemas')]
 	public function testOnlyACreateRuleNamingPortaliqGrantsIt(?object $schema, bool $grants): void {
 		$this->assertSame($grants, $this->write(objectService: self::objectService())->grants(schema: $schema));
 	}//end testOnlyACreateRuleNamingPortaliqGrantsIt()
@@ -167,11 +166,11 @@ class ClosedDestinationWriteTest extends TestCase {
 	 * @return ClosedDestinationWrite
 	 */
 	private function write(object $objectService): ClosedDestinationWrite {
-		$organisations = $this->createMock(originalClassName: PortalOrganisationConfigService::class);
+		$organisations = $this->createMock(PortalOrganisationConfigService::class);
 		$organisations->method('findOrganisationBySlug')->willReturnCallback(
 			static fn (string $slug): ?array => ['zuid-org' => ['uuid' => 'uuid-zuid']][$slug] ?? null
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => match ($id) {
 				'OCA\\OpenRegister\\Service\\ObjectService' => $objectService,
@@ -179,7 +178,7 @@ class ClosedDestinationWriteTest extends TestCase {
 				default => throw new RuntimeException('no service: ' . $id),
 			}
 		);
-		$portals = $this->createMock(originalClassName: PublishedPortalsInterface::class);
+		$portals = $this->createMock(PublishedPortalsInterface::class);
 		$portals->method('allPublishedPortals')->willReturn([
 			['slug' => 'zuid', 'organisation' => ' zuid-org '],
 			['slug' => 'bare'],

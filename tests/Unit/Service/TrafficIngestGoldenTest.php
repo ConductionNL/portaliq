@@ -96,19 +96,19 @@ class TrafficIngestGoldenTest extends TestCase {
 	 */
 	private function trace(array $scenario): array {
 		$log      = [];
-		$resolver = $this->createMock(originalClassName: PortalResolver::class);
+		$resolver = $this->createMock(PortalResolver::class);
 		$resolver->method('allPublishedPortals')->willReturn([
 			['slug' => 'noord', 'status' => 'published', 'traffic' => ['enabled' => true]],
 			['slug' => 'zuid', 'status' => 'published', 'traffic' => ($scenario['traffic'] ?? ['enabled' => true])],
 		]);
 
-		$store = $this->createMock(originalClassName: TrafficEventStore::class);
+		$store = $this->createMock(TrafficEventStore::class);
 		$store->method('append')->willReturnCallback(static function (array $records) use (&$log, $scenario): int {
 			$log[] = ['append', $records];
 			return min(count($records), ($scenario['storeAccepts'] ?? PHP_INT_MAX));
 		});
 
-		$metrics = $this->createMock(originalClassName: TrafficMetrics::class);
+		$metrics = $this->createMock(TrafficMetrics::class);
 		$metrics->method('accepted')->willReturnCallback(static function (int $count) use (&$log): void {
 			$log[] = ['metrics.accepted', $count];
 		});
@@ -116,11 +116,11 @@ class TrafficIngestGoldenTest extends TestCase {
 			$log[] = ['metrics.refused', $reasons];
 		});
 
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getTime')->willReturn(1788000000);
 		$clock->method('getDateTime')->willReturn(new DateTime('@1788000000'));
 
-		$geo = $this->createMock(originalClassName: GeoResolverInterface::class);
+		$geo = $this->createMock(GeoResolverInterface::class);
 		$geo->method('resolve')->willReturnCallback(static function (string $address, string $granularity) use (&$log, $scenario): ?string {
 			$log[] = ['geo', $address, $granularity];
 			return ($scenario['region'] ?? 'NL');

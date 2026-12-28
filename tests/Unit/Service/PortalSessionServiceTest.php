@@ -183,6 +183,24 @@ class PortalSessionServiceTest extends TestCase {
 
 	}//end testAssertionPresentedAsBearerFailsClosed()
 
+	/**
+	 * An envelope the broker's exchange returned is signed with the consumer's secret, not the portal's: a token that
+	 * carries a live session's own claims but another key's signature is no session when presented as a bearer.
+	 *
+	 * @return void
+	 */
+	public function testABrokerEnvelopePresentedAsBearerResolvesToNoSubject(): void {
+		$service = $this->service();
+		$issued = $service->issueSession(subjectRef: 's1', audience: 'supplier', organisation: 'org-1', trust: 'substantial');
+		[$header, $claims] = explode('.', $issued['token']);
+		$encode = static fn (string $raw): string => rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');
+		$signature = $encode(hash_hmac('sha256', $header . '.' . $claims, 'consumer-secret-not-the-portals-own-secret-xxxxxxxx', true));
+
+		$this->assertNotNull($service->resolveFromBearer('Bearer ' . $issued['token']));
+		$this->assertNull($service->resolveFromBearer('Bearer ' . $header . '.' . $claims . '.' . $signature));
+
+	}//end testABrokerEnvelopePresentedAsBearerResolvesToNoSubject()
+
 	public function testRealSessionBearerStillResolves(): void {
 		$service = $this->service();
 		$issued = $service->issueSession(
@@ -448,7 +466,7 @@ class PortalSessionServiceTest extends TestCase {
 		$theirs = $issuer->issueSession(subjectRef: 's1', audience: 'supplier', organisation: 'org-1');
 
 		$seen = [];
-		$auditor = $this->createMock(originalClassName: AuditTrailService::class);
+		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->method('record')->willReturnCallback(
 			function (string $verb, string $subjectRef, string $organisation, string $register, string $schema, string $id, ...$rest) use (&$seen) {
 				$seen[] = [$verb, $subjectRef, $organisation, $id, ($rest[2] ?? [])];
@@ -472,7 +490,7 @@ class PortalSessionServiceTest extends TestCase {
 	 */
 	public function testAnAdminRevokeOfAnUnknownSessionDoesNothing(): void {
 		$store = [];
-		$auditor = $this->createMock(originalClassName: AuditTrailService::class);
+		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->expects($this->never())->method('record');
 
 		$this->assertFalse(condition: $this->service(store: $store, auditor: $auditor)->revokeByAdmin(jti: 'no-such-jti', admin: 'beheerder'));

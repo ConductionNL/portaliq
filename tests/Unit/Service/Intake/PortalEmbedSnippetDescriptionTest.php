@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  * "Only www.gemeente.nl may show this form on its own pages" is a sentence an
  * administrator can check against what they meant.
  *
- * @spec openspec/changes/embedded-intake-form/specs/embedded-intake-form/spec.md
+ * @spec openspec/specs/embedded-intake-form/spec.md
  */
 class PortalEmbedSnippetDescriptionTest extends TestCase {
 
@@ -39,6 +39,8 @@ class PortalEmbedSnippetDescriptionTest extends TestCase {
 	 * One allowed origin reads as a sentence, not a list.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/embedded-intake-form/spec.md#scenario-an-admin-copies-a-snippet-for-one-form
 	 */
 	public function testOneOriginReadsAsASentence(): void {
 		$described = $this->description->describe(

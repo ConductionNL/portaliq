@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 
 declare(strict_types=1);
@@ -87,9 +87,9 @@ class FormRunDraftsTest extends TestCase {
 	 * @return DraftLifetime
 	 */
 	private function lifetime(?array $schema = []): DraftLifetime {
-		$schemas = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemas = $this->createMock(PortalSchemaReader::class);
 		$schemas->method('readSchema')->willReturn(value: $schema);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(value: new DateTimeImmutable(datetime: '2026-11-29T10:00:00+00:00'));
 
 		return new DraftLifetime(schemas: $schemas, time: $time);
@@ -223,7 +223,7 @@ class FormRunDraftsTest extends TestCase {
 	 */
 	public function testWithoutAJourneyOrOpenRegisterNothingIsSaved(): void {
 		$runs    = new JourneyRunFake();
-		$noRuns  = $this->createMock(originalClassName: ContainerInterface::class);
+		$noRuns  = $this->createMock(ContainerInterface::class);
 		$noRuns->method('get')->willThrowException(exception: new RuntimeException(message: 'absent'));
 		$unbound = ['journeyRef' => ''] + self::BINDING;
 
@@ -258,7 +258,7 @@ class FormRunDraftsTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function containerOf(mixed $service): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn(value: $service);
 
 		return $container;
@@ -279,7 +279,7 @@ class FormRunDraftsTest extends TestCase {
 					throw $this->failure;
 				}
 			};
-			$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger  = $this->createMock(LoggerInterface::class);
 			$logger->expects($this->once())->method('error');
 			$drafts = new FormRunDrafts(container: $this->containerOf(service: $service), logger: $logger, lifetime: $this->lifetime());
 
@@ -297,7 +297,7 @@ class FormRunDraftsTest extends TestCase {
 	 */
 	public function testAResumeThatFailsIsLoggedAndReadsAsNothing(): void {
 		$runs   = new JourneyRunFake(refuseWith: 500);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$drafts = new FormRunDrafts(container: $runs->container(), logger: $logger, lifetime: $this->lifetime());
 

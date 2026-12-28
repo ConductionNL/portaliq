@@ -347,6 +347,19 @@
 						@action="openFromAction" />
 				</template>
 				<template v-for="item in part.items" :key="item.index">
+					<!-- The portal's note ABOVE its block (`at: top`, board
+				     commonground/PtCredentials: the line counting what waits,
+				     what rotates and what expired, over the list). -->
+					<template
+						v-if="item.kind === 'table' || item.kind === 'detail'">
+						<BlockNote
+							v-for="(note, n) in blockNotesAbove(item)"
+							:key="`note-above-${n}`"
+							:note="note"
+							data-testid="contribution-page-note-above"
+							@navigate="$emit('navigate', $event)"
+							@action="(name) => openNoteRowAction(item, note, name)" />
+					</template>
 					<RichTextBlock
 						v-if="item.kind === 'richText'"
 						:markdown="item.block.markdown || ''" />
@@ -765,10 +778,14 @@
 						</div>
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
-				     (site-mijn-omgeving-components REQ-SMO-021). -->
+				     (site-mijn-omgeving-components REQ-SMO-021). A block whose
+				     heading already links on (`headLink`, board
+				     commonground/PtStart "Alle tickets") draws no second link. -->
 						<p
 							v-if="
-								groupsOf(item).length === 0 && tableWindow(item).more
+								groupsOf(item).length === 0
+									&& tableWindow(item).more
+									&& !item.block.headLink
 							"
 							class="utrecht-paragraph pq-contribution-page__more"
 							data-testid="contribution-page-more">
@@ -1000,6 +1017,34 @@
 						:locale="lang"
 						:today="today || undefined" />
 
+					<!-- This month against the agreed service levels
+			     (client-support-contract REQ-CSP-004, board
+			     conduction/PtTickets 'De maand tegen de afspraken'). -->
+					<template
+						v-else-if="
+							item.kind === 'serviceLevels' && item.block.eachRecord
+						">
+						<ServiceLevelsBlock
+							v-for="row in loadedOf(item.collection).objects"
+							:key="`${item.index}-${eachRowKey(row)}`"
+							:block="item.block"
+							:collection="item.collection"
+							:record="row"
+							:api="api"
+							:level="sectionLevel"
+							:t="tr"
+							:locale="lang" />
+					</template>
+					<ServiceLevelsBlock
+						v-else-if="item.kind === 'serviceLevels'"
+						:block="item.block"
+						:collection="item.collection"
+						:record="activeRecord"
+						:api="api"
+						:level="sectionLevel"
+						:t="tr"
+						:locale="lang" />
+
 					<!-- One card with the papers of every record (or of those its
 			     rowWhen names), board zuidwaard/PtInvoices 'Betaalbewijzen'. -->
 					<DocumentsBlock
@@ -1180,15 +1225,15 @@
 					<BlockNote
 						v-if="
 							(item.kind === 'table' || item.kind === 'detail')
-							&& blockNoteOf(item)
+							&& blockNoteUnder(item)
 						"
-						:note="blockNoteOf(item)"
+						:note="blockNoteUnder(item)"
 						@navigate="$emit('navigate', $event)">
 						<!-- The live widgets the note names, as beside or under the
 						     page (board conduction/PtEnvironment "Opslag",
 						     "Gebruikers" under the environment). -->
 						<GridFreeWidget
-							v-for="widget in blockNoteOf(item).widgets || []"
+							v-for="widget in blockNoteUnder(item).widgets || []"
 							:key="widget.id"
 							:widget="widget"
 							:portal="String((portal && portal.slug) || '')"
@@ -1309,11 +1354,13 @@ import { blockLead } from '../../components/collections/lead.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
 	actionNoteFor,
-	blockNoteFor,
+	blockNotesFor,
+	firstRowFor,
 	noteActionOpens,
 	noteForRecord,
 	notesAsk,
 	notesAt,
+	noteStandsAbove,
 	noteWithCounts,
 } from '../../components/mijn/blockNotes.js'
 import {
@@ -1497,6 +1544,7 @@ export default {
 		ProgressCards: defineAsyncComponent(mijnBlocks.progressCards),
 		DocumentsBlock: defineAsyncComponent(mijnBlocks.documents),
 		TimelineBlock: defineAsyncComponent(mijnBlocks.timeline),
+		ServiceLevelsBlock: defineAsyncComponent(mijnBlocks.serviceLevels),
 		MessagesBlock: defineAsyncComponent(mijnBlocks.messages),
 		AppointmentsBlock: defineAsyncComponent(mijnBlocks.appointments),
 		// site-school-blocks, each on demand as well.
@@ -1863,7 +1911,7 @@ export default {
 		 * onderhoud", "Reactietijden" and "Zelf oplossen" under the ticket box).
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
 		 */
 		footNotes() {
 			return this.notesFoundBy('foot')
@@ -2774,7 +2822,7 @@ export default {
 		 *
 		 * @param {object} note The note.
 		 * @return {Array<object>|null}
-		 * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
 		 */
 		countedRowsOf(note) {
 			if (!note?.counts) {
@@ -3878,15 +3926,97 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
 		 */
 		blockNoteOf(item) {
-			return blockNoteFor(
+			return this.blockNotesOf(item)[0] || null
+		},
+
+		/**
+		 * Every note the portal places at a collection block, in the page
+		 * language and the portal's order, each counted over the block's rows
+		 * and, with `fromRow`, filled from the first row that matches; a note
+		 * with nothing to show yet is left out.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {Array<object>} The notes.
+		 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+		 */
+		blockNotesOf(item) {
+			const rows = () =>
+				this.countedRowsOf({ collection: item.collection?.id || '', counts: true })
+			return blockNotesFor(
 				this.portal?.blockNotes,
 				{
 					app: this.currentContribution?.app || '',
 					collection: item.collection?.id || '',
 					type: item.block?.type || '',
+					locale: this.lang,
 				},
-				this.lang,
 			)
+				// A note counting its block's rows draws only once they are known.
+				.map((note) =>
+					noteWithCounts(note, this.countedRowsOf(note), new Date(), this.lang),
+				)
+				// A note filled from the first row that matches ("Staat klaar").
+				.map((note) => (note?.fromRow ? this.noteFromRow(note, rows()) : note))
+				.filter((note) => note !== null)
+		},
+
+		/**
+		 * A note filled from the first of the rows that matches, carrying that
+		 * row so its button can open the row's action; null without one.
+		 *
+		 * @param {object} note The note in the page language.
+		 * @param {Array<object>|null} rows The block's rows, or null when unknown.
+		 * @return {object|null} The note.
+		 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+		 */
+		noteFromRow(note, rows) {
+			const row = firstRowFor(note, rows)
+			const filled = noteForRecord(note, row, { locale: this.lang })
+			return filled ? { ...filled, row } : null
+		},
+
+		/**
+		 * Open the row action a note's button names, for the row the note was
+		 * filled from (board commonground/PtCredentials "Bekijk de API-sleutel"),
+		 * as the row's own button would; nothing when the block offers no such
+		 * row action.
+		 *
+		 * @param {object} item The resolved table block.
+		 * @param {object} note The note.
+		 * @param {string} name The action the button names.
+		 * @return {void}
+		 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+		 */
+		openNoteRowAction(item, note, name) {
+			const action = (item.tableActions || []).find(
+				(one) => String(one?.id || '') === String(name || ''),
+			)
+			if (action && note?.row) {
+				this.onRowAction(item, action, note.row)
+			}
+		},
+
+		/**
+		 * The portal's notes above a collection block (`at: top`).
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {Array<object>} The notes.
+		 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
+		 */
+		blockNotesAbove(item) {
+			return this.blockNotesOf(item).filter((note) => noteStandsAbove(note))
+		},
+
+		/**
+		 * The portal's note under a collection block, where every block note
+		 * stood before `at`, or null.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object|null} The note.
+		 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
+		 */
+		blockNoteUnder(item) {
+			return this.blockNotesOf(item).find((note) => !noteStandsAbove(note)) || null
 		},
 
 		/**
