@@ -201,6 +201,13 @@ export default {
 		},
 	},
 
+	/**
+	 * Read the person's stored scheme when the Weergave choice is shown, so
+	 * the card opens on their own choice and the page follows it.
+	 *
+	 * @return {Promise<void>}
+	 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+	 */
 	async mounted() {
 		if (!this.schemeShell) {
 			return

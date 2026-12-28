@@ -2627,6 +2627,12 @@ export default {
 		 */
 		'mijnContext.api': {
 			immediate: true,
+			/**
+			 * Apply the stored scheme once the signed-in api is there.
+			 *
+			 * @param {object|null} api The signed-in portal api, or null.
+			 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+			 */
 			handler(api) {
 				if (api) {
 					applyOwnScheme(api, document.body)

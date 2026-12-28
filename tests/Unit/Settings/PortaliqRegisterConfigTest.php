@@ -874,7 +874,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// Page 0.9.0: `body.bands` (rows-on-a-band).
 		// Page 0.10.0: `portal` offers the existing portals to pick from.
 		// Page 0.11.0: `body.trail`, the crumbs a page names above itself.
-		$this->assertSame(expected: '0.12.0', actual: self::$register['components']['schemas']['page']['version']);
+		// Page 0.12.0: `body.columnGap`. Page 0.13.0: a row band may stand on the surface tone.
+		$this->assertSame(expected: '0.13.0', actual: self::$register['components']['schemas']['page']['version']);
 		$this->assertSame(expected: 5, actual: self::$register['components']['schemas']['page']['properties']['body']['properties']['trail']['maxItems']);
 		$this->assertSame(expected: 'body.markdown', actual: self::$register['components']['schemas']['page']['configuration']['objectSummaryField']);
 		$this->assertSame(70, self::$register['components']['schemas']['page']['properties']['seoTitle']['maxLength']);
@@ -920,7 +921,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame('0.1.0', self::$register['components']['schemas']['portalTrafficRecording']['version']);
 		$this->assertSame(['admin'], self::$register['components']['schemas']['portalTrafficRecording']['authorization']['read']);
 		$this->assertContains('portalTrafficRecording', self::$register['components']['registers']['portaliq']['schemas']);
-		$this->assertSame(expected: '0.12.0', actual: self::$register['components']['schemas']['page']['version']);
+		$this->assertSame(expected: '0.13.0', actual: self::$register['components']['schemas']['page']['version']);
 		$this->assertSame(expected: '0.153.0', actual: self::$register['components']['schemas']['portal']['version']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['greetingLines']['additionalProperties']['type']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['residentMenu']['properties']['cardLabels']['additionalProperties']['type']);

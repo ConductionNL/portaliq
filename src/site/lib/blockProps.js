@@ -258,6 +258,19 @@ export function choosesScheme(widget) {
 }
 
 /**
+ * Whether the grid hands a placement the shell's signed-in data: a link
+ * list that counts a collection, a heading said from the visitor's own rows,
+ * or a language choice that offers the Weergave choice.
+ *
+ * @param {object} widget The placement.
+ * @return {boolean}
+ * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+ */
+export function handsMijn(widget) {
+	return countsLinks(widget) || statesHeading(widget) || choosesScheme(widget)
+}
+
+/**
  * Whether a placement is a link list with a link that counts a collection
  * (board conduction/PtDocuments, "Mappen"): only then does the grid hand it
  * the shell's signed-in data, so no other link list ever reads it.

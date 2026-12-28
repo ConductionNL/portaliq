@@ -49,13 +49,13 @@ class PortalDisplaySchemeController extends Controller implements PortalProtecte
 	 * Constructor.
 	 *
 	 * @param IRequest                       $request The request.
-	 * @param BearerSessionResolverInterface $session Resolves the subject from the bearer.
 	 * @param OwnDisplayScheme               $schemes The person's stored display scheme.
+	 * @param BearerSessionResolverInterface $session Resolves the subject from the bearer.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly BearerSessionResolverInterface $session,
 		private readonly OwnDisplayScheme $schemes,
+		private readonly BearerSessionResolverInterface $session,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -68,8 +68,8 @@ class PortalDisplaySchemeController extends Controller implements PortalProtecte
 	 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
 	 */
 	#[PublicPage]
-	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
+	#[NoCSRFRequired]
 	public function show(): JSONResponse {
 		$subjectRef = $this->subjectRef();
 		if ($subjectRef === null) {
