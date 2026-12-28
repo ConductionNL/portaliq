@@ -1551,6 +1551,7 @@ export default {
 		DateRows: defineAsyncComponent(mijnBlocks.dateRows),
 		GradeBars: defineAsyncComponent(mijnBlocks.bars),
 		AvailabilityDays: defineAsyncComponent(mijnBlocks.availability),
+		RowPairs: defineAsyncComponent(mijnBlocks.rowPairs),
 		MarkChips: defineAsyncComponent(mijnBlocks.chips),
 		SegmentedFigure: defineAsyncComponent(mijnBlocks.segments),
 		GreetingBlock: defineAsyncComponent(mijnBlocks.greeting),
@@ -2743,6 +2744,7 @@ export default {
 					bars: 'GradeBars',
 					chips: 'MarkChips',
 					availability: 'AvailabilityDays',
+					pairs: 'RowPairs',
 				}[display] || null
 			)
 		},

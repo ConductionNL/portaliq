@@ -2281,6 +2281,13 @@
 			},
 			{
 				"type": "collection",
+				"collection": "clientEnvironments",
+				"app": "stackiq",
+				"page": "clientEnvironments",
+				"display": "pairs"
+			},
+			{
+				"type": "collection",
 				"collection": "clientEnvironmentBackups",
 				"app": "stackiq",
 				"page": "environment",
