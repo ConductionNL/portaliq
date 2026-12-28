@@ -79,6 +79,11 @@ class PortalBlockLayoutForm {
 	private const TEXT_LENGTH = 240;
 
 	/**
+	 * The most lines a step's note may carry.
+	 */
+	private const NOTE_ITEMS = 8;
+
+	/**
 	 * The entry's `form` as `{steps?, fields?}`, or nothing when it keeps neither.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
@@ -147,12 +152,82 @@ class PortalBlockLayoutForm {
 
 			$fields = array_values(array_filter($names, fn (mixed $name): bool => $this->isId(value: $name)));
 			if ($fields !== []) {
-				$out[] = array_merge($kept, ['fields' => array_slice($fields, 0, 30)]);
+				$out[] = array_merge($kept, $this->noteOf(note: ($step['note'] ?? null)), ['fields' => array_slice($fields, 0, 30)]);
 			}
 		}
 
 		return $out;
 	}//end steps()
+
+	/**
+	 * A step's note, `{title, text, items}` and its words per language, as `['note' => ...]`.
+	 *
+	 * @param mixed $note The note as stored.
+	 *
+	 * @return array<string, array<string, mixed>> `['note' => ...]`, or empty without words.
+	 */
+	private function noteOf(mixed $note): array {
+		if (is_array($note) === false) {
+			return [];
+		}
+
+		$kept = $this->noteWords(raw: $note);
+		$per  = [];
+		$all  = [];
+		if (is_array($note['translations'] ?? null) === true) {
+			$all = $note['translations'];
+		}
+
+		foreach ($all as $locale => $words) {
+			$own = [];
+			if (is_array($words) === true) {
+				$own = $this->noteWords(raw: $words);
+			}
+
+			if (is_string($locale) === true && preg_match(self::LOCALE, $locale) === 1 && $own !== []) {
+				$per[$locale] = $own;
+			}
+		}
+
+		if ($per !== []) {
+			$kept['translations'] = $per;
+		}
+
+		if ($kept === []) {
+			return [];
+		}
+
+		return ['note' => $kept];
+	}//end noteOf()
+
+	/**
+	 * The words of one note: title, text and at most eight lines.
+	 *
+	 * @param array<mixed> $raw The note or its translation as stored.
+	 *
+	 * @return array<string, mixed> The words, empty when there are none.
+	 */
+	private function noteWords(array $raw): array {
+		$out = [];
+		foreach (['title', 'text'] as $key) {
+			$text = $this->text(value: ($raw[$key] ?? ''));
+			if ($text !== '') {
+				$out[$key] = $text;
+			}
+		}
+
+		$lines = [];
+		if (is_array($raw['items'] ?? null) === true) {
+			$lines = $raw['items'];
+		}
+
+		$items = array_values(array_filter(array_map(fn (mixed $item): string => $this->text(value: $item), $lines)));
+		if ($items !== []) {
+			$out['items'] = array_slice($items, 0, self::NOTE_ITEMS);
+		}
+
+		return $out;
+	}//end noteWords()
 
 	/**
 	 * At most thirty fields by name, each with its words, a known widget and its

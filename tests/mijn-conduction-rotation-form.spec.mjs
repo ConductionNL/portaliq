@@ -79,3 +79,26 @@ test('mijn-commonground asks the same question, with a line under each reason', 
 	const head = ground.portal.pageHeads['keepiq:credentialHandovers'].actions
 	assert.equal(head[0].action, 'rotateCredential')
 })
+
+test('the step carries "Wat er daarna gebeurt" as a note of four lines, in both languages', () => {
+	for (const [locale, title] of [['nl', 'Wat er daarna gebeurt'], ['en', 'What happens next']]) {
+		for (const entry of [block, ground.portal.blockLayout.find(onKeepiq)]) {
+			const { note } = actionFormIn(entry.form, locale).steps[0]
+			assert.equal(note.title, title)
+			assert.equal(note.items.length, 4)
+		}
+	}
+})
+
+test('a step note keeps its words only, at most eight lines', () => {
+	const form = actionFormIn({
+		steps: [{
+			id: 'a',
+			title: 'A',
+			fields: ['x'],
+			note: { title: ' T ', items: ['one', '', 3, 'two', 'a', 'b', 'c', 'd', 'e', 'f'], script: 'x' },
+		}, { id: 'b', title: 'B', fields: ['y'], note: { title: ' ', items: [] } }],
+	}, 'nl')
+	assert.deepEqual(form.steps[0].note, { title: 'T', text: '', items: ['one', 'two', 'a', 'b', 'c', 'd', 'e', 'f'] })
+	assert.equal(form.steps[1].note, undefined)
+})

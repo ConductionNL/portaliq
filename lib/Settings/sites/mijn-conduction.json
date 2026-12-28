@@ -2105,7 +2105,29 @@
 								"reason",
 								"urgency",
 								"note"
-							]
+							],
+							"note": {
+								"title": "Wat er daarna gebeurt",
+								"text": "Vier stappen, jij doet de laatste.",
+								"items": [
+									"Conduction maakt een nieuw gegeven in de kluis, meteen na je verzoek.",
+									"De omgeving krijgt het nieuwe gegeven. Het oude stopt, wie het nog had kan er niets meer mee.",
+									"Het nieuwe gegeven staat voor je klaar onder Toegangsgegevens. Je krijgt een mail zonder het gegeven erin.",
+									"Jij toont het één keer, slaat het op en bevestigt. Daarna sluit het verzoek."
+								],
+								"translations": {
+									"en": {
+										"title": "What happens next",
+										"text": "Four steps, you do the last one.",
+										"items": [
+											"Conduction makes a new value in the vault right after your request.",
+											"The environment gets the new value. The old one stops, so anyone who still had it can do nothing with it.",
+											"The new value is ready for you under Access details. You get a mail without the value in it.",
+											"You show it once, save it and confirm. After that the request closes."
+										]
+									}
+								}
+							}
 						}
 					],
 					"fields": {

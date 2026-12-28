@@ -200,6 +200,14 @@
 					<p v-if="currentStep.note.text !== ''" class="utrecht-paragraph">
 						{{ currentStep.note.text }}
 					</p>
+					<ol
+						v-if="currentStep.note.items && currentStep.note.items.length"
+						class="pq-schema-form__note-items"
+						data-testid="schema-form-step-note-items">
+						<li v-for="item in currentStep.note.items" :key="item">
+							{{ item }}
+						</li>
+					</ol>
 				</div>
 			</div>
 		</template>
@@ -1730,6 +1738,11 @@ export default {
 
 .pq-schema-form__note-title {
 	font-weight: var(--utrecht-typography-weight-scale-bold, 600);
+}
+
+.pq-schema-form__note-items {
+	margin-block: 0;
+	padding-inline-start: var(--utrecht-space-inline-lg, 1.5rem);
 }
 
 .pq-schema-form__intro {

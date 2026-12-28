@@ -17,6 +17,8 @@
 const MAX_STEPS = 8
 const MAX_FIELDS = 30
 const MAX_OPTIONS = 12
+/** At most this many lines in a step's note. */
+const MAX_NOTE_ITEMS = 8
 
 /** The field widgets a portal may ask for. */
 const WIDGETS = ['choices']
@@ -118,7 +120,32 @@ function stepIn(raw, locale) {
 		return { ...head, review: true }
 	}
 	const fields = listOf(raw.fields).filter(isId)
-	return fields.length === 0 ? null : { ...head, fields }
+	return fields.length === 0 ? null : { ...head, ...noteOf(raw.note, locale), fields }
+}
+
+/**
+ * A step's note, `{title, text, items}` with its own `translations` per
+ * language, as `{note}`; `{}` when it has no words (board
+ * conduction/PtCredentialRotate, "Wat er daarna gebeurt").
+ *
+ * @param {unknown} raw The stored note.
+ * @param {string} locale The page language.
+ * @return {{note?: {title: string, text: string, items?: Array<string>}}} The note.
+ */
+function noteOf(raw, locale) {
+	if (!isObj(raw)) {
+		return {}
+	}
+	const all = isObj(raw.translations) ? raw.translations : {}
+	const own = langWords(all, locale)
+	const words = isObj(own) ? { ...raw, ...own } : raw
+	const title = filled(words.title) ? words.title.trim() : ''
+	const text = filled(words.text) ? words.text.trim() : ''
+	const items = listOf(words.items).filter(filled).map((item) => item.trim()).slice(0, MAX_NOTE_ITEMS)
+	if (title === '' && text === '' && items.length === 0) {
+		return {}
+	}
+	return { note: { title, text, ...(items.length > 0 && { items }) } }
 }
 
 /**
