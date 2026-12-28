@@ -527,10 +527,12 @@ export default {
 		 * Where the case-number way in sits on this page; empty when the portal offers none.
 		 */
 		followCaseHref: { type: String, default: '' },
+		/** The label of the case-number link on the account card. */
 		followCaseLabel: {
 			type: String,
 			default: 'Een zaak volgen met het zaaknummer',
 		},
+
 		noWayLabel: {
 			type: String,
 			default: 'Er is nog geen manier van inloggen ingesteld.',
