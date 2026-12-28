@@ -72,7 +72,7 @@ class RenameDutchColumnsGoldenTest extends TestCase {
 	private function trace(array $world): array {
 		$log = [];
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('executeQuery')->willReturnCallback(
 			function (string $sql, array $params = []) use (&$log, $world): IResult {
 				$log[] = ['query', $sql, $params];
@@ -80,7 +80,7 @@ class RenameDutchColumnsGoldenTest extends TestCase {
 					throw new DbException('registers unreadable');
 				}
 
-				$result = $this->createMock(originalClassName: IResult::class);
+				$result = $this->createMock(IResult::class);
 				$result->method('fetchAll')->willReturnCallback(
 					static function (int $mode) use (&$log, $world): array {
 						$log[] = ['fetchAll', $mode];
@@ -122,14 +122,14 @@ class RenameDutchColumnsGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message, array $context = []) use (&$log): void {
 				$log[] = ['log.warning', $message, $context];
 			}
 		);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			static function (string $message) use (&$log): void {
 				$log[] = ['info', $message];
@@ -156,7 +156,7 @@ class RenameDutchColumnsGoldenTest extends TestCase {
 		$rows   = [];
 		$tables = str_contains($sql, 'information_schema.tables');
 
-		$stmt = $this->createMock(originalClassName: IPreparedStatement::class);
+		$stmt = $this->createMock(IPreparedStatement::class);
 		$stmt->method('bindValue')->willReturnCallback(
 			static function ($param, $value) use (&$log, &$bound): bool {
 				$log[]         = ['bind', $param, $value];
@@ -174,7 +174,7 @@ class RenameDutchColumnsGoldenTest extends TestCase {
 					}
 
 					$rows = array_map(static fn ($name): array => ['table_name' => $name], $names);
-					return $this->createMock(originalClassName: IResult::class);
+					return $this->createMock(IResult::class);
 				}
 
 				$columns = ($world['columns'][$bound['table']] ?? []);
@@ -183,7 +183,7 @@ class RenameDutchColumnsGoldenTest extends TestCase {
 				}
 
 				$rows = array_map(static fn ($name): array => ['column_name' => $name], $columns);
-				return $this->createMock(originalClassName: IResult::class);
+				return $this->createMock(IResult::class);
 			}
 		);
 		$stmt->method('fetch')->willReturnCallback(

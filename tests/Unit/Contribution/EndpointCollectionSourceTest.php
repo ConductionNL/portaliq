@@ -26,6 +26,7 @@ use OCA\Portaliq\Contribution\EndpointCollectionSource;
 use OCA\Portaliq\Contribution\PortalManifestNormaliser;
 use OCA\Portaliq\Contribution\SensitiveActionKeys;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class EndpointCollectionSourceTest extends TestCase {
 
@@ -58,11 +59,10 @@ class EndpointCollectionSourceTest extends TestCase {
 	}//end testASourceNamingItsOwnEndpointActionIsKeptWithItsApp()
 
 	/**
-	 * @dataProvider unreadableSources
-	 *
 	 * @param mixed                            $source  The declared source.
 	 * @param array<int, array<string, mixed>> $actions The contribution's actions.
 	 */
+	#[DataProvider('unreadableSources')]
 	public function testASourceThatDoesNotResolveIsDropped(mixed $source, array $actions): void {
 		$collections = (new EndpointCollectionSource())->resolve(
 			collections: [['id' => 'credentialHandovers', 'source' => $source]],

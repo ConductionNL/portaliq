@@ -65,30 +65,30 @@ class ActionGroupsControllerTest extends TestCase {
 	 * @return ActionSettingsController
 	 */
 	private function controller(string $stored): ActionSettingsController {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn(value: $stored);
 
-		$editors = $this->createMock(originalClassName: PageEditorService::class);
+		$editors = $this->createMock(PageEditorService::class);
 		$editors->method('availableGroups')->willReturn(
 			value: [['id' => 'servicedesk', 'label' => 'Servicedesk'], ['id' => 'communicatie', 'label' => 'Communicatie']]
 		);
 
 		$sizes = ['servicedesk' => 5, 'communicatie' => 3];
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('get')->willReturnCallback(
 			function (string $gid) use ($sizes): IGroup {
-				$group = $this->createMock(originalClassName: IGroup::class);
+				$group = $this->createMock(IGroup::class);
 				$group->method('count')->willReturn(value: $sizes[$gid]);
 				return $group;
 			}
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		return new ActionSettingsController(
-			request: $this->createMock(originalClassName: IRequest::class),
-			actions: new ActionAuthService(appConfig: $appConfig, groupManager: $this->createMock(originalClassName: IGroupManager::class)),
+			request: $this->createMock(IRequest::class),
+			actions: new ActionAuthService(appConfig: $appConfig, groupManager: $this->createMock(IGroupManager::class)),
 			groups: $editors,
 			l: $l10n,
 			groupManager: $groupManager

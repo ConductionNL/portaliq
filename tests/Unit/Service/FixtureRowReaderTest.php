@@ -119,7 +119,7 @@ class FixtureRowReaderTest extends TestCase {
 	 */
 	public function testTheSourceRowsAreRead(): void {
 		$service = $this->objectService(batches: [[['id' => 'g1'], ['id' => 'g2']]]);
-		$reader  = new FixtureRowReader(objectService: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$reader  = new FixtureRowReader(objectService: $service, logger: $this->createMock(LoggerInterface::class));
 		$rows    = $reader->everyRow(source: ['register' => 'school', 'schema' => 'group'], failure: 'groups unreadable');
 		$this->assertSame(expected: [['id' => 'g1'], ['id' => 'g2']], actual: $rows);
 		$this->assertSame(expected: ['school/group@0'], actual: $service->reads);
@@ -133,7 +133,7 @@ class FixtureRowReaderTest extends TestCase {
 	public function testAFullPageReadsTheNext(): void {
 		$full    = array_map(static fn (int $n): array => ['id' => 'r'.$n], range(1, 500));
 		$service = $this->objectService(batches: [$full, [['id' => 'last']]]);
-		$reader  = new FixtureRowReader(objectService: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$reader  = new FixtureRowReader(objectService: $service, logger: $this->createMock(LoggerInterface::class));
 		$rows    = $reader->everyRow(source: ['register' => 'school', 'schema' => 'group'], failure: 'x');
 		$this->assertCount(expectedCount: 501, haystack: $rows);
 		$this->assertSame(expected: ['school/group@0', 'school/group@500'], actual: $service->reads);
@@ -145,7 +145,7 @@ class FixtureRowReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoServiceOrABadAnswerIsNull(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$absent = new FixtureRowReader(objectService: null, logger: $logger);
 		$this->assertNull(actual: $absent->everyRow(source: ['register' => 'a', 'schema' => 'b'], failure: 'x'));
 		$reader = new FixtureRowReader(objectService: $this->objectService(batches: ['not rows']), logger: $logger);
@@ -158,7 +158,7 @@ class FixtureRowReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadIsLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('groups unreadable', ['reason' => 'register offline']);
 		$reader = new FixtureRowReader(objectService: $this->objectService(batches: [], fails: true), logger: $logger);
 		$this->assertNull(actual: $reader->everyRow(source: ['register' => 'school', 'schema' => 'group'], failure: 'groups unreadable'));

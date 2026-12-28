@@ -39,7 +39,6 @@ Every mail the portal sends SHALL be logged with time, masked recipient, templat
 #### Scenario: Resending a failed mail
 - **WHEN** a status mail failed with "mailbox vol" and the admin chooses "Opnieuw versturen"
 - **THEN** a new log row is added with status In de wachtrij, linked to the failed one
-- @e2e exclude covered in part by tests/Unit/Service/Mail/MailLogTest.php::testQueueRetry (phpunit: retrying a failed row writes a new row with status `queued` and `retryOf` set to the failed row, and a row that did not fail or does not exist is refused); the admin button "Opnieuw versturen" and the "mailbox vol" reason are not exercised here
 
 #### Scenario: Old rows go
 - **WHEN** a log row is 91 days old

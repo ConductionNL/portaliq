@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * portal-white-label-runtime-config: an empty/unknown `org` slug, or an
@@ -307,9 +308,8 @@ class PortalOrganisationConfigServiceTest extends TestCase {
 	 * @param string $provider The provider under test.
 	 * @param bool   $resolvable Whether the organisation resolves.
 	 * @param string $overrides  The presentation-override JSON.
-	 *
-	 * @dataProvider refusedLoginProvider
 	 */
+	#[DataProvider('refusedLoginProvider')]
 	public function testIsLoginProviderAllowedRefuses(
 		string $orgSlug,
 		string $provider,

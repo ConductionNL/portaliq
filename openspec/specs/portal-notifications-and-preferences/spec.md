@@ -192,7 +192,6 @@ A resident MUST be able to delete one or several of their own inbox messages. Po
 
 #### Scenario: A parent deletes one message after confirming
 
-@e2e exclude The server side is covered by tests/Unit/Service/PortalObjectWriterDeleteTest.php::testItDeletesTheSubjectsOwnRowWithRbacBypassed (phpunit: the writer deletes the signed-in subject's own row) and ::testItNeverDeletesARowThatIsNotTheSubjectsAlone (phpunit: a row that is not the subject's alone is never deleted). The Verwijderen and "Ja, verwijderen" steps and the unread count are not driven there, so a browser test is still open.
 - GIVEN a parent with a notice in Berichten
 - WHEN she presses "Verwijderen" and then "Ja, verwijderen"
 - THEN the notice is gone from her inbox and the page says "Het bericht is verwijderd."
@@ -201,7 +200,6 @@ A resident MUST be able to delete one or several of their own inbox messages. Po
 - GIVEN the question is on the page
 - WHEN the parent presses "Annuleren"
 - THEN nothing is deleted
-- @e2e exclude covered by tests/inbox-delete.spec.mjs ("deleting one message asks first on the page, and Cancel deletes nothing": the question reads in Dutch, no call is made, and Annuleren clears it) (node, seen failing with cancel no longer clearing the question)
 
 #### Scenario: Several messages at once
 - GIVEN three notices
@@ -306,6 +304,7 @@ of loaded rows not marked read, also when notices arrived after sign-in.
 - **AND** a background job writes 6 more notices for them
 - **WHEN** they open the inbox
 - **THEN** the badge says 8
+- @e2e exclude covered by tests/inbox-unread.spec.mjs 'the unread count is the number of loaded rows not marked read' (node)
 
 ### Requirement: The inbox does not repeat the open link in the text (REQ-NAP-012)
 
@@ -340,12 +339,13 @@ address and "Bekijk de link" for any other. An address outside this site SHALL s
 - **GIVEN** the notice "Wij hebben het besluit ... gepubliceerd. Lees het besluit en de openbaar gemaakte documenten hier: <site>?route=/publicatie/<id>"
 - **WHEN** the resident opens the inbox
 - **THEN** the row reads "Wij hebben het besluit ... gepubliceerd." followed by the link "Bekijk de publicatie"
+- @e2e exclude covered by tests/inbox-open-link.spec.mjs 'the decision notice names its publication link in place of the lead-in' (node)
 
 #### Scenario: An address outside this site
 - **GIVEN** a notice body with an address on another origin, or outside `/apps/portaliq/site`
 - **WHEN** the resident opens the inbox
 - **THEN** the address shows as plain text and no link is made of it
-- @e2e exclude covered by tests/inbox-links-and-routes.spec.mjs ("only an http(s) address on this origin under the site becomes a named link": another origin, plain http and a path outside /apps/portaliq/site stay text) (node, seen failing with the origin check removed and with the path check removed)
+- @e2e exclude covered by tests/inbox-open-link.spec.mjs 'an address outside this site stays plain text, never a link' (node)
 
 ### Requirement: Another app's notice with a declared rule key MUST be sent by email (REQ-WJE-006)
 
@@ -585,11 +585,13 @@ and show it in a new tab opened on the click. Without the option only "Downloade
 - GIVEN mijn-kvk sets `openFiles` and her confirmation carries the letter
 - WHEN she chooses "Openen" on the Bijlage card
 - THEN the letter shows in a new tab
+- @e2e exclude covered in part by tests/inbox-open-file.spec.mjs 'choosing Openen fetches the letter into the tab opened on the click' and tests/site-inbox-split.spec.mjs 'an attachment offers Open beside Download only when the portal opts in (inbox-open-file)' (node); how the api writes the file into the tab is not asserted
 
 #### Scenario: the download is refused
 - GIVEN the file cannot be fetched
 - WHEN the resident chooses "Openen"
 - THEN the new tab closes and the inbox says the download did not work
+- @e2e exclude covered by tests/inbox-open-file.spec.mjs 'a refused download closes the tab and says it did not work' (node: the tab closes and downloadFailedFor names the message, which shows the download-failed line)
 
 ### Requirement: A resident may mark a message unread again
 The portal SHALL let a resident set one of their own inbox messages unread again, with the guards
@@ -666,6 +668,7 @@ lookup.
 - WHEN she opens it in Berichten
 - THEN the message shows the letter as an attachment and its download button
 - AND downloading it serves the PDF
+- @e2e exclude covered in part by tests/Unit/Service/PortalInboxReaderTest.php::testAnOwnMessageWithFilesListsThem (phpunit: a portal message with `withFiles: true` carries its files and its own collection for the download); no test downloads the PDF itself
 
 #### Scenario: another resident's message
 - GIVEN a portalMessage of another resident with a file
@@ -722,6 +725,7 @@ path and a mark that is not an SVG path SHALL be left out.
 - GIVEN mijn-conduction words its empty inbox "Je hebt nog geen berichten" with "Naar je tickets"
 - WHEN a signed-in client with no messages opens Berichten
 - THEN the inbox shows the mark, the sentence, the line under it and the button to their tickets
+- @e2e exclude covered by tests/inbox-empty-state.spec.mjs 'mijn-conduction words its empty inbox' and 'the inbox draws the empty state before its plain line' (node), and tests/Unit/Service/Cms/PortalInboxEmptyStateTest.php::testTheBoardsEmptyStateIsKept (phpunit: the sentence, its line, the mark and the button to the tickets reach the page)
 
 #### Scenario: A portal that words nothing
 
@@ -743,9 +747,11 @@ client's message. A key that is not a public site widget SHALL draw nothing.
 - GIVEN mijn-conduction places nlOwnPeople "Wie leest je bericht" beside its empty inbox
 - WHEN a signed-in client with no messages opens Berichten
 - THEN the people of their organisation's team stand beside the empty inbox card
+- @e2e exclude covered by tests/inbox-empty-state.spec.mjs 'mijn-conduction places its team beside the empty inbox' and 'the empty inbox keeps a public live widget beside it', and tests/own-people.spec.mjs 'the widget is registered, signed-in only, and reads its own rows' (node), and tests/Unit/Service/Cms/PortalInboxEmptyStateTest.php::testTheWidgetBesideItIsKept (phpunit)
 
 #### Scenario: A key that is no public widget
 
 - GIVEN a portal whose `inboxSplit.empty.aside` names a key that is not a public site widget
 - WHEN a resident with no messages opens the inbox
 - THEN the empty inbox card stands alone
+- @e2e exclude covered by tests/inbox-empty-state.spec.mjs 'the empty inbox keeps a public live widget beside it' and tests/Unit/Service/Cms/PortalInboxEmptyStateTest.php::testTheWidgetBesideItIsKept (node, phpunit: an aside whose key is no public site widget is dropped, so the card stands alone)

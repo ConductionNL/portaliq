@@ -36,7 +36,19 @@ class PortalInboxSplitLayoutTest extends TestCase {
 		$this->assertSame(expected: '', actual: $layout['itemHead']);
 		$this->assertTrue(condition: $layout['tabCounts']);
 		$this->assertTrue(condition: $layout['endActions']);
-		foreach (['recordTabs', 'itemSender', 'itemPreview', 'fromLine', 'bodyBubble', 'reply', 'search'] as $key) {
+		$optIn = [
+			'recordTabs',
+			'itemSender',
+			'itemPreview',
+			'threadTitle',
+			'threadPosts',
+			'threadParticipants',
+			'fromLine',
+			'bodyBubble',
+			'reply',
+			'search',
+		];
+		foreach ($optIn as $key) {
 			$this->assertFalse(condition: $layout[$key], message: $key);
 		}
 	}//end testWithoutLayoutKeysNothingChanges()
@@ -131,6 +143,54 @@ class PortalInboxSplitLayoutTest extends TestCase {
 			$this->assertFalse(condition: $split->project(split: ['itemPreview' => $value])['itemPreview']);
 		}
 	}//end testTheItemPreviewIsOnOnlyForTrue()
+
+	/**
+	 * Naming a conversation after its opening message is on only when the portal says true.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/inbox-thread-title/tasks.md#t1
+	 */
+	public function testTheThreadTitleIsOnOnlyForTrue(): void {
+		$split = new PortalInboxSplitLayout();
+		$this->assertTrue(condition: $split->project(split: ['threadTitle' => true])['threadTitle']);
+		$this->assertFalse(condition: $split->project(split: [])['threadTitle']);
+		foreach (['yes', 1, 'true', [], null, false] as $value) {
+			$this->assertFalse(condition: $split->project(split: ['threadTitle' => $value])['threadTitle']);
+		}
+	}//end testTheThreadTitleIsOnOnlyForTrue()
+
+	/**
+	 * Showing the whole thread in the open conversation is on only when the portal says true.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/inbox-thread-posts/tasks.md#t1
+	 */
+	public function testTheThreadPostsAreOnOnlyForTrue(): void {
+		$split = new PortalInboxSplitLayout();
+		$this->assertTrue(condition: $split->project(split: ['threadPosts' => true])['threadPosts']);
+		$this->assertFalse(condition: $split->project(split: [])['threadPosts']);
+		foreach (['yes', 1, 'true', [], null, false] as $value) {
+			$this->assertFalse(condition: $split->project(split: ['threadPosts' => $value])['threadPosts']);
+		}
+	}//end testTheThreadPostsAreOnOnlyForTrue()
+
+	/**
+	 * The participant chips under the open conversation's title are on only when the portal says true.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/inbox-thread-participants/tasks.md#t1
+	 */
+	public function testTheThreadParticipantsAreOnOnlyForTrue(): void {
+		$split = new PortalInboxSplitLayout();
+		$this->assertTrue(condition: $split->project(split: ['threadParticipants' => true])['threadParticipants']);
+		$this->assertFalse(condition: $split->project(split: [])['threadParticipants']);
+		foreach (['yes', 1, 'true', [], null, false] as $value) {
+			$this->assertFalse(condition: $split->project(split: ['threadParticipants' => $value])['threadParticipants']);
+		}
+	}//end testTheThreadParticipantsAreOnOnlyForTrue()
 
 	/**
 	 * A heading, tab name or language text that is not a scalar reads as empty and is left out.
