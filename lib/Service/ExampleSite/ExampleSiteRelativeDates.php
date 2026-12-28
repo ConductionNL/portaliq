@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\ExampleSite;
 
-use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 
@@ -60,24 +59,32 @@ class ExampleSiteRelativeDates {
 			return $value;
 		}
 
-		$days = (int)$match['days'];
-		$day  = $today->add(new DateInterval('P0D'));
-		if ($days < 0) {
-			$day = $today->sub(new DateInterval('P' . abs($days) . 'D'));
-		} else if ($days > 0) {
-			$day = $today->add(new DateInterval('P' . $days . 'D'));
-		}
+		return $this->dateFor(match: $match, placeholder: $value, today: $today);
+	}//end resolve()
 
+	/**
+	 * The date one parsed placeholder stands for.
+	 *
+	 * @param array<int|string, string> $match       The placeholder's parts.
+	 * @param string                    $placeholder The placeholder, kept when it names no time.
+	 * @param DateTimeImmutable         $today       The day the placeholder counts from.
+	 *
+	 * @return string The date (Y-m-d) or the moment (ISO 8601).
+	 *
+	 * @spec openspec/changes/relative-demo-dates/specs/example-site/spec.md
+	 */
+	private function dateFor(array $match, string $placeholder, DateTimeImmutable $today): string {
+		$day = $today->modify(sprintf('%+d days', (int)$match['days']));
 		if ($match['kind'] === 'date') {
 			return $day->format('Y-m-d');
 		}
 
 		if (($match['hour'] ?? '') === '') {
-			return $value;
+			return $placeholder;
 		}
 
 		return $day->setTime((int)$match['hour'], (int)$match['minute'])->format('c');
-	}//end resolve()
+	}//end dateFor()
 
 	/**
 	 * Today in the municipality's own time zone.
