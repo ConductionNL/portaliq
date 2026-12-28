@@ -278,6 +278,10 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// against the contract, each with a share bar, which no Utrecht component
 		// draws. Layout and theme tokens only.
 		'nlOwnUsage',
+		// client-documents-overview REQ-CDO-014 (board conduction/PtStripCards):
+		// a card per strip card with a bar of the hours used, which no Utrecht
+		// component draws. Layout and theme tokens only.
+		'nlOwnPrepaidHours',
 		// client-organisation-users task 2 (REQ-COU-002): the team as rows with a
 		// role badge; layout and theme tokens only.
 		'nlOwnTeam',
@@ -307,6 +311,10 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// client-support-contract task 7 (REQ-CSP-007): the cost per month as bars
 		// beside a table, which no Utrecht component draws; layout and theme tokens only.
 		'nlOwnCostPerMonth',
+		// overview-strip-card (board conduction/PtHome "Strippenkaart"): what is
+		// left over what was bought as a large figure with a share bar, which no
+		// Utrecht component draws. Layout and theme tokens only.
+		'nlOwnBalance',
 	]
 
 	for (const { key, source } of components()) {

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ use OCA\Portaliq\Service\Cms\PortalBlockLayoutValueLabels;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
  */
 class PortalBlockLayoutValueLabelsTest extends TestCase {
 
@@ -35,7 +35,7 @@ class PortalBlockLayoutValueLabelsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 	 */
 	public function testTheTicketsTableReadsPrioritiesAsP1ToP4(): void {
 		$labels = new PortalBlockLayoutValueLabels();
@@ -57,7 +57,7 @@ class PortalBlockLayoutValueLabelsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 	 */
 	public function testWithoutWordsNothingIsKept(): void {
 		$labels = new PortalBlockLayoutValueLabels();

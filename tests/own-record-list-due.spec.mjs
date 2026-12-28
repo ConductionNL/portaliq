@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * An open invoice on the documents page names its due date in the warning
- * tone (client-support-contract REQ-CSP-007, scenario "An open invoice",
+ * An open invoice on the documents page shows its due date and its status in
+ * the warning tone (client-support-contract REQ-CSP-007, scenario "An open invoice",
  * board conduction/PtDocuments).
  */
 
@@ -14,7 +14,6 @@ import {
 	authoredSources,
 	recordRows,
 	statusTones,
-	statusWithDue,
 } from '../src/site/widgets/nlOwnRecordList/records.js'
 
 const INVOICES = {
@@ -28,8 +27,8 @@ const INVOICES = {
 	status: 'lifecycleState',
 	statuses: {
 		issued: {
-			label: 'Open, vervalt {due}',
-			labels: { en: 'Open, due {due}' },
+			label: 'Open',
+			labels: { en: 'Open' },
 			tone: 'warning',
 		},
 		overdue: { label: 'Te laat', tone: 'error' },
@@ -71,17 +70,14 @@ const STORE = {
 
 // Scenario: an-open-invoice
 test('an open invoice shows open with its due date in the warning tone (REQ-CSP-007)', () => {
-	const rows = recordRows(authoredSources([INVOICES], 'nl'), STORE, 'nl')
-	const open = rows.find((row) => row.title === 'Factuur 2026-118')
-	assert.equal(open.tone, 'warning')
-	assert.match(open.status, /^Open, vervalt 20 /)
-	assert.match(open.status, /2026$/)
-	assert.doesNotMatch(open.status, /\{due\}/)
-
-	const en = recordRows(authoredSources([INVOICES], 'en'), STORE, 'en')
-	const openEn = en.find((row) => row.title === 'Factuur 2026-118')
-	assert.match(openEn.status, /^Open, due 20 /)
-	assert.equal(openEn.tone, 'warning')
+	for (const locale of ['nl', 'en']) {
+		const rows = recordRows(authoredSources([INVOICES], locale), STORE, locale)
+		const open = rows.find((row) => row.title === 'Factuur 2026-118')
+		assert.equal(open.status, 'Open')
+		assert.equal(open.tone, 'warning')
+		assert.match(open.due, /^20 /)
+		assert.match(open.due, /2026$/)
+	}
 })
 
 test('a paid invoice keeps its plain status: a tone the portal does not know draws nothing', () => {
@@ -91,10 +87,11 @@ test('a paid invoice keeps its plain status: a tone the portal does not know dra
 	assert.equal(paid.tone, '')
 })
 
-test('an open invoice without a due date drops the clause that names it', () => {
+test('an open invoice without a due date keeps its tone and shows no date', () => {
 	const rows = recordRows(authoredSources([INVOICES], 'nl'), STORE, 'nl')
 	const undated = rows.find((row) => row.title === 'Factuur 2026-099')
 	assert.equal(undated.status, 'Open')
+	assert.equal(undated.due, '')
 	assert.equal(undated.tone, 'warning')
 })
 
@@ -103,17 +100,6 @@ test('a status without words shows no tone either, so no empty badge is drawn', 
 	const draft = rows.find((row) => row.title === 'Factuur 2026-090')
 	assert.equal(draft.status, '')
 	assert.equal(draft.tone, '')
-})
-
-test('statusWithDue fills the date or removes its clause; a label without the placeholder is kept', () => {
-	assert.equal(
-		statusWithDue('Open, vervalt {due}', '20 dec 2026'),
-		'Open, vervalt 20 dec 2026',
-	)
-	assert.equal(statusWithDue('Open, vervalt {due}', ''), 'Open')
-	assert.equal(statusWithDue('Open · vervalt {due}', ''), 'Open')
-	assert.equal(statusWithDue('Vervalt {due}', ''), 'Vervalt')
-	assert.equal(statusWithDue('Betaald', '20 dec 2026'), 'Betaald')
 })
 
 test('statusTones keeps only success, warning and error', () => {
@@ -126,7 +112,7 @@ test('statusTones keeps only success, warning and error', () => {
 	assert.deepEqual(statusTones({ paid: 'Betaald' }), {})
 })
 
-test('every invoice source of mijn-conduction names its due date and draws open in the warning tone, nl and en', () => {
+test('every invoice source of mijn-conduction names its due date and draws open in the warning tone', () => {
 	const site = JSON.parse(
 		readFileSync(
 			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
@@ -142,8 +128,6 @@ test('every invoice source of mijn-conduction names its due date and draws open 
 	for (const source of sources) {
 		assert.equal(source.due, 'dueDate')
 		assert.equal(source.statuses.issued.tone, 'warning')
-		assert.match(source.statuses.issued.label, /\{due\}/)
-		assert.match(source.statuses.issued.labels.en, /\{due\}/)
 		assert.equal(source.statuses.overdue.tone, 'error')
 	}
 })

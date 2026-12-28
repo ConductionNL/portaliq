@@ -7,7 +7,7 @@
 // and contract number) and offers to ask about an invoice. Every value comes
 // from the client's own rows; the site writes no number of its own.
 //
-// @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-invoices-page-states-the-clients-payment-agreement-req-cdo-008
+// @spec openspec/specs/client-documents-overview/spec.md#requirement-the-invoices-page-states-the-clients-payment-agreement-req-cdo-008
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

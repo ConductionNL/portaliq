@@ -6,6 +6,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Intake;
 
 use OCA\Portaliq\Service\Intake\DutchFormats;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * data-lookups-and-checks-in-forms T02: each Dutch format accepts its valid
@@ -43,16 +44,12 @@ class DutchFormatsTest extends TestCase {
 		return $out;
 	}//end invalidCases()
 
-	/**
-	 * @dataProvider validCases
-	 */
+	#[DataProvider('validCases')]
 	public function testAValidValueIsStoredNormalised(string $format, string $input, string $stored): void {
 		$this->assertSame($stored, (new DutchFormats())->normalise($format, $input));
 	}//end testAValidValueIsStoredNormalised()
 
-	/**
-	 * @dataProvider invalidCases
-	 */
+	#[DataProvider('invalidCases')]
 	public function testAnInvalidValueIsRefused(string $format, string $input): void {
 		$this->assertNull((new DutchFormats())->normalise($format, $input));
 	}//end testAnInvalidValueIsRefused()
@@ -90,7 +87,7 @@ class DutchFormatsTest extends TestCase {
 			$this->assertSame(expected: $expected, actual: $checks[$format]($value), message: $format);
 		}
 
-		$this->assertEqualsCanonicalizing(expected: DutchFormats::FORMATS, actual: array_column(array: $cases, column_key: 0));
+		$this->assertEqualsCanonicalizing(DutchFormats::FORMATS, array_column(array: $cases, column_key: 0));
 	}//end testACheckRefusesATrailingNewline()
 
 	/**

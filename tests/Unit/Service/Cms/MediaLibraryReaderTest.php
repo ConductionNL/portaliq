@@ -181,7 +181,7 @@ class MediaLibraryReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 * @spec openspec/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	public function testPageRoutesByItemGiveEachUsedItemItsFirstRoute(): void {
 		$this->rows['page'] = [
@@ -202,7 +202,7 @@ class MediaLibraryReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 * @spec openspec/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	public function testPageRoutesByItemNeedAPortal(): void {
 		$this->assertSame(expected: [], actual: $this->reader()->pageRoutesByItem(portal: ''));

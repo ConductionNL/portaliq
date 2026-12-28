@@ -23,9 +23,10 @@ import { createPortalApi } from '../src/shared/portalApi.js'
 // bearer was removed. This one reads the window stub each test sets up.
 const bearerStore = {
 	getToken: () => globalThis.window.localStorage.getItem('portaliq_token'),
-	setToken: (token) => (token
-		? globalThis.window.localStorage.setItem('portaliq_token', token)
-		: globalThis.window.localStorage.removeItem('portaliq_token')),
+	setToken: (token) =>
+		token
+			? globalThis.window.localStorage.setItem('portaliq_token', token)
+			: globalThis.window.localStorage.removeItem('portaliq_token'),
 }
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -81,7 +82,10 @@ test('a document opens through the case route, naming only the entry id, with th
 		calls.push({ url, init })
 		return { ok: true, status: 200, blob: async () => ({}) }
 	}
-	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' }, bearerStore)
+	const api = createPortalApi(
+		{ apiBase: '/apps/portaliq/portal/api' },
+		bearerStore,
+	)
 
 	const result = await api.downloadCitizenDocument(
 		{ register: 'zaken', schema: 'zaak' },
@@ -103,24 +107,50 @@ test('a document opens through the case route, naming only the entry id, with th
 	globalThis.fetch = async (url, init) => {
 		calls.push({ url, init })
 		return url.endsWith('/documents')
-			? { ok: true, status: 200, json: async () => ({ label: 'Stukken', documents: [{ id: 'p1', title: 'nota.pdf' }] }) }
+			? {
+					ok: true,
+					status: 200,
+					json: async () => ({
+						label: 'Stukken',
+						documents: [{ id: 'p1', title: 'nota.pdf' }],
+					}),
+				}
 			: { ok: false, status: 503, blob: async () => ({}) }
 	}
 	assert.deepEqual(
-		await api.fetchCollectionDocuments({ register: 'decidiq', schema: 'agendaItem' }, 'a 7'),
+		await api.fetchCollectionDocuments(
+			{ register: 'decidiq', schema: 'agendaItem' },
+			'a 7',
+		),
 		{ documents: [{ id: 'p1', title: 'nota.pdf' }], documentsLabel: 'Stukken' },
 	)
-	assert.equal(calls[0].url, '/apps/portaliq/portal/api/collections/decidiq/agendaItem/a%207/documents')
+	assert.equal(
+		calls[0].url,
+		'/apps/portaliq/portal/api/collections/decidiq/agendaItem/a%207/documents',
+	)
 	assert.equal(calls[0].init.headers.Authorization, 'Bearer token-1')
 	assert.deepEqual(
-		await api.downloadCollectionDocument({ register: 'decidiq', schema: 'agendaItem' }, 'a 7', { id: 'p1', title: 'nota.pdf' }),
+		await api.downloadCollectionDocument(
+			{ register: 'decidiq', schema: 'agendaItem' },
+			'a 7',
+			{ id: 'p1', title: 'nota.pdf' },
+		),
 		{ ok: false, status: 503 },
 		'a paper the opened hook refuses is not saved',
 	)
-	assert.equal(calls[1].url, '/apps/portaliq/portal/api/collections/decidiq/agendaItem/a%207/documents/p1')
+	assert.equal(
+		calls[1].url,
+		'/apps/portaliq/portal/api/collections/decidiq/agendaItem/a%207/documents/p1',
+	)
 
 	globalThis.fetch = async () => ({ ok: false, status: 404 })
-	assert.equal(await api.fetchCollectionDocuments({ register: 'decidiq', schema: 'agendaItem' }, 'x'), null)
+	assert.equal(
+		await api.fetchCollectionDocuments(
+			{ register: 'decidiq', schema: 'agendaItem' },
+			'x',
+		),
+		null,
+	)
 	assert.deepEqual(
 		await api.downloadCitizenDocument(
 			{ register: 'zaken', schema: 'zaak' },
@@ -324,4 +354,68 @@ test('site: a document opens through the case route, a failure says so, and an a
 	screen.methods.onFieldChange.call(vm, 'adres', 'Laan 2')
 	await screen.methods.onSave.call(vm)
 	assert.equal(vm.notice, 'Niet: adres', "a refusal is the server's sentence")
+})
+
+test('site: the decisions stand first under "Decision", in the newest-first order the server gives, each with its date', async () => {
+	const html = await renderSfc(SITE_CASE, {
+		api: {},
+		t,
+		collection: COLLECTION,
+		row: { id: 'zaak-1' },
+		initialData: {
+			...ANSWER,
+			documents: [
+				{
+					id: 'brief-1',
+					title: 'Brief',
+					kind: 'document',
+					date: '2026-08-01',
+				},
+				{
+					id: 'besluit-nieuw',
+					title: 'Besluit',
+					kind: 'decision',
+					date: '2026-09-01',
+				},
+				{
+					id: 'bijlage-1',
+					title: 'Bijlage',
+					kind: 'document',
+					date: '2026-08-02',
+				},
+				{
+					id: 'besluit-oud',
+					title: 'Voorlopig besluit',
+					kind: 'decision',
+					date: '2026-07-01',
+				},
+				{
+					id: 'advies-1',
+					title: 'Advies',
+					kind: 'document',
+					date: '2026-08-03',
+				},
+			],
+		},
+	})
+	const heading = html.indexOf('>Decision<')
+	const newest = html.indexOf('>Besluit<')
+	const older = html.indexOf('>Voorlopig besluit<')
+	const documents = html.indexOf(
+		'>Documents<',
+		html.indexOf('pq-case-documents-documents'),
+	)
+	assert.ok(heading > 0, 'a Decision heading')
+	assert.ok(
+		heading < newest && newest < older && older < documents,
+		'the newest decision first, both above the documents',
+	)
+	assert.match(
+		html,
+		/>Besluit<\/span><span class="pq-file-item__line">[^<]*1 september 2026/,
+	)
+	assert.match(
+		html,
+		/>Voorlopig besluit<\/span><span class="pq-file-item__line">[^<]*1 juli 2026/,
+	)
 })

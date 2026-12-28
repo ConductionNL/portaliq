@@ -12,29 +12,36 @@
 	a sign-in prompt and reads nothing (REQ-SNW-012).
 -->
 <template>
-	<section class="nl-own-record-list" data-testid="nl-own-record-list">
+	<section
+		class="nl-own-record-list"
+		:class="{ 'nl-own-record-list--card': card }"
+		data-testid="nl-own-record-list">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else>
-			<h2 v-if="label" class="utrecht-heading-2">
-				{{ label }}
-			</h2>
-			<p
-				v-if="shownLede"
-				class="utrecht-paragraph nl-own-record-list__lede"
-				data-testid="nl-own-record-list-lede">
-				{{ shownLede }}
-			</p>
-			<label
-				v-if="search && allRows.length > 0"
-				class="nl-own-record-list__search"
-				data-testid="nl-own-record-list-search">
-				<span class="sr-only">{{ tr('Search documents') }}</span>
-				<input
-					v-model="query"
-					type="search"
-					class="utrecht-textbox nl-own-record-list__search-field"
-					:placeholder="tr('Search documents')" />
-			</label>
+			<div class="nl-own-record-list__head">
+				<div class="nl-own-record-list__heading">
+					<h2 v-if="label" class="utrecht-heading-2">
+						{{ label }}
+					</h2>
+					<p
+						v-if="shownLede"
+						class="utrecht-paragraph nl-own-record-list__lede"
+						data-testid="nl-own-record-list-lede">
+						{{ shownLede }}
+					</p>
+				</div>
+				<label
+					v-if="search && !searchFrom && allRows.length > 0"
+					class="nl-own-record-list__search"
+					data-testid="nl-own-record-list-search">
+					<span class="sr-only">{{ tr('Search documents') }}</span>
+					<input
+						v-model="query"
+						type="search"
+						class="utrecht-textbox nl-own-record-list__search-field"
+						:placeholder="tr('Search documents')" />
+				</label>
+			</div>
 			<p
 				v-if="allRows.length > 0 && rows.length === 0"
 				class="utrecht-paragraph"
@@ -56,6 +63,18 @@
 							{{ tr('Date') }}
 						</th>
 						<th
+							v-if="withDueDates"
+							scope="col"
+							class="utrecht-table__header-cell">
+							{{ tr('Pay by') }}
+						</th>
+						<th
+							v-if="withDescriptions"
+							scope="col"
+							class="utrecht-table__header-cell">
+							{{ tr('Description') }}
+						</th>
+						<th
 							v-if="withAmounts"
 							scope="col"
 							class="utrecht-table__header-cell">
@@ -69,6 +88,12 @@
 						</th>
 						<th scope="col" class="utrecht-table__header-cell">
 							{{ tr('Status') }}
+						</th>
+						<th
+							v-if="withActions"
+							scope="col"
+							class="utrecht-table__header-cell">
+							{{ tr('Actions') }}
 						</th>
 					</tr>
 				</thead>
@@ -138,6 +163,23 @@
 							{{ row.date }}
 						</td>
 						<td
+							v-if="withDueDates"
+							class="utrecht-table__cell"
+							:class="[
+								row.tone && row.due
+									? 'nl-own-record-list__status--' + row.tone
+									: '',
+							]"
+							data-testid="nl-own-record-list-due">
+							{{ row.due }}
+						</td>
+						<td
+							v-if="withDescriptions"
+							class="utrecht-table__cell"
+							data-testid="nl-own-record-list-description">
+							{{ row.description }}
+						</td>
+						<td
 							v-if="withAmounts"
 							class="utrecht-table__cell utrecht-table__cell--numeric-column">
 							{{ row.amount }}
@@ -156,6 +198,25 @@
 							<template v-else>
 								{{ row.status }}
 							</template>
+						</td>
+						<td v-if="withActions" class="utrecht-table__cell">
+							<span class="nl-own-record-list__actions">
+								<a
+									v-if="row.download"
+									class="utrecht-link"
+									:href="row.download"
+									download
+									data-testid="nl-own-record-list-download"
+									>{{ tr('Download') }}</a
+								>
+								<a
+									v-if="row.share"
+									class="utrecht-link"
+									:href="row.share"
+									data-testid="nl-own-record-list-share"
+									>{{ tr('Share') }}</a
+								>
+							</span>
 						</td>
 					</tr>
 				</tbody>
@@ -190,12 +251,18 @@
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { staysInSite } from '../../components/mijn/links.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
+import { listenForSearch } from '../../lib/widgetSearch.js'
 import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import {
 	authoredSources,
 	countedLede,
+	documentsReadOnce,
+	downloadPaper,
 	emptyState,
+	hasActions,
 	hasAmounts,
+	hasDescriptions,
+	hasDueDates,
 	hasSizes,
 	readPapers,
 	readRowFiles,
@@ -211,23 +278,23 @@ import '@utrecht/paragraph-css/dist/index.css'
 import '@utrecht/table-css/dist/index.css'
 
 /**
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 /**
  * Read one source: its rows, or the papers of its group on its rows.
  *
- * @param {object|null} mijn The shell's signed-in data.
+ * @param {{mijn: object|null, api: object|null}} reader The shell's signed-in data and the portal api the papers are read through, shared by the sources of one load.
  * @param {object} source One source.
  * @return {Promise<{key: string, collection: object, rows: Array<object>|null}|null>} The read, null when the visitor's contributions do not declare it.
- * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-27-client-documents-overview/tasks.md#task-4
  */
-async function readSource(mijn, source) {
+async function readSource({ mijn, api }, source) {
 	const collection = ownCollection(mijn, source.app, source.collection)
 	if (!collection) {
 		return null
 	}
 	const rows = await ownRows(mijn, collection)
-	const read = { api: mijn?.api, collection, rows, group: source.documents }
+	const read = { api, collection, rows, group: source.documents }
 	return {
 		key: sourceKey(source),
 		collection,
@@ -254,6 +321,23 @@ async function shownRows(source, read) {
 	return read.rows
 }
 
+/**
+ * Read every source in turn, each contract's papers once for all of them.
+ *
+ * @param {object|null} mijn The shell's signed-in data.
+ * @param {Array<object>} sources The sources.
+ * @return {Promise<Array<{key: string, collection: object, rows: Array<object>|null}>>} The reads of the sources the visitor's contributions declare.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+async function readSources(mijn, sources) {
+	const reader = { mijn, api: documentsReadOnce(mijn?.api) }
+	const reads = []
+	for (const source of sources) {
+		reads.push(await readSource(reader, source))
+	}
+	return reads.filter(Boolean)
+}
+
 export default {
 	name: 'NlOwnRecordList',
 
@@ -272,6 +356,10 @@ export default {
 		sources: { type: Array, default: () => [] },
 		/** Whether a search field narrows the table (board conduction/PtDocuments 'Zoek in documenten'). */
 		search: { type: Boolean, default: false },
+		/** The `target` of a search field elsewhere on the page that narrows the table instead of its own field (board conduction/PtDocuments, the search in the head band). */
+		searchFrom: { type: String, default: '' },
+		/** Whether the list sits on a white card, with the search on the right of the heading (board conduction/PtDocuments). */
+		card: { type: Boolean, default: false },
 		/** How many rows, at most. */
 		limit: { type: [Number, String], default: 50 },
 		/** The shell's signed-in data; handed down by the grid, never authored. */
@@ -305,7 +393,7 @@ export default {
 
 		/**
 		 * @return {string} The page language.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		pageLocale() {
 			return this.mijn?.locale || this.locale
@@ -313,7 +401,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The sources the placement names.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		ownSources() {
 			return authoredSources(this.sources, this.pageLocale)
@@ -321,10 +409,10 @@ export default {
 
 		/**
 		 * @return {Array<object>} The table's rows, newest first.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		rows() {
-			if (!this.search) {
+			if (!this.search && !this.searchFrom) {
 				return this.allRows.slice(0, rowLimit(this.limit))
 			}
 			return rowsMatching(this.allRows, this.query).slice(
@@ -335,7 +423,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} Every row the sources hold, newest first, before the search and the limit.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
 		 */
 		allRows() {
 			return recordRows(this.ownSources, this.store, this.pageLocale)
@@ -343,7 +431,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the table draws an amount column.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
 		 */
 		withAmounts() {
 			return hasAmounts(this.rows)
@@ -358,8 +446,32 @@ export default {
 		},
 
 		/**
+		 * @return {boolean} Whether the table draws a pay-by column.
+		 * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+		 */
+		withDueDates() {
+			return hasDueDates(this.rows)
+		},
+
+		/**
+		 * @return {boolean} Whether the table draws a description column.
+		 * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+		 */
+		withDescriptions() {
+			return hasDescriptions(this.rows)
+		},
+
+		/**
+		 * @return {boolean} Whether the table draws a download and share column.
+		 * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
+		 */
+		withActions() {
+			return hasActions(this.rows)
+		},
+
+		/**
 		 * @return {string} The line under the heading, with the rows counted.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
 		 */
 		shownLede() {
 			return countedLede(
@@ -370,7 +482,7 @@ export default {
 
 		/**
 		 * @return {{text: string, action: object|null}} What an empty table says and offers.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
 		 */
 		empties() {
 			return emptyState(this.empty, this.emptyAction, this.pageLocale)
@@ -409,8 +521,24 @@ export default {
 		},
 	},
 
+	/**
+	 * Listen for a search field elsewhere on the page that narrows this list, then load the rows.
+	 *
+	 * @return {void}
+	 * @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
+	 */
 	mounted() {
+		this.stopSearch = listenForSearch({
+			widget: this.searchFrom,
+			handler: (query) => {
+				this.query = query
+			},
+		})
 		this.load()
+	},
+
+	beforeUnmount() {
+		this.stopSearch?.()
 	},
 
 	methods: {
@@ -418,7 +546,7 @@ export default {
 		 * Read every source the visitor's contributions declare.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		async load() {
 			if (!this.signedIn) {
@@ -426,11 +554,7 @@ export default {
 			}
 			this.loading = true
 			this.failed = false
-			const reads = []
-			for (const source of this.ownSources) {
-				reads.push(await readSource(this.mijn, source))
-			}
-			const done = reads.filter(Boolean)
+			const done = await readSources(this.mijn, this.ownSources)
 			this.collections = Object.fromEntries(
 				done.map((read) => [read.key, read.collection]),
 			)
@@ -446,14 +570,18 @@ export default {
 		 *
 		 * @param {{key: string, paper: {owner: string, entry: object}}} row The row.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-12-27-client-documents-overview/tasks.md#task-4
 		 */
 		async download(row) {
-			await this.downloadFile(row, row.paper)
+			await downloadPaper({
+				api: this.mijn?.api,
+				collections: this.collections,
+				row,
+			})
 		},
 
 		/**
-		 * Download one of a row's files, or its paper, through the row it hangs on.
+		 * Download one of a row's files through the row it hangs on.
 		 *
 		 * @param {{key: string}} row The row.
 		 * @param {{owner: string, entry: object}} file The file.
@@ -461,17 +589,11 @@ export default {
 		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
 		 */
 		async downloadFile(row, file) {
-			const source = Object.keys(this.collections).find((key) =>
-				row.key.startsWith(`${key}:`),
-			)
-			const collection = source ? this.collections[source] : null
-			if (collection && this.mijn?.api?.downloadCollectionDocument) {
-				await this.mijn.api.downloadCollectionDocument(
-					collection,
-					file.owner,
-					file.entry,
-				)
-			}
+			await downloadPaper({
+				api: this.mijn?.api,
+				collections: this.collections,
+				row: { key: row.key, paper: file },
+			})
 		},
 
 		/**
@@ -480,7 +602,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {{route: string}} row The row.
 		 * @return {void}
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		open(event, row) {
 			if (staysInSite(event, row)) {

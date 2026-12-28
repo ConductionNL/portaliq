@@ -48,7 +48,6 @@ same route.
 - **GIVEN** a page with an `intakeForm` widget
 - **WHEN** its plain version is rendered
 - **THEN** in that widget's place the page SHALL say that this part needs JavaScript and link to the full page, and SHALL NOT leave the place empty
-- @e2e exclude covered by PlainPageRendererTest::testAnInteractiveWidgetSaysItNeedsJavascript (phpunit)
 
 #### Scenario: A draft or a session never leaks
 - **GIVEN** a draft page at `/concept` and a request carrying a signed-in resident's session

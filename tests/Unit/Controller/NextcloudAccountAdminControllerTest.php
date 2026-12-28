@@ -19,6 +19,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * An admin gives an existing Nextcloud user an active `nextcloud`-mode
@@ -89,9 +90,7 @@ class NextcloudAccountAdminControllerTest extends TestCase {
 		];
 	}//end refusals()
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testARefusalReachesTheAdminWithItsWordAndStatus(string $refusal, int $status): void {
 		$provisioner = $this->createMock(NextcloudAccountProvisionerInterface::class);
 		$provisioner->method('provision')->willReturn($refusal);

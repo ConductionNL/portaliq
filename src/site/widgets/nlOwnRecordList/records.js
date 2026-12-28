@@ -58,18 +58,6 @@ function textInLanguage(entry, key, plural, language) {
 /** The tones a status may be drawn in, after the portal's badge tones. */
 const STATUS_TONES = ['success', 'warning', 'error']
 
-/** The row fields a source may name. */
-const SOURCE_FIELDS = [
-	'title',
-	'meta',
-	'amount',
-	'size',
-	'date',
-	'until',
-	'due',
-	'status',
-]
-
 /** A mime type as a source names it, such as `application/pdf`. */
 const MIME_TYPE = /^[a-z]+\/[a-z0-9.+-]+$/
 
@@ -81,7 +69,7 @@ const MIME_TYPE = /^[a-z]+\/[a-z0-9.+-]+$/
  * @param {unknown} sources The placement's `sources` prop.
  * @param {string} [locale] The page language.
  * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, kind: string, meta: string, amount: string, size: string, date: string, until: string, status: string, statuses: object, href: string, route: string}>} The sources.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function authoredSources(sources, locale = '') {
 	if (!Array.isArray(sources)) {
@@ -105,6 +93,21 @@ export function authoredSources(sources, locale = '') {
 	})
 }
 
+/** The row fields a source may name, each by the field that holds it. */
+const SOURCE_FIELDS = [
+	'title',
+	'meta',
+	'amount',
+	'size',
+	'download',
+	'share',
+	'date',
+	'until',
+	'due',
+	'description',
+	'status',
+]
+
 /**
  * A source's status words and tones, and the files it offers on each row.
  *
@@ -124,7 +127,7 @@ function sourceStates(entry, language) {
  * The row fields an authored source names, each '' when it names none.
  *
  * @param {object} entry One authored source.
- * @return {{title: string, meta: string, amount: string, date: string, until: string, status: string}} The field names.
+ * @return {{title: string, meta: string, amount: string, date: string, until: string, due: string, description: string, status: string}} The field names.
  */
 function sourceFields(entry) {
 	const fields = {}
@@ -140,7 +143,7 @@ function sourceFields(entry) {
  *
  * @param {unknown} value The authored `kind`.
  * @return {string} At most six letters or digits in capitals, empty otherwise.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-document-row-names-its-file-type-req-cdo-009
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-document-row-names-its-file-type-req-cdo-009
  */
 export function kindIn(value) {
 	const kind = textIn(value).toUpperCase()
@@ -267,7 +270,7 @@ function lineOf(value) {
  * @param {string} [locale] The page language, for the date.
  * @param {number} [limit] How many rows, at most.
  * @return {Array<{key: string, title: string, meta: string, folder: string, date: string, status: string, href: string, route: string}>} The rows.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function recordRows(sources, store, locale = '', limit = MAX_ROWS) {
 	const rows = (Array.isArray(sources) ? sources : []).flatMap((source) =>
@@ -286,7 +289,7 @@ export function recordRows(sources, store, locale = '', limit = MAX_ROWS) {
 /**
  * @param {unknown} limit The wanted number of rows.
  * @return {number} How many rows to keep, at most MAX_ROWS.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
  */
 export function rowLimit(limit) {
 	const count = Math.trunc(Number(limit))
@@ -449,7 +452,7 @@ function entryKey(row, index) {
  * @param {object} source The source the row came from.
  * @param {object} row The stored row.
  * @return {{href: string, route: string, paper?: object}} The link.
- * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-27-client-documents-overview/tasks.md#task-4
  */
 function linkOf(source, row) {
 	if (!source.documents) {
@@ -471,7 +474,7 @@ function linkOf(source, row) {
  *
  * @param {{api: object|null, collection: object, rows: Array<object>|null, group: string}} read The portal api, the collection, the visitor's own rows and the group the source names.
  * @return {Promise<Array<object>|null>} The papers.
- * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-27-client-documents-overview/tasks.md#task-4
  */
 export async function readPapers({ api, collection, rows, group }) {
 	if (!Array.isArray(rows) || !listsDocuments(api)) {
@@ -489,6 +492,85 @@ export async function readPapers({ api, collection, rows, group }) {
 }
 
 /**
+ * The portal api with its document reads kept for one page load: the first
+ * read of a row's documents asks the api, every later read of the same row
+ * in the same collection gets that answer, a failed read included. The
+ * SLA, Privacy and Rapportages folders all read the papers of the same
+ * contracts, so a client with N contracts makes N document requests, not 3N.
+ *
+ * @param {object|null} api The portal api.
+ * @return {object|null} An api whose `fetchCollectionDocuments` reads each row once; the api itself when it cannot list documents.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+export function documentsReadOnce(api) {
+	if (!listsDocuments(api)) {
+		return api
+	}
+	const reads = new Map()
+	return {
+		...api,
+		fetchCollectionDocuments(collection, owner) {
+			if (!reads.has(collection)) {
+				reads.set(collection, new Map())
+			}
+			const byOwner = reads.get(collection)
+			if (!byOwner.has(owner)) {
+				byOwner.set(
+					owner,
+					Promise.resolve()
+						.then(() => api.fetchCollectionDocuments(collection, owner))
+						.catch(() => null),
+				)
+			}
+			return byOwner.get(owner)
+		},
+	}
+}
+
+/**
+ * Open a paper through the row it hangs on: the collection of the source
+ * the paper row came from, the contract the paper belongs to and the paper
+ * itself go to the portal api's download.
+ *
+ * @param {{api: object|null, collections: Object<string, object>, row: {key: string, paper?: {owner: string, entry: object}}}} open The portal api, the collections per source key and the paper row.
+ * @return {Promise<boolean>} Whether the download was asked.
+ * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ */
+export async function downloadPaper({ api, collections, row }) {
+	const collection = collectionOfRow(collections, row)
+	if (!collection || !row.paper || !downloads(api)) {
+		return false
+	}
+	await api.downloadCollectionDocument(
+		collection,
+		row.paper.owner,
+		row.paper.entry,
+	)
+	return true
+}
+
+/**
+ * @param {Object<string, object>|null} collections The collections per source key.
+ * @param {{key: string}|null} row A table row.
+ * @return {object|null} The collection of the source the row came from.
+ */
+function collectionOfRow(collections, row) {
+	const key = String(row?.key || '')
+	const source = Object.keys(collections || {}).find((name) =>
+		key.startsWith(`${name}:`),
+	)
+	return source ? collections[source] : null
+}
+
+/**
+ * @param {object|null} api The portal api.
+ * @return {boolean} Whether it can download a row's document.
+ */
+function downloads(api) {
+	return typeof api?.downloadCollectionDocument === 'function'
+}
+
+/**
  * @param {object|null} api The portal api.
  * @return {boolean} Whether it can list a row's documents.
  */
@@ -503,7 +585,7 @@ function listsDocuments(api) {
  *
  * @param {{app: string, collection: string, documents?: string}} source One source.
  * @return {string} The key.
- * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-27-client-documents-overview/tasks.md#task-4
  */
 export function sourceKey(source) {
 	const key = `${source.app}:${source.collection}`
@@ -518,7 +600,7 @@ export function sourceKey(source) {
  * @param {Array<{owner: string, documents: Array<object>}>} answers The documents per row.
  * @param {string} group The group the source names, e.g. `SLA`.
  * @return {Array<object>} The papers.
- * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-27-client-documents-overview/tasks.md#task-4
  */
 export function papersOf(answers, group) {
 	return (Array.isArray(answers) ? answers : []).flatMap((answer) =>
@@ -540,7 +622,8 @@ export function papersOf(answers, group) {
  * @param {object} source The source the row came from.
  * @param {object} row The stored row.
  * @param {string} locale The page language, for the amount.
- * @return {{meta: string, kind: string, folder: string, amount: string, size: string, date: string, status: string, tone: string}} The lines.
+ * @return {{meta: string, kind: string, folder: string, amount: string, size: string, date: string, due: string, description: string, status: string, tone: string}} The lines.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
  */
 function rowLines(source, row, locale) {
 	const end = dateText(untilValueOf(source, row), locale)
@@ -550,60 +633,67 @@ function rowLines(source, row, locale) {
 		folder: source.folder,
 		amount: amountOf(source, row, locale),
 		size: source.size ? formatSize(row[source.size], locale) : '',
+		download: actionUrl(source.download, row),
+		share: actionUrl(source.share, row),
 		date: termText(dateText(dateValueOf(source, row), locale), end),
-		...statusLine(source, { row, locale, end }),
+		...dueAndDescriptionOf(source, { row, locale }),
+		...statusLine(source, { row, end }),
 	}
 }
 
 /**
- * The row's status in words, with its end and due dates, and its tone.
+ * The row's status in words, with its end date, and its tone (board
+ * conduction/PtDocuments: an open invoice in the warning tone).
  *
  * @param {object} source The source the row came from.
- * @param {{row: object, locale: string, end: string}} line The stored row, the page language and the row's end date in words.
+ * @param {{row: object, end: string}} line The stored row and its end date in words.
  * @return {{status: string, tone: string}} The status line.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
  */
 function statusLine(source, line) {
 	const status = statusOf(source, line.row)
 	const label = source.statuses[status] || ''
-	if (label === '') {
-		return { status: '', tone: '' }
-	}
-	const due = dateText(dueValueOf(source, line.row), line.locale)
+	return label === ''
+		? { status: '', tone: '' }
+		: {
+				status: statusWithEnd(label, line.end),
+				tone: source.tones?.[status] || '',
+			}
+}
+
+/**
+ * The row's pay-by date and description, each '' when the source names none.
+ *
+ * @param {object} source The source.
+ * @param {{row: object, locale: string}} reading The stored row and the page language.
+ * @return {{due: string, description: string}} The two lines.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+ */
+function dueAndDescriptionOf(source, reading) {
 	return {
-		status: statusWithDue(statusWithEnd(label, line.end), due),
-		tone: source.tones?.[status] || '',
+		due: dueOf(source, reading),
+		description: descriptionOf(source, reading.row),
 	}
 }
 
 /**
  * @param {object} source The source.
- * @param {object} row The stored row.
- * @return {unknown} The row's due date as stored, '' when the source names no due field.
+ * @param {{row: object, locale: string}} reading The stored row and the page language.
+ * @return {string} The row's pay-by date in words, '' when the source names none.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
  */
-function dueValueOf(source, row) {
-	return source.due ? row[source.due] : ''
+function dueOf(source, { row, locale }) {
+	return source.due ? dateText(row[source.due], locale) : ''
 }
 
 /**
- * A status label may name the row's due date as `{due}` ('Open, vervalt
- * {due}'), as board conduction/PtDocuments words an open invoice.
- *
- * @param {string} label The status label in the page language.
- * @param {string} due The row's due date in words, '' when it has none.
- * @return {string} The label with the due date, or without the placeholder and its lead-in comma when there is none.
- * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {string} The row's description, '' when the source names none.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
  */
-export function statusWithDue(label, due) {
-	if (!label.includes('{due}')) {
-		return label
-	}
-	if (due !== '') {
-		return label.replace(/\{due\}/g, due)
-	}
-	return label
-		.replace(/\s*[,·][^,·{]*\{due\}/g, '')
-		.replace(/\s*\{due\}/g, '')
-		.trim()
+function descriptionOf(source, row) {
+	return source.description ? lineOf(row[source.description]) : ''
 }
 
 /**
@@ -613,7 +703,7 @@ export function statusWithDue(label, due) {
  * @param {string} label The status label in the page language.
  * @param {string} end The row's end date in words, '' when it has none.
  * @return {string} The label with the end date, or without the placeholder when there is no end.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function statusWithEnd(label, end) {
 	if (!label.includes('{until}')) {
@@ -629,7 +719,7 @@ export function statusWithEnd(label, end) {
  * @param {object} row The stored row.
  * @param {string} locale The page language.
  * @return {string} The row's amount in euros, '' when the source has no amount field or the row no amount.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
  */
 function amountOf(source, row, locale) {
 	const value = source.amount ? row[source.amount] : ''
@@ -697,6 +787,44 @@ function sizeText(bytes, locale) {
 }
 
 /**
+ * The address a row's download or share action opens: the field's value when
+ * it is a link on this site or an https address, '' otherwise.
+ *
+ * @param {string} field The source's field name, '' when it names none.
+ * @param {object} row The stored row.
+ * @return {string} The address, '' when the row has none.
+ * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
+ */
+export function actionUrl(field, row) {
+	const value = field ? row?.[field] : ''
+	return typeof value === 'string' && isActionAddress(value.trim())
+		? value.trim()
+		: ''
+}
+
+/**
+ * @param {string} url A trimmed address.
+ * @return {boolean} True for an https address or a path on this site.
+ */
+function isActionAddress(url) {
+	// A browser reads a slash and a backslash like two slashes (another host), so that is refused too.
+	const onSite = url.startsWith('/') && !'/\\'.includes(url.charAt(1) || 'x')
+	return onSite || url.startsWith('https://')
+}
+
+/**
+ * Whether any row can be downloaded or shared, so the table only draws the
+ * actions column when it has an action to show.
+ *
+ * @param {Array<{download: string, share: string}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a download or a share address.
+ * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
+ */
+export function hasActions(rows) {
+	return Array.isArray(rows) && rows.some((row) => row.download || row.share)
+}
+
+/**
  * Whether any row has a size, so the table only draws that column when it
  * says something.
  *
@@ -709,12 +837,36 @@ export function hasSizes(rows) {
 }
 
 /**
+ * Whether any row has a pay-by date, so the table only draws that column
+ * when it says something.
+ *
+ * @param {Array<{due: string}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a pay-by date.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+ */
+export function hasDueDates(rows) {
+	return Array.isArray(rows) && rows.some((row) => !!row.due)
+}
+
+/**
+ * Whether any row has a description, so the table only draws that column
+ * when it says something.
+ *
+ * @param {Array<{description: string}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a description.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+ */
+export function hasDescriptions(rows) {
+	return Array.isArray(rows) && rows.some((row) => !!row.description)
+}
+
+/**
  * Whether any row has an amount, so the table only draws that column when
  * it says something.
  *
  * @param {Array<{amount: string}>} rows The rows `recordRows` made.
  * @return {boolean} True when a row has an amount.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
  */
 export function hasAmounts(rows) {
 	return Array.isArray(rows) && rows.some((row) => row.amount !== '')
@@ -738,7 +890,7 @@ function dateText(dateValue, locale) {
  * @param {string} start The start date in words, '' when there is none.
  * @param {string} end The end date in words, '' when there is none.
  * @return {string} The start alone, the term, or '' when neither has words.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function termText(start, end) {
 	if (end === '') {
@@ -800,7 +952,7 @@ function statusOf(source, row) {
  * @param {Array<object>} sources The sources `authoredSources` kept.
  * @param {object} store The rows per source, keyed `<app>:<collection>`.
  * @return {number} The count.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
  */
 export function recordCount(sources, store) {
 	return (Array.isArray(sources) ? sources : []).reduce(
@@ -817,7 +969,7 @@ export function recordCount(sources, store) {
  * @param {unknown} lede The authored line.
  * @param {number} count The number of rows.
  * @return {string} The line to show, '' for none.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
  */
 export function countedLede(lede, count) {
 	const text = textIn(lede)
@@ -837,7 +989,7 @@ export function countedLede(lede, count) {
  * @param {unknown} action The authored action.
  * @param {string} [locale] The page language.
  * @return {{text: string, action: {label: string, href: string, route: string}|null}} The empty state.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
  */
 export function emptyState(empty, action, locale = '') {
 	const language = textLanguage(locale, MIJN_LANGUAGES)
@@ -872,7 +1024,7 @@ function emptyAction(action, language) {
  * @param {Array<{title?: string, meta?: string, folder?: string, status?: string}>} rows The table's rows.
  * @param {unknown} query What the visitor typed.
  * @return {Array<object>} The rows that match.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
  */
 export function rowsMatching(rows, query) {
 	const list = Array.isArray(rows) ? rows : []
@@ -882,7 +1034,9 @@ export function rowsMatching(rows, query) {
 	}
 	return list.filter((row) => {
 		const haystack = foldedText(
-			[row?.title, row?.meta, row?.folder, row?.status].join(' '),
+			[row?.title, row?.meta, row?.description, row?.folder, row?.status].join(
+				' ',
+			),
 		)
 		return words.every((word) => haystack.includes(word))
 	})

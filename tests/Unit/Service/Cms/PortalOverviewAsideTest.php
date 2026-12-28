@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  * side placement and the overview's side blocks reach the site well formed
  * only; links stay inside the site.
  *
- * @spec openspec/changes/overview-facts-check-and-aside/specs/portal-contribution-contract/spec.md
+ * @spec openspec/specs/portal-contribution-contract/spec.md
  */
 class PortalOverviewAsideTest extends TestCase {
 

@@ -26,7 +26,7 @@ class CatalogueCacheTest extends TestCase {
 	public function testALanguageThatCannotBeFoundKeysOnThePortalAlone(): void {
 		$store = $this->createMock(ICache::class);
 		$store->expects($this->once())->method('get')->with(md5('zuid|'))->willReturn([['id' => 1]]);
-		$store->expects($this->once())->method('set')->with(md5('zuid|'), [['id' => 2]], $this->isType('int'));
+		$store->expects($this->once())->method('set')->with(md5('zuid|'), [['id' => 2]], $this->callback(static fn (mixed $value): bool => is_int($value)));
 		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->with('portaliq-catalogue')->willReturn($store);
 		$l10n = $this->createMock(IFactory::class);
