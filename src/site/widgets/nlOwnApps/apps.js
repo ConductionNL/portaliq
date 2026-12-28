@@ -76,14 +76,13 @@ export function appItems(apps, tr, dayText) {
  * @return {object} The row.
  */
 function appRow(line, fmt) {
-	const { index, tr } = fmt
 	const id = String(line.appId ?? '')
 	const { state, tone } = appState(line, fmt)
 	return {
-		key: id || `app-${index}`,
+		key: id || `app-${fmt.index}`,
 		name: trimmed(line.name) || id,
 		installed: String(line.installedVersion || ''),
-		available: availableText(line, tr),
+		available: availableText(line, fmt.tr),
 		state,
 		tone,
 		kind: appKind(line),

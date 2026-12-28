@@ -77,9 +77,7 @@ class AppStoreLines {
 						return $line;
 					}
 
-					$marked = self::withUpdateVersion(marked: self::marked(line: $line, newest: $newest, config: $config));
-
-					return self::withReleaseNotes(marked: $marked, config: $config);
+					return self::withExtras(marked: self::marked(line: $line, newest: $newest, config: $config), config: $config);
 				},
 				$row[$config['field']]
 			);
@@ -149,6 +147,21 @@ class AppStoreLines {
 	private static function releaseNotesUrl(string $appId): string {
 		return 'https://apps.nextcloud.com/apps/' . rawurlencode($appId) . '/releases';
 	}//end releaseNotesUrl()
+
+	/**
+	 * A marked line with the extras a portal reads: `updateVersion` and, for an
+	 * update, `releaseNotesUrl`.
+	 *
+	 * @param array<string, mixed>  $marked The line marked by `marked`.
+	 * @param array<string, string> $config The collection's `appStore`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+	 */
+	private static function withExtras(array $marked, array $config): array {
+		return self::withReleaseNotes(marked: self::withUpdateVersion(marked: $marked), config: $config);
+	}//end withExtras()
 
 	/**
 	 * A marked line with `updateVersion`: the store's release only when it is
