@@ -39,7 +39,7 @@ class ContainerServiceTest extends TestCase {
 	 */
 	public function testAnAvailableServiceIsReturned(): void {
 		$service   = new stdClass();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($service);
 		$this->assertSame(expected: $service, actual: (new ContainerService(container: $container))->get(id: 'OCA\\OpenRegister\\Service\\ObjectService'));
 	}//end testAnAvailableServiceIsReturned()
@@ -50,7 +50,7 @@ class ContainerServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingServiceIsNull(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id): mixed {
 				if ($id === 'missing') {

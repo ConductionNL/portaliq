@@ -225,6 +225,17 @@ test('mijn-conduction puts storage and users under the environment (board conduc
 		// Storage and users read their limits from the client's subscription, as on mijn-commonground.
 		assert.equal(note.widgets[0].props.contractApp, 'shillinq')
 		assert.equal(note.widgets[0].props.licencesField, 'contractedSeats')
+		// The two sentences stand under their own lines, as the board draws them, not under the last widget.
+		assert.equal(note.text, '')
+		assert.deepEqual(Object.keys(note.widgets[0].props.notes), [
+			'storage',
+			'users',
+		])
+		assert.match(
+			note.widgets[0].props.notes.storage.note,
+			/Back-ups tellen niet mee/,
+		)
+		assert.match(note.widgets[0].props.notes.users.note, /Meer nodig/)
 		assert.equal(
 			note.widgets[1].props.collection,
 			'clientEnvironmentAvailability',

@@ -202,9 +202,9 @@ class FormUploadGrantsTest extends TestCase {
 				return true;
 			}
 		};
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturn('tok-abc');
 
 		return new FormUploadGrants(caches: $factory, random: $random);
