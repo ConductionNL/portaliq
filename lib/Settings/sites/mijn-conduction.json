@@ -4442,6 +4442,7 @@
 						"gridHeight": 2,
 						"props": {
 							"cards": true,
+							"showScheme": true,
 							"heading": "Taal en weergave",
 							"intro": "In welke taal je het portaal leest.",
 							"descriptions": {
@@ -4571,6 +4572,7 @@
 						"gridHeight": 2,
 						"props": {
 							"cards": true,
+							"showScheme": true,
 							"heading": "Language and display",
 							"intro": "The language you read the portal in.",
 							"descriptions": {
