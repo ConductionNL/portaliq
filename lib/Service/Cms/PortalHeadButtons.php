@@ -87,6 +87,11 @@ class PortalHeadButtons {
 		}
 
 		$button = array_merge($target, ['label' => $label]);
+		if (isset($target['action']) === true) {
+			// A button naming a row action opens it on the first row in a state.
+			$button = array_merge($button, (new BlockNoteRowFilter())->fromRow(given: ($one['fromRow'] ?? null)));
+		}
+
 		$labels = $this->headLabels(given: ($one['labels'] ?? null));
 		if ($labels !== []) {
 			$button['labels'] = $labels;

@@ -254,6 +254,22 @@
 						}
 					}
 				],
+				"actions": [
+					{
+						"action": "revealCredential",
+						"fromRow": {
+							"field": "status",
+							"in": [
+								"sent"
+							]
+						},
+						"label": "Bekijk wat klaarstaat",
+						"labels": {
+							"en": "View what is ready"
+						},
+						"tone": "primary"
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Environment and apps · access details",

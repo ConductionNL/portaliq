@@ -314,6 +314,7 @@
     "check:proposal-queue-leaf": "node --test tests/proposal-queue-leaf.spec.mjs tests/proposal-queue-widget.spec.mjs",
     "check:proposal-queue-widget": "node --test tests/proposal-queue-widget.spec.mjs",
     "check:portal-theme-choice": "node --test tests/portal-theme-choice.spec.mjs",
+    "check:head-row-action": "node --test tests/head-row-action.spec.mjs",
     "check:site-head": "node --test tests/site-head.spec.mjs",
     "check:site-plain": "node --test tests/site-plain.spec.mjs",
     "check:page-history": "node --test tests/page-history.spec.mjs",

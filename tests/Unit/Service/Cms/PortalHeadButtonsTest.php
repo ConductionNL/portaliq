@@ -63,6 +63,35 @@ class PortalHeadButtonsTest extends TestCase {
 	}//end testButtonsKeepTargetWordsToneAndIcon()
 
 	/**
+	 * A button naming a row action keeps a well-formed `fromRow`, its values as
+	 * text; a malformed one, or one on a route button, is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/head-button-opens-a-row-action/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-row-action-on-the-first-row-that-matches
+	 */
+	public function testActionButtonKeepsAWellFormedFromRow(): void {
+		$out = (new PortalHeadButtons())->actions(
+			actions: [
+				['action' => 'revealCredential', 'fromRow' => ['field' => 'status', 'in' => ['sent', 7]], 'label' => 'Bekijk wat klaarstaat'],
+				['action' => 'revealCredential', 'fromRow' => ['field' => 'not a field', 'in' => ['sent']], 'label' => 'Kapot'],
+				['action' => 'revealCredential', 'fromRow' => ['field' => 'status', 'in' => []], 'label' => 'Leeg'],
+				['route' => '/bestellen', 'fromRow' => ['field' => 'status', 'in' => ['sent']], 'label' => 'Route'],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['action' => 'revealCredential', 'label' => 'Bekijk wat klaarstaat', 'fromRow' => ['field' => 'status', 'in' => ['sent', '7']]],
+				['action' => 'revealCredential', 'label' => 'Kapot'],
+				['action' => 'revealCredential', 'label' => 'Leeg'],
+				['route' => '/bestellen', 'label' => 'Route'],
+			],
+			actual: $out
+		);
+	}//end testActionButtonKeepsAWellFormedFromRow()
+
+	/**
 	 * A button without an action or route keeps a valid `hostField`, a field of
 	 * the visitor's own row; an invalid field name keeps nothing.
 	 *
