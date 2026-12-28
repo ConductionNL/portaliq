@@ -154,7 +154,7 @@ function wordedFieldConfig(config, word) {
 	if (!isObject(config)) {
 		return config
 	}
-	const changed = wordedTexts(config, ['label', 'help'], word)
+	const changed = wordedTexts(config, { names: ['label', 'help'], word })
 	if (isObject(config.valueLabels)) {
 		changed.valueLabels = wordedValueLabels(config.valueLabels, word)
 	}
@@ -205,38 +205,35 @@ export function withOwnCollectionWords(contribution, texts, locale) {
 		const mine = typeof value === 'string' ? own[value] : undefined
 		return typeof mine === 'string' && mine !== '' ? mine : value
 	}
-	const worded = { ...contribution }
-	wordedList(worded, 'collections', (item) => wordedCollection(item, word))
-	wordedList(worded, 'actions', (item) => wordedAction(item, word))
-	return worded
+	return {
+		...contribution,
+		...wordedLists(contribution, word),
+	}
 }
 
 /**
- * Replace a list of the copy by its worded items, when it has one.
+ * The list's items worded, or the list as it is when there is none.
  *
- * @param {object} copy The contribution copy.
- * @param {string} name The list's name.
+ * @param {Array|undefined} list The contribution's list.
  * @param {(item: object) => object} wordItem Words one item.
+ * @return {Array|undefined} The worded list.
  */
-function wordedList(copy, name, wordItem) {
-	if (Array.isArray(copy[name])) {
-		copy[name] = copy[name].map(wordItem)
-	}
+function wordedList(list, wordItem) {
+	return Array.isArray(list) ? list.map(wordItem) : list
 }
 
 /**
  * A copy of an object with the portal's words for the named text fields.
  *
  * @param {object} source The object.
- * @param {string[]} names The fields that hold words.
- * @param {(value: string) => string} word The portal's words.
+ * @param {{names: string[], word: (value: string) => string}} words The fields that hold words, and the portal's words.
  * @return {object} The copy.
  */
-function wordedTexts(source, names, word) {
+function wordedTexts(source, words) {
 	const changed = { ...source }
-	for (const name of names) {
+	for (const name of words.names) {
 		if (typeof source[name] === 'string') {
-			changed[name] = word(source[name])
+			changed[name] = words.word(source[name])
 		}
 	}
 	return changed
@@ -254,7 +251,7 @@ function wordedAction(action, word) {
 	if (!isObject(action)) {
 		return action
 	}
-	const changed = wordedTexts(action, ['label', 'submitLabel', 'successMessage'], word)
+	const changed = wordedTexts(action, { names: ['label', 'submitLabel', 'successMessage'], word })
 	if (isObject(action.fieldConfigs)) {
 		changed.fieldConfigs = wordedConfigs(action.fieldConfigs, word)
 	}
@@ -324,4 +321,24 @@ function wordedConfigs(fieldConfigs, word) {
 		configs[field] = wordedFieldConfig(config, word)
 	}
 	return configs
+}
+
+/**
+ * The contribution's collections and actions with the portal's words, for the lists it has.
+ *
+ * @param {object} contribution The contribution.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The worded lists.
+ */
+function wordedLists(contribution, word) {
+	const lists = {}
+	for (const [name, wordItem] of [
+		['collections', (item) => wordedCollection(item, word)],
+		['actions', (item) => wordedAction(item, word)],
+	]) {
+		if (Array.isArray(contribution[name])) {
+			lists[name] = wordedList(contribution[name], wordItem)
+		}
+	}
+	return lists
 }
