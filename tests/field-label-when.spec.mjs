@@ -35,31 +35,40 @@ const action = {
 	},
 }
 
-test('a bug or an outage asks what went wrong', () => {
-	assert.equal(
-		fieldLabel(action, 'description', { requestType: 'bug' }),
-		'Wat ging er mis?',
+/**
+ * The label a form shows: the matching `labelWhen` label, else the field's own (ActionFields, SchemaForm).
+ *
+ * @param {string} field The field.
+ * @param {Record<string, unknown>} values The answers.
+ * @return {string} The label.
+ */
+function shown(field, values) {
+	return (
+		labelVariant(action.fieldConfigs[field].labelWhen, values)
+		?? fieldLabel(action, field)
 	)
+}
+
+test('a bug or an outage asks what went wrong', () => {
+	assert.equal(shown('description', { requestType: 'bug' }), 'Wat ging er mis?')
 	assert.equal(
-		fieldLabel(action, 'description', { requestType: 'storing' }),
+		shown('description', { requestType: 'storing' }),
 		'Wat ging er mis?',
 	)
 })
 
 test('an eq condition gives its own label', () => {
-	assert.equal(
-		fieldLabel(action, 'description', { requestType: 'vraag' }),
-		'Wat wil je weten?',
-	)
+	assert.equal(shown('description', { requestType: 'vraag' }), 'Wat wil je weten?')
 })
 
 test('without a matching answer, or without answers, the field keeps its own label', () => {
+	assert.equal(shown('description', { requestType: 'aanvraag' }), 'Omschrijving')
+	assert.equal(shown('description', {}), 'Omschrijving')
 	assert.equal(
-		fieldLabel(action, 'description', { requestType: 'aanvraag' }),
+		fieldLabel(action, 'description'),
 		'Omschrijving',
+		'the plain label ignores labelWhen',
 	)
-	assert.equal(fieldLabel(action, 'description', {}), 'Omschrijving')
-	assert.equal(fieldLabel(action, 'description'), 'Omschrijving')
 })
 
 test('a malformed variant list gives no label', () => {

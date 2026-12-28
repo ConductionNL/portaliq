@@ -79,27 +79,20 @@ export function fieldConfig(action, field) {
 }
 
 /**
- * The visible label of one field: its `labelWhen` label while the answers
- * meet that condition, else its own label.
+ * The visible label of one field.
  *
  * @param {object} action The action.
  * @param {string} field The field.
- * @param {Record<string, unknown>|null} values The answers so far; null asks the plain label.
  * @return {string} The label.
  */
-export function fieldLabel(action, field, values = null) {
-	const config = fieldConfig(action, field)
-	const variant = values ? labelVariant(config.labelWhen, values) : null
-	if (variant !== null) {
-		return variant
-	}
-	const label = config.label
+export function fieldLabel(action, field) {
+	const label = fieldConfig(action, field).label
 	return typeof label === 'string' && label !== '' ? label : field
 }
 
 /**
  * The label of the first `labelWhen` entry whose condition the answers meet,
- * or null. A condition is `{field, op: 'eq', value}` or `{field, op: 'in', value: []}`.
+ * or null.
  *
  * @param {Array<{when: object, label: string}>|undefined} variants The declared labels.
  * @param {Record<string, unknown>} values The answers so far.
@@ -111,20 +104,35 @@ export function labelVariant(variants, values) {
 	if (!Array.isArray(variants)) {
 		return null
 	}
-	for (const variant of variants) {
-		const when = (variant && variant.when) || {}
-		const answer = values[when.field]
-		const holds =
-			when.op === 'eq'
-				? answer === when.value
-				: when.op === 'in'
-					&& Array.isArray(when.value)
-					&& when.value.includes(answer)
-		if (holds && typeof variant.label === 'string' && variant.label !== '') {
-			return variant.label
-		}
-	}
-	return null
+	const hit = variants.find(
+		(variant) =>
+			variant
+			&& typeof variant.label === 'string'
+			&& variant.label !== ''
+			&& conditionHolds(variant.when, values),
+	)
+	return hit ? hit.label : null
+}
+
+/** Per `labelWhen` op, whether an answer meets the condition's value. */
+const LABEL_OPS = {
+	eq: (value, answer) => answer === value,
+	in: (value, answer) => Array.isArray(value) && value.includes(answer),
+}
+
+/**
+ * Whether the answers meet a `{field, op: 'eq'|'in', value}` condition.
+ *
+ * @param {object|undefined} when The condition.
+ * @param {Record<string, unknown>} values The answers so far.
+ * @return {boolean} Whether it holds.
+ *
+ * @spec openspec/changes/action-field-label-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-another-label-while-another-answer-holds
+ */
+function conditionHolds(when, values) {
+	const holds =
+		when && Object.hasOwn(LABEL_OPS, when.op) ? LABEL_OPS[when.op] : null
+	return holds !== null && holds(when.value, values[when.field])
 }
 
 /** The input a field's schema `input` hint renders as; any other hint is a text box. */

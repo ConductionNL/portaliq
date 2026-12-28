@@ -104,9 +104,7 @@ class ActionFormShape {
 
 	/**
 	 * Keep a field's `labelWhen`: labels that replace its own while another
-	 * answer holds, first match first (a request type's own words). An entry
-	 * is kept only with a non-empty label and a condition `{field, op, value}`
-	 * whose op is `eq` (a string value) or `in` (a list of strings).
+	 * answer holds, first match first (a request type's own words).
 	 *
 	 * @param array<string, mixed> $entry  The entry built so far.
 	 * @param array<string, mixed> $config The declared field config.
@@ -116,20 +114,10 @@ class ActionFormShape {
 	 * @spec openspec/changes/action-field-label-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-another-label-while-another-answer-holds
 	 */
 	private function labelWhen(array $entry, array $config): array {
-		$kept = [];
-		foreach ((array) ($config['labelWhen'] ?? []) as $variant) {
-			if (is_array($variant) === false || $this->isLabelCondition(condition: ($variant['when'] ?? null)) === false) {
-				continue;
-			}
-
-			$label = ($variant['label'] ?? null);
-			if (is_string($label) === false || trim($label) === '') {
-				continue;
-			}
-
-			$kept[] = ['when' => $variant['when'], 'label' => trim($label)];
-		}
-
+		$kept = array_values(array_filter(array_map(
+			fn (mixed $variant): ?array => $this->keptLabelVariant(variant: $variant),
+			(array) ($config['labelWhen'] ?? [])
+		)));
 		if ($kept !== []) {
 			$entry['labelWhen'] = $kept;
 		}
@@ -138,26 +126,81 @@ class ActionFormShape {
 	}//end labelWhen()
 
 	/**
-	 * Whether a label condition is `{field, op: eq, value: string}` or
-	 * `{field, op: in, value: string[]}`.
+	 * One `labelWhen` entry as kept: a non-empty label and a well-formed
+	 * condition, or null.
+	 *
+	 * @param mixed $variant The declared entry.
+	 *
+	 * @return array{when: array<string, mixed>, label: string}|null
+	 *
+	 * @spec openspec/changes/action-field-label-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-another-label-while-another-answer-holds
+	 */
+	private function keptLabelVariant(mixed $variant): ?array {
+		if (is_array($variant) === false || $this->isLabelCondition(condition: ($variant['when'] ?? null)) === false) {
+			return null;
+		}
+
+		$label = $this->nonEmptyText(value: ($variant['label'] ?? null));
+		if ($label === null) {
+			return null;
+		}
+
+		return ['when' => $variant['when'], 'label' => $label];
+	}//end keptLabelVariant()
+
+	/**
+	 * A string trimmed, or null when it is not a string or is blank.
+	 *
+	 * @param mixed $value The declared value.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/action-field-label-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-another-label-while-another-answer-holds
+	 */
+	private function nonEmptyText(mixed $value): ?string {
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		return trim($value);
+	}//end nonEmptyText()
+
+	/**
+	 * Whether a label condition names a field and is `eq` with a string
+	 * value or `in` with a list of strings.
 	 *
 	 * @param mixed $condition The declared condition.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/action-field-label-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-another-label-while-another-answer-holds
 	 */
 	private function isLabelCondition(mixed $condition): bool {
-		if (is_array($condition) === false || is_string($condition['field'] ?? null) === false || $condition['field'] === '') {
+		if (is_array($condition) === false || in_array(($condition['field'] ?? null), [null, ''], true) === true) {
 			return false;
 		}
 
-		$value = ($condition['value'] ?? null);
-		$op    = ($condition['op'] ?? null);
-		if ($op === 'eq') {
-			return is_string($value);
-		}
-
-		return $op === 'in' && is_array($value) === true && $value !== [] && array_filter($value, 'is_string') === $value;
+		return is_string($condition['field']) === true && $this->labelValueFits(op: ($condition['op'] ?? null), value: ($condition['value'] ?? null));
 	}//end isLabelCondition()
+
+	/**
+	 * Whether a condition's value fits its op: a string for `eq`, a non-empty
+	 * list of strings for `in`.
+	 *
+	 * @param mixed $op    The declared op.
+	 * @param mixed $value The declared value.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/action-field-label-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-another-label-while-another-answer-holds
+	 */
+	private function labelValueFits(mixed $op, mixed $value): bool {
+		return match ($op) {
+			'eq' => is_string($value),
+			'in' => is_array($value) === true && $value !== [] && array_filter($value, 'is_string') === $value,
+			default => false,
+		};
+	}//end labelValueFits()
 
 	/**
 	 * The widget hint and the profile prefill source on ONE field config,

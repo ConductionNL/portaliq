@@ -392,6 +392,7 @@ import {
 	formBody,
 	formFields,
 	invalidFieldErrors,
+	labelVariant,
 	refusalKey,
 	servedOptions,
 	serverFieldErrors,
@@ -1032,8 +1033,20 @@ export default {
 			return `f-${this.action.id}-${field}`
 		},
 
+		/**
+		 * The label a field shows: its `labelWhen` label while the answers meet
+		 * that condition, else its own.
+		 *
+		 * @param {string} field The field.
+		 * @return {string} The label.
+		 *
+		 * @spec openspec/changes/action-field-label-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-another-label-while-another-answer-holds
+		 */
 		labelOf(field) {
-			return fieldLabel(this.action, field, this.values)
+			return (
+				labelVariant(this.configOf(field).labelWhen, this.values)
+				?? fieldLabel(this.action, field)
+			)
 		},
 
 		configOf(field) {

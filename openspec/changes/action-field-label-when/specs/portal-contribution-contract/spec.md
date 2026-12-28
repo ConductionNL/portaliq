@@ -13,7 +13,7 @@ and SHALL show the label of the first entry whose condition the answers meet, el
 - THEN only the `in` and `eq` entries are kept, in that order, and the field keeps its own label
 
 #### Scenario: A bug asks what went wrong
-@e2e exclude covered by tests/field-label-when.spec.mjs (node --test): fieldLabel follows the first matching entry
+@e2e exclude covered by tests/field-label-when.spec.mjs (node --test): labelVariant gives the first matching entry's label, else the field keeps its own
 - GIVEN the description field labelled "Omschrijving" with a `labelWhen` "Wat ging er mis?" for `requestType` in bug and storing
 - WHEN the client chooses Bug
 - THEN the description is labelled "Wat ging er mis?"
