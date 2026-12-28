@@ -32,6 +32,11 @@ export const metaOf = {
 	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop boven de lijst' },
+		{
+			name: 'headingHidden',
+			kind: 'boolean',
+			label: 'Kop alleen voor schermlezers',
+		},
 		{ name: 'intro', kind: 'text', label: 'Regel onder de kop' },
 		{
 			name: 'headingLook',

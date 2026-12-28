@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.268.0"
+        "version": "0.270.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.268.0",
+                "version": "0.270.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.150.0",
+                "version": "0.153.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3870,6 +3870,7 @@
                         "properties": {
                             "accountMenu": { "type": "boolean", "default": false , "title": "Account menu", "description": "Account menu for the header tools of the portal."},
                             "accountEntryFirst": { "type": "boolean", "default": false, "title": "Own area first in the account menu", "description": "With the account menu on: the own-area entry (accountLabel) comes first, before the portal's own menuItems (board conduction/PtChrome: Account, Team, Uitloggen). Unset, the menuItems come first, as before." },
+                            "accountEntryRoute": { "type": "string", "title": "Route of the account entry", "description": "With the account menu on: the route the first entry (accountLabel, the own area) opens, such as /account (board conduction/PtChrome: Account opens PtAccount). Unset, it opens the own area as before." },
                             "organisationSwitch": { "type": "boolean", "default": false, "title": "Organisation switch in the account menu", "description": "With the account menu on: a person who is a contact at more than one client finds their organisations at the top of the account menu, the active one checked, and switches the one they read (board conduction/PtChrome). With one organisation nothing is drawn." },
                             "languageMenu": { "type": "boolean", "default": false, "title": "Languages as one button", "description": "The header draws the portal's languages as one button with a globe and the current language's code beside the bell, which opens the language list; no row of language links (board conduction/PtChrome). Unset, the header keeps its language links." },
                             "languagesInMenu": { "type": "boolean", "default": false, "title": "Languages in the account menu", "description": "With the account menu on: a signed-in person finds the other languages in the account menu and the header draws no language switch (board conduction/PtHeader). Signed out the switch stays in the header." },
@@ -4543,8 +4544,29 @@
                                         "",
                                         "top"
                                     ],
-                                    "description": "Where a side-column note stands among the blocks placed there: by default under them, or `top`, above them (board kvk/PtStatus \"Termijn\" over \"Afspraak\").",
+                                    "description": "Where a note stands: a side-column note among the blocks placed there, a note without a place beside its own block. By default under them, or `top`, above them (board kvk/PtStatus \"Termijn\" over \"Afspraak\"; board commonground/PtCredentials: the summary line over the list).",
                                     "example": "top"
+                                },
+                                "fromRow": {
+                                    "title": "From row",
+                                    "type": "object",
+                                    "description": "With `fromRecord`, on a note at a block: fill the note from the first of the block's rows whose `field` is one of `in`, and draw nothing while no row matches (board commonground/PtCredentials \"Staat klaar\": the first handover that waits).",
+                                    "properties": {
+                                        "field": {
+                                            "title": "Field",
+                                            "type": "string",
+                                            "description": "The row field whose value picks the row, such as `status`.",
+                                            "example": "status"
+                                        },
+                                        "in": {
+                                            "title": "Values",
+                                            "type": "array",
+                                            "description": "The values that pick a row; the first row whose field holds one of them fills the note.",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
                                 },
                                 "counts": {
                                     "type": "object",
@@ -4598,6 +4620,15 @@
                                             "mean": {
                                                 "type": "object",
                                                 "description": "Shows the mean of the row's numeric `field` over the counted rows, one decimal (\"4,8\"), '–' when no row holds a number.",
+                                                "properties": {
+                                                    "field": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "names": {
+                                                "type": "object",
+                                                "description": "Shows the distinct names the row's `field` holds over the counted rows (a text or a list of texts), joined as a list in the page language (\"Anna, Bram en Cor\"), '–' when there are none (board commonground/PtCredentials \"Wie mag bekijken\").",
                                                 "properties": {
                                                     "field": {
                                                         "type": "string"
@@ -5353,7 +5384,7 @@
                                 "form": {
                                     "title": "Form",
                                     "type": "object",
-                                    "description": "An action block's form in the portal's own steps and words (board conduction/PtRequest). `steps`: at most eight `{id, title, titles?, description?, descriptions?, fields}` or a review step `{id, title, review: true}`. `fields`: per field name `{label?, help?, placeholder?, otherLabel?, widget?: 'choices', options?: [{value, label, text?}]}`, each word per language under its plural key (`labels`, `helps`, `placeholders`, `otherLabels`, `titles`, `descriptions`, `texts`). The site applies it only to fields and option values the action itself declares, so a portal never adds a question or an answer the app does not check."
+                                    "description": "An action block's form in the portal's own steps and words (board conduction/PtRequest). `steps`: at most eight `{id, title, titles?, description?, descriptions?, fields}` or a review step `{id, title, review: true}`. `fields`: per field name `{label?, help?, placeholder?, otherLabel?, widget?: 'choices', options?: [{value, label, text?}]}`, each word per language under its plural key (`labels`, `helps`, `placeholders`, `otherLabels`, `titles`, `descriptions`, `texts`). `label` and `submitLabel` word the action's own button and its submit button (`labels`, `submitLabels` per language). The site applies it only to fields and option values the action itself declares, so a portal never adds a question or an answer the app does not check."
                                 },
                                 "askOpen": {
                                     "title": "Ask open",
@@ -6563,6 +6594,23 @@
                                     "shillinq:salesInvoices": {
                                         "nl": "Facturen",
                                         "en": "Invoices"
+                                    }
+                                }
+                            },
+                            "descriptions": {
+                                "title": "Item descriptions",
+                                "type": "object",
+                                "description": "A one-line description under an item of the menu's dropdowns, by item name (app:page or a section) or, for a plain link, by its route (/aanvragen); each a text per language code. An item without one shows only its name.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    }
+                                },
+                                "example": {
+                                    "pipelinq:organisationRequests": {
+                                        "nl": "Je meldingen en vragen",
+                                        "en": "Your reports and questions"
                                     }
                                 }
                             },

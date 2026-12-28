@@ -85,15 +85,18 @@ class AppStoreVersionsTest extends TestCase {
 		$config = self::COLLECTION['appStore'];
 
 		$this->assertSame(
-			expected: ['appId' => 'dossiq', 'installedVersion' => '2.4.1', 'availableVersion' => '2.5.0', 'availableVersionState' => 'update'],
-			actual: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: ['dossiq' => '2.5.0'], config: $config)
+			expected: ['appId' => 'dossiq', 'installedVersion' => '2.4.1', 'availableVersion' => '2.5.0', 'availableVersionState' => 'update', 'updateVersion' => '2.5.0'],
+			actual: AppStoreLines::withUpdateVersion(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: ['dossiq' => '2.5.0'], config: $config))
 		);
-		$this->assertSame(expected: 'current', actual: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.5.0'], newest: ['dossiq' => '2.5.0'], config: $config)['availableVersionState']);
-		$this->assertSame(expected: 'unknown', actual: AppStoreLines::marked(line: ['appId' => 'own'], newest: ['dossiq' => '2.5.0'], config: $config)['availableVersionState']);
+		$this->assertSame(expected: 'current', actual: AppStoreLines::withUpdateVersion(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.5.0'], newest: ['dossiq' => '2.5.0'], config: $config))['availableVersionState']);
+		$this->assertSame(expected: 'unknown', actual: AppStoreLines::withUpdateVersion(marked: AppStoreLines::marked(line: ['appId' => 'own'], newest: ['dossiq' => '2.5.0'], config: $config))['availableVersionState']);
+		// A current app has nothing to update to, so its update version is empty.
+		$this->assertNull(actual: AppStoreLines::withUpdateVersion(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.5.0'], newest: ['dossiq' => '2.5.0'], config: $config))['updateVersion']);
 
-		$unreadable = AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: null, config: $config);
+		$unreadable = AppStoreLines::withUpdateVersion(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: null, config: $config));
 		$this->assertNull(actual: $unreadable['availableVersion']);
 		$this->assertSame(expected: 'unreadable', actual: $unreadable['availableVersionState']);
+		$this->assertNull(actual: $unreadable['updateVersion']);
 		$this->assertSame(expected: '2.4.1', actual: $unreadable['installedVersion']);
 	}//end testEachInstalledAppIsMarkedAgainstTheStore()
 

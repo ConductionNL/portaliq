@@ -35,6 +35,12 @@
 						>{{ card.subline }}</span
 					>
 				</div>
+				<p
+					v-if="intro"
+					class="nl-own-account__intro"
+					data-testid="nl-own-account-intro">
+					{{ intro }}
+				</p>
 				<label v-if="card.email" class="nl-own-account__label">
 					{{ tr('E-mail address') }}
 					<input
@@ -97,6 +103,11 @@ export default {
 
 	inject: {
 		siteOrganisationName: { default: () => () => '' },
+	},
+
+	props: {
+		/** One line above the fields, in the portal's own words (board conduction/PtAccount). */
+		intro: { type: String, default: '' },
 	},
 
 	emits: ['navigate'],
@@ -201,6 +212,11 @@ export default {
 	color: var(--nldesign-color-primary-text, Canvas);
 	font-size: 30px;
 	font-weight: 700;
+}
+
+.nl-own-account__intro {
+	margin: 0;
+	font-size: 14px;
 }
 
 .nl-own-account__body {

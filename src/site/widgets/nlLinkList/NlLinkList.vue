@@ -8,7 +8,8 @@
 
 	A `nav`, because that is what a list of links to other pages is, and a
 	screen-reader user navigates by landmark. The heading names the landmark,
-	so three link lists on one page are three different landmarks. A list
+	so three link lists on one page are three different landmarks; with
+	`headingHidden` it names the landmark without being drawn. A list
 	without a heading has no name to give, so it is no landmark: an unnamed
 	`nav` beside a named one is the axe `landmark-unique` finding.
 -->
@@ -30,7 +31,10 @@
 			v-if="heading"
 			:id="headingId"
 			class="utrecht-heading-3"
-			:class="{ 'nl-link-list__eyebrow': headingShownAs === 'eyebrow' }">
+			:class="{
+				'nl-link-list__eyebrow': headingShownAs === 'eyebrow',
+				'nl-link-list__hidden': headingHidden,
+			}">
 			{{ heading }}
 		</h2>
 		<p v-if="intro" class="utrecht-paragraph nl-link-list__intro">
@@ -261,6 +265,11 @@ export default {
 	props: {
 		/** The heading above the list. */
 		heading: { type: String, default: '' },
+		/**
+		 * Keep the heading for screen readers only: it still names the
+		 * landmark, but is not drawn (a side menu the board draws bare).
+		 */
+		headingHidden: { type: Boolean, default: false },
 		/**
 		 * The links: `{label, href, description, facts}`. `facts` are short
 		 * lines under the description, such as a service's cost and duration.
