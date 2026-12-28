@@ -85,17 +85,23 @@ class AppStoreVersionsTest extends TestCase {
 		$config = self::COLLECTION['appStore'];
 
 		$this->assertSame(
-			expected: ['appId' => 'dossiq', 'installedVersion' => '2.4.1', 'availableVersion' => '2.5.0', 'availableVersionState' => 'update', 'releaseNotesUrl' => 'https://apps.nextcloud.com/apps/dossiq/releases'],
-			actual: AppStoreLines::withReleaseNotes(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: ['dossiq' => '2.5.0'], config: $config), config: $config)
+			expected: ['appId' => 'dossiq', 'installedVersion' => '2.4.1', 'availableVersion' => '2.5.0', 'availableVersionState' => 'update', 'updateVersion' => '2.5.0'],
+			actual: AppStoreLines::withUpdateVersion(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: ['dossiq' => '2.5.0'], config: $config))
 		);
-		$this->assertSame(expected: 'current', actual: AppStoreLines::withReleaseNotes(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.5.0'], newest: ['dossiq' => '2.5.0'], config: $config), config: $config)['availableVersionState']);
-		$this->assertSame(expected: 'unknown', actual: AppStoreLines::withReleaseNotes(marked: AppStoreLines::marked(line: ['appId' => 'own'], newest: ['dossiq' => '2.5.0'], config: $config), config: $config)['availableVersionState']);
+		$this->assertSame(expected: 'current', actual: AppStoreLines::withUpdateVersion(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.5.0'], newest: ['dossiq' => '2.5.0'], config: $config))['availableVersionState']);
+		$this->assertSame(expected: 'unknown', actual: AppStoreLines::withUpdateVersion(marked: AppStoreLines::marked(line: ['appId' => 'own'], newest: ['dossiq' => '2.5.0'], config: $config))['availableVersionState']);
+		// A current app has nothing to update to, so its update version is empty.
+		$this->assertNull(actual: AppStoreLines::withUpdateVersion(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.5.0'], newest: ['dossiq' => '2.5.0'], config: $config))['updateVersion']);
 
+		$unreadable = AppStoreLines::withUpdateVersion(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: null, config: $config));
+		$this->assertSame(
+			expected: 'https://apps.nextcloud.com/apps/dossiq/releases',
+			actual: AppStoreLines::withReleaseNotes(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: ['dossiq' => '2.5.0'], config: $config), config: $config)['releaseNotesUrl']
+		);
 		$this->assertArrayNotHasKey(key: 'releaseNotesUrl', array: AppStoreLines::withReleaseNotes(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.5.0'], newest: ['dossiq' => '2.5.0'], config: $config), config: $config));
-
-		$unreadable = AppStoreLines::withReleaseNotes(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: null, config: $config), config: $config);
 		$this->assertNull(actual: $unreadable['availableVersion']);
 		$this->assertSame(expected: 'unreadable', actual: $unreadable['availableVersionState']);
+		$this->assertNull(actual: $unreadable['updateVersion']);
 		$this->assertSame(expected: '2.4.1', actual: $unreadable['installedVersion']);
 	}//end testEachInstalledAppIsMarkedAgainstTheStore()
 

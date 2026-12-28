@@ -8,7 +8,8 @@
  * REQ-CES-005). Each line gets `availableVersion` and
  * `availableVersionState`: `current`, `update` (a newer release exists),
  * `unknown` (the app is not in the store) or `unreadable` (the store could
- * not be read; `availableVersion` is then null, never a guess).
+ * not be read; `availableVersion` is then null, never a guess), and
+ * `updateVersion`, the newer release only when the state is `update`.
  *
  * @category Service
  * @package  OCA\Portaliq\Service
@@ -76,7 +77,9 @@ class AppStoreLines {
 						return $line;
 					}
 
-					return self::withReleaseNotes(marked: self::marked(line: $line, newest: $newest, config: $config), config: $config);
+					$marked = self::withUpdateVersion(marked: self::marked(line: $line, newest: $newest, config: $config));
+
+					return self::withReleaseNotes(marked: $marked, config: $config);
 				},
 				$row[$config['field']]
 			);
@@ -146,4 +149,24 @@ class AppStoreLines {
 	private static function releaseNotesUrl(string $appId): string {
 		return 'https://apps.nextcloud.com/apps/' . rawurlencode($appId) . '/releases';
 	}//end releaseNotesUrl()
+
+	/**
+	 * A marked line with `updateVersion`: the store's release only when it is
+	 * newer than the installed one, else null, so a column can read 'geen' for
+	 * a current app (board conduction/PtEnvironment 'Beschikbaar').
+	 *
+	 * @param array<string, mixed> $marked The line marked by `marked`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
+	 */
+	public static function withUpdateVersion(array $marked): array {
+		$update = null;
+		if (($marked['availableVersionState'] ?? '') === 'update') {
+			$update = $marked['availableVersion'];
+		}
+
+		return $marked + ['updateVersion' => $update];
+	}//end withUpdateVersion()
 }//end class

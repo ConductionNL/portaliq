@@ -234,3 +234,46 @@ test('a je-portal words every u-string of the shared catalogue and the account p
 		)
 	}
 })
+
+test('a portal words the columns and the empty word of a field of lines', () => {
+	const contribution = {
+		collections: [
+			{
+				id: 'clientEnvironments',
+				fieldConfigs: {
+					apps: {
+						format: 'lines',
+						label: 'Apps',
+						columns: [
+							{
+								field: 'updateVersion',
+								label: 'Beschikbaar',
+								emptyText: 'geen',
+							},
+							{
+								field: 'availableVersionState',
+								label: 'Status',
+								render: 'chip',
+								valueLabels: { current: 'Actueel' },
+							},
+						],
+					},
+				},
+			},
+		],
+	}
+	const texts = {
+		en: { Beschikbaar: 'Available', geen: 'none', Actueel: 'Up to date' },
+	}
+	const [apps] = withOwnCollectionWords(contribution, texts, 'en').collections
+	const [available, state] = apps.fieldConfigs.apps.columns
+	assert.equal(available.label, 'Available')
+	assert.equal(available.emptyText, 'none')
+	assert.equal(state.valueLabels.current, 'Up to date')
+	assert.equal(state.label, 'Status')
+	// The app's own object is never changed.
+	assert.equal(
+		contribution.collections[0].fieldConfigs.apps.columns[0].emptyText,
+		'geen',
+	)
+})

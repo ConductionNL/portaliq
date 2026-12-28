@@ -83,7 +83,7 @@ const ASK = {
 	id: 'askAboutCase',
 	type: 'create',
 	recordField: 'caseId',
-	label: 'Stel een vraag over deze zaak',
+	label: 'Een vraag over deze zaak?',
 }
 
 const nl = mijnTranslator(null, 'nl')
@@ -157,11 +157,11 @@ test('the ask button is a cta that carries the open case, worded per language', 
 		type: 'cta',
 		action: 'askAboutCase',
 		withRecord: true,
-		label: 'Stel een vraag over deze zaak',
+		label: 'Een vraag over deze zaak?',
 	})
 	assert.equal(
 		askBlockOf({ askAction: 'askAboutCase' }, mijnTranslator(null, 'en')).label,
-		'Ask a question about this case',
+		'A question about this case?',
 	)
 	assert.equal(
 		askBlockOf({ askAction: 'askAboutCase', askLabel: 'Vraag stellen' }, nl)

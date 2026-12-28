@@ -53,7 +53,7 @@ class ContactAddressChangeTest extends TestCase {
 		$this->assertSame(expected: 'New@Example.org', actual: $fields['pendingEmail']);
 		$this->assertSame(expected: hash('sha256', 'tok'), actual: $fields['pendingEmailTokenHash']);
 		$this->assertSame(expected: 'replace', actual: $fields['pendingEmailMode']);
-		$this->assertGreaterThan(expected: time(), actual: strtotime($fields['pendingEmailExpiresAt']));
+		$this->assertGreaterThan(time(), strtotime($fields['pendingEmailExpiresAt']));
 		$this->assertArrayNotHasKey(key: 'email', array: $fields);
 	}//end testANewAddressWaitsForConfirmation()
 

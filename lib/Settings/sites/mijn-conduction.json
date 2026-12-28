@@ -311,6 +311,7 @@
 		"headerTools": {
 			"accountMenu": true,
 			"accountEntryFirst": true,
+			"accountEntryRoute": "/account",
 			"languageMenu": true,
 			"organisationSwitch": true,
 			"notifications": "/mijn/inbox",
@@ -412,6 +413,7 @@
 			"--nldesign-website-detail-card-border-color": "#b6c2dd",
 			"--nldesign-website-detail-card-border-radius": "10px",
 			"--nldesign-website-detail-card-background": "#ffffff",
+			"--nldesign-website-reply-field-padding": "14px 16px",
 			"--nldesign-website-account-figure-padding-block": "20px",
 			"--nldesign-website-account-figure-padding-inline": "24px",
 			"--nldesign-website-masthead-height": "72px",
@@ -579,6 +581,15 @@
 				"Storingen dag en nacht: 085 303 6840": "Incidents day and night: 085 303 6840",
 				"Afspraak": "Agreement",
 				"Behandelaar": "Handler",
+				"Prioriteit": "Priority",
+				"Laatste update": "Last update",
+				"Ontvangen": "Received",
+				"In behandeling": "In progress",
+				"Opgelost": "Resolved",
+				"Afgerond": "Completed",
+				"Afgewezen": "Rejected",
+				"Omgezet in een zaak": "Turned into a case",
+				"Gesloten": "Closed",
 				"Alle tickets": "All tickets",
 				"Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.": "Support reachable on working days from 8:30 to 17:30. Incidents 24/7.",
 				"Je team staat hier zodra we het voor je hebben samengesteld.": "Your team shows here as soon as we have put it together for you.",
@@ -599,6 +610,14 @@
 				"Bron van de melding": "Report source",
 				"Adres": "Address",
 				"Pakket": "Package",
+				"Versie": "Version",
+				"Beschikbaar": "Available",
+				"geen": "none",
+				"Gebruik": "Use",
+				"Actueel": "Up to date",
+				"Update klaar": "Update ready",
+				"Onbekend": "Unknown",
+				"Niet bekend": "Not known",
 				"Nextcloud-versie": "Nextcloud version",
 				"Gebruikers": "Users",
 				"Actief": "Active",
@@ -1033,7 +1052,14 @@
 						},
 						"pipelinq:contracts",
 						"pipelinq:quotes",
-						"shillinq:salesInvoices"
+						"shillinq:salesInvoices",
+						{
+							"name": "Strippenkaarten",
+							"names": {
+								"en": "Strip cards"
+							},
+							"link": "/documenten/strippenkaarten"
+						}
 					]
 				},
 				{
@@ -1392,6 +1418,10 @@
 				"figures": [
 					{
 						"key": "uptime",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Omgeving",
 						"labels": {
@@ -1434,6 +1464,10 @@
 					},
 					{
 						"key": "tickets",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"href": "/mijn/pipelinq/organisationRequests",
 						"label": "Tickets",
 						"labels": {
@@ -1463,6 +1497,10 @@
 					},
 					{
 						"key": "invoices",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"href": "/mijn/shillinq/salesInvoices",
 						"label": "Facturen",
 						"labels": {
@@ -1505,6 +1543,10 @@
 					},
 					{
 						"key": "nextUpdate",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"href": "/mijn/stackiq/clientMaintenance",
 						"label": "Volgende update",
 						"labels": {
@@ -1746,6 +1788,36 @@
 				}
 			},
 			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnBalance",
+					"props": {
+						"label": "Supporturen deze maand",
+						"labels": {
+							"en": "Support hours this month"
+						},
+						"app": "shillinq",
+						"collection": "mySupportHours",
+						"valueField": "hoursLeft",
+						"totalField": "includedHours",
+						"lapseField": "periodEnd",
+						"display": "used",
+						"unit": "uur",
+						"units": {
+							"en": "hours"
+						},
+						"link": {
+							"label": "Meer uren nodig? Vraag Support plus aan",
+							"labels": {
+								"en": "Need more hours? Ask for Support plus"
+							},
+							"href": "/bericht"
+						}
+					}
+				}
+			},
+			{
 				"type": "inbox",
 				"label": "Berichten",
 				"labels": {
@@ -1766,7 +1838,9 @@
 						"collection": "clientOrganisation",
 						"field": "portalTeam",
 						"note": "Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.",
-						"empty": "Je team staat hier zodra we het voor je hebben samengesteld."
+						"empty": "Je team staat hier zodra we het voor je hebben samengesteld.",
+						"mark": "hex",
+						"titleSize": "card"
 					}
 				}
 			}
@@ -1785,6 +1859,10 @@
 				"app": "pipelinq",
 				"page": "organisationRequests",
 				"display": "conversation",
+				"label": "Gesprek",
+				"labels": {
+					"en": "Conversation"
+				},
 				"askOpen": true,
 				"oldestFirst": true,
 				"askLabel": "Je antwoord",
@@ -1796,11 +1874,33 @@
 					"en": "Conduction support"
 				},
 				"askForm": {
+					"label": "Reageren",
+					"labels": {
+						"en": "Reply"
+					},
+					"submitLabel": "Verstuur antwoord",
+					"submitLabels": {
+						"en": "Send reply"
+					},
 					"fields": {
 						"description": {
+							"label": "Je antwoord",
+							"labels": {
+								"en": "Your reply"
+							},
 							"placeholder": "Schrijf je antwoord. Je behandelaar leest het in het ticket.",
 							"placeholders": {
 								"en": "Write your answer. Your handler reads it in the ticket."
+							}
+						},
+						"attachmentIds": {
+							"label": "Bestand toevoegen",
+							"labels": {
+								"en": "Add a file"
+							},
+							"help": "Tot 50 MB. Logbestanden graag als .zip.",
+							"helps": {
+								"en": "Up to 50 MB. Please send log files as .zip."
 							}
 						}
 					}
@@ -2116,7 +2216,52 @@
 				"apartFields": [
 					"relations"
 				],
+				"omitActions": [
+					"answerRequest"
+				],
 				"fieldWords": {
+					"reference": {
+						"label": "Nummer",
+						"labels": {
+							"en": "Number"
+						}
+					},
+					"priority": {
+						"label": "Prioriteit",
+						"labels": {
+							"en": "Priority"
+						},
+						"values": {
+							"urgent": {
+								"nl": "P1, uitval",
+								"en": "P1, outage"
+							},
+							"high": {
+								"nl": "P2, verstoring zonder uitval",
+								"en": "P2, disruption without an outage"
+							},
+							"normal": {
+								"nl": "P3, vraag of klein probleem",
+								"en": "P3, question or small problem"
+							},
+							"low": {
+								"nl": "P4, wens",
+								"en": "P4, wish"
+							}
+						}
+					},
+					"handlerName": {
+						"label": "Behandelaar",
+						"labels": {
+							"en": "Handler"
+						}
+					},
+					"followerNames": {
+						"label": "Volgers",
+						"labels": {
+							"en": "Followers"
+						}
+					},
 					"appName": {
 						"label": "App",
 						"labels": {
@@ -2131,6 +2276,10 @@
 						"render": "moment"
 					},
 					"agreement": {
+						"label": "Afspraak",
+						"labels": {
+							"en": "Agreement"
+						},
 						"note": "De klok staat stil zolang het ticket op jou wacht.",
 						"notes": {
 							"en": "The clock stands still while the ticket waits on you."
@@ -2207,6 +2356,7 @@
 				"notYets": {
 					"en": "not yet"
 				},
+				"card": true,
 				"place": "aside"
 			},
 			{
@@ -2286,13 +2436,14 @@
 					"contractNumber",
 					"status",
 					"signers",
-					"preparedBy",
 					"preparedByName",
 					"preparedAt",
+					"clientName",
 					"pageCount",
 					"signedAt",
-					"signedBy",
-					"slaPolicyRef",
+					"signedName",
+					"signatureStatus",
+					"refusedAt",
 					"billingInterval",
 					"lineItems",
 					"value",
@@ -2533,6 +2684,13 @@
 										"en": "Invoices"
 									},
 									"href": "/documenten/facturen"
+								},
+								{
+									"label": "Strippenkaarten",
+									"labels": {
+										"en": "Strip cards"
+									},
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -2580,6 +2738,13 @@
 									},
 									"href": "/documenten/facturen",
 									"current": true
+								},
+								{
+									"label": "Strippenkaarten",
+									"labels": {
+										"en": "Strip cards"
+									},
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -2596,7 +2761,6 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"title": "Opslag en gebruikers",
-				"text": "Back-ups tellen niet mee. Meer nodig? Vraag het aan via een ticket.",
 				"widget": [
 					{
 						"widgetKey": "nlOwnUsage",
@@ -2606,7 +2770,22 @@
 							"contractApp": "shillinq",
 							"contractCollection": "subscriptions",
 							"storageField": "contractedStorageBytes",
-							"licencesField": "contractedSeats"
+							"licencesField": "contractedSeats",
+							"notes": {
+								"storage": {
+									"note": "Back-ups tellen niet mee.",
+									"notes": {
+										"en": "Back-ups do not count."
+									}
+								},
+								"users": {
+									"warns": false,
+									"note": "Meer nodig? Vraag het aan via een ticket.",
+									"notes": {
+										"en": "Need more? Ask for it with a ticket."
+									}
+								}
+							}
 						}
 					},
 					{
@@ -2626,7 +2805,32 @@
 							"app": "stackiq",
 							"collection": "clientEnvironments",
 							"appsField": "apps",
-							"display": "card",
+							"display": "table",
+							"link": {
+								"label": "Plan alle updates",
+								"labels": {
+									"en": "Plan all updates"
+								},
+								"href": "/tickets/nieuw"
+							},
+							"actions": [
+								{
+									"kind": "planned",
+									"label": "Bekijk het plan",
+									"labels": {
+										"en": "See the plan"
+									},
+									"href": "/mijn/stackiq/clientMaintenance"
+								},
+								{
+									"kind": "update",
+									"label": "Plan de update",
+									"labels": {
+										"en": "Plan the update"
+									},
+									"href": "/tickets/nieuw"
+								}
+							],
 							"lede": {
 								"nl": "Updates plannen we met jou, nooit zomaar.",
 								"en": "We plan updates with you, never out of the blue."
@@ -2640,8 +2844,7 @@
 				],
 				"translations": {
 					"en": {
-						"title": "Storage and users",
-						"text": "Back-ups do not count. Need more? Ask for it with a ticket."
+						"title": "Storage and users"
 					}
 				}
 			},
@@ -2734,6 +2937,62 @@
 				"app": "keepiq",
 				"collection": "credentialHandovers",
 				"type": "collection",
+				"at": "top",
+				"text": "Staat klaar: {ready} · Rotatie loopt: {rotating} · Verlopen: {expired}",
+				"counts": {
+					"ready": {
+						"where": {
+							"field": "status",
+							"in": ["sent"]
+						}
+					},
+					"rotating": {
+						"where": {
+							"field": "status",
+							"in": ["rotation_requested"]
+						}
+					},
+					"expired": {
+						"where": {
+							"field": "status",
+							"in": ["expired"]
+						}
+					}
+				},
+				"translations": {
+					"en": {
+						"text": "Ready: {ready} · Rotation running: {rotating} · Expired: {expired}"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"at": "top",
+				"fromRecord": true,
+				"fromRow": {
+					"field": "status",
+					"in": ["sent"]
+				},
+				"title": "Staat klaar",
+				"text": "{label}, verloopt {expiresAt}\nOpen eerst je eigen wachtwoordkluis. Je ziet het gegeven één keer, daarna is het hier weg.",
+				"action": "revealCredential",
+				"link": {
+					"label": "Nu bekijken"
+				},
+				"translations": {
+					"en": {
+						"label": "View it now",
+						"title": "Ready",
+						"text": "{label}, expires {expiresAt}\nOpen your own password vault first. You see the value once, after that it is gone from here."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
 				"place": "aside",
 				"at": "top",
 				"display": "rows",
@@ -2752,11 +3011,18 @@
 				"type": "collection",
 				"place": "aside",
 				"title": "Wie mag bekijken",
-				"text": "Contactpersonen met de rol beheer.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Team](/team)",
+				"counts": {
+					"recipients": {
+						"names": {
+							"field": "recipients"
+						}
+					}
+				},
+				"text": "Contactpersonen met de rol beheer: {recipients}.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Team](/team)",
 				"translations": {
 					"en": {
 						"title": "Who may view",
-						"text": "Contacts with the administrator role.\nWhoever opens it first sees it. The other sees who and when.\n[Change roles under Team](/team)"
+						"text": "Contacts with the administrator role: {recipients}.\nWhoever opens it first sees it. The other sees who and when.\n[Change roles under Team](/team)"
 					}
 				}
 			},
@@ -2966,6 +3232,22 @@
 							"en": "Tickets"
 						},
 						"route": "/mijn/pipelinq/organisationRequests"
+					}
+				],
+				"menu": [
+					{
+						"label": "Alle tickets",
+						"labels": {
+							"en": "All tickets"
+						},
+						"route": "/mijn/pipelinq/organisationRequests"
+					},
+					{
+						"label": "Nieuw ticket",
+						"labels": {
+							"en": "New ticket"
+						},
+						"route": "/tickets/nieuw"
 					}
 				],
 				"trailCurrent": "{reference}",
@@ -3435,7 +3717,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Nieuw ticket",
+							"text": "Wat wil je melden?",
 							"level": 1,
 							"eyebrow": "Nieuw ticket · {organisationName}"
 						}
@@ -3448,7 +3730,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Kies wat voor ticket het is. Het formulier vraagt daarna alleen wat we voor die soort nodig hebben.",
+							"text": "Kies eerst het soort ticket. Daarna vragen we alleen wat voor dat soort nodig is.",
 							"lead": true
 						}
 					},
@@ -3462,7 +3744,8 @@
 						"props": {
 							"app": "pipelinq",
 							"action": "createRequest",
-							"intro": "Wat wil je melden?",
+							"cancelRoute": "/tickets",
+							"progress": "stepper",
 							"questionsRoute": "/mijn/pipelinq/organisationRequests",
 							"preset": {
 								"category": "Support"
@@ -3473,19 +3756,6 @@
 								"sent": "Je ticket staat klaar. Je vindt het in je tickets.",
 								"questions": "Naar je tickets"
 							}
-						}
-					},
-					{
-						"id": "mc-ticket-new-04",
-						"widgetKey": "nlAlert",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 2,
-						"props": {
-							"kind": "warning",
-							"heading": "Ligt je omgeving plat?",
-							"text": "Meld het als storing en bel ons ook: **085 303 6840**. Storingen pakken we dag en nacht op."
 						}
 					},
 					{
@@ -3556,6 +3826,19 @@
 								}
 							]
 						}
+					},
+					{
+						"id": "mc-ticket-new-04",
+						"widgetKey": "nlAlert",
+						"gridX": 8,
+						"gridY": 10,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"kind": "warning",
+							"heading": "Ligt alles plat?",
+							"text": "Kies Storing melden en zet hoeveel mensen last hebben op iedereen. Bel ons ook: **085 303 6840**. Storingen pakken we dag en nacht op."
+						}
 					}
 				]
 			}
@@ -3577,7 +3860,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "New ticket",
+							"text": "What do you want to report?",
 							"level": 1,
 							"eyebrow": "New ticket · {organisationName}"
 						}
@@ -3590,7 +3873,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Choose what kind of ticket it is. The form then asks only what we need for that kind.",
+							"text": "Choose the kind of ticket first. We then ask only what that kind needs.",
 							"lead": true
 						}
 					},
@@ -3604,7 +3887,8 @@
 						"props": {
 							"app": "pipelinq",
 							"action": "createRequest",
-							"intro": "What do you want to report?",
+							"cancelRoute": "/tickets",
+							"progress": "stepper",
 							"questionsRoute": "/mijn/pipelinq/organisationRequests",
 							"preset": {
 								"category": "Support"
@@ -3615,19 +3899,6 @@
 								"sent": "Your ticket is ready. You find it in your tickets.",
 								"questions": "Go to your tickets"
 							}
-						}
-					},
-					{
-						"id": "mc-ticket-new-04",
-						"widgetKey": "nlAlert",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 2,
-						"props": {
-							"kind": "warning",
-							"heading": "Is your environment down?",
-							"text": "Report it as an incident and call us too: **085 303 6840**. We handle incidents day and night."
 						}
 					},
 					{
@@ -3697,6 +3968,19 @@
 									"text": "You also answer our questions there."
 								}
 							]
+						}
+					},
+					{
+						"id": "mc-ticket-new-04",
+						"widgetKey": "nlAlert",
+						"gridX": 8,
+						"gridY": 10,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"kind": "warning",
+							"heading": "Is everything down?",
+							"text": "Choose Report an incident and set how many people are affected to everyone. Call us too: **085 303 6840**. We handle incidents day and night."
 						}
 					}
 				]
@@ -3904,6 +4188,7 @@
 						"gridHeight": 2,
 						"props": {
 							"heading": "Instellingen",
+							"headingHidden": true,
 							"display": "side",
 							"links": [
 								{
@@ -3913,10 +4198,6 @@
 								{
 									"label": "Organisatie",
 									"href": "#mc-team-organisation"
-								},
-								{
-									"label": "Je account",
-									"href": "/account"
 								}
 							]
 						}
@@ -4022,6 +4303,7 @@
 						"gridHeight": 2,
 						"props": {
 							"heading": "Settings",
+							"headingHidden": true,
 							"display": "side",
 							"links": [
 								{
@@ -4031,10 +4313,6 @@
 								{
 									"label": "Organisation",
 									"href": "#mc-team-en-organisation"
-								},
-								{
-									"label": "Your account",
-									"href": "/account"
 								}
 							]
 						}
@@ -4127,6 +4405,7 @@
 						"gridHeight": 5,
 						"props": {
 							"heading": "Instellingen",
+							"headingHidden": true,
 							"display": "side",
 							"links": [
 								{
@@ -4164,7 +4443,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "Mijn gegevens"
+							"label": "Mijn gegevens",
+							"intro": "Zo zien je collega's en Conduction je in tickets en berichten."
 						}
 					},
 					{
@@ -4188,7 +4468,9 @@
 						"gridHeight": 2,
 						"props": {
 							"cards": true,
+							"showScheme": true,
 							"heading": "Taal en weergave",
+							"intro": "In welke taal je het portaal leest.",
 							"descriptions": {
 								"nl": "Datums als 22 december 2026",
 								"en": "Dates as 22 December 2026"
@@ -4253,6 +4535,7 @@
 						"gridHeight": 5,
 						"props": {
 							"heading": "Settings",
+							"headingHidden": true,
 							"display": "side",
 							"links": [
 								{
@@ -4290,7 +4573,8 @@
 						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
-							"label": "My details"
+							"label": "My details",
+							"intro": "This is how your colleagues and Conduction see you in tickets and messages."
 						}
 					},
 					{
@@ -4314,7 +4598,9 @@
 						"gridHeight": 2,
 						"props": {
 							"cards": true,
+							"showScheme": true,
 							"heading": "Language and display",
+							"intro": "The language you read the portal in.",
 							"descriptions": {
 								"nl": "Dates as 22 december 2026",
 								"en": "Dates as 22 December 2026"
@@ -4344,13 +4630,20 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-01",
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Documenten",
@@ -4371,15 +4664,30 @@
 						}
 					},
 					{
+						"id": "mc-docs-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Zoek op naam of factuurnummer",
+							"label": "Zoek in documenten",
+							"target": "mc-docs-all"
+						}
+					},
+					{
 						"id": "mc-docs-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Mappen",
-							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
 							"display": "side",
 							"links": [
 								{
@@ -4412,6 +4720,10 @@
 										"app": "shillinq",
 										"collection": "salesInvoices"
 									}
+								},
+								{
+									"label": "Strippenkaarten",
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -4480,7 +4792,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-all",
 							"label": "Alle documenten",
 							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
@@ -4620,13 +4932,20 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-en-01",
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Documents",
@@ -4647,15 +4966,30 @@
 						}
 					},
 					{
+						"id": "mc-docs-en-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Search by name or invoice number",
+							"label": "Search documents",
+							"target": "mc-docs-en-all"
+						}
+					},
+					{
 						"id": "mc-docs-en-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Folders",
-							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Missing a document? Ask for it with a ticket and we put it here.",
 							"display": "side",
 							"links": [
 								{
@@ -4688,6 +5022,10 @@
 										"app": "shillinq",
 										"collection": "salesInvoices"
 									}
+								},
+								{
+									"label": "Strip cards",
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -4756,7 +5094,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-en-all",
 							"label": "All documents",
 							"lede": "{count} documents, newest first",
 							"sources": [
@@ -4887,13 +5225,20 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-contracten-01",
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Contracten",
@@ -4914,15 +5259,30 @@
 						}
 					},
 					{
+						"id": "mc-docs-contracten-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Zoek op naam of contractnummer",
+							"label": "Zoek in contracten",
+							"target": "mc-docs-contracten-all"
+						}
+					},
+					{
 						"id": "mc-docs-contracten-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Mappen",
-							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
 							"display": "side",
 							"links": [
 								{
@@ -4955,6 +5315,10 @@
 										"app": "shillinq",
 										"collection": "salesInvoices"
 									}
+								},
+								{
+									"label": "Strippenkaarten",
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -5030,7 +5394,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-contracten-all",
 							"label": "Contracten",
 							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
@@ -5095,6 +5459,13 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-facturen-01",
@@ -5197,6 +5568,19 @@
 						}
 					},
 					{
+						"id": "mc-docs-facturen-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Zoek op naam of factuurnummer",
+							"label": "Zoek in documenten",
+							"target": "mc-docs-facturen-all"
+						}
+					},
+					{
 						"id": "mc-docs-facturen-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
@@ -5205,7 +5589,9 @@
 						"gridHeight": 4,
 						"props": {
 							"heading": "Mappen",
-							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
 							"display": "side",
 							"links": [
 								{
@@ -5238,6 +5624,10 @@
 										"app": "shillinq",
 										"collection": "salesInvoices"
 									}
+								},
+								{
+									"label": "Strippenkaarten",
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -5291,7 +5681,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-facturen-all",
 							"label": "Facturen",
 							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
@@ -5309,6 +5699,8 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
+									"description": "invoiceNote",
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
@@ -5413,6 +5805,107 @@
 			}
 		},
 		{
+			"route": "/documenten/strippenkaarten",
+			"title": "Strippenkaarten",
+			"summary": "Elke strippenkaart met de uren die over zijn en hoe lang hij geldig is.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-strippenkaarten-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Strippenkaarten",
+							"level": 1,
+							"eyebrow": "Documenten · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-strippenkaarten-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Elke strippenkaart met de uren die over zijn en hoe lang hij geldig is.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-strippenkaarten-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Mappen",
+							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"display": "side",
+							"links": [
+								{
+									"label": "Alles",
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
+								},
+								{
+									"label": "Contracten",
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"label": "Facturen",
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
+								},
+								{
+									"label": "Strippenkaarten",
+									"href": "/documenten/strippenkaarten",
+									"current": true
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-strippenkaarten-cards",
+						"widgetKey": "nlOwnPrepaidHours",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"app": "shillinq",
+							"collection": "myStripCards",
+							"limit": 20,
+							"empty": "Je hebt nog geen strippenkaart. Vraag er een aan via een ticket."
+						}
+					}
+				]
+			}
+		},
+		{
 			"route": "/documenten/contracten",
 			"title": "Contracts",
 			"summary": "Your running and past contracts, newest first.",
@@ -5420,13 +5913,20 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-contracten-en-01",
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Contracts",
@@ -5447,15 +5947,30 @@
 						}
 					},
 					{
+						"id": "mc-docs-contracten-en-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Search by name or contract number",
+							"label": "Search contracts",
+							"target": "mc-docs-contracten-en-all"
+						}
+					},
+					{
 						"id": "mc-docs-contracten-en-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 12,
 						"props": {
 							"heading": "Folders",
-							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Missing a document? Ask for it with a ticket and we put it here.",
 							"display": "side",
 							"links": [
 								{
@@ -5488,6 +6003,10 @@
 										"app": "shillinq",
 										"collection": "salesInvoices"
 									}
+								},
+								{
+									"label": "Strip cards",
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -5563,7 +6082,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-contracten-en-all",
 							"label": "Contracts",
 							"lede": "{count} documents, newest first",
 							"sources": [
@@ -5628,6 +6147,13 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 2,
+						"tone": "surface"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mc-docs-facturen-en-01",
@@ -5730,6 +6256,19 @@
 						}
 					},
 					{
+						"id": "mc-docs-facturen-en-search",
+						"widgetKey": "nlSearchField",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"placeholder": "Search by name or invoice number",
+							"label": "Search documents",
+							"target": "mc-docs-facturen-en-all"
+						}
+					},
+					{
 						"id": "mc-docs-facturen-en-folders",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
@@ -5738,7 +6277,9 @@
 						"gridHeight": 4,
 						"props": {
 							"heading": "Folders",
-							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Missing a document? Ask for it with a ticket and we put it here.",
 							"display": "side",
 							"links": [
 								{
@@ -5771,6 +6312,10 @@
 										"app": "shillinq",
 										"collection": "salesInvoices"
 									}
+								},
+								{
+									"label": "Strip cards",
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -5824,7 +6369,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"search": true,
+							"searchFrom": "mc-docs-facturen-en-all",
 							"label": "Invoices",
 							"lede": "{count} documents, newest first",
 							"sources": [
@@ -5842,6 +6387,8 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
+									"description": "invoiceNote",
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
@@ -5940,6 +6487,107 @@
 									"href": "/mijn/pipelinq/organisationRequests"
 								}
 							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/strippenkaarten",
+			"title": "Strip cards",
+			"summary": "Each strip card with the hours left and how long it is valid.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-strippenkaarten-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Strip cards",
+							"level": 1,
+							"eyebrow": "Documents · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-strippenkaarten-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Each strip card with the hours left and how long it is valid.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-strippenkaarten-en-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Folders",
+							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"display": "side",
+							"links": [
+								{
+									"label": "All",
+									"href": "/documenten",
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "shillinq",
+											"collection": "salesInvoices"
+										}
+									]
+								},
+								{
+									"label": "Contracts",
+									"href": "/documenten/contracten",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"label": "Invoices",
+									"href": "/documenten/facturen",
+									"count": {
+										"app": "shillinq",
+										"collection": "salesInvoices"
+									}
+								},
+								{
+									"label": "Strip cards",
+									"href": "/documenten/strippenkaarten",
+									"current": true
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-strippenkaarten-en-cards",
+						"widgetKey": "nlOwnPrepaidHours",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"app": "shillinq",
+							"collection": "myStripCards",
+							"limit": 20,
+							"empty": "You have no strip card yet. Ask for one through a ticket."
 						}
 					}
 				]

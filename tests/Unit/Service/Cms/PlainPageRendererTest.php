@@ -115,7 +115,7 @@ class PlainPageRendererTest extends TestCase {
 			['kind' => 'links', 'heading' => 'Meer', 'intro' => '', 'links' => [
 				['label' => 'Containers', 'href' => '/index.php/apps/portaliq/site/plain?route=/afval/containers&portal=demo&f.wooCategory=c1', 'description' => ''],
 				['label' => 'Rijksoverheid', 'href' => 'https://www.rijksoverheid.nl', 'description' => 'Landelijk'],
-			]],
+			], 'note' => ''],
 		], array_slice($view['blocks'], 0, 4));
 		$this->assertSame('html', $view['blocks'][4]['kind']);
 		$this->assertStringContainsString('Let op</h2>', $view['blocks'][4]['html']);
