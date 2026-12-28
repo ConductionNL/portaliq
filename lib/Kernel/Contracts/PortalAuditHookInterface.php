@@ -56,8 +56,7 @@ interface PortalAuditHookInterface {
 	/**
 	 * Record that a resident's case document was served or refused.
 	 *
-	 * @param array{subjectRef: string, organisation: string, register: string, schema: string, id: string, documentId: string, result: string} $download
-	 *        Who asked, for which case and document, and `served` or `refused`.
+	 * @param array<string,string> $download Who asked (subjectRef, organisation), the case (register, schema, id), the documentId and the result (`served` or `refused`).
 	 *
 	 * @return void
 	 *
