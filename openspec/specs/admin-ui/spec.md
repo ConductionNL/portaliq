@@ -56,7 +56,6 @@ the admin UI can display it.
 - WHEN Nextcloud invokes `AdminSettings::getForm()`
 - THEN the system MUST return a `TemplateResponse` rendering the `settings/admin` template
 - AND the response parameters MUST include the current app version (fetched via `IAppManager::getAppVersion()`)
-- @e2e exclude covered by AdminSettingsTest::testTheFormRendersTheAdminTemplateWithTheVersion (phpunit)
 
 #### Scenario: Section join key
 
@@ -147,12 +146,14 @@ The portaliq admin page MUST be one `CnAdminSettingsShell` with the board look a
 - WHEN they open /settings/admin/portaliq#access
 - THEN the Sign-in and access tab MUST be open, with the portal auth edge, the e-mail link sign-in and the internal address
 - AND the sections of the other tabs MUST NOT be mounted
+- @e2e exclude covered by tests/e2e/admin-settings-tabs.spec.ts 'a fragment opens its tab, a click writes the fragment' (playwright) and tests/admin-settings-tabs.spec.mjs 'the shell draws four tabs, underline, lazy, the tab in the fragment, the version card on General' (node --test, run by check:specs). Not run in the sandbox that wrote this marker.
 
 #### Scenario: A link to a section opens its tab
 - GIVEN the address /settings/admin/portaliq#section-visitor-geography
 - WHEN the page loads
 - THEN the address MUST read /settings/admin/portaliq#visitors
 - AND the Visitors tab MUST be open and the page MUST scroll to the Visitor geography section
+- @e2e exclude covered by tests/e2e/admin-settings-tabs.spec.ts 'a link to a section opens its tab' (playwright) and tests/admin-settings-tabs.spec.mjs 'a link to a section opens its tab and scrolls to it once; a tab fragment stays as it is' (node --test, run by check:specs). Not run in the sandbox that wrote this marker.
 
 #### Scenario: The page can be delegated
 - GIVEN appinfo/info.xml

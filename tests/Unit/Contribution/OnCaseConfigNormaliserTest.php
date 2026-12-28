@@ -25,6 +25,7 @@ namespace OCA\Portaliq\Tests\Unit\Contribution;
 
 use OCA\Portaliq\Contribution\OnCaseConfigNormaliser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * `onCase` is kept only when its `crossRef` names one of the action's
@@ -137,10 +138,9 @@ class OnCaseConfigNormaliserTest extends TestCase {
 	 *
 	 * @param mixed $onCase The malformed declaration.
 	 *
-	 * @dataProvider malformed
-	 *
 	 * @return void
 	 */
+	#[DataProvider('malformed')]
 	public function testAMalformedDeclarationDropsTheKeyAndKeepsTheAction(mixed $onCase): void {
 		$action = $this->normaliser->normaliseAction($this->action($onCase));
 

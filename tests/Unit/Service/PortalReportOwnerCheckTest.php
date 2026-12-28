@@ -47,11 +47,11 @@ class PortalReportOwnerCheckTest extends TestCase {
 	 * @return PortalReportOwnerCheck The check.
 	 */
 	private function check(array $users = [], array $groups = []): PortalReportOwnerCheck {
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('userExists')->willReturnCallback(static fn (string $uid): bool => in_array($uid, $users, true));
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('groupExists')->willReturnCallback(static fn (string $gid): bool => in_array($gid, $groups, true));
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 
 		return new PortalReportOwnerCheck(users: $userManager, groups: $groupManager, l10n: $l10n);

@@ -48,6 +48,7 @@ use RuntimeException;
  *
  * @covers \OCA\Portaliq\Service\Connection\ConnectionReporter
  * @uses   \OCA\Portaliq\Service\Connection\ConnectionObservations
+ * @uses   \OCA\Portaliq\AppInfo\OpenRegisterAutoloader
  */
 class ConnectionReporterTest extends TestCase {
 
@@ -117,14 +118,14 @@ class ConnectionReporterTest extends TestCase {
 		$this->stored = [];
 		$this->now    = self::T0;
 
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
 				$this->sent[] = $event;
 			}
 		);
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->stored[$key] ?? $default)
 		);
@@ -140,10 +141,10 @@ class ConnectionReporterTest extends TestCase {
 			}
 		);
 
-		$this->clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$this->clock = $this->createMock(ITimeFactory::class);
 		$this->clock->method('getTime')->willReturnCallback(fn (): int => $this->now);
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -376,7 +377,7 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingListenerNeverEscapes(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('registry down'));
 		$this->logger->expects($this->exactly(count: 2))->method('warning')
 			->with($this->stringContains(string: 'could not send'), $this->arrayHasKey(key: 'key'));
@@ -395,7 +396,7 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureBeforeSendingNeverEscapes(): void {
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getTime')->willThrowException(new RuntimeException('clock unavailable'));
 		$this->logger->expects($this->once())->method('warning')
 			->with($this->stringContains(string: 'could not report a connection'), $this->equalTo(['key' => 'oidc', 'exception' => 'clock unavailable']));
@@ -414,7 +415,7 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMemoryThatCannotBeClearedStillReports(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$appConfig->method('setValueString')->willReturn(true);
 		$appConfig->method('deleteKey')->willThrowException(new RuntimeException('config locked'));
