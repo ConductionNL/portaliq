@@ -50,6 +50,7 @@ export default {
 		Confirm: 'Bevestigen',
 		'I saved it in a password vault, not in mail, chat or a document.':
 			'Ik heb het opgeslagen in een wachtwoordkluis, niet in mail, chat of een document.',
+		'I saved it': 'Ik heb het opgeslagen',
 		Send: 'Versturen',
 		Sign: 'Ondertekenen',
 		'Decline to sign': 'Ondertekenen weigeren',
@@ -185,6 +186,7 @@ export default {
 		Confirm: 'Confirm',
 		'I saved it in a password vault, not in mail, chat or a document.':
 			'I saved it in a password vault, not in mail, chat or a document.',
+		'I saved it': 'I saved it',
 		Send: 'Send',
 		Sign: 'Sign',
 		'Decline to sign': 'Decline to sign',

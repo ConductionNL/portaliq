@@ -90,3 +90,11 @@ test('the card asks the client to confirm the value is saved in a vault, uncheck
 	assert.doesNotMatch(html, /type="checkbox"[^>]*checked/)
 	assert.equal((html.match(/pq-reveal__step--done/g) || []).length, 1)
 })
+
+test('the confirm button is disabled until the client ticks the box', async () => {
+	const html = await renderSfc(FILE, { fields: FIELDS, seconds: 60, t })
+	assert.match(
+		html,
+		/data-testid="sensitive-reveal-done"[^>]*disabled[^>]*>\s*I saved it/,
+	)
+})

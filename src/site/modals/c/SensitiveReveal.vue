@@ -116,6 +116,16 @@
 					)
 				}}</span>
 			</label>
+			<div class="pq-reveal__done">
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--primary-action"
+					data-testid="sensitive-reveal-done"
+					:disabled="!saved"
+					@click="confirm">
+					{{ translate('I saved it') }}
+				</button>
+			</div>
 		</template>
 		<p
 			v-else
@@ -153,7 +163,7 @@ export default {
 		t: { type: Function, default: null },
 	},
 
-	emits: ['hidden'],
+	emits: ['hidden', 'confirmed'],
 
 	data() {
 		return {
@@ -223,6 +233,16 @@ export default {
 			if (this.shown.length > 0) {
 				this.shown = []
 				this.$emit('hidden')
+			}
+		},
+
+		/**
+		 * The client confirmed the values are saved: drop them and tell the page.
+		 */
+		confirm() {
+			if (this.saved) {
+				this.hide()
+				this.$emit('confirmed')
 			}
 		},
 
@@ -341,6 +361,11 @@ export default {
 		var(--utrecht-space-inline-lg, 1.5rem);
 	border-block-start: 1px solid var(--utrecht-textbox-border-color, #b6c2dd);
 	cursor: pointer;
+}
+
+.pq-reveal__done {
+	padding: 0 var(--utrecht-space-inline-lg, 1.5rem)
+		var(--utrecht-space-block-md, 1rem);
 }
 
 .pq-reveal__values {
