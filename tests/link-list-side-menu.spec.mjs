@@ -199,7 +199,11 @@ test('only a link list with a counting link gets the signed-in data', () => {
 		join(ROOT, 'src/site/components/WidgetGrid.vue'),
 		'utf8',
 	)
-	assert.match(grid, /countsLinks\(widget\)/)
+	assert.match(grid, /handsMijn\(widget\)/)
+	assert.match(
+		readFileSync(join(ROOT, 'src/site/lib/blockProps.js'), 'utf8'),
+		/return countsLinks\(widget\) \|\|/,
+	)
 	assert.match(SFC, /data-testid="nl-link-list-count"/)
 	assert.match(
 		SFC,
