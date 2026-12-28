@@ -29,13 +29,8 @@ namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Kernel\AppIdentity;
-use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
-use OCA\Portaliq\Service\ClientSignInLink;
-use OCA\Portaliq\Service\ClientTeamRules;
-use OCA\Portaliq\Service\PortalAccountService;
-use OCA\Portaliq\Service\PortalOrganisationConfigService;
+use OCA\Portaliq\Service\ClientSignInReader;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
@@ -52,18 +47,14 @@ class ClientSignInController extends Controller implements PortalProtected {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                       $request  The request.
-	 * @param BearerSessionResolverInterface $session  Resolves the bearer.
-	 * @param PortalAccountService           $accounts Finds the signed-in account.
-	 * @param PortalOrganisationConfigService $orgConfig Reads the operator organisation's override.
+	 * @param IRequest           $request The request.
+	 * @param ClientSignInReader $reader  Answers the bearer how its organisation signs in.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly BearerSessionResolverInterface $session,
-		private readonly PortalAccountService $accounts,
-		private readonly PortalOrganisationConfigService $orgConfig,
+		private readonly ClientSignInReader $reader,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -79,27 +70,8 @@ class ClientSignInController extends Controller implements PortalProtected {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function show(): JSONResponse {
-		$subject = $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-		if ($subject === null) {
-			return new JSONResponse(data: ['authenticated' => false], statusCode: Http::STATUS_UNAUTHORIZED);
-		}
+		$answer = $this->reader->forBearer(authorization: $this->request->getHeader('Authorization'));
 
-		$actor = $this->accounts->findBySubjectRef(subjectRef: (string)($subject['subjectRef'] ?? ''));
-		if ($actor === null) {
-			return new JSONResponse(data: ['result' => 'forbidden'], statusCode: Http::STATUS_FORBIDDEN);
-		}
-
-		$organisation = (string)($actor['clientOrganisation'] ?? '');
-		if ((new ClientTeamRules())->mayManage(actor: $actor, organisation: $organisation) === false) {
-			return new JSONResponse(data: ['result' => 'forbidden'], statusCode: Http::STATUS_FORBIDDEN);
-		}
-
-		$presentation = $this->orgConfig->presentationFor(orgSlug: (string)($subject['organisation'] ?? ''));
-		$overrides    = [];
-		if ($presentation !== null) {
-			$overrides = $presentation['overrides'];
-		}
-
-		return new JSONResponse(data: (new ClientSignInLink())->for(overrides: $overrides, clientOrganisation: $organisation));
+		return new JSONResponse(data: $answer['data'], statusCode: $answer['status']);
 	}//end show()
 }//end class

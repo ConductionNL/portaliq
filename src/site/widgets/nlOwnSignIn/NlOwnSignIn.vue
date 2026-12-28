@@ -50,7 +50,7 @@ import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import { ownShell } from '../ownData.js'
 import ownRowsMixin from '../ownRowsMixin.js'
-import { signInSentence } from './signIn.js'
+import { readSignInLink, signInSentence } from './signIn.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -78,11 +78,10 @@ export default {
 		 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-team-page-shows-how-the-organisation-signs-in-req-cou-006
 		 */
 		sentence() {
-			return signInSentence(
-				this.link,
-				this.tr,
-				this.mijn?.locale || this.locale,
-			)
+			return signInSentence(this.link, {
+				tr: this.tr,
+				locale: this.mijn?.locale || this.locale,
+			})
 		},
 
 		/**
@@ -122,23 +121,15 @@ export default {
 		 */
 		async loadLink() {
 			const shell = ownShell(this.mijn)
-			if (!shell || typeof shell.api.fetchTeamSignIn !== 'function') {
+			if (!shell || typeof shell.api.request !== 'function') {
 				return
 			}
 			this.loading = true
-			this.failed = false
-			this.forbidden = false
-			const answer = await shell.api.fetchTeamSignIn().catch(() => null)
+			const answer = await readSignInLink(shell.api)
 			this.loading = false
-			if (answer?.status === 403) {
-				this.forbidden = true
-				this.link = null
-			} else if (answer?.ok === true) {
-				this.link = answer.link
-			} else {
-				this.failed = true
-				this.link = null
-			}
+			this.link = answer.link
+			this.forbidden = answer.forbidden
+			this.failed = answer.failed
 		},
 	},
 }

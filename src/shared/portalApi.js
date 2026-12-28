@@ -1145,28 +1145,6 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
-		 * How the client's organisation signs in; only the client
-		 * administrator may read it (client-organisation-users REQ-COU-006).
-		 *
-		 * @return {Promise<{ok: boolean, status: number, link: object|null}>}
-		 */
-		async fetchTeamSignIn() {
-			const res = await fetch(`${base}/team/sign-in`, {
-				headers: {
-					Accept: 'application/json',
-					...portalHeader,
-					...authHeaders(),
-				},
-			})
-			const body = await jsonOf(res, null)
-			return {
-				ok: res.ok && body !== null,
-				status: res.status,
-				link: res.ok ? body : null,
-			}
-		},
-
-		/**
 		 * Change a colleague's role (client-organisation-users REQ-COU-003).
 		 *
 		 * @param {string} subjectRef The colleague's subject reference.

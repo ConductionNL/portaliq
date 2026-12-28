@@ -38,6 +38,11 @@ class ClientSignInLink {
 	public const OVERRIDE_KEY = 'clientSignIn';
 
 	/**
+	 * The answer for an organisation that signs in with portal accounts.
+	 */
+	private const NONE = ['configured' => false, 'provider' => '', 'domain' => '', 'since' => ''];
+
+	/**
 	 * The link of one client organisation.
 	 *
 	 * Answers `configured: false` with empty fields when the override names no
@@ -48,22 +53,14 @@ class ClientSignInLink {
 	 * @param string               $clientOrganisation The client organisation.
 	 *
 	 * @return array{configured: bool, provider: string, domain: string, since: string}
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-team-page-shows-how-the-organisation-signs-in-req-cou-006
 	 */
 	public function for(array $overrides, string $clientOrganisation): array {
-		$none  = ['configured' => false, 'provider' => '', 'domain' => '', 'since' => ''];
-		$links = ($overrides[self::OVERRIDE_KEY] ?? null);
-		if (is_array($links) === false || $clientOrganisation === '') {
-			return $none;
-		}
-
-		$link = ($links[$clientOrganisation] ?? null);
-		if (is_array($link) === false) {
-			return $none;
-		}
-
+		$link     = $this->entryOf(overrides: $overrides, clientOrganisation: $clientOrganisation);
 		$provider = trim((string)($link['provider'] ?? ''));
 		if ($provider === '') {
-			return $none;
+			return self::NONE;
 		}
 
 		return [
@@ -73,4 +70,28 @@ class ClientSignInLink {
 			'since' => trim((string)($link['since'] ?? '')),
 		];
 	}//end for()
+
+	/**
+	 * The override's entry for the organisation, or an empty one.
+	 *
+	 * @param array<string, mixed> $overrides          The operator organisation's presentation override.
+	 * @param string               $clientOrganisation The client organisation.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-team-page-shows-how-the-organisation-signs-in-req-cou-006
+	 */
+	private function entryOf(array $overrides, string $clientOrganisation): array {
+		$links = ($overrides[self::OVERRIDE_KEY] ?? null);
+		if (is_array($links) === false || $clientOrganisation === '') {
+			return [];
+		}
+
+		$link = ($links[$clientOrganisation] ?? null);
+		if (is_array($link) === false) {
+			return [];
+		}
+
+		return $link;
+	}//end entryOf()
 }//end class

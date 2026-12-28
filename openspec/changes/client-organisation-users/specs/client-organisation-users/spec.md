@@ -87,16 +87,19 @@ through a ticket. Board: conduction/PtTeam ("Inloggen via je organisatie", "Behe
 - GIVEN Gemeente Zuiddrecht signs in through Entra ID of `zuiddrecht.nl` since 2 May 2024
 - WHEN Fatima, client administrator, opens the team page
 - THEN she reads that link and its date, and a request to change it opens a ticket
+- @e2e tests/e2e/mijn-conduction-team-sign-in.spec.ts
 
 #### Scenario: No provider configured yet
 - GIVEN a client organisation with no identity provider for its e-mail domain
 - WHEN its administrator opens the team page
 - THEN the block says the organisation signs in with portal accounts, and the change request still opens a ticket
+- @e2e tests/e2e/mijn-conduction-team-sign-in.spec.ts
 
 #### Scenario: Only an administrator sees the block
 - GIVEN a member, not an administrator, of the client organisation
 - WHEN she opens the team page
 - THEN the sign-in link is not shown and its reader answers 403
+- @e2e tests/e2e/mijn-conduction-team-sign-in.spec.ts
 
 ### Requirement: The client administrator sees the users and groups of the environment (REQ-COU-007)
 
