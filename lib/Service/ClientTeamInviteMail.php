@@ -81,15 +81,14 @@ class ClientTeamInviteMail {
 	 * 0 means none: nobody can be invited.
 	 *
 	 * @param string $clientOrganisation The client organisation.
-	 * @param string $subjectRef         The signed-in account; empty reads only the setting.
-	 * @param string $tenant             The portal tenant.
+	 * @param array<string, string> $account The signed-in account's `subjectRef` and portal `organisation`; empty reads only the setting.
 	 *
 	 * @return int
 	 *
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
 	 */
-	public function seatLimit(string $clientOrganisation, string $subjectRef = '', string $tenant = ''): int {
-		$contracted = $this->seats->contractedSeats(subjectRef: $subjectRef, tenant: $tenant);
+	public function seatLimit(string $clientOrganisation, array $account = []): int {
+		$contracted = $this->seats->contractedSeats(subjectRef: (string)($account['subjectRef'] ?? ''), tenant: (string)($account['organisation'] ?? ''));
 		if ($contracted !== null) {
 			return $contracted;
 		}

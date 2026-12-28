@@ -42,6 +42,17 @@ class ClientSubscriptionSeats {
 	private const CLIENT_SCOPE_CLAIM = 'pipelinq.clientId';
 
 	/**
+	 * The one-hop join from the account's client to the customer the subscription belongs to.
+	 */
+	private const CUSTOMER_JOIN = [
+		'register' => 'shillinq',
+		'schema' => 'CustomerMaster',
+		'scopeField' => 'externalReference',
+		'targetField' => 'id',
+		'match' => 'scopeField',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ScopedCollectionReaderInterface $reader Reads the subscription rows scoped to the account.
@@ -66,8 +77,20 @@ class ClientSubscriptionSeats {
 			return null;
 		}
 
+		return $this->sumOfActive(rows: $this->subscriptionRows(subjectRef: $subjectRef, tenant: $tenant));
+	}//end contractedSeats()
+
+	/**
+	 * The client's subscription rows; none when the read fails, so the setting applies.
+	 *
+	 * @param string $subjectRef The signed-in account's subject reference.
+	 * @param string $tenant     The portal tenant.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function subscriptionRows(string $subjectRef, string $tenant): array {
 		try {
-			$rows = $this->reader->readCollection(
+			return $this->reader->readCollection(
 				register: self::APP,
 				schema: 'RecurringInvoiceProfile',
 				scopeField: 'customerMasterId',
@@ -75,23 +98,14 @@ class ClientSubscriptionSeats {
 				organisation: $tenant,
 				scopeClaim: self::CLIENT_SCOPE_CLAIM,
 				contributingApp: self::APP,
-				via: [
-					'register' => self::APP,
-					'schema' => 'CustomerMaster',
-					'scopeField' => 'externalReference',
-					'targetField' => 'id',
-					'match' => 'scopeField',
-				],
+				via: self::CUSTOMER_JOIN,
 				audience: 'client',
 				fields: ['status', 'contractedSeats']
 			);
 		} catch (\Throwable) {
-			// An unreachable subscription falls back to the app setting.
-			return null;
+			return [];
 		}
-
-		return $this->sumOfActive(rows: $rows);
-	}//end contractedSeats()
+	}//end subscriptionRows()
 
 	/**
 	 * The seats of the active rows that name a number.
