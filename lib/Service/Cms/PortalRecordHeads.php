@@ -173,23 +173,18 @@ class PortalRecordHeads {
 		}
 
 		// No way back of the page's own where the trail is the way back
-		// (board rijkshuisstijl/PtCase); only an explicit false says so.
-		if (($head['back'] ?? true) === false) {
-			$extras['back'] = false;
-		}
-
-		// No 'Open a name' hint over the list where the board draws none
-		// (board conduction/PtTicket); only an explicit false says so.
-		if (($head['hint'] ?? true) === false) {
-			$extras['hint'] = false;
+		// (board rijkshuisstijl/PtCase) and no 'Open a name' hint over the
+		// list where the board draws none (board conduction/PtTicket); only
+		// an explicit false says so.
+		foreach (['back', 'hint'] as $part) {
+			if (($head[$part] ?? true) === false) {
+				$extras[$part] = false;
+			}
 		}
 
 		$translations = $this->translations(translations: ($head['translations'] ?? null));
-		if ($translations !== []) {
-			$extras['translations'] = $translations;
-		}
 
-		return $extras;
+		return ($translations === []) ? $extras : ($extras + ['translations' => $translations]);
 	}//end extras()
 
 	/**

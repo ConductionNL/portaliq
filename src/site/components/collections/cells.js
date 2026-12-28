@@ -1109,24 +1109,49 @@ export function fieldsWorded(fields, words) {
  * @return {object} The field.
  */
 function wordedField(field, own) {
-	const worded = { ...field }
-	const label = filledText(own.label)
-	if (label !== '') {
-		worded.label = label
+	return {
+		...field,
+		...filledPart('label', filledText(own.label)),
+		...filledPart('note', filledText(own.note)),
+		...renderPart(own.render),
+		...valueLabelsPart(field, own.valueLabels),
 	}
-	if (own.render === 'text' || Object.hasOwn(RENDERED, String(own.render))) {
-		worded.render = own.render
+}
+
+/**
+ * A one-key object holding a text, or nothing when the text is empty.
+ *
+ * @param {string} key The key to set.
+ * @param {string} text The text.
+ * @return {object} The part.
+ */
+function filledPart(key, text) {
+	return text === '' ? {} : { [key]: text }
+}
+
+/**
+ * The render the block names, when it is one the portal draws.
+ *
+ * @param {unknown} render The block's render.
+ * @return {object} The part.
+ */
+function renderPart(render) {
+	return (render === 'text' || Object.hasOwn(RENDERED, String(render))) ? { render } : {}
+}
+
+/**
+ * The portal's words per stored value lie over the app's (board
+ * conduction/PtTicket 'Wacht op jou', not 'Wacht op je reactie').
+ *
+ * @param {object} field The field as the collection words it.
+ * @param {unknown} valueLabels The block's words per stored value.
+ * @return {object} The part.
+ */
+function valueLabelsPart(field, valueLabels) {
+	if (!valueLabels || typeof valueLabels !== 'object') {
+		return {}
 	}
-	// The portal's words per stored value lie over the app's (board
-	// conduction/PtTicket 'Wacht op jou', not 'Wacht op je reactie').
-	if (own.valueLabels && typeof own.valueLabels === 'object') {
-		worded.valueLabels = { ...(field.valueLabels || {}), ...own.valueLabels }
-	}
-	const note = filledText(own.note)
-	if (note !== '') {
-		worded.note = note
-	}
-	return worded
+	return { valueLabels: { ...(field.valueLabels || {}), ...valueLabels } }
 }
 
 /**
