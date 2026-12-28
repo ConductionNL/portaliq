@@ -68,7 +68,7 @@ class PortalContributionProviderGoldenTest extends TestCase {
 	 */
 	private function trace(array $world): array {
 		$log    = [];
-		$reader = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
 		$reader->method('readCollection')->willReturnCallback(
 			static function (
 				string $register,
@@ -92,7 +92,7 @@ class PortalContributionProviderGoldenTest extends TestCase {
 			}
 		);
 		$draws  = 0;
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturnCallback(
 			static function (int $length, string $characters = '') use (&$log, &$draws): string {
 				$draws++;
@@ -100,7 +100,7 @@ class PortalContributionProviderGoldenTest extends TestCase {
 				return 'nonce-' . $draws;
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message, array $context = []) use (&$log): void {
 				$log[] = ['log.warning', $message, $context];

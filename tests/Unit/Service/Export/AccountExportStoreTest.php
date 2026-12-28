@@ -54,9 +54,9 @@ class AccountExportStoreTest extends TestCase {
 	 * @return AccountExportStore
 	 */
 	private function store(bool $absent=false): AccountExportStore {
-		$folder  = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder  = $this->createMock(ISimpleFolder::class);
 		$fileOf  = function (string $name): ISimpleFile {
-			$file = $this->createMock(originalClassName: ISimpleFile::class);
+			$file = $this->createMock(ISimpleFile::class);
 			$file->method('getName')->willReturn($name);
 			$file->method('getContent')->willReturnCallback(fn (): string => $this->files[$name]);
 			$file->method('putContent')->willReturnCallback(function ($data) use ($name): void {
@@ -79,7 +79,7 @@ class AccountExportStoreTest extends TestCase {
 		});
 		$folder->method('getDirectoryListing')->willReturnCallback(fn (): array => array_map($fileOf, array_keys($this->files)));
 
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(IAppData::class);
 		if ($absent === true) {
 			$appData->expects($this->once())->method('getFolder')->with(AccountExportStore::FOLDER)->willThrowException(new NotFoundException(AccountExportStore::FOLDER));
 			$appData->expects($this->once())->method('newFolder')->with(AccountExportStore::FOLDER)->willReturn($folder);
