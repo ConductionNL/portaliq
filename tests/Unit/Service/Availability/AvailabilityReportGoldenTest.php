@@ -63,7 +63,7 @@ class AvailabilityReportGoldenTest extends TestCase {
 	 */
 	private function trace(array $scenario): array {
 		$log   = [];
-		$store = $this->createMock(originalClassName: AvailabilityStore::class);
+		$store = $this->createMock(AvailabilityStore::class);
 		$store->method('dailyBetween')->willReturnCallback(static function (string $portal, string $from, string $until) use (&$log, $scenario): array {
 			$log[] = ['daily', $portal, $from, $until];
 			return ($scenario['daily'] ?? []);

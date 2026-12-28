@@ -34,7 +34,7 @@ class PortalOverviewTest extends TestCase {
 	 */
 	public function testTrafficOfAllPortalsAddsUp(): void {
 		$asked = [];
-		$traffic = $this->createMock(originalClassName: TrafficEventStore::class);
+		$traffic = $this->createMock(TrafficEventStore::class);
 		$traffic->method('dailyBetween')->willReturnCallback(
 			function (string $portal, string $from, string $to) use (&$asked): array {
 				$asked[] = [$portal, $from, $to];
@@ -69,7 +69,7 @@ class PortalOverviewTest extends TestCase {
 	 */
 	public function testARollupPortalIsNotCountedAgain(): void {
 		$asked = [];
-		$traffic = $this->createMock(originalClassName: TrafficEventStore::class);
+		$traffic = $this->createMock(TrafficEventStore::class);
 		$traffic->method('dailyBetween')->willReturnCallback(
 			function (string $portal, string $from, string $to) use (&$asked): array {
 				$asked[] = $portal;
@@ -77,7 +77,7 @@ class PortalOverviewTest extends TestCase {
 				return [['portal' => $portal, 'date' => $to, 'pageViews' => 42, 'sessions' => 9, 'visitors' => 9, 'engagedSessions' => 9, 'pages' => [$page]]];
 			}
 		);
-		$portals = $this->createMock(originalClassName: PublishedPortals::class);
+		$portals = $this->createMock(PublishedPortals::class);
 		$portals->method('allPublishedPortals')->willReturn(
 			value: [
 				['slug' => 'tilburg', 'title' => 'Tilburg'],
@@ -89,7 +89,7 @@ class PortalOverviewTest extends TestCase {
 			portals: $portals,
 			traffic: $traffic,
 			numbers: new TrafficReportNumbers(),
-			availability: new AvailabilityReport(store: $this->createMock(originalClassName: AvailabilityStore::class))
+			availability: new AvailabilityReport(store: $this->createMock(AvailabilityStore::class))
 		);
 
 		$figures = $overview->traffic(days: 7, now: new DateTimeImmutable(datetime: '2026-10-07T09:00:00+00:00'));
@@ -107,7 +107,7 @@ class PortalOverviewTest extends TestCase {
 	 * @spec openspec/specs/dashboard-page/spec.md#requirement-the-dashboard-shows-traffic-and-availability-of-all-portals-together-req-dfp-001
 	 */
 	public function testNoTrafficHasNoEngagedShare(): void {
-		$traffic = $this->createMock(originalClassName: TrafficEventStore::class);
+		$traffic = $this->createMock(TrafficEventStore::class);
 		$traffic->method('dailyBetween')->willReturn(value: []);
 
 		$overview = $this->overview(traffic: $traffic)->traffic(days: 7, now: new DateTimeImmutable(datetime: '2026-10-07T09:00:00+00:00'));
@@ -126,7 +126,7 @@ class PortalOverviewTest extends TestCase {
 	 * @spec openspec/specs/dashboard-page/spec.md#requirement-the-dashboard-shows-traffic-and-availability-of-all-portals-together-req-dfp-001
 	 */
 	public function testAvailabilityOfLastMonthPerPortalAndTogether(): void {
-		$store = $this->createMock(originalClassName: AvailabilityStore::class);
+		$store = $this->createMock(AvailabilityStore::class);
 		$available = ['zuiddrecht' => 1000, 'mijn-zuiddrecht' => 990];
 		$store->expects($this->once())->method('dailyBetweenFor')
 			->with(['zuiddrecht', 'mijn-zuiddrecht'], '2026-09-01', '2026-09-30')
@@ -148,7 +148,7 @@ class PortalOverviewTest extends TestCase {
 			->willReturn($outages);
 		$store->expects($this->never())->method('dailyBetween');
 		$store->expects($this->never())->method('outagesBetween');
-		$traffic = $this->createMock(originalClassName: TrafficEventStore::class);
+		$traffic = $this->createMock(TrafficEventStore::class);
 
 		$now      = new DateTimeImmutable(datetime: '2026-10-07T09:00:00+00:00');
 		$overview = $this->overview(traffic: $traffic, store: $store)->availability(now: $now);
@@ -170,7 +170,7 @@ class PortalOverviewTest extends TestCase {
 	 * @return PortalOverview
 	 */
 	private function overview(TrafficEventStore $traffic, ?AvailabilityStore $store = null): PortalOverview {
-		$portals = $this->createMock(originalClassName: PublishedPortals::class);
+		$portals = $this->createMock(PublishedPortals::class);
 		$portals->method('allPublishedPortals')->willReturn(
 			value: [
 				['slug' => 'zuiddrecht', 'title' => 'Gemeente Zuiddrecht'],
@@ -179,7 +179,7 @@ class PortalOverviewTest extends TestCase {
 			]
 		);
 		if ($store === null) {
-			$store = $this->createMock(originalClassName: AvailabilityStore::class);
+			$store = $this->createMock(AvailabilityStore::class);
 		}
 
 		return new PortalOverview(

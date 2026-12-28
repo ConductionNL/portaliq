@@ -60,7 +60,7 @@ class PortalRunCarriersTest extends TestCase {
 	 * @return void
 	 */
 	public function testRevealDecisionKeepsCustodianAndVerdict(): void {
-		$custodian = $this->createMock(originalClassName: IUser::class);
+		$custodian = $this->createMock(IUser::class);
 		$allowed   = new RevealDecision(request: ['id' => 1], report: ['id' => 2], custodian: $custodian, caseType: ['key' => 'k'], allow: true);
 		$refused   = new RevealDecision(request: [], report: [], custodian: $custodian, caseType: [], allow: false, reason: 'not the custodian');
 

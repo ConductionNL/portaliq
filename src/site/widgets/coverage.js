@@ -1042,6 +1042,11 @@ export const SITE_COMPOSITIONS = [
 		why: "Storage and users in use in the signed-in visitor's own environment against the contract, above 90% an 'Almost full' data badge whose text says it and a link to extend (client-environment-status task 2, REQ-CES-006).",
 	},
 	{
+		key: 'nlOwnPrepaidHours',
+		composes: ['Data Badge'],
+		why: "Each prepaid hour bundle (strip card) of the signed-in visitor's own organisation as a card: hours left of the hours bought, a bar of what is used, the term and a state in a data badge whose text says it (board conduction/PtStripCards, client-documents-overview REQ-CDO-014).",
+	},
+	{
 		key: 'nlOwnBalance',
 		composes: ['Paragraph', 'Link'],
 		why: "What is left of something the signed-in visitor bought, such as hours on a strip card: left over bought, a bar, what was used and until when it holds; which fields is placement configuration (overview-strip-card, board conduction/PtHome 'Strippenkaart').",
@@ -1070,6 +1075,11 @@ export const SITE_COMPOSITIONS = [
 		key: 'nlOwnRecordList',
 		composes: ['Table', 'Link'],
 		why: "The signed-in visitor's own rows of several collections in one table, newest first, each with its folder, date and status (board conduction/PtDocuments 'Alle documenten', client-documents-overview REQ-CDO-001).",
+	},
+	{
+		key: 'nlOwnPapers',
+		composes: ['File'],
+		why: "The papers of the signed-in visitor's own records in one collection in one card, each opened through the collection's own route (board commonground/PtInvoices 'Documenten', own-papers-widget).",
 	},
 	{
 		key: 'nlOwnNotices',

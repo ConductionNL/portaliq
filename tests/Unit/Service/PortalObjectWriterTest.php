@@ -128,7 +128,7 @@ class PortalObjectWriterTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($objectService) {
 				if ($id === self::OS) {
@@ -139,7 +139,7 @@ class PortalObjectWriterTest extends TestCase {
 			}
 		);
 
-		return new PortalObjectWriter(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new PortalObjectWriter(container: $container, logger: $this->createMock(LoggerInterface::class));
 	}//end writerThrowing()
 
 	public function testStampsOwnershipOverClientInputAndBypassesRbac(): void {
@@ -233,7 +233,7 @@ class PortalObjectWriterTest extends TestCase {
 
 		$writer = new PortalObjectWriter(
 			container: $this->container(objectService: $objectService),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$result = $writer->updateObject('portaliq', 'exampleDocument', 'subjectRef', 's1', 'org-1', 'd-1', ['title' => 'New']);
 
@@ -266,13 +266,13 @@ class PortalObjectWriterTest extends TestCase {
 		$objectService = $this->updatableObjectService(
 			rowsPerSchema: ['case' => [['id' => 'c-1', 'subjectRef' => 's1', 'organisation' => 'org-1', 'statusHistory' => $history, 'tags' => ['woo']]]]
 		);
-		$schemaReader = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemaReader = $this->createMock(PortalSchemaReader::class);
 		$schemaReader->method('readSchema')->with('case')->willReturn(
 			['properties' => ['statusHistory' => ['type' => 'string'], 'tags' => ['type' => 'array'], 'withdrawalReason' => ['type' => 'string']]]
 		);
 		$writer = new PortalObjectWriter(
 			container: $this->container(objectService: $objectService),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			schemaReader: $schemaReader
 		);
 
@@ -304,7 +304,7 @@ class PortalObjectWriterTest extends TestCase {
 		);
 		$writer = new PortalObjectWriter(
 			container: $this->container(objectService: $objectService),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$seen = null;
 
@@ -342,7 +342,7 @@ class PortalObjectWriterTest extends TestCase {
 
 		$writer = new PortalObjectWriter(
 			container: $this->container(objectService: $objectService),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$result = $writer->updateObject('portaliq', 'exampleDocument', 'subjectRef', 's1', 'org-1', 'd-2', ['title' => 'HACKED']);
 
@@ -367,7 +367,7 @@ class PortalObjectWriterTest extends TestCase {
 
 		$writer = new PortalObjectWriter(
 			container: $this->container(objectService: $objectService),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$this->assertNull($writer->updateObject('portaliq', 'exampleDocument', 'subjectRef', 's1', 'org-1', 'd-3', ['title' => 'X']));
 		$this->assertFalse($objectService->saveCalled);
@@ -385,7 +385,7 @@ class PortalObjectWriterTest extends TestCase {
 
 		$writer = new PortalObjectWriter(
 			container: $this->container(objectService: $objectService),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$this->assertNull($writer->updateObject('portaliq', 'exampleDocument', 'subjectRef', 's1', '', 'nope', ['title' => 'X']));
 		$this->assertFalse($objectService->saveCalled);
@@ -408,7 +408,7 @@ class PortalObjectWriterTest extends TestCase {
 
 		$writer = new PortalObjectWriter(
 			container: $this->container(objectService: $objectService),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		// Client tries to smuggle a foreign subjectRef into the patch body.
 		$writer->updateObject('portaliq', 'exampleDocument', 'subjectRef', 's1', 'org-1', 'd-1', ['title' => 'New', 'subjectRef' => 'HACKER']);
@@ -430,7 +430,7 @@ class PortalObjectWriterTest extends TestCase {
 
 		$writer = new PortalObjectWriter(
 			container: $this->container(objectService: $objectService),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$this->assertNull($writer->updateObject('portaliq', 'exampleDocument', 'subjectRef', 's1', 'org-1', 'd-1', ['title' => 'X']));
 
@@ -453,7 +453,7 @@ class PortalObjectWriterTest extends TestCase {
 
 		$writer = new PortalObjectWriter(
 			container: $this->container(objectService: $objectService),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$result = $writer->updateObject('learniq', 'submission', 'learnerRefs', 'learner-1', '', 'sub-1', ['feedbackText' => 'new', 'learnerRefs' => ['intruder']]);
 
@@ -484,7 +484,7 @@ class PortalObjectWriterTest extends TestCase {
 
 		$writer = new PortalObjectWriter(
 			container: $this->container(objectService: $objectService),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$this->assertNull($writer->updateObject('learniq', 'submission', 'learnerRefs', 'learner-1', 'org-1', 'sub-5', ['feedbackText' => 'X']));
 
@@ -552,7 +552,7 @@ class PortalObjectWriterTest extends TestCase {
 		);
 		$writer = new PortalObjectWriter(
 			container: $this->container(objectService: $objectService),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$writer->updateObject(
@@ -588,7 +588,7 @@ class PortalObjectWriterTest extends TestCase {
 		);
 		$writer = new PortalObjectWriter(
 			container: $this->container(objectService: $objectService),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$writer->updateObject(

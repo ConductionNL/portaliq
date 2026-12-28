@@ -7,10 +7,12 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Controller\PortalCollectionDocumentsController;
 use OCA\Portaliq\Service\CollectionDocuments;
+use OCA\Portaliq\Service\CollectionYearBundle;
 use OCA\Portaliq\Service\DocumentOpening;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PortalSessionService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\StreamResponse;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -30,6 +32,8 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 
 	private MockObject $reader;
 
+	private MockObject $yearBundle;
+
 	/**
 	 * Build the controller over a subject, an aggregate and a scoped read.
 	 *
@@ -43,7 +47,7 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 	private function controller(?array $subject, array $collections, ?array $owned=['id' => 'a1'], mixed $version='v2'): PortalCollectionDocumentsController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer x');
-		$request->method('getParam')->willReturnMap([['version', '', $version]]);
+		$request->method('getParam')->willReturnMap([['version', '', $version], ['year', 0, '2026']]);
 		$session = $this->createMock(PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn($subject);
 		$registry = $this->createMock(PortalContributionRegistry::class);
@@ -54,7 +58,9 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 		$l10n            = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new PortalCollectionDocumentsController($request, $registry, $session, $this->reader, $this->documents, $l10n);
+		$this->yearBundle = $this->createMock(CollectionYearBundle::class);
+
+		return new PortalCollectionDocumentsController($request, $registry, $session, $this->reader, $this->documents, $l10n, $this->yearBundle);
 	}
 
 	private function collection(string $minTrust='substantial'): array {
@@ -141,11 +147,60 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $refused->getStatus());
 
 		$controller = $this->controller(subject: ['subjectRef' => 'p', 'trust' => 'substantial'], collections: [$this->collection()]);
-		$stream     = $this->createMock(originalClassName: StreamResponse::class);
+		$stream     = $this->createMock(StreamResponse::class);
 		$this->documents->method('bundle')->willReturnOnConsecutiveCalls(null, $stream);
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $controller->bundle(register: 'decidiq', schema: 'agendaItem', id: 'a1')->getStatus());
 		$this->assertSame(expected: $stream, actual: $controller->bundle(register: 'decidiq', schema: 'agendaItem', id: 'a1'));
 	}//end testTheBundleIsProvenLikeAPaper()
+
+	/**
+	 * client-support-contract task 7: a year's papers come as one zip; no session is 401,
+	 * a collection the subject lacks or below its trust is 404, and a year without papers is 404.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-support-contract/tasks.md#task-7
+	 */
+	public function testTheYearZipIsProvenByTheCollection(): void {
+		$noSession = $this->controller(subject: null, collections: [$this->collection()]);
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $noSession->year(register: 'decidiq', schema: 'agendaItem')->getStatus());
+
+		$low = $this->controller(subject: ['subjectRef' => 'p', 'trust' => 'low'], collections: [$this->collection('substantial')]);
+		$this->yearBundle->expects($this->never())->method('build');
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $low->year(register: 'decidiq', schema: 'agendaItem')->getStatus());
+
+		$none = $this->controller(subject: ['subjectRef' => 'p', 'trust' => 'substantial'], collections: []);
+		$this->yearBundle->expects($this->never())->method('build');
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $none->year(register: 'decidiq', schema: 'agendaItem')->getStatus());
+
+		$empty = $this->controller(subject: ['subjectRef' => 'p', 'trust' => 'substantial'], collections: [$this->collection()]);
+		$this->yearBundle->expects($this->once())->method('build')
+			->with($this->callback(static fn (array $ask): bool => $ask['app'] === 'decidiq' && $ask['register'] === 'decidiq' && $ask['schema'] === 'agendaItem' && $ask['year'] === 2026))
+			->willReturn(null);
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $empty->year(register: 'decidiq', schema: 'agendaItem')->getStatus());
+	}//end testTheYearZipIsProvenByTheCollection()
+
+	/**
+	 * client-support-contract task 7: the zip is downloaded as `<schema>-<year>.zip`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-support-contract/tasks.md#task-7
+	 */
+	public function testTheYearZipDownloadsUnderTheYearsName(): void {
+		if (class_exists(\Symfony\Component\HttpFoundation\HeaderUtils::class) === false) {
+			// DownloadResponse builds its Content-Disposition with Symfony's HeaderUtils,
+			// which a Nextcloud server ships and the bare unit vendor does not.
+			$this->markTestSkipped('symfony/http-foundation is not installed');
+		}
+
+		$controller = $this->controller(subject: ['subjectRef' => 'p', 'trust' => 'substantial'], collections: [$this->collection()]);
+		$this->yearBundle->method('build')->willReturn('zip bytes');
+		$zip = $controller->year(register: 'decidiq', schema: 'agendaItem');
+		$this->assertInstanceOf(expected: DataDownloadResponse::class, actual: $zip);
+		$this->assertSame(expected: 'zip bytes', actual: $zip->render());
+		$this->assertStringContainsString(needle: 'agendaItem-2026.zip', haystack: (string)$zip->getHeaders()['Content-Disposition']);
+	}//end testTheYearZipDownloadsUnderTheYearsName()
 
 	/**
 	 * document-download-terms task 2: the terms are proven like a paper and answered as the app gives them.

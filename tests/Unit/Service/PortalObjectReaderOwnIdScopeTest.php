@@ -90,7 +90,7 @@ class PortalObjectReaderOwnIdScopeTest extends TestCase {
 	 * @return PortalObjectReader
 	 */
 	private function reader(object $service): PortalObjectReader {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($service) {
 				if ($id === self::OS) {
@@ -101,7 +101,7 @@ class PortalObjectReaderOwnIdScopeTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		return new PortalObjectReader(container: $container, logger: $logger, projector: new PortalFieldProjector(logger: $logger));
 	}//end reader()
 
