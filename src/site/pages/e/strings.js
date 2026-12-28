@@ -372,6 +372,10 @@ export default {
 		'This question has already been dealt with.':
 			'Deze vraag is al afgehandeld.',
 		'Next step: {step}': 'Volgende stap: {step}',
+		"The deadline of {date} passed {days} days ago. We have not made a decision yet. You may ask us for an explanation.": "De termijn van {date} is {days} dagen voorbij. Wij hebben nog geen besluit genomen. U mag ons om uitleg vragen.",
+		"The deadline of my case {reference} passed on {date}. Can you explain why there is no decision yet and when I can expect it?": "De termijn van mijn zaak {reference} is op {date} verstreken. Kunt u mij uitleggen waarom er nog geen besluit is en wanneer ik het kan verwachten?",
+		"Time left until the deadline of {date}: {days} days.": "Nog {days} dagen tot de termijn van {date}.",
+		"Ask for an explanation": "Vraag om uitleg",
 		Outcome: 'Uitkomst',
 		'Yes, remove my account': 'Ja, verwijder mijn account',
 		'You have no e-mail address on your account.':
@@ -763,6 +767,10 @@ export default {
 		'This question has already been dealt with.':
 			'This question has already been dealt with.',
 		'Next step: {step}': 'Next step: {step}',
+		"The deadline of {date} passed {days} days ago. We have not made a decision yet. You may ask us for an explanation.": "The deadline of {date} passed {days} days ago. We have not made a decision yet. You may ask us for an explanation.",
+		"The deadline of my case {reference} passed on {date}. Can you explain why there is no decision yet and when I can expect it?": "The deadline of my case {reference} passed on {date}. Can you explain why there is no decision yet and when I can expect it?",
+		"Time left until the deadline of {date}: {days} days.": "Time left until the deadline of {date}: {days} days.",
+		"Ask for an explanation": "Ask for an explanation",
 		Outcome: 'Outcome',
 		'Yes, remove my account': 'Yes, remove my account',
 		'You have no e-mail address on your account.':
