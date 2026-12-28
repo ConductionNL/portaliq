@@ -573,11 +573,61 @@ class PortalBlockNotesTest extends TestCase {
 		$this->assertSame(expected: ['field' => 'status', 'in' => ['sent']], actual: $notes[2]['fromRow']);
 	}//end testMijnCommongroundDrawsTheDoneStepOnlyOnAConfirmedHandover()
 
+	/**
+	 * Mijn Conduction's done step (board conduction/PtCredentialDone): the same
+	 * four notes as mijn-commonground's, drawn only on a confirmed handover, with
+	 * Conduction named as who sees the two lines and who never asks for a key
+	 * back, in Dutch and English, with no word for "u".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md
+	 */
+	public function testMijnConductionDrawsTheDoneStepOnlyOnAConfirmedHandover(): void {
+		$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/mijn-conduction.json'), true);
+		$notes = array_values(
+			array_filter(
+				(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
+				static fn (array $note): bool => $note['collection'] === 'credentialHandovers' && isset($note['whenRecord']) === true
+			)
+		);
+
+		$this->assertSame(
+			expected: ['Opgeslagen en bevestigd', 'Wat er nu gebeurt', 'Nog één gegeven staat klaar', 'Goed om te weten'],
+			actual: array_column($notes, 'title')
+		);
+		foreach ($notes as $note) {
+			$this->assertTrue(condition: $note['fromRecord']);
+			$this->assertSame(expected: ['field' => 'status', 'in' => ['confirmed']], actual: $note['whenRecord']);
+			$this->assertArrayHasKey(key: 'en', array: $note['translations']);
+			$this->assertDoesNotMatchRegularExpression(pattern: '/\b(u|uw)\b/i', string: $note['text']);
+			$this->assertStringNotContainsString(needle: 'platform', haystack: $note['text'].' '.$note['translations']['en']['text']);
+		}
+
+		$this->assertStringContainsString(needle: 'Conduction ziet | deze twee regels, niets meer', haystack: $notes[0]['text']);
+		$this->assertStringContainsString(needle: '{confirmedByName}', haystack: $notes[0]['text']);
+		$this->assertStringContainsString(needle: 'het volgende onderhoudsvenster', haystack: $notes[1]['text']);
+		$this->assertSame(expected: ['field' => 'status', 'in' => ['sent']], actual: $notes[2]['fromRow']);
+		$this->assertSame(expected: 'aside', actual: $notes[3]['place']);
+		$this->assertStringContainsString(needle: 'Conduction vraagt je nooit', haystack: $notes[3]['text']);
+
+		$heads = array_values(
+			array_filter(
+				$file['portal']['recordHeads'],
+				static fn (array $head): bool => ($head['collection'] ?? '') === 'credentialHandovers'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $heads);
+		$this->assertSame(expected: 'Toegangsgegeven · {environmentLabel}', actual: $heads[0]['eyebrow']);
+		$this->assertSame(expected: ['Omgeving', 'Toegangsgegevens'], actual: array_column($heads[0]['trail'], 'label'));
+	}//end testMijnConductionDrawsTheDoneStepOnlyOnAConfirmedHandover()
+
 
 	/**
 	 * Mijn Conduction's access details carry the same side column (board
 	 * conduction/PtCredentials), with Conduction named as who sees the log and
-	 * the roles changed under Team.
+	 * the roles changed under Team. Only the side column of the list is counted:
+	 * the notes above the list and those of the done step are not in it.
 	 *
 	 * @return void
 	 */
@@ -587,6 +637,8 @@ class PortalBlockNotesTest extends TestCase {
 			array_filter(
 				(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
 				static fn (array $note): bool => $note['collection'] === 'credentialHandovers'
+					&& ($note['place'] ?? '') === 'aside'
+					&& isset($note['whenRecord']) === false
 			)
 		);
 
