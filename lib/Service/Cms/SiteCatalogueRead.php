@@ -48,6 +48,8 @@ class SiteCatalogueRead {
 
 	/**
 	 * @param PlainPublicationReader $reader The anonymous opencatalogi reader the site already uses.
+	 *
+	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
 	 */
 	public function __construct(
 		private readonly PlainPublicationReader $reader,

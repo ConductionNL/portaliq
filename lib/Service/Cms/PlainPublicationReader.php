@@ -229,6 +229,8 @@ class PlainPublicationReader {
 	 * @param array<string, string> $params   The query.
 	 *
 	 * @return array{status: int, body: mixed}|null
+	 *
+	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
 	 */
 	public function get(string $endpoint, string $suffix, array $params): ?array {
 		if ($this->isLocal(endpoint: $endpoint) === false || $this->catalogueIsThere() === false) {

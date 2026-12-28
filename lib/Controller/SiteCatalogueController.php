@@ -45,6 +45,8 @@ class SiteCatalogueController extends Controller {
 	 * @param string            $appName The app id.
 	 * @param IRequest          $request The request.
 	 * @param SiteCatalogueRead $read    The catalogue read.
+	 *
+	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
 	 */
 	public function __construct(
 		string $appName,
