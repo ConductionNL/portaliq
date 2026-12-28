@@ -45,7 +45,7 @@ import EmptyState from './EmptyState.vue'
 import LevelHeading from './LevelHeading.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
-import { withOwnEntryWords } from '../collections/timeline.js'
+import { inPageLanguage, withOwnEntryWords } from '../collections/timeline.js'
 import { recordBlock } from './recordBlock.js'
 
 /**
@@ -78,7 +78,7 @@ export default {
 				? this.answer.entries
 				: []
 			return withOwnEntryWords(
-				entries,
+				inPageLanguage(entries, this.locale),
 				typeof this.t === 'function' ? this.t.portalWords : null,
 			)
 		},

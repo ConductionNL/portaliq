@@ -127,7 +127,7 @@ class TrafficRollupOutcomesTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $finished);
 		$this->assertSame(expected: [0.333, 0.0], actual: array_column($finished[0]['variants'], 'rate'));
 		$this->assertSame(expected: ['a', 'b'], actual: array_column($finished[0]['variants'], 'id'));
-		$this->assertGreaterThan(expected: 4, actual: count($finished[0]));
+		$this->assertGreaterThan(4, count($finished[0]));
 	}//end testFinishedExperimentsCarryRates()
 
 	/**

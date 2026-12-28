@@ -60,9 +60,10 @@ trait RecordedSubscriptions {
 
 		$pairs = [];
 		foreach (self::OBJECT_EVENTS as $name) {
-			$event = '\\OCA\\OpenRegister\\Event\\' . $name;
+			// OpenRegister keys its subscriptions by the class name without a leading backslash.
+			$event = 'OCA\\OpenRegister\\Event\\' . $name;
 			foreach ($subscriber::subscriptionsFor($event) as $entry) {
-				$pairs[] = [ltrim($event, '\\'), $entry['listener']];
+				$pairs[] = [$event, $entry['listener']];
 			}
 		}
 

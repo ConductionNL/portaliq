@@ -172,6 +172,38 @@ class ExampleSiteInstallerTest extends TestCase {
 	}//end testAFreshInstanceGetsTheWholeSite()
 
 	/**
+	 * Installing mijnoverheid-voorbeeld creates its portal, its start page and
+	 * its linked pages, and the catalogue names it as installable.
+	 *
+	 * @spec openspec/specs/example-site/spec.md#requirement-portaliq-ships-a-citizen-portal-example-site-for-the-ministry-example-req-exs-mo-001
+	 *
+	 * @return void
+	 */
+	public function testInstallingMijnoverheidVoorbeeldCreatesItsPortalStartPageAndLinkedPages(): void {
+		$catalogue = new ExampleSiteCatalogue();
+		$this->assertContains('mijnoverheid-voorbeeld', $catalogue->ids());
+		$site = $catalogue->byId(id: 'mijnoverheid-voorbeeld');
+		$this->assertNotNull($site);
+
+		$report = $this->installer()->install(site: $site);
+
+		$this->assertTrue($report['ok'], implode("\n", array_merge($report['missing'], $report['lost'])));
+		$this->assertSame(1, $report['types']['portal']['created']);
+		$this->assertGreaterThanOrEqual(7, $report['types']['page']['created']);
+		$this->assertSame($report['types']['page']['declared'], $report['types']['page']['arrived']);
+
+		$routes = array_column($this->rows['page'], 'route');
+		$this->assertContains('/', $routes);
+		foreach (['/aangesloten-organisaties', '/contact', '/veelgestelde-vragen', '/over-deze-site', '/privacyverklaring', '/toegankelijkheid'] as $linked) {
+			$this->assertContains($linked, $routes);
+		}
+
+		foreach ($this->rows['page'] as $row) {
+			$this->assertSame('mijnoverheid-voorbeeld', $row['portal']);
+		}
+	}//end testInstallingMijnoverheidVoorbeeldCreatesItsPortalStartPageAndLinkedPages()
+
+	/**
 	 * The portal the instance binding returns (its organisation and logo)
 	 * is the one written.
 	 *

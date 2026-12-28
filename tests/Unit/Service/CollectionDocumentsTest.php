@@ -283,7 +283,7 @@ class CollectionDocumentsTest extends TestCase {
 
 		$result = $service->bundle(subject: self::SUBJECT, app: 'learniq', documents: self::BUNDLED, object: self::OBJECT);
 
-		$this->assertInstanceOf(expected: StreamResponse::class, actual: $result);
+		$this->assertInstanceOf(StreamResponse::class, $result);
 	}//end testTheBundleStreamsTheFirstEntryOfTheBundleMethod()
 
 	/**
