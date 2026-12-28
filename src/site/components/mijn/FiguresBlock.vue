@@ -170,7 +170,10 @@ export default {
 			}
 		},
 
-		/** Read each source once; a source the api cannot read stays empty. */
+		/**
+		 * Read each source once; a source the api cannot read stays empty.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
+		 */
 		async load() {
 			if (typeof this.api?.fetchCollection !== 'function') {
 				return

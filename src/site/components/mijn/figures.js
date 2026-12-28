@@ -380,6 +380,7 @@ export function figuresIn(figures, locale) {
  * @param {object} figure The figure as declared.
  * @param {{i: number, locale: string}} at Its place in the block and the page language.
  * @return {object} `{key, label, empty, note, noteFrom, emptyNote, state, source, link, against?, shareAsValue?}`.
+ * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
  */
 function figureIn(figure, at) {
 	const { i, locale } = at
