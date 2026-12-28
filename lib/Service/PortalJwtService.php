@@ -358,16 +358,28 @@ class PortalJwtService implements PortalJwtServiceInterface {
 			'iss' => self::ISSUER,
 		];
 
-		// The optional claims, in this order: `branch` (decision 173, a branch session only) and
-		// `clientRole` (the role an action required and portaliq checked), each only when non-empty.
+		$scope = $this->scopeClaim(scopeClaim: $scopeClaim, scopeValue: $scopeValue);
+
+		return $this->signed(claims: array_replace($claims, $this->optionalClaims(optional: $optional), $scope));
+	}//end createAssertion()
+
+	/**
+	 * The optional claims that carry a value, in order: `branch` (decision 173) then `clientRole`.
+	 *
+	 * @param array<string, string> $optional The optional claims by name.
+	 *
+	 * @return array<string, string>
+	 */
+	private function optionalClaims(array $optional): array {
+		$claims = [];
 		foreach ([self::BRANCH_ASSERTION_CLAIM, self::CLIENT_ROLE_ASSERTION_CLAIM] as $name) {
 			if ((string)($optional[$name] ?? '') !== '') {
 				$claims[$name] = (string)$optional[$name];
 			}
 		}
 
-		return $this->signed(claims: array_replace($claims, $this->scopeClaim(scopeClaim: $scopeClaim, scopeValue: $scopeValue)));
-	}//end createAssertion()
+		return $claims;
+	}//end optionalClaims()
 
 	/**
 	 * The action's declared scope claim with its server-resolved value, when
