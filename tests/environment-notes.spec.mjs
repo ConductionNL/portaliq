@@ -244,6 +244,13 @@ test('mijn-conduction puts storage and users under the environment (board conduc
 		assert.equal(note.widgets[1].props.label, 'Availability, last 30 days')
 		assert.equal(note.widgets[1].props.display, 'card')
 		assert.equal(note.widgets[2].props.appsField, 'apps')
+		// The apps draw as the board's table, with "Plan alle updates" beside the heading and an action per state.
+		assert.equal(note.widgets[2].props.display, 'table')
+		assert.equal(note.widgets[2].props.link.label, 'Plan alle updates')
+		assert.deepEqual(
+			note.widgets[2].props.actions.map((one) => one.kind),
+			['planned', 'update'],
+		)
 	}
 	// The side column keeps only its own notes.
 	assert.equal(
