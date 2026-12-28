@@ -297,6 +297,7 @@
     "check:traffic-do-not-track": "node --test tests/traffic-do-not-track.spec.mjs",
     "check:traffic-summary": "node --test tests/traffic-summary.spec.mjs",
     "check:traffic-kpi-loading": "node --test tests/traffic-kpi-loading.spec.mjs",
+    "check:portal-traffic-kpi-card": "node --test tests/portal-traffic-kpi-card.spec.mjs",
     "check:traffic-paths": "node --test tests/traffic-paths.spec.mjs",
     "check:page-traffic": "node --test tests/page-traffic.spec.mjs",
     "check:shared-instance": "node --test tests/shared-instance.spec.mjs",
