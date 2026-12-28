@@ -583,11 +583,13 @@ and show it in a new tab opened on the click. Without the option only "Downloade
 - GIVEN mijn-kvk sets `openFiles` and her confirmation carries the letter
 - WHEN she chooses "Openen" on the Bijlage card
 - THEN the letter shows in a new tab
+- @e2e exclude covered in part by tests/inbox-open-file.spec.mjs 'choosing Openen fetches the letter into the tab opened on the click' and tests/site-inbox-split.spec.mjs 'an attachment offers Open beside Download only when the portal opts in (inbox-open-file)' (node); how the api writes the file into the tab is not asserted
 
 #### Scenario: the download is refused
 - GIVEN the file cannot be fetched
 - WHEN the resident chooses "Openen"
 - THEN the new tab closes and the inbox says the download did not work
+- @e2e exclude covered by tests/inbox-open-file.spec.mjs 'a refused download closes the tab and says it did not work' (node: the tab closes and downloadFailedFor names the message, which shows the download-failed line)
 
 ### Requirement: A resident may mark a message unread again
 The portal SHALL let a resident set one of their own inbox messages unread again, with the guards
@@ -664,6 +666,7 @@ lookup.
 - WHEN she opens it in Berichten
 - THEN the message shows the letter as an attachment and its download button
 - AND downloading it serves the PDF
+- @e2e exclude covered in part by tests/Unit/Service/PortalInboxReaderTest.php::testAnOwnMessageWithFilesListsThem (phpunit: a portal message with `withFiles: true` carries its files and its own collection for the download); no test downloads the PDF itself
 
 #### Scenario: another resident's message
 - GIVEN a portalMessage of another resident with a file
