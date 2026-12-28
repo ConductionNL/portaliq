@@ -13,7 +13,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { sourcedRows } from '../src/shared/portalApi.js'
 import { runRowAction } from '../src/shared/rowAction.js'
-import { revealedFields, revealSeconds, timeLeft } from '../src/shared/sensitiveReveal.js'
+import { revealedFields, revealedNote, revealedTrail, revealSeconds, timeLeft } from '../src/shared/sensitiveReveal.js'
 
 const SOURCED = { id: 'credentialHandovers', source: { app: 'keepiq', action: 'listCredentialHandovers' } }
 
@@ -91,4 +91,33 @@ test('a sensitive row action answers the values to reveal, never a message', asy
 	})
 	assert.equal(refused.revealed, undefined)
 	assert.notEqual(refused.messageKey, '')
+})
+
+test('the sender\'s note is read as text with its author, and a note without text is none', () => {
+	assert.deepEqual(revealedNote({ note: { author: ' Noor de Vries ', text: ' Alleen lezen. ' } }), { author: 'Noor de Vries', text: 'Alleen lezen.' })
+	assert.deepEqual(revealedNote({ note: { text: 'Zonder auteur' } }), { author: '', text: 'Zonder auteur' })
+	assert.equal(revealedNote({ note: { author: 'Noor', text: '   ' } }), null)
+	assert.equal(revealedNote({ note: 'plain string' }), null)
+	assert.equal(revealedNote({ note: { text: 42 } }), null)
+	assert.equal(revealedNote(null), null)
+	assert.equal(revealedNote({ note: { text: 'x'.repeat(900) } }).text.length, 500)
+})
+
+test('the breadcrumb keeps its text labels in order, at most five', () => {
+	assert.deepEqual(revealedTrail({ trail: ['Omgeving', ' Toegangsgegevens ', '', 7, 'API-sleutel'] }), ['Omgeving', 'Toegangsgegevens', 'API-sleutel'])
+	assert.equal(revealedTrail({ trail: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] }).length, 5)
+	assert.deepEqual(revealedTrail({ trail: 'Omgeving' }), [])
+	assert.deepEqual(revealedTrail(undefined), [])
+})
+
+test('a sensitive answer that carries a note and a trail hands both to the dialog, and one without keeps the old shape', async () => {
+	const body = { fields: [{ label: 'Wachtwoord', value: 's3cr3t' }], note: { author: 'Noor', text: 'Per 18 december.' }, trail: ['Toegangsgegevens', 'API-sleutel'] }
+	const outcome = await runRowAction({ async forwardAction() { return { ok: true, status: 200, body } } }, {
+		collection: SOURCED,
+		row: { id: 'item-1' },
+		action: { id: 'revealCredential', rowField: 'itemId', endpoint: '/x', sensitive: true },
+	})
+	assert.deepEqual(outcome.note, { author: 'Noor', text: 'Per 18 december.' })
+	assert.deepEqual(outcome.trail, ['Toegangsgegevens', 'API-sleutel'])
+	assert.deepEqual(outcome.revealed, [{ label: 'Wachtwoord', value: 's3cr3t' }])
 })

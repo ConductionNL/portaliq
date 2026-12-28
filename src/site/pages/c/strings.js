@@ -45,6 +45,8 @@ export default {
 		'Time until it hides':
 			'Tijd tot verbergen',
 		'Steps of the handover': 'Stappen van de overdracht',
+		'You are here': 'Je bent hier',
+		'Note from {author}': 'Notitie van {author}',
 		'Read it': 'Lezen',
 		'Show': 'Tonen',
 		Confirm: 'Bevestigen',
@@ -181,6 +183,8 @@ export default {
 		'Time until it hides':
 			'Time until it hides',
 		'Steps of the handover': 'Steps of the handover',
+		'You are here': 'You are here',
+		'Note from {author}': 'Note from {author}',
 		'Read it': 'Read it',
 		'Show': 'Show',
 		Confirm: 'Confirm',

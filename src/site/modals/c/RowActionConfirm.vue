@@ -122,9 +122,11 @@
 		<SensitiveReveal
 			v-if="revealed !== null"
 			:fields="revealed"
+			:note="revealedNote"
+			:trail="revealedTrail"
 			:seconds="revealSeconds"
 			:t="t"
-			@hidden="revealed = []" />
+			@hidden="revealed = []; revealedNote = null" />
 		<p
 			class="utrecht-paragraph pq-rowaction__status"
 			role="status"
@@ -255,6 +257,8 @@ export default {
 			files: [],
 			fileError: '',
 			revealed: null,
+			revealedNote: null,
+			revealedTrail: [],
 		}
 	},
 
@@ -397,6 +401,8 @@ export default {
 			// A value shown once stays in the reveal block only (keepiq portal-handover).
 			if (outcome.revealed) {
 				this.revealed = outcome.revealed
+				this.revealedNote = outcome.note || null
+				this.revealedTrail = outcome.trail || []
 				this.$emit('done')
 				return
 			}

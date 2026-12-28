@@ -64,6 +64,47 @@ function isPlainObject(value) {
 }
 
 /**
+ * The sender's note a sensitive answer carries, `{author, text}`, shown
+ * above the values (board conduction/PtCredentialReveal, "Notitie van ...").
+ * Text only; both parts trimmed, the text at most 500 characters.
+ *
+ * @param {object|null} body The relayed answer.
+ * @return {{author: string, text: string}|null} The note, or null without a text.
+ * @spec openspec/changes/reveal-card-board/specs/portal-contribution-contract/spec.md#requirement-the-reveal-card-shows-the-senders-note-and-the-trail
+ */
+export function revealedNote(body) {
+	const note = body && typeof body === 'object' ? body.note : null
+	if (!isPlainObject(note) || typeof note.text !== 'string') {
+		return null
+	}
+	const text = note.text.trim().slice(0, 500)
+	if (text === '') {
+		return null
+	}
+	const author = typeof note.author === 'string' ? note.author.trim().slice(0, 120) : ''
+	return { author, text }
+}
+
+/**
+ * The breadcrumb a sensitive answer names, as a list of labels, the last
+ * being the page the client is on. Text only, at most 5 of 80 characters.
+ *
+ * @param {object|null} body The relayed answer.
+ * @return {string[]} The labels, in order; empty without a trail.
+ * @spec openspec/changes/reveal-card-board/specs/portal-contribution-contract/spec.md#requirement-the-reveal-card-shows-the-senders-note-and-the-trail
+ */
+export function revealedTrail(body) {
+	const trail = body && typeof body === 'object' ? body.trail : null
+	if (!Array.isArray(trail)) {
+		return []
+	}
+	return trail
+		.filter((label) => typeof label === 'string' && label.trim() !== '')
+		.map((label) => label.trim().slice(0, 80))
+		.slice(0, 5)
+}
+
+/**
  * The seconds a revealed value stays on screen: the action's own, else 60.
  *
  * @param {object} action The sensitive action.
