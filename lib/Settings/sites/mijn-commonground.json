@@ -2218,9 +2218,36 @@
 				"app": "shillinq",
 				"page": "salesInvoices",
 				"hidden": true
+			},
+			{
+				"type": "timeline",
+				"collection": "credentialHandovers",
+				"app": "keepiq",
+				"page": "credentialHandovers",
+				"place": "aside",
+				"overRows": true,
+				"limit": 6,
+				"label": "Laatste gebeurtenissen",
+				"labels": {
+					"en": "Latest events"
+				}
 			}
 		],
 		"blockNotes": [
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"title": "Logboek",
+				"text": "Dit logboek is hetzelfde als wat het platform ziet. Niets meer, niets minder.",
+				"translations": {
+					"en": {
+						"title": "Log",
+						"text": "This log is the same as what the platform sees. Nothing more, nothing less."
+					}
+				}
+			},
 			{
 				"app": "shillinq",
 				"collection": "salesInvoices",

@@ -5491,6 +5491,18 @@
                                     "type": "boolean",
                                     "description": "A timeline block stands in a card like the detail card (board conduction/PtTicket 'Tijdlijn'). Only true is kept."
                                 },
+                                "overRows": {
+                                    "title": "Over the list's rows",
+                                    "type": "boolean",
+                                    "description": "A timeline block on a list page shows one log over the list's rows: the portal reads the log of the first rows (at most six) through the collection's `source.log` and merges the lines, newest first (board commonground/PtCredentials 'Logboek'). Only true is kept."
+                                },
+                                "limit": {
+                                    "title": "Limit",
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 50,
+                                    "description": "How many lines a timeline block over the list's rows keeps, the newest first."
+                                },
                                 "upcoming": {
                                     "title": "Upcoming steps",
                                     "type": "array",
