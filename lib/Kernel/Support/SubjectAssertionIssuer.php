@@ -65,10 +65,9 @@ class SubjectAssertionIssuer {
 	 * plus `use: "assertion"`, which resolveFromBearer() rejects — an assertion
 	 * can never come back as a portal session (contract v2, A6).
 	 *
-	 * @param array<string, mixed> $subject The resolved subject (from resolveFromBearer).
+	 * @param array<string, mixed> $subject The resolved subject (from resolveFromBearer); a `clientRole` entry becomes the optional `clientRole` claim.
 	 * @param string $scopeClaim The action's declared scope claim, or ''.
 	 * @param string $scopeValue The server-resolved value of that claim, or ''.
-	 * @param string $clientRole The client role the action requires and portaliq checked, or ''.
 	 *
 	 * @return string Compact assertion JWT (TTL ~60s).
 	 *
@@ -79,7 +78,7 @@ class SubjectAssertionIssuer {
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T7
 	 */
-	public function issueAssertion(array $subject, string $scopeClaim = '', string $scopeValue = '', string $clientRole = ''): string {
+	public function issueAssertion(array $subject, string $scopeClaim = '', string $scopeValue = ''): string {
 		$jwt = $this->signingKey->jwt();
 		if ($jwt === null) {
 			throw new RuntimeException('Portaliq: cannot issue an assertion — no dedicated jwt_signing_secret configured');
@@ -93,8 +92,7 @@ class SubjectAssertionIssuer {
 			jti: (string)($subject['jti'] ?? ''),
 			scopeClaim: $scopeClaim,
 			scopeValue: $scopeValue,
-			branch: (string)($subject['branch'] ?? ''),
-			clientRole: $clientRole
+			optional: ['branch' => (string)($subject['branch'] ?? ''), 'clientRole' => (string)($subject['clientRole'] ?? '')]
 		);
 	}//end issueAssertion()
 }//end class

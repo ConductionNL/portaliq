@@ -325,8 +325,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 * @param int|null $ttl Override the assertion TTL (seconds).
 	 * @param string $scopeClaim The action's declared scope claim (`app.claimName` or `claimName`), or ''.
 	 * @param string $scopeValue The server-resolved value of that claim, or ''.
-	 * @param string $branch The branch the originating session acts for, or '' (decision 173).
-	 * @param string $clientRole The client role the action required and portaliq checked, or ''.
+	 * @param array<string, string> $optional The optional claims by name: `branch` (decision 173) and `clientRole`; empty values add none.
 	 *
 	 * @return string Compact JWT string.
 	 *
@@ -342,8 +341,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 		?int $ttl = null,
 		string $scopeClaim = '',
 		string $scopeValue = '',
-		string $branch = '',
-		string $clientRole = '',
+		array $optional = [],
 	): string {
 		$iat = time();
 		$exp = ($iat + ($ttl ?? self::ASSERTION_TTL));
@@ -360,14 +358,12 @@ class PortalJwtService implements PortalJwtServiceInterface {
 			'iss' => self::ISSUER,
 		];
 
-		// Decision 173: the one optional claim, present only for a branch session.
-		if ($branch !== '') {
-			$claims[self::BRANCH_ASSERTION_CLAIM] = $branch;
-		}
-
-		// Only an action that declares `clientRole` carries it: the role portaliq checked before forwarding.
-		if ($clientRole !== '') {
-			$claims[self::CLIENT_ROLE_ASSERTION_CLAIM] = $clientRole;
+		// The optional claims, in this order: `branch` (decision 173, a branch session only) and
+		// `clientRole` (the role an action required and portaliq checked), each only when non-empty.
+		foreach ([self::BRANCH_ASSERTION_CLAIM, self::CLIENT_ROLE_ASSERTION_CLAIM] as $name) {
+			if ((string)($optional[$name] ?? '') !== '') {
+				$claims[$name] = (string)$optional[$name];
+			}
 		}
 
 		return $this->signed(claims: array_replace($claims, $this->scopeClaim(scopeClaim: $scopeClaim, scopeValue: $scopeValue)));
