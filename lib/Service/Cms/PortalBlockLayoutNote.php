@@ -62,23 +62,7 @@ class PortalBlockLayoutNote {
 		}
 
 		$kept = $this->words(raw: $note);
-		$per  = [];
-		$all  = [];
-		if (is_array($note['translations'] ?? null) === true) {
-			$all = $note['translations'];
-		}
-
-		foreach ($all as $locale => $words) {
-			$own = [];
-			if (is_array($words) === true) {
-				$own = $this->words(raw: $words);
-			}
-
-			if (is_string($locale) === true && preg_match(self::LOCALE, $locale) === 1 && $own !== []) {
-				$per[$locale] = $own;
-			}
-		}
-
+		$per  = $this->translations(note: $note);
 		if ($per !== []) {
 			$kept['translations'] = $per;
 		}
@@ -89,6 +73,46 @@ class PortalBlockLayoutNote {
 
 		return ['note' => $kept];
 	}//end keep()
+
+	/**
+	 * The words of a note per language, for the language keys that are well formed.
+	 *
+	 * @param array<mixed> $note The note as stored.
+	 *
+	 * @return array<string, array<string, mixed>> The words by language, empty when there are none.
+	 */
+	private function translations(array $note): array {
+		$all = ($note['translations'] ?? null);
+		if (is_array($all) === false) {
+			return [];
+		}
+
+		$per = [];
+		foreach ($all as $locale => $words) {
+			$own = $this->wordsOfLocale(locale: $locale, words: $words);
+			if ($own !== []) {
+				$per[$locale] = $own;
+			}
+		}
+
+		return $per;
+	}//end translations()
+
+	/**
+	 * The words stored for one language key, or none when the key or the words are malformed.
+	 *
+	 * @param mixed $locale The language key.
+	 * @param mixed $words  The words stored under it.
+	 *
+	 * @return array<string, mixed> The words.
+	 */
+	private function wordsOfLocale(mixed $locale, mixed $words): array {
+		if (is_string($locale) === false || preg_match(self::LOCALE, $locale) !== 1 || is_array($words) === false) {
+			return [];
+		}
+
+		return $this->words(raw: $words);
+	}//end wordsOfLocale()
 
 	/**
 	 * The words of one note: title, text and at most eight lines.
@@ -106,18 +130,30 @@ class PortalBlockLayoutNote {
 			}
 		}
 
-		$lines = [];
-		if (is_array($raw['items'] ?? null) === true) {
-			$lines = $raw['items'];
-		}
-
-		$items = array_values(array_filter(array_map(fn (mixed $item): string => $this->text(value: $item), $lines)));
+		$items = $this->lines(raw: $raw);
 		if ($items !== []) {
-			$out['items'] = array_slice($items, 0, self::NOTE_ITEMS);
+			$out['items'] = $items;
 		}
 
 		return $out;
 	}//end words()
+
+	/**
+	 * The lines of a note, blanks dropped, at most eight.
+	 *
+	 * @param array<mixed> $raw The note or its translation as stored.
+	 *
+	 * @return array<int, string> The lines.
+	 */
+	private function lines(array $raw): array {
+		$lines = ($raw['items'] ?? null);
+		if (is_array($lines) === false) {
+			return [];
+		}
+
+		$items = array_values(array_filter(array_map(fn (mixed $item): string => $this->text(value: $item), $lines)));
+		return array_slice($items, 0, self::NOTE_ITEMS);
+	}//end lines()
 
 	/**
 	 * One text, trimmed and cut to length; empty for anything but a scalar.

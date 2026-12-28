@@ -136,16 +136,24 @@ function noteOf(raw, locale) {
 	if (!isObj(raw)) {
 		return {}
 	}
-	const all = isObj(raw.translations) ? raw.translations : {}
-	const own = langWords(all, locale)
+	const note = noteWordsIn(raw, locale)
+	return note.title !== '' || note.text !== '' || note.items ? { note } : {}
+}
+
+/**
+ * The words of a note in the page language: its own words, with the
+ * language's `translations` laid over them; the lines at most eight.
+ *
+ * @param {object} raw The stored note.
+ * @param {string} locale The page language.
+ * @return {{title: string, text: string, items?: Array<string>}} The words.
+ */
+function noteWordsIn(raw, locale) {
+	const own = langWords(isObj(raw.translations) ? raw.translations : {}, locale)
 	const words = isObj(own) ? { ...raw, ...own } : raw
-	const title = filled(words.title) ? words.title.trim() : ''
-	const text = filled(words.text) ? words.text.trim() : ''
 	const items = listOf(words.items).filter(filled).map((item) => item.trim()).slice(0, MAX_NOTE_ITEMS)
-	if (title === '' && text === '' && items.length === 0) {
-		return {}
-	}
-	return { note: { title, text, ...(items.length > 0 && { items }) } }
+	const note = { title: filled(words.title) ? words.title.trim() : '', text: filled(words.text) ? words.text.trim() : '' }
+	return items.length > 0 ? { ...note, items } : note
 }
 
 /**
