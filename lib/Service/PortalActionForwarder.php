@@ -236,7 +236,11 @@ class PortalActionForwarder implements PortalActionForwarderInterface {
 	 */
 	private function requiredRole(array $action): string {
 		$role = ($action['clientRole'] ?? '');
-		return is_string($role) === true ? $role : '';
+		if (is_string($role) === true) {
+			return $role;
+		}
+
+		return '';
 	}//end requiredRole()
 
 	/**

@@ -326,6 +326,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 * @param string $scopeClaim The action's declared scope claim (`app.claimName` or `claimName`), or ''.
 	 * @param string $scopeValue The server-resolved value of that claim, or ''.
 	 * @param string $branch The branch the originating session acts for, or '' (decision 173).
+	 * @param string $clientRole The client role the action required and portaliq checked, or ''.
 	 *
 	 * @return string Compact JWT string.
 	 *
