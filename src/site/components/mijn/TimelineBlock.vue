@@ -11,7 +11,7 @@
 -->
 <template>
 	<section
-		v-if="recordId || overRows"
+		v-if="recordId || (overRows && !nothingRead)"
 		class="pq-timeline-block"
 		:class="{ 'pq-timeline-block--card': block && block.card === true }"
 		:aria-labelledby="headingId"
@@ -70,6 +70,13 @@ export default {
 		 * (board commonground/PtCredentials "Logboek"); null on a record page.
 		 */
 		rows: { type: Array, default: null },
+	},
+
+	data() {
+		return {
+			/** Over the list's rows, no log could be read: the block is not drawn. */
+			nothingRead: false,
+		}
 	},
 
 	computed: {
@@ -143,6 +150,7 @@ export default {
 				(row) => api.fetchTimeline(this.collection, rowIdOf(row)),
 				Number(this.block?.limit) > 0 ? Number(this.block.limit) : 8,
 			)
+			this.nothingRead = answer === null
 			this.answer = answer || { label: '', entries: [] }
 		},
 	},

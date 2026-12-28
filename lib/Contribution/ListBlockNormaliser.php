@@ -279,6 +279,7 @@ class ListBlockNormaliser {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-steps-as-bars/specs/site-mijn-omgeving/spec.md#requirement-the-steps-may-draw-as-a-row-of-bars
 	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#scenario-the-tickets-page-shows-the-organisations-month
+	 * @spec openspec/changes/list-log-over-rows/specs/portal-contribution-contract/spec.md#requirement-a-list-page-may-show-one-log-over-its-rows
 	 */
 	private function displayKeys(string $type, array $block): array {
 		if ($type === 'steps' && ($block['display'] ?? null) === 'bars') {
@@ -287,6 +288,12 @@ class ListBlockNormaliser {
 
 		if ($type === 'serviceLevels' && ($block['eachRecord'] ?? null) === true) {
 			return ['eachRecord' => true];
+		}
+
+		// One log over the list's rows (list-log-over-rows, board
+		// commonground/PtCredentials "Logboek").
+		if ($type === 'timeline' && ($block['overRows'] ?? null) === true) {
+			return ['overRows' => true];
 		}
 
 		return [];
@@ -308,6 +315,7 @@ class ListBlockNormaliser {
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-block-may-show-the-documents-of-every-record-it-can-read
+	 * @spec openspec/changes/list-log-over-rows/specs/portal-contribution-contract/spec.md#requirement-a-list-page-may-show-one-log-over-its-rows
 	 */
 	public function recordPageOnly(array $blocks, array $recordCollections): array {
 		$detailed = (new DocumentsBlockKeys())->detailCollections(blocks: $blocks);
@@ -318,6 +326,7 @@ class ListBlockNormaliser {
 				static fn (array $block): bool => in_array(($block['type'] ?? null), self::RECORD_BLOCKS, true) === false
 					|| in_array(($block['collection'] ?? null), $recordCollections, true) === true
 					|| ($block['eachRecord'] ?? null) === true
+					|| ($block['overRows'] ?? null) === true
 					|| (($block['type'] ?? null) === 'documents' && in_array(($block['collection'] ?? null), $detailed, true) === true)
 			)
 		);

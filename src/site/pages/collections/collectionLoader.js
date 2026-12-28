@@ -73,8 +73,8 @@ function calendarSourceIds(block) {
 
 /**
  * Whether a block reads the rows of its own collection: a `collection`,
- * `detail`, `kpi`, `tasks` or `cases` block, or a documents block for each
- * record.
+ * `detail`, `kpi`, `tasks` or `cases` block, a documents block for each
+ * record, or a timeline block over the list's rows (list-log-over-rows).
  *
  * @param {object} block The block.
  * @return {boolean}
@@ -85,6 +85,7 @@ function readsRows(block) {
 		['collection', 'detail', 'kpi', 'tasks', 'cases'].includes(block?.type)
 		|| (['documents', 'serviceLevels'].includes(block?.type)
 			&& block.eachRecord === true)
+		|| (block?.type === 'timeline' && block.overRows === true)
 	)
 }
 

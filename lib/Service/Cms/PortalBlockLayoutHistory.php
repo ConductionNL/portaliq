@@ -162,17 +162,19 @@ final class PortalBlockLayoutHistory {
 	}//end lifecycle()
 
 	/**
-	 * A timeline block's true-only flags: oldest first and in a card of its own.
+	 * A timeline block's true-only flags: oldest first, in a card of its own,
+	 * and one log over the list's rows (`overRows`, board commonground/PtCredentials "Logboek").
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
 	 * @return array<string, bool> The flags that are true.
 	 *
 	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
+	 * @spec openspec/changes/list-log-over-rows/specs/portal-contribution-contract/spec.md#requirement-a-list-page-may-show-one-log-over-its-rows
 	 */
 	private function flags(array $entry): array {
 		$out = [];
-		foreach (['oldestFirst', 'card'] as $flag) {
+		foreach (['oldestFirst', 'card', 'overRows'] as $flag) {
 			if (($entry[$flag] ?? null) === true) {
 				$out[$flag] = true;
 			}

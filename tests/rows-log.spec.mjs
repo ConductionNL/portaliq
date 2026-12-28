@@ -57,3 +57,12 @@ test('the timeline block reloads when the rows change, not on every render', () 
 	assert.match(block, /watch: \{[\s\S]*?rowsKey\(\) \{/)
 	assert.match(block, /readRowsLog\(/)
 })
+
+test('a timeline block over the rows makes the page read its collection, and hides when nothing was read', async () => {
+	const { collectionIdsFor } = await import('../src/site/pages/collections/collectionLoader.js')
+	assert.deepEqual(collectionIdsFor({ blocks: [{ type: 'timeline', collection: 'credentialHandovers', overRows: true }] }), ['credentialHandovers'])
+	assert.deepEqual(collectionIdsFor({ blocks: [{ type: 'timeline', collection: 'credentialHandovers' }] }), [])
+	const block = source('src/site/components/mijn/TimelineBlock.vue')
+	assert.match(block, /v-if="recordId \|\| \(overRows && !nothingRead\)"/)
+	assert.match(block, /this\.nothingRead = answer === null/)
+})
