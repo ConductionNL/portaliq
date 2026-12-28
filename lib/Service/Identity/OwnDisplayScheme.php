@@ -67,14 +67,14 @@ final class OwnDisplayScheme {
 	 *
 	 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
 	 */
-	public function of(string $subjectRef): ?string {
+	public function read(string $subjectRef): ?string {
 		$account = $this->rows->find(subjectRef: $subjectRef);
 		if ($account === null) {
 			return null;
 		}
 
 		return self::known(scheme: $account[self::FIELD] ?? null) ?? self::DEVICE;
-	}//end of()
+	}//end read()
 
 	/**
 	 * Store the scheme the person chose on their own account.

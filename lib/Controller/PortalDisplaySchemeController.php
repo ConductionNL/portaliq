@@ -76,7 +76,7 @@ class PortalDisplaySchemeController extends Controller implements PortalProtecte
 			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$scheme = $this->schemes->of(subjectRef: $subjectRef);
+		$scheme = $this->schemes->read(subjectRef: $subjectRef);
 		if ($scheme === null) {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}

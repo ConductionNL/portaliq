@@ -58,10 +58,10 @@ class OwnDisplaySchemeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStoredChoiceIsReadAndTheDeviceIsTheDefault(): void {
-		$this->assertSame(expected: 'dark', actual: $this->scheme(account: ['id' => 'a1', 'displayScheme' => 'dark'])->of(subjectRef: 'bsn-1'));
-		$this->assertSame(expected: 'light', actual: $this->scheme(account: ['id' => 'a1', 'displayScheme' => 'light'])->of(subjectRef: 'bsn-1'));
-		$this->assertSame(expected: 'device', actual: $this->scheme(account: ['id' => 'a1'])->of(subjectRef: 'bsn-1'));
-		$this->assertSame(expected: 'device', actual: $this->scheme(account: ['id' => 'a1', 'displayScheme' => 'sepia'])->of(subjectRef: 'bsn-1'));
+		$this->assertSame(expected: 'dark', actual: $this->scheme(account: ['id' => 'a1', 'displayScheme' => 'dark'])->read(subjectRef: 'bsn-1'));
+		$this->assertSame(expected: 'light', actual: $this->scheme(account: ['id' => 'a1', 'displayScheme' => 'light'])->read(subjectRef: 'bsn-1'));
+		$this->assertSame(expected: 'device', actual: $this->scheme(account: ['id' => 'a1'])->read(subjectRef: 'bsn-1'));
+		$this->assertSame(expected: 'device', actual: $this->scheme(account: ['id' => 'a1', 'displayScheme' => 'sepia'])->read(subjectRef: 'bsn-1'));
 	}//end testTheStoredChoiceIsReadAndTheDeviceIsTheDefault()
 
 	/**
@@ -70,9 +70,9 @@ class OwnDisplaySchemeTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoAccountHasNoScheme(): void {
-		$this->assertNull(actual: $this->scheme(account: ['id' => 'a1'])->of(subjectRef: 'bsn-2'));
-		$this->assertNull(actual: $this->scheme(account: ['id' => 'a1', 'status' => 'removed', 'displayScheme' => 'dark'])->of(subjectRef: 'bsn-1'));
-		$this->assertNull(actual: $this->scheme(account: ['id' => 'a1'])->of(subjectRef: ''));
+		$this->assertNull(actual: $this->scheme(account: ['id' => 'a1'])->read(subjectRef: 'bsn-2'));
+		$this->assertNull(actual: $this->scheme(account: ['id' => 'a1', 'status' => 'removed', 'displayScheme' => 'dark'])->read(subjectRef: 'bsn-1'));
+		$this->assertNull(actual: $this->scheme(account: ['id' => 'a1'])->read(subjectRef: ''));
 	}//end testNoAccountHasNoScheme()
 
 	/**
