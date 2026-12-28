@@ -1,0 +1,16 @@
+{
+  "change": "list-log-over-rows",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5380,
+  "feature_branch": "feature/5380/list-log-over-rows",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "1.1 `mergedTimeline` and `readRowsLog` in src/site/lib/rowsLog.js, with tests/rows-log.spec.mjs.", "status": "done"},
+    {"id": 2, "title": "1.2 ContributionPage draws a log block over the list's rows through `source.log` (`fetchTimeline` per row).", "status": "todo"},
+    {"id": 3, "title": "1.3 Register and site schema accept the block; PHP shaping keeps it, with a unit test.", "status": "todo"},
+    {"id": 4, "title": "1.4 mijn-commonground access details: the Logboek card and its closing line (nl + en).", "status": "todo"},
+    {"id": 5, "title": "2.1 Render check signed in at 1440 and 390 against board commonground/PtCredentials.", "status": "todo"}
+  ]
+}
