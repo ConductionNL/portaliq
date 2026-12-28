@@ -24,7 +24,7 @@ use ReflectionClass;
  * operate-pages-per-portal-and-client REQ-PGC-003: only an administrator
  * reaches the "Navigation" routes, and a save answers the list as stored.
  *
- * @spec openspec/changes/operate-pages-per-portal-and-client/specs/portal-page-choice/spec.md#requirement-the-administrator-makes-the-portal-choice-on-the-portals-page-req-pgc-003
+ * @spec openspec/specs/portal-page-choice/spec.md#requirement-the-administrator-makes-the-portal-choice-on-the-portals-page-req-pgc-003
  */
 class PortalNavigationControllerTest extends TestCase {
 	private const PORTAL = ['uuid' => 'p-1', 'slug' => 'open-tilburg'];

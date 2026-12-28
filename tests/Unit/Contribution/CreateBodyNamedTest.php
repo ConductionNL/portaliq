@@ -47,7 +47,7 @@ class CreateBodyNamedTest extends TestCase {
 	public function testUnwiredTheDeclarationIsRefused(): void {
 		$out = (new CreateBody())->named(action: self::ACTION, data: ['coApplicantBsn' => '999993653'], subject: [], app: 'dossiq');
 
-		$this->assertInstanceOf(expected: JSONResponse::class, actual: $out);
+		$this->assertInstanceOf(JSONResponse::class, $out);
 		$this->assertSame(expected: 503, actual: $out->getStatus());
 	}//end testUnwiredTheDeclarationIsRefused()
 
@@ -57,9 +57,9 @@ class CreateBodyNamedTest extends TestCase {
 	 * @return void
 	 */
 	public function testWiredTheStepSwapsTheNumber(): void {
-		$accounts = $this->createMock(originalClassName: PortalAccountServiceInterface::class);
+		$accounts = $this->createMock(PortalAccountServiceInterface::class);
 		$accounts->method('provision')->willReturn(['subjectRef' => 'subject-co', 'isNew' => true, 'status' => 'pending']);
-		$step = new NamedResident(accounts: $accounts, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$step = new NamedResident(accounts: $accounts, logger: $this->createMock(LoggerInterface::class));
 
 		$out = (new CreateBody(namedResidents: $step))->named(
 			action: self::ACTION,

@@ -89,3 +89,18 @@ An administrator MAY set `internal_base_url` in the app config, in the admin set
 - WHEN they save it
 - THEN the settings answer that it was refused and the stored address stays
 - @e2e exclude pinned by `InternalBaseUrlTest::testTheAdminSettingsStoreAndShowTheAddress`, `::testStoreValidatesFirst`, `::testAnInvalidStoredValueIsIgnoredWithOneWarning` and `InstanceLoopbackTest::testAnInvalidConfiguredUrlIsIgnoredWithAWarning`
+
+### Requirement: An app path reaches the app with and without pretty URLs
+A bare app path (`/apps/<app>/...`) that portaliq sends to its own instance SHALL go through `/index.php` when the instance has no pretty URLs, and travel unchanged when it has them. A path that already names `index.php`, or names no app, is never changed. (portaliq#5668)
+
+#### Scenario: Forward on an instance without pretty URLs
+- GIVEN a Nextcloud whose front controller is not active (its route URLs carry `/index.php/`)
+- WHEN the portal forwards an action to `/apps/keepiq/api/portal/handovers`
+- THEN the request goes to `/index.php/apps/keepiq/api/portal/handovers`
+- @e2e exclude pinned by `InstanceLoopbackTest::testABareAppPathGoesThroughIndexPhpWithoutPrettyUrls` and `::testAPathWithIndexPhpOrNoAppIsNotPrefixed`
+
+#### Scenario: Forward on an instance with pretty URLs
+- GIVEN a Nextcloud whose front controller is active
+- WHEN the portal forwards the same action
+- THEN the request goes to `/apps/keepiq/api/portal/handovers` as before
+- @e2e exclude pinned by `InstanceLoopbackTest::testABareAppPathStaysWithPrettyUrls`

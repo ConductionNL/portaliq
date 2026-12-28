@@ -263,7 +263,7 @@ class CollectionFieldConfigNormaliser {
 				continue;
 			}
 
-			$line = $this->lineEntry(item: $item, withEmphasis: $withEmphasis);
+			$line = $this->decoratedEntry(item: $item, withEmphasis: $withEmphasis);
 			if ($line !== null) {
 				$entries[] = $line;
 			}
@@ -303,6 +303,24 @@ class CollectionFieldConfigNormaliser {
 
 		return $line;
 	}//end lineEntry()
+
+	/**
+	 * One entry of a line field's `columns` or `totals`, a column with its
+	 * empty word.
+	 *
+	 * @param array<mixed> $item         The declared entry.
+	 * @param bool         $withEmphasis Whether the entry may carry `emphasis` (a total, not a column).
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function decoratedEntry(array $item, bool $withEmphasis): ?array {
+		$line = $this->lineEntry(item: $item, withEmphasis: $withEmphasis);
+		if ($line === null || $withEmphasis === true) {
+			return $line;
+		}
+
+		return (new ColumnEmptyTextNormaliser())->apply(entry: $line, source: $item);
+	}//end decoratedEntry()
 
 	/**
 	 * A line entry with its known render; a `chip` column also keeps its

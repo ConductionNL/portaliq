@@ -17,7 +17,6 @@ Every dialog in `src/dialogs` SHALL render nextcloud-vue's `CnDialog` and SHALL 
 #### Scenario: The media picker is the wide dialog
 - **WHEN** an editor opens Media in the page layout designer
 - **THEN** the dialog takes the `wizard` width, 720px
-- @e2e exclude covered by tests/admin-dialogs-board-look.spec.mjs 'the media picker is the wide dialog, the others keep the form width' (node)
 
 ### Requirement: A spawned dialog takes the app's look
 

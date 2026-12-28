@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * The live-row rule of a `via` join on its own: the edges the reader tests
  * do not reach (site-mijn-omgeving-components REQ-SMO-023).
  *
- * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-via-join-may-grant-only-through-live-join-rows-req-smo-023
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-via-join-may-grant-only-through-live-join-rows-req-smo-023
  */
 class ViaJoinRowFilterTest extends TestCase {
 

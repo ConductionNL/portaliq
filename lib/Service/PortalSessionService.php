@@ -271,10 +271,8 @@ class PortalSessionService implements PortalSessionServiceInterface {
 		// A branch from the login restricts the session to it
 		// (signin-eherkenning-branch D1); a malformed one is never signed.
 		$branchNumber = (new BranchNumber())->normalise(value: $branch);
-		$issued = $this->mintSession(
-			identity: ['subjectRef' => $subjectRef, 'audience' => $audience, 'organisation' => $organisation],
-			claims: ['trust' => $trust, 'roles' => $roles],
-			authTime: null,
+		return $this->issueWith(
+			login: ['subjectRef' => $subjectRef, 'audience' => $audience, 'organisation' => $organisation, 'trust' => $trust, 'roles' => $roles],
 			context: [
 				'number' => $branchNumber,
 				'restricted' => ($branchNumber !== ''),
@@ -284,14 +282,61 @@ class PortalSessionService implements PortalSessionServiceInterface {
 				'portal' => $portal,
 			]
 		);
+	}//end issueSession()
+
+	/**
+	 * Mint a session for a broker login (DigiD, eHerkenning, eIDAS, Yivi).
+	 *
+	 * Like issueSession() without a branch, OIDC provider or KVK number, plus
+	 * the way in the broker came through, which the Beveiliging card names.
+	 * The way in is never signed as `nextcloud` (PortalJwtService).
+	 *
+	 * @param array<string, mixed> $login The account (subjectRef, audience, organisation), its trust,
+	 *                                    roles, disclosed attributes and portal.
+	 * @param string $wayIn The broker's identity type (digid, eherkenning, ...).
+	 *
+	 * @return array{token: string, jti: string, expiresAt: int, hardExpiresAt: int, idleTimeout: int}|null
+	 *
+	 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
+	 */
+	public function issueBrokerSession(array $login, string $wayIn): ?array {
+		return $this->issueWith(
+			login: $login,
+			context: ['attributes' => $login['attributes'], 'portal' => $login['portal'], 'wayIn' => $wayIn]
+		);
+	}//end issueBrokerSession()
+
+	/**
+	 * Mint the session and record the login.
+	 *
+	 * @param array<string, mixed> $login   The account (subjectRef, audience, organisation), its trust and roles.
+	 * @param array<string, mixed> $context The login's context.
+	 *
+	 * @return array{token: string, jti: string, expiresAt: int, hardExpiresAt: int, idleTimeout: int}|null
+	 */
+	private function issueWith(array $login, array $context): ?array {
+		$identity = ['subjectRef' => $login['subjectRef'], 'audience' => $login['audience'], 'organisation' => $login['organisation']];
+		$claims   = ['trust' => $login['trust'], 'roles' => $login['roles']];
+		$issued   = $this->mintSession(identity: $identity, claims: $claims, authTime: null, context: $context);
 		if ($issued === null) {
 			return null;
 		}
 
-		$this->recordLogin(login: ['subjectRef' => $subjectRef, 'organisation' => $organisation, 'jti' => $issued['jti'], 'provider' => $provider]);
+		$this->recordLogin(login: ['jti' => $issued['jti'], 'provider' => (string)($context['provider'] ?? '')] + $identity);
 
 		return $issued;
-	}//end issueSession()
+	}//end issueWith()
+
+	/**
+	 * The OIDC provider and the broker way in a live session carries on.
+	 *
+	 * @param array<string, mixed> $subject The resolved session.
+	 *
+	 * @return array{provider: string, wayIn: string}
+	 */
+	private static function wayOf(array $subject): array {
+		return ['provider' => (string)($subject['provider'] ?? ''), 'wayIn' => (string)($subject['wayIn'] ?? '')];
+	}//end wayOf()
 
 	/**
 	 * Record the login entry; the way in rides with it, so an e-mail link
@@ -667,7 +712,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			context: [
 				'number' => (string)($subject['branch'] ?? ''),
 				'restricted' => (($subject['branchRestricted'] ?? false) === true),
-				'provider' => (string)($subject['provider'] ?? ''),
+				...self::wayOf(subject: $subject),
 				'kvk' => (string)($subject['kvk'] ?? ''),
 				// The disclosed Yivi attributes stay with the session chain,
 				// as they were disclosed (resident-identity-in-forms T05).
@@ -710,7 +755,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			context: [
 				'number' => $number,
 				'restricted' => false,
-				'provider' => (string)($subject['provider'] ?? ''),
+				...self::wayOf(subject: $subject),
 				'kvk' => (string)($subject['kvk'] ?? ''),
 				'attributes' => (array)($subject['attributes'] ?? []),
 				// A rotation stays on the portal the session was minted on.
