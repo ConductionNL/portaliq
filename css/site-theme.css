@@ -7269,6 +7269,19 @@ button.pq-password-signin__lost {
 	margin-inline-start: auto;
 }
 
+/* The lede on the right of the heading, on its line (nlOwnRecordList
+   `ledeBeside`; board conduction/PtDocuments 'Facturen' with its payment note,
+   'Alle documenten' with its count). On a narrow screen the lede wraps under
+   the heading and starts at its left edge. */
+.nl-own-record-list--lede-beside .nl-own-record-list__heading {
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	gap: 0 24px;
+	align-items: baseline;
+	justify-content: space-between;
+}
+
 /* A card list: a white card (board conduction/PtDocuments 'Alle documenten',
    Mappen and the open invoices). */
 .nl-own-record-list--card {

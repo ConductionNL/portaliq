@@ -64,6 +64,11 @@ export const metaOf = {
 			label: 'Doorzocht door het zoekveld met dit doel (in plaats van een eigen veld)',
 		},
 		{ name: 'card', kind: 'boolean', label: 'Op een witte kaart' },
+		{
+			name: 'ledeBeside',
+			kind: 'boolean',
+			label: 'Toelichting rechts naast de kop',
+		},
 		{ name: 'limit', kind: 'number', label: 'Aantal' },
 	],
 	defaultSize: { gridWidth: 12, gridHeight: 6 },

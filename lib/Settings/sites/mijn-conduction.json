@@ -4614,6 +4614,7 @@
 						"gridHeight": 4,
 						"props": {
 							"card": true,
+							"ledeBeside": true,
 							"label": "Facturen",
 							"lede": "Op factuur, geen automatische incasso.",
 							"limit": 3,
@@ -4669,6 +4670,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
+							"ledeBeside": true,
 							"searchFrom": "mc-docs-all",
 							"label": "Alle documenten",
 							"lede": "{count} documenten, nieuwste eerst",
@@ -4916,6 +4918,7 @@
 						"gridHeight": 4,
 						"props": {
 							"card": true,
+							"ledeBeside": true,
 							"label": "Invoices",
 							"lede": "By invoice, no direct debit.",
 							"limit": 3,
@@ -4971,6 +4974,7 @@
 						"gridHeight": 8,
 						"props": {
 							"card": true,
+							"ledeBeside": true,
 							"searchFrom": "mc-docs-en-all",
 							"label": "All documents",
 							"lede": "{count} documents, newest first",
