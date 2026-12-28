@@ -108,27 +108,43 @@ export default {
 		currency: { type: String, default: 'EUR' },
 	},
 
+	/**
+	 * @return {{picked: number|null}} The year the visitor picked, none at first.
+	 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+	 */
 	data() {
 		return { picked: null }
 	},
 
 	computed: {
-		/** @return {string} The page language. */
+		/**
+		 * @return {string} The page language.
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+		 */
 		language() {
 			return textLanguage(this.mijn?.locale || this.locale, MIJN_LANGUAGES)
 		},
 
-		/** @return {Array<number>} The years the invoices fall in, newest first. */
+		/**
+		 * @return {Array<number>} The years the invoices fall in, newest first.
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+		 */
 		years() {
 			return invoiceYears(this.rows, this.dateField)
 		},
 
-		/** @return {number} The year shown: the one picked, else the newest. */
+		/**
+		 * @return {number} The year shown: the one picked, else the newest.
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+		 */
 		year() {
 			return this.years.includes(this.picked) ? this.picked : this.years[0]
 		},
 
-		/** @return {{months: Array<object>, total: number}} The year's months. */
+		/**
+		 * @return {{months: Array<object>, total: number}} The year's months.
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+		 */
 		summary() {
 			return costPerMonth(this.rows, {
 				dateField: this.dateField,
@@ -137,17 +153,26 @@ export default {
 			})
 		},
 
-		/** @return {string} The month column's heading. */
+		/**
+		 * @return {string} The month column's heading.
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+		 */
 		monthHeading() {
 			return this.language === 'nl' ? 'Maand' : 'Month'
 		},
 
-		/** @return {string} The amount column's heading. */
+		/**
+		 * @return {string} The amount column's heading.
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+		 */
 		totalHeading() {
 			return this.language === 'nl' ? 'Bedrag zonder btw' : 'Amount excl. VAT'
 		},
 
-		/** @return {(key: string, vars?: object) => string} The translator. */
+		/**
+		 * @return {(key: string, vars?: object) => string} The translator.
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+		 */
 		tr() {
 			return mijnTranslator(
 				this.mijn?.t || null,
@@ -160,6 +185,7 @@ export default {
 		/**
 		 * @param {number} value An amount.
 		 * @return {string} The amount in the page language and currency.
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
 		 */
 		money(value) {
 			return new Intl.NumberFormat(this.language, {
@@ -172,6 +198,7 @@ export default {
 		 * @param {number} month The month, 0 to 11.
 		 * @param {string} width 'long' or 'narrow'.
 		 * @return {string} The month's name in the page language.
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
 		 */
 		monthName(month, width) {
 			return new Intl.DateTimeFormat(this.language, {
@@ -183,6 +210,7 @@ export default {
 		/**
 		 * @param {number} value A month's total.
 		 * @return {number} Its bar height as a percentage of the highest month.
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
 		 */
 		share(value) {
 			const top = Math.max(...this.summary.months.map((entry) => entry.total))
