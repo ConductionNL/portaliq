@@ -18,7 +18,9 @@
 					aria-current="step">
 					{{ translate('Show') }}
 				</li>
-				<li class="pq-reveal__step">
+				<li
+					class="pq-reveal__step"
+					:class="{ 'pq-reveal__step--done': saved }">
 					{{ translate('Confirm') }}
 				</li>
 			</ol>
@@ -106,6 +108,14 @@
 					{{ translate('Hide now') }}
 				</button>
 			</footer>
+			<label class="pq-reveal__confirm" data-testid="sensitive-reveal-confirm">
+				<input v-model="saved" type="checkbox">
+				<span>{{
+					translate(
+						'I saved it in a password vault, not in mail, chat or a document.',
+					)
+				}}</span>
+			</label>
 		</template>
 		<p
 			v-else
@@ -160,6 +170,7 @@ export default {
 			}),
 
 			copied: -1,
+			saved: false,
 			timer: null,
 		}
 	},
@@ -320,6 +331,16 @@ export default {
 
 .pq-reveal__hint {
 	font-size: 0.875rem;
+}
+
+.pq-reveal__confirm {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--utrecht-space-inline-sm, 0.75rem);
+	padding: var(--utrecht-space-block-md, 1rem)
+		var(--utrecht-space-inline-lg, 1.5rem);
+	border-block-start: 1px solid var(--utrecht-textbox-border-color, #b6c2dd);
+	cursor: pointer;
 }
 
 .pq-reveal__values {

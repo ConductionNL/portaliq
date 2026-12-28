@@ -76,3 +76,17 @@ test('the card names the three steps of the handover and marks the current one',
 	assert.equal((html.match(/aria-current="step"/g) || []).length, 1)
 	assert.match(html, /aria-current="step">\s*Show/)
 })
+
+test('the card asks the client to confirm the value is saved in a vault, unchecked at first', async () => {
+	const html = await renderSfc(FILE, { fields: FIELDS, seconds: 60, t })
+	assert.match(
+		html,
+		/data-testid="sensitive-reveal-confirm"[^>]*>\s*<input[^>]*type="checkbox"/,
+	)
+	assert.match(
+		html,
+		/I saved it in a password vault, not in mail, chat or a document\./,
+	)
+	assert.doesNotMatch(html, /type="checkbox"[^>]*checked/)
+	assert.equal((html.match(/pq-reveal__step--done/g) || []).length, 1)
+})

@@ -48,6 +48,8 @@ export default {
 		'Read it': 'Lezen',
 		'Show': 'Tonen',
 		Confirm: 'Bevestigen',
+		'I saved it in a password vault, not in mail, chat or a document.':
+			'Ik heb het opgeslagen in een wachtwoordkluis, niet in mail, chat of een document.',
 		Send: 'Versturen',
 		Sign: 'Ondertekenen',
 		'Decline to sign': 'Ondertekenen weigeren',
@@ -181,6 +183,8 @@ export default {
 		'Read it': 'Read it',
 		'Show': 'Show',
 		Confirm: 'Confirm',
+		'I saved it in a password vault, not in mail, chat or a document.':
+			'I saved it in a password vault, not in mail, chat or a document.',
 		Send: 'Send',
 		Sign: 'Sign',
 		'Decline to sign': 'Decline to sign',
