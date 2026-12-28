@@ -813,6 +813,37 @@ function portalTransport(config, store) {
 	}
 
 	/**
+	 * Fetch several files with the bearer and save them as one zip, through a
+	 * Blob URL and a clicked link ("Download all" of a year's invoices).
+	 *
+	 * @param {Array<{url: string, name: string}>} files The files' routes and the names to store them under.
+	 * @param {string} zipName The name to save the zip under.
+	 * @param {function(Array<{name: string, data: Uint8Array}>): Uint8Array} build Makes the zip (src/shared/storeZip.js `buildZip`); handed in because this adapter imports nothing.
+	 * @return {Promise<object>} `{ ok, count }`, or `{ ok: false, status }` for the first file that could not be read (`status` 0 on a network error); nothing is saved then.
+	 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-the-year-in-one-download
+	 */
+	async function saveZip(files, zipName, build) {
+		try {
+			const stored = []
+			for (const file of files) {
+				const res = await fetch(file.url, { headers: { ...authHeaders() } })
+				if (!res.ok) {
+					return { ok: false, status: res.status }
+				}
+				stored.push({ name: file.name, data: new Uint8Array(await res.arrayBuffer()) })
+			}
+			if (stored.length === 0) {
+				return { ok: false, status: 0 }
+			}
+			const blob = new Blob([build(stored)], { type: 'application/zip' })
+			clickDownload(window.URL.createObjectURL(blob), zipName)
+			return { ok: true, count: stored.length }
+		} catch {
+			return { ok: false, status: 0 }
+		}
+	}
+
+	/**
 	 * GET a list from the app with the bearer; anything but a list, a
 	 * refusal or a failure reads as an empty list.
 	 *
@@ -884,6 +915,7 @@ function portalTransport(config, store) {
 		rowActionUrl,
 		saveDocument,
 		saveDownload,
+		saveZip,
 		fetchList,
 		readSourced,
 		jsonInit,
@@ -980,7 +1012,7 @@ export function createPortalApi(config, store = {}) {
 	const { portalHeader, authHeaders, jsonInit, caseRefusal, writeToken } =
 		transport
 	const { get, send, answer, attachOnce, fetchList, readSourced } = transport
-	const { citizenCase, saveDocument, saveDownload } = transport
+	const { citizenCase, saveDocument, saveDownload, saveZip } = transport
 
 	/**
 	 * Post a forwarded action and relay the answer: multipart when it has
@@ -2356,6 +2388,27 @@ export function createPortalApi(config, store = {}) {
 			return saveDocument(
 				`${base}${col(collection.register, collection.schema)}/${encodeURIComponent(id)}/documents/${encodeURIComponent(entry.id)}`,
 				entry,
+			)
+		},
+
+		/**
+		 * Download the listed documents of several rows of a collection as one zip.
+		 *
+		 * @param {object} collection Manifest collection: `{ register, schema }`.
+		 * @param {Array<{owner: string, entry: object}>} papers The row each document hangs on and its listed entry: `{ id, title }`.
+		 * @param {string} zipName The name to save the zip under.
+		 * @param {function(Array<{name: string, data: Uint8Array}>): Uint8Array} build The zip builder (`buildZip` of src/shared/storeZip.js).
+		 * @return {Promise<object>} `{ ok, count }`, or `{ ok: false, status }`.
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-the-year-in-one-download
+		 */
+		async downloadCollectionDocumentsZip(collection, papers, zipName, build) {
+			return saveZip(
+				papers.map(({ owner, entry }) => ({
+					url: `${base}${col(collection.register, collection.schema)}/${encodeURIComponent(owner)}/documents/${encodeURIComponent(entry.id)}`,
+					name: entry.title || 'download',
+				})),
+				zipName,
+				build,
 			)
 		},
 

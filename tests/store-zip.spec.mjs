@@ -64,3 +64,58 @@ test('seven invoices come out as one zip that holds all seven', () => {
 	assert.equal(readFileSync(path).length, zip.length)
 	execFileSync('unzip', ['-tq', path])
 })
+
+test('the portal api fetches each paper with the bearer and saves one zip', async () => {
+	const { createPortalApi } = await import('../src/shared/portalApi.js')
+	const calls = []
+	const clicked = []
+	globalThis.window = {
+		localStorage: { getItem: () => 'token-1', setItem() {}, removeItem() {} },
+		URL: { createObjectURL: () => 'blob:1', revokeObjectURL() {} },
+	}
+	globalThis.document = {
+		createElement: () => ({
+			click() {
+				clicked.push(this.download)
+			},
+			remove() {},
+		}),
+		body: { appendChild() {} },
+	}
+	globalThis.setTimeout = () => 0
+	globalThis.fetch = async (url, init) => {
+		calls.push({ url, init })
+		return { ok: true, status: 200, arrayBuffer: async () => bytes(url).buffer }
+	}
+	const api = createPortalApi(
+		{ apiBase: '/apps/portaliq/portal/api' },
+		{ getToken: () => 'token-1', setToken() {} },
+	)
+	const papers = [
+		{ owner: 'inv 1', entry: { id: 'a', title: 'factuur-1.pdf' } },
+		{ owner: 'inv 2', entry: { id: 'b', title: 'factuur-2.pdf' } },
+	]
+	let built
+	const result = await api.downloadCollectionDocumentsZip(
+		{ register: 'shillinq', schema: 'invoice' },
+		papers,
+		'facturen-2026.zip',
+		(files) => {
+			built = files
+			return buildZip(files)
+		},
+	)
+	assert.deepEqual(result, { ok: true, count: 2 })
+	assert.equal(calls.length, 2)
+	assert.match(calls[0].url, /\/inv%201\/documents\/a$/)
+	assert.equal(calls[1].init.headers.Authorization, 'Bearer token-1')
+	assert.deepEqual(built.map((file) => file.name), ['factuur-1.pdf', 'factuur-2.pdf'])
+	assert.deepEqual(clicked, ['facturen-2026.zip'])
+
+	// One unreadable paper: nothing is saved.
+	clicked.length = 0
+	globalThis.fetch = async (url) => ({ ok: !url.includes('/b'), status: 404, arrayBuffer: async () => new ArrayBuffer(0) })
+	const refused = await api.downloadCollectionDocumentsZip({ register: 'r', schema: 's' }, papers, 'x.zip', buildZip)
+	assert.deepEqual(refused, { ok: false, status: 404 })
+	assert.deepEqual(clicked, [])
+})
