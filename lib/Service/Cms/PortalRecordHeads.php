@@ -184,7 +184,11 @@ class PortalRecordHeads {
 
 		$translations = $this->translations(translations: ($head['translations'] ?? null));
 
-		return ($translations === []) ? $extras : ($extras + ['translations' => $translations]);
+		if ($translations === []) {
+			return $extras;
+		}
+
+		return ($extras + ['translations' => $translations]);
 	}//end extras()
 
 	/**
