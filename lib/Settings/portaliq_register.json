@@ -5176,6 +5176,26 @@
                                         }
                                     }
                                 },
+                                "shownWhen": {
+                                    "title": "Shown when",
+                                    "type": "object",
+                                    "description": "The block is drawn only when one of the visitor's rows in this collection holds one of the in values in its field (board conduction/PtHomeMkb: a self-hosted client sees no hosting or maintenance block). While the rows are read the block waits; when they cannot be read the block shows.",
+                                    "required": ["app", "collection", "where"],
+                                    "properties": {
+                                        "app": {"type": "string", "maxLength": 100, "title": "App", "description": "The app that contributes the collection."},
+                                        "collection": {"type": "string", "maxLength": 100, "title": "Collection", "description": "The collection of the visitor's own rows."},
+                                        "where": {
+                                            "title": "Where",
+                                            "type": "object",
+                                            "description": "The condition a row meets.",
+                                            "required": ["field", "in"],
+                                            "properties": {
+                                                "field": {"type": "string", "maxLength": 100, "title": "Field", "description": "The field the condition reads."},
+                                                "in": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 100}, "title": "Values", "description": "The values that let the block show."}
+                                            }
+                                        }
+                                    }
+                                },
                                 "opensRow": {
                                     "title": "Opens row",
                                     "type": "object",
