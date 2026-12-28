@@ -146,18 +146,7 @@ class PlainTextBlocks {
 	 * @spec openspec/changes/documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
 	 */
 	public function linksBlock(array $props, PlainAddress $address): ?array {
-		$links = [];
-		foreach ($this->authoredLinks(props: $props) as $link) {
-			if (is_array($link) === false) {
-				continue;
-			}
-
-			$row = $this->linkRow(link: $link, address: $address);
-			if ($row !== null) {
-				$links[] = $row;
-			}
-		}
-
+		$links = $this->linkRows(props: $props, address: $address);
 		if ($links === []) {
 			return null;
 		}
@@ -170,6 +159,32 @@ class PlainTextBlocks {
 			'note' => $this->text(value: $props['note'] ?? null),
 		];
 	}//end linksBlock()
+
+	/**
+	 * The authored links of a link list that have an address this page may link, as rows.
+	 *
+	 * @param array<string, mixed> $props   The props.
+	 * @param PlainAddress         $address The address resolver.
+	 *
+	 * @return list<array<string, string>>
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-an-index-of-cards-with-search-and-topics
+	 */
+	private function linkRows(array $props, PlainAddress $address): array {
+		$links = [];
+		foreach ($this->authoredLinks(props: $props) as $link) {
+			if (is_array($link) === false) {
+				continue;
+			}
+
+			$row = $this->linkRow(link: $link, address: $address);
+			if ($row !== null) {
+				$links[] = $row;
+			}
+		}
+
+		return $links;
+	}//end linkRows()
 
 	/**
 	 * One authored link as a row, or null when its address cannot be drawn.
