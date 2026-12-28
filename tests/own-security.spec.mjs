@@ -27,10 +27,14 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 
 const MANAGE = 'https://cloud.example/settings/user/security'
 
-test('Nextcloud, DigiD and eHerkenning are named, any other as the organisation account', () => {
+test('Nextcloud, DigiD, eHerkenning and the e-mail link are named, any other as the organisation account', () => {
 	assert.equal(wayInText('nextcloud'), 'You sign in with your Nextcloud account.')
 	assert.equal(wayInText('digid'), 'You sign in with DigiD.')
 	assert.equal(wayInText('eherkenning'), 'You sign in with eHerkenning.')
+	assert.equal(
+		wayInText('email-link'),
+		'You sign in with a link sent to your e-mail address.',
+	)
 	assert.equal(
 		wayInText('oidc'),
 		"You sign in through your organisation's account.",

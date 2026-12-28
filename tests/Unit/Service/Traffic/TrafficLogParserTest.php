@@ -23,6 +23,7 @@ use OCA\Portaliq\Service\Traffic\UserAgentClassifier;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Sample lines: a page view in both formats, and every reason to skip.
@@ -83,12 +84,11 @@ class TrafficLogParserTest extends TestCase {
 
 
 	/**
-	 * @dataProvider skippedProvider
-	 *
 	 * @param string $spec `request|status|agent`, or a whole bad line.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('skippedProvider')]
 	public function testLinesThatAreNotPageViewsAreSkipped(string $spec): void {
 		$parts = explode('|', $spec);
 		$line = (count($parts) === 3) ? $this->line($parts[0], $parts[1], $parts[2]) : $spec;
