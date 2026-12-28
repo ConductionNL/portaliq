@@ -63,6 +63,7 @@ export default {
 		 * Whether the label shows as a heading; without one it names the section.
 		 *
 		 * @return {boolean} Whether to draw the heading.
+		 * @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-collection-row-as-label-and-value-pairs
 		 */
 		showHeading() {
 			return this.label !== '' && this.block?.heading !== false
