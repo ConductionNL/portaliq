@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Portaliq\Service\ClientSignInReader
  * @covers \OCA\Portaliq\Service\ClientSignInLink
+ * @uses \OCA\Portaliq\Service\ClientTeamRules
  */
 class ClientSignInReaderTest extends TestCase {
 	private BearerSessionResolverInterface&MockObject $session;
