@@ -129,10 +129,11 @@ const PLACE = /\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})\}/g
  * day relative to today with ":relative" before the closing brace
  * ("vandaag", "gisteren", else the day in words), or with ":soon" as a day
  * that is today or tomorrow only ("vandaag", "morgen"; any other day leaves
- * its part out).
+ * its part out), or with ":time" as the day and its time of day ("12 december
+ * 09:48") when the value is a date-time that is not at midnight.
  */
 const SENTENCE_PLACE =
-	/\{(@?[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})(:relative|:soon)?\}/g
+	/\{(@?[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})(:relative|:soon|:time)?\}/g
 
 /**
  * The text at a place: a plain field reads as `textOf`; a path walks into the
@@ -668,12 +669,15 @@ function filledPart(part, reading) {
 /**
  * @param {object} row The row.
  * @param {{field: string, collection: object|null, locale: string, now: Date}} place The place.
- * @param {string|undefined} reading ":relative", ":soon" or nothing.
+ * @param {string|undefined} reading ":relative", ":soon", ":time" or nothing.
  * @return {string} The place's text as that reading writes it.
  */
 function placeReading(row, place, reading) {
 	if (reading === ':soon') {
 		return soonDay(row, place)
+	}
+	if (reading === ':time') {
+		return sentenceValue(row, { ...place, withTime: true })
 	}
 	return reading ? relativeDay(row, place) : sentenceValue(row, place)
 }
@@ -762,10 +766,11 @@ function startOfDay(day) {
 
 /**
  * A field's value in a sentence: a date ("2026-11-28", or a date-time) as a
- * day in words, anything else as `localText`.
+ * day in words, with its time of day ("12 december 09:48") when `withTime` is
+ * set and the value has one, anything else as `localText`.
  *
  * @param {object} row The row.
- * @param {{field: string, collection?: object|null, locale?: string, now: Date}} place The field, the collection (for its value labels), the page language and today.
+ * @param {{field: string, collection?: object|null, locale?: string, now: Date, withTime?: boolean}} place The field, the collection (for its value labels), the page language, today and whether a time of day is written.
  * @return {string} The text.
  */
 function sentenceValue(row, place) {
@@ -779,9 +784,25 @@ function sentenceValue(row, place) {
 		if (day.getFullYear() !== now.getFullYear()) {
 			options.year = 'numeric'
 		}
-		return day.toLocaleDateString(formatTag(locale, MIJN_LANGUAGES), options)
+		const tag = formatTag(locale, MIJN_LANGUAGES)
+		const written = day.toLocaleDateString(tag, options)
+		return place.withTime === true && hasTimeOfDay(row[field], day)
+			? `${written} ${day.toLocaleTimeString(tag, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`
+			: written
 	}
 	return localText(row, field, collection, locale)
+}
+
+/**
+ * @param {unknown} value A row's value, an ISO date or date-time.
+ * @param {Date} day That value as a moment.
+ * @return {boolean} Whether it carries a time that matters: a date-time that is not midnight. A plain date, or midnight, reads as a day only.
+ */
+function hasTimeOfDay(value, day) {
+	return (
+		/T\d{2}:\d{2}/.test(String(value))
+		&& (day.getHours() !== 0 || day.getMinutes() !== 0)
+	)
 }
 
 /**
