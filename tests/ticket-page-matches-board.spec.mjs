@@ -9,8 +9,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { headLinks, withoutHeadActions } from '../src/site/lib/recordHead.js'
 import { withBlockLayout } from '../src/site/lib/blockLayout.js'
+import { headLinks, withoutHeadActions } from '../src/site/lib/recordHead.js'
 
 const PAGE = {
 	id: 'tickets',
