@@ -867,6 +867,7 @@ import {
 } from '../lib/myCasesAddress.js'
 import { routeOfLocation } from '../lib/siteAddress.js'
 import { formLinkAddress } from '../lib/siteLink.js'
+import { stepButtonWords } from '../lib/stepButtons.js'
 import { addressLine, addressProblem } from './forms/address.js'
 import { calculatedValues } from './forms/calculate.js'
 import {
@@ -1681,30 +1682,12 @@ export default {
 			if (!this.hasSteps || this.onReview) {
 				return {}
 			}
-			const own =
+			return stepButtonWords(
 				this.render?.settings?.stepButtons?.[
 					String(this.currentStep?.id ?? '')
-				]
-			if (!own || typeof own !== 'object') {
-				return {}
-			}
-			const out = {}
-			if (typeof own.next === 'string' && own.next.trim() !== '') {
-				out.next = own.next.trim()
-			}
-			const back = own.back
-			if (
-				back
-				&& typeof back === 'object'
-				&& String(back.label || '').trim() !== ''
-				&& /^(\/|https?:\/\/|\?|#)/u.test(String(back.href || ''))
-			) {
-				out.back = {
-					label: String(back.label).trim(),
-					href: formLinkAddress(String(back.href)),
-				}
-			}
-			return out
+				],
+				formLinkAddress,
+			)
 		},
 
 		/**
