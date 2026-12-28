@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Portaliq\Service\Identity\ObjectAccountFields
+ * @uses \OCA\Portaliq\Service\Identity\ObjectPathText
  */
 class ObjectAccountFieldsComposedClaimsTest extends TestCase {
 

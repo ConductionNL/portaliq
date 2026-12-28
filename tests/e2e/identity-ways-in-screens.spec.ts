@@ -75,6 +75,7 @@ test.describe('identity-ways-in-screens', () => {
 	})
 
 	// @e2e portal-ways-in::a-reference-link-arrives-by-mail
+	// @e2e portal-ways-in::a-resident-follows-their-case-without-an-account
 	test('A reference link arrives by mail and opens one case read only', async ({
 		page,
 	}) => {
@@ -114,6 +115,7 @@ test.describe('identity-ways-in-screens', () => {
 		await expect(opened.locator('input, textarea, button')).toHaveCount(0)
 	})
 
+	// @e2e portal-ways-in::an-invited-supplier-accepts
 	test('An invitation is accepted once', async ({ page }) => {
 		let accepted = 0
 		await page.route('**/portal/api/identity/invitation/accept', (route) => {

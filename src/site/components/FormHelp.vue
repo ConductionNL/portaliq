@@ -30,7 +30,7 @@
 
 <script>
 import FormHelpModal from '../modals/FormHelpModal.vue'
-import { hasHelp, mergeHelp } from '../lib/help.js'
+import { hasHelp, helpInLanguage, mergeHelp } from '../lib/help.js'
 import strings from '../lib/helpStrings.js'
 import { pageLocale } from '../pages/inbox/translate.js'
 
@@ -41,6 +41,10 @@ export default {
 	name: 'FormHelp',
 
 	components: { FormHelpModal },
+
+	inject: {
+		sitePortalWords: { default: () => () => ({}) },
+	},
 
 	props: {
 		/** The portal's help details. */
@@ -61,7 +65,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-help-texts-and-form-help/specs/site-help-texts/spec.md#requirement-a-form-offers-help-without-losing-the-answers-req-htf-001
 		 */
 		details() {
-			return mergeHelp(this.portalHelp, this.formHelp)
+			return helpInLanguage(
+				mergeHelp(this.portalHelp, this.formHelp),
+				this.sitePortalWords(),
+			)
 		},
 
 		/**

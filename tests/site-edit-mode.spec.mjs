@@ -100,8 +100,10 @@ test('the editor reaches openregister under the instance root, not a guessed web
 	for (const file of ['src/editor/SiteEditMode.vue', 'src/editor/SiteMenuPanel.vue', 'src/editor/SitePagesPanel.vue']) {
 		const source = read(file)
 		assert.doesNotMatch(source, /@nextcloud\/router/, `${file}: /site carries no webroot for generateUrl`)
-		assert.match(source, /instanceUrl\(\s*`\/apps\/openregister\//, file)
+		assert.match(source, /instanceUrl\(\s*`\/apps\/openregister\/|portalObjectsOver\(axios, instanceUrl\)/, file)
 	}
+	// The panels hand instanceUrl to the shared client, which builds the path.
+	assert.match(read('src/editor/portalObjects.js'), /toUrl\(\s*`\/apps\/openregister\/api\/objects\/portaliq\//)
 	assert.match(read('src/editor/instanceUrl.js'), /instanceRootFrom\(resolveApiBase\(\)\)/)
 })
 

@@ -34,6 +34,7 @@ The system MUST expose a public (no-admin-required, no-CSRF-token-required) HTTP
 - THEN the system MUST return a `TemplateResponse` for template `index` under app id `portaliq`
 - AND the response MUST be accessible without an admin role (`#[NoAdminRequired]`)
 - AND the request MUST be accepted without a CSRF token (`#[NoCSRFRequired]`) so that first-request GETs work
+- @e2e tests/e2e/app-shell-and-admin.spec.ts ('a signed-in user opens the dashboard and the SPA mounts'); also `DashboardControllerTest::testPageRendersThePortaliqIndexTemplate`
 
 ### Requirement: Catch-all route for Vue history-mode deep links (REQ-DASH-002)
 
@@ -46,6 +47,7 @@ The system MUST expose a catch-all route that also returns the dashboard SPA so 
 - THEN the system MUST return the same `TemplateResponse` as `page()`
 - AND the Vue router MUST resolve the `/items/abc-123` path client-side after hydration
 - AND the catch-all MUST be public in the same sense as `page()` (`#[NoAdminRequired]`, `#[NoCSRFRequired]`)
+- @e2e tests/e2e/app-shell-and-admin.spec.ts ('a deep link to /features-roadmap renders FeaturesRoadmap and the router keeps the path'); also `DashboardControllerTest::testCatchAllRendersTheSameTemplateAsPage`
 
 ### Requirement: The SPA shell mounts `CnAppRoot` from the bundled manifest (REQ-DASH-003)
 

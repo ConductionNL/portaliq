@@ -18,6 +18,9 @@
 				class="utrecht-form-fieldset__legend utrecht-form-fieldset__legend--html-legend">
 				{{ heading || label }}
 			</legend>
+			<p v-if="intro" class="nl-language-nav__intro" data-testid="nl-language-intro">
+				{{ intro }}
+			</p>
 			<ChoiceCards
 				:id="cardsId"
 				:options="cardOptions"
@@ -44,15 +47,12 @@
 					:aria-label="entry.name ? `${entry.label}, ${entry.name}` : null"
 					:class="{ 'pq-language-nav__link--icon': icon }"
 					:data-testid="`nl-language-nav-${entry.locale}`">
-					<svg
+					<PathGlyph
 						v-if="icon"
 						class="pq-language-nav__icon"
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-						focusable="false"
-						data-testid="nl-language-nav-icon">
-						<path :d="GLOBE" fill="currentColor" />
-					</svg>
+						data-testid="nl-language-nav-icon"
+						:d="GLOBE"
+						fill="currentColor" />
 					{{ entry.label }}
 				</a>
 			</li>
@@ -62,6 +62,7 @@
 
 <script>
 import ChoiceCards from '../../components/forms/ChoiceCards.vue'
+import PathGlyph from '../../components/PathGlyph.vue'
 import { addressOfChoice, languageCardOptions } from './cards.js'
 
 import '@utrecht/alternate-lang-nav-css/dist/index.css'
@@ -73,7 +74,7 @@ const GLOBE =
 export default {
 	name: 'NlLanguageNav',
 
-	components: { ChoiceCards },
+	components: { ChoiceCards, PathGlyph },
 
 	props: {
 		/** The portal's locales, as the shell hands them: `{locale, label, href}`, with `name` when the label is a code. */
@@ -93,6 +94,8 @@ export default {
 		cards: { type: Boolean, default: false },
 		/** The cards' heading, such as "Taal en weergave". */
 		heading: { type: String, default: '' },
+		/** One line under the cards' heading, in the portal's own words (board conduction/PtAccount). */
+		intro: { type: String, default: '' },
 		/** A line under each card's language name, per language tag. */
 		descriptions: { type: Object, default: null },
 		/** Locales to draw in place of the shell's, shaped as `locales`. A gallery miniature hands them in. */

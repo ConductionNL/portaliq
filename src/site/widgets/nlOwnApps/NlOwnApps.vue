@@ -28,8 +28,8 @@
 			     app a mark, its name and use, its version and its state. -->
 			<div class="pq-apps__head">
 				<div>
-					<h2 v-if="label" class="utrecht-heading-3 pq-apps__label">
-						{{ label }}
+					<h2 v-if="cardLabel" class="utrecht-heading-3 pq-apps__label">
+						{{ cardLabel }}
 					</h2>
 					<p
 						v-if="ledeText && display === 'card'"
@@ -192,6 +192,14 @@ export default {
 	emits: ['navigate'],
 
 	computed: {
+		/**
+		 * @return {string} The card's heading in the page language (`labels`), else the plain `label`.
+		 * @spec openspec/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
+		 */
+		cardLabel() {
+			return localText(this.labels, this.language) || this.label
+		},
+
 		/**
 		 * @return {Array<object>} The installed apps as rows.
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-each-app-with-its-version-and-what-is-next-req-ces-005
@@ -365,6 +373,14 @@ export default {
 	padding-block: var(--nldesign-website-own-apps-row-padding-block, 0.75rem);
 }
 
+/* On a phone a card row wraps, so a long state ("Gepland 31 december 2026")
+   moves under the app's name rather than past the screen's edge. */
+@media (max-width: 30rem) {
+	.pq-apps--card .pq-apps__row {
+		flex-wrap: wrap;
+	}
+}
+
 .pq-apps__mark {
 	display: inline-flex;
 	flex: 0 0 auto;
@@ -404,6 +420,27 @@ export default {
 
 .pq-apps__empty {
 	margin-block: 0.75rem 0;
+}
+
+/* On a phone the name and use keep the row's width; the version and the
+   state move to a second line, under the name. */
+@media (max-width: 480px) {
+	.pq-apps--card .pq-apps__row {
+		flex-wrap: wrap;
+		row-gap: 0.25rem;
+	}
+
+	.pq-apps--card .pq-apps__words {
+		flex-basis: calc(
+			100% - var(--nldesign-website-own-apps-mark-size, 2.25rem) - 0.75rem
+		);
+	}
+
+	.pq-apps--card .pq-apps__installed {
+		margin-inline-start: calc(
+			var(--nldesign-website-own-apps-mark-size, 2.25rem) + 0.75rem
+		);
+	}
 }
 
 .pq-apps--grid {

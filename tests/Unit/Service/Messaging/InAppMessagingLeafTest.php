@@ -318,6 +318,27 @@ class InAppMessagingLeafTest extends TestCase {
 		$this->assertSame([], $leaf->listThreads('', false));
 	}//end testListThreadsKeepsOnlyThoseTheSubjectTakesPartIn()
 
+	/**
+	 * A teacher who is no participant lists his staff threads without that thread, and one who is, with it.
+	 *
+	 * @spec openspec/specs/example-set-wilgenboom/spec.md#scenario-only-the-participants-read-it
+	 *
+	 * @return void
+	 */
+	public function testATeacherWhoIsNoParticipantDoesNotListTheThread(): void {
+		$thread = ['id' => 't1', 'kind' => 'direct', 'recordRef' => 'po-leerling-147', 'participantRefs' => ['po-ouder-009', 'po-leerkracht-09']];
+		$store  = $this->createMock(MessageStore::class);
+		$store->method('findAll')->with('messageThread')->willReturn([$thread]);
+		$access = $this->createMock(MessageThreadAccessGuard::class);
+		$access->method('isParticipant')->willReturnCallback(
+			static fn (array $thread, string $subjectRef, bool $isStaff): bool => $isStaff === true && in_array($subjectRef, $thread['participantRefs'], true)
+		);
+		$leaf = new InAppMessagingLeaf($store, $access);
+
+		$this->assertSame([], $leaf->listThreads('po-leerkracht-03', true));
+		$this->assertSame([$thread], $leaf->listThreads('po-leerkracht-09', true));
+	}//end testATeacherWhoIsNoParticipantDoesNotListTheThread()
+
 	public function testMarkThreadReadOfAThreadOutsideReachIsFalse(): void {
 		$store = $this->createMock(MessageStore::class);
 		$store->method('findAll')->willReturn([]);

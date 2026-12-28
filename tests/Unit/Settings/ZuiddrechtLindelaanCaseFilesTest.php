@@ -55,7 +55,7 @@ class ZuiddrechtLindelaanCaseFilesTest extends TestCase {
 
 		$caseFiles = array_column($objects['woo-fietspad']['files'], 'path');
 		$this->assertCount(expectedCount: 7, haystack: $caseFiles);
-		$this->assertEqualsCanonicalizing(expected: $documents, actual: $caseFiles);
+		$this->assertEqualsCanonicalizing($documents, $caseFiles);
 		foreach ($caseFiles as $path) {
 			$this->assertFileExists(filename: $dir.$path);
 		}
