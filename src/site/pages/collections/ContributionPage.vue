@@ -520,6 +520,25 @@
 							@close="pending = null" />
 					</template>
 
+					<!-- The first row as the overview's next step (display
+					     `nextStep`, board conduction/PtHome "Volgende stap"). -->
+					<NextStepCard
+						v-else-if="
+							item.kind === 'table'
+							&& item.block.display === 'nextStep'
+						"
+						:rows="nextStepRowsOf(item)"
+						:block="item.block"
+						:layout="listLayoutOf(item)"
+						:collection="item.collection"
+						:headingId="headingId(item)"
+						:level="sectionLevel"
+						:emptyText="detailEmptyText(item)"
+						:loading="loadedOf(item.collection).loading"
+						:locale="lang"
+						:data-collection="item.collection.id"
+						@open="select(item.collection, $event)" />
+
 					<div
 						v-else-if="item.kind === 'table'"
 						class="pq-contribution-page__collection"
@@ -1561,6 +1580,7 @@ export default {
 		AppointmentsBlock: defineAsyncComponent(mijnBlocks.appointments),
 		// site-school-blocks, each on demand as well.
 		DateRows: defineAsyncComponent(mijnBlocks.dateRows),
+		NextStepCard: defineAsyncComponent(mijnBlocks.nextStep),
 		GradeBars: defineAsyncComponent(mijnBlocks.bars),
 		AvailabilityDays: defineAsyncComponent(mijnBlocks.availability),
 		MarkChips: defineAsyncComponent(mijnBlocks.chips),
@@ -2628,6 +2648,18 @@ export default {
 			if (button.route) {
 				this.$emit('navigate', button.route)
 			}
+		},
+
+		/**
+		 * The rows a next-step card picks its first from: the block's rows
+		 * that hold its `where`.
+		 *
+		 * @param {object} item The block.
+		 * @return {Array<object>} The rows.
+		 * @spec openspec/changes/overview-next-step-card/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-first-row-as-a-next-step-card
+		 */
+		nextStepRowsOf(item) {
+			return rowsWhere(item.block.where, this.rowsOf(item))
 		},
 
 		/**
@@ -4064,7 +4096,7 @@ export default {
 			const rows = item.block?.rows
 			// A declared overview block keeps its translations; a blockLayout
 			// entry arrives with them merged, so reading them again is a no-op.
-			if (!['list', 'tiles'].includes(item.block?.display)) {
+			if (!['list', 'tiles', 'nextStep'].includes(item.block?.display)) {
 				return null
 			}
 			return rowsIn(rows, this.lang)
