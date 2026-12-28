@@ -41,11 +41,13 @@ class ClientTeamInviteMail {
 	 * @param WaitingAccountInvitationInterface $invitations Issues the invitation of a waiting account.
 	 * @param PortalIdentityMailerInterface     $mailer      Sends the invitation mail.
 	 * @param IAppConfig                        $config      Holds the seat limit settings.
+	 * @param ClientSubscriptionSeats           $seats       Reads the seats of the client's subscription.
 	 */
 	public function __construct(
 		private readonly WaitingAccountInvitationInterface $invitations,
 		private readonly PortalIdentityMailerInterface $mailer,
 		private readonly IAppConfig $config,
+		private readonly ClientSubscriptionSeats $seats,
 	) {
 	}//end __construct()
 
@@ -73,17 +75,25 @@ class ClientTeamInviteMail {
 	}//end send()
 
 	/**
-	 * The seats the client's subscription allows: the app setting `clientSeatLimit` (per
-	 * client organisation as `clientSeatLimit.<organisation>` first), until the
-	 * subscription itself is the source. 0 means none: nobody can be invited.
+	 * The seats the client's subscription allows: `contractedSeats` of its active
+	 * subscriptions, else the app setting `clientSeatLimit` (per client organisation
+	 * as `clientSeatLimit.<organisation>` first) while a subscription names none.
+	 * 0 means none: nobody can be invited.
 	 *
 	 * @param string $clientOrganisation The client organisation.
+	 * @param string $subjectRef         The signed-in account; empty reads only the setting.
+	 * @param string $tenant             The portal tenant.
 	 *
 	 * @return int
 	 *
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
 	 */
-	public function seatLimit(string $clientOrganisation): int {
+	public function seatLimit(string $clientOrganisation, string $subjectRef = '', string $tenant = ''): int {
+		$contracted = $this->seats->contractedSeats(subjectRef: $subjectRef, tenant: $tenant);
+		if ($contracted !== null) {
+			return $contracted;
+		}
+
 		$own = $this->config->getValueInt(AppIdentity::APP_ID, 'clientSeatLimit.' . $clientOrganisation, -1);
 		if ($own >= 0) {
 			return $own;

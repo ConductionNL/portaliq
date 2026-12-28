@@ -108,7 +108,11 @@ class ClientTeamController extends Controller implements PortalProtected {
 		return new JSONResponse(
 			data: (new ClientTeamRules())->teamView(
 				team: $context['team'],
-				limit: $this->inviteMail->seatLimit(clientOrganisation: $organisation),
+				limit: $this->inviteMail->seatLimit(
+					clientOrganisation: $organisation,
+					subjectRef: (string)($context['actor']['subjectRef'] ?? ''),
+					tenant: $context['tenant']
+				),
 				invited: $this->roster->openInvitations(clientOrganisation: $organisation, organisation: $context['tenant']),
 				actorRef: (string)($context['actor']['subjectRef'] ?? '')
 			)
@@ -206,7 +210,11 @@ class ClientTeamController extends Controller implements PortalProtected {
 			email: $email,
 			role: $role,
 			seatsInUse: (count($context['team']) + $this->roster->openInvitations(clientOrganisation: $organisation, organisation: $tenant)),
-			seatLimit: $this->inviteMail->seatLimit(clientOrganisation: $organisation)
+			seatLimit: $this->inviteMail->seatLimit(
+				clientOrganisation: $organisation,
+				subjectRef: (string)($context['actor']['subjectRef'] ?? ''),
+				tenant: $tenant
+			)
 		);
 		if ($invited['result'] !== ClientTeamService::INVITED) {
 			return $this->answer(result: $invited['result']);
