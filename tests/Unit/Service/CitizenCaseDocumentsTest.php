@@ -88,7 +88,7 @@ class CitizenCaseDocumentsTest extends TestCase {
 		$this->files->method('listReleasedFiles')->willReturn([['id' => 'f1', 'name' => 'a.pdf']]);
 		$stream = $this->createMock(StreamResponse::class);
 		$this->files->expects($this->once())->method('streamFile')->with('reg', 'case', 'c-1', 'f1')->willReturn($stream);
-		$this->audit->expects($this->once())->method('download')->with('subj-1', 'org-1', 'reg', 'case', 'c-1', 'released:f1', 'served');
+		$this->audit->expects($this->once())->method('documentDownload')->with(['subjectRef' => 'subj-1', 'organisation' => 'org-1', 'register' => 'reg', 'schema' => 'case', 'id' => 'c-1', 'documentId' => 'released:f1', 'result' => 'served']);
 
 		$context = ['filesDownload' => true, 'subject' => ['subjectRef' => 'subj-1', 'organisation' => 'org-1']];
 
@@ -101,7 +101,7 @@ class CitizenCaseDocumentsTest extends TestCase {
 		$this->uploads([['id' => '7', 'name' => 'mine.pdf']]);
 		$stream = $this->createMock(StreamResponse::class);
 		$this->files->expects($this->once())->method('streamFile')->with('reg', 'case', 'c-1', '7')->willReturn($stream);
-		$this->audit->expects($this->once())->method('download')->with('', '', 'reg', 'case', 'c-1', 'upload:7', 'served');
+		$this->audit->expects($this->once())->method('documentDownload')->with(['subjectRef' => '', 'organisation' => '', 'register' => 'reg', 'schema' => 'case', 'id' => 'c-1', 'documentId' => 'upload:7', 'result' => 'served']);
 
 		$this->assertSame($stream, $this->documents()->stream([], 'reg', 'case', 'c-1', 'upload:7'));
 	}
@@ -109,7 +109,7 @@ class CitizenCaseDocumentsTest extends TestCase {
 	public function testAnUnlistedOrEmptyDocumentIsNotFoundAndNotAudited(): void {
 		$this->files->method('listReleasedFiles')->willReturn([['id' => 'f1']]);
 		$this->files->expects($this->never())->method('streamFile');
-		$this->audit->expects($this->never())->method('download');
+		$this->audit->expects($this->never())->method('documentDownload');
 
 		foreach (['released:f2', 'f1', ''] as $documentId) {
 			$response = $this->documents()->open(['filesDownload' => true], 'reg', 'case', 'c-1', $documentId);
@@ -123,7 +123,7 @@ class CitizenCaseDocumentsTest extends TestCase {
 	public function testAFileThatCannotBeStreamedIsNotFoundAndNotAudited(): void {
 		$this->files->method('listReleasedFiles')->willReturn([['id' => 'f1']]);
 		$this->files->method('streamFile')->willReturn(null);
-		$this->audit->expects($this->never())->method('download');
+		$this->audit->expects($this->never())->method('documentDownload');
 
 		$this->assertSame(
 			Http::STATUS_NOT_FOUND,
@@ -154,7 +154,7 @@ class CitizenCaseDocumentsTest extends TestCase {
 			['id' => 'd2', 'title' => 'Internal.pdf', 'kind' => 'document', 'date' => '', 'file' => ['register' => 'r', 'schema' => 's', 'id' => 'o', 'fileId' => 'f2'], 'public' => false],
 		]);
 		$this->files->expects($this->never())->method('streamFile');
-		$this->audit->expects($this->once())->method('download')->with('subj-1', 'org-1', 'reg', 'case', 'c-1', 'd2', 'refused');
+		$this->audit->expects($this->once())->method('documentDownload')->with(['subjectRef' => 'subj-1', 'organisation' => 'org-1', 'register' => 'reg', 'schema' => 'case', 'id' => 'c-1', 'documentId' => 'd2', 'result' => 'refused']);
 		$context = ['app' => 'dossiq', 'documents' => ['provider' => 'documents'], 'subject' => ['subjectRef' => 'subj-1', 'organisation' => 'org-1']];
 
 		$response = $this->documents()->open($context, 'reg', 'case', 'c-1', 'd2');

@@ -129,10 +129,9 @@ class CitizenCaseDocuments implements CitizenCaseDocumentsInterface {
 		}
 
 		$target = ['register' => $register, 'schema' => $schema, 'id' => $id, 'documentId' => $documentId];
-		if (is_array($context) === true && $this->isInternal(context: $context, target: $target) === true) {
-			$this->record(context: $context, target: $target, result: 'refused');
-
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		$refused = $this->refusal(context: $context, target: $target);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		$stream = null;
@@ -173,7 +172,7 @@ class CitizenCaseDocuments implements CitizenCaseDocumentsInterface {
 		}
 
 		$target = ['register' => $register, 'schema' => $schema, 'id' => $id, 'documentId' => $documentId];
-		$this->record(context: $context, target: $target, result: 'served');
+		$this->record(context: $context, download: $target + ['result' => 'served']);
 
 		return $stream;
 	}//end stream()
@@ -245,24 +244,38 @@ class CitizenCaseDocuments implements CitizenCaseDocumentsInterface {
 	}//end isInternal()
 
 	/**
+	 * The 403 for an internal document, with its refusal recorded; null for any other document.
+	 *
+	 * @param array<string,mixed>|JSONResponse $context The resolved portal context.
+	 * @param array<string,string>             $target  The case (register, schema, id) and the document id.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function refusal(array|JSONResponse $context, array $target): ?JSONResponse {
+		if (is_array($context) === false || $this->isInternal(context: $context, target: $target) === false) {
+			return null;
+		}
+
+		$this->record(context: $context, download: $target + ['result' => 'refused']);
+
+		return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+	}//end refusal()
+
+	/**
 	 * Write the download record: who (pseudonymous subject), which document and the result.
 	 *
-	 * @param array<string,mixed>  $context The resolved portal context.
-	 * @param array<string,string> $target  The case (register, schema, id) and the document id.
-	 * @param string               $result  `served` or `refused`.
+	 * @param array<string,mixed>  $context  The resolved portal context.
+	 * @param array<string,string> $download The case (register, schema, id), the document id and the result (`served` or `refused`).
 	 *
 	 * @return void
 	 */
-	private function record(array $context, array $target, string $result): void {
+	private function record(array $context, array $download): void {
 		$subject = (array)($context['subject'] ?? []);
-		$this->audit->download(
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			register: $target['register'],
-			schema: $target['schema'],
-			id: $target['id'],
-			documentId: $target['documentId'],
-			result: $result
+		$this->audit->documentDownload(
+			[
+				'subjectRef' => (string)($subject['subjectRef'] ?? ''),
+				'organisation' => (string)($subject['organisation'] ?? ''),
+			] + $download
 		);
 	}//end record()
 

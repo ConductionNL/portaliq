@@ -759,7 +759,12 @@ export default {
 			}
 			return {
 				state: status.state,
-				...deadlineWords(this.caseRow, status, this.t, readerLocale(this.locale)),
+				...deadlineWords({
+					caseRow: this.caseRow,
+					status,
+					t: this.t,
+					locale: readerLocale(this.locale),
+				}),
 			}
 		},
 

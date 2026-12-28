@@ -126,7 +126,7 @@ class PortalAuditHookTest extends TestCase {
 	/**
 	 * A download that names its document and result passes both on as the record's detail.
 	 */
-	public function testDownloadForwardsTheDocumentAndTheResult(): void {
+	public function testDocumentDownloadForwardsTheDocumentAndTheResult(): void {
 		$audit = new class {
 			/**
 			 * @var array<string, string>
@@ -150,8 +150,8 @@ class PortalAuditHookTest extends TestCase {
 		$container->method('get')->willReturn($audit);
 
 		(new PortalAuditHook($container, $this->createMock(LoggerInterface::class)))
-			->download('s1', 'org-1', 'portaliq', 'case', 'c-1', 'd-9', 'refused');
+			->documentDownload(['subjectRef' => 's1', 'organisation' => 'org-1', 'register' => 'portaliq', 'schema' => 'case', 'id' => 'c-1', 'documentId' => 'd-9', 'result' => 'refused']);
 
 		$this->assertSame(['documentId' => 'd-9', 'result' => 'refused'], $audit->detail);
-	}//end testDownloadForwardsTheDocumentAndTheResult()
+	}//end testDocumentDownloadForwardsTheDocumentAndTheResult()
 }

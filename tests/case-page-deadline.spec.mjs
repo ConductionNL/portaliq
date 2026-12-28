@@ -37,10 +37,10 @@ test('deadlineState: no date, or an unreadable one, says nothing', () => {
 })
 
 test('deadlineWords: an overdue case names the date and fills in the message', () => {
-	const words = deadlineWords({ reference: '2026-0082', legalDecisionDate: '2026-11-01' }, { state: 'overdue', days: 4 }, t, 'nl')
+	const words = deadlineWords({ caseRow: { reference: '2026-0082', legalDecisionDate: '2026-11-01' }, status: { state: 'overdue', days: 4 }, t, locale: 'nl' })
 	assert.match(words.text, /1 november 2026 passed 4 days ago/)
 	assert.match(words.message, /case 2026-0082 passed on 1 november 2026/)
-	const open = deadlineWords({ legalDecisionDate: '2026-11-01' }, { state: 'open', days: 12 }, t, 'nl')
+	const open = deadlineWords({ caseRow: { legalDecisionDate: '2026-11-01' }, status: { state: 'open', days: 12 }, t, locale: 'nl' })
 	assert.match(open.text, /1 november 2026: 12 days/)
 	assert.equal(open.message, '')
 })

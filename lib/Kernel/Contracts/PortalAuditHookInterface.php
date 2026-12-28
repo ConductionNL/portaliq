@@ -46,20 +46,22 @@ interface PortalAuditHookInterface {
 	 * @param string $register The target register.
 	 * @param string $schema The target schema.
 	 * @param string $id The target object id.
-	 * @param string $documentId The document the download asked for, when it names one.
-	 * @param string $result `served` or `refused`, when the download names one.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/supplier-portal/spec.md#download-emits-an-audit-hook
 	 */
-	public function download(
-		string $subjectRef,
-		string $organisation,
-		string $register,
-		string $schema,
-		string $id,
-		string $documentId = '',
-		string $result = '',
-	): void;
+	public function download(string $subjectRef, string $organisation, string $register, string $schema, string $id): void;
+
+	/**
+	 * Record that a resident's case document was served or refused.
+	 *
+	 * @param array{subjectRef: string, organisation: string, register: string, schema: string, id: string, documentId: string, result: string} $download
+	 *        Who asked, for which case and document, and `served` or `refused`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/resident-case-page-owns-its-log/specs/citizen-case-documents/spec.md#scenario-a-download-is-recorded
+	 */
+	public function documentDownload(array $download): void;
 }//end interface

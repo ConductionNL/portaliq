@@ -75,44 +75,26 @@ class PortalAuditHook implements PortalAuditHookInterface {
 	 * @param string $register The target register.
 	 * @param string $schema The target schema.
 	 * @param string $id The target object id.
-	 * @param string $documentId The document the download asked for, when it names one.
-	 * @param string $result `served` or `refused`, when the download names one.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/supplier-portal/spec.md#download-emits-an-audit-hook
 	 */
-	public function download(
-		string $subjectRef,
-		string $organisation,
-		string $register,
-		string $schema,
-		string $id,
-		string $documentId = '',
-		string $result = '',
-	): void {
+	public function download(string $subjectRef, string $organisation, string $register, string $schema, string $id): void {
 		$service = $this->auditService();
 		if ($service === null) {
 			return;
 		}
 
 		try {
-			$detail = $this->detailOf(documentId: $documentId, result: $result);
-			// A download that names no document keeps the call as it was.
-			$extra = match ($detail) {
-				[] => [],
-				default => ['detail' => $detail],
-			};
-			$service->record(...(
-				[
-					'verb' => 'download',
-					'subjectRef' => $subjectRef,
-					'organisation' => $organisation,
-					'register' => $register,
-					'schema' => $schema,
-					'id' => $id,
-				] + $extra
-			));
+			$service->record(
+				verb: 'download',
+				subjectRef: $subjectRef,
+				organisation: $organisation,
+				register: $register,
+				schema: $schema,
+				id: $id
+			);
 		} catch (Throwable $e) {
 			// Failure isolation: the download already succeeded — an audit
 			// gap is logged for reconciliation, never propagated.
@@ -121,16 +103,28 @@ class PortalAuditHook implements PortalAuditHookInterface {
 	}//end download()
 
 	/**
-	 * The document and result of a download, as strings the audit trail keeps.
+	 * Record that a case document was served or refused, with the document and the result.
 	 *
-	 * @param string $documentId The document asked for, or ''.
-	 * @param string $result `served`, `refused` or ''.
+	 * @param array{subjectRef: string, organisation: string, register: string, schema: string, id: string, documentId: string, result: string} $download
+	 *        Who asked, for which case and document, and `served` or `refused`.
 	 *
-	 * @return array<string,string>
+	 * @return void
+	 *
+	 * @spec openspec/changes/resident-case-page-owns-its-log/specs/citizen-case-documents/spec.md#scenario-a-download-is-recorded
 	 */
-	private function detailOf(string $documentId, string $result): array {
-		return array_filter(['documentId' => $documentId, 'result' => $result], static fn (string $value): bool => $value !== '');
-	}//end detailOf()
+	public function documentDownload(array $download): void {
+		$service = $this->auditService();
+		if ($service === null) {
+			return;
+		}
+
+		$detail = ['documentId' => $download['documentId'], 'result' => $download['result']];
+		try {
+			$service->record(...(['verb' => 'download', 'detail' => $detail] + array_diff_key($download, $detail)));
+		} catch (Throwable $e) {
+			$this->logger->warning('Portaliq: audit hook failed', ['verb' => 'download', 'reason' => $e->getMessage()]);
+		}
+	}//end documentDownload()
 
 	/**
 	 * Resolve the audit trail service, or null when unavailable (today: it
