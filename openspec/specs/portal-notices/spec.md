@@ -31,7 +31,6 @@ rendered by the client.
 - **GIVEN** a notice in `draft` with a window that contains now
 - **WHEN** a visitor opens the site
 - **THEN** the notice is not shown
-- @e2e exclude covered in part by tests/Unit/Service/PortalNoticeReaderTest.php::testDraftIsNotActive (phpunit: a draft notice is not in the active list for the site, also when its window contains now); no test opens the site and looks for the notice
 
 ### Requirement: A visitor can close a notice for the visit (REQ-OMN-002)
 

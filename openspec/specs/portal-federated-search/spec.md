@@ -167,7 +167,6 @@ publication".
 - **THEN** the request carries `wooCategory=infocat014` and only those publications are listed
 - **AND** the page address carries `f.wooCategory=infocat014`
 - test: `tests/federated-search.spec.mjs` ("facets per field")
-- @e2e exclude covered by tests/federated-search.spec.mjs 'facets per field' (node)
 
 #### Scenario: A link shared before this change still works
 - **GIVEN** a page address with `_facets=parkeren` from before this change
