@@ -165,7 +165,7 @@ function wordedFieldConfig(config, word) {
 }
 
 /**
- * The words of a column's `emptyText` and of the columns of a field of lines
+ * The words of a column's `emptyText`, of a link column's `text` and of the columns of a field of lines
  * (`format: lines`), which are worded like any other column.
  *
  * @param {object} config The column or field config.
@@ -176,6 +176,9 @@ function wordedLineParts(config, word) {
 	const parts = {}
 	if (typeof config.emptyText === 'string') {
 		parts.emptyText = word(config.emptyText)
+	}
+	if (typeof config.text === 'string') {
+		parts.text = word(config.text)
 	}
 	if (Array.isArray(config.columns)) {
 		parts.columns = config.columns.map((column) => wordedFieldConfig(column, word))
