@@ -74,6 +74,7 @@ class PortalBlockLayoutFacts {
 	 * @return array<string, mixed> The fieldOrder, joinFacts, kindRoutes, apartFields and omitActions.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
 	 */
 	public function forEntry(array $entry): array {
 		$out = [

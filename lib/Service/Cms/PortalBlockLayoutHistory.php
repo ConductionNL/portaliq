@@ -138,16 +138,13 @@ final class PortalBlockLayoutHistory {
 	 * @return array<string, mixed> The oldestFirst, card, upcoming, notYet and notYets, each only when kept.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-records-timeline-as-a-lifecycle
+	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
 	 */
 	private function lifecycle(array $entry): array {
-		$out = [];
-		if (($entry['oldestFirst'] ?? null) === true) {
-			$out['oldestFirst'] = true;
-		}
-
-		if (($entry['card'] ?? null) === true) {
-			$out['card'] = true;
-		}
+		$out = array_fill_keys(
+			array_keys(array_filter(array: ['oldestFirst' => ($entry['oldestFirst'] ?? null), 'card' => ($entry['card'] ?? null)], callback: static fn (mixed $flag): bool => $flag === true)),
+			true
+		);
 
 		$steps = $this->upcoming(given: ($entry['upcoming'] ?? null));
 		if ($steps !== []) {

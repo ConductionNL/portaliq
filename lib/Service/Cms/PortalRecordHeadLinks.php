@@ -72,6 +72,7 @@ class PortalRecordHeadLinks {
 	 * @return array<string, array<int, array<string, mixed>>> `trail`, `foot` and `menu`, each when it holds a link.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md
+	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
 	 */
 	public function project(array $head): array {
 		$out = [];
