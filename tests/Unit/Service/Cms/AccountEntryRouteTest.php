@@ -34,9 +34,9 @@ class AccountEntryRouteTest extends TestCase {
 	 * @return void
 	 */
 	public function testARouteHoldsOnlyWithTheAccountMenu(): void {
-		$on = AccountEntryRoute::of(tools: ['accountMenu' => true, 'accountEntryRoute' => '/account']);
+		$on = (new AccountEntryRoute())->route(tools: ['accountMenu' => true, 'accountEntryRoute' => '/account']);
 		$this->assertSame(expected: ['accountEntryRoute' => '/account'], actual: $on);
-		$this->assertSame(expected: [], actual: AccountEntryRoute::of(tools: ['accountEntryRoute' => '/account']));
+		$this->assertSame(expected: [], actual: (new AccountEntryRoute())->route(tools: ['accountEntryRoute' => '/account']));
 	}//end testARouteHoldsOnlyWithTheAccountMenu()
 
 	/**
@@ -46,7 +46,7 @@ class AccountEntryRouteTest extends TestCase {
 	 */
 	public function testOnlyAPlainRoutePasses(): void {
 		foreach (['account', '//evil.example', '', 5, null] as $bad) {
-			$this->assertSame(expected: [], actual: AccountEntryRoute::of(tools: ['accountMenu' => true, 'accountEntryRoute' => $bad]));
+			$this->assertSame(expected: [], actual: (new AccountEntryRoute())->route(tools: ['accountMenu' => true, 'accountEntryRoute' => $bad]));
 		}
 	}//end testOnlyAPlainRoutePasses()
 }//end class

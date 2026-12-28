@@ -40,7 +40,7 @@ class AccountEntryRoute {
 	 *
 	 * @spec openspec/changes/account-menu-opens-account/specs/site-chrome/spec.md#requirement-a-portal-may-name-the-route-of-the-account-menus-first-entry
 	 */
-	public static function of(array $tools): array {
+	public function route(array $tools): array {
 		$route = (string) ($tools['accountEntryRoute'] ?? '');
 		$menu  = (($tools['accountMenu'] ?? false) === true);
 		if ($menu === true && preg_match('#^/(?!/)#', $route) === 1) {
@@ -48,5 +48,5 @@ class AccountEntryRoute {
 		}
 
 		return [];
-	}//end of()
+	}//end route()
 }//end class
