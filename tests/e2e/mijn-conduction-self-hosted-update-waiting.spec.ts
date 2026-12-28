@@ -136,9 +136,13 @@ async function openOverview(
 	await page.goto(
 		`${SITE_PATH}?portal=mijn-conduction&route=${encodeURIComponent('/mijn')}`,
 	)
-	await expect(page.getByTestId('nl-own-apps')).toBeVisible()
+	// The overview's block wrapper sets its own test id on the widget's root,
+	// so wait for the apps card's rows.
+	await expect(page.getByTestId('nl-own-apps-row').first()).toBeVisible()
 }
 
+// The maintenance widget is found by its class: the block wrapper replaces
+// the test id on a widget's root.
 test.describe('a self-hosted client and the app store', () => {
 	test('A self-hosted client sees an update waiting', async ({
 		page,
@@ -153,7 +157,7 @@ test.describe('a self-hosted client and the app store', () => {
 		await expect(
 			pipelinq.getByTestId('nl-own-apps-release-notes'),
 		).toHaveAttribute('href', PIPELINQ.releaseNotesUrl)
-		await expect(page.getByTestId('nl-own-maintenance')).toHaveCount(0)
+		await expect(page.locator('.nl-own-maintenance')).toHaveCount(0)
 	})
 
 	test('A client whose environment the operator runs still sees maintenance', async ({
@@ -161,6 +165,6 @@ test.describe('a self-hosted client and the app store', () => {
 		request,
 	}) => {
 		await openOverview(page, request, 'instance')
-		await expect(page.getByTestId('nl-own-maintenance')).toBeVisible()
+		await expect(page.locator('.nl-own-maintenance')).toBeVisible()
 	})
 })

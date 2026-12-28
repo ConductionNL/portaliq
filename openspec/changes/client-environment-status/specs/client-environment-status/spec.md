@@ -179,7 +179,6 @@ or `instance`. While the rows are read the block waits; when they cannot be read
 before. A client without stackiq installed sends no apps, so the portal shows no update block.
 
 #### Scenario: A self-hosted client sees an update waiting
-@e2e exclude built (release notes link, `shownWhen` gate, node spec tests/overview-block-shown-when.spec.mjs); the Playwright test tests/e2e/mijn-conduction-self-hosted-update-waiting.spec.ts drops this line once CI has run it green
 - GIVEN Veldhuis Engineering hosts its own Nextcloud and uses Pipelinq
 - WHEN Bram opens the overview after Pipelinq 1.6 is released
 - THEN he sees that 1.6 is ready in the app store with a link to its release notes, and no hosting or back-up block
