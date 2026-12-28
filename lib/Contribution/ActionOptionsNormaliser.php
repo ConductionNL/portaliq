@@ -182,14 +182,27 @@ class ActionOptionsNormaliser {
 			return null;
 		}
 
-		$kept        = ['value' => (string)$value, 'label' => $label];
+		return ['value' => (string)$value, 'label' => $label] + $this->optionDescription(option: $option);
+	}//end staticOption()
+
+	/**
+	 * A static option's `description`, trimmed, as `['description' => ...]`,
+	 * or [] when it is not a non-empty string.
+	 *
+	 * @param array<string, mixed> $option The declared option.
+	 *
+	 * @return array{description?: string}
+	 *
+	 * @spec openspec/changes/static-option-description/specs/site-forms/spec.md#requirement-a-static-choice-may-carry-a-second-line
+	 */
+	private function optionDescription(array $option): array {
 		$description = ($option['description'] ?? null);
-		if (is_string($description) === true && trim($description) !== '') {
-			$kept['description'] = trim($description);
+		if (is_string($description) === false || trim($description) === '') {
+			return [];
 		}
 
-		return $kept;
-	}//end staticOption()
+		return ['description' => trim($description)];
+	}//end optionDescription()
 
 	/**
 	 * Validate a `collection` option provider. The dropdown is populated by the
