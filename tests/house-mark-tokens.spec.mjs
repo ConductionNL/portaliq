@@ -53,6 +53,7 @@ test('the house marks read the token, a plain block without it', () => {
 		'src/site/widgets/nlOwnTeam/NlOwnTeam.vue',
 		'src/site/widgets/nlOwnAccount/NlOwnAccount.vue',
 		'src/site/widgets/nlOwnMaintenance/NlOwnMaintenance.vue',
+		'src/site/components/mijn/NextStepCard.vue',
 	]) {
 		assert.match(
 			read(path),
