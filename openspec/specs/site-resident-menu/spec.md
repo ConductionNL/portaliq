@@ -237,7 +237,6 @@ before.
 - WHEN Esther van Dam signs in and opens her overview
 - THEN the bar in the primary colour lists those five groups, Berichtenbox with her unread count
 - AND the overview has no menu column beside it
-- @e2e exclude covered in part by tests/Unit/Service/Cms/PortalResidentMenuTest.php::testTheMenuInTheHeaderBarIsProjectedOnlyWhenTrue (phpunit: `inHeader` reaches the site only as true); the bar's five groups and the unread count are not asserted for this portal
 
 #### Scenario: Signed out
 @e2e exclude Unit test in node: tests/resident-menu-in-header.spec.mjs

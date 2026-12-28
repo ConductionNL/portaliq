@@ -705,7 +705,6 @@ the client left out SHALL refuse only when it is `required`.
   citizen's own cases
 - **WHEN** the body names a case that is not theirs
 - **THEN** the write SHALL be refused and nothing SHALL be stored
-- @e2e exclude server-side refusal before anything is stored; proven by tests/Unit/Service/PortalCrossRefGuardTest.php (testAReferenceOutsideTheSubjectsScopeRefuses, testTheRefusalIsA403NamingTheField, seen failing with the foreign-reference check disabled) (phpunit)
 
 #### Scenario: A citizen names their own case
 

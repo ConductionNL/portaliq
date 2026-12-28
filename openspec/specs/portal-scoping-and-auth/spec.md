@@ -259,7 +259,6 @@ page, and on an open portal the site SHALL keep its header and footer as before.
 - **GIVEN** the portal `mijn-commonground` with `closed: true`, no legal strip, and a footer column "Over deze website" linking Toegankelijkheid and Privacy
 - **WHEN** a visitor who is not signed in opens `https://mijn.commonground.nu/`
 - **THEN** the row in the page links Toegankelijkheid and Privacy, each once, beside the languages
-- @e2e exclude covered by tests/site-accessibility-statement.spec.mjs 'the full-page sign-in keeps the legal links a footer column carries' and "the shell's full-page sign-in row reads signInLegalLinks" (node)
 
 #### Scenario: an open portal keeps its chrome on the sign-in
 - **GIVEN** a portal without `closed`
