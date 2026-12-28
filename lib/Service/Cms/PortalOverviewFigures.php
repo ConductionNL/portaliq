@@ -149,6 +149,8 @@ class PortalOverviewFigures {
 	 * @param array<string, mixed> $figure The figure.
 	 *
 	 * @return array<string, string> The wordings.
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
 	 */
 	private function wordings(array $figure): array {
 		return [
