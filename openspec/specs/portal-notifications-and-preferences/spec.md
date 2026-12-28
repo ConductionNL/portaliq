@@ -720,6 +720,7 @@ path and a mark that is not an SVG path SHALL be left out.
 - GIVEN mijn-conduction words its empty inbox "Je hebt nog geen berichten" with "Naar je tickets"
 - WHEN a signed-in client with no messages opens Berichten
 - THEN the inbox shows the mark, the sentence, the line under it and the button to their tickets
+- @e2e exclude covered by tests/inbox-empty-state.spec.mjs 'mijn-conduction words its empty inbox' and 'the inbox draws the empty state before its plain line' (node), and tests/Unit/Service/Cms/PortalInboxEmptyStateTest.php::testTheBoardsEmptyStateIsKept (phpunit: the sentence, its line, the mark and the button to the tickets reach the page)
 
 #### Scenario: A portal that words nothing
 
@@ -741,9 +742,11 @@ client's message. A key that is not a public site widget SHALL draw nothing.
 - GIVEN mijn-conduction places nlOwnPeople "Wie leest je bericht" beside its empty inbox
 - WHEN a signed-in client with no messages opens Berichten
 - THEN the people of their organisation's team stand beside the empty inbox card
+- @e2e exclude covered by tests/inbox-empty-state.spec.mjs 'mijn-conduction places its team beside the empty inbox' and 'the empty inbox keeps a public live widget beside it', and tests/own-people.spec.mjs 'the widget is registered, signed-in only, and reads its own rows' (node), and tests/Unit/Service/Cms/PortalInboxEmptyStateTest.php::testTheWidgetBesideItIsKept (phpunit)
 
 #### Scenario: A key that is no public widget
 
 - GIVEN a portal whose `inboxSplit.empty.aside` names a key that is not a public site widget
 - WHEN a resident with no messages opens the inbox
 - THEN the empty inbox card stands alone
+- @e2e exclude covered by tests/inbox-empty-state.spec.mjs 'the empty inbox keeps a public live widget beside it' and tests/Unit/Service/Cms/PortalInboxEmptyStateTest.php::testTheWidgetBesideItIsKept (node, phpunit: an aside whose key is no public site widget is dropped, so the card stands alone)
