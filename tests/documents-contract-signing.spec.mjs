@@ -41,7 +41,7 @@ function widget (id) {
 }
 
 function signingSource (list) {
-  return list.props.sources.find(
+	return list.props.sources.find(
 		(source) => source.collection === 'signerSigningRequests',
 	)
 }
