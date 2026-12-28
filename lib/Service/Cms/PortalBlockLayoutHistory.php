@@ -141,14 +141,7 @@ final class PortalBlockLayoutHistory {
 	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
 	 */
 	private function lifecycle(array $entry): array {
-		$flags = [
-			'oldestFirst' => ($entry['oldestFirst'] ?? null),
-			'card'        => ($entry['card'] ?? null),
-		];
-		$out   = array_fill_keys(
-			array_keys(array_filter(array: $flags, callback: static fn (mixed $flag): bool => $flag === true)),
-			true
-		);
+		$out = $this->flags(entry: $entry);
 
 		$steps = $this->upcoming(given: ($entry['upcoming'] ?? null));
 		if ($steps !== []) {
@@ -167,6 +160,26 @@ final class PortalBlockLayoutHistory {
 
 		return $out;
 	}//end lifecycle()
+
+	/**
+	 * A timeline block's true-only flags: oldest first and in a card of its own.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, bool> The flags that are true.
+	 *
+	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
+	 */
+	private function flags(array $entry): array {
+		$out = [];
+		foreach (['oldestFirst', 'card'] as $flag) {
+			if (($entry[$flag] ?? null) === true) {
+				$out[$flag] = true;
+			}
+		}
+
+		return $out;
+	}//end flags()
 
 	/**
 	 * A timeline block's steps still to come: at most twelve, each kept only

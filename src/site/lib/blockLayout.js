@@ -544,6 +544,23 @@ function applyMessages({ changed, entry, locale }) {
 }
 
 /**
+ * A timeline block's true-only flags: oldest first, and in a card of its own
+ * (board conduction/PtTicket 'Tijdlijn').
+ *
+ * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @param part.changed
+ * @param part.entry
+ * @return {void}
+ */
+function applyTimelineFlags({ changed, entry }) {
+	for (const flag of ['oldestFirst', 'card']) {
+		if (entry[flag] === true) {
+			changed[flag] = true
+		}
+	}
+}
+
+/**
  * A timeline block that reads oldest first like a lifecycle (`oldestFirst:
  * true`), and the steps still to come after what happened (`upcoming`, each
  * `{label, labels?}`), with the word that stands where their moment would
@@ -558,13 +575,7 @@ function applyMessages({ changed, entry, locale }) {
  * @return {void}
  */
 function applyTimeline({ changed, entry, locale }) {
-	if (entry.oldestFirst === true) {
-		changed.oldestFirst = true
-	}
-	// The timeline in a card of its own (board conduction/PtTicket 'Tijdlijn').
-	if (entry.card === true) {
-		changed.card = true
-	}
+	applyTimelineFlags({ changed, entry })
 	const upcoming = (Array.isArray(entry.upcoming) ? entry.upcoming : [])
 		.map((step) =>
 			step && typeof step === 'object' ? labelIn(step, { locale }) : '',
