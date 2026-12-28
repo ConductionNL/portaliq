@@ -1773,6 +1773,14 @@
 			{
 				"type": "widget",
 				"place": "aside",
+				"shownWhen": {
+					"app": "stackiq",
+					"collection": "clientEnvironments",
+					"where": {
+						"field": "kind",
+						"in": ["platform", "instance"]
+					}
+				},
 				"widget": {
 					"widgetKey": "nlOwnMaintenance",
 					"props": {

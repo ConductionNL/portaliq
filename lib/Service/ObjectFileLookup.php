@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\Files\File;
 use Throwable;
 
 /**
@@ -54,6 +55,54 @@ trait ObjectFileLookup {
 
 		return null;
 	}//end fileService()
+
+	/**
+	 * One file of an owned object, resolved strictly within the object's own
+	 * folder, or null when OpenRegister, the object or the file cannot be
+	 * resolved. The caller re-verified ownership already.
+	 *
+	 * @param array<string, string> $file The object (`register`, `schema`, `id`) and the file's `fileId`.
+	 *
+	 * @return File|null
+	 */
+	private function ownedFile(array $file): ?File {
+		$entity = $this->resolveObjectEntity(
+			register: (string)($file['register'] ?? ''),
+			schema: (string)($file['schema'] ?? ''),
+			id: (string)($file['id'] ?? '')
+		);
+		if ($entity === null) {
+			return null;
+		}
+
+		return $this->fileOfEntity(entity: $entity, fileId: (string)($file['fileId'] ?? ''));
+	}//end ownedFile()
+
+	/**
+	 * The file with the id in the entity's own folder, or null.
+	 *
+	 * @param object $entity The owned object's entity.
+	 * @param string $fileId The file's id.
+	 *
+	 * @return File|null
+	 */
+	private function fileOfEntity(object $entity, string $fileId): ?File {
+		$fileService = $this->fileService();
+		if ($fileService === null) {
+			return null;
+		}
+
+		try {
+			$found = $fileService->getFile(object: $entity, file: $fileId);
+			if ($found instanceof File) {
+				return $found;
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning('Portaliq: OR file resolve failed', ['reason' => $e->getMessage()]);
+		}
+
+		return null;
+	}//end fileOfEntity()
 
 	/**
 	 * Resolve an object UUID to a full OpenRegister ObjectEntity via the object

@@ -4576,6 +4576,27 @@
                                         }
                                     }
                                 },
+                                "whenRecord": {
+                                    "title": "When the record",
+                                    "type": "object",
+                                    "description": "With `fromRecord`: draw the note only while the open record's `field` is one of `in`, and nothing for any other state (board commonground/PtCredentialDone: \"Opgeslagen en bevestigd\" only on a confirmed handover).",
+                                    "properties": {
+                                        "field": {
+                                            "title": "Field",
+                                            "type": "string",
+                                            "description": "The record field whose value decides, such as `status`.",
+                                            "example": "status"
+                                        },
+                                        "in": {
+                                            "title": "Values",
+                                            "type": "array",
+                                            "description": "The values for which the note is drawn.",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                },
                                 "counts": {
                                     "type": "object",
                                     "title": "Counts",
@@ -5176,6 +5197,26 @@
                                         }
                                     }
                                 },
+                                "shownWhen": {
+                                    "title": "Shown when",
+                                    "type": "object",
+                                    "description": "The block is drawn only when one of the visitor's rows in this collection holds one of the in values in its field (board conduction/PtHomeMkb: a self-hosted client sees no hosting or maintenance block). While the rows are read the block waits; when they cannot be read the block shows.",
+                                    "required": ["app", "collection", "where"],
+                                    "properties": {
+                                        "app": {"type": "string", "maxLength": 100, "title": "App", "description": "The app that contributes the collection."},
+                                        "collection": {"type": "string", "maxLength": 100, "title": "Collection", "description": "The collection of the visitor's own rows."},
+                                        "where": {
+                                            "title": "Where",
+                                            "type": "object",
+                                            "description": "The condition a row meets.",
+                                            "required": ["field", "in"],
+                                            "properties": {
+                                                "field": {"type": "string", "maxLength": 100, "title": "Field", "description": "The field the condition reads."},
+                                                "in": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 100}, "title": "Values", "description": "The values that let the block show."}
+                                            }
+                                        }
+                                    }
+                                },
                                 "opensRow": {
                                     "title": "Opens row",
                                     "type": "object",
@@ -5565,7 +5606,9 @@
                                         "sumField": {"type": "string", "maxLength": 80, "title": "Sum field", "description": "The field of the rows whose values add up to the total."},
                                         "sumLabel": {"type": "string", "maxLength": 80, "title": "Sum label", "description": "The words before the total, such as Totaal."},
                                         "sumLabels": {"type": "object", "title": "Sum labels", "description": "The words before the total per language, keyed by language code."},
-                                        "yearField": {"type": "string", "maxLength": 80, "title": "Year field", "description": "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value."}
+                                        "yearField": {"type": "string", "maxLength": 80, "title": "Year field", "description": "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value."},
+                                        "download": {"type": "string", "maxLength": 120, "title": "Year download", "description": "The words of a button under the table that downloads the papers of the year as one zip, with {year} for the year of the year field; needs a year field and a collection whose documents declare a year."},
+                                        "downloads": {"type": "object", "title": "Year download per language", "description": "The words of the year download per language, keyed by language code."}
                                     }
                                 },
                                 "tabs": {

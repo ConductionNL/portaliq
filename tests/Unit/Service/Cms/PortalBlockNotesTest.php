@@ -517,7 +517,9 @@ class PortalBlockNotesTest extends TestCase {
 		$notes = array_values(
 			array_filter(
 				(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
-				static fn (array $note): bool => $note['collection'] === 'credentialHandovers' && ($note['place'] ?? '') === 'aside'
+				static fn (array $note): bool => $note['collection'] === 'credentialHandovers'
+					&& ($note['place'] ?? '') === 'aside'
+					&& isset($note['whenRecord']) === false
 			)
 		);
 
@@ -536,6 +538,40 @@ class PortalBlockNotesTest extends TestCase {
 		$this->assertStringContainsString(needle: '(/gebruikers-en-groepen)', haystack: $notes[1]['text']);
 		$this->assertSame(expected: 'tint', actual: $notes[2]['tone']);
 	}//end testMijnCommongroundPutsTheCredentialsSideColumnBesideTheList()
+
+	/**
+	 * Mijn commonground.nu's done step (board commonground/PtCredentialDone):
+	 * "Opgeslagen en bevestigd", "Wat er nu gebeurt" and "Goed om te weten"
+	 * are filled from the open handover and drawn only once it is confirmed,
+	 * in Dutch and English, with no word for "u" (credential-done-step).
+	 *
+	 * @return void
+	 */
+	public function testMijnCommongroundDrawsTheDoneStepOnlyOnAConfirmedHandover(): void {
+		$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/mijn-commonground.json'), true);
+		$notes = array_values(
+			array_filter(
+				(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
+				static fn (array $note): bool => $note['collection'] === 'credentialHandovers' && isset($note['whenRecord']) === true
+			)
+		);
+
+		$this->assertSame(
+			expected: ['Opgeslagen en bevestigd', 'Wat er nu gebeurt', 'Nog één gegeven staat klaar', 'Goed om te weten'],
+			actual: array_column($notes, 'title')
+		);
+		foreach ($notes as $note) {
+			$this->assertTrue(condition: $note['fromRecord']);
+			$this->assertSame(expected: ['field' => 'status', 'in' => ['confirmed']], actual: $note['whenRecord']);
+			$this->assertArrayHasKey(key: 'en', array: $note['translations']);
+			$this->assertDoesNotMatchRegularExpression(pattern: '/\b(u|uw)\b/i', string: $note['text']);
+		}
+
+		$this->assertStringContainsString(needle: 'Het platform ziet | deze twee regels, niets meer', haystack: $notes[0]['text']);
+		$this->assertStringContainsString(needle: '{confirmedByName}', haystack: $notes[0]['text']);
+		$this->assertSame(expected: 'aside', actual: $notes[3]['place']);
+		$this->assertSame(expected: ['field' => 'status', 'in' => ['sent']], actual: $notes[2]['fromRow']);
+	}//end testMijnCommongroundDrawsTheDoneStepOnlyOnAConfirmedHandover()
 
 
 	/**
