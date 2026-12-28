@@ -28,17 +28,15 @@ class SiteCatalogueReadTest extends TestCase {
 	/**
 	 * Build the read over an answer, recording the path it asked.
 	 *
-	 * @param bool        $enabled Whether opencatalogi is enabled.
-	 * @param int         $status  The status opencatalogi answers.
-	 * @param string      $body    The body opencatalogi answers.
-	 * @param string|null $asked   The path asked, filled by reference.
+	 * @param array       $answer  The status and body opencatalogi answers, and whether it is enabled.
+	 * @param string|null $asked  The path asked, filled by reference.
 	 *
 	 * @return SiteCatalogueRead The read.
 	 */
-	private function read(bool $enabled, int $status, string $body, ?string &$asked = null): SiteCatalogueRead {
+	private function read(array $answer, ?string &$asked = null): SiteCatalogueRead {
 		$response = $this->createMock(IResponse::class);
-		$response->method('getStatusCode')->willReturn($status);
-		$response->method('getBody')->willReturn($body);
+		$response->method('getStatusCode')->willReturn($answer['status']);
+		$response->method('getBody')->willReturn($answer['body']);
 		$loopback = $this->createMock(InstanceLoopback::class);
 		$loopback->method('request')->willReturnCallback(
 			function (string $method, string $path) use (&$asked, $response): IResponse {
@@ -47,7 +45,7 @@ class SiteCatalogueReadTest extends TestCase {
 			}
 		);
 		$apps = $this->createMock(IAppManager::class);
-		$apps->method('isEnabledForUser')->willReturn($enabled);
+		$apps->method('isEnabledForUser')->willReturn($answer['enabled'] ?? true);
 
 		return new SiteCatalogueRead(loopback: $loopback, appManager: $apps);
 	}//end read()
@@ -58,7 +56,7 @@ class SiteCatalogueReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTheListedQueryKeysPass(): void {
-		$read = $this->read(enabled: true, status: 200, body: '{}');
+		$read = $this->read(answer: ['enabled' => true, 'status' => 200, 'body' => '{}']);
 		$kept = $read->allowed(query: [
 			'featured' => 'true',
 			'_limit' => '0',
@@ -77,7 +75,7 @@ class SiteCatalogueReadTest extends TestCase {
 	 */
 	public function testAThemesReadAsksTheFixedRouteWithTheAllowedKeys(): void {
 		$asked = null;
-		$read = $this->read(enabled: true, status: 200, body: '{"results":[{"slug":"parkeren"}]}', asked: $asked);
+		$read = $this->read(answer: ['enabled' => true, 'status' => 200, 'body' => '{"results":[{"slug":"parkeren"}]}'], asked: $asked);
 		$answer = $read->read(path: SiteCatalogueRead::THEMES, query: ['featured' => 'true', 'other' => '1']);
 
 		$this->assertSame(200, $answer['status']);
@@ -92,7 +90,7 @@ class SiteCatalogueReadTest extends TestCase {
 	 */
 	public function testAnotherRouteIsRefused(): void {
 		$asked = null;
-		$read = $this->read(enabled: true, status: 200, body: '{}', asked: $asked);
+		$read = $this->read(answer: ['enabled' => true, 'status' => 200, 'body' => '{}'], asked: $asked);
 
 		$this->assertSame(503, $read->read(path: '/index.php/apps/opencatalogi/api/objects', query: [])['status']);
 		$this->assertNull($asked);
@@ -105,7 +103,7 @@ class SiteCatalogueReadTest extends TestCase {
 	 */
 	public function testOneSubjectIsReadByPlainSlugOnly(): void {
 		$asked = null;
-		$read = $this->read(enabled: true, status: 200, body: '{"slug":"parkeren"}', asked: $asked);
+		$read = $this->read(answer: ['enabled' => true, 'status' => 200, 'body' => '{"slug":"parkeren"}'], asked: $asked);
 
 		$this->assertSame(200, $read->read(path: SiteCatalogueRead::THEMES . '/parkeren', query: [])['status']);
 		$this->assertSame(SiteCatalogueRead::THEMES . '/parkeren', $asked);
@@ -118,8 +116,8 @@ class SiteCatalogueReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingOrFailingCatalogueIsUnavailable(): void {
-		$this->assertSame(503, $this->read(enabled: false, status: 200, body: '{}')->read(path: SiteCatalogueRead::THEMES, query: [])['status']);
-		$this->assertSame(503, $this->read(enabled: true, status: 500, body: '{}')->read(path: SiteCatalogueRead::THEMES, query: [])['status']);
-		$this->assertSame(503, $this->read(enabled: true, status: 200, body: 'nope')->read(path: SiteCatalogueRead::THEMES, query: [])['status']);
+		$this->assertSame(503, $this->read(answer: ['enabled' => false, 'status' => 200, 'body' => '{}'])->read(path: SiteCatalogueRead::THEMES, query: [])['status']);
+		$this->assertSame(503, $this->read(answer: ['enabled' => true, 'status' => 500, 'body' => '{}'])->read(path: SiteCatalogueRead::THEMES, query: [])['status']);
+		$this->assertSame(503, $this->read(answer: ['enabled' => true, 'status' => 200, 'body' => 'nope'])->read(path: SiteCatalogueRead::THEMES, query: [])['status']);
 	}//end testAMissingOrFailingCatalogueIsUnavailable()
 }//end class

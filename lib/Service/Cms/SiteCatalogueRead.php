@@ -29,6 +29,7 @@ namespace OCA\Portaliq\Service\Cms;
 
 use OCA\Portaliq\Service\InstanceLoopback;
 use OCP\App\IAppManager;
+use OCP\Http\Client\IResponse;
 use Throwable;
 
 /**
@@ -43,6 +44,8 @@ class SiteCatalogueRead {
 	public const PUBLICATIONS = '/index.php/apps/opencatalogi/api/federation/publications';
 
 	private const TIMEOUT = 5;
+
+	private const UNAVAILABLE = ['status' => 503, 'body' => null];
 
 	/**
 	 * The query keys a visitor may pass on: the paging and filter keys and the facet request.
@@ -80,9 +83,9 @@ class SiteCatalogueRead {
 	}//end allowed()
 
 	/**
-	 * Ask opencatalogi for one of the two lists.
+	 * Ask opencatalogi for one of the two lists or one subject.
 	 *
-	 * @param string       $path  THEMES or PUBLICATIONS.
+	 * @param string       $path  THEMES, PUBLICATIONS or THEMES and a slug.
 	 * @param array<mixed> $query What the visitor sent.
 	 *
 	 * @return array{status:int,body:mixed} 503 with no body when opencatalogi is not there or does not answer.
@@ -91,21 +94,43 @@ class SiteCatalogueRead {
 	 */
 	public function read(string $path, array $query): array {
 		if ($this->fixed(path: $path) === false || $this->catalogueIsThere() === false) {
-			return ['status' => 503, 'body' => null];
+			return self::UNAVAILABLE;
 		}
 
+		return $this->answerOf(response: $this->fetch(target: $this->target(path: $path, query: $query)));
+	}//end read()
+
+	/**
+	 * The path with the query keys that may be passed on.
+	 *
+	 * @param string       $path  The fixed path.
+	 * @param array<mixed> $query What the visitor sent.
+	 *
+	 * @return string The path to ask.
+	 */
+	private function target(string $path, array $query): string {
 		$params = $this->allowed(query: $query);
-		$target = $path;
-		if ($params !== []) {
-			$target .= '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+		if ($params === []) {
+			return $path;
 		}
 
+		return $path . '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+	}//end target()
+
+	/**
+	 * Ask the instance's own front controller, as an anonymous visitor.
+	 *
+	 * @param string $target The path and query.
+	 *
+	 * @return IResponse|null The response, or null when the call failed.
+	 */
+	private function fetch(string $target): ?IResponse {
 		try {
-			$response = $this->loopback->request(
+			// No cookie and no Authorization: the answer is what any anonymous visitor may read.
+			return $this->loopback->request(
 				method: 'GET',
 				path: $target,
 				options: [
-					// No cookie and no Authorization: the answer is what any anonymous visitor may read.
 					'headers' => ['Accept' => 'application/json'],
 					'timeout' => self::TIMEOUT,
 					'connect_timeout' => self::TIMEOUT,
@@ -113,7 +138,20 @@ class SiteCatalogueRead {
 				]
 			);
 		} catch (Throwable) {
-			return ['status' => 503, 'body' => null];
+			return null;
+		}
+	}//end fetch()
+
+	/**
+	 * The answer of a response: its decoded body on a 200, else unavailable.
+	 *
+	 * @param IResponse|null $response What opencatalogi answered.
+	 *
+	 * @return array{status:int,body:mixed} The answer.
+	 */
+	private function answerOf(?IResponse $response): array {
+		if ($response === null || (int)$response->getStatusCode() !== 200) {
+			return self::UNAVAILABLE;
 		}
 
 		$body = $response->getBody();
@@ -122,12 +160,12 @@ class SiteCatalogueRead {
 			$decoded = json_decode($body, true);
 		}
 
-		if ((int)$response->getStatusCode() !== 200 || is_array($decoded) === false) {
-			return ['status' => 503, 'body' => null];
+		if (is_array($decoded) === false) {
+			return self::UNAVAILABLE;
 		}
 
 		return ['status' => 200, 'body' => $decoded];
-	}//end read()
+	}//end answerOf()
 
 	/**
 	 * Whether the path is one of the two lists or one subject by a plain slug.
