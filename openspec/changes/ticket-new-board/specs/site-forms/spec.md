@@ -53,3 +53,15 @@ at a step change.
 - THEN the title is "Wat wil je melden?" and the intro is "Kies eerst het soort ticket. Daarna vragen we alleen wat voor dat soort nodig is."
 - AND "Stap 1 van 3" shows only in the stepper
 - AND the aside shows "Wat we per soort vragen", "Wat gebeurt daarna" and, last, "Ligt alles plat?"
+
+### Requirement: The ticket form speaks the portal's own words
+
+A contact form block MUST word the form's strings with the portal's own `texts`
+for the page language before the site's shared wording, so a portal that speaks
+with "je" never shows the form's "u" sentence.
+
+#### Scenario: A je-portal's form says "je"
+@e2e exclude Node: tests/ticket-new-board.spec.mjs ('the ticket form reads the portal's own words')
+- GIVEN a portal whose `texts` for nl word "A field without "optional" must be filled in." with "je"
+- WHEN a client opens Nieuw ticket on that portal
+- THEN the form says "Een veld zonder "niet verplicht" moet je invullen."

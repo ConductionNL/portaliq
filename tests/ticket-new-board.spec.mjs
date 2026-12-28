@@ -177,3 +177,16 @@ test('on a phone the new-ticket page reads head, form, then the aside ending wit
 		)
 	}
 })
+
+test('the ticket form reads the portal\'s own words: a je-portal does not say "u" in the form', async () => {
+	const screen = await loadSfc('src/site/components/ContactForm.vue')
+	const key = 'A field without "optional" must be filled in.'
+	const plain = screen.computed.translate.call({ locale: 'nl', sitePortalWords: () => ({}) })
+	const own = screen.computed.translate.call({
+		locale: 'nl',
+		sitePortalWords: () => ({ [key]: 'Een veld zonder "niet verplicht" moet je invullen.' }),
+	})
+	assert.match(plain(key), /moet u invullen/)
+	assert.equal(own(key), 'Een veld zonder "niet verplicht" moet je invullen.')
+	assert.match(own('Cancel'), /Annuleren/)
+})

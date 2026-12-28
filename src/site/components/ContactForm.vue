@@ -124,6 +124,11 @@ export default {
 
 	components: { SchemaForm },
 
+	inject: {
+		// The portal's own words for the site's strings (src/site/lib/portalTexts.js).
+		sitePortalWords: { default: () => () => ({}) },
+	},
+
 	props: {
 		/** The contributing app whose create action takes the question. */
 		app: { type: String, default: '' },
@@ -210,7 +215,23 @@ export default {
 		 * @spec openspec/specs/site-forms/spec.md#requirement-the-contact-question-form-reads-in-the-pages-language
 		 */
 		translate() {
-			return withBundles(formStrings, null, this.locale)
+			const base = withBundles(formStrings, null, this.locale)
+			const own = this.sitePortalWords() || {}
+			if (Object.keys(own).length === 0) {
+				return base
+			}
+			// A je-portal words the form's strings itself (portal `texts`), as the other site pages do.
+			const translate = (key, vars) => {
+				if (typeof own[key] !== 'string' || own[key] === '') {
+					return base(key, vars)
+				}
+				return Object.entries(vars || {}).reduce(
+					(text, [name, value]) => text.split(`{${name}}`).join(String(value)),
+					own[key],
+				)
+			}
+			translate.portalWords = own
+			return translate
 		},
 
 		/**
