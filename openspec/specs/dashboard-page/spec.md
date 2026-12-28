@@ -34,6 +34,7 @@ The system MUST expose a public (no-admin-required, no-CSRF-token-required) HTTP
 - THEN the system MUST return a `TemplateResponse` for template `index` under app id `portaliq`
 - AND the response MUST be accessible without an admin role (`#[NoAdminRequired]`)
 - AND the request MUST be accepted without a CSRF token (`#[NoCSRFRequired]`) so that first-request GETs work
+- @e2e tests/e2e/app-shell-and-admin.spec.ts ('a signed-in user opens the dashboard and the SPA mounts'); also `DashboardControllerTest::testPageRendersThePortaliqIndexTemplate`
 
 ### Requirement: Catch-all route for Vue history-mode deep links (REQ-DASH-002)
 
@@ -46,6 +47,7 @@ The system MUST expose a catch-all route that also returns the dashboard SPA so 
 - THEN the system MUST return the same `TemplateResponse` as `page()`
 - AND the Vue router MUST resolve the `/items/abc-123` path client-side after hydration
 - AND the catch-all MUST be public in the same sense as `page()` (`#[NoAdminRequired]`, `#[NoCSRFRequired]`)
+- @e2e tests/e2e/app-shell-and-admin.spec.ts ('a deep link to /features-roadmap renders FeaturesRoadmap and the router keeps the path'); also `DashboardControllerTest::testCatchAllRendersTheSameTemplateAsPage`
 
 ### Requirement: The SPA shell mounts `CnAppRoot` from the bundled manifest (REQ-DASH-003)
 
@@ -77,6 +79,7 @@ restate the precondition of every other e2e in this repo.
 - THEN it MUST render one `<CnAppRoot>` and pass `manifest`, `customComponents`,
   `pageTypes` and `registry` through unchanged
 - AND it MUST NOT render page markup of its own beyond the named slots
+- @e2e exclude covered by tests/app-shell.spec.mjs 'the shell renders one CnAppRoot and passes manifest, components, page types and registry through unchanged' (node --test, run by check:specs)
 
 #### Scenario: A detail page opens the object sidebar
 
@@ -84,6 +87,7 @@ restate the precondition of every other e2e in this repo.
 - WHEN it sets `active` to `true` and populates the object identifiers
 - THEN the shell's single `<CnObjectSidebar>` MUST render with those values
 - AND no second sidebar instance may be created for the same app shell
+- @e2e exclude covered by tests/app-shell.spec.mjs 'a detail page that opens the channel gets the one sidebar, with its object' (node --test, run by check:specs)
 
 ### Requirement: The dashboard shows traffic and availability of all portals together (REQ-DFP-001)
 
@@ -93,6 +97,7 @@ The dashboard SHALL show the visitors of the last 7 days and last month's availa
 - **GIVEN** the website had 15 visitors and Mijn Zuiddrecht 9 in the last 7 days
 - **THEN** "Bezoekers, laatste 7 dagen" reads 24
 - **AND** the most viewed pages of both portals are listed, most viewed first
+- @e2e exclude covered by PortalOverviewTest::testTrafficOfAllPortalsAddsUp (phpunit)
 
 #### Scenario: Not an administrator
 - **WHEN** a user who is not an administrator asks an overview route
@@ -102,6 +107,7 @@ The dashboard SHALL show the visitors of the last 7 days and last month's availa
 #### Scenario: A roll-up portal is not counted twice
 - **GIVEN** a published roll-up portal whose traffic is the sum of two member portals
 - **THEN** the overview's figures and most viewed pages count the members once and leave the roll-up out
+- @e2e exclude covered by PortalOverviewTest::testARollupPortalIsNotCountedAgain (phpunit)
 
 ### Requirement: The page carries what the shell reads on every page (REQ-DASH-004)
 
@@ -111,7 +117,9 @@ The app page SHALL carry the signed-in user's stored preferences as `user_prefer
 - **WHEN** an administrator opens `/index.php/apps/portaliq/`
 - **THEN** the page SHALL carry `user_preferences` and `setup_status`
 - **AND** the page SHALL NOT request `/api/preferences/cn_saved_view_menu` or `/api/setup/status`
+- @e2e exclude covered by DashboardControllerTest::testAnAdministratorsPageCarriesPreferencesAndSetupStatus (phpunit)
 
 #### Scenario: a staff member who is not an administrator
 - **WHEN** a staff member who is not an administrator opens the app
 - **THEN** the page SHALL carry `user_preferences` and no `setup_status`
+- @e2e exclude covered by DashboardControllerTest::testAStaffMembersPageCarriesPreferencesAndNoSetupStatus (phpunit)

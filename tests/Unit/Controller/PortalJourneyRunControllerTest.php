@@ -103,11 +103,11 @@ class PortalJourneyRunControllerTest extends TestCase {
 	 * @return JourneyWriteStamps
 	 */
 	private function stamps(): JourneyWriteStamps {
-		$resolver = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$resolver = $this->createMock(PortalFormBindingResolverInterface::class);
 		$resolver->method('allPublishedBindings')->willReturnCallback(callback: fn (): array => $this->bindings);
 
 		$objects   = $this->objects;
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			callback: static function (string $id) use ($objects): object {
 				if ($id !== 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -132,7 +132,7 @@ class PortalJourneyRunControllerTest extends TestCase {
 	 * @return PortalJourneyRunController
 	 */
 	private function controller(?array $subject, array $params = [], array $headers = [], ?ContainerInterface $container = null): PortalJourneyRunController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			callback: static fn (string $name): string => ($name === 'Authorization' ? 'Bearer x' : ($headers[$name] ?? ''))
 		);
@@ -140,7 +140,7 @@ class PortalJourneyRunControllerTest extends TestCase {
 			callback: static fn (string $name, mixed $default = null): mixed => ($params[$name] ?? $default)
 		);
 
-		$session = $this->createMock(originalClassName: PortalSessionServiceInterface::class);
+		$session = $this->createMock(PortalSessionServiceInterface::class);
 		$session->method('resolveFromBearer')->willReturn(value: $subject);
 
 		return new PortalJourneyRunController(
@@ -251,7 +251,7 @@ class PortalJourneyRunControllerTest extends TestCase {
 		$this->runs = new JourneyRunFake(refuseWith: 403);
 		$refused    = $this->controller(subject: ['subjectRef' => 'bsn:1'])->journey(journeyId: 'j-1');
 
-		$none = $this->createMock(originalClassName: ContainerInterface::class);
+		$none = $this->createMock(ContainerInterface::class);
 		$none->method('get')->willThrowException(exception: new RuntimeException(message: 'no OpenRegister'));
 		$missing = $this->controller(subject: ['subjectRef' => 'bsn:1'], container: $none)->journey(journeyId: 'j-1');
 

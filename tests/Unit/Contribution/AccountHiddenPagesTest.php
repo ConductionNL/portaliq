@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  * this client" field lists the pages of the account's audience with whether
  * each is hidden, and its save writes clean page keys onto the account.
  *
- * @spec openspec/changes/operate-pages-per-portal-and-client/specs/portal-page-choice/spec.md#requirement-a-client-sees-only-the-pages-and-records-left-to-them-req-pgc-002
+ * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-client-sees-only-the-pages-and-records-left-to-them-req-pgc-002
  */
 class AccountHiddenPagesTest extends TestCase {
 	private PortalAccountLookupInterface&MockObject $accounts;

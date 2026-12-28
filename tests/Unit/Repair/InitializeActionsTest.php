@@ -17,7 +17,7 @@ use Psr\Log\LoggerInterface;
  * action matrix on install and upgrade: missing seed actions are added with
  * their seed groups, a stored entry is never changed (#707).
  *
- * @spec openspec/changes/operate-roles-for-content-and-actions/specs/portal-admin-roles/spec.md#requirement-an-upgrade-adds-new-actions-without-overwriting-grants-req-ora-004
+ * @spec openspec/specs/portal-admin-roles/spec.md#requirement-an-upgrade-adds-new-actions-without-overwriting-grants-req-ora-004
  */
 class InitializeActionsTest extends TestCase {
 	/**

@@ -37,7 +37,7 @@ class SubjectCollectionFinderTest extends TestCase {
 	 * @return SubjectCollectionFinder
 	 */
 	private function finder(array $subject): SubjectCollectionFinder {
-		$registry = $this->createMock(originalClassName: PortalContributionRegistryInterface::class);
+		$registry = $this->createMock(PortalContributionRegistryInterface::class);
 		$registry->expects($this->once())->method('aggregateFor')->with($subject)->willReturn(
 			[
 				'contributions' => [
@@ -106,7 +106,7 @@ class SubjectCollectionFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyRegistryFindsNothing(): void {
-		$registry = $this->createMock(originalClassName: PortalContributionRegistryInterface::class);
+		$registry = $this->createMock(PortalContributionRegistryInterface::class);
 		$registry->method('aggregateFor')->willReturn([]);
 		$finder = new SubjectCollectionFinder(registry: $registry);
 		$this->assertNull(actual: $finder->find(subject: [], requested: ['register' => 'zaken', 'schema' => 'zaak', 'collection' => '']));

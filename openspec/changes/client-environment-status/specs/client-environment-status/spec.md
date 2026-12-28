@@ -9,13 +9,13 @@ MUST answer a request for another organisation's environment exactly as it answe
 one for an environment that does not exist.
 
 #### Scenario: A person sees their own organisation's environment
-@e2e exclude covered by tests/environment-page-facts.spec.mjs 'A person sees their own organisation's environment' (node)
+@e2e tests/e2e/environment-page-facts.spec.ts "A person sees their own organisation's environment"
 - GIVEN Fatima acts for Gemeente Zuiddrecht, which has the environment `zuiddrecht.conduction.cloud`
 - WHEN she opens the environment page
 - THEN she sees that environment and no other
 
 #### Scenario: Another organisation's environment is not found
-@e2e exclude covered by tests/environment-page-facts.spec.mjs 'Another organisation's environment is not found' (node)
+@e2e tests/e2e/environment-page-facts.spec.ts "Another organisation's environment is not found"
 - GIVEN Fatima acts for Gemeente Zuiddrecht
 - WHEN she asks for the environment of Gemeente Noorderwaard by its id
 - THEN the portal answers as for an id that does not exist, and logs nothing that names that organisation to her
@@ -29,7 +29,7 @@ environment itself. Board: conduction/PtEnvironment (facts and "Open de omgeving
 commonground/PtEnvironment (heading line, "Open de testomgeving", "Open de werkplek").
 
 #### Scenario: The facts are shown with a way in
-@e2e exclude covered by tests/environment-page-facts.spec.mjs 'The facts are shown with a way in' (node)
+@e2e tests/e2e/environment-page-facts.spec.ts "The facts are shown with a way in"
 - GIVEN the environment `noorderwaard.commonground.nu` on Nextcloud 33.0.1, package Gemeente, in the Netherlands, with a test environment
 - WHEN Sanne opens the environment page
 - THEN she reads the address, the version, the package and the location, and sees a link to the workplace and one to the test environment
@@ -42,13 +42,11 @@ The overview MUST sum this up in one line ("alles werkt" or what does not). Boar
 commonground/PtStart ("Gezondheid van je omgeving", "laatste controle").
 
 #### Scenario: Everything works
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN every check of Noorderwaard's environment passed at 09.12
 - WHEN Sanne opens the overview
 - THEN the greeting says everything works, and each service shows its passing state and text
 
 #### Scenario: One service fails
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the mail check of the environment failed at its last run
 - WHEN Sanne opens the overview
 - THEN the summary names mail as the service that does not work, and the mail row shows the failing tone
@@ -61,7 +59,7 @@ show the availability over the last 90 days. Board: conduction/PtEnvironment ("B
 laatste 30 dagen"), conduction/PtHome (tile "Omgeving 99,98%").
 
 #### Scenario: An incident shows on its day
-@e2e exclude covered by tests/environment-page-blocks.spec.mjs 'An incident shows on its day' (node)
+@e2e tests/e2e/environment-page-apps-availability-and-changes.spec.ts "An incident shows on its day"
 - GIVEN one outage of 50 minutes on 26 November
 - WHEN Fatima opens the environment page on 12 December
 - THEN the day of 26 November carries the incident tone and the text names the 50 minutes and the date
@@ -75,13 +73,13 @@ conduction/PtEnvironment (table "Apps"), conduction/PtHome ("Je omgeving"), comm
 ("Aan in je omgeving").
 
 #### Scenario: An app has an update planned
-@e2e exclude covered by tests/environment-page-blocks.spec.mjs 'An app has an update planned' (node)
+@e2e tests/e2e/environment-page-apps-availability-and-changes.spec.ts "An app has an update planned"
 - GIVEN Dossiq 2.4.1 is installed, 2.5.0 is released and the update is planned for 18 December
 - WHEN Fatima opens the environment page
 - THEN the Dossiq row shows 2.4.1, available 2.5.0 and the state "Gepland 18 dec"
 
 #### Scenario: The app store does not answer
-@e2e exclude covered by tests/environment-page-blocks.spec.mjs 'The app store does not answer' (node)
+@e2e tests/e2e/environment-page-apps-availability-and-changes.spec.ts "The app store does not answer"
 - GIVEN the app store cannot be reached
 - WHEN Fatima opens the environment page
 - THEN every row shows its installed version, and the available column says it cannot be read right now
@@ -95,7 +93,6 @@ more (`client-plan-order`). Board: conduction/PtEnvironment ("Opslag", "Gebruike
 commonground/PtStart ("Opslag en gebruikers", "Bijna vol", "Uitbreiden").
 
 #### Scenario: Storage is almost full
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN 1,84 TB of 2 TB in use
 - WHEN Sanne opens the overview
 - THEN the storage block shows 92% in the warning tone with a link to extend
@@ -139,7 +136,7 @@ label, a date and a tone that marks an incident apart from a change. Board: cond
 ("Laatste wijzigingen").
 
 #### Scenario: An incident stands out among changes
-@e2e exclude covered by tests/environment-page-blocks.spec.mjs 'An incident stands out among changes' (node)
+@e2e tests/e2e/environment-page-apps-availability-and-changes.spec.ts "An incident stands out among changes"
 - GIVEN an app update on 5 December and an outage on 26 November
 - WHEN Fatima opens the environment page
 - THEN both are listed newest first, and the outage carries the incident tone
@@ -164,7 +161,6 @@ MUST say the information is not available right now and MUST NOT show example, d
 values as current. When an earlier read succeeded, the block MAY show that read with its time.
 
 #### Scenario: Monitoring does not answer
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the health source does not answer
 - WHEN Sanne opens the overview
 - THEN the health block says it cannot show the state right now, and no service is shown as working

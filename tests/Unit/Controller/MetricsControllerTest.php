@@ -77,7 +77,7 @@ class MetricsControllerTest extends TestCase {
 			new MetricsSources(
 				settingsService: $settingsService,
 				auditor: ($auditor ?? $this->auditorReturning(counts: [])),
-				traffic: ($traffic ?? $this->createMock(originalClassName: TrafficMetrics::class)),
+				traffic: ($traffic ?? $this->createMock(TrafficMetrics::class)),
 				cms: $cms
 			)
 		);
@@ -136,7 +136,7 @@ class MetricsControllerTest extends TestCase {
 			new MetricsSources(
 				settingsService: $settings,
 				auditor: $this->auditorReturning(counts: []),
-				traffic: $this->createMock(originalClassName: TrafficMetrics::class)
+				traffic: $this->createMock(TrafficMetrics::class)
 			)
 		);
 
@@ -179,7 +179,7 @@ class MetricsControllerTest extends TestCase {
 			new MetricsSources(
 				settingsService: $settingsService,
 				auditor: $this->auditorReturning(counts: []),
-				traffic: $this->createMock(originalClassName: TrafficMetrics::class)
+				traffic: $this->createMock(TrafficMetrics::class)
 			)
 		);
 

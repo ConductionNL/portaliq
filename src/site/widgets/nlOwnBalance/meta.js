@@ -34,6 +34,16 @@ export const metaOf = {
 		{ name: 'valueField', kind: 'string', label: 'Veld met wat er over is' },
 		{ name: 'totalField', kind: 'string', label: 'Veld met wat er gekocht is' },
 		{ name: 'untilField', kind: 'string', label: 'Veld met de einddatum' },
+		{
+			name: 'lapseField',
+			kind: 'string',
+			label: 'Veld met de laatste dag (wat niet gebruikt is vervalt de dag erna)',
+		},
+		{
+			name: 'display',
+			kind: 'string',
+			label: 'Toon wat over is (left) of wat gebruikt is (used)',
+		},
 		{ name: 'unit', kind: 'string', label: 'Eenheid (uur)' },
 		{ name: 'units', kind: 'json', label: 'Eenheid per taal ({en: "hours"})' },
 		{

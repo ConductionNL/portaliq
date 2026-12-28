@@ -41,9 +41,15 @@ class BlockLead {
 	 * @return array<string, mixed> `lead` and `leads`, each only when valid.
 	 *
 	 * @spec openspec/changes/overview-lead-average/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-lead-its-table-with-its-own-sentence
+	 * @spec openspec/changes/start-tickets-match-board/specs/portal-contribution-contract/spec.md#requirement-a-blocks-empty-lead-says-no-counted-line
 	 */
 	public function keys(array $block): array {
-		$out  = [];
+		$out = [];
+		// An empty list says no line in place of the collection's (board commonground/PtStart "Open tickets").
+		if (($block['lead'] ?? null) === []) {
+			$out['lead'] = [];
+		}
+
 		$lead = $this->leadOf(declared: ($block['lead'] ?? null));
 		if ($lead !== null) {
 			$out['lead'] = $lead;

@@ -62,6 +62,7 @@ use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\Portaliq\Controller\ContributionController
@@ -208,9 +209,7 @@ class ContributionAccountExportTest extends TestCase {
 		];
 	}//end outcomes()
 
-	/**
-	 * @dataProvider outcomes
-	 */
+	#[DataProvider('outcomes')]
 	public function testEachOutcomeOfTheRequestHasItsOwnAnswer(string $status, int $code, array $body): void {
 		$export = $this->createMock(AccountExportInterface::class);
 		$export->method('tooSoon')->willReturn(false);

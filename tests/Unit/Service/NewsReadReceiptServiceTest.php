@@ -16,7 +16,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Pins idempotent read-receipt recording and the no-existence-oracle refusal
  * for an out-of-audience/non-existent item.
  *
- * @spec openspec/changes/news-and-newsletter-authoring/specs/portaliq-cms/spec.md#requirement-a-newsitem-is-authored-per-school-group-or-child-and-tracks-read-receipts
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-newsitem-is-authored-per-school-group-or-child-and-tracks-read-receipts
  */
 class NewsReadReceiptServiceTest extends TestCase {
 
@@ -84,12 +84,18 @@ class NewsReadReceiptServiceTest extends TestCase {
 		]);
 
 		// saveObject must NEVER be called on the idempotent no-op path.
-		$objectService = $this->getMockBuilder(\stdClass::class)->addMethods(['saveObject'])->getMock();
-		$objectService->expects($this->never())->method('saveObject');
+		$objectService = new class {
+			public int $saves = 0;
+
+			public function saveObject(mixed ...$arguments): void {
+				$this->saves++;
+			}
+		};
 
 		$service = new NewsReadReceiptService($this->container($objectService), $feedReader, $this->createMock(LoggerInterface::class));
 
 		$this->assertTrue($service->markRead('guardian-anna-devries', 'n1'));
+		$this->assertSame(0, $objectService->saves);
 	}//end testASecondReadDoesNotDuplicateTheReceipt()
 	public function testAnEmptySubjectOrIdIsRefusedWithoutReading(): void {
 		$feedReader = $this->createMock(NewsFeedReader::class);

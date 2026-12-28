@@ -9,7 +9,7 @@
 // Usage:
 //   node --test tests/portal-page-period.spec.mjs
 //
-// @spec openspec/changes/portal-page-period/specs/portal-page-period/spec.md#requirement-the-portal-pages-traffic-figures-follow-one-period-selector
+// @spec openspec/specs/portal-page-period/spec.md#requirement-the-portal-pages-traffic-figures-follow-one-period-selector
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

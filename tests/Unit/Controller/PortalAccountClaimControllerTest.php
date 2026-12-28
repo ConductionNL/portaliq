@@ -23,7 +23,7 @@ use RuntimeException;
  * account that receives is always the bearer's own, and wrong, expired and
  * used secrets get one and the same answer.
  *
- * @spec openspec/changes/invitation-secret-joins-the-signed-in-account/specs/portal-identity-space/spec.md
+ * @spec openspec/specs/portal-identity-space/spec.md
  */
 class PortalAccountClaimControllerTest extends TestCase {
 

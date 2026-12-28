@@ -53,8 +53,8 @@ class SharedBlockPlacementsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->reader = $this->createMock(originalClassName: PortalObjectReaderInterface::class);
-		$this->rows   = $this->createMock(originalClassName: CmsRows::class);
+		$this->reader = $this->createMock(PortalObjectReaderInterface::class);
+		$this->rows   = $this->createMock(CmsRows::class);
 	}//end setUp()
 
 	/**

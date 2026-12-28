@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  * footer onto named keys, and drops what a visitor cannot follow.
  *
  * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
- * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md
+ * @spec openspec/specs/site-chrome/spec.md
  */
 class PortalShellTest extends TestCase {
 
@@ -376,6 +376,24 @@ class PortalShellTest extends TestCase {
 	}//end testTheOwnAreaFirstHoldsOnlyWithTheAccountMenu()
 
 	/**
+	 * The route of the account menu's first entry holds only with the menu and only as a route.
+	 *
+	 * @return void
+	 */
+	public function testTheAccountRouteHoldsOnlyWithTheAccountMenuAndAsARoute(): void {
+		$shell = new PortalShell();
+
+		$tools = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'accountEntryRoute' => '/account']])['headerTools'];
+		$this->assertSame(expected: '/account', actual: $tools['accountEntryRoute']);
+
+		$noMenu = $shell->project(portal: ['headerTools' => ['accountEntryRoute' => '/account']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'accountEntryRoute', array: $noMenu);
+
+		$notRoute = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'accountEntryRoute' => 'account']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'accountEntryRoute', array: $notRoute);
+	}//end testTheAccountRouteHoldsOnlyWithTheAccountMenuAndAsARoute()
+
+	/**
 	 * The languages as one globe button reach the site only as true (board conduction/PtChrome).
 	 *
 	 * @return void
@@ -529,7 +547,7 @@ class PortalShellTest extends TestCase {
 	/**
 	 * The own area keeps its trail unless the portal says false.
 	 *
-	 * @spec openspec/changes/own-area-without-trail/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
+	 * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
 	 *
 	 * @return void
 	 */
@@ -741,7 +759,7 @@ class PortalShellTest extends TestCase {
 	/**
 	 * A footer drawn as one row is served as authored, the same in every language; any other layout is not served.
 	 *
-	 * @spec openspec/changes/conduction-portal-footer-bar/specs/site-chrome/spec.md#requirement-a-portal-may-draw-its-footer-as-one-light-row
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-draw-its-footer-as-one-light-row
 	 */
 	public function testAFooterServesItsBarLayout(): void {
 		$footer = (new PortalFooter())->project(portal: ['footer' => ['layout' => 'bar', 'translations' => ['en' => ['colophon' => 'Example.']]]]);
