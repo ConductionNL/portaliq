@@ -36,6 +36,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Portaliq\Service\Tenancy\OrganisationScopedObjectService
  * @uses   \OCA\Portaliq\Service\Tenancy\ActsForTheOrganisation
  * @uses   \OCA\Portaliq\Service\UnownedSaveOptions
+ * @uses   \OCA\Portaliq\Service\PortalRowRefs
  */
 class PortalWritesActForTheOrganisationTest extends TestCase {
 	use TenantHarness;

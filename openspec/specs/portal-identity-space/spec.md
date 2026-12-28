@@ -532,7 +532,6 @@ its answer SHALL NOT carry a password.
 #### Scenario: Without the right
 - **WHEN** a user without `portal.provision` posts
 - **THEN** the answer is 403 `forbidden` and nothing is read or written
-- @e2e exclude covered by ObjectAccountControllerTest::testWithoutTheRightNothingIsAsked (phpunit)
 
 ### Requirement: The clerk's button shows only where a portal is named (REQ-PIS-OBJ-002)
 

@@ -395,4 +395,26 @@ class InboxMessageFieldsTest extends TestCase {
 		$opener = $fields->apply(row: ['id' => 'm1'], collection: $inbox);
 		$this->assertArrayNotHasKey(key: 'thread', array: $opener);
 	}//end testAThreadFieldServesTheConversation()
+
+	/**
+	 * A collection may name the field that says who wrote a message; the row
+	 * serves it as `direction`. A collection without it serves none.
+	 *
+	 * @spec openspec/changes/inbox-own-posts/tasks.md#t1
+	 *
+	 * @return void
+	 */
+	public function testADirectionFieldServesWhoWroteTheMessage(): void {
+		$fields = new InboxMessageFields();
+
+		$inbox = $fields->normalise(collection: ['kind' => 'inbox', 'directionField' => 'direction']);
+		$this->assertSame(expected: 'direction', actual: $inbox['directionField']);
+		$this->assertSame(expected: ['kind' => 'inbox'], actual: $fields->normalise(collection: ['kind' => 'inbox', 'directionField' => 'who wrote']));
+
+		$own = $fields->apply(row: ['id' => 'm2', 'direction' => 'inbound'], collection: $inbox);
+		$this->assertSame(expected: 'inbound', actual: $own['direction']);
+
+		$plain = $fields->apply(row: ['id' => 'm2', 'direction' => 'inbound'], collection: ['kind' => 'inbox']);
+		$this->assertSame(expected: ['id' => 'm2', 'direction' => 'inbound'], actual: $plain);
+	}//end testADirectionFieldServesWhoWroteTheMessage()
 }//end class

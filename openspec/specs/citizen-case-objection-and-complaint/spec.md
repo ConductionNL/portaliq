@@ -98,5 +98,5 @@ After a successful submission the case screen SHALL replace the form with a noti
 #### Scenario: A klacht is received
 - **GIVEN** a resident who submits "Klacht indienen" on case 2026-0082
 - **WHEN** the server answers with reference K-2026-0311
-- **THEN** the case page shows "Uw klacht is ontvangen. Kenmerk K-2026-0311."
+- **THEN** the case page shows "Wij hebben het ontvangen. Kenmerk K-2026-0311." and "U vindt het als eigen zaak in Mijn zaken." (in English "We have received it. Reference <ref>.")
 - **AND** "Klacht indienen" is still offered

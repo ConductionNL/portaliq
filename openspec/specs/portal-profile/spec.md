@@ -116,13 +116,16 @@ The portal SHALL tell a signed-in person how their own sign-in is protected (boa
 - **GIVEN** a client signed in to the portal through Nextcloud, with an authenticator app enabled
 - **WHEN** they open the Beveiliging card on their account page
 - **THEN** it says the second step is on and links to Nextcloud's security settings to manage it
+- @e2e exclude covered by OwnSignInSecurityTest::testANextcloudSignInWithAnAuthenticatorReadsOnWithTheManageLink and PortalAccountSecurityControllerTest::testTheBearersOwnSignInIsAnswered (phpunit) and tests/own-security.spec.mjs 'the second step reads on or off with its link, and nothing when unknown' (node)
 
 #### Scenario: A way in without a Nextcloud user claims nothing
 - **GIVEN** a resident signed in through DigiD
 - **WHEN** they open the Beveiliging card
 - **THEN** it names the way in, shows no second-step state and no manage link
+- @e2e exclude covered by OwnSignInSecurityTest::testAnotherWayInClaimsNothingAndAsksNoUser (phpunit) and tests/own-security.spec.mjs 'the second step reads on or off with its link, and nothing when unknown' (node)
 
 #### Scenario: Without a bearer nothing is read
 - **GIVEN** a request without a portal bearer
 - **WHEN** it asks for the sign-in protection
 - **THEN** it is refused with 401
+- @e2e exclude covered by PortalAccountSecurityControllerTest::testWithoutABearerNothingIsRead (phpunit)

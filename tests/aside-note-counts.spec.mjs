@@ -4,7 +4,7 @@
 // A side-column note may count the rows of its collection on the page
 // (`counts`, board conduction/PtTickets "Deze maand").
 //
-// @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -256,7 +256,7 @@ test("a mean count reads the mean of this month's numbers with one decimal, in t
 	})
 })
 
-// @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
 test("a within count takes the share of this month's answered rows done in time, and a rows line draws it as a bar", () => {
 	const within = { from: 'occurredAt', to: 'firstResponseAt', minutes: 90 }
 	const count = { since: { field: 'occurredAt', period: 'month' }, within }
