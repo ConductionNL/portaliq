@@ -82,6 +82,7 @@ import { metaOf as ownHealthMeta } from './nlOwnHealth/meta.js'
 import { metaOf as ownMaintenanceMeta } from './nlOwnMaintenance/meta.js'
 import { metaOf as ownNoticesMeta } from './nlOwnNotices/meta.js'
 import { metaOf as ownPeopleMeta } from './nlOwnPeople/meta.js'
+import { metaOf as ownPrepaidHoursMeta } from './nlOwnPrepaidHours/meta.js'
 import { metaOf as ownRecordListMeta } from './nlOwnRecordList/meta.js'
 import { metaOf as ownSecurityMeta } from './nlOwnSecurity/meta.js'
 import { metaOf as ownTeamMeta } from './nlOwnTeam/meta.js'
@@ -97,6 +98,7 @@ import { metaOf as publicTableMeta } from './nlPublicTable/meta.js'
 import { metaOf as quickTasksMeta } from './nlQuickTasks/meta.js'
 import { metaOf as quoteMeta } from './nlQuote/meta.js'
 import { metaOf as recordSwitcherMeta } from './nlRecordSwitcher/meta.js'
+import { metaOf as searchFieldMeta } from './nlSearchField/meta.js'
 import { metaOf as separatorMeta } from './nlSeparator/meta.js'
 import { metaOf as signInMeta } from './nlSignIn/meta.js'
 import { metaOf as startTilesMeta } from './nlStartTiles/meta.js'
@@ -137,6 +139,7 @@ export { loaders, SIGNED_IN_WIDGETS } from './loaders.js'
 export const metas = {
 	nlHeading: headingMeta,
 	nlParagraph: paragraphMeta,
+	nlSearchField: searchFieldMeta,
 	nlLink: linkMeta,
 	nlLinkList: linkListMeta,
 	nlLocationMap: locationMapMeta,
@@ -196,6 +199,7 @@ export const metas = {
 	nlOwnBackups: ownBackupsMeta,
 	nlOwnHandovers: ownHandoversMeta,
 	nlOwnUsage: ownUsageMeta,
+	nlOwnPrepaidHours: ownPrepaidHoursMeta,
 	nlOwnBalance: ownBalanceMeta,
 	nlOwnTiles: ownTilesMeta,
 	nlOwnTeam: ownTeamMeta,

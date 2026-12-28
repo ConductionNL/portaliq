@@ -73,7 +73,7 @@ class ContributionsCommandTest extends TestCase {
 	 * @return Contributions The command.
 	 */
 	private function command(): Contributions {
-		$census = $this->createMock(originalClassName: ContributionCensus::class);
+		$census = $this->createMock(ContributionCensus::class);
 		$census->expects($this->once())->method('rows')->willReturn(self::rows());
 
 		return new Contributions(census: $census);
@@ -121,7 +121,7 @@ class ContributionsCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownFormatIsRefused(): void {
-		$census = $this->createMock(originalClassName: ContributionCensus::class);
+		$census = $this->createMock(ContributionCensus::class);
 		$census->expects($this->never())->method('rows');
 		$output = new BufferedOutput();
 
@@ -135,7 +135,7 @@ class ContributionsCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCommandIsNamedAndRegistered(): void {
-		$command = new Contributions(census: $this->createMock(originalClassName: ContributionCensus::class));
+		$command = new Contributions(census: $this->createMock(ContributionCensus::class));
 
 		$this->assertSame(expected: 'portaliq:contributions', actual: $command->getName());
 		$this->assertStringContainsString(

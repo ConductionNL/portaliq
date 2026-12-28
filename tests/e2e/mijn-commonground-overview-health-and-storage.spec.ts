@@ -107,6 +107,10 @@ interface Setup {
 	checks?: Array<Record<string, unknown>> | null
 	/** Storage in use, in bytes. */
 	storageUsed?: number
+	/** Users on the environment. */
+	users?: number
+	/** Seats the active subscription covers. */
+	seats?: number
 }
 
 /**
@@ -172,7 +176,7 @@ async function openOverview(
 							status: 'active',
 							subscription: 'sub-noorderwaard',
 							storageUsedBytes: setup.storageUsed ?? 0.5 * TB,
-							usersTotal: 40,
+							usersTotal: setup.users ?? 40,
 						},
 					],
 				},
@@ -186,8 +190,9 @@ async function openOverview(
 					objects: [
 						{
 							id: 'sub-noorderwaard',
+							status: 'active',
 							contractedStorageBytes: 2 * TB,
-							contractedSeats: 50,
+							contractedSeats: setup.seats ?? 50,
 						},
 					],
 				},
@@ -274,5 +279,32 @@ test.describe('the storage of the environment', () => {
 		await expect(
 			usage.getByRole('link', { name: 'Uitbreiden' }),
 		).toHaveAttribute('href', /bestellen/)
+	})
+})
+
+test.describe('the figures read against the subscription', () => {
+	test('Storage measured against the contracted storage', async ({
+		page,
+		request,
+	}) => {
+		// @e2e site-mijn-omgeving::storage-measured-against-the-contracted-storage
+		await openOverview(page, request, { storageUsed: 1.84 * TB })
+		const storage = page.locator(
+			'[data-testid="mijn-figure"][data-figure="storage"]',
+		)
+		await expect(storage).toContainText('92%')
+		await expect(storage).toContainText('van 2 TB opslag in gebruik')
+		const chip = storage.getByTestId('mijn-figure-state')
+		await expect(chip).toHaveText('Bijna vol')
+		await expect(chip).toHaveClass(/pq-figures__state--warn/)
+	})
+
+	test('Seats left', async ({ page, request }) => {
+		// @e2e site-mijn-omgeving::seats-left
+		await openOverview(page, request, { users: 412, seats: 420 })
+		const users = page.locator(
+			'[data-testid="mijn-figure"][data-figure="users"]',
+		)
+		await expect(users).toContainText('8 licenties vrij')
 	})
 })

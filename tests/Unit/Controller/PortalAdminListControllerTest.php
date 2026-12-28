@@ -32,7 +32,7 @@ class PortalAdminListControllerTest extends TestCase {
 	 * @return PortalAdminListController
 	 */
 	private function controller(array $params, AdministrablePortals $portals): PortalAdminListController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -46,7 +46,7 @@ class PortalAdminListControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIndexAnswersTheRowsAndTheirTotal(): void {
-		$portals = $this->createMock(originalClassName: AdministrablePortals::class);
+		$portals = $this->createMock(AdministrablePortals::class);
 		$portals->expects($this->once())->method('forCurrentUser')->with('draft', 'noord')
 			->willReturn([['slug' => 'noord-test']]);
 
@@ -62,7 +62,7 @@ class PortalAdminListControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonTextParameterIsIgnored(): void {
-		$portals = $this->createMock(originalClassName: AdministrablePortals::class);
+		$portals = $this->createMock(AdministrablePortals::class);
 		$portals->expects($this->once())->method('forCurrentUser')->with('', '')->willReturn([]);
 
 		$response = $this->controller(params: ['status' => ['x'], '_search' => 5], portals: $portals)->index();

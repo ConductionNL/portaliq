@@ -155,7 +155,7 @@ class BearerSessionResolverTest extends TestCase {
 		$high = $jwt->createSession(subjectRef: 's2', audience: 'client', organisation: 'org-1', jti: 'high', trust: 'substantial', context: $bind);
 		$rows = ['low' => ['jti' => 'low'], 'high' => ['jti' => 'high']];
 
-		$scope = $this->createMock(originalClassName: PortalSessionScope::class);
+		$scope = $this->createMock(PortalSessionScope::class);
 		$scope->method('admits')->willReturnCallback(fn (string $portal, string $trust): bool => $trust !== 'low');
 
 		$this->assertNull(actual: $this->resolver(rows: $rows, scope: $scope)->resolveFromBearer('Bearer ' . $low));

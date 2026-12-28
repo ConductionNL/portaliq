@@ -1,0 +1,13 @@
+{
+  "change": "account-menu-opens-account",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5449,
+  "feature_branch": "feature/5449/account-menu-opens-account",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1. Let the portal name the route of the account menu's first entry.", "status": "done"},
+    {"id": 2, "title": "2. Point mijn-conduction's Account entry at /account and drop the team rail link.", "status": "done"}
+  ]
+}
