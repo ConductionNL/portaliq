@@ -304,27 +304,73 @@ function fieldsFrom(raw, locale) {
 }
 
 /**
- * The entry's `form` in the page language: its steps (at least one with fields)
- * and its field words. Null when it holds neither.
+ * The entry's `form` in the page language: its steps (at least one with fields),
+ * its field words, and the words of the action's own button (`label`) and of its
+ * submit button (`submitLabel`). Null when it holds none of them.
  *
  * @param {unknown} raw The layout entry's `form`.
  * @param {string} locale The page language.
- * @return {{steps: Array<object>, fields: Record<string, object>}|null} The form.
+ * @return {{steps: Array<object>, fields: Record<string, object>, label?: string, submitLabel?: string}|null} The form.
  */
 export function actionFormIn(raw, locale) {
 	if (!isObj(raw)) {
 		return null
 	}
-	const steps = listOf(raw.steps)
+	const steps = stepsFrom(raw, locale)
+	const walks = steps.some((step) => step.review !== true)
+	const out = {
+		steps: walks ? steps : [],
+		fields: fieldsFrom(raw, locale),
+		...buttonWordsIn(raw, locale),
+	}
+	return isEmptyForm(out) ? null : out
+}
+
+/**
+ * The raw form's steps in the page language, capped.
+ *
+ * @param {object} raw The layout entry's `form`.
+ * @param {string} locale The page language.
+ * @return {Array<object>} The readable steps.
+ */
+function stepsFrom(raw, locale) {
+	return listOf(raw.steps)
 		.slice(0, MAX_STEPS)
 		.map((step) => stepIn(step, locale))
 		.filter(Boolean)
-	const fields = fieldsFrom(raw, locale)
-	const walks = steps.some((step) => step.review !== true)
-	if (!walks && Object.keys(fields).length === 0) {
-		return null
+}
+
+/**
+ * Whether a worded form holds no step, no field word and no button word.
+ *
+ * @param {{steps: Array<object>, fields: object}} out The worded form.
+ * @return {boolean} True when it holds nothing.
+ */
+function isEmptyForm({ steps, fields, ...buttons }) {
+	return (
+		steps.length === 0
+		&& Object.keys(fields).length === 0
+		&& Object.keys(buttons).length === 0
+	)
+}
+
+/**
+ * The words of the action's own button and of its submit button in the page
+ * language, each only when the form gives it.
+ *
+ * @param {object} raw The layout entry's `form`.
+ * @param {string} locale The page language.
+ * @return {{label?: string, submitLabel?: string}} The words that exist.
+ */
+function buttonWordsIn(raw, locale) {
+	const out = {}
+	for (const one of ['label', 'submitLabel']) {
+		const words = wordsIn(raw, { locale, one })
+		if (words !== '') {
+			out[one] = words
+		}
 	}
-	return { steps: walks ? steps : [], fields }
+	return out
 }
 
 /**
@@ -346,23 +392,40 @@ function offered(action, field) {
  * fields the action declares, and its field configs with the portal's words.
  * Choice cards relabel and describe only option values the action offers, in
  * the portal's order; the action's other options stay out of the cards. The
- * action itself is not changed; without a form it comes back as it is.
+ * action keeps its own `label` and `submitLabel` unless the form words them;
+ * without a form it comes back as it is.
  *
  * @param {object|null} action The contribution's action.
- * @param {{steps: Array<object>, fields: Record<string, object>}|null|undefined} form The block's form.
+ * @param {{steps: Array<object>, fields: Record<string, object>, label?: string, submitLabel?: string}|null|undefined} form The block's form.
  * @return {object|null} The action to draw.
  */
 export function withActionForm(action, form) {
 	if (!isObj(action) || !form) {
 		return action
 	}
-	const declared = declaredFields(action)
-	const out = { ...action }
-	const steps = stepsOf(form, declared)
-	if (steps.some((step) => step.review !== true)) {
-		out.steps = steps
+	const steps = stepsOf(form, declaredFields(action))
+	const out = {
+		...action,
+		...(steps.some((step) => step.review !== true) ? { steps } : {}),
+		...buttonWordsOf(form),
 	}
 	return Object.assign(out, wordedFields(action, form))
+}
+
+/**
+ * The button words a worded form carries, each only when it holds text.
+ *
+ * @param {{label?: string, submitLabel?: string}} form The block's form.
+ * @return {{label?: string, submitLabel?: string}} The words that exist.
+ */
+function buttonWordsOf(form) {
+	const out = {}
+	for (const one of ['label', 'submitLabel']) {
+		if (typeof form[one] === 'string' && form[one] !== '') {
+			out[one] = form[one]
+		}
+	}
+	return out
 }
 
 /**
