@@ -154,13 +154,7 @@ function wordedFieldConfig(config, word) {
 	if (!isObject(config)) {
 		return config
 	}
-	const changed = { ...config }
-	if (typeof config.label === 'string') {
-		changed.label = word(config.label)
-	}
-	if (typeof config.help === 'string') {
-		changed.help = word(config.help)
-	}
+	const changed = wordedTexts(config, ['label', 'help'], word)
 	if (isObject(config.valueLabels)) {
 		changed.valueLabels = wordedValueLabels(config.valueLabels, word)
 	}
@@ -212,17 +206,40 @@ export function withOwnCollectionWords(contribution, texts, locale) {
 		return typeof mine === 'string' && mine !== '' ? mine : value
 	}
 	const worded = { ...contribution }
-	if (Array.isArray(contribution.collections)) {
-		worded.collections = contribution.collections.map((collection) =>
-			wordedCollection(collection, word),
-		)
-	}
-	if (Array.isArray(contribution.actions)) {
-		worded.actions = contribution.actions.map((action) =>
-			wordedAction(action, word),
-		)
-	}
+	wordedList(worded, 'collections', (item) => wordedCollection(item, word))
+	wordedList(worded, 'actions', (item) => wordedAction(item, word))
 	return worded
+}
+
+/**
+ * Replace a list of the copy by its worded items, when it has one.
+ *
+ * @param {object} copy The contribution copy.
+ * @param {string} name The list's name.
+ * @param {(item: object) => object} wordItem Words one item.
+ */
+function wordedList(copy, name, wordItem) {
+	if (Array.isArray(copy[name])) {
+		copy[name] = copy[name].map(wordItem)
+	}
+}
+
+/**
+ * A copy of an object with the portal's words for the named text fields.
+ *
+ * @param {object} source The object.
+ * @param {string[]} names The fields that hold words.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The copy.
+ */
+function wordedTexts(source, names, word) {
+	const changed = { ...source }
+	for (const name of names) {
+		if (typeof source[name] === 'string') {
+			changed[name] = word(source[name])
+		}
+	}
+	return changed
 }
 
 /**
@@ -237,12 +254,7 @@ function wordedAction(action, word) {
 	if (!isObject(action)) {
 		return action
 	}
-	const changed = { ...action }
-	for (const name of ['label', 'submitLabel', 'successMessage']) {
-		if (typeof action[name] === 'string') {
-			changed[name] = word(action[name])
-		}
-	}
+	const changed = wordedTexts(action, ['label', 'submitLabel', 'successMessage'], word)
 	if (isObject(action.fieldConfigs)) {
 		changed.fieldConfigs = wordedConfigs(action.fieldConfigs, word)
 	}
