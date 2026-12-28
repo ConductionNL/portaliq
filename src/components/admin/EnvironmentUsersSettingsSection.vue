@@ -197,6 +197,12 @@ export default {
 		}
 	},
 
+	/**
+	 * Load the stored settings; the token field stays empty.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-environment-users-are-read-only-with-the-environments-consent-req-cou-012
+	 * @return {Promise<void>}
+	 */
 	async mounted() {
 		try {
 			this.form = await loadEnvironmentUsersSettings(axios, generateUrl(URL))

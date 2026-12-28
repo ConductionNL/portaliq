@@ -217,6 +217,12 @@ export default {
 		},
 	},
 
+	/**
+	 * Read the environment's users once the block is on the page.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-sees-the-users-and-groups-of-the-environment-req-cou-007
+	 * @return {void}
+	 */
 	mounted() {
 		this.load()
 	},
