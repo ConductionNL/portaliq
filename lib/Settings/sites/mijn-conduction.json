@@ -413,6 +413,7 @@
 			"--nldesign-website-detail-card-border-color": "#b6c2dd",
 			"--nldesign-website-detail-card-border-radius": "10px",
 			"--nldesign-website-detail-card-background": "#ffffff",
+			"--nldesign-website-reply-field-padding": "14px 16px",
 			"--nldesign-website-account-figure-padding-block": "20px",
 			"--nldesign-website-account-figure-padding-inline": "24px",
 			"--nldesign-website-masthead-height": "72px",
@@ -1835,6 +1836,16 @@
 							"placeholders": {
 								"en": "Write your answer. Your handler reads it in the ticket."
 							}
+						},
+						"attachmentIds": {
+							"label": "Bestand toevoegen",
+							"labels": {
+								"en": "Add a file"
+							},
+							"help": "Tot 50 MB. Logbestanden graag als .zip.",
+							"helps": {
+								"en": "Up to 50 MB. Please send log files as .zip."
+							}
 						}
 					}
 				},
@@ -2149,6 +2160,9 @@
 				"apartFields": [
 					"relations"
 				],
+				"omitActions": [
+					"answerRequest"
+				],
 				"fieldWords": {
 					"reference": {
 						"label": "Nummer",
@@ -2286,6 +2300,7 @@
 				"notYets": {
 					"en": "not yet"
 				},
+				"card": true,
 				"place": "aside"
 			},
 			{
@@ -3161,6 +3176,22 @@
 							"en": "Tickets"
 						},
 						"route": "/mijn/pipelinq/organisationRequests"
+					}
+				],
+				"menu": [
+					{
+						"label": "Alle tickets",
+						"labels": {
+							"en": "All tickets"
+						},
+						"route": "/mijn/pipelinq/organisationRequests"
+					},
+					{
+						"label": "Nieuw ticket",
+						"labels": {
+							"en": "New ticket"
+						},
+						"route": "/tickets/nieuw"
 					}
 				],
 				"trailCurrent": "{reference}",
