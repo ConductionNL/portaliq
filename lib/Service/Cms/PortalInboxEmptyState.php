@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Holds a portal's inbox empty state to a fixed shape.
  *
- * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
  */
 class PortalInboxEmptyState {
 
@@ -41,14 +41,14 @@ class PortalInboxEmptyState {
 	private const TEXT_LENGTH = 300;
 
 	/**
-	 * The empty state, well formed: `{title, titles, lede, ledes, iconPath, actions}`,
+	 * The empty state, well formed: `{title, titles, lede, ledes, iconPath, actions, aside}`,
 	 * or null when it has no sentence.
 	 *
 	 * @param mixed $empty The portal's `inboxSplit.empty`.
 	 *
 	 * @return array<string, mixed>|null The empty state.
 	 *
-	 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
 	 */
 	public function project(mixed $empty): ?array {
 		if (is_array($empty) === false) {
@@ -60,15 +60,26 @@ class PortalInboxEmptyState {
 			return null;
 		}
 
+		return ['title' => $title] + $this->shape(empty: $empty);
+	}//end project()
+
+	/**
+	 * Everything of a worded empty state but its sentence.
+	 *
+	 * @param array<mixed> $empty The portal's `inboxSplit.empty`.
+	 *
+	 * @return array<string, mixed> `titles`, `lede`, `ledes`, `iconPath`, `actions` and `aside`.
+	 */
+	private function shape(array $empty): array {
 		return [
-			'title'    => $title,
 			'titles'   => $this->perLanguage(value: ($empty['titles'] ?? null)),
 			'lede'     => $this->text(value: ($empty['lede'] ?? '')),
 			'ledes'    => $this->perLanguage(value: ($empty['ledes'] ?? null)),
 			'iconPath' => $this->svgPath(value: ($empty['iconPath'] ?? '')),
 			'actions'  => (new PortalGreetingActions())->project(actions: ($empty['actions'] ?? null)),
+			'aside'    => (new PortalNoteWidget())->project(widget: ($empty['aside'] ?? null)),
 		];
-	}//end project()
+	}//end shape()
 
 	/**
 	 * A text per language: keys are language tags, values plain text.

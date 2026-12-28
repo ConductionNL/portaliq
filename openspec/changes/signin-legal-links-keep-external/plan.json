@@ -1,0 +1,13 @@
+{
+  "change": "signin-legal-links-keep-external",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5266,
+  "feature_branch": "feature/5266/signin-legal-links-keep-external",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1. The sign-in row's legal links take their href from linkAddress; a link to another site opens in a new tab.", "status": "done"},
+    {"id": 2, "title": "2. Node test and Playwright test.", "status": "done"}
+  ]
+}

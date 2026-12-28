@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,7 +8,6 @@
  * self-registration from the portal's Registration widget.
  *
  * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-issue-and-withdraw-accounts-through-the-validated-actions-req-isa-003
- * @e2e openspec/specs/portal-account-administration/spec.md
  */
 
 import { expect, test } from '@playwright/test'

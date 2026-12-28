@@ -154,9 +154,9 @@ test('mijn-conduction shows its document folders beside contracts and invoices, 
 		// client-documents-overview REQ-CDO-001: 'Alles' opens the documents page,
 		// each folder its own Documenten page (a /mijn route no contribution
 		// offers falls back to Mijn zaken).
-		assert.deepEqual(links.map((link) => link.href), ['/documenten', '/documenten/contracten', '/documenten/facturen'])
+		assert.deepEqual(links.map((link) => link.href), ['/documenten', '/documenten/contracten', '/documenten/facturen', '/documenten/strippenkaarten'])
 		assert.deepEqual(links.filter((link) => link.current === true).map((link) => link.href), [route])
-		assert.deepEqual(links.map((link) => link.labels.en), ['All', 'Contracts', 'Invoices'])
+		assert.deepEqual(links.map((link) => link.labels.en), ['All', 'Contracts', 'Invoices', 'Strip cards'])
 		const [en] = asideNotesFor(notes, where, 'en')
 		assert.equal(en.title, 'Folders')
 		assert.match(en.text, /^Missing a document\?/)
@@ -166,6 +166,7 @@ test('mijn-conduction shows its document folders beside contracts and invoices, 
 
 // Board conduction/PtHome: the greeting carries "Vraag een app aan" as the
 // main action and "Nieuw ticket" beside it, each with its English label.
+// Nieuw ticket opens the site's own new-ticket page (board PtTicketNew).
 test('mijn-conduction places the board PtHome buttons beside the greeting', async () => {
 	const { greetingActionsFor } = await import('../src/site/components/mijn/greeting.js')
 	const actions = read('lib/Settings/sites/mijn-conduction.json').portal.greetingActions
@@ -173,7 +174,7 @@ test('mijn-conduction places the board PtHome buttons beside the greeting', asyn
 		greetingActionsFor(actions, 'nl').map((action) => [action.label, action.route]),
 		[
 			['Vraag een app aan', '/aanvragen'],
-			['Nieuw ticket', '/mijn/pipelinq/organisationRequests'],
+			['Nieuw ticket', '/tickets/nieuw'],
 		],
 	)
 	assert.deepEqual(

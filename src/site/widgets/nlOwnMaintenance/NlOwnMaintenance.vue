@@ -120,13 +120,15 @@ import {
 	maintenanceCard,
 	nextWindow,
 	plannedLine,
+	windowSpanCard,
+	withFieldHrefs,
 } from './maintenance.js'
 
 import '@utrecht/button-link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
 
 /**
- * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-next-planned-maintenance
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-next-planned-maintenance
  */
 export default {
 	name: 'NlOwnMaintenance',
@@ -144,12 +146,14 @@ export default {
 		mark: { type: String, default: '' },
 		/** `link` draws the card's links as text links (board conduction/PtHome "Bekijk het plan"); '' as buttons, the first the main one. */
 		linkStyle: { type: String, default: '' },
+		/** `window` titles the card with the window's time span and names the new versions in its text (board conduction/PtEnvironment "Donderdag 18 december, 20:00 tot 22:00"); '' titles it with the update and its moment. */
+		cardTitle: { type: String, default: '' },
 	},
 
 	computed: {
 		/**
 		 * @return {boolean} Whether the widget draws as a card.
-		 * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
 		 */
 		card() {
 			return this.display === 'card'
@@ -157,7 +161,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the card carries the hexagon mark.
-		 * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
 		 */
 		hexMark() {
 			return this.mark === 'hex'
@@ -165,7 +169,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the card's links draw as text links.
-		 * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
 		 */
 		textLinks() {
 			return this.linkStyle === 'link'
@@ -173,30 +177,32 @@ export default {
 
 		/**
 		 * @return {{title: string, text: string}|null} The card's title and text, or null without a planned window.
-		 * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
 		 */
 		cardBody() {
-			return maintenanceCard(
-				nextWindow(this.rows, this.routeParam),
-				this.tr,
-				this.mijn?.locale || this.locale,
-			)
+			const next = nextWindow(this.rows, this.routeParam)
+			const locale = this.mijn?.locale || this.locale
+			const span =
+				this.cardTitle === 'window'
+					? windowSpanCard(next, { tr: this.tr, locale })
+					: null
+			return span || maintenanceCard(next, this.tr, locale)
 		},
 
 		/**
 		 * @return {Array<{key: string, label: string, href: string}>} The card's links in the page language.
-		 * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
 		 */
 		links() {
 			return cardActions(
-				this.actions,
+				withFieldHrefs(this.actions, nextWindow(this.rows, this.routeParam)),
 				textLanguage(this.mijn?.locale || this.locale, MIJN_LANGUAGES),
 			)
 		},
 
 		/**
 		 * @return {string} The line about the next planned window.
-		 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-next-planned-maintenance
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-next-planned-maintenance
 		 */
 		line() {
 			return plannedLine(

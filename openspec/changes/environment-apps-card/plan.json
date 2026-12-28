@@ -1,0 +1,41 @@
+{
+  "change": "environment-apps-card",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5107,
+  "feature_branch": "feature/5107/environment-apps-card",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 `environmentLede`, `cardLink`, `appMark`, `localText` in nlOwnApps/apps.js.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 NlOwnApps `display: card` with lede, link, mark, version, state and a calm empty sentence; meta fields.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 PortalNoteWidget keeps a map prop; PortalOverviewTest.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "1.4 mijn-conduction overview: Je omgeving as the card; hexagon tokens.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "1.5 tests/environment-apps-card.spec.mjs (check:environment-apps-card).",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "2.1 Render check on a seeded instance next to board conduction/PtHome.",
+      "status": "pending"
+    }
+  ]
+}

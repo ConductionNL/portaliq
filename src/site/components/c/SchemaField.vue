@@ -68,24 +68,14 @@
 			:wholeDayWords="translate('the whole day')"
 			:otherDayLabel="translate('Another day')"
 			:hint="translate('For example 1 3 2026')"
-			:required="required"
-			:invalid="error !== ''"
-			:disabled="config.disabled === true"
-			:dayLabel="translate('Day')"
-			:monthLabel="translate('Month')"
-			:yearLabel="translate('Year')"
+			v-bind="dateGroupProps"
 			@update:modelValue="(value) => $emit('update:modelValue', value)"
 			@update:endValue="(value) => $emit('update:endValue', value)" />
 		<DateInputGroup
 			v-else-if="input === 'date'"
 			:id="id"
 			:modelValue="modelValue"
-			:required="required"
-			:invalid="error !== ''"
-			:disabled="config.disabled === true"
-			:dayLabel="translate('Day')"
-			:monthLabel="translate('Month')"
-			:yearLabel="translate('Year')"
+			v-bind="dateGroupProps"
 			@update:modelValue="(value) => $emit('update:modelValue', value)" />
 		<CountStepper
 			v-else-if="config.widget === 'count' && input !== 'select'"
@@ -126,6 +116,15 @@
 			:disabled="config.disabled === true"
 			:selectPlaceholder="translate('Choose an option')"
 			@update:modelValue="(value) => $emit('update:modelValue', value)" />
+		<ChoicePills
+			v-else-if="input === 'select' && config.widget === 'pills'"
+			:id="id"
+			:options="options"
+			:modelValue="modelValue"
+			:required="required"
+			:invalid="error !== ''"
+			:disabled="config.disabled === true"
+			@update:modelValue="(value) => $emit('update:modelValue', value)" />
 		<select
 			v-else-if="input === 'select'"
 			:id="id"
@@ -155,12 +154,8 @@
 			:class="{ 'utrecht-textarea--invalid': error !== '' }"
 			:rows="rows"
 			:value="modelValue"
-			:placeholder="config.placeholder || undefined"
-			:disabled="config.disabled === true"
-			:aria-required="ariaRequired"
-			:aria-invalid="error !== '' ? 'true' : undefined"
+			v-bind="textControlAttrs"
 			:aria-labelledby="`${id}-label`"
-			:aria-describedby="describedBy"
 			@input="$emit('update:modelValue', $event.target.value)" />
 		<input
 			v-else
@@ -169,18 +164,15 @@
 			class="utrecht-textbox utrecht-textbox--html-input"
 			:class="{ 'utrecht-textbox--invalid': error !== '' }"
 			:value="modelValue"
-			:placeholder="config.placeholder || undefined"
-			:disabled="config.disabled === true"
-			:aria-required="ariaRequired"
-			:aria-invalid="error !== '' ? 'true' : undefined"
+			v-bind="textControlAttrs"
 			:aria-labelledby="`${id}-label`"
-			:aria-describedby="describedBy"
 			@input="$emit('update:modelValue', $event.target.value)" />
 	</FieldShell>
 </template>
 
 <script>
 import ChoiceCards from '../forms/ChoiceCards.vue'
+import ChoicePills from '../forms/ChoicePills.vue'
 import CountStepper from '../forms/CountStepper.vue'
 import DateChoices from '../forms/DateChoices.vue'
 import DateInputGroup from '../forms/DateInputGroup.vue'
@@ -209,6 +201,7 @@ export default {
 
 	components: {
 		ChoiceCards,
+		ChoicePills,
 		CountStepper,
 		DateChoices,
 		DateInputGroup,
@@ -249,6 +242,37 @@ export default {
 	emits: ['update:modelValue', 'update:endValue', 'pick'],
 
 	computed: {
+		/**
+		 * What a day input and a date range share.
+		 *
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
+		 */
+		dateGroupProps() {
+			return {
+				required: this.required,
+				invalid: this.error !== '',
+				disabled: this.config.disabled === true,
+				dayLabel: this.translate('Day'),
+				monthLabel: this.translate('Month'),
+				yearLabel: this.translate('Year'),
+			}
+		},
+
+		/**
+		 * What a textarea and a text input share.
+		 *
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
+		 */
+		textControlAttrs() {
+			return {
+				placeholder: this.config.placeholder || undefined,
+				disabled: this.config.disabled === true,
+				'aria-required': this.ariaRequired,
+				'aria-invalid': this.error !== '' ? 'true' : undefined,
+				'aria-describedby': this.describedBy,
+			}
+		},
+
 		/**
 		 * Whether the field is one tick: `widget: 'tick'`, answered true when
 		 * ticked and left empty otherwise, so a required tick must be ticked.
@@ -373,17 +397,20 @@ export default {
 		},
 
 		/**
-		 * Whether the field is a fieldset: a date, or choice cards.
+		 * Whether the field is a fieldset: a date, choice cards or choice pills.
 		 *
 		 * @return {boolean} True for a group.
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-pills
 		 */
 		group() {
 			return (
 				this.input === 'date'
 				|| (this.input === 'select'
-					&& ['choices', 'timeChoices'].includes(this.config.widget))
+					&& ['choices', 'timeChoices', 'pills'].includes(
+						this.config.widget,
+					))
 			)
 		},
 

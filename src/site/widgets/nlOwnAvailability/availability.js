@@ -8,6 +8,8 @@
 // `clientEnvironmentAvailability` rows (`availabilityDay`). The rows come from
 // the shell's subject-scoped read only (REQ-CES-001).
 
+import { ofEnvironment, wantedEnvironment } from '../ownEnvironment.js'
+
 /**
  * A day as `YYYY-MM-DD` in UTC, the way stackiq counts days.
  *
@@ -61,18 +63,6 @@ export function rowsByDay(rows, routeParam) {
 }
 
 /**
- * @param {Array<object>} rows The visitor's rows.
- * @param {string} routeParam The environment id the route carries, or ''.
- * @return {string} The environment id wanted, '' for any.
- */
-function wantedEnvironment(rows, routeParam) {
-	if (String(routeParam || '') !== '') {
-		return String(routeParam)
-	}
-	return String(rows.find((row) => row && row.environment)?.environment ?? '')
-}
-
-/**
  * @param {object} row A row.
  * @param {string} wanted The environment id wanted, '' for any.
  * @return {boolean} Whether it is a dated row of that environment.
@@ -81,7 +71,7 @@ function isDayRowOf(row, wanted) {
 	if (!row || typeof row.date !== 'string') {
 		return false
 	}
-	return wanted === '' || String(row.environment ?? '') === wanted
+	return ofEnvironment(row, wanted)
 }
 
 /**
@@ -182,6 +172,34 @@ export function periodIncidents(days, byDay) {
 		}
 	}
 	return out.sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+}
+
+/**
+ * Every incident in the period as the line a client reads: "50 min.
+ * storing op 7 december 2026: Zoekserver niet bereikbaar".
+ *
+ * @param {{days: Array<string>, byDay: Map<string, object>}} period The period's days and the rows by day.
+ * @param {{dayText: (day: string) => string, tr: (key: string, vars?: object) => string}} words Writes a day out, and the translator.
+ * @return {Array<{key: string, day: string, text: string}>} The lines, newest first.
+ * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-availability-over-a-period-req-ces-004
+ */
+export function incidentLines(period, words) {
+	const { dayText, tr } = words
+	return periodIncidents(period.days, period.byDay).map((incident) => {
+		const date = dayText(incident.day)
+		const line =
+			incident.minutes === null
+				? tr('Outage on {date}', { date })
+				: tr('{minutes} min. down on {date}', {
+						minutes: incident.minutes,
+						date,
+					})
+		return {
+			key: incident.key,
+			day: incident.day,
+			text: incident.text !== '' ? `${line}: ${incident.text}` : line,
+		}
+	})
 }
 
 /**

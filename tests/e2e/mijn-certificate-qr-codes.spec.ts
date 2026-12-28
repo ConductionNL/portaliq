@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md
  */
+
 import type { APIRequestContext, Page, Route } from '@playwright/test'
 
 import { encodeQr } from '@conduction/nextcloud-vue/src/utils/qr.js'

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -461,7 +461,7 @@ function closeStack(stack) {
  *
  * @type {string[]}
  */
-export const ROW_BAND_TONES = ['primary-light', 'split']
+export const ROW_BAND_TONES = ['primary-light', 'split', 'surface']
 
 /**
  * The rows a page paints edge to edge on a tone of the theme

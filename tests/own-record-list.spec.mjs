@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@ import {
 	countedLede,
 	emptyState,
 	hasAmounts,
+	kindIn,
 	recordCount,
 	recordRows,
 	rowLimit,
@@ -151,7 +152,7 @@ test("a source the store has no rows for lists nothing, so another organisation'
 	assert.deepEqual(recordRows(authoredSources(SOURCES, 'nl'), {}, 'nl'), [])
 })
 
-test('mijn-conduction has a documents page in both languages over contracts and invoices only (REQ-CDO-002)', () => {
+test('mijn-conduction has a documents page in both languages over contracts, their papers and invoices (REQ-CDO-002)', () => {
 	const site = JSON.parse(
 		readFileSync('lib/Settings/sites/mijn-conduction.json', 'utf8'),
 	)
@@ -164,19 +165,35 @@ test('mijn-conduction has a documents page in both languages over contracts and 
 		)
 		assert.ok(list, `${page.locale} places the table`)
 		assert.deepEqual(
-			list.props.sources.map((source) => `${source.app}:${source.collection}`),
-			['pipelinq:clientContracts', 'shillinq:salesInvoices'],
+			list.props.sources.map((source) =>
+				[source.app, source.collection, source.documents]
+					.filter(Boolean)
+					.join(':'),
+			),
+			[
+				'pipelinq:clientContracts:SLA',
+				'pipelinq:clientContracts:Privacy',
+				'pipelinq:clientContracts:Rapportages',
+				'pipelinq:clientContracts',
+				'shillinq:salesInvoices',
+			],
+			'the SLA, privacy and report papers on each contract are sources of the same table (task 4)',
 		)
 		const folders = page.body.widgets.find(
 			(widget) => widget.widgetKey === 'nlLinkList',
 		)
 		assert.deepEqual(
 			folders.props.links.map((link) => link.href),
-			['/documenten', '/documenten/contracten', '/documenten/facturen'],
-			'no folder without a source; each opens its own Documenten page (REQ-CDO-006)',
+			[
+				'/documenten',
+				'/documenten/contracten',
+				'/documenten/facturen',
+				'/documenten/strippenkaarten',
+			],
+			'no folder without a source; each opens its own Documenten page (REQ-CDO-006, REQ-CDO-014)',
 		)
 		assert.equal(folders.props.links[0].current, true)
-		assert.doesNotMatch(JSON.stringify(page), /—|SLA|Rapportages/)
+		assert.doesNotMatch(JSON.stringify(page), /—/)
 	}
 	const group = site.portal.residentMenu.groups.find(
 		(entry) => entry.title === 'Documenten',
@@ -412,7 +429,7 @@ test('a search without a match keeps nothing and says so in every language (REQ-
 		),
 		'utf8',
 	)
-	assert.match(widget, /v-if="search && allRows\.length > 0"/)
+	assert.match(widget, /v-if="search && !searchFrom && allRows\.length > 0"/)
 	assert.match(widget, /v-else-if="!loading && allRows\.length === 0"/)
 	assert.equal(rowLimit(3), 3)
 	assert.equal(rowLimit(500), 50)
@@ -426,12 +443,14 @@ test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
 			'utf8',
 		),
 	)
-	const tables = site.pages
-		.filter((page) => page.route === '/documenten')
-		.map((page) => page.body.widgets.find((w) => w.id.endsWith('-all')))
-	assert.equal(tables.length, 2)
-	for (const table of tables) {
-		assert.equal(table.props.search, true)
+	const pages = site.pages.filter((page) => page.route === '/documenten')
+	assert.equal(pages.length, 2)
+	for (const page of pages) {
+		const table = page.body.widgets.find((w) => w.id.endsWith('-all'))
+		// The search stands in the head band and narrows this table (REQ-CDO-013).
+		const field = page.body.widgets.find((w) => w.widgetKey === 'nlSearchField')
+		assert.equal(table.props.searchFrom, table.id)
+		assert.equal(field.props.target, table.id)
 	}
 })
 
@@ -515,4 +534,42 @@ test('a status label may name the end date, and drops the placeholder when a row
 		'nl',
 	)
 	assert.match(rows[0].status, /^Eindigt .*2026$/)
+})
+
+test('a source may name the file type of its rows; anything else shows no badge (REQ-CDO-009)', () => {
+	assert.equal(kindIn('pdf'), 'PDF')
+	assert.equal(kindIn(' XLSX '), 'XLSX')
+	assert.equal(kindIn('<b>pdf</b>'), '')
+	assert.equal(kindIn('TOOLONGX'), '')
+	assert.equal(kindIn(42), '')
+	const [withKind, without] = authoredSources([
+		{
+			app: 'pipelinq',
+			collection: 'clientContracts',
+			title: 'title',
+			kind: 'pdf',
+		},
+		{ app: 'shillinq', collection: 'salesInvoices', title: 'invoiceNumber' },
+	])
+	assert.equal(withKind.kind, 'PDF')
+	assert.equal(without.kind, '')
+	const rows = recordRows([withKind, without], {
+		'pipelinq:clientContracts': [{ id: 'c1', title: 'Contract' }],
+		'shillinq:salesInvoices': [{ id: 'i1', invoiceNumber: 'CD-1' }],
+	})
+	assert.deepEqual(rows.map((row) => [row.title, row.kind]).sort(), [
+		['CD-1', ''],
+		['Contract', 'PDF'],
+	])
+})
+
+test('every documents source of mijn-conduction names its file type (REQ-CDO-009)', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const kinds = JSON.stringify(site).match(/"kind":"PDF"/g) || []
+	assert.equal(kinds.length, 16)
 })

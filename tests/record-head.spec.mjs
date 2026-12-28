@@ -17,6 +17,7 @@ import {
 	headButtons,
 	headButtonsFor,
 	headLinks,
+	headStepAction,
 	recordHeadFor,
 	trailCurrentOf,
 	withoutHeadActions,
@@ -239,6 +240,38 @@ test('head buttons: a row action the open record offers runs on the record (boar
 	assert.deepEqual(
 		headButtons(head, 'nl', ['replyToRequest']).map((b) => b.row),
 		[false],
+	)
+})
+
+test('head step: the step a head button opens is headed in the page language (ConductionNL/portaliq#5343)', () => {
+	const head = {
+		collection: 'clientRequests',
+		buttons: [
+			{
+				action: 'resolveRequest',
+				label: 'Zet op opgelost',
+				translations: { en: { label: 'Mark as resolved' } },
+			},
+		],
+	}
+	const action = {
+		id: 'resolveRequest',
+		type: 'endpoint',
+		label: 'Zet op opgelost',
+	}
+	const [en] = headButtons(head, 'en', [], ['resolveRequest'])
+	assert.equal(headStepAction(en, action).label, 'Mark as resolved')
+	assert.equal(headStepAction(en, action).id, 'resolveRequest')
+	const [nl] = headButtons(head, 'nl', [], ['resolveRequest'])
+	assert.equal(headStepAction(nl, action).label, 'Zet op opgelost')
+	// The action itself is left as it is.
+	assert.equal(action.label, 'Zet op opgelost')
+	// A button without a label keeps the action's own.
+	assert.equal(headStepAction({ label: '' }, action), action)
+	// The head reads the step's heading from the action it is handed.
+	assert.match(
+		read('src/site/pages/collections/ContributionPage.vue'),
+		/action: headStepAction\(button, action\)/,
 	)
 })
 
@@ -589,4 +622,33 @@ test("mijn-conduction names the ticket head's occurredAt as a moment", () => {
 	)
 	assert.deepEqual(head.moments, ['occurredAt'])
 	assert.match(head.intro, /\{occurredAt\}/)
+})
+
+// @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-follows-and-answers-a-ticket-req-csp-002
+test('the client marks an answered ticket as solved from its head, and the page keeps its timeline (REQ-CSP-002)', async () => {
+	const { headButtons, recordHeadFor } =
+		await import('../src/site/lib/recordHead.js')
+	const portal = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	const head = recordHeadFor(portal.recordHeads, {
+		app: 'pipelinq',
+		collection: 'clientRequests',
+	})
+	const [solve] = headButtons(head, 'nl', [], ['resolveRequest'])
+	assert.equal(solve.label, 'Zet op opgelost')
+	assert.equal(
+		headButtons(head, 'en', [], ['resolveRequest'])[0].label,
+		'Mark as resolved',
+	)
+	assert.deepEqual(
+		headButtons(head, 'nl', [], []),
+		[],
+		'no button while pipelinq offers no solve on this ticket',
+	)
+	const timeline = portal.blockLayout.find(
+		(block) =>
+			block.type === 'timeline'
+			&& block.collection === 'clientRequests'
+			&& block.page === 'organisationRequests',
+	)
+	assert.ok(timeline, 'the ticket page shows the steps, her step included')
 })

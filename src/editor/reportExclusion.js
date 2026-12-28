@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,7 +13,7 @@
  *
  * The HTTP call is handed in, so `node --test` exercises this as a plain module.
  *
- * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-report-pages-stay-out-of-visitor-statistics-req-irp-003
+ * @spec openspec/specs/report-pages/spec.md#requirement-report-pages-stay-out-of-visitor-statistics-req-irp-003
  */
 
 /** The widgets that take or show a report. */
@@ -25,7 +25,7 @@ export const REPORT_WIDGETS = ['report', 'reportThread']
  * @param {unknown} value A configured path or a page route.
  * @return {string} The normalised path, or '' for nothing usable.
  *
- * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-report-pages-stay-out-of-visitor-statistics-req-irp-003
+ * @spec openspec/specs/report-pages/spec.md#requirement-report-pages-stay-out-of-visitor-statistics-req-irp-003
  */
 export function normalisePath(value) {
 	if (typeof value !== 'string') {
@@ -48,7 +48,7 @@ export function normalisePath(value) {
  * @param {Array<object>} widgets The page's widget entries.
  * @return {boolean} True when one of them takes or shows a report.
  *
- * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-report-pages-stay-out-of-visitor-statistics-req-irp-003
+ * @spec openspec/specs/report-pages/spec.md#requirement-report-pages-stay-out-of-visitor-statistics-req-irp-003
  */
 export function holdsReportWidget(widgets) {
 	return (Array.isArray(widgets) ? widgets : []).some((widget) =>
@@ -63,7 +63,7 @@ export function holdsReportWidget(widgets) {
  * @param {Array<string>} excludedPaths The portal's `traffic.excludedPaths`.
  * @return {boolean} True when no visitor row is written for this route.
  *
- * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-report-pages-stay-out-of-visitor-statistics-req-irp-003
+ * @spec openspec/specs/report-pages/spec.md#requirement-report-pages-stay-out-of-visitor-statistics-req-irp-003
  */
 export function isExcludedPath(route, excludedPaths) {
 	const path = normalisePath(route) || '/'
@@ -85,7 +85,7 @@ export function isExcludedPath(route, excludedPaths) {
  * @param {Array<string>|null} excludedPaths The portal's excluded paths, or null when unknown.
  * @return {boolean} True when a report widget sits on a counted page.
  *
- * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-report-pages-stay-out-of-visitor-statistics-req-irp-003
+ * @spec openspec/specs/report-pages/spec.md#requirement-report-pages-stay-out-of-visitor-statistics-req-irp-003
  */
 export function reportPageIsCounted(widgets, route, excludedPaths) {
 	if (excludedPaths === null || excludedPaths === undefined) {
@@ -102,7 +102,7 @@ export function reportPageIsCounted(widgets, route, excludedPaths) {
  * @param {string} slug The portal's slug.
  * @return {Promise<Array<string>|null>} The paths, or null when the portal cannot be read.
  *
- * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-report-pages-stay-out-of-visitor-statistics-req-irp-003
+ * @spec openspec/specs/report-pages/spec.md#requirement-report-pages-stay-out-of-visitor-statistics-req-irp-003
  */
 export async function loadExcludedPaths(get, url, slug) {
 	const name = String(slug || '').trim()

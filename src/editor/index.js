@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -98,7 +98,7 @@ export {
 	normaliseRoute,
 	renamePagePayload,
 } from './pageTree.js'
-export { createPortalObjects } from './portalObjects.js'
+export { createPortalObjects, portalObjectsOver } from './portalObjects.js'
 export { recordListChoice, recordListsFrom } from './recordLists.js'
 export { reportCaseTypeChoice, reportCaseTypesFrom } from './reportCaseTypes.js'
 export { kindsFrom } from './publicSource.js'

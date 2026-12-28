@@ -10,11 +10,19 @@
 	without a source, or whose source cannot be read, shows the portal's calm
 	empty value, never an error and never a zero it cannot vouch for. Display
 	`overEdge` draws the row over the lower edge of the greeting band above.
+	A block with `stateFirst` opens each figure with its state chip, then its
+	value and note, and keeps the label for screen readers only (board
+	commonground/PtStart); the reading order stays label, value, state, note.
+	A figure without a chip (an empty value) keeps its label visible, since
+	nothing else on the card would say what it is.
 -->
 <template>
 	<section
 		class="pq-figures"
-		:class="{ 'pq-figures--over-edge': block.display === 'overEdge' }"
+		:class="{
+			'pq-figures--over-edge': block.display === 'overEdge',
+			'pq-figures--state-first': block.stateFirst === true,
+		}"
 		:aria-label="label || null"
 		data-testid="mijn-figures">
 		<dl class="pq-figures__row">
@@ -22,11 +30,27 @@
 				v-for="figure in shown"
 				:key="figure.key"
 				class="pq-figures__figure"
-				:class="{ 'pq-figures__figure--empty': !figure.known }"
+				:class="{
+					'pq-figures__figure--empty': !figure.known,
+					'pq-figures__figure--stated': Boolean(figure.state),
+					'pq-figures__figure--linked': Boolean(figure.link),
+				}"
 				:data-figure="figure.key"
 				data-testid="mijn-figure">
 				<dt class="pq-figures__label">
-					{{ figure.label }}
+					<!-- A figure with a link is one link: its label, stretched over
+					     the whole card, so a screen reader announces it by its label. -->
+					<a
+						v-if="figure.link"
+						class="utrecht-link pq-figures__link"
+						:href="figure.link.href"
+						data-testid="mijn-figure-link"
+						@click="follow($event, figure.link)"
+						>{{ figure.label }}</a
+					>
+					<template v-else>
+						{{ figure.label }}
+					</template>
 				</dt>
 				<dd class="pq-figures__value" aria-live="polite">
 					{{ figure.value }}
@@ -60,15 +84,18 @@ import {
 	figuresIn,
 	figureSources,
 } from './figures.js'
+import { staysInSite } from './links.js'
 
 /**
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+ * @spec openspec/changes/figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
+ * @spec openspec/changes/figure-empty-label/specs/site-mijn-omgeving/spec.md#requirement-an-empty-figure-keeps-its-label-visible
  */
 export default {
 	name: 'FiguresBlock',
 
 	props: {
-		/** The block: `figures`, `display`, `label`, `labels`. */
+		/** The block: `figures`, `display`, `stateFirst`, `label`, `labels`. */
 		block: { type: Object, required: true },
 		/** The contributions, to find each source's collection. */
 		contributions: { type: Array, default: () => [] },
@@ -77,6 +104,8 @@ export default {
 		/** The page language. */
 		locale: { type: String, default: 'nl' },
 	},
+
+	emits: ['navigate'],
 
 	data() {
 		return {
@@ -121,6 +150,21 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * A plain click on a figure's link stays in the site.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {{route: string}} link The figure's link.
+		 * @return {void}
+		 * @spec openspec/changes/figure-link/specs/site-mijn-omgeving/spec.md#requirement-a-key-figure-may-open-the-page-it-summarises
+		 */
+		follow(event, link) {
+			if (staysInSite(event, link)) {
+				event.preventDefault()
+				this.$emit('navigate', link.route)
+			}
+		},
+
 		/** Read each source once; a source the api cannot read stays empty. */
 		async load() {
 			if (typeof this.api?.fetchCollection !== 'function') {
@@ -229,6 +273,29 @@ export default {
 		--nldesign-website-account-figure-label-text-transform,
 		none
 	);
+}
+
+/* A linked figure is one link over the whole card: the label's link is
+   stretched across it, and its focus ring is drawn around the card. */
+.pq-figures__figure--linked {
+	position: relative;
+}
+
+.pq-figures__link::after {
+	position: absolute;
+	inset: 0;
+	content: '';
+}
+
+.pq-figures__link:focus-visible {
+	outline: none;
+}
+
+.pq-figures__link:focus-visible::after {
+	border-radius: inherit;
+	outline: var(--utrecht-focus-outline-width, 2px) solid
+		var(--utrecht-focus-outline-color, var(--color-primary-element, #01689b));
+	outline-offset: 2px;
 }
 
 .pq-figures__value {
@@ -351,6 +418,22 @@ export default {
 		var(--nldesign-color-text-muted, var(--utrecht-color-grey-40, #4b5563))
 	);
 	font-size: var(--utrecht-typography-scale-sm, 0.875rem);
+}
+
+/* stateFirst (board commonground/PtStart): the chip opens the card on its
+   own line, the label stays in the reading order for screen readers only.
+   A figure without a chip keeps its label visible (figure-empty-label). */
+.pq-figures--state-first .pq-figures__state {
+	order: -1;
+}
+
+.pq-figures--state-first .pq-figures__figure--stated .pq-figures__label {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 @media (max-width: 40em) {

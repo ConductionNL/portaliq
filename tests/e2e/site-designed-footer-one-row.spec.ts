@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  *
  * @spec openspec/specs/site-look/spec.md#requirement-the-designed-footer-must-keep-every-column-on-one-row-on-a-desktop
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

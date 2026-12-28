@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  *
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-guardian-must-read-school-news-req-srp-033
  */
+
 import type { Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

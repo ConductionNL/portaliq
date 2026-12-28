@@ -1,0 +1,61 @@
+{
+  "change": "client-plan-order",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5101,
+  "feature_branch": "feature/5101/client-plan-order",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "0. Decide design.md Q1 (package catalogue owner) and Q3 (a prospect's request). Nothing that shows a price starts before Q1.",
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "title": "1. Calculator block reading the catalogue, monthly or yearly, with honest absence (REQ-CPO-001).",
+      "status": "pending"
+    },
+    {
+      "id": 3,
+      "title": "2. Three-step environment request as a portal form with a summary aside and drafts (REQ-CPO-002). Interim on feat/client-portal-pages: mijn-commonground /bestellen and mijn-conduction /aanvragen write the request as a pi",
+      "status": "pending"
+    },
+    {
+      "id": 4,
+      "title": "3. Order page on the current shillinq subscription, writing a shillinq sales order and a ticket (REQ-CPO-003), after Q4.",
+      "status": "pending"
+    },
+    {
+      "id": 5,
+      "title": "4. Approval limit per organisation as configuration, waiting orders, approval by a second administrator (REQ-CPO-004). Started: `OrderApprovalRule` (decide over cents, approvers, mayApprove; no limit set places alone) is",
+      "status": "pending"
+    },
+    {
+      "id": 6,
+      "title": "5. Agreeing in a ticket places the waiting order (REQ-CPO-005).",
+      "status": "pending"
+    },
+    {
+      "id": 7,
+      "title": "6. Quote request from the three places (REQ-CPO-006).",
+      "status": "pending"
+    },
+    {
+      "id": 8,
+      "title": "7. App request form with installed apps disabled (REQ-CPO-007).",
+      "status": "pending"
+    },
+    {
+      "id": 9,
+      "title": "8. \"Pakket wijzigen\" link to the order page (REQ-CPO-008).",
+      "status": "pending"
+    },
+    {
+      "id": 10,
+      "title": "9. Tests: PHPUnit for the sum, the proration and the approval rule, Playwright per scenario; drop each `@e2e exclude` line as its test lands.",
+      "status": "pending"
+    }
+  ]
+}

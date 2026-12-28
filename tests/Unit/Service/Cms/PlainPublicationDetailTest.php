@@ -90,6 +90,8 @@ class PlainPublicationDetailTest extends TestCase {
 	 * word; an unreadable one says so instead, and a foreign endpoint is
 	 * never asked.
 	 *
+	 * @spec openspec/specs/site-without-javascript/spec.md#requirement-a-publication-can-be-read-without-javascript-req-shj-004
+	 *
 	 * @return void
 	 */
 	public function testMissingAndWithheldAnswerTheSame404(): void {

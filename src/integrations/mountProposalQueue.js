@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  *
  * @spec openspec/specs/change-proposal-queue/spec.md
  */
+
 import { createApp } from 'vue'
 import ProposalQueueWidget from './ProposalQueueWidget.vue'
 

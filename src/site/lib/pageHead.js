@@ -19,6 +19,53 @@ export const HEAD_ACTION_TONES = ['primary', 'secondary', 'danger']
 /** A head button's icon: a Material Design Icons name, as a note's icon. */
 const HEAD_ACTION_ICON = /^[A-Z][A-Za-z0-9]{0,63}$/
 
+/** The name of a head-row count a tab shows beside its words. */
+const HEAD_TAB_COUNT = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
+
+/**
+ * Gives the head's words its rows when a tab shows a count of them.
+ *
+ * @param {{tabs?: Array<{count?: string}>}} words The head's words (with its tabs), filled in place.
+ * @param {{rows?: unknown}} head The head as stored.
+ * @return {void}
+ * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
+ */
+function withTabCountRows(words, head) {
+	if (words.rows || !(words.tabs || []).some((tab) => tab.count)) {
+		return
+	}
+	const rows = headRows(head.rows)
+	if (rows.length > 0) {
+		words.rows = rows
+	}
+}
+
+/**
+ * A head tab's words in the page language.
+ *
+ * @param {{label?: unknown, labels?: unknown}} one The tab as stored.
+ * @param {string} lang The page language.
+ * @return {string} The label, trimmed.
+ * @spec openspec/changes/page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-draw-tabs-to-its-sibling-pages
+ */
+function tabLabel(one, lang) {
+	const labels = isObject(one.labels) ? one.labels : {}
+	return String(labels[lang] || labels[lang.split('-')[0]] || one.label || '').trim()
+}
+
+/**
+ * The tab with its count name when it is a well-formed one.
+ *
+ * @param {object} tab The tab.
+ * @param {unknown} count The count name as stored.
+ * @return {object} The tab, with `count` when well formed.
+ * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
+ */
+function withTabCount(tab, count) {
+	const name = String(count ?? '').trim()
+	return HEAD_TAB_COUNT.test(name) ? { ...tab, count: name } : tab
+}
+
 /**
  * The portal's head for a page: keyed by the entry's special section
  * (`inbox`, `details`) or its `app:page` key, in the page language
@@ -29,6 +76,7 @@ const HEAD_ACTION_ICON = /^[A-Z][A-Za-z0-9]{0,63}$/
  * @param {string} locale The page language.
  * @return {{eyebrow: string, lede: string, actions?: Array<{action: string, label: string, tone: string, icon?: string}>}|null}
  *   The words (and buttons, only when there are any), or null when the portal gives none.
+ * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
  */
 export function pageHeadFor(heads, entry, locale) {
 	const head = headOf(heads, entry)
@@ -49,6 +97,9 @@ export function pageHeadFor(heads, entry, locale) {
 	const raw = (key) => own[key] ?? head[key] ?? ''
 	const filled = filledWords(raw, head.rows)
 	Object.assign(words, filled)
+	// A tab that shows a count needs the head's rows read, also when the head
+	// fills no words from them (page-head-tab-count).
+	withTabCountRows(words, head)
 	return words.eyebrow
 		|| words.lede
 		|| actions.length > 0
@@ -520,8 +571,11 @@ const HEAD_TABS_MAX = 6
  * @param {unknown} tabs The head's `tabs`.
  * @param {string} locale The page language.
  * @param {{key?: string, special?: string}|null} entry The page's navigation entry.
- * @return {Array<{route: string, label: string, current: boolean}>} The tabs.
+ * A tab may name a count of the head's rows (`count`) it shows beside its words.
+ *
+ * @return {Array<{route: string, label: string, current: boolean, count?: string}>} The tabs.
  * @spec openspec/changes/page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-draw-tabs-to-its-sibling-pages
+ * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
  */
 export function headTabs(tabs, locale, entry) {
 	if (!Array.isArray(tabs)) {
@@ -532,17 +586,38 @@ export function headTabs(tabs, locale, entry) {
 	return tabs
 		.filter(isObject)
 		.map((one) => {
-			const labels = isObject(one.labels) ? one.labels : {}
-			const label = labels[lang] || labels[lang.split('-')[0]] || one.label
 			const route = headRoute(one.route)
-			return {
+			const tab = {
 				route,
-				label: String(label || '').trim(),
+				label: tabLabel(one, lang),
 				current: route !== '' && route === here,
 			}
+			return withTabCount(tab, one.count)
 		})
 		.filter((one) => one.route !== '' && one.label !== '')
 		.slice(0, HEAD_TABS_MAX)
+}
+
+/**
+ * The numbers a page head's tabs show beside their words (board
+ * conduction/PtEnvironment, "Toegangsgegevens 2"): per tab that names a count
+ * of the head's rows (`count`, the `as` of one of the head rows' `counts`
+ * rules), that number as text; a count of nought or one that is not read yet
+ * shows nothing.
+ *
+ * @param {Array<{route: string, label: string, current: boolean, count?: string}>} tabs The head's tabs.
+ * @param {{head: object|null, rows: Array<Array<object>|null>}} source The page head with its rows, and the rows read per head row.
+ * @return {Array<{route: string, label: string, current: boolean, number?: string}>} The tabs, each with its number when it has one.
+ * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
+ */
+export function countedTabs(tabs, source) {
+	const counts = countWords(
+		Array.isArray(source?.head?.rows) ? source.head.rows : [],
+		source?.rows,
+	)
+	return (Array.isArray(tabs) ? tabs : []).map(({ count, ...tab }) =>
+		count && counts[count] ? { ...tab, number: counts[count] } : tab,
+	)
 }
 
 /**
@@ -632,9 +707,11 @@ function hostTarget(one) {
 
 /**
  * The address a head button with a `hostField` opens (board
- * conduction/PtEnvironment "Open de omgeving"): `https://` and the host the
- * first own row of the head's collections holds in that field, an earlier
- * collection winning; '' when no row holds a bare host there.
+ * conduction/PtEnvironment "Open de omgeving"): the first own row of the
+ * head's collections that holds a value in that field, an earlier collection
+ * winning. A bare host opens over `https://`; an `https://` address opens as
+ * it is. Any other scheme, an `http://` address, a path without a scheme and
+ * an address with credentials give ''.
  *
  * @param {{hostField?: string}} button The button as headActions gives it.
  * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of the head's rows, in order.
@@ -643,11 +720,73 @@ function hostTarget(one) {
  */
 export function headHostHref(button, rowsPerCollection) {
 	const field = String(button.hostField || '')
-	if (!HEAD_FIELD.test(field)) {
+	return HEAD_FIELD.test(field)
+		? hostAddress(firstFilled(rowsPerCollection || [], field))
+		: ''
+}
+
+/**
+ * The address a row's host value opens: a bare host over https, an https
+ * address as it is, else ''.
+ *
+ * @param {string} given The row's value.
+ * @return {string} The address, or ''.
+ */
+function hostAddress(given) {
+	if (HEAD_HOST.test(given)) {
+		return `https://${given}`
+	}
+	return given.toLowerCase().startsWith('https://') ? safeHttpsAddress(given) : ''
+}
+
+/**
+ * An `https://` address as it stands when it names a host and carries no
+ * credentials; '' otherwise.
+ *
+ * @param {string} given The address.
+ * @return {string} The address, or ''.
+ */
+function safeHttpsAddress(given) {
+	try {
+		return isPlainHttps(new URL(given)) ? given : ''
+	} catch {
 		return ''
 	}
-	const host = firstFilled(rowsPerCollection || [], field)
-	return HEAD_HOST.test(host) ? `https://${host}` : ''
+}
+
+/**
+ * Whether a URL is https, names a bare host and carries no credentials.
+ *
+ * @param {URL} url The URL.
+ * @return {boolean}
+ */
+function isPlainHttps(url) {
+	return (
+		url.protocol === 'https:'
+		&& url.username === ''
+		&& url.password === ''
+		&& HEAD_HOST.test(url.host)
+	)
+}
+
+/**
+ * The head's buttons with the address each `hostField` button takes from the
+ * visitor's own rows. A host button whose rows hold no safe address is left
+ * out; every other button stays as it is.
+ *
+ * @param {Array<object>|null} actions The head's buttons, as headActions gives them.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of the head's rows, in order.
+ * @return {Array<object>} The buttons, host buttons with an `href`.
+ * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-the-host-the-visitors-own-row-holds
+ */
+export function hostHeadButtons(actions, rowsPerCollection) {
+	return (Array.isArray(actions) ? actions : [])
+		.map((button) =>
+			button.hostField
+				? { ...button, href: headHostHref(button, rowsPerCollection) }
+				: button,
+		)
+		.filter((button) => !button.hostField || button.href)
 }
 
 /**
@@ -804,12 +943,24 @@ export function drawableHeadButtons(listHead) {
 }
 
 /**
- * Whether a head button can be drawn: words, and an action or a route.
+ * Whether a head button can be drawn: words, and an action, a route or an address.
  *
  * @param {object} button The button.
  * @return {boolean}
  */
 function drawableHeadButton(button) {
 	const words = typeof button?.label === 'string' ? button.label : ''
-	return words !== '' && Boolean(button.action || button.route)
+	return words !== '' && Boolean(button.action || button.route || button.href)
+}
+
+/**
+ * A page head with its host buttons resolved against the visitor's own rows.
+ *
+ * @param {{actions?: Array<object>}} head The page head.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of the head's rows.
+ * @return {object} The head, its `actions` resolved.
+ * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-the-host-the-visitors-own-row-holds
+ */
+export function withHostButtons(head, rowsPerCollection) {
+	return { ...head, actions: hostHeadButtons(head.actions, rowsPerCollection) }
 }

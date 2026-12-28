@@ -83,12 +83,32 @@ class ActionConfigNormaliserTest extends TestCase {
 	}//end testALocalVisibleWhenIsKeptAndAnUndecidableOneDropped()
 
 	/**
+	 * A well-formed `optionsFrom` reaches the field config; a malformed one is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	public function testAnOptionsFromDeclarationReachesTheFieldConfig(): void {
+		$source  = ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'value' => 'id', 'label' => 'host'];
+		$configs = $this->absenceConfigs(
+			[
+				'reason'   => ['label' => 'Toelichting', 'optionsFrom' => $source],
+				'dateFrom' => ['optionsFrom' => ['app' => 'stackiq']],
+			]
+		);
+
+		$this->assertSame(expected: $source, actual: $configs['reason']['optionsFrom']);
+		$this->assertArrayNotHasKey(key: 'optionsFrom', array: $configs['dateFrom'], message: 'a declaration without collection is dropped');
+	}//end testAnOptionsFromDeclarationReachesTheFieldConfig()
+
+	/**
 	 * `draftLabel` names the "save for later" button in the app's words; a
 	 * value that is not text is dropped (action-draft-label).
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-draft-label/tasks.md#T1
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-name-its-save-for-later-button
 	 */
 	public function testADraftLabelIsKeptOnlyAsText(): void {
 		$normalise = fn (mixed $label): array => (new PortalManifestNormaliser($this->schemaReader()))->normalise(

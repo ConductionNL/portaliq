@@ -9,7 +9,8 @@
  * value sent and its validation stay the same.
  *
  * Fail-closed: an unknown widget is dropped and the field renders as its
- * default input. `choiceOptions` and `otherLabel` survive only with
+ * default input. `widget: pills` draws a field with options as a row of
+ * chips. `choiceOptions` and `otherLabel` survive only with
  * `choices`, `dateChoices` (a count, 1 to 5, default 2) only with
  * `dateChoices`. Once the options and the input hint are known,
  * `reconcile()` drops a widget that does not fit its field and the
@@ -68,6 +69,12 @@ class FieldWidgetNormaliser {
 	public const TICK = 'tick';
 
 	/**
+	 * A single choice drawn as a row of chips, for a field with options
+	 * (board conduction/PtTicketNew: environment and app).
+	 */
+	public const PILLS = 'pills';
+
+	/**
 	 * The highest count a stepper may offer.
 	 */
 	private const MAX_COUNT = 999;
@@ -100,7 +107,7 @@ class FieldWidgetNormaliser {
 			return (new CountWidgetKeys())->apply(entry: $entry, source: $source, maxCount: self::MAX_COUNT);
 		}
 
-		if ($widget === self::TIME_CHOICES || $widget === self::TICK) {
+		if (in_array($widget, [self::TIME_CHOICES, self::TICK, self::PILLS], true) === true) {
 			$entry['widget'] = $widget;
 		}
 
@@ -174,9 +181,8 @@ class FieldWidgetNormaliser {
 			return $this->fitTimeChoices(config: $config, provider: $provider);
 		}
 
-		// A tick fits any field: it answers true or nothing.
-		if ($config['widget'] === self::TICK) {
-			return $config;
+		if (in_array($config['widget'], [self::TICK, self::PILLS], true) === true) {
+			return $this->fitTickOrPills(config: $config, provider: $provider);
 		}
 
 		if (($config['input'] ?? null) !== 'date') {
@@ -185,6 +191,26 @@ class FieldWidgetNormaliser {
 
 		return $config;
 	}//end fitWidget()
+
+	/**
+	 * A tick fits any field: it answers true or nothing. Keep `pills` only on
+	 * a field with options: a declared options provider, or options a
+	 * collection fills when the form is served (`optionsFrom`).
+	 *
+	 * @param array<string, mixed> $config   The field config.
+	 * @param mixed                $provider The field's options provider, if any.
+	 *
+	 * @return array<string, mixed> The config.
+	 *
+	 * @spec openspec/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-pills
+	 */
+	private function fitTickOrPills(array $config, mixed $provider): array {
+		if ($config['widget'] === self::PILLS && is_array($provider) === false && isset($config['optionsFrom']) === false) {
+			unset($config['widget']);
+		}
+
+		return $config;
+	}//end fitTickOrPills()
 
 	/**
 	 * Keep `timeChoices` only on a field whose options come from a collection

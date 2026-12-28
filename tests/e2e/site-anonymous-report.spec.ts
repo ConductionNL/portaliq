@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  *
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
  */
+
 import type { APIRequestContext, Page, Request } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

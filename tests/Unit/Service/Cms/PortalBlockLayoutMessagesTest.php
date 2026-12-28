@@ -64,6 +64,41 @@ class PortalBlockLayoutMessagesTest extends TestCase {
 	}//end testAMessagesBlockKeepsItsConversationKeys()
 
 	/**
+	 * A messages block keeps the words beside a staff post's name in both
+	 * languages, and a detail block does not take them (board
+	 * conduction/PtTicket 'Jules · Conduction support').
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-list-a-records-conversation-oldest-first
+	 */
+	public function testAMessagesBlockKeepsItsStaffOrganisation(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'               => 'messages',
+					'collection'         => 'clientRequests',
+					'app'                => 'pipelinq',
+					'place'              => 'main',
+					'staffOrganisation'  => ' Conduction support ',
+					'staffOrganisations' => ['en' => 'Conduction support'],
+				],
+				[
+					'type'              => 'detail',
+					'collection'        => 'clientRequests',
+					'app'               => 'pipelinq',
+					'place'             => 'aside',
+					'staffOrganisation' => 'Conduction support',
+				],
+			]
+		);
+
+		$this->assertSame(expected: 'Conduction support', actual: $layout[0]['staffOrganisation']);
+		$this->assertSame(expected: ['en' => 'Conduction support'], actual: $layout[0]['staffOrganisations']);
+		$this->assertArrayNotHasKey(key: 'staffOrganisation', array: $layout[1]);
+	}//end testAMessagesBlockKeepsItsStaffOrganisation()
+
+	/**
 	 * Only a boolean true is kept, and another block type does not take the keys.
 	 *
 	 * @return void

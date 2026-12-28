@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-field-as-a-mark
  */
+
 import type { APIRequestContext, Page, Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

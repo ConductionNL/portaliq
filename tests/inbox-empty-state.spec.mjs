@@ -78,11 +78,75 @@ test('mijn-conduction words its empty inbox', () => {
 	const state = inboxEmptyStateFor(site.portal.inboxSplit.empty, 'nl')
 	assert.equal(state.title, 'Je hebt nog geen berichten')
 	assert.deepEqual(
-		state.actions.map((action) => action.route),
-		['/mijn/pipelinq/organisationRequests'],
+		state.actions.map((action) => [action.route, action.primary]),
+		[
+			['/bericht', true],
+			['/mijn/pipelinq/organisationRequests', false],
+		],
+	)
+	const en = inboxEmptyStateFor(site.portal.inboxSplit.empty, 'en')
+	assert.equal(en.title, 'You have no messages yet')
+	assert.equal(en.actions[0].label, 'Send your first message')
+})
+
+// "Stuur je eerste bericht" opens a page whose message becomes a pipelinq
+// ticket filed under Support: a ticket keeps its own conversation.
+test('mijn-conduction sends a first message as a ticket through pipelinq createRequest', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const pages = site.pages.filter((entry) => entry.route === '/bericht')
+	assert.deepEqual(pages.map((entry) => entry.locale).sort(), ['en', 'nl'])
+	for (const page of pages) {
+		const form = page.body.widgets.find(
+			(widget) => widget.widgetKey === 'contactForm',
+		)
+		assert.ok(form, `${page.locale} has the form`)
+		assert.equal(form.props.app, 'pipelinq')
+		assert.equal(form.props.action, 'createRequest')
+		assert.deepEqual(form.props.preset, { category: 'Support' })
+		assert.equal(
+			form.props.questionsRoute,
+			'/mijn/pipelinq/organisationRequests',
+		)
+		assert.doesNotMatch(JSON.stringify(page), /\u2014/, 'no em-dash')
+	}
+})
+
+// Board conduction/PtMessagesEmpty "Wie leest je bericht": a live widget
+// beside the empty card; a key that is no public site widget draws nothing.
+test('the empty inbox keeps a public live widget beside it', () => {
+	const people = inboxEmptyStateFor(
+		{
+			title: 'Leeg',
+			aside: {
+				widgetKey: 'nlOwnPeople',
+				props: { label: 'Wie leest je bericht' },
+			},
+		},
+		'nl',
+	)
+	assert.equal(people.aside.widgetKey, 'nlOwnPeople')
+	assert.equal(people.aside.props.label, 'Wie leest je bericht')
+	assert.equal(inboxEmptyStateFor({ title: 'Leeg' }, 'nl').aside, null)
+	assert.equal(
+		inboxEmptyStateFor(
+			{ title: 'Leeg', aside: { widgetKey: 'notAWidget' } },
+			'nl',
+		).aside,
+		null,
+	)
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
 	)
 	assert.equal(
-		inboxEmptyStateFor(site.portal.inboxSplit.empty, 'en').title,
-		'You have no messages yet',
+		inboxEmptyStateFor(site.portal.inboxSplit.empty, 'nl').aside.widgetKey,
+		'nlOwnPeople',
 	)
 })

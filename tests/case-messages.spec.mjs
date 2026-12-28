@@ -29,6 +29,7 @@ import {
 	initialsOf,
 	messagesInOrder,
 	newestMessagesFirst,
+	organisationOf,
 	senderOf,
 	withRecordHelp,
 	writerOf,
@@ -82,7 +83,7 @@ const ASK = {
 	id: 'askAboutCase',
 	type: 'create',
 	recordField: 'caseId',
-	label: 'Stel een vraag over deze zaak',
+	label: 'Een vraag over deze zaak?',
 }
 
 const nl = mijnTranslator(null, 'nl')
@@ -156,11 +157,11 @@ test('the ask button is a cta that carries the open case, worded per language', 
 		type: 'cta',
 		action: 'askAboutCase',
 		withRecord: true,
-		label: 'Stel een vraag over deze zaak',
+		label: 'Een vraag over deze zaak?',
 	})
 	assert.equal(
 		askBlockOf({ askAction: 'askAboutCase' }, mijnTranslator(null, 'en')).label,
-		'Ask a question about this case',
+		'A question about this case?',
 	)
 	assert.equal(
 		askBlockOf({ askAction: 'askAboutCase', askLabel: 'Vraag stellen' }, nl)
@@ -573,4 +574,12 @@ test('the page puts an open reply form under the messages, a closed ask above th
 	// The open reply form is named by its field: no heading, no cancel.
 	assert.match(action, /<h2\s+v-if="!alwaysOpen"\s+ref="formHeading"/)
 	assert.match(action, /:cancellable="!alwaysOpen"/)
+})
+
+test('a staff post without an organisation of its own reads the block\'s staff words', () => {
+	const block = { staffOrganisation: 'Conduction support' }
+	assert.equal(organisationOf({ fromResident: false, senderName: 'Jules' }, block), 'Conduction support')
+	assert.equal(organisationOf({ fromResident: false, senderOrganisation: 'Gemeente Zuiddrecht' }, block), 'Gemeente Zuiddrecht')
+	assert.equal(organisationOf({ fromResident: true, senderName: 'Fatima' }, block), '')
+	assert.equal(organisationOf({ fromResident: false }, null), '')
 })

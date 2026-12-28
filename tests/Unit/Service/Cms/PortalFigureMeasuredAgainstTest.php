@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCA\Portaliq\Service\Cms\PortalOverviewFigures;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
  */
 class PortalFigureMeasuredAgainstTest extends TestCase {
 
@@ -86,4 +86,24 @@ class PortalFigureMeasuredAgainstTest extends TestCase {
 			actual: $rules
 		);
 	}//end testARuleKeepsShareOnlyWhenTrue()
+
+	/**
+	 * `shareAsValue` stands only as true and only beside an `against` source.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
+	 */
+	public function testAFigureMayShowItsShareAsItsValue(): void {
+		$against = ['app' => 'shillinq', 'collection' => 'subscriptions', 'field' => 'storageBytes'];
+		$figures = (new PortalOverviewFigures())->project(figures: [
+			['label' => 'A', 'against' => $against, 'shareAsValue' => true],
+			['label' => 'B', 'against' => $against, 'shareAsValue' => 'yes'],
+			['label' => 'C', 'shareAsValue' => true],
+		]);
+
+		self::assertTrue($figures[0]['shareAsValue']);
+		self::assertArrayNotHasKey(key: 'shareAsValue', array: $figures[1]);
+		self::assertArrayNotHasKey(key: 'shareAsValue', array: $figures[2]);
+	}//end testAFigureMayShowItsShareAsItsValue()
 }//end class

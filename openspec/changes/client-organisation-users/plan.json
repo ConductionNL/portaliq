@@ -1,0 +1,56 @@
+{
+  "change": "client-organisation-users",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5099,
+  "feature_branch": "feature/5099/client-organisation-users",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "0. Decide design.md Q3 (roles and seats). Decide Q1 before task 6. Q3 decided for the build: two roles, `administrator` and `member`; the seat limit is an input of the rules (the caller reads it from the client's subscri",
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "title": "1. Client administrator role on the portal account, checked on the server before each write (REQ-COU-001). Started: `clientRole` on portalAccount (administrator, else member), set by staff and answered to keepiq's Client",
+      "status": "pending"
+    },
+    {
+      "id": 3,
+      "title": "2. Team page (mijn-commonground's Gebruikers en groepen says it cannot read the workplace yet and sends the client to a ticket): list, roles and what they may do, seats (REQ-COU-002). Started: the reader `GET /portal/api",
+      "status": "pending"
+    },
+    {
+      "id": 4,
+      "title": "3. Invitation and role change from the client side through the existing invitation flow, seat check, last-administrator guard (REQ-COU-003, REQ-COU-004). Started: `ClientTeamRules::seatIsFree` and `keepsAnAdministrator` ",
+      "status": "pending"
+    },
+    {
+      "id": 5,
+      "title": "4. Own card with read-only fields from the organisation and the outage phone (REQ-COU-005). Q4 decided (coordinator, 16 Dec 2026 23:02Z): the outage phone is the client's pipelinq contact person, read-only on the portal,",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "5. Sign-in link block with a change request as a ticket (REQ-COU-006), after Q2.",
+      "status": "pending"
+    },
+    {
+      "id": 7,
+      "title": "6. Environment users: reader and writer through the path chosen in Q1 (REQ-COU-007 to REQ-COU-010).",
+      "status": "pending"
+    },
+    {
+      "id": 8,
+      "title": "7. Audit trail entries for every change (REQ-COU-001).",
+      "status": "pending"
+    },
+    {
+      "id": 9,
+      "title": "8. Tests: PHPUnit for the role gate and the seat check, Playwright per scenario; drop each `@e2e exclude` line as its test lands.",
+      "status": "pending"
+    }
+  ]
+}

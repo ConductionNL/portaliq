@@ -1,0 +1,36 @@
+{
+  "change": "house-mark-from-tokens",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5117,
+  "feature_branch": "feature/5117/house-mark-from-tokens",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 The eight fixed hexagon `clip-path`s read `--nldesign-website-house-mark-clip-path`, default none.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 mijn-conduction sets the hexagon, mijn-commonground its diamond.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 Node test: no site component draws a fixed hexagon; only Conduction's portal sets one.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.1 Render mijn-commonground's ticket and PtStart signed in next to the boards (laptop, after release).",
+      "status": "pending"
+    },
+    {
+      "id": 5,
+      "title": "3.1 Archive this change.",
+      "status": "pending"
+    }
+  ]
+}

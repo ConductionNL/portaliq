@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -28,9 +28,9 @@
  * and observed failing. That run needs a live instance and is not recorded
  * here.
  *
- * @spec openspec/changes/archive/2026-11-25-portal-theme-application/specs/portaliq-cms/spec.md#requirement-a-sites-theme-must-change-its-rendered-appearance
- * @spec openspec/changes/archive/2026-11-25-portal-theme-application/specs/portaliq-cms/spec.md#requirement-an-unresolvable-theme-must-be-obvious-not-silently-default
- * @spec openspec/changes/archive/2026-11-25-portal-theme-application/specs/portaliq-cms/spec.md#requirement-markup-must-carry-nl-design-component-classes
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-sites-theme-must-change-its-rendered-appearance
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-unresolvable-theme-must-be-obvious-not-silently-default
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-markup-must-carry-nl-design-component-classes
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

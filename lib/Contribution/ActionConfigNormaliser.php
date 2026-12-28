@@ -242,7 +242,7 @@ class ActionConfigNormaliser {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/action-draft-label/tasks.md#T1
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-name-its-save-for-later-button
 	 */
 	private function normaliseTextKeys(array $action): array {
 		foreach (['submitLabel', 'successMessage', 'draftLabel'] as $textKey) {
@@ -379,7 +379,7 @@ class ActionConfigNormaliser {
 		$entry = $this->form->declaredInput(entry: $entry, config: $config);
 		$entry = (new ValueLabelsNormaliser())->apply(entry: $entry, source: $config);
 		$entry = $this->form->fieldWidget(entry: $entry, config: $config);
-		$entry = $this->form->visibleWhen(entry: $entry, config: $config);
+		$entry = $this->form->dependsOnOthers(entry: $entry, config: $config);
 
 		return (new FileFieldConfigNormaliser())->apply(entry: $entry, config: $config, actionType: $actionType);
 	}//end fieldConfigEntry()

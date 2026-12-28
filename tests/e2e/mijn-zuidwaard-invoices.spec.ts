@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md
  */
+
 import type { APIRequestContext, Locator, Page, Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

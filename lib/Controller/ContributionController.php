@@ -45,12 +45,14 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
+use Closure;
 use OCA\Portaliq\Contribution\SensitiveActionKeys;
 use OCA\Portaliq\Contribution\PortalHiddenFields;
 use OCA\Portaliq\Service\AppStoreLines;
 use OCA\Portaliq\Contribution\EndpointDraftSchema;
 use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Contribution\ActionChoice;
+use OCA\Portaliq\Contribution\ActionFieldOptions;
 use OCA\Portaliq\Contribution\ActionScopeResolver;
 use OCA\Portaliq\Contribution\FieldMap;
 use OCA\Portaliq\Contribution\SessionPartyField;
@@ -438,7 +440,9 @@ class ContributionController extends Controller implements PortalProtected {
 		}
 
 		$aggregate = $this->registry->aggregateFor($subject);
-		$aggregate = $this->withPortalNavigation(aggregate: $aggregate);
+		// Action fields that take their options from a collection the subject reads
+		// (action-field-options-from-collection).
+		$aggregate = $this->withFieldOptions(aggregate: $this->withPortalNavigation(aggregate: $aggregate), subject: $subject);
 		$aggregate = $this->withPageGrids(aggregate: $aggregate);
 		$aggregate = $this->hiddenFields()->aggregate(aggregate: $aggregate);
 		$aggregate = $this->withExportAvailability(aggregate: $aggregate);
@@ -459,6 +463,131 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return new JSONResponse($aggregate);
 	}//end index()
+
+	/**
+	 * The 422 for a submitted value outside the options an `optionsFrom`
+	 * field offers, or null when every such value is offered or empty.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array<string, mixed> $action  The authorised action.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	private function optionRefusal(array $subject, array $action): ?JSONResponse {
+		$options = new ActionFieldOptions(rowsOf: $this->optionRows(subject: $subject, aggregate: $this->registry->aggregateFor($subject)));
+		$field   = $options->refusedField(action: $action, body: (array)$this->request->getParams());
+		if ($field === null) {
+			return null;
+		}
+
+		return new JSONResponse(['error' => 'option_not_offered', 'field' => $field], Http::STATUS_UNPROCESSABLE_ENTITY);
+	}//end optionRefusal()
+
+	/**
+	 * The reader of the subject's own rows of `(app, collection)` for action
+	 * field options: the collection must be in the subject's aggregate and its
+	 * trust met, else null (the field stays free text). A failed read is null too.
+	 *
+	 * @param array<string, mixed> $subject   The resolved subject.
+	 * @param array<string, mixed> $aggregate The subject's aggregate.
+	 *
+	 * @return Closure(string, string): (array<int|string, mixed>|null)
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	private function optionRows(array $subject, array $aggregate): Closure {
+		return function (string $app, string $collectionId) use ($subject, $aggregate): ?array {
+			$contribution = $this->optionContribution(aggregate: $aggregate, app: $app);
+			$collection   = $this->optionCollection(contribution: $contribution, collectionId: $collectionId);
+			if ($collection === null
+				|| (new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($collection['minTrust'] ?? null)) === false
+			) {
+				return null;
+			}
+
+			return $this->readOptionRows(subject: $subject, match: ['collection' => $collection, 'app' => $app]);
+		};
+	}//end optionRows()
+
+	/**
+	 * The subject's rows of one offered collection, or null when the read fails.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array<string, mixed> $match   The collection and its app.
+	 *
+	 * @return array<int|string, mixed>|null The rows.
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	private function readOptionRows(array $subject, array $match): ?array {
+		try {
+			return $this->screenRows(
+				subject: $subject,
+				match: $match,
+				register: (string)($match['collection']['register'] ?? ''),
+				schema: (string)($match['collection']['schema'] ?? '')
+			);
+		} catch (\Throwable $e) {
+			$this->logger->warning('[ContributionController] action field options unread: '.$e->getMessage());
+			return null;
+		}
+	}//end readOptionRows()
+
+	/**
+	 * The contribution of `app` in the subject's aggregate, or an empty array.
+	 *
+	 * @param array<string, mixed> $aggregate The subject's aggregate.
+	 * @param string               $app       The contributing app.
+	 *
+	 * @return array<string, mixed> The contribution.
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	private function optionContribution(array $aggregate, string $app): array {
+		foreach ((array)($aggregate['contributions'] ?? []) as $contribution) {
+			if (is_array($contribution) === true && (string)($contribution['app'] ?? '') === $app) {
+				return $contribution;
+			}
+		}
+
+		return [];
+	}//end optionContribution()
+
+	/**
+	 * The collection `collectionId` as a contribution offers it, or null.
+	 *
+	 * @param array<string, mixed> $contribution The contribution.
+	 * @param string               $collectionId The collection id.
+	 *
+	 * @return array<string, mixed>|null The collection.
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	private function optionCollection(array $contribution, string $collectionId): ?array {
+		foreach ((array)($contribution['collections'] ?? []) as $collection) {
+			if (is_array($collection) === true && (string)($collection['id'] ?? '') === $collectionId) {
+				return $collection;
+			}
+		}
+
+		return null;
+	}//end optionCollection()
+
+	/**
+	 * The aggregate with the options of every `optionsFrom` action field filled in.
+	 *
+	 * @param array<string, mixed> $aggregate The subject's aggregate.
+	 * @param array<string, mixed> $subject   The resolved subject.
+	 *
+	 * @return array<string, mixed> The aggregate.
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	private function withFieldOptions(array $aggregate, array $subject): array {
+		return (new ActionFieldOptions(rowsOf: $this->optionRows(subject: $subject, aggregate: $aggregate)))->fill(aggregate: $aggregate);
+	}//end withFieldOptions()
 
 	/**
 	 * Each converted contribution page with the published grid of the serving
@@ -644,42 +773,94 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		if ($this->messageScopeResolves(subject: $subject, collection: $collection, app: $match['app'], schema: $schema) === false) {
-			return $notFound;
-		}
-
-		// The same scoped single-object read as object(), narrowed by the
-		// collection's own filter as the inbox list is.
-		$row = $this->reader->readObject(
-			register: $register,
-			schema: $schema,
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			id: $id,
-			organisation: (string)($subject['organisation'] ?? ''),
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $match['app'],
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null),
-			filter: (array)($collection['filter'] ?? [])
-		);
-		if ($row === null) {
-			return $notFound;
-		}
-
-		$message = $this->inboxReader->oneMessage(
-			subject: $subject,
-			row: $row,
-			collection: $collection,
-			contribution: $this->contributionOf(subject: $subject, app: $match['app'])
-		);
+		$ref     = ['register' => $register, 'schema' => $schema, 'id' => $id];
+		$message = $this->inboxMessage(ref: $ref, inbox: ['subject' => $subject, 'match' => $match]);
 		if ($message === null) {
 			return $notFound;
 		}
 
 		return new JSONResponse(['message' => $message]);
 	}//end message()
+
+	/**
+	 * One inbox message, as its inbox row is projected, or null when the row is not the subject's.
+	 *
+	 * @param array{register: string, schema: string, id: string} $ref The register and schema of the inbox collection, and the message id.
+	 * @param array{subject: array<string, mixed>, match: array<string, mixed>} $inbox The portal subject, and the authorised inbox
+	 *        collection with its app.
+	 *
+	 * @return array<string, mixed>|null The message, or null when it is not the subject's.
+	 */
+	private function inboxMessage(array $ref, array $inbox): ?array {
+		$row = $this->inboxRow(ref: $ref, inbox: $inbox);
+		if ($row === null) {
+			return null;
+		}
+
+		return $this->inboxReader->oneMessage(
+			subject: $inbox['subject'],
+			row: $row,
+			collection: $inbox['match']['collection'],
+			contribution: $this->contributionOf(subject: $inbox['subject'], app: $inbox['match']['app'])
+		);
+	}//end inboxMessage()
+
+	/**
+	 * One inbox row, read through the same scoped single-object read as
+	 * object(), narrowed by the collection's own filter as the inbox list is.
+	 * Null when the subject cannot be scoped to the collection, or the row is not theirs.
+	 *
+	 * @param array{register: string, schema: string, id: string} $ref The register and schema of the inbox collection, and the message id.
+	 * @param array{subject: array<string, mixed>, match: array<string, mixed>} $inbox The portal subject, and the authorised inbox
+	 *        collection with its app.
+	 *
+	 * @return array<string, mixed>|null The row, or null when it is not the subject's.
+	 */
+	private function inboxRow(array $ref, array $inbox): ?array {
+		['subject' => $subject, 'match' => $match] = $inbox;
+		if ($this->messageScopeResolves(subject: $subject, collection: $match['collection'], app: $match['app'], schema: $ref['schema']) === false) {
+			return null;
+		}
+
+		return $this->reader->readObject(
+			...$this->inboxScope(subject: $subject, collection: $match['collection']),
+			register: $ref['register'],
+			schema: $ref['schema'],
+			id: $ref['id'],
+			contributingApp: $match['app']
+		);
+	}//end inboxRow()
+
+	/**
+	 * The scope arguments of an inbox collection's read: its scope field and claim, the subject's reference,
+	 * organisation and audience, and the collection's own via, fields and filter.
+	 *
+	 * @param array<string, mixed> $subject    The portal subject.
+	 * @param array<string, mixed> $collection The inbox collection.
+	 *
+	 * @return array{
+	 *     scopeField: string,
+	 *     subjectRef: string,
+	 *     organisation: string,
+	 *     scopeClaim: string,
+	 *     via: mixed,
+	 *     audience: string,
+	 *     fields: mixed,
+	 *     filter: array<mixed>
+	 * } The named arguments for readObject().
+	 */
+	private function inboxScope(array $subject, array $collection): array {
+		return [
+			'scopeField' => (string)($collection['scopeField'] ?? 'subjectRef'),
+			'subjectRef' => (string)($subject['subjectRef'] ?? ''),
+			'organisation' => (string)($subject['organisation'] ?? ''),
+			'scopeClaim' => (string)($collection['scopeClaim'] ?? ''),
+			'via' => ($collection['via'] ?? null),
+			'audience' => (string)($subject['audience'] ?? ''),
+			'fields' => ($collection['fields'] ?? null),
+			'filter' => (array)($collection['filter'] ?? []),
+		];
+	}//end inboxScope()
 
 	/**
 	 * Whether the session's trust meets the collection's minTrust.
@@ -2352,12 +2533,12 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$action = $match['action'];
-
 		// Defense in depth (contract v2, A3): re-check the matched action's
-		// minTrust — 403 before any OpenRegister write.
-		if ((new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($action['minTrust'] ?? null)) === false) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		// minTrust, and refuse a value outside the options a field offers,
+		// before any OpenRegister write.
+		$refused = $this->actionRefusal(subject: $subject, action: $match['action']);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		// Filed from a case page: the server names the case, over the body
@@ -2369,13 +2550,33 @@ class ContributionController extends Controller implements PortalProtected {
 
 		// Sent under a mandate: the case is filed for the mandate's party
 		// (a-new-case-filed-under-a-mandate), or refused.
-		$party = $this->mandatedParty(subject: $subject, action: $action);
+		$party = $this->mandatedParty(subject: $subject, action: $match['action']);
 		if ($party instanceof JSONResponse) {
 			return $party;
 		}
 
 		return $this->createFrom(subject: $subject, match: $match, register: $register, schema: $schema, carried: $carried, party: $party);
 	}//end create()
+
+	/**
+	 * The refusal of a matched create action: 403 when the session's trust is
+	 * below the action's minTrust, 422 for a value outside the options a field
+	 * offers, else null.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array<string, mixed> $action  The matched create action.
+	 *
+	 * @return JSONResponse|null The refusal.
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	private function actionRefusal(array $subject, array $action): ?JSONResponse {
+		if ((new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($action['minTrust'] ?? null)) === false) {
+			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		return $this->optionRefusal(subject: $subject, action: $action);
+	}//end actionRefusal()
 
 	/**
 	 * The party a create sent under a mandate files for: null without a
@@ -2453,31 +2654,10 @@ class ContributionController extends Controller implements PortalProtected {
 	 */
 	private function createFrom(array $subject, array $match, string $register, string $schema, array $carried=[], ?string $party=null): JSONResponse {
 		$action = $match['action'];
-		$data   = $this->createBodyOf(action: $action, carried: $carried);
-
-		// The body's own checks, before the stamp and any write. First the
-		// action's required fields (REQ-SMF-024): an empty one answers 400
-		// before anything reads the store. Then the cross-reference guard
-		// (portal-create-cross-refs): every field the action declares as a
-		// reference has to resolve inside the subject's own scope, else a uuid
-		// in a create body is accepted as typed, which is how a citizen could
-		// file an objection against somebody else's case.
-		$refused = ($this->requiredFieldsGuard->refusal(action: $action, body: $data)
-			?? $this->crossRefGuard()->refusal(action: $action, data: $data, subject: $subject, app: $match['app']));
-		if ($refused !== null) {
-			return $refused;
-		}
-
-		// A resident the body names by citizen service number reaches the
-		// write as their portal subject only; the number never does.
-		$data = $this->createBody->named(action: $action, data: $data, subject: $subject, app: $match['app']);
+		$data   = $this->checkedBody(subject: $subject, match: $match + ['carried' => $carried]);
 		if ($data instanceof JSONResponse) {
 			return $data;
 		}
-
-		// Each answer moves to where the action says it lands, after the
-		// checks that read it by its own name (create-action-field-map).
-		$data = (new FieldMap())->apply(action: $action, body: $data);
 
 		// The party the session files for lands in the field the action names,
 		// over the client's body (session-party-reaches-the-case-app).
@@ -2515,16 +2695,7 @@ class ContributionController extends Controller implements PortalProtected {
 		));
 
 		if ($created === null) {
-			// The record's own app refused it before it was stored (a reaction
-			// on a closed consultation): no longer possible, not a store
-			// failure. Its text stays on the server.
-			if ($this->writer->lastRefusedByOwner() === true) {
-				return new JSONResponse(['error' => 'refused'], Http::STATUS_CONFLICT);
-			}
-
-			// A value the store refused names its field (site-action-forms).
-			return $this->writeRefusal->response(failure: $this->writer->lastFailure(), data: $data)
-				?? new JSONResponse(['error' => 'write_failed'], Http::STATUS_BAD_GATEWAY);
+			return $this->failedCreate(data: $data);
 		}
 
 		$this->afterCreate(
@@ -2536,6 +2707,65 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return new JSONResponse(['object' => $created]);
 	}//end createFrom()
+
+	/**
+	 * The answer for a create the store did not take.
+	 *
+	 * @param array<string, mixed> $data The body that was refused.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function failedCreate(array $data): JSONResponse {
+		// The record's own app refused it before it was stored (a reaction
+		// on a closed consultation): no longer possible, not a store
+		// failure. Its text stays on the server.
+		if ($this->writer->lastRefusedByOwner() === true) {
+			return new JSONResponse(['error' => 'refused'], Http::STATUS_CONFLICT);
+		}
+
+		// A value the store refused names its field (site-action-forms).
+		return $this->writeRefusal->response(failure: $this->writer->lastFailure(), data: $data)
+			?? new JSONResponse(['error' => 'write_failed'], Http::STATUS_BAD_GATEWAY);
+	}//end failedCreate()
+
+	/**
+	 * The create body after its own checks: the required fields, the
+	 * cross-reference guard, the named resident and the field map.
+	 *
+	 * @param array<string, mixed>                                                            $subject The resolved subject.
+	 * @param array{action: array<string, mixed>, app: string, carried: array<string, mixed>} $match   The matched create
+	 *        action, its app, and the fields set on the server over the client's body.
+	 *
+	 * @return array<string, mixed>|JSONResponse The body, or the refusal.
+	 */
+	private function checkedBody(array $subject, array $match): array|JSONResponse {
+		$action = $match['action'];
+		$data   = $this->createBodyOf(action: $action, carried: $match['carried']);
+
+		// The body's own checks, before the stamp and any write. First the
+		// action's required fields (REQ-SMF-024): an empty one answers 400
+		// before anything reads the store. Then the cross-reference guard
+		// (portal-create-cross-refs): every field the action declares as a
+		// reference has to resolve inside the subject's own scope, else a uuid
+		// in a create body is accepted as typed, which is how a citizen could
+		// file an objection against somebody else's case.
+		$refused = ($this->requiredFieldsGuard->refusal(action: $action, body: $data)
+			?? $this->crossRefGuard()->refusal(action: $action, data: $data, subject: $subject, app: $match['app']));
+		if ($refused !== null) {
+			return $refused;
+		}
+
+		// A resident the body names by citizen service number reaches the
+		// write as their portal subject only; the number never does.
+		$data = $this->createBody->named(action: $action, data: $data, subject: $subject, app: $match['app']);
+		if ($data instanceof JSONResponse) {
+			return $data;
+		}
+
+		// Each answer moves to where the action says it lands, after the
+		// checks that read it by its own name (create-action-field-map).
+		return (new FieldMap())->apply(action: $action, body: $data);
+	}//end checkedBody()
 
 	/**
 	 * The body a create action writes: the whitelisted client fields minus the
@@ -3440,11 +3670,13 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		// The files an endpoint form lets the resident add, checked before the
-		// audit and the forward (an-endpoint-form-may-carry-files).
-		$files = (new RowActionFiles())->collect(action: $action, request: $this->request);
-		if ($files['error'] !== null) {
-			return new JSONResponse(['error' => $files['error']], Http::STATUS_UNPROCESSABLE_ENTITY);
+		// The files an endpoint form lets the resident add, and the values of
+		// fields that take their options from a collection, checked before the
+		// audit and the forward (an-endpoint-form-may-carry-files,
+		// action-field-options-from-collection).
+		$files = $this->checkedForm(subject: $subject, action: $action);
+		if ($files instanceof JSONResponse) {
+			return $files;
 		}
 
 		$scoped = $this->preparedForward(subject: $subject, action: $action, appId: $appId, actionId: $actionId);
@@ -3452,10 +3684,35 @@ class ContributionController extends Controller implements PortalProtected {
 			return $scoped;
 		}
 
-		$scoped['files'] = $files['files'];
+		$scoped['files'] = $files;
 
 		return $this->forwardAndAnswer(subject: $subject, action: $action, scoped: $scoped, target: ['appId' => $appId, 'actionId' => $actionId]);
 	}//end action()
+
+	/**
+	 * The files an endpoint form carries, or the 422 for a file error or for
+	 * a value outside the options a field offers.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array<string, mixed> $action  The authorised endpoint action.
+	 *
+	 * @return array<int, mixed>|JSONResponse The files, or the refusal.
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	private function checkedForm(array $subject, array $action): array|JSONResponse {
+		$files = (new RowActionFiles())->collect(action: $action, request: $this->request);
+		if ($files['error'] !== null) {
+			return new JSONResponse(['error' => $files['error']], Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+
+		$notOffered = $this->optionRefusal(subject: $subject, action: $action);
+		if ($notOffered !== null) {
+			return $notOffered;
+		}
+
+		return $files['files'];
+	}//end checkedForm()
 
 	/**
 	 * The forwarded body after whitelisting and server-side scoping, or the
@@ -3746,7 +4003,11 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @return bool
 	 */
 	private function isForwardableAction(array $action, array $subject): bool {
-		if ($this->isLocalEndpoint(endpoint: ($action['endpoint'] ?? null)) === false) {
+		// An action that asks a client role is forwarded only row-scoped,
+		// where PortalRowActionController proves the role (REQ-CSA-001).
+		if (array_key_exists('clientRole', $action) === true
+			|| $this->isLocalEndpoint(endpoint: ($action['endpoint'] ?? null)) === false
+		) {
 			return false;
 		}
 

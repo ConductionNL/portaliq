@@ -14,6 +14,9 @@ use PHPUnit\Framework\TestCase;
  */
 class MessageThreadAccessGuardTest extends TestCase {
 
+	/**
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#scenario-a-guardian-starts-a-thread-with-their-childs-own-teacher
+	 */
 	public function testCanCreateDirectWhenTheOtherPartyTeachesAReachableGroup(): void {
 		$staffReader = $this->createMock(GroupStaffFixtureReader::class);
 		$staffReader->method('groupsTaughtBy')->willReturnMap([
@@ -48,6 +51,9 @@ class MessageThreadAccessGuardTest extends TestCase {
 		$this->assertTrue($guard->canCreateDirect(['staff-leerkracht-5a', 'guardian-anna-devries'], 'guardian-anna-devries'));
 	}//end testCanCreateDirectWhenTheCreatorIsListedSecond()
 
+	/**
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#scenario-a-thread-request-naming-an-unreachable-teacher-is-refused
+	 */
 	public function testCannotCreateDirectWithAStaffMemberOutsideTheGuardiansReach(): void {
 		$staffReader = $this->createMock(GroupStaffFixtureReader::class);
 		$staffReader->method('groupsTaughtBy')->willReturn(['groep-4c']);
@@ -80,6 +86,9 @@ class MessageThreadAccessGuardTest extends TestCase {
 		$this->assertFalse($guard->canCreateGroup('groep-4c', 'staff-leerkracht-5a'));
 	}//end testCanCreateGroupOnlyWhenTheStaffMemberTeachesIt()
 
+	/**
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#scenario-a-non-participant-cannot-post-into-a-direct-thread
+	 */
 	public function testIsParticipantForADirectThread(): void {
 		$guard = new MessageThreadAccessGuard($this->createMock(GuardianAudienceFixtureReader::class), $this->createMock(GroupStaffFixtureReader::class));
 		$thread = ['kind' => 'direct', 'participantRefs' => ['guardian-1', 'staff-1']];
@@ -88,6 +97,9 @@ class MessageThreadAccessGuardTest extends TestCase {
 		$this->assertFalse($guard->isParticipant($thread, 'guardian-outsider', false));
 	}//end testIsParticipantForADirectThread()
 
+	/**
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#scenario-a-guardian-in-the-group-can-read-and-reply
+	 */
 	public function testIsParticipantForAGroupThreadStaffAndGuardian(): void {
 		$staffReader = $this->createMock(GroupStaffFixtureReader::class);
 		$staffReader->method('staffTeachesGroup')->willReturn(true);
@@ -101,6 +113,23 @@ class MessageThreadAccessGuardTest extends TestCase {
 		$this->assertTrue($guard->isParticipant($thread, 'staff-leerkracht-5a', true));
 		$this->assertTrue($guard->isParticipant($thread, 'guardian-anna-devries', false));
 	}//end testIsParticipantForAGroupThreadStaffAndGuardian()
+
+	/**
+	 * A guardian whose audience does not include the group is no participant.
+	 *
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#scenario-a-guardian-outside-the-group-cannot-read-or-post
+	 */
+	public function testAGuardianOutsideTheGroupIsNoParticipant(): void {
+		$staffReader = $this->createMock(GroupStaffFixtureReader::class);
+		$staffReader->method('staffTeachesGroup')->willReturn(false);
+
+		$audienceReader = $this->createMock(GuardianAudienceFixtureReader::class);
+		$audienceReader->method('guardianReachesGroup')->willReturn(false);
+
+		$guard = new MessageThreadAccessGuard($audienceReader, $staffReader);
+
+		$this->assertFalse($guard->isParticipant(['kind' => 'group', 'groupRef' => 'groep-5a'], 'guardian-outsider', false));
+	}//end testAGuardianOutsideTheGroupIsNoParticipant()
 
 	public function testIsParticipantFailsClosedForAnEmptySubjectOrGroup(): void {
 		$guard = new MessageThreadAccessGuard($this->createMock(GuardianAudienceFixtureReader::class), $this->createMock(GroupStaffFixtureReader::class));

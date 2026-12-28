@@ -334,6 +334,7 @@ function accountShell(counts) {
 		api,
 		portalApiReady: async () => api,
 		loadResidentMenu: async () => {},
+		loadOrganisations: async () => {},
 		followAccountRoute: () => {},
 		loadAccountCounts: () => counts,
 	}

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,7 +8,7 @@
  * toast, never in the list. The factory takes its collaborators as
  * arguments so tests/report-staff-lists.spec.mjs runs it in node.
  *
- * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
+ * @spec openspec/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
  */
 
 /** The route that records the custodian's decision. */
@@ -27,7 +27,7 @@ const REFUSALS = {
  *
  * @param {object} error The transport error.
  * @return {string} An English source sentence.
- * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
+ * @spec openspec/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
  */
 export function decisionFailure(error) {
 	return (
@@ -57,7 +57,7 @@ function reasonText(reason) {
  * @param {(text: string) => string} deps.translate Translator.
  * @param {() => void} deps.reload Shows the list again.
  * @return {{allowReveal: Function, refuseReveal: Function}}
- * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
+ * @spec openspec/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
  */
 export function createRevealHandlers({
 	post,
@@ -138,7 +138,7 @@ export function createRevealHandlers({
 		 *
 		 * @param {{item: object}} payload The row action payload.
 		 * @return {Promise<boolean>}
-		 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
+		 * @spec openspec/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
 		 */
 		allowReveal({ item }) {
 			return decide(item, true)
@@ -149,7 +149,7 @@ export function createRevealHandlers({
 		 *
 		 * @param {{item: object}} payload The row action payload.
 		 * @return {Promise<boolean>}
-		 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
+		 * @spec openspec/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
 		 */
 		refuseReveal({ item }) {
 			return decide(item, false)

@@ -21,6 +21,7 @@ portaliq SHALL keep marketing articles in an `article` schema in the `portaliq` 
 - **GIVEN** an article whose slug is `nieuwe-release-najaar`
 - **WHEN** an editor creates another article with the same slug
 - **THEN** the request SHALL be refused with a validation error naming the slug
+- @e2e exclude covered by ArticleServiceTest::testATitleIsRequiredAndASlugIsUniqueAndNamed (phpunit)
 
 ### Requirement: An article moves through a declared lifecycle
 
@@ -60,6 +61,7 @@ An article SHALL answer which objects use it. portaliq SHALL ask by dispatching 
 - **GIVEN** an article named by a pipelinq campaign template
 - **WHEN** an editor opens the article
 - **THEN** the usage list SHALL name the template, marked as pipelinq, with a link to it
+- @e2e tests/e2e/articles.spec.ts ("a pipelinq campaign template shows up as a usage, marked as pipelinq, with a link"); also `ArticleServiceTest::testUsagesAreAskedFromEveryAppAndStoredNowhere` and tests/articles-pages.spec.mjs ("usages are grouped by the app that reported them, portaliq first")
 
 #### Scenario: An unused article reports an empty list
 
@@ -77,11 +79,13 @@ The portaliq menu SHALL carry Articles under Website, after News. The index SHAL
 - **GIVEN** an instance with the demo articles
 - **WHEN** an editor opens Website and then Articles
 - **THEN** the page SHALL list the demo articles, each with its title and status
+- @e2e tests/e2e/articles.spec.ts ("Website, then Articles, lists the demo articles with title and status"); also tests/articles-pages.spec.mjs ("the index lists articles with title and status, and never opens the object form")
 
 #### Scenario: A marketer writes an article and publishes it
 
 - **WHEN** an editor creates an article, writes a body and publishes it
 - **THEN** the article SHALL appear on the Articles page with status `published`
+- @e2e tests/e2e/articles.spec.ts ("a marketer writes an article, publishes it, and it is listed as published"); also tests/articles-api.spec.mjs ("publish and archive have their own routes and send no body")
 
 ### Requirement: A page can show an article
 
@@ -92,3 +96,4 @@ A `page` with a markdown body SHALL be able to name an article. The site SHALL r
 - **GIVEN** a published article and a page whose body names it
 - **WHEN** a visitor opens the page
 - **THEN** the page SHALL show the article's title, hero image and formatted body
+- @e2e tests/e2e/articles.spec.ts ("a campaign page shows the title, hero image and formatted body of the article it names"); also `PageArticleTest::testAPublishedArticleIsShownWithItsBodyAndAnAppImage`

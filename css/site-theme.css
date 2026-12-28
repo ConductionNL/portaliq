@@ -1216,6 +1216,105 @@ body:has(.pq-site) {
 	block-size: 16px;
 }
 
+/* The organisation switch at the top of the account menu (board conduction/PtChrome). */
+.pq-header-tools__organisations {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-header-tools__menu-list .pq-header-tools__organisation {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.pq-header-tools__organisation-initials {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 28px;
+	block-size: 28px;
+	border-radius: var(--nldesign-website-border-radius, 6px);
+	background-color: var(--nldesign-color-background-hover, Canvas);
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+.pq-header-tools__organisation-name {
+	flex: 1;
+}
+
+.pq-header-tools__organisation[aria-checked='true'] {
+	font-weight: 600;
+}
+
+.pq-header-tools__organisation-check {
+	flex: none;
+	inline-size: 18px;
+	block-size: 18px;
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
+.pq-header-tools__separator {
+	margin-block: 4px;
+	border-block-start: 1px solid var(--nldesign-color-border, GrayText);
+}
+
+/* The languages as one button beside the bell (board conduction/PtChrome): a
+   globe, the current code and a chevron; the list opens under it. */
+.pq-language-menu {
+	position: relative;
+}
+
+.pq-language-menu__button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-block-size: 44px;
+	padding-inline: 10px;
+	border: 0;
+	border-radius: var(--nldesign-website-border-radius, 6px);
+	background: transparent;
+	color: var(--nldesign-color-primary, currentcolor);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.pq-language-menu__button:hover {
+	background-color: var(--nldesign-color-background-hover, Canvas);
+}
+
+.pq-language-menu__globe {
+	inline-size: 20px;
+	block-size: 20px;
+}
+
+.pq-language-menu__chevron {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+.pq-language-menu .pq-language-menu__list a {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.pq-language-menu .pq-language-menu__list a[aria-checked='true'] {
+	font-weight: 600;
+}
+
+.pq-language-menu__check {
+	flex: none;
+	inline-size: 18px;
+	block-size: 18px;
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
 /* The signed-in organisation of board commonground/PtHeader: a building, the
    client's name and a chevron, left of the languages. On a phone only the
    building stays; the name is in the link's accessible name. */
@@ -7057,11 +7156,130 @@ button.pq-password-signin__lost {
 	visibility: visible;
 }
 
+/* The file type of a document row (nlOwnRecordList source `kind`; board
+   conduction/PtDocuments: a 36 by 41 house mark with 'PDF' in front of the
+   document name, the name and its meta stacked beside it). The mark takes the
+   portal's shape (--nldesign-website-house-mark-clip-path; none draws a plain
+   block) and the link colour. */
+.nl-own-record-list__named--kind {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+}
+
+.nl-own-record-list__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.nl-own-record-list__words {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.nl-own-record-list__kind {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2.25rem;
+	block-size: 2.5625rem;
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
+	font-family: var(--nldesign-website-eyebrow-font-family, monospace);
+	font-size: 10px;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	color: var(--utrecht-document-background-color, Canvas);
+	background-color: var(--utrecht-link-color, LinkText);
+}
+
+/* The document name is the row's header cell for assistive technology, but
+   it reads as the name the board draws (conduction/PtDocuments '{{ d.name }}':
+   the body face at 500, not the mono uppercase of the column heads). */
+.pq-site .nl-own-record-list__name {
+	font-family: inherit;
+	font-size: inherit;
+	font-weight: 500;
+	letter-spacing: normal;
+	line-height: inherit;
+	text-transform: none;
+	color: inherit;
+}
+
+/* On a phone each document row stacks as a card (board
+   conduction/PtDocumentsPhone: the mark and name, then folder, date and
+   status beneath each other), so the four columns never push the page wider
+   than the screen. The column heads stay in the table for assistive
+   technology, out of sight. */
+@media (max-width: 600px) {
+	.pq-site .nl-own-record-list__table,
+	.pq-site .nl-own-record-list__table tbody,
+	.pq-site .nl-own-record-list__table tr,
+	.pq-site .nl-own-record-list__table .nl-own-record-list__name,
+	.pq-site .nl-own-record-list__table .utrecht-table__cell {
+		display: block;
+		inline-size: auto;
+		block-size: auto;
+	}
+
+	.pq-site .nl-own-record-list__table thead {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.pq-site .nl-own-record-list__table tr {
+		padding-block: 12px;
+		border-block-end: 1px solid var(--nldesign-color-border, currentcolor);
+	}
+
+	.pq-site .nl-own-record-list__table .nl-own-record-list__name,
+	.pq-site .nl-own-record-list__table .utrecht-table__cell {
+		padding: 2px 0;
+		border: 0;
+	}
+
+	.pq-site .nl-own-record-list__table .utrecht-table__cell:empty {
+		display: none;
+	}
+}
+
 /* The search over the own-record list (nlOwnRecordList `search`; board
    conduction/PtDocuments 'Zoek in documenten' above the table). */
 .nl-own-record-list__search {
 	display: block;
 	margin-block: 8px 12px;
+}
+
+/* Heading and search share a row; the search sits on the right when there is room. */
+.nl-own-record-list__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 24px;
+	align-items: flex-end;
+	justify-content: space-between;
+}
+
+.nl-own-record-list__head .nl-own-record-list__search {
+	margin-inline-start: auto;
+}
+
+/* A card list: a white card (board conduction/PtDocuments 'Alle documenten',
+   Mappen and the open invoices). */
+.nl-own-record-list--card {
+	box-sizing: border-box;
+	padding: 20px 24px;
+	border: 1px solid var(--nldesign-color-border, transparent);
+	border-radius: var(
+		--nldesign-website-card-border-radius,
+		var(--nldesign-border-radius-medium, 8px)
+	);
+	background-color: var(--nldesign-website-card-background-color, Canvas);
 }
 
 .nl-own-record-list__search-field {
@@ -7076,6 +7294,16 @@ button.pq-password-signin__lost {
 	color: inherit;
 	font: inherit;
 	font-size: 14px;
+}
+
+/* A search field placed apart from the list it narrows (nlSearchField; board
+   conduction/PtDocuments 'Zoek op naam of factuurnummer' on the right of the
+   head band). It keeps to the right end of its cell, level with the lead. */
+.nl-search-field {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	block-size: 100%;
 }
 
 /* The sender's initials before each row (inboxSplit.itemAvatar; board
@@ -7107,6 +7335,45 @@ button.pq-password-signin__lost {
 	align-items: start;
 }
 
+/* The whole thread in the open conversation, oldest first (inboxSplit.threadPosts,
+   board conduction/PtMessages): one post per message, 18px apart. */
+.pq-inbox-split__posts {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* The client's own post (direction inbound, board conduction/PtMessages): a
+   pale badge and a pale bubble; the organisation's posts keep the primary
+   colour. */
+.pq-inbox-split__said--own .pq-inbox-split__avatar {
+	background-color: var(--nldesign-color-primary-light, Canvas);
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
+.pq-inbox-split__said--own .pq-inbox-split__body--bubble {
+	background-color: var(--nldesign-color-primary-light, Canvas);
+}
+
+/* A post's head: the name in bold with the role after it, the moment on the right. */
+.pq-inbox-split__post-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 4px 12px;
+	margin: 0 0 6px;
+}
+
+.pq-inbox-split__post-role,
+.pq-inbox-split__post-moment {
+	color: var(--nldesign-color-text-secondary, currentcolor);
+	font-size: 13px;
+}
+
 /* A read conversation's badge is pale; only unread ones stand out (board
    conduction/PtMessages: NV and CS cobalt, the read rows grey). */
 .pq-inbox-split__item:not(.pq-inbox-split__item--unread) .pq-inbox-split__avatar {
@@ -7118,8 +7385,24 @@ button.pq-password-signin__lost {
 	border-radius: 50%;
 }
 
+/* A pointy-top hexagon in the board's proportions (36 by 41 in the list,
+   40 by 46 beside the open text; board conduction/PtMessages), filled to its
+   edges so the badge reads as a hexagon and not as a squeezed square. */
 .pq-inbox-split__avatar--hex {
-	clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+	clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+	block-size: 41px;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.pq-inbox-split__said .pq-inbox-split__avatar--hex {
+	inline-size: 40px;
+	block-size: 46px;
+	font-size: 13px;
+}
+
+.pq-inbox-split__said--avatar:has(.pq-inbox-split__avatar--hex) {
+	grid-template-columns: 40px minmax(0, 1fr);
 }
 
 .pq-inbox-split__item-text {
@@ -7157,6 +7440,16 @@ button.pq-password-signin__lost {
 	color: var(--_pq-split-muted);
 	font-size: 13px;
 	font-weight: 300;
+	white-space: nowrap;
+}
+
+/* The preview line under a listed conversation's subject
+   (inboxSplit.itemPreview; board conduction/PtMessages): one line, cut off. */
+.pq-inbox-split__item-preview {
+	overflow: hidden;
+	color: var(--_pq-split-muted);
+	font-size: 14px;
+	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
@@ -7270,6 +7563,30 @@ button.pq-password-signin__lost {
 	font-size: 28px;
 	font-weight: 700;
 	line-height: 1.2;
+}
+
+/* Who takes part in the open thread: one pill per person under the title
+   (inboxSplit.threadParticipants, board conduction/PtMessages). */
+.pq-inbox-split__participants {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-inbox-split__participant {
+	display: inline-flex;
+	align-items: center;
+	height: 24px;
+	padding: 0 10px;
+	border-radius: 999px;
+	background-color: var(--nldesign-color-primary-light, Canvas);
+	color: var(--nldesign-color-primary, currentcolor);
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
 }
 
 .pq-inbox-split__actions {
@@ -8574,6 +8891,28 @@ button.pq-password-signin__lost {
 	outline-offset: 2px;
 }
 
+/* A tab's count of the visitor's own rows (board conduction/PtEnvironment,
+ * "Toegangsgegevens 2"). */
+.pq-account__tab-count {
+	display: inline-block;
+	min-inline-size: 1.5em;
+	padding-inline: 6px;
+	margin-inline-start: 6px;
+	border-radius: 999px;
+	background: var(
+		--nldesign-website-head-tab-count-background-color,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	color: var(
+		--nldesign-website-head-tab-count-color,
+		var(--nldesign-color-primary-inverse, Canvas)
+	);
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.5;
+	text-align: center;
+}
+
 .pq-account__tab--current {
 	border-block-end-color: var(
 		--nldesign-website-head-tab-current-border-color,
@@ -8641,4 +8980,98 @@ button.pq-password-signin__lost {
 		.pq-header-tools__chevron {
 		display: none;
 	}
+}
+
+/*
+ * record-head-band (board conduction/PtTicket): the trail and the record
+ * head stand on one band across the full width, with a rule under it.
+ *
+ *   --nldesign-website-record-head-band: on            opt in (a style query)
+ *   --nldesign-website-record-head-band-background     the band (Canvas)
+ *   --nldesign-website-record-head-band-padding        above the trail and
+ *                                                      under the head (24px)
+ *   --nldesign-website-record-head-band-rule-color     the line under it (GrayText)
+ *   --nldesign-website-record-head-band-gap            from the line to the
+ *                                                      page's content (24px)
+ *
+ * The band and its rule are spread shadows clipped to the trail and head
+ * rows. They reach the viewport's sides without moving anything, without
+ * widening the page (no box is positioned past it, so the page never scrolls
+ * sideways) and without painting over a panel background elsewhere. The row gap between
+ * the trail and the head is covered by both.
+ */
+@container style(--nldesign-website-record-head-band: on) {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> :is(.pq-record__trail, .pq-record__head--titled) {
+		position: relative;
+		background-color: var(
+			--nldesign-website-record-head-band-background,
+			Canvas
+		);
+		box-shadow: 0 0 0 100vmax
+			var(--nldesign-website-record-head-band-background, Canvas);
+	}
+
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-record__trail {
+		clip-path: inset(
+			calc(
+					-1 * var(--nldesign-website-record-head-band-padding, 24px)
+				) -100vmax
+				calc(-1 * var(--nldesign-website-record-row-gap, 24px))
+		);
+	}
+
+	.pq-site .pq-contribution-page > .pq-record__head--titled {
+		margin-block-end: calc(
+			var(--nldesign-website-record-head-band-padding, 24px) + 1px +
+				var(--nldesign-website-record-head-band-gap, 24px)
+		);
+		clip-path: inset(
+			calc(-1 * var(--nldesign-website-record-row-gap, 24px)) -100vmax
+				calc(
+					-1 * var(--nldesign-website-record-head-band-padding, 24px) - 1px
+				)
+		);
+	}
+
+	.pq-site .pq-contribution-page > .pq-record__head--titled::after {
+		content: '';
+		position: absolute;
+		inset-inline: 0;
+		inset-block-end: calc(
+			-1 * var(--nldesign-website-record-head-band-padding, 24px) - 1px
+		);
+		block-size: 1px;
+		background: var(--nldesign-website-record-head-band-rule-color, GrayText);
+		box-shadow: 0 0 0 100vmax
+			var(--nldesign-website-record-head-band-rule-color, GrayText);
+		clip-path: inset(0 -100vmax);
+	}
+}
+
+/* A head link may end in an arrow: board conduction/PtHome draws one after
+   "Alles over je omgeving" and "Alle tickets". The set turns it on with
+   --nldesign-website-head-link-arrow-size (and its gap); without it nothing
+   is drawn. The shape is fixed here, because a token may not carry an image
+   (PortalTokenCss). The arrow takes the link's own colour. */
+.pq-site
+	:is(
+		.pq-widget-head__link,
+		.pq-date-rows__head-link,
+		.pq-contribution-page__table-head-link,
+		.pq-apps__link,
+		.pq-inbox-block__all-link
+	)::after {
+	content: '';
+	display: inline-block;
+	inline-size: var(--nldesign-website-head-link-arrow-size, 0);
+	block-size: var(--nldesign-website-head-link-arrow-size, 0);
+	margin-inline-start: var(--nldesign-website-head-link-arrow-gap, 0);
+	vertical-align: -0.2em;
+	background-color: currentcolor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11H4z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
 }

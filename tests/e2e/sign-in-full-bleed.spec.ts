@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  * @spec openspec/changes/sign-in-full-bleed/specs/portaliq-cms/spec.md#requirement-the-split-sign-in-may-fill-the-page-with-its-panel
  * @spec openspec/changes/sign-in-full-bleed/specs/portaliq-cms/spec.md#requirement-the-sign-in-may-say-how-to-get-an-account
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -90,11 +91,26 @@ test.describe('the full-bleed sign-in', () => {
 	test('mijn-commonground keeps its footer-column legal links on the sign-in', async ({
 		page,
 	}) => {
-		// @e2e openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#legal-links-that-live-in-a-footer-column-reach-the-sign-in-row
+		// @e2e openspec/specs/portal-scoping-and-auth/spec.md#legal-links-that-live-in-a-footer-column-reach-the-sign-in-row
 		await openSignIn(page, 'mijn-commonground')
 
 		const legal = page.getByTestId('site-signin-foot-legal')
 		await expect(legal.filter({ hasText: 'Toegankelijkheid' })).toHaveCount(1)
 		await expect(legal.filter({ hasText: 'Privacy' })).toHaveCount(1)
+	})
+
+	test('a legal link to another site keeps its address on the sign-in', async ({ page }) => {
+		// @e2e openspec/changes/signin-legal-links-keep-external/specs/site-navigation/spec.md#the-full-page-sign-ins-legal-links
+		await openSignIn(page, 'mijn-commonground')
+
+		const legal = page.getByTestId('site-signin-foot-legal')
+		await expect(legal.filter({ hasText: 'Privacy' })).toHaveAttribute(
+			'href',
+			'https://www.conduction.nl/privacy/',
+		)
+		await expect(legal.filter({ hasText: 'Toegankelijkheid' })).toHaveAttribute(
+			'href',
+			/route=%2Ftoegankelijkheid/,
+		)
 	})
 })

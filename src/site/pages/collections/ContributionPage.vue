@@ -70,7 +70,9 @@
 				data-testid="site-account-head-actions">
 				<button
 					v-for="button in listHeadButtons"
-					:key="(button.action || button.route) + button.label"
+					:key="
+						(button.action || button.route || button.href) + button.label
+					"
 					type="button"
 					class="utrecht-button"
 					:class="[
@@ -268,14 +270,11 @@
 			</div>
 			<!-- A head button that runs a row action on the open record (board
 			     conduction/PtTicket "Zet op opgelost") takes its step here. -->
-			<SlotHost
+			<RowActionStep
 				v-if="pending && pending.fromHead && headRecordCollection"
 				:key="pendingKey"
-				name="rowAction"
-				:dialog="pending.dialog"
-				:action="pending.action"
+				:pending="pending"
 				:collection="headRecordCollection"
-				:row="pending.row"
 				:api="api"
 				:t="tr"
 				:locale="lang"
@@ -340,26 +339,27 @@
 			     (`at: top`, board kvk/PtStatus "Termijn" over "Afspraak");
 			     without it a note stands under them, as before. -->
 				<template v-if="part.place === 'aside'">
-					<BlockNote
-						v-for="(note, n) in asideNotesOnTop"
-						:key="`aside-note-top-${n}`"
-						:note="withOpenableAction(note)"
-						aside
-						:level="sectionLevel"
-						:mijn="mijnContext"
-						:actions="openableActions"
+					<AsideNoteList
+						:notes="asideNotesOnTop.map(withOpenableAction)"
+						keyPrefix="aside-note-top"
+						v-bind="asideListProps"
 						@navigate="$emit('navigate', $event)"
-						@action="openFromAction">
-						<GridFreeWidget
-							v-for="widget in note.widgets || []"
-							:key="widget.id"
-							:widget="widget"
-							:portal="String((portal && portal.slug) || '')"
-							:mijn="mijnContext"
-							:locale="locale" />
-					</BlockNote>
+						@action="openFromAction" />
 				</template>
 				<template v-for="item in part.items" :key="item.index">
+					<!-- The portal's note ABOVE its block (`at: top`, board
+				     commonground/PtCredentials: the line counting what waits,
+				     what rotates and what expired, over the list). -->
+					<template
+						v-if="item.kind === 'table' || item.kind === 'detail'">
+						<BlockNote
+							v-for="(note, n) in blockNotesAbove(item)"
+							:key="`note-above-${n}`"
+							:note="note"
+							data-testid="contribution-page-note-above"
+							@navigate="$emit('navigate', $event)"
+							@action="(name) => openNoteRowAction(item, note, name)" />
+					</template>
 					<RichTextBlock
 						v-if="item.kind === 'richText'"
 						:markdown="item.block.markdown || ''" />
@@ -408,6 +408,7 @@
 						:salutation="portal?.greetingSalutation === true"
 						:dateLine="portal?.greetingDateLine || 'today'"
 						:lineStrong="portal?.greetingLineStrong || []"
+						:lineFacts="portal?.greetingLineFacts || null"
 						:organisation="greetingOrganisation"
 						:api="api"
 						:contributions="
@@ -504,18 +505,10 @@
 							:locale="lang"
 							v-bind="rowsProps(item)" />
 						<!-- A dated row's action takes the same step as the table's. -->
-						<SlotHost
+						<RowActionStep
 							v-if="pendingHere(item)"
 							:key="pendingKey"
-							name="rowAction"
-							:dialog="pending.dialog"
-							:action="pending.action"
-							:viewAction="item.viewAction"
-							:collection="item.collection"
-							:row="pending.row"
-							:api="api"
-							:t="tr"
-							:locale="lang"
+							v-bind="rowActionStepProps(item)"
 							@done="afterWrite(item.collection)"
 							@close="pending = null" />
 					</template>
@@ -741,47 +734,16 @@
 									{{ group.label || tr('Other') }}
 								</h3>
 								<CollectionTable
-									:collection="tableCollectionOf(item)"
+									v-bind="tableBinding(item)"
 									:objects="group.rows"
-									:loading="loadedOf(item.collection).loading"
-									:selectable="true"
-									:selectedRow="selectedOf(item.collection)"
-									:rowActions="item.tableActions"
-									:offers="offers"
-									:busyRow="busyRow"
-									:labelledby="groupHeadingId(item, group)"
-									:t="tr"
-									:locale="lang"
-									:rowsLayout="listLayoutOf(item)"
-									:cellLine="cellLineOf(item)"
-									:tiles="item.block.display === 'tiles'"
-									@select="select(item.collection, $event)"
-									@rowAction="
-										(action, row) =>
-											onRowAction(item, action, row)
-									" />
+									:labelledby="groupHeadingId(item, group)" />
 							</template>
 							<CollectionTable
 								v-if="groupsOf(item).length === 0"
-								:collection="tableCollectionOf(item)"
+								v-bind="tableBinding(item)"
 								:objects="tableWindow(item).rows"
 								:leadRows="rowsOf(item)"
-								:loading="loadedOf(item.collection).loading"
-								:selectable="true"
-								:selectedRow="selectedOf(item.collection)"
-								:rowActions="item.tableActions"
-								:offers="offers"
-								:busyRow="busyRow"
-								:labelledby="labelOf(item)"
-								:t="tr"
-								:locale="lang"
-								:rowsLayout="listLayoutOf(item)"
-								:cellLine="cellLineOf(item)"
-								:tiles="item.block.display === 'tiles'"
-								@select="select(item.collection, $event)"
-								@rowAction="
-									(action, row) => onRowAction(item, action, row)
-								" />
+								:labelledby="labelOf(item)" />
 							<!-- The table's pages (`paging`, board conduction/PtTickets
 						     "1 tot 7 van 44 tickets"). -->
 							<TablePager
@@ -816,10 +778,14 @@
 						</div>
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
-				     (site-mijn-omgeving-components REQ-SMO-021). -->
+				     (site-mijn-omgeving-components REQ-SMO-021). A block whose
+				     heading already links on (`headLink`, board
+				     commonground/PtStart "Alle tickets") draws no second link. -->
 						<p
 							v-if="
-								groupsOf(item).length === 0 && tableWindow(item).more
+								groupsOf(item).length === 0
+									&& tableWindow(item).more
+									&& !item.block.headLink
 							"
 							class="utrecht-paragraph pq-contribution-page__more"
 							data-testid="contribution-page-more">
@@ -842,18 +808,10 @@
 						</p>
 						<!-- Sign and decline get their own step, every other endpoint
 				     row action the plain confirm step: slice c fills it. -->
-						<SlotHost
+						<RowActionStep
 							v-if="pendingHere(item)"
 							:key="pendingKey"
-							name="rowAction"
-							:dialog="pending.dialog"
-							:action="pending.action"
-							:viewAction="item.viewAction"
-							:collection="item.collection"
-							:row="pending.row"
-							:api="api"
-							:t="tr"
-							:locale="lang"
+							v-bind="rowActionStepProps(item)"
 							@done="afterWrite(item.collection)"
 							@close="pending = null" />
 					</div>
@@ -898,14 +856,11 @@
 								(action, row) => onRowAction(item, action, row)
 							" />
 						<!-- The card's edit link opens the same form a table row's does. -->
-						<SlotHost
+						<RowActionStep
 							v-if="pendingHere(item)"
 							:key="pendingKey"
-							name="rowAction"
-							:dialog="pending.dialog"
-							:action="pending.action"
+							:pending="pending"
 							:collection="item.collection"
-							:row="pending.row"
 							:api="api"
 							:t="tr"
 							:locale="lang"
@@ -1061,6 +1016,34 @@
 						:t="tr"
 						:locale="lang"
 						:today="today || undefined" />
+
+					<!-- This month against the agreed service levels
+			     (client-support-contract REQ-CSP-004, board
+			     conduction/PtTickets 'De maand tegen de afspraken'). -->
+					<template
+						v-else-if="
+							item.kind === 'serviceLevels' && item.block.eachRecord
+						">
+						<ServiceLevelsBlock
+							v-for="row in loadedOf(item.collection).objects"
+							:key="`${item.index}-${eachRowKey(row)}`"
+							:block="item.block"
+							:collection="item.collection"
+							:record="row"
+							:api="api"
+							:level="sectionLevel"
+							:t="tr"
+							:locale="lang" />
+					</template>
+					<ServiceLevelsBlock
+						v-else-if="item.kind === 'serviceLevels'"
+						:block="item.block"
+						:collection="item.collection"
+						:record="activeRecord"
+						:api="api"
+						:level="sectionLevel"
+						:t="tr"
+						:locale="lang" />
 
 					<!-- One card with the papers of every record (or of those its
 			     rowWhen names), board zuidwaard/PtInvoices 'Betaalbewijzen'. -->
@@ -1242,43 +1225,32 @@
 					<BlockNote
 						v-if="
 							(item.kind === 'table' || item.kind === 'detail')
-							&& blockNoteOf(item)
+							&& blockNoteUnder(item)
 						"
-						:note="blockNoteOf(item)"
+						:note="blockNoteUnder(item)"
 						@navigate="$emit('navigate', $event)">
 						<!-- The live widgets the note names, as beside or under the
 						     page (board conduction/PtEnvironment "Opslag",
 						     "Gebruikers" under the environment). -->
 						<GridFreeWidget
-							v-for="widget in blockNoteOf(item).widgets || []"
+							v-for="widget in blockNoteUnder(item).widgets || []"
 							:key="widget.id"
 							:widget="widget"
 							:portal="String((portal && portal.slug) || '')"
 							:mijn="mijnContext"
-							:locale="locale" />
+							:locale="locale"
+							:record="String(recordId || '')" />
 					</BlockNote>
 				</template>
 				<!-- The portal's notes for the side column ("Uw rechten"), under
 			     the blocks it places there. -->
 				<template v-if="part.place === 'aside'">
-					<BlockNote
-						v-for="(note, n) in asideNotesUnder"
-						:key="`aside-note-${n}`"
-						:note="withOpenableAction(note)"
-						aside
-						:level="sectionLevel"
-						:mijn="mijnContext"
-						:actions="openableActions"
+					<AsideNoteList
+						:notes="asideNotesUnder.map(withOpenableAction)"
+						keyPrefix="aside-note"
+						v-bind="asideListProps"
 						@navigate="$emit('navigate', $event)"
-						@action="openFromAction">
-						<GridFreeWidget
-							v-for="widget in note.widgets || []"
-							:key="widget.id"
-							:widget="widget"
-							:portal="String((portal && portal.slug) || '')"
-							:mijn="mijnContext"
-							:locale="locale" />
-					</BlockNote>
+						@action="openFromAction" />
 				</template>
 			</div>
 		</PartsFrame>
@@ -1303,7 +1275,8 @@
 					:widget="widget"
 					:portal="String((portal && portal.slug) || '')"
 					:mijn="mijnContext"
-					:locale="locale" />
+					:locale="locale"
+					:record="String(recordId || '')" />
 			</BlockNote>
 		</div>
 		<!-- The portal's links under the record (recordHeads `foot`, board
@@ -1332,6 +1305,7 @@ import DetailCard from '../../components/collections/DetailCard.vue'
 import KpiCards from '../../components/collections/KpiCards.vue'
 import NewsBlock from '../../components/collections/NewsBlock.vue'
 import RichTextBlock from '../../components/collections/RichTextBlock.vue'
+import RowActionStep from '../../components/collections/RowActionStep.vue'
 import SlotHost from '../../components/collections/SlotHost.vue'
 import LoadError from '../../components/mijn/LoadError.vue'
 import { asksInput } from '../../../shared/actionInput.js'
@@ -1376,14 +1350,17 @@ import {
 	rowIdOf,
 } from '../../components/collections/cells.js'
 import { blockEmptyText } from '../../components/collections/emptyState.js'
+import { blockLead } from '../../components/collections/lead.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
 	actionNoteFor,
-	blockNoteFor,
+	blockNotesFor,
+	firstRowFor,
 	noteActionOpens,
 	noteForRecord,
 	notesAsk,
 	notesAt,
+	noteStandsAbove,
 	noteWithCounts,
 } from '../../components/mijn/blockNotes.js'
 import {
@@ -1394,17 +1371,19 @@ import {
 import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
 import {
 	greetingCountsFor,
-	greetingLineFor,
+	greetingLineKeeping,
 	greetingOrganisationFor,
 	portalTextIn,
 } from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
+import { mijnContextOf } from '../../components/mijn/mijnContext.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
 import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
+	blockColumnsIn,
 	cellLineIn,
 	columnsPicked,
 	openingRow,
@@ -1438,6 +1417,7 @@ import {
 	headAttachedActions,
 	headButtonsFor,
 	headLinks,
+	headStepAction,
 	recordHeadFor,
 	trailCurrentOf,
 	withoutHeadActions,
@@ -1533,6 +1513,7 @@ export default {
 		PartsFrame,
 		// On demand: only a grid with a widget that names no block loads it.
 		GridFreeWidget: defineAsyncComponent(() => import('./GridFreeWidget.vue')),
+		AsideNoteList: defineAsyncComponent(() => import('./AsideNoteList.vue')),
 		CalendarBlock,
 		CollectionTable,
 		// On demand: only a collection that opted in with `exportPdf` loads it.
@@ -1546,6 +1527,7 @@ export default {
 		NewsBlock,
 		RichTextBlock,
 		SlotHost,
+		RowActionStep,
 		// On demand: only a table with `paging` loads it.
 		TablePager: defineAsyncComponent(
 			() => import('../../components/collections/TablePager.vue'),
@@ -1562,11 +1544,13 @@ export default {
 		ProgressCards: defineAsyncComponent(mijnBlocks.progressCards),
 		DocumentsBlock: defineAsyncComponent(mijnBlocks.documents),
 		TimelineBlock: defineAsyncComponent(mijnBlocks.timeline),
+		ServiceLevelsBlock: defineAsyncComponent(mijnBlocks.serviceLevels),
 		MessagesBlock: defineAsyncComponent(mijnBlocks.messages),
 		AppointmentsBlock: defineAsyncComponent(mijnBlocks.appointments),
 		// site-school-blocks, each on demand as well.
 		DateRows: defineAsyncComponent(mijnBlocks.dateRows),
 		GradeBars: defineAsyncComponent(mijnBlocks.bars),
+		AvailabilityDays: defineAsyncComponent(mijnBlocks.availability),
 		MarkChips: defineAsyncComponent(mijnBlocks.chips),
 		SegmentedFigure: defineAsyncComponent(mijnBlocks.segments),
 		GreetingBlock: defineAsyncComponent(mijnBlocks.greeting),
@@ -1668,6 +1652,24 @@ export default {
 
 	computed: {
 		/**
+		 * What the notes lists of the aside share.
+		 *
+		 * @return {object} The props of AsideNoteList, bar notes and key prefix.
+		 *
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 */
+		asideListProps() {
+			return {
+				level: this.sectionLevel,
+				actions: this.openableActions,
+				portal: String((this.portal && this.portal.slug) || ''),
+				mijn: this.mijnContext,
+				locale: this.locale,
+				record: String(this.recordId || ''),
+			}
+		},
+
+		/**
 		 * The portal's head buttons this page draws itself while it lists
 		 * (listHead `actions`): only those with words and an action or route.
 		 *
@@ -1702,20 +1704,10 @@ export default {
 		 * the live widgets of a grid cell or a side note read their rows from it.
 		 *
 		 * @return {object|null} The context.
-		 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
 		 */
 		mijnContext() {
-			if (!this.session || !this.api) {
-				return null
-			}
-			const all = this.contributions
-			return {
-				api: this.api,
-				contributions: Array.isArray(all) ? all : all?.contributions || [],
-				nav: this.nav,
-				t: this.t,
-				locale: this.locale,
-			}
+			return mijnContextOf(this)
 		},
 
 		/**
@@ -1747,13 +1739,16 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
 		 */
 		greetingLine() {
-			return greetingLineFor(
+			return greetingLineKeeping(
 				portalTextIn(
 					this.portal?.greetingLine,
 					this.portal?.greetingLines,
 					this.lang,
 				),
-				this.session,
+				{
+					session: this.session,
+					rowFacts: Object.keys(this.portal?.greetingLineFacts || {}),
+				},
 			)
 		},
 
@@ -1916,7 +1911,7 @@ export default {
 		 * onderhoud", "Reactietijden" and "Zelf oplossen" under the ticket box).
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
 		 */
 		footNotes() {
 			return this.notesFoundBy('foot')
@@ -2581,14 +2576,19 @@ export default {
 
 		/**
 		 * A head button this page draws: one with a call to action opens it,
-		 * one with only a route opens that page of the site, as the shell's
-		 * head buttons do.
+		 * one with only a route opens that page of the site, one with an
+		 * address from the visitor's own row opens it in a new tab, as the
+		 * shell's head buttons do.
 		 *
 		 * @param {{action?: string, route?: string}} button The head button.
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
 		pressListHeadButton(button) {
+			if (button.href) {
+				window.open(button.href, '_blank', 'noopener,noreferrer')
+				return
+			}
 			if (button.action) {
 				this.openFromAction(button.action)
 				return
@@ -2738,8 +2738,12 @@ export default {
 		 */
 		displayComponent(display) {
 			return (
-				{ rows: 'DateRows', bars: 'GradeBars', chips: 'MarkChips' }[display]
-				|| null
+				{
+					rows: 'DateRows',
+					bars: 'GradeBars',
+					chips: 'MarkChips',
+					availability: 'AvailabilityDays',
+				}[display] || null
 			)
 		},
 
@@ -2818,7 +2822,7 @@ export default {
 		 *
 		 * @param {object} note The note.
 		 * @return {Array<object>|null}
-		 * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
 		 */
 		countedRowsOf(note) {
 			if (!note?.counts) {
@@ -3064,7 +3068,7 @@ export default {
 				this.pending = {
 					collectionId: this.headRecordCollection?.id || '',
 					index: -1,
-					action,
+					action: headStepAction(button, action),
 					row,
 					dialog: endpoint ? dialogFor(action) : 'form',
 					fromHead: button.key,
@@ -3075,6 +3079,21 @@ export default {
 				return
 			}
 			await this.loader.transition(action, row, this.headRecordCollection)
+		},
+
+		/**
+		 * Focus a record-head button once the page has redrawn.
+		 *
+		 * @param {string} key The button's key.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		focusHeadButton(key) {
+			this.$nextTick(() => {
+				const ref = this.$refs[`headButton-${key}`]
+				const button = Array.isArray(ref) ? ref[0] : ref
+				button?.focus?.()
+			})
 		},
 
 		/**
@@ -3089,11 +3108,7 @@ export default {
 			if (!key) {
 				return
 			}
-			this.$nextTick(() => {
-				const ref = this.$refs[`headButton-${key}`]
-				const button = Array.isArray(ref) ? ref[0] : ref
-				button?.focus?.()
-			})
+			this.focusHeadButton(key)
 		},
 
 		/**
@@ -3118,14 +3133,19 @@ export default {
 		 * head button for that action does (board kvk/PtStatus "Vraag
 		 * stellen" under "Behandeld door").
 		 *
+		 * A note's preset fills in its fields ("Meld een storing" opens the
+		 * request as an outage).
+		 *
 		 * @param {string} action The action.
+		 * @param {object|null} preset The fields the note fills in, or null.
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-person
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
 		 */
-		openFromAction(action) {
+		openFromAction(action, preset = null) {
 			const button = this.ownHeadButtons.find((one) => one.action === action)
 			if (button) {
-				this.openFromHead(button)
+				this.openFromHead(preset ? { ...button, preset } : button)
 				return
 			}
 			// The page head's 'Exporteren' downloads the page's table (board
@@ -3144,6 +3164,7 @@ export default {
 					key: '',
 					action,
 					label: '',
+					...(preset ? { preset } : {}),
 					n: (this.headPick?.n || 0) + 1,
 				}
 				return
@@ -3183,11 +3204,7 @@ export default {
 			if (!key) {
 				return
 			}
-			this.$nextTick(() => {
-				const ref = this.$refs[`headButton-${key}`]
-				const button = Array.isArray(ref) ? ref[0] : ref
-				button?.focus?.()
-			})
+			this.focusHeadButton(key)
 		},
 
 		/**
@@ -3361,7 +3378,8 @@ export default {
 		 */
 		tableCollectionOf(item) {
 			const picked = valueLabelsWorded(
-				columnsPicked(item.collection, item.block.columns),
+				// An overview block keeps its headings per language: read them first.
+				columnsPicked(item.collection, blockColumnsIn(item.block.columns, this.lang)),
 				item.block.valueLabels,
 			)
 			const text = blockEmptyText(item.block, this.locale)
@@ -3370,7 +3388,11 @@ export default {
 			// the count is said once (board conduction/PtTickets).
 			// The foot line's total stands for the collection's own sums, so a
 			// total is said once (board commonground/PtInvoices).
-			const summed = withoutSumsTheFootSays(shown, item.block.foot)
+			const footed = withoutSumsTheFootSays(shown, item.block.foot)
+			// A block's own lead stands for the collection's (board
+			// conduction/PtHome "Open tickets").
+			const own = blockLead(item.block, this.locale)
+			const summed = own ? { ...footed, lead: own } : footed
 			if (item.block.tabs && this.tabsLineOf(item) !== '') {
 				const { lead, ...rest } = summed
 				return rest
@@ -3507,7 +3529,7 @@ export default {
 		 *
 		 * @param {object} item The table block.
 		 * @return {{sentence: string, sumLabel: string, total: string}} The parts.
-		 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
 		 */
 		footOf(item) {
 			return footLine(item.block.foot, {
@@ -3522,7 +3544,7 @@ export default {
 		 *
 		 * @param {object} item The table block.
 		 * @return {string}
-		 * @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
 		 */
 		tabsLineOf(item) {
 			return tabsLine(this.tabsOf(item), {
@@ -3841,6 +3863,35 @@ export default {
 		},
 
 		/**
+		 * What every table of a collection block gets, grouped or not: the
+		 * collection, its loading state and selection, the row actions, the
+		 * translator, how the rows draw, and what a select or a row action
+		 * does. The rows and the heading that names them differ per table.
+		 *
+		 * @param {object} item The page block.
+		 * @return {object} The props and listeners.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 */
+		tableBinding(item) {
+			return {
+				collection: this.tableCollectionOf(item),
+				loading: this.loadedOf(item.collection).loading,
+				selectable: true,
+				selectedRow: this.selectedOf(item.collection),
+				rowActions: item.tableActions,
+				offers: this.offers,
+				busyRow: this.busyRow,
+				t: this.tr,
+				locale: this.lang,
+				rowsLayout: this.listLayoutOf(item),
+				cellLine: this.cellLineOf(item),
+				tiles: item.block.display === 'tiles',
+				onSelect: (row) => this.select(item.collection, row),
+				onRowAction: (action, row) => this.onRowAction(item, action, row),
+			}
+		},
+
+		/**
 		 * The row actions a dated-rows block draws on its rows, with where a
 		 * click goes, and on a record page's list the row that opens its
 		 * record; nothing for bars and chips.
@@ -3875,15 +3926,97 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
 		 */
 		blockNoteOf(item) {
-			return blockNoteFor(
+			return this.blockNotesOf(item)[0] || null
+		},
+
+		/**
+		 * Every note the portal places at a collection block, in the page
+		 * language and the portal's order, each counted over the block's rows
+		 * and, with `fromRow`, filled from the first row that matches; a note
+		 * with nothing to show yet is left out.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {Array<object>} The notes.
+		 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+		 */
+		blockNotesOf(item) {
+			const rows = () =>
+				this.countedRowsOf({ collection: item.collection?.id || '', counts: true })
+			return blockNotesFor(
 				this.portal?.blockNotes,
 				{
 					app: this.currentContribution?.app || '',
 					collection: item.collection?.id || '',
 					type: item.block?.type || '',
+					locale: this.lang,
 				},
-				this.lang,
 			)
+				// A note counting its block's rows draws only once they are known.
+				.map((note) =>
+					noteWithCounts(note, this.countedRowsOf(note), new Date(), this.lang),
+				)
+				// A note filled from the first row that matches ("Staat klaar").
+				.map((note) => (note?.fromRow ? this.noteFromRow(note, rows()) : note))
+				.filter((note) => note !== null)
+		},
+
+		/**
+		 * A note filled from the first of the rows that matches, carrying that
+		 * row so its button can open the row's action; null without one.
+		 *
+		 * @param {object} note The note in the page language.
+		 * @param {Array<object>|null} rows The block's rows, or null when unknown.
+		 * @return {object|null} The note.
+		 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+		 */
+		noteFromRow(note, rows) {
+			const row = firstRowFor(note, rows)
+			const filled = noteForRecord(note, row, { locale: this.lang })
+			return filled ? { ...filled, row } : null
+		},
+
+		/**
+		 * Open the row action a note's button names, for the row the note was
+		 * filled from (board commonground/PtCredentials "Bekijk de API-sleutel"),
+		 * as the row's own button would; nothing when the block offers no such
+		 * row action.
+		 *
+		 * @param {object} item The resolved table block.
+		 * @param {object} note The note.
+		 * @param {string} name The action the button names.
+		 * @return {void}
+		 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+		 */
+		openNoteRowAction(item, note, name) {
+			const action = (item.tableActions || []).find(
+				(one) => String(one?.id || '') === String(name || ''),
+			)
+			if (action && note?.row) {
+				this.onRowAction(item, action, note.row)
+			}
+		},
+
+		/**
+		 * The portal's notes above a collection block (`at: top`).
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {Array<object>} The notes.
+		 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
+		 */
+		blockNotesAbove(item) {
+			return this.blockNotesOf(item).filter((note) => noteStandsAbove(note))
+		},
+
+		/**
+		 * The portal's note under a collection block, where every block note
+		 * stood before `at`, or null.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object|null} The note.
+		 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
+		 */
+		blockNoteUnder(item) {
+			return this.blockNotesOf(item).find((note) => !noteStandsAbove(note)) || null
 		},
 
 		/**
@@ -4016,7 +4149,7 @@ export default {
 		 *
 		 * @param {object} item The page block.
 		 * @return {{label: string, route: string, href: string}|null}
-		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
 		 */
 		tableHeadLinkOf(item) {
 			const head = headLinkEntry(
@@ -4037,7 +4170,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {{route: string}} link The head link.
 		 * @return {void}
-		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
 		 */
 		followTableHeadLink(event, link) {
 			if (
@@ -4174,6 +4307,25 @@ export default {
 			forgetOpenTarget(sessionStore())
 			this.target = null
 			this.$emit('recordOpened', target)
+		},
+
+		/**
+		 * What the row-action dialog under a block is given.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object} The props of RowActionStep, bar its key.
+		 *
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		rowActionStepProps(item) {
+			return {
+				pending: this.pending,
+				viewAction: item.viewAction,
+				collection: item.collection,
+				api: this.api,
+				t: this.tr,
+				locale: this.lang,
+			}
 		},
 
 		/**

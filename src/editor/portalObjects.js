@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -92,4 +92,27 @@ export function createPortalObjects({ get, post, put, del, url }) {
 			await del(url(schema, id))
 		},
 	}
+}
+
+/**
+ * The portal's objects over an axios-like client, at the instance's
+ * OpenRegister object API: what the pages and the menu panels both read
+ * and write through.
+ *
+ * @param {object} http The axios-like client: get, post, put, delete.
+ * @param {Function} toUrl (path) => the instance URL of an absolute path.
+ * @return {object} The client.
+ * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-pages-must-form-a-tree-an-editor-manages-from-the-portal-req-pie-010
+ */
+export function portalObjectsOver(http, toUrl) {
+	return createPortalObjects({
+		get: (...args) => http.get(...args),
+		post: (...args) => http.post(...args),
+		put: (...args) => http.put(...args),
+		del: (url) => http.delete(url),
+		url: (schema, id) =>
+			toUrl(
+				`/apps/openregister/api/objects/portaliq/${schema}${id ? '/' + encodeURIComponent(id) : ''}`,
+			),
+	})
 }

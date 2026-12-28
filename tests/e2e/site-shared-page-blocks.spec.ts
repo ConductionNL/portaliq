@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -32,7 +32,7 @@
  * admin/admin). Browser contexts start from an empty storage state. The target
  * comes from BASE_URL (see tests/e2e/base-url.ts).
  *
- * @spec openspec/changes/site-shared-page-blocks/specs/portal-shared-page-blocks/spec.md
+ * @spec openspec/specs/portal-shared-page-blocks/spec.md
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'

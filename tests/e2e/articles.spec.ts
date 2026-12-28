@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -28,6 +28,7 @@
  * comes from tests/e2e/base-url.ts.
  *
  * @spec openspec/changes/archive/2026-11-24-marketing-articles-from-pipelinq/tasks.md#4.2
+ * @spec openspec/specs/marketing-articles/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

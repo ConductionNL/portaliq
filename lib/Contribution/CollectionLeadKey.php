@@ -129,6 +129,10 @@ class CollectionLeadKey {
 	 */
 	private function sentence(array $declared, mixed $projected): array {
 		$lead = $this->texts(declared: $declared, projected: $projected);
+		if (array_key_exists('average', $declared) === true) {
+			$lead = (new CollectionLeadAverage())->sentence(declared: $declared, projected: $projected);
+		}
+
 		if ($lead === [] || array_key_exists('where', $declared) === false) {
 			return $lead;
 		}

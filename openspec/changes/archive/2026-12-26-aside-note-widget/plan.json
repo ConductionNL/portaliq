@@ -1,0 +1,46 @@
+{
+  "change": "aside-note-widget",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5093,
+  "feature_branch": "feature/5093/aside-note-widget",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "`noteWidgetOf` in blockNotes.js; aside notes keep `widget`; a widget-only note stands",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "BlockNote draws a slot under its title; ContributionPage mounts `GridFreeWidget` for a note's widget",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "`PortalBlockNotes::widget()` keeps a well-formed key and plain props",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Register schema: `blockNotes[].widget`",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "mijn-commonground: 'Storingen en onderhoud' with `nlOwnHealth` beside the tickets (nl, en)",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "Tests: block-notes spec, client-portal-chrome spec, PortalBlockNotesTest",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "Render check on mijn-commonground (coordinator, laptop)",
+      "status": "pending"
+    }
+  ]
+}

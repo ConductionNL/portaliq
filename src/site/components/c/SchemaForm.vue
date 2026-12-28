@@ -75,10 +75,12 @@
 				:hideLabel="translate('Hide the steps')"
 				:doneLabel="translate('Done')"
 				:currentLabel="translate('Current step')"
-				:todoLabel="translate('To do')" />
+				:todoLabel="translate('To do')"
+				:stepper="stepper" />
 			<h2
 				ref="stepHeading"
 				class="utrecht-heading-2 pq-schema-form__step-heading"
+				:class="{ 'pq-schema-form__step-heading--hidden': stepper }"
 				tabindex="-1"
 				data-testid="schema-form-step-heading">
 				{{ stepHeadingText }}
@@ -259,7 +261,7 @@
 				type="submit"
 				class="utrecht-button utrecht-button--primary-action pq-schema-form__forward"
 				data-testid="schema-form-next">
-				{{ translate('Next step') }}
+				{{ nextStepLabel }}
 				<svg
 					class="pq-schema-form__chevron"
 					viewBox="0 0 16 16"
@@ -393,6 +395,7 @@ import {
 	formFields,
 	invalidFieldErrors,
 	refusalKey,
+	servedOptions,
 	serverFieldErrors,
 	staticOptions,
 	translatorOr,
@@ -400,6 +403,18 @@ import {
 } from './forms.js'
 
 import '@utrecht/alert-css/dist/index.css'
+
+/**
+ * The page language, for the words of an extra option.
+ *
+ * @return {string} Such as 'nl' or 'en'.
+ */
+function pageLanguage() {
+	return (
+		(typeof document !== 'undefined' && document.documentElement?.lang)
+		|| 'nl'
+	).slice(0, 2)
+}
 
 /**
  * A manifest-driven form (the Vue port of SchemaForm.jsx, which also replaces
@@ -468,6 +483,12 @@ export default {
 		 * emits `cancel` and its host decides where that leads.
 		 */
 		cancellable: { type: Boolean, default: false },
+		/**
+		 * Show the steps as the stepper alone: no "Stap 1 van 3" line and the
+		 * step heading for screen readers only, where it still takes focus at
+		 * a step change (board conduction/PtTicketNew).
+		 */
+		stepper: { type: Boolean, default: false },
 		/** The portal's help details (`help` on the site), for "Hulp nodig?". */
 		portalHelp: { type: Object, default: null },
 	},
@@ -475,7 +496,7 @@ export default {
 	emits: ['submitted', 'cancel'],
 
 	data() {
-		const options = staticOptions(this.action)
+		const options = this.startOptions()
 		return {
 			values: withSingleOptions(this.action, this.emptyValues(), options),
 			options,
@@ -731,7 +752,25 @@ export default {
 			}
 			return this.onReview
 				? []
-				: this.currentStep.fields.filter((field) => this.isShownField(field))
+				: this.currentStep.fields.filter(
+						(field) =>
+							this.isShownField(field) && !(field in this.preset),
+					)
+		},
+
+		/**
+		 * The forward button's words: the current step's own `nextLabel`
+		 * ("Verder naar bijlagen"), else "Next step".
+		 *
+		 * @return {string} The words.
+		 *
+		 * @spec openspec/changes/ticket-new-board/specs/site-forms/spec.md#requirement-a-step-may-name-its-forward-button
+		 */
+		nextStepLabel() {
+			const own = this.currentStep && this.currentStep.nextLabel
+			return typeof own === 'string' && own.trim() !== ''
+				? own.trim()
+				: this.translate('Next step')
 		},
 
 		/**
@@ -838,7 +877,7 @@ export default {
 		 *
 		 * @return {string} The words.
 		 *
-		 * @spec openspec/changes/action-draft-label/tasks.md#T2
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-name-its-save-for-later-button
 		 */
 		draftLabel() {
 			const own =
@@ -882,8 +921,28 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * A field that takes its options from the row another field chose
+		 * follows that choice; an answer the new row does not offer is cleared.
+		 *
+		 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+		 */
+		values: {
+			deep: true,
+			/**
+			 * Re-read the dependent fields' options after any answer changes.
+			 *
+			 * @return {void}
+			 *
+			 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+			 */
+			handler() {
+				this.followChosenRows()
+			},
+		},
+
 		'action.id': function () {
-			this.options = staticOptions(this.action)
+			this.options = this.startOptions()
 			this.values = this.startValues()
 			this.loadOptions()
 			this.prefillFromProfile()
@@ -915,6 +974,21 @@ export default {
 			return (
 				Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 			)
+		},
+
+		/**
+		 * The options a form starts with: the action's own, then those the
+		 * server filled in from a collection the subject reads.
+		 *
+		 * @return {Record<string, Array<{value: string, label: string}>>} Options per field.
+		 *
+		 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+		 */
+		startOptions() {
+			return {
+				...staticOptions(this.action),
+				...servedOptions(this.action, { language: pageLanguage() }),
+			}
 		},
 
 		/**
@@ -1026,6 +1100,33 @@ export default {
 					|| (this.visibleWhenCheck !== null
 						&& this.visibleWhenCheck(config.visibleWhen, this.values)))
 			)
+		},
+
+		/**
+		 * Give each field that `dependsOn` another the options of the chosen
+		 * row, and clear its answer when that row does not offer it.
+		 *
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+		 */
+		followChosenRows() {
+			const served = servedOptions(this.action, {
+				values: this.values,
+				language: pageLanguage(),
+			})
+			for (const [field, list] of Object.entries(served)) {
+				if (!this.configOf(field).optionsByRow) {
+					continue
+				}
+				if (JSON.stringify(this.options[field]) !== JSON.stringify(list)) {
+					this.options = { ...this.options, [field]: list }
+				}
+				const answer = this.values[field]
+				if (answer && !list.some((option) => option.value === answer)) {
+					this.values = { ...this.values, [field]: '' }
+				}
+			}
 		},
 
 		/**
@@ -1596,6 +1697,15 @@ export default {
 </script>
 
 <style scoped>
+.pq-schema-form__step-heading--hidden {
+	block-size: 1px;
+	clip-path: inset(50%);
+	inline-size: 1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+}
+
 .pq-schema-form {
 	display: block;
 	margin-block: var(--utrecht-space-block-md, 1rem);

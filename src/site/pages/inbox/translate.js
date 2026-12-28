@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  */
 
 import { readsEnglish } from '../../../shared/readingLanguage.js'
+import { fillPlaceholders } from '../../lib/placeholders.js'
 import strings from './strings.js'
 
 /**
@@ -22,11 +23,7 @@ import strings from './strings.js'
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
  */
 export function interpolate(text, vars) {
-	let out = String(text)
-	for (const [name, value] of Object.entries(vars || {})) {
-		out = out.split(`{${name}}`).join(String(value))
-	}
-	return out
+	return fillPlaceholders(text, vars)
 }
 
 /**

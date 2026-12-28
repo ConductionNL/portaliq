@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * says nothing about self-registration does not offer it, an account under
  * either policy waits, and an address outside the allowed domains is refused.
  *
- * @spec openspec/changes/portal-identity-and-the-organisations-cases/specs/portal-identity-and-the-organisations-cases/spec.md
+ * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
  */
 class PortalRegistrationPolicyServiceTest extends TestCase {
 

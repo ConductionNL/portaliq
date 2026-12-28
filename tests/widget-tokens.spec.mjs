@@ -236,6 +236,9 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// board conduction/PtTeam: the notice switches; Utrecht ships no
 		// switch CSS. Layout and tokens only.
 		'nlOwnNotices',
+		// board conduction/PtAccount: the sign-in protection card, rows of a
+		// label, a value and a link; layout and tokens only.
+		'nlOwnSecurity',
 		// board conduction/PtTeam: the own account card, a composition of a
 		// hexagon avatar, a heading and a read-only field; layout and tokens only.
 		'nlOwnAccount',
@@ -275,6 +278,10 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// against the contract, each with a share bar, which no Utrecht component
 		// draws. Layout and theme tokens only.
 		'nlOwnUsage',
+		// client-documents-overview REQ-CDO-014 (board conduction/PtStripCards):
+		// a card per strip card with a bar of the hours used, which no Utrecht
+		// component draws. Layout and theme tokens only.
+		'nlOwnPrepaidHours',
 		// client-organisation-users task 2 (REQ-COU-002): the team as rows with a
 		// role badge; layout and theme tokens only.
 		'nlOwnTeam',
@@ -292,11 +299,19 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// client-environment-status task 2 (REQ-CES-008): the back-up runs as rows
 		// with a result badge and the restore test apart; layout and theme tokens only.
 		'nlOwnBackups',
+		// environment-handover-list (board conduction/PtEnvironment "Toegangsgegevens"):
+		// the heading with the ready count beside it and the handovers as rows,
+		// which no Utrecht component draws; layout and theme tokens only.
+		'nlOwnHandovers',
 		// maintenance-card (board commonground/PtStart "Volgende update"): the
 		// next window as a dark card with buttons, which no Utrecht component
 		// draws; the line display keeps Utrecht's paragraph. Layout and theme
 		// tokens only.
 		'nlOwnMaintenance',
+		// overview-strip-card (board conduction/PtHome "Strippenkaart"): what is
+		// left over what was bought as a large figure with a share bar, which no
+		// Utrecht component draws. Layout and theme tokens only.
+		'nlOwnBalance',
 	]
 
 	for (const { key, source } of components()) {

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -33,7 +33,7 @@
  *
  *     NEXTCLOUD_URL=http://localhost:8080 npx playwright test leaf-integrations
  *
- * @spec openspec/changes/leaf-integrations/specs/portaliq-leaf-integrations/spec.md
+ * @spec openspec/specs/portaliq-leaf-integrations/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

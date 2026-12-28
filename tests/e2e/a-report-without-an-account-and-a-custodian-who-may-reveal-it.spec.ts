@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -40,7 +40,7 @@
  *
  *     NEXTCLOUD_URL=http://localhost:8080 npx playwright test a-report-without-an-account
  *
- * @spec openspec/changes/a-report-without-an-account-and-a-custodian-who-may-reveal-it/specs/report-without-an-account/spec.md
+ * @spec openspec/specs/report-without-an-account/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

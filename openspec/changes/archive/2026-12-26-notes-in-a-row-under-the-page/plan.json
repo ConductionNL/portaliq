@@ -1,0 +1,51 @@
+{
+  "change": "notes-in-a-row-under-the-page",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5121,
+  "feature_branch": "feature/5121/notes-in-a-row-under-the-page",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "`notesAt` (place aside or foot) in blockNotes.js; a `foot` note is neither an aside nor an under-the-block note",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "ContributionPage draws the foot notes as a row of cards under the parts",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "`PortalBlockNotes` keeps `place: foot`; register schema enum",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "mijn-commonground: the three ticket notes in that row, board order",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Tab count shape/active tokens and `tone: warning` (PortalBlockLayoutTabs, tabsIn, ContributionPage, schema)",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "Note card gap and text size as tokens (BlockNote); mijn-commonground sets them",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "Tests: foot-notes spec, tab-count-tone spec, PortalBlockLayoutTabsTest, PortalBlockNotesTest",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "Render check on mijn-commonground after release (laptop)",
+      "status": "pending"
+    }
+  ]
+}

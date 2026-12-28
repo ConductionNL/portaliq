@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@ export const metaOf = {
 	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Kop (alleen voor schermlezers)' },
+		{ name: 'intro', kind: 'string', label: 'Regel boven de velden' },
 	],
 	defaultSize: { gridWidth: 8, gridHeight: 3 },
 	scope: 'signedIn',

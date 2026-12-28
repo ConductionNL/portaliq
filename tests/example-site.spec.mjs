@@ -17,7 +17,7 @@
 // Usage:
 //   node --test tests/example-site.spec.mjs
 //
-// @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md
+// @spec openspec/specs/example-site/spec.md
 
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
@@ -288,12 +288,26 @@ function linksOf(site) {
 		...footerLinksOf(site.portal.footer || {}),
 		...headerLinksOf(site.portal),
 		...residentMenuLinksOf(site.portal),
+		...inboxEmptyLinksOf(site.portal),
 		...site.pages.flatMap((page) =>
 			(page.body.widgets || []).flatMap((widget) =>
 				widgetLinksOf(page, widget).map((link) => ({ ...link, page })),
 			),
 		),
 	]
+}
+
+/**
+ * The buttons of the empty inbox (inbox-empty-state), each an in-site route.
+ *
+ * @param {object} portal The portal block.
+ * @return {Array<{href: string, where: string}>} The links.
+ */
+function inboxEmptyLinksOf(portal) {
+	return (portal?.inboxSplit?.empty?.actions || []).map((action) => ({
+		href: action.route,
+		where: `empty inbox button "${action.label}"`,
+	}))
 }
 
 /**
@@ -360,6 +374,14 @@ function headerLinksOf(portal) {
 			href: item.route,
 			where: `account menu item "${item.route}"`,
 		}))
+	// The account menu's first entry, when the portal names its route
+	// (headerTools.accountEntryRoute, board conduction/PtChrome: Account).
+	if (typeof portal.headerTools?.accountEntryRoute === 'string') {
+		menuItems.push({
+			href: portal.headerTools.accountEntryRoute,
+			where: 'account menu entry',
+		})
+	}
 	if (!portal.headerSearch) {
 		return menuItems
 	}

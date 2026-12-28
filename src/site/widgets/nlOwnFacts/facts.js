@@ -31,9 +31,11 @@ const CHIP_TONES = ['neutral', 'success', 'warning', 'error', 'info']
  * field; the label is the page language's (`labels.<lang>`), else `label`,
  * else the field; a link label is kept only when it is text; `render` is
  * kept only when it is one this widget writes (`currency`, `date`).
- * `itemLabel`, `itemCount` and `itemAmount` name fields of the items of a
- * list value (board commonground/PtInvoices "Je contract": a contract's
- * lines, "Licenties pakket Gemeente  420 x € 3,00"). `suffix` (per language in
+ * `itemLabel`, `itemCount`, `itemAmount` and `itemState` name fields of the
+ * items of a list value; `itemState` is written in the words of `valueLabels`
+ * ("Getekend" for a signer who signed, board conduction/PtContractSign). A
+ * count and an amount read as in board commonground/PtInvoices "Je contract":
+ * a contract's lines, "Licenties pakket Gemeente  420 × € 3,00 = € 1.260,00". `suffix` (per language in
  * `suffixes`) follows a non-empty value ("€ 1.340,00 zonder btw"), `prefix`
  * (per language in `prefixes`) goes before it ("getekend 3 mrt 2026").
  * `from` (`{app, collection}`) reads the fact from the newest of the
@@ -46,15 +48,21 @@ const CHIP_TONES = ['neutral', 'success', 'warning', 'error', 'info']
  * `valueLabelsByLanguage.<lang>` (board commonground/PtInvoices "Je
  * contract": `billingInterval` `monthly` reads "per maand, opzegbaar per
  * maand", `hostingLocation` `NL` reads "Nederland"); a value without words
- * stays as it is.
+ * stays as it is. `and` (`{field, from?, prefix?, prefixes?, suffix?,
+ * suffixes?}`) writes a second value after the first, behind a comma, read
+ * from the same row or from the newest row of its own `from` (board
+ * commonground/PtStart "Pakket  Gemeente, 420 licenties": the contract's
+ * package and the seats of its subscription); without a value it adds
+ * nothing.
  *
  * @param {unknown} fields The placement's `fields` prop.
  * @param {string} [locale] The page language, for `labels`.
- * @return {Array<{field: string, label: string, link: string, render: string, prefix: string, suffix: string, itemLabel: string, itemCount: string, itemAmount: string, from: {app: string, collection: string}|null, chip: string, chipTones: object, valueLabels: object}>} The facts.
+ * @return {Array<{field: string, label: string, link: string, render: string, prefix: string, suffix: string, itemLabel: string, itemCount: string, itemAmount: string, itemState: string, from: {app: string, collection: string}|null, chip: string, chipTones: object, valueLabels: object}>} The facts.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
  * @spec openspec/changes/facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
- * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+ * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
+ * @spec openspec/changes/fact-second-value/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-add-a-second-value
  */
 export function authoredFacts(fields, locale = '') {
 	if (!Array.isArray(fields)) {
@@ -71,7 +79,30 @@ export function authoredFacts(fields, locale = '') {
 		.map((entry) => ({
 			...factWords(entry, language),
 			...factValue(entry, language),
+			and: secondValueOf(entry.and, language),
 		}))
+}
+
+/**
+ * The second value a fact names after its own: a field, its words around it
+ * and the source it is read from; null without a field.
+ *
+ * @param {unknown} and The fact's `and`.
+ * @param {string} language The page language.
+ * @return {{field: string, prefix: string, suffix: string, from: {app: string, collection: string}|null}|null} The second value.
+ * @spec openspec/changes/fact-second-value/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-add-a-second-value
+ */
+function secondValueOf(and, language) {
+	const field = textIn(and?.field)
+	if (field === '') {
+		return null
+	}
+	return {
+		field,
+		prefix: inLanguage(and.prefixes, language) || textIn(and.prefix),
+		suffix: inLanguage(and.suffixes, language) || textIn(and.suffix),
+		from: sourceOf(and.from),
+	}
 }
 
 /**
@@ -122,6 +153,7 @@ function factValue(entry, language) {
 		itemLabel: textIn(entry.itemLabel),
 		itemCount: textIn(entry.itemCount),
 		itemAmount: textIn(entry.itemAmount),
+		itemState: textIn(entry.itemState),
 	}
 }
 
@@ -146,7 +178,7 @@ function factValueLabels(entry, language) {
  *
  * @param {unknown} from The fact's `from`.
  * @return {{app: string, collection: string}|null} The source, or null.
- * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+ * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  */
 export function sourceOf(from) {
 	const app = textIn(from?.app)
@@ -159,13 +191,15 @@ export function sourceOf(from) {
  *
  * @param {Array<{from: {app: string, collection: string}|null}>} facts The facts.
  * @return {Array<{app: string, collection: string}>} The sources.
- * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+ * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  */
 export function factSources(facts) {
 	const seen = new Map()
 	for (const fact of facts || []) {
-		if (fact?.from) {
-			seen.set(sourceKey(fact.from), fact.from)
+		for (const source of [fact?.from, fact?.and?.from]) {
+			if (source) {
+				seen.set(sourceKey(source), source)
+			}
 		}
 	}
 	return [...seen.values()]
@@ -187,7 +221,7 @@ export function sourceKey(source) {
  * @param {Array<object>|null|undefined} rows The source's rows.
  * @param {string} field The fact's field.
  * @return {object|null} The row.
- * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+ * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  */
 export function newestRow(rows, field) {
 	if (!Array.isArray(rows)) {
@@ -412,31 +446,72 @@ function nameOfObject(value) {
  * @param {{rows?: object, collections?: object}} [sources] The second sources' rows and collections, by `sourceKey`.
  * @return {Array<{key: string, label: string, value: string, href: string, linkLabel: string, slot: boolean, chip?: {text: string, tone: string}}>} The items.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
- * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+ * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  */
 export function factItems(row, facts, locale = '', sources = {}) {
 	if (!row || typeof row !== 'object') {
 		return []
 	}
+	const context = { row, locale, sources }
 	return facts
-		.flatMap((fact) => {
-			if (fact.from) {
-				const key = sourceKey(fact.from)
-				const own = newestRow(sources.rows?.[key], fact.field)
-				return own
-					? [factItem(own, fact, locale, sources.collections?.[key])]
-					: []
-			}
-			return fact.itemLabel
-				? listItems(row[fact.field], fact, locale)
-				: [factItem(row, fact, locale)]
-		})
+		.flatMap((fact) => itemsOfFact(fact, context))
 		.filter((item) => item !== null)
 }
 
 /**
+ * The items one fact draws: from the newest row of its `from`, one per item
+ * of a list, or one from the row itself, each with its second value.
+ *
+ * @param {object} fact The fact.
+ * @param {{row: object, locale: string, sources: {rows?: object, collections?: object}}} context The row, the page language and the second sources.
+ * @return {Array<object|null>} The items.
+ */
+function itemsOfFact(fact, context) {
+	const { row, locale, sources } = context
+	if (fact.from) {
+		const key = sourceKey(fact.from)
+		const own = newestRow(sources.rows?.[key], fact.field)
+		const item = own
+			? factItem(own, fact, locale, sources.collections?.[key])
+			: null
+		return own ? [withSecondValue(item, { row: own, fact, sources })] : []
+	}
+	if (fact.itemLabel) {
+		return listItems(row[fact.field], fact, locale)
+	}
+	return [withSecondValue(factItem(row, fact, locale), { row, fact, sources })]
+}
+
+/**
+ * An item with the fact's second value after its own, behind a comma: read
+ * from the newest row of the second value's `from`, else from the item's own
+ * row; the item as it was when that value is empty or the item is null.
+ *
+ * @param {object|null} item The item.
+ * @param {{row: object, fact: {and?: {field: string, prefix: string, suffix: string, from: object|null}|null}, sources?: {rows?: object}}} context The row the item was read from, the fact and the second sources' rows, by `sourceKey`.
+ * @return {object|null} The item.
+ * @spec openspec/changes/fact-second-value/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-add-a-second-value
+ */
+export function withSecondValue(item, context) {
+	const { row, fact, sources = {} } = context
+	const and = fact.and
+	if (!item || !and) {
+		return item
+	}
+	const own = and.from
+		? newestRow(sources.rows?.[sourceKey(and.from)], and.field)
+		: row
+	const words = [and.prefix, factText(own?.[and.field]), and.suffix]
+	if (words[1] === '') {
+		return item
+	}
+	return { ...item, value: `${item.value}, ${words.filter(Boolean).join(' ')}` }
+}
+
+/**
  * The chip after a fact's value: the word of the row's `chip` field in the
- * collection's `fieldConfigs.<chip>.valueLabels`, else the value itself, in
+ * fact's own `valueLabels` (in the page language) over the collection's
+ * `fieldConfigs.<chip>.valueLabels`, else the value itself, in
  * the tone `chipTones` gives that value (neutral otherwise); null when the
  * fact names no chip or the row holds no value for it.
  *
@@ -444,33 +519,46 @@ export function factItems(row, facts, locale = '', sources = {}) {
  * @param {{chip?: string, chipTones?: object}} fact The fact.
  * @param {object|null} [collection] The collection the row belongs to.
  * @return {{text: string, tone: string}|null} The chip.
- * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+ * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  */
 export function factChip(row, fact, collection = null) {
-	if (!fact.chip) {
-		return null
-	}
-	const value = factText(row?.[fact.chip])
+	const value = fact.chip ? factText(row?.[fact.chip]) : ''
 	if (value === '') {
 		return null
 	}
-	const words = collection?.fieldConfigs?.[fact.chip]?.valueLabels
-	const text =
-		typeof words?.[value] === 'string' && words[value].trim() !== ''
-			? words[value].trim()
-			: value
 	const tone = fact.chipTones?.[value]
-	return { text, tone: CHIP_TONES.includes(tone) ? tone : 'neutral' }
+	const words = {
+		...collection?.fieldConfigs?.[fact.chip]?.valueLabels,
+		...fact.valueLabels,
+	}
+	return {
+		text: chipWord(value, words),
+		tone: CHIP_TONES.includes(tone) ? tone : 'neutral',
+	}
+}
+
+/**
+ * The words a chip value reads as: the fact's own over the collection's, else the value.
+ *
+ * @param {string} value The row's value.
+ * @param {object} words The words per value.
+ * @return {string} The words.
+ */
+function chipWord(value, words) {
+	return typeof words[value] === 'string' && words[value].trim() !== ''
+		? words[value].trim()
+		: value
 }
 
 /**
  * One description list item per item of a list value: the item's
  * `itemLabel` field as the label, its `itemAmount` as euros and its
- * `itemCount` before it when that is not 1 ("420 x € 3,00"). An item
+ * `itemCount` before it and the line's total after it when that is not 1
+ * ("420 × € 3,00 = € 1.260,00"). An item
  * without a label or a value is left out, as a fact with an empty value; a value that is not a list draws nothing.
  *
  * @param {unknown} value The list value.
- * @param {{field: string, itemLabel: string, itemCount?: string, itemAmount?: string}} fact The fact.
+ * @param {{field: string, itemLabel: string, itemCount?: string, itemAmount?: string, itemState?: string, valueLabels?: object}} fact The fact.
  * @param {string} locale The page language.
  * @return {Array<object|null>} The items.
  * @spec openspec/changes/facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
@@ -479,33 +567,89 @@ export function listItems(value, fact, locale = '') {
 	if (!Array.isArray(value)) {
 		return []
 	}
-	return value.map((entry, index) => {
-		if (!entry || typeof entry !== 'object') {
-			return null
-		}
-		const label = factText(entry[fact.itemLabel])
-		const text = itemValue(entry, fact, locale)
-		if (label === '' || text === '') {
-			return null
-		}
-		return {
-			key: `${fact.field}-${index}`,
-			label,
-			value: text,
-			href: '',
-			linkLabel: '',
-			slot: false,
-		}
-	})
+	return value.map((entry, index) => listItem(entry, { fact, locale, index }))
 }
 
 /**
+ * One list item as a description list row, or null when it has no label or no value.
+ *
+ * @param {unknown} entry The list item.
+ * @param {{fact: object, locale: string, index: number}} context The fact, the page language and the item's place.
+ * @return {object|null} The row.
+ */
+function listItem(entry, { fact, locale, index }) {
+	if (!entry || typeof entry !== 'object') {
+		return null
+	}
+	const label = factText(entry[fact.itemLabel])
+	const text = itemText(entry, { fact, locale })
+	if (label === '' || text === '') {
+		return null
+	}
+	return itemRow({ fact, index, label, text })
+}
+
+/**
+ * The value and the state of a list item, in one line.
+ *
+ * @param {object} entry The list item.
+ * @param {{fact: object, locale: string}} context The fact and the page language.
+ * @return {string} The text, or ''.
+ */
+function itemText(entry, { fact, locale }) {
+	return [itemValue(entry, fact, locale), itemState(entry, fact)]
+		.filter(Boolean)
+		.join(' · ')
+}
+
+/**
+ * The row of a list item.
+ *
+ * @param {{fact: object, index: number, label: string, text: string}} item The item's parts.
+ * @return {object} The row.
+ */
+function itemRow({ fact, index, label, text }) {
+	return {
+		key: `${fact.field}-${index}`,
+		label,
+		value: text,
+		href: '',
+		linkLabel: '',
+		slot: false,
+	}
+}
+
+/**
+ * The words of an item's state: its `itemState` field's value in the fact's
+ * `valueLabels`, else the value as it is.
+ *
+ * @param {object} entry The list item.
+ * @param {{itemState?: string, valueLabels?: object}} fact The fact.
+ * @return {string} The state's words, or ''.
+ * @spec openspec/changes/contract-page-board/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-name-the-state-of-each-item-of-a-list
+ */
+function itemState(entry, fact) {
+	return fact.itemState
+		? wordsOf(factText(entry[fact.itemState]), fact.valueLabels)
+		: ''
+}
+
+/**
+ * An item's value as board commonground/PtInvoices writes a contract line:
+ * the count, "×", the amount and "=" the line's total when the count is not
+ * 1 ("420 × € 3,00 = € 1.260,00"), the amount alone for a count of 1, the
+ * count alone without an amount.
+ *
  * @param {object} entry The list item.
  * @param {{itemCount?: string, itemAmount?: string}} fact The fact.
  * @param {string} locale The page language.
- * @return {string} "420 x € 3,00", "€ 80,00", "420" or ''.
+ * @return {string} "420 × € 3,00 = € 1.260,00", "€ 80,00", "420" or ''.
+ * @spec openspec/changes/fact-item-line-total/specs/portal-contribution-contract/spec.md#requirement-a-list-item-with-a-count-and-an-amount-states-its-total
  */
 function itemValue(entry, fact, locale) {
+	const price = fact.itemAmount
+		? numberOfValue(entry[fact.itemAmount])
+		: Number.NaN
 	const amount = fact.itemAmount
 		? renderedFact(entry[fact.itemAmount], 'currency', locale)
 		: ''
@@ -516,7 +660,19 @@ function itemValue(entry, fact, locale) {
 	const countText = new Intl.NumberFormat(
 		formatTag(locale, MIJN_LANGUAGES),
 	).format(count)
-	return amount !== '' ? `${countText} x ${amount}` : countText
+	if (amount === '') {
+		return countText
+	}
+	if (!Number.isFinite(price)) {
+		return `${countText} × ${amount}`
+	}
+	// Whole cents, so 420 × 3,10 reads € 1.302,00 and not a float's tail.
+	const total = renderedFact(
+		Math.round(count * price * 100) / 100,
+		'currency',
+		locale,
+	)
+	return `${countText} × ${amount} = ${total}`
 }
 
 /**

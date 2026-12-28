@@ -397,7 +397,7 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testAChipKeepsOnlyPlainNames()
 
 	/**
-	 * No notes, or something else than a list, gives none; at most twelve are kept.
+	 * No notes, or something else than a list, gives none; at most MAX (24) are kept.
 	 *
 	 * @return void
 	 */
@@ -405,7 +405,7 @@ class PortalBlockNotesTest extends TestCase {
 		$notes = new PortalBlockNotes();
 		$this->assertSame(expected: [], actual: $notes->project(notes: null));
 		$this->assertSame(expected: [], actual: $notes->project(notes: ['a' => ['collection' => 'x', 'text' => 'y']]));
-		$many = array_fill(start_index: 0, count: 20, value: ['collection' => 'x', 'text' => 'y']);
+		$many = array_fill(start_index: 0, count: 30, value: ['collection' => 'x', 'text' => 'y']);
 		$this->assertCount(expectedCount: PortalBlockNotes::MAX, haystack: $notes->project(notes: $many));
 	}//end testNoneOrTooMany()
 
@@ -451,7 +451,7 @@ class PortalBlockNotesTest extends TestCase {
 		// Mijn-commonground stands its three cards in a row under the list (board
 		// commonground/PtTickets, notes-in-a-row-under-the-page).
 		$places = ['mijn-conduction' => 'aside', 'mijn-commonground' => 'foot'];
-		foreach (['mijn-conduction' => 'Je afspraken', 'mijn-commonground' => 'Reactietijden'] as $site => $agreements) {
+		foreach (['mijn-conduction' => 'Je afspraken', 'mijn-commonground' => 'Reactietijden deze maand'] as $site => $agreements) {
 			$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/'.$site.'.json'), true);
 			$notes = array_values(
 				array_filter(
@@ -517,7 +517,7 @@ class PortalBlockNotesTest extends TestCase {
 		$notes = array_values(
 			array_filter(
 				(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
-				static fn (array $note): bool => $note['collection'] === 'credentialHandovers'
+				static fn (array $note): bool => $note['collection'] === 'credentialHandovers' && ($note['place'] ?? '') === 'aside'
 			)
 		);
 
@@ -539,13 +539,50 @@ class PortalBlockNotesTest extends TestCase {
 
 
 	/**
+	 * Mijn Conduction's access details carry the same side column (board
+	 * conduction/PtCredentials), with Conduction named as who sees the log and
+	 * the roles changed under Team.
+	 *
+	 * @return void
+	 */
+	public function testMijnConductionPutsTheCredentialsSideColumnBesideTheList(): void {
+		$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/mijn-conduction.json'), true);
+		$notes = array_values(
+			array_filter(
+				(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
+				static fn (array $note): bool => $note['collection'] === 'credentialHandovers'
+			)
+		);
+
+		$this->assertCount(expectedCount: 3, haystack: $notes);
+		foreach ($notes as $note) {
+			$this->assertSame(
+				expected: ['keepiq', 'credentialHandovers', 'collection', 'aside'],
+				actual: [$note['app'], $note['collection'], $note['type'], $note['place']],
+			);
+			$this->assertArrayHasKey(key: 'en', array: $note['translations']);
+			$this->assertDoesNotMatchRegularExpression(pattern: '/\b(u|uw)\b/i', string: $note['text']);
+		}
+
+		$this->assertSame(expected: ['Zo werkt het', 'rows', 'top'], actual: [$notes[0]['title'], $notes[0]['display'], $notes[0]['at']]);
+		$this->assertStringContainsString(needle: 'Wat Conduction ziet', haystack: $notes[0]['text']);
+		$this->assertStringContainsString(needle: '(/team)', haystack: $notes[1]['text']);
+		$this->assertSame(expected: 'tint', actual: $notes[2]['tone']);
+		$this->assertSame(
+			expected: 'Omgeving · {organisationName}',
+			actual: $file['portal']['pageHeads']['keepiq:credentialHandovers']['eyebrow'],
+		);
+	}//end testMijnConductionPutsTheCredentialsSideColumnBesideTheList()
+
+
+	/**
 	 * A side-column note may draw a live widget (board commonground/PtTickets
 	 * "Storingen en onderhoud"): a public key and plain props are kept, a
 	 * note with only a widget stands, anything else in it is dropped.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
 	 */
 	public function testAnAsideNoteKeepsAPublicWidgetWithPlainProps(): void {
 		$notes = (new PortalBlockNotes())->project(
@@ -596,7 +633,7 @@ class PortalBlockNotesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
 	 */
 	public function testAWidgetPropMayBeAListOfPlainEntries(): void {
 		$many  = array_fill(0, 20, ['field' => 'title']);
@@ -668,7 +705,7 @@ class PortalBlockNotesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
 	 */
 	public function testAnAsideNoteKeepsAListOfAtMostThreeWidgets(): void {
 		$health = ['widgetKey' => 'nlOwnHealth', 'props' => ['summaryOnly' => true]];
@@ -698,7 +735,7 @@ class PortalBlockNotesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
 	 */
 	public function testANoteKeepsItsWellFormedCounts(): void {
 		$notes = (new PortalBlockNotes())->project(
@@ -760,7 +797,7 @@ class PortalBlockNotesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
 	 */
 	public function testANoteKeepsAWellFormedWithinCount(): void {
 		$notes = (new PortalBlockNotes())->project(
@@ -785,4 +822,110 @@ class PortalBlockNotesTest extends TestCase {
 			actual: $notes[0]['counts']
 		);
 	}//end testANoteKeepsAWellFormedWithinCount()
+
+
+	/**
+	 * `display: widget` is kept on a note that is only its live widget (board
+	 * conduction/PtEnvironment "Onderhoudsvenster"); without text and widget
+	 * a note is still left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/block-note-widget-display/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-be-only-its-live-widget
+	 */
+	public function testAWidgetDisplayIsKeptOnANoteWithoutText(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'clientEnvironments',
+					'place'      => 'aside',
+					'display'    => 'widget',
+					'widget'     => [['widgetKey' => 'nlOwnMaintenance', 'props' => ['collection' => 'clientMaintenance', 'display' => 'card']]],
+				],
+				['collection' => 'clientEnvironments', 'place' => 'aside', 'display' => 'widget'],
+			]
+		);
+		$this->assertCount(expectedCount: 1, haystack: $notes);
+		$this->assertSame(expected: 'widget', actual: $notes[0]['display']);
+		$this->assertSame(expected: 'nlOwnMaintenance', actual: $notes[0]['widget'][0]['widgetKey']);
+		$this->assertArrayNotHasKey(key: 'text', array: $notes[0]);
+	}//end testAWidgetDisplayIsKeptOnANoteWithoutText()
+
+
+	/**
+	 * A note without a place keeps `at: top` and its counts, so it stands
+	 * above its own block counted over the block's rows (board
+	 * commonground/PtCredentials); another `at` is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
+	 */
+	public function testANoteAboveItsBlockKeepsItsPositionAndCounts(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'app'        => 'keepiq',
+					'collection' => 'credentialHandovers',
+					'at'         => 'top',
+					'text'       => 'Staat klaar: {ready}',
+					'counts'     => ['ready' => ['where' => ['field' => 'status', 'in' => ['sent']]]],
+				],
+				['collection' => 'clientInstallations', 'at' => 'bottom', 'text' => 'Onder.'],
+			]
+		);
+		$this->assertCount(expectedCount: 2, haystack: $notes);
+		$this->assertSame(expected: 'top', actual: $notes[0]['at']);
+		$this->assertArrayNotHasKey(key: 'place', array: $notes[0]);
+		$this->assertSame(expected: ['sent'], actual: $notes[0]['counts']['ready']['where']['in']);
+		$this->assertArrayNotHasKey(key: 'at', array: $notes[1]);
+	}//end testANoteAboveItsBlockKeepsItsPositionAndCounts()
+
+
+	/**
+	 * A count may name the distinct values of a field (`names`); a `names`
+	 * part without a field name leaves the whole count out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-name-the-distinct-values-of-a-field-over-its-rows
+	 */
+	public function testANamesCountIsKeptWithAFieldName(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'credentialHandovers',
+					'place'      => 'aside',
+					'text'       => 'Beheerders: {recipients} {bad}',
+					'counts'     => [
+						'recipients' => ['names' => ['field' => 'recipients']],
+						'bad'        => ['names' => ['field' => 'not a field']],
+					],
+				],
+			]
+		);
+		$this->assertSame(expected: ['recipients' => ['names' => ['field' => 'recipients']]], actual: $notes[0]['counts']);
+	}//end testANamesCountIsKeptWithAFieldName()
+
+
+	/**
+	 * A note filled from the open record may name the first row of its block
+	 * it is filled from (`fromRow`); a malformed one is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+	 */
+	public function testANoteFromARowKeepsItsFilter(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'credentialHandovers', 'at' => 'top', 'fromRecord' => true, 'fromRow' => ['field' => 'status', 'in' => ['sent']], 'text' => '{label}'],
+				['collection' => 'credentialHandovers', 'fromRecord' => true, 'fromRow' => ['field' => 'status', 'in' => []], 'text' => '{label}'],
+				['collection' => 'credentialHandovers', 'fromRow' => ['field' => 'status', 'in' => ['sent']], 'text' => 'Plain'],
+			]
+		);
+		$this->assertSame(expected: ['field' => 'status', 'in' => ['sent']], actual: $notes[0]['fromRow']);
+		$this->assertArrayNotHasKey(key: 'fromRow', array: $notes[1]);
+		$this->assertArrayNotHasKey(key: 'fromRow', array: $notes[2]);
+	}//end testANoteFromARowKeepsItsFilter()
 }//end class

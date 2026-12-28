@@ -254,7 +254,7 @@ function chipWord(head, what) {
  * @param {string} locale The page language.
  * @return {Array<{text: string, field: string, value: string}>} The chips.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-show-several-chips-over-the-title
- * @spec openspec/changes/record-head-chip-looks/specs/portal-contribution-contract/spec.md#requirement-a-record-head-chip-may-take-its-look-from-the-portals-tokens
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-chip-may-take-its-look-from-the-portals-tokens
  */
 function chipsOf(head, record, locale) {
 	const fields = [
@@ -312,7 +312,7 @@ const FIELD_PARTS = [
  *
  * @param {{field: string, value: string}} chip The chip.
  * @return {Record<string, string>} The custom properties.
- * @spec openspec/changes/record-head-chip-looks/specs/portal-contribution-contract/spec.md#requirement-a-record-head-chip-may-take-its-look-from-the-portals-tokens
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-chip-may-take-its-look-from-the-portals-tokens
  */
 export function chipLook(chip) {
 	const value = tokenPart(chip?.value)
@@ -547,6 +547,21 @@ function presetOf(own, button) {
  */
 export function headButtons(head, locale, actions, rowActions = []) {
 	return headButtonsFor(head, { locale, actions, rowActions })
+}
+
+/**
+ * The row action a head button runs, named with the button's own label in the
+ * page language, so the step it opens is headed as the button reads ("Mark as
+ * resolved" in English, not the action's Dutch "Zet op opgelost").
+ *
+ * @param {object} button The head button, as `headButtons` draws it.
+ * @param {object} action The row action it runs.
+ * @return {object} The action, with the button's label when it has one.
+ * @spec openspec/changes/head-step-language/specs/portal-contribution-contract/spec.md#requirement-the-step-a-record-head-button-opens-is-headed-in-the-page-language
+ */
+export function headStepAction(button, action) {
+	const label = typeof button?.label === 'string' ? button.label.trim() : ''
+	return label === '' ? action : { ...action, label }
 }
 
 /**

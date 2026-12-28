@@ -150,22 +150,10 @@ class PlainTextBlocks {
 				continue;
 			}
 
-			$raw = $this->text(value: $link['href'] ?? null);
-			$href = $address->authored(link: $raw);
-			if ($href === '') {
-				continue;
+			$row = $this->linkRow(link: $link, address: $address);
+			if ($row !== null) {
+				$links[] = $row;
 			}
-
-			$label = $this->text(value: $link['label'] ?? null);
-			if ($label === '') {
-				$label = $raw;
-			}
-
-			$links[] = [
-				'label' => $label,
-				'href' => $href,
-				'description' => $this->text(value: $link['description'] ?? null),
-			];
 		}
 
 		if ($links === []) {
@@ -181,15 +169,55 @@ class PlainTextBlocks {
 	}//end linksBlock()
 
 	/**
+	 * One authored link as a row, or null when its address cannot be drawn.
+	 *
+	 * @param array<string, mixed> $link    The authored link.
+	 * @param PlainAddress         $address The address resolver.
+	 *
+	 * @return array<string, string>|null
+	 */
+	private function linkRow(array $link, PlainAddress $address): ?array {
+		$raw  = $this->text(value: $link['href'] ?? null);
+		$href = $address->authored(link: $raw);
+		if ($href === '') {
+			return null;
+		}
+
+		return [
+			'label'       => $this->linkLabel(link: $link, fallback: $raw),
+			'href'        => $href,
+			'description' => $this->text(value: $link['description'] ?? null),
+		];
+	}//end linkRow()
+
+	/**
+	 * The label of an authored link: its own, else the fallback.
+	 *
+	 * @param array<string, mixed> $link     The authored link.
+	 * @param string               $fallback What to show when the link has no label.
+	 *
+	 * @return string
+	 */
+	private function linkLabel(array $link, string $fallback): string {
+		$label = $this->text(value: $link['label'] ?? null);
+		if ($label === '') {
+			return $fallback;
+		}
+
+		return $label;
+	}//end linkLabel()
+
+	/**
 	 * The authored links of a link list: its own links, then the links of
-	 * each of its groups (a list drawn as an index of cards), so a page read
-	 * without JavaScript still lists every link.
+	 * each of its groups (a list drawn as an index of cards), then the link
+	 * of its footer, so a page read without JavaScript still lists every link.
 	 *
 	 * @param array<string, mixed> $props The props.
 	 *
 	 * @return array<int, mixed>
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-an-index-of-cards-with-search-and-topics
+	 * @spec openspec/changes/link-list-footer/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-a-footer-under-its-links
 	 */
 	private function authoredLinks(array $props): array {
 		$links = array_values($this->listOf(value: $props['links'] ?? null));
@@ -197,6 +225,11 @@ class PlainTextBlocks {
 			if (is_array($group) === true) {
 				array_push($links, ...array_values($this->listOf(value: $group['links'] ?? null)));
 			}
+		}
+
+		$footer = $this->listOf(value: $props['footer'] ?? null);
+		if (is_array($footer['link'] ?? null) === true) {
+			$links[] = $footer['link'];
 		}
 
 		return $links;

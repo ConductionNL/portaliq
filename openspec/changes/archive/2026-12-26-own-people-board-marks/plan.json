@@ -1,0 +1,36 @@
+{
+  "change": "own-people-board-marks",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5123,
+  "feature_branch": "feature/5123/own-people-board-marks",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 NlOwnPeople: title, block-size, lead-mark, name/role/action size and note rule/mark tokens, each with today's look as fallback.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 mijn-conduction tokens to board conduction/PtHome's measures.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 node spec tests/own-people.spec.mjs (tokens set, plain fallbacks kept).",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "1.4 Render of the widget CSS with the mijn-conduction tokens next to the board's \"Je team bij Conduction\" card.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "2.1 Signed-in render on Mijn Conduction (/mijn, aside) after release and the tokens PUT.",
+      "status": "pending"
+    }
+  ]
+}

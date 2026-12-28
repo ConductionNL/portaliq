@@ -106,7 +106,7 @@ class ObjectServiceLookupGoldenTest extends TestCase {
 	 * @return mixed What objectService() returned.
 	 */
 	private function lookup(string $class, array $answer): mixed {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			callback: static function (string $id) use (&$answer): mixed {
 				$answer['asked'][] = $id;

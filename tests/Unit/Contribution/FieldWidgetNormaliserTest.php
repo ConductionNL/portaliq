@@ -296,4 +296,28 @@ class FieldWidgetNormaliserTest extends TestCase {
 		$action = $normaliser->reconcile(action: ['fieldConfigs' => ['statementRead' => ['widget' => 'tick', 'label' => 'Read']]]);
 		$this->assertSame(expected: 'tick', actual: $action['fieldConfigs']['statementRead']['widget']);
 	}//end testATickIsKeptOnAnyField()
+
+	/**
+	 * Pills are kept on a field with options (a provider or optionsFrom) and
+	 * dropped on a free-text field.
+	 *
+	 * @return void
+	 */
+	public function testPillsNeedAFieldWithOptions(): void {
+		$normaliser = new FieldWidgetNormaliser();
+		$applied    = $normaliser->apply(entry: ['key' => 'environment'], source: ['widget' => 'pills']);
+		$this->assertSame(expected: ['key' => 'environment', 'widget' => 'pills'], actual: $applied);
+		$action  = [
+			'optionsProviders' => ['requestType' => ['type' => 'static', 'options' => [['value' => 'bug', 'label' => 'Bug']]]],
+			'fieldConfigs'     => [
+				'requestType' => ['widget' => 'pills'],
+				'environment' => ['widget' => 'pills', 'optionsFrom' => ['app' => 'stackiq', 'collection' => 'clientEnvironments']],
+				'topic'       => ['widget' => 'pills', 'label' => 'Topic'],
+			],
+		];
+		$configs = $normaliser->reconcile(action: $action)['fieldConfigs'];
+		$this->assertSame(expected: 'pills', actual: $configs['requestType']['widget']);
+		$this->assertSame(expected: 'pills', actual: $configs['environment']['widget']);
+		$this->assertSame(expected: ['label' => 'Topic'], actual: $configs['topic']);
+	}//end testPillsNeedAFieldWithOptions()
 }//end class

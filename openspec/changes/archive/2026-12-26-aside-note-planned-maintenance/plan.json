@@ -1,0 +1,31 @@
+{
+  "change": "aside-note-planned-maintenance",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5092,
+  "feature_branch": "feature/5092/aside-note-planned-maintenance",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. `nlOwnMaintenance` widget: maintenance.js (nextWindow, plannedLine), component, meta, loader, labels (JS and PHP), coverage entry, strings in nl/en/fr/de; tests/own-maintenance.spec.mjs.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. A note's `widget` as a list of at most three: blockNotes.js noteWidgetsOf, ContributionPage draws each, PortalNoteWidget::projectAll, register schema; tests in block-notes.spec.mjs and PortalBlockNotesTest.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3. mijn-commonground 'Storingen en onderhoud' draws nlOwnHealth then nlOwnMaintenance.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "4. Render check on the conduction demo (coordinator, laptop).",
+      "status": "pending"
+    }
+  ]
+}

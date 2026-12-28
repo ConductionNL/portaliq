@@ -1,10 +1,12 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The person the designed header's chip shows. Its own module, imported only
  * by the lazily loaded HeaderTools, so the site's entry does not carry it.
  */
+
+import { initialsOf } from '../../../shared/initials.js'
 
 /**
  * Whether a name is one to show: not empty, not the subject reference, not
@@ -20,18 +22,6 @@ function isShownName(name, session) {
 		&& name !== String(session.subjectRef || '')
 		&& !/^\d+$/.test(name)
 	)
-}
-
-/**
- * The initials of a name: its first word's letter and its last word's.
- *
- * @param {string} name The trimmed name.
- * @return {string} The initials, in capitals.
- */
-function initialsOf(name) {
-	const words = name.split(/\s+/)
-	const last = words.length > 1 ? words[words.length - 1][0] : ''
-	return (words[0][0] + last).toUpperCase()
 }
 
 /**

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -145,7 +145,7 @@ export function routeOfLocation(location, config) {
  * @param {{pathname: string, search: string}} location The browser location.
  * @param {object} config The runtime config.
  * @return {boolean} True on the bare address.
- * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
  */
 export function namesNoRoute(location, config) {
 	if (explicitRoute(location.search)) {

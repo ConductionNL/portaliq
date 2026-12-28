@@ -6,9 +6,11 @@
 // shape and order; this keeps the page right when an answer arrives in
 // another order, and never drops a message it was given.
 //
-// Imports nothing, so tests/case-messages.spec.mjs reads it as node.
+// Imports only plain modules, so tests/case-messages.spec.mjs reads it as node.
 //
 // @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
+
+import { nameWords } from '../../../shared/initials.js'
 
 /**
  * The time of a message, or NaN when it has none.
@@ -235,10 +237,7 @@ export function askBlockForRow(block, tr, rowId) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-read-as-a-conversation
  */
 export function initialsOf(name) {
-	const words = String(name || '')
-		.trim()
-		.split(/\s+/)
-		.filter(Boolean)
+	const words = nameWords(name)
 	if (words.length === 0) {
 		return ''
 	}
@@ -267,6 +266,25 @@ export function senderOf(message, tr) {
 		return name
 	}
 	return message?.fromResident === true ? tr('You') : tr('The organisation')
+}
+
+/**
+ * The line beside a sender's name in a conversation: the organisation the app
+ * names on the message, else, on a message from the organisation, the
+ * block's own words for its staff (`staffOrganisation`, board
+ * conduction/PtTicket "Jules · Conduction support"). '' when neither is set.
+ *
+ * @param {object} message A message.
+ * @param {object} [block] The messages block (`staffOrganisation?`).
+ * @return {string}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-read-as-a-conversation
+ */
+export function organisationOf(message, block) {
+	const own = String(message?.senderOrganisation || '').trim()
+	if (own !== '' || message?.fromResident === true) {
+		return own
+	}
+	return String(block?.staffOrganisation || '').trim()
 }
 
 /**

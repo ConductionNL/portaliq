@@ -7,12 +7,13 @@ namespace OCA\Portaliq\Tests\Unit\Service;
 use OCA\Portaliq\Service\PortalTokenCss;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * REQ-PTB-002: a portal's token overrides paint when valid and are dropped,
  * never escaped, when they could do more than set a token.
  *
- * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-portal-must-be-able-to-override-its-themes-tokens-safely-req-ptb-002
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-be-able-to-override-its-themes-tokens-safely-req-ptb-002
  */
 #[CoversClass(PortalTokenCss::class)]
 class PortalTokenCssTest extends TestCase {
@@ -49,9 +50,7 @@ class PortalTokenCssTest extends TestCase {
 		$this->assertSame('', (new PortalTokenCss())->css(['--evil-background' => 'red', 'color' => 'red', '--nldesign' => 'red']));
 	}//end testAnUnknownFamilyIsDropped()
 
-	/**
-	 * @dataProvider hostileValues
-	 */
+	#[DataProvider('hostileValues')]
 	public function testAHostileValueIsDropped(string $value): void {
 		$this->assertSame('', (new PortalTokenCss())->css(['--c-token' => $value]));
 	}//end testAHostileValueIsDropped()

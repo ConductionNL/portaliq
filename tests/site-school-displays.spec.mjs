@@ -684,6 +684,24 @@ test('a block with rowsWhen shows only the rows whose field holds one of its val
 	assert.equal(rowsWhen(rows, { rowsWhen: { field: 'status', in: [] } }).length, 3)
 })
 
+test('the next visit block shows the open commissioning only, not the visits already made', async () => {
+	const { windowRows } = await import('../src/shared/listWindow.js')
+	const visits = [
+		{ id: 'survey', status: 'done', startDate: '2026-09-02' },
+		{ id: 'mounting-1', status: 'done', startDate: '2026-10-12' },
+		{ id: 'mounting-2', status: 'done', startDate: '2026-10-13' },
+		{ id: 'commissioning', status: 'open', startDate: '2026-12-21' },
+	]
+	const block = {
+		rowsWhen: { field: 'status', in: ['open', 'in_progress'] },
+		sort: { field: 'startDate', direction: 'asc' },
+		limit: 1,
+	}
+	const shown = windowRows(visits, block)
+	assert.deepEqual(shown.rows.map((row) => row.id), ['commissioning'])
+	assert.equal(shown.more, false, 'nothing else is left to show')
+})
+
 // A dated row with a list under its text (board zuidwaard/PtProject, what the
 // client can prepare for the visit).
 test('a dated row lists the entries of its list field', async () => {
@@ -731,4 +749,16 @@ test('a consent row draws its status as a switch, a signed mandate keeps its pil
 	assert.match(source, /:aria-checked="\s*switchOf\(\s*entry\.row,?\s*\)\s*===\s*'on'/)
 	assert.match(source, /\$emit\('rowAction', actionsFor\(entry\.row\)\[0\], entry\.row\)/)
 	assert.match(source, /v-if="\s*!switchOf\(\s*entry\.row,?\s*\)\s*&&\s*actionsFor\(\s*entry\.row,?\s*\)\.length\s*>\s*0\s*"/)
+})
+
+test('an availability block draws its day rows with the availability marks (board conduction/PtEnvironment)', () => {
+	const index = readFileSync(new URL('../src/site/components/mijn/index.js', import.meta.url), 'utf8')
+	assert.match(index, /availability: \(\) => import\('\.\/AvailabilityDays\.vue'\)/)
+	const page = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
+	assert.match(page, /availability: 'AvailabilityDays'/)
+	assert.match(page, /AvailabilityDays: defineAsyncComponent\(mijnBlocks\.availability\)/)
+	const days = readFileSync(new URL('../src/site/components/mijn/AvailabilityDays.vue', import.meta.url), 'utf8')
+	// The rows are the block's own (recordField), so no route id narrows them again.
+	assert.match(days, /rowsByDay\(this\.rows, ''\)/)
+	assert.match(days, /<AvailabilityMarks/)
 })

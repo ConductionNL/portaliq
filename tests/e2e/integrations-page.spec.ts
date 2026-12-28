@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -33,6 +33,7 @@
  * @e2e app-connections::add-integration-goes-to-integriq
  * @e2e app-connections::a-geography-save-shows-on-the-page
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request as playwrightRequest, test } from '@playwright/test'

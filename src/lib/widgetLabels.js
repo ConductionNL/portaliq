@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -74,15 +74,20 @@ const PUBLIC_LABELS = {
 	nlOwnMaintenance: 'Gepland onderhoud van je omgeving',
 	nlOwnApps: 'Apps in je omgeving',
 	nlOwnBackups: 'Back-ups van je omgeving',
+	nlOwnHandovers: 'Toegangsgegevens die voor je klaarstaan',
 	nlOwnUsage: 'Opslag en gebruikers van je omgeving',
+	nlOwnPrepaidHours: 'Je strippenkaarten',
+	nlOwnBalance: 'Tegoed, zoals je strippenkaart',
 	nlOwnTiles: 'Overzichtstegels',
 	nlOwnTeam: 'Team van je organisatie',
 	nlOwnPeople: 'Mensen bij je record',
 	nlOwnDomain: 'Domein en inloggen van je omgeving',
 	nlOwnRecordList: 'Je documenten uit meerdere bronnen',
 	nlOwnNotices: 'Je meldingen',
+	nlOwnSecurity: 'Je inloggen',
 	nlOwnAccount: 'Je eigen account',
 	nlParagraph: 'Alinea',
+	nlSearchField: 'Zoekveld',
 	nlPortalCounts: 'Aantallen',
 	nlProductFinder: 'Productzoeker',
 	nlProgressBar: 'Voortgangsbalk',

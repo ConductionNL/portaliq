@@ -96,9 +96,11 @@ import HeroBlock from './HeroBlock.vue'
 import MarkdownBlock from './MarkdownBlock.vue'
 import { assistantAvailable } from '../lib/assistantAvailable.js'
 import {
+	countsLinks,
 	heroInnerBlocks,
 	heroWithPortalImage,
 	languageNavProps,
+	statesHeading,
 	withoutStyling,
 } from '../lib/blockProps.js'
 import {
@@ -933,8 +935,14 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		widgetProps(widget) {
-			return SIGNED_IN_WIDGETS.includes(widget.widgetKey)
-				? this.signedInProps(withoutStyling(widget.props))
+			if (SIGNED_IN_WIDGETS.includes(widget.widgetKey)) {
+				return this.signedInProps(withoutStyling(widget.props))
+			}
+			return countsLinks(widget) || statesHeading(widget)
+				? {
+						...this.propsFor(widget),
+						mijn: this.signedIn === true ? this.mijn : null,
+					}
 				: this.propsFor(widget)
 		},
 
@@ -1089,6 +1097,30 @@ export default {
 .pq-row-band--primary-light {
 	background: var(--nldesign-color-primary-light, #e8edf6);
 	box-shadow: 0 0 0 100vmax var(--nldesign-color-primary-light, #e8edf6);
+	clip-path: inset(0 -100vmax);
+}
+
+/* A head on the page's surface (board conduction/PtDocuments): the band is
+   white against the grey page ground and closes with a rule under it. */
+.pq-row-band--surface {
+	background: var(--nldesign-website-band-surface, var(--color-main-background, #ffffff));
+	box-shadow: 0 0 0 100vmax var(--nldesign-website-band-surface, var(--color-main-background, #ffffff));
+	clip-path: inset(0 -100vmax -1px);
+	position: relative;
+}
+
+/* The rule under the band, as wide as the window; the band's clip keeps its
+   pixel. The layer is only as wide as the band and reaches the window edges
+   with its shadow, clipped to its own pixel row: a layer set 100vmax past the
+   band would widen the page's scroll area and scroll it sideways. */
+.pq-row-band--surface::after {
+	content: '';
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: -1px;
+	block-size: 1px;
+	background: var(--nldesign-website-band-surface-rule, var(--color-border, #b6c2dd));
+	box-shadow: 0 0 0 100vmax var(--nldesign-website-band-surface-rule, var(--color-border, #b6c2dd));
 	clip-path: inset(0 -100vmax);
 }
 

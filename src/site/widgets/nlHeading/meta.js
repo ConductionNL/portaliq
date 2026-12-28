@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -25,6 +25,11 @@ export const metaOf = {
 		{ name: 'text', required: true, kind: 'string', label: 'Tekst' },
 		{ name: 'level', kind: 'number', label: 'Niveau 1 tot 6' },
 		{ name: 'eyebrow', kind: 'string', label: 'Regel boven de kop' },
+		{
+			name: 'state',
+			kind: 'json',
+			label: 'Kop uit je eigen gegevens (source, inMonth, earliest, when)',
+		},
 	],
 	defaultSize: { gridWidth: 12, gridHeight: 1 },
 	scope: 'public',

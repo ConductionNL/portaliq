@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
 export const loaders = {
 	nlHeading: () => import('./nlHeading/NlHeading.vue'),
 	nlParagraph: () => import('./nlParagraph/NlParagraph.vue'),
+	nlSearchField: () => import('./nlSearchField/NlSearchField.vue'),
 	nlLink: () => import('./nlLink/NlLink.vue'),
 	nlLinkList: () => import('./nlLinkList/NlLinkList.vue'),
 	nlLocationMap: () => import('./nlLocationMap/NlLocationMap.vue'),
@@ -85,13 +86,17 @@ export const loaders = {
 	nlOwnMaintenance: () => import('./nlOwnMaintenance/NlOwnMaintenance.vue'),
 	nlOwnApps: () => import('./nlOwnApps/NlOwnApps.vue'),
 	nlOwnBackups: () => import('./nlOwnBackups/NlOwnBackups.vue'),
+	nlOwnHandovers: () => import('./nlOwnHandovers/NlOwnHandovers.vue'),
 	nlOwnUsage: () => import('./nlOwnUsage/NlOwnUsage.vue'),
+	nlOwnPrepaidHours: () => import('./nlOwnPrepaidHours/NlOwnPrepaidHours.vue'),
+	nlOwnBalance: () => import('./nlOwnBalance/NlOwnBalance.vue'),
 	nlOwnTiles: () => import('./nlOwnTiles/NlOwnTiles.vue'),
 	nlOwnTeam: () => import('./nlOwnTeam/NlOwnTeam.vue'),
 	nlOwnPeople: () => import('./nlOwnPeople/NlOwnPeople.vue'),
 	nlOwnDomain: () => import('./nlOwnDomain/NlOwnDomain.vue'),
 	nlOwnRecordList: () => import('./nlOwnRecordList/NlOwnRecordList.vue'),
 	nlOwnNotices: () => import('./nlOwnNotices/NlOwnNotices.vue'),
+	nlOwnSecurity: () => import('./nlOwnSecurity/NlOwnSecurity.vue'),
 	nlOwnAccount: () => import('./nlOwnAccount/NlOwnAccount.vue'),
 	nlSteps: () => import('./nlSteps/NlSteps.vue'),
 	nlFileList: () => import('./nlFileList/NlFileList.vue'),
@@ -121,12 +126,16 @@ export const SIGNED_IN_WIDGETS = [
 	'nlOwnMaintenance',
 	'nlOwnApps',
 	'nlOwnBackups',
+	'nlOwnHandovers',
 	'nlOwnUsage',
+	'nlOwnPrepaidHours',
+	'nlOwnBalance',
 	'nlOwnTiles',
 	'nlOwnTeam',
 	'nlOwnPeople',
 	'nlOwnDomain',
 	'nlOwnRecordList',
 	'nlOwnNotices',
+	'nlOwnSecurity',
 	'nlOwnAccount',
 ]
