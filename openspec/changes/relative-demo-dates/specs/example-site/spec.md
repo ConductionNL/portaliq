@@ -20,3 +20,16 @@ An example site's news items SHALL be able to declare their dates as `{{date:N}}
 - **THEN** that value is kept as written
 
 @e2e exclude no screen of its own; proven by tests/Unit/Service/ExampleSite/ExampleSiteRelativeDatesTest.php::testOnlyExactPlaceholdersAreReplacedAtAnyDepth (phpunit)
+
+### Requirement: A site notice is a full-width bar
+
+A notice the public site shows above every page (a `portalNotice` with the `site` surface) SHALL be drawn as a bar across the full width with its text in the page's container, the same style as the board's banner (portaliq/Home). It MUST NOT be drawn as a boxed alert card stacked above the page's own banner.
+
+#### Scenario: The closure notice is a full-width bar
+
+- **GIVEN** the Zuiddrecht site with the closure notice running
+- **WHEN** a visitor opens a page
+- **THEN** the notice is a bar from the left edge to the right edge of the page, with its text and close button in the page's container
+- **AND** it is not a boxed alert card
+
+@e2e tests/e2e/operate-maintenance-notice.spec.ts "visitors read the maintenance notice, and an expired or draft one is gone"
