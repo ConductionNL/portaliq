@@ -333,15 +333,23 @@ export function deadlineState(caseRow, now) {
 export function deadlineWords({ caseRow, status, t, locale }) {
 	const date = dayWords(caseRow.legalDecisionDate, locale, true)
 	const days = String(status.days)
-	if (status.state !== 'overdue') {
-		return {
-			text: t('Time left until the deadline of {date}: {days} days.', {
-				date,
-				days,
-			}),
-			message: '',
-		}
+	if (status.state === 'overdue') {
+		return overdueWords({ caseRow, date, days, t })
 	}
+	return {
+		text: t('Time left until the deadline of {date}: {days} days.', {
+			date,
+			days,
+		}),
+		message: '',
+	}
+}
+
+/**
+ * @param {{caseRow: object, date: string, days: string, t: Function}} input The case, its date in words, the days past and the translator.
+ * @return {{text: string, message: string}} The overdue sentence and the prefilled message.
+ */
+function overdueWords({ caseRow, date, days, t }) {
 	return {
 		text: t(
 			'The deadline of {date} passed {days} days ago. We have not made a decision yet. You may ask us for an explanation.',

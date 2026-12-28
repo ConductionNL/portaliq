@@ -129,22 +129,32 @@ class CitizenCaseDocuments implements CitizenCaseDocumentsInterface {
 		}
 
 		$target = ['register' => $register, 'schema' => $schema, 'id' => $id, 'documentId' => $documentId];
-		$refused = $this->refusal(context: $context, target: $target);
-		if ($refused !== null) {
-			return $refused;
-		}
 
+		return ($this->refusal(context: $context, target: $target) ?? $this->streamOrNotFound(context: $context, target: $target));
+	}//end open()
+
+	/**
+	 * The document's stream, or the one identical 404 when it cannot be served.
+	 *
+	 * @param array<string, mixed>|JSONResponse $context The resolved case context, or its refusal.
+	 * @param array<string, string>             $target  The case (register, schema, id) and the document id.
+	 *
+	 * @return Response
+	 */
+	private function streamOrNotFound(array|JSONResponse $context, array $target): Response {
 		$stream = null;
 		if (is_array($context) === true) {
-			$stream = $this->stream(context: $context, register: $register, schema: $schema, id: $id, documentId: $documentId);
+			$stream = $this->stream(
+				context: $context,
+				register: $target['register'],
+				schema: $target['schema'],
+				id: $target['id'],
+				documentId: $target['documentId']
+			);
 		}
 
-		if ($stream === null) {
-			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
-		}
-
-		return $stream;
-	}//end open()
+		return ($stream ?? new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND));
+	}//end streamOrNotFound()
 
 	/**
 	 * Stream one listed document, audited, or null when this case lists no
