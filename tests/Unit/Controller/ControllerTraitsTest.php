@@ -165,11 +165,11 @@ class ControllerTraitsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStaffMemberWithTheActionPasses(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anne');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$auth = $this->createMock(originalClassName: ActionAuthServiceInterface::class);
+		$auth = $this->createMock(ActionAuthServiceInterface::class);
 		$auth->expects($this->once())->method('requireAction')->with($user, 'portaliq.messages.send');
 		$this->assertSame(expected: 'anne', actual: $this->host(userSession: $session, actionAuth: $auth)->staff());
 	}//end testAStaffMemberWithTheActionPasses()
@@ -180,9 +180,9 @@ class ControllerTraitsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNobodySignedInIsRefused(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$auth = $this->createMock(originalClassName: ActionAuthServiceInterface::class);
+		$auth = $this->createMock(ActionAuthServiceInterface::class);
 		$auth->expects($this->never())->method('requireAction');
 		$this->expectException(exception: OCSForbiddenException::class);
 		$this->host(userSession: $session, actionAuth: $auth)->staff();
@@ -194,10 +194,10 @@ class ControllerTraitsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedActionIsNotSwallowed(): void {
-		$user    = $this->createMock(originalClassName: IUser::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user    = $this->createMock(IUser::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$auth = $this->createMock(originalClassName: ActionAuthServiceInterface::class);
+		$auth = $this->createMock(ActionAuthServiceInterface::class);
 		$auth->method('requireAction')->willThrowException(new OCSForbiddenException('no'));
 		$this->expectException(exception: OCSForbiddenException::class);
 		$this->host(userSession: $session, actionAuth: $auth)->staff();

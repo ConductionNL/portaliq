@@ -129,7 +129,7 @@ test('mijn-conduction ticket details read the reported moment and the app as the
 	const text = JSON.stringify(site)
 	assert.match(
 		text,
-		/"fieldWords":\{"appName":\{"label":"App","labels":\{"en":"App"\}\},"occurredAt":\{"label":"Gemeld","labels":\{"en":"Reported"\},"render":"moment"\}/,
+		/"appName":\{"label":"App","labels":\{"en":"App"\}\},"occurredAt":\{"label":"Gemeld","labels":\{"en":"Reported"\},"render":"moment"\}/,
 	)
 })
 

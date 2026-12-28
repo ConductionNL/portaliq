@@ -15,6 +15,7 @@ use OCA\Portaliq\Service\Tenancy\PortalAdminScope;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The sign-in settings screen for a caller who may administer the portal: an
@@ -76,11 +77,10 @@ class PortalSigninControllerOutcomesTest extends TestCase {
 	}//end outcomes()
 
 	/**
-	 * @dataProvider outcomes
-	 *
 	 * @param array<string, mixed> $result The save's answer.
 	 * @param int                  $status The expected status.
 	 */
+	#[DataProvider('outcomes')]
 	public function testUpdatePassesTheFormOnAndMapsTheOutcomeToAStatus(array $result, int $status): void {
 		$settings = $this->createMock(PortalSigninSettings::class);
 		$settings->method('portalBySlug')->willReturn(self::PORTAL);

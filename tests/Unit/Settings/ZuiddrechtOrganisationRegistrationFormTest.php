@@ -61,9 +61,9 @@ class ZuiddrechtOrganisationRegistrationFormTest extends TestCase {
 			actual: $form['destination']
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
-		$action = (new FormSubmitActions(random: $this->createMock(originalClassName: ISecureRandom::class), logger: $logger))
+		$action = (new FormSubmitActions(random: $this->createMock(ISecureRandom::class), logger: $logger))
 			->action(row: $form, formId: 'f-organisation-registration');
 
 		$this->assertNotNull(actual: $action);

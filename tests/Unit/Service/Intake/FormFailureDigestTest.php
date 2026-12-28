@@ -123,7 +123,7 @@ class FormFailureDigestTest extends TestCase {
 	 * @return FormFailureDigest The digest.
 	 */
 	private function digest(array $failures, bool $mailFails = false): FormFailureDigest {
-		$log = $this->createMock(originalClassName: SubmitFailureLog::class);
+		$log = $this->createMock(SubmitFailureLog::class);
 		$log->method('since')->willReturnCallback(
 			function (int $from) use ($failures): array {
 				$this->assertSame(expected: $this->now - 86400, actual: $from);
@@ -131,7 +131,7 @@ class FormFailureDigestTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -142,7 +142,7 @@ class FormFailureDigestTest extends TestCase {
 			}
 		);
 
-		$portals = $this->createMock(originalClassName: PortalResolverInterface::class);
+		$portals = $this->createMock(PortalResolverInterface::class);
 		$portals->method('allPublishedPortals')->willReturn(
 			[
 				['slug' => 'zuid', 'title' => 'Zuiddrecht', 'adminGroups' => ['zuid-beheer']],
@@ -150,9 +150,9 @@ class FormFailureDigestTest extends TestCase {
 			]
 		);
 
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(IL10N::class);
 		$l->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
-		$l10n = $this->createMock(originalClassName: IFactory::class);
+		$l10n = $this->createMock(IFactory::class);
 		$l10n->method('get')->willReturn($l);
 
 		return new FormFailureDigest(
@@ -161,7 +161,7 @@ class FormFailureDigestTest extends TestCase {
 			mail: new FormFailureDigestMail(
 				mailer: $this->mailer(fails: $mailFails),
 				l10n: $l10n,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			appConfig: $config
 		);
@@ -174,16 +174,16 @@ class FormFailureDigestTest extends TestCase {
 	 */
 	private function groupManager(): IGroupManager {
 		$user = function (string $address): IUser {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getEMailAddress')->willReturn($address);
 			return $user;
 		};
-		$beheer = $this->createMock(originalClassName: IGroup::class);
+		$beheer = $this->createMock(IGroup::class);
 		$beheer->method('getUsers')->willReturn([$user('beheer@zuid.nl'), $user(''), $user('beheer@zuid.nl')]);
-		$admin = $this->createMock(originalClassName: IGroup::class);
+		$admin = $this->createMock(IGroup::class);
 		$admin->method('getUsers')->willReturn([$user('root@example.nl')]);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('get')->willReturnCallback(static fn (string $gid): ?IGroup => ['zuid-beheer' => $beheer, 'admin' => $admin][$gid] ?? null);
 		return $groups;
 	}//end groupManager()
@@ -196,7 +196,7 @@ class FormFailureDigestTest extends TestCase {
 	 * @return IMailer The mailer.
 	 */
 	private function mailer(bool $fails): IMailer {
-		$template = $this->createMock(originalClassName: IEMailTemplate::class);
+		$template = $this->createMock(IEMailTemplate::class);
 		$template->method('setSubject')->willReturnCallback(
 			function (string $subject): void {
 				$this->subject = $subject;
@@ -210,7 +210,7 @@ class FormFailureDigestTest extends TestCase {
 		);
 
 		$recipients = [];
-		$message    = $this->createMock(originalClassName: IMessage::class);
+		$message    = $this->createMock(IMessage::class);
 		$message->method('setTo')->willReturnCallback(
 			function (array $to) use (&$recipients, $message): IMessage {
 				$recipients = $to;
@@ -218,7 +218,7 @@ class FormFailureDigestTest extends TestCase {
 			}
 		);
 
-		$mailer = $this->createMock(originalClassName: IMailer::class);
+		$mailer = $this->createMock(IMailer::class);
 		$mailer->method('createEMailTemplate')->willReturn($template);
 		$mailer->method('createMessage')->willReturn($message);
 		$mailer->method('send')->willReturnCallback(
@@ -301,11 +301,11 @@ class FormFailureDigestTest extends TestCase {
 		$failure = [['code' => 'OF-1A2B', 'portal' => 'zuid', 'route' => 'woo', 'title' => 'Woo', 'status' => 503, 'at' => $this->now]];
 		$this->assertSame(expected: 0, actual: $this->digest(failures: $failure, mailFails: true)->run(now: $this->now));
 
-		$digest = $this->createMock(originalClassName: FormFailureDigest::class);
+		$digest = $this->createMock(FormFailureDigest::class);
 		$digest->expects($this->once())->method('run')->with(1234)->willThrowException(new RuntimeException('boom'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1234);
 		$job = new FormFailureDigestJob(time: $time, digest: $digest, logger: $logger);
 		$run = new \ReflectionMethod($job, 'run');

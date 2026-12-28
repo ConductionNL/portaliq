@@ -33,7 +33,7 @@ class EnsurePortalFileTagsTest extends TestCase {
 	 * @return ISystemTag
 	 */
 	private function tag(string $name): ISystemTag {
-		$tag = $this->createMock(originalClassName: ISystemTag::class);
+		$tag = $this->createMock(ISystemTag::class);
 		$tag->method('getName')->willReturn($name);
 		return $tag;
 	}//end tag()
@@ -44,7 +44,7 @@ class EnsurePortalFileTagsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStepNamesWhatItDoes(): void {
-		$step = new EnsurePortalFileTags(tags: $this->createMock(originalClassName: ISystemTagManager::class));
+		$step = new EnsurePortalFileTags(tags: $this->createMock(ISystemTagManager::class));
 
 		$this->assertSame('Create the file tags portal uploads carry', $step->getName());
 	}//end testTheStepNamesWhatItDoes()
@@ -55,7 +55,7 @@ class EnsurePortalFileTagsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingTagIsCreated(): void {
-		$tags = $this->createMock(originalClassName: ISystemTagManager::class);
+		$tags = $this->createMock(ISystemTagManager::class);
 		// A tag whose name only contains the searched one does not count.
 		$tags->method('getAllTags')->willReturn([$this->tag(name: 'portal:from-applicant-old')]);
 		$tags->expects($this->once())
@@ -63,7 +63,7 @@ class EnsurePortalFileTagsTest extends TestCase {
 			->with('portal:from-applicant', true, true)
 			->willReturn($this->tag(name: 'portal:from-applicant'));
 
-		(new EnsurePortalFileTags(tags: $tags))->run(output: $this->createMock(originalClassName: IOutput::class));
+		(new EnsurePortalFileTags(tags: $tags))->run(output: $this->createMock(IOutput::class));
 	}//end testAMissingTagIsCreated()
 
 	/**
@@ -72,11 +72,11 @@ class EnsurePortalFileTagsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExistingTagIsLeftAlone(): void {
-		$tags = $this->createMock(originalClassName: ISystemTagManager::class);
+		$tags = $this->createMock(ISystemTagManager::class);
 		$tags->method('getAllTags')->willReturn([$this->tag(name: 'portal:from-applicant')]);
 		$tags->expects($this->never())->method('createTag');
 
-		(new EnsurePortalFileTags(tags: $tags))->run(output: $this->createMock(originalClassName: IOutput::class));
+		(new EnsurePortalFileTags(tags: $tags))->run(output: $this->createMock(IOutput::class));
 	}//end testAnExistingTagIsLeftAlone()
 
 	/**
@@ -85,10 +85,10 @@ class EnsurePortalFileTagsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedCreationIsAWarning(): void {
-		$tags = $this->createMock(originalClassName: ISystemTagManager::class);
+		$tags = $this->createMock(ISystemTagManager::class);
 		$tags->method('getAllTags')->willReturn([]);
 		$tags->method('createTag')->willThrowException(new RuntimeException('forbidden'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with($this->stringContains(string: 'portal:from-applicant'));
 
 		(new EnsurePortalFileTags(tags: $tags))->run(output: $output);

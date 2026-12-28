@@ -8,7 +8,8 @@
 
 	A `nav`, because that is what a list of links to other pages is, and a
 	screen-reader user navigates by landmark. The heading names the landmark,
-	so three link lists on one page are three different landmarks. A list
+	so three link lists on one page are three different landmarks; with
+	`headingHidden` it names the landmark without being drawn. A list
 	without a heading has no name to give, so it is no landmark: an unnamed
 	`nav` beside a named one is the axe `landmark-unique` finding.
 -->
@@ -26,7 +27,11 @@
 		"
 		:aria-labelledby="heading ? headingId : undefined"
 		data-testid="nl-link-list">
-		<h2 v-if="heading" :id="headingId" class="utrecht-heading-3">
+		<h2
+			v-if="heading"
+			:id="headingId"
+			class="utrecht-heading-3"
+			:class="{ 'nl-link-list__hidden': headingHidden }">
 			{{ heading }}
 		</h2>
 		<p v-if="intro" class="utrecht-paragraph nl-link-list__intro">
@@ -240,6 +245,11 @@ export default {
 	props: {
 		/** The heading above the list. */
 		heading: { type: String, default: '' },
+		/**
+		 * Keep the heading for screen readers only: it still names the
+		 * landmark, but is not drawn (a side menu the board draws bare).
+		 */
+		headingHidden: { type: Boolean, default: false },
 		/**
 		 * The links: `{label, href, description, facts}`. `facts` are short
 		 * lines under the description, such as a service's cost and duration.
@@ -460,7 +470,7 @@ export default {
 		 * they arrive, and again when a sign-in or sign-out replaces them.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
 		 */
 		'mijn.contributions': function () {
 			this.loadCounts()
@@ -515,7 +525,7 @@ export default {
 		 * Each collection is read once, however many links count it.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
 		 */
 		async loadCounts() {
 			// A later call (a sign-out, another visitor) wins over a read
@@ -540,7 +550,7 @@ export default {
 		 *
 		 * @param {{app: string, collection: string}} source A counted collection.
 		 * @return {Promise<Array|null>} The rows, or null.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
 		 */
 		async readCount(source) {
 			const collection = ownCollection(
