@@ -238,6 +238,8 @@ export default {
 
 		/**
 		 * The client confirmed the values are saved: drop them and tell the page.
+		 *
+		 * @spec openspec/changes/reveal-card-board/specs/portal-contribution-contract/spec.md#requirement-the-reveal-card-draws-the-boards-head-countdown-and-foot
 		 */
 		confirm() {
 			if (this.saved) {
