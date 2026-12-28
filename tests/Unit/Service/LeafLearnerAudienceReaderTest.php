@@ -27,13 +27,13 @@ class LeafLearnerAudienceReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeclaredCollectionsGiveHerSchoolAndGroups(): void {
-		$registry = $this->createMock(originalClassName: PortalContributionRegistry::class);
+		$registry = $this->createMock(PortalContributionRegistry::class);
 		$registry->expects($this->once())->method('aggregateFor')
 			->with($this->callback(callback: static fn (array $subject): bool => $subject['subjectRef'] === 'noor' && $subject['audience'] === 'student'))
 			->willReturn(['contributions' => [['app' => 'other', 'collections' => []], $this->learniq()]]);
 
 		$reads = [];
-		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
+		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->method('readCollection')->willReturnCallback(
 			static function (mixed ...$args) use (&$reads): array {
 				// Register, schema, scope field, subject, organisation, limit, claim, app; then via and audience.
@@ -47,7 +47,7 @@ class LeafLearnerAudienceReaderTest extends TestCase {
 		);
 
 		$leaf = new LeafLearnerAudienceReader(
-			declared: new DeclaredAudienceRows(registry: $registry, reader: $reader, logger: $this->createMock(originalClassName: LoggerInterface::class))
+			declared: new DeclaredAudienceRows(registry: $registry, reader: $reader, logger: $this->createMock(LoggerInterface::class))
 		);
 
 		$this->assertSame(
@@ -66,16 +66,16 @@ class LeafLearnerAudienceReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingResolvedIsNoAudience(): void {
-		$registry = $this->createMock(originalClassName: PortalContributionRegistry::class);
+		$registry = $this->createMock(PortalContributionRegistry::class);
 		$registry->method('aggregateFor')->willReturnOnConsecutiveCalls(
 			['contributions' => [['app' => 'other', 'collections' => []]]],
 			['contributions' => [$this->learniq()]],
 			$this->throwException(exception: new RuntimeException(message: 'registry down'))
 		);
-		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
+		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->method('readCollection')->willReturn([]);
 		$leaf = new LeafLearnerAudienceReader(
-			declared: new DeclaredAudienceRows(registry: $registry, reader: $reader, logger: $this->createMock(originalClassName: LoggerInterface::class))
+			declared: new DeclaredAudienceRows(registry: $registry, reader: $reader, logger: $this->createMock(LoggerInterface::class))
 		);
 
 		$this->assertNull(actual: $leaf->resolveAudience(subjectRef: 'noor'));
@@ -93,13 +93,13 @@ class LeafLearnerAudienceReaderTest extends TestCase {
 	public function testGroupsAloneAreAnAudience(): void {
 		$contribution = $this->learniq();
 		$contribution['learnerAudience']['school']['collection'] = 'missing';
-		$registry = $this->createMock(originalClassName: PortalContributionRegistry::class);
+		$registry = $this->createMock(PortalContributionRegistry::class);
 		$registry->method('aggregateFor')->willReturn(['contributions' => [$contribution]]);
-		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
+		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->expects($this->once())->method('readCollection')->willReturn([['cohortId' => '3havo']]);
 
 		$leaf = new LeafLearnerAudienceReader(
-			declared: new DeclaredAudienceRows(registry: $registry, reader: $reader, logger: $this->createMock(originalClassName: LoggerInterface::class))
+			declared: new DeclaredAudienceRows(registry: $registry, reader: $reader, logger: $this->createMock(LoggerInterface::class))
 		);
 
 		$this->assertSame(
@@ -117,13 +117,13 @@ class LeafLearnerAudienceReaderTest extends TestCase {
 	public function testASourceWithoutAFieldReadsNothing(): void {
 		$contribution = $this->learniq();
 		unset($contribution['learnerAudience']['school']['field']);
-		$registry = $this->createMock(originalClassName: PortalContributionRegistry::class);
+		$registry = $this->createMock(PortalContributionRegistry::class);
 		$registry->method('aggregateFor')->willReturn(['contributions' => [$contribution]]);
-		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
+		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->expects($this->once())->method('readCollection')->willReturn([['cohortId' => '3havo']]);
 
 		$leaf = new LeafLearnerAudienceReader(
-			declared: new DeclaredAudienceRows(registry: $registry, reader: $reader, logger: $this->createMock(originalClassName: LoggerInterface::class))
+			declared: new DeclaredAudienceRows(registry: $registry, reader: $reader, logger: $this->createMock(LoggerInterface::class))
 		);
 
 		$this->assertSame(

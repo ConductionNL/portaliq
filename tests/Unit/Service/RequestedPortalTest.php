@@ -43,7 +43,7 @@ class RequestedPortalTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(string $header, mixed $param): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => ($name === 'X-Portaliq-Portal' ? $header : ''));
 		$request->method('getParam')->willReturnCallback(static fn (string $key): mixed => ($key === 'portal' ? $param : null));
 

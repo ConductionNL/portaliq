@@ -53,7 +53,7 @@ class PortalIntakeConfirmationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMailIsSentWithASafeSummary(): void {
-		$mailer = $this->createMock(originalClassName: FormConfirmationMailerInterface::class);
+		$mailer = $this->createMock(FormConfirmationMailerInterface::class);
 		$mailer->expects($this->once())->method('addressIn')->with(self::RENDER['fields'], self::ANSWERS)->willReturn('a@example.org');
 		$mailer->expects($this->once())->method('send')->with(
 			'a@example.org',
@@ -79,7 +79,7 @@ class PortalIntakeConfirmationTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoMailWithoutTheSetting(): void {
-		$mailer = $this->createMock(originalClassName: FormConfirmationMailerInterface::class);
+		$mailer = $this->createMock(FormConfirmationMailerInterface::class);
 		$mailer->expects($this->never())->method('addressIn');
 		$mailer->expects($this->never())->method('send');
 		$confirmation = new PortalIntakeConfirmation(confirmationMail: $mailer);
@@ -97,7 +97,7 @@ class PortalIntakeConfirmationTest extends TestCase {
 	public function testNoMailWithoutAMailerOrAnAddress(): void {
 		$withoutMailer = new PortalIntakeConfirmation();
 		$this->assertSame(expected: '', actual: $withoutMailer->send(site: [], render: self::RENDER, answers: self::ANSWERS, reference: 'M-1'));
-		$mailer = $this->createMock(originalClassName: FormConfirmationMailerInterface::class);
+		$mailer = $this->createMock(FormConfirmationMailerInterface::class);
 		$mailer->method('addressIn')->willReturn('');
 		$mailer->expects($this->never())->method('send');
 		$this->assertSame(
@@ -112,7 +112,7 @@ class PortalIntakeConfirmationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedSendReportsNoAddress(): void {
-		$mailer = $this->createMock(originalClassName: FormConfirmationMailerInterface::class);
+		$mailer = $this->createMock(FormConfirmationMailerInterface::class);
 		$mailer->method('addressIn')->willReturn('a@example.org');
 		$mailer->expects($this->once())->method('send')->willReturn(false);
 		$this->assertSame(

@@ -78,7 +78,7 @@ class ResidentLandingListenerTest extends TestCase {
 	 * @return ResidentLandingListener
 	 */
 	private function listener(): ResidentLandingListener {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $uid, string $app, string $key, mixed $default = ''): string => (
 				($app === 'core' && $key === 'defaultapp') ? ($this->startPages[$uid] ?? (string)$default) : (string)$default
@@ -97,13 +97,13 @@ class ResidentLandingListenerTest extends TestCase {
 			}
 		);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(fn (string $uid): bool => in_array(needle: 'admin', haystack: ($this->memberships[$uid] ?? []), strict: true));
 		$groups->method('isInGroup')->willReturnCallback(
 			fn (string $uid, string $gid): bool => in_array(needle: $gid, haystack: ($this->memberships[$uid] ?? []), strict: true)
 		);
 
-		$portals = $this->createMock(originalClassName: PublishedPortals::class);
+		$portals = $this->createMock(PublishedPortals::class);
 		$portals->method('allPublishedPortals')->willReturnCallback(
 			function (): array {
 				if ($this->portalsFail === true) {
@@ -115,9 +115,9 @@ class ResidentLandingListenerTest extends TestCase {
 		);
 
 		$door = new NextcloudRegistrationDoor(
-			apps: $this->createMock(originalClassName: IAppManager::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			urls: $this->createMock(originalClassName: IURLGenerator::class),
+			apps: $this->createMock(IAppManager::class),
+			appConfig: $this->createMock(IAppConfig::class),
+			urls: $this->createMock(IURLGenerator::class),
 			groups: $groups,
 			portals: $portals
 		);
@@ -127,7 +127,7 @@ class ResidentLandingListenerTest extends TestCase {
 			groups: $groups,
 			portals: $portals,
 			residents: $door,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end listener()
 
@@ -140,9 +140,9 @@ class ResidentLandingListenerTest extends TestCase {
 	 * @return array{0: IGroup, 1: IUser}
 	 */
 	private function pair(string $gid, string $uid): array {
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(IGroup::class);
 		$group->method('getGID')->willReturn($gid);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return [$group, $user];

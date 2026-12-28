@@ -107,7 +107,7 @@ class ConnectionReportCallersTest extends TestCase {
 	 * @return ConnectionReporter&MockObject
 	 */
 	private function reporter(string $method): ConnectionReporter&MockObject {
-		return $this->getMockBuilder(className: ConnectionReporter::class)
+		return $this->getMockBuilder(ConnectionReporter::class)
 			->disableOriginalConstructor()
 			->onlyMethods([$method])
 			->getMock();
@@ -122,7 +122,7 @@ class ConnectionReportCallersTest extends TestCase {
 	 */
 	private function settingsService(ConnectionReporter $reporter): SettingsService {
 		$stored    = [];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$stored): string {
 				return ($stored[$key] ?? $default);
@@ -135,27 +135,27 @@ class ConnectionReportCallersTest extends TestCase {
 			}
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(true);
 
-		$geoRefresh = $this->createMock(originalClassName: GeoRefreshService::class);
+		$geoRefresh = $this->createMock(GeoRefreshService::class);
 		$geoRefresh->method('status')->willReturn(['provider' => 'none', 'present' => false, 'path' => null, 'metadata' => []]);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturn(true);
 
 		return new SettingsService(
 			appConfig: $appConfig,
 			appManager: $appManager,
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $this->createMock(ContainerInterface::class),
 			groupManager: $groupManager,
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			pageEditor: $this->createMock(originalClassName: PageEditorService::class),
+			logger: $this->createMock(LoggerInterface::class),
+			pageEditor: $this->createMock(PageEditorService::class),
 			geoSettings: new GeoSettings(config: $appConfig),
 			geoRefresh: $geoRefresh,
 			connectionReporter: $reporter
@@ -202,7 +202,7 @@ class ConnectionReportCallersTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefreshHandsItsResultToTheReporter(): void {
-		$settings = $this->createMock(originalClassName: GeoSettings::class);
+		$settings = $this->createMock(GeoSettings::class);
 		$settings->method('provider')->willReturn('none');
 
 		$reported = [];
@@ -216,13 +216,13 @@ class ConnectionReportCallersTest extends TestCase {
 
 		$service = new GeoRefreshService(
 			settings: $settings,
-			store: $this->createMock(originalClassName: GeoDatabaseStore::class),
-			dbip: $this->createMock(originalClassName: DbIpLiteProvider::class),
-			maxmind: $this->createMock(originalClassName: MaxMindProvider::class),
-			temp: $this->createMock(originalClassName: ITempManager::class),
-			jobs: $this->createMock(originalClassName: IJobList::class),
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			store: $this->createMock(GeoDatabaseStore::class),
+			dbip: $this->createMock(DbIpLiteProvider::class),
+			maxmind: $this->createMock(MaxMindProvider::class),
+			temp: $this->createMock(ITempManager::class),
+			jobs: $this->createMock(IJobList::class),
+			time: $this->createMock(ITimeFactory::class),
+			logger: $this->createMock(LoggerInterface::class),
 			connectionReporter: $reporter
 		);
 
@@ -242,9 +242,9 @@ class ConnectionReportCallersTest extends TestCase {
 		$this->files[] = $path;
 		file_put_contents($path, 'this is not a MaxMind database');
 
-		$settings = $this->createMock(originalClassName: GeoSettings::class);
+		$settings = $this->createMock(GeoSettings::class);
 		$settings->method('provider')->willReturn('dbip');
-		$store = $this->createMock(originalClassName: GeoDatabaseStore::class);
+		$store = $this->createMock(GeoDatabaseStore::class);
 		$store->method('databasePath')->willReturn($path);
 
 		$reporter = $this->reporter(method: 'geoDatabaseUnreadable');
@@ -253,8 +253,8 @@ class ConnectionReportCallersTest extends TestCase {
 		$resolver = new MmdbGeoResolver(
 			settings: $settings,
 			store: $store,
-			refresh: $this->createMock(originalClassName: GeoRefreshService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			refresh: $this->createMock(GeoRefreshService::class),
+			logger: $this->createMock(LoggerInterface::class),
 			connectionReporter: $reporter
 		);
 
@@ -273,7 +273,7 @@ class ConnectionReportCallersTest extends TestCase {
 	 * @return OidcClientService
 	 */
 	private function oidc(ConnectionReporter $reporter, ?callable $get = null, ?callable $post = null, ?array $cached = null): OidcClientService {
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		if ($get !== null) {
 			$client->method('get')->willReturnCallback($get);
 		}
@@ -282,18 +282,18 @@ class ConnectionReportCallersTest extends TestCase {
 			$client->method('post')->willReturnCallback($post);
 		}
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturn($cached);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
 
 		return new OidcClientService(
 			clientService: $clientService,
 			cacheFactory: $cacheFactory,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			connectionReporter: $reporter
 		);
 	}//end oidc()
@@ -307,7 +307,7 @@ class ConnectionReportCallersTest extends TestCase {
 	 * @return IResponse
 	 */
 	private function response(int $status, string $body): IResponse {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn($status);
 		$response->method('getBody')->willReturn($body);
 

@@ -51,6 +51,15 @@ class FormStepsRunTest extends TestCase {
 		$this->assertSame([$fetch], $this->first(['fetch' => [$fetch]])['fetch']);
 	}
 
+	public function testAStepKeepsItsForwardLabelTrimmed(): void {
+		$this->assertSame('Verder naar bijlagen', $this->first(['nextLabel' => ' Verder naar bijlagen '])['nextLabel']);
+	}
+
+	public function testAForwardLabelWithoutWordsIsDropped(): void {
+		$this->assertArrayNotHasKey('nextLabel', $this->first(['nextLabel' => '']));
+		$this->assertArrayNotHasKey('nextLabel', $this->first(['nextLabel' => ['Verder']]));
+	}
+
 	public function testAReviewStepKeepsNoNote(): void {
 		$steps = (new FormStepsRun(known: self::KNOWN))->kept(
 			steps: [
