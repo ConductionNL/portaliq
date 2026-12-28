@@ -156,6 +156,19 @@
 							{{ registerLabel }}
 						</a>
 					</p>
+					<!-- The case-number way in, rendered under the cards when the
+					     portal offers it, linked from the account card as on board
+					     portaliq/SignIn (signin-card-matches-board). -->
+					<p
+						v-if="followCaseHref && way.mode === 'nextcloud'"
+						class="pq-signin__hint">
+						<a
+							class="utrecht-link"
+							:href="followCaseHref"
+							data-testid="site-signin-follow-case">
+							{{ followCaseLabel }}
+						</a>
+					</p>
 					<p v-if="way.card && way.card.hint" class="pq-signin__hint">
 						{{ way.card.hint }}
 					</p>
@@ -510,6 +523,14 @@ export default {
 		lostPasswordLabel: { type: String, default: 'Wachtwoord vergeten' },
 		/** The link to Nextcloud's own registration (REQ-NCL-005). */
 		registerLabel: { type: String, default: 'Account aanmaken' },
+		/**
+		 * Where the case-number way in sits on this page; empty when the portal offers none.
+		 */
+		followCaseHref: { type: String, default: '' },
+		followCaseLabel: {
+			type: String,
+			default: 'Een zaak volgen met het zaaknummer',
+		},
 		noWayLabel: {
 			type: String,
 			default: 'Er is nog geen manier van inloggen ingesteld.',
