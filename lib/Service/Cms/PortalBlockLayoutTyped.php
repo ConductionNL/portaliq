@@ -290,7 +290,7 @@ final class PortalBlockLayoutTyped {
 		}
 
 		return [];
-	}
+	}//end besideRecordOf()
 
 	/**
 	 * A collection table's rows, tabs, search field, filters, export button, paging, foot line, words per value and picked columns.
