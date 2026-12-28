@@ -357,15 +357,16 @@
 					<!-- The portal's note ABOVE its block (`at: top`, board
 				     commonground/PtCredentials: the line counting what waits,
 				     what rotates and what expired, over the list). -->
-					<template
-						v-if="item.kind === 'table' || item.kind === 'detail'">
+					<template v-if="item.kind === 'table' || item.kind === 'detail'">
 						<BlockNote
 							v-for="(note, n) in blockNotesAbove(item)"
 							:key="`note-above-${n}`"
 							:note="note"
 							data-testid="contribution-page-note-above"
 							@navigate="$emit('navigate', $event)"
-							@action="(name) => openNoteRowAction(item, note, name)" />
+							@action="
+								(name) => openNoteRowAction(item, note, name)
+							" />
 					</template>
 					<RichTextBlock
 						v-if="item.kind === 'richText'"
@@ -3973,23 +3974,32 @@ export default {
 		 */
 		blockNotesOf(item) {
 			const rows = () =>
-				this.countedRowsOf({ collection: item.collection?.id || '', counts: true })
-			return blockNotesFor(
-				this.portal?.blockNotes,
-				{
+				this.countedRowsOf({
+					collection: item.collection?.id || '',
+					counts: true,
+				})
+			return (
+				blockNotesFor(this.portal?.blockNotes, {
 					app: this.currentContribution?.app || '',
 					collection: item.collection?.id || '',
 					type: item.block?.type || '',
 					locale: this.lang,
-				},
+				})
+					// A note counting its block's rows draws only once they are known.
+					.map((note) =>
+						noteWithCounts(
+							note,
+							this.countedRowsOf(note),
+							new Date(),
+							this.lang,
+						),
+					)
+					// A note filled from the first row that matches ("Staat klaar").
+					.map((note) =>
+						note?.fromRow ? this.noteFromRow(note, rows()) : note,
+					)
+					.filter((note) => note !== null)
 			)
-				// A note counting its block's rows draws only once they are known.
-				.map((note) =>
-					noteWithCounts(note, this.countedRowsOf(note), new Date(), this.lang),
-				)
-				// A note filled from the first row that matches ("Staat klaar").
-				.map((note) => (note?.fromRow ? this.noteFromRow(note, rows()) : note))
-				.filter((note) => note !== null)
 		},
 
 		/**
@@ -4048,7 +4058,10 @@ export default {
 		 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
 		 */
 		blockNoteUnder(item) {
-			return this.blockNotesOf(item).find((note) => !noteStandsAbove(note)) || null
+			return (
+				this.blockNotesOf(item).find((note) => !noteStandsAbove(note))
+				|| null
+			)
 		},
 
 		/**
