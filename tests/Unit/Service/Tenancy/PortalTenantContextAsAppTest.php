@@ -106,12 +106,12 @@ class PortalTenantContextAsAppTest extends TestCase {
 	 * @return PortalTenantContext
 	 */
 	private function context(object $objectService): PortalTenantContext {
-		$organisations = $this->createMock(originalClassName: PortalOrganisationConfigService::class);
+		$organisations = $this->createMock(PortalOrganisationConfigService::class);
 		$organisations->method('findOrganisationBySlug')->willReturnCallback(
 			static fn (string $slug): ?array => ['gemeente-a' => ['uuid' => 'uuid-a']][$slug] ?? null
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objectService, $organisations): object {
 				return match ($id) {

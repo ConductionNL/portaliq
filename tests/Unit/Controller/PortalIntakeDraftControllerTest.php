@@ -82,16 +82,16 @@ class PortalIntakeDraftControllerTest extends TestCase {
 	 * @return PortalIntakeDraftController
 	 */
 	private function controller(?array $subject, string $journeyRef = 'journey-1', ?array $site = ['slug' => 'zuid']): PortalIntakeDraftController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn(value: 'Bearer x');
-		$portals = $this->createMock(originalClassName: PortalResolverInterface::class);
+		$portals = $this->createMock(PortalResolverInterface::class);
 		$portals->method('resolve')->willReturnCallback(
 			callback: function (IRequest $request, ?string $portalSlug = null) use ($site): ?array {
 				$this->resolvedSlugs[] = $portalSlug;
 				return $site;
 			}
 		);
-		$bindings = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$bindings = $this->createMock(PortalFormBindingResolverInterface::class);
 		$binding  = ['route' => 'melding', 'journeyRef' => $journeyRef, 'destination' => ['register' => 'dossiq', 'schema' => 'case']];
 		$bindings->method('bindingFor')->willReturnCallback(
 			callback: static function (string $portal, string $route) use ($binding): ?array {
@@ -103,13 +103,13 @@ class PortalIntakeDraftControllerTest extends TestCase {
 			}
 		);
 		$bindings->method('render')->willReturn(value: ['fields' => [['name' => 'title', 'type' => 'text']]]);
-		$session = $this->createMock(originalClassName: PortalSessionServiceInterface::class);
+		$session = $this->createMock(PortalSessionServiceInterface::class);
 		$session->method('resolveFromBearer')->willReturn(value: $subject);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
-		$schemas = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemas = $this->createMock(PortalSchemaReader::class);
 		$schemas->method('readSchema')->willReturn(value: []);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(value: new DateTimeImmutable(datetime: '2026-11-29T10:00:00+00:00'));
 		$lifetime = new DraftLifetime(schemas: $schemas, time: $time);
 		$drafts   = new FormRunDrafts(container: $this->runs->container(), logger: new NullLogger(), lifetime: $lifetime);

@@ -12,8 +12,11 @@ import { test } from 'node:test'
 import {
 	asideNotesFor,
 	blockNoteFor,
+	blockNotesFor,
 	distinctNames,
+	firstRowFor,
 	namesList,
+	noteForRecord,
 	noteStandsAbove,
 	noteWithCounts,
 } from '../src/site/components/mijn/blockNotes.js'
@@ -143,4 +146,81 @@ test('names are distinct, keep their first order and read – when there are non
 	assert.equal(namesList(distinctNames(rows, 'who'), 'en'), 'Cor and Anna')
 	assert.equal(namesList([], 'nl'), '–')
 	assert.equal(namesList(['Anna'], 'xx-not-a-tag!'), 'Anna')
+})
+
+test('Mijn Commonground highlights the first handover that waits above the list, nl and en', () => {
+	const rows = [
+		{ status: 'confirmed', label: 'Oude sleutel', expiresAt: '2026-12-01' },
+		{ status: 'sent', label: 'API-sleutel', expiresAt: '2026-12-30' },
+		{ status: 'sent', label: 'Tweede sleutel', expiresAt: '2026-12-31' },
+	]
+	const nl = blockNotesFor(siteNotes(), { ...WHERE, locale: 'nl' }).find(
+		(note) => note.fromRow,
+	)
+	assert.ok(noteStandsAbove(nl), 'the highlight stands above the list')
+	const filled = noteForRecord(nl, firstRowFor(nl, rows), { locale: 'nl' })
+	assert.equal(filled.title, 'Staat klaar')
+	assert.match(filled.text, /^API-sleutel, verloopt /)
+	assert.match(filled.text, /wachtwoordkluis/)
+	const en = blockNotesFor(siteNotes(), { ...WHERE, locale: 'en' }).find(
+		(note) => note.fromRow,
+	)
+	assert.match(
+		noteForRecord(en, firstRowFor(en, rows), { locale: 'en' }).text,
+		/^API-sleutel, expires /,
+	)
+})
+
+test('no highlight without a waiting row, or while the rows are unknown', () => {
+	const nl = blockNotesFor(siteNotes(), { ...WHERE, locale: 'nl' }).find(
+		(note) => note.fromRow,
+	)
+	assert.equal(firstRowFor(nl, [{ status: 'expired' }]), null)
+	assert.equal(firstRowFor(nl, null), null)
+	assert.equal(noteForRecord(nl, null, { locale: 'nl' }), null)
+	assert.equal(
+		firstRowFor({ fromRow: { field: 'bad field', in: ['x'] } }, [{}]),
+		null,
+	)
+})
+
+test('a block keeps every note placed at it: both above, and one under', () => {
+	const notes = [
+		{ collection: 'c', at: 'top', text: 'Een' },
+		{ collection: 'c', text: 'Onder' },
+		{ collection: 'c', at: 'top', text: 'Twee' },
+		{ collection: 'c', place: 'aside', text: 'Opzij' },
+	]
+	const all = blockNotesFor(notes, {
+		collection: 'c',
+		type: 'collection',
+		locale: 'nl',
+	})
+	assert.deepEqual(
+		all.map((note) => note.text),
+		['Een', 'Onder', 'Twee'],
+	)
+	assert.deepEqual(blockNotesFor(null, { collection: 'c', locale: 'nl' }), [])
+})
+
+test('the highlight offers to view the waiting value, through the row action of that row', () => {
+	const nl = blockNotesFor(siteNotes(), { ...WHERE, locale: 'nl' }).find(
+		(note) => note.fromRow,
+	)
+	const filled = noteForRecord(
+		nl,
+		{ status: 'sent', label: 'API-sleutel', expiresAt: '2026-12-30' },
+		{ locale: 'nl' },
+	)
+	assert.deepEqual(
+		[filled.action, filled.label],
+		['revealCredential', 'Nu bekijken'],
+	)
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /@action="\(name\) => openNoteRowAction\(item, note, name\)"/)
+	assert.match(
+		page,
+		/openNoteRowAction\(item, note, name\) \{[\s\S]*?item\.tableActions[\s\S]*?this\.onRowAction\(item, action, note\.row\)/,
+	)
+	assert.match(page, /return filled \? \{ \.\.\.filled, row \} : null/)
 })

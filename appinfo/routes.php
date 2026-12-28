@@ -536,6 +536,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // (inbox-notifications-and-preferences).
         ['name' => 'portalAccountSelf#notificationPreferences', 'url' => '/portal/api/identity/notification-preferences', 'verb' => 'GET'],
         ['name' => 'portalAccountSelf#updateNotificationPreferences', 'url' => '/portal/api/identity/notification-preferences', 'verb' => 'PATCH'],
+        ['name' => 'portalDisplayScheme#show', 'url' => '/portal/api/identity/display-scheme', 'verb' => 'GET'],
+        ['name' => 'portalDisplayScheme#update', 'url' => '/portal/api/identity/display-scheme', 'verb' => 'PUT'],
         ['name' => 'portalAccountSelf#confirmEmail', 'url' => '/portal/api/identity/email/confirm', 'verb' => 'POST'],
         // The signed-in person hands back an invitation's one-time secret
         // (invitation-secret-joins-the-signed-in-account).
@@ -625,6 +627,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalTimeline#steps', 'url' => '/portal/api/collections/{register}/{schema}/{id}/steps', 'verb' => 'GET'],
         // The appointments marked for the person one record is about (case-appointments-in-the-side-column).
         ['name' => 'portalTimeline#appointments', 'url' => '/portal/api/collections/{register}/{schema}/{id}/appointments', 'verb' => 'GET'],
+        // How the operator did this month against one organisation's service levels (client-support-contract REQ-CSP-004).
+        ['name' => 'portalServiceLevels#show', 'url' => '/portal/api/collections/{register}/{schema}/{id}/service-levels', 'verb' => 'GET'],
         // The messages about one case, both ways, from its app's messages provider (capability-rows-said-and-planned T07).
         ['name' => 'portalTimeline#messages', 'url' => '/portal/api/collections/{register}/{schema}/{id}/messages', 'verb' => 'GET'],
         // One object's items, e.g. a dossier's publications (my-dossiers).

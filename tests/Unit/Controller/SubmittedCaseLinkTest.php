@@ -44,7 +44,7 @@ class SubmittedCaseLinkTest extends TestCase {
 	 * @return SubmittedCaseLink
 	 */
 	private function link(array $contributions): SubmittedCaseLink {
-		$registry = $this->createMock(originalClassName: PortalContributionRegistryInterface::class);
+		$registry = $this->createMock(PortalContributionRegistryInterface::class);
 		$registry->method('aggregateFor')->willReturn(['contributions' => $contributions]);
 		return new SubmittedCaseLink(registry: $registry);
 	}//end link()

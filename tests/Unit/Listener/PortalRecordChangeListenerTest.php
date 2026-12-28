@@ -143,7 +143,7 @@ class PortalRecordChangeListenerTest extends TestCase {
 		$index = new PortalChangeRuleIndex(
 			registry: $registry,
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			ruleNormaliser: new NotificationRuleNormaliser(),
 		);
 
@@ -227,7 +227,7 @@ class PortalRecordChangeListenerTest extends TestCase {
 	 * @return LoggerInterface
 	 */
 	private function infoLogger(): LoggerInterface {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->infos[] = ['message' => $message, 'context' => $context];
