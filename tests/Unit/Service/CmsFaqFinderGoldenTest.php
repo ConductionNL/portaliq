@@ -64,14 +64,14 @@ class CmsFaqFinderGoldenTest extends TestCase {
 	 */
 	private function trace(array $world): array {
 		$log    = [];
-		$reader = $this->createMock(originalClassName: CmsReader::class);
+		$reader = $this->createMock(CmsReader::class);
 		$reader->method('pages')->willReturnCallback(
 			static function (string $portal, string $locale, string $audience) use (&$log, $world): array {
 				$log[] = ['reader.pages', $portal, $locale, $audience];
 				return ($world['pages'] ?? []);
 			}
 		);
-		$rows = $this->createMock(originalClassName: CmsRows::class);
+		$rows = $this->createMock(CmsRows::class);
 		$rows->method('query')->willReturnCallback(
 			static function (string $schema, array $filters) use (&$log, $world): array {
 				$log[] = ['rows.query', $schema, $filters];
@@ -79,7 +79,7 @@ class CmsFaqFinderGoldenTest extends TestCase {
 			}
 		);
 
-		$faq    = new CmsFaq(cache: $this->createMock(originalClassName: CmsContentCache::class), rows: $rows, reader: $reader);
+		$faq    = new CmsFaq(cache: $this->createMock(CmsContentCache::class), rows: $rows, reader: $reader);
 		$finder = $faq->finder(portal: 'zuiddrecht', id: ($world['id'] ?? ''), locale: 'nl', audience: 'resident');
 
 		return ['calls' => $log, 'finder' => $finder];

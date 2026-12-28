@@ -106,7 +106,7 @@ class ExampleSiteInstallerGoldenTest extends TestCase {
 		$this->state = ($world['rows'] ?? []);
 		$created     = 0;
 
-		$store = $this->createMock(originalClassName: ExampleSiteStore::class);
+		$store = $this->createMock(ExampleSiteStore::class);
 		$store->method('available')->willReturnCallback(
 			static function () use (&$log, $world): bool {
 				$log[] = ['store.available'];
@@ -138,7 +138,7 @@ class ExampleSiteInstallerGoldenTest extends TestCase {
 			}
 		);
 
-		$rows = $this->createMock(originalClassName: ExampleSiteRows::class);
+		$rows = $this->createMock(ExampleSiteRows::class);
 		$rows->method('portal')->willReturnCallback(
 			function (string $slug) use (&$log): ?array {
 				$log[] = ['rows.portal', $slug];
@@ -168,7 +168,7 @@ class ExampleSiteInstallerGoldenTest extends TestCase {
 			static fn (string $schema, array $object): string => self::keyOf(schema: $schema, object: $object)
 		);
 
-		$record = $this->createMock(originalClassName: ExampleSiteRecord::class);
+		$record = $this->createMock(ExampleSiteRecord::class);
 		$record->method('read')->willReturnCallback(
 			static function (string $site) use (&$log, $world): array {
 				$log[] = ['record.read', $site];
@@ -181,7 +181,7 @@ class ExampleSiteInstallerGoldenTest extends TestCase {
 			}
 		);
 
-		$proof = $this->createMock(originalClassName: ExampleSiteProof::class);
+		$proof = $this->createMock(ExampleSiteProof::class);
 		$proof->method('lostPaths')->willReturnCallback(
 			static function (mixed $declared, mixed $stored) use (&$log): array {
 				$log[] = ['proof.lostPaths', $declared, $stored];
@@ -189,7 +189,7 @@ class ExampleSiteInstallerGoldenTest extends TestCase {
 			}
 		);
 
-		$themes = $this->createMock(originalClassName: PortalThemeResolver::class);
+		$themes = $this->createMock(PortalThemeResolver::class);
 		$themes->method('stylesheetFor')->willReturnCallback(
 			static function (string $theme) use (&$log, $world): ?string {
 				$log[] = ['themes.stylesheetFor', $theme];
@@ -197,7 +197,7 @@ class ExampleSiteInstallerGoldenTest extends TestCase {
 			}
 		);
 
-		$name = $this->createMock(originalClassName: PortalNameSetting::class);
+		$name = $this->createMock(PortalNameSetting::class);
 		$name->method('fillFrom')->willReturnCallback(
 			static function (array $portal) use (&$log): void {
 				$log[] = ['name.fillFrom', $portal];

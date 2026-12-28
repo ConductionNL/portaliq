@@ -77,9 +77,9 @@ class PortalSessionScopeTest extends TestCase {
 		$this->assertTrue(condition: $this->scope(serving: null, named: 'portal-a', asked: $asked)->admits(portal: 'portal-a'));
 		$this->assertTrue(condition: $this->scope(serving: null, named: 'portal-b', asked: $asked)->admits(portal: '', trust: 'low'));
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->with('X-Portaliq-Portal')->willReturn(value: 'portal-b');
-		$resolver = $this->createMock(originalClassName: PortalResolver::class);
+		$resolver = $this->createMock(PortalResolver::class);
 		$resolver->method('resolveForCollector')->willReturn(value: null);
 		$scope = new PortalSessionScope(request: $request, portals: $resolver);
 		$this->assertFalse(condition: $scope->admits(portal: 'portal-a'));
@@ -149,8 +149,8 @@ class PortalSessionScopeTest extends TestCase {
 		$this->assertTrue(condition: $this->scope(serving: $malformed, named: null, asked: $asked)->admits(portal: '', trust: 'low'));
 		$this->assertTrue(condition: $this->scope(serving: $lowFloor, named: null, asked: $asked)->admits(portal: '', trust: 'low'));
 
-		$request  = $this->createMock(originalClassName: IRequest::class);
-		$resolver = $this->createMock(originalClassName: PortalResolver::class);
+		$request  = $this->createMock(IRequest::class);
+		$resolver = $this->createMock(PortalResolver::class);
 		$resolver->method('resolveForCollector')->willThrowException(new RuntimeException('down'));
 		$scope = new PortalSessionScope(request: $request, portals: $resolver);
 		$this->assertFalse(condition: $scope->admits(portal: '', trust: 'low'));

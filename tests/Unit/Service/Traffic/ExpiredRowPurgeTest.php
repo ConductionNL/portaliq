@@ -121,7 +121,7 @@ class ExpiredRowPurgeTest extends TestCase {
 				return '12';
 			}//end purgeExpiredObjectsRaw()
 		};
-		$host    = $this->host(objectService: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$host    = $this->host(objectService: $service, logger: $this->createMock(LoggerInterface::class));
 		$this->assertSame(expected: 12, actual: $host->purge(schema: 'portalTrafficEvent'));
 		$this->assertSame(expected: [['portaliq', 'portalTrafficEvent']], actual: $service->calls);
 		$this->assertSame(expected: 0, actual: $host->fallbackCalls);
@@ -134,7 +134,7 @@ class ExpiredRowPurgeTest extends TestCase {
 	 */
 	public function testTheFallbackDeletesRowByRow(): void {
 		$host = $this->host(objectService: new class {
-		}, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		}, logger: $this->createMock(LoggerInterface::class));
 		$this->assertSame(expected: 3, actual: $host->purge(schema: 'portalTrafficEvent'));
 		$this->assertSame(expected: 1, actual: $host->fallbackCalls);
 	}//end testTheFallbackDeletesRowByRow()
@@ -145,7 +145,7 @@ class ExpiredRowPurgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterNothingIsPurged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 		$host = $this->host(objectService: null, logger: $logger);
 		$this->assertSame(expected: 0, actual: $host->purge(schema: 'portalTrafficEvent'));
@@ -171,7 +171,7 @@ class ExpiredRowPurgeTest extends TestCase {
 				throw new RuntimeException('database is gone');
 			}//end purgeExpiredObjectsRaw()
 		};
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger  = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('purge failed', ['reason' => 'database is gone']);
 		$this->assertSame(expected: 0, actual: $this->host(objectService: $service, logger: $logger)->purge(schema: 'portalTrafficEvent'));
 	}//end testAFailureIsLoggedAndCountsAsNone()
