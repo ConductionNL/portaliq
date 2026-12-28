@@ -145,6 +145,29 @@ class PortalOverviewTest extends TestCase {
 	}//end testFiguresKeepTheirLabelEmptyValueAndSource()
 
 	/**
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
+	 */
+	public function testFiguresKeepTheirUnavailableTextPerLanguage(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'    => 'figures',
+					'figures' => [
+						['label' => 'A', 'unavailable' => 'Nu niet beschikbaar', 'unavailables' => ['en' => 'Not available right now', 'xx-bad-1' => 'dropped']],
+						['label' => 'B'],
+					],
+				],
+			]
+		);
+
+		$figures = $blocks[0]['figures'];
+		$this->assertSame('Nu niet beschikbaar', $figures[0]['unavailable']);
+		$this->assertSame(['en' => 'Not available right now'], $figures[0]['unavailables']);
+		$this->assertArrayNotHasKey('unavailable', $figures[1]);
+		$this->assertArrayNotHasKey('unavailables', $figures[1]);
+	}//end testFiguresKeepTheirUnavailableTextPerLanguage()
+
+	/**
 	 * A greeting keeps a known display (the band of board conduction/PtHome); an unknown one is dropped.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview

@@ -5298,6 +5298,8 @@
                                             "notes": {"type": "object", "title": "Notes", "description": "Notes for the figures of the portal."},
                                             "emptyNote": {"type": "string", "maxLength": 200, "title": "Empty note", "description": "Empty note for the figures of the portal."},
                                             "emptyNotes": {"type": "object", "title": "Empty notes", "description": "Empty notes for the figures of the portal."},
+                                            "unavailable": {"type": "string", "maxLength": 120, "title": "Not available", "description": "What the figure shows in place of its empty value when its source does not answer, such as Nu niet beschikbaar. Left out, the calm empty value stands."},
+                                            "unavailables": {"type": "object", "title": "Not available per language", "description": "The not available text per language."},
                                             "href": {"type": "string", "maxLength": 200, "title": "Link", "description": "A path in the site, such as /mijn/pipelinq/clientRequests, that the figure opens. Anything that is not a path in the site is dropped."},
                                             "noteFrom": {"type": "string", "maxLength": 200, "title": "Note from the row", "description": "A note filled from the row the figure's value comes from, such as {title}, {startsAt:time} tot {endsAt:time}."},
                                             "noteFroms": {"type": "object", "title": "Notes from the row", "description": "The note from the row per language."},
