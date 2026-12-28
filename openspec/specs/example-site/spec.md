@@ -237,7 +237,8 @@ is fictional, and every name, number and address in it SHALL be fictional.
 #### Scenario: A visitor opens the customer portal start page
 - **GIVEN** the site is installed
 - **WHEN** a visitor opens `/index.php/apps/portaliq/site?portal=mijn-zuidwaard`
-- **THEN** the page shows "Mijn Zuidwaard", the sign-in card with the note that the demo signs in as Wilma Brands, and the footer's example statement
+- **THEN** the page shows "Mijn Zuidwaard", the sign-in card with the note that it is a demo and sends no real sign-in link, and the footer's example statement
+- @e2e tests/e2e/mijn-zuidwaard-start-page.spec.ts
 
 ### Requirement: The business example's client signs in with one click (REQ-EXS-MZ-002)
 
