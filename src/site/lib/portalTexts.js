@@ -182,8 +182,9 @@ function wordedLineParts(config, word) {
 
 /**
  * A contribution with the portal's own words for what the app wrote on its
- * collections: each collection's `label`, the `label` and `valueLabels` of
- * its columns and of its `fieldConfigs`, whose text, exactly as the app sent
+ * collections and actions: each collection's `label`, the `label` and
+ * `valueLabels` of its columns and of its `fieldConfigs`, and each action's
+ * `label`, `submitLabel`, `successMessage` and field configs, whose text, exactly as the app sent
  * it, is a key of the portal's `texts` for the page language. The app words
  * its collections once for every portal ("Verzoeken van uw organisatie",
  * "Wacht op uw reactie"), so a je-portal keys them by that text, the same
