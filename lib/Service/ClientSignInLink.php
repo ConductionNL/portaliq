@@ -29,6 +29,8 @@ namespace OCA\Portaliq\Service;
 
 /**
  * The sign-in link of a client organisation.
+ *
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-team-page-shows-how-the-organisation-signs-in-req-cou-006
  */
 class ClientSignInLink {
 

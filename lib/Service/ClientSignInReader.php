@@ -32,6 +32,8 @@ use OCP\AppFramework\Http;
 
 /**
  * The sign-in link of the bearer's client organisation, with the status to answer it with.
+ *
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-team-page-shows-how-the-organisation-signs-in-req-cou-006
  */
 class ClientSignInReader {
 

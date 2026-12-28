@@ -66,8 +66,8 @@ class ClientSignInController extends Controller implements PortalProtected {
 	 *
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-team-page-shows-how-the-organisation-signs-in-req-cou-006
 	 */
-	#[PublicPage]
 	#[NoCSRFRequired]
+	#[PublicPage]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function show(): JSONResponse {
 		$answer = $this->reader->forBearer(authorization: $this->request->getHeader('Authorization'));
