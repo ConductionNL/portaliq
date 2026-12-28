@@ -1096,32 +1096,47 @@ export function fieldsWorded(fields, words) {
 	}
 	return fields.map((field) => {
 		const own = Object.hasOwn(words, field.field) ? words[field.field] : null
-		if (!own) {
-			return field
-		}
-		return {
-			...field,
-			...(typeof own.label === 'string' && own.label.trim() !== ''
-				? { label: own.label.trim() }
-				: {}),
-			...(own.render === 'text' || Object.hasOwn(RENDERED, String(own.render))
-				? { render: own.render }
-				: {}),
-			// The portal's words per stored value lie over the app's (board
-			// conduction/PtTicket 'Wacht op jou', not 'Wacht op je reactie').
-			...(own.valueLabels && typeof own.valueLabels === 'object'
-				? {
-						valueLabels: {
-							...(field.valueLabels || {}),
-							...own.valueLabels,
-						},
-					}
-				: {}),
-			...(typeof own.note === 'string' && own.note.trim() !== ''
-				? { note: own.note.trim() }
-				: {}),
-		}
+		return own ? wordedField(field, own) : field
 	})
+}
+
+/**
+ * One detail field with the block's words over it; a word that is empty or
+ * unknown leaves the field's own in place.
+ *
+ * @param {object} field The field as the collection words it.
+ * @param {{label?: string, render?: string, valueLabels?: object, note?: string}} own The block's words for it.
+ * @return {object} The field.
+ */
+function wordedField(field, own) {
+	const worded = { ...field }
+	const label = filledText(own.label)
+	if (label !== '') {
+		worded.label = label
+	}
+	if (own.render === 'text' || Object.hasOwn(RENDERED, String(own.render))) {
+		worded.render = own.render
+	}
+	// The portal's words per stored value lie over the app's (board
+	// conduction/PtTicket 'Wacht op jou', not 'Wacht op je reactie').
+	if (own.valueLabels && typeof own.valueLabels === 'object') {
+		worded.valueLabels = { ...(field.valueLabels || {}), ...own.valueLabels }
+	}
+	const note = filledText(own.note)
+	if (note !== '') {
+		worded.note = note
+	}
+	return worded
+}
+
+/**
+ * A text trimmed, or '' when it is not a string.
+ *
+ * @param {unknown} value The text.
+ * @return {string} The trimmed text.
+ */
+function filledText(value) {
+	return typeof value === 'string' ? value.trim() : ''
 }
 
 /**
