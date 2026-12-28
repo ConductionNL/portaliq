@@ -319,6 +319,40 @@ class PortalJwtServiceTest extends TestCase {
 
 
 	/**
+	 * A declared client role adds exactly one claim, after the branch and before a scope claim; an empty one adds none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/signing-role-in-assertion/specs/portal-contribution-contract/spec.md
+	 */
+	public function testAClientRoleAddsExactlyTheOptionalRoleClaim(): void {
+		$jwt = new PortalJwtService(self::SECRET);
+		$assertion = $jwt->createAssertion(
+			subjectRef: 's1',
+			audience: 'client',
+			organisation: 'org-1',
+			trust: 'substantial',
+			jti: 'session-jti-1',
+			scopeClaim: 'clientId',
+			scopeValue: 'client-1',
+			branch: '000012345678',
+			clientRole: 'administrator'
+		);
+		$claims = json_decode($this->b64UrlDecode(explode('.', $assertion)[1]), true);
+		$this->assertSame(
+			['sub', 'audience', 'organisation', 'trust', 'jti', 'use', 'iat', 'exp', 'iss', 'branch', 'clientRole', 'clientId'],
+			array_keys($claims)
+		);
+		$this->assertSame('administrator', $claims['clientRole']);
+
+		$bare = $jwt->createAssertion(subjectRef: 's1', audience: 'client', organisation: 'org-1', trust: 'substantial', jti: 'j', clientRole: '');
+		$claims = json_decode($this->b64UrlDecode(explode('.', $bare)[1]), true);
+		$this->assertArrayNotHasKey('clientRole', $claims);
+		$this->assertNull(PortalJwtService::scopeClaimName(scopeClaim: 'clientRole'));
+		$this->assertTrue(PortalJwtService::isReservedScopeClaim(scopeClaim: 'clientRole'));
+	}//end testAClientRoleAddsExactlyTheOptionalRoleClaim()
+
+	/**
 	 * An empty branch adds nothing, and an action can never declare `branch`
 	 * as its scope claim: only the session's own branch may fill it.
 	 *

@@ -68,6 +68,7 @@ class SubjectAssertionIssuer {
 	 * @param array<string, mixed> $subject The resolved subject (from resolveFromBearer).
 	 * @param string $scopeClaim The action's declared scope claim, or ''.
 	 * @param string $scopeValue The server-resolved value of that claim, or ''.
+	 * @param string $clientRole The client role the action requires and portaliq checked, or ''.
 	 *
 	 * @return string Compact assertion JWT (TTL ~60s).
 	 *
@@ -78,7 +79,7 @@ class SubjectAssertionIssuer {
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T7
 	 */
-	public function issueAssertion(array $subject, string $scopeClaim = '', string $scopeValue = ''): string {
+	public function issueAssertion(array $subject, string $scopeClaim = '', string $scopeValue = '', string $clientRole = ''): string {
 		$jwt = $this->signingKey->jwt();
 		if ($jwt === null) {
 			throw new RuntimeException('Portaliq: cannot issue an assertion — no dedicated jwt_signing_secret configured');
@@ -92,7 +93,8 @@ class SubjectAssertionIssuer {
 			jti: (string)($subject['jti'] ?? ''),
 			scopeClaim: $scopeClaim,
 			scopeValue: $scopeValue,
-			branch: (string)($subject['branch'] ?? '')
+			branch: (string)($subject['branch'] ?? ''),
+			clientRole: $clientRole
 		);
 	}//end issueAssertion()
 }//end class

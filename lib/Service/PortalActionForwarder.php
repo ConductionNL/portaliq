@@ -220,11 +220,24 @@ class PortalActionForwarder implements PortalActionForwarderInterface {
 			'X-Portal-Subject' => $this->session->issueAssertion(
 				subject: $forward->subject,
 				scopeClaim: $scopeClaim,
-				scopeValue: $forward->scopeValue
+				scopeValue: $forward->scopeValue,
+				clientRole: $this->requiredRole(action: $forward->action)
 			),
 			'Content-Type' => 'application/json',
 		];
 	}//end forwardHeaders()
+
+	/**
+	 * The client role the action requires, which the guards checked before this forward; '' when it asks none.
+	 *
+	 * @param array<string, mixed> $action The normalised action.
+	 *
+	 * @return string The role.
+	 */
+	private function requiredRole(array $action): string {
+		$role = ($action['clientRole'] ?? '');
+		return is_string($role) === true ? $role : '';
+	}//end requiredRole()
 
 	/**
 	 * Send the forward through the instance loopback; null on a transport

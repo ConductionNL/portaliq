@@ -89,6 +89,8 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 */
 	public const BRANCH_ASSERTION_CLAIM = ScopeClaims::BRANCH_ASSERTION_CLAIM;
 
+	public const CLIENT_ROLE_ASSERTION_CLAIM = ScopeClaims::CLIENT_ROLE_ASSERTION_CLAIM;
+
 	/**
 	 * The `use` claim value marking a reference session (identity-ways-in-screens
 	 * D2). `resolveFromBearer()` refuses it like every special-use token.
@@ -340,6 +342,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 		string $scopeClaim = '',
 		string $scopeValue = '',
 		string $branch = '',
+		string $clientRole = '',
 	): string {
 		$iat = time();
 		$exp = ($iat + ($ttl ?? self::ASSERTION_TTL));
@@ -359,6 +362,11 @@ class PortalJwtService implements PortalJwtServiceInterface {
 		// Decision 173: the one optional claim, present only for a branch session.
 		if ($branch !== '') {
 			$claims[self::BRANCH_ASSERTION_CLAIM] = $branch;
+		}
+
+		// Only an action that declares `clientRole` carries it: the role portaliq checked before forwarding.
+		if ($clientRole !== '') {
+			$claims[self::CLIENT_ROLE_ASSERTION_CLAIM] = $clientRole;
 		}
 
 		return $this->signed(claims: array_replace($claims, $this->scopeClaim(scopeClaim: $scopeClaim, scopeValue: $scopeValue)));
