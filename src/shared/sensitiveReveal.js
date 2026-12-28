@@ -73,16 +73,51 @@ function isPlainObject(value) {
  * @spec openspec/changes/reveal-card-board/specs/portal-contribution-contract/spec.md#requirement-the-reveal-card-shows-the-senders-note-and-the-trail
  */
 export function revealedNote(body) {
-	const note = body && typeof body === 'object' ? body.note : null
-	if (!isPlainObject(note) || typeof note.text !== 'string') {
-		return null
-	}
-	const text = note.text.trim().slice(0, 500)
+	const note = isPlainObject(body) ? body.note : null
+	const text = isPlainObject(note) ? noteText(note.text) : ''
 	if (text === '') {
 		return null
 	}
 	const author = typeof note.author === 'string' ? note.author.trim().slice(0, 120) : ''
 	return { author, text }
+}
+
+/**
+ * A note's text, trimmed and at most 500 characters; empty when it is not text.
+ *
+ * @param {unknown} text The note's text.
+ * @return {string} The text.
+ */
+function noteText(text) {
+	return typeof text === 'string' ? text.trim().slice(0, 500) : ''
+}
+
+/**
+ * The note and the trail a sensitive answer carries, each only when present,
+ * to spread onto the reveal outcome.
+ *
+ * @param {object|null} body The relayed answer.
+ * @return {{note?: {author: string, text: string}, trail?: string[]}} The parts present.
+ * @spec openspec/changes/reveal-card-board/specs/portal-contribution-contract/spec.md#requirement-the-reveal-card-shows-the-senders-note-and-the-trail
+ */
+export function revealContext(body) {
+	const note = revealedNote(body)
+	const trail = revealedTrail(body)
+	return {
+		...(note ? { note } : {}),
+		...(trail.length > 0 ? { trail } : {}),
+	}
+}
+
+/**
+ * What the dialog keeps of a reveal outcome: the values, the note and the trail.
+ *
+ * @param {object} outcome The row action's outcome, with `revealed`.
+ * @return {{fields: Array<{label: string, value: string}>, note: object|null, trail: string[]}} The reveal.
+ * @spec openspec/changes/reveal-card-board/specs/portal-contribution-contract/spec.md#requirement-the-reveal-card-shows-the-senders-note-and-the-trail
+ */
+export function revealState(outcome) {
+	return { fields: outcome.revealed, note: outcome.note || null, trail: outcome.trail || [] }
 }
 
 /**

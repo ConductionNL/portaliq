@@ -121,12 +121,12 @@
 		</div>
 		<SensitiveReveal
 			v-if="revealed !== null"
-			:fields="revealed"
-			:note="revealedNote"
-			:trail="revealedTrail"
+			:fields="revealed.fields"
+			:note="revealed.note"
+			:trail="revealed.trail"
 			:seconds="revealSeconds"
 			:t="t"
-			@hidden="revealed = []; revealedNote = null" />
+			@hidden="revealed = { fields: [] }" />
 		<p
 			class="utrecht-paragraph pq-rowaction__status"
 			role="status"
@@ -160,7 +160,7 @@ import ActionFields from '../../components/c/ActionFields.vue'
 import SensitiveReveal from './SensitiveReveal.vue'
 import { fileFields } from '../../../shared/fileFieldSubmit.js'
 import { rowInputsOf, rowNotice, runRowAction } from '../../../shared/rowAction.js'
-import { revealSeconds } from '../../../shared/sensitiveReveal.js'
+import { revealSeconds, revealState } from '../../../shared/sensitiveReveal.js'
 import {
 	fieldConfig,
 	fieldErrors,
@@ -257,8 +257,6 @@ export default {
 			files: [],
 			fileError: '',
 			revealed: null,
-			revealedNote: null,
-			revealedTrail: [],
 		}
 	},
 
@@ -400,9 +398,7 @@ export default {
 			}
 			// A value shown once stays in the reveal block only (keepiq portal-handover).
 			if (outcome.revealed) {
-				this.revealed = outcome.revealed
-				this.revealedNote = outcome.note || null
-				this.revealedTrail = outcome.trail || []
+				this.revealed = revealState(outcome)
 				this.$emit('done')
 				return
 			}
