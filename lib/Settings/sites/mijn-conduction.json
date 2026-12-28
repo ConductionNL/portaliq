@@ -2284,7 +2284,12 @@
 				"collection": "clientEnvironments",
 				"app": "stackiq",
 				"page": "clientEnvironments",
-				"display": "pairs"
+				"display": "pairs",
+				"label": "Kerngegevens",
+				"labels": {
+					"en": "Key facts"
+				},
+				"heading": false
 			},
 			{
 				"type": "collection",
