@@ -573,6 +573,8 @@
 		},
 		"tokensDark": {
 			"--nldesign-color-page-background": "#0a172f",
+			"--nldesign-website-signin-panel-background": "#21468b",
+			"--nldesign-website-signin-panel-color": "#ffffff",
 			"--nldesign-website-messages-own-card-background": "#102246",
 			"--nldesign-website-account-figure-border-color": "#152d5c",
 			"--nldesign-website-record-pairs-rule-color": "#152d5c",
