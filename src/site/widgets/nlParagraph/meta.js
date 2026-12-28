@@ -23,6 +23,11 @@ export const metaOf = {
 	fields: [
 		{ name: 'text', kind: 'text', label: 'Tekst' },
 		{ name: 'lead', kind: 'boolean', label: 'Groter, als inleiding' },
+		{
+			name: 'state',
+			kind: 'json',
+			label: 'Tekst uit je eigen gegevens (source, inMonth, earliest, when)',
+		},
 	],
 	defaultSize: { gridWidth: 6, gridHeight: 2 },
 	scope: 'public',

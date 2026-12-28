@@ -121,18 +121,18 @@ class PortalOverviewCombinedTest extends TestCase {
 	 * @return PortalOverview
 	 */
 	private function overview(array $portals, array $folds, array $reports, array &$asked): PortalOverview {
-		$published = $this->createMock(originalClassName: PublishedPortals::class);
+		$published = $this->createMock(PublishedPortals::class);
 		$published->method('allPublishedPortals')->willReturn($portals);
-		$traffic = $this->createMock(originalClassName: TrafficEventStore::class);
+		$traffic = $this->createMock(TrafficEventStore::class);
 		$traffic->method('dailyBetween')->willReturnCallback(
 			static function (string $portal, string $from, string $to) use (&$asked): array {
 				$asked[] = 'traffic ' . $portal . ' ' . $from . ' ' . $to;
 				return [['portal' => $portal]];
 			}
 		);
-		$numbers = $this->createMock(originalClassName: TrafficReportNumbers::class);
+		$numbers = $this->createMock(TrafficReportNumbers::class);
 		$numbers->method('fold')->willReturnCallback(static fn (array $records): array => ($folds[$records[0]['portal']] ?? []));
-		$availability = $this->createMock(originalClassName: AvailabilityReport::class);
+		$availability = $this->createMock(AvailabilityReport::class);
 		$availability->method('forPortals')->willReturnCallback(
 			static function (array $portals, DateTimeImmutable $now, int $months) use (&$asked, $reports): array {
 				$read = [];
