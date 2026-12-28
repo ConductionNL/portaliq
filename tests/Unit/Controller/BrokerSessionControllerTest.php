@@ -55,8 +55,8 @@ class BrokerSessionControllerTest extends TestCase {
 			$urls,
 			($portals ?? $this->createMock(PortalResolver::class)),
 			new SiteReturnAddress(
-				portalResolver: $this->createMock(originalClassName: PortalResolverInterface::class),
-				request: $this->createMock(originalClassName: IRequest::class)
+				portalResolver: $this->createMock(PortalResolverInterface::class),
+				request: $this->createMock(IRequest::class)
 			)
 		);
 	}//end controller()

@@ -77,16 +77,16 @@ class McpDocumentationTest extends TestCase {
 	 */
 	private function catalogue(): array {
 		$provider = new PortaliqToolProvider(
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			groups: $this->createMock(originalClassName: IGroupManager::class),
-			editors: $this->createMock(originalClassName: PageEditorService::class),
-			objects: $this->createMock(originalClassName: StaffObjectStore::class),
+			userSession: $this->createMock(IUserSession::class),
+			groups: $this->createMock(IGroupManager::class),
+			editors: $this->createMock(PageEditorService::class),
+			objects: $this->createMock(StaffObjectStore::class),
 			regions: new PortalRegionResolver(),
-			themes: $this->createMock(originalClassName: PortalThemeChoice::class),
-			sessions: $this->createMock(originalClassName: PortalSessionService::class),
-			traffic: $this->createMock(originalClassName: TrafficEventStore::class),
-			numbers: $this->createMock(originalClassName: TrafficReportNumbers::class),
-			auditor: $this->createMock(originalClassName: AuditTrailService::class),
+			themes: $this->createMock(PortalThemeChoice::class),
+			sessions: $this->createMock(PortalSessionService::class),
+			traffic: $this->createMock(TrafficEventStore::class),
+			numbers: $this->createMock(TrafficReportNumbers::class),
+			auditor: $this->createMock(AuditTrailService::class),
 		);
 
 		$byId = [];
@@ -180,7 +180,7 @@ class McpDocumentationTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $blocks, message: 'No derived MCP block was audited; the register moved.');
+		$this->assertGreaterThan(0, $blocks, message: 'No derived MCP block was audited; the register moved.');
 	}//end testTheDerivedCatalogueStaysReadOnly()
 
 	/**

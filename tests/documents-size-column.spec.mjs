@@ -178,7 +178,7 @@ test('every searchable documents list of mijn-conduction is a card', () => {
 		} else if (node && typeof node === 'object') {
 			if (
 				node.props
-				&& node.props.search === true
+				&& (node.props.search === true || Boolean(node.props.searchFrom))
 				&& Array.isArray(node.props.sources)
 			) {
 				lists.push(node.props)

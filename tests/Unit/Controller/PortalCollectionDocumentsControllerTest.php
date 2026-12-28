@@ -141,7 +141,7 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $refused->getStatus());
 
 		$controller = $this->controller(subject: ['subjectRef' => 'p', 'trust' => 'substantial'], collections: [$this->collection()]);
-		$stream     = $this->createMock(originalClassName: StreamResponse::class);
+		$stream     = $this->createMock(StreamResponse::class);
 		$this->documents->method('bundle')->willReturnOnConsecutiveCalls(null, $stream);
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $controller->bundle(register: 'decidiq', schema: 'agendaItem', id: 'a1')->getStatus());
 		$this->assertSame(expected: $stream, actual: $controller->bundle(register: 'decidiq', schema: 'agendaItem', id: 'a1'));

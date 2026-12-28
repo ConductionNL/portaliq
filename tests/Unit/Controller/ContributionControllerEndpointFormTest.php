@@ -143,7 +143,7 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T2
 	 */
 	public function testTheAnswersReachTheEndpointUnderItsKeyWithTheFixedValuesOnTop(): void {
-		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->expects($this->never())->method('createAnonymousObject');
 
 		$response = $this->controller(writer: $writer, status: 202, body: ['message' => 'Registration received', 'id' => 'org-1'])
@@ -229,7 +229,7 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T2
 	 */
 	public function testTheVisitorsLimitRunsBeforeAnyForward(): void {
-		$limit = $this->createMock(originalClassName: PortalRateLimitInterface::class);
+		$limit = $this->createMock(PortalRateLimitInterface::class);
 		$limit->expects($this->once())->method('refusal')->with('form-endpoint', null)
 			->willReturn(new JSONResponse(['error' => 'rate_limited'], 429));
 
@@ -264,37 +264,37 @@ class ContributionControllerEndpointFormTest extends TestCase {
 			'registrationStatus' => 'approved',
 			'isAdmin' => true,
 		];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('');
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null) => ($params[$key] ?? $default));
 
-		$schemas = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemas = $this->createMock(PortalSchemaReader::class);
 		$schemas->method('readSchema')->willReturn(['required' => [], 'properties' => []]);
 		$normalised = (new PortalManifestNormaliser(schemaReader: $schemas))->normalise(contribution: ['collections' => [], 'actions' => [self::ACTION]]);
 		$aggregate  = ['contributions' => [['app' => 'portaliq', 'collections' => [], 'actions' => $normalised['actions']]]];
 
-		$registry = $this->createMock(originalClassName: PortalContributionRegistry::class);
+		$registry = $this->createMock(PortalContributionRegistry::class);
 		$registry->method('aggregateAnonymous')->willReturn($aggregate);
 		$registry->method('aggregateFor')->willReturn($aggregate);
 
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn(null);
 
 		return new ContributionController(
 			request: $request,
 			registry: $registry,
 			session: $session,
-			reader: $this->createMock(originalClassName: PortalObjectReader::class),
+			reader: $this->createMock(PortalObjectReader::class),
 			writer: $writer,
-			fileWriter: $this->createMock(originalClassName: PortalFileWriter::class),
-			fileReader: $this->createMock(originalClassName: PortalFileReader::class),
-			inboxReader: $this->createMock(originalClassName: PortalInboxReader::class),
-			auditHook: $this->createMock(originalClassName: PortalAuditHook::class),
+			fileWriter: $this->createMock(PortalFileWriter::class),
+			fileReader: $this->createMock(PortalFileReader::class),
+			inboxReader: $this->createMock(PortalInboxReader::class),
+			auditHook: $this->createMock(PortalAuditHook::class),
 			forwarder: $this->forwarder(status: $status, body: $body),
-			auditor: $this->createMock(originalClassName: AuditTrailService::class),
-			receiptService: $this->createMock(originalClassName: SubmissionReceiptService::class),
-			notificationDispatch: $this->createMock(originalClassName: NotificationDispatchService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			auditor: $this->createMock(AuditTrailService::class),
+			receiptService: $this->createMock(SubmissionReceiptService::class),
+			notificationDispatch: $this->createMock(NotificationDispatchService::class),
+			logger: $this->createMock(LoggerInterface::class),
 			caseRowMarker: new CaseRowMarker(),
 			createActionMatcher: new CreateActionMatcher(),
 			createBody: new CreateBody(),
@@ -316,7 +316,7 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	 * @return PortalObjectWriter
 	 */
 	private function writer(): PortalObjectWriter {
-		return $this->createMock(originalClassName: PortalObjectWriter::class);
+		return $this->createMock(PortalObjectWriter::class);
 	}//end writer()
 
 	/**
@@ -330,12 +330,12 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	private function forwarder(?int $status, array $body): PortalActionForwarderInterface {
 		$answer = null;
 		if ($status !== null) {
-			$answer = $this->createMock(originalClassName: IResponse::class);
+			$answer = $this->createMock(IResponse::class);
 			$answer->method('getStatusCode')->willReturn($status);
 			$answer->method('getBody')->willReturn((string)json_encode($body));
 		}
 
-		$forwarder = $this->createMock(originalClassName: PortalActionForwarderInterface::class);
+		$forwarder = $this->createMock(PortalActionForwarderInterface::class);
 		$forwarder->method('forward')->willReturnCallback(
 			function (array $action, array $subject, ?array $whitelisted = null) use ($answer): ?IResponse {
 				$this->forwards[] = ['action' => $action, 'subject' => $subject, 'body' => $whitelisted];
