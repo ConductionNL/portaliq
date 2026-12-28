@@ -46,12 +46,14 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 	 *
 	 * @param string|null $directory Where the declarations live; the shipped folder when null.
 	 * @param IAppManager|null $apps Tells which apps are installed, for a page that needs one; none means none is.
+	 * @param string|null $today A fixed day (Y-m-d) the news dates count from, for a test; today when null.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ?string $directory = null,
 		private readonly ?IAppManager $apps = null,
+		private readonly ?string $today = null,
 	) {
 	}//end __construct()
 
@@ -105,6 +107,10 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 
 		$site['pages'] = $this->pagesWithTheirApps(value: $site['pages']);
 		$site['forms'] = $this->pagesWithTheirApps(value: $site['forms']);
+
+		// News is dated relative to the day it is read, so a demo never shows old news.
+		$dates        = new ExampleSiteRelativeDates();
+		$site['news'] = $dates->resolve(value: $site['news'], today: $dates->today(date: $this->today));
 
 		return $site;
 	}//end byId()
