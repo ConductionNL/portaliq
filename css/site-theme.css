@@ -9042,6 +9042,73 @@ button.pq-password-signin__lost {
 }
 
 /*
+ * THE COMPACT PHONE MENU (headerTools.compactMenu, board conduction/PtHomePhone):
+ * on a phone the menu button is a 44px icon at the end of the logo row, after
+ * the languages, the bell and the person, instead of the Menu bar across the
+ * width under the logo. The open menu and the acting-for row keep their rows
+ * under it. Its word stays the button's name for a screen reader. Only a
+ * portal that asks for it; the Menu bar of MobileHome stays everyone else's.
+ */
+@media (max-width: 767px) {
+	.pq-site
+		.pq-site__header.pq-site__header--designed
+		.ac-header__navigation-main:has(.pq-header-tools--compact-menu) {
+		grid-template-areas:
+			'logo account menu'
+			'acting acting acting'
+			'nav nav nav'
+			'form form form';
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		grid-template-rows: minmax(64px, auto) auto auto auto;
+	}
+
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools--compact-menu
+		.pq-header-tools__session {
+		margin-inline-end: 4px;
+	}
+
+	/* The language button is its code alone, as the board draws it, so the
+	   logo keeps its emblem on a 390px row. The code still names the button. */
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools--compact-menu
+		:is(.pq-language-menu__globe, .pq-language-menu__chevron) {
+		display: none;
+	}
+
+	/* Its own cell at the end of the logo row: the full-width column of the
+	   Menu bar rule above would otherwise lay it over the logo. */
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools.pq-header-tools--compact-menu
+		.pq-header-tools__menu {
+		grid-area: menu;
+		justify-content: center;
+		inline-size: 44px;
+		min-block-size: 44px;
+		block-size: 44px;
+		margin-inline-end: 12px;
+		padding: 0;
+		border: 0;
+		border-radius: 6px;
+	}
+
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools--compact-menu
+		.pq-header-tools__menu-label {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
+/*
  * record-head-band (board conduction/PtTicket): the trail and the record
  * head stand on one band across the full width, with a rule under it.
  *

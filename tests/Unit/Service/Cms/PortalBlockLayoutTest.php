@@ -210,6 +210,32 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testADetailEntryMayOpenOnARow()
 
 	/**
+	 * A collection entry keeps besideRecord only as a real true, and no other block type takes it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md#requirement-a-collection-list-may-stay-beside-an-open-record
+	 */
+	public function testACollectionEntryMayStayBesideAnOpenRecord(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'collection', 'collection' => 'clientRequests', 'besideRecord' => true],
+				['type' => 'collection', 'collection' => 'clientRequests', 'besideRecord' => 'yes', 'order' => 1],
+				['type' => 'detail', 'collection' => 'clientRequests', 'besideRecord' => true, 'order' => 2],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'collection', 'collection' => 'clientRequests', 'besideRecord' => true],
+				['type' => 'collection', 'collection' => 'clientRequests', 'order' => 1],
+				['type' => 'detail', 'collection' => 'clientRequests', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testACollectionEntryMayStayBesideAnOpenRecord()
+
+	/**
 	 * A detail block keeps its own words per value (board conduction/PtTicket
 	 * reads the priority as 'P2, verstoring zonder uitval'); a steps block
 	 * does not take them.

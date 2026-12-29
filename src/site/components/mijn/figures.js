@@ -500,7 +500,7 @@ const MAX_COUNTS = 3
  *
  * @param {unknown} counts The declared counts.
  * @return {Array<{field: string, values: Array<string>, as: string}>} The counts.
- * @spec openspec/changes/figure-subset-counts/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
  */
 export function figureCountsOf(counts) {
 	return (Array.isArray(counts) ? counts : [])
@@ -537,7 +537,7 @@ function isWholeCount(count) {
  * @param {object} figure A figure from {@link figuresIn}.
  * @param {Array<object>|null} rows The rows of the figure's source.
  * @return {string} The note, or ''.
- * @spec openspec/changes/figure-subset-counts/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
  */
 export function figureCountedNoteOf(figure, rows) {
 	const template = isText(figure?.noteCounted) ? figure.noteCounted : ''
