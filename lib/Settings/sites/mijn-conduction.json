@@ -484,6 +484,7 @@
 			"--nldesign-website-table-chip-color": "#ffffff",
 			"--nldesign-website-table-chip-border-color": "#21468b",
 			"--nldesign-website-table-chip-suffix": "\" \u00d7\"",
+			"--nldesign-website-table-row-block-size": "119px",
 			"--nldesign-website-table-initials-size": "32px",
 			"--nldesign-website-table-initials-radius": "6px",
 			"--nldesign-website-page-aside-width": "340px",

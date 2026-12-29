@@ -1011,6 +1011,12 @@ export default {
 	margin-inline-start: var(--utrecht-space-inline-sm, 0.5rem);
 }
 
+/* A set draws the row height of its board (conduction/PtTickets: 119px); a
+   cell's height is a floor, so unset the rows keep their natural height. */
+.pq-collection-table .utrecht-table__body .utrecht-table__cell {
+	block-size: var(--nldesign-website-table-row-block-size, auto);
+}
+
 /* A cell holding a list reads one value per line (cells.js joins with a
    line break; array-cells-one-line-per-item). */
 .pq-collection-table .utrecht-table__cell {

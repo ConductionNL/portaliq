@@ -90,3 +90,10 @@ test('the released chip reads its fill and a suffix from the site, plain when un
 	)
 	assert.match(page, /content: var\(--nldesign-website-table-chip-suffix, none\)/)
 })
+
+test('a body row reads its height from the set, natural height when unset', () => {
+	assert.match(
+		table,
+		/block-size: var\(--nldesign-website-table-row-block-size, auto\)/,
+	)
+})
