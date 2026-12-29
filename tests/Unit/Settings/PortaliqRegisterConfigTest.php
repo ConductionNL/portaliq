@@ -468,8 +468,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.268.0 (portal 0.151.0): `residentMenu.descriptions`, a one-line description under a dropdown item (board conduction/PtChrome). Additive; written as 0.244.0, moved past main's 0.262.0 (portal 0.145.0), then 0.264.0 (portal 0.147.0), then 0.267.0 (portal 0.150.0), at merge time.
 		// 0.256.0 (portal 0.139.0): `blockNotes` holds at most 24 entries instead of 12; mijn-conduction places 13 (block-notes-limit). Widening only.
 		$this->assertSame(expected: 24, actual: self::$register['components']['schemas']['portal']['properties']['blockNotes']['maxItems']);
-		// 0.266.0 (portal 0.149.0): `headerTools.compactMenu`, the phone's menu as an icon on the logo row (mijn-conduction-compact-phone-menu, board conduction/PtHomePhone). Additive; above main's 0.265.0 (portal 0.148.0), moved there at merge time.
+		// 0.273.0 (portal 0.154.0): `headerTools.compactMenu`, the phone's menu as an icon on the logo row (mijn-conduction-compact-phone-menu, board conduction/PtHomePhone). Additive; above main's 0.272.0 (portal 0.153.0), moved there at merge time.
 		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['headerTools']['properties']['compactMenu']['type']);
+		// 0.272.0 (glossaryTerm 0.2.2): a term's `relations` items carry `$ref: glossaryTerm`, so OpenRegister resolves them as relations (#5416). Additive.
 		// 0.266.0 (portal 0.149.0): `headerTools.accountEntryRoute`, the route the account menu's first entry opens (board conduction/PtChrome: Account opens PtAccount). Additive; above main's 0.265.0 (portal 0.148.0), moved there at merge time.
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portal']['properties']['headerTools']['properties']['accountEntryRoute']['type']);
 		// 0.264.0 (portal 0.147.0): a figure's `href`, the path in the site it opens (figure-link, boards conduction/PtHome and commonground/PtStart). Additive; above main's 0.263.0 (portal 0.146.0), moved there at merge time.
@@ -693,7 +694,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.269.0 (portal 0.152.0): a form's `label` and `submitLabel`, the words of the action's button and its submit button per language (ticket-pages-english). Additive.
 		// 0.270.0 (portal 0.153.0): `headerTools.accountEntryRoute`, the route the account menu's first entry opens (board conduction/PtChrome: Account opens PtAccount); moved past main's 0.269.0 at merge time. Additive.
 		$this->assertSame(expected: '0.154.0', actual: self::$register['components']['schemas']['portal']['version']);
-		// 0.272.0 (portal 0.154.0): `headerTools.compactMenu`, the phone's menu as an icon on the logo row (mijn-conduction-compact-phone-menu); moved past main's 0.271.0 at merge time. Additive.
+		// 0.273.0 (portal 0.154.0): `headerTools.compactMenu`, the phone's menu as an icon on the logo row (mijn-conduction-compact-phone-menu); moved past main's 0.271.0 at merge time. Additive.
 		// 0.271.0 (portalAccount 0.22.0): `displayScheme`, the light, dark or device scheme a person chooses for the portal (portal-display-scheme); moved past main's 0.270.0 at merge time. Additive.
 		$this->assertSame(expected: '0.22.0', actual: self::$register['components']['schemas']['portalAccount']['version']);
 		// 0.117.0 (portalPage 0.11.0): a collection's `messages` provider and the `messages` block with its `askAction` and `askLabel` (capability-rows-said-and-planned T07). Additive; moved past 0.116.0 (portal-identity-from-the-admin) at merge time.
@@ -767,8 +768,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.219.0 (portal 0.102.0): `footer.layout` bar, the footer as one light row (board conduction/PtFooter). Additive.
 		$this->assertSame(expected: 'term', actual: self::$register['components']['schemas']['glossaryTerm']['configuration']['objectNameField']);
 		$this->assertContains(needle: 'unread', haystack: self::$register['components']['schemas']['portal']['properties']['greetingCounts']['items']['properties']['count']['enum']);
-		$this->assertSame(expected: '0.272.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.272.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		$this->assertSame(expected: '0.273.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.273.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 160, actual: self::$register['components']['schemas']['page']['properties']['body']['properties']['columnGap']['maximum']);
 		$this->assertSame(expected: 'slug', actual: self::$register['components']['schemas']['page']['properties']['portal']['x-options-from']['valueField']);
 		$this->assertSame(expected: '0.3.0', actual: self::$register['components']['schemas']['messageThread']['version']);
@@ -781,7 +782,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: '0.5.0', actual: self::$register['components']['schemas']['portalSubmission']['version']);
 		$this->assertSame(expected: 'uuid', actual: self::$register['components']['schemas']['portalSubmission']['properties']['formBinding']['format']);
 		$this->assertNotContains(needle: 'formBinding', haystack: self::$register['components']['schemas']['portalSubmission']['required']);
-		foreach (['menu' => '0.2.0', 'glossaryTerm' => '0.2.1'] as $translatable => $version) {
+		foreach (['menu' => '0.2.0', 'glossaryTerm' => '0.2.2'] as $translatable => $version) {
 			$this->assertSame(expected: $version, actual: self::$register['components']['schemas'][$translatable]['version']);
 			$this->assertSame(expected: 'string', actual: self::$register['components']['schemas'][$translatable]['properties']['locale']['type']);
 		}
@@ -835,8 +836,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.147.0 (portal 0.44.0): `organisationCard`, the signed-in company's facts on the overview (example-site-mijn-kvk T03). Additive.
 		// 0.148.0 (portal 0.45.0): `greetingLines` and `residentMenu.cardLabels`, the greeting line and the menu card label per language (greeting-line-in-the-page-language). Additive.
 		// 0.149.0 (portalMessage 0.9.0): `senderRole`, who sent the message as the resident reads it (the inbox block's line names it). Additive.
-		$this->assertSame(expected: '0.272.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.272.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		$this->assertSame(expected: '0.273.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.273.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['messageTo']['type']);
 		$this->assertContains(needle: 'yivi', haystack: self::$register['components']['schemas']['portalAccount']['properties']['identityType']['enum']);
 		$this->assertSame(expected: 'date-time', actual: self::$register['components']['schemas']['guardianMessage']['properties']['readAt']['format']);

@@ -146,6 +146,31 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testANoteFilledFromTheRecordKeepsItsTermFigureAndRows()
 
 	/**
+	 * A note above its block may draw its rows as cards side by side
+	 * (board commonground/PtCredentials "Eén keer bekijken").
+	 *
+	 * @return void
+	 */
+	public function testANoteAboveItsBlockKeepsTheCardsDisplay(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'app'        => 'keepiq',
+					'collection' => 'credentialHandovers',
+					'at'         => 'top',
+					'display'    => 'cards',
+					'text'       => "Eén keer bekijken | Je toont een gegeven één keer.\nKwijt of twijfel | Vraag rotatie aan.",
+				],
+			],
+		);
+
+		$this->assertCount(expectedCount: 1, haystack: $notes);
+		$this->assertSame(expected: 'cards', actual: $notes[0]['display']);
+		$this->assertSame(expected: 'top', actual: $notes[0]['at']);
+		$this->assertArrayNotHasKey(key: 'place', array: $notes[0]);
+	}//end testANoteAboveItsBlockKeepsTheCardsDisplay()
+
+	/**
 	 * A note without a collection or a text is left out; a link to another site loses its link.
 	 *
 	 * @return void
@@ -507,8 +532,9 @@ class PortalBlockNotesTest extends TestCase {
 
 	/**
 	 * Mijn commonground.nu's access details carry their side column (board
-	 * commonground/PtCredentials): how it works as rows at the top, who may
-	 * view with a link to the roles, and the administrator account on the tint.
+	 * commonground/PtCredentials): who may view with a link to the roles, and
+	 * the administrator account on the tint. How it works stands above the
+	 * list as three cards across the column, as the board draws it.
 	 *
 	 * @return void
 	 */
@@ -523,7 +549,7 @@ class PortalBlockNotesTest extends TestCase {
 			)
 		);
 
-		$this->assertCount(expectedCount: 3, haystack: $notes);
+		$this->assertCount(expectedCount: 2, haystack: $notes);
 		foreach ($notes as $note) {
 			$this->assertSame(
 				expected: ['keepiq', 'credentialHandovers', 'collection', 'aside'],
@@ -533,10 +559,20 @@ class PortalBlockNotesTest extends TestCase {
 			$this->assertDoesNotMatchRegularExpression(pattern: '/\b(u|uw)\b/i', string: $note['text']);
 		}
 
-		$this->assertSame(expected: ['Zo werkt het', 'rows', 'top'], actual: [$notes[0]['title'], $notes[0]['display'], $notes[0]['at']]);
-		$this->assertSame(expected: 3, actual: substr_count($notes[0]['text'], ' | '));
-		$this->assertStringContainsString(needle: '(/gebruikers-en-groepen)', haystack: $notes[1]['text']);
-		$this->assertSame(expected: 'tint', actual: $notes[2]['tone']);
+		$this->assertStringContainsString(needle: '(/gebruikers-en-groepen)', haystack: $notes[0]['text']);
+		$this->assertSame(expected: 'tint', actual: $notes[1]['tone']);
+
+		$cards = array_values(
+			array_filter(
+				(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
+				static fn (array $note): bool => $note['collection'] === 'credentialHandovers' && ($note['display'] ?? '') === 'cards'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $cards);
+		$this->assertSame(expected: 'top', actual: $cards[0]['at']);
+		$this->assertArrayNotHasKey(key: 'place', array: $cards[0]);
+		$this->assertSame(expected: 3, actual: substr_count($cards[0]['text'], ' | '));
+		$this->assertStringStartsWith(prefix: 'Eén keer bekijken | ', string: $cards[0]['text']);
 	}//end testMijnCommongroundPutsTheCredentialsSideColumnBesideTheList()
 
 	/**
@@ -586,7 +622,7 @@ class PortalBlockNotesTest extends TestCase {
 		$notes = array_values(
 			array_filter(
 				(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
-				static fn (array $note): bool => $note['collection'] === 'credentialHandovers'
+				static fn (array $note): bool => $note['collection'] === 'credentialHandovers' && ($note['place'] ?? '') === 'aside'
 			)
 		);
 
