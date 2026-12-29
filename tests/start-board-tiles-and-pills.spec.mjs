@@ -107,3 +107,20 @@ test('a tile mark is 8px and a tile content starts 33px in on mijn-commonground'
 	assert.equal(tokens['--nldesign-website-collection-tile-mark-size'], '8px')
 	assert.equal(tokens['--nldesign-website-collection-tile-mark-offset'], '2px')
 })
+
+test('the counter tiles draw the state row and the number of the board from tokens', () => {
+	const figures = read('src/site/components/mijn/FiguresBlock.vue')
+	for (const token of [
+		'--nldesign-website-account-figure-state-font-weight',
+		'--nldesign-website-account-figure-state-mark-block-size',
+		'--nldesign-website-account-figure-value-font-weight',
+	]) {
+		assert.ok(figures.includes(`var(${token}`), token)
+	}
+	// Board commonground/PtStart: state 13px/700 over a 30px/800 number, an 8px mark.
+	assert.equal(tokens['--nldesign-website-account-figure-state-font-size'], '13px')
+	assert.equal(tokens['--nldesign-website-account-figure-state-font-weight'], '700')
+	assert.equal(tokens['--nldesign-website-account-figure-state-mark-block-size'], '8px')
+	assert.equal(tokens['--nldesign-website-account-figure-value-font-size'], '30px')
+	assert.equal(tokens['--nldesign-website-account-figure-value-font-weight'], '800')
+})
