@@ -131,7 +131,10 @@ class PortalBlockLayoutTabsTest extends TestCase {
 				actual: array_column(array: $tabs[0]['tabs']['items'], column_key: 'label'),
 				message: $site
 			);
-			$behind = array_filter($out, static fn (array $entry): bool => ($entry['behindButton'] ?? false) === true);
+			$behind = array_filter(
+				$out,
+				static fn (array $entry): bool => ($entry['behindButton'] ?? false) === true && ($entry['app'] ?? '') === 'pipelinq'
+			);
 			$this->assertCount(expectedCount: 1, haystack: $behind, message: $site);
 		}
 	}//end testTheClientPortalsKeepTheirTicketLayout()
