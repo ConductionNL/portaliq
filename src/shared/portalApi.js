@@ -328,17 +328,27 @@ async function issuedToken(res) {
 /**
  * The dev-login request: JSON, for one audience, without a bearer.
  *
+ * The organisation is the portal's sign-in organisation. Without it the
+ * server mints the session for its own placeholder organisation, which no
+ * portal resolves, so the session row is never written and every read
+ * after the sign-in answers 401.
+ *
  * @param {string} audience The session audience.
+ * @param {string} [organisation] The organisation slug to scope the session to.
  * @return {object} The request init.
  */
-function devLoginRequest(audience) {
+export function devLoginRequest(audience, organisation = '') {
+	const body = { audience }
+	if (organisation) {
+		body.organisation = organisation
+	}
 	return {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
 			Accept: 'application/json',
 		},
-		body: JSON.stringify({ audience }),
+		body: JSON.stringify(body),
 	}
 }
 
@@ -2806,12 +2816,13 @@ export function createPortalApi(config, store = {}) {
 		 * Mint a test session via the debug-gated dev-login (404 in prod).
 		 *
 		 * @param {string} [audience] Session audience; falls back to the config's.
+		 * @param {string} [organisation] The portal's sign-in organisation.
 		 * @return {Promise<string|null>} The minted bearer, or null.
 		 */
-		async devLogin(audience) {
+		async devLogin(audience, organisation) {
 			const res = await fetch(
 				`${base}/session/dev-login`,
-				devLoginRequest(audience || config.audience || 'supplier'),
+				devLoginRequest(audience || config.audience || 'supplier', organisation || ''),
 			)
 			if (!res.ok) {
 				return null
