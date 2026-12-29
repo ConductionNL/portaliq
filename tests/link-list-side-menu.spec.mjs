@@ -202,7 +202,7 @@ test('only a link list with a counting link gets the signed-in data', () => {
 	assert.match(grid, /handsMijn\(widget\)/)
 	assert.match(
 		readFileSync(join(ROOT, 'src/site/lib/blockProps.js'), 'utf8'),
-		/return countsLinks\(widget\) \|\|/,
+		/\t\tcountsLinks\(widget\)\n\t\t\|\| statesHeading/,
 	)
 	assert.match(SFC, /data-testid="nl-link-list-count"/)
 	assert.match(

@@ -267,7 +267,31 @@ export function choosesScheme(widget) {
  * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
  */
 export function handsMijn(widget) {
-	return countsLinks(widget) || statesHeading(widget) || choosesScheme(widget)
+	return (
+		countsLinks(widget)
+		|| statesHeading(widget)
+		|| choosesScheme(widget)
+		|| prefillsForm(widget)
+	)
+}
+
+/**
+ * Whether a placement is a contact form that writes a field from the
+ * visitor's own row (`prefill`): only then does the grid hand it the shell's
+ * signed-in data, so no other form ever reads it.
+ *
+ * @param {object} widget The placement.
+ * @return {boolean}
+ * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
+ */
+export function prefillsForm(widget) {
+	const wish = widget?.props?.prefill
+	return (
+		widget?.widgetKey === 'contactForm'
+		&& Boolean(wish)
+		&& typeof wish === 'object'
+		&& !Array.isArray(wish)
+	)
 }
 
 /**

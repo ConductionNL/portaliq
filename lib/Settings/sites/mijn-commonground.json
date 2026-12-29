@@ -3973,6 +3973,12 @@
 							"initial": {
 								"title": "Instellingen wijzigen: "
 							},
+							"prefill": {
+								"app": "stackiq",
+								"collection": "clientEnvironments",
+								"field": "description",
+								"text": "Huidige instellingen:\nAdres: {domain}\nAndere adressen: {aliases}\nCertificaat geldig tot: {certificateEnds}\nInlogdienst: {identityProvider}\nGroepssynchronisatie: {groupSync}"
+							},
 							"wording": {
 								"signIn": "Log in om een wijziging aan te vragen.",
 								"missing": "Je kunt nu geen wijziging aanvragen vanuit het portaal. Mail support@commonground.nu, dan regelen we het.",
@@ -4045,6 +4051,12 @@
 							},
 							"initial": {
 								"title": "Change settings: "
+							},
+							"prefill": {
+								"app": "stackiq",
+								"collection": "clientEnvironments",
+								"field": "description",
+								"text": "Current settings:\nAddress: {domain}\nOther addresses: {aliases}\nCertificate valid until: {certificateEnds}\nIdentity provider: {identityProvider}\nGroup synchronisation: {groupSync}"
 							},
 							"wording": {
 								"signIn": "Log in to ask for a change.",

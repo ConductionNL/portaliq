@@ -195,7 +195,7 @@ test('a page may give the block its own lines; a line that is no text keeps the 
 test('the block hands its preset and starting values to the schema form', () => {
 	const source = readFileSync(FORM, 'utf8')
 	assert.match(source, /:preset="preset"/)
-	assert.match(source, /:initial="initial"/)
+	assert.match(source, /:initial="startFrom"/)
 })
 
 test('both client portals order through pipelinq createRequest, filed under Sales, without a price', () => {

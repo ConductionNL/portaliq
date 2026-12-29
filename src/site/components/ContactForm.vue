@@ -68,7 +68,7 @@
 			:api="api"
 			:t="translate"
 			:preset="preset"
-			:initial="initial"
+			:initial="startFrom"
 			:cancellable="cancelRoute !== ''"
 			:stepper="progress === 'stepper'"
 			@cancel="leave"
@@ -85,9 +85,11 @@ import {
 	storeSessionToken,
 } from '../lib/authApi.js'
 import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
+import { prefillText } from '../lib/rowPrefill.js'
 import { blockLinkAddress } from '../lib/siteLink.js'
 import formStrings from '../pages/c/strings.js'
 import { pageLocale, withBundles } from '../pages/inbox/translate.js'
+import { ownCollection, ownRows } from '../widgets/ownData.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -166,6 +168,15 @@ export default {
 		progress: { type: String, default: '' },
 		/** Values the form starts from and the reader may change, by field. */
 		initial: { type: Object, default: () => ({}) },
+		/**
+		 * Writes one field from the visitor's own row of a collection:
+		 * `{app, collection, field, text, texts}`, `text` (or `texts.<lang>`)
+		 * holding one line per `\n` with `{field}` places. A line whose field
+		 * the row lacks is left out; the reader may change what is written.
+		 */
+		prefill: { type: Object, default: null },
+		/** The shell's signed-in data, handed down by the grid when `prefill` is set. */
+		mijn: { type: Object, default: null },
 		/** The reader's locale; the page language when empty. */
 		locale: { type: String, default: '' },
 		/** The portal api (test seam); built from the page's session otherwise. */
@@ -182,6 +193,7 @@ export default {
 		return {
 			state: this.sampleAction ? 'ready' : 'idle',
 			resolved: this.sampleAction || null,
+			written: {},
 		}
 	},
 
@@ -239,6 +251,17 @@ export default {
 		},
 
 		/**
+		 * The values the form starts from: `initial`, with the field `prefill`
+		 * names written from the visitor's own row once it is read.
+		 *
+		 * @return {object} The values by field.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
+		 */
+		startFrom() {
+			return { ...this.initial, ...this.written }
+		},
+
+		/**
 		 * The "Naar Mijn vragen" link in the site's own addressing: under the
 		 * app path a bare `/mijn` leaves the site, so an in-site route gets the
 		 * portal and route the site is served with. Another link stays as it is.
@@ -249,6 +272,20 @@ export default {
 		 */
 		questionsHref() {
 			return blockLinkAddress(this.questionsRoute)
+		},
+	},
+
+	watch: {
+		/**
+		 * The shell answers the contributions after the session: a form that
+		 * opened before they came writes its prefill once they are there.
+		 *
+		 * @return {void}
+		 */
+		'mijn.contributions': function () {
+			if (this.state === 'ready' && !this.sampleAction) {
+				this.writePrefill()
+			}
 		},
 	},
 
@@ -297,7 +334,36 @@ export default {
 			} catch {
 				this.resolved = null
 			}
+			if (this.resolved && this.prefill) {
+				await this.writePrefill()
+			}
 			this.state = this.resolved ? 'ready' : 'missing'
+		},
+
+		/**
+		 * Write the prefill field from the visitor's own row. A row that
+		 * cannot be read leaves the field as `initial` has it: the form still
+		 * opens.
+		 *
+		 * @return {Promise<void>} Resolves when written or skipped.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
+		 */
+		async writePrefill() {
+			const wish = this.prefill
+			if (!wish || typeof wish.field !== 'string' || wish.field === '') {
+				return
+			}
+			const language = pageLocale(this.locale)
+			const template =
+				wish.texts && typeof wish.texts[language] === 'string'
+					? wish.texts[language]
+					: wish.text
+			const collection = ownCollection(this.mijn, wish.app, wish.collection)
+			const rows = collection ? await ownRows(this.mijn, collection) : null
+			const text = prefillText(template, Array.isArray(rows) ? rows[0] : null)
+			if (text !== '') {
+				this.written = { [wish.field]: text }
+			}
 		},
 	},
 }
