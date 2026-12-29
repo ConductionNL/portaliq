@@ -1,0 +1,69 @@
+/*!
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Board commonground/PtStart: the service tiles under "Gezondheid van je
+ * omgeving" are rounded 6px inside 12px cards, and the status labels of the
+ * open tickets and the last invoice are pills (12px text, 12px radius, no
+ * edge). Both are tokens, so a set that names none keeps its look.
+ */
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+const table = read('src/site/components/collections/CollectionTable.vue')
+const badge = read('src/site/components/mijn/DataBadge.vue')
+const tokens = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
+	.tokens
+
+test('a tile reads its radius from a token, else the set radius', () => {
+	const style = table.slice(
+		table.indexOf(
+			'.pq-collection-table__list--tiles .pq-collection-table__item {',
+		),
+	)
+	const rule = style.slice(0, style.indexOf('}'))
+	assert.match(
+		rule,
+		/border-radius: var\(\s*--nldesign-website-collection-tile-border-radius,\s*var\(--utrecht-border-radius-md, 6px\)\s*\)/,
+	)
+})
+
+test('the badge shape comes from the tokens mijn-commonground sets', () => {
+	for (const token of [
+		'--nl-data-badge-border-width',
+		'--nl-data-badge-border-radius',
+		'--nl-data-badge-font-size',
+	]) {
+		assert.ok(badge.includes(`var(${token}`), token)
+	}
+})
+
+test('mijn-commonground draws tiles at 6px and status labels as pills', () => {
+	assert.equal(tokens['--nldesign-website-collection-tile-border-radius'], '6px')
+	assert.equal(tokens['--nl-data-badge-border-width'], '0')
+	assert.equal(tokens['--nl-data-badge-border-radius'], '12px')
+	assert.equal(tokens['--nl-data-badge-font-size'], '0.75rem')
+	assert.equal(
+		tokens['--nldesign-website-badge-neutral-background-color'],
+		'#ebf8fd',
+	)
+	assert.equal(tokens['--nldesign-website-badge-neutral-color'], '#006b99')
+})
+
+test('the portal token filter lets the component tokens through', () => {
+	assert.match(read('lib/Service/PortalTokenCss.php'), /FAMILIES = \[[^\]]*'nl'\]/)
+})
+
+test('mijn-commonground draws a figure state as plain toned text', () => {
+	assert.equal(tokens['--nldesign-website-account-figure-state-padding'], '0')
+	for (const tone of ['', 'ok-', 'info-', 'warn-', 'bad-']) {
+		assert.equal(
+			tokens[`--nldesign-website-account-figure-state-${tone}background`],
+			'transparent',
+			tone,
+		)
+	}
+})

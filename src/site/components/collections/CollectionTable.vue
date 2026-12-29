@@ -738,7 +738,12 @@ export default {
 .pq-collection-table__list--tiles .pq-collection-table__item {
 	padding: 0.75rem;
 	border: 1px solid var(--color-border, #e4e6ea);
-	border-radius: var(--utrecht-border-radius-md, 6px);
+	/* A set may round its tiles less than its cards (board
+	   commonground/PtStart: 6px tiles inside 12px cards). */
+	border-radius: var(
+		--nldesign-website-collection-tile-border-radius,
+		var(--utrecht-border-radius-md, 6px)
+	);
 	font-size: 0.875rem;
 }
 
