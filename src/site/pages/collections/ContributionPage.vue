@@ -4697,6 +4697,13 @@ export default {
 .pq-contribution-page__search-input {
 	inline-size: 100%;
 	max-inline-size: 360px;
+	/* A set draws the search field's magnifier (board conduction/PtTickets:
+	   18px icon, text from 42px); unset, the field stays plain. */
+	background-image: var(--nldesign-website-search-icon, none);
+	background-repeat: no-repeat;
+	background-position: var(--nldesign-website-search-icon-position, 14px center);
+	background-size: var(--nldesign-website-search-icon-size, 18px 18px);
+	padding-inline-start: var(--nldesign-website-search-padding-inline-start, 14px);
 }
 
 .pq-contribution-page__tabs {
@@ -5203,7 +5210,9 @@ export default {
 
 @media (min-width: 64em) {
 	.pq-contribution-page--columns {
-		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+		grid-template-columns:
+			minmax(0, 2fr)
+			var(--nldesign-website-page-aside-width, minmax(0, 1fr));
 	}
 
 	.pq-contribution-page--columns

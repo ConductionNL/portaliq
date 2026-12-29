@@ -944,9 +944,9 @@ export default {
 	flex: none;
 	align-items: center;
 	justify-content: center;
-	inline-size: 1.75rem;
-	block-size: 1.75rem;
-	border-radius: 50%;
+	inline-size: var(--nldesign-website-table-initials-size, 1.75rem);
+	block-size: var(--nldesign-website-table-initials-size, 1.75rem);
+	border-radius: var(--nldesign-website-table-initials-radius, 50%);
 	background: var(
 		--nldesign-color-primary-light,
 		var(--utrecht-color-grey-90, transparent)
