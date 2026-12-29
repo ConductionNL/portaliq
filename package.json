@@ -38,6 +38,7 @@
     "check:manifest": "node tests/validate-manifest.js",
     "check:tile-contrast": "node --test tests/manifest-tile-contrast.spec.mjs",
     "check:portal-overview-no-object-tables": "node --test tests/portal-overview-no-object-tables.spec.mjs",
+    "check:portal-store-page": "node --test tests/portal-store-page.spec.mjs",
     "check:manifest-library-widgets": "node --test tests/validate-manifest-library-widgets.spec.mjs",
     "l10n:build": "node scripts/build-l10n-js.js",
     "check:l10n-js": "node scripts/build-l10n-js.js --check",
