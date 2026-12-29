@@ -205,18 +205,34 @@ final class PortalBlockLayoutTyped {
 			return [];
 		}
 
-		$values = array_values(
-			array_filter(
-				$when['in'],
-				static fn (mixed $value): bool => is_string($value) === true || is_int($value) === true || is_bool($value) === true
-			)
-		);
-		if ($values === [] || count($values) > self::MAX_OPENS_ROW_VALUES) {
+		$values = $this->opensValues(values: $when['in']);
+		if ($values === []) {
 			return [];
 		}
 
 		return ['opensRow' => ['field' => $field, 'in' => $values]];
 	}//end opensRow()
+
+	/**
+	 * The strings, numbers and booleans of a list, or [] when there are none or more than the cap.
+	 *
+	 * @param array<mixed> $values The list as stored.
+	 *
+	 * @return list<mixed> The kept values.
+	 */
+	private function opensValues(array $values): array {
+		$kept = array_values(
+			array_filter(
+				$values,
+				static fn (mixed $value): bool => is_string($value) === true || is_int($value) === true || is_bool($value) === true
+			)
+		);
+		if ($kept === [] || count($kept) > self::MAX_OPENS_ROW_VALUES) {
+			return [];
+		}
+
+		return $kept;
+	}//end opensValues()
 
 	/**
 	 * A steps block's `reached` (kept only as true) and its count line

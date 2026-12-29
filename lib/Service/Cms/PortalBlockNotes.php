@@ -55,7 +55,7 @@ class PortalBlockNotes {
 	/**
 	 * The ways a note's lines may draw besides plain lines.
 	 */
-	public const DISPLAYS = ['rows', 'terms', 'person', 'widget'];
+	public const DISPLAYS = ['rows', 'cards', 'terms', 'person', 'widget'];
 
 	/**
 	 * The tones a note may take besides plain.
@@ -155,6 +155,7 @@ class PortalBlockNotes {
 			$this->placing(note: $note),
 			$figures->filling(note: $note),
 			(new BlockNoteRowFilter())->project(note: $note),
+			(new BlockNoteLogFilter())->project(note: $note),
 			array_filter(['widget' => $head['widget']]),
 			$figures->counting(note: $note)
 		);
