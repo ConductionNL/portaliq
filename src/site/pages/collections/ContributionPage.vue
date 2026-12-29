@@ -220,7 +220,7 @@
 			     rijkshuisstijl/PtCase): each opens the page's call to action
 			     for its action in place, under its own label. -->
 			<div
-				v-if="ownHeadButtons.length"
+				v-if="ownHeadButtons.length || ownMenu.length"
 				class="pq-record__actions"
 				data-testid="record-head-actions">
 				<template v-for="button in ownHeadButtons">
@@ -267,6 +267,13 @@
 						{{ button.label }}
 					</button>
 				</template>
+				<!-- The overflow button beside them (recordHeads `menu`, board
+				     conduction/PtTicket). -->
+				<RecordHeadMenu
+					v-if="ownMenu.length"
+					:links="ownMenu"
+					:label="tr('More actions for this case')"
+					@navigate="$emit('navigate', $event)" />
 			</div>
 			<!-- A head button that runs a row action on the open record (board
 			     conduction/PtTicket "Zet op opgelost") takes its step here. -->
@@ -278,7 +285,7 @@
 				:api="api"
 				:t="tr"
 				:locale="lang"
-				@done="afterWrite(headRecordCollection)"
+				@done="afterRowAction(headRecordCollection, $event)"
 				@close="headRowClosed" />
 			<!-- The record's name as an h2 only when the record is not the
 			     page's heading already: with no head buttons it read twice. -->
@@ -370,13 +377,21 @@
 				     what rotates and what expired, over the list). -->
 					<template
 						v-if="item.kind === 'table' || item.kind === 'detail'">
-						<BlockNote
+						<template
 							v-for="(note, n) in blockNotesAbove(item)"
-							:key="`note-above-${n}`"
-							:note="note"
-							data-testid="contribution-page-note-above"
-							@navigate="$emit('navigate', $event)"
-							@action="(name) => openNoteRowAction(item, note, name)" />
+							:key="`note-above-${n}`">
+							<BlockNote
+								:note="note"
+								data-testid="contribution-page-note-above"
+								@navigate="$emit('navigate', $event)"
+								@action="(name) => openNoteRowAction(item, note, name)" />
+							<!-- The merged log of the block's rows (`log`), under its note. -->
+							<LogLines
+								v-if="note.log && handoverLogs[logKey(item, note)]"
+								:lines="handoverLogs[logKey(item, note)]"
+								:empty="note.emptyText || ''"
+								:locale="lang" />
+						</template>
 					</template>
 					<RichTextBlock
 						v-if="item.kind === 'richText'"
@@ -527,9 +542,28 @@
 							v-if="pendingHere(item)"
 							:key="pendingKey"
 							v-bind="rowActionStepProps(item)"
-							@done="afterWrite(item.collection)"
+							@done="afterRowAction(item.collection, $event)"
 							@close="pending = null" />
 					</template>
+
+					<!-- The first row as the overview's next step (display
+					     `nextStep`, board conduction/PtHome "Volgende stap"). -->
+					<NextStepCard
+						v-else-if="
+							item.kind === 'table'
+							&& item.block.display === 'nextStep'
+						"
+						:rows="nextStepRowsOf(item)"
+						:block="item.block"
+						:layout="listLayoutOf(item)"
+						:collection="item.collection"
+						:headingId="headingId(item)"
+						:level="sectionLevel"
+						:emptyText="detailEmptyText(item)"
+						:loading="loadedOf(item.collection).loading"
+						:locale="lang"
+						:data-collection="item.collection.id"
+						@open="select(item.collection, $event)" />
 
 					<div
 						v-else-if="item.kind === 'table'"
@@ -793,6 +827,14 @@
 									}}<strong>{{ footOf(item).total }}</strong></span
 								>
 							</p>
+							<!-- The papers of the year as one zip (blockLayout `foot.download`,
+							     client-support-contract "The year in one download"). -->
+							<YearDownloadButton
+								v-if="item.block.foot && yearDownloadOf(item)"
+								:collection="item.collection"
+								:offer="yearDownloadOf(item)"
+								:api="api"
+								:locale="lang" />
 						</div>
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
@@ -830,7 +872,7 @@
 							v-if="pendingHere(item)"
 							:key="pendingKey"
 							v-bind="rowActionStepProps(item)"
-							@done="afterWrite(item.collection)"
+							@done="afterRowAction(item.collection, $event)"
 							@close="pending = null" />
 					</div>
 
@@ -842,7 +884,10 @@
 									headRecordCollection
 										? headRecordCollection.id
 										: '',
-									headAttachedIds,
+									[
+										...headAttachedIds,
+										...(item.block.omitActions || []),
+									],
 								)
 							"
 							:row="detailRow(item)"
@@ -882,7 +927,7 @@
 							:api="api"
 							:t="tr"
 							:locale="lang"
-							@done="afterWrite(item.collection)"
+							@done="afterRowAction(item.collection, $event)"
 							@close="pending = null" />
 					</template>
 
@@ -1258,6 +1303,15 @@
 							:mijn="mijnContext"
 							:locale="locale"
 							:record="String(recordId || '')" />
+						<!-- The merged log of the block's rows (`log`), in the note. -->
+						<LogLines
+							v-if="
+								blockNoteUnder(item).log
+								&& handoverLogs[logKey(item, blockNoteUnder(item))]
+							"
+							:lines="handoverLogs[logKey(item, blockNoteUnder(item))]"
+							:empty="blockNoteUnder(item).emptyText || ''"
+							:locale="lang" />
 					</BlockNote>
 				</template>
 				<!-- The portal's notes for the side column ("Uw rechten"), under
@@ -1316,16 +1370,18 @@
 </template>
 
 <script>
-import { defineAsyncComponent } from 'vue'
+import { defineAsyncComponent, reactive } from 'vue'
 import CalendarBlock from '../../components/collections/CalendarBlock.vue'
 import CollectionTable from '../../components/collections/CollectionTable.vue'
 import DetailCard from '../../components/collections/DetailCard.vue'
 import KpiCards from '../../components/collections/KpiCards.vue'
 import NewsBlock from '../../components/collections/NewsBlock.vue'
+import RecordHeadMenu from '../../components/collections/RecordHeadMenu.vue'
 import RichTextBlock from '../../components/collections/RichTextBlock.vue'
 import RowActionStep from '../../components/collections/RowActionStep.vue'
 import SlotHost from '../../components/collections/SlotHost.vue'
 import LoadError from '../../components/mijn/LoadError.vue'
+import LogLines from '../../components/mijn/LogLines.vue'
 import { asksInput } from '../../../shared/actionInput.js'
 import {
 	anyGrouped,
@@ -1359,7 +1415,11 @@ import {
 	recordTitle,
 	withLookups,
 } from '../../../shared/recordPage.js'
-import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
+import {
+	isEndpointRowAction,
+	offersRowAction,
+	recordPageRoute,
+} from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
 import {
 	columnValue,
@@ -1380,6 +1440,7 @@ import {
 	notesAt,
 	noteStandsAbove,
 	noteWithCounts,
+	recordMatches,
 } from '../../components/mijn/blockNotes.js'
 import {
 	askBlockForRow,
@@ -1393,6 +1454,12 @@ import {
 	greetingOrganisationFor,
 	portalTextIn,
 } from '../../components/mijn/greeting.js'
+import {
+	buttonActionsOf,
+	logOf,
+	readLog,
+	rowIdsFor,
+} from '../../components/mijn/handoverLog.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnContextOf } from '../../components/mijn/mijnContext.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
@@ -1449,7 +1516,7 @@ import {
 	tableCsv,
 } from '../../lib/tableExport.js'
 import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
-import { footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
+import { footDownload, footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -1530,6 +1597,7 @@ export default {
 
 	components: {
 		PartsFrame,
+		RecordHeadMenu,
 		// On demand: only a grid with a widget that names no block loads it.
 		GridFreeWidget: defineAsyncComponent(() => import('./GridFreeWidget.vue')),
 		AsideNoteList: defineAsyncComponent(() => import('./AsideNoteList.vue')),
@@ -1538,6 +1606,11 @@ export default {
 		// On demand: only a collection that opted in with `exportPdf` loads it.
 		PdfDownloadButton: defineAsyncComponent(
 			() => import('../../components/collections/PdfDownloadButton.vue'),
+		),
+
+		// On demand: only a table whose foot offers a year download loads it.
+		YearDownloadButton: defineAsyncComponent(
+			() => import('../../components/collections/YearDownloadButton.vue'),
 		),
 
 		DetailCard,
@@ -1568,12 +1641,14 @@ export default {
 		AppointmentsBlock: defineAsyncComponent(mijnBlocks.appointments),
 		// site-school-blocks, each on demand as well.
 		DateRows: defineAsyncComponent(mijnBlocks.dateRows),
+		NextStepCard: defineAsyncComponent(mijnBlocks.nextStep),
 		GradeBars: defineAsyncComponent(mijnBlocks.bars),
 		AvailabilityDays: defineAsyncComponent(mijnBlocks.availability),
 		MarkChips: defineAsyncComponent(mijnBlocks.chips),
 		SegmentedFigure: defineAsyncComponent(mijnBlocks.segments),
 		GreetingBlock: defineAsyncComponent(mijnBlocks.greeting),
 		BlockNote: defineAsyncComponent(mijnBlocks.blockNote),
+		LogLines,
 		CalendarTiles: defineAsyncComponent(mijnBlocks.calendarTiles),
 		TimetableDay: defineAsyncComponent(mijnBlocks.timetable),
 	},
@@ -1723,7 +1798,7 @@ export default {
 		 * the head (board conduction/PtTickets).
 		 *
 		 * @return {Array<string>} The actions.
-		 * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+		 * @spec openspec/changes/archive/2026-12-26-list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
 		 */
 		pageHeadActions() {
 			const own = this.listHeadButtons
@@ -2210,6 +2285,26 @@ export default {
 		},
 
 		/**
+		 * The portal's links behind the head's overflow button.
+		 *
+		 * @return {Array<{label: string, route: string}>} The links.
+		 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
+		 */
+		ownMenu() {
+			if (!this.activeRecord) {
+				return []
+			}
+			return headLinks(
+				recordHeadFor(this.portal?.recordHeads, {
+					app: this.currentContribution?.app || '',
+					collection: this.recordPage?.collection || '',
+				}),
+				'menu',
+				this.lang,
+			)
+		},
+
+		/**
 		 * The portal's links under the open record.
 		 *
 		 * @return {Array<{label: string, route: string}>} The links.
@@ -2442,6 +2537,18 @@ export default {
 		},
 
 		/**
+		 * The logs the page's notes ask for, once their rows are known.
+		 *
+		 * @return {Array<{key: string, collection: object, action: string, ids: Array<string>}>}
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		logJobs() {
+			return this.visibleBlocks.flatMap((item) =>
+				this.blockNotesOf(item).flatMap((note) => this.logJobOf(item, note)),
+			)
+		},
+
+		/**
 		 * The blocks for the record on screen, or all of them on an ordinary page.
 		 *
 		 * @return {Array<object>}
@@ -2540,6 +2647,16 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * Read the logs of the notes when their rows change.
+		 *
+		 * @param {Array<object>} jobs The jobs from `logJobs`.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		logJobs(jobs) {
+			jobs.forEach((job) => this.readHandoverLog(job))
+		},
+
 		targetState(next) {
 			this.applyTarget(next)
 		},
@@ -2597,6 +2714,18 @@ export default {
 		this.startFollowing()
 	},
 
+	/**
+	 * Start the log state of the block notes (by `logKey`: lines, or absent
+	 * while unread) and read the logs the first rows ask for.
+	 *
+	 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+	 */
+	created() {
+		this.handoverLogs = reactive({})
+		this.handoverLogSignatures = {}
+		this.logJobs.forEach((job) => this.readHandoverLog(job))
+	},
+
 	beforeUnmount() {
 		this.stopFollowing()
 	},
@@ -2641,6 +2770,18 @@ export default {
 			if (button.route) {
 				this.$emit('navigate', button.route)
 			}
+		},
+
+		/**
+		 * The rows a next-step card picks its first from: the block's rows
+		 * that hold its `where`.
+		 *
+		 * @param {object} item The block.
+		 * @return {Array<object>} The rows.
+		 * @spec openspec/changes/overview-next-step-card/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-first-row-as-a-next-step-card
+		 */
+		nextStepRowsOf(item) {
+			return rowsWhere(item.block.where, this.rowsOf(item))
 		},
 
 		/**
@@ -3585,6 +3726,17 @@ export default {
 		},
 
 		/**
+		 * The year download a table's foot offers, or null.
+		 *
+		 * @param {object} item The table block.
+		 * @return {{label: string, year: string}|null}
+		 * @spec openspec/changes/client-support-contract/tasks.md#task-7
+		 */
+		yearDownloadOf(item) {
+			return footDownload(item.block.foot, { all: this.tableRowsChosen(item) })
+		},
+
+		/**
 		 * The counted line a table's tabs write over themselves, or ''.
 		 *
 		 * @param {object} item The table block.
@@ -3923,7 +4075,7 @@ export default {
 				loading: this.loadedOf(item.collection).loading,
 				selectable: true,
 				selectedRow: this.selectedOf(item.collection),
-				rowActions: item.tableActions,
+				rowActions: this.buttonActionsOf(item),
 				offers: this.offers,
 				busyRow: this.busyRow,
 				t: this.tr,
@@ -4002,7 +4154,104 @@ export default {
 				)
 				// A note filled from the first row that matches ("Staat klaar").
 				.map((note) => (note?.fromRow ? this.noteFromRow(note, rows()) : note))
+				// A note filled from the open record, in its states only ("Opgeslagen en bevestigd").
+				.map((note) => (note?.fromRecord && !note.fromRow ? this.noteFromOpenRecord(note) : note))
+				// Cards split their lines into rows, as an aside note's do.
+				.map((note) =>
+					note?.display === 'cards'
+						? noteForRecord(note, null, { locale: this.lang })
+						: note,
+				)
 				.filter((note) => note !== null)
+		},
+
+		/**
+		 * The key of a note's log in `handoverLogs`.
+		 *
+		 * @param {object} item The resolved block.
+		 * @param {object} note The note.
+		 * @return {string} The key.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		logKey(item, note) {
+			return `${item.collection?.id || ''}:${note.log?.action || ''}`
+		},
+
+		/**
+		 * The row actions of a block that show as buttons: not the one a note
+		 * of the block reads as its log.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {Array<object>} The actions.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		buttonActionsOf(item) {
+			return buttonActionsOf(item.tableActions, this.blockNotesOf(item))
+		},
+
+		/**
+		 * The log a note asks for as a job, or nothing: the block's rows are
+		 * known, the block offers the action and it is not sensitive.
+		 *
+		 * @param {object} item The resolved block.
+		 * @param {object} note The note.
+		 * @return {Array<object>} Zero or one job.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		logJobOf(item, note) {
+			const log = logOf(note, item.tableActions)
+			const rows = this.countedRowsOf({
+				collection: item.collection?.id || '',
+				counts: true,
+			})
+			if (!log || !item.collection || !Array.isArray(rows)) {
+				return []
+			}
+			const ids = rowIdsFor(rows, log.rowField)
+			return [
+				{
+					key: this.logKey(item, note),
+					collection: item.collection,
+					action: log.action,
+					ids,
+					signature: ids.join(','),
+				},
+			]
+		},
+
+		/**
+		 * Read one note's log once per set of rows: one call per row, merged.
+		 *
+		 * @param {object} job The job from `logJobs`.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		async readHandoverLog(job) {
+			if (!this.api || this.handoverLogSignatures[job.key] === job.signature) {
+				return
+			}
+			this.handoverLogSignatures = {
+				...this.handoverLogSignatures,
+				[job.key]: job.signature,
+			}
+			const lines = await readLog(
+				(id) =>
+					this.api.forwardRowAction(job.collection, id, job.action, {}),
+				job.ids,
+			)
+			this.handoverLogs[job.key] = lines
+		},
+
+		/**
+		 * A note above or under a block filled from the open record, drawn only
+		 * for the states its `whenRecord` names; null without an open record.
+		 *
+		 * @param {object} note The note in the page language.
+		 * @return {object|null} The note.
+		 * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-a-main-column-note-may-be-filled-from-the-open-record-and-shown-for-some-of-its-states
+		 */
+		noteFromOpenRecord(note) {
+			return noteForRecord(note, this.activeRecord, { locale: this.lang })
 		},
 
 		/**
@@ -4015,6 +4264,14 @@ export default {
 		 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
 		 */
 		noteFromRow(note, rows) {
+			// `whenRecord` speaks of the open record, not the row the note is
+			// filled from ("Nog één gegeven staat klaar" on a confirmed handover).
+			if (note.whenRecord) {
+				if (!this.activeRecord || !recordMatches(note, this.activeRecord)) {
+					return null
+				}
+				note = { ...note, whenRecord: undefined }
+			}
 			const row = firstRowFor(note, rows)
 			const filled = noteForRecord(note, row, { locale: this.lang })
 			return filled ? { ...filled, row } : null
@@ -4077,7 +4334,7 @@ export default {
 			const rows = item.block?.rows
 			// A declared overview block keeps its translations; a blockLayout
 			// entry arrives with them merged, so reading them again is a no-op.
-			if (!['list', 'tiles'].includes(item.block?.display)) {
+			if (!['list', 'tiles', 'nextStep'].includes(item.block?.display)) {
 				return null
 			}
 			return rowsIn(rows, this.lang)
@@ -4232,6 +4489,13 @@ export default {
 			this.$emit('navigate', link.route)
 		},
 
+		/**
+		 * The props of a rows block.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object} The props.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
 		rowsProps(item) {
 			if (item.block.display !== 'rows') {
 				return {}
@@ -4253,8 +4517,8 @@ export default {
 				}
 				props.onNavigate = (target) => this.$emit('navigate', target)
 			}
-			if ((item.tableActions || []).length) {
-				props.rowActions = item.tableActions
+			if (this.buttonActionsOf(item).length) {
+				props.rowActions = this.buttonActionsOf(item)
 				props.offers = this.offers
 				props.busyRow = this.busyRow
 				props.onRowAction = (action, row) =>
@@ -4499,6 +4763,28 @@ export default {
 			this.messagesAsked = {
 				...this.messagesAsked,
 				[item.index]: (this.messagesAsked[item.index] || 0) + 1,
+			}
+		},
+
+		/**
+		 * After a row action: load its collection again and, when the action
+		 * handed up a row to open (`thenOpen: "record"`), open that row's
+		 * record page on this page's route (credential-done-step).
+		 *
+		 * @param {object} collection The collection the row belongs to.
+		 * @param {{openRecord?: string}} [done] What the step handed up.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-row-action-may-open-its-rows-record-page-when-it-succeeds
+		 */
+		async afterRowAction(collection, done) {
+			await this.afterWrite(collection)
+			const target = recordPageRoute(
+				this.entry ? routeForNav(this.entry) : '',
+				done?.openRecord,
+			)
+			if (target !== '') {
+				this.pending = null
+				this.$emit('navigate', target)
 			}
 		},
 
@@ -4823,6 +5109,46 @@ export default {
 	flex: 1 0 100%;
 }
 
+/* A portal's head band (--nldesign-website-record-head-band-*, board
+   conduction/PtTicket): the trail and the head stand on one band as wide as
+   the screen, closed by a rule. Unset, nothing is drawn. */
+.pq-record__head {
+	position: relative;
+	isolation: isolate;
+	padding-block-end: var(--nldesign-website-record-head-band-padding, 0);
+}
+
+/* Each layer is only as wide as its box and reaches the window edges with its
+   shadow, clipped to its own rows: a layer set 100vmax past the box would widen
+   the page's scroll area and scroll it sideways (as in WidgetGrid's bands). The
+   clip sits on the layer, not the head, so the head's overflow menu still opens
+   below it. */
+.pq-record__trail::before,
+.pq-record__head::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	background: var(--nldesign-website-record-head-band-background, transparent);
+	box-shadow: 0 0 0 100vmax
+		var(--nldesign-website-record-head-band-background, transparent);
+	clip-path: inset(0 -100vmax);
+	pointer-events: none;
+}
+
+.pq-record__head::after {
+	content: '';
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: 0;
+	block-size: 1px;
+	background: var(--nldesign-website-record-head-band-rule-color, transparent);
+	box-shadow: 0 0 0 100vmax
+		var(--nldesign-website-record-head-band-rule-color, transparent);
+	clip-path: inset(0 -100vmax);
+	pointer-events: none;
+}
+
 .pq-record__title {
 	margin: 0;
 }
@@ -4969,8 +5295,11 @@ export default {
    16px chevrons, the record's own crumb muted. A set may pull it up into the
    page's top padding (--nldesign-website-record-trail-offset). */
 .pq-record__trail {
-	margin-block: var(--nldesign-website-record-trail-offset, 0)
+	margin-block: var(--nldesign-website-record-trail-offset, 0) 0;
+	padding-block: var(--nldesign-website-record-head-band-padding, 0)
 		var(--utrecht-space-block-md, 1rem);
+	position: relative;
+	isolation: isolate;
 	font-size: var(--nldesign-website-record-trail-font-size, 0.9375rem);
 }
 

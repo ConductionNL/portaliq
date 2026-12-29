@@ -536,6 +536,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // (inbox-notifications-and-preferences).
         ['name' => 'portalAccountSelf#notificationPreferences', 'url' => '/portal/api/identity/notification-preferences', 'verb' => 'GET'],
         ['name' => 'portalAccountSelf#updateNotificationPreferences', 'url' => '/portal/api/identity/notification-preferences', 'verb' => 'PATCH'],
+        ['name' => 'portalDisplayScheme#show', 'url' => '/portal/api/identity/display-scheme', 'verb' => 'GET'],
+        ['name' => 'portalDisplayScheme#update', 'url' => '/portal/api/identity/display-scheme', 'verb' => 'PUT'],
         ['name' => 'portalAccountSelf#confirmEmail', 'url' => '/portal/api/identity/email/confirm', 'verb' => 'POST'],
         // The signed-in person hands back an invitation's one-time secret
         // (invitation-secret-joins-the-signed-in-account).
@@ -599,6 +601,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'contribution#downloadExport', 'url' => '/portal/api/account/export/{token}', 'verb' => 'GET'],
         ['name' => 'contribution#exportCollectionPdf', 'url' => '/portal/api/collections/{register}/{schema}/export.pdf', 'verb' => 'GET'],
         ['name' => 'contribution#exportObjectPdf', 'url' => '/portal/api/collections/{register}/{schema}/{id}/export.pdf', 'verb' => 'GET'],
+        // client-support-contract: the papers of one year of the subject's own collection as one zip, before the {id} route.
+        ['name' => 'portalCollectionDocuments#year', 'url' => '/portal/api/collections/{register}/{schema}/documents-year/{year}', 'verb' => 'GET', 'requirements' => ['year' => '\\d{4}']],
         ['name' => 'contribution#object', 'url' => '/portal/api/collections/{register}/{schema}/{id}', 'verb' => 'GET'],
         // site-member-voting-record-and-confidential-papers: the papers of one object, on any collection that declares `documents`.
         ['name' => 'portalCollectionDocuments#list', 'url' => '/portal/api/collections/{register}/{schema}/{id}/documents', 'verb' => 'GET'],

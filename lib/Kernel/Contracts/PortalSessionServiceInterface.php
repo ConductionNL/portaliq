@@ -113,6 +113,20 @@ interface PortalSessionServiceInterface {
 	): ?array;
 
 	/**
+	 * Mint a session for a broker login, carrying the way in the broker came
+	 * through for the Beveiliging card; never as `nextcloud`.
+	 *
+	 * @param array<string, mixed> $login The account (subjectRef, audience, organisation), its trust,
+	 *                                    roles, disclosed attributes and portal.
+	 * @param string $wayIn The broker's identity type (digid, eherkenning, ...).
+	 *
+	 * @return array{token: string, jti: string, expiresAt: int, hardExpiresAt: int, idleTimeout: int}|null
+	 *
+	 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
+	 */
+	public function issueBrokerSession(array $login, string $wayIn): ?array;
+
+	/**
 	 * Re-issue a whole-company session for one branch, or for the whole
 	 * company again with '' (signin-eherkenning-branch T05, REQ-SEB-003).
 	 *

@@ -57,6 +57,23 @@ class OwnSignInSecurityTest extends TestCase {
 		);
 	}//end testAnotherWayInClaimsNothingAndAsksNoUser()
 
+	/**
+	 * A broker session names its way in, and a way in that reads `nextcloud`
+	 * never makes it a Nextcloud sign-in: only `provider` does.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
+	 */
+	public function testABrokerSessionNamesItsWayInAndNeverReadsAsNextcloud(): void {
+		$users = $this->createMock(IUserManager::class);
+		$users->expects($this->never())->method('get');
+		$security = new OwnSignInSecurity(registry: $this->createMock(IRegistry::class), users: $users, urls: $this->createMock(IURLGenerator::class));
+
+		$this->assertSame(expected: 'eherkenning', actual: $security->protectionOf(subject: ['provider' => '', 'wayIn' => 'eherkenning', 'subjectRef' => 'kvk-1'])['wayIn']);
+		$this->assertSame(expected: 'unknown', actual: $security->protectionOf(subject: ['provider' => '', 'wayIn' => 'nextcloud', 'subjectRef' => 'admin'])['secondStep']);
+	}//end testABrokerSessionNamesItsWayInAndNeverReadsAsNextcloud()
+
 	public function testAMissingUserOrAFailingRegistryReadsUnknown(): void {
 		$this->assertSame(expected: 'unknown', actual: $this->security(states: ['totp' => true], user: false)->protectionOf(subject: self::NEXTCLOUD)['secondStep']);
 		$this->assertNull($this->security(states: ['totp' => true], user: false)->protectionOf(subject: self::NEXTCLOUD)['manageUrl']);
