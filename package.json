@@ -526,6 +526,7 @@
     "check:portal-objects": "node --test tests/portal-objects.spec.mjs",
     "check:ticket-clock-paused": "node --test tests/ticket-clock-paused.spec.mjs",
     "check:draft-rows": "node --test tests/draft-rows.spec.mjs",
+    "check:notification-settings-save": "node --test tests/notification-settings-save.spec.mjs",
     "check:portal-objects-over": "node --test tests/portal-objects-over.spec.mjs",
     "check:ticket-reply-with-file": "node --test tests/ticket-reply-with-file.spec.mjs"
   },
