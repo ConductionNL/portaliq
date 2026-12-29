@@ -25,16 +25,12 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Kernel\AppIdentity;
-use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
-use OCA\Portaliq\Kernel\StaffAction;
 use OCA\Portaliq\Service\Identity\PortalAccountContactLink;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * Links and unlinks a portal account and a contact, for staff who may manage accounts.
@@ -57,16 +53,14 @@ class PortalAccountContactLinkController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                   $request     The request.
-	 * @param PortalAccountContactLink   $link        Links and unlinks, and announces it.
-	 * @param ActionAuthServiceInterface $actionAuth  The staff action check.
-	 * @param IUserSession               $userSession The signed-in user.
+	 * @param IRequest                 $request The request.
+	 * @param PortalAccountContactLink $link    Links and unlinks, and announces it.
+	 * @param StaffRefusal             $staff   The staff-action check.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PortalAccountContactLink $link,
-		private readonly ActionAuthServiceInterface $actionAuth,
-		private readonly IUserSession $userSession,
+		private readonly StaffRefusal $staff,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -87,7 +81,7 @@ class PortalAccountContactLinkController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function link(string $subjectRef, string $contactId=''): JSONResponse {
-		$refused = $this->refusal();
+		$refused = $this->staff->forAccounts();
 		if ($refused !== null) {
 			return $refused;
 		}
@@ -109,7 +103,7 @@ class PortalAccountContactLinkController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function unlink(string $subjectRef): JSONResponse {
-		$refused = $this->refusal();
+		$refused = $this->staff->forAccounts();
 		if ($refused !== null) {
 			return $refused;
 		}
@@ -133,24 +127,4 @@ class PortalAccountContactLinkController extends Controller {
 
 		return new JSONResponse(['error' => $result, 'message' => $message], $status);
 	}//end answer()
-
-	/**
-	 * The refusal for a request without a session or without the staff action, or null.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function refusal(): ?JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		try {
-			$this->actionAuth->requireAction(user: $user, action: StaffAction::PROVISION);
-		} catch (OCSForbiddenException $exception) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		return null;
-	}//end refusal()
 }//end class

@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\PortalAccountContactLinkController;
+use OCA\Portaliq\Controller\StaffRefusal;
 use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
 use OCA\Portaliq\Kernel\StaffAction;
 use OCA\Portaliq\Service\Identity\PortalAccountContactLink;
@@ -55,8 +56,7 @@ class PortalAccountContactLinkControllerTest extends TestCase {
 		return new PortalAccountContactLinkController(
 			request: $this->createMock(IRequest::class),
 			link: $this->link,
-			actionAuth: $this->actionAuth,
-			userSession: $this->session
+			staff: new StaffRefusal($this->actionAuth, $this->session)
 		);
 	}//end controller()
 
