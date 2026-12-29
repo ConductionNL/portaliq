@@ -896,6 +896,7 @@ The admin dashboard SHALL show a tile with the number of `portalMessage` objects
 - **GIVEN** three portal messages that no resident has read, and one that was read
 - **WHEN** a member of staff opens the dashboard
 - **THEN** the unread messages tile reads 3
+- @e2e exclude the tile is a manifest entry with no UI logic of its own; covered by tests/dashboard-unread-messages-tile.spec.mjs 'the tile counts only the messages that are not read' (node, check:dashboard-unread-messages)
 
 ### Requirement: A submission receipt offers the answers as a PDF (REQ-CRG-005)
 
