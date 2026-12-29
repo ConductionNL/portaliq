@@ -148,6 +148,7 @@
     "check:page-prose-search": "node --test tests/page-prose-search.spec.mjs",
     "check:public-records-board": "node --test tests/public-records-board.spec.mjs",
     "check:public-records": "node --test tests/public-records.spec.mjs",
+    "check:publication-subject-title": "node --test tests/publication-subject-title.spec.mjs",
     "check:inbox-read-receipt": "node --test tests/inbox-read-receipt.spec.mjs",
     "check:pdf-download": "node --test tests/pdf-download.spec.mjs",
     "check:form-flow": "node --test tests/form-flow.spec.mjs",
