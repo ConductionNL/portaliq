@@ -1549,6 +1549,21 @@ function tableChoices() {
 	}
 }
 
+/**
+ * Whether a note of the list speaks of the open record, so it stays on that
+ * record when the list leaves (board conduction/PtCredentialDone): one filled
+ * from the record, or one filled from a row but drawn only for the record's
+ * states ("Nog één gegeven staat klaar"). A note filled from a row alone
+ * ("Staat klaar") belongs to the list.
+ *
+ * @param {object} note The note in the page language.
+ * @return {boolean} Whether it stands on the open record.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md
+ */
+function speaksOfTheOpenRecord(note) {
+	return Boolean(note?.fromRecord) && (!note.fromRow || Boolean(note.whenRecord))
+}
+
 export default {
 	name: 'ContributionPage',
 
@@ -4051,6 +4066,10 @@ export default {
 					locale: this.lang,
 				},
 			)
+				// The list's notes-only slot on an open record keeps only the notes
+				// that speak of that record: filled from it, or filled from a row but
+				// shown for its states ("Nog één gegeven staat klaar").
+				.filter((note) => item.kind !== 'recordNotes' || speaksOfTheOpenRecord(note))
 				// A note counting its block's rows draws only once they are known.
 				.map((note) =>
 					noteWithCounts(note, this.countedRowsOf(note), new Date(), this.lang),
@@ -4059,9 +4078,7 @@ export default {
 				.map((note) => (note?.fromRow ? this.noteFromRow(note, rows()) : note))
 				// A note filled from the open record, in its states only ("Opgeslagen en bevestigd").
 				.map((note) => (note?.fromRecord && !note.fromRow ? this.noteFromOpenRecord(note) : note))
-				// The list's notes-only slot on an open record keeps only the notes
-				// filled from that record.
-				.filter((note) => note !== null && (item.kind !== 'recordNotes' || (note.fromRecord && !note.fromRow)))
+				.filter((note) => note !== null)
 		},
 
 		/**

@@ -59,3 +59,38 @@ test('without an open record the list stands as before', () => {
 	const blocks = page.computed.recordBlocks.call(vm)
 	assert.deepEqual(blocks.map((item) => item.kind), ['table'])
 })
+
+/**
+ * The page methods that fill the list's notes, over the given notes and rows.
+ *
+ * @param {Array<object>} notes The portal's block notes.
+ * @param {Array<object>} rows The list's rows.
+ * @return {object} The view model.
+ */
+function notesVm(notes, rows) {
+	const vm = {
+		portal: { blockNotes: notes },
+		currentContribution: { app: 'keepiq' },
+		lang: 'nl',
+		activeRecord: { id: 'c-1', status: 'confirmed', confirmedByName: 'Sanne' },
+		countedRowsOf: () => rows,
+	}
+	vm.noteFromRow = page.methods.noteFromRow.bind(vm)
+	vm.noteFromOpenRecord = page.methods.noteFromOpenRecord.bind(vm)
+	return vm
+}
+
+test('the slot keeps a row note shown for the open record, and leaves a row note of the list alone', () => {
+	const base = { app: 'keepiq', collection: 'credentials', type: 'collection', at: 'top', fromRecord: true }
+	const notes = [
+		{ ...base, title: 'Opgeslagen en bevestigd', text: 'Door jou, {confirmedByName}.', whenRecord: { field: 'status', in: ['confirmed'] } },
+		{ ...base, title: 'Nog één gegeven staat klaar', text: '{label} staat klaar.', whenRecord: { field: 'status', in: ['confirmed'] }, fromRow: { field: 'status', in: ['sent'] } },
+		{ ...base, title: 'Staat klaar', text: '{label} staat klaar.', fromRow: { field: 'status', in: ['sent'] } },
+	]
+	const rows = [{ id: 'c-2', status: 'sent', label: 'API-sleutel' }]
+	const slot = { ...LIST, kind: 'recordNotes' }
+
+	const titles = page.methods.blockNotesOf.call(notesVm(notes, rows), slot).map((note) => note.title)
+
+	assert.deepEqual(titles, ['Opgeslagen en bevestigd', 'Nog één gegeven staat klaar'])
+})
