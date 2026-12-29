@@ -202,8 +202,8 @@
 					@pick="pick" />
 				<details
 					v-if="compactParts.optional.length > 0"
+					ref="moreDetails"
 					class="pq-schema-form__more"
-					:open="optionalHasError"
 					data-testid="schema-form-more-details">
 					<summary class="pq-schema-form__more-summary">
 						{{ translate('More details, optional') }}
@@ -1051,6 +1051,21 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * Open the compact form's disclosure when one of its fields gets an
+		 * error; never close it, so clearing an error leaves it as the reader has it.
+		 *
+		 * @param {boolean} hasError Whether an optional field holds an error.
+		 * @return {void}
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+		 */
+		optionalHasError(hasError) {
+			const details = this.$refs.moreDetails
+			if (hasError && details) {
+				details.open = true
+			}
+		},
+
 		/**
 		 * A field that takes its options from the row another field chose
 		 * follows that choice; an answer the new row does not offer is cleared.
