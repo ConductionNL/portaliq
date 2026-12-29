@@ -150,6 +150,7 @@
     "check:task-on-its-own-weekdays": "node --test tests/task-on-its-own-weekdays.spec.mjs",
     "check:form-step-fetch": "node --test tests/form-step-fetch.spec.mjs tests/form-step-fetch-down.spec.mjs",
     "check:intake-pay": "node --test tests/intake-pay.spec.mjs",
+    "check:intake-step-buttons": "node --test tests/intake-step-buttons.spec.mjs",
     "check:journey-payment-step": "node --test tests/journey-payment-step.spec.mjs",
     "check:invoice-payment-terms": "node --test tests/invoice-payment-terms.spec.mjs",
     "check:journey-page": "node --test tests/journey-page.spec.mjs",
