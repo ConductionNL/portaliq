@@ -15,15 +15,10 @@
  * @return {boolean} True when WebAuthn is there.
  * @spec openspec/changes/passkey-sign-in-on-the-card/specs/portal-ways-in/spec.md#scenario-no-passkey-support-offers-no-button
  */
-export function passkeySupported(
-	win = typeof window === 'undefined' ? undefined : window,
-) {
-	return Boolean(
-		win
-		&& typeof win.PublicKeyCredential === 'function'
-		&& win.navigator
-		&& win.navigator.credentials
-		&& typeof win.navigator.credentials.get === 'function',
+export function passkeySupported(win = globalThis.window) {
+	const get = win?.navigator?.credentials?.get
+	return (
+		typeof win?.PublicKeyCredential === 'function' && typeof get === 'function'
 	)
 }
 
@@ -102,22 +97,66 @@ export function requestOptions(json) {
  * @return {object} The answer, every byte field as base64url text.
  */
 export function credentialJson(credential) {
-	const response = credential.response || {}
+	const extensions = credential.getClientExtensionResults
 	return {
 		id: credential.id,
 		rawId: base64url(credential.rawId),
 		type: credential.type,
-		response: {
-			authenticatorData: base64url(response.authenticatorData),
-			clientDataJSON: base64url(response.clientDataJSON),
-			signature: base64url(response.signature),
-			userHandle: base64url(response.userHandle) || null,
-		},
+		response: responseJson(credential.response || {}),
 		clientExtensionResults:
-			typeof credential.getClientExtensionResults === 'function'
-				? credential.getClientExtensionResults()
-				: {},
+			typeof extensions === 'function' ? extensions.call(credential) : {},
 	}
+}
+
+/**
+ * The byte fields of a passkey's assertion, as base64url text.
+ *
+ * @param {object} response The credential's `response`.
+ * @return {object} The four fields the instance's finish reads.
+ */
+function responseJson(response) {
+	return {
+		authenticatorData: base64url(response.authenticatorData),
+		clientDataJSON: base64url(response.clientDataJSON),
+		signature: base64url(response.signature),
+		userHandle: base64url(response.userHandle) || null,
+	}
+}
+
+/**
+ * A JSON post to the instance with its request token.
+ *
+ * @param {typeof fetch} fetchImpl The fetch to use.
+ * @param {string} token The instance's request token.
+ * @return {(url: string, body: object) => Promise<Response>} The poster.
+ */
+function jsonPoster(fetchImpl, token) {
+	return (url, body) =>
+		fetchImpl(url, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: {
+				Accept: 'application/json',
+				'Content-Type': 'application/json',
+				requesttoken: token,
+			},
+			body: JSON.stringify(body),
+		})
+}
+
+/**
+ * Ask the resident's device for the passkey the instance's start asked for.
+ *
+ * @param {Response} started The instance's answer to start.
+ * @param {{get: (options: object) => Promise<object|null>}} [credentials] The browser's credentials container.
+ * @return {Promise<object|null>} The credential, null when the start was refused or the device gave none.
+ */
+async function askDevice(started, credentials) {
+	if (!started.ok) {
+		return null
+	}
+	const container = credentials || globalThis.navigator?.credentials
+	return container.get({ publicKey: requestOptions(await started.json()) })
 }
 
 /**
@@ -135,39 +174,16 @@ export function credentialJson(credential) {
  * @spec openspec/changes/passkey-sign-in-on-the-card/specs/portal-ways-in/spec.md#scenario-a-resident-signs-in-with-a-passkey
  * @spec openspec/changes/passkey-sign-in-on-the-card/specs/portal-ways-in/spec.md#scenario-a-failed-passkey-sign-in-says-so-plainly
  */
-export async function signInWithPasskey({
-	loginName,
-	token,
-	addresses,
-	fetchImpl = fetch,
-	credentials,
-}) {
-	const post = (url, body) =>
-		fetchImpl(url, {
-			method: 'POST',
-			credentials: 'same-origin',
-			headers: {
-				Accept: 'application/json',
-				'Content-Type': 'application/json',
-				requesttoken: token,
-			},
-			body: JSON.stringify(body),
-		})
+export async function signInWithPasskey(ask) {
+	const post = jsonPoster(ask.fetchImpl || fetch, ask.token)
 	try {
-		const started = await post(addresses.start, { loginName })
-		if (!started.ok) {
-			return false
-		}
-		const container = credentials || globalThis.navigator?.credentials
-		const credential = await container.get({
-			publicKey: requestOptions(await started.json()),
-		})
+		const started = await post(ask.addresses.start, { loginName: ask.loginName })
+		const credential = await askDevice(started, ask.credentials)
 		if (!credential) {
 			return false
 		}
-		const finished = await post(addresses.finish, {
-			data: JSON.stringify(credentialJson(credential)),
-		})
+		const answer = JSON.stringify(credentialJson(credential))
+		const finished = await post(ask.addresses.finish, { data: answer })
 		return finished.ok
 	} catch {
 		return false
