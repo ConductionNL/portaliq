@@ -605,7 +605,8 @@
 			"--nldesign-website-record-badge-border-color": "#152d5c",
 			"--nldesign-website-own-people-initials-background": "#152d5c",
 			"--nldesign-website-inbox-sender-mark-read-background": "#152d5c",
-			"--nldesign-website-inbox-sender-hover-background": "#102246"
+			"--nldesign-website-inbox-sender-hover-background": "#102246",
+			"--nldesign-website-card-background-color": "#102246"
 		},
 		"texts": {
 			"en": {
