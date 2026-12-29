@@ -6,6 +6,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Identity;
 
 use OCA\Portaliq\Event\PortalSubjectLinkedEvent;
 use OCA\Portaliq\Event\PortalSubjectUnlinkedEvent;
+use OCA\Portaliq\Service\Identity\OwnAccountRows;
 use OCA\Portaliq\Service\Identity\PortalAccountContactLink;
 use OCA\Portaliq\Service\Identity\PortalAccountLookup;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -114,6 +115,6 @@ class PortalAccountContactLinkTest extends TestCase {
 			}
 		);
 
-		return new PortalAccountContactLink($accounts, $this->fakeWriter(), $dispatcher);
+		return new PortalAccountContactLink(new OwnAccountRows($accounts, $this->fakeWriter()), $dispatcher);
 	}//end service()
 }//end class

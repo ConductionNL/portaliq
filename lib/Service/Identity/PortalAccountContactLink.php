@@ -26,23 +26,22 @@ namespace OCA\Portaliq\Service\Identity;
 
 use OCA\Portaliq\Event\PortalSubjectLinkedEvent;
 use OCA\Portaliq\Event\PortalSubjectUnlinkedEvent;
-use OCA\Portaliq\Service\PortalObjectWriter;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
  * The link between a portal account and one contact.
+ *
+ * @spec openspec/changes/portal-account-link-events/specs/portal-account-link/spec.md#requirement-a-portal-account-links-to-one-contact-and-announces-it-req-pal-001
  */
 class PortalAccountContactLink {
 	/**
 	 * Constructor.
 	 *
-	 * @param PortalAccountLookup $accounts   Finds the account by subjectRef.
-	 * @param PortalObjectWriter  $writer     Writes the account row.
-	 * @param IEventDispatcher    $dispatcher Announces a link or an unlink.
+	 * @param OwnAccountRows   $rows       Finds and writes the account row.
+	 * @param IEventDispatcher $dispatcher Announces a link or an unlink.
 	 */
 	public function __construct(
-		private readonly PortalAccountLookup $accounts,
-		private readonly PortalObjectWriter $writer,
+		private readonly OwnAccountRows $rows,
 		private readonly IEventDispatcher $dispatcher,
 	) {
 	}//end __construct()
@@ -56,28 +55,17 @@ class PortalAccountContactLink {
 	 * @return string '' on success, else `no_account`, `invalid`,
 	 *                `already_linked` (the account holds another contact) or
 	 *                `not_written`.
+	 *
+	 * @spec openspec/changes/portal-account-link-events/specs/portal-account-link/spec.md#requirement-a-portal-account-links-to-one-contact-and-announces-it-req-pal-001
 	 */
 	public function link(string $subjectRef, string $contactId): string {
-		$rows    = new OwnAccountRows(accounts: $this->accounts, writer: $this->writer);
-		$account = $rows->find(subjectRef: $subjectRef);
-		if ($account === null) {
-			return 'no_account';
+		$account = $this->rows->find(subjectRef: $subjectRef);
+		$refusal = $this->linkRefusal(account: $account, contactId: $contactId);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		if ($contactId === '') {
-			return 'invalid';
-		}
-
-		$held = (string)($account['linkedContactId'] ?? '');
-		if ($held === $contactId) {
-			return '';
-		}
-
-		if ($held !== '') {
-			return 'already_linked';
-		}
-
-		if ($rows->update(id: $this->idOf(account: $account), data: ['linkedContactId' => $contactId]) === false) {
+		if ($this->setContact(account: $account, contactId: $contactId) === false) {
 			return 'not_written';
 		}
 
@@ -92,10 +80,11 @@ class PortalAccountContactLink {
 	 *
 	 * @return string '' on success (also when nothing was linked), else
 	 *                `no_account` or `not_written`.
+	 *
+	 * @spec openspec/changes/portal-account-link-events/specs/portal-account-link/spec.md#requirement-a-portal-account-links-to-one-contact-and-announces-it-req-pal-001
 	 */
 	public function unlink(string $subjectRef): string {
-		$rows    = new OwnAccountRows(accounts: $this->accounts, writer: $this->writer);
-		$account = $rows->find(subjectRef: $subjectRef);
+		$account = $this->rows->find(subjectRef: $subjectRef);
 		if ($account === null) {
 			return 'no_account';
 		}
@@ -105,7 +94,7 @@ class PortalAccountContactLink {
 			return '';
 		}
 
-		if ($rows->update(id: $this->idOf(account: $account), data: ['linkedContactId' => '']) === false) {
+		if ($this->setContact(account: $account, contactId: '') === false) {
 			return 'not_written';
 		}
 
@@ -114,14 +103,49 @@ class PortalAccountContactLink {
 	}//end unlink()
 
 	/**
-	 * The id of an account row.
+	 * Why a link is not made, or null when it is to be written.
 	 *
-	 * @param array<string, mixed> $account The account row.
+	 * An empty string means there is nothing to do: the same contact is held.
 	 *
-	 * @return string
+	 * @param array<string, mixed>|null $account   The account row.
+	 * @param string                    $contactId The contact to link.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/portal-account-link-events/specs/portal-account-link/spec.md#requirement-a-portal-account-links-to-one-contact-and-announces-it-req-pal-001
 	 */
-	private function idOf(array $account): string {
+	private function linkRefusal(?array $account, string $contactId): ?string {
+		if ($account === null) {
+			return 'no_account';
+		}
+
+		if ($contactId === '') {
+			return 'invalid';
+		}
+
+		$held = (string)($account['linkedContactId'] ?? '');
+		if ($held === '') {
+			return null;
+		}
+
+		if ($held === $contactId) {
+			return '';
+		}
+
+		return 'already_linked';
+	}//end linkRefusal()
+
+	/**
+	 * Store the contact on the account row; '' clears it.
+	 *
+	 * @param array<string, mixed> $account   The account row.
+	 * @param string               $contactId The contact, or ''.
+	 *
+	 * @return bool
+	 */
+	private function setContact(array $account, string $contactId): bool {
 		$self = (array)($account['@self'] ?? []);
-		return (string)($account['uuid'] ?? $account['id'] ?? $self['uuid'] ?? $self['id'] ?? '');
-	}//end idOf()
+		$id   = (string)($account['uuid'] ?? $account['id'] ?? $self['uuid'] ?? $self['id'] ?? '');
+		return $this->rows->update(id: $id, data: ['linkedContactId' => $contactId]);
+	}//end setContact()
 }//end class

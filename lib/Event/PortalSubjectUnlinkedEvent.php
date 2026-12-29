@@ -28,6 +28,8 @@ use OCP\EventDispatcher\Event;
 
 /**
  * A portal account was unlinked from its contact.
+ *
+ * @spec openspec/changes/portal-account-link-events/specs/portal-account-link/spec.md#requirement-a-portal-account-links-to-one-contact-and-announces-it-req-pal-001
  */
 class PortalSubjectUnlinkedEvent extends Event {
 	/**
