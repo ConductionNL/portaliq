@@ -92,7 +92,9 @@ class PortalBlockLayoutFilters {
 			return [];
 		}
 
-		return array_merge(['field' => $field, 'label' => $label], $this->chip(filter: $filter), $this->labels(words: $words, labels: ($filter['labels'] ?? null)));
+		$labels = $this->labels(words: $words, labels: ($filter['labels'] ?? null));
+
+		return array_merge(['field' => $field, 'label' => $label], $this->chip(filter: $filter), $labels);
 	}//end filter()
 
 	/**
@@ -109,7 +111,11 @@ class PortalBlockLayoutFilters {
 			return [];
 		}
 
-		return (($filter['pressed'] ?? null) === true) ? ['mine' => true, 'pressed' => true] : ['mine' => true];
+		if (($filter['pressed'] ?? null) === true) {
+			return ['mine' => true, 'pressed' => true];
+		}
+
+		return ['mine' => true];
 	}//end chip()
 
 	/**
