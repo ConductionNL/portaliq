@@ -60,7 +60,7 @@ class PortalRecordHeadBadges {
 	 * @return array<string, mixed> `badgeFields`, `badgeLabels` and `moments`, each when it holds something.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-show-several-chips-over-the-title
-	 * @spec openspec/changes/record-head-moment/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-write-a-field-as-a-moment
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-write-a-field-as-a-moment
 	 */
 	public function project(array $head): array {
 		$out    = [];
