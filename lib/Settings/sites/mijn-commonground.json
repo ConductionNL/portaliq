@@ -254,6 +254,24 @@
 						}
 					}
 				],
+				"actions": [
+					{
+						"route": "/mijn/pipelinq/organisationRequests",
+						"label": "Rotatie aanvragen",
+						"labels": {
+							"en": "Ask for a rotation"
+						},
+						"tone": "secondary"
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Bekijk wat klaarstaat",
+						"labels": {
+							"en": "See what is ready"
+						},
+						"tone": "primary"
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Environment and apps · access details",
@@ -2553,6 +2571,19 @@
 				"collection": "credentialHandovers",
 				"type": "collection",
 				"at": "top",
+				"display": "cards",
+				"text": "Eén keer bekijken | Je toont een gegeven één keer en zet het in je eigen wachtwoordkluis. Daarna is het hier weg.\nWat het platform ziet | Wanneer je het bekijkt en of je bevestigt. Niet waar je het opslaat, niet wie het daarna gebruikt.\nKwijt of twijfel | Vraag rotatie aan. Je krijgt een nieuw gegeven, het oude stopt. Bij misbruik binnen 4 kantooruren.",
+				"translations": {
+					"en": {
+						"text": "View once | You show a value once and put it in your own password vault. After that it is gone from here.\nWhat the platform sees | When you view it and whether you confirm. Not where you keep it, not who uses it afterwards.\nLost or in doubt | Ask for a rotation. You get a new value and the old one stops. In case of misuse within 4 office hours."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"at": "top",
 				"text": "Staat klaar: {ready} · Rotatie loopt: {rotating} · Verlopen: {expired}",
 				"counts": {
 					"ready": {
@@ -2616,15 +2647,18 @@
 				"app": "keepiq",
 				"collection": "credentialHandovers",
 				"type": "collection",
-				"place": "aside",
-				"at": "top",
-				"display": "rows",
-				"title": "Zo werkt het",
-				"text": "Eén keer bekijken | Je toont een gegeven één keer en zet het in je eigen wachtwoordkluis. Daarna is het hier weg.\nWat het platform ziet | Wanneer je het bekijkt en of je bevestigt. Niet waar je het opslaat, niet wie het daarna gebruikt.\nKwijt of twijfel | Vraag rotatie aan. Je krijgt een nieuw gegeven, het oude stopt. Bij misbruik binnen 4 kantooruren.",
+				"title": "Logboek",
+				"text": "Dit logboek is hetzelfde als wat het platform ziet. Niets meer, niets minder.",
+				"emptyText": "Er staat nog niets in het logboek.",
+				"log": {
+					"action": "credentialLog",
+					"rowField": "itemId"
+				},
 				"translations": {
 					"en": {
-						"title": "How it works",
-						"text": "View once | You show a value once and put it in your own password vault. After that it is gone from here.\nWhat the platform sees | When you view it and whether you confirm. Not where you keep it, not who uses it afterwards.\nLost or in doubt | Ask for a rotation. You get a new value and the old one stops. In case of misuse within 4 office hours."
+						"title": "Log",
+						"text": "This log is the same as what the platform sees. Nothing more, nothing less.",
+						"emptyText": "Nothing is in the log yet."
 					}
 				}
 			},

@@ -5740,6 +5740,28 @@ they are.
   ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
   it archives.
 
+### Requirement: a record head may write a field as a moment
+
+A record head MAY name `moments`, a list of up to four record fields. Where its meta line or intro
+names one of those fields and its value is a date with a time, that placeholder MUST read as a
+moment: the day and month in words in the page language, the year only when it is not the current
+year, then the time to the minute ("9 december, 11:20"). A value without a time MUST read as its date
+in words. Fields not named in `moments` keep reading as a date. The server MUST keep only plain field
+names, without repeats, at most four, and MUST leave out a `moments` that is not a list.
+
+#### Scenario: the ticket head on Mijn Conduction says when the ticket was reported
+@e2e exclude covered by tests/record-head.spec.mjs (node) and PortalRecordHeadsTest::testMomentsAreKeptAsFieldNames (phpunit): the head's filled intro is a pure function of the head and the record.
+- GIVEN mijn-conduction's `clientRequests` head reads "Gemeld door {reporterName} op {occurredAt}." and names `occurredAt` in `moments`
+- WHEN a client opens a ticket reported by Fatima el Idrissi on 9 December of this year at 11:20
+- THEN the intro reads "Gemeld door Fatima el Idrissi op 9 december, 11:20."
+- AND a ticket reported on 9 December of last year reads the year after the month
+
+#### Scenario: a head without moments keeps its dates
+@e2e exclude covered by tests/record-head.spec.mjs (node): no visible difference to set up in a browser beyond the scenario above.
+- GIVEN a record head whose intro names `{startDate}` and that names no `moments`
+- WHEN a resident opens a case started on 4 November 2026 at 10:00
+- THEN the intro reads "4 november 2026" without a time
+
 ### Requirement: A row's sub line may name when the record last changed, relative to today
 
 A place in a row's sub line (`subtitleTemplate`, `subtitleTemplates`) MAY name
@@ -6128,3 +6150,45 @@ portaliq's own words otherwise.
 - **THEN** the button reads "Opslaan en later verdergaan"
 
 @e2e exclude covered by `node --test tests/site-form-drafts.spec.mjs`
+### Requirement: A page that owns its heading draws the portal's page head while it lists
+
+When a contributed page owns its heading (its record's name is the h1, `record.heading: record`),
+the shell MUST hand it the portal's `pageHeads` entry for that page: its eyebrow, its lede and its
+buttons. While no record is open, the page MUST draw that eyebrow above its title, the lede under it
+and the buttons beside it, each button opening its call to action or its route as the shell's head
+buttons do. Those buttons MUST count as the page head's, so the table draws no export button of its
+own and a form kept behind a button draws no button of its own. Once a record is open, the record's
+own head stands and the list head's buttons are not drawn.
+
+#### Scenario: Board conduction/PtTickets
+- **GIVEN** Mijn Conduction's `pipelinq:organisationRequests` head carries the eyebrow "Support · {organisationName}" and the buttons Exporteren (export) and Nieuw ticket (createRequest)
+- **WHEN** a client of Gemeente Zuiddrecht opens Tickets
+- **THEN** "SUPPORT · GEMEENTE ZUIDDRECHT" stands over the title and Exporteren and Nieuw ticket beside it
+- **AND** the list card carries no Exporteren of its own and no Nieuw ticket button under it
+- **WHEN** they press Nieuw ticket
+- **THEN** the form "Een verzoek indienen namens je organisatie" opens
+
+#### Scenario: A ticket is open
+- **GIVEN** the client opens ticket T-2026-0866
+- **THEN** the ticket's own head stands, without the list head's buttons
+
+### Requirement: A list may number its rows
+
+A collection block drawn as a list MAY declare `numbered: true` in its
+`rows`. The portal SHALL then lead each row with its place in the list
+(1, 2, 3, ...) in a badge coloured by the row's status tone, and SHALL hide the
+badge from assistive technology, since the list itself already conveys the
+order. Without `numbered`, or with any value other than `true`, the rows SHALL
+have no badge.
+
+#### Scenario: Open tickets on the start page
+
+- **GIVEN** an Open tickets list with `numbered: true` and the status tone `warning` for `awaiting_customer`
+- **WHEN** it shows a ticket waiting on the client and two in progress
+- **THEN** the rows lead with 1 in the warning tone, then 2 and 3 in the neutral tone
+
+#### Scenario: Not numbered
+
+- **GIVEN** the same list without `numbered`
+- **WHEN** it shows its rows
+- **THEN** no row has a number badge
