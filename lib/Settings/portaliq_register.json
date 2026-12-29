@@ -4723,6 +4723,25 @@
                                         }
                                     }
                                 },
+                                "log": {
+                                    "title": "Log",
+                                    "type": "object",
+                                    "description": "On a note at a block: show the merged log of the block's rows. The own area calls the block's endpoint action `action` once per row (at most ten), forwarding the row id under `rowField`, and draws the answered lines newest first, at most twenty (board commonground/PtCredentials: the log of the access details). A sensitive action is refused.",
+                                    "properties": {
+                                        "action": {
+                                            "title": "Action",
+                                            "type": "string",
+                                            "description": "The id of the endpoint action that answers a row's log lines, such as `credentialLog`.",
+                                            "example": "credentialLog"
+                                        },
+                                        "rowField": {
+                                            "title": "Row field",
+                                            "type": "string",
+                                            "description": "The row field whose value is forwarded as the row id.",
+                                            "example": "itemId"
+                                        }
+                                    }
+                                },
                                 "whenRecord": {
                                     "title": "When the record",
                                     "type": "object",
@@ -4886,11 +4905,12 @@
                                     "enum": [
                                         "text",
                                         "rows",
+                                        "cards",
                                         "terms",
                                         "person",
                                         "widget"
                                     ],
-                                    "description": "How a note draws its lines: as text (the default); as `widget`, the note's live widget alone, without the note's own ground, edge or padding, for a widget that draws its own card (board conduction/PtEnvironment \"Onderhoudsvenster\"), where a note may then leave out its text; as `rows`, each line a row whose words before ` | ` are its head and the words after it the line under it, such as who sees a case; or as `terms`, each line with ` | ` a small term over its value (Naam, then the name), the lines without one a sentence after them. `{viewer}` in a line is the signed-in person's name, with or without a record, `{address}` (without a record) their registered address from the BRP on one line, and `{bsn}` (without a record) their BSN masked to its last four digits (****3021; the whole BSN never reaches the browser); a line whose value is empty is left out; or as `person`, filled from the record: the first line with ` | ` is a person, drawn as a square tile with their initials beside the name (before ` | `) and its line (after it, left out when empty), the other lines a sentence under them; a note whose person is empty is not drawn (board kvk/PtStatus 'Behandeld door').",
+                                    "description": "How a note draws its lines: as text (the default); as `widget`, the note's live widget alone, without the note's own ground, edge or padding, for a widget that draws its own card (board conduction/PtEnvironment \"Onderhoudsvenster\"), where a note may then leave out its text; as `rows`, each line a row whose words before ` | ` are its head and the words after it the line under it, such as who sees a case; as `cards`, the same rows drawn as cards side by side across the column, wrapping under each other on a narrow screen (board commonground/PtCredentials \"Eén keer bekijken\", \"Wat het platform ziet\", \"Kwijt of twijfel\"); or as `terms`, each line with ` | ` a small term over its value (Naam, then the name), the lines without one a sentence after them. `{viewer}` in a line is the signed-in person's name, with or without a record, `{address}` (without a record) their registered address from the BRP on one line, and `{bsn}` (without a record) their BSN masked to its last four digits (****3021; the whole BSN never reaches the browser); a line whose value is empty is left out; or as `person`, filled from the record: the first line with ` | ` is a person, drawn as a square tile with their initials beside the name (before ` | `) and its line (after it, left out when empty), the other lines a sentence under them; a note whose person is empty is not drawn (board kvk/PtStatus 'Behandeld door').",
                                     "example": "rows"
                                 },
                                 "action": {
@@ -9447,7 +9467,7 @@
             "glossaryTerm": {
                 "slug": "glossaryTerm",
                 "icon": "BookAlphabet",
-                "version": "0.2.1",
+                "version": "0.2.2",
                 "title": "Glossary Term",
                 "configuration": {
                     "objectNameField": "term",
@@ -9513,7 +9533,8 @@
                         "description": "Other glossary terms on the SAME portal that this one relates to.",
                         "items": {
                             "type": "string",
-                            "format": "uuid"
+                            "format": "uuid",
+                            "$ref": "glossaryTerm"
                         },
                         "example": []
                     },
