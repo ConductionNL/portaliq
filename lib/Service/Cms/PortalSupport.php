@@ -96,25 +96,45 @@ class PortalSupport {
 	 * @return array{hours?: string, outage?: array{text: string, href?: string}} The words.
 	 */
 	private function languageWords(int|string $locale, mixed $given): array {
-		if (is_string($locale) === false
-			|| preg_match('/^[a-z]{2}(-[A-Z]{2})?$/', $locale) !== 1
-			|| is_array($given) === false
-		) {
+		if ($this->isLanguage(locale: $locale) === false || is_array($given) === false) {
 			return [];
 		}
 
 		$words = [
 			'hours'  => $this->text(value: ($given['hours'] ?? '')),
-			'outage' => $this->outage(outage: ($given['outage'] ?? null)),
+			'outage' => $this->languageOutage(outage: ($given['outage'] ?? null)),
 		];
-
-		if ($words['outage'] !== null && $words['outage']['href'] === '') {
-			// Without its own destination the line keeps the site's own (supportInLanguage merges it).
-			unset($words['outage']['href']);
-		}
 
 		return array_filter($words, static fn ($part): bool => $part !== '' && $part !== null);
 	}//end languageWords()
+
+	/**
+	 * Whether a `translations` key is a language code, such as en or en-GB.
+	 *
+	 * @param int|string $locale The key.
+	 *
+	 * @return bool True for a language code.
+	 */
+	private function isLanguage(int|string $locale): bool {
+		return is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Z]{2})?$/', $locale) === 1;
+	}//end isLanguage()
+
+	/**
+	 * The outage line of another language. Without its own destination it
+	 * leaves `href` out, so the site's own stays (supportInLanguage merges it).
+	 *
+	 * @param mixed $outage The authored line of that language.
+	 *
+	 * @return array{text: string, href?: string}|null The line, null without words.
+	 */
+	private function languageOutage(mixed $outage): ?array {
+		$line = $this->outage(outage: $outage);
+		if ($line !== null && $line['href'] === '') {
+			unset($line['href']);
+		}
+
+		return $line;
+	}//end languageOutage()
 
 	/**
 	 * The outage line: its words, and a destination only when a visitor can follow it.
