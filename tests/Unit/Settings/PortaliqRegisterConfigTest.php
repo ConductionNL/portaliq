@@ -448,7 +448,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.159.0 (portal 0.54.0) adds `terms`, below; 0.196.0 (portal 0.86.0) adds `person`,
 		// a person tile filled from the record (board kvk/PtStatus 'Behandeld door'). Additive.
 		$displayEnum = self::$register['components']['schemas']['portal']['properties']['blockNotes']['items']['properties']['display']['enum'];
-		$this->assertSame(expected: ['text', 'rows', 'terms', 'person', 'widget'], actual: $displayEnum);
+		// `cards` came in on main (blockNotes cards display) without this pin; added here as in portaliq#5458.
+		$this->assertSame(expected: ['text', 'rows', 'cards', 'terms', 'person', 'widget'], actual: $displayEnum);
 		// 0.156.0 (portal 0.52.0): `recordHeads`, the portal's own head over an open record (board rijkshuisstijl/PtCase). Additive.
 		$this->assertSame(expected: ['collection'], actual: self::$register['components']['schemas']['portal']['properties']['recordHeads']['items']['required']);
 		// 0.171.0 (portal 0.64.0) adds `action`: the closing line of a collection's detailAction card (board zuidwaard/PtInvoices). Additive.
