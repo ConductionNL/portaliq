@@ -201,6 +201,7 @@ test('a page names what its search field searches for (site-council-pages-read-d
 	)
 })
 
+// @spec openspec/specs/site-navigation/spec.md#requirement-a-record-pages-back-link-keeps-the-portal-and-the-route-req-rr3-003
 test('the back link keeps the portal, the route and the language, and drops the record (REQ-RR3-003)', async () => {
 	const screen = await loadSfc(BLOCK)
 	const saved = globalThis.window
