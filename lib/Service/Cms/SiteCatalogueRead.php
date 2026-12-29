@@ -41,6 +41,8 @@ class SiteCatalogueRead {
 
 	private const UNAVAILABLE = ['status' => 503, 'body' => null];
 
+	private const NOT_FOUND = ['status' => 404, 'body' => null];
+
 	/**
 	 * The query keys a visitor may pass on: the paging and filter keys and the facet request.
 	 */
@@ -82,7 +84,7 @@ class SiteCatalogueRead {
 	 * @param string       $path  THEMES, PUBLICATIONS or THEMES and a slug.
 	 * @param array<mixed> $query What the visitor sent.
 	 *
-	 * @return array{status:int,body:mixed} 503 with no body when opencatalogi is not there or does not answer.
+	 * @return array{status:int,body:mixed} 404 for an unknown or not public subject, 503 when opencatalogi is not there or does not answer, both with no body.
 	 *
 	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
 	 */
@@ -92,6 +94,11 @@ class SiteCatalogueRead {
 		}
 
 		$answer = $this->reader->get(endpoint: $path, suffix: '', params: $this->allowed(query: $query));
+		// An unknown or not public subject stays a 404, which the page reads as "not found", not as a failure.
+		if ($answer !== null && in_array($answer['status'], [403, 404], true) === true) {
+			return self::NOT_FOUND;
+		}
+
 		if ($answer === null || $answer['status'] !== 200 || is_array($answer['body']) === false) {
 			return self::UNAVAILABLE;
 		}

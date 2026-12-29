@@ -75,7 +75,7 @@ class SiteCatalogueController extends Controller {
 	 *
 	 * @param string $slug The subject's slug.
 	 *
-	 * @return JSONResponse The subject, or 503 when it cannot be read.
+	 * @return JSONResponse The subject, 404 when it is unknown or not public, or 503 when it cannot be read.
 	 *
 	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
 	 */
@@ -109,6 +109,10 @@ class SiteCatalogueController extends Controller {
 	 */
 	private function answer(string $path): JSONResponse {
 		$read = $this->read->read(path: $path, query: $this->request->getParams());
+		if ($read['status'] === Http::STATUS_NOT_FOUND) {
+			return new JSONResponse(data: ['message' => 'not found'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+
 		if ($read['status'] !== 200) {
 			return new JSONResponse(data: ['message' => 'unavailable'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		}

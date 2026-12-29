@@ -72,6 +72,19 @@ class SiteCatalogueControllerTest extends TestCase {
 	}//end testPublicationsAnswers503WhenTheCatalogueIsUnavailable()
 
 	/**
+	 * An unknown subject answers 404, not 503, so the page reads "not found".
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownSubjectAnswers404(): void {
+		[$controller] = $this->controller(answer: ['status' => 404, 'body' => null], params: []);
+
+		$response = $controller->subject(slug: 'nope');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}//end testAnUnknownSubjectAnswers404()
+
+	/**
 	 * One subject asks the themes route with its slug and answers the body.
 	 *
 	 * @return void

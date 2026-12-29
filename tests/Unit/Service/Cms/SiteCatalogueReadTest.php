@@ -104,6 +104,17 @@ class SiteCatalogueReadTest extends TestCase {
 	}//end testOneSubjectIsReadByPlainSlugOnly()
 
 	/**
+	 * An unknown or not public subject stays a 404, so the page can say "not found".
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownOrHiddenSubjectStaysA404(): void {
+		$path = SiteCatalogueRead::THEMES . '/nope';
+		$this->assertSame(404, $this->read(answer: ['status' => 404, 'body' => []])->read(path: $path, query: [])['status']);
+		$this->assertSame(404, $this->read(answer: ['status' => 403, 'body' => []])->read(path: $path, query: [])['status']);
+	}//end testAnUnknownOrHiddenSubjectStaysA404()
+
+	/**
 	 * No call made, a failing answer and a body that is not a list or object all read as unavailable.
 	 *
 	 * @return void
