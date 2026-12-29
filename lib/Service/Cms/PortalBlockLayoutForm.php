@@ -166,7 +166,7 @@ class PortalBlockLayoutForm {
 
 			$fields = array_values(array_filter($names, fn (mixed $name): bool => $this->isId(value: $name)));
 			if ($fields !== []) {
-				$out[] = array_merge($kept, ['fields' => array_slice($fields, 0, 30)]);
+				$out[] = array_merge($kept, (new PortalBlockLayoutNote())->keep(note: ($step['note'] ?? null)), ['fields' => array_slice($fields, 0, 30)]);
 			}
 		}
 

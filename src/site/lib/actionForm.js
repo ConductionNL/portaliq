@@ -17,6 +17,8 @@
 const MAX_STEPS = 8
 const MAX_FIELDS = 30
 const MAX_OPTIONS = 12
+/** At most this many lines in a step's note. */
+const MAX_NOTE_ITEMS = 8
 
 /** The field widgets a portal may ask for. */
 const WIDGETS = ['choices']
@@ -118,7 +120,50 @@ function stepIn(raw, locale) {
 		return { ...head, review: true }
 	}
 	const fields = listOf(raw.fields).filter(isId)
-	return fields.length === 0 ? null : { ...head, fields }
+	return fields.length === 0 ? null : { ...head, ...noteOf(raw.note, locale), fields }
+}
+
+/**
+ * A step's note, `{title, text, items}` with its own `translations` per
+ * language, as `{note}`; `{}` when it has no words (board
+ * conduction/PtCredentialRotate, "Wat er daarna gebeurt").
+ *
+ * @param {unknown} raw The stored note.
+ * @param {string} locale The page language.
+ * @return {{note?: {title: string, text: string, items?: Array<string>}}} The note.
+ */
+function noteOf(raw, locale) {
+	if (!isObj(raw)) {
+		return {}
+	}
+	const note = noteWordsIn(raw, locale)
+	return note.title !== '' || note.text !== '' || note.items ? { note } : {}
+}
+
+/**
+ * The words of a note in the page language: its own words, with the
+ * language's `translations` laid over them; the lines at most eight.
+ *
+ * @param {object} raw The stored note.
+ * @param {string} locale The page language.
+ * @return {{title: string, text: string, items?: Array<string>}} The words.
+ */
+function noteWordsIn(raw, locale) {
+	const own = langWords(isObj(raw.translations) ? raw.translations : {}, locale)
+	const words = isObj(own) ? { ...raw, ...own } : raw
+	const items = listOf(words.items).filter(filled).map((item) => item.trim()).slice(0, MAX_NOTE_ITEMS)
+	const note = { title: trimmed(words.title), text: trimmed(words.text) }
+	return items.length > 0 ? { ...note, items } : note
+}
+
+/**
+ * A value as trimmed text; '' when it is not a string with something in it.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The text.
+ */
+function trimmed(value) {
+	return filled(value) ? value.trim() : ''
 }
 
 /**

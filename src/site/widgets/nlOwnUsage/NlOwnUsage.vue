@@ -18,14 +18,16 @@
 <template>
 	<div class="nl-own-usage" data-testid="nl-own-usage">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
-		<template v-else-if="lines.length > 0">
+		<template v-else>
+			<!-- The heading stands in every signed-in state, so an empty or
+			     failed block still says what it is (board commonground/PtStart). -->
 			<WidgetHeading
 				:label="label"
 				:labels="labels"
 				:link="link"
 				:language="language"
 				@navigate="$emit('navigate', $event)" />
-			<ul class="pq-usage">
+			<ul v-if="lines.length > 0" class="pq-usage">
 				<li
 					v-for="item in lines"
 					:key="item.key"
@@ -66,19 +68,19 @@
 					>
 				</li>
 			</ul>
+			<p
+				v-else-if="failed"
+				class="utrecht-paragraph"
+				data-testid="nl-own-usage-failed">
+				{{ tr('Not available right now.') }}
+			</p>
+			<p
+				v-else-if="!loading"
+				class="utrecht-paragraph"
+				data-testid="nl-own-usage-none">
+				{{ tr('There is nothing to show here yet.') }}
+			</p>
 		</template>
-		<p
-			v-else-if="failed"
-			class="utrecht-paragraph"
-			data-testid="nl-own-usage-failed">
-			{{ tr('Not available right now.') }}
-		</p>
-		<p
-			v-else-if="!loading"
-			class="utrecht-paragraph"
-			data-testid="nl-own-usage-none">
-			{{ tr('There is nothing to show here yet.') }}
-		</p>
 	</div>
 </template>
 

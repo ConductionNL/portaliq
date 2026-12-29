@@ -393,6 +393,9 @@ function applyCollection({ changed, entry, locale }) {
 	}
 	applyColumns({ changed, entry, locale })
 	applyRows({ changed, entry, locale })
+	if (entry.besideRecord === true) {
+		changed.besideRecord = true
+	}
 }
 
 /**
@@ -1431,6 +1434,41 @@ export function withBlockLayout(page, layout, app, locale) {
 }
 
 /**
+ * Whether a resolved block stays on the page while a record of its list is
+ * open: a list that asks to stand beside the open record (`besideRecord`,
+ * board commonground/PtTickets). Every other list block steps aside then.
+ *
+ * @param {object} item The resolved block.
+ * @return {boolean} True when the block stays beside the open record.
+ * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+ */
+export function staysBesideRecord(item) {
+	return item?.kind === 'table' && item?.block?.besideRecord === true
+}
+
+/**
+ * The blocks as they stand while a record may be open: a list that stays
+ * beside the open record (`besideRecord`) moves to the side column then, and
+ * keeps its own place while nothing is open.
+ *
+ * @param {Array<object>} items The visible resolved blocks.
+ * @param {boolean} recordOpen Whether a record is open on the page.
+ * @return {Array<object>} The blocks, a moved list with `place: 'aside'`.
+ * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+ */
+export function besideOpenRecord(items, recordOpen) {
+	const list = Array.isArray(items) ? items : []
+	if (recordOpen !== true) {
+		return list
+	}
+	return list.map((item) =>
+		staysBesideRecord(item)
+			? { ...item, block: { ...item.block, place: 'aside' } }
+			: item,
+	)
+}
+
+/**
  * Where a resolved block stands: its `place`, else `main`.
  *
  * @param {object} item The resolved block.
@@ -1468,6 +1506,11 @@ export function pageParts(items, asideNotes = false) {
 }
 
 /**
+ * A plain field name, as the tabs' own `field`.
+ */
+const FIELD_NAME = /^[A-Za-z][A-Za-z0-9_-]*$/
+
+/**
  * The tabs a collection table draws over one of its fields, in the page
  * language: `{field, items: [{id, label, in, sentence?}]}`, where `in` lists
  * the field's values of the tab, or is null for a tab that shows every row
@@ -1493,6 +1536,12 @@ export function tabsIn(raw, locale) {
 			id: item.id,
 			label: labelIn(item, { locale }),
 			in: Array.isArray(item.in) ? item.in.map(String) : null,
+			// A tab may read another field than the others (board
+			// commonground/PtTickets: "Storingen en onderhoud" reads the
+			// request type where the other tabs read the status).
+			...(FIELD_NAME.test(String(item.field || ''))
+				? { field: item.field }
+				: {}),
 			// The count in the set's warning colour (board
 			// commonground/PtTickets: the yellow count of "Wacht op jou").
 			...(item.tone === 'warning' ? { tone: 'warning' } : {}),
@@ -1566,16 +1615,17 @@ function nonEmptyString(value) {
 
 /**
  * Whether a row belongs in a tab: every row for a tab without values,
- * otherwise a row whose field holds one of them.
+ * otherwise a row whose field holds one of them. The field is the tab's own
+ * when it names one, else the tabs' field.
  *
  * @param {object} row The row.
- * @param {{field: string, tab: {in: Array<string>|null}}} tabbed The tabs' field and the tab.
+ * @param {{field: string, tab: {in: Array<string>|null, field?: string}}} tabbed The tabs' field and the tab.
  * @return {boolean}
  */
 function inTab(row, tabbed) {
+	const field = tabbed.tab.field || tabbed.field
 	return (
-		tabbed.tab.in === null
-		|| tabbed.tab.in.includes(String(row?.[tabbed.field] ?? ''))
+		tabbed.tab.in === null || tabbed.tab.in.includes(String(row?.[field] ?? ''))
 	)
 }
 
@@ -1796,7 +1846,7 @@ export function searchIn(raw, locale) {
  * @param {string} locale The page language.
  * @return {{sentence: string, sumLabel: string, sumField: string, yearField?: string}|null} The foot.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
- * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+ * @spec openspec/changes/archive/2026-12-26-foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
  */
 export function footIn(raw, locale) {
 	if (!(raw instanceof Object)) {
