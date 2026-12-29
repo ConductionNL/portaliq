@@ -14,7 +14,7 @@
 		:api="api"
 		:t="t"
 		:locale="locale"
-		@done="$emit('done')"
+		@done="$emit('done', $event)"
 		@close="$emit('close')" />
 </template>
 

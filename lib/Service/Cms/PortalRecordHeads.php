@@ -82,7 +82,7 @@ class PortalRecordHeads {
 	/**
 	 * A head is kept only when it draws at least one of these.
 	 */
-	private const DRAWN = ['badgeField', 'badgeFields', 'eyebrow', 'meta', 'intro', 'buttons', 'trail', 'foot', 'back', 'hint'];
+	private const DRAWN = ['badgeField', 'badgeFields', 'eyebrow', 'meta', 'intro', 'buttons', 'trail', 'foot', 'menu', 'back', 'hint'];
 
 	/**
 	 * The heads, well formed: `[{collection, app?, badgeField?, badgeFields?, badgeLabels?, moments?,
