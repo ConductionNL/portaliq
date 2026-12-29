@@ -707,10 +707,12 @@ open message. Without these keys the split inbox MUST draw as before.
 #### Scenario: Noor answers in the open message
 - **WHEN** the message's app lets her answer and she types her answer and presses "Verstuur antwoord"
 - **THEN** the answer is sent with the message's subject and case, and the form says it was sent
+- @e2e exclude covered by tests/inbox-reply.spec.mjs 'the reply is sent without its files, then each file goes into the new reply' and 'the reply control renders closed, and sending closes it with the confirmation' (node)
 
 #### Scenario: The kvk split inbox is unchanged
 - **WHEN** the kvk site sets `inboxSplit` without layout keys
 - **THEN** its tabs read Alle, Nieuw and Met bijlage with their counts, and its open message keeps its head, buttons and read button
+- @e2e exclude covered by PortalInboxSplitLayoutTest::testWithoutLayoutKeysNothingChanges (phpunit)
 
 ### Requirement: A portal may word what an empty inbox shows
 
