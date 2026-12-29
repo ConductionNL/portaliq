@@ -583,7 +583,7 @@ class PortalShell {
 			}
 		}
 
-		return array_merge($out, self::headerMenuTools(tools: $tools));
+		return array_merge($out, self::headerMenuTools(tools: $tools), (new AccountEntryRoute())->route(tools: $tools));
 	}//end headerTools()
 
 	/**

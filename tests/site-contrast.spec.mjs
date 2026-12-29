@@ -128,6 +128,22 @@ test('decoration and containers are not measured', () => {
 	assert.deepEqual(failures, [])
 })
 
+test('a box too small to hold a glyph and an element without text are not measured', () => {
+	const tiny = el({ color: 'rgb(250, 250, 250)' }, 'x')
+	tiny.getBoundingClientRect = () => ({ width: 3, height: 20 })
+	const flat = el({ color: 'rgb(250, 250, 250)' }, 'y')
+	flat.getBoundingClientRect = () => ({ width: 100, height: 3 })
+	const page = el({ backgroundColor: 'rgb(255, 255, 255)' }, '', [
+		tiny,
+		flat,
+		el({ color: 'rgb(250, 250, 250)' }, '   '),
+		el({ color: 'rgb(0, 0, 0)' }, 'Leesbaar'),
+	])
+	const { failures, measured } = auditContrast(page)
+	assert.equal(measured, 1)
+	assert.deepEqual(failures, [])
+})
+
 test('the audit carries no outside reference, so it can be injected as source', () => {
 	const injected = new Function(`return (${auditContrast.toString()})`)()
 	const page = el({ backgroundColor: 'rgb(255, 255, 255)' }, '', [el({ color: 'rgb(170, 170, 170)' }, 'Los')])

@@ -826,6 +826,7 @@ export default {
 				accountMenu: this.headerTools.accountMenu,
 				accountEntryFirst: this.headerTools.accountEntryFirst === true,
 				compactMenu: this.headerTools.compactMenu === true,
+				accountEntryRoute: this.headerTools.accountEntryRoute || '',
 				...this.headerToolsSwitches,
 				menuItems: this.headerTools.menuItems || [],
 				accountMenuLabel: this.accountMenuLabel,

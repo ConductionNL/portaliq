@@ -9,13 +9,13 @@ MUST answer a request for another organisation's environment exactly as it answe
 one for an environment that does not exist.
 
 #### Scenario: A person sees their own organisation's environment
-@e2e exclude covered by tests/environment-page-facts.spec.mjs 'A person sees their own organisation's environment' (node)
+@e2e tests/e2e/environment-page-facts.spec.ts "A person sees their own organisation's environment"
 - GIVEN Fatima acts for Gemeente Zuiddrecht, which has the environment `zuiddrecht.conduction.cloud`
 - WHEN she opens the environment page
 - THEN she sees that environment and no other
 
 #### Scenario: Another organisation's environment is not found
-@e2e exclude covered by tests/environment-page-facts.spec.mjs 'Another organisation's environment is not found' (node)
+@e2e tests/e2e/environment-page-facts.spec.ts "Another organisation's environment is not found"
 - GIVEN Fatima acts for Gemeente Zuiddrecht
 - WHEN she asks for the environment of Gemeente Noorderwaard by its id
 - THEN the portal answers as for an id that does not exist, and logs nothing that names that organisation to her
@@ -29,7 +29,7 @@ environment itself. Board: conduction/PtEnvironment (facts and "Open de omgeving
 commonground/PtEnvironment (heading line, "Open de testomgeving", "Open de werkplek").
 
 #### Scenario: The facts are shown with a way in
-@e2e exclude covered by tests/environment-page-facts.spec.mjs 'The facts are shown with a way in' (node)
+@e2e tests/e2e/environment-page-facts.spec.ts "The facts are shown with a way in"
 - GIVEN the environment `noorderwaard.commonground.nu` on Nextcloud 33.0.1, package Gemeente, in the Netherlands, with a test environment
 - WHEN Sanne opens the environment page
 - THEN she reads the address, the version, the package and the location, and sees a link to the workplace and one to the test environment
@@ -171,10 +171,14 @@ For an organisation whose Nextcloud is not run by the operator, the portal MUST 
 facts, health, back-ups or maintenance. It MUST show the operator's apps the client uses with the
 newest version in the app store and a link to the release notes, and say that the client updates
 in their own app store. Board: conduction/PtHomeMkb ("eigen beheer", "Open de app store",
-"Pipelinq 1.6 staat klaar in de app store").
+"Pipelinq 1.6 staat klaar in de app store"). Which blocks a self-hosted client sees is site
+configuration: an overview block MAY declare `shownWhen` (an app, a collection of the visitor's own
+rows and a `{field, in}` condition), and the site MUST draw it only when one of those rows meets the
+condition. mijn-conduction gates its maintenance block on the environment's `kind` being `platform`
+or `instance`. While the rows are read the block waits; when they cannot be read the block shows as
+before. A client without stackiq installed sends no apps, so the portal shows no update block.
 
 #### Scenario: A self-hosted client sees an update waiting
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN Veldhuis Engineering hosts its own Nextcloud and uses Pipelinq
 - WHEN Bram opens the overview after Pipelinq 1.6 is released
 - THEN he sees that 1.6 is ready in the app store with a link to its release notes, and no hosting or back-up block
@@ -184,11 +188,12 @@ in their own app store. Board: conduction/PtHomeMkb ("eigen beheer", "Open de ap
 The overview MUST show a row of tiles: environment, tickets, invoices and the next update on
 mijn.conduction.nl; availability, users, storage, apps and tickets on mijn.commonground.nu. Each tile
 MUST carry a state label, a number, a short note and a link to its page, and MUST read its number
-from the capability that owns it. Which tiles a portal shows and in which order is site
+from the capability that owns it. A tile whose source does not answer MUST say so ("Nu niet beschikbaar")
+in place of its empty value when the site configures that text; the label of a tile links to its page when
+the site configures a link. Which tiles a portal shows and in which order is site
 configuration. Board: conduction/PtHome, conduction/PtHomeMkb, commonground/PtStart.
 
 #### Scenario: Two portals, two rows of tiles, one code path
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the sites `mijn-conduction` and `mijn-commonground` each configure their tiles
 - WHEN a client opens the overview on each host
 - THEN each shows its own tiles in its own order, and a tile whose source does not answer says so

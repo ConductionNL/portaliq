@@ -1633,7 +1633,7 @@ A collection MAY declare `detailAction`: an `action` (the id of one of its row a
 
 ### Requirement: A detail field may read as a table of lines with totals
 
-A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`, a list of `{field, label?, render?}` naming the parts of each line, and `totals`, a list of `{field, label?, render?, emphasis?}` naming fields of the record itself. `render` is one of `text`, `number`, `currency`, `date` or `chip`; a `chip` column MAY carry `valueLabels` (the words per value) and `tones` (per value one of `neutral`, `success`, `warning`, `error` or `info`), a boolean value keyed as `true` or `false`, and the site MUST draw its cell as a status badge in that tone (neutral when none is declared) carrying the declared word, else the value. The normaliser MUST keep at most eight columns and eight totals, each with a field name, a string label of at most 200 characters and a known render, and `emphasis` only on a total; it MUST drop a malformed entry, and MUST drop the `lines` format when no column is left. On the detail card the site MUST draw such a field as a table, one row per line in the declared columns, with the totals that have a value under it (an emphasised total drawn as the closing total), and MUST NOT list the field among the facts.
+A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`, a list of `{field, label?, render?}` naming the parts of each line, and `totals`, a list of `{field, label?, render?, emphasis?}` naming fields of the record itself. `render` is one of `text`, `number`, `currency`, `date` or `chip`; a `chip` column MAY carry `valueLabels` (the words per value) and `tones` (per value one of `neutral`, `success`, `warning`, `error` or `info`), a boolean value keyed as `true` or `false`, and the site MUST draw its cell as a status badge in that tone (neutral when none is declared) carrying the declared word, else the value. A column MAY carry `emptyText`, a word of at most 200 characters the site MUST draw in a cell whose line holds no value for it (absent, null or empty); a total carries none. A portal's `texts` word a line column's `label`, `valueLabels` and `emptyText` the same way as a collection column's. The normaliser MUST keep at most eight columns and eight totals, each with a field name, a string label of at most 200 characters and a known render, and `emphasis` only on a total; it MUST drop a malformed entry, and MUST drop the `lines` format when no column is left. On the detail card the site MUST draw such a field as a table, one row per line in the declared columns, with the totals that have a value under it (an emphasised total drawn as the closing total), and MUST NOT list the field among the facts.
 
 #### Scenario: An invoice's lines read as a table with subtotal, VAT and total
 - GIVEN shillinq's salesInvoices declares `fieldConfigs.invoiceLines: {format: lines, columns: [itemName, quantity, netPrice, netAmount], totals: [netAmount, vatAmount, grossAmount (emphasis)]}`
@@ -1645,6 +1645,13 @@ A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`
 - GIVEN a collection declares `fieldConfigs.apps: {format: lines, columns: [name, version, {field: enabled, render: chip, valueLabels: {true: Actief, false: Uit}, tones: {true: success, false: neutral}}]}`
 - WHEN a client opens the environment card in Mijn Conduction
 - THEN each app reads with its version and a green 'Actief' badge, or a neutral 'Uit' badge, as on board conduction/PtHome 'Je omgeving'
+
+#### Scenario: An app with no newer release reads 'geen' under Beschikbaar
+- GIVEN stackiq's clientEnvironments declares the apps column `{field: updateVersion, label: Beschikbaar, emptyText: geen}` and the portal marks each app against the app store
+- AND Filinq 1.8.2 has 1.9.0 in the store while Integriq 1.2.3 is the newest release
+- WHEN a client opens the environment in Mijn Conduction
+- THEN Filinq reads 1.9.0 under Beschikbaar and Integriq reads 'geen', as on board conduction/PtEnvironment 'Apps'
+- AND in English, with the portal's texts, the column reads Available and the empty cell 'none'
 
 ### Requirement: A detail field may hold a list of facts, each read as a fact of its own
 
@@ -5606,6 +5613,22 @@ and the CSV export SHALL leave the column out.
 - **WHEN** the portal lays out the table
 - **THEN** the column reads as text and no button is drawn
 
+### Requirement: a behind-button form whose action the page head carries draws no button of its own
+
+When an action block keeps its form behind a button (`behindButton`) and a button of the page's
+head names the same call to action, the portal MUST NOT draw the block's own button: the head
+button opens the form, and cancelling the form closes it. A behind-button block whose action no
+head button names keeps its own button.
+
+#### Scenario: Nieuw ticket shows once on the Tickets page
+
+- **GIVEN** Mijn Conduction's Tickets page head carries "Nieuw ticket" (action `createRequest`)
+- **AND** the page's `createRequest` form is kept behind a button
+- **WHEN** a client opens Tickets
+- **THEN** "Nieuw ticket" shows beside the title only, not again under the tickets card
+- **AND** pressing it opens the form
+- @e2e exclude covered by tests/page-heads.spec.mjs 'the head opens a behind-button form whose action it carries' (node): the rule, the ActionBlock template condition and Mijn Conduction's head and layout entry
+
 ### Requirement: A side-column note may show the share of its rows done within a time
 
 A note count MAY declare `within: {from, to, minutes}`. The portal SHALL
@@ -5716,6 +5739,71 @@ they are.
   `openspec/specs/portal-contribution-contract/spec.md`,
   ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
   it archives.
+
+### Requirement: a record head may write a field as a moment
+
+A record head MAY name `moments`, a list of up to four record fields. Where its meta line or intro
+names one of those fields and its value is a date with a time, that placeholder MUST read as a
+moment: the day and month in words in the page language, the year only when it is not the current
+year, then the time to the minute ("9 december, 11:20"). A value without a time MUST read as its date
+in words. Fields not named in `moments` keep reading as a date. The server MUST keep only plain field
+names, without repeats, at most four, and MUST leave out a `moments` that is not a list.
+
+#### Scenario: the ticket head on Mijn Conduction says when the ticket was reported
+@e2e exclude covered by tests/record-head.spec.mjs (node) and PortalRecordHeadsTest::testMomentsAreKeptAsFieldNames (phpunit): the head's filled intro is a pure function of the head and the record.
+- GIVEN mijn-conduction's `clientRequests` head reads "Gemeld door {reporterName} op {occurredAt}." and names `occurredAt` in `moments`
+- WHEN a client opens a ticket reported by Fatima el Idrissi on 9 December of this year at 11:20
+- THEN the intro reads "Gemeld door Fatima el Idrissi op 9 december, 11:20."
+- AND a ticket reported on 9 December of last year reads the year after the month
+
+#### Scenario: a head without moments keeps its dates
+@e2e exclude covered by tests/record-head.spec.mjs (node): no visible difference to set up in a browser beyond the scenario above.
+- GIVEN a record head whose intro names `{startDate}` and that names no `moments`
+- WHEN a resident opens a case started on 4 November 2026 at 10:00
+- THEN the intro reads "4 november 2026" without a time
+
+### Requirement: A row's sub line may name when the record last changed, relative to today
+
+A place in a row's sub line (`subtitleTemplate`, `subtitleTemplates`) MAY name
+a member of the record's envelope as `{@self.<member>}`. A place MAY end in
+`:relative`: when its value is a day that is today or yesterday, the portal
+SHALL write the page language's word for it ("vandaag", "gisteren"), and any
+other day as the sub line writes a day. A part of the sub line whose place has
+no day SHALL be left out, as for any empty place.
+
+#### Scenario: A ticket that waits since yesterday
+
+- **GIVEN** an open-tickets list whose sub line for `awaiting_customer` reads "{reference} · wacht op jouw akkoord sinds {@self.updated:relative}"
+- **AND** ticket T-2026-0418 that waits on the client and last changed yesterday
+- **WHEN** the list shows it on a Dutch page
+- **THEN** its sub line reads "T-2026-0418 · wacht op jouw akkoord sinds gisteren"
+
+#### Scenario: An older change
+
+- **GIVEN** the same ticket last changed on 10 December of this year
+- **WHEN** the list shows it
+- **THEN** its sub line reads "T-2026-0418 · wacht op jouw akkoord sinds 10 december"
+
+### Requirement: A page head button may open a page of the site
+
+A button of `pageHeads` `actions` MAY name a `route` instead of an `action`: a path of the site, one
+slash first and no second, without a scheme, a colon or white space, at most 200 characters. The
+shell MUST keep the route only on a button without an action and MUST leave out a button whose route
+is not such a path. Pressing the button MUST open that page of the site, in the same tab, as the
+site's own links do. A button that names both an action and a route opens its call to action.
+
+#### Scenario: Board commonground/PtInvoices, Pakket wijzigen
+- **GIVEN** Mijn commonground.nu's `shillinq:salesInvoices` head carries "Pakket wijzigen" with `route: /bestellen`, tone primary
+- **WHEN** a client opens Facturen en contract
+- **THEN** "Pakket wijzigen" stands beside the title as the primary button
+- **WHEN** they press it
+- **THEN** the order page "Bestellen of uitbreiden" opens
+- @e2e exclude covered by tests/page-heads.spec.mjs 'mijn-commonground words Pakket wijzigen on its invoices head as a route to the order page' (node) and the signed-in render check recorded in the archived change's tasks.md
+
+#### Scenario: A route off the site
+- **GIVEN** a head button with `route: https://example.com` or `//example.com` and no action
+- **THEN** the head draws no such button
+- @e2e exclude covered by tests/Unit/Service/Cms/PortalPageHeadsTest.php::testButtonWithoutActionOpensARouteOfTheSite (phpunit) and tests/page-heads.spec.mjs 'a button without a call to action opens a page of the site by its route' (node)
 
 ### Requirement: A side-column note may count the rows of its collection
 
@@ -6062,3 +6150,45 @@ portaliq's own words otherwise.
 - **THEN** the button reads "Opslaan en later verdergaan"
 
 @e2e exclude covered by `node --test tests/site-form-drafts.spec.mjs`
+### Requirement: A page that owns its heading draws the portal's page head while it lists
+
+When a contributed page owns its heading (its record's name is the h1, `record.heading: record`),
+the shell MUST hand it the portal's `pageHeads` entry for that page: its eyebrow, its lede and its
+buttons. While no record is open, the page MUST draw that eyebrow above its title, the lede under it
+and the buttons beside it, each button opening its call to action or its route as the shell's head
+buttons do. Those buttons MUST count as the page head's, so the table draws no export button of its
+own and a form kept behind a button draws no button of its own. Once a record is open, the record's
+own head stands and the list head's buttons are not drawn.
+
+#### Scenario: Board conduction/PtTickets
+- **GIVEN** Mijn Conduction's `pipelinq:organisationRequests` head carries the eyebrow "Support · {organisationName}" and the buttons Exporteren (export) and Nieuw ticket (createRequest)
+- **WHEN** a client of Gemeente Zuiddrecht opens Tickets
+- **THEN** "SUPPORT · GEMEENTE ZUIDDRECHT" stands over the title and Exporteren and Nieuw ticket beside it
+- **AND** the list card carries no Exporteren of its own and no Nieuw ticket button under it
+- **WHEN** they press Nieuw ticket
+- **THEN** the form "Een verzoek indienen namens je organisatie" opens
+
+#### Scenario: A ticket is open
+- **GIVEN** the client opens ticket T-2026-0866
+- **THEN** the ticket's own head stands, without the list head's buttons
+
+### Requirement: A list may number its rows
+
+A collection block drawn as a list MAY declare `numbered: true` in its
+`rows`. The portal SHALL then lead each row with its place in the list
+(1, 2, 3, ...) in a badge coloured by the row's status tone, and SHALL hide the
+badge from assistive technology, since the list itself already conveys the
+order. Without `numbered`, or with any value other than `true`, the rows SHALL
+have no badge.
+
+#### Scenario: Open tickets on the start page
+
+- **GIVEN** an Open tickets list with `numbered: true` and the status tone `warning` for `awaiting_customer`
+- **WHEN** it shows a ticket waiting on the client and two in progress
+- **THEN** the rows lead with 1 in the warning tone, then 2 and 3 in the neutral tone
+
+#### Scenario: Not numbered
+
+- **GIVEN** the same list without `numbered`
+- **WHEN** it shows its rows
+- **THEN** no row has a number badge

@@ -106,6 +106,11 @@ function optionalToolsOf(config, ctx) {
 		...(config.accountMenu === true && config.accountEntryFirst === true
 			? { accountEntryFirst: true }
 			: {}),
+		...(config.accountMenu === true
+		&& typeof config.accountEntryRoute === 'string'
+		&& /^\/(?!\/)/.test(config.accountEntryRoute)
+			? { accountEntryRoute: config.accountEntryRoute }
+			: {}),
 		...(config.languageMenu === true ? { languageMenu: true } : {}),
 		...(config.compactMenu === true ? { compactMenu: true } : {}),
 		...(config.accountMenu === true && config.organisationSwitch === true

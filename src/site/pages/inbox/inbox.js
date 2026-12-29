@@ -1361,6 +1361,76 @@ export function earlierInConversation(messages, message) {
 }
 
 /**
+ * Every loaded message of a message's conversation, oldest first, the message
+ * itself included: the posts the open conversation shows when the portal asks
+ * for the whole thread (inboxSplit.threadPosts, board conduction/PtMessages).
+ * A message without a conversation is its own only post.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @param {object|null} message The opened message.
+ * @return {Array<object>} The posts, oldest first.
+ * @spec openspec/changes/inbox-thread-posts/tasks.md#t2
+ */
+export function threadPostsOf(messages, message) {
+	if (message === null || typeof message !== 'object') {
+		return []
+	}
+	return [...earlierInConversation(messages, message), message].sort(
+		(a, b) => receivedMs(a) - receivedMs(b),
+	)
+}
+
+/**
+ * The head of one post in the open thread: the sender's name in bold and the
+ * role after it (board conduction/PtMessages: "Noor de Vries" and
+ * "Consultant, Conduction"). pipelinq writes the sender as "Name, role"; the
+ * name is the text before the first comma, the role the rest. Without a
+ * sender the source app's label is the name.
+ *
+ * @param {object|null} message A post.
+ * @return {{name: string, role: string}} The name and the role, '' when absent.
+ * @spec openspec/changes/inbox-thread-posts/tasks.md#t2
+ */
+export function postHeadOf(message) {
+	const sender = trimmedText(message?.senderRole)
+	if (sender === '') {
+		return { name: trimmedText(message?._source?.label), role: '' }
+	}
+	const comma = sender.indexOf(',')
+	return comma === -1
+		? { name: sender, role: '' }
+		: {
+				name: sender.slice(0, comma).trim(),
+				role: sender.slice(comma + 1).trim(),
+			}
+}
+
+/**
+ * The people taking part in the open thread, each once, in the order they
+ * first wrote: the chips under the conversation's title (inboxSplit
+ * .threadParticipants, board conduction/PtMessages: "Noor de Vries",
+ * "Fatima el Idrissi", "Bram Kok"). A name is a post's head name; a post
+ * without one adds nothing.
+ *
+ * @param {Array<object>} posts The thread's posts, oldest first.
+ * @return {Array<string>} The names, first writer first.
+ * @spec openspec/changes/inbox-thread-participants/tasks.md#t2
+ */
+export function threadParticipantsOf(posts) {
+	if (!Array.isArray(posts)) {
+		return []
+	}
+	const names = []
+	for (const post of posts) {
+		const name = postHeadOf(post).name
+		if (name !== '' && !names.includes(name)) {
+			names.push(name)
+		}
+	}
+	return names
+}
+
+/**
  * The configured tab keys that exist, the defaults when none do.
  *
  * @param {object|null} config The portal's `inboxSplit`, or null.
@@ -1537,7 +1607,7 @@ export function detailRowsOf(message) {
  * @param {Array<object>} messages The messages on the active tab.
  * @param {string} query What the visitor typed.
  * @return {Array<object>} The messages that match, in their order.
- * @spec openspec/changes/inbox-split-search/tasks.md#t2
+ * @spec openspec/changes/archive/2026-12-26-inbox-split-search/tasks.md#t2
  */
 export function messagesMatching(messages, query) {
 	const list = messages || []
@@ -1582,7 +1652,7 @@ function foldedText(text) {
  *
  * @param {unknown} sender The sender's name or role.
  * @return {string} At most two capitals.
- * @spec openspec/changes/inbox-split-avatars/tasks.md#t2
+ * @spec openspec/changes/archive/2026-12-26-inbox-split-avatars/tasks.md#t2
  * @spec openspec/changes/inbox-sender-name/tasks.md#t1
  */
 export function senderInitials(sender) {
@@ -1625,7 +1695,7 @@ export function senderName(sender) {
  * @param {object} message The message.
  * @param {string} moment When it came in, already written for the list.
  * @return {{sender: string, moment: string}|null} The head, or null.
- * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
+ * @spec openspec/changes/archive/2026-12-26-inbox-split-item-head/tasks.md#t2
  */
 export function listHead(message, moment) {
 	const sender = listSender(message)
@@ -1674,7 +1744,7 @@ export function listPreview(text) {
  *
  * @param {object} message The message.
  * @return {string} The sender.
- * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
+ * @spec openspec/changes/archive/2026-12-26-inbox-split-item-head/tasks.md#t2
  * @spec openspec/changes/inbox-sender-name/tasks.md#t1
  */
 export function listSender(message) {

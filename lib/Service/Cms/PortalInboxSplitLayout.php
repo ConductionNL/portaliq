@@ -51,7 +51,18 @@ class PortalInboxSplitLayout {
 	/**
 	 * The keys that are on only when the portal says true.
 	 */
-	private const OPT_IN = ['recordTabs', 'itemSender', 'itemPreview', 'threadTitle', 'fromLine', 'bodyBubble', 'reply', 'search'];
+	private const OPT_IN = [
+		'recordTabs',
+		'itemSender',
+		'itemPreview',
+		'threadTitle',
+		'threadPosts',
+		'threadParticipants',
+		'fromLine',
+		'bodyBubble',
+		'reply',
+		'search',
+	];
 
 	/**
 	 * The keys that are on unless the portal says false.
@@ -135,7 +146,7 @@ class PortalInboxSplitLayout {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/inbox-split-avatars/tasks.md#t1
+	 * @spec openspec/changes/archive/2026-12-26-inbox-split-avatars/tasks.md#t1
 	 */
 	private function looks(array $split): array {
 		$out = [];

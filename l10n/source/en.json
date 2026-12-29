@@ -2597,6 +2597,8 @@
         "unit": "unit",
         "valueField": "valueField",
         "valuesField": "valuesField",
+        "A one-line description under an item of the menu's dropdowns, by item name (app:page or a section) or, for a plain link, by its route (/aanvragen); each a text per language code. An item without one shows only its name.": "A one-line description under an item of the menu's dropdowns, by item name (app:page or a section) or, for a plain link, by its route (/aanvragen); each a text per language code. An item without one shows only its name.",
+        "Item descriptions": "Item descriptions",
         "Menu of the own area": "Menu of the own area",
         "How the menu beside the visitor's own pages opens.": "How the menu beside the visitor's own pages opens.",
         "Card label": "Card label",
@@ -4906,7 +4908,11 @@
         "Staff organisation per language": "Staff organisation per language",
         "`staffOrganisation` per language, keyed by language code.": "`staffOrganisation` per language, keyed by language code.",
         "Archived for the tab names of the portal.": "Archived for the tab names of the portal.",
-        "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).": "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd)."
+        "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).": "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).",
+        "Link to the row": "Link to the row",
+        "Links to the row per language": "Links to the row per language",
+        "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\".": "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\".",
+        "The link under a next-step card per page language, keyed by language code.": "The link under a next-step card per page language, keyed by language code."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -45,6 +45,26 @@ class PortalJwtServiceTest extends TestCase {
 
 	}//end testRoundTripReturnsClaims()
 
+	/**
+	 * A broker login's way in is signed, and `nextcloud` is never signed as one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
+	 */
+	public function testTheWayInIsSignedButNeverAsNextcloud(): void {
+		$jwt = new PortalJwtService(self::SECRET);
+
+		$digid = $jwt->validate($jwt->createSession(subjectRef: 's', audience: 'client', organisation: 'o', jti: 'j1', context: ['wayIn' => 'digid']));
+		$this->assertSame('digid', $digid['wayIn']);
+
+		$forged = $jwt->validate($jwt->createSession(subjectRef: 's', audience: 'client', organisation: 'o', jti: 'j2', context: ['wayIn' => 'nextcloud']));
+		$this->assertArrayNotHasKey('wayIn', $forged);
+
+		$none = $jwt->validate($jwt->createSession(subjectRef: 's', audience: 'client', organisation: 'o', jti: 'j3'));
+		$this->assertArrayNotHasKey('wayIn', $none);
+	}//end testTheWayInIsSignedButNeverAsNextcloud()
+
 	public function testTamperedPayloadIsRejected(): void {
 		$jwt = new PortalJwtService(self::SECRET);
 		$token = $jwt->createSession(

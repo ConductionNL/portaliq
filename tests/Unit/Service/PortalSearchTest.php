@@ -118,20 +118,20 @@ class PortalSearchTest extends TestCase {
 	 * @return PortalSearch
 	 */
 	private function search(?object $objectService, array $news = [], array $media = [], array $mediaRoutes = []): PortalSearch {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 		if ($objectService === null) {
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(ContainerInterface::class);
 			$container->method('get')->willThrowException(new RuntimeException(message: 'no openregister'));
 		}
 
-		$newsReader = $this->createMock(originalClassName: PublicNewsReaderInterface::class);
+		$newsReader = $this->createMock(PublicNewsReaderInterface::class);
 		$newsReader->method('allFor')->willReturn($news);
-		$library = $this->createMock(originalClassName: MediaLibraryReaderInterface::class);
+		$library = $this->createMock(MediaLibraryReaderInterface::class);
 		$library->method('items')->willReturn($media);
 		$library->method('pageRoutesByItem')->willReturn($mediaRoutes);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		return new PortalSearch(
 			container: $container,
@@ -404,7 +404,7 @@ class PortalSearchTest extends TestCase {
 		$this->assertSame(expected: 2, actual: $answer['facets'][1]['buckets'][1]['count'], message: 'the en bucket said 9');
 		foreach ($answer['facets'] as $facet) {
 			foreach ($facet['buckets'] as $bucket) {
-				$this->assertLessThanOrEqual(expected: $answer['total'], actual: $bucket['count']);
+				$this->assertLessThanOrEqual($answer['total'], $bucket['count']);
 			}
 		}
 	}
@@ -753,12 +753,12 @@ class PortalSearchTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankTermFindsNoSchoolContent(): void {
-		$news = $this->createMock(originalClassName: PublicNewsReaderInterface::class);
+		$news = $this->createMock(PublicNewsReaderInterface::class);
 		$news->expects($this->never())->method('allFor');
 		$school = new PortalSearchSchoolContent(
 			news: $news,
-			media: $this->createMock(originalClassName: MediaLibraryReaderInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			media: $this->createMock(MediaLibraryReaderInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: [], actual: $school->results(portal: 'p', term: " \t "));
@@ -770,15 +770,15 @@ class PortalSearchTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingNewsReadKeepsThePages(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$pages = $this->objectService(answer: ['results' => [['id' => 'p1', 'title' => 'Ouderavond', 'route' => '/o']], 'total' => 1]);
 		$container->method('get')->willReturn($pages);
-		$news = $this->createMock(originalClassName: PublicNewsReaderInterface::class);
+		$news = $this->createMock(PublicNewsReaderInterface::class);
 		$news->method('allFor')->willThrowException(new RuntimeException(message: 'down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$school = new PortalSearchSchoolContent(
 			news: $news,
-			media: $this->createMock(originalClassName: MediaLibraryReaderInterface::class),
+			media: $this->createMock(MediaLibraryReaderInterface::class),
 			logger: $logger,
 		);
 		$search = new PortalSearch(container: $container, logger: $logger, school: $school);

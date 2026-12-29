@@ -16,12 +16,16 @@ export default {
 	nl: {
 		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
 		'{amount} used': '{amount} gebruikt',
+		'{used} of {total} used': '{used} van {total} gebruikt',
+		'What you do not use lapses on {date}':
+			'Wat je niet gebruikt, vervalt op {date}',
 		'valid until {date}': 'geldig tot {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Je logt in met je Nextcloud-account.',
 		'You sign in with DigiD.': 'Je logt in met DigiD.',
 		'You sign in with eHerkenning.': 'Je logt in met eHerkenning.',
+		'You sign in with a link sent to your e-mail address.': 'Je logt in met een link die we naar je e-mailadres sturen.',
 		"You sign in through your organisation's account.":
 			'Je logt in via het account van je organisatie.',
 		'Second step': 'Tweede stap',
@@ -32,6 +36,12 @@ export default {
 		'Signed in on {date}': 'Ingelogd op {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Waar je bent ingelogd",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Weergave",
+		"Light, dark or follow your device.": "Licht, donker of volg je apparaat.",
+		"Follow my device": "Volg mijn apparaat",
+		"Light": "Licht",
+		"Dark": "Donker",
 		"This device": "Dit apparaat",
 		"Sign that device out": "Log uit",
 		"Phone": "Telefoon",
@@ -95,6 +105,8 @@ export default {
 		Date: 'Datum',
 		Amount: 'Bedrag',
 		Size: 'Grootte',
+		'Pay by': 'Betalen voor',
+		Description: 'Omschrijving',
 		Actions: 'Acties',
 		Download: 'Download',
 		Share: 'Delen',
@@ -133,9 +145,16 @@ export default {
 		'Planned {date}': 'Gepland {date}',
 		Trial: 'Proef',
 		'Update ready': 'Update klaar',
+		App: 'App',
+		Version: 'Versie',
+		Available: 'Beschikbaar',
+		State: 'Status',
+		Use: 'Gebruik',
 		'Up to date': 'Actueel',
 		'Installed {version}': 'Geïnstalleerd {version}',
 		'Available {version}': 'Beschikbaar {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Release-notes',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Dagelijkse back-up',
 		'Database back-up': 'Back-up van de database',
@@ -145,12 +164,15 @@ export default {
 		'Access details': 'Toegangsgegevens',
 		'{count} is ready': '{count} staat klaar',
 		'{count} are ready': '{count} staan klaar',
-		'From {name}, to view once. Expires {date}.': 'Van {name}, één keer te bekijken. Vervalt {date}.',
+		'From {name}, to view once. Expires {date}.':
+			'Van {name}, één keer te bekijken. Vervalt {date}.',
 		'To view once. Expires {date}.': 'Eén keer te bekijken. Vervalt {date}.',
 		'From {name}, to view once.': 'Van {name}, één keer te bekijken.',
 		'To view once.': 'Eén keer te bekijken.',
-		'Viewed, waiting for your confirmation.': 'Bekeken, wacht op je bevestiging.',
-		'Rotation requested, ready by {date}.': 'Rotatie aangevraagd, uiterlijk {date} klaar.',
+		'Viewed, waiting for your confirmation.':
+			'Bekeken, wacht op je bevestiging.',
+		'Rotation requested, ready by {date}.':
+			'Rotatie aangevraagd, uiterlijk {date} klaar.',
 		'Rotation requested.': 'Rotatie aangevraagd.',
 		'Address of the workplace': 'Adres van de werkplek',
 		'Other addresses': 'Andere adressen',
@@ -169,6 +191,15 @@ export default {
 		'{used} in use': '{used} in gebruik',
 		'{used} of {contracted}': '{used} van {contracted}',
 		'Almost full': 'Bijna vol',
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
+		Valid: 'Loopt',
+		'Used up': 'Op',
+		Ended: 'Verlopen',
+		'Strip card': 'Strippenkaart',
+		'Bought on {date}.': 'Gekocht op {date}.',
+		'Valid until {date}.': 'Geldig tot {date}.',
+		'{left} hours left of {bought}': '{left} uur over van {bought}',
+		'{used} hours used': '{used} uur gebruikt',
 		Extend: 'Uitbreiden',
 		// client-organisation-users task 2: the team block (REQ-COU-002)
 		Administrator: 'Beheerder',
@@ -214,7 +245,7 @@ export default {
 			'De berichten konden niet worden geladen.',
 		'There are no messages about this case yet.':
 			'Er zijn nog geen berichten over deze zaak.',
-		'Ask a question about this case': 'Stel een vraag over deze zaak',
+		'Ask a question about this case': 'Een vraag over deze zaak?',
 		'You wrote': 'U schreef',
 		'{name} wrote': '{name} schreef',
 		'The organisation wrote': 'De organisatie schreef',
@@ -280,6 +311,16 @@ export default {
 			'Uw gesprekken konden niet worden geladen.',
 		'Your appointments could not be loaded.':
 			'Uw afspraken konden niet worden geladen.',
+		'The service levels could not be loaded.': 'De servicenormen konden niet worden geladen.',
+		'{minutes} min': '{minutes} min',
+		'{hours} h': '{hours} uur',
+		'{hours} h {minutes} min': '{hours} uur {minutes} min',
+		'Exactly on the target': 'Precies op de afspraak',
+		'{duration} within the target': '{duration} binnen de afspraak',
+		'{duration} over the target': '{duration} over de afspraak',
+		'Within {duration}': 'Binnen {duration}',
+		'This month on average {duration}': 'Deze maand gemiddeld {duration}',
+		'Nothing measured this month': 'Deze maand nog niets gemeten',
 		'Took place': 'Geweest',
 		Planned: 'Gepland',
 		'Your cases could not be loaded.': 'Uw zaken konden niet worden geladen.',
@@ -355,12 +396,16 @@ export default {
 	en: {
 		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
 		'{amount} used': '{amount} used',
+		'{used} of {total} used': '{used} of {total} used',
+		'What you do not use lapses on {date}':
+			'What you do not use lapses on {date}',
 		'valid until {date}': 'valid until {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'You sign in with your Nextcloud account.',
 		'You sign in with DigiD.': 'You sign in with DigiD.',
 		'You sign in with eHerkenning.': 'You sign in with eHerkenning.',
+		'You sign in with a link sent to your e-mail address.': 'You sign in with a link sent to your e-mail address.',
 		"You sign in through your organisation's account.":
 			"You sign in through your organisation's account.",
 		'Second step': 'Second step',
@@ -371,6 +416,12 @@ export default {
 		'Signed in on {date}': 'Signed in on {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Where you are signed in",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Display",
+		"Light, dark or follow your device.": "Light, dark or follow your device.",
+		"Follow my device": "Follow my device",
+		"Light": "Light",
+		"Dark": "Dark",
 		"This device": "This device",
 		"Sign that device out": "Sign out",
 		"Phone": "Phone",
@@ -433,6 +484,8 @@ export default {
 		Date: 'Date',
 		Amount: 'Amount',
 		Size: 'Size',
+		'Pay by': 'Pay by',
+		Description: 'Description',
 		Actions: 'Actions',
 		Download: 'Download',
 		Share: 'Share',
@@ -470,9 +523,16 @@ export default {
 		'Planned {date}': 'Planned {date}',
 		Trial: 'Trial',
 		'Update ready': 'Update ready',
+		App: 'App',
+		Version: 'Version',
+		Available: 'Available',
+		State: 'State',
+		Use: 'Use',
 		'Up to date': 'Up to date',
 		'Installed {version}': 'Installed {version}',
 		'Available {version}': 'Available {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Release notes',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Daily back-up',
 		'Database back-up': 'Database back-up',
@@ -482,12 +542,15 @@ export default {
 		'Access details': 'Access details',
 		'{count} is ready': '{count} is ready',
 		'{count} are ready': '{count} are ready',
-		'From {name}, to view once. Expires {date}.': 'From {name}, to view once. Expires {date}.',
+		'From {name}, to view once. Expires {date}.':
+			'From {name}, to view once. Expires {date}.',
 		'To view once. Expires {date}.': 'To view once. Expires {date}.',
 		'From {name}, to view once.': 'From {name}, to view once.',
 		'To view once.': 'To view once.',
-		'Viewed, waiting for your confirmation.': 'Viewed, waiting for your confirmation.',
-		'Rotation requested, ready by {date}.': 'Rotation requested, ready by {date}.',
+		'Viewed, waiting for your confirmation.':
+			'Viewed, waiting for your confirmation.',
+		'Rotation requested, ready by {date}.':
+			'Rotation requested, ready by {date}.',
 		'Rotation requested.': 'Rotation requested.',
 		'Address of the workplace': 'Address of the workplace',
 		'Other addresses': 'Other addresses',
@@ -506,6 +569,15 @@ export default {
 		'{used} in use': '{used} in use',
 		'{used} of {contracted}': '{used} of {contracted}',
 		'Almost full': 'Almost full',
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
+		Valid: 'Valid',
+		'Used up': 'Used up',
+		Ended: 'Ended',
+		'Strip card': 'Strip card',
+		'Bought on {date}.': 'Bought on {date}.',
+		'Valid until {date}.': 'Valid until {date}.',
+		'{left} hours left of {bought}': '{left} hours left of {bought}',
+		'{used} hours used': '{used} hours used',
 		Extend: 'Extend',
 		// client-organisation-users task 2: the team block (REQ-COU-002)
 		Administrator: 'Administrator',
@@ -549,7 +621,7 @@ export default {
 		'The messages could not be loaded.': 'The messages could not be loaded.',
 		'There are no messages about this case yet.':
 			'There are no messages about this case yet.',
-		'Ask a question about this case': 'Ask a question about this case',
+		'Ask a question about this case': 'A question about this case?',
 		'You wrote': 'You wrote',
 		'{name} wrote': '{name} wrote',
 		'The organisation wrote': 'The organisation wrote',
@@ -609,6 +681,16 @@ export default {
 			'Your conversations could not be loaded.',
 		'Your appointments could not be loaded.':
 			'Your appointments could not be loaded.',
+		'The service levels could not be loaded.': 'The service levels could not be loaded.',
+		'{minutes} min': '{minutes} min',
+		'{hours} h': '{hours} h',
+		'{hours} h {minutes} min': '{hours} h {minutes} min',
+		'Exactly on the target': 'Exactly on the target',
+		'{duration} within the target': '{duration} within the target',
+		'{duration} over the target': '{duration} over the target',
+		'Within {duration}': 'Within {duration}',
+		'This month on average {duration}': 'This month on average {duration}',
+		'Nothing measured this month': 'Nothing measured this month',
 		'Took place': 'Took place',
 		Planned: 'Planned',
 		'Your cases could not be loaded.': 'Your cases could not be loaded.',
@@ -684,12 +766,16 @@ export default {
 	fr: {
 		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
 		'{amount} used': '{amount} utilisées',
+		'{used} of {total} used': '{used} sur {total} utilisées',
+		'What you do not use lapses on {date}':
+			"Ce que vous n'utilisez pas expire le {date}",
 		'valid until {date}': "valable jusqu'au {date}",
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Vous vous connectez avec votre compte Nextcloud.',
 		'You sign in with DigiD.': 'Vous vous connectez avec DigiD.',
 		'You sign in with eHerkenning.': 'Vous vous connectez avec eHerkenning.',
+		'You sign in with a link sent to your e-mail address.': 'Vous vous connectez avec un lien envoyé à votre adresse e-mail.',
 		"You sign in through your organisation's account.":
 			'Vous vous connectez via le compte de votre organisation.',
 		'Second step': 'Deuxième étape',
@@ -700,6 +786,12 @@ export default {
 		'Signed in on {date}': 'Connecté le {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Où vous êtes connecté",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Affichage",
+		"Light, dark or follow your device.": "Clair, sombre ou selon votre appareil.",
+		"Follow my device": "Suivre mon appareil",
+		"Light": "Clair",
+		"Dark": "Sombre",
 		"This device": "Cet appareil",
 		"Sign that device out": "Déconnecter",
 		"Phone": "Téléphone",
@@ -762,6 +854,8 @@ export default {
 		Date: 'Date',
 		Amount: 'Montant',
 		Size: 'Taille',
+		'Pay by': 'À payer avant le',
+		Description: 'Description',
 		Actions: 'Actions',
 		Download: 'Télécharger',
 		Share: 'Partager',
@@ -800,24 +894,34 @@ export default {
 		'Planned {date}': 'Prévu le {date}',
 		Trial: 'Essai',
 		'Update ready': 'Mise à jour prête',
+		App: 'Application',
+		Version: 'Version',
+		Available: 'Disponible',
+		State: 'État',
+		Use: 'Utilisation',
 		'Up to date': 'À jour',
 		'Installed {version}': 'Installée {version}',
 		'Available {version}': 'Disponible {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Notes de version',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Sauvegarde quotidienne',
 		'Database back-up': 'Sauvegarde de la base de données',
 		'Copy elsewhere': 'Copie ailleurs',
 		'Restore test': 'Test de restauration',
 		'Last restore test': 'Dernier test de restauration',
-		'Access details': 'Données d\'accès',
+		'Access details': "Données d'accès",
 		'{count} is ready': '{count} est prêt',
 		'{count} are ready': '{count} sont prêts',
-		'From {name}, to view once. Expires {date}.': 'De {name}, à consulter une fois. Expire le {date}.',
+		'From {name}, to view once. Expires {date}.':
+			'De {name}, à consulter une fois. Expire le {date}.',
 		'To view once. Expires {date}.': 'À consulter une fois. Expire le {date}.',
 		'From {name}, to view once.': 'De {name}, à consulter une fois.',
 		'To view once.': 'À consulter une fois.',
-		'Viewed, waiting for your confirmation.': 'Consulté, en attente de votre confirmation.',
-		'Rotation requested, ready by {date}.': 'Rotation demandée, prête au plus tard le {date}.',
+		'Viewed, waiting for your confirmation.':
+			'Consulté, en attente de votre confirmation.',
+		'Rotation requested, ready by {date}.':
+			'Rotation demandée, prête au plus tard le {date}.',
 		'Rotation requested.': 'Rotation demandée.',
 		'Address of the workplace': 'Adresse du poste de travail',
 		'Other addresses': 'Autres adresses',
@@ -836,6 +940,15 @@ export default {
 		'{used} in use': '{used} utilisés',
 		'{used} of {contracted}': '{used} sur {contracted}',
 		'Almost full': 'Presque plein',
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
+		Valid: 'En cours',
+		'Used up': 'Épuisée',
+		Ended: 'Expirée',
+		'Strip card': "Carte d'heures",
+		'Bought on {date}.': 'Achetée le {date}.',
+		'Valid until {date}.': "Valable jusqu'au {date}.",
+		'{left} hours left of {bought}': '{left} heures restantes sur {bought}',
+		'{used} hours used': '{used} heures utilisées',
 		Extend: 'Étendre',
 		// client-organisation-users task 2: the team block (REQ-COU-002)
 		Administrator: 'Administrateur',
@@ -880,7 +993,7 @@ export default {
 			"Les messages n'ont pas pu être chargés.",
 		'There are no messages about this case yet.':
 			"Il n'y a pas encore de messages sur ce dossier.",
-		'Ask a question about this case': 'Poser une question sur ce dossier',
+		'Ask a question about this case': 'Une question sur ce dossier ?',
 		'You wrote': 'Vous avez écrit',
 		'{name} wrote': '{name} a écrit',
 		'The organisation wrote': "L'organisation a écrit",
@@ -941,6 +1054,16 @@ export default {
 			"Vos conversations n'ont pas pu être chargées.",
 		'Your appointments could not be loaded.':
 			"Vos rendez-vous n'ont pas pu être chargés.",
+		'The service levels could not be loaded.': "Les niveaux de service n'ont pas pu être chargés.",
+		'{minutes} min': '{minutes} min',
+		'{hours} h': '{hours} h',
+		'{hours} h {minutes} min': '{hours} h {minutes} min',
+		'Exactly on the target': "Exactement dans l'engagement",
+		'{duration} within the target': "{duration} sous l'engagement",
+		'{duration} over the target': "{duration} au-delà de l'engagement",
+		'Within {duration}': 'En {duration} maximum',
+		'This month on average {duration}': 'Ce mois-ci en moyenne {duration}',
+		'Nothing measured this month': 'Rien de mesuré ce mois-ci',
 		'Took place': 'A eu lieu',
 		Planned: 'Prévu',
 		'Your cases could not be loaded.': "Vos dossiers n'ont pas pu être chargés.",
@@ -1020,12 +1143,16 @@ export default {
 	de: {
 		// overview-strip-card: nlOwnBalance (board conduction/PtHome Strippenkaart)
 		'{amount} used': '{amount} verbraucht',
+		'{used} of {total} used': '{used} von {total} verbraucht',
+		'What you do not use lapses on {date}':
+			'Was Sie nicht nutzen, verfällt am {date}',
 		'valid until {date}': 'gültig bis {date}',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Sie melden sich mit Ihrem Nextcloud-Konto an.',
 		'You sign in with DigiD.': 'Sie melden sich mit DigiD an.',
 		'You sign in with eHerkenning.': 'Sie melden sich mit eHerkenning an.',
+		'You sign in with a link sent to your e-mail address.': 'Sie melden sich mit einem Link an, der an Ihre E-Mail-Adresse gesendet wird.',
 		"You sign in through your organisation's account.":
 			'Sie melden sich über das Konto Ihrer Organisation an.',
 		'Second step': 'Zweiter Schritt',
@@ -1036,6 +1163,12 @@ export default {
 		'Signed in on {date}': 'Angemeldet am {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Wo Sie angemeldet sind",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Darstellung",
+		"Light, dark or follow your device.": "Hell, dunkel oder wie Ihr Gerät.",
+		"Follow my device": "Wie mein Gerät",
+		"Light": "Hell",
+		"Dark": "Dunkel",
 		"This device": "Dieses Gerät",
 		"Sign that device out": "Abmelden",
 		"Phone": "Telefon",
@@ -1099,6 +1232,8 @@ export default {
 		Date: 'Datum',
 		Amount: 'Betrag',
 		Size: 'Größe',
+		'Pay by': 'Zahlbar bis',
+		Description: 'Beschreibung',
 		Actions: 'Aktionen',
 		Download: 'Herunterladen',
 		Share: 'Teilen',
@@ -1138,9 +1273,16 @@ export default {
 		'Planned {date}': 'Geplant {date}',
 		Trial: 'Test',
 		'Update ready': 'Update bereit',
+		App: 'App',
+		Version: 'Version',
+		Available: 'Verfügbar',
+		State: 'Status',
+		Use: 'Nutzung',
 		'Up to date': 'Aktuell',
 		'Installed {version}': 'Installiert {version}',
 		'Available {version}': 'Verfügbar {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Versionshinweise',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Tägliches Backup',
 		'Database back-up': 'Datenbank-Backup',
@@ -1150,12 +1292,15 @@ export default {
 		'Access details': 'Zugangsdaten',
 		'{count} is ready': '{count} liegt bereit',
 		'{count} are ready': '{count} liegen bereit',
-		'From {name}, to view once. Expires {date}.': 'Von {name}, einmal anzusehen. Läuft am {date} ab.',
+		'From {name}, to view once. Expires {date}.':
+			'Von {name}, einmal anzusehen. Läuft am {date} ab.',
 		'To view once. Expires {date}.': 'Einmal anzusehen. Läuft am {date} ab.',
 		'From {name}, to view once.': 'Von {name}, einmal anzusehen.',
 		'To view once.': 'Einmal anzusehen.',
-		'Viewed, waiting for your confirmation.': 'Angesehen, wartet auf Ihre Bestätigung.',
-		'Rotation requested, ready by {date}.': 'Rotation angefordert, bis spätestens {date} fertig.',
+		'Viewed, waiting for your confirmation.':
+			'Angesehen, wartet auf Ihre Bestätigung.',
+		'Rotation requested, ready by {date}.':
+			'Rotation angefordert, bis spätestens {date} fertig.',
 		'Rotation requested.': 'Rotation angefordert.',
 		'Address of the workplace': 'Adresse des Arbeitsplatzes',
 		'Other addresses': 'Weitere Adressen',
@@ -1174,6 +1319,15 @@ export default {
 		'{used} in use': '{used} belegt',
 		'{used} of {contracted}': '{used} von {contracted}',
 		'Almost full': 'Fast voll',
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
+		Valid: 'Läuft',
+		'Used up': 'Aufgebraucht',
+		Ended: 'Abgelaufen',
+		'Strip card': 'Stundenkontingent',
+		'Bought on {date}.': 'Gekauft am {date}.',
+		'Valid until {date}.': 'Gültig bis {date}.',
+		'{left} hours left of {bought}': '{left} Stunden übrig von {bought}',
+		'{used} hours used': '{used} Stunden verbraucht',
 		Extend: 'Erweitern',
 		// client-organisation-users task 2: the team block (REQ-COU-002)
 		Administrator: 'Administrator',
@@ -1221,7 +1375,7 @@ export default {
 			'Die Nachrichten konnten nicht geladen werden.',
 		'There are no messages about this case yet.':
 			'Zu diesem Vorgang gibt es noch keine Nachrichten.',
-		'Ask a question about this case': 'Eine Frage zu diesem Vorgang stellen',
+		'Ask a question about this case': 'Eine Frage zu diesem Vorgang?',
 		'You wrote': 'Sie schrieben',
 		'{name} wrote': '{name} schrieb',
 		'The organisation wrote': 'Die Organisation schrieb',
@@ -1284,6 +1438,16 @@ export default {
 			'Ihre Gespräche konnten nicht geladen werden.',
 		'Your appointments could not be loaded.':
 			'Ihre Termine konnten nicht geladen werden.',
+		'The service levels could not be loaded.': 'Die Servicelevels konnten nicht geladen werden.',
+		'{minutes} min': '{minutes} Min.',
+		'{hours} h': '{hours} Std.',
+		'{hours} h {minutes} min': '{hours} Std. {minutes} Min.',
+		'Exactly on the target': 'Genau auf der Vereinbarung',
+		'{duration} within the target': '{duration} innerhalb der Vereinbarung',
+		'{duration} over the target': '{duration} über der Vereinbarung',
+		'Within {duration}': 'Innerhalb von {duration}',
+		'This month on average {duration}': 'Diesen Monat durchschnittlich {duration}',
+		'Nothing measured this month': 'Diesen Monat noch nichts gemessen',
 		'Took place': 'Fand statt',
 		Planned: 'Geplant',
 		'Your cases could not be loaded.':

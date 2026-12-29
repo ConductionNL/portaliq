@@ -87,27 +87,33 @@ export function authoredSources(sources, locale = '') {
 	})
 }
 
+/** The row fields a source may name, each by the field that holds it. */
+const SOURCE_FIELDS = [
+	'title',
+	'meta',
+	'amount',
+	'size',
+	'download',
+	'share',
+	'date',
+	'until',
+	'due',
+	'description',
+	'status',
+]
+
 /**
  * The row fields an authored source names, each '' when it names none.
  *
  * @param {object} entry One authored source.
- * @return {{title: string, meta: string, amount: string, date: string, until: string, status: string}} The field names.
+ * @return {{title: string, meta: string, amount: string, date: string, until: string, due: string, description: string, status: string}} The field names.
  */
 function sourceFields(entry) {
 	const fields = {}
-	for (const name of [
-		'title',
-		'meta',
-		'amount',
-		'size',
-		'download',
-		'share',
-		'date',
-		'until',
-		'status',
-	]) {
+	for (const name of SOURCE_FIELDS) {
 		fields[name] = fieldIn(entry[name])
 	}
+	fields.openStatuses = openStatusesIn(entry.openStatuses)
 	return fields
 }
 
@@ -136,6 +142,18 @@ function isReadableSource(entry) {
 		&& textIn(entry.collection) !== ''
 		&& fieldIn(entry.title) !== ''
 	)
+}
+
+/**
+ * The status values a source calls still to pay; a row in one of them draws
+ * its pay-by date in the warning tone.
+ *
+ * @param {unknown} value The authored `openStatuses`.
+ * @return {string[]} The status values, without blanks.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-an-open-invoice
+ */
+function openStatusesIn(value) {
+	return Array.isArray(value) ? value.map(textIn).filter((entry) => entry !== '') : []
 }
 
 /**
@@ -381,7 +399,11 @@ export async function downloadPaper({ api, collections, row }) {
 	if (!collection || !row.paper || !downloads(api)) {
 		return false
 	}
-	await api.downloadCollectionDocument(collection, row.paper.owner, row.paper.entry)
+	await api.downloadCollectionDocument(
+		collection,
+		row.paper.owner,
+		row.paper.entry,
+	)
 	return true
 }
 
@@ -458,7 +480,8 @@ export function papersOf(answers, group) {
  * @param {object} source The source the row came from.
  * @param {object} row The stored row.
  * @param {string} locale The page language, for the amount.
- * @return {{meta: string, kind: string, folder: string, amount: string, size: string, date: string, status: string}} The lines.
+ * @return {{meta: string, kind: string, folder: string, amount: string, size: string, date: string, due: string, description: string, status: string}} The lines.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
  */
 function rowLines(source, row, locale) {
 	const end = dateText(untilValueOf(source, row), locale)
@@ -471,8 +494,57 @@ function rowLines(source, row, locale) {
 		download: actionUrl(source.download, row),
 		share: actionUrl(source.share, row),
 		date: termText(dateText(dateValueOf(source, row), locale), end),
+		...dueAndDescriptionOf(source, { row, locale }),
 		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
 	}
+}
+
+/**
+ * The row's pay-by date and description, each '' when the source names none.
+ *
+ * @param {object} source The source.
+ * @param {{row: object, locale: string}} reading The stored row and the page language.
+ * @return {{due: string, description: string}} The two lines.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+ */
+function dueAndDescriptionOf(source, reading) {
+	return {
+		due: dueOf(source, reading),
+		dueTone: dueToneOf(source, reading.row),
+		description: descriptionOf(source, reading.row),
+	}
+}
+
+/**
+ * @param {object} source The source.
+ * @param {{row: object, locale: string}} reading The stored row and the page language.
+ * @return {string} The row's pay-by date in words, '' when the source names none.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+ */
+function dueOf(source, { row, locale }) {
+	return source.due ? dateText(row[source.due], locale) : ''
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {string} 'warning' when the row has a pay-by date and its status is one the source calls open, else ''.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-an-open-invoice
+ */
+export function dueToneOf(source, row) {
+	const open = Array.isArray(source.openStatuses) ? source.openStatuses : []
+	const raw = statusOf(source, row)
+	return source.due && lineOf(row[source.due]) !== '' && open.includes(raw) ? 'warning' : ''
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {string} The row's description, '' when the source names none.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+ */
+function descriptionOf(source, row) {
+	return source.description ? lineOf(row[source.description]) : ''
 }
 
 /**
@@ -613,6 +685,30 @@ export function hasActions(rows) {
  */
 export function hasSizes(rows) {
 	return Array.isArray(rows) && rows.some((row) => row.size !== '')
+}
+
+/**
+ * Whether any row has a pay-by date, so the table only draws that column
+ * when it says something.
+ *
+ * @param {Array<{due: string}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a pay-by date.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+ */
+export function hasDueDates(rows) {
+	return Array.isArray(rows) && rows.some((row) => !!row.due)
+}
+
+/**
+ * Whether any row has a description, so the table only draws that column
+ * when it says something.
+ *
+ * @param {Array<{description: string}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a description.
+ * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+ */
+export function hasDescriptions(rows) {
+	return Array.isArray(rows) && rows.some((row) => !!row.description)
 }
 
 /**
@@ -789,7 +885,9 @@ export function rowsMatching(rows, query) {
 	}
 	return list.filter((row) => {
 		const haystack = foldedText(
-			[row?.title, row?.meta, row?.folder, row?.status].join(' '),
+			[row?.title, row?.meta, row?.description, row?.folder, row?.status].join(
+				' ',
+			),
 		)
 		return words.every((word) => haystack.includes(word))
 	})
