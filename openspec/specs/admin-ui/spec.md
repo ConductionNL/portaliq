@@ -44,6 +44,7 @@ that the app has a dedicated place to render its configuration form.
 - AND `SettingsSection::getName()` MUST return a localised display name (via `IL10N::t()`)
 - AND `SettingsSection::getPriority()` MUST return an integer controlling ordering (template uses `75`)
 - AND `SettingsSection::getIcon()` MUST return an image path produced by `IURLGenerator::imagePath()` (template uses `portaliq/app-dark.svg`)
+- @e2e exclude covered by tests/Unit/Sections/SettingsSectionTest.php::testIdIsTheAppId, ::testNameMatchesTheAppDisplayName, ::testPriorityIsAStableValueInTheSectionRange and ::testIconIsTheAppDarkIconFromTheUrlGenerator (phpunit); the name is asserted against the app's name in info.xml, not through a translated string
 
 ### Requirement: Render the admin settings form (ISettings) (REQ-UI-002)
 
@@ -58,6 +59,7 @@ the admin UI can display it.
 - WHEN Nextcloud invokes `AdminSettings::getForm()`
 - THEN the system MUST return a `TemplateResponse` rendering the `settings/admin` template
 - AND the response parameters MUST include the current app version (fetched via `IAppManager::getAppVersion()`)
+- @e2e exclude covered by tests/Unit/Settings/AdminSettingsTest.php::testTheFormRendersTheAdminTemplateWithTheVersion (phpunit)
 
 #### Scenario: Section join key
 @e2e exclude no UI surface of its own; PHPUnit tests/Unit/Settings/AdminSettingsTest.php::testThePageSitsInPortaliqsSectionAtPriorityTen asserts the section id and the integer priority
@@ -65,6 +67,7 @@ the admin UI can display it.
 - WHEN Nextcloud resolves which section the form belongs to
 - THEN `AdminSettings::getSection()` MUST return the same string that `SettingsSection::getID()` returns
 - AND `AdminSettings::getPriority()` MUST return an integer controlling the form's position within the section
+- @e2e exclude covered by tests/Unit/Settings/AdminSettingsTest.php::testThePageSitsInPortaliqsSectionAtPriorityTen and tests/Unit/Sections/SettingsSectionTest.php::testIdIsTheAppId (phpunit)
 
 ### Requirement: The app menu must show a user only the pages their role may use
 
