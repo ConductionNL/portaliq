@@ -100,8 +100,14 @@ test('a tile mark takes its shape from tokens; mijn-commonground draws the diamo
 test('a tile mark is 8px and a tile content starts 33px in on mijn-commonground', () => {
 	const style = table.slice(table.indexOf('.pq-collection-table__item-mark {'))
 	const rule = style.slice(0, style.indexOf('}'))
-	assert.match(rule, /inline-size: var\(--nldesign-website-collection-tile-mark-size, 0\.625rem\)/)
-	assert.match(rule, /block-size: var\(--nldesign-website-collection-tile-mark-size, 0\.625rem\)/)
+	assert.match(
+		rule,
+		/inline-size: var\(--nldesign-website-collection-tile-mark-size, 0\.625rem\)/,
+	)
+	assert.match(
+		rule,
+		/block-size: var\(--nldesign-website-collection-tile-mark-size, 0\.625rem\)/,
+	)
 	assert.match(rule, /--nldesign-website-collection-tile-mark-offset,\s*0\.375rem/)
 	// 1px edge + 12px padding + 8px mark + 12px gap = 33px.
 	assert.equal(tokens['--nldesign-website-collection-tile-mark-size'], '8px')
@@ -119,8 +125,39 @@ test('the counter tiles draw the state row and the number of the board from toke
 	}
 	// Board commonground/PtStart: state 13px/700 over a 30px/800 number, an 8px mark.
 	assert.equal(tokens['--nldesign-website-account-figure-state-font-size'], '13px')
-	assert.equal(tokens['--nldesign-website-account-figure-state-font-weight'], '700')
-	assert.equal(tokens['--nldesign-website-account-figure-state-mark-block-size'], '8px')
+	assert.equal(
+		tokens['--nldesign-website-account-figure-state-font-weight'],
+		'700',
+	)
+	assert.equal(
+		tokens['--nldesign-website-account-figure-state-mark-block-size'],
+		'8px',
+	)
 	assert.equal(tokens['--nldesign-website-account-figure-value-font-size'], '30px')
-	assert.equal(tokens['--nldesign-website-account-figure-value-font-weight'], '800')
+	assert.equal(
+		tokens['--nldesign-website-account-figure-value-font-weight'],
+		'800',
+	)
+})
+
+test('the support hours sit only in the footer, as every commonground board draws them', () => {
+	// Board commonground/PtStart (and PtTickets): main, then PtFooter, whose
+	// contact column carries the hours and the outage line. No separate
+	// support line sits between the content and the footer.
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
+	assert.equal(Object.hasOwn(site, 'support'), false)
+	assert.match(JSON.stringify(site.footer), /Storingen: 24 uur per dag/)
+})
+
+test('the counter row spans the content width, as the board draws it', () => {
+	// Board commonground/PtStart: the five counters are a grid as wide as the
+	// heading above them, so the over-edge row takes no inline padding.
+	assert.match(
+		read('src/site/components/mijn/FiguresBlock.vue'),
+		/--nldesign-website-account-figures-over-edge-padding-inline/,
+	)
+	assert.equal(
+		tokens['--nldesign-website-account-figures-over-edge-padding-inline'],
+		'0px',
+	)
 })
