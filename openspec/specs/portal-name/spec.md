@@ -14,6 +14,7 @@ apps can name the portal. An empty value SHALL mean no name is set.
 
 - **GIVEN** `portalName` is "Mijn Zuiddrecht"
 - **THEN** dossiq's outbound message line reads "Ontvangstbevestiging via Mijn Zuiddrecht, ..."
+- @e2e exclude cross-app: the message line is built in dossiq, which reads this `portalName` from the app config; portaliq's side, the stored name read back trimmed, is covered by PortalNameSettingTest::testTheNameIsTheTrimmedStoredValueAndEmptyWhenUnset (phpunit)
 
 ### Requirement: An installed site names the portal when none is set
 
