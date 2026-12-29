@@ -238,6 +238,7 @@ In edit mode the portal SHALL show one edit bar across the top of the page (boar
 - **WHEN** they look at the edit bar
 - **THEN** it reads "Je bewerkt Werk in uitvoering" and "Concept · 2 wijzigingen"
 - **AND** it offers Ongedaan maken, Opnieuw, Widget toevoegen, Concept opslaan, Weggooien and Publiceren, and neither Kolommen nor Dashboardinstellingen
+- @e2e exclude the bar is read from its source and the Dutch catalogue; covered by tests/edit-bar-public-page.spec.mjs (node, check:edit-bar-public-page)
 
 #### Scenario: Weggooien keeps the published page
 - **GIVEN** a page with a saved draft
