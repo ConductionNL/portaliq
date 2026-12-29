@@ -444,7 +444,7 @@ class TrafficEventValidatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-traffic-outcomes/specs/portal-traffic-outcomes/spec.md#requirement-form-analytics-must-never-carry-a-value
+	 * @spec openspec/specs/portal-traffic-outcomes/spec.md#requirement-form-analytics-must-never-carry-a-value
 	 */
 	public function testAFormEventKeepsOnlyIdsAndTimes(): void {
 		$config = $this->resolver->resolve(
@@ -487,7 +487,7 @@ class TrafficEventValidatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-traffic-outcomes/specs/portal-traffic-outcomes/spec.md#requirement-form-analytics-must-never-carry-a-value
+	 * @spec openspec/specs/portal-traffic-outcomes/spec.md#requirement-form-analytics-must-never-carry-a-value
 	 */
 	public function testAFormEventIsRefusedUnlessEnabled(): void {
 		$result = $this->validator->validate(
@@ -508,7 +508,7 @@ class TrafficEventValidatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-traffic-outcomes/specs/portal-traffic-outcomes/spec.md#requirement-custom-dimensions-must-be-declared-before-they-are-stored
+	 * @spec openspec/specs/portal-traffic-outcomes/spec.md#requirement-custom-dimensions-must-be-declared-before-they-are-stored
 	 */
 	public function testAnUndeclaredCustomDimensionIsStripped(): void {
 		$config = $this->resolver->resolve(

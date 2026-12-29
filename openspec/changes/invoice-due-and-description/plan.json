@@ -1,0 +1,15 @@
+{
+  "change": "invoice-due-and-description",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5245,
+  "feature_branch": "feature/5245/invoice-due-and-description",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "1.1 `due` and `description` on a source; each row writes its pay-by date in the page language and its description.", "status": "done"},
+    {"id": 2, "title": "1.2 The table draws a Pay by and a Description column when a row has one (nl, en, fr, de); the search matches the description.", "status": "done"},
+    {"id": 3, "title": "1.3 mijn-conduction's invoices pages (nl, en) name `dueDate` and `invoiceNote`.", "status": "done"},
+    {"id": 4, "title": "1.4 node spec tests/invoice-due-and-description.spec.mjs (check:invoice-due-and-description).", "status": "done"}
+  ]
+}

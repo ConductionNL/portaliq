@@ -129,7 +129,7 @@ class SiteShellTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
 	 */
 	public function testTheSiteHeaderNamesTheRequestedPortal(): void {
 		[$shell] = $this->shell([], 'nl', ['slug' => 'zuid'], headers: ['X-Portaliq-Portal' => 'zuid']);
@@ -199,7 +199,7 @@ class SiteShellTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 	 */
 	public function testThePageConfigSaysWhetherThePortalIsClosed(): void {
 		[$closed] = $this->shell([], 'nl', ['slug' => 'mijn', 'closed' => true]);
@@ -219,7 +219,7 @@ class SiteShellTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 	 */
 	public function testThePageConfigNamesTheClosedPortalsFirstGround(): void {
 		$fullBleed = ['signInPage' => ['layout' => 'split', 'panel' => ['layout' => 'fullBleed']]];

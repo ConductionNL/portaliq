@@ -9,7 +9,7 @@ use OCA\Portaliq\Service\TeacherInboxService;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/teacher-inbox-per-group/specs/guardian-direct-messaging/spec.md#requirement-a-staff-members-inbox-is-bucketed-by-group-with-an-unread-count
+ * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-a-staff-members-inbox-is-bucketed-by-group-with-an-unread-count
  */
 class TeacherInboxServiceTest extends TestCase {
 

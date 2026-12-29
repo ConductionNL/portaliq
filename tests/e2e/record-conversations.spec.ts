@@ -16,7 +16,6 @@
  * themselves are covered by MessageStaffControllerTest and by the live check.
  *
  * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-conversations-page-shows-the-staff-members-record-threads-and-lets-them-reply
- * @e2e openspec/specs/guardian-direct-messaging/spec.md
  */
 
 import type { Page, Route } from '@playwright/test'
@@ -207,6 +206,7 @@ test.describe('staff conversations page (RecordConversationsView)', () => {
 		await page.waitForURL((url) => !url.pathname.includes('/login'))
 	})
 
+	// @e2e guardian-direct-messaging::a-teacher-opens-a-parents-thread-and-replies
 	test("A teacher opens a parent's thread and replies", async ({ page }) => {
 		const { calls, bodies } = await stubStaff(page, { threads: boardThreads() })
 		await page.goto('/apps/portaliq/conversations')

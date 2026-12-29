@@ -45,24 +45,7 @@ class AppointmentsProviderMethod {
 	 * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-declare-the-appointments-of-one-record
 	 */
 	public function normalise(array $collection): array {
-		if (array_key_exists('appointments', $collection) === false) {
-			return $collection;
-		}
-
-		$declared = $collection['appointments'];
-		unset($collection['appointments']);
-		if (is_array($declared) === false || (new TimelineProviderMethod())->accepts(name: ($declared['provider'] ?? null)) === false) {
-			return $collection;
-		}
-
-		$label = ($declared['label'] ?? '');
-		if (is_string($label) === false) {
-			$label = '';
-		}
-
-		$collection['appointments'] = ['label' => $label, 'provider' => $declared['provider']];
-
-		return $collection;
+		return (new LabelledProviderKey())->normalise(collection: $collection, keys: ['appointments']);
 	}//end normalise()
 
 	/**
