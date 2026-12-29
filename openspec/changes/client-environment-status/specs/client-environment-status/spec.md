@@ -149,7 +149,6 @@ a second step. A change MUST be asked through a ticket. Board: commonground/PtEn
 "Domein en inloggen", "Instellingen wijzigen").
 
 #### Scenario: The client asks for a settings change
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the workplace answers on `werkplek.noorderwaard.nl`
 - WHEN Sanne asks to change the sign-in settings
 - THEN a ticket is opened for her organisation with the current settings attached
