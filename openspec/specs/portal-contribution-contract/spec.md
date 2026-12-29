@@ -3608,7 +3608,7 @@ key is not a language code SHALL be left out.
 
 ### Requirement: A portal may place a note under a contributed block
 
-A portal MAY name `blockNotes`, at most twelve entries. An entry names its block by `collection`
+A portal MAY name `blockNotes`, at most 24 entries. An entry names its block by `collection`
 (the collection id of a collection block an app contributes) and optionally by `app` (the
 contributing app); it carries an optional `title`, a `text` and optionally a `link` of a `label`
 and an in-site `route` (one leading slash), and MAY carry `translations` keyed by language with
@@ -3629,6 +3629,18 @@ page stays generic.
 - **WHEN** the page is in English
 - **THEN** it reads "Maintenance contract" with the English text and "Compare Basis and Zeker"
 - @e2e exclude covered by tests/block-notes.spec.mjs 'Mijn Zuidwaard places the maintenance contract under the installations, nl and en' (node)
+
+#### Scenario: A portal with thirteen notes
+- **GIVEN** mijn-conduction names thirteen block notes, the last one "Laatste wijzigingen" beside the environment
+- **WHEN** the portal object is validated against the portal schema and its notes are read
+- **THEN** it is valid and all thirteen notes are kept, "Laatste wijzigingen" included
+- @e2e exclude covered by tests/Unit/Service/Cms/PortalBlockNotesTest.php testNoneOrTooMany (PHPUnit, at most 24 notes are kept)
+
+#### Scenario: A widget note with a heading and no text
+- **GIVEN** the "Laatste wijzigingen" note has a title and the `nlOwnChanges` widget and no text
+- **WHEN** a client opens the environment page in Dutch or English
+- **THEN** the side column draws the heading and the list of changes, with no line of text
+- @e2e exclude covered by tests/environment-notes.spec.mjs 'mijn-conduction draws the back-up runs and the latest changes beside the environment (board conduction/PtEnvironment)' (node)
 
 #### Scenario: Another app's block of the same name
 - **GIVEN** the note names `app` planninq
