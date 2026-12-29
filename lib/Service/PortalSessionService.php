@@ -271,13 +271,8 @@ class PortalSessionService implements PortalSessionServiceInterface {
 		// A branch from the login restricts the session to it
 		// (signin-eherkenning-branch D1); a malformed one is never signed.
 		$branchNumber = (new BranchNumber())->normalise(value: $branch);
-		$issued = $this->mintSession(
-			subjectRef: $subjectRef,
-			audience: $audience,
-			organisation: $organisation,
-			trust: $trust,
-			roles: $roles,
-			authTime: null,
+		return $this->issueWith(
+			login: ['subjectRef' => $subjectRef, 'audience' => $audience, 'organisation' => $organisation, 'trust' => $trust, 'roles' => $roles],
 			context: [
 				'number' => $branchNumber,
 				'restricted' => ($branchNumber !== ''),
@@ -287,31 +282,86 @@ class PortalSessionService implements PortalSessionServiceInterface {
 				'portal' => $portal,
 			]
 		);
+	}//end issueSession()
+
+	/**
+	 * Mint a session for a broker login (DigiD, eHerkenning, eIDAS, Yivi).
+	 *
+	 * Like issueSession() without a branch, OIDC provider or KVK number, plus
+	 * the way in the broker came through, which the Beveiliging card names.
+	 * The way in is never signed as `nextcloud` (PortalJwtService).
+	 *
+	 * @param array<string, mixed> $login The account (subjectRef, audience, organisation), its trust,
+	 *                                    roles, disclosed attributes and portal.
+	 * @param string $wayIn The broker's identity type (digid, eherkenning, ...).
+	 *
+	 * @return array{token: string, jti: string, expiresAt: int, hardExpiresAt: int, idleTimeout: int}|null
+	 *
+	 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
+	 */
+	public function issueBrokerSession(array $login, string $wayIn): ?array {
+		return $this->issueWith(
+			login: $login,
+			context: ['attributes' => $login['attributes'], 'portal' => $login['portal'], 'wayIn' => $wayIn]
+		);
+	}//end issueBrokerSession()
+
+	/**
+	 * Mint the session and record the login.
+	 *
+	 * @param array<string, mixed> $login   The account (subjectRef, audience, organisation), its trust and roles.
+	 * @param array<string, mixed> $context The login's context.
+	 *
+	 * @return array{token: string, jti: string, expiresAt: int, hardExpiresAt: int, idleTimeout: int}|null
+	 */
+	private function issueWith(array $login, array $context): ?array {
+		$identity = ['subjectRef' => $login['subjectRef'], 'audience' => $login['audience'], 'organisation' => $login['organisation']];
+		$claims   = ['trust' => $login['trust'], 'roles' => $login['roles']];
+		$issued   = $this->mintSession(identity: $identity, claims: $claims, authTime: null, context: $context);
 		if ($issued === null) {
 			return null;
 		}
 
-		// The way in rides with the login entry, so an e-mail link sign-in
-		// is an audit entry with the account, the method and the moment
-		// (sign-in-with-an-email-link REQ-IWI-012).
-		$detail = [];
-		if ($provider !== '') {
-			$detail = ['method' => $provider];
-		}
-
-		$this->auditor->record(
-			verb: 'login',
-			subjectRef: $subjectRef,
-			organisation: $organisation,
-			register: self::SESSION_REGISTER,
-			schema: self::SESSION_SCHEMA,
-			id: $issued['jti'],
-			jti: $issued['jti'],
-			detail: $detail
-		);
+		$this->recordLogin(login: ['jti' => $issued['jti'], 'provider' => (string)($context['provider'] ?? '')] + $identity);
 
 		return $issued;
-	}//end issueSession()
+	}//end issueWith()
+
+	/**
+	 * The OIDC provider and the broker way in a live session carries on.
+	 *
+	 * @param array<string, mixed> $subject The resolved session.
+	 *
+	 * @return array{provider: string, wayIn: string}
+	 */
+	private static function wayOf(array $subject): array {
+		return ['provider' => (string)($subject['provider'] ?? ''), 'wayIn' => (string)($subject['wayIn'] ?? '')];
+	}//end wayOf()
+
+	/**
+	 * Record the login entry; the way in rides with it, so an e-mail link
+	 * sign-in is an audit entry with the account, the method and the moment
+	 * (sign-in-with-an-email-link REQ-IWI-012).
+	 *
+	 * @param array{subjectRef: string, organisation: string, jti: string, provider: string} $login The account's subject
+	 *        reference, the organisation, the new session's token id and the way in (or an empty string).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#11
+	 */
+	private function recordLogin(array $login): void {
+		$this->auditor->record(
+			verb: 'login',
+			subjectRef: $login['subjectRef'],
+			organisation: $login['organisation'],
+			register: self::SESSION_REGISTER,
+			schema: self::SESSION_SCHEMA,
+			id: $login['jti'],
+			jti: $login['jti'],
+			detail: array_filter(['method' => $login['provider']], static fn (string $way): bool => $way !== '')
+		);
+	}//end recordLogin()
 
 	/**
 	 * Sign a new bearer + persist its `portalSession` row, WITHOUT recording
@@ -322,11 +372,9 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	 * Fails closed when no dedicated signing secret is configured yet — never
 	 * signs with a placeholder.
 	 *
-	 * @param string $subjectRef Server-derived subject reference.
-	 * @param string $audience External audience ("supplier"|"client").
-	 * @param string $organisation Tenant the session is scoped to.
-	 * @param string $trust Assurance level (e.g. "EH3").
-	 * @param array<int, string> $roles Roles carried in the session.
+	 * @param array{subjectRef: string, audience: string, organisation: string} $identity The server-derived subject
+	 *        reference, the external audience ("supplier"|"client") and the tenant the session is scoped to.
+	 * @param array{trust: string, roles: array<int, string>} $claims The assurance level (e.g. "EH3") and the roles carried.
 	 * @param int|null $authTime The ORIGIN login's unix timestamp to carry
 	 *                           forward unchanged (a refresh rotation); null
 	 *                           mints a fresh origin (a genuine new login).
@@ -342,15 +390,10 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T01
 	 */
-	private function mintSession(
-		string $subjectRef,
-		string $audience,
-		string $organisation,
-		string $trust,
-		array $roles,
-		?int $authTime,
-		array $context = [],
-	): ?array {
+	private function mintSession(array $identity, array $claims, ?int $authTime, array $context = []): ?array {
+		['subjectRef' => $subjectRef, 'audience' => $audience, 'organisation' => $organisation] = $identity;
+		['trust' => $trust, 'roles' => $roles] = $claims;
+
 		if ($this->jwt === null) {
 			$this->logger->warning('Portaliq: session issuance refused — no dedicated jwt_signing_secret configured');
 			return null;
@@ -376,28 +419,9 @@ class PortalSessionService implements PortalSessionServiceInterface {
 		);
 		$expiresAt = (int)($this->jwt->validate($token)['exp'] ?? 0);
 
-		$this->writer->createObject(
-			register: self::SESSION_REGISTER,
-			schema: self::SESSION_SCHEMA,
-			scopeField: '',
-			subjectRef: $subjectRef,
-			organisation: $organisation,
-			data: [
-				'subjectRef' => $subjectRef,
-				'audience' => $audience,
-				'organisation' => $organisation,
-				'jti' => $jti,
-				'trustLevel' => $trust,
-				'issuedAt' => $now->format(DATE_ATOM),
-				'expiresAt' => (new DateTimeImmutable('@' . $expiresAt))->format(DATE_ATOM),
-				'revoked' => false,
-				'authTime' => (new DateTimeImmutable('@' . $originAuthTime))->format(DATE_ATOM),
-				// The device it runs on, so the resident can tell her sessions
-				// apart on Mijn gegevens (sign-out-on-a-device).
-				'device' => (new DeviceLabel())->forUserAgent(userAgent: (string)($this->request?->getHeader('User-Agent') ?? '')),
-				// The way in (an OIDC provider, `email-link`, `nextcloud`, or '').
-				'way' => (string)($context['provider'] ?? ''),
-			]
+		$this->storeSession(
+			identity: $identity + ['trust' => $trust, 'jti' => $jti, 'way' => (string)($context['provider'] ?? '')],
+			times: ['issuedAt' => $now->format(DATE_ATOM), 'expiresAt' => $expiresAt, 'authTime' => $originAuthTime]
 		);
 
 		return [
@@ -408,6 +432,54 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			'idleTimeout' => $idleTimeout,
 		];
 	}//end mintSession()
+
+	/**
+	 * Persist the row of a freshly minted session.
+	 *
+	 * @param array{subjectRef: string, audience: string, organisation: string, trust: string, jti: string, way: string} $identity The subject,
+	 *        tenant, token id and the way in (an OIDC provider, `email-link`, `nextcloud`, or '').
+	 * @param array{issuedAt: string, expiresAt: int, authTime: int} $times The issue time (ATOM) and the unix expiry and origin login times.
+	 *
+	 * @return void
+	 */
+	private function storeSession(array $identity, array $times): void {
+		$this->writer->createObject(
+			register: self::SESSION_REGISTER,
+			schema: self::SESSION_SCHEMA,
+			scopeField: '',
+			subjectRef: $identity['subjectRef'],
+			organisation: $identity['organisation'],
+			data: $this->sessionRow(identity: $identity, times: $times)
+		);
+	}//end storeSession()
+
+	/**
+	 * The stored row of a freshly minted session.
+	 *
+	 * @param array{subjectRef: string, audience: string, organisation: string, trust: string, jti: string, way: string} $identity The subject,
+	 *        tenant, token id and the way in (an OIDC provider, `email-link`, `nextcloud`, or '').
+	 * @param array{issuedAt: string, expiresAt: int, authTime: int} $times The issue time (ATOM) and the unix expiry and origin login times.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function sessionRow(array $identity, array $times): array {
+		$iso = static fn (int $timestamp): string => (new DateTimeImmutable('@' . $timestamp))->format(DATE_ATOM);
+
+		$who = array_intersect_key($identity, array_flip(['subjectRef', 'audience', 'organisation', 'jti']));
+
+		return $who + [
+			'trustLevel' => $identity['trust'],
+			'issuedAt' => $times['issuedAt'],
+			'expiresAt' => $iso($times['expiresAt']),
+			'revoked' => false,
+			'authTime' => $iso($times['authTime']),
+			// The device it runs on, so the resident can tell her sessions
+			// apart on Mijn gegevens (sign-out-on-a-device).
+			'device' => (new DeviceLabel())->forUserAgent(userAgent: (string)($this->request?->getHeader('User-Agent') ?? '')),
+			// The way in (an OIDC provider, `email-link`, `nextcloud`, or '').
+			'way' => $identity['way'],
+		];
+	}//end sessionRow()
 
 	/**
 	 * Whether this instance may open the idle warning on request: app flag
@@ -540,17 +612,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			scopeField: '',
 			subjectRef: $subjectRef,
 			organisation: $organisation,
-			data: [
-				'subjectRef' => $subjectRef,
-				'audience' => 'client',
-				'organisation' => $organisation,
-				'jti' => $jti,
-				'trustLevel' => 'low',
-				'issuedAt' => $now->format(DATE_ATOM),
-				'expiresAt' => $expiresAt->format(DATE_ATOM),
-				'revoked' => false,
-				'authTime' => $now->format(DATE_ATOM),
-			]
+			data: $this->referenceRow(identity: ['subjectRef' => $subjectRef, 'organisation' => $organisation, 'jti' => $jti], times: [$now, $expiresAt])
 		);
 
 		$this->auditor->record(
@@ -565,6 +627,29 @@ class PortalSessionService implements PortalSessionServiceInterface {
 
 		return ['token' => $token, 'jti' => $jti, 'expiresAt' => $expiresAt->format(DATE_ATOM)];
 	}//end issueReferenceSession()
+
+	/**
+	 * The stored row of a freshly minted reference session (low trust, client audience).
+	 *
+	 * @param array{subjectRef: string, organisation: string, jti: string} $identity The subject reference of the spent
+	 *        link, the tenant and the new session's token id.
+	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $times The issue and expiry moments.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function referenceRow(array $identity, array $times): array {
+		return [
+			'subjectRef' => $identity['subjectRef'],
+			'audience' => 'client',
+			'organisation' => $identity['organisation'],
+			'jti' => $identity['jti'],
+			'trustLevel' => 'low',
+			'issuedAt' => $times[0]->format(DATE_ATOM),
+			'expiresAt' => $times[1]->format(DATE_ATOM),
+			'revoked' => false,
+			'authTime' => $times[0]->format(DATE_ATOM),
+		];
+	}//end referenceRow()
 
 	/**
 	 * Resolve a reference session, and only a reference session. FAILS
@@ -627,7 +712,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			context: [
 				'number' => (string)($subject['branch'] ?? ''),
 				'restricted' => (($subject['branchRestricted'] ?? false) === true),
-				'provider' => (string)($subject['provider'] ?? ''),
+				...self::wayOf(subject: $subject),
 				'kvk' => (string)($subject['kvk'] ?? ''),
 				// The disclosed Yivi attributes stay with the session chain,
 				// as they were disclosed (resident-identity-in-forms T05).
@@ -670,7 +755,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			context: [
 				'number' => $number,
 				'restricted' => false,
-				'provider' => (string)($subject['provider'] ?? ''),
+				...self::wayOf(subject: $subject),
 				'kvk' => (string)($subject['kvk'] ?? ''),
 				'attributes' => (array)($subject['attributes'] ?? []),
 				// A rotation stays on the portal the session was minted on.
@@ -756,11 +841,8 @@ class PortalSessionService implements PortalSessionServiceInterface {
 		$identity = $this->identityOf(subject: $subject);
 
 		return $this->mintSession(
-			subjectRef: $identity['subjectRef'],
-			audience: $identity['audience'],
-			organisation: $identity['organisation'],
-			trust: (string)($subject['trust'] ?? ''),
-			roles: (array)($subject['roles'] ?? []),
+			identity: $identity,
+			claims: ['trust' => (string)($subject['trust'] ?? ''), 'roles' => (array)($subject['roles'] ?? [])],
 			authTime: (int)($subject['authTime'] ?? 0),
 			context: $context
 		);

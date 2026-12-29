@@ -10,7 +10,9 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use OCA\Portaliq\Service\Cms\PortalRecordHeadLinks;
+use OCA\Portaliq\Service\Cms\PortalSiteText;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,6 +20,7 @@ use PHPUnit\Framework\TestCase;
  * MAX_LINKS of them, and nothing that is not a link object.
  */
 #[CoversClass(PortalRecordHeadLinks::class)]
+#[UsesClass(PortalSiteText::class)]
 class PortalRecordHeadLinksTest extends TestCase {
 
 	/**
@@ -39,6 +42,27 @@ class PortalRecordHeadLinksTest extends TestCase {
 		$this->assertSame(['label' => 'Link 1', 'route' => '/page/1', 'labels' => ['nl' => 'Koppeling 1']], $out['trail'][0]);
 		$this->assertSame('/page/4', $out['trail'][3]['route']);
 	}//end testMalformedLinksAreDroppedAndTheListIsCapped()
+
+	/**
+	 * The overflow menu of a head keeps its in-site links, like the trail.
+	 *
+	 * @return void
+	 */
+	public function testTheOverflowMenuKeepsItsInSiteLinks(): void {
+		$out = (new PortalRecordHeadLinks())->project(
+			head: [
+				'menu' => [
+					['label' => 'Alle tickets', 'route' => '/mijn/pipelinq/organisationRequests', 'labels' => ['en' => 'All tickets']],
+					['label' => 'Away', 'route' => 'https://example.com'],
+				],
+			]
+		);
+
+		$this->assertSame(['menu'], array_keys($out));
+		$this->assertCount(1, $out['menu']);
+		$this->assertSame('/mijn/pipelinq/organisationRequests', $out['menu'][0]['route']);
+		$this->assertSame(['en' => 'All tickets'], $out['menu'][0]['labels']);
+	}//end testTheOverflowMenuKeepsItsInSiteLinks()
 
 	/**
 	 * A route that leaves the site is refused.

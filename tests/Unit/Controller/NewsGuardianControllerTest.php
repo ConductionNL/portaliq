@@ -84,7 +84,7 @@ class NewsGuardianControllerTest extends TestCase {
 	/**
 	 * The feed is read in the guardian's own message language.
 	 *
-	 * @spec openspec/changes/news-item-translation/specs/guardian-message-translation/spec.md#requirement-a-news-item-keeps-its-ai-translations-next-to-the-original
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-a-news-item-keeps-its-ai-translations-next-to-the-original
 	 */
 	public function testFeedIsReadInTheGuardiansMessageLanguage(): void {
 		$feedReader = $this->createMock(NewsFeedReader::class);
@@ -105,7 +105,7 @@ class NewsGuardianControllerTest extends TestCase {
 	/**
 	 * The archive is read in the guardian's own message language, as the feed is.
 	 *
-	 * @spec openspec/changes/news-title-and-newsletter-translation/specs/guardian-message-translation/spec.md#requirement-the-newsletter-archive-shows-its-items-as-the-news-page-does
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-the-newsletter-archive-shows-its-items-as-the-news-page-does
 	 */
 	public function testArchiveIsReadInTheGuardiansMessageLanguage(): void {
 		$feedReader = $this->createMock(NewsFeedReader::class);

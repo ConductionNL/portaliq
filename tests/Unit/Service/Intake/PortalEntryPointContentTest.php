@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
  * its own layout on the next run undoes that decision silently, at whatever
  * hour the job happens to run.
  *
- * @spec openspec/changes/portal-intake-form-as-an-object/specs/portal-intake-form/spec.md
+ * @spec openspec/specs/portal-intake-form/spec.md
  */
 class PortalEntryPointContentTest extends TestCase {
 

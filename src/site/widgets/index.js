@@ -36,6 +36,7 @@
  * `tests/widget-registry.spec.mjs` fails on a collision.
  */
 
+import { PALETTE_GROUPS } from '../../lib/widgetPalette.js'
 import { loaders } from './loaders.js'
 import { metaOf as accordionMeta } from './nlAccordion/meta.js'
 import { metaOf as actionGroupMeta } from './nlActionGroup/meta.js'
@@ -72,6 +73,7 @@ import { metaOf as ownAccountMeta } from './nlOwnAccount/meta.js'
 import { metaOf as ownAppsMeta } from './nlOwnApps/meta.js'
 import { metaOf as ownAvailabilityMeta } from './nlOwnAvailability/meta.js'
 import { metaOf as ownBackupsMeta } from './nlOwnBackups/meta.js'
+import { metaOf as ownBalanceMeta } from './nlOwnBalance/meta.js'
 import { metaOf as ownChangesMeta } from './nlOwnChanges/meta.js'
 import { metaOf as ownDomainMeta } from './nlOwnDomain/meta.js'
 import { metaOf as ownFactsMeta } from './nlOwnFacts/meta.js'
@@ -79,7 +81,9 @@ import { metaOf as ownHandoversMeta } from './nlOwnHandovers/meta.js'
 import { metaOf as ownHealthMeta } from './nlOwnHealth/meta.js'
 import { metaOf as ownMaintenanceMeta } from './nlOwnMaintenance/meta.js'
 import { metaOf as ownNoticesMeta } from './nlOwnNotices/meta.js'
+import { metaOf as ownPapersMeta } from './nlOwnPapers/meta.js'
 import { metaOf as ownPeopleMeta } from './nlOwnPeople/meta.js'
+import { metaOf as ownPrepaidHoursMeta } from './nlOwnPrepaidHours/meta.js'
 import { metaOf as ownRecordListMeta } from './nlOwnRecordList/meta.js'
 import { metaOf as ownSecurityMeta } from './nlOwnSecurity/meta.js'
 import { metaOf as ownTeamMeta } from './nlOwnTeam/meta.js'
@@ -95,6 +99,7 @@ import { metaOf as publicTableMeta } from './nlPublicTable/meta.js'
 import { metaOf as quickTasksMeta } from './nlQuickTasks/meta.js'
 import { metaOf as quoteMeta } from './nlQuote/meta.js'
 import { metaOf as recordSwitcherMeta } from './nlRecordSwitcher/meta.js'
+import { metaOf as searchFieldMeta } from './nlSearchField/meta.js'
 import { metaOf as separatorMeta } from './nlSeparator/meta.js'
 import { metaOf as signInMeta } from './nlSignIn/meta.js'
 import { metaOf as startTilesMeta } from './nlStartTiles/meta.js'
@@ -135,6 +140,7 @@ export { loaders, SIGNED_IN_WIDGETS } from './loaders.js'
 export const metas = {
 	nlHeading: headingMeta,
 	nlParagraph: paragraphMeta,
+	nlSearchField: searchFieldMeta,
 	nlLink: linkMeta,
 	nlLinkList: linkListMeta,
 	nlLocationMap: locationMapMeta,
@@ -194,11 +200,14 @@ export const metas = {
 	nlOwnBackups: ownBackupsMeta,
 	nlOwnHandovers: ownHandoversMeta,
 	nlOwnUsage: ownUsageMeta,
+	nlOwnPrepaidHours: ownPrepaidHoursMeta,
+	nlOwnBalance: ownBalanceMeta,
 	nlOwnTiles: ownTilesMeta,
 	nlOwnTeam: ownTeamMeta,
 	nlOwnPeople: ownPeopleMeta,
 	nlOwnDomain: ownDomainMeta,
 	nlOwnRecordList: ownRecordListMeta,
+	nlOwnPapers: ownPapersMeta,
 	nlOwnNotices: ownNoticesMeta,
 	nlOwnSecurity: ownSecurityMeta,
 	nlOwnAccount: ownAccountMeta,
@@ -208,18 +217,13 @@ export const metas = {
 
 /**
  * The groups the palette shows, in the order REQ-SNW-001 fixes, with the
- * heading an editor reads above each one.
+ * heading an editor reads above each one. The list itself lives in
+ * src/lib/widgetPalette.js, which the palette reads before any widget of a
+ * group is registered.
  *
  * @type {Array<{group: string, label: string}>}
  */
-export const WIDGET_GROUPS = [
-	{ group: 'content', label: 'Inhoud' },
-	{ group: 'nav', label: 'Navigatie' },
-	{ group: 'forms', label: 'Formulieren' },
-	{ group: 'feedback', label: 'Terugkoppeling' },
-	{ group: 'mijn', label: 'Mijn omgeving' },
-	{ group: 'layout', label: 'Opmaak' },
-]
+export const WIDGET_GROUPS = PALETTE_GROUPS
 
 /**
  * @param {object} meta The candidate.

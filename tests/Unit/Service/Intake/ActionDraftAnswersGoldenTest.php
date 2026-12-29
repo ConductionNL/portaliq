@@ -85,20 +85,20 @@ class ActionDraftAnswersGoldenTest extends TestCase {
 	 * @return ActionDraft
 	 */
 	private function drafts(): ActionDraft {
-		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
+		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->method('resolveScopeValue')->willReturnCallback(
 			static fn (string $scopeClaim, string $contributingApp, array $subject): ?string => (string)($subject['subjectRef'] ?? '')
 		);
-		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->method('stamp')->willReturnCallback(
 			static fn (string $schema, string $scopeField, string $subjectRef, string $organisation, array $data): array => ['schema' => $schema, 'scopeField' => $scopeField, 'subjectRef' => $subjectRef, 'organisation' => $organisation, 'data' => $data]
 		);
 
 		return new ActionDraft(
-			registry: $this->createMock(originalClassName: PortalContributionRegistry::class),
+			registry: $this->createMock(PortalContributionRegistry::class),
 			reader: $reader,
 			writer: $writer,
-			drafts: $this->createMock(originalClassName: DestinationDraft::class), createBody: new CreateBody()
+			drafts: $this->createMock(DestinationDraft::class), createBody: new CreateBody()
 		);
 	}//end drafts()
 

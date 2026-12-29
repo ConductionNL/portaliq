@@ -147,15 +147,7 @@ class PortalBlockLayoutRows {
 			}
 		}
 
-		$own = $this->byStatus(
-			values: ($words['subtitleTemplates'] ?? null),
-			keep: fn (mixed $text): ?string => $this->ownSentence(value: $text)
-		);
-		if ($own !== []) {
-			$out['subtitleTemplates'] = $own;
-		}
-
-		return $out;
+		return $out + $this->statusWords(words: $words);
 	}//end sentences()
 
 	/**
@@ -184,6 +176,48 @@ class PortalBlockLayoutRows {
 
 		return ['subtitleTemplateFields' => $kept];
 	}//end pickFields()
+
+	/**
+	 * The words that differ per stored status: the line under the title and the chip.
+	 *
+	 * @param array<mixed> $words The keys or one translation.
+	 *
+	 * @return array<string, array<string, string>> The maps given, by key.
+	 */
+	private function statusWords(array $words): array {
+		$maps = [
+			'subtitleTemplates' => $this->byStatus(
+				values: ($words['subtitleTemplates'] ?? null),
+				keep: fn (mixed $text): ?string => $this->ownSentence(value: $text)
+			),
+			'statusLabels'      => $this->statusLabels(words: $words),
+		];
+
+		return array_filter($maps, static fn (array $map): bool => $map !== []);
+	}//end statusWords()
+
+	/**
+	 * The chip's word per stored status, per language through `translations` (board commonground/PtStart).
+	 *
+	 * @param array<mixed> $words The keys or one translation.
+	 *
+	 * @return array<string, string> The words, by status.
+	 *
+	 * @spec openspec/changes/list-status-words-per-language/specs/portal-contribution-contract/spec.md#requirement-a-list-block-may-word-its-status-chips-per-language
+	 */
+	private function statusLabels(array $words): array {
+		return $this->byStatus(
+			values: ($words['statusLabels'] ?? null),
+			keep: function (mixed $text): ?string {
+				$word = $this->text(value: $text);
+				if ($word === '' || mb_strlen($word) > 60) {
+					return null;
+				}
+
+				return $word;
+			}
+		);
+	}//end statusLabels()
 
 	/**
 	 * A map by stored status, each value kept by `$keep`.

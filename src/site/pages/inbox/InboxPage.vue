@@ -331,7 +331,7 @@
 											>
 										</span>
 										<span class="pq-inbox-split__item-title">
-											{{ message.subject || ''
+											{{ titleOf(message)
 											}}<span
 												v-if="message.read !== true"
 												class="sr-only">
@@ -406,6 +406,19 @@
 								class="pq-inbox-split__title">
 								{{ chosen.subject || '' }}
 							</h2>
+							<!-- Who takes part in the thread, each once (inboxSplit.threadParticipants, board conduction/PtMessages). -->
+							<ul
+								v-if="threadParticipants.length > 0"
+								class="pq-inbox-split__participants"
+								:aria-label="tr('Participants')"
+								data-testid="inbox-split-participants">
+								<li
+									v-for="name in threadParticipants"
+									:key="name"
+									class="pq-inbox-split__participant">
+									{{ name }}
+								</li>
+							</ul>
 							<p
 								v-if="splitFromLine"
 								class="utrecht-paragraph pq-inbox-split__from-line"
@@ -456,24 +469,13 @@
 								|| openRouteOf(chosen))
 						"
 						class="pq-inbox-split__actions">
-						<button
+						<DownloadButton
 							v-if="attachments(chosen).length > 0"
-							type="button"
-							class="utrecht-button utrecht-button--primary-action"
-							:disabled="downloadingId === attachments(chosen)[0].id"
+							:label="tr('Download the attachment')"
+							:iconPath="splitConfig.downloadIconPath || ''"
+							:busy="downloadingId === attachments(chosen)[0].id"
 							data-testid="inbox-split-download"
-							@click="download(chosen, attachments(chosen)[0])">
-							<svg
-								v-if="splitConfig.downloadIconPath"
-								class="pq-inbox-split__button-icon"
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false">
-								<path
-									:d="splitConfig.downloadIconPath"
-									fill="currentColor" /></svg
-							>{{ tr('Download the attachment') }}
-						</button>
+							@click="download(chosen, attachments(chosen)[0])" />
 						<a
 							v-if="openRouteOf(chosen)"
 							class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action"
@@ -491,7 +493,89 @@
 							<dd>{{ row.value }}</dd>
 						</template>
 					</dl>
+					<!-- The whole thread, oldest first, one post per message with
+					     its sender, role and moment (inboxSplit.threadPosts,
+					     board conduction/PtMessages). -->
+					<ol
+						v-if="threadPostsOn"
+						class="pq-inbox-split__posts"
+						data-testid="inbox-split-posts">
+						<li
+							v-for="(post, i) in threadPosts"
+							:key="idOf(post, i)"
+							class="pq-inbox-split__said"
+							:class="{
+								'pq-inbox-split__said--avatar':
+									avatarOf(post) !== '',
+								'pq-inbox-split__said--own': isOwnPost(post),
+							}"
+							data-testid="inbox-split-post">
+							<span
+								v-if="avatarOf(post) !== ''"
+								class="pq-inbox-split__avatar"
+								:class="`pq-inbox-split__avatar--${splitConfig.itemAvatar}`"
+								aria-hidden="true"
+								>{{ avatarOf(post) }}</span
+							>
+							<div
+								class="pq-inbox-split__body"
+								:class="{
+									'pq-inbox-split__body--bubble':
+										splitConfig.bodyBubble === true,
+								}">
+								<p
+									class="utrecht-paragraph pq-inbox-split__post-head"
+									data-testid="inbox-split-post-head">
+									<span
+										><strong>{{ postHead(post).name }}</strong
+										><span
+											v-if="postHead(post).role !== ''"
+											class="pq-inbox-split__post-role">
+											{{ postHead(post).role }}</span
+										></span
+									><span class="pq-inbox-split__post-moment">{{
+										listMoment(post.receivedAt)
+									}}</span>
+								</p>
+								<p
+									v-for="(paragraph, p) in paragraphs(post)"
+									:key="p"
+									class="utrecht-paragraph pq-inbox-split__paragraph">
+									{{ paragraph }}
+								</p>
+								<!-- An earlier post's files inside its bubble (board
+								     conduction/PtMessages); the opened message keeps
+								     its files block under the thread. -->
+								<ul
+									v-if="postFiles(post).length > 0"
+									class="pq-inbox-split__post-files"
+									data-testid="inbox-split-post-files">
+									<li
+										v-for="file in postFiles(post)"
+										:key="file.id">
+										<button
+											type="button"
+											class="pq-inbox-split__post-file"
+											:disabled="downloadingId === file.id"
+											@click="download(post, file)">
+											{{ file.name || file.id }}
+										</button>
+									</li>
+								</ul>
+								<p
+									v-if="
+										post !== chosen
+										&& downloadFailedFor === idOf(post)
+									"
+									class="utrecht-paragraph"
+									role="alert">
+									{{ tr('The download did not work.') }}
+								</p>
+							</div>
+						</li>
+					</ol>
 					<div
+						v-else
 						class="pq-inbox-split__said"
 						:class="{
 							'pq-inbox-split__said--avatar': avatarOf(chosen) !== '',
@@ -592,15 +676,12 @@
 							'pq-inbox-split__detail-note--icon': splitDetailNoteIcon,
 						}"
 						data-testid="inbox-detail-note">
-						<svg
+						<PathGlyph
 							v-if="splitDetailNoteIcon"
 							class="pq-inbox-split__detail-note-icon"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
-							focusable="false"
-							data-testid="inbox-detail-note-icon">
-							<path :d="splitDetailNoteIcon" fill="currentColor" />
-						</svg>
+							data-testid="inbox-detail-note-icon"
+							:d="splitDetailNoteIcon"
+							fill="currentColor" />
 						<span>{{ splitDetailNote }}</span>
 					</p>
 					<!-- The app lets the resident answer this message, in the
@@ -618,27 +699,16 @@
 					<div
 						v-if="splitConfig.endActions !== false"
 						class="pq-inbox-split__actions pq-inbox-split__actions--end">
-						<button
+						<DownloadButton
 							v-if="
 								splitConfig.downloadAtEnd === true
 								&& attachments(chosen).length > 0
 							"
-							type="button"
-							class="utrecht-button utrecht-button--primary-action"
-							:disabled="downloadingId === attachments(chosen)[0].id"
+							:label="tr('Download the attachment')"
+							:iconPath="splitConfig.downloadIconPath || ''"
+							:busy="downloadingId === attachments(chosen)[0].id"
 							data-testid="inbox-split-download-end"
-							@click="download(chosen, attachments(chosen)[0])">
-							<svg
-								v-if="splitConfig.downloadIconPath"
-								class="pq-inbox-split__button-icon"
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false">
-								<path
-									:d="splitConfig.downloadIconPath"
-									fill="currentColor" /></svg
-							>{{ tr('Download the attachment') }}
-						</button>
+							@click="download(chosen, attachments(chosen)[0])" />
 						<button
 							v-if="
 								splitConfig.markUnread === true
@@ -922,13 +992,16 @@
 <script>
 import { defineAsyncComponent } from 'vue'
 import BusyStatus from '../../components/inbox/BusyStatus.vue'
+import DownloadButton from '../../components/inbox/DownloadButton.vue'
 import InboxEmptyState from '../../components/inbox/InboxEmptyState.vue'
 import NotificationSettings from '../../components/inbox/NotificationSettings.vue'
 import TranslatedText from '../../components/inbox/TranslatedText.vue'
+import PathGlyph from '../../components/PathGlyph.vue'
 import { unreadIn } from '../../../shared/inboxUnread.js'
 import { deliveryLine } from '../../../shared/messageBox.js'
 import { inboxEmptyStateFor } from '../../components/inbox/emptyState.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
+import { takePlainClick } from '../../lib/plainClick.js'
 import {
 	composeDraft,
 	endpointActionOf,
@@ -961,7 +1034,9 @@ import {
 	messagesMatching,
 	messagesOnTab,
 	openBeside,
+	openingOf,
 	paragraphsOf,
+	postHeadOf,
 	receiptPdfOf,
 	recordRoute,
 	rowId,
@@ -970,6 +1045,8 @@ import {
 	sessionStore,
 	splitTabs,
 	TASKS_ROUTE,
+	threadParticipantsOf,
+	threadPostsOf,
 	withArchived,
 	withCounts,
 	withoutMessages,
@@ -1043,7 +1120,9 @@ export default {
 	name: 'InboxPage',
 
 	components: {
+		PathGlyph,
 		BusyStatus,
+		DownloadButton,
 		InboxEmptyState,
 		MessagePage: defineAsyncComponent(() => import('./MessagePage.vue')),
 		// On demand: only a message that can be answered needs the form.
@@ -1340,6 +1419,38 @@ export default {
 		 */
 		tabs() {
 			return inboxTabs(this.conversations)
+		},
+
+		/**
+		 * @return {Array<object>} The open conversation's posts, oldest first.
+		 * @spec openspec/changes/inbox-thread-posts/tasks.md#t2
+		 */
+		threadPosts() {
+			return threadPostsOf(this.messages, this.chosen)
+		},
+
+		/**
+		 * @return {boolean} Whether the open message shows its whole thread
+		 *                   (inboxSplit.threadPosts and more than one post).
+		 * @spec openspec/changes/inbox-thread-posts/tasks.md#t2
+		 */
+		threadPostsOn() {
+			return (
+				this.splitConfig?.threadPosts === true && this.threadPosts.length > 1
+			)
+		},
+
+		/**
+		 * @return {Array<string>} The names of the chips under the open
+		 *                         conversation's title (inboxSplit
+		 *                         .threadParticipants), empty when off.
+		 * @spec openspec/changes/inbox-thread-participants/tasks.md#t2
+		 */
+		threadParticipants() {
+			if (this.splitConfig?.threadParticipants !== true) {
+				return []
+			}
+			return threadParticipantsOf(this.threadPosts)
 		},
 
 		/**
@@ -1659,8 +1770,74 @@ export default {
 		 */
 		previewOf(message) {
 			return this.splitConfig?.itemPreview === true
-				? listPreview(this.shownBody(message))
+				? listPreview(this.shownBody(this.headMessageOf(message)))
 				: ''
+		},
+
+		/**
+		 * The message a listed conversation is named after: its opening one
+		 * when the portal asks for that (inboxSplit.threadTitle), else the
+		 * listed (newest) message itself.
+		 *
+		 * @param {object} message The listed message.
+		 * @return {object} The message whose subject and preview the row shows.
+		 * @spec openspec/changes/inbox-thread-title/tasks.md#t2
+		 */
+		headMessageOf(message) {
+			return this.splitConfig?.threadTitle === true
+				? openingOf(this.messages, message) || message
+				: message
+		},
+
+		/**
+		 * The bold name and the role of one post in the open thread.
+		 *
+		 * @param {object} message A post.
+		 * @return {{name: string, role: string}} Its head.
+		 * @spec openspec/changes/inbox-thread-posts/tasks.md#t2
+		 */
+		postHead(message) {
+			return postHeadOf(message)
+		},
+
+		/**
+		 * The files a post in the open thread carries inside its bubble: an
+		 * earlier post's attachments; none for the opened message, whose files
+		 * stand in the block under the thread.
+		 *
+		 * @param {object} message A post.
+		 * @return {Array<object>} Its files.
+		 * @spec openspec/changes/inbox-post-files/tasks.md#t1
+		 */
+		postFiles(message) {
+			return message === this.chosen ? [] : this.attachments(message)
+		},
+
+		/**
+		 * Whether a post in the open thread is the client's own: its app says
+		 * the message came in from the client (`direction` inbound).
+		 *
+		 * @param {object} message A post.
+		 * @return {boolean} True for the client's own post.
+		 * @spec openspec/changes/inbox-own-posts/tasks.md#t2
+		 */
+		isOwnPost(message) {
+			return message?.direction === 'inbound'
+		},
+
+		/**
+		 * The subject a listed conversation shows (inboxSplit.threadTitle:
+		 * the opening message's, falling back to the listed one's).
+		 *
+		 * @param {object} message The listed message.
+		 * @return {string} The subject.
+		 * @spec openspec/changes/inbox-thread-title/tasks.md#t2
+		 */
+		titleOf(message) {
+			const subject = this.headMessageOf(message)?.subject
+			return typeof subject === 'string' && subject !== ''
+				? subject
+				: message?.subject || ''
 		},
 
 		/**
@@ -2272,15 +2449,9 @@ export default {
 		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
 		 */
 		onOpenClick(event, link) {
-			if (
-				event?.ctrlKey
-				|| event?.metaKey
-				|| event?.shiftKey
-				|| (event?.button ?? 0) !== 0
-			) {
+			if (!takePlainClick(event)) {
 				return
 			}
-			event?.preventDefault?.()
 			this.openRecord(link)
 		},
 
@@ -2427,15 +2598,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		followSameSite(event, route) {
-			if (
-				event?.ctrlKey
-				|| event?.metaKey
-				|| event?.shiftKey
-				|| (event?.button ?? 0) !== 0
-			) {
+			if (!takePlainClick(event)) {
 				return
 			}
-			event?.preventDefault?.()
 			this.go(route)
 		},
 

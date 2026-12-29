@@ -31,6 +31,7 @@ The Zuiddrecht example site SHALL have a page `/softwarecatalogus` that places t
 - **GIVEN** an instance without stackiq
 - **WHEN** the example site is installed
 - **THEN** it has no /softwarecatalogus page
+- @e2e exclude covered by ExampleSiteCatalogueTest::testWithoutStackiqTheSoftwareCatalogueIsNotInstalled (phpunit)
 
 ### Requirement: The example site shows the status of the services
 
@@ -185,6 +186,7 @@ without one MUST keep "Mijn omgeving".
 - GIVEN a portal with `accountLabel` "Mijn Zuiddrecht"
 - WHEN a visitor opens `/mijn`
 - THEN the breadcrumb reads "Home", "Mijn Zuiddrecht"
+- @e2e exclude covered by tests/example-site.spec.mjs 'the own area carries the name the portal gives it' (node --test, run by check:specs)
 
 ### Requirement: The Zuiddrecht site must offer its two ways in as the design shows
 
@@ -211,6 +213,7 @@ Rijksoverheid, and every name, number and organisation in it SHALL be fictional.
 #### Scenario: Installing the site
 - **WHEN** an administrator runs `occ portaliq:example-site:install mijnoverheid-voorbeeld`
 - **THEN** the portal `mijnoverheid-voorbeeld`, its start page and its six linked pages exist, and the list of installable sites names `mijnoverheid-voorbeeld`
+- @e2e exclude covered by ExampleSiteInstallerTest::testInstallingMijnoverheidVoorbeeldCreatesItsPortalStartPageAndLinkedPages (phpunit)
 
 #### Scenario: A visitor opens the start page
 - **GIVEN** the site is installed
@@ -256,11 +259,13 @@ rerun and on remove.
 - **WHEN** the administrator installs it
 - **THEN** both pages are created
 - **AND** a rerun creates neither again
+- @e2e exclude covered by ExampleSiteRowsTest::testAPageInAnotherLocaleIsToldApartByIt and ExampleSiteInstallerTest::testASecondRunChangesNothing (phpunit)
 
 #### Scenario: A site installed before
 - **GIVEN** an installed site whose pages all carry the portal's first locale
 - **WHEN** the administrator reruns the install
 - **THEN** every page is kept and none is created
+- @e2e exclude covered by ExampleSiteInstallerTest::testASecondRunChangesNothing (phpunit)
 
 ### Requirement: An example portal may bind the instance's default organisation (REQ-EXS-BIND-001)
 
@@ -272,11 +277,13 @@ the declared `organisation` when no default organisation resolves. The key itsel
 - **GIVEN** an instance whose only organisation is `default-organisation`
 - **WHEN** an administrator installs `mijn-kvk`
 - **THEN** the portal `mijn-kvk` has organisation `default-organisation`, and a clerk's account for an organisation is made (no 503)
+- @e2e exclude covered by ExampleSitePortalBindingTest::testTheDefaultOrganisationReplacesTheDeclaredOne and ::testTheShippedKvkSiteDeclaresBoth (phpunit)
 
 #### Scenario: Without a default organisation the declaration stays
 - **GIVEN** OpenRegister cannot name a default organisation
 - **WHEN** the site is installed
 - **THEN** the portal keeps the declared organisation and a warning names why
+- @e2e exclude covered by ExampleSitePortalBindingTest::testAnUnresolvedDefaultKeepsTheDeclaredOrganisation (phpunit)
 
 ### Requirement: An example portal may name a logo the app ships (REQ-EXS-BIND-002)
 
@@ -324,6 +331,7 @@ statement that the Republic of Lindenmark and its ministry are fictional.
 - WHEN the administrator runs `occ portaliq:example-site:install mijn-lindenmark`
 - THEN the portal `mijn-lindenmark` exists with its menus and pages
 - AND a visitor of `/` sees "Wat heeft u nodig?", the sign-in card and six service cards
+- @e2e exclude covered by MijnLindenmarkSiteTest::testThePortalIsLaFrankendesksCitizenPortal, ::testEveryPageShipsInEveryLanguage and ::testTheStartPageFollowsTheBoard (phpunit over the shipped site); the install itself by ExampleSiteCommandsTest::testInstallReportsWhatArrived
 
 #### Scenario: a signed-in resident's overview follows board PtOverview
 
@@ -334,12 +342,14 @@ statement that the Republic of Lindenmark and its ministry are fictional.
 - AND its side column says for whom she also acts, with 'Machtigingen beheren', and how to reach a person
 - AND it shows neither the start tiles nor the list of recent changes
 
+- @e2e exclude covered by MijnLindenmarkSiteTest::testTheOverviewFollowsTheBoard (phpunit over the shipped site)
 #### Scenario: a resident's case page follows board PtCase
 
 - GIVEN the example resident opens one of her cases
 - THEN its head shows the status, 'Zaaknummer <number> · ingediend op <day>' and a 'Bericht sturen' button
 - AND its side column says what she may expect from the ministry and which team handles the case
 
+- @e2e exclude covered by MijnLindenmarkSiteTest::testTheCasePageAndSideColumnFollowTheBoards (phpunit over the shipped site)
 ### Requirement: a link in a link list may carry facts (REQ-EXS-ML-002)
 
 A link in `nlLinkList` MAY carry `facts`, a list of short lines (at most four) shown under its
@@ -350,6 +360,7 @@ description. Empty lines and values that are no text MUST be left out.
 - GIVEN a card link with facts `Gratis`, `5 minuten`, `Verwerkt in 1 werkdag`
 - WHEN the start page renders
 - THEN the card shows the three facts under its description
+- @e2e exclude covered by tests/link-list-facts.spec.mjs 'the link list renders the facts as a list under the description' and 'the Lindenmark start page gives each service card its three facts' (node --test, run by check:specs)
 
 ### Requirement: the sign-in card may stand beside the hero, and a portal may set the theme layer's knobs (REQ-EXS-ML-003)
 
@@ -363,6 +374,7 @@ the listed ones stay dropped.
 - WHEN a visitor opens `/`
 - THEN the sign-in card with the European digital identity and the account stands beside the search
 - AND the hero band is white, as board frankendesk/PtStart draws it
+- @e2e exclude covered by MijnLindenmarkSiteTest::testTheStartPageFollowsTheBoard and ::testTheHeroBandIsWhiteAsPtStartDrawsIt (phpunit over the shipped site)
 
 ### Requirement: An install that creates nothing must say why (REQ-EXS-REFUSAL-001)
 

@@ -544,11 +544,29 @@ function applyMessages({ changed, entry, locale }) {
 }
 
 /**
+ * A timeline block's true-only flags: oldest first, and in a card of its own
+ * (board conduction/PtTicket 'Tijdlijn').
+ *
+ * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @param part.changed
+ * @param part.entry
+ * @return {void}
+ */
+function applyTimelineFlags({ changed, entry }) {
+	for (const flag of ['oldestFirst', 'card']) {
+		if (entry[flag] === true) {
+			changed[flag] = true
+		}
+	}
+}
+
+/**
  * A timeline block that reads oldest first like a lifecycle (`oldestFirst:
  * true`), and the steps still to come after what happened (`upcoming`, each
  * `{label, labels?}`), with the word that stands where their moment would
  * (`notYet`, per language in `notYets`). Board conduction/PtTicket 'Tijdlijn':
  * Ontvangen .. Wacht op jouw antwoord, then Oplossing and Gesloten 'nog niet'.
+ * `card: true` draws it in a card like the detail card.
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @param part.changed
@@ -557,9 +575,7 @@ function applyMessages({ changed, entry, locale }) {
  * @return {void}
  */
 function applyTimeline({ changed, entry, locale }) {
-	if (entry.oldestFirst === true) {
-		changed.oldestFirst = true
-	}
+	applyTimelineFlags({ changed, entry })
 	const upcoming = (Array.isArray(entry.upcoming) ? entry.upcoming : [])
 		.map((step) =>
 			step && typeof step === 'object' ? labelIn(step, { locale }) : '',
@@ -646,6 +662,7 @@ function applyDetailLists({ changed, entry, locale }) {
 		fieldOrder: fieldOrderIn(entry.fieldOrder),
 		joinFacts: joinFactsIn(entry.joinFacts, locale),
 		apartFields: omittedFields(entry.apartFields),
+		omitActions: omittedFields(entry.omitActions),
 	}
 	for (const key of Object.keys(lists)) {
 		if (lists[key].length > 0) {
@@ -1765,7 +1782,23 @@ export function footIn(raw, locale) {
 		return null
 	}
 	const sumLabel = sumField === '' ? '' : labelIn(raw, { locale, one: 'sumLabel' })
-	return withYearField({ sentence, sumLabel, sumField }, raw.yearField)
+	return withDownload(
+		withYearField({ sentence, sumLabel, sumField }, raw.yearField),
+		labelIn(raw, { locale, one: 'download' }),
+	)
+}
+
+/**
+ * A foot with the words of its year download (`download`, per language in
+ * `downloads`), when it has a year field to name the year by.
+ *
+ * @param {{yearField?: string}} foot The foot.
+ * @param {string} download The download's words, or ''.
+ * @return {object} The foot.
+ * @spec openspec/changes/client-support-contract/tasks.md#task-7
+ */
+function withDownload(foot, download) {
+	return download === '' || !foot.yearField ? foot : { ...foot, download }
 }
 
 /**

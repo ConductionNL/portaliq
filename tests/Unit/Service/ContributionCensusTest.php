@@ -37,7 +37,7 @@ use OCA\Portaliq\Contribution\ProviderAudiences;
  * @covers \OCA\Portaliq\Service\ContributionCensus
  * @uses   \OCA\Portaliq\Contribution\ProviderAudiences
  *
- * @spec openspec/changes/contributing-apps-census/specs/portal-contribution-contract/spec.md#requirement-an-administrator-can-see-which-apps-contribute-to-the-portal-req-cac-001
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-administrator-can-see-which-apps-contribute-to-the-portal-req-cac-001
  */
 class ContributionCensusTest extends TestCase {
 
@@ -99,11 +99,11 @@ class ContributionCensusTest extends TestCase {
 	 * @return ContributionCensus The census.
 	 */
 	private function census(array $enabled, array $providers, ?LoggerInterface $logger = null): ContributionCensus {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getEnabledApps')->willReturn($enabled);
 		$apps->expects($this->never())->method('getInstalledApps');
 
-		$locator = $this->createMock(originalClassName: PortalProviderLocator::class);
+		$locator = $this->createMock(PortalProviderLocator::class);
 		$locator->method('locate')->willReturnCallback(static fn (string $appId): ?object => ($providers[$appId] ?? null));
 		$locator->method('contributionOf')->willReturnCallback(
 			function (object $provider, array $subject) use ($providers): mixed {
@@ -114,8 +114,8 @@ class ContributionCensusTest extends TestCase {
 
 		return new ContributionCensus(
 			appManager: $apps,
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			container: $this->createMock(ContainerInterface::class),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 			locator: $locator, providerAudiences: new ProviderAudiences()
 		);
 	}//end census()
@@ -222,7 +222,7 @@ class ContributionCensusTest extends TestCase {
 				throw new RuntimeException('register down');
 			}
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Portaliq: contribution census could not read a provider',
 			['app' => 'broken', 'exception' => RuntimeException::class]
