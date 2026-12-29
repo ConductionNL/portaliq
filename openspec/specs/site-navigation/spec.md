@@ -77,6 +77,8 @@ A link a page block draws to a page of the site (a path starting with one `/`) M
 The link back to the list on a public record (a meeting, a decision, a council member) SHALL be the page's own address in its addressing, with the portal (`?portal=`) and the language (`?lang=`) kept and `?record=` removed.
 
 #### Scenario: Back to all meetings
+@e2e exclude covered by tests/public-records.spec.mjs 'the back link keeps the portal, the route and the language, and drops the record (REQ-RR3-003)' (node)
+
 
 - **GIVEN** a visitor on `/index.php/apps/portaliq/site?portal=zuiddrecht&route=/bestuur/vergaderingen&record=p1`
 - **WHEN** they follow "Alle vergaderingen"
