@@ -510,7 +510,8 @@
     "check:foot-notes": "node --test tests/foot-notes.spec.mjs tests/tab-count-tone.spec.mjs",
     "check:block-note-above": "node --test tests/block-note-above.spec.mjs",
     "check:environment-domain-note": "node --test tests/environment-domain-note.spec.mjs",
-    "check:ticket-clock-paused": "node --test tests/ticket-clock-paused.spec.mjs"
+    "check:ticket-clock-paused": "node --test tests/ticket-clock-paused.spec.mjs",
+    "check:ticket-reply-with-file": "node --test tests/ticket-reply-with-file.spec.mjs"
   },
   "browserslist": [
     "extends @nextcloud/browserslist-config"

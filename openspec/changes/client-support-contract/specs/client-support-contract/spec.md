@@ -29,7 +29,7 @@ to 50 MB, and mark the ticket as solved. Board: conduction/PtTicket, commongroun
 and "Antwoord").
 
 #### Scenario: Reply with a log file
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/ticket-reply-with-file.spec.mjs (the reply form and its 50 MB file field); the upload itself is the object store's, tested with the form's file field in tests/e2e/action-file-field-picker-and-uploads.spec.ts
 - GIVEN ticket T-2026-0871 waits on Fatima
 - WHEN she replies with a zip file of 12 MB
 - THEN the reply and the file are added to the conversation, and the ticket no longer waits on her

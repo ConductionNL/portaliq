@@ -3,6 +3,7 @@
 - [ ] 0. pipelinq change for priority, target, paused clock, followers and "mark as solved" on `clientRequests` (design.md Q1). shillinq check of contract facts and UBL (Q2).
 - [ ] 1. Ticket list with tabs, filters, export and the promise per row (REQ-CSP-001). Both client portals list pipelinq `organisationRequests` and `contracts`, scoped on the stamped `clientId`; tabs, export and the promise wait on task 0.
 - [ ] 2. Ticket page: conversation, timeline, details, reply with a file, mark as solved (REQ-CSP-002).
+  - [x] 2a. Reply with a file of up to 50 MB: the form and its limit are pinned by `tests/ticket-reply-with-file.spec.mjs`.
 - [x] 3. Clock as reported by pipelinq (REQ-CSP-003).
 - [ ] 4. Service-level block for the month (REQ-CSP-004), after Q1.
 - [ ] 5. Support hours and outage report from site configuration (REQ-CSP-005).
