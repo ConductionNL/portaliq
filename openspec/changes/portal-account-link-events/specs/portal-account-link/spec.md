@@ -21,3 +21,16 @@ Linking a portal account to a contact MUST store the contact on the account and 
 - GIVEN subject `sub-1` is linked to contact `c-1`
 - WHEN an operator links `sub-1` to contact `c-2`
 - THEN the link is refused and nothing is dispatched
+
+#### Scenario: An operator links and unlinks through the API
+@e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\PortalAccountContactLinkControllerTest
+- GIVEN a signed-in staff member who holds the `portal.provision` action
+- WHEN they post to `/api/accounts/sub-1/link` with a contact id, or to `/api/accounts/sub-1/unlink`
+- THEN the service links or unlinks the account and the matching event is dispatched
+- AND a user without the action gets 403, an unknown account 404 and an account that holds another contact 409 with a message
+
+#### Scenario: Closing an account unlinks its contact first
+@e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\PortalAccountCloseTest::testTheCloserUnlinksTheContactBeforeItClosesTheAccount
+- GIVEN an active portal account linked to contact `c-1`
+- WHEN staff close the account
+- THEN the unlinked event is dispatched before the account is withdrawn, so the contact does not keep the subject of a closed account

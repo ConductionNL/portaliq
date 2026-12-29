@@ -128,6 +128,9 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalAccountAdmin#approve', 'url' => '/api/accounts/{subjectRef}/approve', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#refuse', 'url' => '/api/accounts/{subjectRef}/refuse', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#signInAddress', 'url' => '/api/accounts/{subjectRef}/sign-in-address', 'verb' => 'POST'],
+        // Link a portal account to a contact, or unlink it; each raises an event the contact's app hears.
+        ['name' => 'portalAccountContactLink#link', 'url' => '/api/accounts/{subjectRef}/link', 'verb' => 'POST'],
+        ['name' => 'portalAccountContactLink#unlink', 'url' => '/api/accounts/{subjectRef}/unlink', 'verb' => 'POST'],
         // The pages hidden for one client account, staff only
         // (operate-pages-per-portal-and-client REQ-PGC-002).
         ['name' => 'portalAccountPages#index', 'url' => '/api/accounts/{subjectRef}/pages', 'verb' => 'GET'],
