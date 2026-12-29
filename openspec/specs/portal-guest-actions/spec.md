@@ -34,6 +34,7 @@ session.
 - **GIVEN** M. Visser, who booked "Knippen en kleuren" through the widget of Kapsalon Knip and has no portal account, and shillinq's declared guest action `withdraw` with a preview endpoint
 - **WHEN** she opens the withdrawal link in her confirmation mail
 - **THEN** the page shows her appointment as shillinq describes it and the button "Withdraw from contract here", and no portal session exists afterwards
+- @e2e exclude covered in part by tests/Unit/Controller/GuestActionControllerTest.php::testAssertionCarriesAudienceGuestAndTheNineClaims (phpunit: the preview carries the declared label "Withdraw from contract here" and the fields, forwarded with the token only) and tests/guest-action-page-calls.spec.mjs 'the page posts the preview and the act to the guest routes with the token and the portal' (node); the rendered page and the absence of a portal session are not asserted in a browser
 
 #### Scenario: The token cannot be swapped
 - **GIVEN** a guest page opened with token `A`
