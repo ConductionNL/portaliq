@@ -56,16 +56,12 @@ class PortalTokenCss {
 	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-portal-must-be-able-to-override-its-themes-tokens-safely-req-ptb-002
 	 */
 	public function css(mixed $tokens): string {
-		if (is_array($tokens) === false) {
+		$block = $this->block(tokens: $tokens);
+		if ($block === null) {
 			return '';
 		}
 
-		$declarations = $this->declarations(tokens: $tokens);
-		if ($declarations === []) {
-			return '';
-		}
-
-		return ':root{' . implode(';', $declarations) . '}';
+		return ':root' . $block;
 	}//end css()
 
 	/**
@@ -84,20 +80,35 @@ class PortalTokenCss {
 	 * @spec openspec/changes/portal-display-scheme-dark-tokens/specs/portaliq-cms/spec.md#requirement-a-portal-may-set-its-own-dark-tokens
 	 */
 	public function darkCss(mixed $tokens): string {
-		if (is_array($tokens) === false) {
+		$block = $this->block(tokens: $tokens);
+		if ($block === null) {
 			return '';
 		}
-
-		$declarations = $this->declarations(tokens: $tokens);
-		if ($declarations === []) {
-			return '';
-		}
-
-		$block = '{' . implode(';', $declarations) . '}';
 
 		return 'body[data-theme-dark]' . $block
 			. '@media (prefers-color-scheme: dark){body:not([data-theme-light]):not([data-theme-dark])' . $block . '}';
 	}//end darkCss()
+
+	/**
+	 * The allowed tokens as one `{name:value;...}` declaration block, or null
+	 * when the input is not a map or no token survives.
+	 *
+	 * @param mixed $tokens The portal's tokens.
+	 *
+	 * @return string|null The block.
+	 */
+	private function block(mixed $tokens): ?string {
+		if (is_array($tokens) === false) {
+			return null;
+		}
+
+		$declarations = $this->declarations(tokens: $tokens);
+		if ($declarations === []) {
+			return null;
+		}
+
+		return '{' . implode(';', $declarations) . '}';
+	}//end block()
 
 	/**
 	 * The allowed tokens as `name:value` declarations, in their declared order.
