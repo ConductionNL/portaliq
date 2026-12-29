@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.271.0"
+        "version": "0.272.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.271.0",
+                "version": "0.272.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -851,6 +851,174 @@
                 "agentAuthoredBy": "hermiq:marketing-editor",
                 "createdAt": "2026-09-01T10:12:00+00:00",
                 "updatedAt": "2026-09-02T08:47:00+00:00"
+            },
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "availability"
+                },
+                "name": "Portal availability",
+                "slug": "availability",
+                "app": "portaliq",
+                "description": "Per month, for one portal and period: the checked intervals and how many were available, degraded, down or not checked, from the daily availability records. Availability is available divided by intervals; a month without intervals is not measured. The outage sections sum the recorded outages of the same portal and period.",
+                "dataSource": {
+                    "register": "portaliq",
+                    "schema": "portalAvailabilityDaily"
+                },
+                "parameters": [
+                    {
+                        "name": "portal",
+                        "type": "string",
+                        "required": true
+                    },
+                    {
+                        "name": "from",
+                        "type": "date",
+                        "required": true
+                    },
+                    {
+                        "name": "until",
+                        "type": "date",
+                        "required": true
+                    }
+                ],
+                "sections": [
+                    {
+                        "key": "intervals",
+                        "title": "Checked intervals per month",
+                        "type": "grouped",
+                        "groupBy": "month",
+                        "metric": "sum",
+                        "field": "intervals",
+                        "filters": {
+                            "portal": {
+                                "$param": "portal"
+                            },
+                            "date": {
+                                "gte": {
+                                    "$param": "from"
+                                },
+                                "lte": {
+                                    "$param": "until"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "key": "available",
+                        "title": "Available intervals per month",
+                        "type": "grouped",
+                        "groupBy": "month",
+                        "metric": "sum",
+                        "field": "available",
+                        "filters": {
+                            "portal": {
+                                "$param": "portal"
+                            },
+                            "date": {
+                                "gte": {
+                                    "$param": "from"
+                                },
+                                "lte": {
+                                    "$param": "until"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "key": "degraded",
+                        "title": "Degraded intervals per month",
+                        "type": "grouped",
+                        "groupBy": "month",
+                        "metric": "sum",
+                        "field": "degraded",
+                        "filters": {
+                            "portal": {
+                                "$param": "portal"
+                            },
+                            "date": {
+                                "gte": {
+                                    "$param": "from"
+                                },
+                                "lte": {
+                                    "$param": "until"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "key": "down",
+                        "title": "Down intervals per month",
+                        "type": "grouped",
+                        "groupBy": "month",
+                        "metric": "sum",
+                        "field": "down",
+                        "filters": {
+                            "portal": {
+                                "$param": "portal"
+                            },
+                            "date": {
+                                "gte": {
+                                    "$param": "from"
+                                },
+                                "lte": {
+                                    "$param": "until"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "key": "noCheck",
+                        "title": "Intervals without a check per month",
+                        "type": "grouped",
+                        "groupBy": "month",
+                        "metric": "sum",
+                        "field": "noCheck",
+                        "filters": {
+                            "portal": {
+                                "$param": "portal"
+                            },
+                            "date": {
+                                "gte": {
+                                    "$param": "from"
+                                },
+                                "lte": {
+                                    "$param": "until"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "key": "outageMinutes",
+                        "title": "Outage minutes",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "durationMinutes",
+                        "register": "portaliq",
+                        "schema": "portalAvailabilityOutage",
+                        "filters": {
+                            "portal": {
+                                "$param": "portal"
+                            },
+                            "startedAt": {
+                                "gte": {
+                                    "$param": "from"
+                                },
+                                "lte": {
+                                    "$param": "until"
+                                }
+                            }
+                        }
+                    }
+                ],
+                "formats": [
+                    "pdf",
+                    "xlsx",
+                    "ods",
+                    "csv",
+                    "html"
+                ]
             }
         ],
         "schemas": {
@@ -15488,7 +15656,7 @@
                     ]
                 },
                 "icon": "ChartLine",
-                "version": "0.1.0",
+                "version": "0.2.0",
                 "title": "Portal availability per day",
                 "description": "How available one portal was on one UTC day, measured by the portal itself every five minutes. An interval in which no check ran counts as down. Kept for thirteen months, for the availability report.",
                 "type": "object",
@@ -15509,6 +15677,12 @@
                         "description": "The UTC day, as YYYY-MM-DD.",
                         "format": "date",
                         "example": "2026-09-29"
+                    },
+                    "month": {
+                        "title": "Month",
+                        "type": "string",
+                        "description": "The UTC month of the day, as YYYY-MM. Written with the day so the report engine can group a day's counters by month.",
+                        "example": "2026-09"
                     },
                     "intervals": {
                         "title": "Intervals",

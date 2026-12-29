@@ -103,6 +103,9 @@ class AvailabilityRollupTest extends TestCase {
 		$this->assertSame(3, $result['days']['2026-09-30']['intervals']);
 		$this->assertSame('2026-09-30T00:10:00+00:00', $result['days']['2026-09-30']['lastCheckAt']);
 		$this->assertSame('2026-09-29T23:45:00+00:00', $result['days']['2026-09-29']['lastCheckAt']);
+		// Both days, the stored one without a month included, carry the month the report engine groups by.
+		$this->assertSame('2026-09', $result['days']['2026-09-29']['month']);
+		$this->assertSame('2026-09', $result['days']['2026-09-30']['month']);
 	}//end testAGapAcrossMidnightCountsOnEachDay()
 
 	public function testTheLastCheckIsFoundOnTheLatestDay(): void {
