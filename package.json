@@ -337,6 +337,7 @@
     "check:portal-catalogue": "node --test tests/portal-catalogue.spec.mjs",
     "check:step-up-prompt": "node --test tests/step-up-prompt.spec.mjs",
     "check:start-tiles": "node --test tests/start-tiles.spec.mjs",
+    "check:store-page-manifest": "node --test tests/store-page-manifest.spec.mjs",
     "check:mijn-widgets": "node --test tests/mijn-widgets.spec.mjs",
     "check:contract-card": "node --test tests/contract-card.spec.mjs",
     "check:contract-page-board": "node --test tests/contract-page-board.spec.mjs",
