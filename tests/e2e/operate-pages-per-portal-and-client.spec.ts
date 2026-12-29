@@ -42,7 +42,7 @@
  * contexts start from an empty storage state. The target comes from BASE_URL
  * (see tests/e2e/base-url.ts).
  *
- * @spec openspec/changes/operate-pages-per-portal-and-client/specs/portal-page-choice/spec.md
+ * @spec openspec/specs/portal-page-choice/spec.md
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'

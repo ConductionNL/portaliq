@@ -241,7 +241,7 @@ class PortalTimelineControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-cases-collection-may-supply-steps-an-answer-date-and-whose-turn-it-is-req-smo-022
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cases-collection-may-supply-steps-an-answer-date-and-whose-turn-it-is-req-smo-022
 	 */
 	public function testTheStepsOfTheOwnersCaseAreServedAndABadStateLosesItsEntry(): void {
 		$collection = self::COLLECTION + ['steps' => ['label' => 'Waar staat uw aanvraag?', 'provider' => 'caseSteps']];
@@ -282,7 +282,7 @@ class PortalTimelineControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-cases-collection-may-supply-steps-an-answer-date-and-whose-turn-it-is-req-smo-022
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cases-collection-may-supply-steps-an-answer-date-and-whose-turn-it-is-req-smo-022
 	 */
 	public function testStepsThatCouldNotBeReadAreA502AndNoProviderIsA404(): void {
 		$collection = self::COLLECTION + ['steps' => ['label' => '', 'provider' => 'caseSteps']];
@@ -302,7 +302,7 @@ class PortalTimelineControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-mandated-case-opens-on-its-record-page/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-opens-on-its-record-page
+	 * @spec openspec/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-opens-on-its-record-page
 	 */
 	public function testACaseSeenUnderAMandateIsProvenByTheMandatedReader(): void {
 		$collection = self::COLLECTION + ['steps' => ['label' => '', 'provider' => 'caseSteps']];
@@ -328,7 +328,7 @@ class PortalTimelineControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-one-records-appointments-are-served-to-the-person-it-is-about
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-one-records-appointments-are-served-to-the-person-it-is-about
 	 */
 	public function testTheAppointmentsOfTheOwnersCaseAreServedAndAFailedReadIsA502(): void {
 		$collection = self::COLLECTION + ['appointments' => ['label' => 'Afspraken', 'provider' => 'caseAppointments']];

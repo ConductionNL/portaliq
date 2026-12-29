@@ -130,9 +130,7 @@
 				v-else
 				:widgets="[block]"
 				v-bind="gridContext"
-				@navigate="go"
-				@search="goSearch"
-				@subject="onSubject" />
+				v-on="gridListeners" />
 		</template>
 
 		<!-- The warning before an inactivity sign-out (signin-session-idle-warning-and-sso T06). -->
@@ -247,9 +245,7 @@
 					data-testid="site-region-hero"
 					:widgets="regions.hero"
 					v-bind="gridContext"
-					@navigate="go"
-					@search="goSearch"
-					@subject="onSubject" />
+					v-on="gridListeners" />
 
 				<!--
 					THE SIDE MENU (site-navigation-block). When the side region
@@ -269,9 +265,7 @@
 						<WidgetGrid
 							:widgets="regions.aside"
 							v-bind="gridContext"
-							@navigate="go"
-							@search="goSearch"
-							@subject="onSubject" />
+							v-on="gridListeners" />
 					</aside>
 					<div class="pq-site__content">
 						<!-- A signed link opens its one act before any page (REQ-GST-002). -->
@@ -546,9 +540,7 @@
 								:widgets="regions.main"
 								v-bind="gridContext"
 								:rowBands="pageRowBands"
-								@navigate="go"
-								@search="goSearch"
-								@subject="onSubject" />
+								v-on="gridListeners" />
 
 							<div v-else class="container">
 								<MarkdownBlock
@@ -578,9 +570,7 @@
 					<WidgetGrid
 						:widgets="regions.aside"
 						v-bind="gridContext"
-						@navigate="go"
-						@search="goSearch"
-						@subject="onSubject" />
+						v-on="gridListeners" />
 				</aside>
 
 				<!--
@@ -662,7 +652,13 @@
 					<li v-for="item in signInLegalLinks" :key="item.href">
 						<a
 							class="utrecht-link"
-							:href="hrefForRoute(item.href)"
+							:href="signInFootHref(item.href)"
+							:target="isExternalLink(item.href) ? '_blank' : undefined"
+							:rel="
+								isExternalLink(item.href)
+									? 'noopener noreferrer'
+									: undefined
+							"
 							data-testid="site-signin-foot-legal"
 							@click="onSignInFootLink($event, item.href)">
 							{{ item.label }}
@@ -690,9 +686,7 @@
 				v-else
 				:widgets="[block]"
 				v-bind="gridContext"
-				@navigate="go"
-				@search="goSearch"
-				@subject="onSubject" />
+				v-on="gridListeners" />
 		</template>
 
 		<!--
@@ -738,6 +732,7 @@ import { ContactPrompt } from './components/e/index.js'
 import { InstallBanner } from './components/f/index.js'
 import { portalTextIn } from './components/mijn/greeting.js'
 import { isJumpOnPage } from './components/mijn/links.js'
+import { applyOwnScheme } from './displayScheme.js'
 import {
 	authoredStatement,
 	isStatementRoute,
@@ -809,7 +804,7 @@ import {
 import { tabRowMenuRoute } from './lib/pageHead.js'
 import { blocksOwnHeading } from './lib/pageHeading.js'
 import { loadPortalApi, portalApiLib } from './lib/portalApiLoader.js'
-import { withPortalTexts } from './lib/portalTexts.js'
+import { portalTextsFor, withPortalTexts } from './lib/portalTexts.js'
 import { pageRegionsOf, resolveRegions } from './lib/regions.js'
 // The resident menu itself (lib/residentMenu.js) loads with the account
 // reads, once a resident is signed in: a public page never shows it
@@ -823,6 +818,7 @@ import {
 	headerSearchOf,
 	headerVariantOf,
 	legalLinksOf,
+	linkAddress,
 	menuLabelFor,
 	menusWithAddresses,
 	registerRouteOf,
@@ -1123,6 +1119,9 @@ export default {
 			// not signed in (board FormStart), worked out when asked so it
 			// returns to the page the form is on.
 			siteFormSignInWay: () => this.formSignInWayNow(),
+			// The portal's own words for the page language, so the help
+			// details (written once, in Dutch) read in it too.
+			sitePortalWords: () => portalTextsFor(this.site?.texts, this.locale),
 		}
 	},
 
@@ -1596,6 +1595,15 @@ export default {
 		 *
 		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
 		 */
+		// What every widget grid tells the shell.
+		gridListeners() {
+			return {
+				navigate: this.go,
+				search: this.goSearch,
+				subject: this.onSubject,
+			}
+		},
+
 		gridContext() {
 			return {
 				glossary: this.glossary,
@@ -1965,17 +1973,32 @@ export default {
 		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
 		 */
 		ownBarMenu() {
-			if (!this.residentMenuInHeader) {
-				return null
-			}
-			const lib = this.residentMenuLib
+			const lib = this.residentMenuInHeader ? this.residentMenuLib : null
 			if (!lib) {
 				return null
 			}
-			return lib.residentBarMenu(
-				lib.residentMenuGroups(this.nav, this.residentMenuSource),
-				this.accountLabel || this.t('My area'),
+			return lib.withDescriptions(
+				lib.residentBarMenu(
+					lib.residentMenuGroups(this.nav, this.residentMenuSource),
+					this.accountLabel || this.t('My area'),
+				),
+				this.residentMenuDescribe,
 			)
+		},
+
+		/**
+		 * The portal's one-line descriptions of the bar's dropdown items and
+		 * the page language they are read in (board conduction/PtChrome).
+		 *
+		 * @return {{descriptions: object|undefined, locale: string}} The two.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		residentMenuDescribe() {
+			return {
+				descriptions: this.site?.residentMenu?.descriptions,
+				locale: this.locale,
+			}
 		},
 
 		/**
@@ -2593,6 +2616,28 @@ export default {
 		/** Going anywhere leaves the status page after a sign-in link. */
 		route() {
 			this.linkSent = null
+		},
+
+		/**
+		 * Once signed in, apply the person's stored display scheme, so it
+		 * holds on every page and device (portal-display-scheme).
+		 *
+		 * @param {object|null} api The signed-in portal api, or null.
+		 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+		 */
+		'mijnContext.api': {
+			immediate: true,
+			/**
+			 * Apply the stored scheme once the signed-in api is there.
+			 *
+			 * @param {object|null} api The signed-in portal api, or null.
+			 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+			 */
+			handler(api) {
+				if (api) {
+					applyOwnScheme(api, document.body)
+				}
+			},
 		},
 
 		locale: {
@@ -4523,6 +4568,29 @@ export default {
 		 *
 		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
 		 */
+		/**
+		 * The href of a legal link in the full-page sign-in's foot row: a site
+		 * route in the site's own addressing, a link to another site as authored.
+		 *
+		 * @param {string} link The authored link.
+		 * @return {string} The href.
+		 *
+		 * @spec openspec/changes/signin-legal-links-keep-external/specs/site-navigation/spec.md#requirement-a-menu-link-to-a-site-page-carries-the-sites-own-address
+		 */
+		signInFootHref(link) {
+			return linkAddress(link, (route) => this.hrefForRoute(route))
+		},
+
+		/**
+		 * Whether a link goes to another site, as the footer decides it.
+		 *
+		 * @param {string} link The authored link.
+		 * @return {boolean} True for an http(s) address.
+		 */
+		isExternalLink(link) {
+			return /^https?:\/\//i.test(String(link || ''))
+		},
+
 		onSignInFootLink(event, link) {
 			if (!String(link || '').startsWith('/')) {
 				return

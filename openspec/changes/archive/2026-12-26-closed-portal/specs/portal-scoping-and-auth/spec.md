@@ -28,16 +28,19 @@ only by the site.
 - **GIVEN** the same portal
 - **WHEN** a caller without a session reads `GET /api/content/page?route=/&portal=mijn-commonground`
 - **THEN** the answer is 401 with `error: authentication_required` and the portal's modes
+- @e2e exclude covered by ContentControllerTest::testAClosedPortalRefusesASignedOutCallerItsStart (phpunit)
 
 #### Scenario: the legal pages stay public
 - **GIVEN** the same portal, whose footer menu links to `/toegankelijkheid`
 - **WHEN** a caller without a session reads that page
 - **THEN** the page is served
+- @e2e exclude covered by ContentControllerTest::testAClosedPortalServesItsFooterPagesSignedOut (phpunit)
 
 #### Scenario: a signed-in client reads the portal as before
 - **GIVEN** the same portal and a caller with a portal session
 - **WHEN** they read the menus and the page at `/`
 - **THEN** every menu and the page are served as on an open portal
+- @e2e exclude covered by ContentControllerTest::testAClosedPortalReadsAsOpenWithASession (phpunit)
 
 ### Requirement: A closed portal's sign-in fills the page
 On a closed portal (`closed: true`) the site SHALL show its sign-in page to a signed-out visitor as

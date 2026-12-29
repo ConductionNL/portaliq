@@ -132,8 +132,9 @@ class PlainTextBlocks {
 	}//end listBlock()
 
 	/**
-	 * A link list widget: its heading, intro and the links that have an
-	 * address this page may link, as `NlLinkList.vue` keeps them.
+	 * A link list widget: its heading, intro, the links that have an
+	 * address this page may link and the note under them, as `NlLinkList.vue`
+	 * keeps them.
 	 *
 	 * @param array<string, mixed> $props   The props.
 	 * @param PlainAddress         $address The addresses.
@@ -142,32 +143,10 @@ class PlainTextBlocks {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-an-index-of-cards-with-search-and-topics
+	 * @spec openspec/changes/documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
 	 */
 	public function linksBlock(array $props, PlainAddress $address): ?array {
-		$links = [];
-		foreach ($this->authoredLinks(props: $props) as $link) {
-			if (is_array($link) === false) {
-				continue;
-			}
-
-			$raw = $this->text(value: $link['href'] ?? null);
-			$href = $address->authored(link: $raw);
-			if ($href === '') {
-				continue;
-			}
-
-			$label = $this->text(value: $link['label'] ?? null);
-			if ($label === '') {
-				$label = $raw;
-			}
-
-			$links[] = [
-				'label' => $label,
-				'href' => $href,
-				'description' => $this->text(value: $link['description'] ?? null),
-			];
-		}
-
+		$links = $this->linkRows(props: $props, address: $address);
 		if ($links === []) {
 			return null;
 		}
@@ -177,8 +156,74 @@ class PlainTextBlocks {
 			'heading' => $this->text(value: $props['heading'] ?? null),
 			'intro' => $this->text(value: $props['intro'] ?? null),
 			'links' => $links,
+			'note' => $this->text(value: $props['note'] ?? null),
 		];
 	}//end linksBlock()
+
+	/**
+	 * The authored links of a link list that have an address this page may link, as rows.
+	 *
+	 * @param array<string, mixed> $props   The props.
+	 * @param PlainAddress         $address The address resolver.
+	 *
+	 * @return list<array<string, string>>
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-an-index-of-cards-with-search-and-topics
+	 */
+	private function linkRows(array $props, PlainAddress $address): array {
+		$links = [];
+		foreach ($this->authoredLinks(props: $props) as $link) {
+			if (is_array($link) === false) {
+				continue;
+			}
+
+			$row = $this->linkRow(link: $link, address: $address);
+			if ($row !== null) {
+				$links[] = $row;
+			}
+		}
+
+		return $links;
+	}//end linkRows()
+
+	/**
+	 * One authored link as a row, or null when its address cannot be drawn.
+	 *
+	 * @param array<string, mixed> $link    The authored link.
+	 * @param PlainAddress         $address The address resolver.
+	 *
+	 * @return array<string, string>|null
+	 */
+	private function linkRow(array $link, PlainAddress $address): ?array {
+		$raw  = $this->text(value: $link['href'] ?? null);
+		$href = $address->authored(link: $raw);
+		if ($href === '') {
+			return null;
+		}
+
+		return [
+			'label'       => $this->linkLabel(link: $link, fallback: $raw),
+			'href'        => $href,
+			'description' => $this->text(value: $link['description'] ?? null),
+		];
+	}//end linkRow()
+
+	/**
+	 * The label of an authored link: its own, else the fallback.
+	 *
+	 * @param array<string, mixed> $link     The authored link.
+	 * @param string               $fallback What to show when the link has no label.
+	 *
+	 * @return string
+	 */
+	private function linkLabel(array $link, string $fallback): string {
+		$label = $this->text(value: $link['label'] ?? null);
+		if ($label === '') {
+			return $fallback;
+		}
+
+		return $label;
+	}//end linkLabel()
 
 	/**
 	 * The authored links of a link list: its own links, then the links of

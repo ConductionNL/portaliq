@@ -118,8 +118,8 @@ class ZuiddrechtLindelaanPlannedSeriesTest extends TestCase {
 
 			$start = $this->days(placeholder: $data['startDate']);
 			$end   = $this->days(placeholder: $data['endDate']);
-			$this->assertGreaterThan(expected: 0, actual: $end - $start, message: $key);
-			$this->assertLessThanOrEqual(expected: 14, actual: $end - $start, message: $key);
+			$this->assertGreaterThan(0, $end - $start, message: $key);
+			$this->assertLessThanOrEqual(14, $end - $start, message: $key);
 			$starts[] = $start;
 		}
 

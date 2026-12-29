@@ -48,13 +48,13 @@ class ExampleResidentControllerTest extends TestCase {
 		?ExampleSetResidents $exampleResidents = null,
 	): ExampleResidentController {
 		return new ExampleResidentController(
-			$this->createMock(originalClassName: IRequest::class),
+			$this->createMock(IRequest::class),
 			$session,
-			($accounts ?? $this->createMock(originalClassName: PortalAccountLookup::class)),
-			($urlGenerator ?? $this->createMock(originalClassName: IURLGenerator::class)),
-			($portals ?? $this->createMock(originalClassName: PortalResolver::class)),
+			($accounts ?? $this->createMock(PortalAccountLookup::class)),
+			($urlGenerator ?? $this->createMock(IURLGenerator::class)),
+			($portals ?? $this->createMock(PortalResolver::class)),
 			new ExampleResidentSignIn(
-				config: ($config ?? $this->createMock(originalClassName: IConfig::class)),
+				config: ($config ?? $this->createMock(IConfig::class)),
 				residents: $exampleResidents
 			)
 		);
@@ -80,12 +80,12 @@ class ExampleResidentControllerTest extends TestCase {
 		array $modes = ['public', 'digid', 'nextcloud'],
 		string $resolvesTo = ''
 	): array {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn($debug);
 		$config->method('getAppValue')->willReturnCallback(
 			static fn (string $app, string $key, mixed $default = ''): string => ($key === 'example_resident_demo_login' ? $switch : (string)$default)
 		);
-		$residents = $this->createMock(originalClassName: ExampleSetResidents::class);
+		$residents = $this->createMock(ExampleSetResidents::class);
 		$residents->method('available')->willReturn(true);
 		$residents->method('residentsOf')->willReturnCallback(
 			static fn (string $portal): array => (
@@ -95,7 +95,7 @@ class ExampleResidentControllerTest extends TestCase {
 				] : []
 			)
 		);
-		$portals = $this->createMock(originalClassName: PortalResolver::class);
+		$portals = $this->createMock(PortalResolver::class);
 		$portals->method('resolve')->willReturnCallback(
 			static fn (IRequest $request, string $portalSlug): ?array => (
 				in_array(needle: $portalSlug, haystack: ['zuiddrecht', 'other'], strict: true)
@@ -103,7 +103,7 @@ class ExampleResidentControllerTest extends TestCase {
 					: null
 			)
 		);
-		$accounts = $this->createMock(originalClassName: PortalAccountLookup::class);
+		$accounts = $this->createMock(PortalAccountLookup::class);
 		$accounts->method('bySubjectRef')->willReturnCallback(
 			static fn (string $subjectRef): ?array => (in_array(needle: $subjectRef, haystack: ['sanne.devries', 'linda.bakker'], strict: true) ? ['status' => 'active', 'audience' => 'citizen', 'organisation' => 'zuiddrecht'] : null)
 		);
@@ -122,9 +122,9 @@ class ExampleResidentControllerTest extends TestCase {
 	 */
 	public function testTheOneClickSignInIsClosedWithoutTheSwitch(): void {
 		$parts   = $this->demoParts(switch: 'no', debug: true);
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->never())->method('issueSession');
-		$portals = $this->createMock(originalClassName: PortalResolver::class);
+		$portals = $this->createMock(PortalResolver::class);
 		$portals->expects($this->never())->method('resolve');
 
 		$response = $this->controller(
@@ -151,7 +151,7 @@ class ExampleResidentControllerTest extends TestCase {
 	 */
 	public function testTheOneClickSignInRefusesAnotherResidentOrPortal(): void {
 		$parts   = $this->demoParts(switch: 'yes');
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->never())->method('issueSession');
 		$controller = $this->controller(
 			session: $session,
@@ -180,12 +180,12 @@ class ExampleResidentControllerTest extends TestCase {
 	 */
 	public function testTheOneClickSignInMintsForTheExampleResidentOnly(): void {
 		$parts   = $this->demoParts(switch: 'yes');
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->once())->method('issueSession')
 			// Bound to the portal the resident signed in on (portal-scoping-and-auth Task 4).
 			->with('sanne.devries', 'citizen', 'zuiddrecht', 'low', ['citizen:read'], '', '', '', [], 'zuiddrecht')
 			->willReturn(['token' => 'tok.en', 'expiresAt' => 1]);
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://demo.test' . $url);
 
 		$response = $this->controller(
@@ -197,7 +197,7 @@ class ExampleResidentControllerTest extends TestCase {
 			exampleResidents: $parts['residents']
 		)->signIn(id: 'zuiddrecht', portal: 'zuiddrecht');
 
-		$this->assertInstanceOf(expected: RedirectResponse::class, actual: $response);
+		$this->assertInstanceOf(RedirectResponse::class, $response);
 		$this->assertSame(expected: 'https://demo.test/apps/portaliq/site?portal=zuiddrecht#token=tok.en', actual: $response->getRedirectURL());
 		// REQ-SEE-003: the bearer is in the fragment only; no query parameter holds it.
 		parse_str((string)parse_url($response->getRedirectURL(), PHP_URL_QUERY), $query);
@@ -216,13 +216,13 @@ class ExampleResidentControllerTest extends TestCase {
 	 */
 	public function testTheDefaultsTheReturnPathAndTheThrottleAreAsRecorded(): void {
 		$parts    = $this->demoParts(switch: 'yes');
-		$accounts = $this->createMock(originalClassName: PortalAccountLookup::class);
+		$accounts = $this->createMock(PortalAccountLookup::class);
 		$accounts->method('bySubjectRef')->willReturn(['status' => 'active']);
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->once())->method('issueSession')
 			->with('sanne.devries', 'client', 'dev-org', 'low', ['client:read'])
 			->willReturn(['token' => 't/k', 'expiresAt' => 1]);
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://demo.test' . $url);
 
 		$response = $this->controller(
@@ -237,7 +237,7 @@ class ExampleResidentControllerTest extends TestCase {
 		$this->assertSame(expected: [Http::STATUS_FOUND, 'https://demo.test/apps/portaliq/site/mijn#token=t%2Fk'], actual: [$response->getStatus(), $response->getRedirectURL()]);
 
 		$closed = $this->controller(
-			session: $this->createMock(originalClassName: PortalSessionService::class),
+			session: $this->createMock(PortalSessionService::class),
 			config: $parts['config'],
 			accounts: $parts['accounts'],
 			portals: $parts['portals'],
@@ -257,11 +257,11 @@ class ExampleResidentControllerTest extends TestCase {
 	 */
 	public function testTheOneClickSignInMintsForTheNamedResident(): void {
 		$parts   = $this->demoParts(switch: 'yes');
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->once())->method('issueSession')
 			->with('linda.bakker', 'citizen', 'zuiddrecht', 'low', ['citizen:read'])
 			->willReturn(['token' => 'tok.en', 'expiresAt' => 1]);
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://demo.test' . $url);
 
 		$response = $this->controller(
@@ -273,7 +273,7 @@ class ExampleResidentControllerTest extends TestCase {
 			exampleResidents: $parts['residents']
 		)->signIn(id: 'zuiddrecht', portal: 'zuiddrecht', resident: 'linda');
 
-		$this->assertInstanceOf(expected: RedirectResponse::class, actual: $response);
+		$this->assertInstanceOf(RedirectResponse::class, $response);
 	}//end testTheOneClickSignInMintsForTheNamedResident()
 
 
@@ -287,9 +287,9 @@ class ExampleResidentControllerTest extends TestCase {
 	 */
 	public function testTheOneClickSignInRefusesAnInactiveAccount(): void {
 		$parts    = $this->demoParts(switch: 'yes');
-		$accounts = $this->createMock(originalClassName: PortalAccountLookup::class);
+		$accounts = $this->createMock(PortalAccountLookup::class);
 		$accounts->method('bySubjectRef')->willReturn(['status' => 'blocked']);
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->never())->method('issueSession');
 
 		$response = $this->controller(
@@ -321,7 +321,7 @@ class ExampleResidentControllerTest extends TestCase {
 		];
 		foreach ($cases as $case => $portal) {
 			$parts   = $this->demoParts(switch: 'yes', modes: $portal['modes'], resolvesTo: $portal['resolvesTo']);
-			$session = $this->createMock(originalClassName: PortalSessionService::class);
+			$session = $this->createMock(PortalSessionService::class);
 			$session->expects($this->never())->method('issueSession');
 
 			$response = $this->controller(
@@ -347,9 +347,9 @@ class ExampleResidentControllerTest extends TestCase {
 	 */
 	public function testTheOneClickSignInRefusesWhenThePortalCannotBeRead(): void {
 		$parts   = $this->demoParts(switch: 'yes');
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->never())->method('issueSession');
-		$portals = $this->createMock(originalClassName: PortalResolver::class);
+		$portals = $this->createMock(PortalResolver::class);
 		$portals->method('resolve')->willThrowException(new \RuntimeException('register unavailable'));
 
 		$response = $this->controller(
@@ -375,7 +375,7 @@ class ExampleResidentControllerTest extends TestCase {
 	 */
 	public function testTheOneClickSignInAnswers503WhenNoSessionCanBeIssued(): void {
 		$parts   = $this->demoParts(switch: 'yes');
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->method('issueSession')->willReturn(null);
 
 		$response = $this->controller(

@@ -120,14 +120,14 @@ class SessionAdminControllerTest extends TestCase {
 	 * @return SessionAdminController
 	 */
 	private function oneSession(bool $found, int $calls = 1): SessionAdminController {
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->exactly(count: $calls))->method('revokeByAdmin')->with('jti-1', 'beheerder')->willReturn($found);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('beheerder');
-		$users = $this->createMock(originalClassName: IUserSession::class);
+		$users = $this->createMock(IUserSession::class);
 		$users->method('getUser')->willReturn($user);
 
-		return new SessionAdminController(request: $this->createMock(originalClassName: IRequest::class), session: $session, userSession: $users);
+		return new SessionAdminController(request: $this->createMock(IRequest::class), session: $session, userSession: $users);
 	}//end oneSession()
 
 	/**

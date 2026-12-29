@@ -7167,6 +7167,12 @@ button.pq-password-signin__lost {
 	align-items: center;
 }
 
+.nl-own-record-list__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
 .nl-own-record-list__words {
 	display: flex;
 	flex-direction: column;
@@ -7250,6 +7256,32 @@ button.pq-password-signin__lost {
 	margin-block: 8px 12px;
 }
 
+/* Heading and search share a row; the search sits on the right when there is room. */
+.nl-own-record-list__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 24px;
+	align-items: flex-end;
+	justify-content: space-between;
+}
+
+.nl-own-record-list__head .nl-own-record-list__search {
+	margin-inline-start: auto;
+}
+
+/* A card list: a white card (board conduction/PtDocuments 'Alle documenten',
+   Mappen and the open invoices). */
+.nl-own-record-list--card {
+	box-sizing: border-box;
+	padding: 20px 24px;
+	border: 1px solid var(--nldesign-color-border, transparent);
+	border-radius: var(
+		--nldesign-website-card-border-radius,
+		var(--nldesign-border-radius-medium, 8px)
+	);
+	background-color: var(--nldesign-website-card-background-color, Canvas);
+}
+
 .nl-own-record-list__search-field {
 	box-sizing: border-box;
 	inline-size: 100%;
@@ -7262,6 +7294,49 @@ button.pq-password-signin__lost {
 	color: inherit;
 	font: inherit;
 	font-size: 14px;
+}
+
+/* A search field placed apart from the list it narrows (nlSearchField; board
+   conduction/PtDocuments 'Zoek op naam of factuurnummer' on the right of the
+   head band). It keeps to the right end of its cell, level with the lead. */
+.nl-search-field {
+	position: relative;
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	block-size: 100%;
+}
+
+/* The field's name for screen readers is anchored at the start of the field,
+   so its one pixel cannot stand past the right edge of a phone screen. */
+.nl-search-field > .sr-only {
+	inset-block-start: 0;
+	inset-inline-start: 0;
+}
+
+/* The field and its magnifier (board conduction/PtDocuments draws the icon at
+   the start of the field). The icon is drawn over the field's padding. */
+.nl-search-field__box {
+	position: relative;
+	display: block;
+	inline-size: 100%;
+	max-inline-size: 360px;
+}
+
+.nl-search-field__icon {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 12px;
+	inline-size: 16px;
+	block-size: 16px;
+	transform: translateY(-50%);
+	color: var(--nldesign-color-text-secondary, currentcolor);
+	pointer-events: none;
+}
+
+.nl-search-field__input.nl-own-record-list__search-field {
+	max-inline-size: none;
+	padding-inline-start: 36px;
 }
 
 /* The sender's initials before each row (inboxSplit.itemAvatar; board
@@ -7291,6 +7366,66 @@ button.pq-password-signin__lost {
 	grid-template-columns: 36px minmax(0, 1fr);
 	gap: 12px;
 	align-items: start;
+}
+
+/* The whole thread in the open conversation, oldest first (inboxSplit.threadPosts,
+   board conduction/PtMessages): one post per message, 18px apart. */
+.pq-inbox-split__posts {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* The client's own post (direction inbound, board conduction/PtMessages): a
+   pale badge and a pale bubble; the organisation's posts keep the primary
+   colour. */
+.pq-inbox-split__said--own .pq-inbox-split__avatar {
+	background-color: var(--nldesign-color-primary-light, Canvas);
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
+.pq-inbox-split__said--own .pq-inbox-split__body--bubble {
+	background-color: var(--nldesign-color-primary-light, Canvas);
+}
+
+/* An earlier post's files inside its bubble: one button per file, its name. */
+.pq-inbox-split__post-files {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 10px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-inbox-split__post-file {
+	padding: 6px 12px;
+	border: 1px solid var(--_pq-split-line, currentcolor);
+	border-radius: 8px;
+	background: var(--nldesign-color-background, Canvas);
+	color: var(--nldesign-color-primary, currentcolor);
+	font: inherit;
+	font-size: 14px;
+	cursor: pointer;
+}
+
+/* A post's head: the name in bold with the role after it, the moment on the right. */
+.pq-inbox-split__post-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 4px 12px;
+	margin: 0 0 6px;
+}
+
+.pq-inbox-split__post-role,
+.pq-inbox-split__post-moment {
+	color: var(--nldesign-color-text-secondary, currentcolor);
+	font-size: 13px;
 }
 
 /* A read conversation's badge is pale; only unread ones stand out (board
@@ -7359,6 +7494,16 @@ button.pq-password-signin__lost {
 	color: var(--_pq-split-muted);
 	font-size: 13px;
 	font-weight: 300;
+	white-space: nowrap;
+}
+
+/* The preview line under a listed conversation's subject
+   (inboxSplit.itemPreview; board conduction/PtMessages): one line, cut off. */
+.pq-inbox-split__item-preview {
+	overflow: hidden;
+	color: var(--_pq-split-muted);
+	font-size: 14px;
+	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
@@ -7472,6 +7617,30 @@ button.pq-password-signin__lost {
 	font-size: 28px;
 	font-weight: 700;
 	line-height: 1.2;
+}
+
+/* Who takes part in the open thread: one pill per person under the title
+   (inboxSplit.threadParticipants, board conduction/PtMessages). */
+.pq-inbox-split__participants {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-inbox-split__participant {
+	display: inline-flex;
+	align-items: center;
+	height: 24px;
+	padding: 0 10px;
+	border-radius: 999px;
+	background-color: var(--nldesign-color-primary-light, Canvas);
+	color: var(--nldesign-color-primary, currentcolor);
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
 }
 
 .pq-inbox-split__actions {
@@ -8935,4 +9104,28 @@ button.pq-password-signin__lost {
 			var(--nldesign-website-record-head-band-rule-color, GrayText);
 		clip-path: inset(0 -100vmax);
 	}
+}
+
+/* A head link may end in an arrow: board conduction/PtHome draws one after
+   "Alles over je omgeving" and "Alle tickets". The set turns it on with
+   --nldesign-website-head-link-arrow-size (and its gap); without it nothing
+   is drawn. The shape is fixed here, because a token may not carry an image
+   (PortalTokenCss). The arrow takes the link's own colour. */
+.pq-site
+	:is(
+		.pq-widget-head__link,
+		.pq-date-rows__head-link,
+		.pq-contribution-page__table-head-link,
+		.pq-apps__link,
+		.pq-inbox-block__all-link
+	)::after {
+	content: '';
+	display: inline-block;
+	inline-size: var(--nldesign-website-head-link-arrow-size, 0);
+	block-size: var(--nldesign-website-head-link-arrow-size, 0);
+	margin-inline-start: var(--nldesign-website-head-link-arrow-gap, 0);
+	vertical-align: -0.2em;
+	background-color: currentcolor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11H4z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
 }

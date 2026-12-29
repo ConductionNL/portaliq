@@ -188,11 +188,12 @@ test('mijn-conduction has a documents page in both languages over contracts, the
 				'/documenten',
 				'/documenten/contracten',
 				'/documenten/facturen',
+				'/documenten/strippenkaarten',
 				'/documenten/sla',
 				'/documenten/privacy',
 				'/documenten/rapportages',
 			],
-			'no folder without a source; each opens its own Documenten page (REQ-CDO-006)',
+			'no folder without a source; each opens its own Documenten page (REQ-CDO-006, REQ-CDO-014)',
 		)
 		assert.equal(folders.props.links[0].current, true)
 		assert.doesNotMatch(JSON.stringify(page), /—/)
@@ -483,7 +484,7 @@ test('a search without a match keeps nothing and says so in every language (REQ-
 		),
 		'utf8',
 	)
-	assert.match(widget, /v-if="search && allRows\.length > 0"/)
+	assert.match(widget, /v-if="search && !searchFrom && allRows\.length > 0"/)
 	assert.match(widget, /v-else-if="!loading && allRows\.length === 0"/)
 	assert.equal(rowLimit(3), 3)
 	assert.equal(rowLimit(500), 50)
@@ -497,13 +498,42 @@ test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
 			'utf8',
 		),
 	)
-	const tables = site.pages
-		.filter((page) => page.route === '/documenten')
-		.map((page) => page.body.widgets.find((w) => w.id.endsWith('-all')))
-	assert.equal(tables.length, 2)
-	for (const table of tables) {
-		assert.equal(table.props.search, true)
+	const pages = site.pages.filter((page) => page.route === '/documenten')
+	assert.equal(pages.length, 2)
+	for (const page of pages) {
+		const table = page.body.widgets.find((w) => w.id.endsWith('-all'))
+		// The search stands in the head band and narrows this table (REQ-CDO-013).
+		const field = page.body.widgets.find((w) => w.widgetKey === 'nlSearchField')
+		assert.equal(table.props.searchFrom, table.id)
+		assert.equal(field.props.target, table.id)
 	}
+})
+
+test('on a phone each row reads as a card with its column names (board conduction/PtDocumentsPhone)', () => {
+	const widget = readFileSync(
+		new URL(
+			'../src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue',
+			import.meta.url,
+		),
+		'utf8',
+	)
+	for (const column of ['Folder', 'Date', 'Amount', 'Size', 'Status']) {
+		assert.match(
+			widget,
+			new RegExp(`:data-label="tr\\('${column}'\\)"`),
+			`the ${column} cell names its column for the card layout`,
+		)
+		for (const lang of ['nl', 'en', 'fr', 'de']) {
+			assert.ok(strings[lang][column], `${lang} ${column}`)
+		}
+	}
+	assert.match(widget, /container: nl-own-record-list \/ inline-size;/)
+	const narrow = widget.split(
+		'@container nl-own-record-list (max-width: 37.5rem)',
+	)[1]
+	assert.ok(narrow, 'a narrow-box rule exists')
+	assert.match(narrow, /\.utrecht-table__header \{[^}]*clip-path: inset\(50%\)/)
+	assert.match(narrow, /content: attr\(data-label\);/)
 })
 
 test('a source with an end field shows the term, start to end, and still sorts by the start (PtContracts)', () => {

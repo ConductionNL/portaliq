@@ -121,6 +121,15 @@ test('a page hidden from the menu does not open by its address', () => {
 	assert.equal(routeAllowed(MANIFEST, 'NoSuchPage', NONE), true)
 })
 
+test('the router sends a typed address of a hidden page to the dashboard', () => {
+	const main = readFileSync(join(ROOT, 'src', 'main.js'), 'utf8')
+	assert.match(
+		main,
+		/router\.beforeEach\(\(to\) =>\s*routeAllowed\(manifest, String\(to\.name \|\| ''\), access\)\s*\? true\s*: \{ name: 'Dashboard' \},?\s*\)/,
+	)
+	assert.equal(routeAllowed(MANIFEST, 'Themes', NONE), false)
+})
+
 test('only access predicates are read by the guard', () => {
 	assert.equal(
 		entryAllowed({ visibleIf: { appInstalled: 'integriq' } }, NONE),

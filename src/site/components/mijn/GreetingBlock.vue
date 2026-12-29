@@ -111,23 +111,13 @@
 				class="pq-greeting__organisation"
 				data-testid="mijn-greeting-organisation"
 				@click="go($event, organisation.route)">
-				<svg
+				<PathGlyph
 					class="pq-greeting__organisation-icon"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					focusable="false">
-					<path
-						d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
-				</svg>
+					d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
 				<span translate="no">{{ organisation.label }}</span>
-				<svg
+				<PathGlyph
 					class="pq-greeting__organisation-chevron"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					focusable="false">
-					<path
-						d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
-				</svg>
+					d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
 			</button>
 		</div>
 		<!-- An action opens where the page opens actions: the host fills this. -->
@@ -162,14 +152,10 @@
 				@click="go($event, action.route)">
 				<!-- The button's icon (greetingActions `icon`, board
 				     conduction/PtHome): decorative, the words carry the meaning. -->
-				<svg
+				<PathGlyph
 					v-if="iconPathOf(action)"
 					class="pq-greeting__action-icon"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					focusable="false">
-					<path :d="iconPathOf(action)" />
-				</svg>
+					:d="iconPathOf(action)" />
 				{{ action.label }}
 			</a>
 		</div>
@@ -178,9 +164,11 @@
 
 <script>
 import NoTranslate from '../NoTranslate.vue'
+import PathGlyph from '../PathGlyph.vue'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
 import { headIconPath } from '../../lib/pageHead.js'
+import { takePlainClick } from '../../lib/plainClick.js'
 import { figureCollectionOf } from './figures.js'
 import {
 	dateLineOf,
@@ -210,7 +198,7 @@ import { mijnTranslator } from './translator.js'
 export default {
 	name: 'GreetingBlock',
 
-	components: { NoTranslate },
+	components: { PathGlyph, NoTranslate },
 
 	props: {
 		/** The greeting block. */
@@ -319,7 +307,7 @@ export default {
 		 * commonground/PtStart: "Goedemorgen Sanne, alles werkt").
 		 *
 		 * @return {object|null} The clause, or null without one.
-		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 * @spec openspec/changes/archive/2026-12-26-greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
 		 */
 		headingState() {
 			return headingStateIn(this.block?.headingState, this.locale)
@@ -431,7 +419,7 @@ export default {
 		 * The portal's facts from the client's rows, well formed.
 		 *
 		 * @return {object} The facts per placeholder name.
-		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 * @spec openspec/changes/archive/2026-12-26-greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
 		 */
 		rowFacts() {
 			return lineFactsIn(this.lineFacts)
@@ -442,7 +430,7 @@ export default {
 		 * a part whose fact has no value yet is left out.
 		 *
 		 * @return {string} The line, or ''.
-		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 * @spec openspec/changes/archive/2026-12-26-greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
 		 */
 		lineWithFacts() {
 			if (Object.keys(this.rowFacts).length === 0) {
@@ -462,8 +450,8 @@ export default {
 		 * clauses, the heading state and the line's row facts.
 		 *
 		 * @return {Array<Array<object>>} Everything with a source, per sentence.
-		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
-		 * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 * @spec openspec/changes/archive/2026-12-26-greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 * @spec openspec/changes/archive/2026-12-26-greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
 		 */
 		statusReads() {
 			const reads = [...this.statusSentences]
@@ -581,11 +569,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		open(event) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', this.cta.route)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', this.cta.route)
 		},
 
 		/**
@@ -597,11 +583,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
 		 */
 		go(event, route) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', route)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', route)
 		},
 	},
 }

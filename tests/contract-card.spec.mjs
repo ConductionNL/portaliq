@@ -189,8 +189,8 @@ test('Mijn commonground.nu puts the contract beside the invoices (board commongr
 		assert.deepEqual(
 			notes.map((note) => note.title),
 			locale === 'nl'
-				? ['Je contract', 'Factuuradres']
-				: ['Your contract', 'Billing address'],
+				? ['Je contract', '', 'Factuuradres']
+				: ['Your contract', '', 'Billing address'],
 		)
 		const [note] = notes
 		assert.equal(
@@ -259,7 +259,8 @@ test('Mijn commonground.nu puts the contract beside the invoices (board commongr
 
 test('Mijn commonground.nu puts the billing address beside the invoices (board commonground/PtInvoices)', () => {
 	for (const locale of ['nl', 'en']) {
-		const [, note] = asideNotesFor(portal.blockNotes, invoices, locale)
+		// Between the contract and the address sits the contract's papers card (own-papers-widget).
+		const [, , note] = asideNotesFor(portal.blockNotes, invoices, locale)
 		assert.equal(
 			note.title,
 			locale === 'nl' ? 'Factuuradres' : 'Billing address',
@@ -282,7 +283,7 @@ test('Mijn commonground.nu puts the billing address beside the invoices (board c
 	)
 
 	const own = portal.blockNotes.filter(
-		(note) => note.collection === 'salesInvoices',
+		(note) => note.collection === 'salesInvoices' && note.display !== 'widget',
 	)[1]
 	const organisation = {
 		id: 'org-1',
