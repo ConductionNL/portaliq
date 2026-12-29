@@ -1607,7 +1607,7 @@ export function detailRowsOf(message) {
  * @param {Array<object>} messages The messages on the active tab.
  * @param {string} query What the visitor typed.
  * @return {Array<object>} The messages that match, in their order.
- * @spec openspec/changes/inbox-split-search/tasks.md#t2
+ * @spec openspec/changes/archive/2026-12-26-inbox-split-search/tasks.md#t2
  */
 export function messagesMatching(messages, query) {
 	const list = messages || []
@@ -1652,7 +1652,7 @@ function foldedText(text) {
  *
  * @param {unknown} sender The sender's name or role.
  * @return {string} At most two capitals.
- * @spec openspec/changes/inbox-split-avatars/tasks.md#t2
+ * @spec openspec/changes/archive/2026-12-26-inbox-split-avatars/tasks.md#t2
  * @spec openspec/changes/inbox-sender-name/tasks.md#t1
  */
 export function senderInitials(sender) {
@@ -1695,7 +1695,7 @@ export function senderName(sender) {
  * @param {object} message The message.
  * @param {string} moment When it came in, already written for the list.
  * @return {{sender: string, moment: string}|null} The head, or null.
- * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
+ * @spec openspec/changes/archive/2026-12-26-inbox-split-item-head/tasks.md#t2
  */
 export function listHead(message, moment) {
 	const sender = listSender(message)
@@ -1744,7 +1744,7 @@ export function listPreview(text) {
  *
  * @param {object} message The message.
  * @return {string} The sender.
- * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
+ * @spec openspec/changes/archive/2026-12-26-inbox-split-item-head/tasks.md#t2
  * @spec openspec/changes/inbox-sender-name/tasks.md#t1
  */
 export function listSender(message) {

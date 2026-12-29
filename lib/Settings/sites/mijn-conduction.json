@@ -413,6 +413,7 @@
 			"--nldesign-website-detail-card-border-color": "#b6c2dd",
 			"--nldesign-website-detail-card-border-radius": "10px",
 			"--nldesign-website-detail-card-background": "#ffffff",
+			"--nldesign-website-reply-field-padding": "14px 16px",
 			"--nldesign-website-account-figure-padding-block": "20px",
 			"--nldesign-website-account-figure-padding-inline": "24px",
 			"--nldesign-website-masthead-height": "72px",
@@ -580,6 +581,18 @@
 				"Storingen dag en nacht: 085 303 6840": "Incidents day and night: 085 303 6840",
 				"Afspraak": "Agreement",
 				"Behandelaar": "Handler",
+				"Prioriteit": "Priority",
+				"Laatste update": "Last update",
+				"Reageren": "Reply",
+				"Bijlage": "Attachment",
+				"Een schermafbeelding of document helpt ons het snelst. Niet verplicht.": "A screenshot or document helps us fastest. Optional.",
+				"Ontvangen": "Received",
+				"In behandeling": "In progress",
+				"Opgelost": "Resolved",
+				"Afgerond": "Completed",
+				"Afgewezen": "Rejected",
+				"Omgezet in een zaak": "Turned into a case",
+				"Gesloten": "Closed",
 				"Alle tickets": "All tickets",
 				"Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.": "Support reachable on working days from 8:30 to 17:30. Incidents 24/7.",
 				"Je team staat hier zodra we het voor je hebben samengesteld.": "Your team shows here as soon as we have put it together for you.",
@@ -1408,6 +1421,10 @@
 				"figures": [
 					{
 						"key": "uptime",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"href": "/mijn/stackiq/clientEnvironments",
 						"label": "Omgeving",
 						"labels": {
@@ -1450,6 +1467,10 @@
 					},
 					{
 						"key": "tickets",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"href": "/mijn/pipelinq/organisationRequests",
 						"label": "Tickets",
 						"labels": {
@@ -1479,6 +1500,10 @@
 					},
 					{
 						"key": "invoices",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"href": "/mijn/shillinq/salesInvoices",
 						"label": "Facturen",
 						"labels": {
@@ -1521,6 +1546,10 @@
 					},
 					{
 						"key": "nextUpdate",
+						"unavailable": "Nu niet beschikbaar",
+						"unavailables": {
+							"en": "Not available right now"
+						},
 						"href": "/mijn/stackiq/clientMaintenance",
 						"label": "Volgende update",
 						"labels": {
@@ -1710,6 +1739,14 @@
 			{
 				"type": "widget",
 				"place": "aside",
+				"shownWhen": {
+					"app": "stackiq",
+					"collection": "clientEnvironments",
+					"where": {
+						"field": "kind",
+						"in": ["platform", "instance"]
+					}
+				},
 				"widget": {
 					"widgetKey": "nlOwnMaintenance",
 					"props": {
@@ -1754,6 +1791,36 @@
 				}
 			},
 			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnBalance",
+					"props": {
+						"label": "Supporturen deze maand",
+						"labels": {
+							"en": "Support hours this month"
+						},
+						"app": "shillinq",
+						"collection": "mySupportHours",
+						"valueField": "hoursLeft",
+						"totalField": "includedHours",
+						"lapseField": "periodEnd",
+						"display": "used",
+						"unit": "uur",
+						"units": {
+							"en": "hours"
+						},
+						"link": {
+							"label": "Meer uren nodig? Vraag Support plus aan",
+							"labels": {
+								"en": "Need more hours? Ask for Support plus"
+							},
+							"href": "/bericht"
+						}
+					}
+				}
+			},
+			{
 				"type": "inbox",
 				"label": "Berichten",
 				"labels": {
@@ -1774,7 +1841,9 @@
 						"collection": "clientOrganisation",
 						"field": "portalTeam",
 						"note": "Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.",
-						"empty": "Je team staat hier zodra we het voor je hebben samengesteld."
+						"empty": "Je team staat hier zodra we het voor je hebben samengesteld.",
+						"mark": "hex",
+						"titleSize": "card"
 					}
 				}
 			}
@@ -1825,6 +1894,16 @@
 							"placeholder": "Schrijf je antwoord. Je behandelaar leest het in het ticket.",
 							"placeholders": {
 								"en": "Write your answer. Your handler reads it in the ticket."
+							}
+						},
+						"attachmentIds": {
+							"label": "Bestand toevoegen",
+							"labels": {
+								"en": "Add a file"
+							},
+							"help": "Tot 50 MB. Logbestanden graag als .zip.",
+							"helps": {
+								"en": "Up to 50 MB. Please send log files as .zip."
 							}
 						}
 					}
@@ -2140,6 +2219,9 @@
 				"apartFields": [
 					"relations"
 				],
+				"omitActions": [
+					"answerRequest"
+				],
 				"fieldWords": {
 					"reference": {
 						"label": "Nummer",
@@ -2277,6 +2359,7 @@
 				"notYets": {
 					"en": "not yet"
 				},
+				"card": true,
 				"place": "aside"
 			},
 			{
@@ -2725,7 +2808,32 @@
 							"app": "stackiq",
 							"collection": "clientEnvironments",
 							"appsField": "apps",
-							"display": "card",
+							"display": "table",
+							"link": {
+								"label": "Plan alle updates",
+								"labels": {
+									"en": "Plan all updates"
+								},
+								"href": "/tickets/nieuw"
+							},
+							"actions": [
+								{
+									"kind": "planned",
+									"label": "Bekijk het plan",
+									"labels": {
+										"en": "See the plan"
+									},
+									"href": "/mijn/stackiq/clientMaintenance"
+								},
+								{
+									"kind": "update",
+									"label": "Plan de update",
+									"labels": {
+										"en": "Plan the update"
+									},
+									"href": "/tickets/nieuw"
+								}
+							],
 							"lede": {
 								"nl": "Updates plannen we met jou, nooit zomaar.",
 								"en": "We plan updates with you, never out of the blue."
@@ -3127,6 +3235,22 @@
 							"en": "Tickets"
 						},
 						"route": "/mijn/pipelinq/organisationRequests"
+					}
+				],
+				"menu": [
+					{
+						"label": "Alle tickets",
+						"labels": {
+							"en": "All tickets"
+						},
+						"route": "/mijn/pipelinq/organisationRequests"
+					},
+					{
+						"label": "Nieuw ticket",
+						"labels": {
+							"en": "New ticket"
+						},
+						"route": "/tickets/nieuw"
 					}
 				],
 				"trailCurrent": "{reference}",
@@ -4347,6 +4471,7 @@
 						"gridHeight": 2,
 						"props": {
 							"cards": true,
+							"showScheme": true,
 							"heading": "Taal en weergave",
 							"intro": "In welke taal je het portaal leest.",
 							"descriptions": {
@@ -4476,6 +4601,7 @@
 						"gridHeight": 2,
 						"props": {
 							"cards": true,
+							"showScheme": true,
 							"heading": "Language and display",
 							"intro": "The language you read the portal in.",
 							"descriptions": {
@@ -4520,7 +4646,7 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Documenten",
@@ -4544,7 +4670,7 @@
 						"id": "mc-docs-search",
 						"widgetKey": "nlSearchField",
 						"gridX": 8,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
@@ -4562,7 +4688,9 @@
 						"gridHeight": 12,
 						"props": {
 							"heading": "Mappen",
-							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
 							"display": "side",
 							"links": [
 								{
@@ -4820,7 +4948,7 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Documents",
@@ -4844,7 +4972,7 @@
 						"id": "mc-docs-en-search",
 						"widgetKey": "nlSearchField",
 						"gridX": 8,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
@@ -4862,7 +4990,9 @@
 						"gridHeight": 12,
 						"props": {
 							"heading": "Folders",
-							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Missing a document? Ask for it with a ticket and we put it here.",
 							"display": "side",
 							"links": [
 								{
@@ -5111,7 +5241,7 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Contracten",
@@ -5135,7 +5265,7 @@
 						"id": "mc-docs-contracten-search",
 						"widgetKey": "nlSearchField",
 						"gridX": 8,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
@@ -5153,7 +5283,9 @@
 						"gridHeight": 12,
 						"props": {
 							"heading": "Mappen",
-							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
 							"display": "side",
 							"links": [
 								{
@@ -5460,7 +5592,9 @@
 						"gridHeight": 4,
 						"props": {
 							"heading": "Mappen",
-							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
 							"display": "side",
 							"links": [
 								{
@@ -5571,6 +5705,7 @@
 									"due": "dueDate",
 									"description": "invoiceNote",
 									"status": "lifecycleState",
+									"openStatuses": ["issued", "overdue"],
 									"statuses": {
 										"issued": {
 											"label": "Open",
@@ -5795,7 +5930,7 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Contracts",
@@ -5819,7 +5954,7 @@
 						"id": "mc-docs-contracten-en-search",
 						"widgetKey": "nlSearchField",
 						"gridX": 8,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
@@ -5837,7 +5972,9 @@
 						"gridHeight": 12,
 						"props": {
 							"heading": "Folders",
-							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Missing a document? Ask for it with a ticket and we put it here.",
 							"display": "side",
 							"links": [
 								{
@@ -6144,7 +6281,9 @@
 						"gridHeight": 4,
 						"props": {
 							"heading": "Folders",
-							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"headingLook": "eyebrow",
+							"linkIcon": "folder",
+							"note": "Missing a document? Ask for it with a ticket and we put it here.",
 							"display": "side",
 							"links": [
 								{
@@ -6255,6 +6394,7 @@
 									"due": "dueDate",
 									"description": "invoiceNote",
 									"status": "lifecycleState",
+									"openStatuses": ["issued", "overdue"],
 									"statuses": {
 										"issued": {
 											"label": "Open",
