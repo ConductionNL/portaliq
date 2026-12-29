@@ -43,7 +43,7 @@ class PortalBlockLayoutFoot {
 	private const FIELD = '/^[A-Za-z][A-Za-z0-9_]*$/';
 
 	/**
-	 * The entry's `foot` as `{sentence?, sentences?, sumField?, sumLabel?, sumLabels?, yearField?}`,
+	 * The entry's `foot` as `{sentence?, sentences?, sumField?, sumLabel?, sumLabels?, yearField?, download?, downloads?}`,
 	 * or nothing without a sentence and without a sum field.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
@@ -64,8 +64,29 @@ class PortalBlockLayoutFoot {
 			return [];
 		}
 
-		return ['foot' => array_merge($out, $this->named(foot: $foot, key: 'yearField'))];
+		$year = $this->named(foot: $foot, key: 'yearField');
+
+		return ['foot' => array_merge($out, $year, $this->download(foot: $foot, year: $year))];
 	}//end forEntry()
+
+	/**
+	 * The words of the year download under the table and their texts per language,
+	 * or nothing without them or without a year field to name the year.
+	 *
+	 * @param array<string, mixed>  $foot The stored foot.
+	 * @param array<string, string> $year The foot's year field, as `named()` gives it.
+	 *
+	 * @return array<string, mixed> `['download' => ..., 'downloads'? => ...]`, or empty.
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-the-year-in-one-download
+	 */
+	private function download(array $foot, array $year): array {
+		if ($year === []) {
+			return [];
+		}
+
+		return $this->words(foot: $foot, text: 'download');
+	}//end download()
 
 	/**
 	 * The foot's sum field and the words before its total, or nothing without a well formed sum field.
@@ -119,7 +140,7 @@ class PortalBlockLayoutFoot {
 	 * One wording of the foot: its text and its texts per language under the plural, or nothing without text.
 	 *
 	 * @param array<string, mixed> $foot The stored foot.
-	 * @param string               $text The key of the text: `sentence` or `sumLabel`.
+	 * @param string               $text The key of the text: `sentence`, `sumLabel` or `download`.
 	 *
 	 * @return array<string, mixed> `[$text => ..., $plural => ...]`, or empty.
 	 */

@@ -139,4 +139,47 @@ class PortalBlockLayoutFootTest extends TestCase {
 		);
 		$this->assertSame(expected: 'invoiceDate', actual: $found[0]['foot']['yearField']);
 	}//end testAFootKeepsAWellFormedYearField()
+	/**
+	 * A foot keeps the words of its year download, per language too, only beside a year field;
+	 * the commonground invoices foot offers the year's invoices as one download.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-the-year-in-one-download
+	 */
+	public function testAFootKeepsItsYearDownloadBesideAYearField(): void {
+		$foot   = new PortalBlockLayoutFoot();
+		$stored = [
+			'sentence'  => '{count} in {year}',
+			'yearField' => 'invoiceDate',
+			'download'  => 'Download alle facturen van {year}',
+			'downloads' => ['en' => 'Download all invoices of {year}'],
+		];
+		$this->assertSame(expected: ['foot' => $stored], actual: $foot->forEntry(entry: ['foot' => $stored]));
+
+		$noYear = $stored;
+		unset($noYear['yearField']);
+		$this->assertSame(
+			expected: ['foot' => ['sentence' => '{count} in {year}']],
+			actual: $foot->forEntry(entry: ['foot' => $noYear]),
+		);
+
+		$noWords = $stored;
+		$noWords['download'] = '';
+		$this->assertSame(
+			expected: ['foot' => ['sentence' => '{count} in {year}', 'yearField' => 'invoiceDate']],
+			actual: $foot->forEntry(entry: ['foot' => $noWords]),
+		);
+
+		$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/mijn-commonground.json';
+		$layout = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['blockLayout'];
+		$found  = array_values(
+			array_filter(
+				(new PortalBlockLayout())->project(layout: $layout),
+				static fn (array $entry): bool => isset($entry['foot']) === true
+			)
+		);
+		$this->assertSame(expected: 'Download alle facturen van {year}', actual: $found[0]['foot']['download']);
+		$this->assertSame(expected: ['en' => 'Download all invoices of {year}'], actual: $found[0]['foot']['downloads']);
+	}//end testAFootKeepsItsYearDownloadBesideAYearField()
 }//end class
