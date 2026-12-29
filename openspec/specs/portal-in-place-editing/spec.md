@@ -206,6 +206,7 @@ Outside edit mode the square SHALL offer, in this order (board `portaliq/PtSiteP
 - **GIVEN** the edit mode on `/over-ons` with one widget added
 - **WHEN** the editor chooses "Concept opslaan" in the buildiq square
 - **THEN** the page's `draftBody` holds the new widget and the public page is unchanged
+- @e2e exclude the write is the editor's own payload, covered by tests/page-editor-draft-and-discard.spec.mjs 'Concept opslaan puts the edited body in draftBody and leaves the published body' (node, check:page-editor-draft-and-discard)
 
 #### Scenario: A route without a page
 - **GIVEN** an editor on a route that resolves to no page
@@ -243,3 +244,4 @@ In edit mode the portal SHALL show one edit bar across the top of the page (boar
 - **GIVEN** a page with a saved draft
 - **WHEN** the editor chooses Weggooien and confirms
 - **THEN** the draft is gone and visitors still see the published version
+- @e2e exclude the write is the editor's own payload, covered by tests/page-editor-draft-and-discard.spec.mjs 'Weggooien removes the draft and keeps the published body' (node, check:page-editor-draft-and-discard)
