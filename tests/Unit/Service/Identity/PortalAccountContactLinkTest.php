@@ -93,21 +93,49 @@ class PortalAccountContactLinkTest extends TestCase {
 	 * @return PortalAccountContactLink
 	 */
 	private function service(): PortalAccountContactLink {
+		return new PortalAccountContactLink(new OwnAccountRows($this->accounts(), $this->fakeWriter()), $this->dispatcher());
+	}//end service()
+
+	/**
+	 * An account lookup that reads the fake store.
+	 *
+	 * @return PortalAccountLookup
+	 */
+	private function accounts(): PortalAccountLookup {
 		$accounts = $this->getMockBuilder(PortalAccountLookup::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['bySubjectRef'])
 			->getMock();
 		$accounts->method('bySubjectRef')->willReturnCallback(
-			function (string $subjectRef): ?array {
-				foreach ($this->storedRows('portalAccount') as $row) {
-					if (($row['subjectRef'] ?? '') === $subjectRef) {
-						return $row;
-					}
-				}
-
-				return null;
-			}
+			fn (string $subjectRef): ?array => $this->rowOf($subjectRef)
 		);
+
+		return $accounts;
+	}//end accounts()
+
+	/**
+	 * The stored account with this subject reference.
+	 *
+	 * @param string $subjectRef The subject reference.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function rowOf(string $subjectRef): ?array {
+		foreach ($this->storedRows('portalAccount') as $row) {
+			if (($row['subjectRef'] ?? '') === $subjectRef) {
+				return $row;
+			}
+		}
+
+		return null;
+	}//end rowOf()
+
+	/**
+	 * A dispatcher that records what it is given.
+	 *
+	 * @return IEventDispatcher
+	 */
+	private function dispatcher(): IEventDispatcher {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (object $event): void {
@@ -115,6 +143,6 @@ class PortalAccountContactLinkTest extends TestCase {
 			}
 		);
 
-		return new PortalAccountContactLink(new OwnAccountRows($accounts, $this->fakeWriter()), $dispatcher);
-	}//end service()
+		return $dispatcher;
+	}//end dispatcher()
 }//end class

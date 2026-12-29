@@ -24,47 +24,14 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Event;
 
-use OCP\EventDispatcher\Event;
-
 /**
  * A portal account was linked to a contact.
  *
  * @spec openspec/changes/portal-account-link-events/specs/portal-account-link/spec.md#requirement-a-portal-account-links-to-one-contact-and-announces-it-req-pal-001
  */
-class PortalSubjectLinkedEvent extends Event {
+class PortalSubjectLinkedEvent extends PortalSubjectLinkEvent {
 	/**
 	 * The canonical name of this fact.
 	 */
 	public const NAME = 'portal.subject.linked';
-
-	/**
-	 * Constructor.
-	 *
-	 * @param string $contactId  The contact the account is linked to.
-	 * @param string $subjectRef The subject reference of the portal account.
-	 */
-	public function __construct(
-		private readonly string $contactId,
-		private readonly string $subjectRef,
-	) {
-		parent::__construct();
-	}//end __construct()
-
-	/**
-	 * The contact.
-	 *
-	 * @return string
-	 */
-	public function getContactId(): string {
-		return $this->contactId;
-	}//end getContactId()
-
-	/**
-	 * The subject reference of the portal account.
-	 *
-	 * @return string
-	 */
-	public function getSubjectRef(): string {
-		return $this->subjectRef;
-	}//end getSubjectRef()
 }//end class
