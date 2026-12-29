@@ -10,14 +10,12 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Availability;
 
 use DateTimeImmutable;
-use OCA\Portaliq\Service\Availability\AvailabilityReport;
-use OCA\Portaliq\Service\Availability\AvailabilityStore;
 use OCA\Portaliq\Service\Availability\EngineAvailabilityMonths;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The month rows read from the engine's document equal the rows the old
- * report code produced for the same stored days.
+ * The month rows read from the engine's document hold the figures of the
+ * stored days, the same figures the former report code produced.
  *
  * @spec openspec/changes/availability-engine-template/specs/portal-availability/spec.md
  */
@@ -65,15 +63,7 @@ class EngineAvailabilityMonthsTest extends TestCase {
 		return ['version' => 1, 'sections' => $sections];
 	}//end document()
 
-	public function testMonthRowsEqualTheOldReportsRows(): void {
-		$store = $this->getMockBuilder(AvailabilityStore::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['dailyBetween', 'outagesBetween'])
-			->getMock();
-		$store->method('dailyBetween')->willReturn($this->days());
-		$store->method('outagesBetween')->willReturn([]);
-		$old = (new AvailabilityReport($store))->forPortal(portal: 'open-tilburg', now: new DateTimeImmutable('2026-09-29T10:00:00+00:00'));
-
+	public function testMonthRowsHoldTheStoredFigures(): void {
 		$new = (new EngineAvailabilityMonths())->months(
 			document: $this->document(),
 			first: new DateTimeImmutable('2025-09-01'),
@@ -81,24 +71,17 @@ class EngineAvailabilityMonthsTest extends TestCase {
 		);
 
 		$this->assertCount(12, $new);
-		$this->assertSame($old['months'], $new);
+		$this->assertSame(['month' => '2025-09', 'intervals' => 288, 'available' => 287, 'degraded' => 1, 'down' => 0, 'noCheck' => 0, 'percentage' => 99.65], $new[0]);
+		$this->assertSame(['month' => '2026-08', 'intervals' => 576, 'available' => 564, 'degraded' => 0, 'down' => 12, 'noCheck' => 12, 'percentage' => 97.92], $new[11]);
 		$this->assertNull($new[5]['percentage']);
-	}//end testMonthRowsEqualTheOldReportsRows()
+	}//end testMonthRowsHoldTheStoredFigures()
 
-	public function testTheOverallPercentageEqualsTheOldSummary(): void {
-		$store = $this->getMockBuilder(AvailabilityStore::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['dailyBetween', 'outagesBetween'])
-			->getMock();
-		$store->method('dailyBetween')->willReturn($this->days());
-		$store->method('outagesBetween')->willReturn([]);
-		$old = (new AvailabilityReport($store))->forPortal(portal: 'open-tilburg', now: new DateTimeImmutable('2026-09-29T10:00:00+00:00'));
-
+	public function testTheOverallPercentageCountsEveryMonthTogether(): void {
 		$engine = new EngineAvailabilityMonths();
 		$rows   = $engine->months(document: $this->document(), first: new DateTimeImmutable('2025-09-01'), last: new DateTimeImmutable('2026-08-01'));
 
-		$this->assertSame($old['summary']['percentage'], $engine->overall(rows: $rows));
-	}//end testTheOverallPercentageEqualsTheOldSummary()
+		$this->assertSame(98.5, $engine->overall(rows: $rows));
+	}//end testTheOverallPercentageCountsEveryMonthTogether()
 
 	public function testNothingMeasuredHasNoPercentage(): void {
 		$engine = new EngineAvailabilityMonths();

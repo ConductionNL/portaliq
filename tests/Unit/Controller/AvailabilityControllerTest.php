@@ -11,7 +11,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\Portaliq\Controller\AvailabilityController;
-use OCA\Portaliq\Service\Availability\AvailabilityReport;
+use OCA\Portaliq\Tests\Unit\Service\Availability\AvailabilityReportFixture;
 use OCA\Portaliq\Service\Availability\AvailabilityStore;
 use OCA\Portaliq\Service\PublishedPortals;
 use OCP\AppFramework\Http;
@@ -82,6 +82,6 @@ class AvailabilityControllerTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-09-29T10:00:00+00:00'));
 
-		return new AvailabilityController($this->createMock(IRequest::class), new AvailabilityReport($store), $portals, $time);
+		return new AvailabilityController($this->createMock(IRequest::class), AvailabilityReportFixture::over($store), $portals, $time);
 	}//end controller()
 }//end class

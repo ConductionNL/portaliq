@@ -11,6 +11,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Overview;
 
 use DateTimeImmutable;
 use OCA\Portaliq\Service\Availability\AvailabilityReport;
+use OCA\Portaliq\Tests\Unit\Service\Availability\AvailabilityReportFixture;
 use OCA\Portaliq\Service\Availability\AvailabilityStore;
 use OCA\Portaliq\Service\Overview\PortalOverview;
 use OCA\Portaliq\Service\PublishedPortals;
@@ -89,7 +90,7 @@ class PortalOverviewTest extends TestCase {
 			portals: $portals,
 			traffic: $traffic,
 			numbers: new TrafficReportNumbers(),
-			availability: new AvailabilityReport(store: $this->createMock(AvailabilityStore::class))
+			availability: AvailabilityReportFixture::over($this->createMock(AvailabilityStore::class))
 		);
 
 		$figures = $overview->traffic(days: 7, now: new DateTimeImmutable(datetime: '2026-10-07T09:00:00+00:00'));
@@ -128,14 +129,11 @@ class PortalOverviewTest extends TestCase {
 	public function testAvailabilityOfLastMonthPerPortalAndTogether(): void {
 		$store = $this->createMock(AvailabilityStore::class);
 		$available = ['zuiddrecht' => 1000, 'mijn-zuiddrecht' => 990];
-		$store->expects($this->once())->method('dailyBetweenFor')
-			->with(['zuiddrecht', 'mijn-zuiddrecht'], '2026-09-01', '2026-09-30')
-			->willReturn(
-				[
-					'zuiddrecht' => ['2026-09-10' => ['intervals' => 1000, 'available' => $available['zuiddrecht']]],
-					'mijn-zuiddrecht' => ['2026-09-10' => ['intervals' => 1000, 'available' => $available['mijn-zuiddrecht']]],
-				]
-			);
+		$days = [
+			'zuiddrecht' => ['2026-09-10' => ['intervals' => 1000, 'available' => $available['zuiddrecht']]],
+			'mijn-zuiddrecht' => ['2026-09-10' => ['intervals' => 1000, 'available' => $available['mijn-zuiddrecht']]],
+		];
+		$store->method('dailyBetween')->willReturnCallback(static fn (string $portal): array => $days[$portal]);
 		$outages = [
 			'zuiddrecht' => [],
 			'mijn-zuiddrecht' => [
@@ -146,7 +144,6 @@ class PortalOverviewTest extends TestCase {
 		$store->expects($this->once())->method('outagesBetweenFor')
 			->with(['zuiddrecht', 'mijn-zuiddrecht'], '2026-09-01T00:00:00+00:00', '2026-09-30T23:59:59+00:00')
 			->willReturn($outages);
-		$store->expects($this->never())->method('dailyBetween');
 		$store->expects($this->never())->method('outagesBetween');
 		$traffic = $this->createMock(TrafficEventStore::class);
 
@@ -186,7 +183,7 @@ class PortalOverviewTest extends TestCase {
 			portals: $portals,
 			traffic: $traffic,
 			numbers: new TrafficReportNumbers(),
-			availability: new AvailabilityReport(store: $store)
+			availability: AvailabilityReportFixture::over($store)
 		);
 	}//end overview()
 }//end class

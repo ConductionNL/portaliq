@@ -74,7 +74,7 @@ class AvailabilityReportGoldenTest extends TestCase {
 		});
 
 		$now = new DateTimeImmutable(($scenario['now'] ?? '2026-11-03T10:00:00+01:00'));
-		$report = new AvailabilityReport(store: $store);
+		$report = AvailabilityReportFixture::over($store);
 		if (array_key_exists('months', $scenario) === true) {
 			$result = $report->forPortal(portal: 'zuid', now: $now, months: $scenario['months']);
 		} else {
