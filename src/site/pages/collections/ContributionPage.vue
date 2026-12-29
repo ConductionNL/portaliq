@@ -4662,7 +4662,7 @@ export default {
 			var(--utrecht-color-blue-40, #1d3f8f)
 		);
 	border-radius: var(--nldesign-website-table-chip-border-radius, 999px);
-	background: transparent;
+	background: var(--nldesign-website-table-chip-background-color, transparent);
 	color: var(
 		--nldesign-website-table-chip-color,
 		var(--utrecht-color-blue-40, #1d3f8f)
@@ -4679,6 +4679,10 @@ export default {
 		var(--utrecht-color-blue-40, #1d3f8f)
 	);
 	color: var(--nldesign-website-table-chip-pressed-color, #fff);
+}
+
+.pq-contribution-page__chip::after {
+	content: var(--nldesign-website-table-chip-suffix, none);
 }
 
 .pq-contribution-page__chip[aria-pressed='true']::after {

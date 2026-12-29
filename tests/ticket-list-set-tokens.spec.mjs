@@ -7,7 +7,7 @@
 //
 // Usage: node --test tests/ticket-list-set-tokens.spec.mjs
 //
-// @spec openspec/changes/portal-tickets-list-set-tokens/specs/portal-contribution-contract/spec.md#requirement-a-token-set-may-draw-the-tickets-lists-side-column-search-field-and-initials-badge
+// @spec openspec/changes/portal-tickets-list-set-tokens/specs/portal-contribution-contract/spec.md#requirement-a-sites-tokens-may-draw-the-tickets-lists-side-column-search-field-and-initials-badge
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -56,4 +56,37 @@ test('the initials badge reads its size and corner, 1.75rem and round when unset
 		table,
 		/border-radius: var\(--nldesign-website-table-initials-radius, 50%\)/,
 	)
+})
+
+test("mijn-conduction's tokens give the board's values", () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const tokens = site.portal.tokens
+	assert.equal(tokens['--nldesign-website-page-aside-width'], '340px')
+	assert.equal(tokens['--nldesign-website-table-initials-size'], '32px')
+	assert.equal(tokens['--nldesign-website-table-initials-radius'], '6px')
+	assert.equal(tokens['--nldesign-website-search-padding-inline-start'], '42px')
+	assert.match(tokens['--nldesign-website-search-icon'], /^url\(/)
+	assert.equal(tokens['--utrecht-table-header-background-color'], '#ffffff')
+	assert.equal(tokens['--nldesign-website-table-badge-priority-font-size'], '11px')
+})
+
+test('a priority pill reads its text look per field and inherits when unset', () => {
+	assert.match(table, /font-size: var\(--pq-badge-font-size, inherit\)/)
+	assert.match(
+		table,
+		/--nldesign-website-table-badge-\$\{field\}-font-size, inherit/,
+	)
+})
+
+test('the released chip reads its fill and a suffix from the site, plain when unset', () => {
+	assert.match(
+		page,
+		/background: var\(--nldesign-website-table-chip-background-color, transparent\)/,
+	)
+	assert.match(page, /content: var\(--nldesign-website-table-chip-suffix, none\)/)
 })

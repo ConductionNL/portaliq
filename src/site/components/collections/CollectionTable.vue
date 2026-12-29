@@ -659,6 +659,11 @@ export default {
 				'--pq-badge-pill-padding': `var(--nldesign-website-table-badge-${field}-padding-inline, 0)`,
 				'--pq-badge-fill': `var(--nldesign-website-table-badge-${value}-background, transparent)`,
 				'--pq-badge-text': `var(--nldesign-website-table-badge-${value}-text-color, currentColor)`,
+				'--pq-badge-font-family': `var(--nldesign-website-table-badge-${field}-font-family, inherit)`,
+				'--pq-badge-font-size': `var(--nldesign-website-table-badge-${field}-font-size, inherit)`,
+				'--pq-badge-font-weight': `var(--nldesign-website-table-badge-${field}-font-weight, inherit)`,
+				'--pq-badge-letter-spacing': `var(--nldesign-website-table-badge-${field}-letter-spacing, normal)`,
+				'--pq-badge-text-transform': `var(--nldesign-website-table-badge-${field}-text-transform, none)`,
 			}
 		},
 
@@ -1086,6 +1091,11 @@ export default {
 	border-radius: var(--nldesign-website-table-badge-border-radius, 0);
 	background-color: var(--pq-badge-fill, transparent);
 	color: var(--pq-badge-text, currentColor);
+	font-family: var(--pq-badge-font-family, inherit);
+	font-size: var(--pq-badge-font-size, inherit);
+	font-weight: var(--pq-badge-font-weight, inherit);
+	letter-spacing: var(--pq-badge-letter-spacing, normal);
+	text-transform: var(--pq-badge-text-transform, none);
 }
 
 .pq-collection-table__badge::before {
