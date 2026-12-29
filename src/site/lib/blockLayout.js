@@ -129,7 +129,12 @@ export function entryFor(layout, block, app, page) {
 	if (!Array.isArray(layout) || !block || typeof block !== 'object') {
 		return null
 	}
-	return layout.find((entry) => entryMatches(entry, { block, app, page })) || null
+	return (
+		layout.find(
+			(entry) =>
+				entry?.again !== true && entryMatches(entry, { block, app, page }),
+		) || null
+	)
 }
 
 /**
@@ -187,7 +192,6 @@ function entryMatches(entry, where) {
 	return (
 		Boolean(entry)
 		&& typeof entry === 'object'
-		&& entry.again !== true
 		&& sameBlock(entry, block)
 		&& sameScope(entry, { app, page })
 		&& sameDisplay(entry, block)
@@ -671,8 +675,19 @@ function applyDetailLists({ changed, entry, locale }) {
 			changed[key] = lists[key]
 		}
 	}
-	// A card with nothing to say is left out, not drawn empty (board
-	// conduction/PtTicket 'Hoort bij'): only a boolean true.
+	applyQuietWhenNoFacts({ changed, entry })
+}
+
+/**
+ * A detail card with nothing to say is left out, not drawn empty (board
+ * conduction/PtTicket 'Hoort bij'): only a boolean true counts.
+ *
+ * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @param {object} part.changed The block being laid out.
+ * @param {object} part.entry The layout entry.
+ * @return {void}
+ */
+function applyQuietWhenNoFacts({ changed, entry }) {
 	if (entry.quietWhenNoFacts === true) {
 		changed.quietWhenNoFacts = true
 	}
@@ -1407,7 +1422,7 @@ export function withBlockLayout(page, layout, app, locale) {
 			.filter(
 				(extra) =>
 					extra?.again === true
-					&& entryMatches({ ...extra, again: false }, { block, ...where }),
+					&& entryMatches(extra, { block, ...where }),
 			)
 			.map((extra) => laidOut(block, extra, locale))
 		return [first, ...more]
