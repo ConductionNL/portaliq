@@ -5737,6 +5737,7 @@
 									},
 									"description": "invoiceNote",
 									"status": "lifecycleState",
+									"openStatuses": ["issued", "overdue"],
 									"statuses": {
 										"issued": {
 											"label": "Open",
@@ -6451,6 +6452,7 @@
 									},
 									"description": "invoiceNote",
 									"status": "lifecycleState",
+									"openStatuses": ["issued", "overdue"],
 									"statuses": {
 										"issued": {
 											"label": "Open",

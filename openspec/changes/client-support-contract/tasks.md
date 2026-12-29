@@ -3,6 +3,7 @@
 - [ ] 0. pipelinq change for priority, target, paused clock, followers and "mark as solved" on `clientRequests` (design.md Q1). shillinq check of contract facts and UBL (Q2).
 - [ ] 1. Ticket list with tabs, filters, export and the promise per row (REQ-CSP-001). Both client portals list pipelinq `organisationRequests` and `contracts`, scoped on the stamped `clientId`; tabs, export and the promise wait on task 0.
 - [ ] 2. Ticket page: conversation, timeline, details, reply with a file, mark as solved (REQ-CSP-002).
+  - [x] 2a. Reply with a file of up to 50 MB: the form and its limit are pinned by `tests/ticket-reply-with-file.spec.mjs`.
 - [x] 3. Clock as reported by pipelinq (REQ-CSP-003).
 - [ ] 4. Service-level block for the month (REQ-CSP-004), after Q1.
 - [ ] 5. Support hours and outage report from site configuration (REQ-CSP-005).
@@ -13,7 +14,7 @@
   - [x] 7a. The zip of a year's papers: `GET /portal/api/collections/{register}/{schema}/documents-year/{year}` packs the files of the subject's own rows of that year, for a collection whose `documents` declares `year: {dateField, mimeType?}` (pdf by default). A collection whose papers need an `opened` or `terms` check is never bundled.
   - [x] 7b. The download button under a table: a foot's `download` words (per language in `downloads`) with `{year}` offer the year's zip; Mijn Commonground's invoices page uses it.
   - [ ] 7c. shillinq's `salesInvoices` declaring `documents.year` (ConductionNL/shillinq#4592, PR shillinq#4593), then a Playwright test of the download.
-  - [x] 7d. On the documents page an open invoice shows its status and its due date in the warning tone, an overdue one in the error tone: each `nlOwnRecordList` status may carry a `tone`, and the pay-by column (`due`, client-documents-overview REQ-CDO-012) takes the row's tone (portaliq#5104). PDF and UBL per invoice wait on shillinq (Q2).
+  - [x] 7d. On the documents page an open invoice shows its status and its due date in the warning tone, an overdue one in the error tone: each `nlOwnRecordList` status may carry a `tone`, and the pay-by column (`due`, client-documents-overview REQ-CDO-012) takes the row's tone (portaliq#5104). A source's `openStatuses` (main) draws the pay-by date in the warning tone too, node spec `tests/invoice-due-warning-tone.spec.mjs`. PDF and UBL per invoice wait on shillinq (Q2).
   - [x] 7e. Each invoice row offers its files to download by mime type, "PDF" and "UBL", from shillinq's `invoiceDocuments` provider (`files` on an `nlOwnRecordList` source). The pdf reaches the portal today; the UBL file waits on ConductionNL/shillinq#4500.
   - [x] 7f. The documents page of both client portals shows the cost per month of the invoices' year as bars with the same figures in a table (`nlOwnCostPerMonth`, portaliq#5104). The billing address shows beside the payment terms (an address object reads as one line) once shillinq's client billing collection serves `address` (shillinq, same story).
 - [x] 8. Document folders (REQ-CSP-008).

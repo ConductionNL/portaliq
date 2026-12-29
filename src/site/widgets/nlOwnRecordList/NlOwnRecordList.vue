@@ -169,6 +169,7 @@
 								row.tone && row.due
 									? 'nl-own-record-list__status--' + row.tone
 									: '',
+								{ 'nl-own-record-list__due--warning': row.dueTone === 'warning' },
 							]"
 							:data-label="tr('Pay by')"
 							data-testid="nl-own-record-list-due">
@@ -620,6 +621,12 @@ export default {
 </script>
 
 <style scoped>
+/* An invoice still to pay: its pay-by date reads in the warning tone. */
+.nl-own-record-list__due--warning {
+	color: var(--nldesign-color-warning, currentcolor);
+	font-weight: 600;
+}
+
 /* Board conduction/PtDocumentsPhone: in a narrow box (a phone, a side
    column) each row reads as a card, its name on top and one "label value"
    line per column; the column heads stay for a screen reader only. */

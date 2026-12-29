@@ -4180,6 +4180,11 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 			var(--utrecht-heading-1-line-height, revert)
 		)
 	);
+	/* One long word (Toegangsgegevens at 44px) is wider than a 390px phone:
+	   it breaks, hyphenated where the language allows, instead of pushing
+	   the page sideways (board commonground/PtCredentials, Phone). */
+	overflow-wrap: break-word;
+	hyphens: auto;
 	/* A set whose boards track the title tighter names it (conduction-new:
 	   -0.02em); without the token the title inherits, as before. */
 	letter-spacing: var(--nldesign-website-account-title-letter-spacing, inherit);

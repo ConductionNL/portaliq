@@ -55,7 +55,7 @@ export const metaOf = {
 		{
 			name: 'sources',
 			kind: 'json',
-			label: 'Bronnen (app, collection, folder, kind, title, meta, amount, date, until, due, description, status, statuses (label, labels, tone), files (mime type to label), href, documents)',
+			label: 'Bronnen (app, collection, folder, kind, title, meta, amount, date, until, due, description, status, statuses (label, labels, tone), openStatuses, files (mime type to label), href, documents)',
 		},
 		{ name: 'search', kind: 'boolean', label: 'Zoekveld boven de tabel' },
 		{

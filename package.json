@@ -83,6 +83,7 @@
     "check:inbox-split": "node --test tests/inbox-split-search.spec.mjs tests/inbox-split-avatars.spec.mjs tests/inbox-split-item-head.spec.mjs tests/inbox-sender-name.spec.mjs",
     "check:greeting-in-month-calendar-day": "node --test tests/greeting-in-month-calendar-day.spec.mjs",
     "check:greeting-line-row-facts": "node --test tests/greeting-line-row-facts.spec.mjs",
+    "check:invoice-due-warning-tone": "node --test tests/invoice-due-warning-tone.spec.mjs",
     "check:specs": "node scripts/run-spec-checks.mjs",
     "check:host-relative-urls": "node --test tests/site-host-relative-urls.spec.mjs",
     "check:run-spec-checks": "node --test tests/run-spec-checks.spec.mjs",
@@ -152,6 +153,7 @@
     "check:task-on-its-own-weekdays": "node --test tests/task-on-its-own-weekdays.spec.mjs",
     "check:form-step-fetch": "node --test tests/form-step-fetch.spec.mjs tests/form-step-fetch-down.spec.mjs",
     "check:intake-pay": "node --test tests/intake-pay.spec.mjs",
+    "check:intake-step-buttons": "node --test tests/intake-step-buttons.spec.mjs",
     "check:journey-payment-step": "node --test tests/journey-payment-step.spec.mjs",
     "check:invoice-payment-terms": "node --test tests/invoice-payment-terms.spec.mjs",
     "check:journey-page": "node --test tests/journey-page.spec.mjs",
@@ -490,6 +492,7 @@
     "check:head-link-arrow": "node --test tests/head-link-arrow.spec.mjs",
     "check:heading-eyebrow": "node --test tests/heading-eyebrow.spec.mjs",
     "check:environment-notes": "node --test tests/environment-notes.spec.mjs",
+    "check:environment-page-board-blocks": "node --test tests/environment-page-board-blocks.spec.mjs",
     "check:environment-page-facts": "node --test tests/environment-page-facts.spec.mjs",
     "check:record-head-chips": "node --test tests/record-head-chips.spec.mjs",
     "check:ticket-details": "node --test tests/ticket-details.spec.mjs",
@@ -510,8 +513,13 @@
     "check:widget-head-link": "node --test tests/widget-head-link.spec.mjs",
     "check:foot-notes": "node --test tests/foot-notes.spec.mjs tests/tab-count-tone.spec.mjs",
     "check:block-note-above": "node --test tests/block-note-above.spec.mjs",
+    "check:handover-log": "node --test tests/handover-log.spec.mjs",
+    "check:block-note-cards": "node --test tests/block-note-cards.spec.mjs",
+    "check:account-title-wrap": "node --test tests/account-title-wrap.spec.mjs",
+    "check:commonground-credentials-head-buttons": "node --test tests/commonground-credentials-head-buttons.spec.mjs",
     "check:environment-domain-note": "node --test tests/environment-domain-note.spec.mjs",
-    "check:ticket-clock-paused": "node --test tests/ticket-clock-paused.spec.mjs"
+    "check:ticket-clock-paused": "node --test tests/ticket-clock-paused.spec.mjs",
+    "check:ticket-reply-with-file": "node --test tests/ticket-reply-with-file.spec.mjs"
   },
   "browserslist": [
     "extends @nextcloud/browserslist-config"

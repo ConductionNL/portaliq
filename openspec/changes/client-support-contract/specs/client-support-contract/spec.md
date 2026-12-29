@@ -29,7 +29,7 @@ to 50 MB, and mark the ticket as solved. Board: conduction/PtTicket, commongroun
 and "Antwoord").
 
 #### Scenario: Reply with a log file
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/ticket-reply-with-file.spec.mjs (the reply form and its 50 MB file field); the upload itself is the object store's, tested with the form's file field in tests/e2e/action-file-field-picker-and-uploads.spec.ts
 - GIVEN ticket T-2026-0871 waits on Fatima
 - WHEN she replies with a zip file of 12 MB
 - THEN the reply and the file are added to the conversation, and the ticket no longer waits on her
@@ -123,7 +123,7 @@ show the billing address with a way to change it. Board: commonground/PtInvoices
 conduction/PtDocuments ("Facturen", "PDF", "UBL").
 
 #### Scenario: An open invoice
-@e2e exclude partly built: the due date in the warning tone and the PDF and UBL links are covered by tests/own-record-list-due.spec.mjs and tests/own-record-list-files.spec.mjs; shillinq writes no UBL file yet (ConductionNL/shillinq#4500), and the e2e test comes with it
+@e2e exclude partly built: the due date in the warning tone and the PDF and UBL links are covered by tests/own-record-list-due.spec.mjs, tests/invoice-due-warning-tone.spec.mjs and tests/own-record-list-files.spec.mjs; shillinq writes no UBL file yet (ConductionNL/shillinq#4500), and the e2e test comes with it
 - GIVEN invoice 2026-118 of € 4.840,00 is due on 20 December
 - WHEN Fatima opens her documents
 - THEN the invoice shows open with its due date in the warning tone, with PDF and UBL
