@@ -19,6 +19,53 @@ export const HEAD_ACTION_TONES = ['primary', 'secondary', 'danger']
 /** A head button's icon: a Material Design Icons name, as a note's icon. */
 const HEAD_ACTION_ICON = /^[A-Z][A-Za-z0-9]{0,63}$/
 
+/** The name of a head-row count a tab shows beside its words. */
+const HEAD_TAB_COUNT = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
+
+/**
+ * Gives the head's words its rows when a tab shows a count of them.
+ *
+ * @param {{tabs?: Array<{count?: string}>}} words The head's words (with its tabs), filled in place.
+ * @param {{rows?: unknown}} head The head as stored.
+ * @return {void}
+ * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
+ */
+function withTabCountRows(words, head) {
+	if (words.rows || !(words.tabs || []).some((tab) => tab.count)) {
+		return
+	}
+	const rows = headRows(head.rows)
+	if (rows.length > 0) {
+		words.rows = rows
+	}
+}
+
+/**
+ * A head tab's words in the page language.
+ *
+ * @param {{label?: unknown, labels?: unknown}} one The tab as stored.
+ * @param {string} lang The page language.
+ * @return {string} The label, trimmed.
+ * @spec openspec/changes/page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-draw-tabs-to-its-sibling-pages
+ */
+function tabLabel(one, lang) {
+	const labels = isObject(one.labels) ? one.labels : {}
+	return String(labels[lang] || labels[lang.split('-')[0]] || one.label || '').trim()
+}
+
+/**
+ * The tab with its count name when it is a well-formed one.
+ *
+ * @param {object} tab The tab.
+ * @param {unknown} count The count name as stored.
+ * @return {object} The tab, with `count` when well formed.
+ * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
+ */
+function withTabCount(tab, count) {
+	const name = String(count ?? '').trim()
+	return HEAD_TAB_COUNT.test(name) ? { ...tab, count: name } : tab
+}
+
 /**
  * The portal's head for a page: keyed by the entry's special section
  * (`inbox`, `details`) or its `app:page` key, in the page language
@@ -29,6 +76,7 @@ const HEAD_ACTION_ICON = /^[A-Z][A-Za-z0-9]{0,63}$/
  * @param {string} locale The page language.
  * @return {{eyebrow: string, lede: string, actions?: Array<{action: string, label: string, tone: string, icon?: string}>}|null}
  *   The words (and buttons, only when there are any), or null when the portal gives none.
+ * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
  */
 export function pageHeadFor(heads, entry, locale) {
 	const head = headOf(heads, entry)
@@ -49,6 +97,9 @@ export function pageHeadFor(heads, entry, locale) {
 	const raw = (key) => own[key] ?? head[key] ?? ''
 	const filled = filledWords(raw, head.rows)
 	Object.assign(words, filled)
+	// A tab that shows a count needs the head's rows read, also when the head
+	// fills no words from them (page-head-tab-count).
+	withTabCountRows(words, head)
 	return words.eyebrow
 		|| words.lede
 		|| actions.length > 0
@@ -151,27 +202,57 @@ function rowEvery(every) {
 	if (!isObject(every)) {
 		return {}
 	}
-	const values = (Array.isArray(every.values) ? every.values : [])
+	const rule = {
+		field: String(every.field || '').trim(),
+		values: ruleValues(every.values),
+		as: String(every.as || '').trim(),
+		word: String(every.word || '').trim(),
+		words: ruleWords(every.words),
+	}
+	return isFieldRule(rule) && rule.word !== '' ? { every: rule } : {}
+}
+
+/**
+ * A rule's `values`: its filled strings, trimmed, at most ten.
+ *
+ * @param {unknown} values The rule's `values`.
+ * @return {Array<string>} The values to match.
+ */
+function ruleValues(values) {
+	return (Array.isArray(values) ? values : [])
 		.filter((one) => typeof one === 'string' && one.trim() !== '')
 		.map((one) => one.trim())
 		.slice(0, 10)
-	const word = String(every.word || '').trim()
-	const words = {}
-	for (const [lang, text] of Object.entries(
-		isObject(every.words) ? every.words : {},
-	)) {
+}
+
+/**
+ * A rule's `words`: per language its filled text, trimmed.
+ *
+ * @param {unknown} words The rule's `words`.
+ * @return {object} The texts by language.
+ */
+function ruleWords(words) {
+	const kept = {}
+	for (const [lang, text] of Object.entries(isObject(words) ? words : {})) {
 		if (typeof text === 'string' && text.trim() !== '') {
-			words[lang] = text.trim()
+			kept[lang] = text.trim()
 		}
 	}
-	const field = String(every.field || '').trim()
-	const as = String(every.as || '').trim()
-	return FIELD_NAME.test(field)
-		&& FIELD_NAME.test(as)
-		&& values.length > 0
-		&& word !== ''
-		? { every: { field, values, as, word, words } }
-		: {}
+	return kept
+}
+
+/**
+ * Whether a rule names a valid `field` and `as` and has values to match.
+ *
+ * @param {{field: string, values: Array<string>, as: string}} rule The cleaned rule.
+ * @return {boolean} True when the rule can be applied.
+ */
+function isFieldRule(rule) {
+	return (
+		FIELD_NAME.test(rule.field)
+		&& FIELD_NAME.test(rule.as)
+		&& rule.values.length > 0
+	)
 }
 
 /**
@@ -192,18 +273,10 @@ function rowCounts(counts) {
 		.filter(isObject)
 		.map((one) => ({
 			field: String(one.field || '').trim(),
-			values: (Array.isArray(one.values) ? one.values : [])
-				.filter((value) => typeof value === 'string' && value.trim() !== '')
-				.map((value) => value.trim())
-				.slice(0, 10),
+			values: ruleValues(one.values),
 			as: String(one.as || '').trim(),
 		}))
-		.filter(
-			(one) =>
-				FIELD_NAME.test(one.field)
-				&& FIELD_NAME.test(one.as)
-				&& one.values.length > 0,
-		)
+		.filter(isFieldRule)
 		.slice(0, 3)
 	return rules.length > 0 ? { counts: rules } : {}
 }
@@ -520,8 +593,11 @@ const HEAD_TABS_MAX = 6
  * @param {unknown} tabs The head's `tabs`.
  * @param {string} locale The page language.
  * @param {{key?: string, special?: string}|null} entry The page's navigation entry.
- * @return {Array<{route: string, label: string, current: boolean}>} The tabs.
+ * A tab may name a count of the head's rows (`count`) it shows beside its words.
+ *
+ * @return {Array<{route: string, label: string, current: boolean, count?: string}>} The tabs.
  * @spec openspec/changes/page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-draw-tabs-to-its-sibling-pages
+ * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
  */
 export function headTabs(tabs, locale, entry) {
 	if (!Array.isArray(tabs)) {
@@ -532,17 +608,38 @@ export function headTabs(tabs, locale, entry) {
 	return tabs
 		.filter(isObject)
 		.map((one) => {
-			const labels = isObject(one.labels) ? one.labels : {}
-			const label = labels[lang] || labels[lang.split('-')[0]] || one.label
 			const route = headRoute(one.route)
-			return {
+			const tab = {
 				route,
-				label: String(label || '').trim(),
+				label: tabLabel(one, lang),
 				current: route !== '' && route === here,
 			}
+			return withTabCount(tab, one.count)
 		})
 		.filter((one) => one.route !== '' && one.label !== '')
 		.slice(0, HEAD_TABS_MAX)
+}
+
+/**
+ * The numbers a page head's tabs show beside their words (board
+ * conduction/PtEnvironment, "Toegangsgegevens 2"): per tab that names a count
+ * of the head's rows (`count`, the `as` of one of the head rows' `counts`
+ * rules), that number as text; a count of nought or one that is not read yet
+ * shows nothing.
+ *
+ * @param {Array<{route: string, label: string, current: boolean, count?: string}>} tabs The head's tabs.
+ * @param {{head: object|null, rows: Array<Array<object>|null>}} source The page head with its rows, and the rows read per head row.
+ * @return {Array<{route: string, label: string, current: boolean, number?: string}>} The tabs, each with its number when it has one.
+ * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
+ */
+export function countedTabs(tabs, source) {
+	const counts = countWords(
+		Array.isArray(source?.head?.rows) ? source.head.rows : [],
+		source?.rows,
+	)
+	return (Array.isArray(tabs) ? tabs : []).map(({ count, ...tab }) =>
+		count && counts[count] ? { ...tab, number: counts[count] } : tab,
+	)
 }
 
 /**
@@ -842,7 +939,7 @@ export function headOpensBehindButton(block, headActions) {
  * @param {string} lede The head's lede, filled where the head fills it.
  * @param {string} [title] The head's filled title, or ''.
  * @return {{eyebrow: string, lede: string, title: string, actions: Array<object>}} The list head.
- * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+ * @spec openspec/changes/archive/2026-12-26-list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
  * @spec openspec/changes/page-head-row-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-count-the-visitors-own-rows-per-state
  */
 export function listHeadOf(head, lede, title = '') {
@@ -860,7 +957,7 @@ export function listHeadOf(head, lede, title = '') {
  *
  * @param {{actions?: Array<object>}|null} listHead The list head.
  * @return {Array<object>} The buttons.
- * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+ * @spec openspec/changes/archive/2026-12-26-list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
  */
 export function drawableHeadButtons(listHead) {
 	const actions = Array.isArray(listHead?.actions) ? listHead.actions : []

@@ -69,7 +69,6 @@ other footer MUST keep its order.
 - GIVEN a portal whose footer has a button and a contact column
 - WHEN the footer renders
 - THEN the brand column comes first, the contact column second, the menus after them
-- @e2e exclude covered by tests/site-chrome.spec.mjs 'a designed footer reads brand, contact, menus; any other footer keeps the menus first' (node)
 
 #### Scenario: An existing footer
 - GIVEN a footer without a button or contact column
@@ -98,10 +97,12 @@ A portal's `headerVariant` MAY be `emblem`. Its masthead MUST then hang the port
 - GIVEN MijnOverheid (voorbeeld) with `headerVariant: emblem`, its crown as `logoAsset` and the note "Voorbeeld"
 - WHEN a visitor opens a Dutch page
 - THEN the crown hangs in the middle on the primary band, "English" stands at the end, the note "Voorbeeld ..." stands above, and no menu bar is drawn
+- @e2e exclude covered by tests/header-emblem.spec.mjs 'a visitor sees the emblem in the middle, the other language, the note, and no menu bar' (node, check:site-chrome)
 
 #### Scenario: Esther van Dam signed in
 - WHEN the example resident signs in and opens her overview
 - THEN the crown stands at the start beside "MijnOverheid" over "voorbeeld", "ED Esther van Dam" and "Uitloggen" at the end, and the menu bar in the primary colour
+- @e2e exclude covered by tests/header-emblem.spec.mjs 'a signed-in resident sees the emblem beside the name, their initials, the sign-out and the menu bar' (node, check:site-chrome)
 
 #### Scenario: The wordmark on two lines
 - GIVEN MijnOverheid (voorbeeld)'s `brandHeader` block with `mastheadName` "MijnOverheid" and `subtitle` {nl: "voorbeeld", en: "example"}
@@ -243,6 +244,7 @@ The site SHALL mark with `translate="no"` the resident's name, the represented p
 #### Scenario: The greeting
 - **WHEN** Sanne Visser opens Mijn Zuiddrecht
 - **THEN** "Sanne Visser" sits in an element with `translate="no"` and the greeting word does not
+- @e2e exclude covered by tests/no-translate.spec.mjs 'the greeting marks the name and not the greeting word' (node, check:no-translate)
 
 #### Scenario: Her address on Mijn gegevens
 - **WHEN** she opens Mijn gegevens
@@ -260,7 +262,6 @@ A route that does not exist or is not published SHALL render "Pagina niet gevond
 #### Scenario: A mistyped address
 - **WHEN** a visitor opens `/parkeren-vergunning`, which does not exist
 - **THEN** the page shows the search box and links to De homepage, Mijn Zuiddrecht and Contact
-- @e2e exclude covered by tests/not-found-page.spec.mjs 'a mistyped address: search and links to the homepage, the resident area and contact' (node)
 
 #### Scenario: A portal without a contact page
 - **WHEN** the portal has no `/contact` route
@@ -407,12 +408,14 @@ name, the header MUST draw no chip.
 - WHEN the client opens any signed-in page
 - THEN the header shows "Gemeente Voorbeeld" with a building left of NL/EN
 - AND the chip opens /mijn/details
+- @e2e exclude covered by tests/header-tools-actions.spec.mjs 'a signed-in organisation becomes a chip on the declared route', 'mijn-commonground opens its details from the organisation chip' and 'the chip sits left of the languages in both designed header rows' (node, check:header-tools-actions)
 
 #### Scenario: Signed out, there is no chip
 
 - GIVEN the same portal
 - WHEN a visitor opens the sign-in page
 - THEN the header shows no organisation chip
+- @e2e exclude covered by tests/header-tools-actions.spec.mjs 'no route, no session or no organisation name draws no chip' (node, check:header-tools-actions)
 
 ### Requirement: A portal may list its languages in the account menu
 
@@ -508,3 +511,35 @@ route stays.
 - THEN it lists "Je gegevens" and "Je account" before signing out
 - AND the tab row carries no "Je gegevens" tab
 - @e2e exclude covered by tests/header-tools-actions.spec.mjs 'mijn-commonground moves its details from the tabs into the account menu' (node)
+
+### Requirement: The header may set a label over the portal's name
+
+The header block MAY name an `eyebrow`, a small label over the portal's name, as one text or per
+language. With `lockupWithoutRule` a lockup MUST set the name beside the logo without its rule. A
+header that names no label MUST render as before.
+
+#### Scenario: Mijn Conduction's lockup
+@e2e exclude rendered by the node spec tests/header-utility-bar.spec.mjs; a live check is task 3
+- GIVEN the header block of mijn-conduction with `lockup`, `lockupWithoutRule` and the label "Conduction"
+- WHEN the header renders
+- THEN "Conduction" stands small over "Mijn Conduction" beside the logo, with no rule
+
+### Requirement: The sign-in page may be split into a brand panel and a card
+
+With `authentication.signInPage.layout: "split"` and a panel holding at least one point, the
+sign-in page MUST show the panel as the brand half of the page, before the ways in, and the ways in
+on a card. The panel MAY carry a label, a lead, marks at its foot and a powered-by line, and
+`tone: "accent"` MUST colour it with the set's accent. The ways in and how they sign in MUST NOT
+change.
+
+#### Scenario: Mijn Conduction's sign-in page
+@e2e exclude rendered by the node spec tests/site-chrome.spec.mjs; a live check is task 3
+- GIVEN mijn-conduction's sign-in page with `layout: "split"` and its panel
+- WHEN a visitor opens the sign-in page
+- THEN the panel with "Je omgeving, je tickets en je afspraken op één plek." fills one half and the e-mail form stands on a card in the other
+
+#### Scenario: Without a panel the layout stays
+@e2e exclude rendered by the node spec tests/site-chrome.spec.mjs
+- GIVEN a sign-in page with `layout: "split"` and no panel
+- WHEN it renders
+- THEN it is the column of cards as before

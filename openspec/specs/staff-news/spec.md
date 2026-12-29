@@ -15,3 +15,4 @@ The news dialog SHALL show a line above its title: "News" for a new item, "News,
 - GIVEN a news item in draft
 - WHEN the clerk chooses Change in its row menu
 - THEN the dialog reads "Nieuws, concept" above "Nieuwsbericht wijzigen"
+- @e2e exclude the wiring and the Dutch strings are pinned by tests/news-dialog-eyebrow.spec.mjs (node --test); the dialog opening from the row menu is driven by tests/e2e/staff-news-screen.spec.ts

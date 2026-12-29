@@ -110,11 +110,32 @@ final class PortalBlockLayoutRowsTest extends TestCase {
 	}//end testStopsAtTwentyStatuses()
 
 	/**
+	 * The chip's words per status stay, also per language; an empty, overlong or badly keyed word goes.
+	 *
+	 * @return void
+	 */
+	public function testKeepsStatusLabelsPerLanguage(): void {
+		$out = (new PortalBlockLayoutRows())->project(
+			rows: [
+				'statusField'  => 'status',
+				'statusLabels' => ['awaiting_customer' => ' Wacht op je reactie ', 'new' => '', 'in progress' => 'Bezig', 'open' => str_repeat('x', 61)],
+				'translations' => ['en' => ['statusLabels' => ['awaiting_customer' => 'Waiting for your reply', 'in_progress' => 3]]],
+			]
+		);
+
+		$this->assertSame(expected: ['awaiting_customer' => 'Wacht op je reactie'], actual: $out['statusLabels']);
+		$this->assertSame(
+			expected: ['statusLabels' => ['awaiting_customer' => 'Waiting for your reply']],
+			actual: $out['translations']['en']
+		);
+	}//end testKeepsStatusLabelsPerLanguage()
+
+	/**
 	 * A list keeps `numbered` only as true; anything else is left out.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/list-row-numbers/specs/portal-contribution-contract/spec.md#requirement-a-list-may-number-its-rows
+	 * @spec openspec/changes/archive/2026-12-26-list-row-numbers/specs/portal-contribution-contract/spec.md#requirement-a-list-may-number-its-rows
 	 */
 	public function testNumberedIsKeptOnlyAsTrue(): void {
 		$rows = new PortalBlockLayoutRows();

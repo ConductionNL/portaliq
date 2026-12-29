@@ -17,7 +17,7 @@ use Psr\Log\LoggerInterface;
  * non-draft activities in their audience, the places left, and only their own
  * children's sign-ups.
  *
- * @spec openspec/changes/extracurricular-activity-offer/specs/portaliq-cms/spec.md#requirement-a-guardian-must-be-able-to-sign-up-one-of-their-own-children-with-a-waiting-list-when-full
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-guardian-must-be-able-to-sign-up-one-of-their-own-children-with-a-waiting-list-when-full
  */
 class ActivityFeedReaderTest extends TestCase {
 	/**

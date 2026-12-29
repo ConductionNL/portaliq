@@ -22,7 +22,7 @@ use RuntimeException;
  * @covers \OCA\Portaliq\Service\Intake\DestinationDraft
  * @uses \OCA\Portaliq\Service\Intake\DestinationSubmit
  *
- * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+ * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
  */
 class DestinationDraftTest extends TestCase {
 
@@ -80,6 +80,28 @@ class DestinationDraftTest extends TestCase {
 		$fake->found = new RuntimeException('gone');
 		$this->assertNull($this->drafts($fake, [], $logger)->findDraft(destination: [], subjectRef: 'sub-1'));
 	}//end testFindingADraftAsksForTheOwnersNewestWithTheMatch()
+
+	/**
+	 * @spec openspec/specs/portal-intake-form/spec.md#scenario-someone-elses-draft-stays-out-of-reach
+	 */
+	public function testEveryDraftCallIsScopedToTheCallersOwnOwnerOnly(): void {
+		$fake        = new FormSubmitFake(outcome: ['id' => 'd-1']);
+		$fake->found = null;
+		$drafts      = $this->drafts($fake);
+		$target      = ['register' => 'a', 'schema' => 'b'];
+
+		$drafts->saveDraft(destination: $target, payload: [], subjectRef: 'sanne');
+		$drafts->findDraft(destination: $target, subjectRef: 'bram');
+		$drafts->sendDraft(destination: $target, payload: [], subjectRef: 'bram', draftId: 'd-1');
+		$drafts->discardDraft(destination: $target, subjectRef: 'bram', draftId: 'd-1');
+
+		$owners = array_map(static fn (array $call): string => $call['owner']->value(), $fake->calls);
+		$this->assertSame('portal:sanne', $owners[0]);
+		$this->assertNotEmpty(array_slice($owners, 1));
+		foreach (array_slice($owners, 1) as $owner) {
+			$this->assertSame('portal:bram', $owner, 'a later call never carries the first resident\'s owner');
+		}
+	}//end testEveryDraftCallIsScopedToTheCallersOwnOwnerOnly()
 
 	public function testSendingADraftSubmitsItWithItsIdAndOwner(): void {
 		$fake   = new FormSubmitFake(outcome: ['reference' => '2026-7', 'id' => 'd-1']);

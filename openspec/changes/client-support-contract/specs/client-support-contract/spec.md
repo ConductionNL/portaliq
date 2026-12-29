@@ -9,13 +9,13 @@ app, priority and "reported by me", paging and an export. A ticket waiting on th
 out. Board: conduction/PtTickets, commonground/PtTickets.
 
 #### Scenario: A ticket waits on the client
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/block-layout.spec.mjs; the render follows the conduction demo check
 - GIVEN ticket T-2026-0871, priority P2, waits on Gemeente Zuiddrecht
 - WHEN Fatima opens the tickets page
 - THEN the ticket shows "Wacht op jou" in the warning tone, and the tab "Wacht op jou" counts 1
 
 #### Scenario: Another organisation's tickets are not listed
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude a server-side scope, not a browser journey: pipelinq's PortalContributionProviderTest::testClientCollectionsAreOrgScoped declares clientRequests scoped on `client` by the `clientId` claim, and portaliq's PortalObjectReaderViaQueryTest::testADeclaredFilterOnTheScopeFieldCannotWidenTheVia shows a filter cannot widen that scope
 - GIVEN tickets of Gemeente Noorderwaard exist
 - WHEN Fatima opens the tickets page
 - THEN none of them is listed or counted
@@ -29,13 +29,13 @@ to 50 MB, and mark the ticket as solved. Board: conduction/PtTicket, commongroun
 and "Antwoord").
 
 #### Scenario: Reply with a log file
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/ticket-reply-with-file.spec.mjs (the reply form and its 50 MB file field); the upload itself is the object store's, tested with the form's file field in tests/e2e/action-file-field-picker-and-uploads.spec.ts
 - GIVEN ticket T-2026-0871 waits on Fatima
 - WHEN she replies with a zip file of 12 MB
 - THEN the reply and the file are added to the conversation, and the ticket no longer waits on her
 
 #### Scenario: The client closes their own ticket
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/record-head.spec.mjs here and pipelinq's PortalTicketResolutionTest, which sets the status
 - GIVEN a ticket the handler answered
 - WHEN Fatima marks it as solved
 - THEN its status is solved and the timeline shows her step
@@ -48,7 +48,8 @@ clock as the owning app reports it and MUST NOT compute it. Board: conduction/Pt
 oplossing binnen 2 dagen gepauzeerd"), conduction/PtTickets (progress bar per row).
 
 #### Scenario: The clock is paused
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/ticket-clock-paused.spec.mjs, which renders the meter with Mijn Conduction's own pause line
+@e2e exclude covered by the node spec tests/meter-render.spec.mjs; the render follows the conduction demo check
 - GIVEN ticket T-2026-0871 waits on the client since yesterday 16:12
 - WHEN Fatima opens it
 - THEN the promise reads paused, with the line that the clock stands still while the ticket waits on her
@@ -93,6 +94,12 @@ melden"), commonground/PtFooter.
 - WHEN she reports an outage
 - THEN a P1 ticket is opened for Noorderwaard, and she reads the outage line and the response promise
 
+#### Scenario: The outage button opens the request as an outage
+@e2e exclude covered by the node spec tests/block-note-preset.spec.mjs and BlockNotePresetTest; the P1 itself is set by pipelinq
+- GIVEN the side-column note "Storing? Bel direct." on the tickets page, whose button "Meld een storing" opens the new ticket with the preset `requestType: storing`
+- WHEN Sanne presses "Meld een storing"
+- THEN the new-ticket form opens with the type Storing filled in, and the portal sends no field the form does not ask
+
 ### Requirement: The client sees the contract as one whole (REQ-CSP-006)
 
 The contract block MUST show the package, licences times price, extras, the monthly sum without VAT,
@@ -116,13 +123,13 @@ show the billing address with a way to change it. Board: commonground/PtInvoices
 conduction/PtDocuments ("Facturen", "PDF", "UBL").
 
 #### Scenario: An open invoice
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/invoice-due-warning-tone.spec.mjs; the render follows the conduction demo check
 - GIVEN invoice 2026-118 of € 4.840,00 is due on 20 December
 - WHEN Fatima opens her documents
 - THEN the invoice shows open with its due date in the warning tone, with PDF and UBL
 
 #### Scenario: The year in one download
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude the zip is built server-side, proven by tests/Unit/Service/CollectionYearBundleTest.php, tests/Unit/Service/DocumentYearArchiveTest.php and tests/Unit/Controller/PortalCollectionDocumentsControllerTest.php and tests/foot-year-download.spec.mjs; the Playwright test lands once shillinq declares the year (shillinq#4592)
 - GIVEN seven invoices in 2026
 - WHEN Sanne downloads all
 - THEN she gets one zip with the seven invoices, and the page shows the total for 2026
@@ -134,7 +141,7 @@ contracts, service levels, privacy, invoices, reports), list them newest first w
 date, size and state, and say how to ask for a missing document. Board: conduction/PtDocuments.
 
 #### Scenario: Open one folder
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude built by client-documents-overview (REQ-CDO-006); covered by tests/own-record-list.spec.mjs and tests/e2e/mijn-zuidwaard-invoices.spec.ts
 - GIVEN 38 documents, 24 of them invoices
 - WHEN Fatima opens the folder Facturen
 - THEN she sees the 24 invoices, newest first
@@ -146,7 +153,6 @@ the hours used of the hours in the bundle this month and when unused hours lapse
 a larger bundle. Board: conduction/PtHomeMkb ("Supporturen in december 3 van 8 gebruikt").
 
 #### Scenario: Hours left this month
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN Veldhuis Engineering has 8 hours in December and used 3
 - WHEN Bram opens the overview
 - THEN he reads 3 of 8 used, that unused hours lapse on 1 January, and a link to Support plus
@@ -159,7 +165,7 @@ Conduction"), conduction/PtHomeMkb ("Je support bij Conduction"), commonground/P
 Bakker is je aanspreekpunt").
 
 #### Scenario: The contact person on the overview
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/own-people.spec.mjs; the render follows the commonground demo check
 - GIVEN Joris Bakker is the contact for Gemeente Noorderwaard
 - WHEN Sanne opens the overview
 - THEN she reads his name, his hours and how to reach him

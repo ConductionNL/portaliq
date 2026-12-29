@@ -14,6 +14,7 @@
  */
 
 import { fileFields } from '../../../shared/fileFieldSubmit.js'
+import { fillPlaceholders } from '../../lib/placeholders.js'
 import { rangeErrors, withRangeEnds } from '../forms/dateRange.js'
 import { dateProblem } from '../forms/fields.js'
 
@@ -27,11 +28,7 @@ export { asksInput, inputFields } from '../../../shared/actionInput.js'
  * @return {string} The text with its placeholders filled.
  */
 export function interpolate(text, vars) {
-	let out = String(text)
-	for (const [name, value] of Object.entries(vars || {})) {
-		out = out.split(`{${name}}`).join(String(value))
-	}
-	return out
+	return fillPlaceholders(text, vars)
 }
 
 /**
@@ -91,6 +88,61 @@ export function fieldConfig(action, field) {
 export function fieldLabel(action, field) {
 	const label = fieldConfig(action, field).label
 	return typeof label === 'string' && label !== '' ? label : field
+}
+
+/**
+ * The label of the first `labelWhen` entry whose condition the answers meet,
+ * or null.
+ *
+ * @param {Array<{when: object, label: string}>|undefined} variants The declared labels.
+ * @param {Record<string, unknown>} values The answers so far.
+ * @return {string|null} The label, or null.
+ *
+ * @spec openspec/changes/action-field-label-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-another-label-while-another-answer-holds
+ */
+export function labelVariant(variants, values) {
+	if (!Array.isArray(variants)) {
+		return null
+	}
+	const hit = variants.find((variant) => variantApplies(variant, values))
+	return hit ? hit.label : null
+}
+
+/**
+ * Whether a `labelWhen` entry has a label and the answers meet its condition.
+ *
+ * @param {{when: object, label: string}|undefined} variant The entry.
+ * @param {Record<string, unknown>} values The answers so far.
+ * @return {boolean} Whether it applies.
+ *
+ * @spec openspec/changes/action-field-label-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-another-label-while-another-answer-holds
+ */
+function variantApplies(variant, values) {
+	if (!variant || typeof variant.label !== 'string' || variant.label === '') {
+		return false
+	}
+	return conditionHolds(variant.when, values)
+}
+
+/** Per `labelWhen` op, whether an answer meets the condition's value. */
+const LABEL_OPS = {
+	eq: (value, answer) => answer === value,
+	in: (value, answer) => Array.isArray(value) && value.includes(answer),
+}
+
+/**
+ * Whether the answers meet a `{field, op: 'eq'|'in', value}` condition.
+ *
+ * @param {object|undefined} when The condition.
+ * @param {Record<string, unknown>} values The answers so far.
+ * @return {boolean} Whether it holds.
+ *
+ * @spec openspec/changes/action-field-label-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-another-label-while-another-answer-holds
+ */
+function conditionHolds(when, values) {
+	const holds =
+		when && Object.hasOwn(LABEL_OPS, when.op) ? LABEL_OPS[when.op] : null
+	return holds !== null && holds(when.value, values[when.field])
 }
 
 /** The input a field's schema `input` hint renders as; any other hint is a text box. */

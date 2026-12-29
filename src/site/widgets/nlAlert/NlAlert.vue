@@ -22,14 +22,11 @@
 		:role="urgent ? 'alert' : 'status'"
 		:aria-live="urgent ? 'assertive' : 'polite'"
 		data-testid="nl-alert">
-		<svg
+		<PathGlyph
 			v-if="mark"
 			class="nl-alert__mark"
-			viewBox="0 0 24 24"
-			aria-hidden="true"
-			focusable="false">
-			<path :d="mark" fill="currentColor" />
-		</svg>
+			:d="mark"
+			fill="currentColor" />
 		<div class="utrecht-alert__content">
 			<p v-if="heading" class="utrecht-heading-3">{{ heading }}</p>
 			<p class="utrecht-paragraph">
@@ -65,6 +62,7 @@
 </template>
 
 <script>
+import PathGlyph from '../../components/PathGlyph.vue'
 import { staysInSite } from '../../components/mijn/links.js'
 import { alertAction, alertKind, boldParts } from './alert.js'
 
@@ -85,6 +83,8 @@ const ERROR =
 
 export default {
 	name: 'NlAlert',
+
+	components: { PathGlyph },
 
 	props: {
 		/** `info`, `ok`, `warning`, `error`, `plain` (a white card with a line) or `notice` (amber, no warning). */

@@ -7,7 +7,7 @@
   (src/lib/revealActions.js); it closes with the reason, or with nothing when
   cancelled. Every decision is recorded with its reason.
 
-  @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
+  @spec openspec/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
 -->
 <template>
 	<CnDialog

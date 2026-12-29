@@ -21,6 +21,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Traffic;
 use OCA\Portaliq\Service\Traffic\TrafficOutcomeDefinitions;
 use OCA\Portaliq\Service\Traffic\TrafficSegments;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Each operator, the AND across conditions, the derived dimensions, and
@@ -78,14 +79,13 @@ class TrafficSegmentsTest extends TestCase {
 
 
 	/**
-	 * @dataProvider operatorProvider
-	 *
 	 * @param string $operator The operator.
 	 * @param string $value    The condition's value.
 	 * @param bool   $expected Whether a desktop session matches.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('operatorProvider')]
 	public function testEachOperator(string $operator, string $value, bool $expected): void {
 		$session = $this->session([['name' => 'page_view', 'deviceType' => 'desktop']]);
 

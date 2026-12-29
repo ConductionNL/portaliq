@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCA\Portaliq\Service\Cms\PortalBlockLayoutFoot;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
  */
 class PortalBlockLayoutFootTest extends TestCase {
 
@@ -36,7 +36,7 @@ class PortalBlockLayoutFootTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
 	 */
 	public function testAFootKeepsItsWordsAndItsSumField(): void {
 		$foot = new PortalBlockLayoutFoot();
@@ -69,7 +69,7 @@ class PortalBlockLayoutFootTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
 	 */
 	public function testAFootWithoutWordsOrSumIsLeftOut(): void {
 		$foot = new PortalBlockLayoutFoot();
@@ -89,7 +89,7 @@ class PortalBlockLayoutFootTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
 	 */
 	public function testTheCommongroundInvoicesTableHasAFoot(): void {
 		$out = (new PortalBlockLayout())->project(

@@ -38,6 +38,12 @@ export default {
 		mijn: { type: Object, default: null },
 		/** The page language. */
 		locale: { type: String, default: '' },
+		/**
+		 * The id of the record open on the page, '' when none: a Mijn omgeving
+		 * widget that asks for it (`ofOpenRecord`) reads that row instead of the first
+		 * (board conduction/PtContractSign "Wie tekent").
+		 */
+		record: { type: String, default: '' },
 	},
 
 	emits: ['navigate'],
@@ -50,7 +56,7 @@ export default {
 
 		/**
 		 * @return {object} The props the public renderer hands it, with the signed-in data for a Mijn omgeving widget.
-		 * @spec openspec/changes/archive/2026-12-26-aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
 		 */
 		props() {
 			const props = publicWidgetProps(this.widget, {
@@ -60,9 +66,13 @@ export default {
 			// A Mijn omgeving widget, such as the maintenance line in a side
 			// note, gets the shell's signed-in data as WidgetGrid hands it;
 			// without it the widget shows a sign-in prompt to a signed-in visitor.
-			return SIGNED_IN_WIDGETS.includes(this.widget.widgetKey)
+			const drawn = SIGNED_IN_WIDGETS.includes(this.widget.widgetKey)
 				? { ...props, mijn: this.mijn, locale: this.locale || 'nl' }
 				: props
+			// A widget that asks for it reads the record open on the page.
+			return this.record !== '' && props.ofOpenRecord === true
+				? { ...drawn, routeParam: this.record }
+				: drawn
 		},
 	},
 }

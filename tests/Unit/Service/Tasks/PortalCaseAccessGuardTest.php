@@ -17,7 +17,7 @@ use RuntimeException;
  * every uncertainty, and the object read it makes runs with RBAC on, so the
  * answer is about this user's rights rather than portaliq's.
  *
- * @spec openspec/changes/partner-tasks-in-the-portal/specs/partner-tasks-in-the-portal/spec.md
+ * @spec openspec/specs/partner-tasks-in-the-portal/spec.md
  */
 class PortalCaseAccessGuardTest extends TestCase {
 
