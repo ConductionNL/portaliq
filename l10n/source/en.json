@@ -4912,7 +4912,10 @@
         "Link to the row": "Link to the row",
         "Links to the row per language": "Links to the row per language",
         "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\".": "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\".",
-        "The link under a next-step card per page language, keyed by language code.": "The link under a next-step card per page language, keyed by language code."
+        "The link under a next-step card per page language, keyed by language code.": "The link under a next-step card per page language, keyed by language code.",
+        "Client organisation": "Client organisation",
+        "The client organisation the person acts for (client-organisation-users): the same value as the linked app's `clientOrganisation` claim, written with it at every sign-in and on an invitation, so the client team can be read by it. Empty when the account is not linked to a client.": "The client organisation the person acts for (client-organisation-users): the same value as the linked app's `clientOrganisation` claim, written with it at every sign-in and on an invitation, so the client team can be read by it. Empty when the account is not linked to a client.",
+        "The subject reference of the client administrator who invited this person (client-organisation-users REQ-COU-003). Empty for an account that was not invited from the client side.": "The subject reference of the client administrator who invited this person (client-organisation-users REQ-COU-003). Empty for an account that was not invited from the client side."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -9034,7 +9034,10 @@ OC.L10N.register(
         "Link to the row": "Link naar de rij",
         "Links to the row per language": "Links naar de rij per taal",
         "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\".": "Bij een collectieblok dat als `nextStep` getekend wordt: de link onder de kaart die de rij opent, zoals \"Bekijk het plan\".",
-        "The link under a next-step card per page language, keyed by language code.": "De link onder een kaart met de volgende stap per paginataal, met de taalcode als sleutel."
+        "The link under a next-step card per page language, keyed by language code.": "De link onder een kaart met de volgende stap per paginataal, met de taalcode als sleutel.",
+        "Client organisation": "Klantorganisatie",
+        "The client organisation the person acts for (client-organisation-users): the same value as the linked app's `clientOrganisation` claim, written with it at every sign-in and on an invitation, so the client team can be read by it. Empty when the account is not linked to a client.": "De klantorganisatie waarvoor de persoon optreedt (client-organisation-users): dezelfde waarde als de claim `clientOrganisation` van de gekoppelde app, bij elke aanmelding en bij een uitnodiging samen met die claim geschreven, zodat het klantteam erop gelezen kan worden. Leeg als het account niet aan een klant gekoppeld is.",
+        "The subject reference of the client administrator who invited this person (client-organisation-users REQ-COU-003). Empty for an account that was not invited from the client side.": "De subjectverwijzing van de klantbeheerder die deze persoon heeft uitgenodigd (client-organisation-users REQ-COU-003). Leeg voor een account dat niet vanaf de klantkant is uitgenodigd."
     },
     "nplurals=2; plural=(n != 1);"
 )
