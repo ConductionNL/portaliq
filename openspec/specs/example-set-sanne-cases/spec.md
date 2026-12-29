@@ -16,3 +16,4 @@ archive. Every case of Sanne de Vries SHALL name her contact record (a `brpPerso
 - **GIVEN** the Zuiddrecht example set installed
 - **THEN** exactly one "Verlichting fietspad Lindelaan" case exists, with Sanne de Vries as requester, its contact tab
   counts 4, its documents read "4 van 7 beoordeeld", and her contact page lists her cases
+- @e2e exclude covered by tests/Unit/Settings/ZuiddrechtSanneLindelaanCaseTest.php::testSannesCasesNameHerAsRequester, ::testTheCaseCarriesTheBoardsContactMoments and ::testFourOfSevenDocumentsAreAssessed (phpunit), which read the fragment the set installs; the rendered contact page is not driven by a browser test yet
