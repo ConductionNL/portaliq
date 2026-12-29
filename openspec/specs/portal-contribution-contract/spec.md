@@ -1225,6 +1225,7 @@ A contribution page MAY declare `record` with a `collection` id and optional `ti
 - GIVEN a page declaring `record: {collection: 'unknown'}`
 - WHEN the manifest is normalised
 - THEN the page has no `record` key
+- @e2e exclude covered by RecordPageNormaliserTest::testARecordIsKeptOnlyWhenItsCollectionResolves (phpunit)
 
 ### Requirement: A block on a record page MAY narrow its rows to the open record
 
@@ -1406,6 +1407,7 @@ A `kpi` card's `unit`, and the `label` of each of its `details`, MUST be either 
 - GIVEN a card with `unit: {one: "dag"}`
 - WHEN the contribution is normalised
 - THEN the card keeps no unit
+- @e2e exclude covered by RecordPageNormaliserTest::testAKpiUnitMayNameItsSingularAndPlural (phpunit)
 
 ### Requirement: A collection MUST be able to declare an item list read from its app (REQ-MYD-001)
 
@@ -1691,6 +1693,7 @@ The page resolver MUST keep these page keys and drop malformed ones: `group` (a 
 - GIVEN a page with `record: { collection: parentChildren }` and `perRecord: parentGrades`
 - WHEN the contribution is normalised
 - THEN the page has no `perRecord`
+- @e2e exclude covered by PageMenuKeysTest::testPerRecordNeedsItsRecordCollection (phpunit)
 
 ### Requirement: A contributed page MAY use the tasks, inbox, cases, steps, documents and timeline blocks (REQ-SMO-021)
 
@@ -2072,11 +2075,13 @@ A contribution collection MAY declare `intro`, a plain text shown above the coll
 - GIVEN a collection declares `intro: '<b>Let op</b>'`
 - WHEN the portal shows the collection
 - THEN the resident reads `<b>Let op</b>` as text
+- @e2e tests/e2e/my-cases-collection-intros.spec.ts ('a blank intro is dropped and markup reads as typed')
 
 #### Scenario: An empty or non-text intro is dropped
 - GIVEN a collection declares `intro: '  '` or `intro: 42`
 - WHEN the manifest is normalised
 - THEN `intro` is dropped
+- @e2e exclude covered by CollectionIntroKeyTest::testBlankIntroIsRemoved and ::testNonTextIntroIsRemoved (phpunit)
 
 ### Requirement: A create action may say where each answer lands
 
@@ -5602,6 +5607,22 @@ and the CSV export SHALL leave the column out.
 - **WHEN** the portal lays out the table
 - **THEN** the column reads as text and no button is drawn
 
+### Requirement: a behind-button form whose action the page head carries draws no button of its own
+
+When an action block keeps its form behind a button (`behindButton`) and a button of the page's
+head names the same call to action, the portal MUST NOT draw the block's own button: the head
+button opens the form, and cancelling the form closes it. A behind-button block whose action no
+head button names keeps its own button.
+
+#### Scenario: Nieuw ticket shows once on the Tickets page
+
+- **GIVEN** Mijn Conduction's Tickets page head carries "Nieuw ticket" (action `createRequest`)
+- **AND** the page's `createRequest` form is kept behind a button
+- **WHEN** a client opens Tickets
+- **THEN** "Nieuw ticket" shows beside the title only, not again under the tickets card
+- **AND** pressing it opens the form
+- @e2e exclude covered by tests/page-heads.spec.mjs 'the head opens a behind-button form whose action it carries' (node): the rule, the ActionBlock template condition and Mijn Conduction's head and layout entry
+
 ### Requirement: A side-column note may show the share of its rows done within a time
 
 A note count MAY declare `within: {from, to, minutes}`. The portal SHALL
@@ -5712,6 +5733,50 @@ they are.
   `openspec/specs/portal-contribution-contract/spec.md`,
   ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
   it archives.
+
+### Requirement: a record head may write a field as a moment
+
+A record head MAY name `moments`, a list of up to four record fields. Where its meta line or intro
+names one of those fields and its value is a date with a time, that placeholder MUST read as a
+moment: the day and month in words in the page language, the year only when it is not the current
+year, then the time to the minute ("9 december, 11:20"). A value without a time MUST read as its date
+in words. Fields not named in `moments` keep reading as a date. The server MUST keep only plain field
+names, without repeats, at most four, and MUST leave out a `moments` that is not a list.
+
+#### Scenario: the ticket head on Mijn Conduction says when the ticket was reported
+@e2e exclude covered by tests/record-head.spec.mjs (node) and PortalRecordHeadsTest::testMomentsAreKeptAsFieldNames (phpunit): the head's filled intro is a pure function of the head and the record.
+- GIVEN mijn-conduction's `clientRequests` head reads "Gemeld door {reporterName} op {occurredAt}." and names `occurredAt` in `moments`
+- WHEN a client opens a ticket reported by Fatima el Idrissi on 9 December of this year at 11:20
+- THEN the intro reads "Gemeld door Fatima el Idrissi op 9 december, 11:20."
+- AND a ticket reported on 9 December of last year reads the year after the month
+
+#### Scenario: a head without moments keeps its dates
+@e2e exclude covered by tests/record-head.spec.mjs (node): no visible difference to set up in a browser beyond the scenario above.
+- GIVEN a record head whose intro names `{startDate}` and that names no `moments`
+- WHEN a resident opens a case started on 4 November 2026 at 10:00
+- THEN the intro reads "4 november 2026" without a time
+
+### Requirement: A row's sub line may name when the record last changed, relative to today
+
+A place in a row's sub line (`subtitleTemplate`, `subtitleTemplates`) MAY name
+a member of the record's envelope as `{@self.<member>}`. A place MAY end in
+`:relative`: when its value is a day that is today or yesterday, the portal
+SHALL write the page language's word for it ("vandaag", "gisteren"), and any
+other day as the sub line writes a day. A part of the sub line whose place has
+no day SHALL be left out, as for any empty place.
+
+#### Scenario: A ticket that waits since yesterday
+
+- **GIVEN** an open-tickets list whose sub line for `awaiting_customer` reads "{reference} · wacht op jouw akkoord sinds {@self.updated:relative}"
+- **AND** ticket T-2026-0418 that waits on the client and last changed yesterday
+- **WHEN** the list shows it on a Dutch page
+- **THEN** its sub line reads "T-2026-0418 · wacht op jouw akkoord sinds gisteren"
+
+#### Scenario: An older change
+
+- **GIVEN** the same ticket last changed on 10 December of this year
+- **WHEN** the list shows it
+- **THEN** its sub line reads "T-2026-0418 · wacht op jouw akkoord sinds 10 december"
 
 ### Requirement: A page head button may open a page of the site
 
@@ -6085,3 +6150,45 @@ portaliq's own words otherwise.
 - **THEN** the button reads "Opslaan en later verdergaan"
 
 @e2e exclude covered by `node --test tests/site-form-drafts.spec.mjs`
+### Requirement: A page that owns its heading draws the portal's page head while it lists
+
+When a contributed page owns its heading (its record's name is the h1, `record.heading: record`),
+the shell MUST hand it the portal's `pageHeads` entry for that page: its eyebrow, its lede and its
+buttons. While no record is open, the page MUST draw that eyebrow above its title, the lede under it
+and the buttons beside it, each button opening its call to action or its route as the shell's head
+buttons do. Those buttons MUST count as the page head's, so the table draws no export button of its
+own and a form kept behind a button draws no button of its own. Once a record is open, the record's
+own head stands and the list head's buttons are not drawn.
+
+#### Scenario: Board conduction/PtTickets
+- **GIVEN** Mijn Conduction's `pipelinq:organisationRequests` head carries the eyebrow "Support · {organisationName}" and the buttons Exporteren (export) and Nieuw ticket (createRequest)
+- **WHEN** a client of Gemeente Zuiddrecht opens Tickets
+- **THEN** "SUPPORT · GEMEENTE ZUIDDRECHT" stands over the title and Exporteren and Nieuw ticket beside it
+- **AND** the list card carries no Exporteren of its own and no Nieuw ticket button under it
+- **WHEN** they press Nieuw ticket
+- **THEN** the form "Een verzoek indienen namens je organisatie" opens
+
+#### Scenario: A ticket is open
+- **GIVEN** the client opens ticket T-2026-0866
+- **THEN** the ticket's own head stands, without the list head's buttons
+
+### Requirement: A list may number its rows
+
+A collection block drawn as a list MAY declare `numbered: true` in its
+`rows`. The portal SHALL then lead each row with its place in the list
+(1, 2, 3, ...) in a badge coloured by the row's status tone, and SHALL hide the
+badge from assistive technology, since the list itself already conveys the
+order. Without `numbered`, or with any value other than `true`, the rows SHALL
+have no badge.
+
+#### Scenario: Open tickets on the start page
+
+- **GIVEN** an Open tickets list with `numbered: true` and the status tone `warning` for `awaiting_customer`
+- **WHEN** it shows a ticket waiting on the client and two in progress
+- **THEN** the rows lead with 1 in the warning tone, then 2 and 3 in the neutral tone
+
+#### Scenario: Not numbered
+
+- **GIVEN** the same list without `numbered`
+- **WHEN** it shows its rows
+- **THEN** no row has a number badge

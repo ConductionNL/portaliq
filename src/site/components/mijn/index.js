@@ -31,6 +31,7 @@ export const blocks = {
 	serviceLevels: () => import('./ServiceLevelsBlock.vue'),
 	// site-school-blocks
 	dateRows: () => import('./DateRows.vue'),
+	nextStep: () => import('./NextStepCard.vue'),
 	bars: () => import('./GradeBars.vue'),
 	// Day rows as availability over a period (board conduction/PtEnvironment).
 	availability: () => import('./AvailabilityDays.vue'),

@@ -55,26 +55,36 @@ class PageRouteClaim {
 		}
 
 		$locale = $this->locale(locale: $page['locale'] ?? '');
-		$ids    = new RowIdLookup();
 		foreach ($others as $other) {
-			if (is_array($other) === false) {
-				continue;
-			}
-
-			$otherId = (string)($ids->firstIdOrUuid(row: $other) ?? '');
-			if ($pageId !== '' && $otherId === $pageId) {
-				continue;
-			}
-
-			if ($this->route(route: $other['route'] ?? '') === $route
-				&& $this->locale(locale: $other['locale'] ?? '') === $locale
-			) {
+			if ($this->holds(other: $other, own: ['id' => $pageId, 'route' => $route, 'locale' => $locale]) === true) {
 				return $route;
 			}
 		}
 
 		return '';
 	}//end duplicate()
+
+	/**
+	 * Whether another stored page holds the route in the locale, the page itself not counting.
+	 *
+	 * @param mixed                 $other One stored page.
+	 * @param array<string, string> $own   The page being saved: its `id` ('' for a new page), normalised `route` and `locale`.
+	 *
+	 * @return bool
+	 */
+	private function holds(mixed $other, array $own): bool {
+		if (is_array($other) === false) {
+			return false;
+		}
+
+		$otherId = (string)((new RowIdLookup())->firstIdOrUuid(row: $other) ?? '');
+		if ($own['id'] !== '' && $otherId === $own['id']) {
+			return false;
+		}
+
+		return $this->route(route: $other['route'] ?? '') === $own['route']
+			&& $this->locale(locale: $other['locale'] ?? '') === $own['locale'];
+	}//end holds()
 
 	/**
 	 * A route as pages are keyed (as CmsPublishValidator keys them): a path

@@ -218,7 +218,7 @@ export function greetingLineFor(template, session) {
  * @param {string} template The portal's `greetingLine`.
  * @param {{session: object|null, rowFacts: Array<string>}} context The session and the row facts' names.
  * @return {string} The line, or ''.
- * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+ * @spec openspec/changes/archive/2026-12-26-greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
  */
 export function greetingLineKeeping(template, { session, rowFacts }) {
 	return filledLine(template, {

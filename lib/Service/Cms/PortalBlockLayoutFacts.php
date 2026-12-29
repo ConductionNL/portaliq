@@ -71,9 +71,10 @@ class PortalBlockLayoutFacts {
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
-	 * @return array<string, mixed> The fieldOrder, joinFacts, kindRoutes and apartFields.
+	 * @return array<string, mixed> The fieldOrder, joinFacts, kindRoutes, apartFields and omitActions.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
 	 */
 	public function forEntry(array $entry): array {
 		$out = [
@@ -81,6 +82,7 @@ class PortalBlockLayoutFacts {
 			'joinFacts'   => $this->joins(joins: ($entry['joinFacts'] ?? null)),
 			'kindRoutes'  => $this->kindRoutes(routes: ($entry['kindRoutes'] ?? null)),
 			'apartFields' => $this->apart(fields: ($entry['apartFields'] ?? null)),
+			'omitActions' => $this->apart(fields: ($entry['omitActions'] ?? null)),
 			'fieldWords'  => (new PortalBlockLayoutFieldWords())->forWords(words: ($entry['fieldWords'] ?? null)),
 		];
 
