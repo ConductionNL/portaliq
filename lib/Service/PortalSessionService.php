@@ -391,47 +391,69 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T01
 	 */
 	private function mintSession(array $identity, array $claims, ?int $authTime, array $context = []): ?array {
-		['subjectRef' => $subjectRef, 'audience' => $audience, 'organisation' => $organisation] = $identity;
-		['trust' => $trust, 'roles' => $roles] = $claims;
-
 		if ($this->jwt === null) {
 			$this->logger->warning('Portaliq: session issuance refused — no dedicated jwt_signing_secret configured');
 			return null;
 		}
 
-		$jti = $this->random->generate(32, (ISecureRandom::CHAR_LOWER . ISecureRandom::CHAR_DIGITS));
+		$jti = $this->newJti();
 		$now = new DateTimeImmutable();
 		$originAuthTime = ($authTime ?? $now->getTimestamp());
-		// The bearer lives one idle window (signin-session-idle-warning-and-sso
-		// D1): a bearer nobody refreshes expires on the server.
-		$idleTimeout = $this->idleTimeoutSeconds();
-
-		$token = $this->jwt->createSession(
-			subjectRef: $subjectRef,
-			audience: $audience,
-			organisation: $organisation,
-			jti: $jti,
-			trust: $trust,
-			roles: $roles,
-			ttl: $idleTimeout,
-			authTime: $originAuthTime,
-			context: $context
-		);
-		$expiresAt = (int)($this->jwt->validate($token)['exp'] ?? 0);
+		$bearer = $this->issueBearer(jwt: $this->jwt, identity: $identity, claims: $claims, jti: $jti, authTime: $originAuthTime, context: $context);
 
 		$this->storeSession(
-			identity: $identity + ['trust' => $trust, 'jti' => $jti, 'way' => (string)($context['provider'] ?? '')],
-			times: ['issuedAt' => $now->format(DATE_ATOM), 'expiresAt' => $expiresAt, 'authTime' => $originAuthTime]
+			identity: $identity + ['trust' => $claims['trust'], 'jti' => $jti, 'way' => (string)($context['provider'] ?? '')],
+			times: ['issuedAt' => $now->format(DATE_ATOM), 'expiresAt' => $bearer['expiresAt'], 'authTime' => $originAuthTime]
 		);
 
 		return [
-			'token' => $token,
+			'token' => $bearer['token'],
 			'jti' => $jti,
-			'expiresAt' => $expiresAt,
+			'expiresAt' => $bearer['expiresAt'],
 			'hardExpiresAt' => ($originAuthTime + $this->maxLifetimeSeconds()),
-			'idleTimeout' => $idleTimeout,
+			'idleTimeout' => $bearer['idleTimeout'],
 		];
 	}//end mintSession()
+
+	/**
+	 * A fresh session id.
+	 *
+	 * @return string
+	 */
+	private function newJti(): string {
+		return $this->random->generate(32, (ISecureRandom::CHAR_LOWER . ISecureRandom::CHAR_DIGITS));
+	}//end newJti()
+
+	/**
+	 * Sign the bearer for one session. It lives one idle window
+	 * (signin-session-idle-warning-and-sso D1): a bearer nobody refreshes
+	 * expires on the server.
+	 *
+	 * @param PortalJwtService     $jwt      The signer.
+	 * @param array<string, mixed> $identity The subject, audience and organisation.
+	 * @param array<string, mixed> $claims   The trust and roles.
+	 * @param string               $jti      The session id.
+	 * @param int                  $authTime When the sign-in happened.
+	 * @param array<string, mixed> $context  The sign-in context.
+	 *
+	 * @return array{token: string, expiresAt: int, idleTimeout: int}
+	 */
+	private function issueBearer(PortalJwtService $jwt, array $identity, array $claims, string $jti, int $authTime, array $context): array {
+		$idleTimeout = $this->idleTimeoutSeconds();
+		$token = $jwt->createSession(
+			subjectRef: $identity['subjectRef'],
+			audience: $identity['audience'],
+			organisation: $identity['organisation'],
+			jti: $jti,
+			trust: $claims['trust'],
+			roles: $claims['roles'],
+			ttl: $idleTimeout,
+			authTime: $authTime,
+			context: $context
+		);
+
+		return ['token' => $token, 'expiresAt' => (int)($jwt->validate($token)['exp'] ?? 0), 'idleTimeout' => $idleTimeout];
+	}//end issueBearer()
 
 	/**
 	 * Persist the row of a freshly minted session.
@@ -593,7 +615,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 		}
 
 		$subjectRef = self::REFERENCE_SUBJECT_PREFIX . hash('sha256', $linkId);
-		$jti = $this->random->generate(32, (ISecureRandom::CHAR_LOWER . ISecureRandom::CHAR_DIGITS));
+		$jti = $this->newJti();
 		$now = new DateTimeImmutable();
 		$expiresAt = $now->add(new DateInterval('PT' . PortalJwtService::REFERENCE_TTL . 'S'));
 
