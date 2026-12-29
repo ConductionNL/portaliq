@@ -93,6 +93,16 @@ import { ownCollection, ownRows } from '../widgets/ownData.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
+/**
+ * Whether a `prefill` wish names the field it writes.
+ *
+ * @param {object|null|undefined} wish The `prefill` prop.
+ * @return {boolean} True when it has a field name.
+ */
+function namesField(wish) {
+	return typeof wish?.field === 'string' && wish.field !== ''
+}
+
 const STRINGS = {
 	nl: {
 		signIn: 'Log in om een vraag te stellen.',
@@ -334,6 +344,7 @@ export default {
 		 * null when it is not there or the contributions cannot be read.
 		 *
 		 * @return {Promise<object|null>} The action.
+		 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t01
 		 */
 		async findAction() {
 			try {
@@ -360,7 +371,7 @@ export default {
 		 */
 		async writePrefill() {
 			const wish = this.prefill
-			if (!wish || typeof wish.field !== 'string' || wish.field === '') {
+			if (!namesField(wish)) {
 				return
 			}
 			const rows = await this.prefillRows(wish)
@@ -375,6 +386,7 @@ export default {
 		 *
 		 * @param {object} wish The `prefill` prop.
 		 * @return {string} The template.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
 		 */
 		prefillTemplate(wish) {
 			const text = wish.texts?.[pageLocale(this.locale)]
@@ -387,6 +399,7 @@ export default {
 		 *
 		 * @param {object} wish The `prefill` prop.
 		 * @return {Promise<Array<object>>} The rows.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
 		 */
 		async prefillRows(wish) {
 			const collection = ownCollection(this.mijn, wish.app, wish.collection)
