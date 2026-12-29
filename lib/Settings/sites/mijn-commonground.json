@@ -886,6 +886,13 @@
 								"en": "Move planned maintenance"
 							},
 							"link": "/onderhoud-verplaatsen"
+						},
+						{
+							"name": "Instellingen wijzigen",
+							"names": {
+								"en": "Change settings"
+							},
+							"link": "/instellingen-wijzigen"
 						}
 					]
 				},
@@ -2480,9 +2487,14 @@
 				"fromRecord": true,
 				"title": "Domein en inloggen",
 				"text": "Adres | {host}\nCertificaat | geldig tot {certificateValidUntil}\nInloggen | {identityProvider}\nGroepen | {groupSync}",
+				"link": {
+					"label": "Instellingen wijzigen",
+					"route": "/instellingen-wijzigen"
+				},
 				"translations": {
 					"en": {
 						"title": "Domain and sign-in",
+						"label": "Change settings",
 						"text": "Address | {host}\nCertificate | valid until {certificateValidUntil}\nSign-in | {identityProvider}\nGroups | {groupSync}"
 					}
 				}
@@ -3887,6 +3899,152 @@
 								"signIn": "Log in to ask for a restore.",
 								"missing": "You cannot ask for a restore from the portal right now. Mail support@commonground.nu and we sort it out.",
 								"sent": "Your request is a ticket now. We tell you in that ticket when it is back.",
+								"questions": "Go to your tickets"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/instellingen-wijzigen",
+			"title": "Instellingen wijzigen",
+			"summary": "Vraag een wijziging aan van je domein of inlogdienst. Je aanvraag wordt een ticket.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-settings-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Instellingen wijzigen",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-settings-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Een ander adres, een nieuwe inlogdienst of een andere groepssynchronisatie? Vraag het hier aan. Je aanvraag wordt een ticket voor je organisatie.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-settings-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Zet in je aanvraag wat er moet veranderen en per wanneer. Wij voeren niets door zonder dat je het in het ticket bevestigt."
+						}
+					},
+					{
+						"id": "cg-settings-04",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "Wat wil je wijzigen?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Technisch"
+							},
+							"initial": {
+								"title": "Instellingen wijzigen: "
+							},
+							"wording": {
+								"signIn": "Log in om een wijziging aan te vragen.",
+								"missing": "Je kunt nu geen wijziging aanvragen vanuit het portaal. Mail support@commonground.nu, dan regelen we het.",
+								"sent": "Je aanvraag staat als ticket klaar. We melden in dat ticket wanneer het is doorgevoerd.",
+								"questions": "Naar je tickets"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/instellingen-wijzigen",
+			"title": "Change settings",
+			"summary": "Ask for a change to your domain or sign-in service. Your request becomes a ticket.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-settings-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Change settings",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-settings-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "A different address, a new sign-in service or another group synchronisation? Ask for it here. Your request becomes a ticket for your organisation.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-settings-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Put in your request what has to change and from when. We change nothing until you confirm it in the ticket."
+						}
+					},
+					{
+						"id": "cg-settings-04",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "What do you want to change?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Technisch"
+							},
+							"initial": {
+								"title": "Change settings: "
+							},
+							"wording": {
+								"signIn": "Log in to ask for a change.",
+								"missing": "You cannot ask for a change from the portal right now. Mail support@commonground.nu and we sort it out.",
+								"sent": "Your request is a ticket now. We tell you in that ticket when it is done.",
 								"questions": "Go to your tickets"
 							}
 						}
