@@ -29,6 +29,9 @@
     "check:mijn-account-language-lines": "node --test tests/mijn-account-language-lines.spec.mjs",
     "check:usage-line-notes": "node --test tests/usage-line-notes.spec.mjs",
     "check:fact-value-labels": "node --test tests/fact-value-labels.spec.mjs",
+    "check:settings-change-request-pages": "node --test tests/settings-change-request-pages.spec.mjs",
+    "check:attached-fields": "node --test tests/attached-fields.spec.mjs",
+    "check:maintenance-agree-pages": "node --test tests/maintenance-agree-pages.spec.mjs",
     "check:record-form-endpoint-action": "node --test tests/record-form-endpoint-action.spec.mjs",
     "check:dexie": "node scripts/check-single-dexie.js",
     "check:gitignore": "bash scripts/check-gitignore.sh",
@@ -81,6 +84,7 @@
     "check:inbox-split": "node --test tests/inbox-split-search.spec.mjs tests/inbox-split-avatars.spec.mjs tests/inbox-split-item-head.spec.mjs tests/inbox-sender-name.spec.mjs",
     "check:greeting-in-month-calendar-day": "node --test tests/greeting-in-month-calendar-day.spec.mjs",
     "check:greeting-line-row-facts": "node --test tests/greeting-line-row-facts.spec.mjs",
+    "check:invoice-due-warning-tone": "node --test tests/invoice-due-warning-tone.spec.mjs",
     "check:specs": "node scripts/run-spec-checks.mjs",
     "check:host-relative-urls": "node --test tests/site-host-relative-urls.spec.mjs",
     "check:run-spec-checks": "node --test tests/run-spec-checks.spec.mjs",
@@ -125,6 +129,7 @@
     "check:overview-card-title-measure": "node --test tests/overview-card-title-measure.spec.mjs",
     "check:own-apps-grid": "node --test tests/own-apps-grid.spec.mjs",
     "check:own-facts-head-link": "node --test tests/own-facts-head-link.spec.mjs",
+    "check:own-widgets-keep-heading-when-empty": "node --test tests/own-widgets-keep-heading-when-empty.spec.mjs",
     "check:tickets-table-paging-mine": "node --test tests/tickets-table-paging-mine.spec.mjs",
     "check:environment-apps-card": "node --test tests/environment-apps-card.spec.mjs",
     "check:environment-apps-table": "node --test tests/environment-apps-table.spec.mjs",
@@ -489,6 +494,7 @@
     "check:head-link-arrow": "node --test tests/head-link-arrow.spec.mjs",
     "check:heading-eyebrow": "node --test tests/heading-eyebrow.spec.mjs",
     "check:environment-notes": "node --test tests/environment-notes.spec.mjs",
+    "check:environment-page-board-blocks": "node --test tests/environment-page-board-blocks.spec.mjs",
     "check:environment-page-facts": "node --test tests/environment-page-facts.spec.mjs",
     "check:record-head-chips": "node --test tests/record-head-chips.spec.mjs",
     "check:ticket-details": "node --test tests/ticket-details.spec.mjs",
@@ -509,8 +515,13 @@
     "check:widget-head-link": "node --test tests/widget-head-link.spec.mjs",
     "check:foot-notes": "node --test tests/foot-notes.spec.mjs tests/tab-count-tone.spec.mjs",
     "check:block-note-above": "node --test tests/block-note-above.spec.mjs",
+    "check:handover-log": "node --test tests/handover-log.spec.mjs",
+    "check:block-note-cards": "node --test tests/block-note-cards.spec.mjs",
+    "check:account-title-wrap": "node --test tests/account-title-wrap.spec.mjs",
+    "check:commonground-credentials-head-buttons": "node --test tests/commonground-credentials-head-buttons.spec.mjs",
     "check:environment-domain-note": "node --test tests/environment-domain-note.spec.mjs",
-    "check:ticket-clock-paused": "node --test tests/ticket-clock-paused.spec.mjs"
+    "check:ticket-clock-paused": "node --test tests/ticket-clock-paused.spec.mjs",
+    "check:ticket-reply-with-file": "node --test tests/ticket-reply-with-file.spec.mjs"
   },
   "browserslist": [
     "extends @nextcloud/browserslist-config"
