@@ -53,8 +53,8 @@ class ZuiddrechtSanneParkingRequestsTest extends TestCase {
 				actual: [$request['data']['case'], $request['data']['portalSubject'], $request['data']['portalTheme'], $request['data']['state']]
 			);
 			$this->assertGreaterThan(
-				expected: array_search('parkeervergunning-sanne', $keys, true),
-				actual: array_search($key, $keys, true),
+				array_search('parkeervergunning-sanne', $keys, true),
+				array_search($key, $keys, true),
 				message: 'A request is written after the case it names.'
 			);
 			$summaries[] = $request['data']['summary'];

@@ -5,7 +5,7 @@
 // carry (board commonground/PtInvoices: Factuur, Periode, Omschrijving,
 // Bedrag zonder btw, Status).
 //
-// @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

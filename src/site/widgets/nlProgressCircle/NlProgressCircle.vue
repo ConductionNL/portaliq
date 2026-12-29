@@ -42,48 +42,21 @@
 </template>
 
 <script>
+import { progressAmount } from '../progressAmount.js'
+
 import '@utrecht/paragraph-css/dist/index.css'
 
 export default {
 	name: 'NlProgressCircle',
 
+	mixins: [progressAmount],
+
 	props: {
-		/** How far it has got. */
-		value: { type: [Number, String], default: 0 },
-		/** What counts as finished. */
-		max: { type: [Number, String], default: 100 },
 		/** What the circle is about. */
 		label: { type: String, default: '' },
 	},
 
 	computed: {
-		/**
-		 * @return {number} The maximum, at least 1.
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
-		 */
-		safeMax() {
-			return Math.max(Number(this.max) || 100, 1)
-		},
-
-		/**
-		 * @return {number} The value, inside 0 and the maximum.
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
-		 */
-		safeValue() {
-			return Math.min(Math.max(Number(this.value) || 0, 0), this.safeMax)
-		},
-
-		/**
-		 * @return {string} The percentage in words.
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
-		 */
-		percentText() {
-			return Math.round((this.safeValue / this.safeMax) * 100) + '%'
-		},
-
 		/**
 		 * The ring's circumference, so the dash maths reads as geometry rather
 		 * than as a magic number.

@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-a-plan-near-its-end-date-asks-for-action-req-spl-004
+ * @spec openspec/specs/resident-plans/spec.md#requirement-a-plan-near-its-end-date-asks-for-action-req-spl-004
  */
 
 declare(strict_types=1);
@@ -193,7 +193,7 @@ class PlanEndingMailerTest extends TestCase {
 			return true;
 		});
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(function (string $message, array $context = []): void {
 			$this->infos[] = ['message' => $message, 'context' => $context];
 		});

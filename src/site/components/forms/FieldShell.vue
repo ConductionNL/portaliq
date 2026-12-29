@@ -20,14 +20,11 @@
 			class="utrecht-form-field-description">
 			{{ help }}
 		</div>
-		<div
+		<FieldError
 			v-if="error !== ''"
 			:id="`${id}-error`"
-			class="utrecht-form-field-error-message pq-field-shell__error"
-			:data-testid="errorTestid || undefined">
-			<ErrorIcon />
-			{{ error }}
-		</div>
+			:text="error"
+			:testid="errorTestid" />
 		<div class="utrecht-form-field__input">
 			<slot :describedBy="describedBy" :invalid="error !== ''" />
 		</div>
@@ -36,14 +33,11 @@
 		v-else-if="checkbox"
 		class="utrecht-form-field utrecht-form-field--checkbox pq-field-shell pq-field-shell--checkbox"
 		:class="{ 'utrecht-form-field--invalid': error !== '' }">
-		<div
+		<FieldError
 			v-if="error !== ''"
 			:id="`${id}-error`"
-			class="utrecht-form-field-error-message pq-field-shell__error"
-			:data-testid="errorTestid || undefined">
-			<ErrorIcon />
-			{{ error }}
-		</div>
+			:text="error"
+			:testid="errorTestid" />
 		<div class="pq-field-shell__tick">
 			<slot :describedBy="describedBy" :invalid="error !== ''" />
 			<label
@@ -75,14 +69,11 @@
 			class="utrecht-form-field-description">
 			{{ help }}
 		</div>
-		<div
+		<FieldError
 			v-if="error !== ''"
 			:id="`${id}-error`"
-			class="utrecht-form-field-error-message pq-field-shell__error"
-			:data-testid="errorTestid || undefined">
-			<ErrorIcon />
-			{{ error }}
-		</div>
+			:text="error"
+			:testid="errorTestid" />
 		<div class="utrecht-form-field__input">
 			<slot :describedBy="describedBy" :invalid="error !== ''" />
 		</div>
@@ -90,7 +81,7 @@
 </template>
 
 <script>
-import ErrorIcon from './ErrorIcon.vue'
+import FieldError from './FieldError.vue'
 import LabelSuffix from './LabelSuffix.vue'
 
 import '@utrecht/form-field-css/dist/index.css'
@@ -122,7 +113,7 @@ import '@utrecht/form-field-error-message-css/dist/index.css'
 export default {
 	name: 'FieldShell',
 
-	components: { ErrorIcon, LabelSuffix },
+	components: { FieldError, LabelSuffix },
 
 	props: {
 		/** The input's id; the label points at it, and the help and error ids derive from it. */
@@ -226,11 +217,5 @@ export default {
 	display: flex;
 	font-weight: var(--utrecht-typography-weight-scale-bold, 600);
 	gap: 0.5rem;
-}
-
-.pq-error-icon {
-	block-size: 1.125rem;
-	flex: none;
-	inline-size: 1.125rem;
 }
 </style>

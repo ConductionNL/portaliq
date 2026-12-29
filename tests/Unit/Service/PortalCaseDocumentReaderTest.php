@@ -55,7 +55,7 @@ class PortalCaseDocumentReaderTest extends TestCase {
 
 		return new PortalCaseDocumentReader(
 			locator: $locator,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			timelineMethod: new TimelineProviderMethod(),
 		);
 	}//end reader()

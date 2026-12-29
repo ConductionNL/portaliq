@@ -47,7 +47,7 @@ class ZuiddrechtDakkapelPlannedDecisionTest extends TestCase {
 
 		preg_match('/(-?\d+)/', $case['data']['plannedEndDate'], $planned);
 		preg_match('/(-?\d+)/', $case['data']['startDate'], $started);
-		$this->assertGreaterThan(expected: 0, actual: (int)$planned[1], message: 'a running case plans its decision in the future');
-		$this->assertGreaterThan(expected: (int)$started[1], actual: (int)$planned[1]);
+		$this->assertGreaterThan(0, (int)$planned[1], message: 'a running case plans its decision in the future');
+		$this->assertGreaterThan((int)$started[1], (int)$planned[1]);
 	}//end testTheDakkapelCasePlansItsDecision()
 }//end class

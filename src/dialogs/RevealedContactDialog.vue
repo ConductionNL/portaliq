@@ -7,7 +7,7 @@
   gone when the dialog closes; the report afterwards shows who asked and who
   allowed it, never the contact.
 
-  @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
+  @spec openspec/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
 -->
 <template>
 	<CnDialog
@@ -73,7 +73,7 @@ export default {
 		 * The fields the reporter filled in, labelled.
 		 *
 		 * @return {Array<{key: string, label: string, value: string}>}
-		 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
+		 * @spec openspec/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
 		 */
 		rows() {
 			const labels = {

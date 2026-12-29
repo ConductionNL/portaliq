@@ -111,7 +111,7 @@ class PortalFamilyMembersTest extends TestCase {
 	 * @return PortalFamilyMembers
 	 */
 	private function withFamilyLookup(array $answer, ?object &$provider = null): PortalFamilyMembers {
-		$accounts = $this->getMockBuilder(className: PortalAccountLookup::class)
+		$accounts = $this->getMockBuilder(PortalAccountLookup::class)
 			->disableOriginalConstructor()
 			->onlyMethods(methods: ['bySubjectRef'])
 			->getMock();
@@ -158,14 +158,14 @@ class PortalFamilyMembersTest extends TestCase {
 				throw new \LogicException('the person lookup is not asked when the family lookup is there');
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($provider);
 
 		return new PortalFamilyMembers(
 			accounts: $accounts,
 			container: $container,
 			formats: new DutchFormats(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end withFamilyLookup()
 
@@ -229,7 +229,7 @@ class PortalFamilyMembersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFamilyLookupThatThrowsIsLoggedAsUpstreamDown(): void {
-		$accounts = $this->getMockBuilder(className: PortalAccountLookup::class)
+		$accounts = $this->getMockBuilder(PortalAccountLookup::class)
 			->disableOriginalConstructor()
 			->onlyMethods(methods: ['bySubjectRef'])
 			->getMock();
@@ -248,9 +248,9 @@ class PortalFamilyMembersTest extends TestCase {
 				throw new \RuntimeException('connection refused');
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($provider);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('Portaliq: family members cannot be read', ['cause' => 'upstream_service_down']);
 
 		$members = new PortalFamilyMembers(accounts: $accounts, container: $container, formats: new DutchFormats(), logger: $logger);

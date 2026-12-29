@@ -19,8 +19,8 @@ use Psr\Log\LoggerInterface;
  * Runs the real feed reader and places arithmetic over an in-memory store;
  * only the guardian audience and the clock are doubles.
  *
- * @spec openspec/changes/extracurricular-activity-offer/specs/portaliq-cms/spec.md#requirement-a-guardian-must-be-able-to-sign-up-one-of-their-own-children-with-a-waiting-list-when-full
- * @spec openspec/changes/extracurricular-activity-offer/specs/portaliq-cms/spec.md#requirement-a-freed-place-must-go-to-the-child-who-waited-longest
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-guardian-must-be-able-to-sign-up-one-of-their-own-children-with-a-waiting-list-when-full
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-freed-place-must-go-to-the-child-who-waited-longest
  */
 class ActivitySignupServiceTest extends TestCase {
 	/**
@@ -297,7 +297,7 @@ class ActivitySignupServiceTest extends TestCase {
 	 * or with an older one, before any write; the exact text is kept on the
 	 * sign-up with who agreed and when. No consent needed, no record.
 	 *
-	 * @spec openspec/changes/activity-parental-consent/specs/portaliq-cms/spec.md#requirement-an-activity-must-be-able-to-require-a-guardians-consent-recorded-on-the-sign-up
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-activity-must-be-able-to-require-a-guardians-consent-recorded-on-the-sign-up
 	 *
 	 * @return void
 	 */

@@ -64,13 +64,9 @@
 									@click="edit(step.question.id)">
 									{{ step.question.text }}
 									<strong>{{ answerLabel(step.answer) }}</strong>
-									<svg
+									<PathGlyph
 										class="nl-product-finder__glyph"
-										viewBox="0 0 24 24"
-										aria-hidden="true"
-										focusable="false">
-										<path d="M6 6l12 12M18 6L6 18" />
-									</svg>
+										d="M6 6l12 12M18 6L6 18" />
 								</button>
 							</li>
 						</ul>
@@ -114,13 +110,9 @@
 								class="utrecht-button utrecht-button--secondary-action"
 								data-testid="nl-finder-previous"
 								@click="previous">
-								<svg
+								<PathGlyph
 									class="nl-product-finder__glyph"
-									viewBox="0 0 24 24"
-									aria-hidden="true"
-									focusable="false">
-									<path d="M15 5l-7 7 7 7" />
-								</svg>
+									d="M15 5l-7 7 7 7" />
 								{{ say('previous') }}
 							</button>
 							<button
@@ -129,13 +121,9 @@
 								:disabled="choice === ''"
 								data-testid="nl-finder-next">
 								{{ say('next') }}
-								<svg
+								<PathGlyph
 									class="nl-product-finder__glyph"
-									viewBox="0 0 24 24"
-									aria-hidden="true"
-									focusable="false">
-									<path d="M9 5l7 7-7 7" />
-								</svg>
+									d="M9 5l7 7-7 7" />
 							</button>
 							<button
 								v-if="answered.length > 0"
@@ -213,13 +201,9 @@
 										product.summary
 									}}</span>
 								</span>
-								<svg
+								<PathGlyph
 									class="nl-product-finder__glyph"
-									viewBox="0 0 24 24"
-									aria-hidden="true"
-									focusable="false">
-									<path d="M9 5l7 7-7 7" />
-								</svg>
+									d="M9 5l7 7-7 7" />
 							</a>
 						</li>
 					</ul>
@@ -245,6 +229,7 @@
 </template>
 
 <script>
+import PathGlyph from '../../components/PathGlyph.vue'
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 import { minutesLeft, planFinder, pruneAnswers } from '../../lib/finderPlan.js'
 import { fetchFinder } from '../../lib/publicFaq.js'
@@ -262,6 +247,8 @@ import '@utrecht/paragraph-css/dist/index.css'
  */
 export default {
 	name: 'NlProductFinder',
+
+	components: { PathGlyph },
 
 	props: {
 		/** The finder's id; empty for the portal's first published one. */

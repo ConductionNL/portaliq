@@ -10,7 +10,8 @@
  * (as a key figure's), an optional `inMonth` date field and `when` rules
  * in the shape of a figure's `stateRules`: a `state` (per language in
  * `states`) said while the clause's number is `from` or more and `below`
- * the other bound.
+ * the other bound. A clause may carry `silentWhenEmpty: true`: it then says
+ * nothing while its collection holds no rows at all.
  *
  * @category Service
  * @package  OCA\Portaliq\Service\Cms
@@ -24,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
  */
 
 declare(strict_types=1);
@@ -34,7 +35,7 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Holds a greeting block's status line to a fixed shape.
  *
- * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
  */
 class PortalOverviewStatusLine {
 
@@ -72,8 +73,8 @@ class PortalOverviewStatusLine {
 	 *
 	 * @return array<string, mixed> `['statusLine' => [...], 'headingState' => [...]]`, either or neither.
 	 *
-	 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
-	 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+	 * @spec openspec/changes/archive/2026-12-26-greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
 	 */
 	public function project(array $block): array {
 		$out   = $this->statusLine(sentences: ($block['statusLine'] ?? null));
@@ -166,13 +167,27 @@ class PortalOverviewStatusLine {
 			return null;
 		}
 
-		$one     = ['source' => $source];
+		return ['source' => $source] + $this->options(clause: $clause) + ['when' => $when];
+	}//end clause()
+
+	/**
+	 * A clause's optional keys: a well-formed `inMonth` and a `silentWhenEmpty` that is true.
+	 *
+	 * @param array<string, mixed> $clause The declared clause.
+	 *
+	 * @return array<string, mixed> The kept keys.
+	 */
+	private function options(array $clause): array {
+		$out     = [];
 		$inMonth = ($clause['inMonth'] ?? '');
 		if (is_string($inMonth) === true && preg_match(self::FIELD_PATTERN, $inMonth) === 1) {
-			$one['inMonth'] = $inMonth;
+			$out['inMonth'] = $inMonth;
 		}
 
-		$one['when'] = $when;
-		return $one;
-	}//end clause()
+		if (($clause['silentWhenEmpty'] ?? false) === true) {
+			$out['silentWhenEmpty'] = true;
+		}
+
+		return $out;
+	}//end options()
 }//end class

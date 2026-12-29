@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
+ * @spec openspec/changes/archive/2026-12-26-figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Holds a figure's value-driven state rules to a fixed shape.
  *
- * @spec openspec/changes/figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
+ * @spec openspec/changes/archive/2026-12-26-figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
  */
 class PortalFigureStateRules {
 
@@ -56,7 +56,7 @@ class PortalFigureStateRules {
 	 *
 	 * @return array<int, array<string, mixed>> The rules.
 	 *
-	 * @spec openspec/changes/figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
+	 * @spec openspec/changes/archive/2026-12-26-figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
 	 */
 	public function project(mixed $rules): array {
 		if (is_array($rules) === false || array_is_list($rules) === false) {
@@ -90,6 +90,22 @@ class PortalFigureStateRules {
 			return null;
 		}
 
+		$words = $this->ruleWords(rule: $rule);
+		if ($words === []) {
+			return null;
+		}
+
+		return [...$this->bounds(rule: $rule), ...$words, ...$this->marks(rule: $rule)];
+	}//end rule()
+
+	/**
+	 * A rule's `state` and `states`, each when it has words.
+	 *
+	 * @param array<mixed> $rule The declared rule.
+	 *
+	 * @return array<string, mixed> The words; empty without a state.
+	 */
+	private function ruleWords(array $rule): array {
 		$words = [];
 		$state = $this->text(value: ($rule['state'] ?? ''));
 		if ($state !== '') {
@@ -101,10 +117,17 @@ class PortalFigureStateRules {
 			$words['states'] = $states;
 		}
 
-		if ($words === []) {
-			return null;
-		}
+		return $words;
+	}//end ruleWords()
 
+	/**
+	 * A rule's `from` and `below`, each when it is a finite number.
+	 *
+	 * @param array<mixed> $rule The declared rule.
+	 *
+	 * @return array<string, int|float> The bounds.
+	 */
+	private function bounds(array $rule): array {
 		$out = [];
 		foreach (['from', 'below'] as $bound) {
 			$value = ($rule[$bound] ?? null);
@@ -113,8 +136,8 @@ class PortalFigureStateRules {
 			}
 		}
 
-		return [...$out, ...$words, ...$this->marks(rule: $rule)];
-	}//end rule()
+		return $out;
+	}//end bounds()
 
 	/**
 	 * A rule's `tone`, when known, and `share` (its bounds hold the figure's
@@ -124,7 +147,7 @@ class PortalFigureStateRules {
 	 *
 	 * @return array<string, mixed> The marks.
 	 *
-	 * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
 	 */
 	private function marks(array $rule): array {
 		$out  = [];

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+ * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\Portaliq\Service\ExampleSite;
  * the fingerprint leaves it out, so wiring the instance set for itself does
  * not count as an edit.
  *
- * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+ * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
  */
 class ExampleSitePortalReloader {
 	/**
@@ -58,7 +58,7 @@ class ExampleSitePortalReloader {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	public function __construct(
 		private readonly ExampleSiteStore $store,
@@ -75,7 +75,7 @@ class ExampleSitePortalReloader {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	public function created(ExampleSiteInstallRun $run, string $id): void {
 		$run->record['portal']       = $id;
@@ -93,7 +93,7 @@ class ExampleSitePortalReloader {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	public function existing(ExampleSiteInstallRun $run, array $stored): void {
 		if ($this->reloaded(run: $run, stored: $stored) === false) {
@@ -109,7 +109,7 @@ class ExampleSitePortalReloader {
 	 *
 	 * @return bool Whether this was a reload (false: a plain install, nothing done).
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	public function reloaded(ExampleSiteInstallRun $run, array $stored): bool {
 		if ($run->reload === false) {
@@ -139,7 +139,7 @@ class ExampleSitePortalReloader {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-site-reinstall-completes-portal/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed-req-exs-reinstall-001
 	 */
 	private function completePortal(ExampleSiteInstallRun $run, array $stored): void {
 		$id      = $this->store->idOf(row: $stored);
@@ -272,7 +272,7 @@ class ExampleSitePortalReloader {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-updates-the-portal-in-place
+	 * @spec openspec/specs/example-site/spec.md#requirement-a-reload-updates-the-portal-in-place
 	 */
 	private function inPlace(array $row, array $stored): array {
 		foreach (['id', 'uuid', 'slug'] as $identity) {

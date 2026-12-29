@@ -5,81 +5,54 @@
 
 <template>
 	<div class="pq-date-choices" data-testid="date-choices">
-		<label
+		<ChoiceCard
 			v-for="(day, index) in days"
+			:id="index === 0 ? id : `${id}-${index}`"
 			:key="day.value"
-			class="pq-choice-card"
-			:class="{
-				'pq-choice-card--checked': namedOpen && modelValue === day.value,
-			}">
-			<input
-				:id="index === 0 ? id : `${id}-${index}`"
-				:aria-labelledby="`${id}-${index}-text`"
-				class="utrecht-radio-button utrecht-radio-button--html-input"
-				:class="{ 'utrecht-radio-button--invalid': invalid }"
-				type="radio"
-				:name="id"
-				:value="day.value"
-				:checked="namedOpen && modelValue === day.value"
-				:disabled="disabled"
-				:aria-required="required ? 'true' : undefined"
-				:aria-invalid="invalid ? 'true' : undefined"
-				:data-testid="`${id}-day-${index}`"
-				@change="choose(day.value)" />
+			:name="id"
+			:checked="namedOpen && modelValue === day.value"
+			:required="required"
+			:invalid="invalid"
+			:disabled="disabled"
+			:aria-labelledby="`${id}-${index}-text`"
+			:value="day.value"
+			:data-testid="`${id}-day-${index}`"
+			@change="choose(day.value)">
 			<span :id="`${id}-${index}-text`" class="pq-choice-card__text">
 				<span class="pq-choice-card__label">{{ day.label }}</span>
 				<span v-if="day.description" class="pq-choice-card__description">{{
 					day.description
 				}}</span>
 			</span>
-		</label>
-		<label
-			class="pq-choice-card"
-			:class="{ 'pq-choice-card--checked': otherOpen }">
-			<input
-				:id="`${id}-other`"
-				:aria-labelledby="`${id}-other-text`"
-				class="utrecht-radio-button utrecht-radio-button--html-input"
-				:class="{ 'utrecht-radio-button--invalid': invalid }"
-				type="radio"
-				:name="id"
-				value=""
-				:checked="otherOpen"
-				:disabled="disabled"
-				:aria-required="required ? 'true' : undefined"
-				:aria-invalid="invalid ? 'true' : undefined"
-				:aria-controls="`${id}-date`"
-				:aria-expanded="otherOpen ? 'true' : 'false'"
-				:data-testid="`${id}-day-other`"
-				@change="openOther" />
-			<span :id="`${id}-other-text`" class="pq-choice-card__label">{{
-				otherDayLabel
-			}}</span>
-		</label>
-		<label
+		</ChoiceCard>
+		<ChoiceOpener
+			:id="`${id}-other`"
+			v-bind="group"
+			:checked="otherOpen"
+			:textId="`${id}-other-text`"
+			:controls="`${id}-date`"
+			:label="otherDayLabel"
+			value=""
+			:data-testid="`${id}-day-other`"
+			@change="openOther" />
+		<ChoiceCard
 			v-if="range"
-			class="pq-choice-card"
-			:class="{ 'pq-choice-card--checked': severalOpen }">
-			<input
-				:id="`${id}-several`"
-				:aria-labelledby="`${id}-several-text`"
-				class="utrecht-radio-button utrecht-radio-button--html-input"
-				:class="{ 'utrecht-radio-button--invalid': invalid }"
-				type="radio"
-				:name="id"
-				value="several"
-				:checked="severalOpen"
-				:disabled="disabled"
-				:aria-required="required ? 'true' : undefined"
-				:aria-invalid="invalid ? 'true' : undefined"
-				:aria-controls="`${id}-from`"
-				:aria-expanded="severalOpen ? 'true' : 'false'"
-				data-testid="date-choices-several"
-				@change="openSeveral" />
+			:id="`${id}-several`"
+			:name="id"
+			:checked="severalOpen"
+			:required="required"
+			:invalid="invalid"
+			:disabled="disabled"
+			:aria-labelledby="`${id}-several-text`"
+			value="several"
+			:aria-controls="`${id}-from`"
+			:aria-expanded="severalOpen ? 'true' : 'false'"
+			data-testid="date-choices-several"
+			@change="openSeveral">
 			<span :id="`${id}-several-text`" class="pq-choice-card__label">{{
 				severalDaysLabel
 			}}</span>
-		</label>
+		</ChoiceCard>
 		<div
 			v-if="severalOpen"
 			class="pq-date-choices__other"
@@ -120,8 +93,10 @@
 </template>
 
 <script>
+import ChoiceCard from './ChoiceCard.vue'
+import ChoiceOpener from './ChoiceOpener.vue'
 import DateInputGroup from './DateInputGroup.vue'
-import { namedDays } from './fields.js'
+import { choiceGroup, namedDays } from './fields.js'
 
 import '@utrecht/radio-button-css/dist/index.css'
 
@@ -139,7 +114,7 @@ import '@utrecht/radio-button-css/dist/index.css'
 export default {
 	name: 'DateChoices',
 
-	components: { DateInputGroup },
+	components: { ChoiceCard, ChoiceOpener, DateInputGroup },
 
 	props: {
 		/** The field's id: the radio group's name and the first radio's id. */
@@ -193,6 +168,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The name and states every radio of the group shares.
+		 *
+		 * @return {{name: string, required: boolean, invalid: boolean, disabled: boolean}} The attributes.
+		 *
+		 * @spec openspec/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 */
+		group() {
+			return choiceGroup(this)
+		},
+
 		/**
 		 * The named days, today first.
 		 *

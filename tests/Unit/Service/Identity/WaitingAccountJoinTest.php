@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * invitation whose secret its session handed in. An address alone never
  * moves an audience: the join at sign-in stays within one audience.
  *
- * @spec openspec/changes/invitation-joins-an-unbound-account/specs/portal-identity-space/spec.md
+ * @spec openspec/specs/portal-identity-space/spec.md
  */
 class WaitingAccountJoinTest extends TestCase {
 	use PortalIdentityStoreTrait;

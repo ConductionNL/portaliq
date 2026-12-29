@@ -4,7 +4,7 @@
 // A tab's count may take the set's shape and a warning tone (board
 // commonground/PtTickets: navy diamond for the open tab, yellow for "Wacht op jou").
 //
-// @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-tab-count-may-take-the-sets-shape-and-a-warning-tone
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-tab-count-may-take-the-sets-shape-and-a-warning-tone
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

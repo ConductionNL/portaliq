@@ -19,13 +19,12 @@
 # ------------------------------------------------------------
 #  1. THE REGISTER. `occ app:enable portaliq` runs the `InitializeSettings`
 #     post-migration repair step, which calls
-#     `SettingsService::loadConfiguration(force: false)`. Two things make that
-#     unreliable as the sole fresh-install path and BOTH fail silently: a
-#     repair step historically ran with no user session (OpenRegister's RBAC
-#     then denies the import outright — `User 'Anonymous' does not have
-#     permission to 'create' objects in schema '…'`), and the non-forced path
-#     is version-guarded, so it can record "already current" without having
-#     applied anything. `InitializeSettings::run()` catches `\Throwable` and
+#     `SettingsService::loadConfiguration(force: true)`. That is still
+#     unreliable as the sole fresh-install path, and silently so: a repair
+#     step historically ran with no user session (OpenRegister's RBAC then
+#     denies the import outright — `User 'Anonymous' does not have
+#     permission to 'create' objects in schema '…'`). Until #5415 the step
+#     also skipped a register whose version did not move. `InitializeSettings::run()` catches `\Throwable` and
 #     downgrades it to `$output->warning(...)`, so `occ app:enable portaliq`
 #     exits 0 either way. The app enables, the SPA boots, and the register
 #     simply is not there.
@@ -420,8 +419,10 @@ fi
 # OpenRegister does not know reads and writes nothing (REQ-PAO-002): dev-login
 # still mints a token, but the next `GET /portal/api/session` answers 401 and
 # every signed-in spec fails on a missing sign-out button. The site's dev-login
-# button signs in as `dev-org`, the specs mostly as `e2e-org`.
-for ORG_SLUG in dev-org e2e-org; do
+# button signs in as `dev-org`, the specs mostly as `e2e-org`. Mijn commonground
+# is bound to `conduction` (lib/Settings/sites/mijn-commonground.json), so its
+# overview spec signs in as that one.
+for ORG_SLUG in dev-org e2e-org conduction; do
 	ORG_CODE="$(curl -sS -o /dev/null -w '%{http_code}' -u "${USER_NAME}:${USER_PASS}" \
 		-X POST -H 'Content-Type: application/json' -H 'OCS-APIRequest: true' \
 		--data "{\"name\":\"${ORG_SLUG}\",\"slug\":\"${ORG_SLUG}\",\"description\":\"E2E fixture organisation\"}" \
@@ -775,11 +776,13 @@ done
 # route the app does not have, so without the site every test of both specs
 # failed at that step (live 11 Dec 2026: mijn-kvk 0/22 without, 22/22 with).
 # sign-in-card-lists-the-ways-in reads Mijn Zuidwaard's start page the same way.
+# mijn-commonground-overview-health-and-storage reads Mijn commonground's overview.
+# mijn-conduction-self-hosted-update-waiting reads Mijn Conduction's overview.
 # Installed through the app's own command, which is idempotent
 # (a re-run reports "already there"). Best effort and reported either way, like
 # the theme app above: a runner whose install fails says so here, once.
 if [ -n "$OCC" ]; then
-	for EXAMPLE_SITE in zuiddrecht open-publicaties mijn-lindenmark mijn-kvk mijnoverheid-voorbeeld mijn-zuidwaard; do
+	for EXAMPLE_SITE in zuiddrecht open-publicaties mijn-lindenmark mijn-kvk mijnoverheid-voorbeeld mijn-zuidwaard mijn-commonground mijn-conduction; do
 		if $OCC portaliq:example-site:install "$EXAMPLE_SITE" >/dev/null 2>&1; then
 			echo "[ci-seed] example site ${EXAMPLE_SITE} installed"
 		else
