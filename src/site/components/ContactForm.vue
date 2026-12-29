@@ -322,6 +322,20 @@ export default {
 		 */
 		async load() {
 			this.state = 'loading'
+			this.resolved = await this.findAction()
+			if (this.resolved && this.prefill) {
+				await this.writePrefill()
+			}
+			this.state = this.resolved ? 'ready' : 'missing'
+		},
+
+		/**
+		 * The create action this form posts to among the contributions, or
+		 * null when it is not there or the contributions cannot be read.
+		 *
+		 * @return {Promise<object|null>} The action.
+		 */
+		async findAction() {
 			try {
 				const answer = await this.api.getContributions()
 				const contribution = (answer?.contributions || []).find(
@@ -330,14 +344,10 @@ export default {
 				const found = (contribution?.actions || []).find(
 					(entry) => entry?.id === this.action && entry?.type === 'create',
 				)
-				this.resolved = found || null
+				return found || null
 			} catch {
-				this.resolved = null
+				return null
 			}
-			if (this.resolved && this.prefill) {
-				await this.writePrefill()
-			}
-			this.state = this.resolved ? 'ready' : 'missing'
 		},
 
 		/**
@@ -353,17 +363,35 @@ export default {
 			if (!wish || typeof wish.field !== 'string' || wish.field === '') {
 				return
 			}
-			const language = pageLocale(this.locale)
-			const template =
-				wish.texts && typeof wish.texts[language] === 'string'
-					? wish.texts[language]
-					: wish.text
-			const collection = ownCollection(this.mijn, wish.app, wish.collection)
-			const rows = collection ? await ownRows(this.mijn, collection) : null
-			const text = prefillText(template, Array.isArray(rows) ? rows[0] : null)
+			const rows = await this.prefillRows(wish)
+			const text = prefillText(this.prefillTemplate(wish), rows[0] || null)
 			if (text !== '') {
 				this.written = { [wish.field]: text }
 			}
+		},
+
+		/**
+		 * The prefill template in the page language, else its default text.
+		 *
+		 * @param {object} wish The `prefill` prop.
+		 * @return {string} The template.
+		 */
+		prefillTemplate(wish) {
+			const text = wish.texts?.[pageLocale(this.locale)]
+			return typeof text === 'string' ? text : wish.text
+		},
+
+		/**
+		 * The visitor's own rows of the collection the prefill names, none when
+		 * they cannot be read.
+		 *
+		 * @param {object} wish The `prefill` prop.
+		 * @return {Promise<Array<object>>} The rows.
+		 */
+		async prefillRows(wish) {
+			const collection = ownCollection(this.mijn, wish.app, wish.collection)
+			const rows = collection ? await ownRows(this.mijn, collection) : null
+			return Array.isArray(rows) ? rows : []
 		},
 	},
 }

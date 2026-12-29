@@ -42,26 +42,31 @@ export function prefillText(template, row) {
 	if (typeof template !== 'string' || !row || typeof row !== 'object') {
 		return ''
 	}
-	const lines = []
-	for (const line of template.split('\n')) {
-		const names = [...line.matchAll(/\{([A-Za-z0-9_]+)\}/g)].map(
-			(match) => match[1],
-		)
-		if (names.length === 0) {
-			lines.push(line)
-			continue
-		}
-		const values = names.map((name) => valueText(row[name]))
-		if (values.every((value) => value !== '')) {
-			lines.push(
-				line.replace(/\{([A-Za-z0-9_]+)\}/g, (_, name) =>
-					valueText(row[name]),
-				),
-			)
-		}
-	}
+	const lines = template
+		.split('\n')
+		.map((line) => filledLine(line, row))
+		.filter((line) => line !== null)
 	const text = lines.join('\n').trim()
 	return hasValueLine(text) ? text : ''
+}
+
+/**
+ * One template line with its `{field}` names filled from the row, the line
+ * as it is when it names none, null when the row lacks one of its fields.
+ *
+ * @param {string} line The template line.
+ * @param {object} row The visitor's own row.
+ * @return {string|null} The line, or null to drop it.
+ */
+function filledLine(line, row) {
+	const names = [...line.matchAll(/\{([A-Za-z0-9_]+)\}/g)].map((match) => match[1])
+	if (names.length === 0) {
+		return line
+	}
+	if (names.some((name) => valueText(row[name]) === '')) {
+		return null
+	}
+	return line.replace(/\{([A-Za-z0-9_]+)\}/g, (_, name) => valueText(row[name]))
 }
 
 /**

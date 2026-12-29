@@ -71,6 +71,7 @@ test('load finds the create action of the named app and shows the form', async (
 		action: 'askQuestion',
 		state: 'idle',
 		resolved: null,
+		findAction: screen.methods.findAction,
 		api: { getContributions: async () => ({ contributions }) },
 	})
 	const ready = vm([{ app: 'other', actions: [ACTION] }, { app: 'pipelinq', actions: [ACTION] }])
