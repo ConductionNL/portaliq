@@ -93,18 +93,27 @@ class SiteCatalogueRead {
 			return self::UNAVAILABLE;
 		}
 
-		$answer = $this->reader->get(endpoint: $path, suffix: '', params: $this->allowed(query: $query));
-		// An unknown or not public subject stays a 404, which the page reads as "not found", not as a failure.
-		if ($answer !== null && in_array($answer['status'], [403, 404], true) === true) {
-			return self::NOT_FOUND;
-		}
+		return $this->answerOf(
+			answer: $this->reader->get(endpoint: $path, suffix: '', params: $this->allowed(query: $query))
+		);
+	}//end read()
 
+	/**
+	 * The answer when it is a 200 with a JSON body, else unavailable.
+	 *
+	 * @param array{status: int, body: mixed}|null $answer What the reader gave.
+	 *
+	 * @return array{status:int,body:mixed} The answer.
+	 *
+	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
+	 */
+	private function answerOf(?array $answer): array {
 		if ($answer === null || $answer['status'] !== 200 || is_array($answer['body']) === false) {
 			return self::UNAVAILABLE;
 		}
 
 		return ['status' => 200, 'body' => $answer['body']];
-	}//end read()
+	}//end answerOf()
 
 	/**
 	 * Whether the path is one of the two lists or one subject by a plain slug.
