@@ -138,13 +138,16 @@ test('a list fact draws one row per item, its count before its amount', () => {
 			plain(item.value),
 		]),
 		[
-			['lines-0', 'Licenties', '420 x € 3,00'],
+			['lines-0', 'Licenties', '420 × € 3,00 = € 1.260,00'],
 			['lines-1', 'Opslag', '€ 80,00'],
 			['lines-2', 'Uren', '1.250'],
 		],
 		'an item without a label or a value is left out',
 	)
-	assert.equal(plain(factItems(row, [fact], 'en')[0].value), '420 x €3.00')
+	assert.equal(
+		plain(factItems(row, [fact], 'en')[0].value),
+		'420 × €3.00 = €1,260.00',
+	)
 	assert.deepEqual(
 		factItems({ lines: 'geen lijst' }, [fact], 'nl'),
 		[],
@@ -153,14 +156,41 @@ test('a list fact draws one row per item, its count before its amount', () => {
 	assert.deepEqual(listItems(undefined, fact, 'nl'), [])
 })
 
+test('a list item with a count and an amount states its total, in whole cents', () => {
+	const [fact] = authoredFacts(
+		[
+			{
+				field: 'lines',
+				itemLabel: 'name',
+				itemCount: 'count',
+				itemAmount: 'price',
+			},
+		],
+		'nl',
+	)
+	const values = (lines, locale = 'nl') =>
+		factItems({ lines }, [fact], locale).map((item) => plain(item.value))
+	assert.deepEqual(values([{ name: 'Licenties', count: 420, price: 3.1 }]), [
+		'420 × € 3,10 = € 1.302,00',
+	])
+	assert.deepEqual(
+		values([{ name: 'Licenties', count: '3', price: '0.1' }]),
+		['3 × € 0,10 = € 0,30'],
+		'numbers written as text count, and the total has no float tail',
+	)
+	assert.deepEqual(values([{ name: 'Opslag', count: 1, price: 80 }], 'en'), [
+		'€80.00',
+	])
+})
+
 test('Mijn commonground.nu puts the contract beside the invoices (board commonground/PtInvoices)', () => {
 	for (const locale of ['nl', 'en']) {
 		const notes = asideNotesFor(portal.blockNotes, invoices, locale)
 		assert.deepEqual(
 			notes.map((note) => note.title),
 			locale === 'nl'
-				? ['Je contract', 'Factuuradres']
-				: ['Your contract', 'Billing address'],
+				? ['Je contract', '', 'Factuuradres']
+				: ['Your contract', '', 'Billing address'],
 		)
 		const [note] = notes
 		assert.equal(
@@ -190,7 +220,7 @@ test('Mijn commonground.nu puts the contract beside the invoices (board commongr
 		nl.map((item) => [item.label, plain(item.value)]),
 		[
 			['Pakket', 'Gemeente'],
-			['Licenties pakket Gemeente', '420 x € 3,00'],
+			['Licenties pakket Gemeente', '420 × € 3,00 = € 1.260,00'],
 			['2 TB extra opslag', '€ 80,00'],
 			['Per maand', '€ 1.340,00 zonder btw'],
 			['Looptijd', 'per maand, opzegbaar per maand'],
@@ -229,7 +259,8 @@ test('Mijn commonground.nu puts the contract beside the invoices (board commongr
 
 test('Mijn commonground.nu puts the billing address beside the invoices (board commonground/PtInvoices)', () => {
 	for (const locale of ['nl', 'en']) {
-		const [, note] = asideNotesFor(portal.blockNotes, invoices, locale)
+		// Between the contract and the address sits the contract's papers card (own-papers-widget).
+		const [, , note] = asideNotesFor(portal.blockNotes, invoices, locale)
 		assert.equal(
 			note.title,
 			locale === 'nl' ? 'Factuuradres' : 'Billing address',
@@ -252,7 +283,7 @@ test('Mijn commonground.nu puts the billing address beside the invoices (board c
 	)
 
 	const own = portal.blockNotes.filter(
-		(note) => note.collection === 'salesInvoices',
+		(note) => note.collection === 'salesInvoices' && note.display !== 'widget',
 	)[1]
 	const organisation = {
 		id: 'org-1',

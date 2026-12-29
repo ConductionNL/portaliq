@@ -32,7 +32,7 @@ export const metaOf = {
 		{
 			name: 'display',
 			kind: 'string',
-			label: 'Weergave (card voor een kaart, grid voor tegels)',
+			label: 'Weergave (card voor een kaart, grid voor tegels, table voor een tabel)',
 		},
 		{
 			name: 'lede',
@@ -43,6 +43,11 @@ export const metaOf = {
 			name: 'link',
 			kind: 'json',
 			label: 'Link naast de kop (label, labels, href)',
+		},
+		{
+			name: 'actions',
+			kind: 'json',
+			label: 'Acties in de tabel, een per soort (kind: planned, trial, update, current of default; label, labels, href)',
 		},
 		{ name: 'empty', kind: 'json', label: 'Zin zonder apps (nl, en)' },
 	],

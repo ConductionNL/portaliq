@@ -129,21 +129,19 @@ final class PortalBlockLayoutHistory {
 
 	/**
 	 * What a timeline block takes (board conduction/PtTicket 'Tijdlijn'): oldest
-	 * first (`oldestFirst`, kept only as true), the steps still to come after
+	 * first (`oldestFirst`, kept only as true), in a card of its own (`card`, kept only as true), the steps still to come after
 	 * what happened (`upcoming`, at most twelve `{label, labels?}`) and the word
 	 * where their moment would stand (`notYet`, `notYets` per language).
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
-	 * @return array<string, mixed> The oldestFirst, upcoming, notYet and notYets, each only when kept.
+	 * @return array<string, mixed> The oldestFirst, card, upcoming, notYet and notYets, each only when kept.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-records-timeline-as-a-lifecycle
+	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
 	 */
 	private function lifecycle(array $entry): array {
-		$out = [];
-		if (($entry['oldestFirst'] ?? null) === true) {
-			$out['oldestFirst'] = true;
-		}
+		$out = $this->flags(entry: $entry);
 
 		$steps = $this->upcoming(given: ($entry['upcoming'] ?? null));
 		if ($steps !== []) {
@@ -162,6 +160,26 @@ final class PortalBlockLayoutHistory {
 
 		return $out;
 	}//end lifecycle()
+
+	/**
+	 * A timeline block's true-only flags: oldest first and in a card of its own.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, bool> The flags that are true.
+	 *
+	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
+	 */
+	private function flags(array $entry): array {
+		$out = [];
+		foreach (['oldestFirst', 'card'] as $flag) {
+			if (($entry[$flag] ?? null) === true) {
+				$out[$flag] = true;
+			}
+		}
+
+		return $out;
+	}//end flags()
 
 	/**
 	 * A timeline block's steps still to come: at most twelve, each kept only

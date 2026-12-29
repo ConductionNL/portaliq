@@ -1,0 +1,9 @@
+{
+  "change": "static-option-description",
+  "tracking_issue": 5310,
+  "feature_branch": "feature/5310/ticket-new-kind-lines",
+  "tasks": [
+    { "id": 1, "title": "A static option keeps a non-empty string description", "status": "done" },
+    { "id": 2, "title": "Unit test", "status": "done" }
+  ]
+}

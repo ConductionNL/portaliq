@@ -54,7 +54,7 @@ class PortalAccountSecurityControllerTest extends TestCase {
 	}//end testTheBearersOwnSignInIsAnswered()
 
 	public function testTheControllerSitsBehindThePortalBearerGuard(): void {
-		$this->assertInstanceOf(expected: PortalProtected::class, actual: $this->controller(subject: null, users: $this->createMock(IUserManager::class)));
+		$this->assertInstanceOf(PortalProtected::class, $this->controller(subject: null, users: $this->createMock(IUserManager::class)));
 	}//end testTheControllerSitsBehindThePortalBearerGuard()
 
 	/**

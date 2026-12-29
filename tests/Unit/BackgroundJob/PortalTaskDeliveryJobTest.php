@@ -148,7 +148,7 @@ class FakeLedger {
  * @uses   \OCA\Portaliq\BackgroundJob\TaskNoticeBody
  * @covers \OCA\Portaliq\BackgroundJob\TaskMail
  *
- * @spec openspec/changes/portal-task-delivery/specs/portal-task-delivery/spec.md#requirement-the-delivery-worker-settles-every-ledger-row-idempotently-and-in-isolation
+ * @spec openspec/specs/portal-task-delivery/spec.md#requirement-the-delivery-worker-settles-every-ledger-row-idempotently-and-in-isolation
  */
 class PortalTaskDeliveryJobTest extends TestCase {
 	private const MESSAGE = [
@@ -361,14 +361,14 @@ class PortalTaskDeliveryJobTest extends TestCase {
 	public function testAWithdrawnAccountGetsNoTaskMail(): void {
 		$ledger = new FakeLedger(rows: [new FakeDeliveryRow(uuid: 'd-1', party: 'party:s1', channel: 'mail', kind: 'reminder', message: self::MESSAGE)]);
 
-		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
+		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->method('readCollection')->willReturn([['id' => 'a-1', 'email' => 'resident@example.org', 'organisation' => 'org-1', 'status' => 'void']]);
 
-		$mailer = $this->createMock(originalClassName: IMailer::class);
+		$mailer = $this->createMock(IMailer::class);
 		$mailer->method('validateMailAddress')->willReturn(true);
 		$mailer->expects($this->never())->method('send');
 
-		$this->runJob(ledger: $ledger, reader: $reader, writer: $this->createMock(originalClassName: PortalObjectWriter::class), mailer: $mailer);
+		$this->runJob(ledger: $ledger, reader: $reader, writer: $this->createMock(PortalObjectWriter::class), mailer: $mailer);
 
 		$this->assertSame(expected: [], actual: $ledger->delivered);
 		$this->assertSame(expected: ['d-1' => 'the portalAccount was withdrawn'], actual: $ledger->failed);
@@ -384,7 +384,7 @@ class PortalTaskDeliveryJobTest extends TestCase {
 		$row = new FakeDeliveryRow(uuid: 'd-1', party: 'party:s1', channel: 'portal-inbox', kind: 'reminder', message: self::MESSAGE);
 		$ledger = new FakeLedger(rows: [$row]);
 
-		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
+		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->method('readCollection')->willReturnCallback(
 			static fn (string $register, string $schema): array => match ($schema) {
 				'portalAccount' => [['id' => 'a-1', 'organisation' => 'org-1', 'status' => 'void']],
@@ -392,7 +392,7 @@ class PortalTaskDeliveryJobTest extends TestCase {
 			}
 		);
 
-		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->expects($this->never())->method('createObject');
 
 		$this->runJob(ledger: $ledger, reader: $reader, writer: $writer);
@@ -554,7 +554,7 @@ class PortalTaskDeliveryJobTest extends TestCase {
 	 * Dutch when the portal names none.
 	 *
 	 * @spec openspec/specs/portal-task-delivery/spec.md#requirement-the-mail-says-which-kind-of-delivery-it-is-req-trd-002
-	 * @spec openspec/changes/resident-sees-words-not-codes/specs/portal-notifications-and-preferences/spec.md#requirement-a-receipt-a-notification-mail-and-a-task-notice-are-written-in-the-portals-language-only
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-receipt-a-notification-mail-and-a-task-notice-are-written-in-the-portals-language-only
 	 */
 	public function testAskMailIsInThePortalsLanguageOnly(): void {
 		$expected = [
@@ -573,7 +573,7 @@ class PortalTaskDeliveryJobTest extends TestCase {
 	 * The inbox notice of a task is written once, in the language of the
 	 * resident's portal, found through their account's organisation.
 	 *
-	 * @spec openspec/changes/resident-sees-words-not-codes/specs/portal-notifications-and-preferences/spec.md#requirement-a-receipt-a-notification-mail-and-a-task-notice-are-written-in-the-portals-language-only
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-receipt-a-notification-mail-and-a-task-notice-are-written-in-the-portals-language-only
 	 */
 	public function testAnInboxNoticeIsInThePortalsLanguageOnly(): void {
 		$message = self::MESSAGE;

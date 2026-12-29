@@ -29,7 +29,6 @@ body untouched.
 - **WHEN** an editor saves a changed layout as a draft
 - **THEN** the public content API still returns the previous body, and the
   response carries no draft in any form
-- @e2e exclude covered by CmsReaderTest::testADraftIsNeverServedPublicly (phpunit)
 
 #### Scenario: Publishing promotes the draft
 
@@ -37,7 +36,6 @@ body untouched.
 - **WHEN** the editor publishes it
 - **THEN** the public content API returns the draft's widgets as the page body,
   and the page no longer carries a draft
-- @e2e exclude covered by PortaliqToolProviderTest::testPublishingPromotesTheDraft (phpunit)
 
 #### Scenario: Discarding leaves the published page intact
 
@@ -93,12 +91,14 @@ that cannot be captured by state another app left on the shared object service.
   pending on the shared object service
 - **WHEN** a portal's content is read
 - **THEN** the read resolves this app's own schema and succeeds
+- @e2e exclude covered by PortalRegisterContextTest::testTheSchemaIsAppliedAsAnEntity and ::testTheSchemaIsSetBeforeTheRegister (phpunit)
 
 #### Scenario: A schema owned by another app is never read
 
 - **GIVEN** another app owns a schema with the same slug
 - **WHEN** this app resolves that slug
 - **THEN** it resolves the schema this app owns, or none at all
+- @e2e exclude covered by PortalRegisterContextTest::testAForeignSchemaIsRefused (phpunit)
 
 ### Requirement: The site MUST offer an editing entry point only to a visitor who may edit
 
@@ -124,6 +124,7 @@ The rendered site SHALL show the buildiq square (`CnBuildiqSquare`) to a visitor
 - **GIVEN** a visitor who may not edit
 - **WHEN** the editing context for a route is requested
 - **THEN** the response states only that editing is unavailable, and names no page identifier
+- @e2e exclude covered by CmsEditorControllerTest::testARefusalNamesNoPage (phpunit)
 
 ### Requirement: A page's widget grid MUST be editable by direct manipulation
 
@@ -157,7 +158,6 @@ On a public page, in the admin designer and in the portal edit mode alike, the w
 - **GIVEN** a widget the public renderer mounts
 - **WHEN** the editor opens the widget picker
 - **THEN** its card can be chosen and placed
-- @e2e exclude covered by tests/portal-catalogue.spec.mjs 'what the public renderer mounts is placeable, everything else greyed after it, never hidden' (node)
 
 ### Requirement: The designer MUST be reachable from the page administration surfaces
 
@@ -219,7 +219,6 @@ The grid model, adding, removing and moving widgets, prop edits, the draft, publ
 - **GIVEN** a grid page with one widget, 12 columns wide, at rows 0 to 3
 - **WHEN** an editor selects the `markdown` card and chooses "Widget toevoegen"
 - **THEN** it is placed at the first free spot, row 4, column 0, with the registry's default size, and selected
-- @e2e exclude covered by tests/page-editor.spec.mjs 'an added widget lands below everything and is selected' (node)
 
 ### Requirement: A widget with a shared configuration form MUST be configured through it (REQ-PIE-003)
 
@@ -229,6 +228,7 @@ Every placed widget SHALL offer Configure and Remove in its bar. Configure SHALL
 - **GIVEN** a placed widget with key `text` and props `{text: 'Welkom'}`
 - **WHEN** the editor chooses Configure on it
 - **THEN** `CnWidgetSettingsModal` opens on the registry's form for `text` with content `{text: 'Welkom'}`, and saving it stores the form's content in `props`
+- @e2e exclude covered by tests/page-editor.spec.mjs 'a key with a shared form is configured through it' (node)
 
 #### Scenario: A public block without a form keeps its fields
 - **GIVEN** a placed `nlHeading` widget, whose meta lists fields and no dedicated form
@@ -333,7 +333,6 @@ The toolbar SHALL put "Blok toevoegen" first as the primary button with a plus i
 #### Scenario: a lookup form 8 columns wide
 - **GIVEN** an `nlLookupForm` block 8 columns wide
 - **THEN** its card reads "Opzoekformulier" over "8 kolommen"
-- @e2e exclude covered by tests/page-editor-in-the-page.spec.mjs 'every NL Design System block in the example site has a name, and a card says its width' (node)
 
 #### Scenario: Blok toevoegen opens the picker
 - **GIVEN** a page open in the editor
@@ -487,11 +486,13 @@ Portaliq SHALL register every widget its public renderer mounts in nextcloud-vue
 - **GIVEN** a new widget added to the visitor's allow-list without a registration
 - **WHEN** the unit suite runs
 - **THEN** the parity test fails naming the widget key
+- @e2e exclude covered by tests/portal-widget-registry.spec.mjs 'a widget the visitor mounts without a description fails, named' and 'every key the visitor mounts is described, with all gallery fields' (node)
 
 #### Scenario: The visitor bundle registers nothing
 - **GIVEN** the production site build
 - **WHEN** `portaliq-site.js` is searched for the registration module
 - **THEN** it is not there, and it is in `portaliq-site-editor.js`
+- @e2e exclude covered by tests/portal-widget-registry.spec.mjs 'the registration is loaded by the editor and not by the visitor' (node; it also reads js/portaliq-site.js when a build is present)
 
 ### Requirement: A shared configuration MUST map onto the stored placement and back (REQ-PGW-002)
 
@@ -501,7 +502,6 @@ Configuring a widget SHALL hand the kit's settings window `CnWidgetSettingsModal
 - **GIVEN** a placed `nlHeading` with id `nlHeading-1`, `gridX` 0, `gridWidth` 12 and props `{text: 'Afval', level: 2}`
 - **WHEN** the editor configures it, changes the text to "Afval scheiden" and saves the dialog
 - **THEN** the draft holds `nlHeading-1` at `gridX` 0, width 12, with props `{text: 'Afval scheiden', level: 2}`
-- @e2e exclude covered by tests/page-editor.spec.mjs 'a heading configured through the dialog changes its props and nothing else (REQ-PGW-002)' (node)
 
 #### Scenario: An older page opens unchanged
 - **GIVEN** a page whose body was saved before this change

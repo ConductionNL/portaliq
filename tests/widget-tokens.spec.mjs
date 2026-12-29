@@ -281,6 +281,10 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// against the contract, each with a share bar, which no Utrecht component
 		// draws. Layout and theme tokens only.
 		'nlOwnUsage',
+		// client-documents-overview REQ-CDO-014 (board conduction/PtStripCards):
+		// a card per strip card with a bar of the hours used, which no Utrecht
+		// component draws. Layout and theme tokens only.
+		'nlOwnPrepaidHours',
 		// client-organisation-users task 2 (REQ-COU-002): the team as rows with a
 		// role badge; layout and theme tokens only.
 		'nlOwnTeam',
@@ -298,11 +302,23 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// client-environment-status task 2 (REQ-CES-008): the back-up runs as rows
 		// with a result badge and the restore test apart; layout and theme tokens only.
 		'nlOwnBackups',
+		// environment-handover-list (board conduction/PtEnvironment "Toegangsgegevens"):
+		// the heading with the ready count beside it and the handovers as rows,
+		// which no Utrecht component draws; layout and theme tokens only.
+		'nlOwnHandovers',
 		// maintenance-card (board commonground/PtStart "Volgende update"): the
 		// next window as a dark card with buttons, which no Utrecht component
 		// draws; the line display keeps Utrecht's paragraph. Layout and theme
 		// tokens only.
 		'nlOwnMaintenance',
+		// board conduction/PtDocumentsPhone: the own record list's rows as
+		// cards in a narrow box, which Utrecht's table does not draw; layout
+		// and theme tokens only.
+		'nlOwnRecordList',
+		// overview-strip-card (board conduction/PtHome "Strippenkaart"): what is
+		// left over what was bought as a large figure with a share bar, which no
+		// Utrecht component draws. Layout and theme tokens only.
+		'nlOwnBalance',
 	]
 
 	for (const { key, source } of components()) {

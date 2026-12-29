@@ -13,6 +13,62 @@
 -->
 <template>
 	<div class="pq-inbox-page" :class="{ 'pq-inbox-page--split': split }">
+		<!-- A new message (board conduction/PtMessages "Nieuw bericht"): the
+		     endpoint action the page-head button names, as a form. -->
+		<form
+			v-if="compose"
+			class="pq-inbox-compose"
+			data-testid="inbox-compose"
+			novalidate
+			@submit.prevent="sendCompose">
+			<h2 class="utrecht-heading-3">
+				{{ compose.action.label || tr('New message') }}
+			</h2>
+			<label class="utrecht-form-label" for="pq-inbox-compose-subject">{{
+				tr('Subject')
+			}}</label>
+			<input
+				id="pq-inbox-compose-subject"
+				v-model="compose.subject"
+				class="utrecht-textbox"
+				type="text"
+				maxlength="255"
+				required
+				data-testid="inbox-compose-subject" />
+			<label class="utrecht-form-label" for="pq-inbox-compose-text">{{
+				tr('Your message')
+			}}</label>
+			<textarea
+				id="pq-inbox-compose-text"
+				v-model="compose.text"
+				class="utrecht-textarea"
+				rows="5"
+				maxlength="5000"
+				required
+				data-testid="inbox-compose-text" />
+			<p
+				v-if="compose.error"
+				class="utrecht-paragraph pq-inbox-compose__error"
+				role="alert"
+				data-testid="inbox-compose-error">
+				{{ compose.error }}
+			</p>
+			<div class="pq-inbox-compose__actions">
+				<button
+					type="submit"
+					class="utrecht-button utrecht-button--primary-action"
+					:disabled="compose.sending"
+					data-testid="inbox-compose-send">
+					{{ compose.action.submitLabel || tr('Send message') }}
+				</button>
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--subtle"
+					@click="compose = null">
+					{{ tr('Cancel') }}
+				</button>
+			</div>
+		</form>
 		<!-- One message on its own page (a-resident-opens-one-message). -->
 		<MessagePage
 			v-if="opened"
@@ -275,13 +331,21 @@
 											>
 										</span>
 										<span class="pq-inbox-split__item-title">
-											{{ message.subject || ''
+											{{ titleOf(message)
 											}}<span
 												v-if="message.read !== true"
 												class="sr-only">
 												({{ tr('New') }})</span
 											>
 										</span>
+										<!-- The start of its text on one line
+										     (inboxSplit.itemPreview, board conduction/PtMessages). -->
+										<span
+											v-if="previewOf(message) !== ''"
+											class="pq-inbox-split__item-preview"
+											data-testid="inbox-split-item-preview"
+											>{{ previewOf(message) }}</span
+										>
 										<span class="pq-inbox-split__item-meta">
 											<span>{{ itemMeta(message) }}</span>
 											<span
@@ -342,6 +406,19 @@
 								class="pq-inbox-split__title">
 								{{ chosen.subject || '' }}
 							</h2>
+							<!-- Who takes part in the thread, each once (inboxSplit.threadParticipants, board conduction/PtMessages). -->
+							<ul
+								v-if="threadParticipants.length > 0"
+								class="pq-inbox-split__participants"
+								:aria-label="tr('Participants')"
+								data-testid="inbox-split-participants">
+								<li
+									v-for="name in threadParticipants"
+									:key="name"
+									class="pq-inbox-split__participant">
+									{{ name }}
+								</li>
+							</ul>
 							<p
 								v-if="splitFromLine"
 								class="utrecht-paragraph pq-inbox-split__from-line"
@@ -392,24 +469,13 @@
 								|| openRouteOf(chosen))
 						"
 						class="pq-inbox-split__actions">
-						<button
+						<DownloadButton
 							v-if="attachments(chosen).length > 0"
-							type="button"
-							class="utrecht-button utrecht-button--primary-action"
-							:disabled="downloadingId === attachments(chosen)[0].id"
+							:label="tr('Download the attachment')"
+							:iconPath="splitConfig.downloadIconPath || ''"
+							:busy="downloadingId === attachments(chosen)[0].id"
 							data-testid="inbox-split-download"
-							@click="download(chosen, attachments(chosen)[0])">
-							<svg
-								v-if="splitConfig.downloadIconPath"
-								class="pq-inbox-split__button-icon"
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false">
-								<path
-									:d="splitConfig.downloadIconPath"
-									fill="currentColor" /></svg
-							>{{ tr('Download the attachment') }}
-						</button>
+							@click="download(chosen, attachments(chosen)[0])" />
 						<a
 							v-if="openRouteOf(chosen)"
 							class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action"
@@ -427,7 +493,89 @@
 							<dd>{{ row.value }}</dd>
 						</template>
 					</dl>
+					<!-- The whole thread, oldest first, one post per message with
+					     its sender, role and moment (inboxSplit.threadPosts,
+					     board conduction/PtMessages). -->
+					<ol
+						v-if="threadPostsOn"
+						class="pq-inbox-split__posts"
+						data-testid="inbox-split-posts">
+						<li
+							v-for="(post, i) in threadPosts"
+							:key="idOf(post, i)"
+							class="pq-inbox-split__said"
+							:class="{
+								'pq-inbox-split__said--avatar':
+									avatarOf(post) !== '',
+								'pq-inbox-split__said--own': isOwnPost(post),
+							}"
+							data-testid="inbox-split-post">
+							<span
+								v-if="avatarOf(post) !== ''"
+								class="pq-inbox-split__avatar"
+								:class="`pq-inbox-split__avatar--${splitConfig.itemAvatar}`"
+								aria-hidden="true"
+								>{{ avatarOf(post) }}</span
+							>
+							<div
+								class="pq-inbox-split__body"
+								:class="{
+									'pq-inbox-split__body--bubble':
+										splitConfig.bodyBubble === true,
+								}">
+								<p
+									class="utrecht-paragraph pq-inbox-split__post-head"
+									data-testid="inbox-split-post-head">
+									<span
+										><strong>{{ postHead(post).name }}</strong
+										><span
+											v-if="postHead(post).role !== ''"
+											class="pq-inbox-split__post-role">
+											{{ postHead(post).role }}</span
+										></span
+									><span class="pq-inbox-split__post-moment">{{
+										listMoment(post.receivedAt)
+									}}</span>
+								</p>
+								<p
+									v-for="(paragraph, p) in paragraphs(post)"
+									:key="p"
+									class="utrecht-paragraph pq-inbox-split__paragraph">
+									{{ paragraph }}
+								</p>
+								<!-- An earlier post's files inside its bubble (board
+								     conduction/PtMessages); the opened message keeps
+								     its files block under the thread. -->
+								<ul
+									v-if="postFiles(post).length > 0"
+									class="pq-inbox-split__post-files"
+									data-testid="inbox-split-post-files">
+									<li
+										v-for="file in postFiles(post)"
+										:key="file.id">
+										<button
+											type="button"
+											class="pq-inbox-split__post-file"
+											:disabled="downloadingId === file.id"
+											@click="download(post, file)">
+											{{ file.name || file.id }}
+										</button>
+									</li>
+								</ul>
+								<p
+									v-if="
+										post !== chosen
+										&& downloadFailedFor === idOf(post)
+									"
+									class="utrecht-paragraph"
+									role="alert">
+									{{ tr('The download did not work.') }}
+								</p>
+							</div>
+						</li>
+					</ol>
 					<div
+						v-else
 						class="pq-inbox-split__said"
 						:class="{
 							'pq-inbox-split__said--avatar': avatarOf(chosen) !== '',
@@ -528,15 +676,12 @@
 							'pq-inbox-split__detail-note--icon': splitDetailNoteIcon,
 						}"
 						data-testid="inbox-detail-note">
-						<svg
+						<PathGlyph
 							v-if="splitDetailNoteIcon"
 							class="pq-inbox-split__detail-note-icon"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
-							focusable="false"
-							data-testid="inbox-detail-note-icon">
-							<path :d="splitDetailNoteIcon" fill="currentColor" />
-						</svg>
+							data-testid="inbox-detail-note-icon"
+							:d="splitDetailNoteIcon"
+							fill="currentColor" />
 						<span>{{ splitDetailNote }}</span>
 					</p>
 					<!-- The app lets the resident answer this message, in the
@@ -554,27 +699,16 @@
 					<div
 						v-if="splitConfig.endActions !== false"
 						class="pq-inbox-split__actions pq-inbox-split__actions--end">
-						<button
+						<DownloadButton
 							v-if="
 								splitConfig.downloadAtEnd === true
 								&& attachments(chosen).length > 0
 							"
-							type="button"
-							class="utrecht-button utrecht-button--primary-action"
-							:disabled="downloadingId === attachments(chosen)[0].id"
+							:label="tr('Download the attachment')"
+							:iconPath="splitConfig.downloadIconPath || ''"
+							:busy="downloadingId === attachments(chosen)[0].id"
 							data-testid="inbox-split-download-end"
-							@click="download(chosen, attachments(chosen)[0])">
-							<svg
-								v-if="splitConfig.downloadIconPath"
-								class="pq-inbox-split__button-icon"
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false">
-								<path
-									:d="splitConfig.downloadIconPath"
-									fill="currentColor" /></svg
-							>{{ tr('Download the attachment') }}
-						</button>
+							@click="download(chosen, attachments(chosen)[0])" />
 						<button
 							v-if="
 								splitConfig.markUnread === true
@@ -858,13 +992,22 @@
 <script>
 import { defineAsyncComponent } from 'vue'
 import BusyStatus from '../../components/inbox/BusyStatus.vue'
+import DownloadButton from '../../components/inbox/DownloadButton.vue'
 import InboxEmptyState from '../../components/inbox/InboxEmptyState.vue'
 import NotificationSettings from '../../components/inbox/NotificationSettings.vue'
 import TranslatedText from '../../components/inbox/TranslatedText.vue'
+import PathGlyph from '../../components/PathGlyph.vue'
 import { unreadIn } from '../../../shared/inboxUnread.js'
 import { deliveryLine } from '../../../shared/messageBox.js'
 import { inboxEmptyStateFor } from '../../components/inbox/emptyState.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
+import { takePlainClick } from '../../lib/plainClick.js'
+import {
+	composeDraft,
+	endpointActionOf,
+	forwardDraft,
+	missingField,
+} from './compose.js'
 import {
 	aboutOf,
 	actionOf,
@@ -885,12 +1028,15 @@ import {
 	keepRecordToOpen,
 	keepTaskToOpen,
 	listHead,
+	listPreview,
 	markedRead,
 	markedUnread,
 	messagesMatching,
 	messagesOnTab,
 	openBeside,
+	openingOf,
 	paragraphsOf,
+	postHeadOf,
 	receiptPdfOf,
 	recordRoute,
 	rowId,
@@ -899,6 +1045,8 @@ import {
 	sessionStore,
 	splitTabs,
 	TASKS_ROUTE,
+	threadParticipantsOf,
+	threadPostsOf,
 	withArchived,
 	withCounts,
 	withoutMessages,
@@ -940,6 +1088,27 @@ function contributionList(all) {
 	return all?.contributions || []
 }
 
+/**
+ * The page's starting state; data() copies it, so no two pages share a list.
+ */
+const INBOX_STATE = {
+	loading: true,
+	searchQuery: '',
+	messages: [],
+	busyId: null,
+	downloadingId: null,
+	downloadFailedFor: null,
+	selected: [],
+	confirming: [],
+	deleting: false,
+	notice: '',
+	failed: false,
+	activeTab: 'all',
+	markingAll: false,
+	lastUnread: null,
+	chosenId: null,
+}
+
 // The word a fixed split-inbox tab carries when the portal names none.
 const SPLIT_TAB_WORDS = {
 	unread: 'New',
@@ -951,7 +1120,9 @@ export default {
 	name: 'InboxPage',
 
 	components: {
+		PathGlyph,
 		BusyStatus,
+		DownloadButton,
 		InboxEmptyState,
 		MessagePage: defineAsyncComponent(() => import('./MessagePage.vue')),
 		// On demand: only a message that can be answered needs the form.
@@ -977,23 +1148,7 @@ export default {
 	emits: PAGE_EMITS,
 
 	data() {
-		return {
-			loading: true,
-			searchQuery: '',
-			messages: [],
-			busyId: null,
-			downloadingId: null,
-			downloadFailedFor: null,
-			selected: [],
-			confirming: [],
-			deleting: false,
-			notice: '',
-			failed: false,
-			activeTab: 'all',
-			markingAll: false,
-			lastUnread: null,
-			chosenId: null,
-		}
+		return { ...structuredClone(INBOX_STATE), compose: null }
 	},
 
 	computed: {
@@ -1076,7 +1231,7 @@ export default {
 
 		/**
 		 * @return {object|null} What the inbox shows while empty, in the page language (board conduction/PtMessagesEmpty).
-		 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
 		 */
 		emptyState() {
 			return inboxEmptyStateFor(this.splitConfig?.empty, this.lang)
@@ -1095,7 +1250,7 @@ export default {
 		 * null without a session.
 		 *
 		 * @return {object|null} `{api, contributions, nav, t, locale}`.
-		 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-the-empty-inbox-may-place-a-live-widget-beside-it
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-empty-inbox-may-place-a-live-widget-beside-it
 		 */
 		emptyAsideContext() {
 			if (!this.session || !this.emptyState?.aside) {
@@ -1267,6 +1422,38 @@ export default {
 		},
 
 		/**
+		 * @return {Array<object>} The open conversation's posts, oldest first.
+		 * @spec openspec/changes/inbox-thread-posts/tasks.md#t2
+		 */
+		threadPosts() {
+			return threadPostsOf(this.messages, this.chosen)
+		},
+
+		/**
+		 * @return {boolean} Whether the open message shows its whole thread
+		 *                   (inboxSplit.threadPosts and more than one post).
+		 * @spec openspec/changes/inbox-thread-posts/tasks.md#t2
+		 */
+		threadPostsOn() {
+			return (
+				this.splitConfig?.threadPosts === true && this.threadPosts.length > 1
+			)
+		},
+
+		/**
+		 * @return {Array<string>} The names of the chips under the open
+		 *                         conversation's title (inboxSplit
+		 *                         .threadParticipants), empty when off.
+		 * @spec openspec/changes/inbox-thread-participants/tasks.md#t2
+		 */
+		threadParticipants() {
+			if (this.splitConfig?.threadParticipants !== true) {
+				return []
+			}
+			return threadParticipantsOf(this.threadPosts)
+		},
+
+		/**
 		 * @return {Array<object>} Each conversation once, by its newest message.
 		 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-2
 		 */
@@ -1375,6 +1562,78 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * A page-head button opens the call to action it names
+		 * (AccountArea.openHeadAction): here a new message, when the
+		 * contributions declare it as an endpoint action.
+		 *
+		 * @param {string} action The action id.
+		 * @return {void}
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		openFromAction(action) {
+			const found = endpointActionOf(this.contributions, action)
+			if (!found) {
+				return
+			}
+			this.notice = ''
+			this.compose = composeDraft(found)
+		},
+
+		/**
+		 * Send the new message through portaliq's endpoint forward, then
+		 * reload the inbox so the conversation shows.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		async sendCompose() {
+			if (!this.canSendCompose()) {
+				return
+			}
+			const compose = this.compose
+			compose.error =
+				missingField(compose) === ''
+					? ''
+					: this.tr('Fill in a subject and a message.')
+			if (compose.error === '') {
+				await this.forwardCompose(compose)
+			}
+		},
+
+		/**
+		 * @return {boolean} Whether a new message is open, not on its way yet, and can be forwarded.
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		canSendCompose() {
+			return Boolean(
+				this.compose && !this.compose.sending && this.api?.forwardAction,
+			)
+		},
+
+		/**
+		 * Forward a filled-in new message; on success say so in the page's
+		 * status line and reload the inbox, else say it could not be sent.
+		 *
+		 * @param {object} compose The open new message.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		async forwardCompose(compose) {
+			compose.sending = true
+			const result = await forwardDraft(this.api, compose)
+			compose.sending = false
+			if (!result?.ok) {
+				compose.error = this.tr('Your message could not be sent. Try again.')
+				return
+			}
+			this.notice =
+				compose.action.successMessage
+				|| this.tr('Your message has been sent.')
+			this.compose = null
+			await this.load()
+		},
+
 		/**
 		 * The portal's own name for a fixed tab (`tabNames`, per language in
 		 * `tabNamesByLanguage`), or ''.
@@ -1499,6 +1758,86 @@ export default {
 			return this.splitConfig?.itemHead === 'sender'
 				? listHead(message, this.listMoment(message?.receivedAt))
 				: null
+		},
+
+		/**
+		 * The preview line under a listed message when the portal draws one
+		 * (inboxSplit.itemPreview): the start of its shown text, else ''.
+		 *
+		 * @param {object} message The message.
+		 * @return {string} The preview.
+		 * @spec openspec/changes/inbox-split-item-preview/tasks.md#t2
+		 */
+		previewOf(message) {
+			return this.splitConfig?.itemPreview === true
+				? listPreview(this.shownBody(this.headMessageOf(message)))
+				: ''
+		},
+
+		/**
+		 * The message a listed conversation is named after: its opening one
+		 * when the portal asks for that (inboxSplit.threadTitle), else the
+		 * listed (newest) message itself.
+		 *
+		 * @param {object} message The listed message.
+		 * @return {object} The message whose subject and preview the row shows.
+		 * @spec openspec/changes/inbox-thread-title/tasks.md#t2
+		 */
+		headMessageOf(message) {
+			return this.splitConfig?.threadTitle === true
+				? openingOf(this.messages, message) || message
+				: message
+		},
+
+		/**
+		 * The bold name and the role of one post in the open thread.
+		 *
+		 * @param {object} message A post.
+		 * @return {{name: string, role: string}} Its head.
+		 * @spec openspec/changes/inbox-thread-posts/tasks.md#t2
+		 */
+		postHead(message) {
+			return postHeadOf(message)
+		},
+
+		/**
+		 * The files a post in the open thread carries inside its bubble: an
+		 * earlier post's attachments; none for the opened message, whose files
+		 * stand in the block under the thread.
+		 *
+		 * @param {object} message A post.
+		 * @return {Array<object>} Its files.
+		 * @spec openspec/changes/inbox-post-files/tasks.md#t1
+		 */
+		postFiles(message) {
+			return message === this.chosen ? [] : this.attachments(message)
+		},
+
+		/**
+		 * Whether a post in the open thread is the client's own: its app says
+		 * the message came in from the client (`direction` inbound).
+		 *
+		 * @param {object} message A post.
+		 * @return {boolean} True for the client's own post.
+		 * @spec openspec/changes/inbox-own-posts/tasks.md#t2
+		 */
+		isOwnPost(message) {
+			return message?.direction === 'inbound'
+		},
+
+		/**
+		 * The subject a listed conversation shows (inboxSplit.threadTitle:
+		 * the opening message's, falling back to the listed one's).
+		 *
+		 * @param {object} message The listed message.
+		 * @return {string} The subject.
+		 * @spec openspec/changes/inbox-thread-title/tasks.md#t2
+		 */
+		titleOf(message) {
+			const subject = this.headMessageOf(message)?.subject
+			return typeof subject === 'string' && subject !== ''
+				? subject
+				: message?.subject || ''
 		},
 
 		/**
@@ -2110,15 +2449,9 @@ export default {
 		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
 		 */
 		onOpenClick(event, link) {
-			if (
-				event?.ctrlKey
-				|| event?.metaKey
-				|| event?.shiftKey
-				|| (event?.button ?? 0) !== 0
-			) {
+			if (!takePlainClick(event)) {
 				return
 			}
-			event?.preventDefault?.()
 			this.openRecord(link)
 		},
 
@@ -2265,15 +2598,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		followSameSite(event, route) {
-			if (
-				event?.ctrlKey
-				|| event?.metaKey
-				|| event?.shiftKey
-				|| (event?.button ?? 0) !== 0
-			) {
+			if (!takePlainClick(event)) {
 				return
 			}
-			event?.preventDefault?.()
 			this.go(route)
 		},
 

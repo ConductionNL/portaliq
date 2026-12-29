@@ -26,6 +26,7 @@ use OCA\Portaliq\Contribution\EndpointCollectionSource;
 use OCA\Portaliq\Contribution\PortalManifestNormaliser;
 use OCA\Portaliq\Contribution\SensitiveActionKeys;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class EndpointCollectionSourceTest extends TestCase {
 
@@ -58,11 +59,61 @@ class EndpointCollectionSourceTest extends TestCase {
 	}//end testASourceNamingItsOwnEndpointActionIsKeptWithItsApp()
 
 	/**
+	 * A source keeps its `idField` and a log read through a declared,
+	 * readable action; a malformed field, an unknown action and a sensitive
+	 * one are left out (credential-done-step).
+	 *
+	 * @return void
+	 */
+	public function testASourceKeepsItsIdFieldAndItsLogRead(): void {
+		$log         = [...self::LIST_ACTION, 'id' => 'credentialLog', 'endpoint' => '/apps/keepiq/api/portal/handovers/log', 'fields' => ['itemId']];
+		$resolver    = new EndpointCollectionSource();
+		$collections = $resolver->resolve(
+			collections: [
+				[
+					'id'     => 'credentialHandovers',
+					'source' => [
+						'action'  => 'listCredentialHandovers',
+						'idField' => 'itemId',
+						'log'     => ['action' => 'credentialLog', 'rowField' => 'itemId'],
+					],
+				],
+			],
+			actions: [self::LIST_ACTION, $log],
+			app: 'keepiq'
+		);
+		$this->assertSame(
+			expected: [
+				'app'     => 'keepiq',
+				'action'  => 'listCredentialHandovers',
+				'idField' => 'itemId',
+				'log'     => ['action' => 'credentialLog', 'rowField' => 'itemId'],
+			],
+			actual: $collections[0]['source']
+		);
+
+		$dropped = $resolver->resolve(
+			collections: [
+				[
+					'id'     => 'credentialHandovers',
+					'source' => ['action' => 'listCredentialHandovers', 'idField' => 'not a field', 'log' => ['action' => 'revealCredential']],
+				],
+				['id' => 'other', 'source' => ['action' => 'listCredentialHandovers', 'log' => ['action' => 'missing']]],
+			],
+			actions: [self::LIST_ACTION, self::REVEAL_ACTION],
+			app: 'keepiq'
+		);
+		$this->assertSame(expected: ['app' => 'keepiq', 'action' => 'listCredentialHandovers'], actual: $dropped[0]['source']);
+		$this->assertSame(expected: ['app' => 'keepiq', 'action' => 'listCredentialHandovers'], actual: $dropped[1]['source']);
+	}//end testASourceKeepsItsIdFieldAndItsLogRead()
+
+	/**
 	 * @dataProvider unreadableSources
 	 *
 	 * @param mixed                            $source  The declared source.
 	 * @param array<int, array<string, mixed>> $actions The contribution's actions.
 	 */
+	#[DataProvider('unreadableSources')]
 	public function testASourceThatDoesNotResolveIsDropped(mixed $source, array $actions): void {
 		$collections = (new EndpointCollectionSource())->resolve(
 			collections: [['id' => 'credentialHandovers', 'source' => $source]],

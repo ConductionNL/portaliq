@@ -756,6 +756,19 @@ function fullDate(date, locale) {
 }
 
 /**
+ * The attributes every radio of one choice group shares: the group's name
+ * (the field's id) and whether it is required, invalid or disabled.
+ *
+ * @param {{id: string, required: boolean, invalid: boolean, disabled: boolean}} field The choice component.
+ * @return {{name: string, required: boolean, invalid: boolean, disabled: boolean}} The shared attributes.
+ *
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+ */
+export function choiceGroup({ id, required, invalid, disabled }) {
+	return { name: id, required, invalid, disabled }
+}
+
+/**
  * Split a field's options into the cards and the rest. Without a subset
  * every option is a card. With `choiceOptions` the cards are those options
  * in that order (values the field does not offer are skipped), and the rest

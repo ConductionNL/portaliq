@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/close-portaliq-register-to-staff/specs/admin-ui/spec.md#requirement-the-staff-group-exists-and-keeps-everybody-who-already-worked-in-portaliq
+ * @spec openspec/specs/admin-ui/spec.md#requirement-the-staff-group-exists-and-keeps-everybody-who-already-worked-in-portaliq
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Portaliq\Repair\SeedStaffGroup
  *
- * @spec openspec/changes/close-portaliq-register-to-staff/specs/admin-ui/spec.md#requirement-the-staff-group-exists-and-keeps-everybody-who-already-worked-in-portaliq
+ * @spec openspec/specs/admin-ui/spec.md#requirement-the-staff-group-exists-and-keeps-everybody-who-already-worked-in-portaliq
  */
 class SeedStaffGroupTest extends TestCase {
 

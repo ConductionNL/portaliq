@@ -57,7 +57,7 @@ class PortalCosignFlowTest extends TestCase {
 	 * @return PortalDeepLinkBuilder
 	 */
 	private function deepLinks(?string $siteBase=null): PortalDeepLinkBuilder {
-		$deepLinks = $this->createMock(originalClassName: PortalDeepLinkBuilder::class);
+		$deepLinks = $this->createMock(PortalDeepLinkBuilder::class);
 		$deepLinks->method('forSite')->willReturnCallback(
 			static function (string $portalSlug, string $organisation='') use ($siteBase): string {
 				if ($siteBase !== null) {

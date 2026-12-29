@@ -159,12 +159,12 @@ class FormSubmitActionsTest extends TestCase {
 	 * A group's fields are accepted under their own ids, in the group's place;
 	 * the group's own id, a group inside a group and a non-field are not.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+	 * @spec openspec/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 	 *
 	 * @return void
 	 */
 	public function testAGroupsFieldsAreAcceptedInItsPlace(): void {
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturn('n');
 
 		$fields = [
@@ -182,7 +182,7 @@ class FormSubmitActionsTest extends TestCase {
 			['id' => 'note'],
 		];
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$action = (new FormSubmitActions(random: $random, logger: $logger))->action(row: $this->row(fields: $fields), formId: 'f-3');
 		$this->assertIsArray(actual: $action);
 		$this->assertSame(
@@ -194,16 +194,16 @@ class FormSubmitActionsTest extends TestCase {
 	/**
 	 * A form whose only field is an empty group has nothing to submit.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+	 * @spec openspec/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 	 *
 	 * @return void
 	 */
 	public function testAFormWithOnlyAnEmptyGroupGetsNoAction(): void {
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random = $this->createMock(ISecureRandom::class);
 		$random->expects($this->never())->method('generate');
 
 		$fields = [['id' => 'address', 'type' => 'group', 'fields' => []]];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$action = (new FormSubmitActions(random: $random, logger: $logger))->action(row: $this->row(fields: $fields), formId: 'f-4');
 		$this->assertNull(actual: $action);
 	}//end testAFormWithOnlyAnEmptyGroupGetsNoAction()
@@ -217,9 +217,9 @@ class FormSubmitActionsTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 	 */
 	public function testAFileFieldDeclaresItsFileConfig(): void {
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturn('nonce');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$fields = [
 			['id' => 'name'],
@@ -254,7 +254,7 @@ class FormSubmitActionsTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T1
 	 */
 	public function testAnEndpointDestinationOnThisInstanceIsKept(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$destination = [
@@ -263,7 +263,7 @@ class FormSubmitActionsTest extends TestCase {
 			'fixed' => ['registrationStatus' => 'pending'],
 			'register' => 'ignored',
 		];
-		$action = (new FormSubmitActions(random: $this->createMock(originalClassName: ISecureRandom::class), logger: $logger))
+		$action = (new FormSubmitActions(random: $this->createMock(ISecureRandom::class), logger: $logger))
 			->action(row: $this->row(destination: $destination), formId: 'f-org');
 
 		$this->assertNotNull(actual: $action);
@@ -286,8 +286,8 @@ class FormSubmitActionsTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T1
 	 */
 	public function testABareEndpointIsKeptAlone(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$action = (new FormSubmitActions(random: $this->createMock(originalClassName: ISecureRandom::class), logger: $logger))
+		$logger = $this->createMock(LoggerInterface::class);
+		$action = (new FormSubmitActions(random: $this->createMock(ISecureRandom::class), logger: $logger))
 			->action(row: $this->row(destination: ['endpoint' => '/apps/x/api/in', 'bodyKey' => '  ', 'fixed' => []]), formId: 'f-x');
 
 		$this->assertSame(expected: ['endpoint' => '/apps/x/api/in'], actual: $action['destination'] ?? null);
@@ -304,7 +304,7 @@ class FormSubmitActionsTest extends TestCase {
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('foreignEndpoints')]
 	public function testAnEndpointOnAnotherHostIsRefused(mixed $endpoint): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Portaliq: a landing-page form posts to an address that is not on this instance and cannot be submitted',
 			['form' => 'f-1']
@@ -312,7 +312,7 @@ class FormSubmitActionsTest extends TestCase {
 
 		$row = $this->row(destination: ['endpoint' => $endpoint, 'register' => 'pipelinq', 'schema' => 'lead']);
 
-		$actions = new FormSubmitActions(random: $this->createMock(originalClassName: ISecureRandom::class), logger: $logger);
+		$actions = new FormSubmitActions(random: $this->createMock(ISecureRandom::class), logger: $logger);
 
 		$this->assertNull(actual: $actions->action(row: $row, formId: 'f-1'));
 	}//end testAnEndpointOnAnotherHostIsRefused()
@@ -342,7 +342,7 @@ class FormSubmitActionsTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T1
 	 */
 	public function testAnEndpointFormWithAFileFieldIsRefused(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Portaliq: a landing-page form with a file field cannot post to an app endpoint',
 			['form' => 'f-1']
@@ -351,7 +351,7 @@ class FormSubmitActionsTest extends TestCase {
 		$fields = [['id' => 'name'], ['type' => 'group', 'fields' => [['id' => 'statutes', 'type' => 'file']]]];
 		$row    = $this->row(fields: $fields, destination: ['endpoint' => '/apps/stackiq/api/intake/register']);
 
-		$actions = new FormSubmitActions(random: $this->createMock(originalClassName: ISecureRandom::class), logger: $logger);
+		$actions = new FormSubmitActions(random: $this->createMock(ISecureRandom::class), logger: $logger);
 
 		$this->assertNull(actual: $actions->action(row: $row, formId: 'f-1'));
 	}//end testAnEndpointFormWithAFileFieldIsRefused()
