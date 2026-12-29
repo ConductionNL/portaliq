@@ -489,7 +489,7 @@ export default {
 		 *
 		 * @return {boolean} True when the warning shows.
 		 *
-		 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-report-pages-stay-out-of-visitor-statistics-req-irp-003
+		 * @spec openspec/specs/report-pages/spec.md#requirement-report-pages-stay-out-of-visitor-statistics-req-irp-003
 		 */
 		reportCounted() {
 			return (

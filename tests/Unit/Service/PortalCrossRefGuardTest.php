@@ -18,7 +18,7 @@ use Psr\Log\NullLogger;
  * read it", never "does it exist", and the double here answers accordingly:
  * it returns a row only for the id the subject owns.
  *
- * @spec openspec/changes/portal-create-cross-refs/specs/portal-contribution-contract/spec.md
+ * @spec openspec/specs/portal-contribution-contract/spec.md
  */
 class PortalCrossRefGuardTest extends TestCase {
 	/**

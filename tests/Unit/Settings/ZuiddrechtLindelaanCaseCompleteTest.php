@@ -128,8 +128,8 @@ class ZuiddrechtLindelaanCaseCompleteTest extends TestCase {
 			],
 			actual: array_map(static fn (array $row): array => [$row['actionType'], $row['label'], self::ownerOf(row: $row), $row['state']], $planned)
 		);
-		$this->assertGreaterThan(expected: 0, actual: $this->offsetOf(value: $planned[0]['plannedFor']));
-		$this->assertGreaterThan(expected: $this->offsetOf(value: $planned[0]['plannedFor']), actual: $this->offsetOf(value: $planned[1]['plannedFor']));
+		$this->assertGreaterThan(0, $this->offsetOf(value: $planned[0]['plannedFor']));
+		$this->assertGreaterThan($this->offsetOf(value: $planned[0]['plannedFor']), $this->offsetOf(value: $planned[1]['plannedFor']));
 	}//end testTwoActionsArePlannedNext()
 
 	/**
@@ -160,7 +160,7 @@ class ZuiddrechtLindelaanCaseCompleteTest extends TestCase {
 		$this->assertSame(expected: 'Advies verlichting fietspad', actual: $advice['data']['title']);
 		$this->assertSame(expected: '{{cast:lars.uid}}', actual: $advice['data']['assignee']);
 		$this->assertSame(expected: 'adviesaanvraag', actual: $advice['lookups']['caseType']['where']['identifier']);
-		$this->assertLessThan(expected: array_search('woo-fietspad', $keys, true), actual: array_search('woo-fietspad-adviescase', $keys, true));
+		$this->assertLessThan(array_search('woo-fietspad', $keys, true), array_search('woo-fietspad-adviescase', $keys, true));
 		$this->assertSame(expected: ['{{object:woo-fietspad-adviescase.id}}'], actual: $objects['woo-fietspad']['data']['blockingCases']);
 	}//end testTheCaseWaitsOnTheAdviceCase()
 
@@ -172,7 +172,7 @@ class ZuiddrechtLindelaanCaseCompleteTest extends TestCase {
 	public function testTheAdviceRequestIsStillOpen(): void {
 		$advice = $this->objects()['woo-fietspad-advies-verlichting']['data'];
 		$this->assertSame(expected: 'requested', actual: $advice['status']);
-		$this->assertGreaterThanOrEqual(expected: 7, actual: $this->offsetOf(value: $advice['deadline']));
+		$this->assertGreaterThanOrEqual(7, $this->offsetOf(value: $advice['deadline']));
 	}//end testTheAdviceRequestIsStillOpen()
 
 	/**

@@ -143,7 +143,6 @@
 			</div>
 			<section
 				v-if="lines.length > 0"
-				id="nl-own-team-roles"
 				class="pq-team__roles"
 				aria-labelledby="nl-own-team-roles-title"
 				data-testid="nl-own-team-roles">

@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * `turnField` (site-mijn-omgeving-components REQ-SMO-022). Driven through
  * PortalManifestNormaliser, the one entry point the registry uses.
  *
- * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-cases-collection-may-supply-steps-an-answer-date-and-whose-turn-it-is-req-smo-022
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cases-collection-may-supply-steps-an-answer-date-and-whose-turn-it-is-req-smo-022
  */
 class CollectionConfigNormaliserTest extends TestCase {
 	/**

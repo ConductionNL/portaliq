@@ -20,9 +20,7 @@
 		<!-- With `showAll` the link to every case stands beside the heading
 		     (zuiddrecht-resident-pages-match-the-boards). -->
 		<div v-if="label && showAllLink" class="pq-cases-block__head">
-			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
-				{{ label }}
-			</component>
+			<LevelHeading :id="headingId" :level="level" :text="label" />
 			<a
 				class="utrecht-link pq-cases-block__all"
 				:href="allHref"
@@ -31,13 +29,11 @@
 				>{{ allText }}</a
 			>
 		</div>
-		<component
-			:is="`h${level}`"
+		<LevelHeading
 			v-else-if="label"
 			:id="headingId"
-			class="utrecht-heading-3">
-			{{ label }}
-		</component>
+			:level="level"
+			:text="label" />
 		<Skeleton
 			v-if="loading && shown.rows.length === 0"
 			:label="tr('Loading')"
@@ -87,8 +83,10 @@
 <script>
 import CaseCard from './CaseCard.vue'
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
+import { takePlainClick } from '../../lib/plainClick.js'
 import { filledLine } from '../../lib/recordHead.js'
 import {
 	keepRecordToOpen,
@@ -116,7 +114,7 @@ function caseIdOf(row) {
 export default {
 	name: 'CasesBlock',
 
-	components: { CaseCard, EmptyState, LoadError, Skeleton },
+	components: { LevelHeading, CaseCard, EmptyState, LoadError, Skeleton },
 
 	props: {
 		/** The normalised block: `collection`, `open?`, `limit?`, `label?`. */
@@ -338,7 +336,7 @@ export default {
 				return
 			}
 			const wanted = this.shown.rows
-				.map((row) => String(row.id || row.uuid || row['@self']?.id || ''))
+				.map(caseIdOf)
 				.filter((id) => id && !(id in this.steps))
 			await Promise.all(
 				wanted.map(async (id) => {
@@ -375,11 +373,9 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		openAll(event) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', this.allRoute)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', this.allRoute)
 		},
 	},
 }

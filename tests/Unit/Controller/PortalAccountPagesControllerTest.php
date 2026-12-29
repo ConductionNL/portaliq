@@ -28,7 +28,7 @@ use ReflectionClass;
  * account action read or set the pages hidden for one client, and the
  * check runs before the account is read.
  *
- * @spec openspec/changes/operate-pages-per-portal-and-client/specs/portal-page-choice/spec.md#requirement-a-client-sees-only-the-pages-and-records-left-to-them-req-pgc-002
+ * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-client-sees-only-the-pages-and-records-left-to-them-req-pgc-002
  */
 class PortalAccountPagesControllerTest extends TestCase {
 	private const ACCOUNT = ['uuid' => 'a-1', 'subjectRef' => 'ref-1', 'audience' => 'client'];

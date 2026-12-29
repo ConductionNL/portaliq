@@ -32,7 +32,7 @@ use RuntimeException;
  *
  * @covers \OCA\Portaliq\Service\Intake\SubmitFailureLog
  *
- * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
+ * @spec openspec/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
  */
 class SubmitFailureLogTest extends TestCase {
 
@@ -59,7 +59,7 @@ class SubmitFailureLogTest extends TestCase {
 	 * @return SubmitFailureLog The log.
 	 */
 	private function log(?LoggerInterface $logger = null, bool $broken = false): SubmitFailureLog {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(fn (): string => $this->stored);
 		$config->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value) use ($broken): bool {
@@ -73,10 +73,10 @@ class SubmitFailureLogTest extends TestCase {
 				return true;
 			}
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->now);
 
-		return new SubmitFailureLog(appConfig: $config, logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class), time: $time);
+		return new SubmitFailureLog(appConfig: $config, logger: $logger ?? $this->createMock(LoggerInterface::class), time: $time);
 	}//end log()
 
 	/**
@@ -85,7 +85,7 @@ class SubmitFailureLogTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsLoggedUnderItsCodeAndKeptForTheDigest(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->matchesRegularExpression(pattern: '/form submit failed OF-[0-9A-F]{4}: zuid\/woo answered 503: down/'),
 			$this->callback(callback: static fn (array $context): bool => $context['route'] === 'woo' && $context['status'] === 503)
@@ -162,7 +162,7 @@ class SubmitFailureLogTest extends TestCase {
 	 * @return void
 	 */
 	public function testACodeComesBackWhenTheDigestCannotKeepIt(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with($this->stringContains(string: 'config down'));
 
 		$this->assertStringStartsWith(prefix: 'OF-', string: $this->log(logger: $logger, broken: true)->record(binding: [], status: 503, message: ''));
@@ -180,6 +180,6 @@ class SubmitFailureLogTest extends TestCase {
 			$this->assertMatchesRegularExpression(pattern: '/^OF-[0-9A-F]{4}$/', string: $code);
 		}
 
-		$this->assertGreaterThan(expected: 1, actual: count(array_unique($codes)));
+		$this->assertGreaterThan(1, count(array_unique($codes)));
 	}//end testCodesHaveTheirShape()
 }//end class

@@ -4,7 +4,7 @@
 // A heading widget may carry an eyebrow above it that names the signed-in
 // organisation (boards conduction/PtTeam, PtEnvironment, PtDocuments).
 //
-// @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -44,8 +44,6 @@ test('Mijn Conduction heads its team page with the board eyebrow in both languag
 				page.body.widgets.find((w) => w.widgetKey === 'nlHeading').props
 					.eyebrow,
 		)
-	// The board heads the page "Team · Gemeente Zuiddrecht": the visitor's
-	// own details moved to the account page, so the eyebrow names the team only.
 	assert.deepEqual(heads.sort(), [
 		'Team · {organisationName}',
 		'Team · {organisationName}',

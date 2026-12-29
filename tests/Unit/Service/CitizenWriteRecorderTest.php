@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Portaliq\Event\PortalClientWriteEvent
  * @covers \OCA\Portaliq\Event\PortalClientWithdrawalEvent
  *
- * @spec openspec/changes/what-the-citizen-may-write-on-their-own-case/specs/citizen-writes-on-their-own-case/spec.md
+ * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
  */
 class CitizenWriteRecorderTest extends TestCase {
 	private const SUBJECT = [
@@ -362,7 +362,7 @@ class CitizenWriteRecorderTest extends TestCase {
 	 * and an ordinary write records neither, so the two are told apart in the
 	 * record rather than guessed at later.
 	 *
-	 * @spec openspec/changes/portal-visibility-follows-the-party-tree/specs/portal-visibility-and-the-party-tree/spec.md
+	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md
 	 */
 	public function testAWriteForAnEntityBelowTheMandateRecordsBoth(): void {
 		$recorder = new CitizenWriteRecorder(

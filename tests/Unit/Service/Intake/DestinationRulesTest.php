@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenComparison
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenLocal
  *
- * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-each-form-names-where-its-submissions-go-req-fgv-002
+ * @spec openspec/specs/portal-form-governance/spec.md#requirement-each-form-names-where-its-submissions-go-req-fgv-002
  * @uses \OCA\Portaliq\Service\Intake\DestinationAnswerFit
  */
 class DestinationRulesTest extends TestCase {
@@ -125,10 +125,10 @@ class DestinationRulesTest extends TestCase {
 	 */
 	public function testTheSubmitGoesWhereTheRuleSendsItAndEveryDestinationIsChecked(): void {
 		$fake    = new FormSubmitFake(outcome: ['reference' => 'M-1', 'id' => 'u-1']);
-		$schemas = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemas = $this->createMock(PortalSchemaReader::class);
 		$schemas->method('readSchema')->willReturn(['properties' => ['onderwerp' => ['type' => 'string']]]);
 		$intake = new DestinationIntake(
-			submitter: new DestinationSubmit(container: $fake->container(), logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			submitter: new DestinationSubmit(container: $fake->container(), logger: $this->createMock(LoggerInterface::class)),
 			mapping: new DestinationMapping(),
 			schemas: $schemas
 		);

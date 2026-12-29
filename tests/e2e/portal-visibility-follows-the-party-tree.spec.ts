@@ -35,7 +35,7 @@
  *
  *     NEXTCLOUD_URL=http://localhost:8080 npx playwright test portal-visibility-follows
  *
- * @spec openspec/changes/portal-visibility-follows-the-party-tree/specs/portal-visibility-and-the-party-tree/spec.md
+ * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -348,6 +348,7 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 		expect(references).toContain(`ZAAK-B-${stamp}`)
 
 		// The subsidiary's case is never presented as the parent's own.
+		// @e2e portal-visibility-and-the-party-tree::the-list-says-whose-case-it-is
 		const borrowed = rows.find(
 			(row) => (row.reference as unknown as string) === `ZAAK-A-${stamp}`,
 		)

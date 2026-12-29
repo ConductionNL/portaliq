@@ -31,7 +31,7 @@
  *
  *     NEXTCLOUD_URL=http://localhost:8080 npx playwright test embedded-intake-form
  *
- * @spec openspec/changes/embedded-intake-form/specs/embedded-intake-form/spec.md
+ * @spec openspec/specs/embedded-intake-form/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

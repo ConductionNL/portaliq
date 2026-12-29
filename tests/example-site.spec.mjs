@@ -17,7 +17,7 @@
 // Usage:
 //   node --test tests/example-site.spec.mjs
 //
-// @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md
+// @spec openspec/specs/example-site/spec.md
 
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
@@ -274,7 +274,7 @@ const { default: taskIcons } = await import(
 )
 
 /** The anchors a widget carries, for a fragment link on its page to jump to. */
-const WIDGET_ANCHORS = { nlOwnTeam: ['nl-own-team-invite', 'nl-own-team-roles'] }
+const WIDGET_ANCHORS = { nlOwnTeam: 'nl-own-team-invite' }
 
 /**
  * Every address a declaration links to, with where it stands.
@@ -374,6 +374,14 @@ function headerLinksOf(portal) {
 			href: item.route,
 			where: `account menu item "${item.route}"`,
 		}))
+	// The account menu's first entry, when the portal names its route
+	// (headerTools.accountEntryRoute, board conduction/PtChrome: Account).
+	if (typeof portal.headerTools?.accountEntryRoute === 'string') {
+		menuItems.push({
+			href: portal.headerTools.accountEntryRoute,
+			where: 'account menu entry',
+		})
+	}
 	if (!portal.headerSearch) {
 		return menuItems
 	}
@@ -740,9 +748,7 @@ for (const { file, site } of sites) {
 						&& page.body.widgets.some(
 							(w) =>
 								w.id === href.slice(1)
-								|| (WIDGET_ANCHORS[w.widgetKey] || []).includes(
-									href.slice(1),
-								),
+								|| WIDGET_ANCHORS[w.widgetKey] === href.slice(1),
 						)
 					),
 			)
