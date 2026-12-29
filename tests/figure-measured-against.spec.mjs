@@ -73,6 +73,7 @@ test('a share rule holds the figure as a percentage of the other value', () => {
 		'stackiq:environments': [{ storageUsedBytes: 1.84 * TB }],
 		'shillinq:subscriptions': [{ storageBytes: 2 * TB }],
 	})
+	assert.equal(shown.note, 'van 2 TB')
 	assert.equal(shown.state, 'Bijna vol')
 	assert.equal(shown.stateTone, 'warn')
 })

@@ -39,7 +39,7 @@ class PortalAdminListenerRegistrarTest extends TestCase {
 	 */
 	private function bound(): array {
 		$this->forgetSubscriptions();
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$seen    = [];
 		$context->method('registerEventListener')
 			->willReturnCallback(
