@@ -331,6 +331,7 @@ import {
 	titled,
 	toneOf,
 } from '../mijn/displays.js'
+import { badgeTypography } from './badgeTypography.js'
 import {
 	badgeModifier,
 	columnValue,
@@ -341,7 +342,6 @@ import {
 	rowIdOf,
 	safeHref,
 } from './cells.js'
-import { badgeTypography } from './badgeTypography.js'
 import { emptyState } from './emptyState.js'
 import { collectionLead } from './lead.js'
 import { collectionSums } from './sums.js'
