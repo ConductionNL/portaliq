@@ -695,6 +695,7 @@ other message as a status.
 - **GIVEN** a resident who saves a change on their case
 - **WHEN** the portal says it was saved, or that it could not be
 - **THEN** the message sits in a status region, or an alert region for an error, so a screen reader reads it without the resident looking for it
+- @e2e exclude covered by node tests that read the rendered markup: `tests/branch-choice.spec.mjs` 'a chosen branch reloads with the new bearer, and a refusal says so and keeps the page' (error in a `role="alert"` region) and `tests/account-page.spec.mjs` 'site: the prompt for an address opens My account and stays away once dismissed' (`role="status"`)
 
 ### Requirement: An inbox collection names its own message fields (REQ-IMF-001)
 
@@ -753,6 +754,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
 - **THEN** Portaliq mints a bearer session with `subjectRef` + `organisation` +
   trust level derived from the assertion, signed with the portal's own
   dedicated secret, and records a `portalSession` object for it
+- @e2e exclude the eHerkenning round trip needs a live broker; covered by PHPUnit (`OidcClaimMapperServiceTest::testTheEherkenningPresetIsABusinessSignin` for the trust and subject derived from the assertion, `PortalSessionServiceTest::testIssuedSessionIsRecordedAndResolvable` for the recorded `portalSession`)
 
 #### Scenario: Missing or invalid session fails closed
 
