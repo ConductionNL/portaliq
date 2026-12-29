@@ -543,6 +543,34 @@
 									class="utrecht-paragraph pq-inbox-split__paragraph">
 									{{ paragraph }}
 								</p>
+								<!-- An earlier post's files inside its bubble (board
+								     conduction/PtMessages); the opened message keeps
+								     its files block under the thread. -->
+								<ul
+									v-if="postFiles(post).length > 0"
+									class="pq-inbox-split__post-files"
+									data-testid="inbox-split-post-files">
+									<li
+										v-for="file in postFiles(post)"
+										:key="file.id">
+										<button
+											type="button"
+											class="pq-inbox-split__post-file"
+											:disabled="downloadingId === file.id"
+											@click="download(post, file)">
+											{{ file.name || file.id }}
+										</button>
+									</li>
+								</ul>
+								<p
+									v-if="
+										post !== chosen
+										&& downloadFailedFor === idOf(post)
+									"
+									class="utrecht-paragraph"
+									role="alert">
+									{{ tr('The download did not work.') }}
+								</p>
 							</div>
 						</li>
 					</ol>
@@ -1770,6 +1798,19 @@ export default {
 		 */
 		postHead(message) {
 			return postHeadOf(message)
+		},
+
+		/**
+		 * The files a post in the open thread carries inside its bubble: an
+		 * earlier post's attachments; none for the opened message, whose files
+		 * stand in the block under the thread.
+		 *
+		 * @param {object} message A post.
+		 * @return {Array<object>} Its files.
+		 * @spec openspec/changes/inbox-post-files/tasks.md#t1
+		 */
+		postFiles(message) {
+			return message === this.chosen ? [] : this.attachments(message)
 		},
 
 		/**

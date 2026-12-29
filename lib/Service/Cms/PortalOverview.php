@@ -70,7 +70,7 @@ class PortalOverview {
 	public const DISPLAYS = [
 		'greeting'   => ['plain', 'band'],
 		'figures'    => ['row', 'overEdge'],
-		'collection' => ['list', 'table', 'tiles'],
+		'collection' => ['list', 'table', 'tiles', 'nextStep'],
 		'detail'     => ['pairs'],
 		'tasks'      => ['checklist'],
 		'inbox'      => ['list', 'senders'],
@@ -291,6 +291,8 @@ class PortalOverview {
 		return [
 			...$this->rowsOf(block: $block, display: $display),
 			...$this->where(block: $block, type: $type),
+			// The link that opens the next step's row ("Bekijk het plan", board conduction/PtHome).
+			...$this->figures->wording(entry: $block, field: 'more'),
 			// Names pick the collection's columns; `{field, label, labels}` heads one itself (board conduction/PtHome "Ticket").
 			...(new PortalBlockLayoutColumns())->forEntry(entry: $block),
 			...(new HeadLink())->keys(block: $block),
@@ -313,7 +315,7 @@ class PortalOverview {
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-table-on-the-overview-may-draw-a-line-under-its-first-cell
 	 */
 	private function rowsOf(array $block, string $display): array {
-		if (in_array($display, ['list', 'tiles'], true) === true) {
+		if (in_array($display, ['list', 'tiles', 'nextStep'], true) === true) {
 			return $this->rows->forEntry(entry: $block);
 		}
 
