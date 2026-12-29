@@ -7104,6 +7104,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "SLA",
 							"lede": "{count} documenten, nieuwste eerst",
@@ -7236,6 +7237,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Privacy",
 							"lede": "{count} documenten, nieuwste eerst",
@@ -7368,6 +7370,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Rapportages",
 							"lede": "{count} documenten, nieuwste eerst",
@@ -7500,6 +7503,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "SLA",
 							"lede": "{count} documents, newest first",
@@ -7632,6 +7636,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Privacy",
 							"lede": "{count} documents, newest first",
@@ -7764,6 +7769,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"card": true,
 							"search": true,
 							"label": "Reports",
 							"lede": "{count} documents, newest first",
