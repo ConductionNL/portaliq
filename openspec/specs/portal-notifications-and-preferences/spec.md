@@ -122,7 +122,7 @@ A resident SHALL be able to switch e-mail and push on or off separately for "Cha
 - **GIVEN** a resident's session
 - **WHEN** they send preferences naming another account
 - **THEN** only their own account changes
-- @e2e exclude covered by PortalAccountSelfControllerTest::testPreferencesAreTheCallersOwn (phpunit)
+- @e2e exclude covered by tests/Unit/Controller/PortalAccountSelfControllerTest.php::testPreferencesAreTheCallersOwn (phpunit: a body naming another subject or account writes only the session's own account)
 
 ### Requirement: The choices live on the inbox page (REQ-NAP-008)
 
@@ -133,6 +133,7 @@ The inbox page SHALL offer a "Notification settings" section with one labelled c
 - **WHEN** they open "Notification settings", clear "E-mail" for new messages and save
 - **THEN** the page says "Uw keuzes zijn opgeslagen." (board Berichten) and the box stays cleared after a reload
 - e2e: `tests/e2e/inbox-notifications-and-preferences.spec.ts`
+- @e2e exclude covered in part by tests/notification-settings-save.spec.mjs (node: a save takes the server's answer and the page says "Uw keuzes zijn opgeslagen.") and tests/e2e/inbox-notifications-and-preferences.spec.ts 'switching e-mail off for case changes survives a reload' (playwright, through the API); no test clicks the checkbox for new messages in the browser
 
 ### Requirement: A change rule may reach residents by a claim (REQ-NAP-012)
 
@@ -707,10 +708,12 @@ open message. Without these keys the split inbox MUST draw as before.
 #### Scenario: Noor answers in the open message
 - **WHEN** the message's app lets her answer and she types her answer and presses "Verstuur antwoord"
 - **THEN** the answer is sent with the message's subject and case, and the form says it was sent
+- @e2e exclude covered by tests/inbox-reply.spec.mjs 'the reply is sent without its files, then each file goes into the new reply' and 'the reply control renders closed, and sending closes it with the confirmation' (node)
 
 #### Scenario: The kvk split inbox is unchanged
 - **WHEN** the kvk site sets `inboxSplit` without layout keys
 - **THEN** its tabs read Alle, Nieuw and Met bijlage with their counts, and its open message keeps its head, buttons and read button
+- @e2e exclude covered by PortalInboxSplitLayoutTest::testWithoutLayoutKeysNothingChanges (phpunit)
 
 ### Requirement: A portal may word what an empty inbox shows
 
