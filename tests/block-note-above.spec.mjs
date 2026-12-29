@@ -54,14 +54,19 @@ function siteNotes() {
 	return found
 }
 
+/** The note at the access details list that counts its rows, in one language. */
+function countingNote(locale) {
+	return blockNotesFor(siteNotes(), { ...WHERE, locale }).find((note) => note.counts) || null
+}
+
 test('Mijn Commonground counts what waits, rotates and expired above the access details, nl and en', () => {
-	const nl = blockNoteFor(siteNotes(), WHERE, 'nl')
+	const nl = countingNote('nl')
 	assert.ok(noteStandsAbove(nl), 'the note stands above the list')
 	assert.equal(
 		noteWithCounts(nl, ROWS, new Date(), 'nl').text,
 		'Staat klaar: 2 · Rotatie loopt: 1 · Verlopen: 1',
 	)
-	const en = blockNoteFor(siteNotes(), WHERE, 'en')
+	const en = countingNote('en')
 	assert.equal(
 		noteWithCounts(en, ROWS, new Date(), 'en').text,
 		'Ready: 2 · Rotation running: 1 · Expired: 1',
@@ -69,7 +74,7 @@ test('Mijn Commonground counts what waits, rotates and expired above the access 
 })
 
 test('the line is not drawn while the rows are unknown', () => {
-	const nl = blockNoteFor(siteNotes(), WHERE, 'nl')
+	const nl = countingNote('nl')
 	assert.equal(noteWithCounts(nl, null, new Date(), 'nl'), null)
 })
 

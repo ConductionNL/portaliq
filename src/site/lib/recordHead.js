@@ -364,7 +364,7 @@ export function filledHead(head, record, locale) {
  *
  * @param {object} head The head.
  * @return {Array<string>} The field names.
- * @spec openspec/changes/record-head-moment/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-write-a-field-as-a-moment
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-write-a-field-as-a-moment
  */
 function momentsOf(head) {
 	return Array.isArray(head.moments)
