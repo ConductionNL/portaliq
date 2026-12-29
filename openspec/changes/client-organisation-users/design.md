@@ -49,6 +49,7 @@ the environment owns them.
 - **Q3. Roles and seats.** PtTeam shows roles (administrator and others), "Mag" per role and "6 van
   10 plekken". Which roles, and where is the seat limit set: on the client's subscription in
   shillinq, or on the portal account set?
+  Decided (28 Dec 2026): the seats come from `contractedSeats` of the client's active subscriptions in shillinq; the app setting `clientSeatLimit` stays as the fallback while a subscription names none.
 - **Q4. The phone for a P1 outside office hours.** Is that the pipelinq contact person of the client,
   so the operator's support sees it too?
 - **Q5. Second step.** Both sign-in boards ask for an authenticator code. Confirm which portal sign-in
