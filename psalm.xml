@@ -104,6 +104,10 @@
                 <referencedClass name="OCA\OpenRegister\Service\Form\FormSubmitService"/>
                 <referencedClass name="OCA\OpenRegister\Service\Form\FormDestinationValidator"/>
                 <referencedClass name="OCA\OpenRegister\Service\Object\DiscardDraftRequest"/>
+                <!-- OpenRegister report engine, read by EngineAvailabilityDocument when OpenRegister is installed -->
+                <referencedClass name="OCA\OpenRegister\Contract\RegisterSchemaSlugs"/>
+                <referencedClass name="OCA\OpenRegister\Search\Service\Reporting\ReportParameters"/>
+                <referencedClass name="OCA\OpenRegister\Search\Service\Reporting\ReportPeriod"/>
                 <referencedClass name="OCA\OpenRegister\Service\Object\DraftDiscard"/>
                 <referencedClass name="OCA\OpenRegister\Service\Object\DraftOwner"/>
                 <referencedClass name="OCA\OpenRegister\Service\ObjectService"/>
