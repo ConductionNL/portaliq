@@ -129,6 +129,26 @@ class ClientTeamServiceTest extends TestCase {
 		$this->assertSame(['result' => ClientTeamService::INVITED, 'subjectRef' => 'n1'], $r);
 	}
 
+	public function testWithdrawingSomeoneOutsideTheTeamIsNotFoundAndEndsNothing(): void {
+		$this->audit->expects($this->never())->method('record');
+		$result = $this->service->withdraw($this->admin(), 'zuiddrecht', [$this->admin(), $this->member()], 'zzz', 'conduction');
+		$this->assertSame(ClientTeamService::NOT_FOUND, $result);
+	}
+
+	public function testTheAuditNamesTheRoleTheInvitedColleagueGets(): void {
+		$details = [];
+		$this->roster->method('invite')->willReturn('n1');
+		$this->audit->method('record')->willReturnCallback(function (...$args) use (&$details): void {
+			$details[] = $args['detail'] ?? end($args);
+		});
+
+		$this->service->invite($this->admin(), 'zuiddrecht', 'conduction', 'x@example.org', 'administrator', 1, 3);
+		$this->service->invite($this->admin(), 'zuiddrecht', 'conduction', 'y@example.org', 'whatever', 1, 3);
+
+		$this->assertSame('administrator', $details[0]['clientRole.to']);
+		$this->assertSame('member', $details[1]['clientRole.to'], 'anything but administrator is a member');
+	}
+
 	public function testNoSeatLeftProvisionsNothing(): void {
 		$this->roster->expects($this->never())->method('invite');
 		$r = $this->service->invite($this->admin(), 'zuiddrecht', 'conduction', 'x@example.org', 'member', 3, 3);

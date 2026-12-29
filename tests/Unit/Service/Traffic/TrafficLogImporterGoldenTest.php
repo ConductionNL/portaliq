@@ -72,7 +72,7 @@ class TrafficLogImporterGoldenTest extends TestCase {
 	 */
 	private function trace(array $scenario): array {
 		$calls   = [];
-		$portals = $this->createMock(originalClassName: PublishedPortals::class);
+		$portals = $this->createMock(PublishedPortals::class);
 		$portals->method('allPublishedPortals')->willReturn([
 			['slug' => 'noord', 'status' => 'published'],
 			['status' => 'published'],
@@ -80,7 +80,7 @@ class TrafficLogImporterGoldenTest extends TestCase {
 			['slug' => 'zuid', 'status' => 'published', 'second' => true],
 		]);
 
-		$ingest = $this->createMock(originalClassName: TrafficIngestService::class);
+		$ingest = $this->createMock(TrafficIngestService::class);
 		$ingest->method('ingestForPortal')->willReturnCallback(
 			static function (array $portal, array $events, array $context) use (&$calls, $scenario): array {
 				$calls[] = ['portal' => $portal, 'events' => $events, 'context' => $context];

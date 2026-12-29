@@ -81,6 +81,41 @@ class ActionOptionsNormaliserProvidersTest extends TestCase {
 		);
 	}//end testAStaticProviderKeepsOnlyWellFormedOptionsAndCastsIntValues()
 
+	/**
+	 * A static option keeps a non-empty string description, trimmed, as its
+	 * card's second line; an empty or non-string one is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/static-option-description/specs/site-forms/spec.md#requirement-a-static-choice-may-carry-a-second-line
+	 */
+	public function testAStaticOptionKeepsItsDescription(): void {
+		$out = $this->normaliser->normaliseOptionsProviders(
+			[
+				'optionsProviders' => [
+					'type' => [
+						'type'    => 'static',
+						'options' => [
+							['value' => 'bug', 'label' => 'Bug melden', 'description' => ' Iets werkt anders dan het hoort. '],
+							['value' => 'vraag', 'label' => 'Vraag stellen', 'description' => '  '],
+							['value' => 'storing', 'label' => 'Storing melden', 'description' => ['nee']],
+						],
+					],
+				],
+			],
+			['type']
+		);
+
+		$this->assertSame(
+			expected: [
+				['value' => 'bug', 'label' => 'Bug melden', 'description' => 'Iets werkt anders dan het hoort.'],
+				['value' => 'vraag', 'label' => 'Vraag stellen'],
+				['value' => 'storing', 'label' => 'Storing melden'],
+			],
+			actual: $out['optionsProviders']['type']['options']
+		);
+	}//end testAStaticOptionKeepsItsDescription()
+
 	public function testAStaticProviderWithNoUsableOptionIsDropped(): void {
 		$out = $this->normaliser->normaliseOptionsProviders(
 			['optionsProviders' => ['type' => ['type' => 'static', 'options' => ['x', ['value' => null, 'label' => 'N']]]]],

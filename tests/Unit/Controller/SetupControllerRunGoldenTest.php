@@ -67,7 +67,7 @@ class SetupControllerRunGoldenTest extends TestCase {
 	private function trace(array $scenario): array {
 		$log = [];
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($scenario): mixed {
 				if ($key === 'dataset') {
@@ -78,7 +78,7 @@ class SetupControllerRunGoldenTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (string)($scenario['stored'][$key] ?? $default)
 		);
@@ -89,12 +89,12 @@ class SetupControllerRunGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(static function (string $message, array $context = []) use (&$log): void {
 			$log[] = ['log.error', $message, ($context['app'] ?? null), isset($context['exception'])];
 		});
 
-		$demo = $this->createMock(originalClassName: DemoDataService::class);
+		$demo = $this->createMock(DemoDataService::class);
 		$demo->method('listChoices')->willReturn([['id' => 'demo'], ['id' => 'none'], ['id' => 'zuiddrecht']]);
 		$demo->method('install')->willReturnCallback(static function () use (&$log, $scenario): array {
 			$log[] = ['install'];

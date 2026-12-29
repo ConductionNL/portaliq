@@ -53,11 +53,11 @@ class AdministrablePortalsTest extends TestCase {
 	 * @return PortalAdminScope
 	 */
 	private function scope(array $groups, bool $admin): PortalAdminScope {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anne');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn($admin);
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $gid): bool => in_array($gid, $groups, true)
@@ -66,7 +66,7 @@ class AdministrablePortalsTest extends TestCase {
 		return new PortalAdminScope(
 			userSession: $session,
 			groupManager: $groupManager,
-			reader: $this->createMock(originalClassName: ScopedCollectionReaderInterface::class)
+			reader: $this->createMock(ScopedCollectionReaderInterface::class)
 		);
 	}//end scope()
 
@@ -80,7 +80,7 @@ class AdministrablePortalsTest extends TestCase {
 	 * @return AdministrablePortals
 	 */
 	private function service(array $groups, bool $admin = false, array $filters = []): AdministrablePortals {
-		$store = $this->createMock(originalClassName: ExampleSiteStore::class);
+		$store = $this->createMock(ExampleSiteStore::class);
 		$store->expects($this->once())->method('find')->with('portal', $filters)->willReturn($this->portals());
 
 		return new AdministrablePortals(store: $store, scope: $this->scope(groups: $groups, admin: $admin));

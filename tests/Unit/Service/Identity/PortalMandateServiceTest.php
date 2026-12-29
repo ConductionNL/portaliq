@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * no mandate recorded sees none of the organisation's cases, and the mandate
  * being acted under is one the identity actually holds.
  *
- * @spec openspec/changes/portal-identity-and-the-organisations-cases/specs/portal-identity-and-the-organisations-cases/spec.md
+ * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
  */
 class PortalMandateServiceTest extends TestCase {
 	use PortalIdentityStoreTrait;

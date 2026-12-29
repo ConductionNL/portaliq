@@ -295,7 +295,7 @@ export default {
 	/**
 	 * The code leaves with the page: nothing keeps it once the block is gone.
 	 *
-	 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-a-reporter-files-a-report-on-a-public-page-and-keeps-a-code-req-irp-001
+	 * @spec openspec/specs/report-pages/spec.md#requirement-a-reporter-files-a-report-on-a-public-page-and-keeps-a-code-req-irp-001
 	 */
 	beforeUnmount() {
 		this.code = ''
@@ -306,7 +306,7 @@ export default {
 		 * File the report and show the code once.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-a-reporter-files-a-report-on-a-public-page-and-keeps-a-code-req-irp-001
+		 * @spec openspec/specs/report-pages/spec.md#requirement-a-reporter-files-a-report-on-a-public-page-and-keeps-a-code-req-irp-001
 		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
 		async send() {

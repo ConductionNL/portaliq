@@ -76,6 +76,9 @@ class OwnSignInSecurity {
 	 */
 	public function protectionOf(array $subject): array {
 		$wayIn = (string)($subject['provider'] ?? '');
+		if ($wayIn === '') {
+			$wayIn = (string)($subject['wayIn'] ?? '');
+		}
 		$user  = $this->nextcloudUserOf(subject: $subject);
 
 		return [

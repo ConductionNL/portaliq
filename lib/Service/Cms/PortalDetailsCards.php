@@ -38,6 +38,20 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalDetailsCards {
 
 	/**
+	 * The shared text fields.
+	 *
+	 * @var PortalSiteText
+	 */
+	private readonly PortalSiteText $siteText;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->siteText = new PortalSiteText();
+	}//end __construct()
+
+	/**
 	 * At most this many cards end My details.
 	 */
 	public const MAX_CARDS = 3;
@@ -102,16 +116,7 @@ class PortalDetailsCards {
 			return null;
 		}
 
-		$link = ($card['link'] ?? null);
-		if (is_array($link) === false) {
-			$link = [];
-		}
-
-		$route = $this->route(value: ($link['route'] ?? ''));
-		$label = $this->text(value: ($link['label'] ?? ''), length: 80);
-		if ($route !== '' && $label !== '') {
-			$words['link'] = ['label' => $label, 'route' => $route];
-		}
+		$words = array_merge($words, $this->cardLink(card: $card));
 
 		$translations = $this->translations(translations: ($card['translations'] ?? null));
 		if ($translations !== []) {
@@ -120,6 +125,28 @@ class PortalDetailsCards {
 
 		return $words;
 	}//end card()
+
+	/**
+	 * A card's link as `{link: {label, route}}`, or [] without both a route and a label.
+	 *
+	 * @param array<mixed> $card The card as stored.
+	 *
+	 * @return array<string, array<string, string>> The link, or none.
+	 */
+	private function cardLink(array $card): array {
+		$link = ($card['link'] ?? null);
+		if (is_array($link) === false) {
+			$link = [];
+		}
+
+		$route = $this->route(value: ($link['route'] ?? ''));
+		$label = $this->siteText->text(value: ($link['label'] ?? ''), length: 80);
+		if ($route === '' || $label === '') {
+			return [];
+		}
+
+		return ['link' => ['label' => $label, 'route' => $route]];
+	}//end cardLink()
 
 	/**
 	 * A card's words: heading, rows and closing line.
@@ -145,9 +172,9 @@ class PortalDetailsCards {
 		}
 
 		return [
-			'title' => $this->text(value: ($words['title'] ?? ''), length: 80),
+			'title' => $this->siteText->text(value: ($words['title'] ?? ''), length: 80),
 			'rows'  => $rows,
-			'text'  => $this->text(value: ($words['text'] ?? ''), length: 400),
+			'text'  => $this->siteText->text(value: ($words['text'] ?? ''), length: 400),
 		];
 	}//end words()
 
@@ -164,12 +191,12 @@ class PortalDetailsCards {
 			return null;
 		}
 
-		$title = $this->text(value: ($row['title'] ?? ''), length: 80);
+		$title = $this->siteText->text(value: ($row['title'] ?? ''), length: 80);
 		if ($title === '') {
 			return null;
 		}
 
-		$one = ['title' => $title, 'meta' => $this->text(value: ($row['meta'] ?? ''), length: 200)];
+		$one = ['title' => $title, 'meta' => $this->siteText->text(value: ($row['meta'] ?? ''), length: 200)];
 		if ($routes === true) {
 			$route = $this->route(value: ($row['route'] ?? ''));
 			if ($route !== '') {
@@ -226,7 +253,7 @@ class PortalDetailsCards {
 	 */
 	private function translation(array $words): array {
 		$one   = $this->words(words: $words, routes: false);
-		$label = $this->text(value: ($words['label'] ?? ''), length: 80);
+		$label = $this->siteText->text(value: ($words['label'] ?? ''), length: 80);
 		if ($label !== '') {
 			$one['label'] = $label;
 		}
@@ -246,27 +273,11 @@ class PortalDetailsCards {
 	 * @return string The route.
 	 */
 	private function route(mixed $value): string {
-		$route = $this->text(value: $value, length: 200);
+		$route = $this->siteText->text(value: $value, length: 200);
 		if (preg_match('#^/(?!/)[^\s]*$#', $route) !== 1) {
 			return '';
 		}
 
 		return $route;
 	}//end route()
-
-	/**
-	 * A scalar as trimmed text of at most `$length` characters, else ''.
-	 *
-	 * @param mixed $value  The value.
-	 * @param int   $length The longest text.
-	 *
-	 * @return string The text.
-	 */
-	private function text(mixed $value, int $length): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return mb_substr(trim((string)$value), 0, $length);
-	}//end text()
 }//end class

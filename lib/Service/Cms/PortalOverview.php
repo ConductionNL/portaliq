@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Cms;
 
 use OCA\Portaliq\Contribution\BlockLead;
+use OCA\Portaliq\Contribution\BlockShownWhen;
 use OCA\Portaliq\Contribution\HeadLink;
 
 /**
@@ -70,7 +71,7 @@ class PortalOverview {
 	public const DISPLAYS = [
 		'greeting'   => ['plain', 'band'],
 		'figures'    => ['row', 'overEdge'],
-		'collection' => ['list', 'table', 'tiles'],
+		'collection' => ['list', 'table', 'tiles', 'nextStep'],
 		'detail'     => ['pairs'],
 		'tasks'      => ['checklist'],
 		'inbox'      => ['list', 'senders'],
@@ -267,6 +268,8 @@ class PortalOverview {
 			...$this->figures->wording(entry: $block, field: 'empty', plural: 'empties'),
 			...$this->options(block: $block, type: $type),
 			...$this->collectionKeys(block: $block, type: $type),
+			// Drawn only when the visitor's rows meet it (a self-hosted client sees no hosting block).
+			...(new BlockShownWhen())->keys(block: $block),
 		];
 	}//end keysOf()
 
@@ -291,6 +294,8 @@ class PortalOverview {
 		return [
 			...$this->rowsOf(block: $block, display: $display),
 			...$this->where(block: $block, type: $type),
+			// The link that opens the next step's row ("Bekijk het plan", board conduction/PtHome).
+			...$this->figures->wording(entry: $block, field: 'more'),
 			// Names pick the collection's columns; `{field, label, labels}` heads one itself (board conduction/PtHome "Ticket").
 			...(new PortalBlockLayoutColumns())->forEntry(entry: $block),
 			...(new HeadLink())->keys(block: $block),
@@ -313,7 +318,7 @@ class PortalOverview {
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-table-on-the-overview-may-draw-a-line-under-its-first-cell
 	 */
 	private function rowsOf(array $block, string $display): array {
-		if (in_array($display, ['list', 'tiles'], true) === true) {
+		if (in_array($display, ['list', 'tiles', 'nextStep'], true) === true) {
 			return $this->rows->forEntry(entry: $block);
 		}
 
