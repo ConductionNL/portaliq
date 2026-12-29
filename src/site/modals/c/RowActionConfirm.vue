@@ -159,7 +159,12 @@
 import ActionFields from '../../components/c/ActionFields.vue'
 import SensitiveReveal from './SensitiveReveal.vue'
 import { fileFields } from '../../../shared/fileFieldSubmit.js'
-import { rowInputsOf, rowNotice, runRowAction } from '../../../shared/rowAction.js'
+import {
+	recordToOpenAfter,
+	rowInputsOf,
+	rowNotice,
+	runRowAction,
+} from '../../../shared/rowAction.js'
 import { revealSeconds, revealState } from '../../../shared/sensitiveReveal.js'
 import {
 	fieldConfig,
@@ -186,6 +191,21 @@ function rowRequest(step) {
 		answers: step.answers(),
 		files: step.fileSlot ? step.files : [],
 	}
+}
+
+/**
+ * What the dialog hands up when its action is done: an action that says
+ * `thenOpen: "record"` hands its row's id up, so the page opens that
+ * record's page (credential-done-step); any other action hands up nothing.
+ *
+ * @param {object} vm The dialog.
+ * @param {object} outcome What runRowAction answered.
+ * @return {{openRecord: string}|undefined} The payload.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-row-action-may-open-its-rows-record-page-when-it-succeeds
+ */
+function donePayload(vm, outcome) {
+	const openRecord = recordToOpenAfter({ action: vm.action, row: vm.row, outcome })
+	return openRecord !== '' ? { openRecord } : undefined
 }
 
 /**
@@ -404,7 +424,7 @@ export default {
 			}
 			this.message = doneMessage(this, outcome)
 			this.link = outcome.link || ''
-			this.$emit('done')
+			this.$emit('done', donePayload(this, outcome))
 		},
 
 		/**
