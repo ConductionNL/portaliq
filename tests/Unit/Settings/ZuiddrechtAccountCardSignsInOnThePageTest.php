@@ -62,7 +62,8 @@ class ZuiddrechtAccountCardSignsInOnThePageTest extends TestCase {
 	}//end testTheSiteCardHoldsTheFields()
 
 	/**
-	 * The example set sets the same card on an installed portal, with registration on.
+	 * The example set sets the same card on an installed portal: residents are
+	 * admitted through their group, and self-registration stays off.
 	 *
 	 * @return void
 	 */
@@ -71,5 +72,18 @@ class ZuiddrechtAccountCardSignsInOnThePageTest extends TestCase {
 
 		$this->assertSame(self::DUTCH, array_intersect_key($change['set']['authentication.modeLabels.nextcloud'], self::DUTCH));
 		$this->assertSame('inwoners', $change['set']['authentication.registration.residentGroup']);
+		$this->assertFalse($change['set']['authentication.registration.selfService']);
 	}//end testTheExampleSetSetsTheSameCard()
+
+	/**
+	 * Zuiddrecht has self-registration off, so its card shows no "Account aanmaken" (Ruben, 29 Dec 2026).
+	 *
+	 * @return void
+	 */
+	public function testTheSiteFileTurnsSelfRegistrationOff(): void {
+		$registration = self::settings('sites/zuiddrecht.json')['portal']['authentication']['registration'];
+
+		$this->assertFalse($registration['selfService']);
+		$this->assertSame('inwoners', $registration['residentGroup'], 'residents still sign in through their group');
+	}//end testTheSiteFileTurnsSelfRegistrationOff()
 }//end class

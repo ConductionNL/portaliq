@@ -6887,6 +6887,13 @@
                                             "gemeente-x.nl"
                                         ]
                                     },
+                                    "selfService": {
+                                        "title": "Self-registration",
+                                        "type": "boolean",
+                                        "description": "Whether the sign-in page shows the Create an account link to the registration app's form. Absent means true. Set it to false when residents get their account another way; the resident group still admits them.",
+                                        "default": true,
+                                        "example": false
+                                    },
                                     "residentGroup": {
                                         "title": "Resident group",
                                         "type": "string",

@@ -2904,7 +2904,8 @@
 					"passwordLabel": "Wachtwoord",
 					"lostPasswordLabel": "Wachtwoord vergeten"
 				},
-				"authentication.registration.residentGroup": "inwoners"
+				"authentication.registration.residentGroup": "inwoners",
+				"authentication.registration.selfService": false
 			}
 		},
 		{

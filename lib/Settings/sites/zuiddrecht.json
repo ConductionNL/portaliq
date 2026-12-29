@@ -29,7 +29,8 @@
             "minTrust": "low",
             "registration": {
                 "residentGroup": "inwoners",
-                "businessGroup": "ondernemers"
+                "businessGroup": "ondernemers",
+                "selfService": false
             },
             "modeLabels": {
                 "digid": {
