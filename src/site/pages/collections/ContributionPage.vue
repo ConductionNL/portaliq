@@ -1450,6 +1450,7 @@ import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
+	besideOpenRecord,
 	blockColumnsIn,
 	cellLineIn,
 	columnsPicked,
@@ -1460,6 +1461,7 @@ import {
 	rowsInTab,
 	rowsMatching,
 	rowsWhere,
+	staysBesideRecord,
 	tabCounts,
 	tabsLine,
 	valueLabelsWorded,
@@ -2015,12 +2017,6 @@ export default {
 		},
 
 		/**
-		 * The visible blocks in the parts they stand in (top, main, aside).
-		 *
-		 * @return {Array<{place: string, items: Array<object>}>}
-		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
-		 */
-		/**
 		 * Every item of the page, in reading order.
 		 *
 		 * @return {Array<object>}
@@ -2030,6 +2026,14 @@ export default {
 			return this.parts.flatMap((part) => part.items || [])
 		},
 
+		/**
+		 * The visible blocks in the parts they stand in (top, main, aside); a
+		 * `besideRecord` list stands in the side column while a record is open.
+		 *
+		 * @return {Array<{place: string, items: Array<object>}>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+		 */
 		parts() {
 			if (this.pageGrid) {
 				return inReadingOrder([
@@ -2037,7 +2041,10 @@ export default {
 					...freeWidgetParts(this.pageGrid),
 				])
 			}
-			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
+			return pageParts(
+				besideOpenRecord(this.visibleBlocks, this.recordId !== ''),
+				this.asideNotes.length > 0,
+			)
 		},
 
 		/**
@@ -2536,7 +2543,10 @@ export default {
 					(item) => withList(item) || item.kind === 'richText',
 				)
 			}
-			const open = this.blocks.filter((item) => !withList(item))
+			// A list with `besideRecord` stays, beside the open record (board commonground/PtTickets).
+			const open = this.blocks.filter(
+				(item) => !withList(item) || staysBesideRecord(item),
+			)
 			return readUnderMandate(this.activeRecord)
 				? withoutRecordWrites(open)
 				: open

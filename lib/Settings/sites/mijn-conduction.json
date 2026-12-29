@@ -203,6 +203,16 @@
 						"lede": "Keys and passwords Conduction hands to you. You view each one once, here, and never by mail."
 					}
 				},
+				"actions": [
+					{
+						"action": "rotateCredential",
+						"label": "Vraag rotatie aan",
+						"labels": {
+							"en": "Ask for a rotation"
+						},
+						"tone": "secondary"
+					}
+				],
 				"rows": [
 					{
 						"app": "keepiq",
@@ -2188,6 +2198,193 @@
 							"help": "Dit helpt je consultant om de juiste stappen voor te stellen.",
 							"helps": {
 								"en": "This helps your consultant suggest the right steps."
+							}
+						}
+					}
+				}
+			},
+			{
+				"type": "action",
+				"collection": "",
+				"app": "keepiq",
+				"page": "credentialHandovers",
+				"order": 2,
+				"behindButton": true,
+				"label": "Vraag rotatie aan",
+				"labels": {
+					"en": "Ask for a rotation"
+				},
+				"form": {
+					"steps": [
+						{
+							"id": "rotate",
+							"title": "Vraag rotatie aan",
+							"titles": {
+								"en": "Ask for a rotation"
+							},
+							"description": "Je krijgt een nieuw gegeven via dit portaal en het oude stopt. Zeg waarom, dan weten we hoe snel.",
+							"descriptions": {
+								"en": "You get a new value through this portal and the old one stops. Say why, so we know how fast."
+							},
+							"fields": [
+								"itemId",
+								"reason",
+								"urgency",
+								"note"
+							],
+							"note": {
+								"title": "Wat er daarna gebeurt",
+								"text": "Vier stappen, jij doet de laatste.",
+								"items": [
+									"Conduction maakt een nieuw gegeven in de kluis, meteen na je verzoek.",
+									"De omgeving krijgt het nieuwe gegeven. Het oude stopt, wie het nog had kan er niets meer mee.",
+									"Het nieuwe gegeven staat voor je klaar onder Toegangsgegevens. Je krijgt een mail zonder het gegeven erin.",
+									"Jij toont het één keer, slaat het op en bevestigt. Daarna sluit het verzoek."
+								],
+								"translations": {
+									"en": {
+										"title": "What happens next",
+										"text": "Four steps, you do the last one.",
+										"items": [
+											"Conduction makes a new value in the vault right after your request.",
+											"The environment gets the new value. The old one stops, so anyone who still had it can do nothing with it.",
+											"The new value is ready for you under Access details. You get a mail without the value in it.",
+											"You show it once, save it and confirm. After that the request closes."
+										]
+									}
+								}
+							}
+						}
+					],
+					"fields": {
+						"itemId": {
+							"label": "Welk gegeven",
+							"labels": {
+								"en": "Which value"
+							}
+						},
+						"reason": {
+							"label": "Waarom",
+							"labels": {
+								"en": "Why"
+							},
+							"help": "De reden bepaalt hoe snel we handelen en of we het incident melden.",
+							"helps": {
+								"en": "The reason decides how fast we act and whether we report an incident."
+							},
+							"widget": "choices",
+							"options": [
+								{
+									"value": "suspected_misuse",
+									"label": "Vermoeden van misbruik",
+									"labels": {
+										"en": "Suspected misuse"
+									},
+									"text": "Het gegeven is mogelijk gelekt of gebruikt door iemand die dat niet mag. Wij melden het als incident.",
+									"texts": {
+										"en": "The value may have leaked or been used by someone who may not. We report it as an incident."
+									}
+								},
+								{
+									"value": "person_left",
+									"label": "Iemand is vertrokken",
+									"labels": {
+										"en": "Someone left"
+									},
+									"text": "Een medewerker of leverancier die het gegeven kende, werkt niet meer voor jullie.",
+									"texts": {
+										"en": "An employee or supplier who knew the value no longer works for you."
+									}
+								},
+								{
+									"value": "lost",
+									"label": "Kwijt",
+									"labels": {
+										"en": "Lost"
+									},
+									"text": "Niemand bij jullie kan er meer bij, bijvoorbeeld na het leegmaken van een kluis.",
+									"texts": {
+										"en": "Nobody on your side can reach it any more, for example after emptying a vault."
+									}
+								},
+								{
+									"value": "periodic",
+									"label": "Periodieke rotatie",
+									"labels": {
+										"en": "Periodic rotation"
+									},
+									"text": "Jullie beleid vraagt om een nieuw gegeven. Geen haast.",
+									"texts": {
+										"en": "Your policy asks for a new value. No rush."
+									}
+								},
+								{
+									"value": "viewed_too_late",
+									"label": "Te laat bekeken of verlopen",
+									"labels": {
+										"en": "Viewed too late or expired"
+									},
+									"text": "Het stond klaar in het portaal, maar is niet op tijd getoond.",
+									"texts": {
+										"en": "It was ready in the portal but not shown in time."
+									}
+								},
+								{
+									"value": "other",
+									"label": "Anders",
+									"labels": {
+										"en": "Something else"
+									},
+									"text": "Leg het uit in de toelichting.",
+									"texts": {
+										"en": "Explain it in the note."
+									}
+								}
+							]
+						},
+						"urgency": {
+							"label": "Hoe snel",
+							"labels": {
+								"en": "How fast"
+							},
+							"help": "Een rotatie kan het gegeven even onbruikbaar maken.",
+							"helps": {
+								"en": "A rotation can make the value unusable for a moment."
+							},
+							"widget": "choices",
+							"options": [
+								{
+									"value": "today",
+									"label": "Vandaag, een korte onderbreking is goed",
+									"labels": {
+										"en": "Today, a short interruption is fine"
+									},
+									"text": "Binnen 4 kantooruren. Je krijgt bericht als het nieuwe gegeven klaarstaat.",
+									"texts": {
+										"en": "Within 4 office hours. You get a message when the new value is ready."
+									}
+								},
+								{
+									"value": "maintenance_window",
+									"label": "Bij de volgende update",
+									"labels": {
+										"en": "At the next update"
+									},
+									"text": "In het volgende onderhoudsvenster. Geen onderbreking overdag.",
+									"texts": {
+										"en": "In the next maintenance window. No interruption in the daytime."
+									}
+								}
+							]
+						},
+						"note": {
+							"label": "Toelichting",
+							"labels": {
+								"en": "Explanation"
+							},
+							"help": "Noem geen wachtwoord of sleutel. Alleen wat het platform moet weten om te handelen.",
+							"helps": {
+								"en": "Do not name a password or key. Only what the platform needs to know to act."
 							}
 						}
 					}
