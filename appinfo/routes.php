@@ -536,6 +536,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // (inbox-notifications-and-preferences).
         ['name' => 'portalAccountSelf#notificationPreferences', 'url' => '/portal/api/identity/notification-preferences', 'verb' => 'GET'],
         ['name' => 'portalAccountSelf#updateNotificationPreferences', 'url' => '/portal/api/identity/notification-preferences', 'verb' => 'PATCH'],
+        ['name' => 'portalDisplayScheme#show', 'url' => '/portal/api/identity/display-scheme', 'verb' => 'GET'],
+        ['name' => 'portalDisplayScheme#update', 'url' => '/portal/api/identity/display-scheme', 'verb' => 'PUT'],
         ['name' => 'portalAccountSelf#confirmEmail', 'url' => '/portal/api/identity/email/confirm', 'verb' => 'POST'],
         // The signed-in person hands back an invitation's one-time secret
         // (invitation-secret-joins-the-signed-in-account).

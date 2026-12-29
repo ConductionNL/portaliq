@@ -96,11 +96,10 @@ import HeroBlock from './HeroBlock.vue'
 import MarkdownBlock from './MarkdownBlock.vue'
 import { assistantAvailable } from '../lib/assistantAvailable.js'
 import {
-	countsLinks,
+	handsMijn,
 	heroInnerBlocks,
 	heroWithPortalImage,
 	languageNavProps,
-	statesHeading,
 	withoutStyling,
 } from '../lib/blockProps.js'
 import {
@@ -938,7 +937,7 @@ export default {
 			if (SIGNED_IN_WIDGETS.includes(widget.widgetKey)) {
 				return this.signedInProps(withoutStyling(widget.props))
 			}
-			return countsLinks(widget) || statesHeading(widget)
+			return handsMijn(widget)
 				? {
 						...this.propsFor(widget),
 						mijn: this.signedIn === true ? this.mijn : null,

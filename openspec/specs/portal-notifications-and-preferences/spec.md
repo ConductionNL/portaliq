@@ -195,16 +195,19 @@ A resident MUST be able to delete one or several of their own inbox messages. Po
 - GIVEN a parent with a notice in Berichten
 - WHEN she presses "Verwijderen" and then "Ja, verwijderen"
 - THEN the notice is gone from her inbox and the page says "Het bericht is verwijderd."
+- @e2e tests/e2e/portal-inbox-delete.spec.ts 'delete asks on the page, cancel keeps the notice, confirm removes it' and tests/inbox-delete.spec.mjs 'deleting one message asks first on the page, and Cancel deletes nothing' (node)
 
 #### Scenario: Cancel deletes nothing
 - GIVEN the question is on the page
 - WHEN the parent presses "Annuleren"
 - THEN nothing is deleted
+- @e2e tests/inbox-delete.spec.mjs 'deleting one message asks first on the page, and Cancel deletes nothing' (node)
 
 #### Scenario: Several messages at once
 - GIVEN three notices
 - WHEN the parent chooses "Alles selecteren", "Verwijderen (3 geselecteerd)" (board Berichten) and confirms
 - THEN all three are deleted and the unread count follows
+- @e2e tests/e2e/portal-inbox-delete.spec.ts 'select all deletes every notice after one confirmation' and tests/inbox-delete.spec.mjs 'deleting the selected messages removes them, updates the count and says so' (node)
 
 #### Scenario: Another resident's message is never deleted
 - GIVEN a message id that belongs to another resident, or is shared with one

@@ -1475,12 +1475,14 @@ A new page SHALL start as a draft. Publishing SHALL be the only act that makes a
 - **GIVEN** the same draft page
 - **WHEN** the editor chooses Publish and then cancels the confirmation
 - **THEN** the page stays a draft and `/afval` answers as a route that does not exist
+- @e2e tests/e2e/page-public-on-purpose.spec.ts ('a draft page answers as absent, and cancelling Publish leaves it a draft')
 
 #### Scenario: An editor takes a public page back
 - **GIVEN** the published page `Afval en milieu`
 - **WHEN** the editor takes it back to draft
 - **THEN** `/afval` answers with the same status and body as a route that never existed
 - **AND** the page list shows it as a draft
+- @e2e tests/e2e/page-public-on-purpose.spec.ts ('taken back to draft, the route answers with the same status and body as one that never existed')
 
 ### Requirement: A pupil may answer an event for herself, with the number of seats
 
@@ -2493,6 +2495,7 @@ A `newsItem` MUST be served to the public website of a portal only when its stat
 - WHEN a visitor who is not signed in asks `/api/content/news?portal=wilgenboom`
 - THEN the item is in the list with its title, intro, date and "hele school"
 - AND the response carries no target, author or read receipts
+- @e2e exclude covered by PublicNewsReaderTest::testAVisitorGetsNoTargetAuthorOrReceipts (phpunit): the list carries title, intro, date and the audience label
 
 #### Scenario: An item about one child stays off the website
 - GIVEN a published, public item for `wilgenboom` whose target names a child

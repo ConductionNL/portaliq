@@ -32,6 +32,11 @@ export const metaOf = {
 			kind: 'json',
 			label: 'Regel per taal onder de kaart',
 		},
+		{
+			name: 'showScheme',
+			kind: 'boolean',
+			label: 'Ook de weergavekeuze (licht, donker, apparaat)',
+		},
 	],
 	defaultSize: { gridWidth: 3, gridHeight: 1 },
 	scope: 'public',

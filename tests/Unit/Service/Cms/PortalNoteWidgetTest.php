@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use OCA\Portaliq\Service\Cms\PortalNoteWidget;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -69,6 +70,22 @@ class PortalNoteWidgetTest extends TestCase {
 		);
 	}//end testAListPropKeepsItsEntriesAndTheirWords()
 
+	/**
+	 * The apps table's actions, one link per state kind, reach the page whole.
+	 *
+	 * @return void
+	 */
+	public function testTheAppsTableActionsAreKeptAsEntries(): void {
+		$actions = [
+			['kind' => 'planned', 'label' => 'Bekijk het plan', 'labels' => ['en' => 'See the plan'], 'href' => '/mijn/stackiq/clientMaintenance'],
+			['kind' => 'update', 'label' => 'Plan de update', 'labels' => ['en' => 'Plan the update'], 'href' => '/tickets/nieuw'],
+		];
+		$out     = $this->widgets->project(widget: ['widgetKey' => 'nlOwnApps', 'props' => ['display' => 'table', 'actions' => $actions]]);
+
+		$this->assertSame(expected: $actions, actual: $out['props']['actions']);
+		$this->assertSame(expected: 'table', actual: $out['props']['display']);
+	}//end testTheAppsTableActionsAreKeptAsEntries()
+
 	public function testEntriesStopAtTwelve(): void {
 		$out = $this->widgets->project(widget: ['widgetKey' => 'nlX', 'props' => ['rows' => array_fill(0, 15, ['a' => 'b'])]]);
 
@@ -90,9 +107,7 @@ class PortalNoteWidgetTest extends TestCase {
 		];
 	}//end refusedWidgets()
 
-	/**
-	 * @dataProvider refusedWidgets
-	 */
+	#[DataProvider('refusedWidgets')]
 	public function testAWidgetWithoutALibraryKeyIsRefused(mixed $widget): void {
 		$this->assertNull(actual: $this->widgets->project(widget: $widget));
 	}//end testAWidgetWithoutALibraryKeyIsRefused()
