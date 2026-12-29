@@ -96,3 +96,14 @@ test('a tile mark takes its shape from tokens; mijn-commonground draws the diamo
 		tokens['--nldesign-website-house-mark-clip-path'],
 	)
 })
+
+test('a tile mark is 8px and a tile content starts 33px in on mijn-commonground', () => {
+	const style = table.slice(table.indexOf('.pq-collection-table__item-mark {'))
+	const rule = style.slice(0, style.indexOf('}'))
+	assert.match(rule, /inline-size: var\(--nldesign-website-collection-tile-mark-size, 0\.625rem\)/)
+	assert.match(rule, /block-size: var\(--nldesign-website-collection-tile-mark-size, 0\.625rem\)/)
+	assert.match(rule, /--nldesign-website-collection-tile-mark-offset,\s*0\.375rem/)
+	// 1px edge + 12px padding + 8px mark + 12px gap = 33px.
+	assert.equal(tokens['--nldesign-website-collection-tile-mark-size'], '8px')
+	assert.equal(tokens['--nldesign-website-collection-tile-mark-offset'], '2px')
+})

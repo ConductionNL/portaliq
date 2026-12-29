@@ -785,9 +785,15 @@ export default {
 
 .pq-collection-table__item-mark {
 	flex: none;
-	inline-size: 0.625rem;
-	block-size: 0.625rem;
-	margin-block-start: 0.375rem;
+	inline-size: var(--nldesign-website-collection-tile-mark-size, 0.625rem);
+	block-size: var(--nldesign-website-collection-tile-mark-size, 0.625rem);
+	margin-block-start: var(
+		--nldesign-website-collection-tile-mark-offset,
+		0.375rem
+	);
+	/* A set may size and place the mark (board commonground/PtStart: an
+	   8px diamond 2px below the title's top, so a tile's content starts
+	   33px in: 1px edge, 12px padding, 8px mark, 12px gap). */
 	/* A set may draw the mark in its own shape (board commonground/PtStart:
 	   the house diamond). */
 	border-radius: var(--nldesign-website-collection-tile-mark-radius, 50%);
