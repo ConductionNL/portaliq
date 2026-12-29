@@ -14,6 +14,7 @@ const {
 	balanceCard,
 	balanceFigures,
 	balanceRow,
+	dayAfter,
 	figureText,
 	inLanguage,
 	pageLanguage,
@@ -167,12 +168,36 @@ test('mijn-conduction places the strip card between Volgende stap and Berichten'
 	const keys = aside.map((block) => block.widget?.widgetKey || block.type)
 	const at = keys.indexOf('nlOwnBalance')
 	assert.equal(keys[at - 1], 'nlOwnMaintenance')
-	assert.equal(keys[at + 1], 'inbox')
+	assert.equal(keys[at + 1], 'nlOwnBalance')
+	assert.equal(keys[at + 2], 'inbox')
 	const props = aside[at].widget.props
 	assert.equal(props.app, 'shillinq')
 	assert.equal(props.collection, 'myStripCards')
 	assert.equal(props.units.en, 'hours')
 	assert.equal(props.untilField, 'bundles.0.validUntil')
+})
+
+test('mijn-conduction places the support hours of this month under the strip card', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+		),
+	)
+	const aside = site.portal.overview.filter((block) => block.place === 'aside')
+	const card = aside.find(
+		(block) => block.widget?.props?.collection === 'mySupportHours',
+	)
+	assert.ok(card, 'the overview has a support-hours card')
+	const props = card.widget.props
+	assert.equal(card.widget.widgetKey, 'nlOwnBalance')
+	assert.equal(props.app, 'shillinq')
+	assert.equal(props.valueField, 'hoursLeft')
+	assert.equal(props.totalField, 'includedHours')
+	assert.equal(props.lapseField, 'periodEnd')
+	assert.equal(props.display, 'used')
+	assert.equal(props.link.href, '/bericht')
+	assert.match(props.link.label, /Support plus/)
+	assert.match(props.link.labels.en, /Support plus/)
 })
 
 test('the figures hold what is left between nothing and the total', () => {
@@ -195,4 +220,81 @@ test('the figures hold what is left between nothing and the total', () => {
 test("the widget reads in the shell's language, else the page's", () => {
 	assert.equal(pageLanguage({ locale: 'en' }, 'nl'), 'en')
 	assert.equal(pageLanguage(null, 'de'), 'de')
+})
+
+// client-support-contract REQ-CSP-009, board conduction/PtHomeMkb:
+// "Supporturen in december 3 van 8 gebruikt", unused hours lapse on 1 January.
+const bundle = {
+	poolId: 'SU-2026-12',
+	purchasedHours: 8,
+	remainingHours: 5,
+	periodStart: '2026-12-01',
+	periodEnd: '2026-12-31',
+}
+const bundleConfig = {
+	valueField: 'remainingHours',
+	totalField: 'purchasedHours',
+	lapseField: 'periodEnd',
+	display: 'used',
+}
+
+test('a support bundle reads what was used of it and when the rest lapses, in Dutch', () => {
+	const card = cardOf([bundle], { ...bundleConfig, unit: 'uur' }, trIn('nl'), 'nl')
+	assert.equal(card.figure, '3 van 8 uur gebruikt')
+	assert.equal(card.used, '', 'the used figure is not repeated under the bar')
+	assert.equal(card.until, 'Wat je niet gebruikt, vervalt op 1 jan 2027')
+	assert.equal(card.share, 5 / 8)
+})
+
+test('a support bundle reads in English', () => {
+	const card = cardOf(
+		[bundle],
+		{ ...bundleConfig, unit: 'hours' },
+		trIn('en'),
+		'en',
+	)
+	assert.equal(card.figure, '3 of 8 hours used')
+	assert.equal(card.until, 'What you do not use lapses on 1 Jan 2027')
+})
+
+test('the lapse date replaces the until date, and a bundle without a last day names none', () => {
+	const both = cardOf(
+		[{ ...bundle, validUntil: '2027-06-30' }],
+		{ ...bundleConfig, untilField: 'validUntil' },
+		trIn('nl'),
+		'nl',
+	)
+	assert.equal(both.until, 'Wat je niet gebruikt, vervalt op 1 jan 2027')
+	const open = cardOf(
+		[{ purchasedHours: 8, remainingHours: 8 }],
+		bundleConfig,
+		trIn('nl'),
+		'nl',
+	)
+	assert.equal(open.figure, '0 van 8 gebruikt')
+	assert.equal(open.until, '')
+})
+
+test('the day after a last day crosses month and year ends', () => {
+	assert.equal(
+		dayAfter('2026-12-31').toDateString(),
+		new Date(2027, 0, 1).toDateString(),
+	)
+	assert.equal(
+		dayAfter('2027-02-28').toDateString(),
+		new Date(2027, 2, 1).toDateString(),
+	)
+	assert.equal(dayAfter(''), null)
+	assert.equal(dayAfter('not a date'), null)
+})
+
+test('every new card text is in the mijn strings of all four languages', () => {
+	for (const lang of ['nl', 'en', 'fr', 'de']) {
+		for (const key of [
+			'{used} of {total} used',
+			'What you do not use lapses on {date}',
+		]) {
+			assert.ok(key in strings[lang], `${lang} lacks "${key}"`)
+		}
+	}
 })

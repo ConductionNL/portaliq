@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-acts-for-its-organisation/specs/portal-tenancy/spec.md
+ * @spec openspec/specs/portal-tenancy/spec.md
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ class PortalTenantContextTest extends TestCase {
 		$objectService = new ActingObjectService();
 		$scoped = $this->context(objectService: $objectService)->objectServiceFor(organisation: 'gemeente-a');
 
-		$this->assertInstanceOf(expected: OrganisationScopedObjectService::class, actual: $scoped);
+		$this->assertInstanceOf(OrganisationScopedObjectService::class, $scoped);
 		$scoped->setRegister(register: 'portaliq');
 		$scoped->setSchema(schema: 'portalMessage');
 		$scoped->findAll(config: ['limit' => 3], _rbac: false, _multitenancy: false);
@@ -159,7 +159,7 @@ class PortalTenantContextTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterThereIsNoService(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no openregister'));
 		$context = new PortalTenantContext(container: $container, logger: new NullLogger());
 
@@ -174,7 +174,7 @@ class PortalTenantContextTest extends TestCase {
 	 */
 	public function testWithoutTheOrganisationLookupThePlainServiceIsUsed(): void {
 		$objectService = new ActingObjectService();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objectService): object {
 				if ($id === self::OS) {
@@ -198,7 +198,7 @@ class PortalTenantContextTest extends TestCase {
 	 */
 	public function testALookupOfTheWrongTypeUsesThePlainService(): void {
 		$objectService = new ActingObjectService();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => ($id === self::OS ? $objectService : new stdClass())
 		);
@@ -281,7 +281,7 @@ class PortalTenantContextTest extends TestCase {
 	 * @return PortalTenantContext
 	 */
 	private function context(object $objectService): PortalTenantContext {
-		$organisations = $this->createMock(originalClassName: PortalOrganisationConfigService::class);
+		$organisations = $this->createMock(PortalOrganisationConfigService::class);
 		$organisations->method('findOrganisationBySlug')->willReturnCallback(
 			function (string $slug): ?array {
 				$this->lookups[$slug] = (($this->lookups[$slug] ?? 0) + 1);
@@ -294,7 +294,7 @@ class PortalTenantContextTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objectService, $organisations): object {
 				if ($id === self::OS) {

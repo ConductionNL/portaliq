@@ -194,6 +194,41 @@ test('a je-portal words what an app wrote on its collections, a u-portal keeps i
 	assert.equal(withOwnCollectionWords(contribution, null, 'nl'), contribution)
 })
 
+test('a portal words the actions an app wrote: their button, form fields and help text', () => {
+	const contribution = {
+		actions: [
+			{
+				id: 'reply',
+				label: 'Reageren',
+				submitLabel: 'Verstuur antwoord',
+				fieldConfigs: {
+					attachmentIds: {
+						label: 'Bijlage',
+						help: 'Een schermafbeelding of document helpt ons het snelst. Niet verplicht.',
+					},
+				},
+			},
+			{ id: 'other', label: 'Iets anders' },
+		],
+	}
+	const worded = withOwnCollectionWords(contribution, site('mijn-conduction').portal.texts, 'en')
+	assert.equal(worded.actions[0].label, 'Reply')
+	assert.equal(worded.actions[0].fieldConfigs.attachmentIds.label, 'Attachment')
+	assert.equal(
+		worded.actions[0].fieldConfigs.attachmentIds.help,
+		'A screenshot or document helps us fastest. Optional.',
+	)
+	// A text the portal has no words for stays as the app sent it, and so does the app's object.
+	assert.equal(worded.actions[1].label, 'Iets anders')
+	assert.equal(worded.actions[0].submitLabel, 'Verstuur antwoord')
+	assert.equal(contribution.actions[0].label, 'Reageren')
+	// Dutch is unchanged.
+	assert.equal(
+		withOwnCollectionWords(contribution, site('mijn-conduction').portal.texts, 'nl').actions[0].label,
+		'Reageren',
+	)
+})
+
 test('a je-portal words every u-string of the shared catalogue and the account pages, in je', async () => {
 	// Mijn Conduction read "Dan laten we u weten als er iets verandert." on cloud.
 	const shared = bundle('nl')
@@ -233,4 +268,47 @@ test('a je-portal words every u-string of the shared catalogue and the account p
 			slug,
 		)
 	}
+})
+
+test('a portal words the columns and the empty word of a field of lines', () => {
+	const contribution = {
+		collections: [
+			{
+				id: 'clientEnvironments',
+				fieldConfigs: {
+					apps: {
+						format: 'lines',
+						label: 'Apps',
+						columns: [
+							{
+								field: 'updateVersion',
+								label: 'Beschikbaar',
+								emptyText: 'geen',
+							},
+							{
+								field: 'availableVersionState',
+								label: 'Status',
+								render: 'chip',
+								valueLabels: { current: 'Actueel' },
+							},
+						],
+					},
+				},
+			},
+		],
+	}
+	const texts = {
+		en: { Beschikbaar: 'Available', geen: 'none', Actueel: 'Up to date' },
+	}
+	const [apps] = withOwnCollectionWords(contribution, texts, 'en').collections
+	const [available, state] = apps.fieldConfigs.apps.columns
+	assert.equal(available.label, 'Available')
+	assert.equal(available.emptyText, 'none')
+	assert.equal(state.valueLabels.current, 'Up to date')
+	assert.equal(state.label, 'Status')
+	// The app's own object is never changed.
+	assert.equal(
+		contribution.collections[0].fieldConfigs.apps.columns[0].emptyText,
+		'geen',
+	)
 })

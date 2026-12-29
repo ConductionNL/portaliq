@@ -547,11 +547,29 @@ function applyMessages({ changed, entry, locale }) {
 }
 
 /**
+ * A timeline block's true-only flags: oldest first, and in a card of its own
+ * (board conduction/PtTicket 'Tijdlijn').
+ *
+ * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @param part.changed
+ * @param part.entry
+ * @return {void}
+ */
+function applyTimelineFlags({ changed, entry }) {
+	for (const flag of ['oldestFirst', 'card']) {
+		if (entry[flag] === true) {
+			changed[flag] = true
+		}
+	}
+}
+
+/**
  * A timeline block that reads oldest first like a lifecycle (`oldestFirst:
  * true`), and the steps still to come after what happened (`upcoming`, each
  * `{label, labels?}`), with the word that stands where their moment would
  * (`notYet`, per language in `notYets`). Board conduction/PtTicket 'Tijdlijn':
  * Ontvangen .. Wacht op jouw antwoord, then Oplossing and Gesloten 'nog niet'.
+ * `card: true` draws it in a card like the detail card.
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @param part.changed
@@ -560,9 +578,7 @@ function applyMessages({ changed, entry, locale }) {
  * @return {void}
  */
 function applyTimeline({ changed, entry, locale }) {
-	if (entry.oldestFirst === true) {
-		changed.oldestFirst = true
-	}
+	applyTimelineFlags({ changed, entry })
 	const upcoming = (Array.isArray(entry.upcoming) ? entry.upcoming : [])
 		.map((step) =>
 			step && typeof step === 'object' ? labelIn(step, { locale }) : '',
@@ -649,6 +665,7 @@ function applyDetailLists({ changed, entry, locale }) {
 		fieldOrder: fieldOrderIn(entry.fieldOrder),
 		joinFacts: joinFactsIn(entry.joinFacts, locale),
 		apartFields: omittedFields(entry.apartFields),
+		omitActions: omittedFields(entry.omitActions),
 	}
 	for (const key of Object.keys(lists)) {
 		if (lists[key].length > 0) {
@@ -691,7 +708,7 @@ function applyDetailFieldWords({ changed, entry, locale }) {
  */
 export function fieldWordsIn(raw, locale) {
 	const out = {}
-	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+	if (!isPlainObject(raw)) {
 		return out
 	}
 	for (const [field, own] of Object.entries(raw).slice(0, 20)) {
@@ -702,35 +719,48 @@ export function fieldWordsIn(raw, locale) {
 		) {
 			continue
 		}
-		const words = {}
-		const label = inLanguage(own.labels, {
-			fallback: typeof own.label === 'string' ? own.label : '',
-			locale,
-		})
-		if (label !== '') {
-			words.label = label.slice(0, 80)
-		}
-		if (FIELD_RENDERS.has(own.render)) {
-			words.render = own.render
-		}
-		// The sentence under a paused meter in the portal's own words (board
-		// conduction/PtTicket 'De klok staat stil zolang het ticket op jou wacht.').
-		const note = inLanguage(own.notes, {
-			fallback: typeof own.note === 'string' ? own.note : '',
-			locale,
-		})
-		if (note !== '') {
-			words.note = note.slice(0, 120)
-		}
-		const valueLabels = valueWordsIn(own.values, locale)
-		if (Object.keys(valueLabels).length > 0) {
-			words.valueLabels = valueLabels
-		}
+		const words = oneFieldWords(own, locale)
 		if (Object.keys(words).length > 0) {
 			out[field] = words
 		}
 	}
 	return out
+}
+
+/**
+ * One field's usable words: its label, render, note and value words, each
+ * left out when empty or unknown.
+ *
+ * @param {object} own The field's entry in `fieldWords`.
+ * @param {string} locale The page language.
+ * @return {{label?: string, render?: string, note?: string, valueLabels?: Record<string, string>}} The words.
+ */
+function oneFieldWords(own, locale) {
+	// The sentence under a paused meter in the portal's own words (board
+	// conduction/PtTicket 'De klok staat stil zolang het ticket op jou wacht.').
+	const words = {
+		label: ownWord({ perLanguage: own.labels, plain: own.label }, locale).slice(0, 80),
+		render: FIELD_RENDERS.has(own.render) ? own.render : '',
+		note: ownWord({ perLanguage: own.notes, plain: own.note }, locale).slice(0, 120),
+		valueLabels: valueWordsIn(own.values, locale),
+	}
+	const empty = (key) => (key === 'valueLabels' ? Object.keys(words[key]).length === 0 : words[key] === '')
+
+	return Object.fromEntries(Object.entries(words).filter(([key]) => !empty(key)))
+}
+
+/**
+ * A word in the page language from its per-language map, else its plain form.
+ *
+ * @param {{perLanguage: unknown, plain: unknown}} word The word per language and without a language.
+ * @param {string} locale The page language.
+ * @return {string} The word, or ''.
+ */
+function ownWord(word, locale) {
+	return inLanguage(word.perLanguage, {
+		fallback: typeof word.plain === 'string' ? word.plain : '',
+		locale,
+	})
 }
 
 /**
@@ -746,25 +776,38 @@ export function fieldWordsIn(raw, locale) {
  */
 export function valueWordsIn(raw, locale) {
 	const out = {}
-	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+	if (!isPlainObject(raw)) {
 		return out
 	}
 	for (const [value, word] of Object.entries(raw).slice(0, 30)) {
 		const key = value.trim()
-		let text = ''
-		if (typeof word === 'string') {
-			text = word.trim()
-		} else if (word && typeof word === 'object' && !Array.isArray(word)) {
-			const first = Object.values(word).find(
-				(one) => typeof one === 'string' && one.trim() !== '',
-			)
-			text = inLanguage(word, { fallback: first || '', locale })
-		}
+		const text = valueWord(word, locale)
 		if (key !== '' && text !== '') {
 			out[key] = text.slice(0, 120)
 		}
 	}
 	return out
+}
+
+/**
+ * One stored value's word: a plain label, or from labels per language the
+ * page language, else the first one given.
+ *
+ * @param {unknown} word The value's label or labels.
+ * @param {string} locale The page language.
+ * @return {string} The word, or ''.
+ */
+function valueWord(word, locale) {
+	if (typeof word === 'string') {
+		return word.trim()
+	}
+	if (!isPlainObject(word)) {
+		return ''
+	}
+	const first = Object.values(word).find(
+		(one) => typeof one === 'string' && one.trim() !== '',
+	)
+	return inLanguage(word, { fallback: first || '', locale })
 }
 
 /**
@@ -1803,7 +1846,23 @@ export function footIn(raw, locale) {
 		return null
 	}
 	const sumLabel = sumField === '' ? '' : labelIn(raw, { locale, one: 'sumLabel' })
-	return withYearField({ sentence, sumLabel, sumField }, raw.yearField)
+	return withDownload(
+		withYearField({ sentence, sumLabel, sumField }, raw.yearField),
+		labelIn(raw, { locale, one: 'download' }),
+	)
+}
+
+/**
+ * A foot with the words of its year download (`download`, per language in
+ * `downloads`), when it has a year field to name the year by.
+ *
+ * @param {{yearField?: string}} foot The foot.
+ * @param {string} download The download's words, or ''.
+ * @return {object} The foot.
+ * @spec openspec/changes/client-support-contract/tasks.md#task-7
+ */
+function withDownload(foot, download) {
+	return download === '' || !foot.yearField ? foot : { ...foot, download }
 }
 
 /**

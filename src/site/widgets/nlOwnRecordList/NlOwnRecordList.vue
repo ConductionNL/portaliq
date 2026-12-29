@@ -31,7 +31,7 @@
 					</p>
 				</div>
 				<label
-					v-if="search && allRows.length > 0"
+					v-if="search && !searchFrom && allRows.length > 0"
 					class="nl-own-record-list__search"
 					data-testid="nl-own-record-list-search">
 					<span class="sr-only">{{ tr('Search documents') }}</span>
@@ -61,6 +61,18 @@
 						</th>
 						<th scope="col" class="utrecht-table__header-cell">
 							{{ tr('Date') }}
+						</th>
+						<th
+							v-if="withDueDates"
+							scope="col"
+							class="utrecht-table__header-cell">
+							{{ tr('Pay by') }}
+						</th>
+						<th
+							v-if="withDescriptions"
+							scope="col"
+							class="utrecht-table__header-cell">
+							{{ tr('Description') }}
 						</th>
 						<th
 							v-if="withAmounts"
@@ -130,21 +142,37 @@
 								</span>
 							</span>
 						</th>
-						<td class="utrecht-table__cell">
+						<td class="utrecht-table__cell" :data-label="tr('Folder')">
 							{{ row.folder }}
 						</td>
-						<td class="utrecht-table__cell">
+						<td class="utrecht-table__cell" :data-label="tr('Date')">
 							{{ row.date }}
 						</td>
 						<td
+							v-if="withDueDates"
+							class="utrecht-table__cell"
+							data-testid="nl-own-record-list-due">
+							{{ row.due }}
+						</td>
+						<td
+							v-if="withDescriptions"
+							class="utrecht-table__cell"
+							data-testid="nl-own-record-list-description">
+							{{ row.description }}
+						</td>
+						<td
 							v-if="withAmounts"
-							class="utrecht-table__cell utrecht-table__cell--numeric-column">
+							class="utrecht-table__cell utrecht-table__cell--numeric-column"
+							:data-label="tr('Amount')">
 							{{ row.amount }}
 						</td>
-						<td v-if="withSizes" class="utrecht-table__cell">
+						<td
+							v-if="withSizes"
+							class="utrecht-table__cell"
+							:data-label="tr('Size')">
 							{{ row.size }}
 						</td>
-						<td class="utrecht-table__cell">
+						<td class="utrecht-table__cell" :data-label="tr('Status')">
 							{{ row.status }}
 						</td>
 						<td v-if="withActions" class="utrecht-table__cell">
@@ -199,6 +227,7 @@
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { staysInSite } from '../../components/mijn/links.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
+import { listenForSearch } from '../../lib/widgetSearch.js'
 import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import {
 	authoredSources,
@@ -208,6 +237,8 @@ import {
 	emptyState,
 	hasActions,
 	hasAmounts,
+	hasDescriptions,
+	hasDueDates,
 	hasSizes,
 	readPapers,
 	recordCount,
@@ -222,7 +253,7 @@ import '@utrecht/paragraph-css/dist/index.css'
 import '@utrecht/table-css/dist/index.css'
 
 /**
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 /**
  * Read one source: its rows, or the papers of its group on its rows.
@@ -230,7 +261,7 @@ import '@utrecht/table-css/dist/index.css'
  * @param {{mijn: object|null, api: object|null}} reader The shell's signed-in data and the portal api the papers are read through, shared by the sources of one load.
  * @param {object} source One source.
  * @return {Promise<{key: string, collection: object, rows: Array<object>|null}|null>} The read, null when the visitor's contributions do not declare it.
- * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-27-client-documents-overview/tasks.md#task-4
  */
 async function readSource({ mijn, api }, source) {
 	const collection = ownCollection(mijn, source.app, source.collection)
@@ -282,6 +313,8 @@ export default {
 		sources: { type: Array, default: () => [] },
 		/** Whether a search field narrows the table (board conduction/PtDocuments 'Zoek in documenten'). */
 		search: { type: Boolean, default: false },
+		/** The `target` of a search field elsewhere on the page that narrows the table instead of its own field (board conduction/PtDocuments, the search in the head band). */
+		searchFrom: { type: String, default: '' },
 		/** Whether the list sits on a white card, with the search on the right of the heading (board conduction/PtDocuments). */
 		card: { type: Boolean, default: false },
 		/** How many rows, at most. */
@@ -317,7 +350,7 @@ export default {
 
 		/**
 		 * @return {string} The page language.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		pageLocale() {
 			return this.mijn?.locale || this.locale
@@ -325,7 +358,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The sources the placement names.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		ownSources() {
 			return authoredSources(this.sources, this.pageLocale)
@@ -333,10 +366,10 @@ export default {
 
 		/**
 		 * @return {Array<object>} The table's rows, newest first.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		rows() {
-			if (!this.search) {
+			if (!this.search && !this.searchFrom) {
 				return this.allRows.slice(0, rowLimit(this.limit))
 			}
 			return rowsMatching(this.allRows, this.query).slice(
@@ -347,7 +380,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} Every row the sources hold, newest first, before the search and the limit.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
 		 */
 		allRows() {
 			return recordRows(this.ownSources, this.store, this.pageLocale)
@@ -355,7 +388,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the table draws an amount column.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
 		 */
 		withAmounts() {
 			return hasAmounts(this.rows)
@@ -370,6 +403,22 @@ export default {
 		},
 
 		/**
+		 * @return {boolean} Whether the table draws a pay-by column.
+		 * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+		 */
+		withDueDates() {
+			return hasDueDates(this.rows)
+		},
+
+		/**
+		 * @return {boolean} Whether the table draws a description column.
+		 * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
+		 */
+		withDescriptions() {
+			return hasDescriptions(this.rows)
+		},
+
+		/**
 		 * @return {boolean} Whether the table draws a download and share column.
 		 * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
 		 */
@@ -379,7 +428,7 @@ export default {
 
 		/**
 		 * @return {string} The line under the heading, with the rows counted.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
 		 */
 		shownLede() {
 			return countedLede(
@@ -390,7 +439,7 @@ export default {
 
 		/**
 		 * @return {{text: string, action: object|null}} What an empty table says and offers.
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
 		 */
 		empties() {
 			return emptyState(this.empty, this.emptyAction, this.pageLocale)
@@ -429,8 +478,24 @@ export default {
 		},
 	},
 
+	/**
+	 * Listen for a search field elsewhere on the page that narrows this list, then load the rows.
+	 *
+	 * @return {void}
+	 * @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
+	 */
 	mounted() {
+		this.stopSearch = listenForSearch({
+			widget: this.searchFrom,
+			handler: (query) => {
+				this.query = query
+			},
+		})
 		this.load()
+	},
+
+	beforeUnmount() {
+		this.stopSearch?.()
 	},
 
 	methods: {
@@ -438,7 +503,7 @@ export default {
 		 * Read every source the visitor's contributions declare.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		async load() {
 			if (!this.signedIn) {
@@ -462,7 +527,7 @@ export default {
 		 *
 		 * @param {{key: string, paper: {owner: string, entry: object}}} row The row.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/client-documents-overview/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-12-27-client-documents-overview/tasks.md#task-4
 		 */
 		async download(row) {
 			await downloadPaper({
@@ -478,7 +543,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {{route: string}} row The row.
 		 * @return {void}
-		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		open(event, row) {
 			if (staysInSite(event, row)) {
@@ -489,3 +554,65 @@ export default {
 	},
 }
 </script>
+
+<style scoped>
+/* Board conduction/PtDocumentsPhone: in a narrow box (a phone, a side
+   column) each row reads as a card, its name on top and one "label value"
+   line per column; the column heads stay for a screen reader only. */
+.nl-own-record-list {
+	container: nl-own-record-list / inline-size;
+}
+
+@container nl-own-record-list (max-width: 37.5rem) {
+	.nl-own-record-list__table,
+	.nl-own-record-list__table .utrecht-table__body,
+	.nl-own-record-list__table .utrecht-table__row,
+	.nl-own-record-list__table .utrecht-table__cell,
+	.nl-own-record-list__table .utrecht-table__header-cell {
+		display: block;
+	}
+
+	.nl-own-record-list__table .utrecht-table__header {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.nl-own-record-list__table .utrecht-table__body .utrecht-table__row {
+		margin-block-end: var(--utrecht-space-block-sm, 0.5rem);
+		padding: var(--utrecht-space-block-sm, 0.5rem)
+			var(--utrecht-space-inline-md, 1rem);
+		border: 1px solid var(--nldesign-color-border, CanvasText);
+		border-radius: var(--nldesign-website-border-radius, 4px);
+	}
+
+	.nl-own-record-list__table .utrecht-table__body .utrecht-table__cell,
+	.nl-own-record-list__table .utrecht-table__body .utrecht-table__header-cell {
+		padding-block: 0.125rem;
+		padding-inline: 0;
+		border: 0;
+		text-align: start;
+	}
+
+	.nl-own-record-list__table .utrecht-table__cell[data-label] {
+		display: grid;
+		grid-template-columns: minmax(6rem, 40%) 1fr;
+		gap: var(--utrecht-space-inline-sm, 0.5rem);
+	}
+
+	.nl-own-record-list__table .utrecht-table__cell[data-label]::before {
+		content: attr(data-label);
+		color: var(
+			--nldesign-color-text-muted,
+			var(--utrecht-color-grey-30, GrayText)
+		);
+	}
+
+	.nl-own-record-list__table .utrecht-table__cell:empty {
+		display: none;
+	}
+}
+</style>

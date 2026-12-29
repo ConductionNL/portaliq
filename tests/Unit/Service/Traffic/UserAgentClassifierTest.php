@@ -20,6 +20,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Traffic;
 
 use OCA\Portaliq\Service\Traffic\UserAgentClassifier;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Three families and a bot flag, from the strings browsers actually send.
@@ -71,8 +72,6 @@ class UserAgentClassifierTest extends TestCase {
 
 
 	/**
-	 * @dataProvider agents
-	 *
 	 * @param string $agent   The user agent.
 	 * @param string $device  The expected device family.
 	 * @param string $browser The expected browser family.
@@ -80,6 +79,7 @@ class UserAgentClassifierTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('agents')]
 	public function testAgentsReduceToTheirFamilies(string $agent, string $device, string $browser, string $os): void {
 		$result = (new UserAgentClassifier())->classify(userAgent: $agent);
 

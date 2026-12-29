@@ -242,7 +242,7 @@ class PortalBlockLayoutTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-name-its-own-words-per-value
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-name-its-own-words-per-value
 	 */
 	public function testADetailEntryMayNameItsOwnWordsPerValue(): void {
 		$layout = (new PortalBlockLayout())->project(

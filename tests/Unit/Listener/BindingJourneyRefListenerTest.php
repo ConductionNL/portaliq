@@ -38,7 +38,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Portaliq\Listener\BindingJourneyRefListener
  * @uses \OCA\Portaliq\Listener\SchemaIdMemo
  *
- * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 class BindingJourneyRefListenerTest extends TestCase {
 
@@ -128,12 +128,12 @@ class BindingJourneyRefListenerTest extends TestCase {
 	private function listener(bool $asked): BindingJourneyRefListener {
 		$schema = new Schema();
 		$schema->setId(self::BINDING_SCHEMA);
-		$schemas = $this->getMockBuilder(className: SchemaMapper::class)
+		$schemas = $this->getMockBuilder(SchemaMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods(methods: ['findByApplicationAndSlug'])
 			->getMock();
 		$schemas->method('findByApplicationAndSlug')->willReturn(value: $schema);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn(value: $schemas);
 
 		$times = $this->never();
@@ -141,7 +141,7 @@ class BindingJourneyRefListenerTest extends TestCase {
 			$times = $this->once();
 		}
 
-		$journeys = $this->createMock(originalClassName: BindingJourneyAuthorInterface::class);
+		$journeys = $this->createMock(BindingJourneyAuthorInterface::class);
 		$journeys->expects($times)->method('withJourney')->willReturnCallback(
 			callback: static fn (array $binding): array => $binding + ['journeyRef' => 'journey-' . $binding['route']]
 		);

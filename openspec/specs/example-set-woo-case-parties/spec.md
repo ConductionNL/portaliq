@@ -22,6 +22,7 @@ The board's day is the case's start plus 14 days. A link that ends shows only it
 - **THEN** Partijen SHALL list the five parties by role, each with its details line and its period ("Tot", "Vanaf")
 - **AND** Rollen SHALL list them with Sanne first as primary, J. van Wijk with his mandate's end date and the residents' association with its indicator
 - **AND** each Rollen row SHALL read its role record's description after the role word, not the Partijen details line
+- @e2e exclude covered by tests/Unit/Settings/ZuiddrechtWooCasePartiesTest.php::testEachPartyRowHasTheBoardsDetailsAndPeriod and ::testEachRoleRecordCarriesTheRollenLine (phpunit, over the shipped zuiddrecht.json; seen failing with Sanne's details line changed)
 
 ### Requirement: The Lindelaan Woo case has a read-only link for Sanne
 
@@ -34,6 +35,7 @@ The link SHALL be a real OpenRegister access link: the fragment declares it unde
 - **WHEN** a handler the case is assigned to opens the case's people
 - **THEN** Toegang SHALL list "Link voor Sanne de Vries", "Alleen lezen, zonder account", with its end date as a pill
 - **AND** the row's revoke SHALL revoke the minted link, not answer its error text
+- @e2e exclude covered by tests/Unit/Settings/ZuiddrechtWooCaseAccessTest.php::testSanneHasAMintedAccessLink and ::testTheCaseShareNamesItsLink (phpunit)
 
 ### Requirement: The Lindelaan Woo case is shared with Juridische zaken
 
@@ -43,3 +45,4 @@ The Zuiddrecht fragment SHALL declare one grant on `woo-fietspad` under `grants`
 - **GIVEN** the set is installed
 - **WHEN** a handler the case is assigned to opens the case's people
 - **THEN** Toegang SHALL list "Juridische zaken" with the origin line "gedeeld door Pieter Jansen"
+- @e2e exclude covered by tests/Unit/Settings/ZuiddrechtWooCaseAccessTest.php::testJuridischeZakenIsSharedByPieter (phpunit)

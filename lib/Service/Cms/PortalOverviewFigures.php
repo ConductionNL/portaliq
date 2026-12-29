@@ -149,12 +149,15 @@ class PortalOverviewFigures {
 	 * @param array<string, mixed> $figure The figure.
 	 *
 	 * @return array<string, string> The wordings.
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
 	 */
 	private function wordings(array $figure): array {
 		return [
 			...$this->wording(entry: $figure, field: 'empty', plural: 'empties'),
 			...$this->wording(entry: $figure, field: 'note'),
 			...$this->wording(entry: $figure, field: 'emptyNote'),
+			...$this->wording(entry: $figure, field: 'unavailable'),
 			...$this->wording(entry: $figure, field: 'noteFrom'),
 			...$this->wording(entry: $figure, field: 'noteCounted'),
 			...$this->wording(entry: $figure, field: 'state'),
@@ -201,6 +204,22 @@ class PortalOverviewFigures {
 			return $out;
 		}
 
+		$languages = $this->languages(per: $per);
+		if ($languages !== []) {
+			$out[$plural] = $languages;
+		}
+
+		return $out;
+	}//end wording()
+
+	/**
+	 * The texts of a wording per language code, keeping only the well formed language codes and the non-empty texts.
+	 *
+	 * @param array<mixed> $per The wording per language as stored.
+	 *
+	 * @return array<string, string> The texts by language code.
+	 */
+	private function languages(array $per): array {
 		$languages = [];
 		foreach ($per as $locale => $value) {
 			$value = $this->text(value: $value);
@@ -209,12 +228,8 @@ class PortalOverviewFigures {
 			}
 		}
 
-		if ($languages !== []) {
-			$out[$plural] = $languages;
-		}
-
-		return $out;
-	}//end wording()
+		return $languages;
+	}//end languages()
 
 	/**
 	 * An identifier: letters, digits, dot, dash or underscore, else ''.

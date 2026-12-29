@@ -27,7 +27,13 @@
 <script>
 import SchemaField from './SchemaField.vue'
 import { rangeEndOf } from '../forms/dateRange.js'
-import { fieldConfig, fieldInput, fieldLabel, formFields } from './forms.js'
+import {
+	fieldConfig,
+	fieldInput,
+	fieldLabel,
+	formFields,
+	labelVariant,
+} from './forms.js'
 
 /**
  * The fields an action declares, each as its own input shaped by the action's
@@ -91,9 +97,13 @@ export default {
 		 * @param {string} field The field.
 		 * @return {string} Its label.
 		 * @spec openspec/changes/archive/2026-11-24-case-actions-row-inputs-and-conditions/specs/portal-row-action-inputs/spec.md#requirement-a-row-action-collects-the-fields-it-declares-req-rai-001
+		 * @spec openspec/changes/action-field-label-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-another-label-while-another-answer-holds
 		 */
 		labelOf(field) {
-			return fieldLabel(this.action, field)
+			return (
+				labelVariant(this.configOf(field).labelWhen, this.values)
+				?? fieldLabel(this.action, field)
+			)
 		},
 
 		/**

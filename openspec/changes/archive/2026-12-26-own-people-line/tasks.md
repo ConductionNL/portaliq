@@ -5,4 +5,4 @@
 - [x] 1.3 Editor meta lists `display` and `sentence`.
 - [x] 1.4 mijn-commonground: line display, sentence (nl + en), diamond tokens.
 - [x] 1.5 node spec tests/own-people.spec.mjs.
-- [ ] 2.1 Render check on the commonground demo (PtStart aside, signed in, with portalTeam seeded).
+- [x] 2.1 Render check on the commonground demo (PtStart aside, signed in, with portalTeam seeded).

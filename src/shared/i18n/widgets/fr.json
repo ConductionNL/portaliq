@@ -151,6 +151,8 @@
 	"A video with a caption.": "Une vidéo avec une légende.",
 	"YouTube video": "Vidéo YouTube",
 	"A YouTube video, loaded only when the visitor presses play.": "Une vidéo YouTube, chargée seulement quand le visiteur lance la lecture.",
+	"Papers of your own records": "Documents de vos propres dossiers",
+	"The papers of your own records in one collection, such as your contract, in one card.": "Les documents de vos propres dossiers d'une collection, comme votre contrat, dans une seule carte.",
 	"Facts of your own record": "Faits de votre propre dossier",
 	"The facts of one of your own records, with links to open it.": "Les faits de l'un de vos propres dossiers, avec des liens pour l'ouvrir.",
 	"Health of your environment": "Santé de votre environnement",
@@ -169,6 +171,8 @@
 	"The keys and passwords handed to you that still wait for you, with how many are ready to view. Never shows a secret value.": "Les clés et mots de passe qui vous attendent, avec le nombre prêt à consulter. N'affiche jamais une valeur secrète.",
 	"Storage and users of your environment": "Stockage et utilisateurs de votre environnement",
 	"Storage and users in use in your own environment, against what your contract holds.": "Le stockage et les utilisateurs utilisés dans votre propre environnement, par rapport à votre contrat.",
+	"Your prepaid hours": "Vos heures prépayées",
+	"Each prepaid hour bundle of your organisation as a card: hours left of the hours bought, a bar of what is used and the term.": "Chaque carte d'heures prépayées de votre organisation sous forme de carte : heures restantes sur les heures achetées, une barre de ce qui est utilisé et la durée.",
 	"Overview tiles": "Tuiles d'aperçu",
 	"A row of tiles, each with a state, a number, a short note and a link, each number read from the app that owns it.": "Une rangée de tuiles, chacune avec un statut, un nombre, une courte note et un lien ; chaque nombre provient de l'application qui le gère.",
 	"Team of your organisation": "Équipe de votre organisation",
@@ -186,5 +190,7 @@
 	"Next planned maintenance": "Prochaine maintenance prévue",
 	"The next planned maintenance of your own environment in one line: when, what changes and how long it is down.": "La prochaine maintenance prévue de votre environnement en une ligne : quand, ce qui change et combien de temps il est indisponible.",
 	"People of your own record": "Personnes de votre propre dossier",
-	"The people one of your own records names, each with a role and one action, such as your team at the supplier.": "Les personnes qu'un de vos propres dossiers nomme, chacune avec un rôle et une action, comme votre équipe chez le fournisseur."
+	"The people one of your own records names, each with a role and one action, such as your team at the supplier.": "Les personnes qu'un de vos propres dossiers nomme, chacune avec un rôle et une action, comme votre équipe chez le fournisseur.",
+	"Search field": "Champ de recherche",
+	"A search field that narrows a list elsewhere on the page.": "Un champ de recherche qui filtre une liste ailleurs sur la page."
 }

@@ -65,17 +65,18 @@ class PortalRecordHeadLinks {
 	private const ROUTE_LENGTH = 200;
 
 	/**
-	 * The trail and the foot of one head, the ones that hold a link.
+	 * The trail, the foot and the overflow menu of one head, the ones that hold a link.
 	 *
 	 * @param array<string, mixed> $head The head as the portal wrote it.
 	 *
-	 * @return array<string, array<int, array<string, mixed>>> `trail` and `foot`, each when it holds a link.
+	 * @return array<string, array<int, array<string, mixed>>> `trail`, `foot` and `menu`, each when it holds a link.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md
+	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
 	 */
 	public function project(array $head): array {
 		$out = [];
-		foreach (['trail', 'foot'] as $key) {
+		foreach (['trail', 'foot', 'menu'] as $key) {
 			$links = $this->links(links: ($head[$key] ?? null));
 			if ($links !== []) {
 				$out[$key] = $links;
