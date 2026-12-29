@@ -41,6 +41,7 @@ A `blockNotes` entry with `fromRecord: true` MAY be placed in the main column, f
 - THEN the "Opgeslagen en bevestigd" note is not drawn
 
 #### Scenario: The list's record notes stay when its record is open
+
 - GIVEN a collection page whose list carries a `fromRecord` note, and one of its records open
 - WHEN the record page is drawn
 - THEN the list itself leaves the page, its notes filled from the open record still stand above the record's blocks, and its other notes do not
