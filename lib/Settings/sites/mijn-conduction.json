@@ -2865,12 +2865,14 @@
 							"collection": "clientMaintenance",
 							"display": "card",
 							"mark": "hex",
+							"cardTitle": "window",
 							"actions": [
 								{
 									"label": "Lees het draaiboek",
 									"labels": {
 										"en": "Read the runbook"
 									},
+									"field": "runbookUrl",
 									"href": "/mijn/stackiq/clientMaintenance"
 								},
 								{
