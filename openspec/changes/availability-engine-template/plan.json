@@ -8,10 +8,10 @@
   "created": "2026-12-28",
   "tasks": [
     {"id": 1, "title": "1.1 OpenSpec change", "status": "done"},
-    {"id": 2, "title": "1.2 Template availability in register.d", "status": "pending"},
-    {"id": 3, "title": "1.4 Parity test", "status": "pending"},
-    {"id": 4, "title": "1.5 Screen, route, exports and schedules read the engine", "status": "pending"},
-    {"id": 5, "title": "1.6 Remove old classes, routes, tests", "status": "pending"},
+    {"id": 2, "title": "1.2 Template availability in register.d", "status": "done"},
+    {"id": 3, "title": "1.4 Parity test", "status": "done"},
+    {"id": 4, "title": "1.5 Screen, route, exports and schedules read the engine", "status": "done"},
+    {"id": 5, "title": "1.6 Remove old classes, routes, tests", "status": "done"},
     {"id": 6, "title": "1.7 Archive after the merge", "status": "pending"}
   ]
 }

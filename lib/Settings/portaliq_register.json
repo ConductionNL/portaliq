@@ -989,29 +989,6 @@
                                 }
                             }
                         }
-                    },
-                    {
-                        "key": "outageMinutes",
-                        "title": "Outage minutes",
-                        "type": "total",
-                        "metric": "sum",
-                        "field": "durationMinutes",
-                        "register": "portaliq",
-                        "schema": "portalAvailabilityOutage",
-                        "dateField": "startedAt",
-                        "filters": {
-                            "portal": {
-                                "$param": "portal"
-                            },
-                            "startedAt": {
-                                "gte": {
-                                    "$param": "from"
-                                },
-                                "lte": {
-                                    "$param": "until"
-                                }
-                            }
-                        }
                     }
                 ],
                 "formats": [

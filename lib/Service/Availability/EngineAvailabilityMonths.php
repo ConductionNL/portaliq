@@ -95,25 +95,6 @@ class EngineAvailabilityMonths {
 	}//end overall()
 
 	/**
-	 * The outage minutes the engine's total section reports.
-	 *
-	 * @param array<string, mixed> $document The engine's JSON document.
-	 *
-	 * @return int The minutes, 0 when the section is missing.
-	 *
-	 * @spec openspec/specs/portal-availability/spec.md#requirement-an-administrator-reads-a-twelve-month-report-req-oar-004
-	 */
-	public function outageMinutes(array $document): int {
-		foreach ($this->sections(document: $document) as $section) {
-			if (($section['key'] ?? '') === 'outageMinutes') {
-				return (int)round((float)($section['groups'][0]['value'] ?? 0));
-			}
-		}
-
-		return 0;
-	}//end outageMinutes()
-
-	/**
 	 * The summed value per month for each counter section.
 	 *
 	 * @param array<string, mixed> $document The engine's JSON document.

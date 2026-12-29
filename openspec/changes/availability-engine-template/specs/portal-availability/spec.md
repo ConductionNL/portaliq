@@ -23,3 +23,9 @@ The availability report and the portal overview SHALL be the report template `av
 - GIVEN portaliq main after this change
 - WHEN the tree is searched for `AvailabilityReport` and `PortalOverview`
 - THEN they no longer exist, their routes are removed or answer from the engine render, and gate-119's count for the app is not higher
+
+#### Deliberate differences in this change
+This change moves the monthly figures onto the engine and leaves the rest for a follow-up story. The differences are named here on purpose:
+- The CSV export and the outage list still read the stored report and the stored outages; the engine's export writers are not used yet.
+- `AvailabilityReport` and `PortalOverview` remain as a thin layer over the engine render, and their routes stay; scenarios "The screen and the route read the engine" (exports) and "The app's own report code is gone" are finished by the follow-up story.
+- The template has no outage-minutes section: nothing read it, and the summary sums the stored outages.

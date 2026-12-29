@@ -74,6 +74,13 @@ class EngineAvailabilityDocument {
 	private const SLUGS = 'OCA\\OpenRegister\\Contract\\RegisterSchemaSlugs';
 
 	/**
+	 * The template, read once per request.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	private ?array $loaded = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container For the lazy OpenRegister lookup.
@@ -124,6 +131,10 @@ class EngineAvailabilityDocument {
 	 * @throws RuntimeException When the template is not installed.
 	 */
 	private function template(): array {
+		if ($this->loaded !== null) {
+			return $this->loaded;
+		}
+
 		$objectService = $this->objectService();
 		if ($objectService === null) {
 			throw new RuntimeException('OpenRegister is not available');
@@ -137,6 +148,7 @@ class EngineAvailabilityDocument {
 		foreach ((array)$found as $object) {
 			$template = $this->toArray(value: $object);
 			if (($template['slug'] ?? null) === self::TEMPLATE_SLUG) {
+				$this->loaded = $template;
 				return $template;
 			}
 		}

@@ -90,7 +90,7 @@ class AvailabilityTemplateTest extends TestCase {
 		}
 
 		$this->assertSame(expected: 'date', actual: $template['dateField']);
-		$this->assertSame(expected: 'startedAt', actual: $sections['outageMinutes']['dateField']);
+		$this->assertArrayNotHasKey('outageMinutes', $sections);
 	}//end testThePeriodNarrowsOnTheRecordsOwnDate()
 
 	/**

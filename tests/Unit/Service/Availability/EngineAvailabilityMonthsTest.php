@@ -58,7 +58,6 @@ class EngineAvailabilityMonthsTest extends TestCase {
 			$sections[] = ['key' => $counter, 'title' => $counter, 'period' => '', 'type' => 'grouped', 'groups' => $groups];
 		}
 
-		$sections[] = ['key' => 'outageMinutes', 'title' => 'Outage minutes', 'period' => '', 'type' => 'total', 'groups' => [['key' => 'Total', 'value' => 60]]];
 
 		return ['version' => 1, 'sections' => $sections];
 	}//end document()
@@ -91,11 +90,4 @@ class EngineAvailabilityMonthsTest extends TestCase {
 		$this->assertSame(['month' => '2026-02', 'intervals' => 0, 'available' => 0, 'degraded' => 0, 'down' => 0, 'noCheck' => 0, 'percentage' => null], $rows[1]);
 		$this->assertNull($engine->overall(rows: $rows));
 	}//end testNothingMeasuredHasNoPercentage()
-
-	public function testTheOutageMinutesComeFromTheTotalSection(): void {
-		$engine = new EngineAvailabilityMonths();
-
-		$this->assertSame(60, $engine->outageMinutes(document: $this->document()));
-		$this->assertSame(0, $engine->outageMinutes(document: ['sections' => []]));
-	}//end testTheOutageMinutesComeFromTheTotalSection()
 }//end class
