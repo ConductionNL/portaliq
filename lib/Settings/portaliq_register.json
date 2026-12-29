@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.271.0"
+        "version": "0.272.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.271.0",
+                "version": "0.272.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -4576,6 +4576,46 @@
                                         }
                                     }
                                 },
+                                "log": {
+                                    "title": "Log",
+                                    "type": "object",
+                                    "description": "On a note at a block: show the merged log of the block's rows. The own area calls the block's endpoint action `action` once per row (at most ten), forwarding the row id under `rowField`, and draws the answered lines newest first, at most twenty (board commonground/PtCredentials: the log of the access details). A sensitive action is refused.",
+                                    "properties": {
+                                        "action": {
+                                            "title": "Action",
+                                            "type": "string",
+                                            "description": "The id of the endpoint action that answers a row's log lines, such as `credentialLog`.",
+                                            "example": "credentialLog"
+                                        },
+                                        "rowField": {
+                                            "title": "Row field",
+                                            "type": "string",
+                                            "description": "The row field whose value is forwarded as the row id.",
+                                            "example": "itemId"
+                                        }
+                                    }
+                                },
+                                "whenRecord": {
+                                    "title": "When the record",
+                                    "type": "object",
+                                    "description": "With `fromRecord`: draw the note only while the open record's `field` is one of `in`, and nothing for any other state (board commonground/PtCredentialDone: \"Opgeslagen en bevestigd\" only on a confirmed handover).",
+                                    "properties": {
+                                        "field": {
+                                            "title": "Field",
+                                            "type": "string",
+                                            "description": "The record field whose value decides, such as `status`.",
+                                            "example": "status"
+                                        },
+                                        "in": {
+                                            "title": "Values",
+                                            "type": "array",
+                                            "description": "The values for which the note is drawn.",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                },
                                 "counts": {
                                     "type": "object",
                                     "title": "Counts",
@@ -4718,11 +4758,12 @@
                                     "enum": [
                                         "text",
                                         "rows",
+                                        "cards",
                                         "terms",
                                         "person",
                                         "widget"
                                     ],
-                                    "description": "How a note draws its lines: as text (the default); as `widget`, the note's live widget alone, without the note's own ground, edge or padding, for a widget that draws its own card (board conduction/PtEnvironment \"Onderhoudsvenster\"), where a note may then leave out its text; as `rows`, each line a row whose words before ` | ` are its head and the words after it the line under it, such as who sees a case; or as `terms`, each line with ` | ` a small term over its value (Naam, then the name), the lines without one a sentence after them. `{viewer}` in a line is the signed-in person's name, with or without a record, `{address}` (without a record) their registered address from the BRP on one line, and `{bsn}` (without a record) their BSN masked to its last four digits (****3021; the whole BSN never reaches the browser); a line whose value is empty is left out; or as `person`, filled from the record: the first line with ` | ` is a person, drawn as a square tile with their initials beside the name (before ` | `) and its line (after it, left out when empty), the other lines a sentence under them; a note whose person is empty is not drawn (board kvk/PtStatus 'Behandeld door').",
+                                    "description": "How a note draws its lines: as text (the default); as `widget`, the note's live widget alone, without the note's own ground, edge or padding, for a widget that draws its own card (board conduction/PtEnvironment \"Onderhoudsvenster\"), where a note may then leave out its text; as `rows`, each line a row whose words before ` | ` are its head and the words after it the line under it, such as who sees a case; as `cards`, the same rows drawn as cards side by side across the column, wrapping under each other on a narrow screen (board commonground/PtCredentials \"Eén keer bekijken\", \"Wat het platform ziet\", \"Kwijt of twijfel\"); or as `terms`, each line with ` | ` a small term over its value (Naam, then the name), the lines without one a sentence after them. `{viewer}` in a line is the signed-in person's name, with or without a record, `{address}` (without a record) their registered address from the BRP on one line, and `{bsn}` (without a record) their BSN masked to its last four digits (****3021; the whole BSN never reaches the browser); a line whose value is empty is left out; or as `person`, filled from the record: the first line with ` | ` is a person, drawn as a square tile with their initials beside the name (before ` | `) and its line (after it, left out when empty), the other lines a sentence under them; a note whose person is empty is not drawn (board kvk/PtStatus 'Behandeld door').",
                                     "example": "rows"
                                 },
                                 "action": {
@@ -5176,6 +5217,26 @@
                                         }
                                     }
                                 },
+                                "shownWhen": {
+                                    "title": "Shown when",
+                                    "type": "object",
+                                    "description": "The block is drawn only when one of the visitor's rows in this collection holds one of the in values in its field (board conduction/PtHomeMkb: a self-hosted client sees no hosting or maintenance block). While the rows are read the block waits; when they cannot be read the block shows.",
+                                    "required": ["app", "collection", "where"],
+                                    "properties": {
+                                        "app": {"type": "string", "maxLength": 100, "title": "App", "description": "The app that contributes the collection."},
+                                        "collection": {"type": "string", "maxLength": 100, "title": "Collection", "description": "The collection of the visitor's own rows."},
+                                        "where": {
+                                            "title": "Where",
+                                            "type": "object",
+                                            "description": "The condition a row meets.",
+                                            "required": ["field", "in"],
+                                            "properties": {
+                                                "field": {"type": "string", "maxLength": 100, "title": "Field", "description": "The field the condition reads."},
+                                                "in": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 100}, "title": "Values", "description": "The values that let the block show."}
+                                            }
+                                        }
+                                    }
+                                },
                                 "opensRow": {
                                     "title": "Opens row",
                                     "type": "object",
@@ -5565,7 +5626,9 @@
                                         "sumField": {"type": "string", "maxLength": 80, "title": "Sum field", "description": "The field of the rows whose values add up to the total."},
                                         "sumLabel": {"type": "string", "maxLength": 80, "title": "Sum label", "description": "The words before the total, such as Totaal."},
                                         "sumLabels": {"type": "object", "title": "Sum labels", "description": "The words before the total per language, keyed by language code."},
-                                        "yearField": {"type": "string", "maxLength": 80, "title": "Year field", "description": "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value."}
+                                        "yearField": {"type": "string", "maxLength": 80, "title": "Year field", "description": "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value."},
+                                        "download": {"type": "string", "maxLength": 120, "title": "Year download", "description": "The words of a button under the table that downloads the papers of the year as one zip, with {year} for the year of the year field; needs a year field and a collection whose documents declare a year."},
+                                        "downloads": {"type": "object", "title": "Year download per language", "description": "The words of the year download per language, keyed by language code."}
                                     }
                                 },
                                 "tabs": {
@@ -9257,7 +9320,7 @@
             "glossaryTerm": {
                 "slug": "glossaryTerm",
                 "icon": "BookAlphabet",
-                "version": "0.2.1",
+                "version": "0.2.2",
                 "title": "Glossary Term",
                 "configuration": {
                     "objectNameField": "term",
@@ -9323,7 +9386,8 @@
                         "description": "Other glossary terms on the SAME portal that this one relates to.",
                         "items": {
                             "type": "string",
-                            "format": "uuid"
+                            "format": "uuid",
+                            "$ref": "glossaryTerm"
                         },
                         "example": []
                     },

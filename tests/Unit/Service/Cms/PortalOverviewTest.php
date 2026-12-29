@@ -196,7 +196,7 @@ class PortalOverviewTest extends TestCase {
 	/**
 	 * A figures block keeps `stateFirst` only as true; a non-boolean value, or the flag on another block, is dropped.
 	 *
-	 * @spec openspec/changes/figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
+	 * @spec openspec/changes/archive/2026-12-26-figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
 	 *
 	 * @return void
 	 */
@@ -679,7 +679,7 @@ class PortalOverviewTest extends TestCase {
 	public function testTheClientPortalsDeclareTheirBoardsOverview(): void {
 		$expected = [
 			'mijn-conduction'   => [
-				['greeting', 'figures', 'widget', 'collection', 'widget', 'widget', 'inbox', 'widget'],
+				['greeting', 'figures', 'widget', 'collection', 'widget', 'widget', 'widget', 'inbox', 'widget'],
 				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
 			],
 			'mijn-commonground' => [
@@ -703,6 +703,28 @@ class PortalOverviewTest extends TestCase {
 			}
 		}
 	}//end testTheClientPortalsDeclareTheirBoardsOverview()
+
+	/**
+	 * Mijn-conduction draws its maintenance card only for an environment the
+	 * operator runs: a self-hosted client sees no maintenance (REQ-CES-012).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+	 */
+	public function testMijnConductionShowsMaintenanceOnlyForAnEnvironmentTheOperatorRuns(): void {
+		$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/mijn-conduction.json';
+		$raw    = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['overview'];
+		$blocks = (new PortalOverview())->project(overview: $raw);
+
+		$gated = array_values(array_filter($blocks, static fn (array $block): bool => isset($block['shownWhen']) === true));
+		$this->assertCount(expectedCount: 1, haystack: $gated);
+		$this->assertSame(expected: 'nlOwnMaintenance', actual: $gated[0]['widget']['widgetKey']);
+		$this->assertSame(
+			expected: ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'where' => ['field' => 'kind', 'in' => ['platform', 'instance']]],
+			actual: $gated[0]['shownWhen']
+		);
+	}//end testMijnConductionShowsMaintenanceOnlyForAnEnvironmentTheOperatorRuns()
 
 	/**
 	 * Board commonground/PtStart: health, usage and open tickets in the main column; the next

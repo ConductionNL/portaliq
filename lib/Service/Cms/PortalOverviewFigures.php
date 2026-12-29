@@ -204,6 +204,22 @@ class PortalOverviewFigures {
 			return $out;
 		}
 
+		$languages = $this->languages(per: $per);
+		if ($languages !== []) {
+			$out[$plural] = $languages;
+		}
+
+		return $out;
+	}//end wording()
+
+	/**
+	 * The texts of a wording per language code, keeping only the well formed language codes and the non-empty texts.
+	 *
+	 * @param array<mixed> $per The wording per language as stored.
+	 *
+	 * @return array<string, string> The texts by language code.
+	 */
+	private function languages(array $per): array {
 		$languages = [];
 		foreach ($per as $locale => $value) {
 			$value = $this->text(value: $value);
@@ -212,12 +228,8 @@ class PortalOverviewFigures {
 			}
 		}
 
-		if ($languages !== []) {
-			$out[$plural] = $languages;
-		}
-
-		return $out;
-	}//end wording()
+		return $languages;
+	}//end languages()
 
 	/**
 	 * An identifier: letters, digits, dot, dash or underscore, else ''.
@@ -262,7 +274,7 @@ class PortalOverviewFigures {
 	 * @return array<string, mixed>|null The block.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
-	 * @spec openspec/changes/figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
+	 * @spec openspec/changes/archive/2026-12-26-figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
 	 */
 	public function onBlock(array $one, array $block): ?array {
 		$one['figures'] = $this->project(figures: ($block['figures'] ?? null));
