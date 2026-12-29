@@ -1159,7 +1159,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/action-field-visible-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
 		 */
 		async loadVisibleWhenCheck() {
 			const configs = Object.values(
@@ -1179,7 +1179,7 @@ export default {
 		 *
 		 * @return {object} The answers to send.
 		 *
-		 * @spec openspec/changes/action-field-visible-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
 		 */
 		shownValues() {
 			const values = { ...this.values }
