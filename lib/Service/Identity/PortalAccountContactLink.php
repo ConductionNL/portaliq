@@ -115,25 +115,37 @@ class PortalAccountContactLink {
 	 * @spec openspec/changes/portal-account-link-events/specs/portal-account-link/spec.md#requirement-a-portal-account-links-to-one-contact-and-announces-it-req-pal-001
 	 */
 	private function linkRefusal(?array $account, string $contactId): ?string {
-		if ($account === null) {
-			return 'no_account';
-		}
-
-		if ($contactId === '') {
-			return 'invalid';
-		}
-
 		$held = (string)($account['linkedContactId'] ?? '');
+		$by   = ['no_account' => ($account === null), 'invalid' => ($contactId === '')];
+		$why  = array_search(true, $by, true);
+		if ($why !== false) {
+			return $why;
+		}
+
 		if ($held === '') {
 			return null;
 		}
 
+		return $this->sameOrTaken(held: $held, contactId: $contactId);
+	}//end linkRefusal()
+
+	/**
+	 * '' when the contact is already the held one, else `already_linked`.
+	 *
+	 * @param string $held      The contact the account holds.
+	 * @param string $contactId The contact to link.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/portal-account-link-events/specs/portal-account-link/spec.md#requirement-a-portal-account-links-to-one-contact-and-announces-it-req-pal-001
+	 */
+	private function sameOrTaken(string $held, string $contactId): string {
 		if ($held === $contactId) {
 			return '';
 		}
 
 		return 'already_linked';
-	}//end linkRefusal()
+	}//end sameOrTaken()
 
 	/**
 	 * Store the contact on the account row; '' clears it.
