@@ -429,3 +429,26 @@ test('a document with download conditions shows them first and downloads after A
 	await ctx.openDocument(RECEIPT)
 	assert.deepEqual(calls, [`terms:${PATH}`, 'download:rel-1:d1'])
 })
+
+test('the timeline block reads the words its app sent for the page language', async () => {
+	const block = (locale) => instance(TimelineBlock, {
+		block: { type: 'timeline', collection: 'mijnZaken' },
+		collection: ZAKEN,
+		record: { id: 'z-3' },
+		locale,
+		api: {
+			fetchTimeline: async () => ({
+				label: 'Tijdlijn',
+				entries: [
+					{ id: 'assigned-0', occurredAt: '2026-12-09T11:34:00+00:00', message: 'Toegewezen aan Sam Pieters', messages: { en: 'Assigned to Sam Pieters' } },
+				],
+			}),
+		},
+	})
+	const english = block('en')
+	await english.load()
+	assert.equal(english.entries[0].message, 'Assigned to Sam Pieters')
+	const dutch = block('nl')
+	await dutch.load()
+	assert.equal(dutch.entries[0].message, 'Toegewezen aan Sam Pieters')
+})

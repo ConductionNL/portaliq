@@ -20,6 +20,7 @@ An app MAY implement `getPublicIndex(string $portal): array`. Portaliq MUST hold
 - GIVEN an app item with `href: "javascript:alert(1)"` and an unknown key `secret`
 - WHEN the catalogue gathers it
 - THEN the item has neither an `href` nor a `secret`
+- @e2e exclude covered by PublicCatalogueTest::testAnAppAnswerIsHeldToItsShape (phpunit: an item with `href: javascript:alert(1)` and an unknown key `secret` comes out with neither)
 
 ### Requirement: A visitor may search and filter a portal's public catalogue
 
@@ -29,6 +30,7 @@ An app MAY implement `getPublicIndex(string $portal): array`. Portaliq MUST hold
 - GIVEN three courses, two starting in November 2026
 - WHEN a visitor chooses "Start in: November 2026"
 - THEN two courses are returned and the "Start in" facet still counts October
+- @e2e exclude covered by PublicCatalogueTest::testAQueryFiltersByWordsTypeAndFacetsWithCountsFromTheOtherFacets (phpunit: choosing "Start in: November 2026" returns the two November courses, and the facet counts as if its own choice were not made)
 
 #### Scenario: A closed portal refuses a visitor
 - GIVEN a portal whose sign-in modes are only `digid`

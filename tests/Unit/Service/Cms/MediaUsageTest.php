@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A media item knows how many records of its portal use it.
  *
- * @spec openspec/changes/media-usage-count/specs/site-page-seo-history-and-media/spec.md#requirement-a-media-item-knows-how-many-records-use-it-req-mu-001
+ * @spec openspec/specs/site-page-seo-history-and-media/spec.md#requirement-a-media-item-knows-how-many-records-use-it-req-mu-001
  */
 class MediaUsageTest extends TestCase {
 	/**
@@ -27,7 +27,7 @@ class MediaUsageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/media-usage-count/specs/site-page-seo-history-and-media/spec.md#requirement-a-media-item-knows-how-many-records-use-it-req-mu-001
+	 * @spec openspec/specs/site-page-seo-history-and-media/spec.md#requirement-a-media-item-knows-how-many-records-use-it-req-mu-001
 	 */
 	public function testEveryKindOfReferenceCountsOncePerRecord(): void {
 		$records = [
@@ -46,10 +46,10 @@ class MediaUsageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/media-usage-count/specs/site-page-seo-history-and-media/spec.md#requirement-a-media-item-knows-how-many-records-use-it-req-mu-001
+	 * @spec openspec/specs/site-page-seo-history-and-media/spec.md#requirement-a-media-item-knows-how-many-records-use-it-req-mu-001
 	 */
 	public function testTheRecountWritesWhatChanged(): void {
-		$portals = $this->createMock(originalClassName: PublishedPortals::class);
+		$portals = $this->createMock(PublishedPortals::class);
 		$portals->method('allPublishedPortals')->willReturn(value: [['slug' => 'zuiddrecht', 'logo' => 'media:m-3']]);
 
 		$rows = [
@@ -62,7 +62,7 @@ class MediaUsageTest extends TestCase {
 			],
 		];
 		$asked  = [];
-		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
+		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->method('readCollection')->willReturnCallback(
 			function (string $register, string $schema, string $scopeField, string $subjectRef) use ($rows, &$asked): array {
 				$asked[] = [$schema, $scopeField, $subjectRef];
@@ -71,7 +71,7 @@ class MediaUsageTest extends TestCase {
 		);
 
 		$written = [];
-		$writer  = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer  = $this->createMock(PortalObjectWriter::class);
 		$writer->method('updateObject')->willReturnCallback(
 			function (...$args) use (&$written): array {
 				$written[$args[5]] = $args[6];
@@ -92,10 +92,10 @@ class MediaUsageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/media-usage-count/specs/site-page-seo-history-and-media/spec.md#requirement-a-media-item-knows-how-many-records-use-it-req-mu-001
+	 * @spec openspec/specs/site-page-seo-history-and-media/spec.md#requirement-a-media-item-knows-how-many-records-use-it-req-mu-001
 	 */
 	public function testAnUncountedUnusedItemGetsZero(): void {
-		$portals = $this->createMock(originalClassName: PublishedPortals::class);
+		$portals = $this->createMock(PublishedPortals::class);
 		$portals->method('allPublishedPortals')->willReturn(value: [['slug' => 'zuiddrecht']]);
 
 		$rows   = [
@@ -103,13 +103,13 @@ class MediaUsageTest extends TestCase {
 			'newsItem' => [],
 			'media' => [['uuid' => 'm-9', 'portal' => 'zuiddrecht', 'usedOn' => null]],
 		];
-		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
+		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->method('readCollection')->willReturnCallback(
 			fn (string $register, string $schema): array => $rows[$schema]
 		);
 
 		$written = [];
-		$writer  = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer  = $this->createMock(PortalObjectWriter::class);
 		$writer->method('updateObject')->willReturnCallback(
 			function (...$args) use (&$written): array {
 				$written[$args[5]] = $args[6];
@@ -130,18 +130,18 @@ class MediaUsageTest extends TestCase {
 	 * @return void
 	 */
 	public function testNamelessPortalsAndItemsAreSkipped(): void {
-		$portals = $this->createMock(originalClassName: PublishedPortals::class);
+		$portals = $this->createMock(PublishedPortals::class);
 		$portals->method('allPublishedPortals')->willReturn(value: [['title' => 'No slug'], ['slug' => 'zuiddrecht']]);
 
 		$asked  = [];
-		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
+		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->method('readCollection')->willReturnCallback(
 			function (string $register, string $schema, string $scopeField, string $subjectRef) use (&$asked): array {
 				$asked[] = $subjectRef;
 				return $schema === 'media' ? [['portal' => 'zuiddrecht', 'usedOn' => null]] : [];
 			}
 		);
-		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->expects($this->never())->method('updateObject');
 
 		$usage = new MediaUsage(portals: $portals, reader: $reader, writer: $writer);

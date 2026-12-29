@@ -34,7 +34,7 @@ use OCA\Portaliq\Service\RequestedPortal;
  * The staff lists of reports and reveal requests answer only what the
  * caller's groups handle, through the projection (intake-report-pages T03, T04).
  *
- * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-handlers-see-reports-through-the-projection-only-req-irp-004
+ * @spec openspec/specs/report-pages/spec.md#requirement-handlers-see-reports-through-the-projection-only-req-irp-004
  */
 class ReportListsControllerTest extends TestCase {
 	/**
@@ -93,7 +93,7 @@ class ReportListsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-handlers-see-reports-through-the-projection-only-req-irp-004
+	 * @spec openspec/specs/report-pages/spec.md#requirement-handlers-see-reports-through-the-projection-only-req-irp-004
 	 */
 	public function testAPublishedPortalWithoutASlugIsPassedOver(): void {
 		$data = $this->controller(groups: ['meldpunt'], published: [['slug' => ''], ['name' => 'naamloos'], ['slug' => 'zuiddrecht']])->index()->getData();
@@ -118,7 +118,7 @@ class ReportListsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-only-declared-groups-may-handle-reports-req-irp-005
+	 * @spec openspec/specs/report-pages/spec.md#requirement-only-declared-groups-may-handle-reports-req-irp-005
 	 */
 	public function testOutsideTheGroupsNothingIsListed(): void {
 		$this->assertSame(expected: [], actual: $this->controller(groups: [])->index()->getData()['results']);
@@ -133,7 +133,7 @@ class ReportListsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
+	 * @spec openspec/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
 	 */
 	public function testTheCustodianListsThePendingRequestsTheyGuard(): void {
 		$data = $this->controller(groups: ['vertrouwenspersonen'])->revealRequests()->getData();
@@ -150,7 +150,7 @@ class ReportListsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-handlers-see-reports-through-the-projection-only-req-irp-004
+	 * @spec openspec/specs/report-pages/spec.md#requirement-handlers-see-reports-through-the-projection-only-req-irp-004
 	 */
 	public function testTheReportPageCarriesItsRevealRequests(): void {
 		$data = $this->controller(groups: ['meldpunt'])->show(id: 'r-1')->getData();
@@ -171,10 +171,10 @@ class ReportListsControllerTest extends TestCase {
 	private function controller(array $groups, bool $signedIn = true, array $published = [['slug' => 'zuiddrecht']]): ReportController {
 		$rows = $this->rows;
 
-		$portals = $this->createMock(originalClassName: PortalResolver::class);
+		$portals = $this->createMock(PortalResolver::class);
 		$portals->method('allPublishedPortals')->willReturn(value: $published);
 
-		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
+		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->method('readCollection')->willReturnCallback(
 			function (string $register, string $schema, string $scopeField, string $subjectRef) use ($rows): array {
 				$this->readScopes[] = $subjectRef;
@@ -194,7 +194,7 @@ class ReportListsControllerTest extends TestCase {
 			}
 		);
 
-		$caseTypes = $this->createMock(originalClassName: CaseTypeReader::class);
+		$caseTypes = $this->createMock(CaseTypeReader::class);
 		$declarations = [
 			'misstand' => ['custodianGroup' => 'vertrouwenspersonen', 'handlerGroup' => 'meldpunt'],
 			'integriteit' => ['custodianGroup' => 'elders', 'handlerGroup' => 'elders'],
@@ -203,15 +203,15 @@ class ReportListsControllerTest extends TestCase {
 			static fn (string $register, string $schema, string $id): array => [ReportTermsService::DECLARATION => $declarations[$id]]
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $group): bool => in_array(needle: $group, haystack: $groups, strict: true)
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$staff   = null;
 		if ($signedIn === true) {
-			$staff = $this->createMock(originalClassName: IUser::class);
+			$staff = $this->createMock(IUser::class);
 			$staff->method('getUID')->willReturn(value: 'behandelaar-b');
 		}
 
@@ -219,26 +219,26 @@ class ReportListsControllerTest extends TestCase {
 
 		$reveals = new RevealService(
 			reader: $reader,
-			writer: $this->createMock(originalClassName: PortalObjectWriter::class),
+			writer: $this->createMock(PortalObjectWriter::class),
 			groupManager: $groupManager,
-			dispatcher: $this->createMock(originalClassName: IEventDispatcher::class)
+			dispatcher: $this->createMock(IEventDispatcher::class)
 		);
-		$threads = $this->createMock(originalClassName: ReportThreadService::class);
+		$threads = $this->createMock(ReportThreadService::class);
 		$threads->method('allMessages')->willReturn(value: []);
 
 		return new ReportController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			portals: $portals,
-			challenge: $this->createMock(originalClassName: PortalChallengeService::class),
-			intake: $this->createMock(originalClassName: ReportIntakeService::class),
+			challenge: $this->createMock(PortalChallengeService::class),
+			intake: $this->createMock(ReportIntakeService::class),
 			threads: $threads,
-			terms: $this->createMock(originalClassName: ReportTermsService::class),
+			terms: $this->createMock(ReportTermsService::class),
 			reveals: $reveals,
 			projection: new ReportProjection(),
 			reader: $reader,
 			caseTypes: $caseTypes,
 			userSession: $session, requestedPortal: new RequestedPortal(),
-			facts: $this->createMock(originalClassName: ReportThreadFactsInterface::class)
+			facts: $this->createMock(ReportThreadFactsInterface::class)
 		);
 	}//end controller()
 }//end class

@@ -146,3 +146,41 @@ test('the detail card draws a chip cell as a data badge, left-aligned', async ()
 	assert.match(html, /data-badge--success|success/)
 	assert.doesNotMatch(html, /pq-detail__num[^>]*>\s*<[^>]*Actief/)
 })
+
+test('a column reads its emptyText for a line without a value, the value otherwise', () => {
+	const apps = {
+		id: 'clientEnvironments',
+		detail: { layout: 'card', fields: ['apps'] },
+		fieldConfigs: {
+			apps: {
+				format: 'lines',
+				columns: [
+					{ field: 'name', label: 'App' },
+					{
+						field: 'updateVersion',
+						label: 'Beschikbaar',
+						emptyText: 'geen',
+					},
+					{ field: 'usage', label: 'Gebruik' },
+				],
+			},
+		},
+	}
+	const row = {
+		apps: [
+			{ name: 'Filinq', updateVersion: '1.9.0', usage: '61 sjablonen' },
+			{ name: 'Integriq', updateVersion: null },
+			{ name: 'Thematiq', updateVersion: '' },
+		],
+	}
+	const table = lineTable(apps, 'apps', row, nl)
+	assert.deepEqual(
+		table.rows.map((cells) => cells[1]),
+		['1.9.0', 'geen', 'geen'],
+	)
+	// A column without emptyText keeps an empty cell empty (as before).
+	assert.deepEqual(
+		table.rows.map((cells) => cells[2]),
+		['61 sjablonen', '', ''],
+	)
+})

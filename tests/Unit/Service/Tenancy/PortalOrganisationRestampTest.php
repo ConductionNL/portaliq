@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-acts-for-its-organisation/specs/portal-tenancy/spec.md
+ * @spec openspec/specs/portal-tenancy/spec.md
  */
 
 declare(strict_types=1);
@@ -363,7 +363,7 @@ class PortalOrganisationRestampTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterNothingIsReadOrWritten(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no openregister'));
 		$restamp = new PortalOrganisationRestamp(container: $container, organisations: $this->organisations(), logger: new NullLogger());
 
@@ -378,7 +378,7 @@ class PortalOrganisationRestampTest extends TestCase {
 	 */
 	public function testWithoutTheMapperNothingIsReadOrWritten(): void {
 		$objectService = $this->objectService;
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objectService): object {
 				if ($id === self::OS) {
@@ -405,7 +405,7 @@ class PortalOrganisationRestampTest extends TestCase {
 	 */
 	public function testAMapperThatIsNotAnObjectIsNoMapper(): void {
 		$objectService = $this->objectService;
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objectService): mixed {
 				if ($id === self::OS) {
@@ -474,7 +474,7 @@ class PortalOrganisationRestampTest extends TestCase {
 				return 'default-org';
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objectService, $mapper, $defaults): object {
 				return match ($id) {
@@ -511,7 +511,7 @@ class PortalOrganisationRestampTest extends TestCase {
 	 * @return PortalOrganisationConfigService
 	 */
 	private function organisations(): PortalOrganisationConfigService {
-		$organisations = $this->createMock(originalClassName: PortalOrganisationConfigService::class);
+		$organisations = $this->createMock(PortalOrganisationConfigService::class);
 		$organisations->method('findOrganisationBySlug')->willReturnCallback(
 			static function (string $slug): ?array {
 				$known = ['gemeente-a' => 'uuid-a', 'gemeente-b' => 'uuid-b', '' => 'uuid-without-slug'];

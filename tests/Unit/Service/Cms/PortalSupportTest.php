@@ -82,6 +82,16 @@ class PortalSupportTest extends TestCase {
 		$this->assertSame('Werkdagen 8.00 tot 18.00 uur', $support['hours']);
 	}
 
+	public function testALanguageOutageLineWithoutItsOwnDestinationLeavesTheHrefOut(): void {
+		$support = (new PortalSupport())->project(support: [
+			'hours'        => 'Werkdagen',
+			'outage'       => ['text' => 'Storingen', 'href' => 'mailto:support@example.nl'],
+			'translations' => ['en' => ['outage' => ['text' => 'Outages']]],
+		]);
+
+		$this->assertSame(['en' => ['outage' => ['text' => 'Outages']]], $support['translations']);
+	}
+
 	public function testWithoutTranslationsTheKeyIsLeftOut(): void {
 		$support = (new PortalSupport())->project(support: ['hours' => 'ma-vr', 'translations' => ['en' => ['hours' => '']]]);
 

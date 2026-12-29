@@ -93,7 +93,7 @@ class PortalSupport {
 	 * @param int|string $locale The language code.
 	 * @param mixed      $given  The authored words of that language.
 	 *
-	 * @return array{hours?: string, outage?: array{text: string, href: string}} The words.
+	 * @return array{hours?: string, outage?: array{text: string, href?: string}} The words.
 	 */
 	private function languageWords(int|string $locale, mixed $given): array {
 		if (is_string($locale) === false
@@ -107,6 +107,11 @@ class PortalSupport {
 			'hours'  => $this->text(value: ($given['hours'] ?? '')),
 			'outage' => $this->outage(outage: ($given['outage'] ?? null)),
 		];
+
+		if ($words['outage'] !== null && $words['outage']['href'] === '') {
+			// Without its own destination the line keeps the site's own (supportInLanguage merges it).
+			unset($words['outage']['href']);
+		}
 
 		return array_filter($words, static fn ($part): bool => $part !== '' && $part !== null);
 	}//end languageWords()

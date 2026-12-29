@@ -29,8 +29,8 @@ use PHPUnit\Framework\TestCase;
  * The search route: the shared 404, the content gate, 503 for a search that
  * cannot run, and a public cache only for a caller without a bearer.
  *
- * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
- * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
+ * @spec openspec/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ * @spec openspec/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
  */
 class ContentSearchControllerTest extends TestCase {
 
@@ -50,7 +50,7 @@ class ContentSearchControllerTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params = [], string $bearer = ''): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static function (string $name) use ($bearer): string {
 				if ($name === 'Authorization') {
@@ -78,7 +78,7 @@ class ContentSearchControllerTest extends TestCase {
 			$portal = ['slug' => 'open-tilburg', 'authentication' => ['modes' => $modes]];
 		}
 
-		$resolver = $this->createMock(originalClassName: PortalResolver::class);
+		$resolver = $this->createMock(PortalResolver::class);
 		$resolver->method('resolve')->willReturn($portal);
 
 		return $resolver;
@@ -103,7 +103,7 @@ class ContentSearchControllerTest extends TestCase {
 			$answer = null;
 		}
 
-		$search = $this->createMock(originalClassName: PortalSearch::class);
+		$search = $this->createMock(PortalSearch::class);
 		$search->method('search')->willReturnCallback(
 			function (string $portal, string $term, array $window = []) use ($answer): ?array {
 				$this->searched[] = ['portal' => $portal, 'term' => $term] + $window;
@@ -125,7 +125,7 @@ class ContentSearchControllerTest extends TestCase {
 	 * @return ContentSearchController
 	 */
 	private function controller(?array $modes, array $params = [], bool $failing = false, string $bearer = ''): ContentSearchController {
-		$session = $this->createMock(originalClassName: BearerSessionResolver::class);
+		$session = $this->createMock(BearerSessionResolver::class);
 		$session->method('resolveFromBearer')->willReturn(null);
 
 		return new ContentSearchController(
@@ -179,8 +179,8 @@ class ContentSearchControllerTest extends TestCase {
 			appName: 'portaliq',
 			request: $this->request(),
 			resolver: $this->resolver(modes: null),
-			session: $this->createMock(originalClassName: BearerSessionResolver::class),
-			news: $this->createMock(originalClassName: PublicNewsReader::class)
+			session: $this->createMock(BearerSessionResolver::class),
+			news: $this->createMock(PublicNewsReader::class)
 		);
 		$missing = $news->index();
 
@@ -245,7 +245,7 @@ class ContentSearchControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	public function testTheKindFacetIsHandedToTheSearch(): void {
 		$this->controller(modes: ['public'], params: ['_search' => 'afval', 'kind' => 'page'])->search();
@@ -260,7 +260,7 @@ class ContentSearchControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 * @spec openspec/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	public function testTheAudienceAndYearFacetsAreHandedToTheSearch(): void {
 		$this->controller(modes: ['public'], params: ['_search' => 'ouderavond', 'audience' => 'Hele school', 'year' => '2026'])->search();

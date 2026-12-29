@@ -42,6 +42,21 @@ function outageOf(line) {
 }
 
 /**
+ * The site's support laid over with its words in the page language
+ * (`support.translations[lang]`), else the portal's own words.
+ *
+ * @param {object|null|undefined} support The public site's `support`.
+ * @param {string} locale The page language.
+ * @return {object|null|undefined} The support, with the language's hours and outage text.
+ * @spec openspec/changes/commonground-tickets-english/specs/portal-contribution-contract/spec.md
+ */
+export function supportInLanguage(support, locale) {
+	const words = objectOr(objectOr(objectOr(support).translations)[String(locale).slice(0, 2).toLowerCase()])
+	const outage = { ...objectOr(objectOr(support).outage), ...objectOr(words.outage) }
+	return { ...objectOr(support), ...words, outage }
+}
+
+/**
  * What the block shows, or null when the site configures neither part.
  *
  * @param {object|null|undefined} support The public site's `support`.
@@ -54,25 +69,4 @@ export function supportBlockOf(support, signedIn) {
 	const hours = textOf(own.hours)
 	const outage = outageOf(own.outage)
 	return hours || outage ? { hours, outage } : null
-}
-
-/**
- * The site's `support` in the page language: the words of
- * `translations[locale]` (else of its language, `en` for `en-GB`) over the
- * site's own, each part kept when that language does not name it.
- *
- * @param {object|null|undefined} support The public site's `support`.
- * @param {string} [locale] The page language.
- * @return {object} The support of that language.
- * @spec openspec/changes/own-widgets-keep-heading-when-empty/specs/client-support-contract/spec.md#requirement-the-support-line-may-speak-each-language-of-the-site
- */
-export function supportIn(support, locale) {
-	const own = objectOr(support)
-	const all = objectOr(own.translations)
-	const lang = String(locale || '')
-	const words = objectOr(all[lang] || all[lang.split('-')[0]])
-	return {
-		hours: textOf(words.hours) || own.hours,
-		outage: outageOf(words.outage) ? words.outage : own.outage,
-	}
 }
