@@ -57,11 +57,15 @@ function editorOver(loaded) {
 test('Concept opslaan puts the edited body in draftBody and leaves the published body', async () => {
 	const { editor, writes } = editorOver(page())
 	await editor.load()
-	editor.removeWidget('intro')
+	editor.addWidget('markdown')
 	await editor.saveDraft()
 	assert.equal(writes.length, 1)
 	assert.deepEqual(writes[0].body, PUBLISHED)
-	assert.deepEqual(writes[0].draftBody.widgets, [])
+	const drafted = writes[0].draftBody.widgets
+	assert.equal(drafted.length, 2, 'the draft holds the published widget and the added one')
+	assert.equal(drafted[0].id, WIDGET.id)
+	assert.equal(drafted[1].widgetKey, 'markdown')
+	assert.notEqual(drafted[1].id, WIDGET.id)
 	assert.equal(editor.state.notice, 'Draft saved. The published page is unchanged.')
 })
 
