@@ -100,3 +100,4 @@ SHALL not be offered in the page designer and SHALL not render.
 - **GIVEN** a portal with `assistant.enabled` false
 - **WHEN** a page that places the widget is opened
 - **THEN** no assistant is shown
+- @e2e exclude covered in part by tests/Unit/Service/Assistant/PublicSourceScopeTest.php::testTheAssistantIsOffUnlessExplicitlyTrue and tests/Unit/Controller/PublicAssistantControllerTest.php::testAPortalWithTheAssistantOffForwardsNothing (phpunit): the setting reads as off and the ask route answers 404 without forwarding; that a page omits the widget is not asserted in a browser
