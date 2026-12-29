@@ -738,7 +738,12 @@ export default {
 .pq-collection-table__list--tiles .pq-collection-table__item {
 	padding: 0.75rem;
 	border: 1px solid var(--color-border, #e4e6ea);
-	border-radius: var(--utrecht-border-radius-md, 6px);
+	/* A set may round its tiles less than its cards (board
+	   commonground/PtStart: 6px tiles inside 12px cards). */
+	border-radius: var(
+		--nldesign-website-collection-tile-border-radius,
+		var(--utrecht-border-radius-md, 6px)
+	);
 	font-size: 0.875rem;
 }
 
@@ -780,10 +785,19 @@ export default {
 
 .pq-collection-table__item-mark {
 	flex: none;
-	inline-size: 0.625rem;
-	block-size: 0.625rem;
-	margin-block-start: 0.375rem;
-	border-radius: 50%;
+	inline-size: var(--nldesign-website-collection-tile-mark-size, 0.625rem);
+	block-size: var(--nldesign-website-collection-tile-mark-size, 0.625rem);
+	margin-block-start: var(
+		--nldesign-website-collection-tile-mark-offset,
+		0.375rem
+	);
+	/* A set may size and place the mark (board commonground/PtStart: an
+	   8px diamond 2px below the title's top, so a tile's content starts
+	   33px in: 1px edge, 12px padding, 8px mark, 12px gap). */
+	/* A set may draw the mark in its own shape (board commonground/PtStart:
+	   the house diamond). */
+	border-radius: var(--nldesign-website-collection-tile-mark-radius, 50%);
+	clip-path: var(--nldesign-website-collection-tile-mark-clip-path, none);
 	background-color: var(--nldesign-color-text-muted, #6b6b6b);
 }
 
