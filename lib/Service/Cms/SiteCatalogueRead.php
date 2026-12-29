@@ -84,7 +84,7 @@ class SiteCatalogueRead {
 	 * @param string       $path  THEMES, PUBLICATIONS or THEMES and a slug.
 	 * @param array<mixed> $query What the visitor sent.
 	 *
-	 * @return array{status:int,body:mixed} 404 for an unknown or not public subject, 503 when opencatalogi is not there or does not answer, both with no body.
+	 * @return array{status:int,body:mixed} 404 for an unknown or hidden subject, 503 when opencatalogi does not answer.
 	 *
 	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
 	 */
