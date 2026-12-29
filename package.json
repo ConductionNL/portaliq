@@ -497,6 +497,7 @@
     "check:own-people": "node --test tests/own-people.spec.mjs",
     "check:head-link-arrow": "node --test tests/head-link-arrow.spec.mjs",
     "check:heading-eyebrow": "node --test tests/heading-eyebrow.spec.mjs",
+    "check:collection-row-pairs": "node --test tests/collection-row-pairs.spec.mjs",
     "check:environment-notes": "node --test tests/environment-notes.spec.mjs",
     "check:environment-page-board-blocks": "node --test tests/environment-page-board-blocks.spec.mjs",
     "check:environment-page-facts": "node --test tests/environment-page-facts.spec.mjs",

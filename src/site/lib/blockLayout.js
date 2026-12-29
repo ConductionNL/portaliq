@@ -26,7 +26,9 @@ export const PLACES = ['top', 'main', 'aside']
 export const DISPLAYS = {
 	steps: ['list', 'bars', 'highlight'],
 	cases: ['folder', 'compact', 'row'],
-	collection: ['list'],
+	// A row as label and value pairs (collection-row-pairs, board
+	// conduction/PtEnvironment: the environment's facts as key/value lines).
+	collection: ['list', 'pairs'],
 	// The facts as label-over-value pairs in two columns, without row rules
 	// (detail-facts-as-pairs, board kvk/PtStatus 'Wat KVK heeft vastgelegd').
 	detail: ['pairs'],

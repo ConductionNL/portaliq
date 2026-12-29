@@ -2593,6 +2593,18 @@
 			},
 			{
 				"type": "collection",
+				"collection": "clientEnvironments",
+				"app": "stackiq",
+				"page": "clientEnvironments",
+				"display": "pairs",
+				"label": "Kerngegevens",
+				"labels": {
+					"en": "Key facts"
+				},
+				"heading": false
+			},
+			{
+				"type": "collection",
 				"collection": "clientEnvironmentBackups",
 				"app": "stackiq",
 				"page": "environment",
