@@ -93,6 +93,8 @@ An active landing-page form SHALL declare the contributing app's destination (fo
 - GIVEN a form declaring fields `name` and `email` only
 - WHEN a visitor's body also includes `isAdmin: true`
 - THEN the created lead holds no `isAdmin`
+- PHPUnit `ContributionControllerLandingDestinationTest::testTheFormCreatesItsDestinationWithServerValuesAndWritesNothingInPortaliq`
+- @e2e exclude covered by ContributionControllerLandingDestinationTest::testTheFormCreatesItsDestinationWithServerValuesAndWritesNothingInPortaliq (phpunit): the submit body also carries `isAdmin: true`, and the payload sent to the destination is exactly the declared `email` and `name`
 
 #### Scenario: A submit the destination refuses stores nothing
 - GIVEN an active landing-page form whose destination says `email` is an email address
