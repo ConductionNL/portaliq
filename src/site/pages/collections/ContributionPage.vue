@@ -4871,7 +4871,10 @@ export default {
 	background-repeat: no-repeat;
 	background-position: var(--nldesign-website-search-icon-position, 14px center);
 	background-size: var(--nldesign-website-search-icon-size, 18px 18px);
-	padding-inline-start: var(--nldesign-website-search-padding-inline-start, 14px);
+	padding-inline-start: var(
+		--nldesign-website-search-padding-inline-start,
+		var(--utrecht-textbox-padding-inline-start)
+	);
 }
 
 .pq-contribution-page__tabs {
