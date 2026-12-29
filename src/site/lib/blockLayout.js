@@ -187,6 +187,7 @@ function entryMatches(entry, where) {
 	return (
 		Boolean(entry)
 		&& typeof entry === 'object'
+		&& entry.again !== true
 		&& sameBlock(entry, block)
 		&& sameScope(entry, { app, page })
 		&& sameDisplay(entry, block)
@@ -659,6 +660,7 @@ function applyDetailHead({ changed, entry, locale }) {
 function applyDetailLists({ changed, entry, locale }) {
 	const lists = {
 		omit: omittedFields(entry.omit),
+		only: omittedFields(entry.only),
 		fieldOrder: fieldOrderIn(entry.fieldOrder),
 		joinFacts: joinFactsIn(entry.joinFacts, locale),
 		apartFields: omittedFields(entry.apartFields),
@@ -668,6 +670,11 @@ function applyDetailLists({ changed, entry, locale }) {
 		if (lists[key].length > 0) {
 			changed[key] = lists[key]
 		}
+	}
+	// A card with nothing to say is left out, not drawn empty (board
+	// conduction/PtTicket 'Hoort bij'): only a boolean true.
+	if (entry.quietWhenNoFacts === true) {
+		changed.quietWhenNoFacts = true
 	}
 }
 
@@ -1389,14 +1396,21 @@ export function withBlockLayout(page, layout, app, locale) {
 	) {
 		return page
 	}
-	const blocks = page.blocks.map((block) => {
-		const entry = entryFor(
-			layout,
-			block,
-			String(app || ''),
-			String(page.id || ''),
-		)
-		return entry ? laidOut(block, entry, locale) : block
+	const blocks = page.blocks.flatMap((block) => {
+		const where = { app: String(app || ''), page: String(page.id || '') }
+		const entry = entryFor(layout, block, where.app, where.page)
+		const first = entry ? laidOut(block, entry, locale) : block
+		// An entry with `again` draws one more copy of the block it matches,
+		// laid out by itself (board conduction/PtTicket: the ticket's facts
+		// and its 'Hoort bij' card both read the open ticket).
+		const more = layout
+			.filter(
+				(extra) =>
+					extra?.again === true
+					&& entryMatches({ ...extra, again: false }, { block, ...where }),
+			)
+			.map((extra) => laidOut(block, extra, locale))
+		return [first, ...more]
 	})
 	return {
 		...page,

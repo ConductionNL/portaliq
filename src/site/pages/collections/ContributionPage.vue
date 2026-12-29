@@ -879,6 +879,7 @@
 							:link="item.block.link || null"
 							:omit="item.block.omit || []"
 							:only="item.block.only || []"
+							:quietWhenNoFacts="item.block.quietWhenNoFacts === true"
 							:fieldOrder="item.block.fieldOrder || []"
 							:joinFacts="item.block.joinFacts || []"
 							:kindRoutes="item.block.kindRoutes || {}"
