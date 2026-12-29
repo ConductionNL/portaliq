@@ -861,6 +861,7 @@
                 "name": "Portal availability",
                 "slug": "availability",
                 "app": "portaliq",
+                "dateField": "date",
                 "description": "Per month, for one portal and period: the checked intervals and how many were available, degraded, down or not checked, from the daily availability records. Availability is available divided by intervals; a month without intervals is not measured. The outage sections sum the recorded outages of the same portal and period.",
                 "dataSource": {
                     "register": "portaliq",
@@ -997,6 +998,7 @@
                         "field": "durationMinutes",
                         "register": "portaliq",
                         "schema": "portalAvailabilityOutage",
+                        "dateField": "startedAt",
                         "filters": {
                             "portal": {
                                 "$param": "portal"

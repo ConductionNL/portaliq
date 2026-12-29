@@ -77,6 +77,23 @@ class AvailabilityTemplateTest extends TestCase {
 	}//end testEveryMonthCounterSumsTheDailyRecordsPerMonth()
 
 	/**
+	 * The engine narrows each section to the period on the record's own date,
+	 * not on the moment the object was created (the engine's default `_created`).
+	 *
+	 * @return void
+	 */
+	public function testThePeriodNarrowsOnTheRecordsOwnDate(): void {
+		$template = $this->template();
+		$sections = [];
+		foreach ($template['sections'] as $section) {
+			$sections[$section['key']] = $section;
+		}
+
+		$this->assertSame(expected: 'date', actual: $template['dateField']);
+		$this->assertSame(expected: 'startedAt', actual: $sections['outageMinutes']['dateField']);
+	}//end testThePeriodNarrowsOnTheRecordsOwnDate()
+
+	/**
 	 * The daily schema carries the month the template groups by.
 	 *
 	 * @return void
