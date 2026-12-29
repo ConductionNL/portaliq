@@ -39,7 +39,7 @@ test('the search field reads its magnifier and its text start, plain when unset'
 	)
 	assert.match(
 		page,
-		/padding-inline-start: var\(--nldesign-website-search-padding-inline-start, 14px\)/,
+		/padding-inline-start: var\(\s*--nldesign-website-search-padding-inline-start,\s*var\(--utrecht-textbox-padding-inline-start\)\s*\)/,
 	)
 })
 
