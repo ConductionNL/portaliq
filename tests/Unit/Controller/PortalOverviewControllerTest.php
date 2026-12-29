@@ -19,6 +19,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use RuntimeException;
 
 /**
  * Only an administrator reaches the dashboard's figures across portals.
@@ -71,6 +72,21 @@ class PortalOverviewControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(expected: ['percentage' => 99.95], actual: $response->getData());
 	}//end testAvailabilityAnswersTheOverview()
+
+	/**
+	 * A report the engine cannot render answers 503, not an error page.
+	 *
+	 * @return void
+	 */
+	public function testAvailabilityAnswers503WhenTheEngineCannotRender(): void {
+		$overview = $this->createMock(PortalOverview::class);
+		$overview->method('availability')->willThrowException(exception: new RuntimeException(message: 'The report template availability is not installed'));
+
+		$response = $this->controller(overview: $overview)->availability();
+
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'report_unavailable'], actual: $response->getData());
+	}//end testAvailabilityAnswers503WhenTheEngineCannotRender()
 
 	/**
 	 * The controller at a fixed moment.
