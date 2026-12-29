@@ -2707,7 +2707,8 @@ export default {
 			return (
 				notesAt(this.asideNoteSource, {
 					app: this.currentContribution?.app || '',
-					blocks: this.visibleBlocks.map((item) => ({
+					// The list's notes-only slot on an open record places no side notes.
+					blocks: this.visibleBlocks.filter((item) => item.kind !== 'recordNotes').map((item) => ({
 						type: item.block?.type || '',
 						collection:
 							item.collection?.id || item.block?.collection || '',
