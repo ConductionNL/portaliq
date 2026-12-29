@@ -345,6 +345,8 @@
 			"--nldesign-website-own-people-line-gap": "14px",
 			"--nldesign-website-own-maintenance-card-background": "#143462",
 			"--nldesign-website-own-maintenance-card-color": "#ffffff",
+			"--nldesign-website-own-maintenance-card-border-width": "1px",
+			"--nldesign-website-own-maintenance-card-border-color": "#143462",
 			"--nldesign-website-own-maintenance-card-eyebrow-color": "#f6ad00",
 			"--nldesign-website-own-maintenance-card-text-color": "#e6edf7",
 			"--nldesign-website-own-maintenance-card-title-font-size": "20px",

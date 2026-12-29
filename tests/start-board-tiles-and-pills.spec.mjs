@@ -67,3 +67,14 @@ test('mijn-commonground draws a figure state as plain toned text', () => {
 		)
 	}
 })
+
+test('mijn-commonground draws the next-update card with its edge', () => {
+	assert.equal(
+		tokens['--nldesign-website-own-maintenance-card-border-width'],
+		'1px',
+	)
+	assert.equal(
+		tokens['--nldesign-website-own-maintenance-card-border-color'],
+		'#143462',
+	)
+})
