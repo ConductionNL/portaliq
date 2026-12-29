@@ -470,6 +470,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.268.0 (portal 0.151.0): `residentMenu.descriptions`, a one-line description under a dropdown item (board conduction/PtChrome). Additive; written as 0.244.0, moved past main's 0.262.0 (portal 0.145.0), then 0.264.0 (portal 0.147.0), then 0.267.0 (portal 0.150.0), at merge time.
 		// 0.256.0 (portal 0.139.0): `blockNotes` holds at most 24 entries instead of 12; mijn-conduction places 13 (block-notes-limit). Widening only.
 		$this->assertSame(expected: 24, actual: self::$register['components']['schemas']['portal']['properties']['blockNotes']['maxItems']);
+		// 0.272.0 (glossaryTerm 0.2.2): a term's `relations` items carry `$ref: glossaryTerm`, so OpenRegister resolves them as relations (#5416). Additive.
 		// 0.266.0 (portal 0.149.0): `headerTools.accountEntryRoute`, the route the account menu's first entry opens (board conduction/PtChrome: Account opens PtAccount). Additive; above main's 0.265.0 (portal 0.148.0), moved there at merge time.
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portal']['properties']['headerTools']['properties']['accountEntryRoute']['type']);
 		// 0.264.0 (portal 0.147.0): a figure's `href`, the path in the site it opens (figure-link, boards conduction/PtHome and commonground/PtStart). Additive; above main's 0.263.0 (portal 0.146.0), moved there at merge time.
@@ -780,7 +781,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: '0.5.0', actual: self::$register['components']['schemas']['portalSubmission']['version']);
 		$this->assertSame(expected: 'uuid', actual: self::$register['components']['schemas']['portalSubmission']['properties']['formBinding']['format']);
 		$this->assertNotContains(needle: 'formBinding', haystack: self::$register['components']['schemas']['portalSubmission']['required']);
-		foreach (['menu' => '0.2.0', 'glossaryTerm' => '0.2.1'] as $translatable => $version) {
+		foreach (['menu' => '0.2.0', 'glossaryTerm' => '0.2.2'] as $translatable => $version) {
 			$this->assertSame(expected: $version, actual: self::$register['components']['schemas'][$translatable]['version']);
 			$this->assertSame(expected: 'string', actual: self::$register['components']['schemas'][$translatable]['properties']['locale']['type']);
 		}
