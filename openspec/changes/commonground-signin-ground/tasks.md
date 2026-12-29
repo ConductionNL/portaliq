@@ -1,0 +1,3 @@
+- [x] Set the panel and page ground in the portal's theme configuration
+- [x] Configure the sign-in card, the Contact block and the footer band
+- [ ] Measure again and post the row

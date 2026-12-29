@@ -1968,7 +1968,7 @@ body:has(.pq-site) {
  * set's accent instead of its primary colour.
  */
 .pq-signin--split {
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	grid-template-columns: minmax(0, var(--nldesign-website-signin-panel-width, 1fr)) minmax(0, 1fr);
 	gap: 0;
 	align-items: stretch;
 	padding-block: 0;
@@ -1984,7 +1984,7 @@ body:has(.pq-site) {
 	gap: 20px;
 	order: -1;
 	padding: 56px 72px;
-	border-radius: 0;
+	border-radius: var(--nldesign-website-signin-panel-radius, 0);
 	background-color: var(
 		--nldesign-website-signin-panel-background,
 		var(--nldesign-color-primary, var(--nldesign-color-footer-background))

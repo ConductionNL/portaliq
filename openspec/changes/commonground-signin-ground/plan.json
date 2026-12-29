@@ -1,0 +1,13 @@
+{
+  "change": "commonground-signin-ground",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5789,
+  "feature_branch": "feature/5789/commonground-signin-ground",
+  "created": "2026-12-29",
+  "tasks": [
+    {"id": 1, "title": "1. Set panel, ground, width, radius and heading tokens.", "status": "done"},
+    {"id": 2, "title": "2. Measure at 1440 and 390 px against PtSignIn.", "status": "pending"}
+  ]
+}
