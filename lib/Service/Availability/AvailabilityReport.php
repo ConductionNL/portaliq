@@ -96,7 +96,8 @@ class AvailabilityReport implements AvailabilityReportInterface {
 		$listed  = $this->store->outagesBetweenFor(portals: $portals, from: $window['from']->format(DATE_ATOM), until: self::lastMoment(window: $window));
 		$reports = [];
 		foreach ($portals as $portal) {
-			$reports[$portal] = $this->report(portal: $portal, window: $window, totals: $this->monthsOf(portal: $portal, window: $window), listed: ($listed[$portal] ?? []));
+			$totals = $this->monthsOf(portal: $portal, window: $window);
+			$reports[$portal] = $this->report(portal: $portal, window: $window, totals: $totals, listed: ($listed[$portal] ?? []));
 		}
 
 		return $reports;
