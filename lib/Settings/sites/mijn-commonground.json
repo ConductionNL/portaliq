@@ -2483,10 +2483,16 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
-				"display": "rows",
-				"fromRecord": true,
 				"title": "Domein en inloggen",
-				"text": "Adres | {host}\nCertificaat | geldig tot {certificateValidUntil}\nInloggen | {identityProvider}\nGroepen | {groupSync}",
+				"widget": [
+					{
+						"widgetKey": "nlOwnDomain",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironments"
+						}
+					}
+				],
 				"link": {
 					"label": "Instellingen wijzigen",
 					"route": "/instellingen-wijzigen"
@@ -2494,8 +2500,7 @@
 				"translations": {
 					"en": {
 						"title": "Domain and sign-in",
-						"label": "Change settings",
-						"text": "Address | {host}\nCertificate | valid until {certificateValidUntil}\nSign-in | {identityProvider}\nGroups | {groupSync}"
+						"label": "Change settings"
 					}
 				}
 			},
