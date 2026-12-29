@@ -310,6 +310,7 @@
 		},
 		"headerTools": {
 			"accountMenu": true,
+			"compactMenu": true,
 			"accountEntryFirst": true,
 			"accountEntryRoute": "/account",
 			"languageMenu": true,
