@@ -123,8 +123,12 @@ test('mijn-commonground puts the planned update above the access-details card', 
 		),
 	).portal.blockNotes
 	const keys = (note) => [note.widget].flat().map((widget) => widget?.widgetKey)
-	const maintenance = notes.findIndex((note) =>
-		keys(note).includes('nlOwnMaintenance'),
+	// A note that only lists the maintenance rows (no card label) can stand
+	// earlier on the page; the planned-update card is the labelled one.
+	const maintenance = notes.findIndex(
+		(note) =>
+			keys(note).includes('nlOwnMaintenance') &&
+			[note.widget].flat().some((widget) => widget?.props?.label),
 	)
 	const handovers = notes.findIndex((note) =>
 		keys(note).includes('nlOwnHandovers'),
