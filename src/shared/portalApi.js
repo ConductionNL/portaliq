@@ -2822,7 +2822,7 @@ export function createPortalApi(config, store = {}) {
 		async devLogin(audience, organisation) {
 			const res = await fetch(
 				`${base}/session/dev-login`,
-				devLoginRequest(audience || config.audience || 'supplier', organisation || ''),
+				devLoginRequest(audience || config.audience || 'supplier', organisation),
 			)
 			if (!res.ok) {
 				return null
