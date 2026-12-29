@@ -745,7 +745,7 @@ function applyDetailFieldWords({ changed, entry, locale }) {
  */
 export function fieldWordsIn(raw, locale) {
 	const out = {}
-	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+	if (!isPlainObject(raw)) {
 		return out
 	}
 	for (const [field, own] of Object.entries(raw).slice(0, 20)) {
@@ -756,35 +756,48 @@ export function fieldWordsIn(raw, locale) {
 		) {
 			continue
 		}
-		const words = {}
-		const label = inLanguage(own.labels, {
-			fallback: typeof own.label === 'string' ? own.label : '',
-			locale,
-		})
-		if (label !== '') {
-			words.label = label.slice(0, 80)
-		}
-		if (FIELD_RENDERS.has(own.render)) {
-			words.render = own.render
-		}
-		// The sentence under a paused meter in the portal's own words (board
-		// conduction/PtTicket 'De klok staat stil zolang het ticket op jou wacht.').
-		const note = inLanguage(own.notes, {
-			fallback: typeof own.note === 'string' ? own.note : '',
-			locale,
-		})
-		if (note !== '') {
-			words.note = note.slice(0, 120)
-		}
-		const valueLabels = valueWordsIn(own.values, locale)
-		if (Object.keys(valueLabels).length > 0) {
-			words.valueLabels = valueLabels
-		}
+		const words = oneFieldWords(own, locale)
 		if (Object.keys(words).length > 0) {
 			out[field] = words
 		}
 	}
 	return out
+}
+
+/**
+ * One field's usable words: its label, render, note and value words, each
+ * left out when empty or unknown.
+ *
+ * @param {object} own The field's entry in `fieldWords`.
+ * @param {string} locale The page language.
+ * @return {{label?: string, render?: string, note?: string, valueLabels?: Record<string, string>}} The words.
+ */
+function oneFieldWords(own, locale) {
+	// The sentence under a paused meter in the portal's own words (board
+	// conduction/PtTicket 'De klok staat stil zolang het ticket op jou wacht.').
+	const words = {
+		label: ownWord({ perLanguage: own.labels, plain: own.label }, locale).slice(0, 80),
+		render: FIELD_RENDERS.has(own.render) ? own.render : '',
+		note: ownWord({ perLanguage: own.notes, plain: own.note }, locale).slice(0, 120),
+		valueLabels: valueWordsIn(own.values, locale),
+	}
+	const empty = (key) => (key === 'valueLabels' ? Object.keys(words[key]).length === 0 : words[key] === '')
+
+	return Object.fromEntries(Object.entries(words).filter(([key]) => !empty(key)))
+}
+
+/**
+ * A word in the page language from its per-language map, else its plain form.
+ *
+ * @param {{perLanguage: unknown, plain: unknown}} word The word per language and without a language.
+ * @param {string} locale The page language.
+ * @return {string} The word, or ''.
+ */
+function ownWord(word, locale) {
+	return inLanguage(word.perLanguage, {
+		fallback: typeof word.plain === 'string' ? word.plain : '',
+		locale,
+	})
 }
 
 /**
@@ -800,25 +813,38 @@ export function fieldWordsIn(raw, locale) {
  */
 export function valueWordsIn(raw, locale) {
 	const out = {}
-	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+	if (!isPlainObject(raw)) {
 		return out
 	}
 	for (const [value, word] of Object.entries(raw).slice(0, 30)) {
 		const key = value.trim()
-		let text = ''
-		if (typeof word === 'string') {
-			text = word.trim()
-		} else if (word && typeof word === 'object' && !Array.isArray(word)) {
-			const first = Object.values(word).find(
-				(one) => typeof one === 'string' && one.trim() !== '',
-			)
-			text = inLanguage(word, { fallback: first || '', locale })
-		}
+		const text = valueWord(word, locale)
 		if (key !== '' && text !== '') {
 			out[key] = text.slice(0, 120)
 		}
 	}
 	return out
+}
+
+/**
+ * One stored value's word: a plain label, or from labels per language the
+ * page language, else the first one given.
+ *
+ * @param {unknown} word The value's label or labels.
+ * @param {string} locale The page language.
+ * @return {string} The word, or ''.
+ */
+function valueWord(word, locale) {
+	if (typeof word === 'string') {
+		return word.trim()
+	}
+	if (!isPlainObject(word)) {
+		return ''
+	}
+	const first = Object.values(word).find(
+		(one) => typeof one === 'string' && one.trim() !== '',
+	)
+	return inLanguage(word, { fallback: first || '', locale })
 }
 
 /**
