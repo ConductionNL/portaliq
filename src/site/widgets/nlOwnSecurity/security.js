@@ -17,6 +17,7 @@ const WAY_IN_TEXT = {
 	[NEXTCLOUD]: 'You sign in with your Nextcloud account.',
 	digid: 'You sign in with DigiD.',
 	eherkenning: 'You sign in with eHerkenning.',
+	'email-link': 'You sign in with a link sent to your e-mail address.',
 }
 
 /**
