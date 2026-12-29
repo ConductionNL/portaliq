@@ -46,7 +46,7 @@ class PortalOverviewControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTrafficTakesSevenOrThirtyDays(): void {
-		$overview = $this->createMock(originalClassName: PortalOverview::class);
+		$overview = $this->createMock(PortalOverview::class);
 		$overview->expects($this->exactly(count: 2))->method('traffic')->willReturnCallback(
 			static fn (int $days): array => ['days' => $days]
 		);
@@ -63,7 +63,7 @@ class PortalOverviewControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAvailabilityAnswersTheOverview(): void {
-		$overview = $this->createMock(originalClassName: PortalOverview::class);
+		$overview = $this->createMock(PortalOverview::class);
 		$overview->method('availability')->willReturn(value: ['percentage' => 99.95]);
 
 		$response = $this->controller(overview: $overview)->availability();
@@ -80,9 +80,9 @@ class PortalOverviewControllerTest extends TestCase {
 	 * @return PortalOverviewController
 	 */
 	private function controller(PortalOverview $overview): PortalOverviewController {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(value: new DateTime(datetime: '2026-10-07T09:00:00+00:00'));
 
-		return new PortalOverviewController(request: $this->createMock(originalClassName: IRequest::class), overview: $overview, time: $time);
+		return new PortalOverviewController(request: $this->createMock(IRequest::class), overview: $overview, time: $time);
 	}//end controller()
 }//end class

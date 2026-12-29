@@ -15,10 +15,15 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { countsLinks } from '../src/site/lib/blockProps.js'
 import { metaOf } from '../src/site/widgets/nlLinkList/meta.js'
 import {
+	countKey,
 	currentLinkIndex,
 	DISPLAYS,
+	distinctCountSources,
+	linkCount,
+	linkCountSources,
 	linkLabel,
 	linkListDisplay,
 } from '../src/site/widgets/nlLinkList/sideMenu.js'
@@ -133,4 +138,153 @@ test('a link reads its text in the page language, else its label, else its addre
 	assert.equal(linkLabel({ href: '/mijn' }, 'en'), '/mijn')
 	assert.equal(linkLabel(null, 'en'), '')
 	assert.match(SFC, /label: linkLabel\(link, pageLocale\(\)\)/)
+})
+
+// REQ-CDO-007, board conduction/PtDocuments "Mappen": a folder counts its documents.
+const CONTRACTS = { app: 'pipelinq', collection: 'clientContracts' }
+const INVOICES = { app: 'shillinq', collection: 'salesInvoices' }
+
+test('a link counts one collection, a list of them, or nothing', () => {
+	assert.deepEqual(linkCountSources({ count: CONTRACTS }), [CONTRACTS])
+	assert.deepEqual(linkCountSources({ count: [CONTRACTS, INVOICES] }), [
+		CONTRACTS,
+		INVOICES,
+	])
+	assert.deepEqual(
+		linkCountSources({ count: [{ app: 'pipelinq' }, 'x', null] }),
+		[],
+	)
+	assert.deepEqual(linkCountSources({ label: 'Alles' }), [])
+	assert.deepEqual(linkCountSources(null), [])
+})
+
+test('the count sums the rows read, and is null while a read is missing or failed', () => {
+	const store = {
+		'pipelinq:clientContracts': [{}, {}, {}, {}],
+		'shillinq:salesInvoices': [{}, {}, {}, {}, {}],
+	}
+	assert.equal(linkCount([CONTRACTS], store), 4)
+	assert.equal(linkCount([CONTRACTS, INVOICES], store), 9)
+	assert.equal(linkCount([], store), null)
+	const failed = { ...store, 'shillinq:salesInvoices': null }
+	assert.equal(linkCount([CONTRACTS], failed), 4)
+	assert.equal(linkCount([INVOICES], failed), null)
+	assert.equal(linkCount([CONTRACTS, INVOICES], failed), null)
+	assert.equal(linkCount([CONTRACTS], {}), null)
+	assert.equal(linkCount([CONTRACTS], null), null)
+	assert.equal(linkCount([CONTRACTS], { 'pipelinq:clientContracts': [] }), 0)
+})
+
+test('only a link list with a counting link gets the signed-in data', () => {
+	assert.equal(
+		countsLinks({
+			widgetKey: 'nlLinkList',
+			props: { links: [{ href: '/a', count: CONTRACTS }] },
+		}),
+		true,
+	)
+	assert.equal(
+		countsLinks({ widgetKey: 'nlLinkList', props: { links: [{ href: '/a' }] } }),
+		false,
+	)
+	assert.equal(
+		countsLinks({
+			widgetKey: 'nlParagraph',
+			props: { links: [{ count: CONTRACTS }] },
+		}),
+		false,
+	)
+	assert.equal(countsLinks(null), false)
+	const grid = readFileSync(
+		join(ROOT, 'src/site/components/WidgetGrid.vue'),
+		'utf8',
+	)
+	assert.match(grid, /handsMijn\(widget\)/)
+	assert.match(
+		readFileSync(join(ROOT, 'src/site/lib/blockProps.js'), 'utf8'),
+		/return countsLinks\(widget\) \|\|/,
+	)
+	assert.match(SFC, /data-testid="nl-link-list-count"/)
+	assert.match(
+		SFC,
+		/count: linkCount\(linkCountSources\(link\), this\.countStore\)/,
+	)
+	assert.match(
+		SFC,
+		/if \(load !== this\.countLoad\) \{\s*return\s*\}/,
+		'a count read overtaken by a later one is dropped',
+	)
+})
+
+test("mijn-conduction's Mappen cards count contracts, invoices and both", () => {
+	const site = JSON.parse(
+		readFileSync(join(ROOT, 'lib/Settings/sites/mijn-conduction.json'), 'utf8'),
+	)
+	let cards = 0
+	for (const page of site.pages) {
+		for (const widget of page.body?.widgets || []) {
+			const links = widget.props?.links || []
+			if (
+				widget.widgetKey !== 'nlLinkList'
+				|| !links.some((l) => l.href === '/documenten/facturen')
+			) {
+				continue
+			}
+			cards += 1
+			const byHref = Object.fromEntries(
+				links.map((l) => [l.href, linkCountSources(l)]),
+			)
+			assert.deepEqual(byHref['/documenten'], [CONTRACTS, INVOICES])
+			assert.deepEqual(byHref['/documenten/contracten'], [CONTRACTS])
+			assert.deepEqual(byHref['/documenten/facturen'], [INVOICES])
+		}
+	}
+	assert.equal(cards, 8, 'the six document pages and the two strip card pages')
+})
+
+test('each counted collection is read once, in the order the links name it', () => {
+	const links = [
+		{ count: [CONTRACTS, INVOICES] },
+		{ count: CONTRACTS },
+		{ count: INVOICES },
+		{ label: 'no count' },
+	]
+	assert.deepEqual(distinctCountSources(links), [CONTRACTS, INVOICES])
+	assert.deepEqual(distinctCountSources(null), [])
+	assert.equal(countKey(CONTRACTS), 'pipelinq:clientContracts')
+})
+
+// account-rail-heading-hidden: the boards draw the Instellingen card bare,
+// with the menu's name only on the nav.
+test('a hidden heading still names the nav, but is not drawn', () => {
+	assert.match(SFC, /headingHidden: \{ type: Boolean, default: false \}/)
+	assert.match(SFC, /'nl-link-list__hidden': headingHidden/)
+	assert.match(SFC, /:aria-labelledby="heading \? headingId : undefined"/)
+	assert.ok(
+		metaOf.fields.some((f) => f.name === 'headingHidden' && f.kind === 'boolean'),
+	)
+})
+
+test('mijn-conduction draws its account and team rails without a heading', () => {
+	const site = JSON.parse(
+		readFileSync(join(ROOT, 'lib/Settings/sites/mijn-conduction.json'), 'utf8'),
+	)
+	const ids = ['mc-team-rail', 'mc-team-en-rail', 'mc-account-rail', 'mc-account-en-rail']
+	const rails = site.pages.flatMap((page) =>
+		(page.body?.widgets || []).filter((w) => ids.includes(w.id)),
+	)
+	assert.equal(rails.length, 4)
+	for (const rail of rails) {
+		assert.ok(rail.props.heading, `${rail.id} keeps its name`)
+		assert.equal(rail.props.headingHidden, true, rail.id)
+	}
+})
+
+test('the side menu sits on a white card, as the Mappen card of board conduction/PtDocuments', () => {
+	const rule = SFC.match(/\.nl-link-list--side \{[^}]*\}/)
+	assert.ok(rule, 'the side rule exists')
+	assert.match(
+		rule[0],
+		/background-color: var\(--nldesign-website-card-background-color, Canvas\)/,
+	)
 })

@@ -297,7 +297,7 @@ class ContentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-search-names-the-organisation/specs/portal-federated-search/spec.md#requirement-the-organisation-filter-reads-the-organisations-name
+	 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-organisation-filter-reads-the-organisations-name
 	 */
 	public function testSiteNamesItsOrganisation(): void {
 		$this->resolver->method('resolve')->willReturn([...$this->portal(), 'organisation' => 'zuiddrecht']);
@@ -413,7 +413,7 @@ class ContentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-search-names-the-organisation/specs/portal-federated-search/spec.md#requirement-the-organisation-filter-reads-the-organisations-name
+	 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-organisation-filter-reads-the-organisations-name
 	 */
 	public function testSiteWithoutAnOrganisationNamesNone(): void {
 		$this->resolver->method('resolve')->willReturn([...$this->portal(), 'organisation' => 'onbekend']);
@@ -433,7 +433,7 @@ class ContentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-search-names-the-organisation/specs/portal-federated-search/spec.md#requirement-the-organisation-filter-reads-the-organisations-name
+	 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-organisation-filter-reads-the-organisations-name
 	 */
 	public function testAPortalWithoutAnOrganisationSlugAsksForNone(): void {
 		$this->resolver->method('resolve')->willReturn($this->portal());
@@ -1083,6 +1083,51 @@ class ContentControllerTest extends TestCase {
 
 
 	/**
+	 * A caller without a session on a portal with `minTrust: substantial`
+	 * gets no page body: the answer says authentication is required.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md
+	 */
+	public function testAnAnonymousCallerOnASubstantialPortalGetsNoPageBody(): void {
+		$this->resolver->method('resolve')->willReturn($this->privatePortal(minTrust: 'substantial'));
+		$this->reader->expects($this->never())->method('page');
+
+		$response = $this->controller()->page(route: '/mijn-regelingen');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame('authentication_required', $response->getData()['error']);
+		$this->assertArrayNotHasKey('body', $response->getData());
+		$this->assertStringNotContainsString('Uw regelingen', json_encode($response->getData()));
+	}//end testAnAnonymousCallerOnASubstantialPortalGetsNoPageBody()
+
+
+	/**
+	 * A resident whose session is exactly at the portal's floor reads the
+	 * page: `substantial` meets `minTrust: substantial`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md
+	 */
+	public function testASessionExactlyAtTheTrustFloorReadsThePage(): void {
+		$this->resolver->method('resolve')->willReturn($this->privatePortal(minTrust: 'substantial'));
+		$session = $this->createMock(BearerSessionResolver::class);
+		$session->method('resolveFromBearer')->willReturn(
+			['subjectRef' => 's-1', 'audience' => 'client', 'organisation' => 'org-1', 'trust' => 'substantial']
+		);
+		$this->session = $session;
+		$this->reader->method('page')->willReturn(['id' => 'p1', 'route' => '/mijn-regelingen', 'body' => 'Uw regelingen']);
+
+		$response = $this->controller(authorization: 'Bearer real-token')->page(route: '/mijn-regelingen');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertStringContainsString('Uw regelingen', json_encode($response->getData()));
+	}//end testASessionExactlyAtTheTrustFloorReadsThePage()
+
+
+	/**
 	 * The site record carries the resolved measurement block and the
 	 * absolute collector URL (portal-traffic-analytics), so a client on
 	 * another origin sends only what the portal asked for and knows where
@@ -1193,7 +1238,7 @@ class ContentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-error-reports-are-opt-in-and-need-a-named-owner-req-per-001
+	 * @spec openspec/specs/portal-federated-search/spec.md#requirement-error-reports-are-opt-in-and-need-a-named-owner-req-per-001
 	 */
 	public function testTheSiteRecordSaysWhichPublicationFeaturesAreOn(): void {
 		$on                                = $this->portal();
@@ -1333,7 +1378,7 @@ class ContentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
 	 */
 	public function testAClosedPortalRefusesASignedOutCallerItsStart(): void {
 		$this->closedPortal();
@@ -1352,7 +1397,7 @@ class ContentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
 	 */
 	public function testAClosedPortalServesItsFooterPagesSignedOut(): void {
 		$this->closedPortal();
@@ -1370,7 +1415,7 @@ class ContentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
 	 */
 	public function testAClosedPortalShowsASignedOutCallerOnlyItsFooter(): void {
 		$this->closedPortal();
@@ -1389,7 +1434,7 @@ class ContentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
 	 */
 	public function testAClosedPortalRefusesASignedOutCallerItsGlossary(): void {
 		$this->closedPortal();
@@ -1403,7 +1448,7 @@ class ContentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
 	 */
 	public function testAClosedPortalReadsAsOpenWithASession(): void {
 		$this->closedPortal();

@@ -65,12 +65,14 @@ final class ResidentMenuDescriptions {
 	}//end project()
 
 	/**
-	 * The texts of one declared item, or none when its key names no item.
+	 * One item's texts, or none when its key names no item.
 	 *
-	 * @param int|string $name  The item's key.
+	 * @param int|string $name  The key.
 	 * @param mixed      $texts The item's texts.
 	 *
 	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
 	 */
 	private function described(int|string $name, mixed $texts): array {
 		if (is_string($name) === false || $this->isItem(name: $name) === false) {
@@ -114,9 +116,8 @@ final class ResidentMenuDescriptions {
 
 		$out = [];
 		foreach ($texts as $locale => $text) {
-			$trimmed = $this->text(locale: $locale, text: $text);
-			if ($trimmed !== '') {
-				$out[$locale] = $trimmed;
+			if ($this->keeps(locale: $locale, text: $text) === true) {
+				$out[$locale] = trim((string)$text);
 			}
 		}
 
@@ -124,18 +125,20 @@ final class ResidentMenuDescriptions {
 	}//end texts()
 
 	/**
-	 * One text, trimmed, under a language code (`nl`, `en-GB`); '' otherwise.
+	 * Whether a text is kept: its key is a language code such as `nl` or
+	 * `en-GB`, and it is a plain value that is not empty once trimmed.
 	 *
-	 * @param int|string $locale The language code.
-	 * @param mixed      $text   The text.
+	 * @param int|string $locale The key.
+	 * @param mixed      $text   The value.
 	 *
-	 * @return string
+	 * @return bool
+	 *
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
 	 */
-	private function text(int|string $locale, mixed $text): string {
-		if (is_string($locale) === false || preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) !== 1 || is_scalar($text) === false) {
-			return '';
-		}
-
-		return trim((string)$text);
-	}//end text()
+	private function keeps(int|string $locale, mixed $text): bool {
+		return is_string($locale) === true
+			&& preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1
+			&& is_scalar($text) === true
+			&& trim((string)$text) !== '';
+	}//end keeps()
 }//end class

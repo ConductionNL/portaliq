@@ -19,20 +19,24 @@
 		:class="{
 			'nl-own-apps--card': display === 'card',
 			'nl-own-apps--grid': display === 'grid',
+			'nl-own-apps--table': display === 'table',
 		}"
 		data-testid="nl-own-apps">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
-		<template v-else-if="display === 'card' || display === 'grid'">
+		<template
+			v-else-if="
+				display === 'card' || display === 'grid' || display === 'table'
+			">
 			<!-- Board conduction/PtHome "Je omgeving": the heading with the
 			     environment's line under it and one link beside it, then per
 			     app a mark, its name and use, its version and its state. -->
 			<div class="pq-apps__head">
 				<div>
-					<h2 v-if="label" class="utrecht-heading-3 pq-apps__label">
-						{{ label }}
+					<h2 v-if="cardLabel" class="utrecht-heading-3 pq-apps__label">
+						{{ cardLabel }}
 					</h2>
 					<p
-						v-if="ledeText && display === 'card'"
+						v-if="ledeText && display !== 'grid'"
 						class="pq-apps__lede"
 						data-testid="nl-own-apps-lede">
 						{{ ledeText }}
@@ -47,10 +51,74 @@
 					>{{ headLink.label }}</a
 				>
 			</div>
+			<!-- Board conduction/PtEnvironment "Apps": a table with per app
+			     its mark and name, version, what is available, state, use and
+			     the action authored for its state. -->
+			<div
+				v-if="display === 'table' && items.length > 0"
+				class="pq-apps__scroll">
+				<table class="pq-apps-table" data-testid="nl-own-apps-table">
+					<thead>
+						<tr>
+							<th scope="col">{{ tr('App') }}</th>
+							<th scope="col">{{ tr('Version') }}</th>
+							<th scope="col">{{ tr('Available') }}</th>
+							<th scope="col">{{ tr('State') }}</th>
+							<th scope="col">{{ tr('Use') }}</th>
+							<th
+								v-if="hasActions"
+								scope="col"
+								class="pq-apps-table__action">
+								{{ tr('Action') }}
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr
+							v-for="item in items"
+							:key="item.key"
+							data-testid="nl-own-apps-row">
+							<td>
+								<span class="pq-apps-table__app">
+									<span class="pq-apps__mark" aria-hidden="true">{{
+										markOf(item.name)
+									}}</span>
+									<span class="pq-apps__name">{{
+										item.name
+									}}</span>
+								</span>
+							</td>
+							<td class="pq-apps-table__version">
+								{{ item.installed }}
+							</td>
+							<td class="pq-apps-table__version">
+								{{ item.available }}
+							</td>
+							<td>
+								<DataBadge
+									v-if="item.state"
+									:text="item.state"
+									:state="item.tone" />
+							</td>
+							<td>{{ item.usage }}</td>
+							<td v-if="hasActions" class="pq-apps-table__action">
+								<a
+									v-if="actionOf(item)"
+									class="utrecht-link"
+									:href="actionOf(item).href"
+									data-testid="nl-own-apps-action"
+									@click="follow($event, actionOf(item))"
+									>{{ actionOf(item).label }}</a
+								>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
 			<!-- Board commonground/PtStart "Apps": the apps as tiles, a mark
 			     over each name, four in a row, the line under them. -->
 			<ul
-				v-if="items.length > 0"
+				v-else-if="display !== 'table' && items.length > 0"
 				class="pq-apps"
 				:class="display === 'grid' ? 'pq-apps--grid' : 'pq-apps--card'">
 				<li
@@ -78,6 +146,15 @@
 							v-if="item.state"
 							:text="item.state"
 							:state="item.tone" />
+						<!-- A self-hosted client updates in their own app store
+						     (board conduction/PtHomeMkb): the newer release links its notes. -->
+						<a
+							v-if="item.releaseNotes"
+							class="utrecht-link pq-apps__notes"
+							data-testid="nl-own-apps-release-notes"
+							:href="item.releaseNotes"
+							target="_blank"
+							rel="noopener noreferrer">{{ tr('Release notes') }}</a>
 					</template>
 				</li>
 			</ul>
@@ -103,6 +180,7 @@
 		<template v-else-if="items.length > 0">
 			<WidgetHeading
 				:label="label"
+				:labels="labels"
 				:link="link"
 				:language="language"
 				@navigate="$emit('navigate', $event)" />
@@ -126,6 +204,13 @@
 					<span v-if="item.usage" class="pq-apps__usage">{{
 						item.usage
 					}}</span>
+					<a
+						v-if="item.releaseNotes"
+						class="utrecht-link pq-apps__notes"
+						data-testid="nl-own-apps-release-notes"
+						:href="item.releaseNotes"
+						target="_blank"
+						rel="noopener noreferrer">{{ tr('Release notes') }}</a>
 				</li>
 			</ul>
 		</template>
@@ -161,6 +246,7 @@ import {
 	environmentLede,
 	installedApps,
 	localText,
+	rowAction,
 } from './apps.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
@@ -178,12 +264,14 @@ export default {
 	props: {
 		/** The row field that lists the installed apps. */
 		appsField: { type: String, default: 'apps' },
-		/** `card` draws the block as board conduction/PtHome "Je omgeving", `grid` as tiles (board commonground/PtStart "Apps"); '' as a plain list. */
+		/** `card` draws the block as board conduction/PtHome "Je omgeving", `grid` as tiles (board commonground/PtStart "Apps"), `table` as the table of board conduction/PtEnvironment; '' as a plain list. */
 		display: { type: String, default: '' },
 		/** The line under the heading, `{field}` from the environment row: one text or `{nl, en}`. */
 		lede: { type: [String, Object], default: '' },
 		/** The link beside the heading: `{label, labels?, href}`, a path in the site. */
 		link: { type: Object, default: null },
+		/** The table's row actions, one per state kind (`planned`, `trial`, `update`, `current`, `default`): `[{kind, label, labels?, href}]`, a path in the site. */
+		actions: { type: Array, default: null },
 		/** What the card says without apps: one text or `{nl, en}`. */
 		empty: { type: [String, Object], default: '' },
 	},
@@ -191,6 +279,14 @@ export default {
 	emits: ['navigate'],
 
 	computed: {
+		/**
+		 * @return {string} The card's heading in the page language (`labels`), else the plain `label`.
+		 * @spec openspec/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
+		 */
+		cardLabel() {
+			return localText(this.labels, this.language) || this.label
+		},
+
 		/**
 		 * @return {Array<object>} The installed apps as rows.
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-each-app-with-its-version-and-what-is-next-req-ces-005
@@ -240,6 +336,14 @@ export default {
 		},
 
 		/**
+		 * @return {boolean} Whether the table draws an action column.
+		 * @spec openspec/changes/environment-apps-table/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-table-with-an-action-per-app
+		 */
+		hasActions() {
+			return this.items.some((item) => this.actionOf(item) !== null)
+		},
+
+		/**
 		 * @return {(key: string, vars?: object) => string} The translator.
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
@@ -261,6 +365,20 @@ export default {
 		 */
 		markOf(name) {
 			return appMark(name)
+		},
+
+		/**
+		 * The table's action for one row, by the row's state kind.
+		 *
+		 * @param {{kind: string}} item The row.
+		 * @return {{label: string, href: string, route: string}|null} The action.
+		 * @spec openspec/changes/environment-apps-table/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-table-with-an-action-per-app
+		 */
+		actionOf(item) {
+			return rowAction(this.actions, {
+				kind: item.kind,
+				language: this.language,
+			})
 		},
 
 		/**
@@ -341,6 +459,11 @@ export default {
 	font-size: var(--nldesign-website-own-apps-lede-font-size, 0.75rem);
 }
 
+/* The release notes link of an app with an update waiting. */
+.pq-apps__notes {
+	font-size: var(--nldesign-website-head-link-font-size, 0.875rem);
+}
+
 /* The head link takes the shared head-link tokens, like WidgetHeading. */
 .pq-apps__link {
 	font-size: var(--nldesign-website-head-link-font-size, 0.875rem);
@@ -362,6 +485,14 @@ export default {
 	flex-wrap: nowrap;
 	gap: 0.75rem;
 	padding-block: var(--nldesign-website-own-apps-row-padding-block, 0.75rem);
+}
+
+/* On a phone a card row wraps, so a long state ("Gepland 31 december 2026")
+   moves under the app's name rather than past the screen's edge. */
+@media (max-width: 30rem) {
+	.pq-apps--card .pq-apps__row {
+		flex-wrap: wrap;
+	}
 }
 
 .pq-apps__mark {
@@ -405,6 +536,27 @@ export default {
 	margin-block: 0.75rem 0;
 }
 
+/* On a phone the name and use keep the row's width; the version and the
+   state move to a second line, under the name. */
+@media (max-width: 480px) {
+	.pq-apps--card .pq-apps__row {
+		flex-wrap: wrap;
+		row-gap: 0.25rem;
+	}
+
+	.pq-apps--card .pq-apps__words {
+		flex-basis: calc(
+			100% - var(--nldesign-website-own-apps-mark-size, 2.25rem) - 0.75rem
+		);
+	}
+
+	.pq-apps--card .pq-apps__installed {
+		margin-inline-start: calc(
+			var(--nldesign-website-own-apps-mark-size, 2.25rem) + 0.75rem
+		);
+	}
+}
+
 .pq-apps--grid {
 	display: grid;
 	grid-template-columns: repeat(
@@ -445,5 +597,45 @@ export default {
 	color: var(--utrecht-document-muted-color, inherit);
 	font-family: var(--nldesign-website-own-apps-lede-font-family, inherit);
 	font-size: 0.75rem;
+}
+/* The table of board conduction/PtEnvironment "Apps". On a narrow screen
+   the table scrolls inside its card, so the page never does. */
+.pq-apps__scroll {
+	overflow-x: auto;
+}
+
+.pq-apps-table {
+	inline-size: 100%;
+	border-collapse: collapse;
+}
+
+.pq-apps-table th,
+.pq-apps-table td {
+	padding: 0.75rem;
+	border-block-end: 1px solid
+		var(--nldesign-website-record-pairs-rule-color, currentcolor);
+	text-align: start;
+	vertical-align: middle;
+}
+
+.pq-apps-table th {
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.pq-apps-table__app {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.pq-apps-table__version {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.pq-apps-table .pq-apps-table__action {
+	text-align: end;
+	white-space: nowrap;
 }
 </style>

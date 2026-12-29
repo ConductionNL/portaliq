@@ -205,18 +205,34 @@ final class PortalBlockLayoutTyped {
 			return [];
 		}
 
-		$values = array_values(
-			array_filter(
-				$when['in'],
-				static fn (mixed $value): bool => is_string($value) === true || is_int($value) === true || is_bool($value) === true
-			)
-		);
-		if ($values === [] || count($values) > self::MAX_OPENS_ROW_VALUES) {
+		$values = $this->opensValues(values: $when['in']);
+		if ($values === []) {
 			return [];
 		}
 
 		return ['opensRow' => ['field' => $field, 'in' => $values]];
 	}//end opensRow()
+
+	/**
+	 * The strings, numbers and booleans of a list, or [] when there are none or more than the cap.
+	 *
+	 * @param array<mixed> $values The list as stored.
+	 *
+	 * @return list<mixed> The kept values.
+	 */
+	private function opensValues(array $values): array {
+		$kept = array_values(
+			array_filter(
+				$values,
+				static fn (mixed $value): bool => is_string($value) === true || is_int($value) === true || is_bool($value) === true
+			)
+		);
+		if ($kept === [] || count($kept) > self::MAX_OPENS_ROW_VALUES) {
+			return [];
+		}
+
+		return $kept;
+	}//end opensValues()
 
 	/**
 	 * A steps block's `reached` (kept only as true) and its count line
@@ -314,7 +330,7 @@ final class PortalBlockLayoutTyped {
 
 		$names = [];
 		foreach ($omit as $name) {
-			if (is_string($name) === true && preg_match(self::FIELD_NAME, $name) === 1 && in_array($name, $names, true) === false) {
+			if (self::isNewFieldName(name: $name, names: $names) === true) {
 				$names[] = $name;
 			}
 		}
@@ -325,4 +341,16 @@ final class PortalBlockLayoutTyped {
 
 		return ['omit' => array_slice($names, 0, 20)];
 	}//end omitted()
+
+	/**
+	 * Whether a value is a field name that is not in the list yet.
+	 *
+	 * @param mixed              $name  The candidate.
+	 * @param array<int, string> $names The names kept so far.
+	 *
+	 * @return bool
+	 */
+	private static function isNewFieldName(mixed $name, array $names): bool {
+		return is_string($name) === true && preg_match(self::FIELD_NAME, $name) === 1 && in_array($name, $names, true) === false;
+	}//end isNewFieldName()
 }//end class

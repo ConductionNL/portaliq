@@ -72,10 +72,10 @@ class MetricsControllerGoldenTest extends TestCase {
 	private function trace(array $scenario): array {
 		$log = [];
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn(($scenario['healthy'] ?? true));
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static function (string $id) use ($scenario, &$log): mixed {
 			$log[] = ['container', $id];
 			$service = ($scenario['objects'] ?? 'rows');
@@ -90,7 +90,7 @@ class MetricsControllerGoldenTest extends TestCase {
 			return new MetricsGoldenObjectService(log: $log, mode: $service);
 		});
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(static function (string $message, array $context = []) use (&$log): void {
 			$log[] = ['log.error', $message, isset($context['exception'])];
 		});
@@ -98,25 +98,25 @@ class MetricsControllerGoldenTest extends TestCase {
 			$log[] = ['log.debug', $message, $context];
 		});
 
-		$auditor = $this->createMock(originalClassName: AuditTrailService::class);
+		$auditor = $this->createMock(AuditTrailService::class);
 		if (($scenario['audit'] ?? null) === 'throw') {
 			$auditor->method('countsByVerb')->willThrowException(new RuntimeException('audit down'));
 		} else {
 			$auditor->method('countsByVerb')->willReturn(($scenario['audit'] ?? ['login' => 3, 'logout' => 1]));
 		}
 
-		$traffic = $this->createMock(originalClassName: TrafficMetrics::class);
+		$traffic = $this->createMock(TrafficMetrics::class);
 		$traffic->method('acceptedTotal')->willReturn(($scenario['accepted'] ?? 12));
 		$traffic->method('refusedByReason')->willReturn(($scenario['refused'] ?? ['origin' => 2, 'rate' => 5]));
 
 		$cms = null;
 		if (array_key_exists('cache', $scenario) === false || $scenario['cache'] !== null) {
-			$cms = $this->createMock(originalClassName: CmsReader::class);
+			$cms = $this->createMock(CmsReader::class);
 			$cms->method('cacheStats')->willReturn(($scenario['cache'] ?? ['hits' => 7, 'misses' => 9]));
 		}
 
 		$controller = new MetricsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			container: $container,
 			logger: $logger,
 			sources: new MetricsSources(settingsService: $settings, auditor: $auditor, traffic: $traffic, cms: $cms)

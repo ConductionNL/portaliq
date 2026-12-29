@@ -15,7 +15,7 @@ use RuntimeException;
  * The duck-typed shillinq call (activity-offer-contract-fix): absent shillinq
  * and each of its failures map to one answer, a good answer passes through.
  *
- * @spec openspec/changes/activity-offer-contract-fix/specs/portaliq-cms/spec.md#requirement-staff-must-be-able-to-raise-the-contribution-for-an-activitys-confirmed-places-and-portaliq-must-write-the-reference
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-staff-must-be-able-to-raise-the-contribution-for-an-activitys-confirmed-places-and-portaliq-must-write-the-reference
  */
 class ShillinqContributionRaiserTest extends TestCase {
 	/**

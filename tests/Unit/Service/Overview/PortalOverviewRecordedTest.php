@@ -84,7 +84,7 @@ class PortalOverviewRecordedTest extends TestCase {
 	 * @return PortalOverview
 	 */
 	private function overview(array &$asked): PortalOverview {
-		$portals = $this->createMock(originalClassName: PublishedPortals::class);
+		$portals = $this->createMock(PublishedPortals::class);
 		$portals->method('allPublishedPortals')->willReturn(
 			value: [
 				['slug' => 'a', 'title' => 'Alpha'],
@@ -94,7 +94,7 @@ class PortalOverviewRecordedTest extends TestCase {
 				['slug' => 'c', 'title' => 'Gamma'],
 			]
 		);
-		$traffic = $this->createMock(originalClassName: TrafficEventStore::class);
+		$traffic = $this->createMock(TrafficEventStore::class);
 		$traffic->method('dailyBetween')->willReturnCallback(
 			static function (string $portal, string $from, string $to) use (&$asked): array {
 				$asked[] = $portal . ' ' . $from . ' ' . $to;
@@ -106,14 +106,14 @@ class PortalOverviewRecordedTest extends TestCase {
 			'b' => ['pageViews' => 9, 'sessions' => 3, 'visitors' => 2, 'engagedSessions' => 1, 'pages' => [['path' => '/b', 'views' => 9]]],
 			'c' => ['pageViews' => 0],
 		];
-		$numbers = $this->createMock(originalClassName: TrafficReportNumbers::class);
+		$numbers = $this->createMock(TrafficReportNumbers::class);
 		$numbers->method('fold')->willReturnCallback(static fn (array $records): array => $folds[$records[0]['portal']]);
 		$reports = [
 			'a' => ['months' => [['month' => '2026-08', 'intervals' => 100, 'available' => 99, 'percentage' => 99.0]], 'outages' => [['startedAt' => '2026-08-01T10:00:00Z', 'durationMinutes' => 10]]],
 			'b' => ['months' => [], 'outages' => [['startedAt' => '2026-08-20T10:00:00Z', 'durationMinutes' => 30]]],
 			'c' => ['months' => [['month' => '2026-08', 'intervals' => 100, 'available' => 96, 'percentage' => 96.0]], 'outages' => [['startedAt' => '2026-08-05T10:00:00Z', 'durationMinutes' => 5]]],
 		];
-		$availability = $this->createMock(originalClassName: AvailabilityReport::class);
+		$availability = $this->createMock(AvailabilityReport::class);
 		$availability->method('forPortals')->willReturnCallback(
 			static function (array $portals, DateTimeImmutable $now, int $months) use (&$asked, $reports): array {
 				$read = [];

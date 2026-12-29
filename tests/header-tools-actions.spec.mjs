@@ -121,7 +121,8 @@ test('a portal may name the signed-out way in, per language', () => {
 	assert.match(vue, /<svg\s+v-if="!signIn"/)
 	assert.match(vue, /\{\{ signIn \|\| accountLabel \}\}/)
 	const header = read('src/site/components/BrandHeader.vue')
-	assert.equal(header.match(/:signIn="headerTools\.signIn \|\| ''"/g).length, 2)
+	assert.equal((header.match(/<HeaderTools\n\t+v-bind="\{ \.\.\.headerToolsAccount, \.\.\.headerToolsMenu \}"/g) || []).length, 2)
+	assert.match(header, /headerToolsAccount\(\) \{[\s\S]*?signIn: this\.headerTools\.signIn \|\| '',/)
 	assert.match(read('src/site/App.vue'), /unread: this\.unreadCount,\s*locale: this\.locale,/)
 })
 
@@ -168,6 +169,7 @@ test('mijn-conduction and mijn-commonground keep their language switch in the he
 	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
 	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
 	assert.equal(headerToolsOf(conduction.headerTools, {}).languagesInMenu, undefined)
+	assert.equal(conduction.languageSwitch, 'codes')
 	assert.equal(headerToolsOf(commonground.headerTools, {}).languagesInMenu, undefined)
 })
 
@@ -176,7 +178,7 @@ test('signed in with languagesInMenu, the header leaves the switch out and the m
 	assert.equal((header.match(/v-if="headerShowsLanguages"/g) || []).length, 2)
 	assert.doesNotMatch(header, /v-if="languageEntries\.length > 1"\s*class="pq-site__header-languages"/)
 	assert.match(header, /languagesInMenu\(\) \{[\s\S]*?this\.session\s*&&\s*this\.headerTools\.accountMenu\s*&&\s*this\.headerTools\.languagesInMenu === true/)
-	assert.equal((header.match(/:languageLinks="menuLanguageLinks"/g) || []).length, 2)
+	assert.match(header, /headerToolsSwitches\(\) \{[\s\S]*?languageLinks: this\.menuLanguageLinks,/)
 	const tools = read('src/site/components/chrome/HeaderTools.vue')
 	assert.match(tools, /v-for="link in languageLinks"[\s\S]*role="menuitem"[\s\S]*:hreflang="link\.locale"[\s\S]*:lang="link\.locale"/)
 	assert.ok(tools.indexOf('v-for="link in languageLinks"') < tools.indexOf('data-testid="site-signout"'))
@@ -204,6 +206,19 @@ test('accountEntryFirst only holds with the account menu, and the menu draws the
 	assert.match(tools, /v-if="accountLink && !accountEntryFirst"/)
 })
 
+// Board conduction/PtChrome: Account in the user menu opens the account page.
+test('accountEntryRoute only holds with the account menu as a route, and mijn-conduction points Account at /account', () => {
+	assert.equal(headerToolsOf({ accountMenu: true, accountEntryRoute: '/account' }, {}).accountEntryRoute, '/account')
+	assert.equal(headerToolsOf({ accountEntryRoute: '/account' }, {}).accountEntryRoute, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true, accountEntryRoute: 'account' }, {}).accountEntryRoute, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true, accountEntryRoute: '//evil.example' }, {}).accountEntryRoute, undefined)
+	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	assert.equal(headerToolsOf(conduction.headerTools, {}).accountEntryRoute, '/account')
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	assert.match(tools, /this\.accountEntryRoute \|\| this\.accountLink\.route/)
+	assert.match(tools, /this\.hrefFor\(this\.accountEntryRoute\)/)
+})
+
 // Board conduction/PtChrome: the language choice is one globe button beside the bell.
 test('languageMenu only holds as true, and mijn-conduction asks for it', () => {
 	assert.equal(headerToolsOf({ languageMenu: true }, {}).languageMenu, true)
@@ -218,7 +233,8 @@ test('languageMenu only holds as true, and mijn-conduction asks for it', () => {
 test('with languageMenu the header draws the globe button beside the bell and no language links', () => {
 	const header = read('src/site/components/BrandHeader.vue')
 	assert.match(header, /headerShowsLanguages\(\) \{[\s\S]*?this\.headerTools\.languageMenu !== true/)
-	assert.equal((header.match(/:languageMenu="languageMenuEntries"/g) || []).length, 2)
+	assert.match(header, /headerToolsSwitches\(\) \{[\s\S]*?languageMenu: this\.languageMenuEntries,/)
+	assert.equal((header.match(/v-bind="\{ \.\.\.headerToolsAccount, \.\.\.headerToolsMenu \}"/g) || []).length, 2)
 	const tools = read('src/site/components/chrome/HeaderTools.vue')
 	const session = tools.indexOf('class="pq-header-tools__session"')
 	const button = tools.indexOf('<LanguageMenu', session)
@@ -250,7 +266,9 @@ test('the account menu starts with the organisations as radio items, only with t
 	assert.match(tools, /<li role="separator"/)
 	assert.match(tools, /chooseOrganisation\(organisation\) \{[\s\S]*?if \(organisation\.active !== true\) \{\s*this\.\$emit\('chooseOrganisation', organisation\.clientId\)/)
 	const header = read('src/site/components/BrandHeader.vue')
-	assert.equal((header.match(/:organisations="switchOrganisations"/g) || []).length, 2)
+	assert.match(header, /headerToolsSwitches\(\) \{[\s\S]*?organisations: this\.switchOrganisations,/)
+	assert.match(header, /chooseOrganisation: \(organisation\) => this\.\$emit\('chooseOrganisation', organisation\)/)
+	assert.equal((header.match(/v-on="headerToolsListeners"/g) || []).length, 2)
 	assert.match(header, /switchOrganisations\(\) \{\s*return this\.headerTools\.organisationSwitch === true/)
 	const app = read('src/site/App.vue')
 	assert.match(app, /@chooseOrganisation="chooseOrganisation"/)

@@ -20,7 +20,9 @@ import {
 	descriptionOf,
 	residentBarMenu,
 	summaryOf,
+	withDescriptions,
 	withPortalBadges,
+	withSummaries,
 } from '../src/site/lib/residentMenu.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -235,7 +237,7 @@ test('the shell puts the bar menu in the header and empties the side column', ()
 	)
 	assert.match(
 		app,
-		/ownBarMenu\(\) \{\n\t+if \(!this\.residentMenuInHeader\) \{\n\t+return null/,
+		/ownBarMenu\(\) \{\n\t+const lib = this\.residentMenuInHeader \? this\.residentMenuLib : null\n\t+if \(!lib\) \{\n\t+return null/,
 	)
 })
 
@@ -310,7 +312,7 @@ test("a dropdown item carries the portal's one-line description in the page lang
 			'/mijn/taken': { nl: 'Wat je nog moet doen' },
 		},
 	}
-	const menu = residentBarMenu(GROUPS, { title: 'Mijn omgeving', ...describe })
+	const menu = withDescriptions(residentBarMenu(GROUPS, 'Mijn omgeving'), describe)
 	const group = menu.items.find((entry) => Array.isArray(entry.items))
 	const [cases, tasks] = group.items
 	assert.equal(cases.description, 'Your open cases')
@@ -327,7 +329,9 @@ test("a dropdown item carries the portal's one-line description in the page lang
 	// Without descriptions the menu is as before.
 	assert.deepEqual(
 		residentBarMenu(GROUPS, 'Mijn omgeving'),
-		residentBarMenu(GROUPS, { title: 'Mijn omgeving', descriptions: {} }),
+		withDescriptions(residentBarMenu(GROUPS, 'Mijn omgeving'), {
+			descriptions: {},
+		}),
 	)
 })
 
@@ -387,8 +391,7 @@ test('a dropdown carries the portal summary line of its counted item (PtChrome)'
 			],
 		},
 	}
-	const [tickets] = residentBarMenu(groups, {
-		title: 'Mijn omgeving',
+	const [tickets] = withSummaries(residentBarMenu(groups, 'Mijn omgeving'), {
 		...describe,
 	}).items
 	assert.equal(tickets.summary, '3 open, 1 waiting for you {other}')
@@ -402,8 +405,7 @@ test('a dropdown carries the portal summary line of its counted item (PtChrome)'
 	assert.equal(summaryOf(groups[0].items, null), '')
 	assert.equal(
 		Object.hasOwn(
-			residentBarMenu(groups, {
-				title: 'Mijn omgeving',
+			withSummaries(residentBarMenu(groups, 'Mijn omgeving'), {
 				...describe,
 				summaries: {},
 			}).items[0],

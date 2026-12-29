@@ -5234,7 +5234,7 @@ OC.L10N.register(
         "portal-notifications-dispatch (WMEBV notificatieplicht fallback, ~Awb 2:11): set true by NotificationDispatchJob after N consecutive failed out-of-band notification attempts for this account, signals an operator must reach the subject by another channel. Reset to false on the next successful dispatch.": "portal-notifications-dispatch (WMEBV notificatieplicht, terugvaloptie, ~Awb 2:11): door NotificationDispatchJob op true gezet na N opeenvolgende mislukte meldingspogingen buiten het portaal voor dit account; geeft aan dat een beheerder het subject via een ander kanaal moet bereiken. Bij de volgende geslaagde verzending weer false.",
         "sample": "voorbeeld",
         "Load example data?": "Voorbeeldgegevens laden?",
-        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install.": "Voorbeeldgegevens vullen de lijsten, detailpagina's en dashboards, zodat u de app meteen ziet werken. Elke kaart heeft een eigen knop om te laden. Kies Geen op een productie-installatie.",
+        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.": "Voorbeeldgegevens vullen de lijsten, detailpagina's en dashboards, zodat u de app meteen ziet werken. Vink de sets aan die u wilt en klik op Laden. De aangevinkte sets laden na elkaar, elk met de voortgang op de eigen kaart. Kies Geen op een productie-installatie.",
         "None, I will set this up myself": "Geen, ik richt dit zelf in",
         "Nothing is imported. You start with an empty app and add your own data.": "Er wordt niets geïmporteerd. Je begint met een lege app en voegt zelf gegevens toe.",
         "Example data": "Voorbeeldgegevens",
@@ -6710,6 +6710,8 @@ OC.L10N.register(
         "unit": "eenheid",
         "valueField": "veld met de waarde",
         "valuesField": "veld met de waarden",
+        "A one-line description under an item of the menu's dropdowns, by item name (app:page or a section) or, for a plain link, by its route (/aanvragen); each a text per language code. An item without one shows only its name.": "Een regel uitleg onder een onderdeel van de uitklapmenu's, per onderdeelnaam (app:pagina of een sectie) of, voor een gewone link, per route (/aanvragen); elk een tekst per taalcode. Een onderdeel zonder uitleg toont alleen zijn naam.",
+        "Item descriptions": "Beschrijvingen van onderdelen",
         "Menu of the own area": "Menu van de eigen omgeving",
         "How the menu beside the visitor's own pages opens.": "Hoe het menu naast de eigen pagina's van de bezoeker begint.",
         "Card label": "Regel boven de naam",
@@ -8565,6 +8567,7 @@ OC.L10N.register(
         "Empty for the figures of the portal.": "Leeg voor de cijfers van het portaal.",
         "Empty note": "Lege notitie",
         "Empty note for the figures of the portal.": "Lege notitie voor de cijfers van het portaal.",
+        "A path in the site, such as /mijn/pipelinq/clientRequests, that the figure opens. Anything that is not a path in the site is dropped.": "Een pad in de site, zoals /mijn/pipelinq/clientRequests, dat het cijfer opent. Alles wat geen pad in de site is, wordt weggelaten.",
         "Empty notes": "Lege notities",
         "Empty notes for the figures of the portal.": "Lege notities voor de cijfers van het portaal.",
         "Empty text": "Lege tekst",
@@ -9031,7 +9034,11 @@ OC.L10N.register(
         "Staff organisation per language": "Organisatie van medewerkers per taal",
         "`staffOrganisation` per language, keyed by language code.": "`staffOrganisation` per taal, met de taalcode als sleutel.",
         "Archived for the tab names of the portal.": "Gearchiveerd voor de tabnamen van het portaal.",
-        "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).": "Welke vaste tabs de lijst toont, in deze volgorde. Leeg toont alles, ongelezen en bestanden. archived toont de berichten die de inwoner archiveerde, die elk ander tabblad weglaat (bord conduction/PtMessages Gearchiveerd)."
+        "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).": "Welke vaste tabs de lijst toont, in deze volgorde. Leeg toont alles, ongelezen en bestanden. archived toont de berichten die de inwoner archiveerde, die elk ander tabblad weglaat (bord conduction/PtMessages Gearchiveerd).",
+        "Link to the row": "Link naar de rij",
+        "Links to the row per language": "Links naar de rij per taal",
+        "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\".": "Bij een collectieblok dat als `nextStep` getekend wordt: de link onder de kaart die de rij opent, zoals \"Bekijk het plan\".",
+        "The link under a next-step card per page language, keyed by language code.": "De link onder een kaart met de volgende stap per paginataal, met de taalcode als sleutel."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -13,11 +13,13 @@ The Zuiddrecht fragment SHALL give `woo-fietspad` two sub-cases ("Zienswijze Aan
 - **GIVEN** the set is installed
 - **WHEN** a handler opens the Lindelaan case's Gerelateerd tab
 - **THEN** Gerelateerde zaken SHALL show "Aanleg fietspad Lindelaan" under the subject group, Deelzaken SHALL list the two sub-cases, and Objecten SHALL list the three objects
+- @e2e exclude covered by tests/Unit/Settings/ZuiddrechtLindelaanRelatedTest.php::testTheWooCaseIsAboutTheCyclePathPermit, ::testTheLindelaanCaseHasTwoSubCases and ::testTheCaseNamesItsObjects (phpunit)
 
 #### Scenario: A clean install
 - **GIVEN** the Zuiddrecht set
 - **WHEN** it is installed
 - **THEN** the report SHALL list no sub-case field as written but not kept
+- @e2e exclude covered by tests/Unit/Settings/ZuiddrechtLindelaanRelatedTest.php::testACaseRowWritesNoReadOnlyProperty (phpunit)
 
 ### Requirement: The Lindelaan Woo case carries a planned yearly series with its earlier cases
 
@@ -27,3 +29,4 @@ The Zuiddrecht set SHALL give `woo-fietspad` a planned series "Kwartaaloverzicht
 - **GIVEN** the set is installed
 - **WHEN** a handler opens the Lindelaan case's Gerelateerd tab
 - **THEN** Gepland vervolg SHALL show "Kwartaaloverzicht Woo-verzoeken" with "Reeks · volgende op 1 jan · 3 zaken eerder geopend"
+- @e2e exclude covered by tests/Unit/Settings/ZuiddrechtLindelaanPlannedSeriesTest.php::testTheSeriesFlowIsAYearlyPlannedFollowUpOnTheLindelaanCase, ::testTheEarlierCasesAreClosedAYearApart and ::testEachEarlierCaseNamesTheSeries (phpunit)

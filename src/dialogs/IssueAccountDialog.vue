@@ -137,11 +137,7 @@ import {
 	NcTextField,
 } from '@nextcloud/vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
-import {
-	audienceOption,
-	audienceOptions,
-	audienceValue,
-} from '../lib/audienceOptions.js'
+import { audienceSelection } from '../lib/audienceOptions.js'
 import { closeOrRefuse } from './submitDialog.js'
 
 export default {
@@ -156,6 +152,8 @@ export default {
 		NcTextField,
 		Plus,
 	},
+
+	mixins: [audienceSelection],
 
 	props: {
 		/** The look to draw in; a spawned dialog gets the app's (src/lib/dialogLook.js). */
@@ -191,22 +189,6 @@ export default {
 	},
 
 	computed: {
-		/** The audience as a select option. */
-		audience: {
-			get() {
-				return audienceOption(this.fields.audience)
-			},
-
-			set(option) {
-				this.fields.audience = audienceValue(option)
-			},
-		},
-
-		/** The audiences to pick from. */
-		audiences() {
-			return audienceOptions()
-		},
-
 		/**
 		 * The identity types the account schema knows.
 		 *

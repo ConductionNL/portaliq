@@ -106,11 +106,11 @@ class CasePageLayoutTest extends TestCase {
 	 * @return CasePageLayout
 	 */
 	private function layout(?object $catalogue): CasePageLayout {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturnCallback(fn (string $id): bool => $id === self::CATALOGUE && $catalogue !== null);
 		$container->method('get')->willReturnCallback(fn (string $id): ?object => $catalogue);
 
-		return new CasePageLayout(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new CasePageLayout(container: $container, logger: $this->createMock(LoggerInterface::class));
 	}//end layout()
 
 	/**

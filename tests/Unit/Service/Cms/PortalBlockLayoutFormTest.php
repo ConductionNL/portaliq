@@ -164,4 +164,44 @@ class PortalBlockLayoutFormTest extends TestCase {
 			$this->assertCount(expectedCount: 3, haystack: $found[0]['form']['fields']['category']['options'], message: $site);
 		}
 	}//end testTheClientPortalsWalkTheNewTicketFormInSteps()
+
+	/**
+	 * The words of the action's button and of its submit button are kept per language, and junk is dropped.
+	 *
+	 * @return void
+	 */
+	public function testAFormKeepsTheWordsOfItsButtons(): void {
+		$out = (new PortalBlockLayoutForm())->forEntry(
+			entry: [
+				'form' => [
+					'label'         => ' Reageren ',
+					'labels'        => ['en' => 'Reply', 'english' => 'x'],
+					'submitLabel'   => 'Verstuur antwoord',
+					'submitLabels'  => ['en' => 'Send reply', 'nl' => ''],
+					'script'        => 'x',
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				'form' => [
+					'label'        => 'Reageren',
+					'labels'       => ['en' => 'Reply'],
+					'submitLabel'  => 'Verstuur antwoord',
+					'submitLabels' => ['en' => 'Send reply'],
+				],
+			],
+			actual: $out
+		);
+	}//end testAFormKeepsTheWordsOfItsButtons()
+
+	/**
+	 * A form without steps, fields or button words keeps nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFormWithoutWordsKeepsNothing(): void {
+		$this->assertSame(expected: [], actual: (new PortalBlockLayoutForm())->forEntry(entry: ['form' => ['script' => 'x']]));
+	}//end testAFormWithoutWordsKeepsNothing()
 }//end class
