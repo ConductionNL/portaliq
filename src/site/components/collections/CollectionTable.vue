@@ -341,6 +341,7 @@ import {
 	rowIdOf,
 	safeHref,
 } from './cells.js'
+import { badgeTypography } from './badgeTypography.js'
 import { emptyState } from './emptyState.js'
 import { collectionLead } from './lead.js'
 import { collectionSums } from './sums.js'
@@ -659,11 +660,7 @@ export default {
 				'--pq-badge-pill-padding': `var(--nldesign-website-table-badge-${field}-padding-inline, 0)`,
 				'--pq-badge-fill': `var(--nldesign-website-table-badge-${value}-background, transparent)`,
 				'--pq-badge-text': `var(--nldesign-website-table-badge-${value}-text-color, currentColor)`,
-				'--pq-badge-font-family': `var(--nldesign-website-table-badge-${field}-font-family, inherit)`,
-				'--pq-badge-font-size': `var(--nldesign-website-table-badge-${field}-font-size, inherit)`,
-				'--pq-badge-font-weight': `var(--nldesign-website-table-badge-${field}-font-weight, inherit)`,
-				'--pq-badge-letter-spacing': `var(--nldesign-website-table-badge-${field}-letter-spacing, normal)`,
-				'--pq-badge-text-transform': `var(--nldesign-website-table-badge-${field}-text-transform, none)`,
+				...badgeTypography(field),
 			}
 		},
 

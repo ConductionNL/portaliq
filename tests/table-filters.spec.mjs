@@ -157,17 +157,21 @@ test('a chip that starts pressed keeps the person\'s rows until it is released',
 		{ field: 'priority', label: 'Priority', mine: true },
 	]
 	const session = { displayName: 'Fatima el Idrissi' }
-	assert.deepEqual(chosenWithPressed(filters, undefined, session), {
+	assert.deepEqual(chosenWithPressed({ filters, session }), {
 		reporterName: 'Fatima el Idrissi',
 	})
-	assert.deepEqual(chosenWithPressed(filters, { reporterName: '' }, session), {
+	assert.deepEqual(chosenWithPressed({ filters, chosen: { reporterName: '' }, session }), {
 		reporterName: '',
 	})
 	assert.deepEqual(
-		chosenWithPressed(filters, { reporterName: 'Other', priority: 'P2' }, session),
+		chosenWithPressed({
+			filters,
+			chosen: { reporterName: 'Other', priority: 'P2' },
+			session,
+		}),
 		{ reporterName: 'Other', priority: 'P2' },
 	)
-	assert.deepEqual(chosenWithPressed(filters, undefined, null), {
+	assert.deepEqual(chosenWithPressed({ filters, session: null }), {
 		reporterName: '',
 	})
 })

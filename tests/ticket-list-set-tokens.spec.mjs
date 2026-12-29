@@ -77,10 +77,12 @@ test("mijn-conduction's tokens give the board's values", () => {
 
 test('a priority pill reads its text look per field and inherits when unset', () => {
 	assert.match(table, /font-size: var\(--pq-badge-font-size, inherit\)/)
-	assert.match(
-		table,
-		/--nldesign-website-table-badge-\$\{field\}-font-size, inherit/,
+	const typography = readFileSync(
+		new URL('../src/site/components/collections/badgeTypography.js', import.meta.url),
+		'utf8',
 	)
+	assert.match(typography, /--nldesign-website-table-badge-\$\{field\}-\$\{name\}/)
+	assert.match(typography, /'--pq-badge-font-size': token\('font-size', 'inherit'\)/)
 })
 
 test('the released chip reads its fill and a suffix from the site, plain when unset', () => {

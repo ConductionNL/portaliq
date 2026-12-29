@@ -3565,11 +3565,11 @@ export default {
 			)
 			return rowsChosen(matched, {
 				filters: item.block.filters,
-				chosen: chosenWithPressed(
-					item.block.filters,
-					this.chosenFilters[item.index],
-					this.session,
-				),
+				chosen: chosenWithPressed({
+					filters: item.block.filters,
+					chosen: this.chosenFilters[item.index],
+					session: this.session,
+				}),
 			})
 		},
 
@@ -4314,11 +4314,11 @@ export default {
 		 */
 		chosenOf(item, field) {
 			return (
-				chosenWithPressed(
-					item.block.filters,
-					this.chosenFilters[item.index],
-					this.session,
-				)[field] || ''
+				chosenWithPressed({
+					filters: item.block.filters,
+					chosen: this.chosenFilters[item.index],
+					session: this.session,
+				})[field] || ''
 			)
 		},
 
