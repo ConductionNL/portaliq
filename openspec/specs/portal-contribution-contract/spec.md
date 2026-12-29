@@ -5613,6 +5613,22 @@ and the CSV export SHALL leave the column out.
 - **WHEN** the portal lays out the table
 - **THEN** the column reads as text and no button is drawn
 
+### Requirement: a behind-button form whose action the page head carries draws no button of its own
+
+When an action block keeps its form behind a button (`behindButton`) and a button of the page's
+head names the same call to action, the portal MUST NOT draw the block's own button: the head
+button opens the form, and cancelling the form closes it. A behind-button block whose action no
+head button names keeps its own button.
+
+#### Scenario: Nieuw ticket shows once on the Tickets page
+
+- **GIVEN** Mijn Conduction's Tickets page head carries "Nieuw ticket" (action `createRequest`)
+- **AND** the page's `createRequest` form is kept behind a button
+- **WHEN** a client opens Tickets
+- **THEN** "Nieuw ticket" shows beside the title only, not again under the tickets card
+- **AND** pressing it opens the form
+- @e2e exclude covered by tests/page-heads.spec.mjs 'the head opens a behind-button form whose action it carries' (node): the rule, the ActionBlock template condition and Mijn Conduction's head and layout entry
+
 ### Requirement: A side-column note may show the share of its rows done within a time
 
 A note count MAY declare `within: {from, to, minutes}`. The portal SHALL
@@ -5745,6 +5761,28 @@ names, without repeats, at most four, and MUST leave out a `moments` that is not
 - GIVEN a record head whose intro names `{startDate}` and that names no `moments`
 - WHEN a resident opens a case started on 4 November 2026 at 10:00
 - THEN the intro reads "4 november 2026" without a time
+
+### Requirement: A row's sub line may name when the record last changed, relative to today
+
+A place in a row's sub line (`subtitleTemplate`, `subtitleTemplates`) MAY name
+a member of the record's envelope as `{@self.<member>}`. A place MAY end in
+`:relative`: when its value is a day that is today or yesterday, the portal
+SHALL write the page language's word for it ("vandaag", "gisteren"), and any
+other day as the sub line writes a day. A part of the sub line whose place has
+no day SHALL be left out, as for any empty place.
+
+#### Scenario: A ticket that waits since yesterday
+
+- **GIVEN** an open-tickets list whose sub line for `awaiting_customer` reads "{reference} · wacht op jouw akkoord sinds {@self.updated:relative}"
+- **AND** ticket T-2026-0418 that waits on the client and last changed yesterday
+- **WHEN** the list shows it on a Dutch page
+- **THEN** its sub line reads "T-2026-0418 · wacht op jouw akkoord sinds gisteren"
+
+#### Scenario: An older change
+
+- **GIVEN** the same ticket last changed on 10 December of this year
+- **WHEN** the list shows it
+- **THEN** its sub line reads "T-2026-0418 · wacht op jouw akkoord sinds 10 december"
 
 ### Requirement: A page head button may open a page of the site
 

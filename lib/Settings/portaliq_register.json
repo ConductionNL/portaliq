@@ -4576,6 +4576,27 @@
                                         }
                                     }
                                 },
+                                "whenRecord": {
+                                    "title": "When the record",
+                                    "type": "object",
+                                    "description": "With `fromRecord`: draw the note only while the open record's `field` is one of `in`, and nothing for any other state (board commonground/PtCredentialDone: \"Opgeslagen en bevestigd\" only on a confirmed handover).",
+                                    "properties": {
+                                        "field": {
+                                            "title": "Field",
+                                            "type": "string",
+                                            "description": "The record field whose value decides, such as `status`.",
+                                            "example": "status"
+                                        },
+                                        "in": {
+                                            "title": "Values",
+                                            "type": "array",
+                                            "description": "The values for which the note is drawn.",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                },
                                 "counts": {
                                     "type": "object",
                                     "title": "Counts",
@@ -5136,6 +5157,8 @@
                                 "labels": {"type": "object", "title": "Labels", "description": "Labels for the overview of the portal."},
                                 "empty": {"type": "string", "maxLength": 300, "title": "Sentence without rows", "description": "A collection or detail block: the calm sentence it shows when it has no rows, instead of the standard one. The card stays.", "example": "Je hebt geen open tickets."},
                                 "empties": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}, "title": "Sentences without rows per language", "description": "The sentence without rows per page language, keyed by language code.", "example": {"en": "You have no open tickets."}},
+                                "more": {"type": "string", "maxLength": 80, "title": "Link to the row", "description": "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\"."},
+                                "mores": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}, "title": "Links to the row per language", "description": "The link under a next-step card per page language, keyed by language code.", "example": {"en": "See the plan"}},
                                 "eyebrow": {"type": "string", "maxLength": 120, "title": "Line over the greeting", "description": "A greeting block: the short line over the greeting instead of today's date, with what the signed-in account says in braces, as the line under the greeting takes them (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). A line with a value missing is not shown and the date stands. The previous sign-in, when the portal names it, goes first.", "example": "{organisationName}"},
                                 "eyebrows": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 120}, "title": "Line over the greeting per language", "description": "A greeting block: that line in another language of the site, by language code, with the same braces."},
                                 "motif": {"type": "string", "enum": ["hex-mesh"], "title": "Pattern on the greeting band", "description": "A greeting block shown as a band: the pattern drawn at the band's end edge. hex-mesh is the Conduction hexagon raster (board conduction/PtHome), in the band's deeper tone; without it the band is plain."},
@@ -5171,6 +5194,26 @@
                                             },
                                             "title": "Values",
                                             "description": "Values a kept row holds."
+                                        }
+                                    }
+                                },
+                                "shownWhen": {
+                                    "title": "Shown when",
+                                    "type": "object",
+                                    "description": "The block is drawn only when one of the visitor's rows in this collection holds one of the in values in its field (board conduction/PtHomeMkb: a self-hosted client sees no hosting or maintenance block). While the rows are read the block waits; when they cannot be read the block shows.",
+                                    "required": ["app", "collection", "where"],
+                                    "properties": {
+                                        "app": {"type": "string", "maxLength": 100, "title": "App", "description": "The app that contributes the collection."},
+                                        "collection": {"type": "string", "maxLength": 100, "title": "Collection", "description": "The collection of the visitor's own rows."},
+                                        "where": {
+                                            "title": "Where",
+                                            "type": "object",
+                                            "description": "The condition a row meets.",
+                                            "required": ["field", "in"],
+                                            "properties": {
+                                                "field": {"type": "string", "maxLength": 100, "title": "Field", "description": "The field the condition reads."},
+                                                "in": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 100}, "title": "Values", "description": "The values that let the block show."}
+                                            }
                                         }
                                     }
                                 },
@@ -5296,6 +5339,8 @@
                                             "notes": {"type": "object", "title": "Notes", "description": "Notes for the figures of the portal."},
                                             "emptyNote": {"type": "string", "maxLength": 200, "title": "Empty note", "description": "Empty note for the figures of the portal."},
                                             "emptyNotes": {"type": "object", "title": "Empty notes", "description": "Empty notes for the figures of the portal."},
+                                            "unavailable": {"type": "string", "maxLength": 120, "title": "Not available", "description": "What the figure shows in place of its empty value when its source does not answer, such as Nu niet beschikbaar. Left out, the calm empty value stands."},
+                                            "unavailables": {"type": "object", "title": "Not available per language", "description": "The not available text per language."},
                                             "href": {"type": "string", "maxLength": 200, "title": "Link", "description": "A path in the site, such as /mijn/pipelinq/clientRequests, that the figure opens. Anything that is not a path in the site is dropped."},
                                             "noteFrom": {"type": "string", "maxLength": 200, "title": "Note from the row", "description": "A note filled from the row the figure's value comes from, such as {title}, {startsAt:time} tot {endsAt:time}."},
                                             "noteFroms": {"type": "object", "title": "Notes from the row", "description": "The note from the row per language."},
@@ -5561,7 +5606,9 @@
                                         "sumField": {"type": "string", "maxLength": 80, "title": "Sum field", "description": "The field of the rows whose values add up to the total."},
                                         "sumLabel": {"type": "string", "maxLength": 80, "title": "Sum label", "description": "The words before the total, such as Totaal."},
                                         "sumLabels": {"type": "object", "title": "Sum labels", "description": "The words before the total per language, keyed by language code."},
-                                        "yearField": {"type": "string", "maxLength": 80, "title": "Year field", "description": "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value."}
+                                        "yearField": {"type": "string", "maxLength": 80, "title": "Year field", "description": "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value."},
+                                        "download": {"type": "string", "maxLength": 120, "title": "Year download", "description": "The words of a button under the table that downloads the papers of the year as one zip, with {year} for the year of the year field; needs a year field and a collection whose documents declare a year."},
+                                        "downloads": {"type": "object", "title": "Year download per language", "description": "The words of the year download per language, keyed by language code."}
                                     }
                                 },
                                 "tabs": {
