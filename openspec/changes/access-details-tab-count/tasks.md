@@ -1,0 +1,2 @@
+- [x] Count the open handovers on the access details tab of the three environment page heads
+- [ ] Render the page signed in at 1440 and 390 and compare it with the board
