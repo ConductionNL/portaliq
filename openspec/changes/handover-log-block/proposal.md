@@ -26,6 +26,7 @@ portaliq#5380.
 
 ## Out of scope
 
-The head buttons ("Rotatie aanvragen", "Bekijk wat klaarstaat") and the render at 1440 and 390
-stay open on portaliq#5380. A per-environment log endpoint in keepiq would replace the per-row
+The render at 1440 and 390 stays open on portaliq#5380 (task 2.1). The two head buttons ("Rotatie
+aanvragen", "Bekijk wat klaarstaat") are part of this change: mijn-commonground's page head names
+them, and tests/commonground-credentials-head-buttons.spec.mjs reads them in both languages. A per-environment log endpoint in keepiq would replace the per-row
 calls; until it exists portaliq merges.
