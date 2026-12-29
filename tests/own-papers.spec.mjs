@@ -23,7 +23,7 @@ import {
 	listsPapers,
 	papersBlock,
 } from '../src/site/widgets/nlOwnPapers/papers.js'
-import { renderSfc } from './support/render-sfc.mjs'
+import { loadSfc, renderComponent, renderSfc } from './support/render-sfc.mjs'
 
 function site(name) {
 	return JSON.parse(
@@ -115,6 +115,41 @@ test('signed in on a collection without documents the card draws nothing', async
 	})
 	assert.doesNotMatch(html, /mijn-sign-in-prompt/)
 	assert.doesNotMatch(html, /mijn-documents-block/)
+	assert.doesNotMatch(html, /nl-own-papers-failed/)
+})
+
+test('signed in on a collection that declares documents the card draws the documents block', async () => {
+	const card = await loadSfc('src/site/widgets/nlOwnPapers/NlOwnPapers.vue')
+	// The rows are read in mounted(), which a server render never runs, so the
+	// component is rendered with the one own record the read would have given.
+	const withRow = {
+		...card,
+		data: () => ({ rows: [{ id: 'c-1' }], loading: false, failed: false }),
+	}
+	const mijn = {
+		api: {
+			async fetchCollection() {
+				return []
+			},
+		},
+		contributions: [
+			{
+				app: 'pipelinq',
+				collections: [
+					{ id: 'clientContracts', documents: { label: 'Documenten' } },
+				],
+			},
+		],
+		locale: 'nl',
+	}
+	const html = await renderComponent(withRow, {
+		app: 'pipelinq',
+		collection: 'clientContracts',
+		label: 'Documenten',
+		mijn,
+	})
+	assert.match(html, /data-testid="mijn-documents-block"/)
+	assert.doesNotMatch(html, /mijn-sign-in-prompt/)
 	assert.doesNotMatch(html, /nl-own-papers-failed/)
 })
 
