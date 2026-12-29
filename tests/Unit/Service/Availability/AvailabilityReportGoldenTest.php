@@ -27,6 +27,8 @@ use PHPUnit\Framework\TestCase;
  * The monthly report and the store reads behind it, per period, clamp and stored day.
  *
  * @covers \OCA\Portaliq\Service\Availability\AvailabilityReport
+ * @uses \OCA\Portaliq\Service\Availability\EngineAvailabilityDocument
+ * @uses \OCA\Portaliq\Service\Availability\EngineAvailabilityMonths
  */
 class AvailabilityReportGoldenTest extends TestCase {
 
@@ -74,7 +76,7 @@ class AvailabilityReportGoldenTest extends TestCase {
 		});
 
 		$now = new DateTimeImmutable(($scenario['now'] ?? '2026-11-03T10:00:00+01:00'));
-		$report = new AvailabilityReport(store: $store);
+		$report = AvailabilityReportFixture::over($store);
 		if (array_key_exists('months', $scenario) === true) {
 			$result = $report->forPortal(portal: 'zuid', now: $now, months: $scenario['months']);
 		} else {

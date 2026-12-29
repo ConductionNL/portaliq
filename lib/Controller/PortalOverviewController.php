@@ -35,6 +35,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
+use RuntimeException;
 
 /**
  * Figures of all published portals together, for the dashboard.
@@ -93,7 +94,7 @@ class PortalOverviewController extends Controller {
 	/**
 	 * Availability of all published portals over the last full month.
 	 *
-	 * @return JSONResponse The percentage per portal, together and the outages.
+	 * @return JSONResponse The percentage per portal, together and the outages, or 503 when the report engine cannot render it.
 	 *
 	 * @auth admin-only availability is an operator's surface, the same posture
 	 *       as the availability report.
@@ -101,7 +102,12 @@ class PortalOverviewController extends Controller {
 	 * @spec openspec/specs/dashboard-page/spec.md#requirement-the-dashboard-shows-traffic-and-availability-of-all-portals-together-req-dfp-001
 	 */
 	public function availability(): JSONResponse {
-		$response = new JSONResponse($this->overview->availability(now: $this->now()));
+		try {
+			$response = new JSONResponse($this->overview->availability(now: $this->now()));
+		} catch (RuntimeException $e) {
+			$response = new JSONResponse(['error' => 'report_unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
 		$response->addHeader('Cache-Control', 'private, no-store');
 
 		return $response;

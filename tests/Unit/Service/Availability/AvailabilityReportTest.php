@@ -37,7 +37,7 @@ class AvailabilityReportTest extends TestCase {
 			['uuid' => 'o-1', 'startedAt' => '2026-08-01T03:00:00+00:00', 'endedAt' => '2026-08-01T04:00:00+00:00', 'durationMinutes' => 60, 'cause' => 'no-check'],
 		]);
 
-		$report = (new AvailabilityReport($store))->forPortal(portal: 'open-tilburg', now: new DateTimeImmutable('2026-09-29T10:00:00+00:00'));
+		$report = (AvailabilityReportFixture::over($store))->forPortal(portal: 'open-tilburg', now: new DateTimeImmutable('2026-09-29T10:00:00+00:00'));
 
 		$this->assertCount(12, $report['months']);
 		$this->assertSame('2025-09', $report['months'][0]['month']);
@@ -48,7 +48,7 @@ class AvailabilityReportTest extends TestCase {
 		$this->assertNull($report['months'][5]['percentage']);
 		$this->assertSame([['startedAt' => '2026-08-01T03:00:00+00:00', 'endedAt' => '2026-08-01T04:00:00+00:00', 'durationMinutes' => 60, 'cause' => 'no-check']], $report['outages']);
 
-		$csv = (new AvailabilityReport($store))->csv(report: $report);
+		$csv = (AvailabilityReportFixture::over($store))->csv(report: $report);
 		$this->assertStringStartsWith("month,availability_percent,intervals,available,degraded,down,no_check\n2025-09,99.65,288,287,1,0,0\n", $csv);
 		$this->assertStringContainsString("2026-02,,0,0,0,0,0\n", $csv);
 		$this->assertStringContainsString("outage_started,outage_ended,duration_minutes,cause\n2026-08-01T03:00:00+00:00,2026-08-01T04:00:00+00:00,60,no-check\n", $csv);
@@ -84,7 +84,7 @@ class AvailabilityReportTest extends TestCase {
 			],
 		]);
 
-		$report = (new AvailabilityReport(store: $store))->forPortal(portal: 'open-tilburg', now: new DateTimeImmutable('2026-09-29T10:00:00+00:00'));
+		$report = (AvailabilityReportFixture::over($store))->forPortal(portal: 'open-tilburg', now: new DateTimeImmutable('2026-09-29T10:00:00+00:00'));
 
 		$this->assertSame(
 			expected: [
@@ -111,7 +111,7 @@ class AvailabilityReportTest extends TestCase {
 		$store->method('dailyBetween')->willReturn([]);
 		$store->method('outagesBetween')->willReturn([]);
 
-		$report = (new AvailabilityReport(store: $store))->forPortal(portal: 'open-tilburg', now: new DateTimeImmutable('2026-09-29T10:00:00+00:00'));
+		$report = (AvailabilityReportFixture::over($store))->forPortal(portal: 'open-tilburg', now: new DateTimeImmutable('2026-09-29T10:00:00+00:00'));
 
 		$this->assertSame(
 			expected: ['percentage' => null, 'outageCount' => 0, 'outageMinutes' => 0, 'longestMinutes' => 0, 'longestStartedAt' => ''],
@@ -127,7 +127,7 @@ class AvailabilityReportTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testSeveralPortalsReportFromOneReadPerSchema(): void {
+	public function testSeveralPortalsReportFromOneOutageRead(): void {
 		$days    = [
 			'gem' => ['2026-08-01' => ['intervals' => 288, 'available' => 276, 'degraded' => 0, 'down' => 12, 'noCheck' => 12]],
 			'mijn' => ['2026-08-02' => ['intervals' => 100, 'available' => 100, 'degraded' => 0, 'down' => 0, 'noCheck' => 0]],
@@ -146,11 +146,8 @@ class AvailabilityReportTest extends TestCase {
 		];
 		$store   = $this->getMockBuilder(AvailabilityStore::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['dailyBetween', 'outagesBetween', 'dailyBetweenFor', 'outagesBetweenFor'])
+			->onlyMethods(['dailyBetween', 'outagesBetween', 'outagesBetweenFor'])
 			->getMock();
-		$store->expects(matcher: $this->once())->method(constraint: 'dailyBetweenFor')
-			->with(['gem', 'mijn'], '2026-08-01', '2026-08-31')
-			->willReturn(value: $days);
 		$store->expects(matcher: $this->once())->method(constraint: 'outagesBetweenFor')
 			->with(['gem', 'mijn'], '2026-08-01T00:00:00+00:00', '2026-08-31T23:59:59+00:00')
 			->willReturn(value: $outages);
@@ -160,7 +157,7 @@ class AvailabilityReportTest extends TestCase {
 			->willReturnCallback(callback: static fn (string $portal): array => $outages[$portal]);
 
 		$now     = new DateTimeImmutable(datetime: '2026-09-29T10:00:00+00:00');
-		$report  = new AvailabilityReport(store: $store);
+		$report  = AvailabilityReportFixture::over($store);
 		$reports = $report->forPortals(portals: ['gem', 'mijn'], now: $now, months: 1);
 
 		$this->assertSame(expected: ['gem', 'mijn'], actual: array_keys($reports));
@@ -169,5 +166,5 @@ class AvailabilityReportTest extends TestCase {
 		$this->assertSame(expected: 95.83, actual: $reports['gem']['months'][0]['percentage']);
 		$this->assertSame(expected: 100.0, actual: $reports['mijn']['months'][0]['percentage']);
 		$this->assertSame(expected: [], actual: $report->forPortals(portals: [], now: $now));
-	}//end testSeveralPortalsReportFromOneReadPerSchema()
+	}//end testSeveralPortalsReportFromOneOutageRead()
 }//end class

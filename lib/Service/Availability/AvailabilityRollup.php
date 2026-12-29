@@ -227,6 +227,7 @@ class AvailabilityRollup implements AvailabilityRollupInterface {
 			$day[$counter] = (int)($day[$counter] ?? 0);
 		}
 
+		$day['month'] = substr((string)$day['date'], 0, 7);
 		$day['intervals']++;
 		$day[$status]++;
 		if ($cause === 'no-check') {

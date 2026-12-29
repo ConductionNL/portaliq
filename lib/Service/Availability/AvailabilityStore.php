@@ -114,36 +114,6 @@ class AvailabilityStore implements AvailabilityStoreInterface {
 	}//end outagesBetween()
 
 	/**
-	 * The daily records of several portals between two dates, inclusive: one
-	 * date-window read of the schema (every page of it) instead of one read
-	 * per portal, keyed by portal and then by date. A portal without records
-	 * is present with none; records of portals not asked for are dropped.
-	 *
-	 * @param array<int, string> $portals The portal slugs.
-	 * @param string             $from    The first date, YYYY-MM-DD.
-	 * @param string             $until   The last date, YYYY-MM-DD.
-	 *
-	 * @return array<string, array<string, array<string, mixed>>>
-	 *
-	 * @spec openspec/specs/dashboard-page/spec.md#requirement-the-dashboard-shows-traffic-and-availability-of-all-portals-together-req-dfp-001
-	 */
-	public function dailyBetweenFor(array $portals, string $from, string $until): array {
-		$days = array_fill_keys(keys: $portals, value: []);
-		foreach ($this->everyPage(schema: self::DAILY_SCHEMA, filters: ['date' => ['gte' => $from, 'lte' => $until]]) as $row) {
-			$portal = (string)($row['portal'] ?? '');
-			if (isset($days[$portal]) === true && isset($row['date']) === true) {
-				$days[$portal][(string)$row['date']] = $row;
-			}
-		}
-
-		foreach (array_keys($days) as $portal) {
-			ksort($days[$portal]);
-		}
-
-		return $days;
-	}//end dailyBetweenFor()
-
-	/**
 	 * The outages of several portals that started between two moments: one
 	 * window read of the schema (every page of it) instead of one read per
 	 * portal, keyed by portal, each list oldest first.

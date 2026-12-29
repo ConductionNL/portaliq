@@ -39,6 +39,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
+use RuntimeException;
 
 /**
  * Serves one portal's availability report to an administrator.
@@ -69,7 +70,7 @@ class AvailabilityController extends Controller {
 	 * @param string $portal The portal slug.
 	 * @param int $months How many full months, 1 to 12.
 	 *
-	 * @return JSONResponse The report, or 404 for a portal that is not published.
+	 * @return JSONResponse The report, 404 for a portal that is not published, or 503 when the report engine cannot render it.
 	 *
 	 * @auth admin-only availability is an operator's surface, the same posture
 	 *       as /api/metrics. Nextcloud expresses admin-only as the ABSENCE of an
@@ -82,7 +83,11 @@ class AvailabilityController extends Controller {
 			return new JSONResponse(['error' => 'portal_not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		return new JSONResponse($this->build(portal: $portal, months: $months));
+		try {
+			return new JSONResponse($this->build(portal: $portal, months: $months));
+		} catch (RuntimeException $e) {
+			return new JSONResponse(['error' => 'report_unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
 	}//end index()
 
 	/**
@@ -91,7 +96,7 @@ class AvailabilityController extends Controller {
 	 * @param string $portal The portal slug.
 	 * @param int $months How many full months, 1 to 12.
 	 *
-	 * @return Response The file, or 404 for a portal that is not published.
+	 * @return Response The file, 404 for a portal that is not published, or 503 when the report engine cannot render it.
 	 *
 	 * @auth admin-only availability is an operator's surface. The CSRF
 	 *       exemption is what a navigated download needs; the admin check
@@ -105,7 +110,12 @@ class AvailabilityController extends Controller {
 			return new JSONResponse(['error' => 'portal_not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$report = $this->build(portal: $portal, months: $months);
+		try {
+			$report = $this->build(portal: $portal, months: $months);
+		} catch (RuntimeException $e) {
+			return new JSONResponse(['error' => 'report_unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
 		$response = new DataDisplayResponse($this->report->csv(report: $report), Http::STATUS_OK, ['Content-Type' => 'text/csv; charset=utf-8']);
 		$fileName = 'availability-' . $portal . '-' . $report['from'] . '-' . $report['until'] . '.csv';
 		$response->addHeader('Content-Disposition', 'attachment; filename="' . $fileName . '"');

@@ -11,7 +11,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\Portaliq\Controller\AvailabilityController;
-use OCA\Portaliq\Service\Availability\AvailabilityReport;
+use OCA\Portaliq\Tests\Unit\Service\Availability\AvailabilityReportFixture;
 use OCA\Portaliq\Service\Availability\AvailabilityStore;
 use OCA\Portaliq\Service\PublishedPortals;
 use OCP\AppFramework\Http;
@@ -19,7 +19,9 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
+use OCA\Portaliq\Kernel\Contracts\AvailabilityReportInterface;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use ReflectionClass;
 
 /**
@@ -64,6 +66,24 @@ class AvailabilityControllerTest extends TestCase {
 	}//end testAnUnpublishedPortalIs404()
 
 	/**
+	 * A report engine that cannot render answers 503 on the screen route and the download.
+	 *
+	 * @return void
+	 */
+	public function testAnEngineThatCannotRenderAnswers503(): void {
+		$report = $this->createMock(AvailabilityReportInterface::class);
+		$report->method('forPortal')->willThrowException(new RuntimeException('OpenRegister is not available'));
+		$portals = $this->createMock(PublishedPortals::class);
+		$portals->method('allPublishedPortals')->willReturn([['slug' => 'open-tilburg']]);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(new DateTime('2026-09-29T10:00:00+00:00'));
+		$controller = new AvailabilityController($this->createMock(IRequest::class), $report, $portals, $time);
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $controller->index(portal: 'open-tilburg')->getStatus());
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $controller->export(portal: 'open-tilburg')->getStatus());
+	}//end testAnEngineThatCannotRenderAnswers503()
+
+	/**
 	 * The controller over the real report and a store with one good day.
 	 *
 	 * @return AvailabilityController
@@ -82,6 +102,6 @@ class AvailabilityControllerTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-09-29T10:00:00+00:00'));
 
-		return new AvailabilityController($this->createMock(IRequest::class), new AvailabilityReport($store), $portals, $time);
+		return new AvailabilityController($this->createMock(IRequest::class), AvailabilityReportFixture::over($store), $portals, $time);
 	}//end controller()
 }//end class
