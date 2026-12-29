@@ -68,14 +68,14 @@ class PortalHomePageControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSomeoneWhoDoesNotAdministerThePortalIsRefused(): void {
-		$homePage = $this->getMockBuilder(className: PortalHomePage::class)
+		$homePage = $this->getMockBuilder(PortalHomePage::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['verdict'])
 			->getMock();
 		$homePage->expects($this->never())->method('verdict');
 
 		$controller = new PortalHomePageController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			homePage: $homePage,
 			scope: $this->scope(administers: false),
 		);
@@ -108,7 +108,7 @@ class PortalHomePageControllerTest extends TestCase {
 			->willReturn(['state' => 'missing', 'route' => '/', 'pageId' => null, 'pageTitle' => null]);
 
 		$controller = new PortalHomePageController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			homePage: $homePage,
 			scope: $this->scope(administers: true),
 		);
@@ -131,7 +131,7 @@ class PortalHomePageControllerTest extends TestCase {
 		$homePage->method('verdict')->willReturn($verdict);
 
 		return new PortalHomePageController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			homePage: $homePage,
 			scope: $this->scope(administers: true),
 		);
@@ -144,7 +144,7 @@ class PortalHomePageControllerTest extends TestCase {
 	 * @return PortalAdminScope The scope.
 	 */
 	private function scope(bool $administers): PortalAdminScope {
-		$scope = $this->getMockBuilder(className: PortalAdminScope::class)
+		$scope = $this->getMockBuilder(PortalAdminScope::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['mayAdministerSlug'])
 			->getMock();

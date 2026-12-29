@@ -4,7 +4,7 @@
 // A table's tabs may write a counted line over themselves (tab `sentence`,
 // board conduction/PtTickets "3 open. 1 wacht op je antwoord.").
 //
-// @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

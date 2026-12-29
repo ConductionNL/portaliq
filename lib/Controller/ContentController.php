@@ -421,7 +421,7 @@ class ContentController extends Controller {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
 	 */
 	private function refuseClosedRoute(array $portal, string $route, ?string $locale): ?JSONResponse {
 		if ($this->readsClosedPortalSignedOut(portal: $portal) === false) {
@@ -647,7 +647,7 @@ class ContentController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
 	 */
 	private function forPortalOrItsPublicPart(?string $portal, Closure $answer): JSONResponse {
 		$resolved = $this->resolver->resolve(request: $this->request, portalSlug: $portal);

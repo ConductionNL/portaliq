@@ -27,8 +27,11 @@ export const blocks = {
 	messages: () => import('./MessagesBlock.vue'),
 	// case-appointments-in-the-side-column
 	appointments: () => import('./AppointmentsBlock.vue'),
+	// client-support-contract REQ-CSP-004
+	serviceLevels: () => import('./ServiceLevelsBlock.vue'),
 	// site-school-blocks
 	dateRows: () => import('./DateRows.vue'),
+	nextStep: () => import('./NextStepCard.vue'),
 	bars: () => import('./GradeBars.vue'),
 	// Day rows as availability over a period (board conduction/PtEnvironment).
 	availability: () => import('./AvailabilityDays.vue'),

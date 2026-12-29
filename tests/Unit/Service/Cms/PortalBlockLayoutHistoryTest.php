@@ -91,6 +91,18 @@ class PortalBlockLayoutHistoryTest extends TestCase {
 	}//end testATimelineKeepsItsLifecycle()
 
 	/**
+	 * A timeline keeps `card` only as true.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
+	 */
+	public function testATimelineKeepsItsCardOnlyAsTrue(): void {
+		$this->assertSame(expected: ['card' => true], actual: $this->history()->forEntry(entry: ['card' => true], type: 'timeline'));
+		$this->assertSame(expected: [], actual: $this->history()->forEntry(entry: ['card' => 'yes'], type: 'timeline'));
+	}//end testATimelineKeepsItsCardOnlyAsTrue()
+
+	/**
 	 * A timeline without usable keys keeps nothing; steps that are no list are dropped.
 	 *
 	 * @return void

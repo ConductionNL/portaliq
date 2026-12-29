@@ -5,7 +5,7 @@
 // Conduction's mark, so no site component draws it fixed and only Conduction's
 // portal sets it (board commonground/PtTickets 'Hoort bij' drew hexagons).
 //
-// @spec openspec/changes/house-mark-from-tokens/specs/site-look/spec.md#requirement-the-house-mark-takes-its-shape-from-the-set
+// @spec openspec/specs/site-look/spec.md#requirement-the-house-mark-takes-its-shape-from-the-set
 
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -53,6 +53,7 @@ test('the house marks read the token, a plain block without it', () => {
 		'src/site/widgets/nlOwnTeam/NlOwnTeam.vue',
 		'src/site/widgets/nlOwnAccount/NlOwnAccount.vue',
 		'src/site/widgets/nlOwnMaintenance/NlOwnMaintenance.vue',
+		'src/site/components/mijn/NextStepCard.vue',
 	]) {
 		assert.match(
 			read(path),

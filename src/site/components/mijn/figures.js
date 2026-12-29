@@ -9,6 +9,8 @@
 //
 // @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
 
+import { authoredLink } from './links.js'
+
 /** The empty value when the portal names none. */
 export const DEFAULT_EMPTY = '–'
 
@@ -377,7 +379,8 @@ export function figuresIn(figures, locale) {
  *
  * @param {object} figure The figure as declared.
  * @param {{i: number, locale: string}} at Its place in the block and the page language.
- * @return {object} `{key, label, empty, note, noteFrom, emptyNote, state, source, against?, shareAsValue?}`.
+ * @return {object} `{key, label, empty, note, noteFrom, emptyNote, state, source, link, against?, shareAsValue?}`.
+ * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
  */
 function figureIn(figure, at) {
 	const { i, locale } = at
@@ -392,12 +395,29 @@ function figureIn(figure, at) {
 		noteCounted: text('noteCounted', 'noteCounteds'),
 		counts: figureCountsOf(figure?.counts),
 		emptyNote: text('emptyNote', 'emptyNotes'),
+		unavailable: text('unavailable', 'unavailables'),
 		state: text('state', 'states'),
 		stateRules: stateRulesIn(figure?.stateRules, locale),
 		source: sourceOf(figure?.source),
+		link: figureLinkOf(figure?.href),
 		against: againstOf(figure?.against),
 		...shareAsValueOf(figure),
 	}
+}
+
+/**
+ * The page a figure opens: a path in the site, made the site's own address.
+ * Anything that is not a path (`javascript:`, another site, a bare word) is
+ * no link, and the figure stays plain text.
+ *
+ * @param {unknown} href The figure's declared `href`.
+ * @return {{href: string, route: string}|null} The address and its route, or null.
+ * @spec openspec/changes/figure-link/specs/site-mijn-omgeving/spec.md#requirement-a-key-figure-may-open-the-page-it-summarises
+ */
+export function figureLinkOf(href) {
+	return typeof href === 'string' && /^\/(?!\/)\S*$/.test(href.trim())
+		? authoredLink(href.trim())
+		: null
 }
 
 /**
@@ -460,7 +480,7 @@ export function shareText(share, locale) {
  *
  * @param {object|null} against The figure's `against`.
  * @return {object|null} The source.
- * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
  */
 export function againstOf(against) {
 	const source = sourceOf(against)
@@ -1097,7 +1117,7 @@ function figureNoteFromRow(figure, { rows, known, locale, now, measured }) {
  * @param {object} figure A figure from {@link figuresIn}.
  * @param {{rowsBySource: object, amount: number|null, locale: string}} context Rows per `app:collection`, the figure's number and the page language.
  * @return {{against?: string, left?: string, share: number|null}} The measure; only `share: null` when it cannot be read.
- * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
  */
 export function figureMeasureOf(figure, { rowsBySource, amount, locale }) {
 	const against = figure?.against
@@ -1115,6 +1135,22 @@ export function figureMeasureOf(figure, { rowsBySource, amount, locale }) {
 		left: write(Math.max(0, total - amount)),
 		share: total > 0 ? (amount / total) * 100 : null,
 	}
+}
+
+/**
+ * A figure as shown, with the text of its `unavailable` in place of its
+ * empty value and note when its source did not answer and it names one.
+ *
+ * @param {{figure: object, rows: Array<object>|string|undefined, known: boolean, note: string, shown: object}} read The declared figure, its source's rows, whether its value is real, its note and the value read.
+ * @return {object} The shown figure with `unavailable` set.
+ * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
+ */
+function silentOr({ figure, rows, known, note, shown }) {
+	const out = { ...figure, known, note, ...shownWithState(figure, shown) }
+	if (rows === 'failed' && figure?.unavailable) {
+		return { ...out, note: '', value: figure.unavailable, unavailable: true }
+	}
+	return { ...out, unavailable: false }
 }
 
 /**
@@ -1142,5 +1178,5 @@ export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }
 	})
 	const note = shownNoteOf(figure, { fromRow, known, rows: read })
 	const shown = { value, known, amount, share: measured.share, locale }
-	return { ...figure, known, note, ...shownWithState(figure, shown) }
+	return silentOr({ figure, rows, known, note, shown })
 }

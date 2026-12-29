@@ -68,10 +68,11 @@ class InstanceLoopbackTest extends TestCase {
 	 * @param string $configured The internal_base_url app config value.
 	 * @param string $base The instance's absolute base URL, web root included.
 	 * @param LoopbackOrigins|null $origins The loopback origins, or null for 127.0.0.1 only.
+	 * @param string $routeLink What linkToRoute() answers; '/index.php/...' on an instance without pretty URLs.
 	 *
 	 * @return InstanceLoopback
 	 */
-	private function loopback(string $configured = '', string $base = 'http://localhost:8090', ?LoopbackOrigins $origins = null): InstanceLoopback {
+	private function loopback(string $configured = '', string $base = 'http://localhost:8090', ?LoopbackOrigins $origins = null, string $routeLink = '/login'): InstanceLoopback {
 		$clients = $this->getMockBuilder(IClientService::class)->onlyMethods(['newClient'])->getMock();
 		$clients->method('newClient')->willReturn($this->client);
 
@@ -86,6 +87,7 @@ class InstanceLoopbackTest extends TestCase {
 				return $base . $path;
 			}
 		);
+		$urls->method('linkToRoute')->willReturn($routeLink);
 
 		$config = $this->getMockBuilder(IAppConfig::class)->disableOriginalConstructor()->getMock();
 		$config->method('getValueString')->willReturnCallback(
@@ -147,6 +149,49 @@ class InstanceLoopbackTest extends TestCase {
 		$this->assertSame(['X-Portal-Subject' => 'jwt'], $this->calls[0][2]['headers']);
 		$this->assertTrue($this->calls[0][2]['nextcloud']['allow_local_address']);
 	}//end testTheAbsoluteUrlIsUsedWhenItAnswers()
+
+	/**
+	 * On an instance without pretty URLs a bare app path goes through index.php.
+	 *
+	 * @return void
+	 */
+	public function testABareAppPathGoesThroughIndexPhpWithoutPrettyUrls(): void {
+		$this->answer(fn () => $this->response(200));
+
+		$this->loopback(routeLink: '/index.php/login')->request('POST', '/apps/keepiq/api/portal/handovers');
+
+		$this->assertCount(1, $this->calls);
+		$this->assertSame('http://localhost:8090/index.php/apps/keepiq/api/portal/handovers', $this->calls[0][1]);
+	}//end testABareAppPathGoesThroughIndexPhpWithoutPrettyUrls()
+
+	/**
+	 * With pretty URLs a bare app path travels as it is.
+	 *
+	 * @return void
+	 */
+	public function testABareAppPathStaysWithPrettyUrls(): void {
+		$this->answer(fn () => $this->response(200));
+
+		$this->loopback(routeLink: '/login')->request('POST', '/apps/keepiq/api/portal/handovers');
+
+		$this->assertSame('http://localhost:8090/apps/keepiq/api/portal/handovers', $this->calls[0][1]);
+	}//end testABareAppPathStaysWithPrettyUrls()
+
+	/**
+	 * A path that already names index.php, or no app, is never prefixed twice.
+	 *
+	 * @return void
+	 */
+	public function testAPathWithIndexPhpOrNoAppIsNotPrefixed(): void {
+		$this->answer(fn () => $this->response(200));
+		$loopback = $this->loopback(routeLink: '/index.php/login');
+
+		$loopback->request('GET', '/index.php/apps/openregister/api/objects');
+		$loopback->request('GET', '/ocs/v2.php/cloud/user');
+
+		$this->assertSame('http://localhost:8090/index.php/apps/openregister/api/objects', $this->calls[0][1]);
+		$this->assertSame('http://localhost:8090/ocs/v2.php/cloud/user', $this->calls[1][1]);
+	}//end testAPathWithIndexPhpOrNoAppIsNotPrefixed()
 
 	/**
 	 * A configured internal base URL wins: the absolute URL is never tried,

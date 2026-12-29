@@ -100,8 +100,10 @@ test('the editor reaches openregister under the instance root, not a guessed web
 	for (const file of ['src/editor/SiteEditMode.vue', 'src/editor/SiteMenuPanel.vue', 'src/editor/SitePagesPanel.vue']) {
 		const source = read(file)
 		assert.doesNotMatch(source, /@nextcloud\/router/, `${file}: /site carries no webroot for generateUrl`)
-		assert.match(source, /instanceUrl\(\s*`\/apps\/openregister\//, file)
+		assert.match(source, /instanceUrl\(\s*`\/apps\/openregister\/|portalObjectsOver\(axios, instanceUrl\)/, file)
 	}
+	// The panels hand instanceUrl to the shared client, which builds the path.
+	assert.match(read('src/editor/portalObjects.js'), /toUrl\(\s*`\/apps\/openregister\/api\/objects\/portaliq\//)
 	assert.match(read('src/editor/instanceUrl.js'), /instanceRootFrom\(resolveApiBase\(\)\)/)
 })
 
@@ -202,7 +204,7 @@ test('the editor tells the site it published, and the site re-reads the page fre
 // (and error, warning, info) as the BACKGROUND under the main text and under
 // `--color-*-text`. Defined as a dark green, "Gepubliceerd." was dark text on
 // dark green. Resolve the tokens as a browser would and measure.
-// @spec openspec/changes/resident-sees-words-not-codes/specs/portal-in-place-editing/spec.md#requirement-the-editors-notices-must-read-at-aa-contrast
+// @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-editors-notices-must-read-at-aa-contrast
 
 /**
  * The editor's `body { ... }` token block as a name to value map.

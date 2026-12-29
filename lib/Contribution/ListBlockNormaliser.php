@@ -41,7 +41,7 @@ class ListBlockNormaliser {
 	 * The blocks that read one open record through a provider of the same
 	 * name on its collection.
 	 */
-	public const RECORD_BLOCKS = ['steps', 'documents', 'timeline', 'messages', 'appointments'];
+	public const RECORD_BLOCKS = ['steps', 'documents', 'timeline', 'messages', 'appointments', 'serviceLevels'];
 
 	/**
 	 * The most rows a list block may ask for.
@@ -263,13 +263,35 @@ class ListBlockNormaliser {
 			$entry += (new DocumentsBlockKeys())->keys(block: $block, collection: $collection);
 		}
 
-		// The steps as a row of bars, as the school boards draw them (steps-as-bars).
+		return $entry + $this->displayKeys(type: $type, block: $block);
+	}//end recordBlock()
+
+	/**
+	 * How a record block draws: the steps as a row of bars, as the school boards
+	 * draw them (steps-as-bars), and the service levels of every record it can
+	 * read (client-support-contract REQ-CSP-004): a client reads only its own
+	 * organisation, so a tickets page shows it without opening that record.
+	 *
+	 * @param string               $type  The block type.
+	 * @param array<string, mixed> $block The block as declared.
+	 *
+	 * @return array<string, mixed> `display` or `eachRecord`, when they apply.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-steps-as-bars/specs/site-mijn-omgeving/spec.md#requirement-the-steps-may-draw-as-a-row-of-bars
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#scenario-the-tickets-page-shows-the-organisations-month
+	 */
+	private function displayKeys(string $type, array $block): array {
 		if ($type === 'steps' && ($block['display'] ?? null) === 'bars') {
-			$entry['display'] = 'bars';
+			return ['display' => 'bars'];
 		}
 
-		return $entry;
-	}//end recordBlock()
+		if ($type === 'serviceLevels' && ($block['eachRecord'] ?? null) === true) {
+			return ['eachRecord' => true];
+		}
+
+		return [];
+	}//end displayKeys()
+
 
 	/**
 	 * The blocks without a `steps`, `documents` or `timeline` block that does

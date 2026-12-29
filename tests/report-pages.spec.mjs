@@ -10,7 +10,7 @@
 // Usage:
 //   node --test tests/report-pages.spec.mjs
 //
-// @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md
+// @spec openspec/specs/report-pages/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

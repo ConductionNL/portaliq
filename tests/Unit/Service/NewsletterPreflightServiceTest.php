@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  * the SAME `guardiansMatching()` call, so a preview can never drift from an
  * actual send.
  *
- * @spec openspec/changes/news-and-newsletter-authoring/specs/portaliq-cms/spec.md#requirement-a-newsletter-send-is-preceded-by-a-recipient-count-preflight
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-newsletter-send-is-preceded-by-a-recipient-count-preflight
  */
 class NewsletterPreflightServiceTest extends TestCase {
 

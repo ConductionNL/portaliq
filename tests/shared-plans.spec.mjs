@@ -489,7 +489,7 @@ test('Stuur Mark een bericht writes to another participant through the viewer\'s
 test('Plan bewerken by the title lets the owner of a running plan change its title', async () => {
 	const source = readFileSync(PLAN, 'utf8')
 	assert.match(source, /data-testid="plan-pdf"[\s\S]{0,200}v-if="plan\.isOwner && plan\.canEdit && editing !== 'title'"[\s\S]{0,200}data-testid="plan-edit"\s+@click="edit\('title', plan\.title\)">\s+\{\{ words\.editPlan \}\}/, 'the button stands by Download als PDF, for the owner only')
-	assert.match(source, /v-if="editing === 'title'"[\s\S]{0,400}data-testid="plan-title-input"[\s\S]{0,300}data-testid="plan-title-save"\s+@click="saveField\('title'\)"/, 'the title is edited in place and saved')
+	assert.match(source, /v-if="editing === 'title'"[\s\S]{0,400}data-testid="plan-title-input"[\s\S]{0,300}saveTestid="plan-title-save"\s+@save="saveField\('title'\)"/, 'the title is edited in place and saved')
 	assert.equal(planWords('nl').editPlan, 'Plan bewerken')
 	assert.ok(planWords('en').editPlan)
 	assert.ok(planWords('nl').planTitle && planWords('en').planTitle)

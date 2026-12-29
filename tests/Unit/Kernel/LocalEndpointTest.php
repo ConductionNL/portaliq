@@ -22,6 +22,7 @@ namespace OCA\Portaliq\Tests\Unit\Kernel;
 
 use OCA\Portaliq\Kernel\LocalEndpoint;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A destination's endpoint is kept, trimmed, only when it stays on this
@@ -53,9 +54,7 @@ final class LocalEndpointTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider noEndpoint
-	 */
+	#[DataProvider('noEndpoint')]
 	public function testAnEndpointThatLeavesTheInstanceIsNone(mixed $destination): void {
 		$this->assertNull((new LocalEndpoint())->endpointOf($destination));
 	}

@@ -70,6 +70,9 @@
 			:preset="preset"
 			:initial="initial"
 			:presentation="shownPresentation"
+			:cancellable="cancelRoute !== ''"
+			:stepper="progress === 'stepper'"
+			@cancel="leave"
 			@submitted="state = 'sent'" />
 	</div>
 </template>
@@ -83,8 +86,7 @@ import {
 	storeSessionToken,
 } from '../lib/authApi.js'
 import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
-import { linkAddress } from '../lib/shellData.js'
-import { addressOfRoute } from '../lib/siteAddress.js'
+import { blockLinkAddress } from '../lib/siteLink.js'
 import formStrings from '../pages/c/strings.js'
 import { pageLocale, withBundles } from '../pages/inbox/translate.js'
 import { chosenPresentation } from './forms/presentation.js'
@@ -159,6 +161,16 @@ export default {
 		 * server still decides what is kept.
 		 */
 		preset: { type: Object, default: () => ({}) },
+		/**
+		 * Where Annuleer leads, and where the form goes after "save for
+		 * later": a page route. Empty, the form offers no Annuleer.
+		 */
+		cancelRoute: { type: String, default: '' },
+		/**
+		 * How a form in steps shows its progress: `stepper` draws the steps
+		 * alone, without the "Stap 1 van 3" line; empty keeps the progress list.
+		 */
+		progress: { type: String, default: '' },
 		/** Values the form starts from and the reader may change, by field. */
 		initial: { type: Object, default: () => ({}) },
 		/**
@@ -260,16 +272,7 @@ export default {
 		 * @spec openspec/specs/site-contact/spec.md#requirement-the-example-contact-page-follows-the-contact-board-req-scn-003
 		 */
 		questionsHref() {
-			if (typeof window === 'undefined') {
-				return this.questionsRoute
-			}
-			return linkAddress(this.questionsRoute, (route) =>
-				addressOfRoute(
-					route,
-					window.location.href,
-					runtimeConfig(),
-				).toString(),
-			)
+			return blockLinkAddress(this.questionsRoute)
 		},
 	},
 
@@ -283,6 +286,19 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Leave the form for the cancel route: on Annuleer, and once a draft
+		 * is saved for later.
+		 *
+		 * @spec openspec/changes/ticket-new-board/specs/site-forms/spec.md#requirement-a-ticket-form-may-be-left-with-annuleer
+		 */
+		leave() {
+			if (this.cancelRoute === '' || typeof window === 'undefined') {
+				return
+			}
+			window.location.assign(blockLinkAddress(this.cancelRoute))
+		},
+
 		/**
 		 * Find the question action among the resident's contributions. The
 		 * block never posts to an action it could not find there, so the

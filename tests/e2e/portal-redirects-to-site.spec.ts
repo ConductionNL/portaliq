@@ -11,7 +11,7 @@
  *
  * Uses the `open-tilburg` portal tests/e2e/fixtures/seed-cms.sh seeds.
  *
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
  */
 
 import { expect, test } from '@playwright/test'

@@ -52,7 +52,7 @@ use Psr\Log\NullLogger;
  * the request. What the response carries is then the whole chain: host,
  * verified domain, portal, addressing, landing page, status.
  *
- * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
+ * @spec openspec/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
  */
 class PortalPageControllerHostRootTest extends TestCase {
 
@@ -71,7 +71,7 @@ class PortalPageControllerHostRootTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
+	 * @spec openspec/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
 	 */
 	public function testAVerifiedRootDomainServesItsPortalWithShortAddresses(): void {
 		$response = $this->controller(host: 'www.gemeente.example')->sitePath('afval/grofvuil');
@@ -99,7 +99,7 @@ class PortalPageControllerHostRootTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-domain-may-open-on-a-page-of-its-own-req-srh-002
+	 * @spec openspec/specs/portal-settings/spec.md#requirement-a-domain-may-open-on-a-page-of-its-own-req-srh-002
 	 */
 	public function testASecondDomainOfThePortalOpensOnItsOwnPage(): void {
 		$response = $this->controller(host: 'mijn.gemeente.example')->sitePath('');
@@ -161,7 +161,7 @@ class PortalPageControllerHostRootTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
+	 * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
 	 */
 	public function testATombstoneAnswers410(): void {
 		$fixture = new PublicationReportFixture(test: $this);
@@ -184,7 +184,7 @@ class PortalPageControllerHostRootTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
+	 * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
 	 */
 	public function testATombstoneAddressedByItsRouteParameterAnswers410(): void {
 		$fixture = new PublicationReportFixture(test: $this);

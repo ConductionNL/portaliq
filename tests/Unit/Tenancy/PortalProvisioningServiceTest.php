@@ -211,7 +211,7 @@ class PortalProvisioningServiceTest extends TestCase {
 	public function testThePortalsRowsAreWrittenForItsOrganisation(): void {
 		$acting = new ActingObjectService();
 		$seen   = [];
-		$store  = $this->createMock(originalClassName: ExampleSiteStore::class);
+		$store  = $this->createMock(ExampleSiteStore::class);
 		$store->method('available')->willReturn(true);
 		$store->method('find')->willReturn([]);
 		$store->method('create')->willReturnCallback(
@@ -238,7 +238,7 @@ class PortalProvisioningServiceTest extends TestCase {
 	public function testAnOrganisationThatDoesNotResolveIsWrittenAsBefore(): void {
 		$acting = new ActingObjectService();
 		$seen   = [];
-		$store  = $this->createMock(originalClassName: ExampleSiteStore::class);
+		$store  = $this->createMock(ExampleSiteStore::class);
 		$store->method('available')->willReturn(true);
 		$store->method('find')->willReturn([]);
 		$store->method('create')->willReturnCallback(
@@ -263,7 +263,7 @@ class PortalProvisioningServiceTest extends TestCase {
 	 * @return PortalTenantContext
 	 */
 	private function tenant(?object $objectService = null): PortalTenantContext {
-		$organisations = $this->createMock(originalClassName: PortalOrganisationConfigService::class);
+		$organisations = $this->createMock(PortalOrganisationConfigService::class);
 		$organisations->method('findOrganisationBySlug')->willReturnCallback(
 			static function (string $slug): ?array {
 				if ($slug !== 'zuiddrecht') {
@@ -274,7 +274,7 @@ class PortalProvisioningServiceTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objectService, $organisations): object {
 				if ($id === PortalOrganisationConfigService::class) {

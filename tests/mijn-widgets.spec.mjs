@@ -12,7 +12,7 @@
 // Usage:
 //   node --test tests/mijn-widgets.spec.mjs
 //
-// @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -922,6 +922,20 @@ test('the own team block lists the people with role, last activity and seats in 
 	assert.deepEqual(lines.map((line) => line.self), [false, false])
 	const own = teamLines({ people: [{ subjectRef: 'a1', name: 'Sanne', self: true }, { subjectRef: 'b2', self: 'yes' }] }, tr, 'en')
 	assert.deepEqual(own.map((line) => line.self), [true, false])
+})
+
+test('the own team block counts the people per role (board conduction/PtTeam)', async () => {
+	const { roleSummary, teamLines } = await import('../src/site/widgets/nlOwnTeam/team.js')
+	const tr = (key) => key
+	const lines = teamLines({ people: [
+		{ subjectRef: 'a', name: 'A', role: 'administrator' },
+		{ subjectRef: 'b', name: 'B', role: 'member' },
+		{ subjectRef: 'c', name: 'C', role: 'member' },
+		{ subjectRef: 'd', name: 'D', role: 'unknown' },
+	] }, tr, 'en')
+	assert.deepEqual(roleSummary(lines, tr).map((r) => [r.key, r.label, r.count]), [['administrator', 'Administrator', 1], ['member', 'Member', 3]])
+	assert.equal(roleSummary(lines, tr)[0].text, 'Everything, the team too')
+	assert.deepEqual(roleSummary([], tr).map((r) => r.count), [0, 0])
 })
 
 test('the own team block marks a person with their initials (board conduction/PtTeam)', async () => {
