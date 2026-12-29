@@ -393,6 +393,9 @@ function applyCollection({ changed, entry, locale }) {
 	}
 	applyColumns({ changed, entry, locale })
 	applyRows({ changed, entry, locale })
+	if (entry.besideRecord === true) {
+		changed.besideRecord = true
+	}
 }
 
 /**
@@ -1428,6 +1431,41 @@ export function withBlockLayout(page, layout, app, locale) {
 		...page,
 		blocks: ordered(blocks.filter((block) => block?.hidden !== true)),
 	}
+}
+
+/**
+ * Whether a resolved block stays on the page while a record of its list is
+ * open: a list that asks to stand beside the open record (`besideRecord`,
+ * board commonground/PtTickets). Every other list block steps aside then.
+ *
+ * @param {object} item The resolved block.
+ * @return {boolean} True when the block stays beside the open record.
+ * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+ */
+export function staysBesideRecord(item) {
+	return item?.kind === 'table' && item?.block?.besideRecord === true
+}
+
+/**
+ * The blocks as they stand while a record may be open: a list that stays
+ * beside the open record (`besideRecord`) moves to the side column then, and
+ * keeps its own place while nothing is open.
+ *
+ * @param {Array<object>} items The visible resolved blocks.
+ * @param {boolean} recordOpen Whether a record is open on the page.
+ * @return {Array<object>} The blocks, a moved list with `place: 'aside'`.
+ * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+ */
+export function besideOpenRecord(items, recordOpen) {
+	const list = Array.isArray(items) ? items : []
+	if (recordOpen !== true) {
+		return list
+	}
+	return list.map((item) =>
+		staysBesideRecord(item)
+			? { ...item, block: { ...item.block, place: 'aside' } }
+			: item,
+	)
 }
 
 /**
