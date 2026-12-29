@@ -77,7 +77,7 @@ class BackfillAvailabilityMonthTest extends TestCase {
 		$context = $this->createMock(PortalRegisterContext::class);
 		$context->method('apply')->willReturn($schemaExists);
 
-		return new BackfillAvailabilityMonth($container, $context, $this->createMock(LoggerInterface::class));
+		return new BackfillAvailabilityMonth(container: $container, logger: $this->createMock(LoggerInterface::class), context: $context);
 	}
 
 	public function testADayWithoutAMonthTakesTheMonthOfItsDate(): void {

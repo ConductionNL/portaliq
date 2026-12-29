@@ -83,15 +83,15 @@ class BackfillAvailabilityMonth implements IRepairStep {
 	 * Constructor.
 	 *
 	 * @param ContainerInterface             $container DI container.
-	 * @param PortalRegisterContextInterface $context   Register context.
 	 * @param LoggerInterface                $logger    Logger.
+	 * @param PortalRegisterContextInterface $context   Register context.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly PortalRegisterContextInterface $context,
 		private readonly LoggerInterface $logger,
+		private readonly PortalRegisterContextInterface $context,
 	) {
 	}//end __construct()
 

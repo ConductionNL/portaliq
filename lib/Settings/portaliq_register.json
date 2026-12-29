@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.272.0"
+        "version": "0.274.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.272.0",
+                "version": "0.274.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3162,7 +3162,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.153.0",
+                "version": "0.154.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4028,6 +4028,7 @@
                             "accountEntryRoute": { "type": "string", "title": "Route of the account entry", "description": "With the account menu on: the route the first entry (accountLabel, the own area) opens, such as /account (board conduction/PtChrome: Account opens PtAccount). Unset, it opens the own area as before." },
                             "organisationSwitch": { "type": "boolean", "default": false, "title": "Organisation switch in the account menu", "description": "With the account menu on: a person who is a contact at more than one client finds their organisations at the top of the account menu, the active one checked, and switches the one they read (board conduction/PtChrome). With one organisation nothing is drawn." },
                             "languageMenu": { "type": "boolean", "default": false, "title": "Languages as one button", "description": "The header draws the portal's languages as one button with a globe and the current language's code beside the bell, which opens the language list; no row of language links (board conduction/PtChrome). Unset, the header keeps its language links." },
+                            "compactMenu": { "type": "boolean", "default": false, "title": "Menu as an icon on a phone", "description": "On a phone the menu button is a 44px icon on the logo row, beside the languages and the bell, instead of a Menu bar across the width under the logo (board conduction/PtHomePhone). Wider screens are unchanged." },
                             "languagesInMenu": { "type": "boolean", "default": false, "title": "Languages in the account menu", "description": "With the account menu on: a signed-in person finds the other languages in the account menu and the header draws no language switch (board conduction/PtHeader). Signed out the switch stays in the header." },
                             "notifications": { "type": "string" , "title": "Notifications", "description": "Notifications for the header tools of the portal."},
                             "help": { "type": "string" , "title": "Help text", "description": "Help text for the header tools of the portal."},
