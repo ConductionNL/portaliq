@@ -788,7 +788,10 @@ export default {
 	inline-size: 0.625rem;
 	block-size: 0.625rem;
 	margin-block-start: 0.375rem;
-	border-radius: 50%;
+	/* A set may draw the mark in its own shape (board commonground/PtStart:
+	   the house diamond). */
+	border-radius: var(--nldesign-website-collection-tile-mark-radius, 50%);
+	clip-path: var(--nldesign-website-collection-tile-mark-clip-path, none);
 	background-color: var(--nldesign-color-text-muted, #6b6b6b);
 }
 

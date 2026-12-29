@@ -78,3 +78,21 @@ test('mijn-commonground draws the next-update card with its edge', () => {
 		'#143462',
 	)
 })
+
+test('a tile mark takes its shape from tokens; mijn-commonground draws the diamond', () => {
+	const style = table.slice(table.indexOf('.pq-collection-table__item-mark {'))
+	const rule = style.slice(0, style.indexOf('}'))
+	assert.match(
+		rule,
+		/border-radius: var\(--nldesign-website-collection-tile-mark-radius, 50%\)/,
+	)
+	assert.match(
+		rule,
+		/clip-path: var\(--nldesign-website-collection-tile-mark-clip-path, none\)/,
+	)
+	assert.equal(tokens['--nldesign-website-collection-tile-mark-radius'], '0')
+	assert.equal(
+		tokens['--nldesign-website-collection-tile-mark-clip-path'],
+		tokens['--nldesign-website-house-mark-clip-path'],
+	)
+})

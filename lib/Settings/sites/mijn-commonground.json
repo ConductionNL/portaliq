@@ -327,6 +327,8 @@
 			"--nldesign-website-table-badge-overdue-background": "#fde4e1",
 			"--nldesign-website-table-badge-overdue-text-color": "#a3261b",
 			"--nldesign-website-collection-tile-border-radius": "6px",
+			"--nldesign-website-collection-tile-mark-radius": "0",
+			"--nldesign-website-collection-tile-mark-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
 			"--nl-data-badge-border-width": "0",
 			"--nl-data-badge-border-radius": "12px",
 			"--nl-data-badge-font-size": "0.75rem",
