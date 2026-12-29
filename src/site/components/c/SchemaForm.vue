@@ -162,7 +162,68 @@
 			@edit="editStep" />
 
 		<template v-else>
+			<!-- One page (PtForm "Eén pagina"): every step at once, each a
+			     numbered block, one submit at the bottom. -->
+			<template v-if="presentationMode === 'one-page'">
+				<NumberedFieldset
+					v-for="block in pageBlocks"
+					:key="`block-${block.number}`"
+					:number="block.number"
+					:legend="block.legend"
+					:numberText="translate('Part {n}:', { n: block.number })">
+					<ActionFields
+						:action="action"
+						:fields="block.fields"
+						:values="values"
+						:options="options"
+						:files="files"
+						:fileKey="fileKey"
+						:errors="errors"
+						:idBase="`f-${action.id}`"
+						:t="t"
+						@update="(field, value) => (values[field] = value)"
+						@pick="pick" />
+				</NumberedFieldset>
+			</template>
+			<!-- Compact (PtForm "Compact"): the required questions, the rest
+			     behind one disclosure. -->
+			<template v-else-if="presentationMode === 'compact'">
+				<ActionFields
+					:action="action"
+					:fields="compactParts.required"
+					:values="values"
+					:options="options"
+					:files="files"
+					:fileKey="fileKey"
+					:errors="errors"
+					:idBase="`f-${action.id}`"
+					:t="t"
+					@update="(field, value) => (values[field] = value)"
+					@pick="pick" />
+				<details
+					v-if="compactParts.optional.length > 0"
+					ref="moreDetails"
+					class="pq-schema-form__more"
+					data-testid="schema-form-more-details">
+					<summary class="pq-schema-form__more-summary">
+						{{ translate('More details, optional') }}
+					</summary>
+					<ActionFields
+						:action="action"
+						:fields="compactParts.optional"
+						:values="values"
+						:options="options"
+						:files="files"
+						:fileKey="fileKey"
+						:errors="errors"
+						:idBase="`f-${action.id}`"
+						:t="t"
+						@update="(field, value) => (values[field] = value)"
+						@pick="pick" />
+				</details>
+			</template>
 			<ActionFields
+				v-else
 				:action="action"
 				:fields="shownFields"
 				:values="values"
@@ -352,6 +413,7 @@ import SaveDraftModal from '../../modals/forms/SaveDraftModal.vue'
 import FormHelp from '../FormHelp.vue'
 import ErrorSummary from '../forms/ErrorSummary.vue'
 import FormProgress from '../forms/FormProgress.vue'
+import NumberedFieldset from '../forms/NumberedFieldset.vue'
 import ReviewList from '../forms/ReviewList.vue'
 import ActionFields from './ActionFields.vue'
 import SchemaField from './SchemaField.vue'
@@ -372,6 +434,11 @@ import {
 	explainsOptional,
 	summaryEntries,
 } from '../forms/fields.js'
+import {
+	formPresentation,
+	numberedBlocks,
+	splitOptional,
+} from '../forms/presentation.js'
 import { filledFields, prefillFields, withProfile } from '../forms/profilePrefill.js'
 import stepFlow from '../forms/stepFlow.js'
 import {
@@ -455,6 +522,7 @@ export default {
 		ReviewList,
 		SaveDraftModal,
 		ActionFields,
+		NumberedFieldset,
 		SchemaField,
 	},
 
@@ -503,6 +571,13 @@ export default {
 		stepper: { type: Boolean, default: false },
 		/** The portal's help details (`help` on the site), for "Hulp nodig?". */
 		portalHelp: { type: Object, default: null },
+		/**
+		 * How the form is laid out: `steps` (default, the action's own steps),
+		 * `one-page` (every step at once as numbered blocks) or `compact`
+		 * (required questions, the rest behind "More details, optional").
+		 * The Dutch `stappen` and `een-pagina` are read too.
+		 */
+		presentation: { type: String, default: 'steps' },
 	},
 
 	emits: ['submitted', 'cancel'],
@@ -793,7 +868,50 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-run-in-steps-with-a-review-a-draft-and-a-confirmation-req-smf-020
 		 */
 		rawSteps() {
-			return this.action.steps
+			// Only the steps presentation walks the steps; the other two draw
+			// every question on one page.
+			return this.presentationMode === 'steps' ? this.action.steps : undefined
+		},
+
+		/**
+		 * @return {'steps'|'one-page'|'compact'} The presentation in use.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+		 */
+		presentationMode() {
+			return formPresentation(this.presentation)
+		},
+
+		/**
+		 * @return {Array<{number: number, legend: string, fields: string[]}>} The numbered blocks of a one-page form.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+		 */
+		pageBlocks() {
+			return numberedBlocks({
+				steps: this.action.steps,
+				fields: this.shownFields,
+				otherTitle: this.translate('Other questions'),
+			})
+		},
+
+		/**
+		 * @return {{required: string[], optional: string[]}} The fields of a compact form, in two parts.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+		 */
+		compactParts() {
+			return splitOptional(
+				this.shownFields,
+				(field) => this.configOf(field).required === true,
+			)
+		},
+
+		/**
+		 * @return {boolean} Whether an optional field holds an error, so the disclosure opens on it.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+		 */
+		optionalHasError() {
+			return this.compactParts.optional.some(
+				(field) => (this.errors[field] || '') !== '',
+			)
 		},
 
 		/**
@@ -933,6 +1051,21 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * Open the compact form's disclosure when one of its fields gets an
+		 * error; never close it, so clearing an error leaves it as the reader has it.
+		 *
+		 * @param {boolean} hasError Whether an optional field holds an error.
+		 * @return {void}
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+		 */
+		optionalHasError(hasError) {
+			const details = this.$refs.moreDetails
+			if (hasError && details) {
+				details.open = true
+			}
+		},
+
 		/**
 		 * A field that takes its options from the row another field chose
 		 * follows that choice; an answer the new row does not offer is cleared.
@@ -1772,6 +1905,17 @@ export default {
 
 .pq-schema-form__prefilled-title {
 	font-weight: var(--utrecht-typography-weight-scale-bold, 600);
+}
+
+/* PtForm compact: the optional questions behind one disclosure. */
+.pq-schema-form__more {
+	margin-block: var(--utrecht-space-block-md, 16px);
+}
+
+.pq-schema-form__more-summary {
+	cursor: pointer;
+	min-block-size: 24px;
+	color: var(--utrecht-link-color, LinkText);
 }
 
 .pq-schema-form__note {

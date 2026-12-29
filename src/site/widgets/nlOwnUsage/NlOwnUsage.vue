@@ -18,14 +18,16 @@
 <template>
 	<div class="nl-own-usage" data-testid="nl-own-usage">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
-		<template v-else-if="lines.length > 0">
+		<template v-else>
+			<!-- The heading stands in every signed-in state, so an empty or
+			     failed block still says what it is (board commonground/PtStart). -->
 			<WidgetHeading
 				:label="label"
 				:labels="labels"
 				:link="link"
 				:language="language"
 				@navigate="$emit('navigate', $event)" />
-			<ul class="pq-usage">
+			<ul v-if="lines.length > 0" class="pq-usage">
 				<li
 					v-for="item in lines"
 					:key="item.key"
@@ -66,19 +68,19 @@
 					>
 				</li>
 			</ul>
+			<p
+				v-else-if="failed"
+				class="utrecht-paragraph"
+				data-testid="nl-own-usage-failed">
+				{{ tr('Not available right now.') }}
+			</p>
+			<p
+				v-else-if="!loading"
+				class="utrecht-paragraph"
+				data-testid="nl-own-usage-none">
+				{{ tr('There is nothing to show here yet.') }}
+			</p>
 		</template>
-		<p
-			v-else-if="failed"
-			class="utrecht-paragraph"
-			data-testid="nl-own-usage-failed">
-			{{ tr('Not available right now.') }}
-		</p>
-		<p
-			v-else-if="!loading"
-			class="utrecht-paragraph"
-			data-testid="nl-own-usage-none">
-			{{ tr('There is nothing to show here yet.') }}
-		</p>
 	</div>
 </template>
 
@@ -149,7 +151,7 @@ export default {
 		/**
 		 * @return {Array<object>} The storage and users lines.
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-storage-and-licences-in-use-against-the-contract-req-ces-006
-		 * @spec openspec/changes/usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
+		 * @spec openspec/changes/archive/2026-12-26-usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
 		 */
 		lines() {
 			const environment = usageEnvironment(this.rows, this.routeParam)

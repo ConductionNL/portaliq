@@ -426,7 +426,7 @@ export default {
 		 * Whether a list's rows lead with their place (`rows.numbered`).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/list-row-numbers/specs/portal-contribution-contract/spec.md#requirement-a-list-may-number-its-rows
+		 * @spec openspec/changes/archive/2026-12-26-list-row-numbers/specs/portal-contribution-contract/spec.md#requirement-a-list-may-number-its-rows
 		 */
 		numbered() {
 			return this.rowsLayout?.numbered === true
