@@ -115,7 +115,7 @@ test('the counter tiles draw the state row and the number of the board from toke
 		'--nldesign-website-account-figure-state-mark-block-size',
 		'--nldesign-website-account-figure-value-font-weight',
 	]) {
-		assert.ok(figures.includes(`var(${token}`), token)
+		assert.match(figures, new RegExp(`var\\(\\s*${token}`), token)
 	}
 	// Board commonground/PtStart: state 13px/700 over a 30px/800 number, an 8px mark.
 	assert.equal(tokens['--nldesign-website-account-figure-state-font-size'], '13px')
