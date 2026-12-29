@@ -27,6 +27,8 @@ use PHPUnit\Framework\TestCase;
  * The monthly report and the store reads behind it, per period, clamp and stored day.
  *
  * @covers \OCA\Portaliq\Service\Availability\AvailabilityReport
+ * @uses \OCA\Portaliq\Service\Availability\EngineAvailabilityDocument
+ * @uses \OCA\Portaliq\Service\Availability\EngineAvailabilityMonths
  */
 class AvailabilityReportGoldenTest extends TestCase {
 
