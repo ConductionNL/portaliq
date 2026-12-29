@@ -1998,15 +1998,26 @@ export default {
 			if (!lib) {
 				return null
 			}
-			return lib.withSummaries(
-				lib.withDescriptions(
-					lib.residentBarMenu(
-						lib.residentMenuGroups(this.nav, this.residentMenuSource),
-						this.accountLabel || this.t('My area'),
-					),
-					this.residentMenuDescribe,
+			return lib.withSummaries(this.describedBarMenu, this.barMenuNamed)
+		},
+
+		/**
+		 * The bar menu with the portal's item descriptions, before the counted
+		 * lines go under its dropdowns; read only through ownBarMenu, which
+		 * checks the menu is drawn in the header.
+		 *
+		 * @return {object|null} `{title, items}`.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		describedBarMenu() {
+			const lib = this.residentMenuLib
+			return lib.withDescriptions(
+				lib.residentBarMenu(
+					lib.residentMenuGroups(this.nav, this.residentMenuSource),
+					this.accountLabel || this.t('My area'),
 				),
-				this.barMenuNamed,
+				this.residentMenuDescribe,
 			)
 		},
 
