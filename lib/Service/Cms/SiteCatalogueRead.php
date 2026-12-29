@@ -93,10 +93,27 @@ class SiteCatalogueRead {
 			return self::UNAVAILABLE;
 		}
 
-		return $this->answerOf(
-			answer: $this->reader->get(endpoint: $path, suffix: '', params: $this->allowed(query: $query))
-		);
+		$answer = $this->reader->get(endpoint: $path, suffix: '', params: $this->allowed(query: $query));
+		// An unknown or not public subject stays a 404, which the page reads as "not found", not as a failure.
+		if ($this->missing(answer: $answer) === true) {
+			return self::NOT_FOUND;
+		}
+
+		return $this->answerOf(answer: $answer);
 	}//end read()
+
+	/**
+	 * Whether opencatalogi answered that the subject is unknown or not public.
+	 *
+	 * @param array{status: int, body: mixed}|null $answer What the reader gave.
+	 *
+	 * @return bool True for a 403 or 404.
+	 *
+	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
+	 */
+	private function missing(?array $answer): bool {
+		return $answer !== null && in_array($answer['status'], [403, 404], true) === true;
+	}//end missing()
 
 	/**
 	 * The answer when it is a 200 with a JSON body, else unavailable.
