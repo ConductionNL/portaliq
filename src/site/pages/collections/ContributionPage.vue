@@ -285,7 +285,7 @@
 				:api="api"
 				:t="tr"
 				:locale="lang"
-				@done="afterWrite(headRecordCollection)"
+				@done="afterRowAction(headRecordCollection, $event)"
 				@close="headRowClosed" />
 			<!-- The record's name as an h2 only when the record is not the
 			     page's heading already: with no head buttons it read twice. -->
@@ -359,13 +359,21 @@
 				     what rotates and what expired, over the list). -->
 					<template
 						v-if="item.kind === 'table' || item.kind === 'detail'">
-						<BlockNote
+						<template
 							v-for="(note, n) in blockNotesAbove(item)"
-							:key="`note-above-${n}`"
-							:note="note"
-							data-testid="contribution-page-note-above"
-							@navigate="$emit('navigate', $event)"
-							@action="(name) => openNoteRowAction(item, note, name)" />
+							:key="`note-above-${n}`">
+							<BlockNote
+								:note="note"
+								data-testid="contribution-page-note-above"
+								@navigate="$emit('navigate', $event)"
+								@action="(name) => openNoteRowAction(item, note, name)" />
+							<!-- The merged log of the block's rows (`log`), under its note. -->
+							<LogLines
+								v-if="note.log && handoverLogs[logKey(item, note)]"
+								:lines="handoverLogs[logKey(item, note)]"
+								:empty="note.emptyText || ''"
+								:locale="lang" />
+						</template>
 					</template>
 					<RichTextBlock
 						v-if="item.kind === 'richText'"
@@ -516,7 +524,7 @@
 							v-if="pendingHere(item)"
 							:key="pendingKey"
 							v-bind="rowActionStepProps(item)"
-							@done="afterWrite(item.collection)"
+							@done="afterRowAction(item.collection, $event)"
 							@close="pending = null" />
 					</template>
 
@@ -801,6 +809,14 @@
 									}}<strong>{{ footOf(item).total }}</strong></span
 								>
 							</p>
+							<!-- The papers of the year as one zip (blockLayout `foot.download`,
+							     client-support-contract "The year in one download"). -->
+							<YearDownloadButton
+								v-if="item.block.foot && yearDownloadOf(item)"
+								:collection="item.collection"
+								:offer="yearDownloadOf(item)"
+								:api="api"
+								:locale="lang" />
 						</div>
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
@@ -838,7 +854,7 @@
 							v-if="pendingHere(item)"
 							:key="pendingKey"
 							v-bind="rowActionStepProps(item)"
-							@done="afterWrite(item.collection)"
+							@done="afterRowAction(item.collection, $event)"
 							@close="pending = null" />
 					</div>
 
@@ -893,7 +909,7 @@
 							:api="api"
 							:t="tr"
 							:locale="lang"
-							@done="afterWrite(item.collection)"
+							@done="afterRowAction(item.collection, $event)"
 							@close="pending = null" />
 					</template>
 
@@ -1269,6 +1285,15 @@
 							:mijn="mijnContext"
 							:locale="locale"
 							:record="String(recordId || '')" />
+						<!-- The merged log of the block's rows (`log`), in the note. -->
+						<LogLines
+							v-if="
+								blockNoteUnder(item).log
+								&& handoverLogs[logKey(item, blockNoteUnder(item))]
+							"
+							:lines="handoverLogs[logKey(item, blockNoteUnder(item))]"
+							:empty="blockNoteUnder(item).emptyText || ''"
+							:locale="lang" />
 					</BlockNote>
 				</template>
 				<!-- The portal's notes for the side column ("Uw rechten"), under
@@ -1327,7 +1352,7 @@
 </template>
 
 <script>
-import { defineAsyncComponent } from 'vue'
+import { defineAsyncComponent, reactive } from 'vue'
 import CalendarBlock from '../../components/collections/CalendarBlock.vue'
 import CollectionTable from '../../components/collections/CollectionTable.vue'
 import DetailCard from '../../components/collections/DetailCard.vue'
@@ -1338,6 +1363,7 @@ import RichTextBlock from '../../components/collections/RichTextBlock.vue'
 import RowActionStep from '../../components/collections/RowActionStep.vue'
 import SlotHost from '../../components/collections/SlotHost.vue'
 import LoadError from '../../components/mijn/LoadError.vue'
+import LogLines from '../../components/mijn/LogLines.vue'
 import { asksInput } from '../../../shared/actionInput.js'
 import {
 	anyGrouped,
@@ -1371,7 +1397,11 @@ import {
 	recordTitle,
 	withLookups,
 } from '../../../shared/recordPage.js'
-import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
+import {
+	isEndpointRowAction,
+	offersRowAction,
+	recordPageRoute,
+} from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
 import {
 	columnValue,
@@ -1392,6 +1422,7 @@ import {
 	notesAt,
 	noteStandsAbove,
 	noteWithCounts,
+	recordMatches,
 } from '../../components/mijn/blockNotes.js'
 import {
 	askBlockForRow,
@@ -1405,6 +1436,12 @@ import {
 	greetingOrganisationFor,
 	portalTextIn,
 } from '../../components/mijn/greeting.js'
+import {
+	buttonActionsOf,
+	logOf,
+	readLog,
+	rowIdsFor,
+} from '../../components/mijn/handoverLog.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnContextOf } from '../../components/mijn/mijnContext.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
@@ -1413,6 +1450,7 @@ import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
+	besideOpenRecord,
 	blockColumnsIn,
 	cellLineIn,
 	columnsPicked,
@@ -1423,6 +1461,7 @@ import {
 	rowsInTab,
 	rowsMatching,
 	rowsWhere,
+	staysBesideRecord,
 	tabCounts,
 	tabsLine,
 	valueLabelsWorded,
@@ -1459,8 +1498,13 @@ import {
 	exportOverTable,
 	tableCsv,
 } from '../../lib/tableExport.js'
-import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
-import { footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
+import {
+	chosenWithPressed,
+	filterChoices,
+	mineChoice,
+	rowsChosen,
+} from '../../lib/tableFilters.js'
+import { footDownload, footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -1552,6 +1596,11 @@ export default {
 			() => import('../../components/collections/PdfDownloadButton.vue'),
 		),
 
+		// On demand: only a table whose foot offers a year download loads it.
+		YearDownloadButton: defineAsyncComponent(
+			() => import('../../components/collections/YearDownloadButton.vue'),
+		),
+
 		DetailCard,
 		KpiCards,
 		LoadError,
@@ -1587,6 +1636,7 @@ export default {
 		SegmentedFigure: defineAsyncComponent(mijnBlocks.segments),
 		GreetingBlock: defineAsyncComponent(mijnBlocks.greeting),
 		BlockNote: defineAsyncComponent(mijnBlocks.blockNote),
+		LogLines,
 		CalendarTiles: defineAsyncComponent(mijnBlocks.calendarTiles),
 		TimetableDay: defineAsyncComponent(mijnBlocks.timetable),
 	},
@@ -1721,7 +1771,7 @@ export default {
 		 * the head (board conduction/PtTickets).
 		 *
 		 * @return {Array<string>} The actions.
-		 * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+		 * @spec openspec/changes/archive/2026-12-26-list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
 		 */
 		pageHeadActions() {
 			const own = this.listHeadButtons
@@ -1972,12 +2022,6 @@ export default {
 		},
 
 		/**
-		 * The visible blocks in the parts they stand in (top, main, aside).
-		 *
-		 * @return {Array<{place: string, items: Array<object>}>}
-		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
-		 */
-		/**
 		 * Every item of the page, in reading order.
 		 *
 		 * @return {Array<object>}
@@ -1987,6 +2031,14 @@ export default {
 			return this.parts.flatMap((part) => part.items || [])
 		},
 
+		/**
+		 * The visible blocks in the parts they stand in (top, main, aside); a
+		 * `besideRecord` list stands in the side column while a record is open.
+		 *
+		 * @return {Array<{place: string, items: Array<object>}>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+		 */
 		parts() {
 			if (this.pageGrid) {
 				return inReadingOrder([
@@ -1994,7 +2046,10 @@ export default {
 					...freeWidgetParts(this.pageGrid),
 				])
 			}
-			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
+			return pageParts(
+				besideOpenRecord(this.visibleBlocks, this.recordId !== ''),
+				this.asideNotes.length > 0,
+			)
 		},
 
 		/**
@@ -2460,6 +2515,18 @@ export default {
 		},
 
 		/**
+		 * The logs the page's notes ask for, once their rows are known.
+		 *
+		 * @return {Array<{key: string, collection: object, action: string, ids: Array<string>}>}
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		logJobs() {
+			return this.visibleBlocks.flatMap((item) =>
+				this.blockNotesOf(item).flatMap((note) => this.logJobOf(item, note)),
+			)
+		},
+
+		/**
 		 * The blocks for the record on screen, or all of them on an ordinary page.
 		 *
 		 * @return {Array<object>}
@@ -2481,7 +2548,10 @@ export default {
 					(item) => withList(item) || item.kind === 'richText',
 				)
 			}
-			const open = this.blocks.filter((item) => !withList(item))
+			// A list with `besideRecord` stays, beside the open record (board commonground/PtTickets).
+			const open = this.blocks.filter(
+				(item) => !withList(item) || staysBesideRecord(item),
+			)
 			return readUnderMandate(this.activeRecord)
 				? withoutRecordWrites(open)
 				: open
@@ -2558,6 +2628,16 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * Read the logs of the notes when their rows change.
+		 *
+		 * @param {Array<object>} jobs The jobs from `logJobs`.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		logJobs(jobs) {
+			jobs.forEach((job) => this.readHandoverLog(job))
+		},
+
 		targetState(next) {
 			this.applyTarget(next)
 		},
@@ -2613,6 +2693,18 @@ export default {
 		this.loadPage()
 		this.loadRegisteredAddress()
 		this.startFollowing()
+	},
+
+	/**
+	 * Start the log state of the block notes (by `logKey`: lines, or absent
+	 * while unread) and read the logs the first rows ask for.
+	 *
+	 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+	 */
+	created() {
+		this.handoverLogs = reactive({})
+		this.handoverLogSignatures = {}
+		this.logJobs.forEach((job) => this.readHandoverLog(job))
 	},
 
 	beforeUnmount() {
@@ -3483,7 +3575,11 @@ export default {
 			)
 			return rowsChosen(matched, {
 				filters: item.block.filters,
-				chosen: this.chosenFilters[item.index],
+				chosen: chosenWithPressed({
+					filters: item.block.filters,
+					chosen: this.chosenFilters[item.index],
+					session: this.session,
+				}),
 			})
 		},
 
@@ -3601,6 +3697,17 @@ export default {
 				all: this.tableRowsChosen(item),
 				locale: this.lang,
 			})
+		},
+
+		/**
+		 * The year download a table's foot offers, or null.
+		 *
+		 * @param {object} item The table block.
+		 * @return {{label: string, year: string}|null}
+		 * @spec openspec/changes/client-support-contract/tasks.md#task-7
+		 */
+		yearDownloadOf(item) {
+			return footDownload(item.block.foot, { all: this.tableRowsChosen(item) })
 		},
 
 		/**
@@ -3942,7 +4049,7 @@ export default {
 				loading: this.loadedOf(item.collection).loading,
 				selectable: true,
 				selectedRow: this.selectedOf(item.collection),
-				rowActions: item.tableActions,
+				rowActions: this.buttonActionsOf(item),
 				offers: this.offers,
 				busyRow: this.busyRow,
 				t: this.tr,
@@ -4021,7 +4128,104 @@ export default {
 				)
 				// A note filled from the first row that matches ("Staat klaar").
 				.map((note) => (note?.fromRow ? this.noteFromRow(note, rows()) : note))
+				// A note filled from the open record, in its states only ("Opgeslagen en bevestigd").
+				.map((note) => (note?.fromRecord && !note.fromRow ? this.noteFromOpenRecord(note) : note))
+				// Cards split their lines into rows, as an aside note's do.
+				.map((note) =>
+					note?.display === 'cards'
+						? noteForRecord(note, null, { locale: this.lang })
+						: note,
+				)
 				.filter((note) => note !== null)
+		},
+
+		/**
+		 * The key of a note's log in `handoverLogs`.
+		 *
+		 * @param {object} item The resolved block.
+		 * @param {object} note The note.
+		 * @return {string} The key.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		logKey(item, note) {
+			return `${item.collection?.id || ''}:${note.log?.action || ''}`
+		},
+
+		/**
+		 * The row actions of a block that show as buttons: not the one a note
+		 * of the block reads as its log.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {Array<object>} The actions.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		buttonActionsOf(item) {
+			return buttonActionsOf(item.tableActions, this.blockNotesOf(item))
+		},
+
+		/**
+		 * The log a note asks for as a job, or nothing: the block's rows are
+		 * known, the block offers the action and it is not sensitive.
+		 *
+		 * @param {object} item The resolved block.
+		 * @param {object} note The note.
+		 * @return {Array<object>} Zero or one job.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		logJobOf(item, note) {
+			const log = logOf(note, item.tableActions)
+			const rows = this.countedRowsOf({
+				collection: item.collection?.id || '',
+				counts: true,
+			})
+			if (!log || !item.collection || !Array.isArray(rows)) {
+				return []
+			}
+			const ids = rowIdsFor(rows, log.rowField)
+			return [
+				{
+					key: this.logKey(item, note),
+					collection: item.collection,
+					action: log.action,
+					ids,
+					signature: ids.join(','),
+				},
+			]
+		},
+
+		/**
+		 * Read one note's log once per set of rows: one call per row, merged.
+		 *
+		 * @param {object} job The job from `logJobs`.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		async readHandoverLog(job) {
+			if (!this.api || this.handoverLogSignatures[job.key] === job.signature) {
+				return
+			}
+			this.handoverLogSignatures = {
+				...this.handoverLogSignatures,
+				[job.key]: job.signature,
+			}
+			const lines = await readLog(
+				(id) =>
+					this.api.forwardRowAction(job.collection, id, job.action, {}),
+				job.ids,
+			)
+			this.handoverLogs[job.key] = lines
+		},
+
+		/**
+		 * A note above or under a block filled from the open record, drawn only
+		 * for the states its `whenRecord` names; null without an open record.
+		 *
+		 * @param {object} note The note in the page language.
+		 * @return {object|null} The note.
+		 * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-a-main-column-note-may-be-filled-from-the-open-record-and-shown-for-some-of-its-states
+		 */
+		noteFromOpenRecord(note) {
+			return noteForRecord(note, this.activeRecord, { locale: this.lang })
 		},
 
 		/**
@@ -4034,6 +4238,14 @@ export default {
 		 * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
 		 */
 		noteFromRow(note, rows) {
+			// `whenRecord` speaks of the open record, not the row the note is
+			// filled from ("Nog één gegeven staat klaar" on a confirmed handover).
+			if (note.whenRecord) {
+				if (!this.activeRecord || !recordMatches(note, this.activeRecord)) {
+					return null
+				}
+				note = { ...note, whenRecord: undefined }
+			}
 			const row = firstRowFor(note, rows)
 			const filled = noteForRecord(note, row, { locale: this.lang })
 			return filled ? { ...filled, row } : null
@@ -4111,7 +4323,13 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
 		 */
 		chosenOf(item, field) {
-			return this.chosenFilters[item.index]?.[field] || ''
+			return (
+				chosenWithPressed({
+					filters: item.block.filters,
+					chosen: this.chosenFilters[item.index],
+					session: this.session,
+				})[field] || ''
+			)
 		},
 
 		/**
@@ -4251,6 +4469,13 @@ export default {
 			this.$emit('navigate', link.route)
 		},
 
+		/**
+		 * The props of a rows block.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object} The props.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
 		rowsProps(item) {
 			if (item.block.display !== 'rows') {
 				return {}
@@ -4272,8 +4497,8 @@ export default {
 				}
 				props.onNavigate = (target) => this.$emit('navigate', target)
 			}
-			if ((item.tableActions || []).length) {
-				props.rowActions = item.tableActions
+			if (this.buttonActionsOf(item).length) {
+				props.rowActions = this.buttonActionsOf(item)
 				props.offers = this.offers
 				props.busyRow = this.busyRow
 				props.onRowAction = (action, row) =>
@@ -4522,6 +4747,28 @@ export default {
 		},
 
 		/**
+		 * After a row action: load its collection again and, when the action
+		 * handed up a row to open (`thenOpen: "record"`), open that row's
+		 * record page on this page's route (credential-done-step).
+		 *
+		 * @param {object} collection The collection the row belongs to.
+		 * @param {{openRecord?: string}} [done] What the step handed up.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-row-action-may-open-its-rows-record-page-when-it-succeeds
+		 */
+		async afterRowAction(collection, done) {
+			await this.afterWrite(collection)
+			const target = recordPageRoute(
+				this.entry ? routeForNav(this.entry) : '',
+				done?.openRecord,
+			)
+			if (target !== '') {
+				this.pending = null
+				this.$emit('navigate', target)
+			}
+		},
+
+		/**
 		 * After a write: load every collection on that register and schema
 		 * again, and hand the fresh unread count to the shell.
 		 *
@@ -4589,7 +4836,7 @@ export default {
 			var(--utrecht-color-blue-40, #1d3f8f)
 		);
 	border-radius: var(--nldesign-website-table-chip-border-radius, 999px);
-	background: transparent;
+	background: var(--nldesign-website-table-chip-background-color, transparent);
 	color: var(
 		--nldesign-website-table-chip-color,
 		var(--utrecht-color-blue-40, #1d3f8f)
@@ -4608,6 +4855,10 @@ export default {
 	color: var(--nldesign-website-table-chip-pressed-color, #fff);
 }
 
+.pq-contribution-page__chip::after {
+	content: var(--nldesign-website-table-chip-suffix, none);
+}
+
 .pq-contribution-page__chip[aria-pressed='true']::after {
 	content: ' \00d7';
 }
@@ -4624,6 +4875,16 @@ export default {
 .pq-contribution-page__search-input {
 	inline-size: 100%;
 	max-inline-size: 360px;
+	/* A set draws the search field's magnifier (board conduction/PtTickets:
+	   18px icon, text from 42px); unset, the field stays plain. */
+	background-image: var(--nldesign-website-search-icon, none);
+	background-repeat: no-repeat;
+	background-position: var(--nldesign-website-search-icon-position, 14px center);
+	background-size: var(--nldesign-website-search-icon-size, 18px 18px);
+	padding-inline-start: var(
+		--nldesign-website-search-padding-inline-start,
+		var(--utrecht-textbox-padding-inline-start)
+	);
 }
 
 .pq-contribution-page__tabs {
@@ -5130,7 +5391,9 @@ export default {
 
 @media (min-width: 64em) {
 	.pq-contribution-page--columns {
-		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+		grid-template-columns:
+			minmax(0, 2fr)
+			var(--nldesign-website-page-aside-width, minmax(0, 1fr));
 	}
 
 	.pq-contribution-page--columns

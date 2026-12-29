@@ -94,6 +94,46 @@ class PortalBlockLayoutFormTest extends TestCase {
 	}//end testAFormKeepsItsStepsAndWords()
 
 	/**
+	 * A step keeps its note: title, text, at most eight lines and its words per language.
+	 *
+	 * @return void
+	 */
+	public function testAStepKeepsItsNoteWithinItsLimits(): void {
+		$lines = ['een', '', 'twee', 3, 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen'];
+		$out   = (new PortalBlockLayoutForm())->forEntry(
+			entry: [
+				'form' => [
+					'steps' => [
+						[
+							'id'     => 'rotate',
+							'title'  => 'Rotatie',
+							'fields' => ['reason'],
+							'note'   => [
+								'title'        => ' Wat er daarna gebeurt ',
+								'items'        => $lines,
+								'translations' => ['en' => ['title' => 'What happens next'], 'english' => ['title' => 'x'], 'nl' => []],
+								'script'       => 'x',
+							],
+						],
+						['id' => 'empty', 'title' => 'Leeg', 'fields' => ['reason'], 'note' => ['title' => ' ', 'items' => []]],
+					],
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				'title'        => 'Wat er daarna gebeurt',
+				'items'        => ['een', 'twee', '3', 'drie', 'vier', 'vijf', 'zes', 'zeven'],
+				'translations' => ['en' => ['title' => 'What happens next']],
+			],
+			actual: $out['form']['steps'][0]['note']
+		);
+		$this->assertArrayNotHasKey(key: 'note', array: $out['form']['steps'][1]);
+
+	}//end testAStepKeepsItsNoteWithinItsLimits()
+
+	/**
 	 * A field keeps the help line it falls back to when the record has no word for it.
 	 *
 	 * @return void
@@ -151,7 +191,7 @@ class PortalBlockLayoutFormTest extends TestCase {
 			$found  = array_values(
 				array_filter(
 					(new PortalBlockLayout())->project(layout: $layout),
-					static fn (array $entry): bool => isset($entry['form']) === true
+					static fn (array $entry): bool => isset($entry['form']) === true && ($entry['app'] ?? '') === 'pipelinq'
 				)
 			);
 			$this->assertCount(expectedCount: 1, haystack: $found, message: $site);

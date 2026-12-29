@@ -127,4 +127,28 @@ class PortalBlockLayoutFiltersTest extends TestCase {
 			actual: $out,
 		);
 	}//end testAMineFilterStaysAChip()
+
+	/**
+	 * A `mine` chip may start pressed; `pressed` on a plain filter is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-tickets-list-set-tokens/specs/portal-contribution-contract/spec.md#requirement-a-mine-chip-may-start-pressed
+	 */
+	public function testAMineChipMayStartPressed(): void {
+		$out = (new PortalBlockLayoutFilters())->forEntry(
+			entry: ['filters' => [
+				['field' => 'reporterName', 'label' => 'Gemeld door mij', 'mine' => true, 'pressed' => true],
+				['field' => 'priority', 'label' => 'Prioriteit', 'pressed' => true],
+			]],
+		);
+
+		$this->assertSame(
+			expected: ['filters' => [
+				['field' => 'reporterName', 'label' => 'Gemeld door mij', 'mine' => true, 'pressed' => true],
+				['field' => 'priority', 'label' => 'Prioriteit'],
+			]],
+			actual: $out,
+		);
+	}//end testAMineChipMayStartPressed()
 }//end class

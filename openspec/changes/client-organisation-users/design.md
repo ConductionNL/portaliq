@@ -46,9 +46,15 @@ the environment owns them.
   organisatie". The broker configuration in `supplier-portal` is per organisation of the portal.
   Here the portal belongs to the operator and each client brings its own identity provider. Does
   one portal pick the broker by the e-mail domain the person types?
+  **Decided** (Ruben, 26 Dec 2026, ConductionNL/hydra#895): client organisations sign in with their
+  own OIDC provider, picked by e-mail domain in the operator's portal. The configuration is the
+  per-organisation OIDC broker configuration of `supplier-portal`, keyed by client organisation and
+  e-mail domain. The team page shows that link (provider, domain, configured since) to the client's
+  administrator only (REQ-COU-006, task 5); picking the provider at sign-in (PtSignIn) is separate.
 - **Q3. Roles and seats.** PtTeam shows roles (administrator and others), "Mag" per role and "6 van
   10 plekken". Which roles, and where is the seat limit set: on the client's subscription in
   shillinq, or on the portal account set?
+  Decided (28 Dec 2026): the seats come from `contractedSeats` of the client's active subscriptions in shillinq; the app setting `clientSeatLimit` stays as the fallback while a subscription names none.
 - **Q4. The phone for a P1 outside office hours.** Is that the pipelinq contact person of the client,
   so the operator's support sees it too?
 - **Q5. Second step.** Both sign-in boards ask for an authenticator code. Confirm which portal sign-in
