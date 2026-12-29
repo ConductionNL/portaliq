@@ -1067,6 +1067,11 @@ export const SITE_COMPOSITIONS = [
 		why: "The people of the signed-in visitor's own organisation with their role in a data badge, last activity and the seats in use (client-organisation-users task 2, REQ-COU-002).",
 	},
 	{
+		key: 'nlOwnSignIn',
+		composes: ['Description List'],
+		why: "The identity provider, e-mail domain and date the signed-in visitor's own organisation signs in with, for its administrator, with a link to ask for a change as a ticket (client-organisation-users task 5, REQ-COU-006).",
+	},
+	{
 		key: 'nlOwnDomain',
 		composes: ['Description List'],
 		why: "The address, certificate end and sign-in settings of the signed-in visitor's own environment as a description list (client-environment-status task 2, REQ-CES-010).",
@@ -1075,6 +1080,11 @@ export const SITE_COMPOSITIONS = [
 		key: 'nlOwnRecordList',
 		composes: ['Table', 'Link'],
 		why: "The signed-in visitor's own rows of several collections in one table, newest first, each with its folder, date and status (board conduction/PtDocuments 'Alle documenten', client-documents-overview REQ-CDO-001).",
+	},
+	{
+		key: 'nlOwnPapers',
+		composes: ['File'],
+		why: "The papers of the signed-in visitor's own records in one collection in one card, each opened through the collection's own route (board commonground/PtInvoices 'Documenten', own-papers-widget).",
 	},
 	{
 		key: 'nlOwnNotices',

@@ -393,6 +393,9 @@ function applyCollection({ changed, entry, locale }) {
 	}
 	applyColumns({ changed, entry, locale })
 	applyRows({ changed, entry, locale })
+	if (entry.besideRecord === true) {
+		changed.besideRecord = true
+	}
 }
 
 /**
@@ -705,7 +708,7 @@ function applyDetailFieldWords({ changed, entry, locale }) {
  */
 export function fieldWordsIn(raw, locale) {
 	const out = {}
-	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+	if (!isPlainObject(raw)) {
 		return out
 	}
 	for (const [field, own] of Object.entries(raw).slice(0, 20)) {
@@ -716,35 +719,48 @@ export function fieldWordsIn(raw, locale) {
 		) {
 			continue
 		}
-		const words = {}
-		const label = inLanguage(own.labels, {
-			fallback: typeof own.label === 'string' ? own.label : '',
-			locale,
-		})
-		if (label !== '') {
-			words.label = label.slice(0, 80)
-		}
-		if (FIELD_RENDERS.has(own.render)) {
-			words.render = own.render
-		}
-		// The sentence under a paused meter in the portal's own words (board
-		// conduction/PtTicket 'De klok staat stil zolang het ticket op jou wacht.').
-		const note = inLanguage(own.notes, {
-			fallback: typeof own.note === 'string' ? own.note : '',
-			locale,
-		})
-		if (note !== '') {
-			words.note = note.slice(0, 120)
-		}
-		const valueLabels = valueWordsIn(own.values, locale)
-		if (Object.keys(valueLabels).length > 0) {
-			words.valueLabels = valueLabels
-		}
+		const words = oneFieldWords(own, locale)
 		if (Object.keys(words).length > 0) {
 			out[field] = words
 		}
 	}
 	return out
+}
+
+/**
+ * One field's usable words: its label, render, note and value words, each
+ * left out when empty or unknown.
+ *
+ * @param {object} own The field's entry in `fieldWords`.
+ * @param {string} locale The page language.
+ * @return {{label?: string, render?: string, note?: string, valueLabels?: Record<string, string>}} The words.
+ */
+function oneFieldWords(own, locale) {
+	// The sentence under a paused meter in the portal's own words (board
+	// conduction/PtTicket 'De klok staat stil zolang het ticket op jou wacht.').
+	const words = {
+		label: ownWord({ perLanguage: own.labels, plain: own.label }, locale).slice(0, 80),
+		render: FIELD_RENDERS.has(own.render) ? own.render : '',
+		note: ownWord({ perLanguage: own.notes, plain: own.note }, locale).slice(0, 120),
+		valueLabels: valueWordsIn(own.values, locale),
+	}
+	const empty = (key) => (key === 'valueLabels' ? Object.keys(words[key]).length === 0 : words[key] === '')
+
+	return Object.fromEntries(Object.entries(words).filter(([key]) => !empty(key)))
+}
+
+/**
+ * A word in the page language from its per-language map, else its plain form.
+ *
+ * @param {{perLanguage: unknown, plain: unknown}} word The word per language and without a language.
+ * @param {string} locale The page language.
+ * @return {string} The word, or ''.
+ */
+function ownWord(word, locale) {
+	return inLanguage(word.perLanguage, {
+		fallback: typeof word.plain === 'string' ? word.plain : '',
+		locale,
+	})
 }
 
 /**
@@ -760,25 +776,38 @@ export function fieldWordsIn(raw, locale) {
  */
 export function valueWordsIn(raw, locale) {
 	const out = {}
-	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+	if (!isPlainObject(raw)) {
 		return out
 	}
 	for (const [value, word] of Object.entries(raw).slice(0, 30)) {
 		const key = value.trim()
-		let text = ''
-		if (typeof word === 'string') {
-			text = word.trim()
-		} else if (word && typeof word === 'object' && !Array.isArray(word)) {
-			const first = Object.values(word).find(
-				(one) => typeof one === 'string' && one.trim() !== '',
-			)
-			text = inLanguage(word, { fallback: first || '', locale })
-		}
+		const text = valueWord(word, locale)
 		if (key !== '' && text !== '') {
 			out[key] = text.slice(0, 120)
 		}
 	}
 	return out
+}
+
+/**
+ * One stored value's word: a plain label, or from labels per language the
+ * page language, else the first one given.
+ *
+ * @param {unknown} word The value's label or labels.
+ * @param {string} locale The page language.
+ * @return {string} The word, or ''.
+ */
+function valueWord(word, locale) {
+	if (typeof word === 'string') {
+		return word.trim()
+	}
+	if (!isPlainObject(word)) {
+		return ''
+	}
+	const first = Object.values(word).find(
+		(one) => typeof one === 'string' && one.trim() !== '',
+	)
+	return inLanguage(word, { fallback: first || '', locale })
 }
 
 /**
@@ -1405,6 +1434,41 @@ export function withBlockLayout(page, layout, app, locale) {
 }
 
 /**
+ * Whether a resolved block stays on the page while a record of its list is
+ * open: a list that asks to stand beside the open record (`besideRecord`,
+ * board commonground/PtTickets). Every other list block steps aside then.
+ *
+ * @param {object} item The resolved block.
+ * @return {boolean} True when the block stays beside the open record.
+ * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+ */
+export function staysBesideRecord(item) {
+	return item?.kind === 'table' && item?.block?.besideRecord === true
+}
+
+/**
+ * The blocks as they stand while a record may be open: a list that stays
+ * beside the open record (`besideRecord`) moves to the side column then, and
+ * keeps its own place while nothing is open.
+ *
+ * @param {Array<object>} items The visible resolved blocks.
+ * @param {boolean} recordOpen Whether a record is open on the page.
+ * @return {Array<object>} The blocks, a moved list with `place: 'aside'`.
+ * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+ */
+export function besideOpenRecord(items, recordOpen) {
+	const list = Array.isArray(items) ? items : []
+	if (recordOpen !== true) {
+		return list
+	}
+	return list.map((item) =>
+		staysBesideRecord(item)
+			? { ...item, block: { ...item.block, place: 'aside' } }
+			: item,
+	)
+}
+
+/**
  * Where a resolved block stands: its `place`, else `main`.
  *
  * @param {object} item The resolved block.
@@ -1442,6 +1506,11 @@ export function pageParts(items, asideNotes = false) {
 }
 
 /**
+ * A plain field name, as the tabs' own `field`.
+ */
+const FIELD_NAME = /^[A-Za-z][A-Za-z0-9_-]*$/
+
+/**
  * The tabs a collection table draws over one of its fields, in the page
  * language: `{field, items: [{id, label, in, sentence?}]}`, where `in` lists
  * the field's values of the tab, or is null for a tab that shows every row
@@ -1467,6 +1536,12 @@ export function tabsIn(raw, locale) {
 			id: item.id,
 			label: labelIn(item, { locale }),
 			in: Array.isArray(item.in) ? item.in.map(String) : null,
+			// A tab may read another field than the others (board
+			// commonground/PtTickets: "Storingen en onderhoud" reads the
+			// request type where the other tabs read the status).
+			...(FIELD_NAME.test(String(item.field || ''))
+				? { field: item.field }
+				: {}),
 			// The count in the set's warning colour (board
 			// commonground/PtTickets: the yellow count of "Wacht op jou").
 			...(item.tone === 'warning' ? { tone: 'warning' } : {}),
@@ -1540,16 +1615,17 @@ function nonEmptyString(value) {
 
 /**
  * Whether a row belongs in a tab: every row for a tab without values,
- * otherwise a row whose field holds one of them.
+ * otherwise a row whose field holds one of them. The field is the tab's own
+ * when it names one, else the tabs' field.
  *
  * @param {object} row The row.
- * @param {{field: string, tab: {in: Array<string>|null}}} tabbed The tabs' field and the tab.
+ * @param {{field: string, tab: {in: Array<string>|null, field?: string}}} tabbed The tabs' field and the tab.
  * @return {boolean}
  */
 function inTab(row, tabbed) {
+	const field = tabbed.tab.field || tabbed.field
 	return (
-		tabbed.tab.in === null
-		|| tabbed.tab.in.includes(String(row?.[tabbed.field] ?? ''))
+		tabbed.tab.in === null || tabbed.tab.in.includes(String(row?.[field] ?? ''))
 	)
 }
 
@@ -1770,7 +1846,7 @@ export function searchIn(raw, locale) {
  * @param {string} locale The page language.
  * @return {{sentence: string, sumLabel: string, sumField: string, yearField?: string}|null} The foot.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
- * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+ * @spec openspec/changes/archive/2026-12-26-foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
  */
 export function footIn(raw, locale) {
 	if (!(raw instanceof Object)) {
@@ -1782,7 +1858,23 @@ export function footIn(raw, locale) {
 		return null
 	}
 	const sumLabel = sumField === '' ? '' : labelIn(raw, { locale, one: 'sumLabel' })
-	return withYearField({ sentence, sumLabel, sumField }, raw.yearField)
+	return withDownload(
+		withYearField({ sentence, sumLabel, sumField }, raw.yearField),
+		labelIn(raw, { locale, one: 'download' }),
+	)
+}
+
+/**
+ * A foot with the words of its year download (`download`, per language in
+ * `downloads`), when it has a year field to name the year by.
+ *
+ * @param {{yearField?: string}} foot The foot.
+ * @param {string} download The download's words, or ''.
+ * @return {object} The foot.
+ * @spec openspec/changes/client-support-contract/tasks.md#task-7
+ */
+function withDownload(foot, download) {
+	return download === '' || !foot.yearField ? foot : { ...foot, download }
 }
 
 /**

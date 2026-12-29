@@ -81,34 +81,37 @@ export function auditContrast(root) {
 		return size >= 24 || (size >= 18.66 && weight >= 700)
 	}
 
+	// Only leaf text a reader has to make out is measured: decoration
+	// (aria-hidden) is exempt, and so is a box too small to hold a glyph.
+	const isMeasured = (el, text) => {
+		if (!text || el.children.length > 0 || el.closest('[aria-hidden="true"]')) {
+			return false
+		}
+		const box = el.getBoundingClientRect()
+		return box.width >= 4 && box.height >= 4
+	}
+
+	const ratioOf = (style, behind) => {
+		const front = composite(parse(style.color), behind)
+		const [lighter, darker] = [luminance(front), luminance(behind)].sort(
+			(x, y) => y - x,
+		)
+		return (lighter + 0.05) / (darker + 0.05)
+	}
+
 	const failures = []
 	let measured = 0
 
 	for (const el of scope.querySelectorAll(
 		'h1,h2,h3,h4,h5,h6,p,a,span,button,li,dt,dd,label',
 	)) {
-		// Decoration is exempt: it carries no text a reader has to make out.
-		if (el.closest('[aria-hidden="true"]')) {
-			continue
-		}
-
 		const text = (el.textContent || '').trim()
-		if (!text || el.children.length > 0) {
-			continue
-		}
-
-		const box = el.getBoundingClientRect()
-		if (box.width < 4 || box.height < 4) {
+		if (!isMeasured(el, text)) {
 			continue
 		}
 
 		const style = getComputedStyle(el)
-		const behind = backdrop(el)
-		const front = composite(parse(style.color), behind)
-		const [lighter, darker] = [luminance(front), luminance(behind)].sort(
-			(a, b) => b - a,
-		)
-		const ratio = (lighter + 0.05) / (darker + 0.05)
+		const ratio = ratioOf(style, backdrop(el))
 		const required = isLarge(style) ? 3 : 4.5
 		measured++
 
