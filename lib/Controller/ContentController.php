@@ -243,13 +243,8 @@ class ContentController extends Controller {
 				// (nextcloud-account-registration REQ-NCL-005). Built here from a
 				// route name, never from the request.
 				'registerUrl' => ($this->registrationDoor?->registerUrl(portal: $portal) ?? ''),
-				// Whether a visitor's search also reads the text inside public
-				// documents. On unless the portal switched it off
-				// (portal-federated-search REQ-PFS-CONTENT-001).
-				'searchInsideDocuments' => (($portal['searchInsideDocuments'] ?? true) !== false),
-				// How often an open case page reads the case again; 0 reads it once
-				// (case-page-follows-the-status).
-				'caseRefreshSeconds' => max(0, (int)($portal['caseRefreshSeconds'] ?? 0)),
+				// Search inside documents, case refresh and form layout.
+				...$this->pageBehaviour(portal: $portal),
 				// The two opt-in publication features, both off by default:
 				// "Fout melden" on a publication page, and what a withdrawn or
 				// withheld record shows (publication-error-reports-and-withheld-notices
@@ -275,6 +270,30 @@ class ContentController extends Controller {
 			]
 		);
 	}//end site()
+
+
+	/**
+	 * How the portal's pages behave: whether a visitor's search also reads the
+	 * text inside public documents (on unless switched off, portal-federated-search
+	 * REQ-PFS-CONTENT-001), how often an open case page reads the case again (0
+	 * reads it once, case-page-follows-the-status), and how its forms are laid out
+	 * when a form block names no presentation of its own (PtForm; the site falls
+	 * back to steps).
+	 *
+	 * @param array<string, mixed> $portal The resolved portal.
+	 *
+	 * @return array{searchInsideDocuments: bool, caseRefreshSeconds: int, formPresentation: string} The settings.
+	 *
+	 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-request-must-resolve-to-exactly-one-portal-or-to-none
+	 */
+	private function pageBehaviour(array $portal): array {
+		return [
+			'searchInsideDocuments' => (($portal['searchInsideDocuments'] ?? true) !== false),
+			'caseRefreshSeconds'    => max(0, (int)($portal['caseRefreshSeconds'] ?? 0)),
+			'formPresentation'      => (string)($portal['formPresentation'] ?? ''),
+		];
+	}//end pageBehaviour()
 
 
 	/**

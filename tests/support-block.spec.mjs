@@ -95,3 +95,11 @@ test('mijn-conduction gives the support strip and the environment card an Englis
 	const card = JSON.stringify(site).match(/"widgetKey": ?"nlOwnApps",\s*"props": ?\{\s*"label": ?"Je omgeving",\s*"labels": ?\{\s*"en": ?"([^"]+)"/)
 	assert.equal(card && card[1], 'Your environment')
 })
+
+test('mijn-commonground gives its support line English words and keeps the outage address', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const english = supportBlockOf(supportInLanguage(site.portal.support, 'en'), true)
+	assert.equal(english.hours, 'Working days 8:00 to 18:00')
+	assert.equal(english.outage.text, 'Outages: 24 hours a day, support@commonground.nu')
+	assert.equal(english.outage.href, 'mailto:support@commonground.nu')
+})
