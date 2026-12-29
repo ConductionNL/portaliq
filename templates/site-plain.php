@@ -127,6 +127,9 @@ if ($headTitle === '') {
                 </li>
                 <?php } ?>
             </ul>
+            <?php if ((string)($block['note'] ?? '') !== '') { ?>
+            <p class="utrecht-paragraph"><?php p((string)$block['note']); ?></p>
+            <?php } ?>
             <?php } elseif ($kind === 'search') { ?>
             <?php if ((string)($block['title'] ?? '') !== '') { ?>
             <h2 class="utrecht-heading-2"><?php p((string)$block['title']); ?></h2>
