@@ -52,4 +52,49 @@ class PortalSupportTest extends TestCase {
 		$this->assertSame(['hours' => 'ma-vr 08:30-17:00', 'outage' => null], $shell['support']);
 		$this->assertNull((new PortalShell())->project(portal: [])['support']);
 	}
+
+	public function testEachLanguageGetsItsOwnWords(): void {
+		$support = (new PortalSupport())->project(support: [
+			'hours'        => 'Werkdagen 8.00 tot 18.00 uur',
+			'outage'       => ['text' => 'Storingen: 24 uur per dag', 'href' => 'mailto:support@example.nl'],
+			'translations' => [
+				'en'    => [
+					'hours'  => ' Working days 8.00 to 18.00 ',
+					'outage' => ['text' => 'Outages: 24 hours a day', 'href' => 'mailto:support@example.nl'],
+				],
+				'de'    => ['hours' => 'Werktage 8.00 bis 18.00 Uhr'],
+				'fr'    => ['hours' => '  '],
+				'bogus' => ['hours' => 'x'],
+				'it'    => 'broken',
+			],
+		]);
+
+		$this->assertSame(
+			[
+				'en' => [
+					'hours'  => 'Working days 8.00 to 18.00',
+					'outage' => ['text' => 'Outages: 24 hours a day', 'href' => 'mailto:support@example.nl'],
+				],
+				'de' => ['hours' => 'Werktage 8.00 bis 18.00 Uhr'],
+			],
+			$support['translations']
+		);
+		$this->assertSame('Werkdagen 8.00 tot 18.00 uur', $support['hours']);
+	}
+
+	public function testALanguageOutageLineWithoutItsOwnDestinationLeavesTheHrefOut(): void {
+		$support = (new PortalSupport())->project(support: [
+			'hours'        => 'Werkdagen',
+			'outage'       => ['text' => 'Storingen', 'href' => 'mailto:support@example.nl'],
+			'translations' => ['en' => ['outage' => ['text' => 'Outages']]],
+		]);
+
+		$this->assertSame(['en' => ['outage' => ['text' => 'Outages']]], $support['translations']);
+	}
+
+	public function testWithoutTranslationsTheKeyIsLeftOut(): void {
+		$support = (new PortalSupport())->project(support: ['hours' => 'ma-vr', 'translations' => ['en' => ['hours' => '']]]);
+
+		$this->assertArrayNotHasKey('translations', $support);
+	}
 }

@@ -68,7 +68,7 @@
 			:api="api"
 			:t="translate"
 			:preset="preset"
-			:initial="initial"
+			:initial="startValues"
 			:cancellable="cancelRoute !== ''"
 			:stepper="progress === 'stepper'"
 			@cancel="leave"
@@ -80,6 +80,12 @@
 import SchemaForm from './c/SchemaForm.vue'
 import { createPortalApi } from '../../shared/portalApi.js'
 import {
+	attachedRow,
+	attachedText,
+	authoredAttachment,
+	withAttached,
+} from '../lib/attachedFields.js'
+import {
 	adoptSessionToken,
 	authBaseFrom,
 	storeSessionToken,
@@ -88,6 +94,7 @@ import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
 import { blockLinkAddress } from '../lib/siteLink.js'
 import formStrings from '../pages/c/strings.js'
 import { pageLocale, withBundles } from '../pages/inbox/translate.js'
+import { ownCollection, ownRows } from '../widgets/ownData.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -176,16 +183,51 @@ export default {
 		 * nothing is read or sent.
 		 */
 		sampleAction: { type: Object, default: null },
+		/**
+		 * Fields of the visitor's own record the form starts with, so the
+		 * ticket carries them: `{app, collection, fields, heading, headings,
+		 * into}`, each field a name or `{field, label, labels}`. A
+		 * settings-change page attaches the settings as they are now.
+		 */
+		attach: { type: Object, default: null },
+		/** The shell's signed-in data, supplied by the host for `attach`. */
+		mijn: { type: Object, default: null },
 	},
 
 	data() {
 		return {
 			state: this.sampleAction ? 'ready' : 'idle',
 			resolved: this.sampleAction || null,
+			attached: '',
 		}
 	},
 
 	computed: {
+		/**
+		 * The values the form starts from: `initial`, with the attached
+		 * fields of the visitor's own record.
+		 *
+		 * @return {object} The start values.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
+		 */
+		startValues() {
+			if (!this.attachment) {
+				return this.initial
+			}
+			const into = this.attachment.into
+			return withAttached(this.initial, { text: this.attached, into })
+		},
+
+		/**
+		 * The fields of the visitor's own record this form attaches, or null.
+		 *
+		 * @return {object|null} What `authoredAttachment` kept.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
+		 */
+		attachment() {
+			return authoredAttachment(this.attach, pageLocale(this.locale))
+		},
+
 		/**
 		 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t01
 		 */
@@ -297,7 +339,27 @@ export default {
 			} catch {
 				this.resolved = null
 			}
+			await this.loadAttached()
 			this.state = this.resolved ? 'ready' : 'missing'
+		},
+
+		/**
+		 * Read the attached fields from the visitor's own record, through the
+		 * shell's subject-scoped read. A record that cannot be read attaches
+		 * nothing and the form still opens.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
+		 */
+		async loadAttached() {
+			const attachment = this.attachment
+			if (!this.resolved || !attachment || !this.mijn) {
+				return
+			}
+			const { app, collection } = attachment
+			const source = ownCollection(this.mijn, app, collection)
+			const rows = await ownRows(this.mijn, source)
+			this.attached = attachedText(attachedRow(rows, attachment), attachment)
 		},
 	},
 }

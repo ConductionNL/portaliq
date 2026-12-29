@@ -8,12 +8,16 @@
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
 
 import { formatTag } from '../../../shared/readingLanguage.js'
+import { rawLogOf } from './handoverLog.js'
+
+/** The ways a note's lines draw as rows. */
+const ROW_DISPLAYS = new Set(['rows', 'cards'])
 
 /** An in-site path: one leading slash, no spaces. */
 const IN_SITE = /^\/(?!\/)\S*$/
 
 /** The ways a note's lines may draw besides plain lines. */
-const DISPLAYS = ['rows', 'terms', 'person', 'widget']
+const DISPLAYS = ['rows', 'cards', 'terms', 'person', 'widget']
 
 /** The name of a call to action of the page a note's button may open. */
 const ACTION = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
@@ -536,9 +540,28 @@ function picked(rules, source) {
 }
 
 /**
+ * The log a note shows under its lines, by its shape (`log: {action, rowField}`).
+ *
+ * @param {object} note The note.
+ * @return {{log: {action: string, rowField: string}}|null} The field.
+ * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+ */
+function logField(note) {
+	const log = rawLogOf(note)
+	return log ? { log } : null
+}
+
+/**
  * How a note draws and where it stands, each rule answering its fields or null.
  */
-const DISPLAY_FIELDS = [displayField, toneField, iconField, countFields, atField]
+const DISPLAY_FIELDS = [
+	displayField,
+	toneField,
+	iconField,
+	countFields,
+	atField,
+	logField,
+]
 
 /**
  * The icon before a note's title, by its icon name (`Alert`, board
@@ -556,7 +579,7 @@ function iconField(note) {
 }
 
 /**
- * How the lines draw (`rows`, `terms`, `person`).
+ * How the lines draw (`rows`, `cards`, `terms`, `person`).
  *
  * @param {object} note The note.
  * @return {{display: string}|null} The field.
@@ -1682,7 +1705,9 @@ function partsOf(line, { values, emphasis }) {
 /**
  * The note with its lines in their display. `rows`: the words before
  * ` | ` as the head, the words after it under the head ("Esther van Dam",
- * "verzoeker (u)"). `terms`: the words before ` | ` as a small term, the
+ * "verzoeker (u)"). `cards`: the same rows, drawn as cards side by side
+ * (board commonground/PtCredentials: "Eén keer bekijken", "Wat het platform
+ * ziet", "Kwijt of twijfel" across the column). `terms`: the words before ` | ` as a small term, the
  * words after it as its value under it ("Naam", "Esther van Dam"); a line
  * without ` | ` stands as a sentence after the terms. Otherwise several
  * lines read as a list.
@@ -1692,7 +1717,7 @@ function partsOf(line, { values, emphasis }) {
  * @return {object} The note.
  */
 function withLineShape(out, { display, lines }) {
-	if (display === 'rows') {
+	if (ROW_DISPLAYS.has(display)) {
 		out.rows = lines.map(splitLine)
 	} else if (display === 'person') {
 		addPerson(out, lines)
