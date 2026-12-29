@@ -1352,7 +1352,7 @@
 </template>
 
 <script>
-import { defineAsyncComponent } from 'vue'
+import { defineAsyncComponent, reactive } from 'vue'
 import CalendarBlock from '../../components/collections/CalendarBlock.vue'
 import CollectionTable from '../../components/collections/CollectionTable.vue'
 import DetailCard from '../../components/collections/DetailCard.vue'
@@ -1701,9 +1701,6 @@ export default {
 			selected: { ...(this.initialSelected || {}) },
 			pending: null,
 			busyRow: null,
-			// The merged log of a block note, by `logKey`: lines, or absent while unread.
-			handoverLogs: {},
-			handoverLogSignatures: {},
 			recordNotFound: false,
 			target: this.openRecord,
 			// What the resident chose over each table, by block index.
@@ -2494,19 +2491,6 @@ export default {
 		 * @spec openspec/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-offers-no-writes
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
 		 */
-		/**
-		 * The logs the page's notes ask for, once their rows are known: the key,
-		 * the call and the row ids.
-		 *
-		 * @return {Array<{key: string, collection: object, action: string, ids: Array<string>}>}
-		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
-		 */
-		logJobs() {
-			return this.visibleBlocks.flatMap((item) =>
-				this.blockNotesOf(item).flatMap((note) => this.logJobOf(item, note)),
-			)
-		},
-
 		visibleBlocks() {
 			return this.recordBlocks.filter(
 				(item) =>
@@ -2515,6 +2499,18 @@ export default {
 						loading: this.loadedOf(item.collection).loading,
 						rows: this.tableWindow(item).rows,
 					}),
+			)
+		},
+
+		/**
+		 * The logs the page's notes ask for, once their rows are known.
+		 *
+		 * @return {Array<{key: string, collection: object, action: string, ids: Array<string>}>}
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		logJobs() {
+			return this.visibleBlocks.flatMap((item) =>
+				this.blockNotesOf(item).flatMap((note) => this.logJobOf(item, note)),
 			)
 		},
 
@@ -2617,11 +2613,14 @@ export default {
 	},
 
 	watch: {
-		logJobs: {
-			immediate: true,
-			handler(jobs) {
-				jobs.forEach((job) => this.readHandoverLog(job))
-			},
+		/**
+		 * Read the logs of the notes when their rows change.
+		 *
+		 * @param {Array<object>} jobs The jobs from `logJobs`.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
+		logJobs(jobs) {
+			jobs.forEach((job) => this.readHandoverLog(job))
 		},
 
 		targetState(next) {
@@ -2679,6 +2678,18 @@ export default {
 		this.loadPage()
 		this.loadRegisteredAddress()
 		this.startFollowing()
+	},
+
+	/**
+	 * Start the log state of the block notes (by `logKey`: lines, or absent
+	 * while unread) and read the logs the first rows ask for.
+	 *
+	 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+	 */
+	created() {
+		this.handoverLogs = reactive({})
+		this.handoverLogSignatures = {}
+		this.logJobs.forEach((job) => this.readHandoverLog(job))
 	},
 
 	beforeUnmount() {
@@ -4115,6 +4126,7 @@ export default {
 		 * @param {object} item The resolved block.
 		 * @param {object} note The note.
 		 * @return {string} The key.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
 		 */
 		logKey(item, note) {
 			return `${item.collection?.id || ''}:${note.log?.action || ''}`
@@ -4126,6 +4138,7 @@ export default {
 		 *
 		 * @param {object} item The resolved block.
 		 * @return {Array<object>} The actions.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
 		 */
 		buttonActionsOf(item) {
 			return buttonActionsOf(item.tableActions, this.blockNotesOf(item))
@@ -4138,6 +4151,7 @@ export default {
 		 * @param {object} item The resolved block.
 		 * @param {object} note The note.
 		 * @return {Array<object>} Zero or one job.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
 		 */
 		logJobOf(item, note) {
 			const log = logOf(note, item.tableActions)
@@ -4180,7 +4194,7 @@ export default {
 					this.api.forwardRowAction(job.collection, id, job.action, {}),
 				job.ids,
 			)
-			this.handoverLogs = { ...this.handoverLogs, [job.key]: lines }
+			this.handoverLogs[job.key] = lines
 		},
 
 		/**
@@ -4430,6 +4444,13 @@ export default {
 			this.$emit('navigate', link.route)
 		},
 
+		/**
+		 * The props of a rows block.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object} The props.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+		 */
 		rowsProps(item) {
 			if (item.block.display !== 'rows') {
 				return {}

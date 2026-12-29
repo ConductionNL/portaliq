@@ -10,6 +10,9 @@
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { rawLogOf } from './handoverLog.js'
 
+/** The ways a note's lines draw as rows. */
+const ROW_DISPLAYS = new Set(['rows', 'cards'])
+
 /** An in-site path: one leading slash, no spaces. */
 const IN_SITE = /^\/(?!\/)\S*$/
 
@@ -537,9 +540,28 @@ function picked(rules, source) {
 }
 
 /**
+ * The log a note shows under its lines, by its shape (`log: {action, rowField}`).
+ *
+ * @param {object} note The note.
+ * @return {{log: {action: string, rowField: string}}|null} The field.
+ * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+ */
+function logField(note) {
+	const log = rawLogOf(note)
+	return log ? { log } : null
+}
+
+/**
  * How a note draws and where it stands, each rule answering its fields or null.
  */
-const DISPLAY_FIELDS = [displayField, toneField, iconField, countFields, atField]
+const DISPLAY_FIELDS = [
+	displayField,
+	toneField,
+	iconField,
+	countFields,
+	atField,
+	logField,
+]
 
 /**
  * The icon before a note's title, by its icon name (`Alert`, board
@@ -644,10 +666,6 @@ function noteIn(note, locale) {
 	addDisplayFields(shaped, note)
 	addEmptyAndEmphasis(shaped, { note, words })
 	addChipAndPreset(shaped, note)
-	const log = rawLogOf(note)
-	if (log) {
-		shaped.log = log
-	}
 	const lines = lineList(words.text)
 	return lines.length > 1 ? { ...shaped, lines } : shaped
 }
@@ -1699,7 +1717,7 @@ function partsOf(line, { values, emphasis }) {
  * @return {object} The note.
  */
 function withLineShape(out, { display, lines }) {
-	if (display === 'rows' || display === 'cards') {
+	if (ROW_DISPLAYS.has(display)) {
 		out.rows = lines.map(splitLine)
 	} else if (display === 'person') {
 		addPerson(out, lines)

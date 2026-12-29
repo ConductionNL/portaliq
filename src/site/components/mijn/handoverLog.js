@@ -26,6 +26,22 @@ function isPlain(value) {
 }
 
 /**
+ * @param {unknown} value A value.
+ * @return {string|null} The value when it is a plain name, else null.
+ */
+function nameOf(value) {
+	return NAME.test(String(value || '')) ? String(value) : null
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {string} The value as trimmed text, '' without one.
+ */
+function textOf(value) {
+	return String(value || '').trim()
+}
+
+/**
  * The log a note names by its shape: an action and a row field, both plain names, or null.
  *
  * @param {object} note The note.
@@ -33,12 +49,12 @@ function isPlain(value) {
  */
 export function rawLogOf(note) {
 	const log = note?.log
-	if (!isPlain(log) || !NAME.test(String(log.action || ''))) {
+	if (!isPlain(log)) {
 		return null
 	}
-	return NAME.test(String(log.rowField || ''))
-		? { action: log.action, rowField: log.rowField }
-		: null
+	const action = nameOf(log.action)
+	const rowField = nameOf(log.rowField)
+	return action && rowField ? { action, rowField } : null
 }
 
 /**
@@ -79,10 +95,10 @@ function lineOf(line) {
 	if (!isPlain(line) || typeof line.at !== 'string' || line.at === '') {
 		return null
 	}
-	const text = String(line.text || '').trim()
+	const text = textOf(line.text)
 	return text === ''
 		? null
-		: { at: line.at, actorName: String(line.actorName || '').trim(), text }
+		: { at: line.at, actorName: textOf(line.actorName), text }
 }
 
 /**

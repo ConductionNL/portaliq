@@ -47,6 +47,7 @@ export default {
 		/**
 		 * @param {string} at The time of a line.
 		 * @return {string} The time in words in the page language, or the text as it came.
+		 * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
 		 */
 		when(at) {
 			const date = new Date(at)
