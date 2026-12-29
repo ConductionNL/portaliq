@@ -1498,7 +1498,12 @@ import {
 	exportOverTable,
 	tableCsv,
 } from '../../lib/tableExport.js'
-import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
+import {
+	chosenWithPressed,
+	filterChoices,
+	mineChoice,
+	rowsChosen,
+} from '../../lib/tableFilters.js'
 import { footDownload, footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
@@ -3570,7 +3575,11 @@ export default {
 			)
 			return rowsChosen(matched, {
 				filters: item.block.filters,
-				chosen: this.chosenFilters[item.index],
+				chosen: chosenWithPressed({
+					filters: item.block.filters,
+					chosen: this.chosenFilters[item.index],
+					session: this.session,
+				}),
 			})
 		},
 
@@ -4314,7 +4323,13 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
 		 */
 		chosenOf(item, field) {
-			return this.chosenFilters[item.index]?.[field] || ''
+			return (
+				chosenWithPressed({
+					filters: item.block.filters,
+					chosen: this.chosenFilters[item.index],
+					session: this.session,
+				})[field] || ''
+			)
 		},
 
 		/**
@@ -4821,7 +4836,7 @@ export default {
 			var(--utrecht-color-blue-40, #1d3f8f)
 		);
 	border-radius: var(--nldesign-website-table-chip-border-radius, 999px);
-	background: transparent;
+	background: var(--nldesign-website-table-chip-background-color, transparent);
 	color: var(
 		--nldesign-website-table-chip-color,
 		var(--utrecht-color-blue-40, #1d3f8f)
@@ -4840,6 +4855,10 @@ export default {
 	color: var(--nldesign-website-table-chip-pressed-color, #fff);
 }
 
+.pq-contribution-page__chip::after {
+	content: var(--nldesign-website-table-chip-suffix, none);
+}
+
 .pq-contribution-page__chip[aria-pressed='true']::after {
 	content: ' \00d7';
 }
@@ -4856,6 +4875,16 @@ export default {
 .pq-contribution-page__search-input {
 	inline-size: 100%;
 	max-inline-size: 360px;
+	/* A set draws the search field's magnifier (board conduction/PtTickets:
+	   18px icon, text from 42px); unset, the field stays plain. */
+	background-image: var(--nldesign-website-search-icon, none);
+	background-repeat: no-repeat;
+	background-position: var(--nldesign-website-search-icon-position, 14px center);
+	background-size: var(--nldesign-website-search-icon-size, 18px 18px);
+	padding-inline-start: var(
+		--nldesign-website-search-padding-inline-start,
+		var(--utrecht-textbox-padding-inline-start)
+	);
 }
 
 .pq-contribution-page__tabs {
@@ -5362,7 +5391,9 @@ export default {
 
 @media (min-width: 64em) {
 	.pq-contribution-page--columns {
-		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+		grid-template-columns:
+			minmax(0, 2fr)
+			var(--nldesign-website-page-aside-width, minmax(0, 1fr));
 	}
 
 	.pq-contribution-page--columns

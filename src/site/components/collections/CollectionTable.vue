@@ -331,6 +331,7 @@ import {
 	titled,
 	toneOf,
 } from '../mijn/displays.js'
+import { badgeTypography } from './badgeTypography.js'
 import {
 	badgeModifier,
 	columnValue,
@@ -659,6 +660,7 @@ export default {
 				'--pq-badge-pill-padding': `var(--nldesign-website-table-badge-${field}-padding-inline, 0)`,
 				'--pq-badge-fill': `var(--nldesign-website-table-badge-${value}-background, transparent)`,
 				'--pq-badge-text': `var(--nldesign-website-table-badge-${value}-text-color, currentColor)`,
+				...badgeTypography(field),
 			}
 		},
 
@@ -958,9 +960,9 @@ export default {
 	flex: none;
 	align-items: center;
 	justify-content: center;
-	inline-size: 1.75rem;
-	block-size: 1.75rem;
-	border-radius: 50%;
+	inline-size: var(--nldesign-website-table-initials-size, 1.75rem);
+	block-size: var(--nldesign-website-table-initials-size, 1.75rem);
+	border-radius: var(--nldesign-website-table-initials-radius, 50%);
 	background: var(
 		--nldesign-color-primary-light,
 		var(--utrecht-color-grey-90, transparent)
@@ -1018,6 +1020,12 @@ export default {
 
 .pq-collection-table__action + .pq-collection-table__action {
 	margin-inline-start: var(--utrecht-space-inline-sm, 0.5rem);
+}
+
+/* A set draws the row height of its board (conduction/PtTickets: 119px); a
+   cell's height is a floor, so unset the rows keep their natural height. */
+.pq-collection-table .utrecht-table__body .utrecht-table__cell {
+	block-size: var(--nldesign-website-table-row-block-size, auto);
 }
 
 /* A cell holding a list reads one value per line (cells.js joins with a
@@ -1100,6 +1108,11 @@ export default {
 	border-radius: var(--nldesign-website-table-badge-border-radius, 0);
 	background-color: var(--pq-badge-fill, transparent);
 	color: var(--pq-badge-text, currentColor);
+	font-family: var(--pq-badge-font-family, inherit);
+	font-size: var(--pq-badge-font-size, inherit);
+	font-weight: var(--pq-badge-font-weight, inherit);
+	letter-spacing: var(--pq-badge-letter-spacing, normal);
+	text-transform: var(--pq-badge-text-transform, none);
 }
 
 .pq-collection-table__badge::before {

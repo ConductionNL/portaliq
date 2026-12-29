@@ -133,6 +133,7 @@
     "check:own-facts-head-link": "node --test tests/own-facts-head-link.spec.mjs",
     "check:own-widgets-keep-heading-when-empty": "node --test tests/own-widgets-keep-heading-when-empty.spec.mjs",
     "check:tickets-table-paging-mine": "node --test tests/tickets-table-paging-mine.spec.mjs",
+    "check:ticket-list-set-tokens": "node --test tests/ticket-list-set-tokens.spec.mjs",
     "check:environment-apps-card": "node --test tests/environment-apps-card.spec.mjs",
     "check:environment-apps-table": "node --test tests/environment-apps-table.spec.mjs",
     "check:environment-page-blocks": "node --test tests/environment-page-blocks.spec.mjs",
