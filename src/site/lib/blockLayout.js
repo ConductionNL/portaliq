@@ -1782,7 +1782,23 @@ export function footIn(raw, locale) {
 		return null
 	}
 	const sumLabel = sumField === '' ? '' : labelIn(raw, { locale, one: 'sumLabel' })
-	return withYearField({ sentence, sumLabel, sumField }, raw.yearField)
+	return withDownload(
+		withYearField({ sentence, sumLabel, sumField }, raw.yearField),
+		labelIn(raw, { locale, one: 'download' }),
+	)
+}
+
+/**
+ * A foot with the words of its year download (`download`, per language in
+ * `downloads`), when it has a year field to name the year by.
+ *
+ * @param {{yearField?: string}} foot The foot.
+ * @param {string} download The download's words, or ''.
+ * @return {object} The foot.
+ * @spec openspec/changes/client-support-contract/tasks.md#task-7
+ */
+function withDownload(foot, download) {
+	return download === '' || !foot.yearField ? foot : { ...foot, download }
 }
 
 /**

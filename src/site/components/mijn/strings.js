@@ -153,6 +153,8 @@ export default {
 		'Up to date': 'Actueel',
 		'Installed {version}': 'Geïnstalleerd {version}',
 		'Available {version}': 'Beschikbaar {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Release-notes',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Dagelijkse back-up',
 		'Database back-up': 'Back-up van de database',
@@ -529,6 +531,8 @@ export default {
 		'Up to date': 'Up to date',
 		'Installed {version}': 'Installed {version}',
 		'Available {version}': 'Available {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Release notes',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Daily back-up',
 		'Database back-up': 'Database back-up',
@@ -898,6 +902,8 @@ export default {
 		'Up to date': 'À jour',
 		'Installed {version}': 'Installée {version}',
 		'Available {version}': 'Disponible {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Notes de version',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Sauvegarde quotidienne',
 		'Database back-up': 'Sauvegarde de la base de données',
@@ -1275,6 +1281,8 @@ export default {
 		'Up to date': 'Aktuell',
 		'Installed {version}': 'Installiert {version}',
 		'Available {version}': 'Verfügbar {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Versionshinweise',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Tägliches Backup',
 		'Database back-up': 'Datenbank-Backup',
