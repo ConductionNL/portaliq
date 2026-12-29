@@ -164,7 +164,7 @@ class AvailabilityRollup implements AvailabilityRollupInterface {
 	 */
 	private function fold(array $state, string $portal, DateTimeImmutable $start, string $status, string $cause): array {
 		$date = $start->format('Y-m-d');
-		$day = $this->countedDay(day: ($state['days'][$date] ?? ['portal' => $portal, 'date' => $date, 'month' => substr($date, 0, 7)]), status: $status, cause: $cause);
+		$day = $this->countedDay(day: ($state['days'][$date] ?? ['portal' => $portal, 'date' => $date]), status: $status, cause: $cause);
 
 		$state['days'][$date] = $day;
 
