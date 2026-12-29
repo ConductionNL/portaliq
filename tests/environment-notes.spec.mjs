@@ -53,6 +53,15 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 			assert.deepEqual(
 				notes.map((note) => note.title || accessHeading(note, locale)),
 				[
+					// mijn-commonground's domain and sign-in rows come first, as
+					// on board commonground/PtEnvironment (portaliq#5269).
+					...(name === 'mijn-commonground'
+						? [
+								locale === 'nl'
+									? 'Domein en inloggen'
+									: 'Domain and sign-in',
+							]
+						: []),
 					locale === 'nl' ? 'Toegangsgegevens' : 'Access details',
 					'Back-ups',
 					...(name === 'mijn-conduction'
@@ -216,6 +225,17 @@ test('mijn-conduction puts storage and users under the environment (board conduc
 		// Storage and users read their limits from the client's subscription, as on mijn-commonground.
 		assert.equal(note.widgets[0].props.contractApp, 'shillinq')
 		assert.equal(note.widgets[0].props.licencesField, 'contractedSeats')
+		// The two sentences stand under their own lines, as the board draws them, not under the last widget.
+		assert.equal(note.text, '')
+		assert.deepEqual(Object.keys(note.widgets[0].props.notes), [
+			'storage',
+			'users',
+		])
+		assert.match(
+			note.widgets[0].props.notes.storage.note,
+			/Back-ups tellen niet mee/,
+		)
+		assert.match(note.widgets[0].props.notes.users.note, /Meer nodig/)
 		assert.equal(
 			note.widgets[1].props.collection,
 			'clientEnvironmentAvailability',
@@ -224,6 +244,13 @@ test('mijn-conduction puts storage and users under the environment (board conduc
 		assert.equal(note.widgets[1].props.label, 'Availability, last 30 days')
 		assert.equal(note.widgets[1].props.display, 'card')
 		assert.equal(note.widgets[2].props.appsField, 'apps')
+		// The apps draw as the board's table, with "Plan alle updates" beside the heading and an action per state.
+		assert.equal(note.widgets[2].props.display, 'table')
+		assert.equal(note.widgets[2].props.link.label, 'Plan alle updates')
+		assert.deepEqual(
+			note.widgets[2].props.actions.map((one) => one.kind),
+			['planned', 'update'],
+		)
 	}
 	// The side column keeps only its own notes.
 	assert.equal(
@@ -242,7 +269,10 @@ test('the contribution page draws the widgets of a note under a block', () => {
 		),
 		'utf8',
 	)
-	assert.match(page, /v-for="widget in blockNoteOf\(item\)\.widgets \|\| \[\]"/)
+	assert.match(
+		page,
+		/v-for="widget in blockNote(?:Of|Under)\(item\)\.widgets \|\| \[\]"/,
+	)
 })
 
 test('a widget-only note with display widget survives the viewer fill (board conduction/PtEnvironment "Onderhoudsvenster")', () => {
@@ -261,4 +291,23 @@ test('a widget-only note with display widget survives the viewer fill (board con
 		),
 	)
 	assert.ok(card, 'the maintenance card note is drawn')
+})
+
+// Board commonground/PtEnvironment draws the back-ups once, in the side
+// column. stackiq also puts a Back-ups card in the main column of the
+// environment page (board conduction/PtEnvironment keeps it there), so
+// mijn-commonground hides that card and mijn-conduction keeps it.
+test('mijn-commonground shows the back-ups once, in the side column', () => {
+	const hidesMainBackups = (name) => (site(name).blockLayout ?? []).some((entry) =>
+		entry.app === 'stackiq'
+		&& entry.page === 'environment'
+		&& entry.type === 'collection'
+		&& entry.collection === 'clientEnvironmentBackups'
+		&& entry.hidden === true)
+	assert.equal(hidesMainBackups('mijn-commonground'), true)
+	assert.equal(hidesMainBackups('mijn-conduction'), false)
+	const aside = site('mijn-commonground').blockNotes
+		.filter((note) => note.app === 'stackiq' && note.place === 'aside')
+		.map((note) => note.title)
+	assert.ok(aside.includes('Back-ups'), 'the side column keeps its Back-ups card')
 })

@@ -29,6 +29,7 @@ use RuntimeException;
  * @uses \OCA\Portaliq\Service\PortalRowRefs
  * @uses \OCA\Portaliq\Service\Tenancy\PortalTenantContext
  * @uses \OCA\Portaliq\Service\PortalWriteContext
+ * @uses \OCA\Portaliq\Service\PortalRowRefs
  */
 final class PortalObjectWriterFailureTest extends TestCase {
 	/**

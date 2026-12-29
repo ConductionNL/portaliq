@@ -15,6 +15,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fieldErrors, formBody } from '../src/site/components/c/forms.js'
 import {
+	dayInWords,
 	isOpenEnded,
 	isRangeEnd,
 	rangeAnswer,
@@ -173,4 +174,11 @@ test('without a range there is no "Meerdere dagen"', async () => {
 	assert.ok(!days.find('date-choices-several'))
 	await days.fire(days.find('dateFrom-day-0'), 'change')
 	assert.equal(days.emitted['update:endValue'], undefined)
+})
+
+test('a typed day reads in words in the page language, anything else is not a day', () => {
+	assert.equal(dayInWords('2027-03-03', 'nl'), '3 maart 2027')
+	assert.equal(dayInWords('2027-03-03', 'en-GB'), '3 March 2027')
+	assert.equal(dayInWords('3-3-2027', 'nl'), null)
+	assert.equal(dayInWords('', 'nl'), null)
 })

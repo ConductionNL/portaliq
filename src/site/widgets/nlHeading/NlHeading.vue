@@ -16,15 +16,16 @@
 			{{ eyebrowText }}
 		</p>
 		<component :is="tag" :class="headingClass" data-testid="nl-heading">
-			{{ text }}
+			{{ shownText }}
 		</component>
 	</div>
 	<component :is="tag" v-else :class="headingClass" data-testid="nl-heading">
-		{{ text }}
+		{{ shownText }}
 	</component>
 </template>
 
 <script>
+import ownStateMixin from '../ownStateMixin.js'
 import { eyebrowLine } from './eyebrow.js'
 
 import '@utrecht/heading-1-css/dist/index.css'
@@ -36,6 +37,8 @@ import '@utrecht/heading-6-css/dist/index.css'
 
 export default {
 	name: 'NlHeading',
+
+	mixins: [ownStateMixin],
 
 	inject: {
 		siteOrganisationName: { default: () => () => '' },
@@ -56,6 +59,14 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {string} The state when it says something, else the text.
+		 * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-heading-may-be-said-from-the-visitors-own-rows
+		 */
+		shownText() {
+			return this.stateText || this.text
+		},
+
 		/**
 		 * @return {string} The line above the heading, or ''.
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010

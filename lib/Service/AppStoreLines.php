@@ -8,7 +8,8 @@
  * REQ-CES-005). Each line gets `availableVersion` and
  * `availableVersionState`: `current`, `update` (a newer release exists),
  * `unknown` (the app is not in the store) or `unreadable` (the store could
- * not be read; `availableVersion` is then null, never a guess).
+ * not be read; `availableVersion` is then null, never a guess), and
+ * `updateVersion`, the newer release only when the state is `update`.
  *
  * @category Service
  * @package  OCA\Portaliq\Service
@@ -76,7 +77,7 @@ class AppStoreLines {
 						return $line;
 					}
 
-					return self::marked(line: $line, newest: $newest, config: $config);
+					return self::withExtras(marked: self::marked(line: $line, newest: $newest, config: $config), config: $config);
 				},
 				$row[$config['field']]
 			);
@@ -112,4 +113,73 @@ class AppStoreLines {
 
 		return $line + ['availableVersion' => $available, 'availableVersionState' => $state];
 	}//end marked()
+
+	/**
+	 * A marked line with `releaseNotesUrl` when an update is waiting: the page
+	 * of the app's releases in the app store.
+	 *
+	 * @param array<string, mixed>  $marked The line marked by `marked`.
+	 * @param array<string, string> $config The collection's `appStore`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+	 */
+	public static function withReleaseNotes(array $marked, array $config): array {
+		if (($marked['availableVersionState'] ?? '') !== 'update') {
+			return $marked;
+		}
+
+		$marked['releaseNotesUrl'] = self::releaseNotesUrl(appId: (string)($marked[$config['idKey']] ?? ''));
+
+		return $marked;
+	}//end withReleaseNotes()
+
+	/**
+	 * The app store page that lists an app's releases with their notes.
+	 *
+	 * @param string $appId The app id.
+	 *
+	 * @return string The address.
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+	 */
+	private static function releaseNotesUrl(string $appId): string {
+		return 'https://apps.nextcloud.com/apps/' . rawurlencode($appId) . '/releases';
+	}//end releaseNotesUrl()
+
+	/**
+	 * A marked line with the extras a portal reads: `updateVersion` and, for an
+	 * update, `releaseNotesUrl`.
+	 *
+	 * @param array<string, mixed>  $marked The line marked by `marked`.
+	 * @param array<string, string> $config The collection's `appStore`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+	 */
+	private static function withExtras(array $marked, array $config): array {
+		return self::withReleaseNotes(marked: self::withUpdateVersion(marked: $marked), config: $config);
+	}//end withExtras()
+
+	/**
+	 * A marked line with `updateVersion`: the store's release only when it is
+	 * newer than the installed one, else null, so a column can read 'geen' for
+	 * a current app (board conduction/PtEnvironment 'Beschikbaar').
+	 *
+	 * @param array<string, mixed> $marked The line marked by `marked`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
+	 */
+	public static function withUpdateVersion(array $marked): array {
+		$update = null;
+		if (($marked['availableVersionState'] ?? '') === 'update') {
+			$update = $marked['availableVersion'];
+		}
+
+		return $marked + ['updateVersion' => $update];
+	}//end withUpdateVersion()
 }//end class

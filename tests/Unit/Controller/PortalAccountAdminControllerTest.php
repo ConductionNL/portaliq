@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
  * should be refused is an ordinary authenticated user without the action, and
  * an anonymous caller before them.
  *
- * @spec openspec/changes/portal-identity-space/specs/portal-identity-space/spec.md
+ * @spec openspec/specs/portal-identity-space/spec.md
  */
 class PortalAccountAdminControllerTest extends TestCase {
 
@@ -326,16 +326,16 @@ class PortalAccountAdminControllerTest extends TestCase {
 	 * @return PortalAccountAdminController
 	 */
 	private function resending(bool $allowed, array $resent, bool $mailed = true, int $resends = 1, ?int $mails = null): PortalAccountAdminController {
-		$actionAuth = $this->createMock(originalClassName: ActionAuthService::class);
+		$actionAuth = $this->createMock(ActionAuthService::class);
 		if ($allowed === false) {
 			$actionAuth->method('requireAction')->willThrowException(exception: new OCSForbiddenException(message: 'nope'));
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(value: $this->user(uid: 'clerk-anna'));
-		$invitations = $this->createMock(originalClassName: PortalInvitationService::class);
+		$invitations = $this->createMock(PortalInvitationService::class);
 		$invitations->expects($this->exactly(count: $resends))->method('resend')->willReturn(value: $resent);
-		$mailer = $this->createMock(originalClassName: PortalIdentityMailer::class);
+		$mailer = $this->createMock(PortalIdentityMailer::class);
 		if ($mails !== null) {
 			$mailer->expects($this->exactly(count: $mails))->method('send')->willReturn(value: $mailed);
 		} else {
@@ -343,8 +343,8 @@ class PortalAccountAdminControllerTest extends TestCase {
 		}
 
 		return new PortalAccountAdminController(
-			request: $this->createMock(originalClassName: IRequest::class),
-			accounts: $this->createMock(originalClassName: PortalAccountService::class),
+			request: $this->createMock(IRequest::class),
+			accounts: $this->createMock(PortalAccountService::class),
 			actionAuth: $actionAuth,
 			userSession: $session,
 			invitations: $invitations,
@@ -396,7 +396,7 @@ class PortalAccountAdminControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
+	 * @spec openspec/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
 	 */
 	public function testStaffChangeASignInAddressAndEveryRefusalIsToldApart(): void {
 		$account = ['subjectRef' => 's-1'];

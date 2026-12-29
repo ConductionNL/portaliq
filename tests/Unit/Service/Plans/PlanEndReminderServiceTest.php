@@ -36,7 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * REQ-SPL-004: one reminder per end date, to every participant.
  *
- * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-a-plan-near-its-end-date-asks-for-action-req-spl-004
+ * @spec openspec/specs/resident-plans/spec.md#requirement-a-plan-near-its-end-date-asks-for-action-req-spl-004
  */
 class PlanEndReminderServiceTest extends TestCase {
 
@@ -101,7 +101,7 @@ class PlanEndReminderServiceTest extends TestCase {
 
 		$service = new PlanEndReminderService(
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			rules: new PlanRules(),
 			mail: $mail,
 			accounts: $accounts
@@ -195,14 +195,14 @@ class PlanEndReminderServiceTest extends TestCase {
 	 */
 	public function testAWithdrawnParticipantGetsNoReminder(): void {
 		$mails = [];
-		$mail  = $this->createMock(originalClassName: PlanEndingMailer::class);
+		$mail  = $this->createMock(PlanEndingMailer::class);
 		$mail->method('send')->willReturnCallback(
 			static function (string $subjectRef) use (&$mails): bool {
 				$mails[] = $subjectRef;
 				return true;
 			}
 		);
-		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts = $this->createMock(PortalAccountService::class);
 		$accounts->method('findBySubjectRef')->willReturnCallback(
 			static fn (string $subjectRef): array => match ($subjectRef) {
 				'mark' => ['id' => 'account-mark', 'subjectRef' => 'mark', 'status' => 'void'],

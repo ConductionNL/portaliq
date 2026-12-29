@@ -115,7 +115,7 @@ class PlainPageRendererTest extends TestCase {
 			['kind' => 'links', 'heading' => 'Meer', 'intro' => '', 'links' => [
 				['label' => 'Containers', 'href' => '/index.php/apps/portaliq/site/plain?route=/afval/containers&portal=demo&f.wooCategory=c1', 'description' => ''],
 				['label' => 'Rijksoverheid', 'href' => 'https://www.rijksoverheid.nl', 'description' => 'Landelijk'],
-			]],
+			], 'note' => ''],
 		], array_slice($view['blocks'], 0, 4));
 		$this->assertSame('html', $view['blocks'][4]['kind']);
 		$this->assertStringContainsString('Let op</h2>', $view['blocks'][4]['html']);
@@ -132,6 +132,8 @@ class PlainPageRendererTest extends TestCase {
 	/**
 	 * An intake form says it needs JavaScript, by its label, with a link to
 	 * the full page that keeps the route and the search.
+	 *
+	 * @spec openspec/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
 	 *
 	 * @return void
 	 */
@@ -275,6 +277,8 @@ class PlainPageRendererTest extends TestCase {
 	 * A route without a published page, and a request without a portal,
 	 * answer 404 with the not-found words; a markdown page renders its body.
 	 * Every read names the anonymous audience.
+	 *
+	 * @spec openspec/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
 	 *
 	 * @return void
 	 */

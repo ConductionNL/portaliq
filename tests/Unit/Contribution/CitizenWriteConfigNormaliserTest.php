@@ -13,6 +13,7 @@ namespace OCA\Portaliq\Tests\Unit\Contribution;
 
 use OCA\Portaliq\Contribution\CitizenWriteConfigNormaliser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A declaration the portal cannot trust is dropped whole, and a dropped
@@ -21,7 +22,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Portaliq\Contribution\CitizenWriteConfigNormaliser
  * @uses   \OCA\Portaliq\Contribution\CaseFieldDisplayHints
  *
- * @spec openspec/changes/what-the-citizen-may-write-on-their-own-case/specs/citizen-writes-on-their-own-case/spec.md
+ * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
  */
 class CitizenWriteConfigNormaliserTest extends TestCase {
 	/**
@@ -75,10 +76,9 @@ class CitizenWriteConfigNormaliserTest extends TestCase {
 	 * key, a non-string key, a non-array declaration, and an action that is
 	 * not an update.
 	 *
-	 * @dataProvider malformedDeclarations
-	 *
 	 * @param array<string, mixed> $action The action as declared.
 	 */
+	#[DataProvider('malformedDeclarations')]
 	public function testAMalformedDeclarationIsDropped(array $action): void {
 		$normalised = (new CitizenWriteConfigNormaliser())->normaliseAction(action: $action);
 
@@ -139,7 +139,7 @@ class CitizenWriteConfigNormaliserTest extends TestCase {
 	/**
 	 * Field display hints ride along sanitised, and only when they say something.
 	 *
-	 * @spec openspec/changes/personal-data-left-untranslated/specs/site-chrome/spec.md#scenario-a-personal-field-of-a-contribution
+	 * @spec openspec/specs/site-chrome/spec.md#scenario-a-personal-field-of-a-contribution
 	 */
 	public function testFieldHintsAreKeptOnlyWhenTheySaySomething(): void {
 		$declared = ['typeField' => 'zaaktype', 'typeRegister' => 'zaken', 'typeSchema' => 'zaaktype'];

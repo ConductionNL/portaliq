@@ -11,6 +11,7 @@
 //   node --test tests/resident-menu-badges.spec.mjs
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { buildNav } from '../src/shared/portalNav.js'
 import {
@@ -193,6 +194,19 @@ test('"My tasks" counts the resident\'s open tasks the way the inbox counts unre
 
 	const laidOut = residentMenuGroups(nav, { t, unread: 0, hrefFor: href, recordRows: {}, layout: [{ title: 'Zaken en taken', items: ['tasks'] }], leaveOut: null, openTasks: 2 })
 	assert.equal(tasksItem(laidOut).badge, '2', 'the portal\'s own groups keep the count')
+})
+
+test('the MijnOverheid (voorbeeld) menu groups read in English with English chosen and in Dutch with Dutch chosen', () => {
+	const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijnoverheid-voorbeeld.json', import.meta.url), 'utf8'))
+	const groups = site.portal.residentMenu.groups
+	assert.deepEqual(
+		groups.map((group) => groupTitleIn(group, 'en')),
+		['Overview', 'Message box', 'Open cases', 'Your details', 'Settings'],
+	)
+	assert.deepEqual(
+		groups.map((group) => groupTitleIn(group, 'nl')),
+		['Overzicht', 'Berichtenbox', 'Lopende zaken', 'Uw gegevens', 'Instellingen'],
+	)
 })
 
 test('the open-task count reads the page "My tasks" lists, and a failed read counts nothing', () => {

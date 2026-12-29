@@ -181,7 +181,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 			claims: array_replace(
 				$claims,
 				$this->branchClaims(context: $context),
-				$this->providerClaim(context: $context),
+				$this->providerClaim(context: $context) + $this->wayInClaim(context: $context),
 				$this->kvkClaim(context: $context),
 				$this->attributesClaim(context: $context),
 				$this->portalClaim(context: $context)
@@ -225,6 +225,26 @@ class PortalJwtService implements PortalJwtServiceInterface {
 
 		return ['provider' => (string)$context['provider']];
 	}//end providerClaim()
+
+	/**
+	 * The way in a broker login came through, for the Beveiliging card.
+	 * Signed only when set, and never as `nextcloud`: that value would let a
+	 * broker session pass for a Nextcloud sign-in.
+	 *
+	 * @param array<string, mixed> $context The login's context.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
+	 */
+	private function wayInClaim(array $context): array {
+		$wayIn = (string)($context['wayIn'] ?? '');
+		if ($wayIn === '' || $wayIn === 'nextcloud') {
+			return [];
+		}
+
+		return ['wayIn' => $wayIn];
+	}//end wayInClaim()
 
 	/**
 	 * Change site-mandates-the-represented-manage D8: the KVK number of the

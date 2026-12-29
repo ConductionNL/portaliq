@@ -83,7 +83,8 @@ function calendarSourceIds(block) {
 function readsRows(block) {
 	return (
 		['collection', 'detail', 'kpi', 'tasks', 'cases'].includes(block?.type)
-		|| (block?.type === 'documents' && block.eachRecord === true)
+		|| (['documents', 'serviceLevels'].includes(block?.type)
+			&& block.eachRecord === true)
 	)
 }
 

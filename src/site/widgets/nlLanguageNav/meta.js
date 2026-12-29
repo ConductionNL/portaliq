@@ -26,10 +26,16 @@ export const metaOf = {
 	fields: [
 		{ name: 'cards', kind: 'boolean', label: 'Als keuzekaarten' },
 		{ name: 'heading', kind: 'string', label: 'Kop bij de keuzekaarten' },
+		{ name: 'intro', kind: 'string', label: 'Regel onder de kop' },
 		{
 			name: 'descriptions',
 			kind: 'json',
 			label: 'Regel per taal onder de kaart',
+		},
+		{
+			name: 'showScheme',
+			kind: 'boolean',
+			label: 'Ook de weergavekeuze (licht, donker, apparaat)',
 		},
 	],
 	defaultSize: { gridWidth: 3, gridHeight: 1 },

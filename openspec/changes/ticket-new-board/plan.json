@@ -1,0 +1,16 @@
+{
+  "change": "ticket-new-board",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5310,
+  "feature_branch": "feature/5310/ticket-new-board",
+  "created": "2026-12-27",
+  "tasks": [
+    { "id": 1, "title": "Find where the form's fields come from and write the change", "status": "done" },
+    { "id": 2, "title": "Head and stepper as the board", "status": "done" },
+    { "id": 3, "title": "Step 1 questions and buttons", "status": "in_progress" },
+    { "id": 4, "title": "Aside order", "status": "done" },
+    { "id": 5, "title": "Renders at 1440 and 390", "status": "pending" }
+  ]
+}
