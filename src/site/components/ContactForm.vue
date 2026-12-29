@@ -69,6 +69,7 @@
 			:t="translate"
 			:preset="preset"
 			:initial="startValues"
+			:presentation="shownPresentation"
 			:cancellable="cancelRoute !== ''"
 			:stepper="progress === 'stepper'"
 			@cancel="leave"
@@ -95,6 +96,7 @@ import { blockLinkAddress } from '../lib/siteLink.js'
 import formStrings from '../pages/c/strings.js'
 import { pageLocale, withBundles } from '../pages/inbox/translate.js'
 import { ownCollection, ownRows } from '../widgets/ownData.js'
+import { chosenPresentation } from './forms/presentation.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -130,6 +132,11 @@ export default {
 	name: 'ContactForm',
 
 	components: { SchemaForm },
+
+	inject: {
+		// The portal's formPresentation (PtForm), provided by the site shell.
+		siteFormPresentation: { default: () => () => '' },
+	},
 
 	props: {
 		/** The contributing app whose create action takes the question. */
@@ -173,6 +180,13 @@ export default {
 		progress: { type: String, default: '' },
 		/** Values the form starts from and the reader may change, by field. */
 		initial: { type: Object, default: () => ({}) },
+		/**
+		 * How the form is laid out (PtForm): `steps` (default), `one-page`
+		 * (every step at once as numbered blocks) or `compact` (required
+		 * questions, the rest behind "More details, optional"). Empty takes
+		 * the portal's `formPresentation`.
+		 */
+		presentation: { type: String, default: '' },
 		/** The reader's locale; the page language when empty. */
 		locale: { type: String, default: '' },
 		/** The portal api (test seam); built from the page's session otherwise. */
@@ -203,6 +217,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The block's own presentation, else the portal's (PtForm).
+		 *
+		 * @return {string} The presentation handed to the form.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+		 */
+		shownPresentation() {
+			return chosenPresentation(this.presentation, this.siteFormPresentation())
+		},
+
 		/**
 		 * The values the form starts from: `initial`, with the attached
 		 * fields of the visitor's own record.

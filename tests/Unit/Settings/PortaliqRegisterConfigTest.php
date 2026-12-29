@@ -644,6 +644,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['headerTools']['properties']['languageMenu']['default']);
 		// 0.252.0 (portal 0.135.0): `headerTools.organisationSwitch`, a person at several clients switches the organisation from the account menu (board conduction/PtChrome). Additive; unset, no switch.
 		// 0.253.0 (portal 0.136.0): `overview.figures[].shareAsValue`, a figure shows its share of what it is measured against as its value (figure-share-as-value, board commonground/PtStart). Additive; moved past main's 0.252.0 at merge time.
+		// 0.258.0 (portal 0.141.0): `formPresentation`, the request form shown as steps, one page or compact for the whole portal (board PtForm). Additive; unset, steps. Moved past main's 0.252.0 and the 0.253.0 claimed by #5197 at merge time; now 0.262.0 (portal 0.145.0), past main's 0.260.0 and the 0.261.0 claimed by #5021.
 		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['headerTools']['properties']['organisationSwitch']['default']);
 		// 0.224.0 (portal 0.107.0): a greeting action's `primary`, the main action when it is not the first button, and its `icon` (board conduction/PtHome: 'Nieuw ticket' second, filled, with a plus). Additive; unset, the first is the main action and no icon draws.
 		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['greetingActions']['items']['properties']['primary']['default']);
@@ -698,6 +699,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.270.0 (portal 0.153.0): `headerTools.accountEntryRoute`, the route the account menu's first entry opens (board conduction/PtChrome: Account opens PtAccount); moved past main's 0.269.0 at merge time. Additive.
 		$this->assertSame(expected: '0.156.0', actual: self::$register['components']['schemas']['portal']['version']);
 		// 0.273.0 (portal 0.154.0): `headerTools.compactMenu`, the phone's menu as an icon on the logo row (mijn-conduction-compact-phone-menu); moved past main's 0.271.0, then 0.272.0, at merge time. Additive.
+		// 0.274.0 (portal 0.155.0): `formPresentation`, how the portal's forms are laid out when a form block names no presentation (PtForm). Additive; moved past main's 0.273.0 at merge time.
 		// 0.275.0 (portal 0.156.0): `residentMenu.summaries`, the counted line that closes a menu dropdown (board conduction/PtChrome); moved past main's 0.273.0 and the form-presentation change's 0.274.0 at merge time. Additive.
 		// 0.271.0 (portalAccount 0.22.0): `displayScheme`, the light, dark or device scheme a person chooses for the portal (portal-display-scheme); moved past main's 0.270.0 at merge time. Additive.
 		$this->assertSame(expected: '0.22.0', actual: self::$register['components']['schemas']['portalAccount']['version']);

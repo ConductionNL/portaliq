@@ -8323,6 +8323,13 @@
                             "dossiq:startParkeervergunningBewoners"
                         ]
                     },
+                    "formPresentation": {
+                        "title": "Form presentation",
+                        "type": "string",
+                        "enum": ["steps", "one-page", "compact"],
+                        "description": "How the portal's forms are laid out when a form block names no presentation of its own: steps (the default) walks the steps one at a time, one-page shows every step at once as numbered blocks with one submit, compact shows the required questions and puts the optional ones behind one disclosure. The form schema is the same in all three.",
+                        "default": "steps"
+                    },
                     "caseRefreshSeconds": {
                         "title": "Case page refresh",
                         "type": "integer",
