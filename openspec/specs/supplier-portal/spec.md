@@ -875,6 +875,7 @@ The admin app SHALL list every `portalSession` with its subject, audience, trust
 - **GIVEN** a session for `client` at trust `substantial` that an administrator revoked
 - **WHEN** a clerk opens Sessions in the admin app
 - **THEN** the row shows the subject, `client`, `substantial`, its issue and expiry time and that it was revoked, and no token
+- @e2e exclude the list is manifest configuration; covered by tests/staff-session-message-lists.spec.mjs 'a session row shows who, audience, level, issue, expiry and whether it was revoked' and 'no session column carries the token, its id or a secret' (node, check:staff-session-message-lists)
 
 ### Requirement: Staff can browse and search every portal message (REQ-CRG-002)
 
@@ -884,6 +885,7 @@ The admin app SHALL list every `portalMessage` across all subjects, with the sub
 - **GIVEN** messages to several residents, one of them about case Z-2026-0042
 - **WHEN** a clerk opens Messages and searches for Z-2026-0042
 - **THEN** that message is listed with its subject, its read state and its received date, and opens to its full record
+- @e2e exclude the list is manifest configuration and the search box is the index page's own; covered by tests/staff-session-message-lists.spec.mjs 'a message row shows its subject, recipient, read state and received date' and 'the Messages list opens one message in its detail page with the full record' (node, check:staff-session-message-lists)
 
 ### Requirement: The staff dashboard counts unread portal messages (REQ-CRG-003)
 
