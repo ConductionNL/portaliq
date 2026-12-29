@@ -35,6 +35,7 @@
 				}}</label>
 				<input
 					:id="`${id}-user`"
+					ref="user"
 					v-model="user"
 					class="pq-password-signin__input"
 					name="user"
@@ -71,6 +72,16 @@
 					data-testid="site-account-signin-route"
 					data-mode="nextcloud">
 					{{ buttonLabel }}
+				</button>
+				<!-- The instance's passwordless sign-in, when the card turns it on and the browser can (passkey-sign-in-on-the-card). -->
+				<button
+					v-if="showPasskey"
+					type="button"
+					class="pq-password-signin__button pq-password-signin__button--passkey"
+					:disabled="sending"
+					data-testid="site-signin-passkey"
+					@click="sendPasskey">
+					{{ passkeyLabel }}
 				</button>
 				<!-- The portal's own reset (client-password-reset-in-the-portal): a client never meets the platform's lost-password page. -->
 				<button
@@ -141,6 +152,11 @@
 
 <script>
 import {
+	passkeySupported,
+	signInWithPasskey,
+	webauthnAddresses,
+} from '../../lib/passkeySignIn.js'
+import {
 	platformAddresses,
 	requestReset,
 	requestTokenFromPage,
@@ -179,6 +195,9 @@ export default {
 			type: String,
 			default: 'Inloggen lukt nu niet. Probeer het later opnieuw.',
 		},
+
+		/** The passkey button's text, from the card's `passkey`; empty when the card does not turn passkeys on. */
+		passkeyLabel: { type: String, default: '' },
 	},
 
 	data() {
@@ -194,10 +213,19 @@ export default {
 			resetSending: false,
 			resetSent: false,
 			resetFailed: false,
+			passkeyReady: false,
 		}
 	},
 
 	computed: {
+		/**
+		 * @return {boolean} Whether the passkey button shows: the card turns it on and the browser has WebAuthn.
+		 * @spec openspec/changes/passkey-sign-in-on-the-card/specs/portal-ways-in/spec.md#scenario-no-passkey-support-offers-no-button
+		 */
+		showPasskey() {
+			return this.passkeyLabel !== '' && this.passkeyReady
+		},
+
 		/**
 		 * @return {{url: string, portal: string}} The portal's own reset, from the account route.
 		 * @spec openspec/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
@@ -246,7 +274,45 @@ export default {
 		},
 	},
 
+	mounted() {
+		// Read in the browser only, so a page rendered without one shows no button.
+		this.passkeyReady = passkeySupported()
+	},
+
 	methods: {
+		/**
+		 * Sign in with a passkey for the login name typed on the card, then
+		 * return through the account route as the password form does. Every
+		 * other ending shows the password form's own failure message.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/passkey-sign-in-on-the-card/specs/portal-ways-in/spec.md#scenario-a-resident-signs-in-with-a-passkey
+		 * @spec openspec/changes/passkey-sign-in-on-the-card/specs/portal-ways-in/spec.md#scenario-a-failed-passkey-sign-in-says-so-plainly
+		 */
+		async sendPasskey() {
+			const loginName = this.user.trim()
+			if (loginName === '') {
+				this.$refs.user.reportValidity()
+				return
+			}
+			this.sending = true
+			this.failed = false
+			const token = await this.fetchToken()
+			const signedIn =
+				token !== ''
+				&& (await signInWithPasskey({
+					loginName,
+					token,
+					addresses: webauthnAddresses(this.addresses.login),
+				}))
+			if (signedIn && this.redirectUrl !== '') {
+				window.location.assign(this.redirectUrl)
+				return
+			}
+			this.sending = false
+			this.failed = true
+		},
+
 		/**
 		 * Open or close the reset form, carrying the address already typed.
 		 *
