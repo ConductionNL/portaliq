@@ -129,6 +129,7 @@
     "check:overview-card-title-measure": "node --test tests/overview-card-title-measure.spec.mjs",
     "check:own-apps-grid": "node --test tests/own-apps-grid.spec.mjs",
     "check:own-facts-head-link": "node --test tests/own-facts-head-link.spec.mjs",
+    "check:own-widgets-keep-heading-when-empty": "node --test tests/own-widgets-keep-heading-when-empty.spec.mjs",
     "check:tickets-table-paging-mine": "node --test tests/tickets-table-paging-mine.spec.mjs",
     "check:environment-apps-card": "node --test tests/environment-apps-card.spec.mjs",
     "check:environment-apps-table": "node --test tests/environment-apps-table.spec.mjs",
