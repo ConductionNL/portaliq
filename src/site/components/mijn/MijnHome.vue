@@ -343,6 +343,8 @@ import {
 	TASKS_ROUTE,
 } from '../../pages/inbox/inbox.js'
 import { blockEmptyText } from '../collections/emptyState.js'
+import { gateSources, shownBlocks, sourceKey } from './blockGate.js'
+import { figureCollectionOf } from './figures.js'
 import { organisationCardFor, overviewAsideFor } from './greeting.js'
 import {
 	caseOverviewsOf,
@@ -413,6 +415,7 @@ export default {
 			tasks: this.initialTasks,
 			tasksFailed: false,
 			tasksRoute: TASKS_ROUTE,
+			gateRows: {},
 		}
 	},
 
@@ -556,10 +559,31 @@ export default {
 		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
 		 */
 		declaredOverview() {
+			return shownBlocks(this.resolvedOverview, this.gateRows)
+		},
+
+		/**
+		 * The declared overview resolved against the apps, before the blocks
+		 * whose `shownWhen` keeps them out are dropped.
+		 *
+		 * @return {Array<object>|null} The blocks, or null when the portal declares none.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+		 */
+		resolvedOverview() {
 			return declaredOverviewOf(
 				overviewIn(this.portal?.overview, this.locale),
 				this.contributions?.contributions,
 			)
+		},
+
+		/**
+		 * The collections the overview's block gates read.
+		 *
+		 * @return {Array<{app: string, collection: string}>} The sources.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+		 */
+		gateReads() {
+			return gateSources(this.resolvedOverview)
 		},
 
 		/**
@@ -646,6 +670,10 @@ export default {
 		},
 	},
 
+	watch: {
+		gateReads: { handler: 'loadGates', immediate: true },
+	},
+
 	/**
 	 * Read the open tasks on arrival.
 	 *
@@ -658,6 +686,40 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Read each collection a block gate names once; one that no app
+		 * contributes or the api cannot read counts as failed, so its blocks
+		 * show as before.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+		 */
+		async loadGates() {
+			await Promise.all(this.gateReads.map((source) => this.loadGate(source)))
+		},
+
+		/**
+		 * @param {{app: string, collection: string}} source The source.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+		 */
+		async loadGate(source) {
+			const collection = figureCollectionOf(source, this.contributions?.contributions)
+			let answer = null
+			if (collection && typeof this.api?.fetchCollection === 'function') {
+				try {
+					answer = await this.api.fetchCollection(collection, { orNull: true })
+				} catch {
+					answer = null
+				}
+			}
+			// Await before spreading: the gates load in parallel.
+			this.gateRows = {
+				...this.gateRows,
+				[sourceKey(source)]: Array.isArray(answer) ? answer : 'failed',
+			}
+		},
+
 		/**
 		 * Whether a declared overview block is the portal's own task list.
 		 *

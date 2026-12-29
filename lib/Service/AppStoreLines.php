@@ -77,7 +77,7 @@ class AppStoreLines {
 						return $line;
 					}
 
-					return self::withUpdateVersion(marked: self::marked(line: $line, newest: $newest, config: $config));
+					return self::withExtras(marked: self::marked(line: $line, newest: $newest, config: $config), config: $config);
 				},
 				$row[$config['field']]
 			);
@@ -113,6 +113,55 @@ class AppStoreLines {
 
 		return $line + ['availableVersion' => $available, 'availableVersionState' => $state];
 	}//end marked()
+
+	/**
+	 * A marked line with `releaseNotesUrl` when an update is waiting: the page
+	 * of the app's releases in the app store.
+	 *
+	 * @param array<string, mixed>  $marked The line marked by `marked`.
+	 * @param array<string, string> $config The collection's `appStore`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+	 */
+	public static function withReleaseNotes(array $marked, array $config): array {
+		if (($marked['availableVersionState'] ?? '') !== 'update') {
+			return $marked;
+		}
+
+		$marked['releaseNotesUrl'] = self::releaseNotesUrl(appId: (string)($marked[$config['idKey']] ?? ''));
+
+		return $marked;
+	}//end withReleaseNotes()
+
+	/**
+	 * The app store page that lists an app's releases with their notes.
+	 *
+	 * @param string $appId The app id.
+	 *
+	 * @return string The address.
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+	 */
+	private static function releaseNotesUrl(string $appId): string {
+		return 'https://apps.nextcloud.com/apps/' . rawurlencode($appId) . '/releases';
+	}//end releaseNotesUrl()
+
+	/**
+	 * A marked line with the extras a portal reads: `updateVersion` and, for an
+	 * update, `releaseNotesUrl`.
+	 *
+	 * @param array<string, mixed>  $marked The line marked by `marked`.
+	 * @param array<string, string> $config The collection's `appStore`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+	 */
+	private static function withExtras(array $marked, array $config): array {
+		return self::withReleaseNotes(marked: self::withUpdateVersion(marked: $marked), config: $config);
+	}//end withExtras()
 
 	/**
 	 * A marked line with `updateVersion`: the store's release only when it is
