@@ -220,7 +220,7 @@
 			     rijkshuisstijl/PtCase): each opens the page's call to action
 			     for its action in place, under its own label. -->
 			<div
-				v-if="ownHeadButtons.length"
+				v-if="ownHeadButtons.length || ownMenu.length"
 				class="pq-record__actions"
 				data-testid="record-head-actions">
 				<template v-for="button in ownHeadButtons">
@@ -267,6 +267,13 @@
 						{{ button.label }}
 					</button>
 				</template>
+				<!-- The overflow button beside them (recordHeads `menu`, board
+				     conduction/PtTicket). -->
+				<RecordHeadMenu
+					v-if="ownMenu.length"
+					:links="ownMenu"
+					:label="tr('More actions for this case')"
+					@navigate="$emit('navigate', $event)" />
 			</div>
 			<!-- A head button that runs a row action on the open record (board
 			     conduction/PtTicket "Zet op opgelost") takes its step here. -->
@@ -512,6 +519,25 @@
 							@done="afterWrite(item.collection)"
 							@close="pending = null" />
 					</template>
+
+					<!-- The first row as the overview's next step (display
+					     `nextStep`, board conduction/PtHome "Volgende stap"). -->
+					<NextStepCard
+						v-else-if="
+							item.kind === 'table'
+							&& item.block.display === 'nextStep'
+						"
+						:rows="nextStepRowsOf(item)"
+						:block="item.block"
+						:layout="listLayoutOf(item)"
+						:collection="item.collection"
+						:headingId="headingId(item)"
+						:level="sectionLevel"
+						:emptyText="detailEmptyText(item)"
+						:loading="loadedOf(item.collection).loading"
+						:locale="lang"
+						:data-collection="item.collection.id"
+						@open="select(item.collection, $event)" />
 
 					<div
 						v-else-if="item.kind === 'table'"
@@ -824,7 +850,10 @@
 									headRecordCollection
 										? headRecordCollection.id
 										: '',
-									headAttachedIds,
+									[
+										...headAttachedIds,
+										...(item.block.omitActions || []),
+									],
 								)
 							"
 							:row="detailRow(item)"
@@ -1304,6 +1333,7 @@ import CollectionTable from '../../components/collections/CollectionTable.vue'
 import DetailCard from '../../components/collections/DetailCard.vue'
 import KpiCards from '../../components/collections/KpiCards.vue'
 import NewsBlock from '../../components/collections/NewsBlock.vue'
+import RecordHeadMenu from '../../components/collections/RecordHeadMenu.vue'
 import RichTextBlock from '../../components/collections/RichTextBlock.vue'
 import RowActionStep from '../../components/collections/RowActionStep.vue'
 import SlotHost from '../../components/collections/SlotHost.vue'
@@ -1511,6 +1541,7 @@ export default {
 
 	components: {
 		PartsFrame,
+		RecordHeadMenu,
 		// On demand: only a grid with a widget that names no block loads it.
 		GridFreeWidget: defineAsyncComponent(() => import('./GridFreeWidget.vue')),
 		AsideNoteList: defineAsyncComponent(() => import('./AsideNoteList.vue')),
@@ -1549,6 +1580,7 @@ export default {
 		AppointmentsBlock: defineAsyncComponent(mijnBlocks.appointments),
 		// site-school-blocks, each on demand as well.
 		DateRows: defineAsyncComponent(mijnBlocks.dateRows),
+		NextStepCard: defineAsyncComponent(mijnBlocks.nextStep),
 		GradeBars: defineAsyncComponent(mijnBlocks.bars),
 		AvailabilityDays: defineAsyncComponent(mijnBlocks.availability),
 		MarkChips: defineAsyncComponent(mijnBlocks.chips),
@@ -2176,6 +2208,26 @@ export default {
 		},
 
 		/**
+		 * The portal's links behind the head's overflow button.
+		 *
+		 * @return {Array<{label: string, route: string}>} The links.
+		 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
+		 */
+		ownMenu() {
+			if (!this.activeRecord) {
+				return []
+			}
+			return headLinks(
+				recordHeadFor(this.portal?.recordHeads, {
+					app: this.currentContribution?.app || '',
+					collection: this.recordPage?.collection || '',
+				}),
+				'menu',
+				this.lang,
+			)
+		},
+
+		/**
 		 * The portal's links under the open record.
 		 *
 		 * @return {Array<{label: string, route: string}>} The links.
@@ -2596,6 +2648,18 @@ export default {
 			if (button.route) {
 				this.$emit('navigate', button.route)
 			}
+		},
+
+		/**
+		 * The rows a next-step card picks its first from: the block's rows
+		 * that hold its `where`.
+		 *
+		 * @param {object} item The block.
+		 * @return {Array<object>} The rows.
+		 * @spec openspec/changes/overview-next-step-card/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-first-row-as-a-next-step-card
+		 */
+		nextStepRowsOf(item) {
+			return rowsWhere(item.block.where, this.rowsOf(item))
 		},
 
 		/**
@@ -4032,7 +4096,7 @@ export default {
 			const rows = item.block?.rows
 			// A declared overview block keeps its translations; a blockLayout
 			// entry arrives with them merged, so reading them again is a no-op.
-			if (!['list', 'tiles'].includes(item.block?.display)) {
+			if (!['list', 'tiles', 'nextStep'].includes(item.block?.display)) {
 				return null
 			}
 			return rowsIn(rows, this.lang)
@@ -4773,6 +4837,46 @@ export default {
 	margin-block-end: var(--utrecht-space-block-md, 1rem);
 }
 
+/* A portal's head band (--nldesign-website-record-head-band-*, board
+   conduction/PtTicket): the trail and the head stand on one band as wide as
+   the screen, closed by a rule. Unset, nothing is drawn. */
+.pq-record__head {
+	position: relative;
+	isolation: isolate;
+	padding-block-end: var(--nldesign-website-record-head-band-padding, 0);
+}
+
+/* Each layer is only as wide as its box and reaches the window edges with its
+   shadow, clipped to its own rows: a layer set 100vmax past the box would widen
+   the page's scroll area and scroll it sideways (as in WidgetGrid's bands). The
+   clip sits on the layer, not the head, so the head's overflow menu still opens
+   below it. */
+.pq-record__trail::before,
+.pq-record__head::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	background: var(--nldesign-website-record-head-band-background, transparent);
+	box-shadow: 0 0 0 100vmax
+		var(--nldesign-website-record-head-band-background, transparent);
+	clip-path: inset(0 -100vmax);
+	pointer-events: none;
+}
+
+.pq-record__head::after {
+	content: '';
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: 0;
+	block-size: 1px;
+	background: var(--nldesign-website-record-head-band-rule-color, transparent);
+	box-shadow: 0 0 0 100vmax
+		var(--nldesign-website-record-head-band-rule-color, transparent);
+	clip-path: inset(0 -100vmax);
+	pointer-events: none;
+}
+
 .pq-record__title {
 	margin: 0;
 }
@@ -4919,8 +5023,11 @@ export default {
    16px chevrons, the record's own crumb muted. A set may pull it up into the
    page's top padding (--nldesign-website-record-trail-offset). */
 .pq-record__trail {
-	margin-block: var(--nldesign-website-record-trail-offset, 0)
+	margin-block: var(--nldesign-website-record-trail-offset, 0) 0;
+	padding-block: var(--nldesign-website-record-head-band-padding, 0)
 		var(--utrecht-space-block-md, 1rem);
+	position: relative;
+	isolation: isolate;
 	font-size: var(--nldesign-website-record-trail-font-size, 0.9375rem);
 }
 

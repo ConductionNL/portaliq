@@ -48,6 +48,7 @@ clock as the owning app reports it and MUST NOT compute it. Board: conduction/Pt
 oplossing binnen 2 dagen gepauzeerd"), conduction/PtTickets (progress bar per row).
 
 #### Scenario: The clock is paused
+@e2e exclude covered by the node spec tests/ticket-clock-paused.spec.mjs, which renders the meter with Mijn Conduction's own pause line
 @e2e exclude covered by the node spec tests/meter-render.spec.mjs; the render follows the conduction demo check
 - GIVEN ticket T-2026-0871 waits on the client since yesterday 16:12
 - WHEN Fatima opens it
@@ -152,7 +153,6 @@ the hours used of the hours in the bundle this month and when unused hours lapse
 a larger bundle. Board: conduction/PtHomeMkb ("Supporturen in december 3 van 8 gebruikt").
 
 #### Scenario: Hours left this month
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN Veldhuis Engineering has 8 hours in December and used 3
 - WHEN Bram opens the overview
 - THEN he reads 3 of 8 used, that unused hours lapse on 1 January, and a link to Support plus
