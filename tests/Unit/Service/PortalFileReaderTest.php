@@ -234,6 +234,52 @@ class PortalFileReaderTest extends TestCase {
 	}//end testStreamFileDelegatesToOpenRegistersStreamFileOnSuccess()
 
 	/**
+	 * A resolved file is read as its name and content, for the year archive.
+	 */
+	public function testReadFileReturnsNameAndContent(): void {
+		$file = $this->createMock(\OCP\Files\File::class);
+		$file->method('getName')->willReturn('factuur-2026-118.pdf');
+		$file->method('getContent')->willReturn('%PDF-1.7');
+
+		$fileService = new class($file) {
+			public function __construct(
+				private readonly object $file,
+			) {
+			}//end __construct()
+
+			public function getFile(object $object, string $file): object {
+				return $this->file;
+			}//end getFile()
+		};
+
+		$reader = new PortalFileReader($this->containerFor($fileService, new stdClass()), $this->createMock(LoggerInterface::class));
+		$this->assertSame(['name' => 'factuur-2026-118.pdf', 'content' => '%PDF-1.7'], $reader->readFile(['register' => self::REGISTER, 'schema' => self::SCHEMA, 'id' => 'd-1', 'fileId' => '42']));
+
+	}//end testReadFileReturnsNameAndContent()
+
+	/**
+	 * A file outside the owned object's folder, or an OR error, reads as null.
+	 */
+	public function testReadFileReturnsNullWhenFileDoesNotResolveOrThrows(): void {
+		$missing = new class {
+			public function getFile(object $object, string $file): ?object {
+				return null;
+			}//end getFile()
+		};
+		$failing = new class {
+			public function getFile(object $object, string $file): ?object {
+				throw new RuntimeException('OR error');
+			}//end getFile()
+		};
+
+		foreach ([$missing, $failing] as $fileService) {
+			$reader = new PortalFileReader($this->containerFor($fileService, new stdClass()), $this->createMock(LoggerInterface::class));
+			$this->assertNull($reader->readFile(['register' => self::REGISTER, 'schema' => self::SCHEMA, 'id' => 'd-1', 'fileId' => 'not-mine']));
+		}
+
+	}//end testReadFileReturnsNullWhenFileDoesNotResolveOrThrows()
+
+	/**
 	 * The released listing asks OpenRegister for the object's shared files
 	 * only, so a file the organisation never published stays off the list.
 	 * The filter is OpenRegister's own (`getFiles(sharedFilesOnly: true)`),

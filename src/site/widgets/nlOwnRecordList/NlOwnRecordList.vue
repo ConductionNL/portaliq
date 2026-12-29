@@ -142,15 +142,16 @@
 								</span>
 							</span>
 						</th>
-						<td class="utrecht-table__cell">
+						<td class="utrecht-table__cell" :data-label="tr('Folder')">
 							{{ row.folder }}
 						</td>
-						<td class="utrecht-table__cell">
+						<td class="utrecht-table__cell" :data-label="tr('Date')">
 							{{ row.date }}
 						</td>
 						<td
 							v-if="withDueDates"
 							class="utrecht-table__cell"
+							:class="{ 'nl-own-record-list__due--warning': row.dueTone === 'warning' }"
 							data-testid="nl-own-record-list-due">
 							{{ row.due }}
 						</td>
@@ -162,13 +163,17 @@
 						</td>
 						<td
 							v-if="withAmounts"
-							class="utrecht-table__cell utrecht-table__cell--numeric-column">
+							class="utrecht-table__cell utrecht-table__cell--numeric-column"
+							:data-label="tr('Amount')">
 							{{ row.amount }}
 						</td>
-						<td v-if="withSizes" class="utrecht-table__cell">
+						<td
+							v-if="withSizes"
+							class="utrecht-table__cell"
+							:data-label="tr('Size')">
 							{{ row.size }}
 						</td>
-						<td class="utrecht-table__cell">
+						<td class="utrecht-table__cell" :data-label="tr('Status')">
 							{{ row.status }}
 						</td>
 						<td v-if="withActions" class="utrecht-table__cell">
@@ -550,3 +555,71 @@ export default {
 	},
 }
 </script>
+
+<style scoped>
+/* An invoice still to pay: its pay-by date reads in the warning tone. */
+.nl-own-record-list__due--warning {
+	color: var(--nldesign-color-warning, currentcolor);
+	font-weight: 600;
+}
+
+/* Board conduction/PtDocumentsPhone: in a narrow box (a phone, a side
+   column) each row reads as a card, its name on top and one "label value"
+   line per column; the column heads stay for a screen reader only. */
+.nl-own-record-list {
+	container: nl-own-record-list / inline-size;
+}
+
+@container nl-own-record-list (max-width: 37.5rem) {
+	.nl-own-record-list__table,
+	.nl-own-record-list__table .utrecht-table__body,
+	.nl-own-record-list__table .utrecht-table__row,
+	.nl-own-record-list__table .utrecht-table__cell,
+	.nl-own-record-list__table .utrecht-table__header-cell {
+		display: block;
+	}
+
+	.nl-own-record-list__table .utrecht-table__header {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.nl-own-record-list__table .utrecht-table__body .utrecht-table__row {
+		margin-block-end: var(--utrecht-space-block-sm, 0.5rem);
+		padding: var(--utrecht-space-block-sm, 0.5rem)
+			var(--utrecht-space-inline-md, 1rem);
+		border: 1px solid var(--nldesign-color-border, CanvasText);
+		border-radius: var(--nldesign-website-border-radius, 4px);
+	}
+
+	.nl-own-record-list__table .utrecht-table__body .utrecht-table__cell,
+	.nl-own-record-list__table .utrecht-table__body .utrecht-table__header-cell {
+		padding-block: 0.125rem;
+		padding-inline: 0;
+		border: 0;
+		text-align: start;
+	}
+
+	.nl-own-record-list__table .utrecht-table__cell[data-label] {
+		display: grid;
+		grid-template-columns: minmax(6rem, 40%) 1fr;
+		gap: var(--utrecht-space-inline-sm, 0.5rem);
+	}
+
+	.nl-own-record-list__table .utrecht-table__cell[data-label]::before {
+		content: attr(data-label);
+		color: var(
+			--nldesign-color-text-muted,
+			var(--utrecht-color-grey-30, GrayText)
+		);
+	}
+
+	.nl-own-record-list__table .utrecht-table__cell:empty {
+		display: none;
+	}
+}
+</style>

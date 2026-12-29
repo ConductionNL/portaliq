@@ -366,7 +366,7 @@ import {
 	newSubmissionKey,
 } from '../../../shared/submissionKey.js'
 import { myCasesAddress } from '../../lib/myCasesAddress.js'
-import { isRangeEnd, rangeAnswer } from '../forms/dateRange.js'
+import { dayInWords, isRangeEnd, rangeAnswer } from '../forms/dateRange.js'
 import {
 	chosenTimeWords,
 	explainsOptional,
@@ -394,6 +394,7 @@ import {
 	formBody,
 	formFields,
 	invalidFieldErrors,
+	labelVariant,
 	refusalKey,
 	servedOptions,
 	serverFieldErrors,
@@ -414,6 +415,17 @@ function pageLanguage() {
 		(typeof document !== 'undefined' && document.documentElement?.lang)
 		|| 'nl'
 	).slice(0, 2)
+}
+
+/**
+ * The document's full language tag, for a date in words; Dutch outside a browser.
+ *
+ * @return {string} Such as 'nl' or 'en-GB'.
+ */
+function documentLanguage() {
+	return typeof document !== 'undefined' && document.documentElement
+		? document.documentElement.lang || 'nl'
+		: 'nl'
 }
 
 /**
@@ -1058,8 +1070,20 @@ export default {
 			return `f-${this.action.id}-${field}`
 		},
 
+		/**
+		 * The label a field shows: its `labelWhen` label while the answers meet
+		 * that condition, else its own.
+		 *
+		 * @param {string} field The field.
+		 * @return {string} The label.
+		 *
+		 * @spec openspec/changes/action-field-label-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-another-label-while-another-answer-holds
+		 */
 		labelOf(field) {
-			return fieldLabel(this.action, field)
+			return (
+				labelVariant(this.configOf(field).labelWhen, this.values)
+				?? fieldLabel(this.action, field)
+			)
 		},
 
 		configOf(field) {
@@ -1221,17 +1245,8 @@ export default {
 				)
 				return option ? String(option.label) : value
 			}
-			if (input === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-				const [year, month, day] = value.split('-').map(Number)
-				const lang =
-					typeof document !== 'undefined' && document.documentElement
-						? document.documentElement.lang || 'nl'
-						: 'nl'
-				return new Intl.DateTimeFormat(lang, {
-					day: 'numeric',
-					month: 'long',
-					year: 'numeric',
-				}).format(new Date(year, month - 1, day))
+			if (input === 'date') {
+				return dayInWords(value, documentLanguage()) ?? value
 			}
 			return value
 		},

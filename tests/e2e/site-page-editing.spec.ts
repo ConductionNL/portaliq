@@ -616,6 +616,7 @@ test.describe('portal page editing in place', () => {
 	// @e2e portal-in-place-editing::leaving-edit-mode-shows-the-page-again
 	// @e2e portal-in-place-editing::the-entry-stays-under-budget
 	// @e2e portal-page-designer::a-heading-dropped-at-the-top
+	// @e2e portal-in-place-editing::concept-opslaan-saves-a-draft
 	test('S5: an editor enters through the buildiq square, adds widgets from the picker by click and by drag, configures one, saves a draft, publishes, and the hero region and the cleared footer survive', async ({
 		page,
 	}) => {

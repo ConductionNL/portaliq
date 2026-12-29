@@ -780,6 +780,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
 - **THEN** that session's `portalSession` record is marked revoked, and the
   same bearer is rejected by `resolveFromBearer()` on any subsequent request,
   even before its natural expiry
+- @e2e exclude covered by PortalSessionServiceTest::testRevokedJtiFailsClosedEvenWithValidSignature and ::testLogoutRevokesOnlyItsOwnSession, and SessionControllerTest::testLogoutRevokesTheCallersOwnSessionAndAlwaysReturnsOk (phpunit)
 
 #### Scenario: An admin revokes every session for a compromised organisation
 
