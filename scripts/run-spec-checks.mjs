@@ -13,10 +13,13 @@
 // merge made every other open PR conflict on it. Now a new check needs only
 // its own `check:<name>` script; nobody edits check:specs.
 //
+// It also fails when a tests/*.spec.mjs file is run by no script and is not
+// listed in the exclusion file, so a new node test cannot stay out of CI.
+//
 // `--list` prints the selected names, one per line, and runs nothing.
 
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -99,6 +102,30 @@ export function specChecks(root) {
 }
 
 /**
+ * The node test files in tests/ that no package.json script names and the
+ * exclusion file does not list (as `tests/<name>.spec.mjs`, with a reason).
+ *
+ * @param {string} root Directory holding package.json, scripts/ and tests/.
+ * @return {string[]} Paths like `tests/<name>.spec.mjs`, sorted.
+ */
+export function unlistedTests(root) {
+	const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+	const excluded = parseExcluded(
+		readFileSync(join(root, 'scripts', 'spec-checks-exclude.txt'), 'utf8'),
+	)
+	const commands = Object.values(pkg.scripts || {})
+	const files = existsSync(join(root, 'tests'))
+		? readdirSync(join(root, 'tests'))
+		: []
+	return files
+		.filter((file) => file.endsWith('.spec.mjs'))
+		.map((file) => `tests/${file}`)
+		.filter((path) => !excluded.has(path))
+		.filter((path) => !commands.some((command) => command.includes(path)))
+		.sort()
+}
+
+/**
  * Entry point.
  *
  * @param {string} root Directory holding package.json and scripts/.
@@ -111,6 +138,18 @@ export function main(root, argv) {
 	if (argv.includes('--list')) {
 		process.stdout.write(names.join('\n') + '\n')
 		return 0
+	}
+
+	const unlisted = unlistedTests(root)
+	if (unlisted.length > 0) {
+		process.stderr.write(
+			'\ncheck:specs FAILED: these tests are run by no check: script. '
+				+ 'Add a check:<name> script, or list the file with a reason in '
+				+ 'scripts/spec-checks-exclude.txt:\n  '
+				+ unlisted.join('\n  ')
+				+ '\n',
+		)
+		return 1
 	}
 
 	const outcome = runChecks(names, npmRunner(root))
