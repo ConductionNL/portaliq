@@ -1472,7 +1472,12 @@ import {
 	exportOverTable,
 	tableCsv,
 } from '../../lib/tableExport.js'
-import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
+import {
+	chosenWithPressed,
+	filterChoices,
+	mineChoice,
+	rowsChosen,
+} from '../../lib/tableFilters.js'
 import { footDownload, footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
@@ -3501,7 +3506,11 @@ export default {
 			)
 			return rowsChosen(matched, {
 				filters: item.block.filters,
-				chosen: this.chosenFilters[item.index],
+				chosen: chosenWithPressed(
+					item.block.filters,
+					this.chosenFilters[item.index],
+					this.session,
+				),
 			})
 		},
 
@@ -4162,7 +4171,13 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
 		 */
 		chosenOf(item, field) {
-			return this.chosenFilters[item.index]?.[field] || ''
+			return (
+				chosenWithPressed(
+					item.block.filters,
+					this.chosenFilters[item.index],
+					this.session,
+				)[field] || ''
+			)
 		},
 
 		/**

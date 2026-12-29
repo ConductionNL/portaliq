@@ -72,7 +72,7 @@ class PortalBlockLayoutFilters {
 	}//end forEntry()
 
 	/**
-	 * One filter as `{field, label, mine?, labels?}`, or empty without a field name or a label.
+	 * One filter as `{field, label, mine?, pressed?, labels?}`, or empty without a field name or a label.
 	 *
 	 * @param mixed $filter The filter as stored.
 	 *
@@ -96,6 +96,10 @@ class PortalBlockLayoutFilters {
 		$mine = [];
 		if (($filter['mine'] ?? null) === true) {
 			$mine = ['mine' => true];
+			// A chip that starts pressed, so the list opens on the person's own rows.
+			if (($filter['pressed'] ?? null) === true) {
+				$mine['pressed'] = true;
+			}
 		}
 
 		return array_merge(['field' => $field, 'label' => $label], $mine, $this->labels(words: $words, labels: ($filter['labels'] ?? null)));

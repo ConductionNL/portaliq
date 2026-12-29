@@ -2065,7 +2065,8 @@
 						"labels": {
 							"en": "Reported by me"
 						},
-						"mine": true
+						"mine": true,
+						"pressed": true
 					}
 				],
 				"paging": {
