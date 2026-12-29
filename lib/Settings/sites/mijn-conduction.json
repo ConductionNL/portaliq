@@ -4517,6 +4517,18 @@
 								}
 							]
 						}
+					},
+					{
+						"id": "mc-team-signin",
+						"widgetKey": "nlOwnSignIn",
+						"gridX": 3,
+						"gridY": 11,
+						"gridWidth": 9,
+						"gridHeight": 2,
+						"props": {
+							"label": "Inloggen via je organisatie",
+							"ticketHref": "/tickets/nieuw"
+						}
 					}
 				]
 			}
@@ -4631,6 +4643,18 @@
 									"label": "Billing address"
 								}
 							]
+						}
+					},
+					{
+						"id": "mc-team-en-signin",
+						"widgetKey": "nlOwnSignIn",
+						"gridX": 3,
+						"gridY": 11,
+						"gridWidth": 9,
+						"gridHeight": 2,
+						"props": {
+							"label": "Sign in through your organisation",
+							"ticketHref": "/tickets/nieuw"
 						}
 					}
 				]
