@@ -213,7 +213,6 @@ export default {
 			resetSending: false,
 			resetSent: false,
 			resetFailed: false,
-			passkeyReady: false,
 		}
 	},
 
@@ -223,7 +222,7 @@ export default {
 		 * @spec openspec/changes/passkey-sign-in-on-the-card/specs/portal-ways-in/spec.md#scenario-no-passkey-support-offers-no-button
 		 */
 		showPasskey() {
-			return this.passkeyLabel !== '' && this.passkeyReady
+			return this.passkeyLabel !== '' && passkeySupported()
 		},
 
 		/**
@@ -274,11 +273,6 @@ export default {
 		},
 	},
 
-	mounted() {
-		// Read in the browser only, so a page rendered without one shows no button.
-		this.passkeyReady = passkeySupported()
-	},
-
 	methods: {
 		/**
 		 * Sign in with a passkey for the login name typed on the card, then
@@ -297,20 +291,31 @@ export default {
 			}
 			this.sending = true
 			this.failed = false
-			const token = await this.fetchToken()
-			const signedIn =
-				token !== ''
-				&& (await signInWithPasskey({
-					loginName,
-					token,
-					addresses: webauthnAddresses(this.addresses.login),
-				}))
-			if (signedIn && this.redirectUrl !== '') {
+			if ((await this.passkeySignedIn(loginName)) && this.redirectUrl !== '') {
 				window.location.assign(this.redirectUrl)
 				return
 			}
 			this.sending = false
 			this.failed = true
+		},
+
+		/**
+		 * Fetch the request token, then drive the instance's passwordless sign-in.
+		 *
+		 * @param {string} loginName The login name as typed on the card.
+		 * @return {Promise<boolean>} True when the instance signed the resident in.
+		 * @spec openspec/changes/passkey-sign-in-on-the-card/specs/portal-ways-in/spec.md#scenario-a-resident-signs-in-with-a-passkey
+		 */
+		async passkeySignedIn(loginName) {
+			const token = await this.fetchToken()
+			if (token === '') {
+				return false
+			}
+			return signInWithPasskey({
+				loginName,
+				token,
+				addresses: webauthnAddresses(this.addresses.login),
+			})
 		},
 
 		/**

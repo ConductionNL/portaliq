@@ -191,12 +191,12 @@ test('Scenario: no passkey support offers no button', () => {
 		'utf8',
 	)
 	assert.match(card, /v-if="showPasskey"/)
-	assert.match(card, /return this\.passkeyLabel !== '' && this\.passkeyReady/)
+	assert.match(card, /return this\.passkeyLabel !== '' && passkeySupported\(\)/)
 	assert.match(card, /passkeyLabel: \{ type: String, default: '' \}/)
 	// The failure is the password form's own message, the same `failed` flag.
 	assert.match(
 		card,
-		/this\.failed = true\n\t\t\},\n\n\t\t\/\*\*\n\t\t \* Open or close the reset form/,
+		/this\.sending = false\n\t\t\tthis\.failed = true\n\t\t\},\n\n\t\t\/\*\*\n\t\t \* Fetch the request token, then drive/,
 	)
 
 	const page = readFileSync(
