@@ -129,12 +129,19 @@ export function entryFor(layout, block, app, page) {
 	if (!Array.isArray(layout) || !block || typeof block !== 'object') {
 		return null
 	}
-	return (
-		layout.find(
-			(entry) =>
-				entry?.again !== true && entryMatches(entry, { block, app, page }),
-		) || null
-	)
+	const where = { block, app, page }
+	return layout.find((entry) => isFirstMatch(entry, where)) || null
+}
+
+/**
+ * Whether the entry lays out the block itself: it matches and is no `again` copy.
+ *
+ * @param {*} entry The layout entry.
+ * @param {{block: object, app: string, page: string}} where The page block, the contributing app and the page id.
+ * @return {boolean} True when it does.
+ */
+function isFirstMatch(entry, where) {
+	return entry?.again !== true && entryMatches(entry, where)
 }
 
 /**
@@ -662,7 +669,24 @@ function applyDetailHead({ changed, entry, locale }) {
  * @return {void}
  */
 function applyDetailLists({ changed, entry, locale }) {
-	const lists = {
+	const lists = detailLists(entry, locale)
+	for (const key of Object.keys(lists)) {
+		if (lists[key].length > 0) {
+			changed[key] = lists[key]
+		}
+	}
+	applyQuietWhenNoFacts({ changed, entry })
+}
+
+/**
+ * The lists a detail entry names, each cleaned.
+ *
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {object} The lists by key.
+ */
+function detailLists(entry, locale) {
+	return {
 		omit: omittedFields(entry.omit),
 		only: omittedFields(entry.only),
 		fieldOrder: fieldOrderIn(entry.fieldOrder),
@@ -670,12 +694,6 @@ function applyDetailLists({ changed, entry, locale }) {
 		apartFields: omittedFields(entry.apartFields),
 		omitActions: omittedFields(entry.omitActions),
 	}
-	for (const key of Object.keys(lists)) {
-		if (lists[key].length > 0) {
-			changed[key] = lists[key]
-		}
-	}
-	applyQuietWhenNoFacts({ changed, entry })
 }
 
 /**
