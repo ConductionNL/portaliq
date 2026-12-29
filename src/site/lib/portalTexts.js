@@ -154,10 +154,7 @@ function wordedFieldConfig(config, word) {
 	if (!isObject(config)) {
 		return config
 	}
-	const changed = { ...config }
-	if (typeof config.label === 'string') {
-		changed.label = word(config.label)
-	}
+	const changed = wordedTexts(config, { names: ['label', 'help'], word })
 	if (isObject(config.valueLabels)) {
 		changed.valueLabels = wordedValueLabels(config.valueLabels, word)
 	}
@@ -185,8 +182,9 @@ function wordedLineParts(config, word) {
 
 /**
  * A contribution with the portal's own words for what the app wrote on its
- * collections: each collection's `label`, the `label` and `valueLabels` of
- * its columns and of its `fieldConfigs`, whose text, exactly as the app sent
+ * collections and actions: each collection's `label`, the `label` and
+ * `valueLabels` of its columns and of its `fieldConfigs`, and each action's
+ * `label`, `submitLabel`, `successMessage` and field configs, whose text, exactly as the app sent
  * it, is a key of the portal's `texts` for the page language. The app words
  * its collections once for every portal ("Verzoeken van uw organisatie",
  * "Wacht op uw reactie"), so a je-portal keys them by that text, the same
@@ -210,10 +208,55 @@ export function withOwnCollectionWords(contribution, texts, locale) {
 	}
 	return {
 		...contribution,
-		collections: contribution.collections.map((collection) =>
-			wordedCollection(collection, word),
-		),
+		...wordedLists(contribution, word),
 	}
+}
+
+/**
+ * The list's items worded, or the list as it is when there is none.
+ *
+ * @param {Array|undefined} list The contribution's list.
+ * @param {(item: object) => object} wordItem Words one item.
+ * @return {Array|undefined} The worded list.
+ */
+function wordedList(list, wordItem) {
+	return Array.isArray(list) ? list.map(wordItem) : list
+}
+
+/**
+ * A copy of an object with the portal's words for the named text fields.
+ *
+ * @param {object} source The object.
+ * @param {{names: string[], word: (value: string) => string}} words The fields that hold words, and the portal's words.
+ * @return {object} The copy.
+ */
+function wordedTexts(source, words) {
+	const changed = { ...source }
+	for (const name of words.names) {
+		if (typeof source[name] === 'string') {
+			changed[name] = words.word(source[name])
+		}
+	}
+	return changed
+}
+
+/**
+ * One action with the portal's words for its `label`, its `submitLabel`, its
+ * `successMessage` and its field configs ("Reageren", "Bijlage").
+ *
+ * @param {object} action The action.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The action with the portal's words.
+ */
+function wordedAction(action, word) {
+	if (!isObject(action)) {
+		return action
+	}
+	const changed = wordedTexts(action, { names: ['label', 'submitLabel', 'successMessage'], word })
+	if (isObject(action.fieldConfigs)) {
+		changed.fieldConfigs = wordedConfigs(action.fieldConfigs, word)
+	}
+	return changed
 }
 
 /**
@@ -226,7 +269,7 @@ export function withOwnCollectionWords(contribution, texts, locale) {
 function hasCollectionsAndWords(contribution, own) {
 	return (
 		Boolean(contribution)
-		&& Array.isArray(contribution.collections)
+		&& (Array.isArray(contribution.collections) || Array.isArray(contribution.actions))
 		&& Object.keys(own).length > 0
 	)
 }
@@ -279,4 +322,24 @@ function wordedConfigs(fieldConfigs, word) {
 		configs[field] = wordedFieldConfig(config, word)
 	}
 	return configs
+}
+
+/**
+ * The contribution's collections and actions with the portal's words, for the lists it has.
+ *
+ * @param {object} contribution The contribution.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The worded lists.
+ */
+function wordedLists(contribution, word) {
+	const lists = {}
+	for (const [name, wordItem] of [
+		['collections', (item) => wordedCollection(item, word)],
+		['actions', (item) => wordedAction(item, word)],
+	]) {
+		if (Array.isArray(contribution[name])) {
+			lists[name] = wordedList(contribution[name], wordItem)
+		}
+	}
+	return lists
 }

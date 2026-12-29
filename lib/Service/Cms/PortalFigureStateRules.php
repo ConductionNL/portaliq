@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
+ * @spec openspec/changes/archive/2026-12-26-figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Holds a figure's value-driven state rules to a fixed shape.
  *
- * @spec openspec/changes/figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
+ * @spec openspec/changes/archive/2026-12-26-figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
  */
 class PortalFigureStateRules {
 
@@ -56,7 +56,7 @@ class PortalFigureStateRules {
 	 *
 	 * @return array<int, array<string, mixed>> The rules.
 	 *
-	 * @spec openspec/changes/figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
+	 * @spec openspec/changes/archive/2026-12-26-figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
 	 */
 	public function project(mixed $rules): array {
 		if (is_array($rules) === false || array_is_list($rules) === false) {

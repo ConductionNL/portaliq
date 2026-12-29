@@ -27,6 +27,23 @@
 				:modelValue="current"
 				@update:modelValue="choose" />
 		</fieldset>
+		<fieldset
+			v-if="schemeShell"
+			class="utrecht-form-fieldset utrecht-form-fieldset--html-fieldset"
+			data-testid="nl-display-scheme">
+			<legend
+				class="utrecht-form-fieldset__legend utrecht-form-fieldset__legend--html-legend">
+				{{ schemeTr('Display') }}
+			</legend>
+			<p class="nl-language-nav__intro">
+				{{ schemeTr('Light, dark or follow your device.') }}
+			</p>
+			<ChoiceCards
+				id="nl-display-scheme"
+				:options="schemeChoices"
+				:modelValue="scheme"
+				@update:modelValue="chooseScheme" />
+		</fieldset>
 	</section>
 	<nav
 		v-else-if="listed.length > 1"
@@ -63,6 +80,15 @@
 <script>
 import ChoiceCards from '../../components/forms/ChoiceCards.vue'
 import PathGlyph from '../../components/PathGlyph.vue'
+import { mijnTranslator } from '../../components/mijn/translator.js'
+import {
+	applyScheme,
+	DEVICE,
+	fetchOwnScheme,
+	saveOwnScheme,
+	schemeOptions,
+} from '../../displayScheme.js'
+import { ownShell } from '../ownData.js'
 import { addressOfChoice, languageCardOptions } from './cards.js'
 
 import '@utrecht/alternate-lang-nav-css/dist/index.css'
@@ -100,13 +126,35 @@ export default {
 		descriptions: { type: Object, default: null },
 		/** Locales to draw in place of the shell's, shaped as `locales`. A gallery miniature hands them in. */
 		sampleLocales: { type: Array, default: null },
+		/** Also offers the Weergave choice under the cards: follow the device, light or dark, stored on the person's own account (board conduction/PtAccount). */
+		showScheme: { type: Boolean, default: false },
+		/** The shell's signed-in data, handed down only when `showScheme` is set; never authored. */
+		mijn: { type: Object, default: null },
 	},
 
 	data() {
-		return { GLOBE }
+		return { GLOBE, scheme: DEVICE }
 	},
 
 	computed: {
+		/**
+		 * The signed-in shell when the Weergave choice is shown, else null.
+		 *
+		 * @return {object|null} The shell.
+		 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+		 */
+		schemeShell() {
+			return this.cards && this.showScheme ? ownShell(this.mijn) : null
+		},
+
+		/**
+		 * @return {Array<object>} The Weergave choice's options, translated.
+		 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+		 */
+		schemeChoices() {
+			return schemeOptions(this.schemeTr)
+		},
+
 		/**
 		 * @return {string} The cards' radio group name and id stem.
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-language-switch-offers-the-portals-locales-and-the-choice-reaches-the-content
@@ -153,7 +201,61 @@ export default {
 		},
 	},
 
+	/**
+	 * Read the person's stored scheme when the Weergave choice is shown, so
+	 * the card opens on their own choice and the page follows it.
+	 *
+	 * @return {Promise<void>}
+	 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+	 */
+	async mounted() {
+		if (!this.schemeShell) {
+			return
+		}
+		const stored = await fetchOwnScheme(this.schemeShell.api)
+		if (stored !== null) {
+			this.scheme = stored
+			applyScheme(
+				typeof document === 'undefined' ? null : document.body,
+				stored,
+			)
+		}
+	},
+
 	methods: {
+		/**
+		 * A Weergave string in the page's language.
+		 *
+		 * @param {string} text The English source.
+		 * @return {string} The translation.
+		 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+		 */
+		schemeTr(text) {
+			return mijnTranslator(
+				this.mijn?.t || null,
+				this.mijn?.locale || this.current || 'nl',
+			)(text)
+		},
+
+		/**
+		 * Store the chosen scheme on the person's own account and apply it.
+		 *
+		 * @param {string} scheme The chosen scheme.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+		 */
+		async chooseScheme(scheme) {
+			const saved = await saveOwnScheme(this.schemeShell?.api, scheme)
+			if (saved === null) {
+				return
+			}
+			this.scheme = saved
+			applyScheme(
+				typeof document === 'undefined' ? null : document.body,
+				saved,
+			)
+		},
+
 		/**
 		 * Open the page in the chosen language.
 		 *

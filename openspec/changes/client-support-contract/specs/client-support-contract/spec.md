@@ -29,7 +29,7 @@ to 50 MB, and mark the ticket as solved. Board: conduction/PtTicket, commongroun
 and "Antwoord").
 
 #### Scenario: Reply with a log file
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/ticket-reply-with-file.spec.mjs (the reply form and its 50 MB file field); the upload itself is the object store's, tested with the form's file field in tests/e2e/action-file-field-picker-and-uploads.spec.ts
 - GIVEN ticket T-2026-0871 waits on Fatima
 - WHEN she replies with a zip file of 12 MB
 - THEN the reply and the file are added to the conversation, and the ticket no longer waits on her
@@ -48,6 +48,7 @@ clock as the owning app reports it and MUST NOT compute it. Board: conduction/Pt
 oplossing binnen 2 dagen gepauzeerd"), conduction/PtTickets (progress bar per row).
 
 #### Scenario: The clock is paused
+@e2e exclude covered by the node spec tests/ticket-clock-paused.spec.mjs, which renders the meter with Mijn Conduction's own pause line
 @e2e exclude covered by the node spec tests/meter-render.spec.mjs; the render follows the conduction demo check
 - GIVEN ticket T-2026-0871 waits on the client since yesterday 16:12
 - WHEN Fatima opens it
@@ -122,13 +123,13 @@ show the billing address with a way to change it. Board: commonground/PtInvoices
 conduction/PtDocuments ("Facturen", "PDF", "UBL").
 
 #### Scenario: An open invoice
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/invoice-due-warning-tone.spec.mjs; the render follows the conduction demo check
 - GIVEN invoice 2026-118 of € 4.840,00 is due on 20 December
 - WHEN Fatima opens her documents
 - THEN the invoice shows open with its due date in the warning tone, with PDF and UBL
 
 #### Scenario: The year in one download
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude the zip is built server-side, proven by tests/Unit/Service/CollectionYearBundleTest.php, tests/Unit/Service/DocumentYearArchiveTest.php and tests/Unit/Controller/PortalCollectionDocumentsControllerTest.php and tests/foot-year-download.spec.mjs; the Playwright test lands once shillinq declares the year (shillinq#4592)
 - GIVEN seven invoices in 2026
 - WHEN Sanne downloads all
 - THEN she gets one zip with the seven invoices, and the page shows the total for 2026
@@ -152,7 +153,6 @@ the hours used of the hours in the bundle this month and when unused hours lapse
 a larger bundle. Board: conduction/PtHomeMkb ("Supporturen in december 3 van 8 gebruikt").
 
 #### Scenario: Hours left this month
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN Veldhuis Engineering has 8 hours in December and used 3
 - WHEN Bram opens the overview
 - THEN he reads 3 of 8 used, that unused hours lapse on 1 January, and a link to Support plus
