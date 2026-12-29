@@ -141,9 +141,10 @@ class AvailabilityReport implements AvailabilityReportInterface {
 	 * @spec openspec/specs/portal-availability/spec.md#requirement-an-administrator-reads-a-twelve-month-report-req-oar-004
 	 */
 	private function monthsOf(string $portal, array $window): array {
-		$document = $this->document->document(portal: $portal, from: $window['from']->format('Y-m-d'), until: $window['until']->format('Y-m-d'));
+		$days     = ['from' => $window['from']->format('Y-m-d'), 'until' => $window['until']->format('Y-m-d')];
+		$document = $this->document->document(portal: $portal, days: $days);
 
-		return $this->monthRows->months(document: $document, first: $window['from'], last: $window['first']->modify('-1 month'));
+		return $this->monthRows->months(document: $document, window: ['first' => $window['from'], 'last' => $window['first']->modify('-1 month')]);
 	}//end monthsOf()
 
 	/**

@@ -65,8 +65,7 @@ class EngineAvailabilityMonthsTest extends TestCase {
 	public function testMonthRowsHoldTheStoredFigures(): void {
 		$new = (new EngineAvailabilityMonths())->months(
 			document: $this->document(),
-			first: new DateTimeImmutable('2025-09-01'),
-			last: new DateTimeImmutable('2026-08-01'),
+			window: ['first' => new DateTimeImmutable('2025-09-01'), 'last' => new DateTimeImmutable('2026-08-01')],
 		);
 
 		$this->assertCount(12, $new);
@@ -77,14 +76,14 @@ class EngineAvailabilityMonthsTest extends TestCase {
 
 	public function testTheOverallPercentageCountsEveryMonthTogether(): void {
 		$engine = new EngineAvailabilityMonths();
-		$rows   = $engine->months(document: $this->document(), first: new DateTimeImmutable('2025-09-01'), last: new DateTimeImmutable('2026-08-01'));
+		$rows   = $engine->months(document: $this->document(), window: ['first' => new DateTimeImmutable('2025-09-01'), 'last' => new DateTimeImmutable('2026-08-01')]);
 
 		$this->assertSame(98.5, $engine->overall(rows: $rows));
 	}//end testTheOverallPercentageCountsEveryMonthTogether()
 
 	public function testNothingMeasuredHasNoPercentage(): void {
 		$engine = new EngineAvailabilityMonths();
-		$rows   = $engine->months(document: ['sections' => []], first: new DateTimeImmutable('2026-01-01'), last: new DateTimeImmutable('2026-03-01'));
+		$rows   = $engine->months(document: ['sections' => []], window: ['first' => new DateTimeImmutable('2026-01-01'), 'last' => new DateTimeImmutable('2026-03-01')]);
 
 		$this->assertCount(3, $rows);
 		$this->assertSame(['month' => '2026-02', 'intervals' => 0, 'available' => 0, 'degraded' => 0, 'down' => 0, 'noCheck' => 0, 'percentage' => null], $rows[1]);

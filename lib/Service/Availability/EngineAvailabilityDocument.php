@@ -94,8 +94,7 @@ class EngineAvailabilityDocument {
 	 * The engine's JSON document for one portal between two days.
 	 *
 	 * @param string $portal The portal slug.
-	 * @param string $from The first day, YYYY-MM-DD.
-	 * @param string $until The last day, YYYY-MM-DD.
+	 * @param array{from: string, until: string} $days The first and last day, YYYY-MM-DD.
 	 *
 	 * @return array<string, mixed> The document, with its `sections`.
 	 *
@@ -103,15 +102,10 @@ class EngineAvailabilityDocument {
 	 *
 	 * @spec openspec/specs/portal-availability/spec.md#requirement-an-administrator-reads-a-twelve-month-report-req-oar-004
 	 */
-	public function document(string $portal, string $from, string $until): array {
+	public function document(string $portal, array $days): array {
 		$template = $this->template();
 		try {
-			$generator = $this->container->get(self::GENERATOR);
-			$parameters = new (self::PARAMETERS)();
-			$bound = $parameters->bind($template, ['portal' => $portal, 'from' => $from, 'until' => $until]);
-			$period = new (self::PERIOD)($from, $until);
-			$rendered = $generator->generate($bound, $period, 'json');
-			$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
+			$document = $this->render(template: $template, portal: $portal, days: $days);
 		} catch (Throwable $e) {
 			throw new RuntimeException('The availability report could not be rendered: ' . $e->getMessage(), 0, $e);
 		}
@@ -122,6 +116,25 @@ class EngineAvailabilityDocument {
 
 		return $document;
 	}//end document()
+
+	/**
+	 * Bind the template to the portal and period, and render it as JSON.
+	 *
+	 * @param array<string, mixed>                $template The template.
+	 * @param string                              $portal   The portal slug.
+	 * @param array{from: string, until: string}  $days     The first and last day.
+	 *
+	 * @return mixed The decoded document.
+	 */
+	private function render(array $template, string $portal, array $days): mixed {
+		$generator  = $this->container->get(self::GENERATOR);
+		$parameters = new (self::PARAMETERS)();
+		$bound      = $parameters->bind($template, ['portal' => $portal, 'from' => $days['from'], 'until' => $days['until']]);
+		$period     = new (self::PERIOD)($days['from'], $days['until']);
+		$rendered   = $generator->generate($bound, $period, 'json');
+
+		return json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
+	}//end render()
 
 	/**
 	 * The template object's data, read with the caller's rights.
@@ -135,6 +148,20 @@ class EngineAvailabilityDocument {
 			return $this->loaded;
 		}
 
+		$template = $this->findTemplate();
+		$this->loaded = $template;
+
+		return $template;
+	}//end template()
+
+	/**
+	 * Look the template up by its slug.
+	 *
+	 * @return array<string, mixed> The template.
+	 *
+	 * @throws RuntimeException When the template is not installed.
+	 */
+	private function findTemplate(): array {
 		$objectService = $this->objectService();
 		if ($objectService === null) {
 			throw new RuntimeException('OpenRegister is not available');
@@ -144,17 +171,15 @@ class EngineAvailabilityDocument {
 			target: new (self::SLUGS)(register: self::TEMPLATES, schema: self::TEMPLATES),
 			filters: ['slug' => self::TEMPLATE_SLUG]
 		);
-
 		foreach ((array)$found as $object) {
 			$template = $this->toArray(value: $object);
 			if (($template['slug'] ?? null) === self::TEMPLATE_SLUG) {
-				$this->loaded = $template;
 				return $template;
 			}
 		}
 
 		throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' is not installed');
-	}//end template()
+	}//end findTemplate()
 
 	/**
 	 * An entity or array as a plain array.

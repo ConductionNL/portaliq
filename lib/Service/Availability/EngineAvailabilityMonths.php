@@ -50,17 +50,16 @@ class EngineAvailabilityMonths {
 	 * the same as 0 or 100.
 	 *
 	 * @param array<string, mixed> $document The engine's JSON document.
-	 * @param DateTimeImmutable $first The first day of the first month.
-	 * @param DateTimeImmutable $last The first day of the last month.
+	 * @param array{first: DateTimeImmutable, last: DateTimeImmutable} $window The first day of the first and of the last month.
 	 *
 	 * @return array<int, array<string, mixed>> The month rows, oldest first.
 	 *
 	 * @spec openspec/specs/portal-availability/spec.md#requirement-an-administrator-reads-a-twelve-month-report-req-oar-004
 	 */
-	public function months(array $document, DateTimeImmutable $first, DateTimeImmutable $last): array {
+	public function months(array $document, array $window): array {
 		$counts = $this->counts(document: $document);
 		$rows   = [];
-		for ($month = $first; $month <= $last; $month = $month->modify('+1 month')) {
+		for ($month = $window['first']; $month <= $window['last']; $month = $month->modify('+1 month')) {
 			$key = $month->format('Y-m');
 			$row = ['month' => $key];
 			foreach (self::COUNTERS as $counter) {

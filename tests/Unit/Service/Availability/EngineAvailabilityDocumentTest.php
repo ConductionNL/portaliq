@@ -80,7 +80,7 @@ class EngineAvailabilityDocumentTest extends TestCase {
 		);
 
 		$document = (new EngineAvailabilityDocument($this->container(objects: $objects, generator: $generator)))
-			->document(portal: 'zuid', from: '2025-11-01', until: '2026-10-31');
+			->document(portal: 'zuid', days: ['from' => '2025-11-01', 'until' => '2026-10-31']);
 
 		$this->assertSame('intervals', $document['sections'][0]['key']);
 		$this->assertSame(['report-templates', 'report-templates', ['slug' => 'availability']], $objects->slugs);
@@ -90,7 +90,7 @@ class EngineAvailabilityDocumentTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('OpenRegister is not available');
 
-		(new EngineAvailabilityDocument($this->container(objects: null, generator: null)))->document(portal: 'zuid', from: '2025-11-01', until: '2026-10-31');
+		(new EngineAvailabilityDocument($this->container(objects: null, generator: null)))->document(portal: 'zuid', days: ['from' => '2025-11-01', 'until' => '2026-10-31']);
 	}//end testWithoutOpenRegisterTheRenderIsRefused()
 
 	public function testAnUninstalledTemplateIsRefused(): void {
@@ -102,6 +102,6 @@ class EngineAvailabilityDocumentTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('The report template availability is not installed');
 
-		(new EngineAvailabilityDocument($this->container(objects: $objects, generator: null)))->document(portal: 'zuid', from: '2025-11-01', until: '2026-10-31');
+		(new EngineAvailabilityDocument($this->container(objects: $objects, generator: null)))->document(portal: 'zuid', days: ['from' => '2025-11-01', 'until' => '2026-10-31']);
 	}//end testAnUninstalledTemplateIsRefused()
 }//end class

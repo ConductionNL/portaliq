@@ -65,9 +65,9 @@ final class AvailabilityReportFixture {
 			}
 
 			/** {@inheritDoc} */
-			public function document(string $portal, string $from, string $until): array {
+			public function document(string $portal, array $days): array {
 				$perMonth = [];
-				foreach ($this->store->dailyBetween($portal, $from, $until) as $date => $day) {
+				foreach ($this->store->dailyBetween($portal, $days['from'], $days['until']) as $date => $day) {
 					foreach (EngineAvailabilityMonths::COUNTERS as $counter) {
 						$month = substr((string)$date, 0, 7);
 						$perMonth[$counter][$month] = (($perMonth[$counter][$month] ?? 0) + (int)($day[$counter] ?? 0));

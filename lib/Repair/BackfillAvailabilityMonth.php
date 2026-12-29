@@ -117,19 +117,30 @@ class BackfillAvailabilityMonth implements IRepairStep {
 			return;
 		}
 
+		$stamped = $this->stampAll(objectService: $objectService);
+		$output->info('BackfillAvailabilityMonth: stamped ' . $stamped . ' daily availability records.');
+	}//end run()
+
+	/**
+	 * Stamp every page of rows.
+	 *
+	 * @param object $objectService The object service.
+	 *
+	 * @return int How many were stamped.
+	 */
+	private function stampAll(object $objectService): int {
 		$stamped = 0;
 		$offset  = 0;
 		$pages   = 0;
 		do {
 			$pages++;
 			$page     = $this->page(objectService: $objectService, offset: $offset);
-			$read     = $page['read'];
-			$offset  += $read;
+			$offset  += $page['read'];
 			$stamped += $this->stampRows(objectService: $objectService, rows: $page['rows']);
-		} while ($read === self::PAGE && $pages < self::MAX_PAGES);
+		} while ($page['read'] === self::PAGE && $pages < self::MAX_PAGES);
 
-		$output->info('BackfillAvailabilityMonth: stamped ' . $stamped . ' daily availability records.');
-	}//end run()
+		return $stamped;
+	}//end stampAll()
 
 	/**
 	 * Stamp one page of rows.
@@ -151,6 +162,42 @@ class BackfillAvailabilityMonth implements IRepairStep {
 	}//end stampRows()
 
 	/**
+	 * The uuid of a stored row.
+	 *
+	 * @param array<string, mixed> $row The stored row.
+	 *
+	 * @return string The uuid, empty when the row has none.
+	 */
+	private function uuidOf(array $row): string {
+		$self = $row['@self'] ?? null;
+		if (is_array($self) === false) {
+			$self = [];
+		}
+
+		return (string)($self['uuid'] ?? $self['id'] ?? $row['id'] ?? '');
+	}//end uuidOf()
+
+	/**
+	 * The month a row should carry, or null when it has one or has no readable date.
+	 *
+	 * @param array<string, mixed> $row The stored row.
+	 *
+	 * @return string|null YYYY-MM, or null to leave the row alone.
+	 */
+	private function missingMonth(array $row): ?string {
+		$date = $row['date'] ?? null;
+		if (empty($row['month']) === false || is_string($date) === false) {
+			return null;
+		}
+
+		if (preg_match('/^\d{4}-\d{2}-\d{2}/', $date) !== 1) {
+			return null;
+		}
+
+		return substr($date, 0, 7);
+	}//end missingMonth()
+
+	/**
 	 * Stamp one row when it has a date and no month.
 	 *
 	 * @param object               $objectService The object service.
@@ -159,34 +206,36 @@ class BackfillAvailabilityMonth implements IRepairStep {
 	 * @return bool True when the row was saved.
 	 */
 	private function stamp(object $objectService, array $row): bool {
-		$self = [];
-		if (is_array($row['@self'] ?? null) === true) {
-			$self = $row['@self'];
-		}
-
-		$uuid = (string)($self['uuid'] ?? $self['id'] ?? $row['id'] ?? '');
-		$date = $row['date'] ?? null;
-		if ($uuid === '' || empty($row['month']) === false || is_string($date) === false
-			|| preg_match('/^\d{4}-\d{2}-\d{2}/', $date) !== 1
-		) {
+		$uuid  = $this->uuidOf(row: $row);
+		$month = $this->missingMonth(row: $row);
+		if ($uuid === '' || $month === null) {
 			return false;
 		}
 
+		unset($row['@self']);
+		$row['month'] = $month;
+		return $this->save(objectService: $objectService, row: $row, uuid: $uuid);
+	}//end stamp()
+
+	/**
+	 * Save one stamped row, logging instead of failing the upgrade.
+	 *
+	 * @param object               $objectService The object service.
+	 * @param array<string, mixed> $row           The row with its month.
+	 * @param string               $uuid          The row's uuid.
+	 *
+	 * @return bool True when the row was saved.
+	 */
+	private function save(object $objectService, array $row, string $uuid): bool {
 		try {
-			unset($row['@self']);
-			$row['month'] = substr($date, 0, 7);
-			$objectService->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA), uuid: $uuid),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$target  = new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA);
+			$options = new ObjectSaveOptions(target: $target, uuid: $uuid);
+			$objectService->saveObject(object: $row, options: $options, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: a daily availability record could not be given its month', ['uuid' => $uuid, 'reason' => $e->getMessage()]);
-
 			return false;
 		}
 
 		return true;
-	}//end stamp()
+	}//end save()
 }//end class
