@@ -358,7 +358,7 @@
 				     commonground/PtCredentials: the line counting what waits,
 				     what rotates and what expired, over the list). -->
 					<template
-						v-if="item.kind === 'table' || item.kind === 'detail'">
+						v-if="item.kind === 'table' || item.kind === 'detail' || item.kind === 'recordNotes'">
 						<BlockNote
 							v-for="(note, n) in blockNotesAbove(item)"
 							:key="`note-above-${n}`"
@@ -1261,7 +1261,7 @@
 			     card); it shows only where its block shows. -->
 					<BlockNote
 						v-if="
-							(item.kind === 'table' || item.kind === 'detail')
+							(item.kind === 'table' || item.kind === 'detail' || item.kind === 'recordNotes')
 							&& blockNoteUnder(item)
 						"
 						:note="blockNoteUnder(item)"
@@ -2500,9 +2500,15 @@ export default {
 				)
 			}
 			const open = this.blocks.filter((item) => !withList(item))
-			return readUnderMandate(this.activeRecord)
+			const shown = readUnderMandate(this.activeRecord)
 				? withoutRecordWrites(open)
 				: open
+			// The list leaves the open record, but its notes filled from that
+			// record ("Opgeslagen en bevestigd", board conduction/PtCredentialDone)
+			// still stand on it, in a notes-only slot.
+			const listBlock = this.blocks.find(isList)
+			const slot = listBlock ? { ...listBlock, kind: 'recordNotes' } : null
+			return slot && this.blockNotesOf(slot).length > 0 ? [slot, ...shown] : shown
 		},
 
 		openRecordGroups() {
@@ -4052,7 +4058,9 @@ export default {
 				.map((note) => (note?.fromRow ? this.noteFromRow(note, rows()) : note))
 				// A note filled from the open record, in its states only ("Opgeslagen en bevestigd").
 				.map((note) => (note?.fromRecord && !note.fromRow ? this.noteFromOpenRecord(note) : note))
-				.filter((note) => note !== null)
+				// The list's notes-only slot on an open record keeps only the notes
+				// filled from that record.
+				.filter((note) => note !== null && (item.kind !== 'recordNotes' || (note.fromRecord && !note.fromRow)))
 		},
 
 		/**
