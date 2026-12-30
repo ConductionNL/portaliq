@@ -28,6 +28,5 @@ The data already links the two: shillinq's CustomerMaster carries the pipelinq c
   `ClientLinkConfigReader`; the two client-portal site files; `portaliq_register.json`.
 - No app name, register or schema in code: the mapping is configuration (ADR-022, procedures are
   configuration).
-- The organisation switch (client-organisation-switch) rewrites the link's own claims; it refreshes
-  through the same link at the next sign-in, so a derived claim follows at the latest then. Writing it
-  at the switch itself is a follow-up.
+- The organisation switch (client-organisation-switch) ends in the same `refresh`, so switching
+  organisation also rewrites the derived claims.

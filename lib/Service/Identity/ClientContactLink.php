@@ -118,52 +118,74 @@ class ClientContactLink {
 		);
 		$account['claims'] = $claims;
 
-		return $this->writeDerived(config: $config, account: $account, client: (string)($values['clientId'] ?? ''));
+		return $this->writeDerived(config: $config, account: $account);
 	}//end refresh()
 
 	/**
-	 * Write the claims the link derives in other apps' namespaces, and put
-	 * them on the account as it now reads. A namespace that cannot be written
-	 * keeps its old claims and is logged, as the link's own claims are.
+	 * Write the claims the link derives in other apps' namespaces and put
+	 * them on the account as it now reads.
 	 *
 	 * @param ClientLinkConfig     $config  The portal's client link.
 	 * @param array<string, mixed> $account The account, its link claims written.
-	 * @param string               $client  The linked client's id, or '' for none.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/client-link-derived-claims/specs/client-organisation-users/spec.md
 	 */
-	private function writeDerived(ClientLinkConfig $config, array $account, string $client): array {
-		$derived = (new ClientDerivedClaims(reader: $this->reader, logger: $this->logger))->valuesFor(
-			config: $config,
-			client: $client,
-			organisation: (string)($account['organisation'] ?? '')
-		);
-
-		foreach ($derived as $app => $values) {
-			try {
-				$written = $this->accounts->setClaims(account: $account, appId: $app, values: $values);
-			} catch (Throwable $failure) {
-				$this->logger->warning('Portaliq could not write a derived client claim', ['exception' => $failure, 'app' => $app]);
-				continue;
-			}
-
-			if ($written === false) {
-				$this->logger->warning('Portaliq could not store a derived client claim on the account', ['app' => $app]);
-				continue;
-			}
-
-			$claims       = (array)($account['claims'] ?? []);
-			$claims[$app] = array_filter(
-				array_replace((array)($claims[$app] ?? []), $values),
-				static fn (mixed $value): bool => $value !== null && $value !== ''
-			);
-			$account['claims'] = $claims;
+	private function writeDerived(ClientLinkConfig $config, array $account): array {
+		$derived = new ClientDerivedClaims(reader: $this->reader, logger: $this->logger);
+		foreach ($derived->valuesFor(config: $config, account: $account) as $namespace) {
+			$account = $this->writeNamespace(account: $account, namespace: $namespace);
 		}
 
 		return $account;
 	}//end writeDerived()
+
+	/**
+	 * Write one namespace of derived claims; a namespace that cannot be
+	 * written keeps its old claims and is logged, as the link's own claims are.
+	 *
+	 * @param array<string, mixed>                                      $account   The account.
+	 * @param array{app: string, values: array<string, string|null>} $namespace The claims to write.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function writeNamespace(array $account, array $namespace): array {
+		$app = $namespace['app'];
+		try {
+			$written = $this->accounts->setClaims(account: $account, appId: $app, values: $namespace['values']);
+		} catch (Throwable $failure) {
+			$this->logger->warning('Portaliq could not write a derived client claim', ['exception' => $failure, 'app' => $app]);
+			return $account;
+		}
+
+		if ($written === false) {
+			$this->logger->warning('Portaliq could not store a derived client claim on the account', ['app' => $app]);
+			return $account;
+		}
+
+		return self::withClaims(account: $account, namespace: $namespace);
+	}//end writeNamespace()
+
+	/**
+	 * The account with one namespace's claims replaced; a null or empty value removes its claim.
+	 *
+	 * @param array<string, mixed>                                      $account   The account.
+	 * @param array{app: string, values: array<string, string|null>} $namespace The claims written.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withClaims(array $account, array $namespace): array {
+		$app          = $namespace['app'];
+		$claims       = (array)($account['claims'] ?? []);
+		$claims[$app] = array_filter(
+			array_replace((array)($claims[$app] ?? []), $namespace['values']),
+			static fn (mixed $value): bool => $value !== null && $value !== ''
+		);
+		$account['claims'] = $claims;
+
+		return $account;
+	}//end withClaims()
 
 	/**
 	 * The claim values for the account: the contact's and its client's, or

@@ -33,6 +33,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
+/**
+ * @covers \OCA\Portaliq\Service\Identity\ClientDerivedClaims
+ * @uses   \OCA\Portaliq\Service\Identity\ClientContactLink
+ * @uses   \OCA\Portaliq\Service\Identity\ClientContactChoice
+ * @uses   \OCA\Portaliq\Service\Identity\ClientLinkConfig
+ * @uses   \OCA\Portaliq\Service\Identity\ClientLinkConfigReader
+ */
 class ClientDerivedClaimsTest extends TestCase {
 
 	private const DEBTOR = [
@@ -63,6 +70,8 @@ class ClientDerivedClaimsTest extends TestCase {
 		'verifiedEmail' => true,
 	];
 
+	private const CLEARED = [['app' => 'shillinq', 'values' => ['customerMasterId' => null]]];
+
 	public function testTheReaderKeepsOnlyWellFormedDerivedClaims(): void {
 		$link = self::PORTAL['clientLink'];
 		$link['derivedClaims'] = [
@@ -85,9 +94,9 @@ class ClientDerivedClaimsTest extends TestCase {
 	public function testTheDerivedClaimIsTheIdOfTheOneRecordCarryingTheClient(): void {
 		$derived = new ClientDerivedClaims(reader: $this->debtorReader(rows: [['id' => 'debtor-zd', 'externalReference' => 'client-zuiddrecht']]), logger: new NullLogger());
 
-		$values = $derived->valuesFor(config: $this->config(), client: 'client-zuiddrecht', organisation: 'conduction');
+		$values = $derived->valuesFor(config: $this->config(), account: self::linked(client: 'client-zuiddrecht'));
 
-		$this->assertSame(expected: ['shillinq' => ['customerMasterId' => 'debtor-zd']], actual: $values);
+		$this->assertSame(expected: [['app' => 'shillinq', 'values' => ['customerMasterId' => 'debtor-zd']]], actual: $values);
 	}//end testTheDerivedClaimIsTheIdOfTheOneRecordCarryingTheClient()
 
 	public function testNoClientNoRecordTwoRecordsOrAFailedReadClearTheClaim(): void {
@@ -96,20 +105,20 @@ class ClientDerivedClaimsTest extends TestCase {
 		$noRead = $this->createMock(ScopedCollectionReaderInterface::class);
 		$noRead->expects($this->never())->method('readCollection');
 		$this->assertSame(
-			expected: ['shillinq' => ['customerMasterId' => null]],
-			actual: (new ClientDerivedClaims(reader: $noRead, logger: new NullLogger()))->valuesFor(config: $config, client: '', organisation: 'conduction')
+			expected: self::CLEARED,
+			actual: (new ClientDerivedClaims(reader: $noRead, logger: new NullLogger()))->valuesFor(config: $config, account: self::ACCOUNT)
 		);
 
 		foreach ([[], [['id' => 'd-1'], ['id' => 'd-2']]] as $rows) {
 			$derived = new ClientDerivedClaims(reader: $this->debtorReader(rows: $rows), logger: new NullLogger());
-			$this->assertSame(expected: ['shillinq' => ['customerMasterId' => null]], actual: $derived->valuesFor(config: $config, client: 'client-zuiddrecht', organisation: 'conduction'));
+			$this->assertSame(expected: self::CLEARED, actual: $derived->valuesFor(config: $config, account: self::linked(client: 'client-zuiddrecht')));
 		}
 
 		$failing = $this->createMock(ScopedCollectionReaderInterface::class);
 		$failing->method('readCollection')->willThrowException(new RuntimeException('down'));
 		$this->assertSame(
-			expected: ['shillinq' => ['customerMasterId' => null]],
-			actual: (new ClientDerivedClaims(reader: $failing, logger: new NullLogger()))->valuesFor(config: $config, client: 'client-zuiddrecht', organisation: 'conduction')
+			expected: self::CLEARED,
+			actual: (new ClientDerivedClaims(reader: $failing, logger: new NullLogger()))->valuesFor(config: $config, account: self::linked(client: 'client-zuiddrecht'))
 		);
 	}//end testNoClientNoRecordTwoRecordsOrAFailedReadClearTheClaim()
 
@@ -121,8 +130,7 @@ class ClientDerivedClaimsTest extends TestCase {
 
 		$values = (new ClientDerivedClaims(reader: $reader, logger: new NullLogger()))->valuesFor(
 			config: ClientLinkConfig::fromPortal(portal: ['clientLink' => $link]),
-			client: 'client-zuiddrecht',
-			organisation: 'conduction'
+			account: self::linked(client: 'client-zuiddrecht')
 		);
 
 		$this->assertSame(expected: [], actual: $values);
@@ -176,6 +184,17 @@ class ClientDerivedClaimsTest extends TestCase {
 		$this->assertSame(expected: ['customerMasterId' => null], actual: $writes[1]['values']);
 		$this->assertSame(expected: ['other' => 'kept'], actual: $account['claims']['shillinq']);
 	}//end testRefreshClearsTheDerivedClaimWhenTheContactIsGone()
+
+	/**
+	 * The account with its link claims written for a client.
+	 *
+	 * @param string $client The client's id.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function linked(string $client): array {
+		return self::ACCOUNT + ['claims' => ['pipelinq' => ['clientId' => $client]]];
+	}//end linked()
 
 	private function config(): ClientLinkConfig {
 		$config = ClientLinkConfig::fromPortal(portal: self::PORTAL);

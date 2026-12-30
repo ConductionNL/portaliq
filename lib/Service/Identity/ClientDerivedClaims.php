@@ -52,19 +52,20 @@ class ClientDerivedClaims {
 	}//end __construct()
 
 	/**
-	 * The derived claim values per app namespace: the record's id, or null when
-	 * there is no client, no single record carries it or the read fails, so a
-	 * claim never outlives the link it came from.
+	 * The derived claims per app namespace, for an account whose link claims
+	 * are already written: each the record's id, or null when there is no
+	 * client, no single record carries it or the read fails, so a claim never
+	 * outlives the link it came from.
 	 *
-	 * @param ClientLinkConfig $config       The portal's client link.
-	 * @param string           $client       The linked client's id, or '' for none.
-	 * @param string           $organisation The account's organisation, for the read.
+	 * @param ClientLinkConfig     $config  The portal's client link.
+	 * @param array<string, mixed> $account The account, its link claims written.
 	 *
-	 * @return array<string, array<string, string|null>>
+	 * @return array<int, array{app: string, values: array<string, string|null>}>
 	 *
 	 * @spec openspec/changes/client-link-derived-claims/specs/client-organisation-users/spec.md
 	 */
-	public function valuesFor(ClientLinkConfig $config, string $client, string $organisation): array {
+	public function valuesFor(ClientLinkConfig $config, array $account): array {
+		$scope  = self::scopeOf(config: $config, account: $account);
 		$values = [];
 		foreach ($config->derivedClaims as $derived) {
 			// The link's own claims are written by the link; a derived entry never overwrites one.
@@ -72,45 +73,59 @@ class ClientDerivedClaims {
 				continue;
 			}
 
-			$value = null;
-			if ($client !== '') {
-				$value = $this->recordId(derived: $derived, client: $client, organisation: $organisation);
-			}
-
-			$values[$derived['app']][$derived['claim']] = $value;
+			$values[$derived['app']][$derived['claim']] = $this->recordId(derived: $derived, scope: $scope);
 		}
 
-		return $values;
+		return self::namespaces(values: $values);
 	}//end valuesFor()
+
+	/**
+	 * The linked client and the organisation to read in.
+	 *
+	 * @param ClientLinkConfig     $config  The portal's client link.
+	 * @param array<string, mixed> $account The account, its link claims written.
+	 *
+	 * @return array{client: string, organisation: string}
+	 */
+	private static function scopeOf(ClientLinkConfig $config, array $account): array {
+		$claims = (array)(((array)($account['claims'] ?? []))[$config->app] ?? []);
+
+		return [
+			'client'       => (string)($claims['clientId'] ?? ''),
+			'organisation' => (string)($account['organisation'] ?? ''),
+		];
+	}//end scopeOf()
+
+	/**
+	 * The values per app as a list of namespaces.
+	 *
+	 * @param array<string, array<string, string|null>> $values The values per app.
+	 *
+	 * @return array<int, array{app: string, values: array<string, string|null>}>
+	 */
+	private static function namespaces(array $values): array {
+		$namespaces = [];
+		foreach ($values as $app => $claims) {
+			$namespaces[] = ['app' => (string)$app, 'values' => $claims];
+		}
+
+		return $namespaces;
+	}//end namespaces()
 
 	/**
 	 * The id of the single record whose field holds the client, or null.
 	 *
-	 * @param array{app: string, claim: string, register: string, schema: string, field: string} $derived      The entry.
-	 * @param string                                                                              $client       The client's id.
-	 * @param string                                                                              $organisation The organisation.
+	 * @param array<string, string>                        $derived The entry.
+	 * @param array{client: string, organisation: string} $scope   The client and the organisation.
 	 *
 	 * @return string|null
 	 */
-	private function recordId(array $derived, string $client, string $organisation): ?string {
-		try {
-			$rows = $this->reader->readCollection(
-				register: $derived['register'],
-				schema: $derived['schema'],
-				scopeField: $derived['field'],
-				subjectRef: $client,
-				organisation: $organisation,
-				limit: 2
-			);
-		} catch (Throwable $failure) {
-			$this->logger->warning(
-				'Portaliq could not read the record for a derived client claim',
-				['exception' => $failure, 'claim' => $derived['claim']]
-			);
+	private function recordId(array $derived, array $scope): ?string {
+		if ($scope['client'] === '') {
 			return null;
 		}
 
-		$rows = array_values(array_filter($rows, static fn (mixed $row): bool => is_array($row) === true));
+		$rows = $this->rowsCarrying(derived: $derived, scope: $scope);
 		if (count($rows) !== 1) {
 			// None, or two records claim the same client: guessing would show one client another's rows.
 			$this->logger->info(
@@ -122,6 +137,26 @@ class ClientDerivedClaims {
 
 		return self::idOf(row: $rows[0]);
 	}//end recordId()
+
+	/**
+	 * The records whose field holds the client (at most two), or [] when the read fails.
+	 *
+	 * @param array<string, string>                        $derived The entry.
+	 * @param array{client: string, organisation: string} $scope   The client and the organisation.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function rowsCarrying(array $derived, array $scope): array {
+		try {
+			$rows = $this->reader->readCollection(register: $derived['register'], schema: $derived['schema'], scopeField: $derived['field'],
+				subjectRef: $scope['client'], organisation: $scope['organisation'], limit: 2);
+		} catch (Throwable $failure) {
+			$this->logger->warning('Portaliq could not read a derived client claim', ['exception' => $failure, 'claim' => $derived['claim']]);
+			return [];
+		}
+
+		return array_values(array_filter($rows, static fn (mixed $row): bool => is_array($row) === true));
+	}//end rowsCarrying()
 
 	/**
 	 * A row's own id, or null.
