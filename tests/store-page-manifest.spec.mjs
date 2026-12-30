@@ -36,3 +36,11 @@ test('portaliq ships no store controller of its own', () => {
 	const controllers = readdirSync(join(root, 'lib/Controller'))
 	assert.deepEqual(controllers.filter((file) => /^Store/i.test(file)), [])
 })
+
+test('the store page tells the admin what the marketplace offers', () => {
+	const page = manifest.pages.find((candidate) => candidate.type === 'store')
+	assert.ok(page.config.title.length > 0)
+	assert.match(page.config.description, /theme/)
+	assert.match(page.config.description, /pages/)
+	assert.match(page.config.description, /flows/)
+})
