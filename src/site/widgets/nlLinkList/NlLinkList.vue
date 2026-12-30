@@ -578,6 +578,8 @@ export default {
 				this.countStore = {}
 				return
 			}
+			// A fresh papers reader per load, so a sign-out or a failed read is not kept.
+			this.paperApi = null
 			const store = {}
 			for (const source of distinctCountSources(this.links)) {
 				store[countKey(source)] = await this.readCount(source)
@@ -589,33 +591,37 @@ export default {
 		},
 
 		/**
-		 * The rows of one counted collection, or null when it is not offered.
+		 * The rows of one counted collection, or its papers when the source
+		 * names a group of them; null when it is not offered.
 		 *
-		 * @param {{app: string, collection: string}} source A counted collection.
-		 * @return {Promise<Array|null>} The rows, or null.
+		 * @param {{app: string, collection: string, documents?: string}} source A counted collection.
+		 * @return {Promise<Array|null>} The rows or papers, or null.
 		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
 		 */
 		async readCount(source) {
-			const collection = ownCollection(
-				this.mijn,
-				source.app,
-				source.collection,
-			)
+			const collection = ownCollection(this.mijn, source.app, source.collection)
 			if (!collection) {
 				return null
 			}
 			const rows = await ownRows(this.mijn, collection)
-			if (!source.documents) {
-				return rows
-			}
-			// A group of papers on the rows: the same reader the documents table uses.
+			return source.documents
+				? this.readPaperCount(collection, rows, source.documents)
+				: rows
+		},
+
+		/**
+		 * The papers of one group on the given rows, read through the same
+		 * once-per-row reader the documents table uses.
+		 *
+		 * @param {object} collection The collection the papers hang on.
+		 * @param {Array|null} rows Its rows.
+		 * @param {string} group The papers group.
+		 * @return {Promise<Array|null>} The papers, or null when they cannot be read.
+		 * @spec openspec/changes/folder-paper-counts/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 */
+		readPaperCount(collection, rows, group) {
 			this.paperApi = this.paperApi || documentsReadOnce(this.mijn?.api)
-			return readPapers({
-				api: this.paperApi,
-				collection,
-				rows,
-				group: source.documents,
-			})
+			return readPapers({ api: this.paperApi, collection, rows, group })
 		},
 
 		/**

@@ -99,7 +99,7 @@ export function linkCountSources(link) {
  * folder never shows a number that is too low.
  *
  * @param {Array<{app: string, collection: string}>} sources The link's sources.
- * @param {object} store Rows per `app:collection` as read, null for a failed read.
+ * @param {object} store Rows per count key (`app:collection`, or `app:collection:documents` for papers) as read, null for a failed read.
  * @return {number|null} The count, or null when it cannot be told.
  * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
  */
@@ -128,8 +128,8 @@ export function countKey(source) {
 /**
  * The rows read for one collection.
  *
- * @param {object} store Rows per `app:collection` as read, null for a failed read.
- * @param {{app: string, collection: string}} source A counted collection.
+ * @param {object} store Rows per count key (`app:collection`, or `app:collection:documents` for papers) as read, null for a failed read.
+ * @param {{app: string, collection: string, documents?: string}} source A counted collection.
  * @return {Array|null|undefined} The rows, null for a failed read, undefined when not read.
  */
 function storedRows(store, source) {
