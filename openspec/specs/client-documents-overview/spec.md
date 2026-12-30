@@ -108,6 +108,14 @@ MAY open Mijn zaken on mijn-conduction, which has no cases. Board: conduction/Pt
 - THEN she sees the page Facturen with her invoices only, and Facturen is marked in the card
 - AND she never sees the page 'Mijn zaken'
 
+#### Scenario: Each paper folder has its own page
+@e2e exclude render check in the conduction demo first; tests/own-record-list.spec.mjs covers the pages and links
+- GIVEN a client whose contract carries an SLA, a processing agreement and a monthly report
+- WHEN they open Documenten
+- THEN the 'Mappen' card lists SLA, Privacy and Rapportages next to Contracten and Facturen
+- AND each opens its own page (`/documenten/sla`, `/documenten/privacy`, `/documenten/rapportages`) listing only that folder's papers
+- AND the English pages show the folders as SLA, Privacy and Reports
+
 ### Requirement: The invoices page states the client's payment agreement (REQ-CDO-008)
 
 The Facturen page MUST show, beside the invoices, a 'Betaalafspraken' card with the client's own

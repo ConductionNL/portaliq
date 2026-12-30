@@ -33,6 +33,7 @@ A form binding SHALL accept `availability` with `activeFrom`, `activeUntil`, `li
 #### Scenario: The admin sees the counter
 - **WHEN** an administrator opens the form's settings with 41 submissions this month and a monthly limit of 500
 - **THEN** the status panel reads "Inzendingen deze maand 41 van maximaal 500"
+- @e2e exclude covered in part by tests/Unit/Service/Intake/FormBindingCounterTest.php::testAMonthlyLimitCountsTheMonth and tests/Unit/Service/Intake/PortalFormAvailabilityTest.php::testTheCounterCountsTheCurrentPeriod (phpunit: 41 submissions of a monthly limit of 500 give `count` 41, `limit` 500, `per` month, counted from the start of the month); the status panel's sentence is not asserted by any test here
 
 ### Requirement: Each form names where its submissions go (REQ-FGV-002)
 

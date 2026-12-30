@@ -22,6 +22,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { resolveRelativeDates } from './support/relative-dates.mjs'
 
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
@@ -554,6 +555,15 @@ test('the Zuiddrecht site holds what the design shows', () => {
 	assert.equal(site.news.length, 4)
 })
 
+test('the news placeholders resolve to dates relative to today', () => {
+	assert.match(resolveRelativeDates('{{date:-3}}'), /^\d{4}-\d{2}-\d{2}$/)
+	assert.ok(
+		!Number.isNaN(Date.parse(resolveRelativeDates('{{datetime:-21 09:00}}'))),
+	)
+	assert.equal(resolveRelativeDates('Sinds {{date:-3}}'), 'Sinds {{date:-3}}')
+	assert.equal(resolveRelativeDates('{{datetime:-3}}'), '{{datetime:-3}}')
+})
+
 for (const { file, site } of sites) {
 	test(`${file}: every object fits the schema it is imported into`, () => {
 		const problems = []
@@ -576,7 +586,7 @@ for (const { file, site } of sites) {
 		)
 		site.news.forEach((item) =>
 			hold(
-				{ ...item, portal: site.portal.slug },
+				{ ...resolveRelativeDates(item), portal: site.portal.slug },
 				schemas.newsItem,
 				`news "${item.title}"`,
 				problems,

@@ -121,10 +121,12 @@
 		</div>
 		<SensitiveReveal
 			v-if="revealed !== null"
-			:fields="revealed"
+			:fields="revealed.fields"
+			:note="revealed.note"
+			:trail="revealed.trail"
 			:seconds="revealSeconds"
 			:t="t"
-			@hidden="revealed = []" />
+			@hidden="revealed = { fields: [] }" />
 		<p
 			class="utrecht-paragraph pq-rowaction__status"
 			role="status"
@@ -157,8 +159,13 @@
 import ActionFields from '../../components/c/ActionFields.vue'
 import SensitiveReveal from './SensitiveReveal.vue'
 import { fileFields } from '../../../shared/fileFieldSubmit.js'
-import { rowInputsOf, rowNotice, runRowAction } from '../../../shared/rowAction.js'
-import { revealSeconds } from '../../../shared/sensitiveReveal.js'
+import {
+	recordToOpenAfter,
+	rowInputsOf,
+	rowNotice,
+	runRowAction,
+} from '../../../shared/rowAction.js'
+import { revealSeconds, revealState } from '../../../shared/sensitiveReveal.js'
 import {
 	fieldConfig,
 	fieldErrors,
@@ -184,6 +191,21 @@ function rowRequest(step) {
 		answers: step.answers(),
 		files: step.fileSlot ? step.files : [],
 	}
+}
+
+/**
+ * What the dialog hands up when its action is done: an action that says
+ * `thenOpen: "record"` hands its row's id up, so the page opens that
+ * record's page (credential-done-step); any other action hands up nothing.
+ *
+ * @param {object} vm The dialog.
+ * @param {object} outcome What runRowAction answered.
+ * @return {{openRecord: string}|undefined} The payload.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-row-action-may-open-its-rows-record-page-when-it-succeeds
+ */
+function donePayload(vm, outcome) {
+	const openRecord = recordToOpenAfter({ action: vm.action, row: vm.row, outcome })
+	return openRecord !== '' ? { openRecord } : undefined
 }
 
 /**
@@ -396,13 +418,13 @@ export default {
 			}
 			// A value shown once stays in the reveal block only (keepiq portal-handover).
 			if (outcome.revealed) {
-				this.revealed = outcome.revealed
+				this.revealed = revealState(outcome)
 				this.$emit('done')
 				return
 			}
 			this.message = doneMessage(this, outcome)
 			this.link = outcome.link || ''
-			this.$emit('done')
+			this.$emit('done', donePayload(this, outcome))
 		},
 
 		/**

@@ -36,6 +36,7 @@ it SHALL wait for staff.
 - **GIVEN** a portal with registration policy off
 - **WHEN** a visitor opens the sign-in screen
 - **THEN** there is no "Create an account" door
+- @e2e exclude covered by PortalWaysInResolverTest::testRegistrationOffNoRegistration (phpunit)
 
 ### Requirement: A case number and an e-mail address open one case (REQ-IWI-003)
 
@@ -83,6 +84,7 @@ sign-in, the reference door needs a case type admitting the reference kind.
 - **GIVEN** a portal whose only sign-in is DigiD and whose registration policy is approval
 - **WHEN** a visitor opens the sign-in screen
 - **THEN** there is no "Create an account" door
+- @e2e exclude covered by PortalWaysInResolverTest::testNoEmailSignInNoRegistration (phpunit)
 
 ### Requirement: The sign-in page leads to Nextcloud's own password reset (REQ-PWR-001)
 
@@ -96,6 +98,7 @@ For a portal that offers the account route, the sign-in page SHALL show "Wachtwo
 #### Scenario: A DigiD-only portal
 - **WHEN** a portal offers only DigiD
 - **THEN** the sign-in page shows no "Wachtwoord vergeten"
+- @e2e exclude covered by ContentControllerTest::testADigidOnlyPortalIsServedNoLostPasswordAddress (phpunit)
 
 ### Requirement: A portal may let an existing e-mail account sign in with a one-time e-mail link (REQ-IWI-006)
 

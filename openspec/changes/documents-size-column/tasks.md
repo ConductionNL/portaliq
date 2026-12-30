@@ -8,3 +8,4 @@
 - [x] 2.3 node spec tests/documents-size-column.spec.mjs covers the addresses and the column.
 - [x] 3.1 `card` on the own-record list: a white card with the search on the right of the heading; mijn-conduction's documents lists set it (board conduction/PtDocuments).
 - [x] 3.2 REQ-CDO-012 and its node spec: the card, the head row, and every searchable mijn-conduction list set to card.
+- [x] 2.4 A paper row shows a Download action under Acties that downloads the paper (portaliq#5264); `hasActions` counts paper rows.
