@@ -6401,6 +6401,7 @@
 									"collection": "salesInvoices",
 									"thisYear": true,
 									"total": "netAmount",
+									"totalStates": ["issued", "overdue", "disputed", "paid"],
 									"folder": "Facturen",
 									"folders": {
 										"en": "Invoices"
@@ -7113,6 +7114,7 @@
 									"collection": "salesInvoices",
 									"thisYear": true,
 									"total": "netAmount",
+									"totalStates": ["issued", "overdue", "disputed", "paid"],
 									"folder": "Facturen",
 									"folders": {
 										"en": "Invoices"

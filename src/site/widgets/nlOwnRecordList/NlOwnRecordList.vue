@@ -488,7 +488,7 @@ export default {
 		empty: { type: [String, Object], default: '' },
 		/** What an empty table offers: `{label, labels?, href}`. */
 		emptyAction: { type: Object, default: null },
-		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?, documents?, thisYear?}`; `documents` names a group (such as `SLA`) and lists the papers of that group on each row instead of the rows; `thisYear: true` lists only the rows dated this year. */
+		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?, documents?, thisYear?, totalStates?}`; `totalStates` lists the status values whose rows count towards the chip total (all rows when absent); `documents` names a group (such as `SLA`) and lists the papers of that group on each row instead of the rows; `thisYear: true` lists only the rows dated this year. */
 		sources: { type: Array, default: () => [] },
 		/** Whether a search field narrows the table (board conduction/PtDocuments 'Zoek in documenten'). */
 		search: { type: Boolean, default: false },

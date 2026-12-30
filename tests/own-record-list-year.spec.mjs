@@ -155,6 +155,21 @@ test('the chip sums the total field of the rows listed, this year only', () => {
 	assert.equal(recordTotal(authoredSources([INVOICES], 'nl'), store), 0)
 })
 
+test('the chip leaves out rows whose state is not named in totalStates', () => {
+	const store = {
+		'shillinq:salesInvoices': [
+			{ invoiceNumber: 'F-1', invoiceDate: `${YEAR}-03-01`, netAmount: 1000, lifecycleState: 'issued' },
+			{ invoiceNumber: 'F-2', invoiceDate: `${YEAR}-04-01`, netAmount: 500, lifecycleState: 'draft' },
+			{ invoiceNumber: 'F-3', invoiceDate: `${YEAR}-05-01`, netAmount: 250, lifecycleState: 'paid' },
+		],
+	}
+	const counted = ['issued', 'overdue', 'disputed', 'paid']
+	const named = authoredSources([{ ...INVOICES, total: 'netAmount', status: 'lifecycleState', totalStates: counted }], 'nl')
+	assert.equal(recordTotal(named, store), 1250)
+	const unnamed = authoredSources([{ ...INVOICES, total: 'netAmount', status: 'lifecycleState' }], 'nl')
+	assert.equal(recordTotal(unnamed, store), 1750)
+})
+
 test('the chip writes the total in euros and is left out at zero', () => {
 	const chip = totalChip('Totaal {total} zonder btw', 41880, 'nl')
 	assert.match(chip, /^Totaal €\s?41\.880,00 zonder btw$/u)

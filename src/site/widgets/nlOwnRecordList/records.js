@@ -117,6 +117,7 @@ function sourceFields(entry) {
 		fields[name] = fieldIn(entry[name])
 	}
 	fields.openStatuses = openStatusesIn(entry.openStatuses)
+	fields.totalStates = openStatusesIn(entry.totalStates)
 	return fields
 }
 
@@ -319,9 +320,14 @@ function recordEntry(source, key, row, index, locale) {
 /**
  * @param {object} source The source.
  * @param {object} row The stored row.
- * @return {number} The row's share of the table's total, 0 when the source names no total field or the row holds no number there.
+ * @return {number} The row's share of the table's total, 0 when the source names no total field, the row holds no number there, or the source lists `totalStates` and the row's status is not one of them.
+ * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-a-documents-list-may-show-its-total-as-a-chip-beside-its-heading-req-cdo-018
  */
 function worthOf(source, row) {
+	const states = Array.isArray(source.totalStates) ? source.totalStates : []
+	if (states.length > 0 && !states.includes(textIn(row[source.status]))) {
+		return 0
+	}
 	const value = source.total ? Number(row[source.total]) : 0
 	return Number.isFinite(value) ? value : 0
 }

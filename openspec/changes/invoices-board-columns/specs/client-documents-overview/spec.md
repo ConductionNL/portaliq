@@ -31,13 +31,18 @@ The facts widget SHALL stand on a white card when the placement sets `card`, as 
 - THEN Betaalafspraken stands on a white card beside the table
 
 ### Requirement: A documents list may show its total as a chip beside its heading (REQ-CDO-018)
-The own-record list SHALL write `{year}` in its heading as the current year. When the placement names a `chip` and its sources name a `total` field, the list SHALL show beside its heading a chip with `{total}` written as the sum of that field over the rows it lists, in euros; while that sum is zero it SHALL show no chip.
+The own-record list SHALL write `{year}` in its heading as the current year. When the placement names a `chip` and its sources name a `total` field, the list SHALL show beside its heading a chip with `{total}` written as the sum of that field over the rows it lists, in euros; while that sum is zero it SHALL show no chip. When a source names `totalStates`, only the rows whose status field holds one of those values SHALL count towards the sum, so unissued rows are not in it.
 
 #### Scenario: Facturen 2026 with its total
 - GIVEN the invoices page of mijn-conduction, whose list is labelled "Facturen {year}" with the chip "Totaal {total} zonder btw" over `netAmount`
 - WHEN a client with invoices this year opens it signed in
 - THEN the table's heading reads "Facturen" and the current year
 - AND the chip beside it reads "Totaal", the sum of this year's amounts without VAT, and "zonder btw"
+
+#### Scenario: A draft invoice is not in the total
+- GIVEN the same list, whose sources name `totalStates` issued, overdue, disputed and paid
+- WHEN the client's records hold a draft invoice with an amount this year
+- THEN the chip's total leaves that amount out
 
 #### Scenario: No invoice this year
 - GIVEN the same list
