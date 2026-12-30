@@ -430,6 +430,18 @@ test('zuiddrecht.json keeps the six cases of the Woo journey, the Lindelaan case
 	assert.equal(zuiddrecht.exampleResident[0].cast, 'sanne')
 })
 
+test('zuiddrecht.json holds one question and five messages, two of them on the Woo case', () => {
+	const zuiddrecht = fragments.find(({ file }) => file === 'zuiddrecht.json').fragment
+	const objects = zuiddrecht.objects
+	// The question is the request to send the drawing; the two parking requests carry a theme.
+	const questions = objects.filter((o) => o.schema === 'aanvullingsverzoek' && !o.data.portalTheme)
+	assert.equal(questions.length, 1)
+	assert.equal(questions[0].data.summary, 'Stuur de bouwtekening van uw dakkapel')
+	const messages = objects.filter((o) => o.schema === 'portaalBericht')
+	assert.equal(messages.length, 5)
+	assert.equal(messages.filter((o) => o.data.caseId === '{{object:woo-fietspad.id}}').length, 2)
+})
+
 test('Sanne has an open portal task on her parking permit: a copy of her ID, at most two files', () => {
 	const zuiddrecht = fragments.find(({ file }) => file === 'zuiddrecht.json').fragment
 	const task = zuiddrecht.tasks.find((entry) => entry.key === 'parkeervergunning-sanne-id-kopie').data

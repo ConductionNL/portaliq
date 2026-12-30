@@ -34,6 +34,7 @@ session.
 - **GIVEN** M. Visser, who booked "Knippen en kleuren" through the widget of Kapsalon Knip and has no portal account, and shillinq's declared guest action `withdraw` with a preview endpoint
 - **WHEN** she opens the withdrawal link in her confirmation mail
 - **THEN** the page shows her appointment as shillinq describes it and the button "Withdraw from contract here", and no portal session exists afterwards
+- @e2e exclude covered by tests/guest-action-scenarios.spec.mjs, 'a guest finds the withdrawal button from the confirmation mail' (node)
 
 #### Scenario: The token cannot be swapped
 - **GIVEN** a guest page opened with token `A`
@@ -65,8 +66,10 @@ used."
 - **GIVEN** a customer without a portal account who received invoice 2026-0412 by mail with a pay link, and shillinq's guest action `pay`
 - **WHEN** they open the link and confirm
 - **THEN** the page says it is taking them to the payment page and opens the checkout address shillinq answered
+- @e2e exclude covered by tests/guest-action-scenarios.spec.mjs, 'a customer pays from the invoice mail and is sent to the checkout address' (node)
 
 #### Scenario: A booking that can no longer be withdrawn
 - **GIVEN** a consumer with a withdrawal link for "Workshop bloemschikken 12 oktober", which shillinq marks exempt
 - **WHEN** they open the link
 - **THEN** the page shows shillinq's reason and no withdraw button
+- @e2e exclude covered by tests/guest-action-scenarios.spec.mjs, 'a booking that can no longer be withdrawn shows the reason and no button' (node)

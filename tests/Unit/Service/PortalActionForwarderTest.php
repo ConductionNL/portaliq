@@ -91,6 +91,35 @@ class PortalActionForwarderTest extends TestCase {
 	}//end testTheForwardGoesThroughTheInstanceLoopback()
 
 	/**
+	 * An action that declares `clientRole` has the role it required minted into the assertion; one that does not, asks for none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/signing-role-in-assertion/specs/portal-contribution-contract/spec.md
+	 */
+	public function testTheRequiredClientRoleIsMintedIntoTheAssertion(): void {
+		$roles = [];
+		$session = $this->createMock(SubjectAssertionIssuer::class);
+		$session->method('issueAssertion')->willReturnCallback(
+			function (array $subject, string $scopeClaim = '', string $scopeValue = '') use (&$roles): string {
+				$roles[] = ($subject['clientRole'] ?? '');
+				return 'minted-assertion';
+			}
+		);
+		$loopback = $this->getMockBuilder(InstanceLoopback::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['request'])
+			->getMock();
+		$loopback->method('request')->willReturn($this->createMock(IResponse::class));
+
+		$forwarder = new PortalActionForwarder($this->createMock(IRequest::class), $loopback, $session);
+		$forwarder->forward(action: ['endpoint' => '/apps/pipelinq/api/portal/contract/sign', 'clientRole' => 'administrator'], subject: ['subjectRef' => 's-1'], whitelisted: []);
+		$forwarder->forward(action: ['endpoint' => '/apps/pipelinq/api/portal/other'], subject: ['subjectRef' => 's-1'], whitelisted: []);
+
+		$this->assertSame(['administrator', ''], $roles);
+	}//end testTheRequiredClientRoleIsMintedIntoTheAssertion()
+
+	/**
 	 * When no address answers, the forward degrades to null as before.
 	 *
 	 * @return void

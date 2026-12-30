@@ -138,7 +138,7 @@ test('AccountArea draws the head buttons beside the words, opening the page call
 	const lede = vue.indexOf('data-testid="site-account-lede"', words)
 	const buttons = vue.indexOf('data-testid="site-account-head-actions"', lede)
 	assert.ok(words > 0 && lede > words && buttons > lede)
-	assert.match(vue, /page\.openFromAction\(action\)/)
+	assert.match(vue, /page\.openFromAction\(action(, null, button)?\)/)
 	assert.match(vue, /ref="page"/)
 })
 
@@ -168,6 +168,7 @@ for (const [site, keys] of [
 		[
 			'shillinq:salesInvoices',
 			'pipelinq:organisationRequests',
+			'stackiq:environment',
 			'stackiq:clientEnvironments',
 			'stackiq:clientMaintenance',
 			'keepiq:credentialHandovers',
@@ -901,22 +902,45 @@ test('Mijn Conduction draws Overzicht and Toegangsgegevens under the environment
 	}
 })
 
-test('Mijn Commonground counts what waits on the Toegangsgegevens tab of every Omgeving en apps head (board commonground/PtEnvironment)', () => {
+test('Mijn Commonground counts the open handovers on the Toegangsgegevens tab of every environment head', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
-	for (const key of ['stackiq:clientEnvironments', 'stackiq:clientMaintenance', 'keepiq:credentialHandovers']) {
+	const keys = [
+		'stackiq:clientEnvironments',
+		'stackiq:clientMaintenance',
+		'keepiq:credentialHandovers',
+	]
+	const tabsOf = (key) =>
+		pageHeadFor(site.portal.pageHeads, { key }, 'nl').tabs.map((tab) => [
+			tab.route,
+			tab.label,
+			tab.count ?? null,
+		])
+	for (const key of keys) {
 		const head = pageHeadFor(site.portal.pageHeads, { key }, 'nl')
-		const tab = head.tabs.find((one) => one.route === '/mijn/keepiq/credentialHandovers')
-		assert.equal(tab.label, 'Toegangsgegevens', key)
-		assert.equal(tab.count, 'openHandovers', key)
+		assert.equal(head.tabs[2].label, 'Toegangsgegevens', key)
+		assert.equal(head.tabs[2].count, 'openHandovers', key)
 		assert.ok(
 			head.rows.some(
 				(row) =>
 					row.app === 'keepiq'
 					&& row.collection === 'credentialHandovers'
-					&& row.counts?.some((rule) => rule.as === 'openHandovers'),
+					&& row.counts?.some(
+						(rule) =>
+							rule.as === 'openHandovers'
+							&& rule.field === 'status'
+							&& rule.values.join() === 'sent,shown',
+					),
 			),
 			key,
 		)
+		// Every environment head draws the same tabs, so the number stays put when the visitor moves between them.
+		assert.deepEqual(tabsOf(key), tabsOf(keys[0]), key)
+		assert.equal(
+			pageHeadFor(site.portal.pageHeads, { key }, 'en').tabs[2].label,
+			'Access details',
+			key,
+		)
+		// Two sent handovers and an expired one put 2 on the tab.
 		const numbered = countedTabs(head.tabs, {
 			head,
 			rows: head.rows.map((row) =>

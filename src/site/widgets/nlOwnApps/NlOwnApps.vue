@@ -94,7 +94,7 @@
 							<td class="pq-apps-table__version">
 								{{ item.available }}
 							</td>
-							<td>
+							<td class="pq-apps-table__state">
 								<DataBadge
 									v-if="item.state"
 									:text="item.state"
@@ -459,6 +459,14 @@ export default {
 	font-size: var(--nldesign-website-own-apps-lede-font-size, 0.75rem);
 }
 
+/* The table's line under its title reads in body text (board
+   conduction/PtEnvironment), where the card draws its host line in mono
+   (board conduction/PtHome); a theme may set it with its own tokens. */
+.nl-own-apps--table .pq-apps__lede {
+	font-family: var(--nldesign-website-own-apps-table-lede-font-family, inherit);
+	font-size: var(--nldesign-website-own-apps-table-lede-font-size, 0.875rem);
+}
+
 /* The release notes link of an app with an update waiting. */
 .pq-apps__notes {
 	font-size: var(--nldesign-website-head-link-font-size, 0.875rem);
@@ -602,10 +610,22 @@ export default {
    the table scrolls inside its card, so the page never does. */
 .pq-apps__scroll {
 	overflow-x: auto;
+	/* The wide table scrolls in here and never widens the page. */
+	contain: inline-size;
+}
+
+/* As a grid item the widget would grow to the table's width and push the
+   page wider than the screen; it keeps the width it is given instead. */
+.nl-own-apps--table {
+	min-inline-size: 0;
 }
 
 .pq-apps-table {
 	inline-size: 100%;
+	/* The site's reset fixes every table's layout, which gives each column
+	   the same width so a long name or state runs into the next column.
+	   This table sizes its columns to their content and scrolls instead. */
+	table-layout: auto;
 	border-collapse: collapse;
 }
 
@@ -631,6 +651,17 @@ export default {
 
 .pq-apps-table__version {
 	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* A name and a state keep their own column: the table grows and scrolls
+   inside its card instead of letting them run over the next column. */
+.pq-apps-table .pq-apps__name {
+	flex: 0 1 auto;
+	white-space: nowrap;
+}
+
+.pq-apps-table__state {
 	white-space: nowrap;
 }
 

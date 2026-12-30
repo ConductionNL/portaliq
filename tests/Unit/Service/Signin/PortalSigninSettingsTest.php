@@ -48,6 +48,13 @@ class PortalSigninSettingsTest extends TestCase {
 	private string $refusedPrefix = '';
 
 	/**
+	 * Whether the app config answers false for a value it already holds, as Nextcloud's does.
+	 *
+	 * @var boolean
+	 */
+	private bool $answersFalseWhenUnchanged = false;
+
+	/**
 	 * The organisation config the last settings() built.
 	 *
 	 * @var OrganisationLoginConfig|null
@@ -95,6 +102,10 @@ class PortalSigninSettingsTest extends TestCase {
 		$appConfig->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value): bool {
 				if ($this->refusedPrefix !== '' && str_starts_with($key, $this->refusedPrefix) === true) {
+					return false;
+				}
+
+				if ($this->answersFalseWhenUnchanged === true && ($this->config[$key] ?? null) === $value) {
 					return false;
 				}
 
@@ -227,6 +238,27 @@ class PortalSigninSettingsTest extends TestCase {
 		$this->assertSame(['error' => 'save_failed'], $result);
 		$this->assertSame([], $this->config);
 	}//end testAPresentationThatCannotBeStoredFailsTheSave()
+
+
+	/**
+	 * Saving the same settings twice is not a failed save: the app config
+	 * answers false for a value it already holds.
+	 *
+	 * @return void
+	 */
+	public function testSavingUnchangedSettingsIsNotAFailedSave(): void {
+		$this->answersFalseWhenUnchanged = true;
+		$broker = ['startUrl' => 'https://integriq.example/idp/start', 'exchangeUrl' => 'https://integriq.example/api/idp/envelope/exchange', 'consumerId' => 'portaliq-venray'];
+		$routes = ['digid' => 'broker'];
+
+		$first = $this->settings()->save(portal: self::PORTAL, routes: $routes, broker: $broker, secret: 's3cret');
+		$again = $this->settings()->save(portal: self::PORTAL, routes: $routes, broker: $broker, secret: '');
+
+		$this->assertArrayNotHasKey('error', $first);
+		$this->assertArrayNotHasKey('error', $again);
+		$this->assertSame('broker', $again['providers'][0]['route']);
+		$this->assertTrue($again['hasSecret']);
+	}//end testSavingUnchangedSettingsIsNotAFailedSave()
 
 
 	/**

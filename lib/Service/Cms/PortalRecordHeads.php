@@ -142,33 +142,13 @@ class PortalRecordHeads {
 			return null;
 		}
 
-		$one     = array_merge(
+		$one = array_merge(
 			$this->naming(head: $head, collection: $collection),
 			$this->words(words: $head),
 			(new PortalRecordHeadLinks())->project(head: $head),
-			(new PortalRecordHeadBadges())->project(head: $head)
+			(new PortalRecordHeadBadges())->project(head: $head),
+			$this->extras(head: $head)
 		);
-		$buttons = (new PortalRecordHeadButtons())->project(buttons: ($head['buttons'] ?? null));
-		if ($buttons !== []) {
-			$one['buttons'] = $buttons;
-		}
-
-		// No way back of the page's own where the trail is the way back
-		// (board rijkshuisstijl/PtCase); only an explicit false says so.
-		if (($head['back'] ?? true) === false) {
-			$one['back'] = false;
-		}
-
-		// No 'Open a name' hint over the list where the board draws none
-		// (board conduction/PtTicket); only an explicit false says so.
-		if (($head['hint'] ?? true) === false) {
-			$one['hint'] = false;
-		}
-
-		$translations = $this->translations(translations: ($head['translations'] ?? null));
-		if ($translations !== []) {
-			$one['translations'] = $translations;
-		}
 
 		$shown = array_intersect_key($one, array_flip(self::DRAWN));
 		if ($shown === []) {
@@ -177,6 +157,52 @@ class PortalRecordHeads {
 
 		return $one;
 	}//end head()
+
+	/**
+	 * The parts a head may leave out: its buttons, an explicit no back link, an explicit no hint and its translations.
+	 *
+	 * @param array<string, mixed> $head The head as stored.
+	 *
+	 * @return array<string, mixed> Only the parts the head sets, in that order.
+	 */
+	private function extras(array $head): array {
+		$extras  = [];
+		$buttons = (new PortalRecordHeadButtons())->project(buttons: ($head['buttons'] ?? null));
+		if ($buttons !== []) {
+			$extras['buttons'] = $buttons;
+		}
+
+		$extras += $this->explicitOffs(head: $head);
+
+		$translations = $this->translations(translations: ($head['translations'] ?? null));
+
+		if ($translations === []) {
+			return $extras;
+		}
+
+		return ($extras + ['translations' => $translations]);
+	}//end extras()
+
+	/**
+	 * The parts a head explicitly switches off: no way back of the page's own
+	 * where the trail is the way back (board rijkshuisstijl/PtCase) and no
+	 * 'Open a name' hint over the list where the board draws none (board
+	 * conduction/PtTicket); only an explicit false says so.
+	 *
+	 * @param array<string, mixed> $head The head as stored.
+	 *
+	 * @return array<string, false> The parts set to false, in that order.
+	 */
+	private function explicitOffs(array $head): array {
+		$offs = [];
+		foreach (['back', 'hint'] as $part) {
+			if (($head[$part] ?? true) === false) {
+				$offs[$part] = false;
+			}
+		}
+
+		return $offs;
+	}//end explicitOffs()
 
 	/**
 	 * What the head is for: its collection, the app that owns it and the

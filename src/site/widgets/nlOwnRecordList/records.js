@@ -94,6 +94,7 @@ const SOURCE_FIELDS = [
 	'amount',
 	'size',
 	'download',
+	'ubl',
 	'share',
 	'date',
 	'until',
@@ -113,6 +114,7 @@ function sourceFields(entry) {
 	for (const name of SOURCE_FIELDS) {
 		fields[name] = fieldIn(entry[name])
 	}
+	fields.openStatuses = openStatusesIn(entry.openStatuses)
 	return fields
 }
 
@@ -141,6 +143,18 @@ function isReadableSource(entry) {
 		&& textIn(entry.collection) !== ''
 		&& fieldIn(entry.title) !== ''
 	)
+}
+
+/**
+ * The status values a source calls still to pay; a row in one of them draws
+ * its pay-by date in the warning tone.
+ *
+ * @param {unknown} value The authored `openStatuses`.
+ * @return {string[]} The status values, without blanks.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-an-open-invoice
+ */
+function openStatusesIn(value) {
+	return Array.isArray(value) ? value.map(textIn).filter((entry) => entry !== '') : []
 }
 
 /**
@@ -478,8 +492,8 @@ function rowLines(source, row, locale) {
 		folder: source.folder,
 		amount: amountOf(source, row, locale),
 		size: source.size ? formatSize(row[source.size], locale) : '',
-		download: actionUrl(source.download, row),
-		share: actionUrl(source.share, row),
+		...fileActionsOf(source, row),
+		open: isOpenRow(source, row),
 		date: termText(dateText(dateValueOf(source, row), locale), end),
 		...dueAndDescriptionOf(source, { row, locale }),
 		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
@@ -497,6 +511,7 @@ function rowLines(source, row, locale) {
 function dueAndDescriptionOf(source, reading) {
 	return {
 		due: dueOf(source, reading),
+		dueTone: dueToneOf(source, reading.row),
 		description: descriptionOf(source, reading.row),
 	}
 }
@@ -509,6 +524,68 @@ function dueAndDescriptionOf(source, reading) {
  */
 function dueOf(source, { row, locale }) {
 	return source.due ? dateText(row[source.due], locale) : ''
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {string} 'warning' when the row has a pay-by date and its status is one the source calls open, else ''.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-an-open-invoice
+ */
+export function dueToneOf(source, row) {
+	const open = Array.isArray(source.openStatuses) ? source.openStatuses : []
+	const raw = statusOf(source, row)
+	return source.due && lineOf(row[source.due]) !== '' && open.includes(raw) ? 'warning' : ''
+}
+
+/**
+ * The row's download, UBL and share addresses, each '' when it has none.
+ *
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {{download: string, ubl: string, share: string}} The addresses.
+ * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
+ */
+function fileActionsOf(source, row) {
+	return {
+		download: actionUrl(source.download, row),
+		ubl: actionUrl(source.ubl, row),
+		share: actionUrl(source.share, row),
+	}
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {boolean} Whether the row's status is one the source calls open (still to pay).
+ * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
+ */
+function isOpenRow(source, row) {
+	const open = Array.isArray(source.openStatuses) ? source.openStatuses : []
+	return open.length > 0 && open.includes(statusOf(source, row))
+}
+
+/**
+ * The rows a card display shows: only those whose status the source calls
+ * open, so a paid invoice never gets a card (board conduction/PtDocuments).
+ *
+ * @param {Array<{open?: boolean}>} rows The rows `recordRows` made.
+ * @return {Array<object>} The open rows, in the order given.
+ * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
+ */
+export function openRows(rows) {
+	return Array.isArray(rows) ? rows.filter((row) => row.open === true) : []
+}
+
+/**
+ * The displays a placement may choose: the table, or one card per open row.
+ *
+ * @param {unknown} value The authored `display`.
+ * @return {'table'|'open-cards'} The display, the table when unknown.
+ * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
+ */
+export function displayIn(value) {
+	return value === 'open-cards' ? 'open-cards' : 'table'
 }
 
 /**
@@ -641,12 +718,15 @@ function isActionAddress(url) {
  * Whether any row can be downloaded or shared, so the table only draws the
  * actions column when it has an action to show.
  *
- * @param {Array<{download: string, share: string}>} rows The rows `recordRows` made.
- * @return {boolean} True when a row has a download or a share address.
+ * @param {Array<{download: string, share: string, paper?: object}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a download or a share address, or is a paper that downloads through the portal.
  * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
  */
 export function hasActions(rows) {
-	return Array.isArray(rows) && rows.some((row) => row.download || row.share)
+	return (
+		Array.isArray(rows)
+		&& rows.some((row) => row.download || row.ubl || row.share || row.paper)
+	)
 }
 
 /**
@@ -823,6 +903,18 @@ export function emptyState(empty, action, locale = '') {
 			? textIn(empty[language]) || textIn(empty.nl)
 			: textIn(empty)
 	return { text, action: emptyAction(action, language) }
+}
+
+/**
+ * @param {{label: string, labels?: unknown}} heading The authored heading: Dutch `label`, and `labels` per page language (`{en: 'To sign'}`).
+ * @param {string} [locale] The page language.
+ * @return {string} The heading in the page language, `label` when that language has none.
+ * @spec openspec/changes/own-record-list-heading-language/specs/client-documents-overview/spec.md#requirement-the-own-record-list-heading-follows-the-page-language
+ */
+export function headingIn({ label, labels }, locale = '') {
+	const language = textLanguage(locale, MIJN_LANGUAGES)
+	const own = labels && typeof labels === 'object' ? textIn(labels[language]) : ''
+	return own || label
 }
 
 /**
