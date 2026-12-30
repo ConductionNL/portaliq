@@ -1082,6 +1082,7 @@
 						},
 						"pipelinq:contracts",
 						"pipelinq:quotes",
+						"filinq:signerSigningRequests",
 						"shillinq:salesInvoices",
 						{
 							"name": "Strippenkaarten",
@@ -2427,11 +2428,9 @@
 					"reference",
 					"status",
 					"priority",
-					"appName",
 					"occurredAt",
 					"handlerName",
-					"followerNames",
-					"relations"
+					"followerNames"
 				],
 				"kindRoutes": {
 					"environment": "/mijn/stackiq/clientEnvironments",
@@ -2445,9 +2444,6 @@
 						"low": "P4, wens"
 					}
 				},
-				"apartFields": [
-					"relations"
-				],
 				"omitActions": [
 					"answerRequest"
 				],
@@ -2557,8 +2553,60 @@
 					"firstResponseAt",
 					"description",
 					"customerMessage",
-					"category"
+					"category",
+					"appName",
+					"agreement",
+					"relations"
 				]
+			},
+			{
+				"type": "detail",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"again": true,
+				"place": "aside",
+				"display": "pairs",
+				"label": "Hoort bij",
+				"labels": {
+					"en": "Belongs to"
+				},
+				"only": [
+					"appName",
+					"relations",
+					"agreement"
+				],
+				"fieldOrder": [
+					"appName",
+					"relations",
+					"agreement"
+				],
+				"quietWhenNoFacts": true,
+				"kindRoutes": {
+					"environment": "/mijn/stackiq/clientEnvironments",
+					"agreement": "/mijn/pipelinq/contracts"
+				},
+				"omitActions": [
+					"answerRequest"
+				],
+				"fieldWords": {
+					"appName": {
+						"label": "App",
+						"labels": {
+							"en": "App"
+						}
+					},
+					"agreement": {
+						"label": "Afspraak",
+						"labels": {
+							"en": "Agreement"
+						},
+						"note": "De klok staat stil zolang het ticket op jou wacht.",
+						"notes": {
+							"en": "The clock stands still while the ticket waits on you."
+						}
+					}
+				}
 			},
 			{
 				"type": "timeline",
@@ -3148,12 +3196,14 @@
 							"collection": "clientMaintenance",
 							"display": "card",
 							"mark": "hex",
+							"cardTitle": "window",
 							"actions": [
 								{
 									"label": "Lees het draaiboek",
 									"labels": {
 										"en": "Read the runbook"
 									},
+									"field": "runbookUrl",
 									"href": "/mijn/stackiq/clientMaintenance"
 								},
 								{
@@ -4482,8 +4532,16 @@
 									"href": "#mc-team-03"
 								},
 								{
+									"label": "Rollen",
+									"href": "#nl-own-team-roles-title"
+								},
+								{
 									"label": "Organisatie",
 									"href": "#mc-team-organisation"
+								},
+								{
+									"label": "Inloggen via je organisatie",
+									"href": "#mc-team-signin"
 								}
 							]
 						}
@@ -4609,8 +4667,16 @@
 									"href": "#mc-team-en-03"
 								},
 								{
+									"label": "Roles",
+									"href": "#nl-own-team-roles-title"
+								},
+								{
 									"label": "Organisation",
 									"href": "#mc-team-en-organisation"
+								},
+								{
+									"label": "Sign in through your organisation",
+									"href": "#mc-team-en-signin"
 								}
 							]
 						}
@@ -5012,6 +5078,21 @@
 										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "SLA"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Privacy"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Rapportages"
 										}
 									]
 								},
@@ -5037,15 +5118,30 @@
 								},
 								{
 									"label": "SLA",
-									"href": "/documenten/sla"
+									"href": "/documenten/sla",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "SLA"
+									}
 								},
 								{
 									"label": "Privacy",
-									"href": "/documenten/privacy"
+									"href": "/documenten/privacy",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Privacy"
+									}
 								},
 								{
 									"label": "Rapportages",
-									"href": "/documenten/rapportages"
+									"href": "/documenten/rapportages",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Rapportages"
+									}
 								}
 							]
 						}
@@ -5060,6 +5156,7 @@
 						"props": {
 							"card": true,
 							"ledeBeside": true,
+							"display": "open-cards",
 							"label": "Facturen",
 							"lede": "Op factuur, geen automatische incasso.",
 							"limit": 3,
@@ -5078,6 +5175,9 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
+									"description": "invoiceNote",
+									"openStatuses": ["issued", "overdue"],
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
@@ -5103,7 +5203,7 @@
 									"amount": "grossAmount"
 								}
 							],
-							"empty": "Er staat nog geen factuur voor je klaar."
+							"empty": "Je hebt geen openstaande facturen."
 						}
 					},
 					{
@@ -5198,6 +5298,39 @@
 										}
 									},
 									"href": "/mijn/pipelinq/contracts"
+								},
+								{
+									"app": "filinq",
+									"collection": "signerSigningRequests",
+									"folder": "Contracten",
+									"folders": {
+										"en": "Contracts"
+									},
+									"kind": "PDF",
+									"title": "documentName",
+									"until": "deadline",
+									"status": "status",
+									"statuses": {
+										"PENDING": {
+											"label": "Nieuw, teken voor {until}",
+											"labels": {
+												"en": "New, sign before {until}"
+											}
+										},
+										"IN_PROGRESS": {
+											"label": "Wordt getekend",
+											"labels": {
+												"en": "Being signed"
+											}
+										},
+										"COMPLETED": {
+											"label": "Getekend",
+											"labels": {
+												"en": "Signed"
+											}
+										}
+									},
+									"href": "/mijn/filinq/signerSigningRequests"
 								},
 								{
 									"app": "shillinq",
@@ -5328,6 +5461,21 @@
 										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "SLA"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Privacy"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Rapportages"
 										}
 									]
 								},
@@ -5353,15 +5501,30 @@
 								},
 								{
 									"label": "SLA",
-									"href": "/documenten/sla"
+									"href": "/documenten/sla",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "SLA"
+									}
 								},
 								{
 									"label": "Privacy",
-									"href": "/documenten/privacy"
+									"href": "/documenten/privacy",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Privacy"
+									}
 								},
 								{
 									"label": "Reports",
-									"href": "/documenten/rapportages"
+									"href": "/documenten/rapportages",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Rapportages"
+									}
 								}
 							]
 						}
@@ -5376,6 +5539,7 @@
 						"props": {
 							"card": true,
 							"ledeBeside": true,
+							"display": "open-cards",
 							"label": "Invoices",
 							"lede": "By invoice, no direct debit.",
 							"limit": 3,
@@ -5394,6 +5558,9 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
+									"description": "invoiceNote",
+									"openStatuses": ["issued", "overdue"],
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
@@ -5419,7 +5586,7 @@
 									"amount": "grossAmount"
 								}
 							],
-							"empty": "There is no invoice for you yet."
+							"empty": "You have no open invoices."
 						}
 					},
 					{
@@ -5505,6 +5672,39 @@
 										}
 									},
 									"href": "/mijn/pipelinq/contracts"
+								},
+								{
+									"app": "filinq",
+									"collection": "signerSigningRequests",
+									"folder": "Contracten",
+									"folders": {
+										"en": "Contracts"
+									},
+									"kind": "PDF",
+									"title": "documentName",
+									"until": "deadline",
+									"status": "status",
+									"statuses": {
+										"PENDING": {
+											"label": "Nieuw, teken voor {until}",
+											"labels": {
+												"en": "New, sign before {until}"
+											}
+										},
+										"IN_PROGRESS": {
+											"label": "Wordt getekend",
+											"labels": {
+												"en": "Being signed"
+											}
+										},
+										"COMPLETED": {
+											"label": "Getekend",
+											"labels": {
+												"en": "Signed"
+											}
+										}
+									},
+									"href": "/mijn/filinq/signerSigningRequests"
 								},
 								{
 									"app": "shillinq",
@@ -5634,6 +5834,21 @@
 										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "SLA"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Privacy"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Rapportages"
 										}
 									]
 								},
@@ -5660,15 +5875,30 @@
 								},
 								{
 									"label": "SLA",
-									"href": "/documenten/sla"
+									"href": "/documenten/sla",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "SLA"
+									}
 								},
 								{
 									"label": "Privacy",
-									"href": "/documenten/privacy"
+									"href": "/documenten/privacy",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Privacy"
+									}
 								},
 								{
 									"label": "Rapportages",
-									"href": "/documenten/rapportages"
+									"href": "/documenten/rapportages",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Rapportages"
+									}
 								}
 							]
 						}
@@ -5683,7 +5913,7 @@
 						"props": {
 							"card": true,
 							"label": "Te tekenen",
-							"lede": "{count} offertes. Een getekende offerte is je contract.",
+							"lede": "{count} stukken om te tekenen. Een getekende offerte is je contract.",
 							"sources": [
 								{
 									"app": "pipelinq",
@@ -5730,9 +5960,42 @@
 										}
 									},
 									"href": "/mijn/pipelinq/quotes"
+								},
+								{
+									"app": "filinq",
+									"collection": "signerSigningRequests",
+									"folder": "Contracten",
+									"folders": {
+										"en": "Contracts"
+									},
+									"kind": "PDF",
+									"title": "documentName",
+									"until": "deadline",
+									"status": "status",
+									"statuses": {
+										"PENDING": {
+											"label": "Nieuw, teken voor {until}",
+											"labels": {
+												"en": "New, sign before {until}"
+											}
+										},
+										"IN_PROGRESS": {
+											"label": "Wordt getekend",
+											"labels": {
+												"en": "Being signed"
+											}
+										},
+										"COMPLETED": {
+											"label": "Getekend",
+											"labels": {
+												"en": "Signed"
+											}
+										}
+									},
+									"href": "/mijn/filinq/signerSigningRequests"
 								}
 							],
-							"empty": "Er staat geen offerte voor je klaar."
+							"empty": "Er staat geen offerte of overeenkomst voor je klaar om te tekenen."
 						}
 					},
 					{
@@ -5955,6 +6218,21 @@
 										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "SLA"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Privacy"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Rapportages"
 										}
 									]
 								},
@@ -5981,15 +6259,30 @@
 								},
 								{
 									"label": "SLA",
-									"href": "/documenten/sla"
+									"href": "/documenten/sla",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "SLA"
+									}
 								},
 								{
 									"label": "Privacy",
-									"href": "/documenten/privacy"
+									"href": "/documenten/privacy",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Privacy"
+									}
 								},
 								{
 									"label": "Rapportages",
-									"href": "/documenten/rapportages"
+									"href": "/documenten/rapportages",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Rapportages"
+									}
 								}
 							]
 						}
@@ -6224,6 +6517,21 @@
 										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "SLA"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Privacy"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Rapportages"
 										}
 									]
 								},
@@ -6250,15 +6558,30 @@
 								},
 								{
 									"label": "SLA",
-									"href": "/documenten/sla"
+									"href": "/documenten/sla",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "SLA"
+									}
 								},
 								{
 									"label": "Privacy",
-									"href": "/documenten/privacy"
+									"href": "/documenten/privacy",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Privacy"
+									}
 								},
 								{
 									"label": "Rapportages",
-									"href": "/documenten/rapportages"
+									"href": "/documenten/rapportages",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Rapportages"
+									}
 								}
 							]
 						}
@@ -6359,6 +6682,21 @@
 										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "SLA"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Privacy"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Rapportages"
 										}
 									]
 								},
@@ -6385,15 +6723,30 @@
 								},
 								{
 									"label": "SLA",
-									"href": "/documenten/sla"
+									"href": "/documenten/sla",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "SLA"
+									}
 								},
 								{
 									"label": "Privacy",
-									"href": "/documenten/privacy"
+									"href": "/documenten/privacy",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Privacy"
+									}
 								},
 								{
 									"label": "Reports",
-									"href": "/documenten/rapportages"
+									"href": "/documenten/rapportages",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Rapportages"
+									}
 								}
 							]
 						}
@@ -6407,8 +6760,8 @@
 						"gridHeight": 4,
 						"props": {
 							"card": true,
-							"label": "Quotes to sign",
-							"lede": "{count} quotes. A signed quote is your contract.",
+							"label": "To sign",
+							"lede": "{count} papers to sign. A signed quote is your contract.",
 							"sources": [
 								{
 									"app": "pipelinq",
@@ -6455,9 +6808,42 @@
 										}
 									},
 									"href": "/mijn/pipelinq/quotes"
+								},
+								{
+									"app": "filinq",
+									"collection": "signerSigningRequests",
+									"folder": "Contracten",
+									"folders": {
+										"en": "Contracts"
+									},
+									"kind": "PDF",
+									"title": "documentName",
+									"until": "deadline",
+									"status": "status",
+									"statuses": {
+										"PENDING": {
+											"label": "Nieuw, teken voor {until}",
+											"labels": {
+												"en": "New, sign before {until}"
+											}
+										},
+										"IN_PROGRESS": {
+											"label": "Wordt getekend",
+											"labels": {
+												"en": "Being signed"
+											}
+										},
+										"COMPLETED": {
+											"label": "Getekend",
+											"labels": {
+												"en": "Signed"
+											}
+										}
+									},
+									"href": "/mijn/filinq/signerSigningRequests"
 								}
 							],
-							"empty": "There is no quote waiting for you."
+							"empty": "There is no quote or agreement waiting for you to sign."
 						}
 					},
 					{
@@ -6680,6 +7066,21 @@
 										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "SLA"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Privacy"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Rapportages"
 										}
 									]
 								},
@@ -6706,15 +7107,30 @@
 								},
 								{
 									"label": "SLA",
-									"href": "/documenten/sla"
+									"href": "/documenten/sla",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "SLA"
+									}
 								},
 								{
 									"label": "Privacy",
-									"href": "/documenten/privacy"
+									"href": "/documenten/privacy",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Privacy"
+									}
 								},
 								{
 									"label": "Reports",
-									"href": "/documenten/rapportages"
+									"href": "/documenten/rapportages",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Rapportages"
+									}
 								}
 							]
 						}
@@ -6949,6 +7365,21 @@
 										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "SLA"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Privacy"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Rapportages"
 										}
 									]
 								},
@@ -6975,15 +7406,30 @@
 								},
 								{
 									"label": "SLA",
-									"href": "/documenten/sla"
+									"href": "/documenten/sla",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "SLA"
+									}
 								},
 								{
 									"label": "Privacy",
-									"href": "/documenten/privacy"
+									"href": "/documenten/privacy",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Privacy"
+									}
 								},
 								{
 									"label": "Reports",
-									"href": "/documenten/rapportages"
+									"href": "/documenten/rapportages",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Rapportages"
+									}
 								}
 							]
 						}
@@ -7864,6 +8310,21 @@
 										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "SLA"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Privacy"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Rapportages"
 										}
 									]
 								},
@@ -7890,15 +8351,30 @@
 								{
 									"label": "SLA",
 									"href": "/documenten/sla",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "SLA"
+									}
 								},
 								{
 									"label": "Privacy",
-									"href": "/documenten/privacy"
+									"href": "/documenten/privacy",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Privacy"
+									}
 								},
 								{
 									"label": "Rapportages",
-									"href": "/documenten/rapportages"
+									"href": "/documenten/rapportages",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Rapportages"
+									}
 								}
 							]
 						}
@@ -7997,6 +8473,21 @@
 										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "SLA"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Privacy"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Rapportages"
 										}
 									]
 								},
@@ -8022,16 +8513,31 @@
 								},
 								{
 									"label": "SLA",
-									"href": "/documenten/sla"
+									"href": "/documenten/sla",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "SLA"
+									}
 								},
 								{
 									"label": "Privacy",
 									"href": "/documenten/privacy",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Privacy"
+									}
 								},
 								{
 									"label": "Rapportages",
-									"href": "/documenten/rapportages"
+									"href": "/documenten/rapportages",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Rapportages"
+									}
 								}
 							]
 						}
@@ -8130,6 +8636,21 @@
 										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "SLA"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Privacy"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Rapportages"
 										}
 									]
 								},
@@ -8155,16 +8676,31 @@
 								},
 								{
 									"label": "SLA",
-									"href": "/documenten/sla"
+									"href": "/documenten/sla",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "SLA"
+									}
 								},
 								{
 									"label": "Privacy",
-									"href": "/documenten/privacy"
+									"href": "/documenten/privacy",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Privacy"
+									}
 								},
 								{
 									"label": "Rapportages",
 									"href": "/documenten/rapportages",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Rapportages"
+									}
 								}
 							]
 						}
@@ -8263,6 +8799,21 @@
 										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "SLA"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Privacy"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Rapportages"
 										}
 									]
 								},
@@ -8289,15 +8840,30 @@
 								{
 									"label": "SLA",
 									"href": "/documenten/sla",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "SLA"
+									}
 								},
 								{
 									"label": "Privacy",
-									"href": "/documenten/privacy"
+									"href": "/documenten/privacy",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Privacy"
+									}
 								},
 								{
 									"label": "Reports",
-									"href": "/documenten/rapportages"
+									"href": "/documenten/rapportages",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Rapportages"
+									}
 								}
 							]
 						}
@@ -8396,6 +8962,21 @@
 										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "SLA"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Privacy"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Rapportages"
 										}
 									]
 								},
@@ -8421,16 +9002,31 @@
 								},
 								{
 									"label": "SLA",
-									"href": "/documenten/sla"
+									"href": "/documenten/sla",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "SLA"
+									}
 								},
 								{
 									"label": "Privacy",
 									"href": "/documenten/privacy",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Privacy"
+									}
 								},
 								{
 									"label": "Reports",
-									"href": "/documenten/rapportages"
+									"href": "/documenten/rapportages",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Rapportages"
+									}
 								}
 							]
 						}
@@ -8529,6 +9125,21 @@
 										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "SLA"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Privacy"
+										},
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts",
+											"documents": "Rapportages"
 										}
 									]
 								},
@@ -8554,16 +9165,31 @@
 								},
 								{
 									"label": "SLA",
-									"href": "/documenten/sla"
+									"href": "/documenten/sla",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "SLA"
+									}
 								},
 								{
 									"label": "Privacy",
-									"href": "/documenten/privacy"
+									"href": "/documenten/privacy",
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Privacy"
+									}
 								},
 								{
 									"label": "Reports",
 									"href": "/documenten/rapportages",
-									"current": true
+									"current": true,
+									"count": {
+										"app": "pipelinq",
+										"collection": "clientContracts",
+										"documents": "Rapportages"
+									}
 								}
 							]
 						}

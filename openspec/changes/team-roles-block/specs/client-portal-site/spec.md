@@ -15,3 +15,13 @@ The own-team block MUST show, below the team table, a Roles section with one lin
 - WHEN the team block renders
 - THEN no Roles section is shown
 - @e2e exclude covered by tests/mijn-widgets.spec.mjs (node)
+
+### Requirement: The team page rail jumps to every card of board PtTeam
+
+The settings rail of the team page MUST list, in this order, People, Roles, Organisation and Sign in through your organisation (Mensen, Rollen, Organisatie, Inloggen via je organisatie), each jumping to its card on the page. Roles MUST jump to the heading of the Roles section inside the own-team block.
+
+#### Scenario: The rail of the team page
+- GIVEN the Mijn Conduction team page in Dutch or English
+- WHEN its settings rail renders
+- THEN it shows four links in the board's order, and each one points at a card or section that is on the page
+- @e2e exclude covered by tests/own-account.spec.mjs (node) and the signed-in render of 30 Dec 2026 on the story

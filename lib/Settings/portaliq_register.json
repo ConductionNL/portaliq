@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.275.0"
+        "version": "0.277.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.275.0",
+                "version": "0.277.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -865,7 +865,7 @@
                     ]
                 },
                 "icon": "AccountKey",
-                "version": "0.22.0",
+                "version": "0.23.0",
                 "configuration": {
                     "linkedTypes": [
                         "calendar"
@@ -1109,6 +1109,18 @@
                             "member"
                         ],
                         "example": "administrator"
+                    },
+                    "clientOrganisation": {
+                        "title": "Client organisation",
+                        "type": "string",
+                        "description": "The client organisation the person acts for (client-organisation-users): the same value as the linked app's `clientOrganisation` claim, written with it at every sign-in and on an invitation, so the client team can be read by it. Empty when the account is not linked to a client.",
+                        "example": "0ac16d57-1f13-52a9-a961-f92453beac97"
+                    },
+                    "invitedBy": {
+                        "title": "Invited by",
+                        "type": "string",
+                        "description": "The subject reference of the client administrator who invited this person (client-organisation-users REQ-COU-003). Empty for an account that was not invited from the client side.",
+                        "example": "fatima"
                     },
                     "verifiedEmail": {
                         "title": "Verified email",
@@ -3021,7 +3033,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.156.0",
+                "version": "0.157.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -5285,6 +5297,16 @@
                                                 "maxLength": 200
                                             }
                                         },
+                                        "subtitleTemplateFields": {
+                                            "title": "Subtitle template fields",
+                                            "description": "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status).",
+                                            "type": "array",
+                                            "maxItems": 4,
+                                            "items": {
+                                                "type": "string",
+                                                "maxLength": 80
+                                            }
+                                        },
                                         "amountField": {
                                             "title": "Amount field",
                                             "description": "Amount field for the rows of the portal.",
@@ -5711,6 +5733,16 @@
                                                 "maxLength": 200
                                             }
                                         },
+                                        "subtitleTemplateFields": {
+                                            "title": "Subtitle template fields",
+                                            "description": "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status).",
+                                            "type": "array",
+                                            "maxItems": 4,
+                                            "items": {
+                                                "type": "string",
+                                                "maxLength": 80
+                                            }
+                                        },
                                         "amountField": {
                                             "title": "Amount field",
                                             "description": "Amount field for the rows of the portal.",
@@ -6043,6 +6075,32 @@
                                     "example": [
                                         "relations"
                                     ]
+                                },
+                                "only": {
+                                    "title": "Only fields",
+                                    "type": "array",
+                                    "maxItems": 20,
+                                    "items": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}$"
+                                    },
+                                    "description": "A detail block only: the fields its card keeps alone; every field when empty (board PtTicket 'Hoort bij' keeps the app, what the ticket belongs to and the agreement).",
+                                    "example": [
+                                        "appName",
+                                        "relations"
+                                    ]
+                                },
+                                "quietWhenNoFacts": {
+                                    "title": "Quiet when no facts",
+                                    "type": "boolean",
+                                    "description": "A detail block only: leaves the whole card out when none of its fields has a value, instead of drawing it empty. Only true counts.",
+                                    "default": false
+                                },
+                                "again": {
+                                    "title": "Again",
+                                    "type": "boolean",
+                                    "description": "Draws one more copy of the block this entry matches, laid out by this entry alone, so one record can show two cards (board PtTicket: the ticket's Details and its 'Hoort bij' card). The first entry that matches a block without `again` lays out the block itself. Only true counts.",
+                                    "default": false
                                 },
                                 "omitActions": {
                                     "title": "Omit actions",
@@ -6970,6 +7028,13 @@
                                         "example": [
                                             "gemeente-x.nl"
                                         ]
+                                    },
+                                    "selfService": {
+                                        "title": "Self-registration",
+                                        "type": "boolean",
+                                        "description": "Whether the sign-in page shows the Create an account link to the registration app's form. Absent means true. Set it to false when residents get their account another way; the resident group still admits them.",
+                                        "default": true,
+                                        "example": false
                                     },
                                     "residentGroup": {
                                         "title": "Resident group",
