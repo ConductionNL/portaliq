@@ -181,3 +181,12 @@ test('the table\'s line under its title reads in body text, not the card\'s mono
 		/\.nl-own-apps--table \.pq-apps__lede \{[^}]*font-family: var\(--nldesign-website-own-apps-table-lede-font-family, inherit\);/,
 	)
 })
+
+test('the table overrides the base stylesheet fixed layout and scrolls inside its card', () => {
+	const source = readFileSync(
+		new URL('../src/site/widgets/nlOwnApps/NlOwnApps.vue', import.meta.url),
+		'utf8',
+	)
+	assert.match(source, /\.pq-apps-table \{[^}]*table-layout: auto;/s)
+	assert.match(source, /\.pq-apps__scroll \{[^}]*contain: inline-size;/s)
+})

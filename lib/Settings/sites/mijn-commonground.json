@@ -156,6 +156,32 @@
 					}
 				}
 			},
+			"stackiq:environment": {
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"currentOn": "stackiq:environment",
+						"label": "Apps",
+						"labels": {
+							"en": "Apps"
+						}
+					},
+					{
+						"route": "/mijn/stackiq/clientMaintenance",
+						"label": "Updates",
+						"labels": {
+							"en": "Updates"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						}
+					}
+				]
+			},
 			"stackiq:clientEnvironments": {
 				"eyebrow": "Omgeving en apps",
 				"lede": "Dit staat aan in je omgeving. Wil je een app aan- of uitzetten? Vraag het aan met een ticket.",
@@ -2847,6 +2873,32 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
+				"display": "widget",
+				"widget": [
+					{
+						"widgetKey": "nlOwnMaintenance",
+						"props": {
+							"label": "Update planned",
+							"app": "stackiq",
+							"collection": "clientMaintenance",
+							"display": "card",
+							"actions": [
+								{
+									"label": "Verplaatsen",
+									"labels": {
+										"en": "Move"
+									},
+									"href": "/onderhoud-verplaatsen"
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
 				"display": "rows",
 				"fromRecord": true,
 				"title": "Domein en inloggen",
@@ -2862,15 +2914,25 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
-				"title": "Toegangsgegevens",
 				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnHandovers",
+						"props": {
+							"label": "Access details",
+							"headingLevel": 3,
+							"app": "keepiq",
+							"collection": "credentialHandovers",
+							"limit": 3
+						}
+					}
+				],
 				"link": {
 					"label": "Bekijk je toegangsgegevens",
 					"route": "/mijn/keepiq/credentialHandovers"
 				},
 				"translations": {
 					"en": {
-						"title": "Access details",
 						"text": "You only get keys and passwords here, never by mail or chat.",
 						"label": "View your access details"
 					}
