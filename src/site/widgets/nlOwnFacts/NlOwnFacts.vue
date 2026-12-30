@@ -29,6 +29,22 @@
 				:link="link"
 				:language="language"
 				@navigate="$emit('navigate', $event)" />
+			<p
+				v-if="badgeShown"
+				class="nl-own-facts__badge"
+				data-testid="nl-own-facts-badge">
+				<span class="nl-own-facts__badge-hex" aria-hidden="true">{{
+					badgeShown.value
+				}}</span>
+				<span class="nl-own-facts__badge-words">
+					<strong class="nl-own-facts__badge-title">{{
+						badgeShown.title
+					}}</strong>
+					<span v-if="badgeShown.text" class="nl-own-facts__badge-text">{{
+						badgeShown.text
+					}}</span>
+				</span>
+			</p>
 			<DescriptionList
 				v-if="items.length > 0"
 				:items="items"
@@ -82,6 +98,7 @@ import { MIJN_LANGUAGES } from '../../components/mijn/languages.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import { ownCollection, ownRows } from '../ownData.js'
 import ownRowsMixin from '../ownRowsMixin.js'
+import { factBadge } from './badge.js'
 import {
 	authoredFacts,
 	factItems,
@@ -115,6 +132,12 @@ export default {
 		 * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-facts-may-stand-on-a-card-req-cdo-017
 		 */
 		card: { type: Boolean, default: false },
+		/**
+		 * A badge above the facts: `{field, title, titles?, text?, texts?}`, a hex holding the record's value of `field` with a title and a line beside it; `{value}` and `{<field>}` of a fact are filled in (board conduction/PtInvoices "30 dagen betaaltermijn").
+		 *
+		 * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-facts-may-open-with-a-badge-req-cdo-020
+		 */
+		badge: { type: Object, default: null },
 		/** The link beside the heading: `{label, labels?, href}`, a path in the site (board commonground/PtStart "Bekijken"). */
 		link: { type: Object, default: null },
 	},
@@ -182,6 +205,19 @@ export default {
 		},
 
 		/**
+		 * @return {{value: string, title: string, text: string}|null} The badge above the facts, or null.
+		 * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-facts-may-open-with-a-badge-req-cdo-020
+		 */
+		badgeShown() {
+			return factBadge(
+				this.badge,
+				this.record,
+				this.items,
+				this.mijn?.locale || this.locale,
+			)
+		},
+
+		/**
 		 * @return {Array<object>} The items that open their address.
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
 		 */
@@ -244,6 +280,40 @@ export default {
 </script>
 
 <style scoped>
+.nl-own-facts__badge {
+	display: flex;
+	gap: 14px;
+	align-items: center;
+	margin: 0 0 var(--utrecht-space-block-md, 1rem);
+	padding: 14px;
+	border-radius: var(--nldesign-border-radius-medium, 8px);
+	background-color: var(--nldesign-website-own-facts-badge-background, Canvas);
+}
+
+.nl-own-facts__badge-hex {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 44px;
+	block-size: 51px;
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--utrecht-document-background-color, Canvas);
+	background-color: var(--utrecht-link-color, LinkText);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
+}
+
+.nl-own-facts__badge-words {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.nl-own-facts__badge-text {
+	font-size: 13px;
+}
+
 .nl-own-facts__value {
 	display: inline-flex;
 	flex-wrap: wrap;

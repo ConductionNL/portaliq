@@ -456,6 +456,7 @@
 			"--nldesign-website-overview-card-heading-font-size": "16px",
 			"--nldesign-website-overview-card-heading-line-height": "19.2px",
 			"--nldesign-website-own-maintenance-card-background": "#eef2f8",
+			"--nldesign-website-own-facts-badge-background": "#eef2f8",
 			"--nldesign-website-own-maintenance-card-border-width": "1px",
 			"--nldesign-website-own-maintenance-card-border-color": "#b6c2dd",
 			"--nldesign-website-own-maintenance-card-border-radius": "10px",
@@ -6247,6 +6248,11 @@
 						"gridHeight": 4,
 						"props": {
 							"card": true,
+							"badge": {
+								"field": "paymentTermDays",
+								"title": "{value} dagen betaaltermijn",
+								"text": "Afgesproken in {contractNumber}. Standaard is 14 dagen."
+							},
 							"label": "Betaalafspraken",
 							"app": "shillinq",
 							"collection": "myBilling",
@@ -6954,6 +6960,11 @@
 						"gridHeight": 4,
 						"props": {
 							"card": true,
+							"badge": {
+								"field": "paymentTermDays",
+								"title": "{value}-day payment term",
+								"text": "Agreed in {contractNumber}. The standard is 14 days."
+							},
 							"label": "Payment terms",
 							"app": "shillinq",
 							"collection": "myBilling",

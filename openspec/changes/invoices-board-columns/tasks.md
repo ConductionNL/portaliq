@@ -6,5 +6,5 @@
 - [x] 4. Betaalafspraken stands on a card (`card` on nlOwnFacts, REQ-CDO-017).
 - [x] 6. The table's heading reads "Facturen {year}" with the total as a chip beside it (`chip`, `total`, REQ-CDO-018).
 - [x] 8. The total paragraph above the table is gone, the chip alone shows the total, and the first column is headed "Factuur" ("Invoice" in English) through `documentHead` (REQ-CDO-019).
-- [ ] 7. The term hex in Betaalafspraken.
+- [x] 7. The term hex in Betaalafspraken (`badge` on nlOwnFacts, REQ-CDO-020).
 - [ ] 5. Render the invoices page signed in at 1440 and 390 px, in Dutch and English, and compare it with the board.

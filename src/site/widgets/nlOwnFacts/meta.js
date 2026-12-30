@@ -49,6 +49,11 @@ export const metaOf = {
 			label: 'Link naast de kop (label, labels, href)',
 		},
 		{ name: 'card', kind: 'boolean', label: 'Op een witte kaart' },
+		{
+			name: 'badge',
+			kind: 'json',
+			label: 'Zeshoek boven de feiten (field, title, text; {value} is de waarde)',
+		},
 	],
 	defaultSize: { gridWidth: 8, gridHeight: 3 },
 	scope: 'signedIn',

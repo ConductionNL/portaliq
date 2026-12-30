@@ -57,3 +57,16 @@ The own-record list SHALL head its first column with the placement's `documentHe
 - GIVEN the English invoices page, whose list sets `documentHead: "Invoice"`
 - WHEN it is opened signed in
 - THEN the first column of the table is headed "Invoice"
+
+### Requirement: Facts may open with a badge (REQ-CDO-020)
+The facts widget SHALL draw, above its list, a badge when the placement names `badge` with a `field` the record has a value for: a hex holding that value, with the badge's `title` and `text` beside it in the page language, where `{value}` is that value and `{<field>}` the value of that fact as the list shows it. Without a value it SHALL draw no badge.
+
+#### Scenario: The payment term as a hex
+- GIVEN the invoices page of mijn-conduction, whose Betaalafspraken placement names a badge over `paymentTermDays`
+- WHEN a client with a 30-day term in contract CON-2024-031 opens it signed in
+- THEN a hex reading 30 stands above the facts, beside "30 dagen betaaltermijn" and "Afgesproken in CON-2024-031. Standaard is 14 dagen."
+
+#### Scenario: No term, no badge
+- GIVEN the same placement
+- WHEN the client's billing record has no payment term
+- THEN no badge is drawn
