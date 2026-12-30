@@ -124,6 +124,7 @@
     "check:sentence-date-time": "node --test tests/sentence-date-time.spec.mjs",
     "check:sentence-relative-day": "node --test tests/sentence-relative-day.spec.mjs",
     "check:sentence-soon-day": "node --test tests/sentence-soon-day.spec.mjs",
+    "check:rows-subtitle-by-fields": "node --test tests/rows-subtitle-by-fields.spec.mjs",
     "check:fact-from-second-source": "node --test tests/fact-from-second-source.spec.mjs",
     "check:fact-second-value": "node --test tests/fact-second-value.spec.mjs",
     "check:figure-measured-against": "node --test tests/figure-measured-against.spec.mjs",
