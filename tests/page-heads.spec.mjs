@@ -138,7 +138,7 @@ test('AccountArea draws the head buttons beside the words, opening the page call
 	const lede = vue.indexOf('data-testid="site-account-lede"', words)
 	const buttons = vue.indexOf('data-testid="site-account-head-actions"', lede)
 	assert.ok(words > 0 && lede > words && buttons > lede)
-	assert.match(vue, /page\.openFromAction\(action\)/)
+	assert.match(vue, /page\.openFromAction\(action(, null, button)?\)/)
 	assert.match(vue, /ref="page"/)
 })
 
