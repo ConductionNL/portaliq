@@ -459,6 +459,7 @@ export default {
 
 		/**
 		 * @return {string} The heading in the page language.
+		 * @spec openspec/changes/own-record-list-heading-language/specs/client-documents-overview/spec.md#requirement-the-own-record-list-heading-follows-the-page-language
 		 */
 		heading() {
 			return headingIn({ label: this.label, labels: this.labels }, this.pageLocale)
