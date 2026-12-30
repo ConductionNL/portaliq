@@ -4,20 +4,57 @@
  */
 
 /**
- * The words of a badge part in the page language: the entry of `map` for
- * the language, else `plain`.
+ * The words of a badge part in the page language: the entry of the words
+ * per language for the language, else the words as written.
  *
- * @param {string} plain The words as written.
- * @param {object} map The words per language.
- * @param {string} language The page language.
+ * @param {{plain: string, map: object, language: string}} part The part.
  * @return {string} The words.
  */
-function wordsIn(plain, map, language) {
+function wordsIn({ plain, map, language }) {
 	const own = map && typeof map === 'object' ? map[language] : ''
 	if (typeof own === 'string' && own !== '') {
 		return own
 	}
 	return typeof plain === 'string' ? plain : ''
+}
+
+/**
+ * @param {unknown} raw The value of the badge's field.
+ * @return {string} The value as text, '' when it is neither a number nor a string.
+ */
+function valueText(raw) {
+	return typeof raw === 'number' || typeof raw === 'string' ? String(raw).trim() : ''
+}
+
+/**
+ * The values `{<field>}` may name: the badge value and each fact as the list shows it.
+ *
+ * @param {string} value The badge value.
+ * @param {Array<{key: string, value: string}>} items The facts as the list shows them.
+ * @return {object} The text of each name.
+ */
+function shownValues(value, items) {
+	const shown = { value }
+	for (const item of items || []) {
+		const field = String(item.key || '')
+			.split(':')
+			.pop()
+		if (field !== '' && !(field in shown) && typeof item.value === 'string') {
+			shown[field] = item.value
+		}
+	}
+	return shown
+}
+
+/**
+ * @param {string} words The words with `{name}` places.
+ * @param {object} shown The text of each name.
+ * @return {string} The words with the known names written in.
+ */
+function fill(words, shown) {
+	return words.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/gu, (whole, name) =>
+		name in shown ? shown[name] : whole,
+	)
 }
 
 /**
@@ -29,37 +66,23 @@ function wordsIn(plain, map, language) {
  *
  * @param {object|null} badge The badge as written: `{field, title, titles?, text?, texts?}`.
  * @param {object|null} record The record the facts are about.
- * @param {Array<{key: string, value: string}>} items The facts as the list shows them.
- * @param {string} language The page language.
+ * @param {{items: Array<{key: string, value: string}>, language: string}} context The facts as the list shows them and the page language.
  * @return {{value: string, title: string, text: string}|null} The badge, or null.
  * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-facts-may-open-with-a-badge-req-cdo-020
  */
-export function factBadge(badge, record, items, language) {
+export function factBadge(badge, record, { items, language }) {
 	if (!badge || typeof badge.field !== 'string' || !record) {
 		return null
 	}
-	const raw = record[badge.field]
-	const value =
-		typeof raw === 'number' || typeof raw === 'string' ? String(raw).trim() : ''
+	const value = valueText(record[badge.field])
 	if (value === '') {
 		return null
 	}
-	const shown = { value }
-	for (const item of items || []) {
-		const field = String(item.key || '')
-			.split(':')
-			.pop()
-		if (field !== '' && !(field in shown) && typeof item.value === 'string') {
-			shown[field] = item.value
-		}
-	}
-	const fill = (words) =>
-		words.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/gu, (whole, name) =>
-			name in shown ? shown[name] : whole,
-		)
+	const shown = shownValues(value, items)
+	const written = (plain, map) => fill(wordsIn({ plain, map, language }), shown)
 	return {
 		value,
-		title: fill(wordsIn(badge.title, badge.titles, language)),
-		text: fill(wordsIn(badge.text, badge.texts, language)),
+		title: written(badge.title, badge.titles),
+		text: written(badge.text, badge.texts),
 	}
 }

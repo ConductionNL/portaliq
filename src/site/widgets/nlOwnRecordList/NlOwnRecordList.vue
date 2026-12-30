@@ -662,7 +662,10 @@ export default {
 			if (this.loading) {
 				return ''
 			}
-			return totalChip(this.chip, recordTotal(this.ownSources, this.store), this.pageLocale)
+			return totalChip(this.chip, {
+				total: recordTotal(this.ownSources, this.store),
+				locale: this.pageLocale,
+			})
 		},
 
 		/**

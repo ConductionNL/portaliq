@@ -79,7 +79,6 @@ export function authoredSources(sources, locale = '') {
 			prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
 			kind: kindIn(entry.kind),
 			documents: textIn(entry.documents),
-			thisYear: entry.thisYear === true,
 			...sourceFields(entry),
 			statuses: statusLabels(entry.statuses, language),
 			href: link ? link.href : '',
@@ -118,6 +117,7 @@ function sourceFields(entry) {
 	}
 	fields.openStatuses = openStatusesIn(entry.openStatuses)
 	fields.totalStates = openStatusesIn(entry.totalStates)
+	fields.thisYear = entry.thisYear === true
 	return fields
 }
 
@@ -356,12 +356,11 @@ export function recordTotal(sources, store) {
  * chip.
  *
  * @param {unknown} chip The authored text, text or `{nl, en}`.
- * @param {number} total The total.
- * @param {string} [locale] The page language.
+ * @param {{total: number, locale?: string}} sum The total and the page language.
  * @return {string} The chip's text, '' for none.
  * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-a-documents-list-may-show-its-total-as-a-chip-beside-its-heading-req-cdo-018
  */
-export function totalChip(chip, total, locale = '') {
+export function totalChip(chip, { total, locale = '' }) {
 	const language = textLanguage(locale, MIJN_LANGUAGES)
 	const text =
 		chip && typeof chip === 'object' ? textIn(chip[language]) || textIn(chip.nl) : textIn(chip)

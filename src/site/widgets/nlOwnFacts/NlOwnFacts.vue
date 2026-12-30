@@ -209,12 +209,10 @@ export default {
 		 * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-facts-may-open-with-a-badge-req-cdo-020
 		 */
 		badgeShown() {
-			return factBadge(
-				this.badge,
-				this.record,
-				this.items,
-				this.mijn?.locale || this.locale,
-			)
+			return factBadge(this.badge, this.record, {
+				items: this.items,
+				language: this.mijn?.locale || this.locale,
+			})
 		},
 
 		/**

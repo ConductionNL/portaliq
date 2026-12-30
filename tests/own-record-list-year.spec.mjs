@@ -171,14 +171,14 @@ test('the chip leaves out rows whose state is not named in totalStates', () => {
 })
 
 test('the chip writes the total in euros and is left out at zero', () => {
-	const chip = totalChip('Totaal {total} zonder btw', 41880, 'nl')
+	const chip = totalChip('Totaal {total} zonder btw', { total: 41880, locale: 'nl' })
 	assert.match(chip, /^Totaal €\s?41\.880,00 zonder btw$/u)
 	assert.match(
-		totalChip({ nl: 'Totaal {total}', en: 'Total {total}' }, 5, 'en'),
+		totalChip({ nl: 'Totaal {total}', en: 'Total {total}' }, { total: 5, locale: 'en' }),
 		/^Total /,
 	)
-	assert.equal(totalChip('Totaal {total}', 0, 'nl'), '')
-	assert.equal(totalChip('', 10, 'nl'), '')
+	assert.equal(totalChip('Totaal {total}', { total: 0, locale: 'nl' }), '')
+	assert.equal(totalChip('', { total: 10, locale: 'nl' }), '')
 })
 
 test('the heading writes {year} as the year', () => {

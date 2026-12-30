@@ -22,7 +22,7 @@ const ITEMS = [
 ]
 
 test('the badge holds the value and fills in the facts', () => {
-	assert.deepEqual(factBadge(BADGE, { paymentTermDays: 30 }, ITEMS, 'nl'), {
+	assert.deepEqual(factBadge(BADGE, { paymentTermDays: 30 }, { items: ITEMS, language: 'nl' }), {
 		value: '30',
 		title: '30 dagen betaaltermijn',
 		text: 'Afgesproken in CON-2024-031. Standaard is 14 dagen.',
@@ -31,7 +31,7 @@ test('the badge holds the value and fills in the facts', () => {
 
 test('the badge takes the words of the page language', () => {
 	assert.equal(
-		factBadge(BADGE, { paymentTermDays: 30 }, ITEMS, 'en').title,
+		factBadge(BADGE, { paymentTermDays: 30 }, { items: ITEMS, language: 'en' }).title,
 		'30-day payment term',
 	)
 })
@@ -39,17 +39,17 @@ test('the badge takes the words of the page language', () => {
 test('an unknown placeholder stays as written', () => {
 	const badge = { field: 'paymentTermDays', title: '{value} {nothere}' }
 	assert.equal(
-		factBadge(badge, { paymentTermDays: 14 }, [], 'nl').title,
+		factBadge(badge, { paymentTermDays: 14 }, { items: [], language: 'nl' }).title,
 		'14 {nothere}',
 	)
 })
 
 test('no value, no record or no badge draws nothing', () => {
-	assert.equal(factBadge(BADGE, { paymentTermDays: '' }, ITEMS, 'nl'), null)
-	assert.equal(factBadge(BADGE, { paymentTermDays: null }, ITEMS, 'nl'), null)
-	assert.equal(factBadge(BADGE, {}, ITEMS, 'nl'), null)
-	assert.equal(factBadge(BADGE, null, ITEMS, 'nl'), null)
-	assert.equal(factBadge(null, { paymentTermDays: 30 }, ITEMS, 'nl'), null)
+	assert.equal(factBadge(BADGE, { paymentTermDays: '' }, { items: ITEMS, language: 'nl' }), null)
+	assert.equal(factBadge(BADGE, { paymentTermDays: null }, { items: ITEMS, language: 'nl' }), null)
+	assert.equal(factBadge(BADGE, {}, { items: ITEMS, language: 'nl' }), null)
+	assert.equal(factBadge(BADGE, null, { items: ITEMS, language: 'nl' }), null)
+	assert.equal(factBadge(null, { paymentTermDays: 30 }, { items: ITEMS, language: 'nl' }), null)
 })
 
 test('both invoices pages open Betaalafspraken with the term badge', () => {
