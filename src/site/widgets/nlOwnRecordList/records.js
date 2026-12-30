@@ -966,6 +966,25 @@ function foldedText(text) {
 }
 
 /**
+ * @param {object} entry A document entry: `{title, mimeType?}`.
+ * @param {{mimes: Array<string>, extension: string}} kind The mime types and the file extension of one kind of file.
+ * @return {boolean} Whether the entry is of that kind, by mime type or else by file name.
+ */
+function isOfKind(entry, kind) {
+	const type = String(entry?.mimeType || '').toLowerCase()
+	if (type !== '') {
+		return kind.mimes.includes(type) || type.endsWith(`+${kind.extension}`)
+	}
+	return String(entry?.title || '')
+		.toLowerCase()
+		.endsWith(`.${kind.extension}`)
+}
+
+const PDF_FILE = { mimes: ['application/pdf'], extension: 'pdf' }
+
+const UBL_FILE = { mimes: ['application/xml', 'text/xml'], extension: 'xml' }
+
+/**
  * The invoice pdf and the UBL file among one row's released documents: the
  * first pdf and the first XML entry, by mime type or else by file name.
  *
@@ -975,20 +994,9 @@ function foldedText(text) {
  */
 export function cardFilesOf(documents) {
 	const list = Array.isArray(documents) ? documents : []
-	const typed = (entry, mime, extension) => {
-		const type = String(entry?.mimeType || '').toLowerCase()
-		if (type !== '') {
-			return type === mime || type.endsWith(`+${extension}`)
-		}
-		return String(entry?.title || '')
-			.toLowerCase()
-			.endsWith(`.${extension}`)
-	}
-	const typedXml = (entry) =>
-		typed(entry, 'application/xml', 'xml') || typed(entry, 'text/xml', 'xml')
 	return {
-		pdf: list.find((entry) => typed(entry, 'application/pdf', 'pdf')) || null,
-		ubl: list.find(typedXml) || null,
+		pdf: list.find((entry) => isOfKind(entry, PDF_FILE)) || null,
+		ubl: list.find((entry) => isOfKind(entry, UBL_FILE)) || null,
 	}
 }
 
@@ -1022,17 +1030,31 @@ export async function readCardFiles({ api, collections, rows }) {
 		return files
 	}
 	for (const row of rows) {
-		const collection = collectionOfRow(collections, row)
-		const owner = ownerOfRow(collections, row)
-		if (!collection || owner === '') {
-			continue
+		const read = await readRowFiles({ api, collections }, row)
+		if (read !== null) {
+			files[row.key] = read
 		}
-		const answer = await Promise.resolve()
-			.then(() => api.fetchCollectionDocuments(collection, owner))
-			.catch(() => null)
-		files[row.key] = cardFilesOf(answer?.documents)
 	}
 	return files
+}
+
+/**
+ * One card row's released pdf and UBL file; no files when the read fails.
+ *
+ * @param {{api: object, collections: Object<string, object>}} read The portal api and the collections per source key.
+ * @param {{key: string}} row A card row.
+ * @return {Promise<{pdf: object|null, ubl: object|null}|null>} The files, null when the row's source is unknown.
+ */
+async function readRowFiles({ api, collections }, row) {
+	const collection = collectionOfRow(collections, row)
+	const owner = ownerOfRow(collections, row)
+	if (!collection || owner === '') {
+		return null
+	}
+	const answer = await Promise.resolve()
+		.then(() => api.fetchCollectionDocuments(collection, owner))
+		.catch(() => null)
+	return cardFilesOf(answer?.documents)
 }
 
 /**

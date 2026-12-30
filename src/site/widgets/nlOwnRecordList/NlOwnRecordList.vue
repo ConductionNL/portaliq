@@ -415,6 +415,43 @@ async function readSources(mijn, sources) {
 	return reads.filter(Boolean)
 }
 
+/**
+ * What a load keeps of its reads: the collections and the rows per source key,
+ * and whether any read failed.
+ *
+ * @param {Array<{key: string, collection: object, rows: Array<object>|null}>} done The reads.
+ * @return {{collections: object, store: object, failed: boolean}} The list's new state.
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ */
+function keptReads(done) {
+	return {
+		collections: Object.fromEntries(
+			done.map((read) => [read.key, read.collection]),
+		),
+		store: Object.fromEntries(done.map((read) => [read.key, read.rows || []])),
+		failed: done.some((read) => read.rows === null),
+	}
+}
+
+/**
+ * The released files of each open card whose row names no file address;
+ * none when the list draws no cards.
+ *
+ * @param {{cards: boolean, cardRows: Array<object>, collections: {[key: string]: object}, mijn: object|null}} list The list.
+ * @return {Promise<{[key: string]: {pdf: object|null, ubl: object|null}}>} The files per row key.
+ * @spec openspec/changes/open-invoice-card-files/specs/client-documents-overview/spec.md#requirement-an-open-card-opens-its-released-pdf-and-ubl-file-req-cdo-016
+ */
+async function openCardFiles(list) {
+	if (!list.cards) {
+		return {}
+	}
+	return readCardFiles({
+		api: list.mijn?.api,
+		collections: list.collections,
+		rows: list.cardRows.filter((row) => !row.download && !row.ubl),
+	})
+}
+
 export default {
 	name: 'NlOwnRecordList',
 
@@ -653,21 +690,9 @@ export default {
 			this.loading = true
 			this.failed = false
 			const done = await readSources(this.mijn, this.ownSources)
-			this.collections = Object.fromEntries(
-				done.map((read) => [read.key, read.collection]),
-			)
-			this.store = Object.fromEntries(
-				done.map((read) => [read.key, read.rows || []]),
-			)
-			this.failed = done.some((read) => read.rows === null)
+			Object.assign(this, keptReads(done))
 			this.loading = false
-			if (this.cards) {
-				this.cardFiles = await readCardFiles({
-					api: this.mijn?.api,
-					collections: this.collections,
-					rows: this.cardRows.filter((row) => !row.download && !row.ubl),
-				})
-			}
+			this.cardFiles = await openCardFiles(this)
 		},
 
 		/**
