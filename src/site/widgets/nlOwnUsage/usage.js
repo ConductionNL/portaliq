@@ -349,6 +349,19 @@ function filled(template, figures) {
 }
 
 /**
+ * The line's figure in the placement's own words (board conduction/PtEnvironment,
+ * "212 van 250 licenties"), else the figure the line has.
+ *
+ * @param {object} line The line, as usageLines gives it.
+ * @param {string|undefined} template The figure text, or '' / undefined.
+ * @return {string} The figure.
+ * @spec openspec/changes/usage-line-columns/specs/client-environment-status/spec.md#requirement-the-usage-widget-may-draw-its-lines-side-by-side
+ */
+function ownFigure(line, template) {
+	return filled(template || '', line.words || {}) || line.figure
+}
+
+/**
  * One line with its note (board commonground/PtStart, "8 licenties vrij"):
  * the warning text while the line is almost full, which then stands in for
  * the chip (`warningNoted`), else the plain note. `warns: false` keeps the
@@ -368,7 +381,7 @@ export function notedLine(line, texts) {
 	const warned = warning ? filled(texts.warning, figures) : ''
 	return {
 		...line,
-		figure: filled(texts.figure || '', figures) || line.figure,
+		figure: ownFigure(line, texts.figure),
 		warning,
 		note: warned || filled(texts.note, figures),
 		warningNoted: warned !== '',
