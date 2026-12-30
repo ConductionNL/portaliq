@@ -4179,6 +4179,13 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 	font-weight: 700;
 }
 
+/* The designed menu's links are square, so the bar beside the current page runs their full height. */
+.pq-site:has(.pq-site__header--designed)
+	.pq-account
+	.pq-resident-menu__link--current::before {
+	inset-block: 0;
+}
+
 .pq-site:has(.pq-site__header--designed) .pq-account .pq-resident-menu__badge {
 	display: inline-flex;
 	align-items: center;
