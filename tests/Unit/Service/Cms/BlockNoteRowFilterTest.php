@@ -58,4 +58,46 @@ class BlockNoteRowFilterTest extends TestCase {
 		$this->assertSame(expected: [], actual: $filter->project(note: ['fromRecord' => true, 'fromRow' => 'status']));
 		$this->assertSame(expected: [], actual: $filter->project(note: ['fromRecord' => true]));
 	}//end testAMalformedFilterIsLeftOut()
+
+	/**
+	 * A note filled from the record keeps its `whenRecord` beside `fromRow`,
+	 * and a malformed one is left out on its own (credential-done-step).
+	 *
+	 * @return void
+	 */
+	public function testWhenRecordIsKeptBesideFromRow(): void {
+		$filter = new BlockNoteRowFilter();
+		$out    = $filter->project(
+			note: [
+				'fromRecord' => true,
+				'whenRecord' => ['field' => 'status', 'in' => ['confirmed']],
+				'fromRow'    => ['field' => 'status', 'in' => ['sent']],
+			]
+		);
+		$this->assertSame(expected: ['field' => 'status', 'in' => ['confirmed']], actual: $out['whenRecord']);
+		$this->assertSame(expected: ['field' => 'status', 'in' => ['sent']], actual: $out['fromRow']);
+
+		$only = $filter->project(note: ['fromRecord' => true, 'whenRecord' => ['field' => 'status', 'in' => ['confirmed']]]);
+		$this->assertSame(expected: ['whenRecord' => ['field' => 'status', 'in' => ['confirmed']]], actual: $only);
+
+		$this->assertSame(expected: [], actual: $filter->project(note: ['whenRecord' => ['field' => 'status', 'in' => ['confirmed']]]));
+		$this->assertSame(expected: [], actual: $filter->project(note: ['fromRecord' => true, 'whenRecord' => ['field' => 'status', 'in' => []]]));
+	}//end testWhenRecordIsKeptBesideFromRow()
+
+	/**
+	 * A head button's `fromRow` is kept only when well formed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/head-button-opens-a-row-action/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-row-action-on-the-first-row-that-matches
+	 */
+	public function testFromRowKeepsOnlyAWellFormedFilter(): void {
+		$filter = new BlockNoteRowFilter();
+		$this->assertSame(
+			expected: ['fromRow' => ['field' => 'status', 'in' => ['sent']]],
+			actual: $filter->fromRow(given: ['field' => 'status', 'in' => ['sent']])
+		);
+		$this->assertSame(expected: [], actual: $filter->fromRow(given: ['field' => 'status']));
+		$this->assertSame(expected: [], actual: $filter->fromRow(given: 'status'));
+	}//end testFromRowKeepsOnlyAWellFormedFilter()
 }//end class

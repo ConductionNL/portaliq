@@ -81,10 +81,12 @@ import { metaOf as ownHandoversMeta } from './nlOwnHandovers/meta.js'
 import { metaOf as ownHealthMeta } from './nlOwnHealth/meta.js'
 import { metaOf as ownMaintenanceMeta } from './nlOwnMaintenance/meta.js'
 import { metaOf as ownNoticesMeta } from './nlOwnNotices/meta.js'
+import { metaOf as ownPapersMeta } from './nlOwnPapers/meta.js'
 import { metaOf as ownPeopleMeta } from './nlOwnPeople/meta.js'
 import { metaOf as ownPrepaidHoursMeta } from './nlOwnPrepaidHours/meta.js'
 import { metaOf as ownRecordListMeta } from './nlOwnRecordList/meta.js'
 import { metaOf as ownSecurityMeta } from './nlOwnSecurity/meta.js'
+import { metaOf as ownSignInMeta } from './nlOwnSignIn/meta.js'
 import { metaOf as ownTeamMeta } from './nlOwnTeam/meta.js'
 import { metaOf as ownTilesMeta } from './nlOwnTiles/meta.js'
 import { metaOf as ownUsageMeta } from './nlOwnUsage/meta.js'
@@ -203,9 +205,11 @@ export const metas = {
 	nlOwnBalance: ownBalanceMeta,
 	nlOwnTiles: ownTilesMeta,
 	nlOwnTeam: ownTeamMeta,
+	nlOwnSignIn: ownSignInMeta,
 	nlOwnPeople: ownPeopleMeta,
 	nlOwnDomain: ownDomainMeta,
 	nlOwnRecordList: ownRecordListMeta,
+	nlOwnPapers: ownPapersMeta,
 	nlOwnNotices: ownNoticesMeta,
 	nlOwnSecurity: ownSecurityMeta,
 	nlOwnAccount: ownAccountMeta,

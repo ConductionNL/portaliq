@@ -113,6 +113,7 @@ function sourceFields(entry) {
 	for (const name of SOURCE_FIELDS) {
 		fields[name] = fieldIn(entry[name])
 	}
+	fields.openStatuses = openStatusesIn(entry.openStatuses)
 	return fields
 }
 
@@ -141,6 +142,18 @@ function isReadableSource(entry) {
 		&& textIn(entry.collection) !== ''
 		&& fieldIn(entry.title) !== ''
 	)
+}
+
+/**
+ * The status values a source calls still to pay; a row in one of them draws
+ * its pay-by date in the warning tone.
+ *
+ * @param {unknown} value The authored `openStatuses`.
+ * @return {string[]} The status values, without blanks.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-an-open-invoice
+ */
+function openStatusesIn(value) {
+	return Array.isArray(value) ? value.map(textIn).filter((entry) => entry !== '') : []
 }
 
 /**
@@ -497,6 +510,7 @@ function rowLines(source, row, locale) {
 function dueAndDescriptionOf(source, reading) {
 	return {
 		due: dueOf(source, reading),
+		dueTone: dueToneOf(source, reading.row),
 		description: descriptionOf(source, reading.row),
 	}
 }
@@ -509,6 +523,18 @@ function dueAndDescriptionOf(source, reading) {
  */
 function dueOf(source, { row, locale }) {
 	return source.due ? dateText(row[source.due], locale) : ''
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {string} 'warning' when the row has a pay-by date and its status is one the source calls open, else ''.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-an-open-invoice
+ */
+export function dueToneOf(source, row) {
+	const open = Array.isArray(source.openStatuses) ? source.openStatuses : []
+	const raw = statusOf(source, row)
+	return source.due && lineOf(row[source.due]) !== '' && open.includes(raw) ? 'warning' : ''
 }
 
 /**
@@ -641,12 +667,15 @@ function isActionAddress(url) {
  * Whether any row can be downloaded or shared, so the table only draws the
  * actions column when it has an action to show.
  *
- * @param {Array<{download: string, share: string}>} rows The rows `recordRows` made.
- * @return {boolean} True when a row has a download or a share address.
+ * @param {Array<{download: string, share: string, paper?: object}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a download or a share address, or is a paper that downloads through the portal.
  * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
  */
 export function hasActions(rows) {
-	return Array.isArray(rows) && rows.some((row) => row.download || row.share)
+	return (
+		Array.isArray(rows) &&
+		rows.some((row) => row.download || row.share || row.paper)
+	)
 }
 
 /**

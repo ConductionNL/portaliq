@@ -195,6 +195,39 @@ test('the page never shows a status the server did not give', () => {
 	assert.equal(audited.audit, 'Onderzocht door Stichting op 1 juni 2026.')
 })
 
+test('the audit report link and the contact are read, and are empty when missing', () => {
+	const full = statementLines(
+		{
+			status: 'B',
+			audit: {
+				party: 'Stichting',
+				date: '2026-06-01',
+				reportUrl: 'https://x.nl/r.pdf',
+			},
+			contact: { email: 'toegankelijkheid@example.nl', phone: '0101234567' },
+			registerUrl: 'https://www.toegankelijkheidsverklaring.nl/register/1',
+		},
+		t,
+		String,
+	)
+	assert.equal(full.auditReport, 'https://x.nl/r.pdf')
+	assert.deepEqual(full.contact, {
+		email: 'toegankelijkheid@example.nl',
+		phone: '0101234567',
+	})
+	assert.equal(
+		full.registerUrl,
+		'https://www.toegankelijkheidsverklaring.nl/register/1',
+	)
+
+	const empty = statementLines({ status: 'B' }, t, String)
+	assert.equal(empty.audit, '')
+	assert.equal(empty.auditReport, '')
+	assert.deepEqual(empty.contact, { email: '', phone: '' })
+	assert.deepEqual(empty.issues, [])
+	assert.deepEqual(empty.notMeasured, [])
+})
+
 test('the shell renders the statement page on its route and puts the link in the legal strip', () => {
 	const app = read('src/site/App.vue')
 	assert.match(app, /<AccessibilityStatementPage\s+v-else-if="statementRoute"/)

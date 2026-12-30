@@ -77,7 +77,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 * (board conduction/PtMessages).
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-1
-	 * @spec openspec/changes/inbox-own-posts/tasks.md#t1
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-open-thread-draws-the-clients-own-posts-apart
 	 */
 	public const EXTRA = [
 		'senderRoleField' => 'senderRole',
