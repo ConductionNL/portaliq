@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.278.0"
+        "version": "0.279.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.278.0",
+                "version": "0.279.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3033,7 +3033,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.158.0",
+                "version": "0.159.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -6911,7 +6911,8 @@
                             "clientField": {"type": "string", "description": "The contact field holding the client's id.", "title": "Client field"},
                             "clientSchema": {"type": "string", "description": "The schema of a client, read for its name. Optional.", "title": "Client schema"},
                             "nameField": {"type": "string", "description": "The client field holding its name. Default name.", "title": "Name field"},
-                            "sinceField": {"type": "string", "description": "The client field holding the year or date the client became a client, served as the clientSince claim. Optional.", "title": "Client since field"}
+                            "sinceField": {"type": "string", "description": "The client field holding the year or date the client became a client, served as the clientSince claim. Optional.", "title": "Client since field"},
+                            "derivedClaims": {"type": "array", "title": "Derived claims", "description": "Claims written in other apps' namespaces at the same moment as the link's own: each is the id of the one record in `register`/`schema` whose `field` holds the linked client's id, stored as `claim` under `app`. No client, no record or two records clear it (client-link-derived-claims).", "items": {"type": "object", "properties": {"app": {"type": "string", "title": "App", "description": "The claim namespace to write in."}, "claim": {"type": "string", "title": "Claim", "description": "The claim name."}, "register": {"type": "string", "title": "Register", "description": "The register of the record."}, "schema": {"type": "string", "title": "Schema", "description": "The schema of the record."}, "field": {"type": "string", "title": "Field", "description": "The record field holding the client's id."}}, "required": ["app", "claim", "register", "schema", "field"]}}
                         },
                         "example": {
                             "app": "pipelinq",

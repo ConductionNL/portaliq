@@ -43,8 +43,8 @@ use OCA\Portaliq\Kernel\Contracts\TrafficConfigResolverInterface;
 use OCA\Portaliq\Service\PortalLocales;
 use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Service\Cms\ClosedPortal;
-use OCA\Portaliq\Service\Cms\MediaReferenceCheck;
 use OCA\Portaliq\Service\Cms\MediaReferences;
+use OCA\Portaliq\Service\Cms\PortalImageField;
 use OCA\Portaliq\Service\Cms\SiteCreator;
 use OCA\Portaliq\Service\Publication\PublicationReportSwitch;
 use OCP\AppFramework\Controller;
@@ -152,20 +152,7 @@ class ContentController extends Controller {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-head-and-the-hero-use-the-portals-images-req-pia-002
 	 */
 	private function portalImage(array $portal, string $field): string {
-		$value = $portal[$field] ?? '';
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		if ((new MediaReferenceCheck())->isReference(value: $value) === false) {
-			return $value;
-		}
-
-		if ($this->media === null) {
-			return '';
-		}
-
-		return $this->media->image(portal: (string)($portal['slug'] ?? ''), value: $value);
+		return (new PortalImageField(media: $this->media))->resolve(portal: $portal, field: $field);
 	}//end portalImage()
 
 	/**
