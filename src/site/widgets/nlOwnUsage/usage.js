@@ -242,6 +242,16 @@ export function usageLines(environment, contracted, tr, locale = 'nl') {
 	if (!environment || typeof environment !== 'object') {
 		return []
 	}
+	const users = line(
+		{
+			key: 'users',
+			title: tr('Users'),
+			used: amount(environment.usersTotal),
+			contracted: contractedOf(contracted, 'licences'),
+			text: (value) => countText(value, locale),
+		},
+		tr,
+	)
 	return [
 		line(
 			{
@@ -253,17 +263,21 @@ export function usageLines(environment, contracted, tr, locale = 'nl') {
 			},
 			tr,
 		),
-		line(
-			{
-				key: 'users',
-				title: tr('Users'),
-				used: amount(environment.usersTotal),
-				contracted: contractedOf(contracted, 'licences'),
-				text: (value) => countText(value, locale),
-			},
-			tr,
-		),
+		users && { ...users, words: { ...users.words, ...activeTodayWords(environment, locale) } },
 	].filter((item) => item !== null)
+}
+
+/**
+ * Today's active users as a figure of the users line, for its note ("{active} actief vandaag").
+ *
+ * @param {object} environment The environment row (`usersActiveToday`).
+ * @param {string} locale The page language.
+ * @return {{active?: string}} The figure; empty when the row has no count of today's active users.
+ * @spec openspec/changes/usage-active-today/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
+ */
+function activeTodayWords(environment, locale) {
+	const active = amount(environment.usersActiveToday)
+	return active === null ? {} : { active: countText(active, locale) }
 }
 
 /**
@@ -337,7 +351,7 @@ function lineTexts(spec, language) {
  * @return {string} The note, or ''.
  */
 function filled(template, figures) {
-	const names = template.match(/\{(used|contracted|left|percent)\}/g) || []
+	const names = template.match(/\{(used|contracted|left|percent|active)\}/g) || []
 	if (names.some((name) => figures[name.slice(1, -1)] === undefined)) {
 		return ''
 	}
