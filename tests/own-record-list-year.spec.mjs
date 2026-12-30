@@ -15,6 +15,9 @@ import {
 	entriesInYear,
 	recordCount,
 	recordRows,
+	recordTotal,
+	totalChip,
+	yearLabel,
 } from '../src/site/widgets/nlOwnRecordList/records.js'
 
 const YEAR = new Date().getFullYear()
@@ -111,9 +114,59 @@ test('both invoices pages list this year without a Map column, terms on a card',
 		)
 		assert.equal(list.props.hideFolder, true)
 		assert.equal(list.props.sources[0].thisYear, true)
+		assert.equal(list.props.sources[0].total, 'netAmount')
+		assert.match(list.props.label, /\{year\}$/)
+		assert.match(list.props.chip, /\{total\}/)
 		const terms = page.body.widgets.find(
 			(widget) => widget.widgetKey === 'nlOwnFacts',
 		)
 		assert.equal(terms.props.card, true)
 	}
+})
+
+test('the chip sums the total field of the rows listed, this year only', () => {
+	const store = {
+		'shillinq:salesInvoices': [
+			{
+				invoiceNumber: 'F-1',
+				invoiceDate: `${YEAR}-03-01`,
+				netAmount: 1000.1,
+			},
+			{
+				invoiceNumber: 'F-2',
+				invoiceDate: `${YEAR - 1}-12-31`,
+				netAmount: 500,
+			},
+			{
+				invoiceNumber: 'F-3',
+				invoiceDate: `${YEAR}-11-15`,
+				netAmount: '2490.2',
+			},
+			{ invoiceNumber: 'F-4', invoiceDate: `${YEAR}-01-15`, netAmount: 'n/a' },
+		],
+	}
+	const yearOnly = authoredSources(
+		[{ ...INVOICES, thisYear: true, total: 'netAmount' }],
+		'nl',
+	)
+	assert.equal(recordTotal(yearOnly, store), 3490.3)
+	const every = authoredSources([{ ...INVOICES, total: 'netAmount' }], 'nl')
+	assert.equal(recordTotal(every, store), 3990.3)
+	assert.equal(recordTotal(authoredSources([INVOICES], 'nl'), store), 0)
+})
+
+test('the chip writes the total in euros and is left out at zero', () => {
+	const chip = totalChip('Totaal {total} zonder btw', 41880, 'nl')
+	assert.match(chip, /^Totaal €\s?41\.880,00 zonder btw$/u)
+	assert.match(
+		totalChip({ nl: 'Totaal {total}', en: 'Total {total}' }, 5, 'en'),
+		/^Total /,
+	)
+	assert.equal(totalChip('Totaal {total}', 0, 'nl'), '')
+	assert.equal(totalChip('', 10, 'nl'), '')
+})
+
+test('the heading writes {year} as the year', () => {
+	assert.equal(yearLabel('Facturen {year}', 2026), 'Facturen 2026')
+	assert.equal(yearLabel('Facturen', 2026), 'Facturen')
 })

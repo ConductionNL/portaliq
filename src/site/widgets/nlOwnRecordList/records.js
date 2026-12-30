@@ -101,6 +101,7 @@ const SOURCE_FIELDS = [
 	'due',
 	'description',
 	'status',
+	'total',
 ]
 
 /**
@@ -236,6 +237,7 @@ export function recordRows(sources, store, locale = '', limit = MAX_ROWS) {
 		.map((row) => {
 			const shown = { ...row }
 			delete shown.time
+			delete shown.worth
 			return shown
 		})
 }
@@ -306,8 +308,71 @@ function recordEntry(source, key, row, index, locale) {
 		title: titleOf(source, name),
 		...rowLines(source, row, locale),
 		time: timeOf(dateValueOf(source, row)),
+		worth: worthOf(source, row),
 		...linkOf(source, row),
 	}
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {number} The row's share of the table's total, 0 when the source names no total field or the row holds no number there.
+ */
+function worthOf(source, row) {
+	const value = source.total ? Number(row[source.total]) : 0
+	return Number.isFinite(value) ? value : 0
+}
+
+/**
+ * The sum of the total field over every row the sources list, before the
+ * table's limit (board conduction/PtInvoices 'Totaal € 41.880,00 zonder btw').
+ *
+ * @param {Array<object>} sources The sources `authoredSources` kept.
+ * @param {object} store The rows per source, keyed `<app>:<collection>`.
+ * @return {number} The sum, rounded to cents.
+ * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-a-documents-list-may-show-its-total-as-a-chip-beside-its-heading-req-cdo-018
+ */
+export function recordTotal(sources, store) {
+	const sum = (Array.isArray(sources) ? sources : []).reduce(
+		(all, source) =>
+			all + sourceEntries(source, store, '').reduce((part, entry) => part + entry.worth, 0),
+		0,
+	)
+	return Math.round(sum * 100) / 100
+}
+
+/**
+ * The chip beside the heading: the authored text with `{total}` written as
+ * an amount in euros; '' while the total is zero, so an empty year draws no
+ * chip.
+ *
+ * @param {unknown} chip The authored text, text or `{nl, en}`.
+ * @param {number} total The total.
+ * @param {string} [locale] The page language.
+ * @return {string} The chip's text, '' for none.
+ * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-a-documents-list-may-show-its-total-as-a-chip-beside-its-heading-req-cdo-018
+ */
+export function totalChip(chip, total, locale = '') {
+	const language = textLanguage(locale, MIJN_LANGUAGES)
+	const text =
+		chip && typeof chip === 'object' ? textIn(chip[language]) || textIn(chip.nl) : textIn(chip)
+	if (text === '' || !(total > 0)) {
+		return ''
+	}
+	return text.split('{total}').join(renderedFact(total, 'currency', locale))
+}
+
+/**
+ * The heading with `{year}` written as the given year (board
+ * conduction/PtInvoices 'Facturen 2026').
+ *
+ * @param {unknown} label The authored heading.
+ * @param {number} year The year.
+ * @return {string} The heading.
+ * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-a-documents-list-may-show-its-total-as-a-chip-beside-its-heading-req-cdo-018
+ */
+export function yearLabel(label, year) {
+	return textIn(label).split('{year}').join(String(year))
 }
 
 /**

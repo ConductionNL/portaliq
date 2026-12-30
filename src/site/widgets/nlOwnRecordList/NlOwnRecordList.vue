@@ -24,8 +24,12 @@
 			<div class="nl-own-record-list__head">
 				<div class="nl-own-record-list__heading">
 					<h2 v-if="label" class="utrecht-heading-2">
-						{{ label }}
+						{{ shownLabel }}
 					</h2>
+					<DataBadge
+						v-if="shownChip"
+						:text="shownChip"
+						data-testid="nl-own-record-list-chip" />
 					<p
 						v-if="shownLede"
 						class="utrecht-paragraph nl-own-record-list__lede"
@@ -242,6 +246,7 @@
 </template>
 
 <script>
+import DataBadge from '../../components/mijn/DataBadge.vue'
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { staysInSite } from '../../components/mijn/links.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
@@ -261,9 +266,12 @@ import {
 	readPapers,
 	recordCount,
 	recordRows,
+	recordTotal,
 	rowLimit,
 	rowsMatching,
 	sourceKey,
+	totalChip,
+	yearLabel,
 } from './records.js'
 
 import '@utrecht/link-css/dist/index.css'
@@ -316,11 +324,13 @@ async function readSources(mijn, sources) {
 export default {
 	name: 'NlOwnRecordList',
 
-	components: { SignInPrompt },
+	components: { DataBadge, SignInPrompt },
 
 	props: {
-		/** The heading. */
+		/** The heading; `{year}` in it is the current year (board conduction/PtInvoices 'Facturen 2026'). */
 		label: { type: String, default: '' },
+		/** The chip beside the heading, text or `{nl, en}`; `{total}` in it sums the sources' `total` field in euros, and no chip shows while that is zero. */
+		chip: { type: [String, Object], default: '' },
 		/** The line under the heading; `{count}` in it counts the rows. */
 		lede: { type: String, default: '' },
 		/** What an empty table says, text or `{nl, en}`; the widget's own sentence when absent. */
@@ -450,6 +460,25 @@ export default {
 		 */
 		withActions() {
 			return hasActions(this.rows)
+		},
+
+		/**
+		 * @return {string} The heading, with the year written in.
+		 * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-a-documents-list-may-show-its-total-as-a-chip-beside-its-heading-req-cdo-018
+		 */
+		shownLabel() {
+			return yearLabel(this.label, new Date().getFullYear())
+		},
+
+		/**
+		 * @return {string} The chip beside the heading, '' for none.
+		 * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-a-documents-list-may-show-its-total-as-a-chip-beside-its-heading-req-cdo-018
+		 */
+		shownChip() {
+			if (this.loading) {
+				return ''
+			}
+			return totalChip(this.chip, recordTotal(this.ownSources, this.store), this.pageLocale)
 		},
 
 		/**

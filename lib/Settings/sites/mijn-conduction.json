@@ -6222,13 +6222,15 @@
 						"props": {
 							"hideFolder": true,
 							"card": true,
-							"label": "Facturen",
-							"lede": "{count} facturen dit jaar, nieuwste eerst",
+							"label": "Facturen {year}",
+							"chip": "Totaal {total} zonder btw",
+							"ledeBeside": true,
 							"sources": [
 								{
 									"app": "shillinq",
 									"collection": "salesInvoices",
 									"thisYear": true,
+									"total": "netAmount",
 									"folder": "Facturen",
 									"folders": {
 										"en": "Invoices"
@@ -6966,13 +6968,15 @@
 						"props": {
 							"hideFolder": true,
 							"card": true,
-							"label": "Invoices",
-							"lede": "{count} invoices this year, newest first",
+							"label": "Invoices {year}",
+							"chip": "Total {total} excl. VAT",
+							"ledeBeside": true,
 							"sources": [
 								{
 									"app": "shillinq",
 									"collection": "salesInvoices",
 									"thisYear": true,
+									"total": "netAmount",
 									"folder": "Facturen",
 									"folders": {
 										"en": "Invoices"

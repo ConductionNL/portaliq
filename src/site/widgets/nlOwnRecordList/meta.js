@@ -55,7 +55,7 @@ export const metaOf = {
 		{
 			name: 'sources',
 			kind: 'json',
-			label: 'Bronnen (app, collection, folder, kind, title, meta, amount, date, until, due, description, status, statuses, openStatuses, href, documents, thisYear)',
+			label: 'Bronnen (app, collection, folder, kind, title, meta, amount, date, until, due, description, status, statuses, openStatuses, href, documents, thisYear, total)',
 		},
 		{ name: 'search', kind: 'boolean', label: 'Zoekveld boven de tabel' },
 		{
@@ -68,6 +68,11 @@ export const metaOf = {
 			name: 'ledeBeside',
 			kind: 'boolean',
 			label: 'Toelichting rechts naast de kop',
+		},
+		{
+			name: 'chip',
+			kind: 'string',
+			label: 'Chip naast de kop ({total} telt het totaal)',
 		},
 		{ name: 'hideFolder', kind: 'boolean', label: 'Zonder kolom met de map' },
 		{ name: 'limit', kind: 'number', label: 'Aantal' },
