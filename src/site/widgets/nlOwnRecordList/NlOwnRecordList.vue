@@ -461,7 +461,7 @@ export default {
 		 * @return {string} The heading in the page language.
 		 */
 		heading() {
-			return headingIn(this.label, this.labels, this.pageLocale)
+			return headingIn({ label: this.label, labels: this.labels }, this.pageLocale)
 		},
 
 		/**

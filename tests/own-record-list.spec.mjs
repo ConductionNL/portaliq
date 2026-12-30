@@ -661,8 +661,8 @@ test('every documents source of mijn-conduction names its file type (REQ-CDO-009
 })
 
 test('the heading follows the page language and falls back to the Dutch label', () => {
-	assert.equal(headingIn('Te tekenen', { en: 'To sign' }, 'en'), 'To sign')
-	assert.equal(headingIn('Te tekenen', { en: 'To sign' }, 'nl'), 'Te tekenen')
-	assert.equal(headingIn('Te tekenen', null, 'en'), 'Te tekenen')
-	assert.equal(headingIn('Te tekenen', { en: '' }, 'en'), 'Te tekenen')
+	assert.equal(headingIn({ label: 'Te tekenen', labels: { en: 'To sign' } }, 'en'), 'To sign')
+	assert.equal(headingIn({ label: 'Te tekenen', labels: { en: 'To sign' } }, 'nl'), 'Te tekenen')
+	assert.equal(headingIn({ label: 'Te tekenen', labels: null }, 'en'), 'Te tekenen')
+	assert.equal(headingIn({ label: 'Te tekenen', labels: { en: '' } }, 'en'), 'Te tekenen')
 })
