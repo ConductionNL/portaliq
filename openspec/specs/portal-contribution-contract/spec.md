@@ -1181,7 +1181,7 @@ When a `create` action declares `scopeClaim`, the writer MUST stamp the action's
 - AND learniq's action `createExcuseRequest` with `scopeField: submittedByRef` and `scopeClaim: guardianRef`
 - WHEN the guardian reports their child absent
 - THEN the stored report's `submittedByRef` is the guardian's learniq reference
-- @e2e learniq `tests/e2e/po-parent-flows.spec.ts`
+- @e2e exclude covered by ActionScopeResolverTest::testTheReportCarriesTheGuardiansLearniqReference (phpunit); the browser flow stays in learniq `tests/e2e/po-parent-flows.spec.ts`
 
 #### Scenario: No claim, no write
 
@@ -2892,6 +2892,7 @@ An action that is not a `create`, names an `endpoint` and keeps a `draft` MAY de
 - WHEN the trainer fills in the first step and chooses "Opslaan als concept"
 - THEN the answers are kept as a draft on `werkproces-assessment-draft`, stamped with her `practicalTrainerId`
 - AND learniq's endpoint receives nothing
+- @e2e exclude covered by PortalDraftControllerTest::testAnEndpointForwardActionSavesItsDraftOnTheDraftSchemaStampedWithTheTrainer (phpunit)
 
 #### Scenario: Sending the finished assessment ends the draft
 - GIVEN the trainer resumed her draft and sends the assessment
@@ -3189,6 +3190,7 @@ A contribution MAY declare `publicDetail` for an item kind of its public index: 
 - **GIVEN** a course without a run to come
 - **WHEN** its address is opened
 - **THEN** the answer is the shared 404
+- @e2e exclude covered by PublicDetailTest::testAnItemIsFoundOnlyThroughTheIndex (phpunit)
 
 ### Requirement: A public page may hold an action that asks for sign-in first
 
@@ -5655,6 +5657,7 @@ draw it as a bar in the row, and SHALL draw no bar otherwise.
 - **GIVEN** the same note
 - **WHEN** no ticket this month has a first response
 - **THEN** the row reads its head, target and line under it, without a bar
+- @e2e exclude covered by tests/rows-note-line.spec.mjs, 'a row leaves its line out when its count measured nothing, and draws no bar' (node)
 
 ### Requirement: The apps block may draw as a grid of tiles
 
@@ -5983,6 +5986,7 @@ cells the same way.
 - **GIVEN** an invoices table block with columns `invoiceNumber`, `{field: invoiceDate, label: Periode, render: month}`, `{field: invoiceLines, label: Omschrijving, itemField: itemName}` and `{field: netAmount, label: Bedrag (zonder btw), render: currency}`
 - **WHEN** an invoice of 8 December 2026 has the lines "420 licenties Gemeente" and "2 TB extra opslag" and a net amount of 1340
 - **THEN** its row reads the number, "december 2026", "420 licenties Gemeente, 2 TB extra opslag" and "€ 1.340,00"
+- @e2e exclude covered by tests/table-own-columns.spec.mjs, 'the invoice of 8 December reads its number, month, lines and net amount' (node)
 
 #### Scenario: A column the block cannot keep
 
