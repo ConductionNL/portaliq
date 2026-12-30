@@ -1277,6 +1277,24 @@ function wordsOf(map, locale) {
 }
 
 /**
+ * The collection a block draws with: the columns the block picks or heads
+ * itself, in the page language, and the block's own words per value. A block
+ * without either draws the collection as the app declares it.
+ *
+ * @param {object|null} collection The collection.
+ * @param {object|null} block The laid-out block, with `columns` and `valueLabels`.
+ * @param {string} [locale] The page language, for the block's own headings.
+ * @return {object|null} The collection, or a copy with the block's columns and words.
+ * @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-pairs-block-may-pick-its-own-facts
+ */
+export function blockCollectionOf(collection, block, locale = '') {
+	return valueLabelsWorded(
+		columnsPicked(collection, blockColumnsIn(block?.columns, locale)),
+		block?.valueLabels,
+	)
+}
+
+/**
  * The collection a table block draws with the block's own words per value
  * laid over the app's: on the column and on the field config, so the cell,
  * the filter choices and the card read the same word.

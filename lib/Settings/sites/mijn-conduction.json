@@ -2649,6 +2649,37 @@
 				"labels": {
 					"en": "Key facts"
 				},
+				"columns": [
+					{
+						"field": "nextcloudVersion",
+						"label": "Nextcloud",
+						"labels": {
+							"en": "Nextcloud"
+						}
+					},
+					{
+						"field": "hostingParty",
+						"label": "Host",
+						"labels": {
+							"en": "Host"
+						}
+					},
+					{
+						"field": "packageName",
+						"label": "Pakket",
+						"labels": {
+							"en": "Package"
+						}
+					},
+					{
+						"field": "clientSince",
+						"label": "Klant sinds",
+						"labels": {
+							"en": "Customer since"
+						},
+						"render": "date"
+					}
+				],
 				"heading": false
 			},
 			{
