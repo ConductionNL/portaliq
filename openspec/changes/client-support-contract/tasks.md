@@ -11,7 +11,7 @@
 - [ ] 5. Support hours and outage report from site configuration (REQ-CSP-005).
   - [x] 5a. Support hours and outage line shown on every signed-in page (portaliq#5151). Reporting an outage stays open (portaliq#5104, needs a ticket priority).
   - [x] 5b. A side-column note may carry a `preset`; Mijn Conduction's "Meld een storing" opens the new ticket with `requestType: storing` (portaliq#5104). That the request then gets P1 is pipelinq's part.
-- [ ] 6. Contract block and contract documents with signing (REQ-CSP-006), after Q2 and Q3. Q3 is decided in design.md: the paper to sign is a filinq signing request; waits on ConductionNL/filinq#3303.
+- [ ] 6. Contract block and contract documents with signing (REQ-CSP-006), after Q2 and Q3. Q3 is decided in design.md: the paper to sign is a filinq signing request; ConductionNL/filinq#3303 is merged, and the "Je contract" block of mijn-commonground lists the papers to sign (a pending one reads "Nieuw, teken voor <date>" and opens filinq's page with the `sign` action). Still open: Q2 (the contract facts in shillinq) and the same list on mijn-conduction.
 - [ ] 7. Invoices with PDF and UBL, yearly total and zip, cost per month with a table alternative, billing address (REQ-CSP-007).
   - [x] 7a. The zip of a year's papers: `GET /portal/api/collections/{register}/{schema}/documents-year/{year}` packs the files of the subject's own rows of that year, for a collection whose `documents` declares `year: {dateField, mimeType?}` (pdf by default). A collection whose papers need an `opened` or `terms` check is never bundled.
   - [x] 7b. The download button under a table: a foot's `download` words (per language in `downloads`) with `{year}` offer the year's zip; Mijn Commonground's invoices page uses it.
