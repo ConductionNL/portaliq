@@ -94,7 +94,7 @@
 							<td class="pq-apps-table__version">
 								{{ item.available }}
 							</td>
-							<td>
+							<td class="pq-apps-table__state">
 								<DataBadge
 									v-if="item.state"
 									:text="item.state"
@@ -606,6 +606,8 @@ export default {
    the table scrolls inside its card, so the page never does. */
 .pq-apps__scroll {
 	overflow-x: auto;
+	/* The wide table scrolls in here and never widens the page. */
+	contain: inline-size;
 }
 
 .pq-apps-table {
@@ -646,6 +648,17 @@ export default {
 
 .pq-apps-table__version {
 	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* A name and a state keep their own column: the table grows and scrolls
+   inside its card instead of letting them run over the next column. */
+.pq-apps-table .pq-apps__name {
+	flex: 0 1 auto;
+	white-space: nowrap;
+}
+
+.pq-apps-table__state {
 	white-space: nowrap;
 }
 
