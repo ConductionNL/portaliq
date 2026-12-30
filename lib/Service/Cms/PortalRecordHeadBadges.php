@@ -60,7 +60,7 @@ class PortalRecordHeadBadges {
 	 * @return array<string, mixed> `badgeFields`, `badgeLabels` and `moments`, each when it holds something.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-show-several-chips-over-the-title
-	 * @spec openspec/changes/record-head-moment/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-write-a-field-as-a-moment
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-write-a-field-as-a-moment
 	 */
 	public function project(array $head): array {
 		$out    = [];
@@ -176,6 +176,22 @@ class PortalRecordHeadBadges {
 			return $text;
 		}
 
+		$out = $this->languageTexts(label: $label);
+		if ($out === []) {
+			return null;
+		}
+
+		return $out;
+	}//end word()
+
+	/**
+	 * The texts of a label per language tag, keeping the well formed tags and the non-empty texts.
+	 *
+	 * @param array<mixed> $label The label per language as written.
+	 *
+	 * @return array<string, string> The texts by language tag.
+	 */
+	private function languageTexts(array $label): array {
 		$out = [];
 		foreach ($label as $locale => $text) {
 			$text = $this->text(value: $text);
@@ -184,12 +200,8 @@ class PortalRecordHeadBadges {
 			}
 		}
 
-		if ($out === []) {
-			return null;
-		}
-
 		return $out;
-	}//end word()
+	}//end languageTexts()
 
 	/**
 	 * Whether a name is a field name.

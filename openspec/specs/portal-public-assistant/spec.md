@@ -100,4 +100,4 @@ SHALL not be offered in the page designer and SHALL not render.
 - **GIVEN** a portal with `assistant.enabled` false
 - **WHEN** a page that places the widget is opened
 - **THEN** no assistant is shown
-- @e2e exclude covered in part by tests/Unit/Service/Assistant/PublicSourceScopeTest.php::testTheAssistantIsOffUnlessExplicitlyTrue and tests/Unit/Controller/PublicAssistantControllerTest.php::testAPortalWithTheAssistantOffForwardsNothing (phpunit): the setting reads as off and the ask route answers 404 without forwarding; that a page omits the widget is not asserted in a browser
+- @e2e exclude covered by tests/Unit/Controller/ContentControllerTest.php::testAPortalThatDidNotEnableTheAssistantGetsNone (phpunit: the site record of a portal without the setting says assistantEnabled false, even with hermiq there) and tests/search-assistant.spec.mjs::the widget is offered only while the portal turned it on (node: the widget is neither offered nor mounted while that flag is not true); the page drawn in a browser has no test

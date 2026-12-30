@@ -252,6 +252,7 @@ The federated search block MUST read its term from `_search`, or from `q` when o
 - GIVEN a link to `/zoeken?q=Lindelaan`
 - WHEN the resident opens it
 - THEN the search field holds "Lindelaan" and the results are for Lindelaan
+- @e2e exclude covered by tests/federated-search-reads-and-pages.spec.mjs 'the search state reads every filter from the address, the old _facets as the first field' (node)
 
 #### Scenario: She searches again
 - GIVEN the resident arrived with `?q=Lindelaan`
@@ -277,6 +278,7 @@ The search block SHALL page its results by number, SHALL request the chosen page
 - **GIVEN** a search for "fietspad" with five pages of results
 - **WHEN** a visitor goes to page 3 and another visitor opens that page address
 - **THEN** the request carries `_page=3` and the second visitor sees page 3 of the same results
+- @e2e exclude covered by tests/federated-search-reads-and-pages.spec.mjs 'page 3 of a search travels in the address and in the request (REQ-CRG-009)' (node)
 
 ### Requirement: The result count is announced (REQ-CRG-010)
 
