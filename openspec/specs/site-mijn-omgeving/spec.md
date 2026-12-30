@@ -977,6 +977,7 @@ An empty figure SHALL show no state. A rule without a state SHALL be ignored.
 - **GIVEN** a users figure with the rule `from 1: {value} actief (ok)`
 - **WHEN** it counts 412 users
 - **THEN** its chip reads "412 actief"
+- @e2e exclude covered by tests/figure-state-from-value.spec.mjs, '{value} is filled with the shown value' (node)
 
 #### Scenario: No value, no state
 
