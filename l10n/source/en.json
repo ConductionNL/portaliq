@@ -4931,7 +4931,18 @@
         "The client organisation the person acts for (client-organisation-users): the same value as the linked app's `clientOrganisation` claim, written with it at every sign-in and on an invitation, so the client team can be read by it. Empty when the account is not linked to a client.": "The client organisation the person acts for (client-organisation-users): the same value as the linked app's `clientOrganisation` claim, written with it at every sign-in and on an invitation, so the client team can be read by it. Empty when the account is not linked to a client.",
         "The subject reference of the client administrator who invited this person (client-organisation-users REQ-COU-003). Empty for an account that was not invited from the client side.": "The subject reference of the client administrator who invited this person (client-organisation-users REQ-COU-003). Empty for an account that was not invited from the client side.",
         "Subtitle template fields": "Subtitle template fields",
-        "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status).": "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status)."
+        "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status).": "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status).",
+        "The client sign-in links could not be loaded. The portal needs an organisation.": "The client sign-in links could not be loaded. The portal needs an organisation.",
+        "Every client organisation signs in with portal accounts.": "Every client organisation signs in with portal accounts.",
+        "Identity provider": "Identity provider",
+        "E-mail domain": "E-mail domain",
+        "Since": "Since",
+        "Set a sign-in link": "Set a sign-in link",
+        "The client sign-in links are saved.": "The client sign-in links are saved.",
+        "Check the client organisation, the identity provider, the e-mail domain and the date.": "Check the client organisation, the identity provider, the e-mail domain and the date.",
+        "The client sign-in links could not be saved.": "The client sign-in links could not be saved.",
+        "Client sign-in links": "Client sign-in links",
+        "Remove the sign-in link of {client}": "Remove the sign-in link of {client}"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

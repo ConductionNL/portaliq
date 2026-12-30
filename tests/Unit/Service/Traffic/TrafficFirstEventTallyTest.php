@@ -1,7 +1,7 @@
 <?php
 
 /**
- * TrafficFirstEventTally: sessions counted per tuple of first-event values.
+ * TrafficFirstEventTally: how often each value of a session's first event occurs.
  *
  * @category Tests
  * @package  OCA\Portaliq\Tests\Unit\Service\Traffic
@@ -14,8 +14,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @link https://conduction.nl
- *
- * @spec openspec/changes/archive/2026-11-04-portal-traffic-analytics/specs/portal-traffic-analytics/spec.md#requirement-daily-rollups-must-be-readable-through-the-ordinary-object-api
  */
 
 declare(strict_types=1);
@@ -26,7 +24,7 @@ use OCA\Portaliq\Service\Traffic\TrafficFirstEventTally;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The first-event tally.
+ * The first event tally.
  */
 class TrafficFirstEventTallyTest extends TestCase {
 	/**
@@ -34,59 +32,54 @@ class TrafficFirstEventTallyTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testSessionsWithTheSameFirstEventAreCountedTogether(): void {
+	public function testSameFirstEventValuesAreCountedTogether(): void {
 		$sessions = [
-			['events' => [['country' => 'NL', 'device' => 'phone']]],
-			['events' => [['country' => 'NL', 'device' => 'phone']]],
-			['events' => [['country' => 'DE', 'device' => 'phone']]],
+			['events' => [['path' => '/a', 'source' => 'google'], ['path' => '/b', 'source' => 'x']]],
+			['events' => [['path' => '/a', 'source' => 'google']]],
+			['events' => [['path' => '/c', 'source' => 'google']]],
 		];
 
-		$tally = (new TrafficFirstEventTally())->tally(sessions: $sessions, keys: ['country', 'device']);
+		$tally = (new TrafficFirstEventTally())->tally(sessions: $sessions, keys: ['path', 'source']);
 
-		$this->assertSame(
-			expected: [
-				"NL\0phone" => ['values' => ['NL', 'phone'], 'count' => 2],
-				"DE\0phone" => ['values' => ['DE', 'phone'], 'count' => 1],
-			],
-			actual: $tally
-		);
-	}//end testSessionsWithTheSameFirstEventAreCountedTogether()
+		$this->assertSame(expected: 2, actual: $tally["/a\0google"]['count']);
+		$this->assertSame(expected: ['/a', 'google'], actual: $tally["/a\0google"]['values']);
+		$this->assertSame(expected: 1, actual: $tally["/c\0google"]['count']);
+		$this->assertCount(expectedCount: 2, haystack: $tally);
+	}//end testSameFirstEventValuesAreCountedTogether()
 
 	/**
-	 * Only the first event of a session is read, and values are trimmed.
+	 * Only the first event counts, and values are trimmed.
 	 *
 	 * @return void
 	 */
-	public function testOnlyTheFirstEventIsReadAndValuesAreTrimmed(): void {
-		$sessions = [
-			['events' => [['country' => ' NL '], ['country' => 'DE']]],
-		];
+	public function testOnlyTheFirstEventCountsAndValuesAreTrimmed(): void {
+		$sessions = [['events' => [['path' => '  /a  '], ['path' => '/other']]]];
 
-		$tally = (new TrafficFirstEventTally())->tally(sessions: $sessions, keys: ['country']);
+		$tally = (new TrafficFirstEventTally())->tally(sessions: $sessions, keys: ['path']);
 
-		$this->assertSame(expected: ['NL' => ['values' => ['NL'], 'count' => 1]], actual: $tally);
-	}//end testOnlyTheFirstEventIsReadAndValuesAreTrimmed()
+		$this->assertSame(expected: ['/a'], actual: array_keys(array: $tally));
+		$this->assertSame(expected: 1, actual: $tally['/a']['count']);
+	}//end testOnlyTheFirstEventCountsAndValuesAreTrimmed()
 
 	/**
-	 * A session whose values are all empty, or without events, is skipped.
+	 * A session without events, or whose first event has none of the keys, is skipped.
 	 *
 	 * @return void
 	 */
-	public function testSessionsWithoutAnyValueAreSkipped(): void {
+	public function testSessionsWithoutValuesAreSkipped(): void {
 		$sessions = [
-			['events' => [['country' => '  ', 'device' => '']]],
 			['events' => []],
 			[],
-			['events' => [['country' => '', 'device' => 'tablet']]],
+			['events' => [['path' => '', 'source' => '   ']]],
+			['events' => [['other' => 'x']]],
+			['events' => [['path' => '/a']]],
 		];
 
-		$tally = (new TrafficFirstEventTally())->tally(sessions: $sessions, keys: ['country', 'device']);
+		$tally = (new TrafficFirstEventTally())->tally(sessions: $sessions, keys: ['path', 'source']);
 
-		$this->assertSame(
-			expected: ["\0tablet" => ['values' => ['', 'tablet'], 'count' => 1]],
-			actual: $tally
-		);
-	}//end testSessionsWithoutAnyValueAreSkipped()
+		$this->assertSame(expected: ["/a\0"], actual: array_keys(array: $tally));
+		$this->assertSame(expected: ['/a', ''], actual: $tally["/a\0"]['values']);
+	}//end testSessionsWithoutValuesAreSkipped()
 
 	/**
 	 * No sessions give an empty tally.
@@ -94,6 +87,6 @@ class TrafficFirstEventTallyTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSessionsGiveAnEmptyTally(): void {
-		$this->assertSame(expected: [], actual: (new TrafficFirstEventTally())->tally(sessions: [], keys: ['country']));
+		$this->assertSame(expected: [], actual: (new TrafficFirstEventTally())->tally(sessions: [], keys: ['path']));
 	}//end testNoSessionsGiveAnEmptyTally()
 }//end class

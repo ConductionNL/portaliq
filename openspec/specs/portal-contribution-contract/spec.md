@@ -1181,7 +1181,7 @@ When a `create` action declares `scopeClaim`, the writer MUST stamp the action's
 - AND learniq's action `createExcuseRequest` with `scopeField: submittedByRef` and `scopeClaim: guardianRef`
 - WHEN the guardian reports their child absent
 - THEN the stored report's `submittedByRef` is the guardian's learniq reference
-- @e2e learniq `tests/e2e/po-parent-flows.spec.ts`
+- @e2e exclude covered by ActionScopeResolverTest::testTheReportCarriesTheGuardiansLearniqReference (phpunit); the browser flow stays in learniq `tests/e2e/po-parent-flows.spec.ts`
 
 #### Scenario: No claim, no write
 
@@ -2892,6 +2892,7 @@ An action that is not a `create`, names an `endpoint` and keeps a `draft` MAY de
 - WHEN the trainer fills in the first step and chooses "Opslaan als concept"
 - THEN the answers are kept as a draft on `werkproces-assessment-draft`, stamped with her `practicalTrainerId`
 - AND learniq's endpoint receives nothing
+- @e2e exclude covered by PortalDraftControllerTest::testAnEndpointForwardActionSavesItsDraftOnTheDraftSchemaStampedWithTheTrainer (phpunit)
 
 #### Scenario: Sending the finished assessment ends the draft
 - GIVEN the trainer resumed her draft and sends the assessment
@@ -3189,6 +3190,7 @@ A contribution MAY declare `publicDetail` for an item kind of its public index: 
 - **GIVEN** a course without a run to come
 - **WHEN** its address is opened
 - **THEN** the answer is the shared 404
+- @e2e exclude covered by PublicDetailTest::testAnItemIsFoundOnlyThroughTheIndex (phpunit)
 
 ### Requirement: A public page may hold an action that asks for sign-in first
 
@@ -5655,6 +5657,7 @@ draw it as a bar in the row, and SHALL draw no bar otherwise.
 - **GIVEN** the same note
 - **WHEN** no ticket this month has a first response
 - **THEN** the row reads its head, target and line under it, without a bar
+- @e2e exclude covered by tests/rows-note-line.spec.mjs, 'a row leaves its line out when its count measured nothing, and draws no bar' (node)
 
 ### Requirement: The apps block may draw as a grid of tiles
 
@@ -5693,6 +5696,43 @@ A contribution action's field config MAY declare `visibleWhen`, a local conditio
 - **GIVEN** an action field whose `visibleWhen` compares with `@today`
 - **WHEN** the portal normalises the contribution
 - **THEN** the field config has no `visibleWhen` and the field always shows
+
+### Requirement: A record head may stand on a band and carry an overflow menu
+The record head SHALL stand, with its trail, on a band as wide as the screen when the portal sets `--nldesign-website-record-head-band-background`, closed by a rule in `--nldesign-website-record-head-band-rule-color`. A head's `menu` SHALL draw an overflow button beside its buttons that opens the in-site links it names.
+
+#### Scenario: Head
+- **GIVEN** board conduction/PtTicket
+- **WHEN** the signed-in ticket page is opened at 1440 px
+- **THEN** the head sits on its own white band, and "Zet op opgelost" has the overflow (⋮) button beside it
+
+### Requirement: A timeline block may stand in a card
+A timeline block with `card: true` SHALL draw in a card with the detail card's tokens.
+
+#### Scenario: Aside
+- **GIVEN** the ticket page
+- **WHEN** its aside is compared with the board
+- **THEN** Tijdlijn sits in a card
+
+### Requirement: A detail block may leave actions out
+A detail block's `omitActions` SHALL name attached actions its card does not offer, because the page offers them elsewhere.
+
+#### Scenario: Aside
+- **GIVEN** the ticket page, whose reply stands in its own card
+- **WHEN** its Details card is drawn
+- **THEN** Details has no extra "Reageren" button
+
+### Requirement: A layout entry may draw one more copy of a block and keep only some fields
+A layout entry with `again: true` SHALL draw one more copy of the block it matches, laid out by that entry alone. A detail block's `only` SHALL keep just the fields it names, and `quietWhenNoFacts: true` SHALL leave the whole card out when none of its fields has a value.
+
+#### Scenario: Hoort bij card
+- **GIVEN** a ticket that names an app, its version and an environment, and a contract with an SLA
+- **WHEN** the signed-in ticket page is opened
+- **THEN** the aside shows a "Hoort bij" card (en "Belongs to") with the app, the version, the environment and the SLA, and Details no longer repeats them
+
+#### Scenario: A ticket without those fields
+- **GIVEN** a ticket with no app, version, environment or agreement
+- **WHEN** the page opens
+- **THEN** the "Hoort bij" card is left out, not drawn empty
 
 ## Non-Functional Requirements
 
@@ -5946,6 +5986,7 @@ cells the same way.
 - **GIVEN** an invoices table block with columns `invoiceNumber`, `{field: invoiceDate, label: Periode, render: month}`, `{field: invoiceLines, label: Omschrijving, itemField: itemName}` and `{field: netAmount, label: Bedrag (zonder btw), render: currency}`
 - **WHEN** an invoice of 8 December 2026 has the lines "420 licenties Gemeente" and "2 TB extra opslag" and a net amount of 1340
 - **THEN** its row reads the number, "december 2026", "420 licenties Gemeente, 2 TB extra opslag" and "€ 1.340,00"
+- @e2e exclude covered by tests/table-own-columns.spec.mjs, 'the invoice of 8 December reads its number, month, lines and net amount' (node)
 
 #### Scenario: A column the block cannot keep
 
