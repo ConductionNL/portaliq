@@ -492,9 +492,7 @@ function rowLines(source, row, locale) {
 		folder: source.folder,
 		amount: amountOf(source, row, locale),
 		size: source.size ? formatSize(row[source.size], locale) : '',
-		download: actionUrl(source.download, row),
-		ubl: actionUrl(source.ubl, row),
-		share: actionUrl(source.share, row),
+		...fileActionsOf(source, row),
 		open: isOpenRow(source, row),
 		date: termText(dateText(dateValueOf(source, row), locale), end),
 		...dueAndDescriptionOf(source, { row, locale }),
@@ -538,6 +536,22 @@ export function dueToneOf(source, row) {
 	const open = Array.isArray(source.openStatuses) ? source.openStatuses : []
 	const raw = statusOf(source, row)
 	return source.due && lineOf(row[source.due]) !== '' && open.includes(raw) ? 'warning' : ''
+}
+
+/**
+ * The row's download, UBL and share addresses, each '' when it has none.
+ *
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {{download: string, ubl: string, share: string}} The addresses.
+ * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
+ */
+function fileActionsOf(source, row) {
+	return {
+		download: actionUrl(source.download, row),
+		ubl: actionUrl(source.ubl, row),
+		share: actionUrl(source.share, row),
+	}
 }
 
 /**
