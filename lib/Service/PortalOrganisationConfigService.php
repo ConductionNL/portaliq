@@ -166,43 +166,54 @@ class PortalOrganisationConfigService implements PortalOrganisationConfigService
 	public function resolve(string $orgSlug, string $locale = 'nl'): array {
 		$locale = $this->normaliseLocale(locale: $locale);
 
-		if ($orgSlug === '') {
-			$default = self::NEUTRAL_DEFAULT;
-			$default['locale'] = $locale;
-			return $default;
+		$organisation = null;
+		if ($orgSlug !== '') {
+			$organisation = $this->findOrganisationBySlug(slug: $orgSlug);
 		}
 
-		$organisation = $this->findOrganisationBySlug(slug: $orgSlug);
 		if ($organisation === null) {
-			$default = self::NEUTRAL_DEFAULT;
-			$default['locale'] = $locale;
-			return $default;
+			return $this->neutralConfig(locale: $locale);
 		}
 
+		return $this->organisationConfig(organisation: $organisation, orgSlug: $orgSlug, locale: $locale);
+	}//end resolve()
+
+	/**
+	 * The neutral default configuration, in the given locale.
+	 *
+	 * @param string $locale The normalised locale.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function neutralConfig(string $locale): array {
+		$default = self::NEUTRAL_DEFAULT;
+		$default['locale'] = $locale;
+		return $default;
+	}//end neutralConfig()
+
+	/**
+	 * The configuration of one found organisation, with its presentation overrides applied.
+	 *
+	 * @param array{uuid: string, name: string} $organisation The organisation.
+	 * @param string                            $orgSlug      Its slug.
+	 * @param string                            $locale       The normalised locale.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function organisationConfig(array $organisation, string $orgSlug, string $locale): array {
 		$uuid = $organisation['uuid'];
-		$name = $organisation['name'];
-		if ($name === '') {
-			$name = self::NEUTRAL_DEFAULT['organisationName'];
-		}
-
 		$overrides = $this->presentationOverrides(organisationUuid: $uuid);
-
-		$featureFlags = [];
-		if (is_array(($overrides['featureFlags'] ?? null)) === true) {
-			$featureFlags = $overrides['featureFlags'];
-		}
-
 		$providers = $this->configuredOidcProviders(orgSlug: $orgSlug, organisationUuid: $uuid, overrides: $overrides);
 
 		return [
-			'organisationName' => $name,
+			'organisationName' => $this->organisationName(name: $organisation['name']),
 			'organisationSlug' => $orgSlug,
 			// The id a public search names the organisation by
 			// (woo-search-names-the-organisation).
-			'organisationId' => $uuid,
+			'organisationId' => $organisation['uuid'],
 			'theme' => (string)($overrides['theme'] ?? self::NEUTRAL_DEFAULT['theme']),
 			'logo' => ($overrides['logo'] ?? self::NEUTRAL_DEFAULT['logo']),
-			'featureFlags' => $featureFlags,
+			'featureFlags' => $this->featureFlagsOf(overrides: $overrides),
 			'allowedEmbedOrigins' => $this->allowedEmbedOrigins(overrides: $overrides),
 			'apiBase' => self::NEUTRAL_DEFAULT['apiBase'],
 			'audience' => (string)($overrides['audience'] ?? self::NEUTRAL_DEFAULT['audience']),
@@ -211,7 +222,37 @@ class PortalOrganisationConfigService implements PortalOrganisationConfigService
 			'oidcProviders' => $providers,
 			'silentSignIn' => $this->loginProviders->silentProvider(overrides: $overrides, providers: $providers),
 		];
-	}//end resolve()
+	}//end organisationConfig()
+
+	/**
+	 * The organisation's name, or the neutral default's when it has none.
+	 *
+	 * @param string $name The stored name.
+	 *
+	 * @return string
+	 */
+	private function organisationName(string $name): string {
+		if ($name === '') {
+			return self::NEUTRAL_DEFAULT['organisationName'];
+		}
+
+		return $name;
+	}//end organisationName()
+
+	/**
+	 * The feature flags of the presentation overrides, or none.
+	 *
+	 * @param array<string, mixed> $overrides The overrides.
+	 *
+	 * @return array<mixed>
+	 */
+	private function featureFlagsOf(array $overrides): array {
+		if (is_array(($overrides['featureFlags'] ?? null)) === true) {
+			return $overrides['featureFlags'];
+		}
+
+		return [];
+	}//end featureFlagsOf()
 
 	/**
 	 * The organisation's government message box channel: the integriq digital

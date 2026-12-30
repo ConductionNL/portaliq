@@ -55,7 +55,7 @@ class ActionFormShape {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/action-field-visible-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
 	 */
 	public function visibleWhen(array $entry, array $config): array {
 		$condition = ($config['visibleWhen'] ?? null);

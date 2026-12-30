@@ -1,0 +1,11 @@
+{
+  "change": "commonground-sign-in-board",
+  "tracking_issue": 5789,
+  "feature_branch": "feature/5789/commonground-sign-in-board",
+  "tasks": [
+    {"id": 1, "title": "Split sign-in reads panel and card measures as tokens", "status": "done"},
+    {"id": 2, "title": "Configure mijn-commonground's sign-in", "status": "done"},
+    {"id": 3, "title": "Unit test of the tokens and the site file", "status": "done"},
+    {"id": 4, "title": "Measure at 1440 and 390 px and post the row", "status": "open"}
+  ]
+}

@@ -259,16 +259,6 @@
 				"lede": "Sleutels en wachtwoorden voor je omgeving. Je bekijkt elk gegeven één keer, hier, nooit per mail.",
 				"filledTitle": "Mijn toegangsgegevens",
 				"filledLede": "Sleutels en wachtwoorden voor {host}. Je bekijkt elk gegeven één keer, hier, nooit per mail.",
-				"actions": [
-					{
-						"action": "rotateCredential",
-						"label": "Vraag rotatie aan",
-						"labels": {
-							"en": "Ask for a rotation"
-						},
-						"tone": "secondary"
-					}
-				],
 				"rows": [
 					{
 						"app": "stackiq",
@@ -316,7 +306,7 @@
 				"actions": [
 					{
 						"route": "/mijn/pipelinq/organisationRequests",
-						"label": "Rotatie aanvragen",
+						"label": "Vraag rotatie aan",
 						"labels": {
 							"en": "Ask for a rotation"
 						},
@@ -437,6 +427,15 @@
 			"--nldesign-website-own-maintenance-card-secondary-border-color": "#a9bad6",
 			"--nldesign-website-own-maintenance-card-secondary-color": "#ffffff",
 			"--nldesign-color-header-background": "#ffffff",
+			"--nldesign-website-signin-ground": "#143462",
+			"--nldesign-website-signin-panel-background": "#143462",
+			"--nldesign-website-signin-panel-color": "#ffffff",
+			"--nldesign-website-signin-panel-width": "568px",
+			"--nldesign-website-signin-panel-margin": "24px",
+			"--nldesign-website-signin-panel-radius": "24px",
+			"--nldesign-website-signin-panel-title-size": "36px",
+			"--nldesign-website-signin-card-radius": "24px",
+			"--nldesign-website-signin-card-border-width": "0",
 			"--nldesign-color-header-text": "#262d30",
 			"--nldesign-color-page-background": "#f5f7fa",
 			"--nldesign-website-header-band": "light",
@@ -846,7 +845,7 @@
 				"intro": "Voor gebruikers van DAWO.",
 				"layout": "split",
 				"panel": {
-					"tone": "accent",
+					"tone": "primary",
 					"logo": "inverse",
 					"holds": "help",
 					"wordmark": "Common Ground",
@@ -898,7 +897,7 @@
 						"intro": "For DAWO users.",
 						"layout": "split",
 						"panel": {
-							"tone": "accent",
+							"tone": "primary",
 							"logo": "inverse",
 							"holds": "help",
 							"wordmark": "Common Ground",
@@ -1575,9 +1574,14 @@
 					"titleTemplate": "{title}",
 					"subtitleTemplate": "{reference} · {handlerName} werkt eraan · {agreement.dueAt:soon} antwoord",
 					"subtitleTemplates": {
+						"team": "{reference} · vraag van {reporterName}",
 						"new": "{reference} · vraag van {reporterName}",
 						"awaiting_customer": "{reference} · wacht op jouw akkoord sinds {@self.updated:relative}"
 					},
+					"subtitleTemplateFields": [
+						"reporterKind",
+						"status"
+					],
 					"statusField": "status",
 					"statusTones": {
 						"new": "neutral",
@@ -1590,6 +1594,7 @@
 						"en": {
 							"subtitleTemplate": "{reference} · {handlerName} is on it · answer {agreement.dueAt:soon}",
 							"subtitleTemplates": {
+								"team": "{reference} · asked by {reporterName}",
 								"new": "{reference} · asked by {reporterName}",
 								"awaiting_customer": "{reference} · waiting for your approval since {@self.updated:relative}"
 							},
@@ -2624,6 +2629,50 @@
 								}
 							]
 						}
+					},
+					{
+						"widgetKey": "nlOwnRecordList",
+						"props": {
+							"label": "Te tekenen",
+							"labels": {
+								"en": "To sign"
+							},
+							"sources": [
+								{
+									"app": "filinq",
+									"collection": "signerSigningRequests",
+									"folder": "Contracten",
+									"folders": {
+										"en": "Contracts"
+									},
+									"kind": "PDF",
+									"title": "documentName",
+									"until": "deadline",
+									"status": "status",
+									"statuses": {
+										"PENDING": {
+											"label": "Nieuw, teken voor {until}",
+											"labels": {
+												"en": "New, sign before {until}"
+											}
+										},
+										"IN_PROGRESS": {
+											"label": "Wordt getekend",
+											"labels": {
+												"en": "Being signed"
+											}
+										},
+										"COMPLETED": {
+											"label": "Getekend",
+											"labels": {
+												"en": "Signed"
+											}
+										}
+									},
+									"href": "/mijn/filinq/signerSigningRequests"
+								}
+							]
+						}
 					}
 				],
 				"link": {
@@ -2887,6 +2936,25 @@
 				"translations": {
 					"en": {
 						"text": "Ready: {ready} · Rotation running: {rotating} · Expired: {expired}"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"at": "top",
+				"text": "Ontvangers: {recipients}",
+				"counts": {
+					"recipients": {
+						"names": {
+							"field": "recipients"
+						}
+					}
+				},
+				"translations": {
+					"en": {
+						"text": "Recipients: {recipients}"
 					}
 				}
 			},

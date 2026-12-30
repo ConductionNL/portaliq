@@ -90,6 +90,51 @@ class PortalAccountServiceTest extends TestCase {
 
 	}//end testASignInKeepsTheTimeOfTheSignInBeforeIt()
 
+	/**
+	 * The client claims carry the client organisation onto the account itself,
+	 * because the client team is read by that field; an account that already
+	 * holds both is not written again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-sees-the-portal-team-against-the-seats-req-cou-002
+	 */
+	public function testClientClaimsCarryTheClientOrganisationOntoTheAccount(): void {
+		$writes = [];
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('updateObject')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array|\Closure $data) use (&$writes) {
+				$writes[] = [$id, $data];
+				return $data;
+			}
+		);
+		$service = new PortalAccountService($this->createMock(PortalObjectReader::class), $writer, $this->createMock(ISecureRandom::class));
+		$claims  = ['pipelinq' => ['clientOrganisation' => 'client-1', 'contactId' => 'contact-1']];
+		$values  = ['clientOrganisation' => 'client-1', 'contactId' => 'contact-1'];
+
+		// Claims already held, the account's own field still missing (an account linked before the field existed).
+		$this->assertTrue($service->setClaims(account: ['id' => 'acc-1', 'claims' => $claims], appId: 'pipelinq', values: $values));
+		// Both held: nothing to write.
+		$this->assertTrue($service->setClaims(account: ['id' => 'acc-2', 'claims' => $claims, 'clientOrganisation' => 'client-1'], appId: 'pipelinq', values: $values));
+		// The link is gone: the field empties with the claim.
+		$this->assertTrue($service->setClaims(account: ['id' => 'acc-3', 'claims' => $claims, 'clientOrganisation' => 'client-1'], appId: 'pipelinq', values: ['clientOrganisation' => null, 'contactId' => null]));
+		// Claims that do not name a client organisation leave the field alone.
+		$this->assertTrue($service->setClaims(account: ['id' => 'acc-4', 'clientOrganisation' => 'client-1'], appId: 'other', values: ['seat' => '2']));
+		// An invited person has no contact behind them: a sign-in without a link keeps their organisation.
+		$this->assertTrue($service->setClaims(account: ['id' => 'acc-5', 'clientOrganisation' => 'client-1'], appId: 'pipelinq', values: ['clientOrganisation' => null, 'contactId' => null]));
+		// A link to another client moves the person there.
+		$this->assertTrue($service->setClaims(account: ['id' => 'acc-6', 'claims' => $claims, 'clientOrganisation' => 'client-1'], appId: 'pipelinq', values: ['clientOrganisation' => 'client-2', 'contactId' => 'contact-2']));
+
+		$this->assertSame(['acc-1', 'acc-3', 'acc-4', 'acc-6'], array_column($writes, 0));
+		$this->assertSame('client-1', $writes[0][1]['clientOrganisation']);
+		$this->assertSame($claims, $writes[0][1]['claims']);
+		$this->assertSame('', $writes[1][1]['clientOrganisation']);
+		$this->assertArrayNotHasKey('pipelinq', $writes[1][1]['claims']);
+		$this->assertArrayNotHasKey('clientOrganisation', $writes[2][1]);
+		$this->assertSame('client-2', $writes[3][1]['clientOrganisation']);
+
+	}//end testClientClaimsCarryTheClientOrganisationOntoTheAccount()
+
 	public function testANewIdentityUsesAValidatedClaimOverrideWhenGiven(): void {
 		[$service] = $this->serviceWithStore();
 

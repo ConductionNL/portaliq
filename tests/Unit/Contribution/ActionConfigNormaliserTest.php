@@ -65,7 +65,7 @@ class ActionConfigNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-field-visible-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
 	 */
 	public function testALocalVisibleWhenIsKeptAndAnUndecidableOneDropped(): void {
 		$local   = ['field' => 'reasonKind', 'op' => '==', 'value' => 'ziek'];
