@@ -18,6 +18,7 @@ Every portal bearer, new or rotated, SHALL expire one idle window after it was m
 - **GIVEN** a signed-in resident
 - **WHEN** the portal SPA calls `GET /portal/api/session`
 - **THEN** the answer carries `expiresAt`, `hardExpiresAt` and `idleTimeout`
+- @e2e exclude covered by SessionControllerTest::testIndexCarriesWhenTheSessionEndsForASignedInResident (phpunit)
 
 ### Requirement: Only activity keeps a session alive (REQ-SIS-002)
 
@@ -27,13 +28,11 @@ The portal SPA and the site renderer SHALL refresh the bearer only when the resi
 - **GIVEN** a resident filling in a form for 40 minutes with a 15 minute idle window
 - **WHEN** they keep typing
 - **THEN** they stay signed in and see no warning
-- @e2e exclude covered by tests/idle-session.spec.mjs 'only activity since the last refresh, in the second half of the window, refreshes' (node)
 
 #### Scenario: An open tab alone does not keep a session
 - **GIVEN** a resident who leaves the portal open and does nothing
 - **WHEN** the idle window passes
 - **THEN** the portal shows the login screen
-- @e2e exclude covered by tests/idle-session.spec.mjs 'only activity since the last refresh, in the second half of the window, refreshes' (node)
 
 #### Scenario: Activity in another tab counts
 - **GIVEN** a resident with the portal open in two tabs, active in the first

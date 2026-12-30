@@ -5,7 +5,7 @@
 // message as the sender's initials in a mark, the sender and the day, the
 // subject and the first line of the text, the whole row opening the message.
 //
-// @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
+// @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -113,7 +113,7 @@ test('mijn-conduction lists its messages by sender in hexagons', () => {
 	)
 })
 
-// @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+// @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
 test('a table links to its page beside its heading only when the visitor is offered it', () => {
 	const nav = [
 		{
@@ -189,6 +189,7 @@ test('every head link reads the shared head-link tokens; mijn-commonground sets 
 		'src/site/widgets/WidgetHeading.vue',
 		'src/site/components/mijn/DateRows.vue',
 		'src/site/widgets/nlOwnApps/NlOwnApps.vue',
+		'src/site/components/mijn/InboxBlock.vue',
 	]) {
 		const vue = read(file)
 		for (const token of ['font-size', 'font-weight', 'text-decoration']) {
@@ -207,5 +208,27 @@ test('every head link reads the shared head-link tokens; mijn-commonground sets 
 			line: site.portal.tokens['--nldesign-website-head-link-text-decoration'],
 		},
 		{ size: '0.875rem', weight: '600', line: 'none' },
+	)
+})
+
+test('mijn-conduction draws its head links and card rules as board conduction/PtHome does', () => {
+	// PtHome: "Alles over je omgeving" and "Alle berichten" are 14px, weight 600,
+	// not underlined (.cn-more); a card's rules are the card border #b6c2dd,
+	// not the ink colour the rule falls back to without a token.
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const tokens = site.portal.tokens
+	assert.deepEqual(
+		{
+			size: tokens['--nldesign-website-head-link-font-size'],
+			weight: tokens['--nldesign-website-head-link-font-weight'],
+			line: tokens['--nldesign-website-head-link-text-decoration'],
+			rule: tokens['--nldesign-website-record-pairs-rule-color'],
+		},
+		{ size: '0.875rem', weight: '600', line: 'none', rule: '#b6c2dd' },
+	)
+	assert.equal(
+		tokens['--nldesign-website-record-pairs-rule-color'],
+		tokens['--nldesign-website-account-figure-border-color'],
+		'the rules match the border of the figure cards above them',
 	)
 })

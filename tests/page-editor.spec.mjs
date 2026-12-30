@@ -515,7 +515,7 @@ test('a refusal is named as one', async () => {
 // THE EDITOR NAMES A BLOCK BY ITS WIDGET'S NAME (resident-sees-words-not-codes).
 // The cell bar, the grid item's name and the inspector showed the raw key
 // ("markdown"); the palette already named it "Tekst".
-// @spec openspec/changes/resident-sees-words-not-codes/specs/portal-in-place-editing/spec.md#requirement-the-editor-names-a-block-by-its-widgets-name
+// @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-editor-names-a-block-by-its-widgets-name
 
 test('a widget reads by its name: the public label, the registry name, else the key in words', async () => {
 	const { widgetLabel } = await import('../src/lib/widgetLabels.js')
@@ -523,6 +523,14 @@ test('a widget reads by its name: the public label, the registry name, else the 
 	assert.equal(widgetLabel('publicationDetail', {}), 'Publicatiedetail')
 	assert.equal(widgetLabel('kpiCards', { kpiCards: { displayName: 'Kerncijfers' } }), 'Kerncijfers')
 	assert.equal(widgetLabel('myOwnWidget', {}), 'My Own Widget')
+})
+
+test('a widget’s public label outranks its registry name, in the bar and in the dialog title', async () => {
+	const { widgetLabel } = await import('../src/lib/widgetLabels.js')
+	const registry = { markdown: { displayName: 'Tekst (markdown)' } }
+	assert.equal(widgetLabel('markdown', registry), 'Tekst')
+	const source = readFileSync(join(ROOT, 'src', 'editor', 'PageGridEditor.vue'), 'utf8')
+	assert.match(source, /'Widget settings: \{name\}',\s*\{\s*name: this\.labelOf\(widget\.type\)/)
 })
 
 test('the editor shows the widget name, never the raw key, in the cell bar, the item name and the inspector', () => {

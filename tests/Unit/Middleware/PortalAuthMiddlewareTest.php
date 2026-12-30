@@ -140,7 +140,7 @@ class PortalAuthMiddlewareTest extends TestCase {
 	 * A collection read without a session counts per IP and answers 429 over
 	 * the limit; any other method keeps its plain 401 (portal-subject-rate-limit).
 	 *
-	 * @spec openspec/changes/portal-subject-rate-limit/specs/portal-contribution-contract/spec.md#requirement-a-signed-in-portal-session-must-be-rate-limited-per-subject
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-signed-in-portal-session-must-be-rate-limited-per-subject
 	 */
 	public function testAnUnauthenticatedCollectionReadOverTheLimitAnswers429(): void {
 		$limit = $this->createMock(PortalRateLimit::class);
@@ -481,7 +481,7 @@ class PortalAuthMiddlewareTest extends TestCase {
 	 * @return PortalIntakeController
 	 */
 	private function intakeController(): PortalIntakeController {
-		return $this->getMockBuilder(className: PortalIntakeController::class)->disableOriginalConstructor()->getMock();
+		return $this->getMockBuilder(PortalIntakeController::class)->disableOriginalConstructor()->getMock();
 
 	}//end intakeController()
 

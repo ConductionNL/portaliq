@@ -32,7 +32,7 @@
 		<em>{{ t('Select an item.') }}</em>
 	</p>
 	<div
-		v-else-if="row"
+		v-else-if="row && !(quietWhenNoFacts && facts.length === 0)"
 		class="pq-detail"
 		:class="`pq-detail--${layout}`"
 		data-testid="detail-card">
@@ -132,7 +132,7 @@
 							:class="{
 								'pq-detail__num':
 									c > 0
-									&& !['text', 'chip'].includes(column.render),
+									&& !['text', 'chip', 'link'].includes(column.render),
 							}">
 							{{ column.label }}
 						</th>
@@ -151,7 +151,7 @@
 							:class="{
 								'pq-detail__num':
 									c > 0
-									&& !['text', 'chip'].includes(
+									&& !['text', 'chip', 'link'].includes(
 										table.columns[c].render,
 									),
 							}">
@@ -161,6 +161,11 @@
 								"
 								:text="cell"
 								:state="table.tones[r][c]" />
+							<a
+								v-else-if="table.links[r][c] !== '' && cell !== ''"
+								class="utrecht-link"
+								:href="table.links[r][c]"
+								data-testid="detail-card-line-link">{{ cell }}</a>
 							<template v-else>
 								{{ cell }}
 							</template>
@@ -217,6 +222,23 @@
 					data-testid="detail-card-action-note">
 					{{ actionNote }}
 				</span>
+			</div>
+			<!-- A second action under the button, as a line and a quiet button
+			     (board conduction/PtContractSign 'Liever niet tekenen?'). -->
+			<div
+				v-if="offeredSecondary"
+				class="pq-detail__action-row"
+				data-testid="detail-card-action-secondary">
+				<span v-if="offeredSecondary.label" class="pq-detail__action-text">
+					{{ offeredSecondary.label }}
+				</span>
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--subtle"
+					data-testid="detail-card-action-secondary-button"
+					@click="$emit('action', offeredSecondary.action, detailRow)">
+					{{ offeredSecondary.button }}
+				</button>
 			</div>
 		</section>
 
@@ -402,6 +424,28 @@ function addedName(result, file) {
 }
 
 /**
+ * The first of the values that is a non-empty string, else ''.
+ *
+ * @param {...unknown} values The candidate texts, in order of preference.
+ * @return {string} The text.
+ */
+function firstText(...values) {
+	return values.find((value) => typeof value === 'string' && value !== '') || ''
+}
+
+/**
+ * The words written for a page language, else for its base language, else none.
+ *
+ * @param {object} all The words per language code.
+ * @param {string} locale The page language, such as `en` or `en-GB`.
+ * @return {object} The words.
+ * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-a-records-action-card-has-words-per-language-req-csa-005
+ */
+function wordsForLocale(all, locale) {
+	return all[locale] || all[locale.split('-')[0]] || {}
+}
+
+/**
  * One record of a collection (slice b, b4): its fields with their labels, its
  * files with upload and download when the collection opts in, the place for
  * its change proposals and another app's actions, its item list and its
@@ -475,6 +519,8 @@ export default {
 		link: { type: Object, default: null },
 		/** The fields this card leaves out (blockLayout `omit`), so a fact a side note shows reads once. */
 		omit: { type: Array, default: () => [] },
+		/** Leaves the whole card out when none of its fields has a value (blockLayout `quietWhenNoFacts`). */
+		quietWhenNoFacts: { type: Boolean, default: false },
 		// The fields the card keeps alone; every field when empty (board
 		// commonground/PtStart 'Apps' draws one field of a record with many).
 		only: { type: Array, default: () => [] },
@@ -530,35 +576,66 @@ export default {
 		},
 
 		/**
+		 * The card's second action, when the card shows and the record offers it.
+		 *
+		 * @return {object|null} `{action, label, button}`.
+		 * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-a-records-action-card-may-offer-a-second-action-req-csa-003
+		 */
+		offeredSecondary() {
+			const second = this.offeredCard ? this.cardAction.secondary : null
+			if (!second || !offersRowAction(second.action, this.detailRow)) {
+				return null
+			}
+			const words = this.cardWords.secondary || {}
+			return {
+				...second,
+				label: firstText(words.label, second.label),
+				button: firstText(words.button, second.button),
+			}
+		},
+
+		/**
+		 * The card's words the portal wrote for the page language, else none.
+		 *
+		 * @return {object} `{label, textTemplate, buttonTemplate, secondary}`, parts optional.
+		 * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-a-records-action-card-has-words-per-language-req-csa-005
+		 */
+		cardWords() {
+			const all = this.cardAction ? this.cardAction.labels : null
+			return wordsForLocale(all || {}, String(this.locale || ''))
+		},
+
+		/**
+		 * Whether this row offers the card's action.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+		 */
+		offersCardAction() {
+			const card = this.cardAction
+			return Boolean(card && card.action && this.detailRow && offersRowAction(card.action, this.detailRow))
+		},
+
+		/**
 		 * The action card when this row offers its action and fills its
-		 * button's places, else null.
+		 * button's places, else null. The page language's words come first;
+		 * the line may name the record's fields, as the button does.
 		 *
 		 * @return {object|null} `{action, label, text, button}`.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
 		 */
 		offeredCard() {
-			const card = this.cardAction
-			if (
-				!card
-				|| !card.action
-				|| !this.detailRow
-				|| !offersRowAction(card.action, this.detailRow)
-			) {
+			if (!this.offersCardAction) {
 				return null
 			}
-			const button = filled(card.buttonTemplate || '', this.detailRow, {
-				locale: this.locale,
-				t: this.t,
-			})
+			const card = this.cardAction
+			const words = this.cardWords
+			const button = this.fillTemplate(firstText(words.buttonTemplate, card.buttonTemplate))
 			if (button === '') {
 				return null
 			}
-			return {
-				action: card.action,
-				label: card.label || '',
-				text: card.text || '',
-				button,
-			}
+			const text = this.fillTemplate(firstText(words.textTemplate, card.text))
+			return { action: card.action, label: firstText(words.label, card.label), text, button }
 		},
 
 		/**
@@ -770,6 +847,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * A template with this record's fields filled in.
+		 *
+		 * @param {string} template The template.
+		 * @return {string} The filled text.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+		 */
+		fillTemplate(template) {
+			return filled(template, this.detailRow, { locale: this.locale, t: this.t })
+		},
+
 		/**
 		 * Whether the block keeps a field: every field without `only`, else
 		 * the fields it names.

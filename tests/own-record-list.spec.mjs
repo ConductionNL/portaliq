@@ -152,7 +152,7 @@ test("a source the store has no rows for lists nothing, so another organisation'
 	assert.deepEqual(recordRows(authoredSources(SOURCES, 'nl'), {}, 'nl'), [])
 })
 
-test('mijn-conduction has a documents page in both languages over contracts and invoices only (REQ-CDO-002)', () => {
+test('mijn-conduction has a documents page in both languages over contracts, their papers and invoices (REQ-CDO-002)', () => {
 	const site = JSON.parse(
 		readFileSync('lib/Settings/sites/mijn-conduction.json', 'utf8'),
 	)
@@ -165,24 +165,96 @@ test('mijn-conduction has a documents page in both languages over contracts and 
 		)
 		assert.ok(list, `${page.locale} places the table`)
 		assert.deepEqual(
-			list.props.sources.map((source) => `${source.app}:${source.collection}`),
-			['pipelinq:clientContracts', 'shillinq:salesInvoices'],
+			list.props.sources.map((source) =>
+				[source.app, source.collection, source.documents]
+					.filter(Boolean)
+					.join(':'),
+			),
+			[
+				'pipelinq:clientContracts:SLA',
+				'pipelinq:clientContracts:Privacy',
+				'pipelinq:clientContracts:Rapportages',
+				'pipelinq:clientContracts',
+				'filinq:signerSigningRequests',
+				'shillinq:salesInvoices',
+			],
+			'the SLA, privacy and report papers on each contract, and the papers to sign, are sources of the same table (task 4, REQ-CSP-006)',
 		)
 		const folders = page.body.widgets.find(
 			(widget) => widget.widgetKey === 'nlLinkList',
 		)
 		assert.deepEqual(
 			folders.props.links.map((link) => link.href),
-			['/documenten', '/documenten/contracten', '/documenten/facturen'],
-			'no folder without a source; each opens its own Documenten page (REQ-CDO-006)',
+			[
+				'/documenten',
+				'/documenten/contracten',
+				'/documenten/facturen',
+				'/documenten/strippenkaarten',
+				'/documenten/sla',
+				'/documenten/privacy',
+				'/documenten/rapportages',
+			],
+			'no folder without a source; each opens its own Documenten page (REQ-CDO-006, REQ-CDO-014)',
 		)
 		assert.equal(folders.props.links[0].current, true)
-		assert.doesNotMatch(JSON.stringify(page), /—|SLA|Rapportages/)
+		assert.doesNotMatch(JSON.stringify(page), /—/)
 	}
 	const group = site.portal.residentMenu.groups.find(
 		(entry) => entry.title === 'Documenten',
 	)
 	assert.ok(group.items.some((item) => item?.link === '/documenten'))
+})
+
+test('SLA, Privacy and Rapportages each open their own Documenten page listing only that folder (REQ-CDO-006)', () => {
+	const site = JSON.parse(
+		readFileSync('lib/Settings/sites/mijn-conduction.json', 'utf8'),
+	)
+	const folders = {
+		sla: { group: 'SLA', nl: 'SLA', en: 'SLA' },
+		privacy: { group: 'Privacy', nl: 'Privacy', en: 'Privacy' },
+		rapportages: { group: 'Rapportages', nl: 'Rapportages', en: 'Reports' },
+	}
+	for (const [slug, folder] of Object.entries(folders)) {
+		const pages = site.pages.filter(
+			(entry) => entry.route === `/documenten/${slug}`,
+		)
+		assert.deepEqual(pages.map((entry) => entry.locale).sort(), ['en', 'nl'])
+		for (const page of pages) {
+			assert.equal(page.title, folder[page.locale])
+			const widgets = page.body.widgets
+			const list = widgets.find(
+				(widget) => widget.widgetKey === 'nlOwnRecordList',
+			)
+			assert.deepEqual(
+				list.props.sources.map((source) => [
+					source.app,
+					source.collection,
+					source.documents,
+				]),
+				[['pipelinq', 'clientContracts', folder.group]],
+				"only that folder's papers",
+			)
+			const links = widgets.find((widget) => widget.widgetKey === 'nlLinkList')
+				.props.links
+			assert.deepEqual(
+				links.filter((link) => link.current).map((link) => link.href),
+				[`/documenten/${slug}`],
+				'the folder on screen is the only one marked',
+			)
+			assert.doesNotMatch(JSON.stringify(page), /—/)
+		}
+	}
+	const ids = site.pages
+		.filter((entry) =>
+			[
+				'/documenten/sla',
+				'/documenten/privacy',
+				'/documenten/rapportages',
+			].includes(entry.route),
+		)
+		.flatMap((entry) => entry.body.widgets.map((widget) => widget.id))
+	assert.equal(ids.length, 24)
+	assert.equal(new Set(ids).size, ids.length, 'widget ids stay unique')
 })
 
 test('signed out the block shows a sign-in prompt; signed in it reads only the collections the visitor was handed', async () => {
@@ -413,7 +485,7 @@ test('a search without a match keeps nothing and says so in every language (REQ-
 		),
 		'utf8',
 	)
-	assert.match(widget, /v-if="search && allRows\.length > 0"/)
+	assert.match(widget, /v-if="search && !searchFrom && allRows\.length > 0"/)
 	assert.match(widget, /v-else-if="!loading && allRows\.length === 0"/)
 	assert.equal(rowLimit(3), 3)
 	assert.equal(rowLimit(500), 50)
@@ -427,16 +499,18 @@ test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
 			'utf8',
 		),
 	)
-	const tables = site.pages
-		.filter((page) => page.route === '/documenten')
-		.map((page) => page.body.widgets.find((w) => w.id.endsWith('-all')))
-	assert.equal(tables.length, 2)
-	for (const table of tables) {
-		assert.equal(table.props.search, true)
+	const pages = site.pages.filter((page) => page.route === '/documenten')
+	assert.equal(pages.length, 2)
+	for (const page of pages) {
+		const table = page.body.widgets.find((w) => w.id.endsWith('-all'))
+		// The search stands in the head band and narrows this table (REQ-CDO-013).
+		const field = page.body.widgets.find((w) => w.widgetKey === 'nlSearchField')
+		assert.equal(table.props.searchFrom, table.id)
+		assert.equal(field.props.target, table.id)
 	}
 })
 
-test('a status may name its tone, drawn as a coloured mark beside the word; an unknown tone stays plain words (REQ-CDO-010)', () => {
+test('a status may name its tone, drawn as a coloured mark beside the word; an unknown tone stays plain words (REQ-CDO-016)', () => {
 	const [source] = authoredSources([
 		{
 			app: 'shillinq',
@@ -475,6 +549,33 @@ test('a status may name its tone, drawn as a coloured mark beside the word; an u
 	const text = JSON.stringify(site)
 	assert.ok(text.includes('"paid":{"tone":"success","label":"Betaald"'))
 	assert.ok(text.includes('"issued":{"tone":"warning","label":"Open"'))
+})
+
+test('on a phone each row reads as a card with its column names (board conduction/PtDocumentsPhone)', () => {
+	const widget = readFileSync(
+		new URL(
+			'../src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue',
+			import.meta.url,
+		),
+		'utf8',
+	)
+	for (const column of ['Folder', 'Date', 'Amount', 'Size', 'Status']) {
+		assert.match(
+			widget,
+			new RegExp(`:data-label="tr\\('${column}'\\)"`),
+			`the ${column} cell names its column for the card layout`,
+		)
+		for (const lang of ['nl', 'en', 'fr', 'de']) {
+			assert.ok(strings[lang][column], `${lang} ${column}`)
+		}
+	}
+	assert.match(widget, /container: nl-own-record-list \/ inline-size;/)
+	const narrow = widget.split(
+		'@container nl-own-record-list (max-width: 37.5rem)',
+	)[1]
+	assert.ok(narrow, 'a narrow-box rule exists')
+	assert.match(narrow, /\.utrecht-table__header \{[^}]*clip-path: inset\(50%\)/)
+	assert.match(narrow, /content: attr\(data-label\);/)
 })
 
 test('a source with an end field shows the term, start to end, and still sorts by the start (PtContracts)', () => {
@@ -594,5 +695,7 @@ test('every documents source of mijn-conduction names its file type (REQ-CDO-009
 		),
 	)
 	const kinds = JSON.stringify(site).match(/"kind":"PDF"/g) || []
-	assert.equal(kinds.length, 10)
+	// 22 sources on main, plus filinq's papers to sign in four lists
+	// (client-support-contract REQ-CSP-006).
+	assert.equal(kinds.length, 26)
 })

@@ -66,6 +66,7 @@ withdrawal only after the confirmation.
 - **WHEN** they cancel
 - **THEN** the request is still running and nothing is recorded
 - e2e: `tests/e2e/withdrawing-your-own-case-from-the-portal.spec.ts`
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs::site: cancelling sends nothing and puts focus back on the withdraw button; confirming withdraws and reads the case again (node)
 
 #### Scenario: A reason travels with the withdrawal
 - **GIVEN** an applicant who types a reason and confirms
@@ -111,11 +112,13 @@ the withdrawal.
 - **WHEN** the applicant looks for a way to reverse it
 - **THEN** none is offered
 - e2e: `tests/e2e/withdrawing-your-own-case-from-the-portal.spec.ts`
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs::a withdrawn case offers no way to reverse it: no withdraw button, no closed notice, no dialog (node)
 
 #### Scenario: The record names who withdrew it
 - **GIVEN** a case withdrawn by an employee under an organisation mandate
 - **WHEN** a handler opens the case
 - **THEN** the identity and the mandate are on the withdrawal record
+- @e2e exclude covered in part by tests/Unit/Service/CitizenWriteRecorderTest.php::testTheWithdrawalNamesTheCaseAndWhoActedUnderWhichMandate and ::testTheRecordNamesTheIdentityTheMandateAndBothAnswers (phpunit: the withdrawal event names the case, who acted and the mandate they acted under, and a citizen write leaves the identity and the mandate on the record); no test opens the case as a handler and reads the withdrawal record there
 
 ### Requirement: A withdrawal raises its own event (REQ-WOC-006)
 

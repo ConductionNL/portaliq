@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Holds a figure's `against` source to a fixed shape.
  *
- * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
  */
 class PortalFigureAgainst {
 
@@ -43,8 +43,8 @@ class PortalFigureAgainst {
 	 *
 	 * @return array<string, mixed> The measure.
 	 *
-	 * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
-	 * @spec openspec/changes/figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+	 * @spec openspec/changes/archive/2026-12-26-figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
 	 */
 	public function project(PortalOverviewFigures $figures, array $figure): array {
 		$against = $figures->source(source: ($figure['against'] ?? null));

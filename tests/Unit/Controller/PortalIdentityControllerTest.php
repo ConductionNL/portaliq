@@ -30,7 +30,7 @@ use OCA\Portaliq\Service\RequestedPortal;
  * reference route. The bearer's own account surfaces moved to
  * PortalAccountSelfControllerTest with the controller they belong to.
  *
- * @spec openspec/changes/portal-identity-and-the-organisations-cases/specs/portal-identity-and-the-organisations-cases/spec.md
+ * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
  */
 class PortalIdentityControllerTest extends TestCase {
 
@@ -605,6 +605,26 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->assertTrue($data['readOnly']);
 
 	}//end testAReferenceSessionReadsItsCaseReadOnly()
+
+	/**
+	 * A reference session names no case: the read takes no identifier, so Z-2026-0043 cannot be asked for by id.
+	 *
+	 * @return void
+	 */
+	public function testAReferenceSessionCannotNameAnotherCase(): void {
+		$this->assertSame([], (new \ReflectionMethod(PortalIdentityController::class, 'referenceCase'))->getParameters());
+
+		$controller = $this->controller(site: null);
+		$reference = ['subjectRef' => 'reference:abc', 'organisation' => 'gemeente-x', 'caseReference' => 'Z-2026-0042', 'register' => 'dossiq', 'schema' => 'case', 'jti' => 'jti-1'];
+		$this->doubles['sessions']->method('resolveReferenceFromBearer')->willReturn($reference);
+		$this->doubles['referenceCases']->expects($this->once())
+			->method('read')
+			->with($this->callback(static fn (array $given): bool => $given['caseReference'] === 'Z-2026-0042'))
+			->willReturn(null);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->referenceCase()->getStatus());
+
+	}//end testAReferenceSessionCannotNameAnotherCase()
 
 	public function testWithoutAReferenceSessionNoCaseIsRead(): void {
 		$controller = $this->controller(site: null);

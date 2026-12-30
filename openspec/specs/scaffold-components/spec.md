@@ -63,12 +63,14 @@ when the value is empty.
 - WHEN the `normalised` computed runs
 - THEN it MUST return `in-progress`
 - AND the badge MUST carry the class `status-badge--in-progress`
+- @e2e exclude covered by tests/scaffold-components.spec.mjs 'a status value is normalised into a CSS-safe class (REQ-COMP-001)' (node)
 
 #### Scenario: Empty value falls back
 
 - GIVEN a `StatusBadge` rendered with an empty `value`
 - WHEN `normalised` runs
 - THEN it MUST return `unknown`
+- @e2e exclude covered by tests/scaffold-components.spec.mjs 'an empty status falls back to unknown (REQ-COMP-001)' (node)
 
 ### Requirement: Confirm/cancel modal relays the choice and closes (REQ-COMP-002)
 
@@ -96,6 +98,7 @@ isolation, ADR-004).
 - WHEN the user activates the Confirm button (`onConfirm`)
 - THEN the component MUST emit `confirm`
 - AND it MUST emit `update:open` with `false`
+- @e2e exclude covered by tests/scaffold-components.spec.mjs 'confirming relays confirm and asks the parent to close (REQ-COMP-002)' (node)
 
 #### Scenario: User cancels
 
@@ -103,6 +106,7 @@ isolation, ADR-004).
 - WHEN the user activates the Cancel button (`onCancel`)
 - THEN the component MUST emit `cancel`
 - AND it MUST emit `update:open` with `false`
+- @e2e exclude covered by tests/scaffold-components.spec.mjs 'cancelling relays cancel and asks the parent to close (REQ-COMP-002)' (node)
 
 ### Requirement: Form-field demo uses the Vue 3 v-model contract and a unique label id (REQ-COMP-003)
 
@@ -131,6 +135,7 @@ v-model contract and the id uniqueness are component-level assertions.
 - WHEN the user types into the `input`
 - THEN the component MUST emit `update:modelValue` with the new input value
 - AND the component MUST NOT mutate `modelValue` directly
+- @e2e exclude covered by tests/scaffold-components.spec.mjs 'the email field reports edits as update:modelValue and never writes the prop (REQ-COMP-003)' (node)
 
 #### Scenario: Two fields on one form
 
@@ -138,3 +143,4 @@ v-model contract and the id uniqueness are component-level assertions.
 - WHEN the DOM is inspected
 - THEN each MUST carry a distinct `fieldId`
 - AND each `<label>`'s `for` attribute MUST match its own input's `id`
+- @e2e exclude covered by tests/scaffold-components.spec.mjs 'two email fields in one form carry distinct ids that their labels point at (REQ-COMP-003)' (node)

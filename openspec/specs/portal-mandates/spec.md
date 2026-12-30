@@ -85,7 +85,7 @@ Portaliq holds no BSN, so a person who never signed in cannot be named. "Iemand 
 - GIVEN the invitation form with end date 1 January 2026
 - WHEN the party sends it on 2 October 2026
 - THEN no invitation is sent and the form names the end date
-- @e2e exclude covered by PortalMandateAdminServiceTest::testAnEndedMandateCannotBeExtendedAndAPastDateIsRefused (phpunit)
+- @e2e exclude covered by PortalMandateAdminServiceTest::testAnInvitationNeedsAnAddressAndAFutureEndDate (phpunit)
 
 ### Requirement: Either side MUST be able to end a mandate (REQ-SMR-004)
 
@@ -96,6 +96,7 @@ The represented party MUST be able to revoke a mandate, revoke an open invitatio
 - WHEN she chooses "Machtiging stoppen" and confirms
 - THEN the mandate is revoked with Linda as `revokedBy`
 - AND her next page shows her own cases and no acting-for bar
+- @e2e exclude covered by PortalMandateAdminServiceTest::testTheCompanyRevokesKramerAndTheHolderStopsItsOwn (phpunit) and tests/mandates-page.spec.mjs 'stopping a held mandate asks first, and acting under it falls back to yourself' (node)
 
 #### Scenario: The company revokes Kramer
 - GIVEN Administratiekantoor Kramer holds an active mandate from KVK 12345678
@@ -111,6 +112,7 @@ When an eHerkenning session for a company accepts an invitation, the mandate's h
 - GIVEN Administratiekantoor Kramer (KVK 87654321) accepted a mandate from KVK 12345678 through an eHerkenning sign-in by Anna
 - WHEN her colleague Bas signs in with eHerkenning for KVK 87654321
 - THEN Bas can act for KVK 12345678 within the mandate's scope
+- @e2e exclude covered by tests/Unit/Service/Identity/PortalMandateServiceTest.php::testACompanyMandateReachesEverySignInForThatKvk and ::testANarrowMandateCoversOnlyTheTypesItNames (phpunit)
 
 #### Scenario: The timeline names Bas, not the company
 - GIVEN Bas adds a document to a case of KVK 12345678 under that mandate
@@ -131,6 +133,7 @@ An invitation MUST be pending until it is accepted, revoked or expired. Acceptin
 - GIVEN a pending invitation
 - WHEN the invitee signs in and accepts it
 - THEN the invitation reads accepted and an active mandate exists
+- @e2e exclude covered by PortalMandateAdminServiceTest::testTomAcceptsAndTheMandateCarriesTheTerms (phpunit)
 
 #### Scenario: Pending to revoked
 - GIVEN a pending invitation
@@ -142,6 +145,7 @@ An invitation MUST be pending until it is accepted, revoked or expired. Acceptin
 - GIVEN an active mandate
 - WHEN its holder stops it
 - THEN it reads revoked and grants nothing on the next request
+- @e2e exclude covered by PortalMandateAdminServiceTest::testTheCompanyRevokesKramerAndTheHolderStopsItsOwn (phpunit)
 
 #### Scenario: Active to expired
 - GIVEN an active mandate with end date 1 October 2026
@@ -170,6 +174,7 @@ Each mandate the session holds MUST say who gave it and on which day, as the boa
 - GIVEN a clerk granted Linda's access request for H. Bakker on 12 September 2026
 - WHEN Linda opens "Toegang tot zaken"
 - THEN her mandate reads "… · gegeven door de gemeente op 12 september 2026 · …"
+- @e2e exclude partly covered by tests/Unit/Service/Identity/PortalMandateAdminServiceTest.php::testTheHolderSeesWhoGaveTheMandateAndWhen (phpunit): the held list reports givenBy organisation and the grant date; the rendered line "gegeven door de gemeente op ..." is not driven
 
 ### Requirement: The holder MUST see how far a mandate reaches (REQ-SMR-008)
 

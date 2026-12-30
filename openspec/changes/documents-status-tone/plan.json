@@ -1,0 +1,12 @@
+{
+  "change": "documents-status-tone",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "feature_branch": "feature/documents-kind-badge",
+  "created": "2026-12-30",
+  "tasks": [
+    {"id": 1, "title": "A status word may name a tone; its rows show the status as a data badge in that tone, and mijn-conduction's invoices and contracts name theirs (REQ-CDO-016).", "status": "done"},
+    {"id": 2, "title": "Render check in the conduction demo at 1440 and 390 against board conduction/PtDocuments.", "status": "pending"}
+  ]
+}

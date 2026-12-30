@@ -96,7 +96,7 @@ import HeroBlock from './HeroBlock.vue'
 import MarkdownBlock from './MarkdownBlock.vue'
 import { assistantAvailable } from '../lib/assistantAvailable.js'
 import {
-	countsLinks,
+	handsMijn,
 	heroInnerBlocks,
 	heroWithPortalImage,
 	languageNavProps,
@@ -409,7 +409,12 @@ const HOST_PROPS = {
 
 	// The host names the portal, the session and the ways in; the author
 	// names the action and the wording (contactForm).
-	contactForm: (vm, props) => withSignIn(vm, withPortal(vm, props)),
+	// `attach` reads the visitor's own record, so a form that names one gets the
+	// shell's signed-in data (client-environment-status REQ-CES-010).
+	contactForm: (vm, props) => ({
+		...withSignIn(vm, withPortal(vm, props)),
+		mijn: props?.attach && vm.signedIn === true ? vm.$props.mijn : null,
+	}),
 
 	// The report blocks file and read on THIS portal's report routes.
 	report: withPortal,
@@ -937,7 +942,7 @@ export default {
 			if (SIGNED_IN_WIDGETS.includes(widget.widgetKey)) {
 				return this.signedInProps(withoutStyling(widget.props))
 			}
-			return countsLinks(widget)
+			return handsMijn(widget)
 				? {
 						...this.propsFor(widget),
 						mijn: this.signedIn === true ? this.mijn : null,
@@ -1096,6 +1101,30 @@ export default {
 .pq-row-band--primary-light {
 	background: var(--nldesign-color-primary-light, #e8edf6);
 	box-shadow: 0 0 0 100vmax var(--nldesign-color-primary-light, #e8edf6);
+	clip-path: inset(0 -100vmax);
+}
+
+/* A head on the page's surface (board conduction/PtDocuments): the band is
+   white against the grey page ground and closes with a rule under it. */
+.pq-row-band--surface {
+	background: var(--nldesign-website-band-surface, var(--color-main-background, #ffffff));
+	box-shadow: 0 0 0 100vmax var(--nldesign-website-band-surface, var(--color-main-background, #ffffff));
+	clip-path: inset(0 -100vmax -1px);
+	position: relative;
+}
+
+/* The rule under the band, as wide as the window; the band's clip keeps its
+   pixel. The layer is only as wide as the band and reaches the window edges
+   with its shadow, clipped to its own pixel row: a layer set 100vmax past the
+   band would widen the page's scroll area and scroll it sideways. */
+.pq-row-band--surface::after {
+	content: '';
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: -1px;
+	block-size: 1px;
+	background: var(--nldesign-website-band-surface-rule, var(--color-border, #b6c2dd));
+	box-shadow: 0 0 0 100vmax var(--nldesign-website-band-surface-rule, var(--color-border, #b6c2dd));
 	clip-path: inset(0 -100vmax);
 }
 

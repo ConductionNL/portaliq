@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
+ * @spec openspec/changes/archive/2026-12-26-figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCA\Portaliq\Service\Cms\PortalOverviewFigures;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
+ * @spec openspec/changes/archive/2026-12-26-figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
  */
 class PortalFigureStateRulesTest extends TestCase {
 
@@ -55,7 +55,7 @@ class PortalFigureStateRulesTest extends TestCase {
 	}//end testARuleKeepsItsShape()
 
 	/**
-	 * A rule without a state is dropped; a bound that is not a number and an unknown tone are left out.
+	 * A rule without a state is dropped; a bound that is not a finite number and an unknown tone are left out.
 	 *
 	 * @return void
 	 */
@@ -64,9 +64,10 @@ class PortalFigureStateRulesTest extends TestCase {
 			['from' => 1],
 			'not a rule',
 			['from' => '5', 'below' => true, 'state' => 'Aan', 'tone' => 'loud'],
+			['from' => INF, 'below' => NAN, 'state' => 'Uit'],
 		]);
 
-		self::assertSame([['state' => 'Aan']], $rules);
+		self::assertSame([['state' => 'Aan'], ['state' => 'Uit']], $rules);
 	}//end testBadPartsAreLeftOut()
 
 	/**

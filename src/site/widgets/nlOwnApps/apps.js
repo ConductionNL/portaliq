@@ -61,7 +61,7 @@ function isEnabledApp(line) {
  * @param {Array<object>} apps The installed apps.
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @param {(value: string) => string} dayText Formats a day.
- * @return {Array<{key: string, name: string, installed: string, available: string, state: string, tone: string, usage: string}>} The rows.
+ * @return {Array<{key: string, name: string, installed: string, available: string, state: string, tone: string, kind: string, usage: string, releaseNotes: string}>} The rows.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-each-app-with-its-version-and-what-is-next-req-ces-005
  */
 export function appItems(apps, tr, dayText) {
@@ -76,18 +76,68 @@ export function appItems(apps, tr, dayText) {
  * @return {object} The row.
  */
 function appRow(line, fmt) {
-	const { index, tr } = fmt
 	const id = String(line.appId ?? '')
 	const { state, tone } = appState(line, fmt)
 	return {
-		key: id || `app-${index}`,
+		key: id || `app-${fmt.index}`,
 		name: trimmed(line.name) || id,
 		installed: String(line.installedVersion || ''),
-		available: availableText(line, tr),
+		available: availableText(line, fmt.tr),
 		state,
 		tone,
+		kind: appKind(line),
 		usage: trimmed(line.usage),
+		releaseNotes: releaseNotesUrl(line.releaseNotesUrl),
 	}
+}
+
+/**
+ * The app store address of an app's release notes: only an https address on
+ * apps.nextcloud.com is a link (REQ-CES-012).
+ *
+ * @param {*} value The address the server marked on the line.
+ * @return {string} The address, or ''.
+ */
+export function releaseNotesUrl(value) {
+	return typeof value === 'string' && value.startsWith('https://apps.nextcloud.com/apps/')
+		? value
+		: ''
+}
+
+/**
+ * The kind of an app's state, the key a row action is chosen by:
+ * `planned`, `trial`, `update`, `current`, or '' when nothing is known.
+ *
+ * @param {object} line The installed app.
+ * @return {string} The kind.
+ * @spec openspec/changes/environment-apps-table/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-table-with-an-action-per-app
+ */
+export function appKind(line) {
+	if (line.state === 'planned' || line.state === 'trial') {
+		return line.state
+	}
+	const version = line.availableVersionState
+	return version === 'update' || version === 'current' ? version : ''
+}
+
+/**
+ * The action of one row in the table (`actions: [{kind, label, labels?,
+ * href}]`, board conduction/PtEnvironment "Actie"): the link authored for
+ * the row's kind, else the one of kind `default`, in the page language; null
+ * when neither is a label with a path in the site.
+ *
+ * @param {unknown} actions The placement's actions, one per kind.
+ * @param {{kind: string, language: string}} row The row's kind (appKind) and the page language.
+ * @return {{label: string, href: string, route: string}|null} The action.
+ * @spec openspec/changes/environment-apps-table/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-table-with-an-action-per-app
+ */
+export function rowAction(actions, { kind, language }) {
+	if (!Array.isArray(actions)) {
+		return null
+	}
+	const of = (wanted) => actions.find((one) => one && one.kind === wanted)
+	const own = kind !== '' ? cardLink(of(kind), language) : null
+	return own || cardLink(of('default'), language)
 }
 
 /**

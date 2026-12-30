@@ -156,6 +156,19 @@
 							{{ registerLabel }}
 						</a>
 					</p>
+					<!-- The case-number way in, rendered under the cards when the
+					     portal offers it, linked from the account card as on board
+					     portaliq/SignIn (signin-card-matches-board). -->
+					<p
+						v-if="followCaseHref && way.mode === 'nextcloud'"
+						class="pq-signin__hint">
+						<a
+							class="utrecht-link"
+							:href="followCaseHref"
+							data-testid="site-signin-follow-case">
+							{{ followCaseLabel }}
+						</a>
+					</p>
 					<p v-if="way.card && way.card.hint" class="pq-signin__hint">
 						{{ way.card.hint }}
 					</p>
@@ -226,9 +239,7 @@
 				class="pq-signin__notice"
 				role="note"
 				data-testid="site-signin-notice">
-				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-					<path :d="INFO" fill="currentColor" />
-				</svg>
+				<PathGlyph :d="INFO" fill="currentColor" />
 				<div>
 					<p v-if="page.notice.title" class="pq-signin__notice-title">
 						{{ page.notice.title }}
@@ -310,9 +321,7 @@
 					v-if="block.link"
 					class="utrecht-link pq-signin__block-link"
 					:href="block.link.href">
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<path :d="CHEVRON" fill="currentColor" />
-					</svg>
+					<PathGlyph :d="CHEVRON" fill="currentColor" />
 					{{ block.link.label }}
 				</a>
 			</section>
@@ -454,6 +463,7 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import PathGlyph from '../PathGlyph.vue'
 import icons from '../../lib/menuIcons.js'
 import { NARROW, waveOptions } from '../../lib/signInWave.js'
 
@@ -466,7 +476,7 @@ import '@utrecht/button-link-css/dist/index.css'
  *
  * @return {Promise<Function>} mountHexWave.
  *
- * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
  */
 async function loadHexWave() {
 	const [{ mountHexWave }] = await Promise.all([
@@ -491,6 +501,7 @@ export default {
 
 	// On demand: the form only shows when the instance switch is on.
 	components: {
+		PathGlyph,
 		EmailLinkForm: defineAsyncComponent(() => import('../EmailLinkForm.vue')),
 		PasswordSignIn: defineAsyncComponent(() => import('./PasswordSignIn.vue')),
 	},
@@ -512,6 +523,16 @@ export default {
 		lostPasswordLabel: { type: String, default: 'Wachtwoord vergeten' },
 		/** The link to Nextcloud's own registration (REQ-NCL-005). */
 		registerLabel: { type: String, default: 'Account aanmaken' },
+		/**
+		 * Where the case-number way in sits on this page; empty when the portal offers none.
+		 */
+		followCaseHref: { type: String, default: '' },
+		/** The label of the case-number link on the account card. */
+		followCaseLabel: {
+			type: String,
+			default: 'Een zaak volgen met het zaaknummer',
+		},
+
 		noWayLabel: {
 			type: String,
 			default: 'Er is nog geen manier van inloggen ingesteld.',
@@ -551,7 +572,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
 		 */
 		waveWanted() {
 			return this.split && this.panel?.motif === 'hex-wave'
@@ -703,7 +724,7 @@ export default {
 		/**
 		 * Draw or drop the wave when the panel starts or stops asking for it.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
 		 */
 		waveWanted() {
 			this.$nextTick(() => this.syncWave())
@@ -717,7 +738,7 @@ export default {
 	/**
 	 * Take the wave away with the page.
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
 	 */
 	beforeUnmount() {
 		this.dropWave()
@@ -733,7 +754,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
 		 */
 		async syncWave() {
 			if (!this.waveWanted) {
@@ -752,7 +773,7 @@ export default {
 		 * @param {Function} mountHexWave nextcloud-vue's mountHexWave.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
 		 */
 		mountWave(mountHexWave) {
 			const host = this.waveHost()
@@ -819,7 +840,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
 		 */
 		dropWave() {
 			this.narrow?.()
@@ -871,11 +892,18 @@ export default {
 		/**
 		 * The mark a government way in carries as text: DigiD and eHerkenning
 		 * are known by their name on a dark tile, as their own sites show it.
+		 * A card that names an icon draws that icon instead, as the board of
+		 * Mijn Zuiddrecht draws a lock on its eHerkenning card
+		 * (signin-card-matches-board).
 		 *
 		 * @param {object} way The route.
 		 * @return {string} The text, or '' to draw an icon.
+		 * @spec openspec/changes/signin-card-matches-board/specs/portal-sign-in-in-page/spec.md#scenario-the-eherkenning-card-carries-the-boards-icon
 		 */
 		markText(way) {
+			if (icons[way.card && way.card.icon]) {
+				return ''
+			}
 			return (
 				{ digid: 'DigiD', eherkenning: 'eH', eidas: 'eIDAS' }[way.mode] || ''
 			)

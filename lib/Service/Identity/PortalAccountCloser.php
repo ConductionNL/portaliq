@@ -41,10 +41,12 @@ class PortalAccountCloser {
 	 *
 	 * @param PortalAccountService          $accounts Reads and withdraws accounts.
 	 * @param PortalSessionServiceInterface $sessions Revokes a closed account's sessions.
+	 * @param PortalAccountContactLink|null $link     Unlinks the account from its contact before it is closed.
 	 */
 	public function __construct(
 		private readonly PortalAccountService $accounts,
 		private readonly PortalSessionServiceInterface $sessions,
+		private readonly ?PortalAccountContactLink $link = null,
 	) {
 	}//end __construct()
 
@@ -69,7 +71,13 @@ class PortalAccountCloser {
 		}
 
 		$account = $this->activeAccount(subjectRef: $subjectRef);
-		if ($account === null || $this->accounts->withdraw(account: $account, reason: trim($reason)) === false) {
+		if ($account === null) {
+			return null;
+		}
+
+		// A closed account is read as absent, so unlink it first: the contact must not keep its subject.
+		$this->link?->unlink(subjectRef: $subjectRef);
+		if ($this->accounts->withdraw(account: $account, reason: trim($reason)) === false) {
 			return null;
 		}
 

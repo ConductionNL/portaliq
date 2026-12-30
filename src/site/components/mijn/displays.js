@@ -129,10 +129,11 @@ const PLACE = /\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})\}/g
  * day relative to today with ":relative" before the closing brace
  * ("vandaag", "gisteren", else the day in words), or with ":soon" as a day
  * that is today or tomorrow only ("vandaag", "morgen"; any other day leaves
- * its part out).
+ * its part out), or with ":time" as the day and its time of day ("12 december
+ * 09:48") when the value is a date-time that is not at midnight.
  */
 const SENTENCE_PLACE =
-	/\{(@?[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})(:relative|:soon)?\}/g
+	/\{(@?[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})(:relative|:soon|:time)?\}/g
 
 /**
  * The text at a place: a plain field reads as `textOf`; a path walks into the
@@ -578,7 +579,11 @@ function fillRowLabel(template, reading) {
 }
 
 /**
- * The sub line template for a row: the one for its status, else the block's.
+ * The sub line template for a row: the `subtitleTemplates` entry for the value
+ * of the first field in `subtitleTemplateFields` that has one (default the
+ * status field), else the block's `subtitleTemplate`. A ticket a team reported
+ * picks its line by `reporterKind` before its status (board
+ * commonground/PtStart 'vraag van Team Communicatie').
  *
  * @param {object} row The row.
  * @param {object} block The block.
@@ -586,8 +591,28 @@ function fillRowLabel(template, reading) {
  */
 function subtitleTemplateOf(row, block) {
 	const own = block?.subtitleTemplates
-	const status = String(row?.[block?.statusField] ?? '')
-	return hasStatusTemplate(own, status) ? own[status] : block?.subtitleTemplate
+	for (const field of pickFieldsOf(block)) {
+		const value = String(row?.[field] ?? '')
+		if (hasStatusTemplate(own, value)) {
+			return own[value]
+		}
+	}
+	return block?.subtitleTemplate
+}
+
+/**
+ * The fields whose value picks a sub line: the block's
+ * `subtitleTemplateFields`, else its status field.
+ *
+ * @param {object} block The block.
+ * @return {string[]} The field names.
+ */
+function pickFieldsOf(block) {
+	const declared = block?.subtitleTemplateFields
+	if (Array.isArray(declared) && declared.length > 0) {
+		return declared.filter((field) => typeof field === 'string' && field !== '')
+	}
+	return block?.statusField ? [block.statusField] : []
 }
 
 /**
@@ -668,12 +693,15 @@ function filledPart(part, reading) {
 /**
  * @param {object} row The row.
  * @param {{field: string, collection: object|null, locale: string, now: Date}} place The place.
- * @param {string|undefined} reading ":relative", ":soon" or nothing.
+ * @param {string|undefined} reading ":relative", ":soon", ":time" or nothing.
  * @return {string} The place's text as that reading writes it.
  */
 function placeReading(row, place, reading) {
 	if (reading === ':soon') {
 		return soonDay(row, place)
+	}
+	if (reading === ':time') {
+		return sentenceValue(row, { ...place, withTime: true })
 	}
 	return reading ? relativeDay(row, place) : sentenceValue(row, place)
 }
@@ -717,7 +745,7 @@ function dayWord(days, locale) {
  * @param {object} row The row.
  * @param {{field: string, locale?: string, now: Date}} place The field or path, the page language and today.
  * @return {string} The text.
- * @spec openspec/changes/sentence-soon-day/specs/portal-contribution-contract/spec.md#requirement-a-rows-sub-line-may-name-a-day-only-when-it-is-today-or-tomorrow
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-sub-line-may-name-a-day-only-when-it-is-today-or-tomorrow
  */
 export function soonDay(row, place) {
 	const { field, locale, now } = place
@@ -737,7 +765,7 @@ export function soonDay(row, place) {
  * @param {object} row The row.
  * @param {{field: string, collection?: object|null, locale?: string, now: Date}} place The field or path, the collection, the page language and today.
  * @return {string} The text.
- * @spec openspec/changes/sentence-relative-day/specs/portal-contribution-contract/spec.md#requirement-a-rows-sub-line-may-name-when-the-record-last-changed-relative-to-today
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-sub-line-may-name-when-the-record-last-changed-relative-to-today
  */
 export function relativeDay(row, place) {
 	const { field, locale, now } = place
@@ -762,10 +790,11 @@ function startOfDay(day) {
 
 /**
  * A field's value in a sentence: a date ("2026-11-28", or a date-time) as a
- * day in words, anything else as `localText`.
+ * day in words, with its time of day ("12 december 09:48") when `withTime` is
+ * set and the value has one, anything else as `localText`.
  *
  * @param {object} row The row.
- * @param {{field: string, collection?: object|null, locale?: string, now: Date}} place The field, the collection (for its value labels), the page language and today.
+ * @param {{field: string, collection?: object|null, locale?: string, now: Date, withTime?: boolean}} place The field, the collection (for its value labels), the page language, today and whether a time of day is written.
  * @return {string} The text.
  */
 function sentenceValue(row, place) {
@@ -775,13 +804,44 @@ function sentenceValue(row, place) {
 	}
 	const day = isoDay(row?.[field])
 	if (day !== null) {
-		const options = { day: 'numeric', month: 'long' }
-		if (day.getFullYear() !== now.getFullYear()) {
-			options.year = 'numeric'
-		}
-		return day.toLocaleDateString(formatTag(locale, MIJN_LANGUAGES), options)
+		return writtenDay(day, { ...place, value: row[field] })
 	}
 	return localText(row, field, collection, locale)
+}
+
+/** The time of day a sentence writes: "09:48". */
+const TIME_OF_DAY = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
+
+/**
+ * @param {Date} day The value as a moment.
+ * @param {{locale?: string, now: Date, withTime?: boolean, value: string}} place The page language, today, whether a time of day is written and the stored value.
+ * @return {string} The day in words, then its time of day when the place asks for it and the value has one.
+ */
+function writtenDay(day, place) {
+	const tag = formatTag(place.locale, MIJN_LANGUAGES)
+	const sameYear = day.getFullYear() === place.now.getFullYear()
+	const written = day.toLocaleDateString(tag, {
+		day: 'numeric',
+		month: 'long',
+		...(sameYear ? {} : { year: 'numeric' }),
+	})
+	if (place.withTime !== true || !hasTimeOfDay(place.value, day)) {
+		return written
+	}
+	const time = day.toLocaleTimeString(tag, TIME_OF_DAY)
+	return `${written} ${time}`
+}
+
+/**
+ * @param {unknown} value A row's value, an ISO date or date-time.
+ * @param {Date} day That value as a moment.
+ * @return {boolean} Whether it carries a time that matters: a date-time that is not midnight. A plain date, or midnight, reads as a day only.
+ */
+function hasTimeOfDay(value, day) {
+	return (
+		/T\d{2}:\d{2}/.test(String(value))
+		&& (day.getHours() !== 0 || day.getMinutes() !== 0)
+	)
 }
 
 /**

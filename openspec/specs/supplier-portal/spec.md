@@ -113,7 +113,6 @@ exposed in any response.
 - **WHEN** each is made by the subject
 - **THEN** all three return an identical 404 body — no response distinguishes the three cases and no stored path leaks
 - Covered by `tests/e2e/portal-document-download.spec.ts` ("a foreign or absent file 404s identically") at the API level, plus PHPUnit (`ContributionControllerTest::testDownloadRequiresTheCollectionToOptIntoFileDownloads`, `testDownloadForeignOrAbsentObjectIs404BeforeAnyStream`, `testDownloadNonExistentFileIs404IdenticalToOtherRefusals`) for the three-way identical body.
-- @e2e exclude covered by tests/Unit/Controller/ContributionControllerTest.php::testDownloadRequiresTheCollectionToOptIntoFileDownloads and ::testDownloadForeignOrAbsentObjectIs404BeforeAnyStream and ::testDownloadNonExistentFileIs404IdenticalToOtherRefusals (phpunit)
 
 ### Requirement: Download emits an audit hook
 
@@ -171,7 +170,6 @@ error.
 - **WHEN** they PATCH that message's read endpoint
 - **THEN** only `read` becomes `true`, all other fields are unchanged, and 200 is returned
 - Covered by `tests/e2e/portal-inbox.spec.ts` (the read-state toggle assertion) at the SPA level, plus PHPUnit (`ContributionControllerTest::testMarkReadSetsOnlyTheReadFieldOnTheSubjectsOwnMessage`) for the writer/controller contract.
-- @e2e exclude covered by tests/Unit/Controller/ContributionControllerTest.php::testMarkReadSetsOnlyTheReadFieldOnTheSubjectsOwnMessage (phpunit)
 
 #### Scenario: A mark-read on a foreign message is an identical 404 with no write
 
@@ -200,7 +198,6 @@ count MUST reflect only messages the subject owns.
 - **WHEN** they call `GET /portal/api/contributions`
 - **THEN** the response includes an unread count equal to their own unread messages only
 - Covered by `tests/e2e/portal-inbox.spec.ts` (the nav badge assertion) for the badge render, plus PHPUnit (`ContributionControllerTest::testIndexIncludesTheSubjectsUnreadCount`, `PortalInboxReaderTest::testUnreadCountCountsOnlyUnreadMessages`) for the count contract.
-- @e2e exclude covered by tests/Unit/Controller/ContributionControllerTest.php::testIndexIncludesTheSubjectsUnreadCount and tests/Unit/Service/PortalInboxReaderTest.php::testUnreadCountCountsOnlyUnreadMessages (phpunit)
 
 ### Requirement: Optional 2:10 message metadata rendered when present
 
@@ -332,7 +329,6 @@ be visible to any other subject or tenant.
 - **WHEN** they submit valid whitelisted field data and the domain object is created
 - **THEN** a `portalMessage` receipt appears in that subject's inbox with a reference id, an ISO-8601 timestamp, NL + EN B1 body text, and a copy of the whitelisted submitted data
 - Covered by `tests/e2e/wmebv-submission-receipts.spec.ts` ("a successful create-action submission produces a bilingual receipt in the inbox") at the SPA level, plus `SubmissionReceiptServiceTest::testSuccessfulRecordWritesAReceiptMessageAndALinkedProofLog` and `ContributionControllerTest::testSuccessfulCreateTriggersReceiptRecordWithWhitelistedMap` for the write/whitelist contract.
-- @e2e exclude covered by tests/Unit/Service/SubmissionReceiptServiceTest.php::testSuccessfulRecordWritesAReceiptMessageAndALinkedProofLog and tests/Unit/Controller/ContributionControllerTest.php::testSuccessfulCreateTriggersReceiptRecordWithWhitelistedMap (phpunit)
 
 #### Scenario: The receipt copy carries only whitelisted fields
 
@@ -675,6 +671,7 @@ any user input or confirmation.
 - **WHEN** the portal collects the action's declared fields
 - **THEN** it renders a labelled, keyboard-operable inline form, never
   `window.prompt()`
+- @e2e exclude covered by tests/portal-live-regions.spec.mjs 'the site uses no native prompt, alert or confirm dialog' (node, check:portal-live-regions)
 
 ### Requirement: The signed-in portal MUST meet WCAG 2.2 AA
 
@@ -698,6 +695,7 @@ other message as a status.
 - **GIVEN** a resident who saves a change on their case
 - **WHEN** the portal says it was saved, or that it could not be
 - **THEN** the message sits in a status region, or an alert region for an error, so a screen reader reads it without the resident looking for it
+- @e2e exclude covered by node tests that read the rendered markup: `tests/branch-choice.spec.mjs` 'a chosen branch reloads with the new bearer, and a refusal says so and keeps the page' (error in a `role="alert"` region) and `tests/account-page.spec.mjs` 'site: the prompt for an address opens My account and stays away once dismissed' (`role="status"`)
 
 ### Requirement: An inbox collection names its own message fields (REQ-IMF-001)
 
@@ -756,6 +754,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
 - **THEN** Portaliq mints a bearer session with `subjectRef` + `organisation` +
   trust level derived from the assertion, signed with the portal's own
   dedicated secret, and records a `portalSession` object for it
+- @e2e exclude the eHerkenning round trip needs a live broker; covered by PHPUnit (`OidcClaimMapperServiceTest::testTheEherkenningPresetIsABusinessSignin` for the trust and subject derived from the assertion, `PortalSessionServiceTest::testIssuedSessionIsRecordedAndResolvable` for the recorded `portalSession`)
 
 #### Scenario: Missing or invalid session fails closed
 
@@ -783,6 +782,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
 - **THEN** that session's `portalSession` record is marked revoked, and the
   same bearer is rejected by `resolveFromBearer()` on any subsequent request,
   even before its natural expiry
+- @e2e exclude covered by PortalSessionServiceTest::testRevokedJtiFailsClosedEvenWithValidSignature and ::testLogoutRevokesOnlyItsOwnSession, and SessionControllerTest::testLogoutRevokesTheCallersOwnSessionAndAlwaysReturnsOk (phpunit)
 
 #### Scenario: An admin revokes every session for a compromised organisation
 
@@ -833,6 +833,7 @@ A `PortalContributionProvider` SHALL be able to declare an endpoint action `{id,
 - **WHEN** the subject invokes `requestRenewal` with a `contractId`, a `note` and a smuggled `subjectRef`
 - **THEN** Portaliq forwards only `contractId` and `note`, with its own server-derived `subjectRef` and `organisation` in the signed assertion (never the client value), to the declared endpoint, and the domain app's own bearer-guarded logic decides whether to act on it
 - **AND** the site shows the domain app's answer in a status region, or follows its redirect
+- @e2e exclude covered by ContributionControllerTest::testARenewalForwardsOnlyItsDeclaredFieldsAndNeverTheSmuggledSubject and ContributionControllerTest::testActionForwardsWithAssertionAndRelaysResponse (phpunit)
 
 #### Scenario: A subject cannot invoke an action outside their own contributions
 
@@ -877,6 +878,7 @@ The admin app SHALL list every `portalSession` with its subject, audience, trust
 - **GIVEN** a session for `client` at trust `substantial` that an administrator revoked
 - **WHEN** a clerk opens Sessions in the admin app
 - **THEN** the row shows the subject, `client`, `substantial`, its issue and expiry time and that it was revoked, and no token
+- @e2e exclude the list is manifest configuration; covered by tests/staff-session-message-lists.spec.mjs 'a session row shows who, audience, level, issue, expiry and whether it was revoked' and 'no session column carries the token, its id or a secret' (node, check:staff-session-message-lists)
 
 ### Requirement: Staff can browse and search every portal message (REQ-CRG-002)
 
@@ -886,6 +888,7 @@ The admin app SHALL list every `portalMessage` across all subjects, with the sub
 - **GIVEN** messages to several residents, one of them about case Z-2026-0042
 - **WHEN** a clerk opens Messages and searches for Z-2026-0042
 - **THEN** that message is listed with its subject, its read state and its received date, and opens to its full record
+- @e2e exclude the list is manifest configuration and the search box is the index page's own; covered by tests/staff-session-message-lists.spec.mjs 'a message row shows its subject, recipient, read state and received date' and 'the Messages list opens one message in its detail page with the full record' (node, check:staff-session-message-lists)
 
 ### Requirement: The staff dashboard counts unread portal messages (REQ-CRG-003)
 
@@ -895,6 +898,7 @@ The admin dashboard SHALL show a tile with the number of `portalMessage` objects
 - **GIVEN** three portal messages that no resident has read, and one that was read
 - **WHEN** a member of staff opens the dashboard
 - **THEN** the unread messages tile reads 3
+- @e2e exclude the tile is a manifest entry with no UI logic of its own; covered by tests/dashboard-unread-messages-tile.spec.mjs 'the tile counts only the messages that are not read' (node, check:dashboard-unread-messages)
 
 ### Requirement: A submission receipt offers the answers as a PDF (REQ-CRG-005)
 
@@ -904,6 +908,7 @@ A receipt `portalMessage` written for a successful create SHALL offer a PDF that
 - **GIVEN** a resident who sent a Woo request and received a receipt with reference WMEBV-2026-0193
 - **WHEN** she opens the receipt in her inbox and chooses the PDF
 - **THEN** a PDF downloads with WMEBV-2026-0193, the moment of receipt and her answers
+- @e2e exclude covered by SubmissionReceiptPdfTest::testTheOwnReceiptRendersItsReferenceMomentAndAnswers and SubmissionReceiptControllerTest::testTheOwnReceiptDownloads (phpunit)
 
 #### Scenario: Another resident asks for it
 - **WHEN** another signed-in resident requests that receipt's PDF
@@ -1045,6 +1050,7 @@ On the Portal Message page the "Gelezen" row SHALL show "nog niet" while the mes
 - **GIVEN** a message to R. Mulder with a receipt request, read at 09.14
 - **WHEN** a case handler opens the message page
 - **THEN** "Gelezen" shows "vandaag, 09.14", "Leesbevestiging" shows "gevraagd", and the history has "Gelezen door R. Mulder"
+- @e2e exclude covered by tests/inbox-read-receipt.spec.mjs 'the message page shows the read moment, the receipt request and the link to the sending' (node, check:inbox-read-receipt)
 
 ### Requirement: Staff see who read one sending (REQ-IRR-005)
 
@@ -1054,6 +1060,7 @@ Messages that share a `sendingRef` SHALL be one sending. The Portal Messages ind
 - **GIVEN** 24 messages with `sendingRef: "brief-groep-5b-2026-10-07"`, 18 of them read
 - **WHEN** a staff member follows "Alle ontvangers van deze verzending"
 - **THEN** the index lists the 24 recipients, each with its read moment or "nog niet", under "18 van 24 gelezen"
+- @e2e exclude covered by tests/inbox-read-receipt.spec.mjs 'the Portal Messages index counts the read messages of a sending it is filtered on' (node, check:inbox-read-receipt)
 
 #### Scenario: Another organisation's sending stays hidden
 - **GIVEN** a staff member of organisation A and a sending of organisation B
@@ -1165,6 +1172,7 @@ declared, bearer-guarded endpoints.
 - **GIVEN** an authenticated supplier with `supplierRef = S1` in Organisation `O1`
 - **WHEN** Portaliq reads the `supplierContract` collection via OpenRegister
 - **THEN** only contracts where `supplierRef == S1` and `organisation == O1` are returned (subject and tenant isolation), and never another supplier's or another tenant's records
+- @e2e exclude covered by PortalObjectReaderTest::testASupplierSeesOnlyTheirOwnContractsInTheirOwnOrganisation (phpunit)
 
 ### Requirement: The portal MUST be organisation-agnostic and white-label
 
@@ -1177,6 +1185,7 @@ organisation-specific literals (no "municipality"/"gemeente").
 - **GIVEN** two Organisations `O1` and `O2` with different name/logo/theme
 - **WHEN** a supplier of each opens the same Portaliq build
 - **THEN** each sees their own Organisation's name, logo, and theme, from the runtime config, with no rebuild
+- @e2e exclude covered by PortalRuntimeConfigResolverTest::testTwoPortalsRenderWithDifferentIdentity and PortalRuntimeConfigResolverTest::testThePortalsLogoReachesTheConfig (phpunit)
 
 ### Requirement: Staff actions on portal accounts and sessions are in the trail (REQ-RSP-013)
 

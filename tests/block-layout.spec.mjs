@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { asideNotesFor, blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
 import {
+	besideOpenRecord,
 	blockValueLabelsIn,
 	columnsPicked,
 	omittedFields,
@@ -20,6 +21,7 @@ import {
 	pageParts,
 	placeOf,
 	rowIsDone,
+	staysBesideRecord,
 	stepsCount,
 	stepsShown,
 	valueLabelsWorded,
@@ -732,9 +734,10 @@ test('a search keeps the rows that hold every word, ignoring case and accents', 
 
 test('the page draws the search field over its table and filters the rows it shows', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	assert.match(page, /v-if="item\.block\.search && groupsOf\(item\)\.length === 0"/)
+	// Whitespace-tolerant: Prettier wraps long attribute values over lines.
+	assert.match(page, /v-if="\s*item\.block\.search\s*&&\s*groupsOf\(item\)\.length === 0\s*"/)
 	assert.match(page, /rowsMatching\(\s*rowsInTab\(/)
-	assert.match(page, /@input="searchTable\(item, \$event\.target\.value\)"/)
+	assert.match(page, /@input="\s*searchTable\(item, \$event\.target\.value\)\s*"/)
 })
 
 for (const [site, label] of [['mijn-conduction', 'Zoek in tickets'], ['mijn-commonground', 'Zoek een ticket']]) {
@@ -897,7 +900,7 @@ test('the page head may carry Exporteren: it exports the first exporting table, 
 })
 
 // A collection table block names its own words per value (board conduction/PtTickets: P1 to P4).
-// @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 test('a table block lays its own words per value over the app\'s', () => {
 	const collection = {
 		id: 'clientRequests',
@@ -920,6 +923,9 @@ test('a table block lays its own words per value over the app\'s', () => {
 	assert.equal(valueLabelsWorded(collection, { priority: { urgent: ' ' } }), collection)
 	assert.equal(valueLabelsWorded(null, words), null)
 	assert.equal(blockValueLabelsIn(['P1']), null)
+	const perLanguage = { status: { open: { nl: 'Open', en: 'Open' }, awaiting_customer: { nl: 'Wacht op jou', en: 'Waiting for you' }, new: 'Nieuw' } }
+	assert.deepEqual(blockValueLabelsIn(perLanguage, 'en'), { status: { open: 'Open', awaiting_customer: 'Waiting for you', new: 'Nieuw' } })
+	assert.deepEqual(blockValueLabelsIn(perLanguage, 'nl'), { status: { open: 'Open', awaiting_customer: 'Wacht op jou', new: 'Nieuw' } })
 })
 
 test('a layout entry carries its words per value onto the table block', () => {
@@ -953,4 +959,86 @@ test('a table filter offers the block\'s own words per value', async () => {
 	])
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /filterChoicesOf\(item, filter\) \{\s*return filterChoices\(filter, \{\s*rows: this\.rowsOf\(item\),\s*collection: valueLabelsWorded\(/)
+})
+
+// @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-sees-their-tickets-with-priority-and-the-promise-req-csp-001
+test('a ticket that waits on the client reads "Wacht op jou" in the warning tone, and its tab counts it (REQ-CSP-001)', async () => {
+	const { tabCounts } = await import('../src/site/lib/blockLayout.js')
+	const { chipLook, filledHead, recordHeadFor } =
+		await import('../src/site/lib/recordHead.js')
+	const portal = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	const page = withBlockLayout(
+		{
+			id: 'organisationRequests',
+			blocks: [{ type: 'collection', collection: 'clientRequests' }],
+		},
+		portal.blockLayout,
+		'pipelinq',
+		'nl',
+	)
+	const tickets = [
+		{ reference: 'T-2026-0871', priority: 'P2', status: 'awaiting_customer' },
+		{ reference: 'T-2026-0870', priority: 'P3', status: 'in_progress' },
+		{ reference: 'T-2026-0866', priority: 'P4', status: 'resolved' },
+	]
+	const counts = Object.fromEntries(
+		tabCounts(page.blocks[0].tabs, tickets).map((tab) => [tab.label, tab.count]),
+	)
+	assert.equal(counts['Wacht op jou'], 1)
+
+	const head = recordHeadFor(portal.recordHeads, {
+		app: 'pipelinq',
+		collection: 'clientRequests',
+	})
+	const drawn = filledHead(head, tickets[0], 'nl')
+	assert.ok(drawn.badges.includes('Wacht op jou'), drawn.badges.join(', '))
+	const chip = drawn.chips.find((entry) => entry.text === 'Wacht op jou')
+	assert.match(chipLook(chip)['--pq-chip-tone'], /badge-awaiting-customer-color/)
+	assert.equal(
+		portal.tokens['--nldesign-website-table-badge-awaiting-customer-color'],
+		portal.tokens['--nldesign-website-table-badge-high-color'],
+		'the waiting colour is the warning orange the board draws',
+	)
+})
+
+// @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md#requirement-a-collection-list-may-stay-beside-an-open-record
+const TICKETS = {
+	id: 'tickets',
+	blocks: [
+		{ type: 'collection', collection: 'clientRequests' },
+		{ type: 'detail', collection: 'clientRequests' },
+	],
+}
+const BESIDE = [{ type: 'collection', collection: 'clientRequests', besideRecord: true }]
+
+test('a list that asks to stay beside an open record moves to the side column while one is open', () => {
+	const page = withBlockLayout(TICKETS, BESIDE, 'pipelinq', 'nl')
+	const items = page.blocks.map((block, index) => ({ index, kind: block.type === 'collection' ? 'table' : 'detail', block }))
+	const parts = pageParts(besideOpenRecord(items, true), false)
+	assert.deepEqual(parts.map((part) => part.place), ['main', 'aside'])
+	assert.deepEqual(parts[0].items.map((item) => item.index), [1])
+	assert.deepEqual(parts[1].items.map((item) => item.index), [0])
+})
+
+test('with no record open the list keeps the full width', () => {
+	const page = withBlockLayout(TICKETS, BESIDE, 'pipelinq', 'nl')
+	const items = page.blocks.map((block, index) => ({ index, kind: block.type === 'collection' ? 'table' : 'detail', block }))
+	assert.deepEqual(besideOpenRecord(items, false), items)
+	assert.deepEqual(pageParts(besideOpenRecord(items, false), false), [{ place: 'all', items }])
+})
+
+test('a portal without the option is unchanged, and the option is kept on a collection only', () => {
+	const plain = withBlockLayout(TICKETS, [{ type: 'collection', collection: 'clientRequests' }], 'pipelinq', 'nl')
+	assert.deepEqual(plain.blocks, TICKETS.blocks)
+	const items = TICKETS.blocks.map((block, index) => ({ index, kind: block.type === 'collection' ? 'table' : 'detail', block }))
+	assert.deepEqual(pageParts(besideOpenRecord(items, true), false), [{ place: 'all', items }])
+	const detail = withBlockLayout(TICKETS, [{ type: 'detail', collection: 'clientRequests', besideRecord: true }], 'pipelinq', 'nl')
+	assert.equal(detail.blocks[1].besideRecord, undefined)
+})
+
+test('only a list that asks for it stays on the page while a record is open', () => {
+	assert.equal(staysBesideRecord({ kind: 'table', block: { besideRecord: true } }), true)
+	assert.equal(staysBesideRecord({ kind: 'table', block: {} }), false)
+	assert.equal(staysBesideRecord({ kind: 'detail', block: { besideRecord: true } }), false)
+	assert.equal(staysBesideRecord(null), false)
 })

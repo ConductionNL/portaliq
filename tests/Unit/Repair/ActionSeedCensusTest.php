@@ -12,7 +12,7 @@ use RecursiveIteratorIterator;
  * REQ-ORA-003: the seed is the catalogue of every action the code checks, each
  * with a label and a description, and it carries no template comment.
  *
- * @spec openspec/changes/operate-roles-for-content-and-actions/specs/portal-admin-roles/spec.md#requirement-the-seed-names-every-checked-action-req-ora-003
+ * @spec openspec/specs/portal-admin-roles/spec.md#requirement-the-seed-names-every-checked-action-req-ora-003
  */
 class ActionSeedCensusTest extends TestCase {
 

@@ -40,7 +40,7 @@ class ProposalServiceLabelsTest extends TestCase {
 			'subjectSchema' => 'case',
 			'changes'       => [['property' => 'phone', 'proposedValue' => '06']],
 		];
-		$reader = $this->createMock(originalClassName: ProposalQueueReader::class);
+		$reader = $this->createMock(ProposalQueueReader::class);
 		$reader->method('forSubject')->willReturn([$row]);
 		$reader->method('mine')->willReturn([$row]);
 		$service = $this->service(reader: $reader, labelled: true);
@@ -62,7 +62,7 @@ class ProposalServiceLabelsTest extends TestCase {
 	 * @return void
 	 */
 	public function testFieldsAreTitled(): void {
-		$service = $this->service(reader: $this->createMock(originalClassName: ProposalQueueReader::class), labelled: true);
+		$service = $this->service(reader: $this->createMock(ProposalQueueReader::class), labelled: true);
 
 		$this->assertSame(
 			expected: [['property' => 'phone', 'value' => '06', 'title' => 'Telefoonnummer']],
@@ -78,7 +78,7 @@ class ProposalServiceLabelsTest extends TestCase {
 	 */
 	public function testWithoutLabelsNothingChanges(): void {
 		$row    = ['uuid' => 'p-1', 'changes' => [['property' => 'phone']]];
-		$reader = $this->createMock(originalClassName: ProposalQueueReader::class);
+		$reader = $this->createMock(ProposalQueueReader::class);
 		$reader->method('forSubject')->willReturn([$row]);
 		$service = $this->service(reader: $reader, labelled: false);
 
@@ -98,16 +98,16 @@ class ProposalServiceLabelsTest extends TestCase {
 	private function service(ProposalQueueReader $reader, bool $labelled): ProposalService {
 		$labels = null;
 		if ($labelled === true) {
-			$schemas = $this->createMock(originalClassName: PortalSchemaReaderInterface::class);
+			$schemas = $this->createMock(PortalSchemaReaderInterface::class);
 			$schemas->method('readSchema')->willReturn(['properties' => ['phone' => ['title' => 'Telefoonnummer']]]);
-			$users = $this->createMock(originalClassName: IUserManager::class);
+			$users = $this->createMock(IUserManager::class);
 			$users->method('getDisplayName')->willReturnMap([['colleague-bob', 'Bob de Collega']]);
 			$labels = new ProposalLabels(schemas: $schemas, users: $users);
 		}
 
 		return new ProposalService(
-			writer: $this->createMock(originalClassName: PortalObjectWriter::class),
-			reviewerWriter: $this->createMock(originalClassName: ReviewerObjectWriter::class),
+			writer: $this->createMock(PortalObjectWriter::class),
+			reviewerWriter: $this->createMock(ReviewerObjectWriter::class),
 			queueReader: $reader,
 			labels: $labels
 		);

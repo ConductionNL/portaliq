@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-acts-for-its-organisation/specs/portal-tenancy/spec.md
+ * @spec openspec/specs/portal-tenancy/spec.md
  */
 
 declare(strict_types=1);
@@ -36,6 +36,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Portaliq\Service\Tenancy\OrganisationScopedObjectService
  * @uses   \OCA\Portaliq\Service\Tenancy\ActsForTheOrganisation
  * @uses   \OCA\Portaliq\Service\UnownedSaveOptions
+ * @uses   \OCA\Portaliq\Service\PortalRowRefs
  */
 class PortalWritesActForTheOrganisationTest extends TestCase {
 	use TenantHarness;

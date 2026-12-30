@@ -16,6 +16,7 @@ The admin screen E-mailsjablonen SHALL list one row per template key with its su
 - **WHEN** an admin changes the status mail's body to start with "Beste {voornaam}," and saves
 - **THEN** the next status mail of that portal starts with "Beste Sanne,"
 - **AND** another portal on the instance still gets the default text
+- @e2e exclude covered in part by tests/Unit/Service/Mail/MailTemplateRendererTest.php::testStoredTextOverridesAndFillsVariables and ::testDefaultWhenNothingIsStored (phpunit: a stored active text replaces the default and its variables are filled, and with nothing stored the default text is used); that a second portal keeps the default while the first has a stored text, and the `{voornaam}` variable of the status mail, are not asserted
 
 #### Scenario: Back to the default
 - **WHEN** the admin chooses "Standaardtekst terugzetten"
@@ -42,6 +43,7 @@ Every mail the portal sends SHALL be logged with time, masked recipient, templat
 #### Scenario: Old rows go
 - **WHEN** a log row is 91 days old
 - **THEN** the daily job removes it
+- @e2e exclude covered in part by tests/Unit/Service/Mail/MailLogTest.php::testPurgeRemovesOnlyExpiredRows and ::testJobPurges (phpunit: rows older than 90 days are deleted, a row without a date stays, and the daily job asks the log to purge); the 91-day boundary itself is not asserted, the test rows are 129 and 7 days old
 
 ### Requirement: An admin can send a test mail (REQ-PMT-004)
 
@@ -50,3 +52,4 @@ Every mail the portal sends SHALL be logged with time, masked recipient, templat
 #### Scenario: Test before saving
 - **WHEN** an admin chooses "Testmail versturen" on the invitation template
 - **THEN** only the admin's own address receives it, filled with sample values
+- @e2e exclude covered in part by tests/Unit/Controller/MailTemplateTestMailGoldenTest.php::testASentSampleIsAsRecorded (phpunit): the test mail goes to the admin's own address only, with the portal's sample values; the "Testmail versturen" button is not clicked in a browser

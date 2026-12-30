@@ -13,6 +13,7 @@
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-close-a-records-card-with-notes
 
 import { formatCell } from './cells.js'
+import { meetsWhere } from './where.js'
 
 /** A place in a note's text: `{field}` or `{field:render}`. */
 const PLACE = /\{([A-Za-z0-9_.@-]{1,100})(?::([a-z]+))?\}/g
@@ -63,20 +64,6 @@ function placeText(value, render, context) {
 }
 
 /**
- * Whether a record counts for a note's `where`.
- *
- * @param {object} row The record.
- * @param {{field: string, values: Array<string>}|undefined} where The condition.
- * @return {boolean}
- */
-function holds(row, where) {
-	if (!where || typeof where.field !== 'string' || !Array.isArray(where.values)) {
-		return true
-	}
-	return where.values.includes(String(row?.[where.field] ?? ''))
-}
-
-/**
  * A note's text with its places filled, or '' when a place has no value.
  *
  * @param {string} text The declared text.
@@ -117,7 +104,7 @@ export function detailNotes(collection, row, context) {
 			(note) =>
 				note
 				&& typeof note.textTemplate === 'string'
-				&& holds(row, note.where),
+				&& meetsWhere(row, note.where),
 		)
 		.map((note) => ({
 			label: typeof note.label === 'string' ? note.label : '',

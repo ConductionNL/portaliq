@@ -51,11 +51,13 @@ current menu item MUST be bold with a bar in `--thematiq-accent-color`.
 - GIVEN a portal on `wilgenboom`
 - WHEN a page renders
 - THEN the twigs run under the menu bar and the light twigs over the footer
+- @e2e exclude covered in part by tests/site-chrome.spec.mjs 'the motif reads the bridge tokens, draws nothing without them, and the chrome names no colour' (node: the band under the menu bar and over the footer draws from the set's stripe tokens); the wilgenboom twigs themselves are the token set's images in thematiq and are not asserted here
 
 #### Scenario: Zuiddrecht
 - GIVEN a portal on `zuiddrecht`
 - WHEN a page renders
 - THEN a red line runs under the menu bar and red, blue, red bands 6 : 3 : 1 over the footer
+- @e2e exclude covered in part by tests/site-chrome.spec.mjs 'the motif reads the bridge tokens, draws nothing without them, and the chrome names no colour' (node: the line and the bands draw from the set's stripe colours and image); the red, blue, red 6 : 3 : 1 values are the zuiddrecht token set's in thematiq and are not asserted here
 
 ### Requirement: The footer must carry the motif, the light logo and the brand column first
 
@@ -69,7 +71,6 @@ other footer MUST keep its order.
 - GIVEN a portal whose footer has a button and a contact column
 - WHEN the footer renders
 - THEN the brand column comes first, the contact column second, the menus after them
-- @e2e exclude covered by tests/site-chrome.spec.mjs 'a designed footer reads brand, contact, menus; any other footer keeps the menus first' (node)
 
 #### Scenario: An existing footer
 - GIVEN a footer without a button or contact column
@@ -84,6 +85,7 @@ A portal's `footer.ground` MAY be `light` (default `brand`) and its `footer.bran
 - GIVEN MijnOverheid (voorbeeld) sets `footer.ground: light` and `footer.brandColumn: false`
 - WHEN a visitor opens any page, in Dutch or in English
 - THEN the footer shows its four menu columns on a light ground under a rule in the primary colour, without bullets and without a brand column, and the statement on a band in the primary colour
+- @e2e exclude covered by tests/footer-look.spec.mjs 'the ministry portal draws board PtFooter: light ground, no brand column', 'a light footer without its brand column keeps its look in every language' and 'the footer block leaves the brand column out and marks the light ground' (node)
 
 #### Scenario: Any other footer
 - GIVEN a portal that sets neither key
@@ -98,10 +100,12 @@ A portal's `headerVariant` MAY be `emblem`. Its masthead MUST then hang the port
 - GIVEN MijnOverheid (voorbeeld) with `headerVariant: emblem`, its crown as `logoAsset` and the note "Voorbeeld"
 - WHEN a visitor opens a Dutch page
 - THEN the crown hangs in the middle on the primary band, "English" stands at the end, the note "Voorbeeld ..." stands above, and no menu bar is drawn
+- @e2e exclude covered by tests/header-emblem.spec.mjs 'a visitor sees the emblem in the middle, the other language, the note, and no menu bar' (node, check:site-chrome)
 
 #### Scenario: Esther van Dam signed in
 - WHEN the example resident signs in and opens her overview
 - THEN the crown stands at the start beside "MijnOverheid" over "voorbeeld", "ED Esther van Dam" and "Uitloggen" at the end, and the menu bar in the primary colour
+- @e2e exclude covered by tests/header-emblem.spec.mjs 'a signed-in resident sees the emblem beside the name, their initials, the sign-out and the menu bar' (node, check:site-chrome)
 
 #### Scenario: The wordmark on two lines
 - GIVEN MijnOverheid (voorbeeld)'s `brandHeader` block with `mastheadName` "MijnOverheid" and `subtitle` {nl: "voorbeeld", en: "example"}
@@ -134,6 +138,7 @@ the plain list of buttons.
 - WHEN a visitor opens `/mijn` signed out
 - THEN the label shows over the heading, inside the sign-in card, in the set's eyebrow face and colour
 - AND a portal that writes no eyebrow shows no label
+- @e2e exclude covered in part by tests/Unit/Service/Cms/PortalSignInTextTest.php::testSignInPageEyebrow (phpunit: the written eyebrow reaches the sign-in page, a blank one is left out, and SignInPage.vue draws it only when present); the set's eyebrow face and colour are not asserted
 
 #### Scenario: The content API drops what cannot be offered
 - GIVEN cards for `public` and for a mode with no text
@@ -243,10 +248,12 @@ The site SHALL mark with `translate="no"` the resident's name, the represented p
 #### Scenario: The greeting
 - **WHEN** Sanne Visser opens Mijn Zuiddrecht
 - **THEN** "Sanne Visser" sits in an element with `translate="no"` and the greeting word does not
+- @e2e exclude covered by tests/no-translate.spec.mjs 'the greeting marks the name and not the greeting word' (node, check:no-translate)
 
 #### Scenario: Her address on Mijn gegevens
 - **WHEN** she opens Mijn gegevens
 - **THEN** "Lindelaan 12" is marked `translate="no"` and the label "Uw adres" is not
+- @e2e exclude covered by tests/no-translate.spec.mjs 'an address list marks each value and not its label' (node)
 
 #### Scenario: A personal field of a contribution
 - **WHEN** a contribution marks the field `kenteken` as `personal: true`
@@ -260,7 +267,6 @@ A route that does not exist or is not published SHALL render "Pagina niet gevond
 #### Scenario: A mistyped address
 - **WHEN** a visitor opens `/parkeren-vergunning`, which does not exist
 - **THEN** the page shows the search box and links to De homepage, Mijn Zuiddrecht and Contact
-- @e2e exclude covered by tests/not-found-page.spec.mjs 'a mistyped address: search and links to the homepage, the resident area and contact' (node)
 
 #### Scenario: A portal without a contact page
 - **WHEN** the portal has no `/contact` route
@@ -300,6 +306,7 @@ and numbers the module formats MUST follow the same language as its words.
 - AND a module that carries Dutch and English words
 - WHEN a visitor reads a page in French
 - THEN the module shows its English words and an English date, not Dutch ones
+- @e2e exclude covered by tests/reading-language.spec.mjs 'a language the module does not carry reads English' and 'a French page gets a French date and French words, not Dutch' (node)
 
 #### Scenario: the form layer and the skip link on a French page
 
@@ -307,6 +314,7 @@ and numbers the module formats MUST follow the same language as its words.
 - WHEN a visitor opens a form page or any page with `?lang=fr`
 - THEN the form layer's own words (step line, required-fields line) read English, not Dutch
 - AND the skip link reads in the page's language, English for a language it does not carry
+- @e2e exclude covered in part by tests/skip-link-language.spec.mjs 'a French page reads French; a language it does not carry reads English, never Dutch' and tests/reading-language.spec.mjs 'no site module picks Dutch for every language but English' (node); no test reads the form layer's step and required-fields lines on a French page
 
 ### Requirement: the site's own words may read French and German (REQ-SFG-002)
 
@@ -319,6 +327,7 @@ A Dutch or English page MUST NOT download them.
 - WHEN a visitor opens a page with `?lang=de`
 - THEN the site's own words read German
 - AND a visitor of the Dutch page downloads no German catalogue
+- @e2e exclude covered by tests/site-i18n-bundles.spec.mjs 'fr.json and de.json translate the same keys as en.json (REQ-SFG-002)' and 'French and German are fetched on demand, never in the entry (REQ-SFG-002)' (node)
 
 ### Requirement: the signed-out chrome speaks French and German (REQ-SFG-003)
 
@@ -330,6 +339,7 @@ French on a French page and German on a German page.
 - GIVEN a portal that offers fr
 - WHEN a visitor opens `/` with `?lang=fr`
 - THEN the search, the sign-in card (its "or" between the ways in included) and the footer headings read French
+- @e2e exclude covered in part by tests/site-i18n-bundles.spec.mjs 'fr.json and de.json translate the same keys as en.json (REQ-SFG-002)' (node: every site word, the search, the sign-in card and the footer headings included, has a French value); no test renders the start page in French
 
 ### Requirement: Mijn Lindenmark offers French and German (REQ-SFG-004)
 
@@ -347,6 +357,7 @@ sets `codes`.
 - GIVEN the site is installed
 - WHEN a visitor chooses DE in the header
 - THEN the start page reads German
+- @e2e exclude covered by tests/Unit/Settings/MijnLindenmarkSiteTest.php::testThePortalIsLaFrankendesksCitizenPortal and ::testEveryPageShipsInEveryLanguage (phpunit: the portal offers nl, en, fr and de, and `/`, its footer menus and their pages ship in German)
 
 #### Scenario: the header switch by code
 
@@ -354,6 +365,7 @@ sets `codes`.
 - WHEN a visitor opens `/` at desktop width
 - THEN the header's switch reads NL EN FR DE, each link named in full for a screen reader
 - AND the footer lists Nederlands, English, Français and Deutsch
+- @e2e exclude covered by tests/header-language-codes.spec.mjs 'with codes the header switch reads NL EN FR DE and keeps each name' and 'a code link names its language in full for a screen reader' (node), tests/Unit/Settings/MijnLindenmarkSiteTest.php::testThePortalIsLaFrankendesksCitizenPortal and tests/Unit/Service/Cms/PortalShellTest.php::testAnUnknownOrMissingLanguageSwitchShowsTheNames (phpunit); the footer keeps the names because it reads the plain language entries
 
 ### Requirement: The footer's brand column and text may take the set's measures
 The footer MUST read `--nldesign-website-footer-name-size` for the portal name under its logo (0 keeps it for screen readers only) `--nldesign-website-footer-legal-gutter` for the bottom band's room and `--nldesign-website-footer-cta-min-height`, `-cta-padding-block` and `-cta-font-weight` for the brand column's button, each falling back to today's value. The description, contact lines, links and bottom line MUST take the `--nldesign-website-footer-*` font tokens only when the set sets `--nldesign-website-footer-text: on`.
@@ -365,11 +377,13 @@ The footer MUST read `--nldesign-website-footer-name-size` for the portal name u
 - AND the line "Vraag over je inschrijving ..." starts in the row of "Telefoon: 088 000 0000 (voorbeeldnummer)"
 - AND the bottom line starts at x 138 on a 1440px screen
 - AND "Contact en openingstijden" is 48px high in weight 500
+- @e2e exclude covered in part by tests/site-look/footer-set-measures.spec.mjs (node: the name size, the legal gutter, the button's height and weight and the opt-in font tokens are read from the set); the kvk values and the measured positions are the token set's in thematiq and need a render
 
 #### Scenario: A set without the tokens
 - GIVEN the zuiddrecht set
 - WHEN a resident opens the portal
 - THEN the footer renders as before
+- @e2e exclude covered by tests/site-look/footer-set-measures.spec.mjs 'the font tokens apply only inside the opt-in query, each falling back to the old value' and the three tests before it (node: every token falls back to the footer's earlier value)
 
 ### Requirement: A portal may draw its footer as one light row
 
@@ -407,12 +421,14 @@ name, the header MUST draw no chip.
 - WHEN the client opens any signed-in page
 - THEN the header shows "Gemeente Voorbeeld" with a building left of NL/EN
 - AND the chip opens /mijn/details
+- @e2e exclude covered by tests/header-tools-actions.spec.mjs 'a signed-in organisation becomes a chip on the declared route', 'mijn-commonground opens its details from the organisation chip' and 'the chip sits left of the languages in both designed header rows' (node, check:header-tools-actions)
 
 #### Scenario: Signed out, there is no chip
 
 - GIVEN the same portal
 - WHEN a visitor opens the sign-in page
 - THEN the header shows no organisation chip
+- @e2e exclude covered by tests/header-tools-actions.spec.mjs 'no route, no session or no organisation name draws no chip' (node, check:header-tools-actions)
 
 ### Requirement: A portal may list its languages in the account menu
 
@@ -508,3 +524,35 @@ route stays.
 - THEN it lists "Je gegevens" and "Je account" before signing out
 - AND the tab row carries no "Je gegevens" tab
 - @e2e exclude covered by tests/header-tools-actions.spec.mjs 'mijn-commonground moves its details from the tabs into the account menu' (node)
+
+### Requirement: The header may set a label over the portal's name
+
+The header block MAY name an `eyebrow`, a small label over the portal's name, as one text or per
+language. With `lockupWithoutRule` a lockup MUST set the name beside the logo without its rule. A
+header that names no label MUST render as before.
+
+#### Scenario: Mijn Conduction's lockup
+@e2e exclude rendered by the node spec tests/header-utility-bar.spec.mjs; a live check is task 3
+- GIVEN the header block of mijn-conduction with `lockup`, `lockupWithoutRule` and the label "Conduction"
+- WHEN the header renders
+- THEN "Conduction" stands small over "Mijn Conduction" beside the logo, with no rule
+
+### Requirement: The sign-in page may be split into a brand panel and a card
+
+With `authentication.signInPage.layout: "split"` and a panel holding at least one point, the
+sign-in page MUST show the panel as the brand half of the page, before the ways in, and the ways in
+on a card. The panel MAY carry a label, a lead, marks at its foot and a powered-by line, and
+`tone: "accent"` MUST colour it with the set's accent. The ways in and how they sign in MUST NOT
+change.
+
+#### Scenario: Mijn Conduction's sign-in page
+@e2e exclude rendered by the node spec tests/site-chrome.spec.mjs; a live check is task 3
+- GIVEN mijn-conduction's sign-in page with `layout: "split"` and its panel
+- WHEN a visitor opens the sign-in page
+- THEN the panel with "Je omgeving, je tickets en je afspraken op één plek." fills one half and the e-mail form stands on a card in the other
+
+#### Scenario: Without a panel the layout stays
+@e2e exclude rendered by the node spec tests/site-chrome.spec.mjs
+- GIVEN a sign-in page with `layout: "split"` and no panel
+- WHEN it renders
+- THEN it is the column of cards as before

@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  * footer onto named keys, and drops what a visitor cannot follow.
  *
  * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
- * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md
+ * @spec openspec/specs/site-chrome/spec.md
  */
 class PortalShellTest extends TestCase {
 
@@ -376,6 +376,24 @@ class PortalShellTest extends TestCase {
 	}//end testTheOwnAreaFirstHoldsOnlyWithTheAccountMenu()
 
 	/**
+	 * The route of the account menu's first entry holds only with the menu and only as a route.
+	 *
+	 * @return void
+	 */
+	public function testTheAccountRouteHoldsOnlyWithTheAccountMenuAndAsARoute(): void {
+		$shell = new PortalShell();
+
+		$tools = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'accountEntryRoute' => '/account']])['headerTools'];
+		$this->assertSame(expected: '/account', actual: $tools['accountEntryRoute']);
+
+		$noMenu = $shell->project(portal: ['headerTools' => ['accountEntryRoute' => '/account']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'accountEntryRoute', array: $noMenu);
+
+		$notRoute = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'accountEntryRoute' => 'account']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'accountEntryRoute', array: $notRoute);
+	}//end testTheAccountRouteHoldsOnlyWithTheAccountMenuAndAsARoute()
+
+	/**
 	 * The languages as one globe button reach the site only as true (board conduction/PtChrome).
 	 *
 	 * @return void
@@ -411,6 +429,25 @@ class PortalShellTest extends TestCase {
 		$notTrue = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'organisationSwitch' => 1]])['headerTools'];
 		$this->assertArrayNotHasKey(key: 'organisationSwitch', array: $notTrue);
 	}//end testTheOrganisationSwitchHoldsOnlyWithTheAccountMenu()
+
+	/**
+	 * The phone's menu as an icon on the logo row reaches the site only as true, with or without the
+	 * account menu (board conduction/PtHomePhone).
+	 *
+	 * @return void
+	 */
+	public function testTheCompactMenuHoldsOnlyAsTrue(): void {
+		$shell = new PortalShell();
+
+		$tools = $shell->project(portal: ['headerTools' => ['compactMenu' => true]])['headerTools'];
+		$this->assertTrue(condition: $tools['compactMenu']);
+
+		$notTrue = $shell->project(portal: ['headerTools' => ['compactMenu' => 'yes']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'compactMenu', array: $notTrue);
+
+		$unset = $shell->project(portal: ['headerTools' => ['accountMenu' => true]])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'compactMenu', array: $unset);
+	}//end testTheCompactMenuHoldsOnlyAsTrue()
 
 	/**
 	 * The page heads keep trimmed eyebrows and ledes per page key, and their translations.
@@ -529,7 +566,7 @@ class PortalShellTest extends TestCase {
 	/**
 	 * The own area keeps its trail unless the portal says false.
 	 *
-	 * @spec openspec/changes/own-area-without-trail/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
+	 * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
 	 *
 	 * @return void
 	 */
@@ -741,7 +778,7 @@ class PortalShellTest extends TestCase {
 	/**
 	 * A footer drawn as one row is served as authored, the same in every language; any other layout is not served.
 	 *
-	 * @spec openspec/changes/conduction-portal-footer-bar/specs/site-chrome/spec.md#requirement-a-portal-may-draw-its-footer-as-one-light-row
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-draw-its-footer-as-one-light-row
 	 */
 	public function testAFooterServesItsBarLayout(): void {
 		$footer = (new PortalFooter())->project(portal: ['footer' => ['layout' => 'bar', 'translations' => ['en' => ['colophon' => 'Example.']]]]);
@@ -766,6 +803,11 @@ class PortalShellTest extends TestCase {
 		$this->assertSame([], $regions['footer'], 'a portal leaves its footer out on purpose');
 		$this->assertSame(['title' => 'Welkom'], $regions['hero'][0]['props']);
 		$this->assertSame('hero', $regions['hero'][0]['slot']);
+		$this->assertSame(
+			['id' => 'hero-0', 'gridX' => 0, 'gridY' => 0, 'gridWidth' => 12, 'gridHeight' => 1],
+			array_intersect_key($regions['hero'][0], array_flip(['id', 'gridX', 'gridY', 'gridWidth', 'gridHeight'])),
+			'a widget without a grid cell is one full-width row at its place in the region'
+		);
 		$this->assertSame([], (new PortalShell())->regions(portal: ['regions' => 'broken']));
 	}//end testThePortalsRegionsKeepAPresentEmptyKeyAndDropStyling()
 

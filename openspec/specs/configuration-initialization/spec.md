@@ -43,19 +43,11 @@ session can observe. Covered by `tests/Unit/Repair/InitializeSettingsTest.php`
 `testMissingOpenRegisterWarnsOnBothChannelsAndReturnsNormally`,
 `testAThrowingImportIsCaughtLoggedAndDoesNotAbortTheRepairPass`).
 
-> ⚠️ **Open divergence between this spec and the shipped code.** REQ-INIT-002
-> below says the step MUST call `loadConfiguration(force: true)`.
-> `lib/Repair/InitializeSettings.php` passes `force: false`, and the non-forced
-> path is version-guarded — it can record "already current" without having
-> imported anything, which is precisely why `tests/e2e/ci-seed.sh` performs its
-> own forced import rather than trusting this step. Changing the flag alters
-> what every upgrade does to an operator's configuration, so it is filed as a
-> decision rather than settled here, and the unit test deliberately leaves that
-> one argument unasserted rather than certifying either side. Same file, second
-> divergence: the catch block logs `['exception' => $e->getMessage()]` — a
-> string — where this spec and ADR-005 ask for the exception itself, so the
-> stack trace never reaches the log. Both are filed as
-> [ConductionNL/portaliq#91](https://github.com/ConductionNL/portaliq/issues/91).
+The step forces the import (`loadConfiguration(force: true)`). Without it,
+OpenRegister skips a register whose version did not move, so a changed register
+could stay unapplied while the step reported success. The step only runs on
+install and upgrade, so the extra import costs little (decided in
+ConductionNL/portaliq#5415).
 
 ### Requirement: Identify the repair step (REQ-INIT-001)
 
@@ -67,6 +59,7 @@ appears in Nextcloud's occ repair output.
 - WHEN Nextcloud enumerates repair steps
 - THEN `InitializeSettings::getName()` MUST return a non-empty string identifying this step
 - AND the name MUST mention the app and what the step does ("Initialize Portaliq register and schemas via ConfigurationService" or equivalent after substitution)
+- @e2e exclude covered by InitializeSettingsTest::testTheStepNamesItselfAfterThisAppAndWhatItDoes (phpunit)
 
 ### Requirement: Import configuration on install / upgrade (REQ-INIT-002)
 
@@ -79,7 +72,8 @@ The system MUST, when the repair step runs, invoke `SettingsService::loadConfigu
 - WHEN `InitializeSettings::run()` executes
 - THEN the system MUST write a progress message to the repair `IOutput`
 - AND the system MUST call `SettingsService::loadConfiguration(force: true)`
-- AND on success, it MUST record the result (including schema/register IDs) in the server-side log at info level
+- AND on success, it MUST record the result (the imported version and the import's message) in the server-side log at info level
+- @e2e exclude covered by tests/Unit/Repair/InitializeSettingsTest.php::testHappyPathImportsAndReportsSuccessToTheOperator (phpunit)
 
 #### Scenario: OpenRegister is missing
 
@@ -88,6 +82,7 @@ The system MUST, when the repair step runs, invoke `SettingsService::loadConfigu
 - THEN the step MUST detect the unavailability via `SettingsService::isOpenRegisterAvailable()`
 - AND it MUST write a warning to `IOutput` and to the logger
 - AND it MUST return normally (no exception) so that subsequent repair steps can run
+- @e2e exclude covered by InitializeSettingsTest::testMissingOpenRegisterWarnsOnBothChannelsAndReturnsNormally (phpunit)
 
 #### Scenario: ConfigurationService throws
 
@@ -97,3 +92,4 @@ The system MUST, when the repair step runs, invoke `SettingsService::loadConfigu
 - AND it MUST log the exception with full context (`$logger->error(message, ['exception' => $e])`)
 - AND it MUST write a user-visible warning to `IOutput`
 - AND the repair step MUST return normally (the surrounding repair pass keeps running)
+- @e2e exclude covered by InitializeSettingsTest::testAThrowingImportIsCaughtLoggedAndDoesNotAbortTheRepairPass and testAThrowingImportLogsTheThrowableInstanceNotItsMessage (phpunit)

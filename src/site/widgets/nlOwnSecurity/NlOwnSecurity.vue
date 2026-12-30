@@ -6,9 +6,11 @@
 <!--
 	The Beveiliging card of the account page (board conduction/PtAccount):
 	how the visitor signs in, whether a second step is on with a link to
-	manage it, and when this session signed in. Only the visitor's own
-	sign-in is read (REQ-IPP-007); signed out the widget shows a sign-in
-	prompt and reads nothing.
+	manage it, and when this session signed in. With `showDevices` it also
+	lists where the visitor is signed in, this device marked and every other
+	one with a sign-out button (REQ-IPP-008). Only the visitor's own sign-in
+	is read (REQ-IPP-007); signed out the widget shows a sign-in prompt and
+	reads nothing.
 -->
 <template>
 	<section class="nl-own-security" data-testid="nl-own-security">
@@ -43,8 +45,9 @@
 					{{ tr('Manage') }}
 				</a>
 			</div>
+			<!-- The devices list marks this device itself (board PtAccount). -->
 			<div
-				v-if="since"
+				v-if="since && !showDevices"
 				class="nl-own-security__row"
 				data-testid="nl-own-security-session">
 				<span class="nl-own-security__text">
@@ -54,6 +57,48 @@
 					</span>
 				</span>
 			</div>
+			<div
+				v-if="showDevices"
+				class="nl-own-security__devices"
+				data-testid="nl-own-security-devices">
+				<h3 class="nl-own-security__subhead">
+					{{ tr('Where you are signed in') }}
+				</h3>
+				<p
+					v-if="deviceList === false"
+					role="status"
+					class="nl-own-security__line"
+					data-testid="nl-own-security-devices-failed">
+					{{ tr('Your devices could not be loaded.') }}
+				</p>
+				<ul v-else-if="rows.length" class="nl-own-security__list">
+					<li
+						v-for="row in rows"
+						:key="row.id"
+						class="nl-own-security__row"
+						data-testid="nl-own-security-device">
+						<span class="nl-own-security__text">
+							<strong>{{ row.title }}</strong>
+							<span v-if="row.meta" class="nl-own-security__line">{{ row.meta }}</span>
+						</span>
+						<span
+							v-if="row.current"
+							class="nl-own-security__line"
+							data-testid="nl-own-security-this-device">
+							{{ tr('This device') }}
+						</span>
+						<button
+							v-else
+							type="button"
+							class="utrecht-button utrecht-button--subtle"
+							:disabled="busy === row.id"
+							data-testid="nl-own-security-sign-out"
+							@click="signOut(row)">
+							{{ tr('Sign that device out') }}
+						</button>
+					</li>
+				</ul>
+			</div>
 		</div>
 	</section>
 </template>
@@ -62,12 +107,16 @@
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import ownCard from '../ownCardMixin.js'
 import {
+	deviceRows,
+	fetchOwnDevices,
 	fetchOwnSecurity,
 	secondStepRow,
 	signedInDate,
+	signOutOwnDevice,
 	wayInText,
 } from './security.js'
 
+import '@utrecht/button-css/dist/index.css'
 import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -84,8 +133,13 @@ export default {
 
 	mixins: [ownCard],
 
+	props: {
+		/** Also list where the visitor is signed in, with a sign-out per other device. */
+		showDevices: { type: Boolean, default: false },
+	},
+
 	data() {
-		return { answer: null, failed: false }
+		return { answer: null, failed: false, deviceList: null, busy: '' }
 	},
 
 	computed: {
@@ -115,6 +169,17 @@ export default {
 				this.mijn?.locale || this.locale,
 			)
 		},
+
+		/**
+		 * @return {Array<object>} The signed-in devices as rows.
+		 * @spec openspec/changes/account-signed-in-devices/specs/portal-profile/spec.md#requirement-the-account-page-lists-where-the-person-is-signed-in-req-ipp-008
+		 */
+		rows() {
+			return deviceRows(this.deviceList, {
+				t: this.tr,
+				locale: this.mijn?.locale || this.locale,
+			})
+		},
 	},
 
 	mounted() {
@@ -134,6 +199,34 @@ export default {
 			}
 			this.answer = await fetchOwnSecurity(this.shell.api)
 			this.failed = this.answer === null
+			if (this.showDevices && !this.failed) {
+				await this.loadDevices()
+			}
+		},
+
+		/**
+		 * Read where the visitor is signed in.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/account-signed-in-devices/specs/portal-profile/spec.md#requirement-the-account-page-lists-where-the-person-is-signed-in-req-ipp-008
+		 */
+		async loadDevices() {
+			const devices = await fetchOwnDevices(this.shell.api)
+			this.deviceList = devices === null ? false : devices
+		},
+
+		/**
+		 * Sign one other device out and read the list again.
+		 *
+		 * @param {{id: string}} row The device's row.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/account-signed-in-devices/specs/portal-profile/spec.md#requirement-the-account-page-lists-where-the-person-is-signed-in-req-ipp-008
+		 */
+		async signOut(row) {
+			this.busy = row.id
+			await signOutOwnDevice(this.shell.api, row.id)
+			this.busy = ''
+			await this.loadDevices()
 		},
 	},
 }
@@ -170,6 +263,24 @@ export default {
 	flex-direction: column;
 	gap: 2px;
 	font-size: 14px;
+}
+
+.nl-own-security__subhead {
+	margin: 14px 0 0;
+	padding-top: 14px;
+	border-top: 1px solid var(--nldesign-color-border, currentcolor);
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.nl-own-security__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.nl-own-security__list .nl-own-security__row:first-child {
+	border-top: 0;
 }
 
 .nl-own-security__line {

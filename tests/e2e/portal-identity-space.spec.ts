@@ -27,7 +27,7 @@
  *
  *     NEXTCLOUD_URL=http://localhost:8080 npx playwright test portal-identity-space
  *
- * @spec openspec/changes/portal-identity-space/specs/portal-identity-space/spec.md
+ * @spec openspec/specs/portal-identity-space/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -152,6 +152,7 @@ test.describe('portal-identity-space', () => {
 		expect(provisioned.status).toBe('pending')
 	})
 
+	// @e2e portal-identity-space::the-case-filed-at-the-desk-is-there-on-first-login
 	test('the case filed at the desk is there on first login', async ({
 		request,
 	}) => {

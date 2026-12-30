@@ -120,18 +120,9 @@ class InitializeSettingsTest extends TestCase {
 	 * `\Throwable`, so a silent step and a successful one look identical
 	 * without this.
 	 *
-	 * ⚠️ ONE HALF OF THIS SCENARIO IS NOT ASSERTED HERE, DELIBERATELY.
-	 * `openspec/specs/configuration-initialization/spec.md` REQ-INIT-002 says
-	 * the step MUST call `loadConfiguration(force: true)`. The shipped code
-	 * passes `force: false` (`lib/Repair/InitializeSettings.php`), and the
-	 * non-forced path is version-guarded — it can record "already current"
-	 * without having applied anything, which is exactly why
-	 * `tests/e2e/ci-seed.sh` performs its own FORCED import instead of relying
-	 * on this step. Pinning `false` here would make the test certify the
-	 * divergence; asserting `true` would make it red against shipped
-	 * behaviour. So the argument is left unasserted and the divergence is
-	 * filed rather than quietly settled either way — see the issue referenced
-	 * from the spec scenario.
+	 * It must also force the import, so a register whose version did not
+	 * move is still applied, and record the result in the server log at info
+	 * level.
 	 *
 	 * @return void
 	 */
@@ -172,7 +163,16 @@ class InitializeSettingsTest extends TestCase {
 		$settingsService->method('isOpenRegisterAvailable')->willReturn(true);
 		$settingsService->expects($this->once())
 			->method('loadConfiguration')
-			->willReturn(['success' => true, 'version' => '1.2.3']);
+			->with(true)
+			->willReturn(['success' => true, 'version' => '1.2.3', 'message' => 'Configuration imported successfully.']);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('info')
+			->with(
+				'Portaliq: configuration imported',
+				['version' => '1.2.3', 'message' => 'Configuration imported successfully.']
+			);
 
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->never())->method('warning');
@@ -183,8 +183,13 @@ class InitializeSettingsTest extends TestCase {
 			}
 		);
 
-		$this->repairWith($settingsService)->run($output);
+		$this->repairWith($settingsService, $logger)->run($output);
 
+		$this->assertContains(
+			'Initializing Portaliq configuration...',
+			$seen,
+			'the step must write its progress message to IOutput before it imports'
+		);
 		$this->assertNotSame(
 			[],
 			array_filter($seen, static fn (string $m): bool => stripos($m, 'imported successfully') !== false),

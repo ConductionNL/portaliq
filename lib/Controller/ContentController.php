@@ -43,8 +43,8 @@ use OCA\Portaliq\Kernel\Contracts\TrafficConfigResolverInterface;
 use OCA\Portaliq\Service\PortalLocales;
 use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Service\Cms\ClosedPortal;
-use OCA\Portaliq\Service\Cms\MediaReferenceCheck;
 use OCA\Portaliq\Service\Cms\MediaReferences;
+use OCA\Portaliq\Service\Cms\PortalImageField;
 use OCA\Portaliq\Service\Cms\SiteCreator;
 use OCA\Portaliq\Service\Publication\PublicationReportSwitch;
 use OCP\AppFramework\Controller;
@@ -152,20 +152,7 @@ class ContentController extends Controller {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-head-and-the-hero-use-the-portals-images-req-pia-002
 	 */
 	private function portalImage(array $portal, string $field): string {
-		$value = $portal[$field] ?? '';
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		if ((new MediaReferenceCheck())->isReference(value: $value) === false) {
-			return $value;
-		}
-
-		if ($this->media === null) {
-			return '';
-		}
-
-		return $this->media->image(portal: (string)($portal['slug'] ?? ''), value: $value);
+		return (new PortalImageField(media: $this->media))->resolve(portal: $portal, field: $field);
 	}//end portalImage()
 
 	/**
@@ -195,86 +182,144 @@ class ContentController extends Controller {
 
 		return $this->publicJson(
 			payload: [
-				'title'   => (string)($portal['title'] ?? ''),
-				'slug'    => (string)($portal['slug'] ?? ''),
-				'theme'   => (string)($portal['theme'] ?? ''),
-				// The logo and the hero image may be items of the portal's
-				// media library (portal-identity-from-the-admin REQ-PIA-001):
-				// sent as their public address, never as the reference.
-				'logo'    => $this->portalImage(portal: $portal, field: 'logo'),
-				'heroImage' => $this->portalImage(portal: $portal, field: 'heroImage'),
-				// The organisation type's label, stored from the TOOI concept on
-				// save: the site names the organisation's kind with it, and says
-				// "de organisatie" without it (REQ-PIA-003).
-				'organisationTypeLabel' => (string)($portal['organisationTypeLabel'] ?? ''),
-				// The footer's "Een website van het waterschap", in the page language.
-				'organisationKindLine' => (new SiteCreator())->kindLine(portal: $portal, locale: $this->locale(portal: $portal, requested: $locale)),
-				// The line under the name in the footer's logo block. The
-				// reference carries one ("Één plek voor alle publicaties van
-				// Gemeente Tilburg") and this app had no field for it at all,
-				// so every portal's footer showed a bare title.
-				'tagline' => (string)($portal['tagline'] ?? ''),
-				'locales' => array_values((array)($portal['locales'] ?? [])),
-				'locale'  => $this->locale(portal: $portal, requested: $locale),
-				// The MODES are public — a visitor has to know how to sign in.
-				// Provider secrets are not here and never will be; they live in
-				// the credential broker.
-				// The shell: the public part of `authentication` (modes, and a
-				// declared register destination), the header's shape, the
-				// footer on named keys and the portal's regions
-				// (portal-theme-blocks-and-contributed-pages REQ-PTB-004,
-				// REQ-PTB-005, REQ-PTB-009). Provider secrets never leave the
-				// record; they live in the credential broker.
-				...$this->reader->shell(portal: $portal),
-				// The resolved measurement configuration, defaults filled in,
-				// so the client sends only what the portal asked for; and the
-				// absolute collector URL, so a statically built site on its
-				// own domain knows where to post. Nothing here is secret: it
-				// is exactly what the client is about to act on.
-				'traffic' => $this->traffic->resolve(portal: $portal),
-				'collector' => $this->urlGenerator->linkToRouteAbsolute('portaliq.traffic.collect'),
-				// Where "Wachtwoord vergeten" leads: Nextcloud's own login page, with a
-				// way back to the account route. '' unless the portal offers that route
-				// (password-reset-from-the-sign-in-page REQ-PWR-001).
-				'lostPasswordUrl' => $this->lostPasswordUrl(portal: $portal),
-				// Where "Create an account" leads: Nextcloud's own registration
-				// form, '' unless the portal offers the account route, names a
-				// resident group and the registration app fills that group
-				// (nextcloud-account-registration REQ-NCL-005). Built here from a
-				// route name, never from the request.
-				'registerUrl' => ($this->registrationDoor?->registerUrl(portal: $portal) ?? ''),
-				// Whether a visitor's search also reads the text inside public
-				// documents. On unless the portal switched it off
-				// (portal-federated-search REQ-PFS-CONTENT-001).
-				'searchInsideDocuments' => (($portal['searchInsideDocuments'] ?? true) !== false),
-				// How often an open case page reads the case again; 0 reads it once
-				// (case-page-follows-the-status).
-				'caseRefreshSeconds' => max(0, (int)($portal['caseRefreshSeconds'] ?? 0)),
-				// The two opt-in publication features, both off by default:
-				// "Fout melden" on a publication page, and what a withdrawn or
-				// withheld record shows (publication-error-reports-and-withheld-notices
-				// REQ-PER-001, REQ-PER-003). Never the owner: who receives the
-				// reports is not the visitor's business.
-				'publications' => [
-					'errorReports'    => (new PublicationReportSwitch())->isOn(portal: $portal),
-					'withheldNotices' => (($portal['showWithheldNotices'] ?? false) === true),
-				],
-				// Whether the "Ask a question" widget is offered: the portal turned it on
-				// AND hermiq's entry point answers. Off otherwise
-				// (search-assistant-from-public-content REQ-SAP-006).
-				'assistantEnabled' => $this->assistantEnabled(portal: $portal),
-				// Maintenance and warning notices running now
-				// (operate-maintenance-notice). This answer is cached for up
-				// to five minutes, so each carries its end and the client
-				// drops it once that has passed.
-				'notices' => $this->notices->active(portal: (string)($portal['slug'] ?? ''), surface: 'site'),
-				// The id and the name of the portal's organisation, so the
-				// search's organisation filter reads a name, not an id
-				// (woo-search-names-the-organisation). Null when unknown.
-				'organisation' => $this->siteOrganisation?->forPortal(portal: $portal),
+				...$this->siteIdentity(portal: $portal, locale: $locale),
+				...$this->siteRuntime(portal: $portal),
+				...$this->siteFeatures(portal: $portal),
 			]
 		);
 	}//end site()
+
+	/**
+	 * The identity entries of the site payload: name, slug, theme, logo, tagline and locale.
+	 *
+	 * @param array<string, mixed> $portal The resolved portal.
+	 * @param string|null $locale Requested locale.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function siteIdentity(array $portal, ?string $locale): array {
+		return [
+		'title'   => (string)($portal['title'] ?? ''),
+		'slug'    => (string)($portal['slug'] ?? ''),
+		'theme'   => (string)($portal['theme'] ?? ''),
+		// The logo and the hero image may be items of the portal's
+		// media library (portal-identity-from-the-admin REQ-PIA-001):
+		// sent as their public address, never as the reference.
+		'logo'    => $this->portalImage(portal: $portal, field: 'logo'),
+		'heroImage' => $this->portalImage(portal: $portal, field: 'heroImage'),
+		// The organisation type's label, stored from the TOOI concept on
+		// save: the site names the organisation's kind with it, and says
+		// "de organisatie" without it (REQ-PIA-003).
+		'organisationTypeLabel' => (string)($portal['organisationTypeLabel'] ?? ''),
+		// The footer's "Een website van het waterschap", in the page language.
+		'organisationKindLine' => (new SiteCreator())->kindLine(portal: $portal, locale: $this->locale(portal: $portal, requested: $locale)),
+		// The line under the name in the footer's logo block. The
+		// reference carries one ("Één plek voor alle publicaties van
+		// Gemeente Tilburg") and this app had no field for it at all,
+		// so every portal's footer showed a bare title.
+		'tagline' => (string)($portal['tagline'] ?? ''),
+		'locales' => array_values((array)($portal['locales'] ?? [])),
+		'locale'  => $this->locale(portal: $portal, requested: $locale),
+		];
+	}//end siteIdentity()
+
+	/**
+	 * The sign-in shell and measurement entries of the site payload.
+	 *
+	 * @param array<string, mixed> $portal The resolved portal.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function siteRuntime(array $portal): array {
+		return [
+		// The MODES are public — a visitor has to know how to sign in.
+		// Provider secrets are not here and never will be; they live in
+		// the credential broker.
+		// The shell: the public part of `authentication` (modes, and a
+		// declared register destination), the header's shape, the
+		// footer on named keys and the portal's regions
+		// (portal-theme-blocks-and-contributed-pages REQ-PTB-004,
+		// REQ-PTB-005, REQ-PTB-009). Provider secrets never leave the
+		// record; they live in the credential broker.
+		...$this->reader->shell(portal: $portal),
+		// The resolved measurement configuration, defaults filled in,
+		// so the client sends only what the portal asked for; and the
+		// absolute collector URL, so a statically built site on its
+		// own domain knows where to post. Nothing here is secret: it
+		// is exactly what the client is about to act on.
+		'traffic' => $this->traffic->resolve(portal: $portal),
+		'collector' => $this->urlGenerator->linkToRouteAbsolute('portaliq.traffic.collect'),
+		// Where "Wachtwoord vergeten" leads: Nextcloud's own login page, with a
+		// way back to the account route. '' unless the portal offers that route
+		// (password-reset-from-the-sign-in-page REQ-PWR-001).
+		'lostPasswordUrl' => $this->lostPasswordUrl(portal: $portal),
+		// Where "Create an account" leads: Nextcloud's own registration
+		// form, '' unless the portal offers the account route, names a
+		// resident group and the registration app fills that group
+		// (nextcloud-account-registration REQ-NCL-005). Built here from a
+		// route name, never from the request.
+		'registerUrl' => ($this->registrationDoor?->registerUrl(portal: $portal) ?? ''),
+		];
+	}//end siteRuntime()
+
+	/**
+	 * The feature switches and notices of the site payload.
+	 *
+	 * @param array<string, mixed> $portal The resolved portal.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function siteFeatures(array $portal): array {
+		return [
+		// Search inside documents, case refresh and form layout.
+		...$this->pageBehaviour(portal: $portal),
+		// The two opt-in publication features, both off by default:
+		// "Fout melden" on a publication page, and what a withdrawn or
+		// withheld record shows (publication-error-reports-and-withheld-notices
+		// REQ-PER-001, REQ-PER-003). Never the owner: who receives the
+		// reports is not the visitor's business.
+		'publications' => [
+			'errorReports'    => (new PublicationReportSwitch())->isOn(portal: $portal),
+			'withheldNotices' => (($portal['showWithheldNotices'] ?? false) === true),
+		],
+		// Whether the "Ask a question" widget is offered: the portal turned it on
+		// AND hermiq's entry point answers. Off otherwise
+		// (search-assistant-from-public-content REQ-SAP-006).
+		'assistantEnabled' => $this->assistantEnabled(portal: $portal),
+		// Maintenance and warning notices running now
+		// (operate-maintenance-notice). This answer is cached for up
+		// to five minutes, so each carries its end and the client
+		// drops it once that has passed.
+		'notices' => $this->notices->active(portal: (string)($portal['slug'] ?? ''), surface: 'site'),
+		// The id and the name of the portal's organisation, so the
+		// search's organisation filter reads a name, not an id
+		// (woo-search-names-the-organisation). Null when unknown.
+		'organisation' => $this->siteOrganisation?->forPortal(portal: $portal),
+		];
+	}//end siteFeatures()
+
+	/**
+	 * How the portal's pages behave: whether a visitor's search also reads the
+	 * text inside public documents (on unless switched off, portal-federated-search
+	 * REQ-PFS-CONTENT-001), how often an open case page reads the case again (0
+	 * reads it once, case-page-follows-the-status), and how its forms are laid out
+	 * when a form block names no presentation of its own (PtForm; the site falls
+	 * back to steps).
+	 *
+	 * @param array<string, mixed> $portal The resolved portal.
+	 *
+	 * @return array{searchInsideDocuments: bool, caseRefreshSeconds: int, formPresentation: string} The settings.
+	 *
+	 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-request-must-resolve-to-exactly-one-portal-or-to-none
+	 */
+	private function pageBehaviour(array $portal): array {
+		return [
+			'searchInsideDocuments' => (($portal['searchInsideDocuments'] ?? true) !== false),
+			'caseRefreshSeconds'    => max(0, (int)($portal['caseRefreshSeconds'] ?? 0)),
+			'formPresentation'      => (string)($portal['formPresentation'] ?? ''),
+		];
+	}//end pageBehaviour()
 
 
 	/**
@@ -402,7 +447,7 @@ class ContentController extends Controller {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
 	 */
 	private function refuseClosedRoute(array $portal, string $route, ?string $locale): ?JSONResponse {
 		if ($this->readsClosedPortalSignedOut(portal: $portal) === false) {
@@ -628,7 +673,7 @@ class ContentController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
 	 */
 	private function forPortalOrItsPublicPart(?string $portal, Closure $answer): JSONResponse {
 		$resolved = $this->resolver->resolve(request: $this->request, portalSlug: $portal);

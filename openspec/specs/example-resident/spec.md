@@ -88,7 +88,8 @@ whose account id the set did not make or adopt, MUST NOT make anyone the example
 #### Scenario: The set keeps the Woo journey's cases
 - GIVEN the shipped `zuiddrecht.json`
 - WHEN its objects are read
-- THEN they MUST hold the five cases, "Verlichting fietspad Lindelaan" first, with the question and the four messages
+- THEN they MUST hold the cases the Woo journey needs, "Aanleg fietspad Lindelaan" first, then "Advies verlichting fietspad" and "Verlichting fietspad Lindelaan", with one question (the request to send the drawing of the dormer) and five messages, two of them on the Woo case
+@e2e exclude covered by tests/example-resident.spec.mjs 'zuiddrecht.json keeps the six cases of the Woo journey, the Lindelaan case's related cases and the resident boards' and 'zuiddrecht.json holds one question and five messages, two of them on the Woo case' (node --test, run by check:specs)
 
 ### Requirement: The old install can be removed for one release
 `occ portaliq:example-resident:remove <site>` MUST remain for one release after the install

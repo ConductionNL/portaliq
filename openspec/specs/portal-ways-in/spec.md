@@ -36,6 +36,7 @@ it SHALL wait for staff.
 - **GIVEN** a portal with registration policy off
 - **WHEN** a visitor opens the sign-in screen
 - **THEN** there is no "Create an account" door
+- @e2e exclude covered by PortalWaysInResolverTest::testRegistrationOffNoRegistration (phpunit)
 
 ### Requirement: A case number and an e-mail address open one case (REQ-IWI-003)
 
@@ -53,11 +54,13 @@ session SHALL NOT read any other case and SHALL NOT write anything.
 - **GIVEN** a reference session for case Z-2026-0042
 - **WHEN** the browser requests case Z-2026-0043 by id
 - **THEN** the answer is not found
+- @e2e exclude covered by PortalIdentityControllerTest::testAReferenceSessionCannotNameAnotherCase and PortalReferenceCaseServiceTest::testAReferenceSessionReadsItsOneCaseAndNoOther (phpunit)
 
 #### Scenario: A link works once
 - **GIVEN** a reference link that was already followed
 - **WHEN** it is followed again
 - **THEN** the screen reads "This link is no longer valid."
+- @e2e exclude covered by tests/way-in-link-golden.spec.mjs 'a reference link: the case opened read only, or no longer valid' (node)
 
 ### Requirement: You can accept an invitation (REQ-IWI-004)
 
@@ -81,6 +84,7 @@ sign-in, the reference door needs a case type admitting the reference kind.
 - **GIVEN** a portal whose only sign-in is DigiD and whose registration policy is approval
 - **WHEN** a visitor opens the sign-in screen
 - **THEN** there is no "Create an account" door
+- @e2e exclude covered by PortalWaysInResolverTest::testNoEmailSignInNoRegistration (phpunit)
 
 ### Requirement: The sign-in page leads to Nextcloud's own password reset (REQ-PWR-001)
 
@@ -227,6 +231,7 @@ also signs the current browser out.
   'Computer, Firefox' with 'Uitloggen'
 - AND choosing 'Uitloggen' ends the laptop's session, and the laptop is signed out at its next
   request
+- @e2e exclude partly covered by tests/sign-in-devices.spec.mjs 'the board names: a phone by its system, a computer and a tablet by their browser' and 'the portal API reads the devices and signs one or all out with the bearer' (node); the laptop failing its next request is not driven by either
 
 #### Scenario: an id of someone else
 
@@ -240,3 +245,29 @@ also signs the current browser out.
 - WHEN Wilma chooses 'Overal uitloggen'
 - THEN every live session of Wilma's is revoked, this one last, and the portal signs Wilma out
 - @e2e exclude covered by SessionDevicesControllerTest::testSignOutOneAndEverywhere (phpunit)
+
+### Requirement: A client resets the password from the portal's own sign-in page
+
+A portal whose account way in asks for its fields in the page SHALL offer its own reset:
+`POST /portal/api/identity/password-reset` SHALL take an address, answer `{sent: true}` for every
+well-formed address whether or not it has an account, and queue one job that mails Nextcloud's
+set-password link to the address's holder when that holder has an invited or active account in the
+portal's organisation. It SHALL NOT mail anyone else, SHALL answer 404 `mode_not_offered` on a portal
+without the `nextcloud` mode and 400 `invalid_email` for a malformed address, and SHALL be rate
+limited per client. The sign-in form's "Vergeten?" SHALL lead to this reset, never to Nextcloud's
+lost-password or login page.
+
+#### Scenario: A holder asks for a reset
+- GIVEN an active account `fenna@example.org` on portal `mijn-conduction`
+- WHEN `fenna@example.org` is posted to the reset from that portal
+- THEN the answer is `{sent: true}` and one job is queued
+- AND the job mails Fenna a fresh set-password link that names the portal
+
+#### Scenario: An unknown address
+- WHEN an address without an account on the portal is posted
+- THEN the answer is the same `{sent: true}` and no mail leaves
+
+#### Scenario: A portal without accounts
+- GIVEN a portal that does not offer the `nextcloud` mode
+- WHEN an address is posted
+- THEN the answer is 404 `mode_not_offered` and nothing is queued

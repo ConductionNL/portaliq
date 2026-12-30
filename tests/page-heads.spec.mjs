@@ -9,6 +9,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
+	countedTabs,
 	drawableHeadButtons,
 	filledHead,
 	headActions,
@@ -137,7 +138,7 @@ test('AccountArea draws the head buttons beside the words, opening the page call
 	const lede = vue.indexOf('data-testid="site-account-lede"', words)
 	const buttons = vue.indexOf('data-testid="site-account-head-actions"', lede)
 	assert.ok(words > 0 && lede > words && buttons > lede)
-	assert.match(vue, /page\.openFromAction\(action\)/)
+	assert.match(vue, /page\.openFromAction\(action(, null, button)?\)/)
 	assert.match(vue, /ref="page"/)
 })
 
@@ -159,6 +160,7 @@ for (const [site, keys] of [
 			'shillinq:salesInvoices',
 			'pipelinq:organisationRequests',
 			'stackiq:clientEnvironments',
+			'keepiq:credentialHandovers',
 		],
 	],
 	[
@@ -167,6 +169,7 @@ for (const [site, keys] of [
 			'shillinq:salesInvoices',
 			'pipelinq:organisationRequests',
 			'stackiq:clientEnvironments',
+			'stackiq:clientMaintenance',
 			'keepiq:credentialHandovers',
 			'pipelinq:contracts',
 		],
@@ -810,6 +813,133 @@ test('a head draws tabs to its sibling pages, the page on screen current', () =>
 		label: `P${i}`,
 	}))
 	assert.equal(headTabs(many, 'nl', null).length, 6)
+})
+
+test('a tab shows the count of the head rows it names (board conduction/PtEnvironment)', () => {
+	const tabs = headTabs(
+		[
+			{ route: '/mijn/stackiq/clientEnvironments', label: 'Overzicht' },
+			{
+				route: '/mijn/keepiq/credentialHandovers',
+				label: 'Toegangsgegevens',
+				count: 'openHandovers',
+			},
+			{ route: '/mijn/x', label: 'Bad', count: 'not a name' },
+		],
+		'nl',
+		{ key: 'stackiq:clientEnvironments' },
+	)
+	assert.equal(tabs[1].count, 'openHandovers')
+	assert.equal('count' in tabs[2], false)
+	const head = {
+		rows: [
+			{ app: 'stackiq', collection: 'clientEnvironments' },
+			{
+				app: 'keepiq',
+				collection: 'credentialHandovers',
+				counts: [
+					{
+						field: 'status',
+						values: ['sent', 'shown'],
+						as: 'openHandovers',
+					},
+				],
+			},
+		],
+	}
+	const rows = [
+		[{ host: 'a.example' }],
+		[{ status: 'sent' }, { status: 'shown' }, { status: 'confirmed' }],
+	]
+	const counted = countedTabs(tabs, { head, rows })
+	assert.equal(counted[1].number, '2')
+	assert.equal('count' in counted[1], false)
+	assert.equal('number' in counted[0], false)
+	// Nought, or rows not read yet, shows no number.
+	assert.equal(
+		'number' in countedTabs(tabs, { head, rows: [[], [{ status: 'confirmed' }]] })[1],
+		false,
+	)
+	assert.equal('number' in countedTabs(tabs, { head, rows: [] })[1], false)
+	assert.deepEqual(countedTabs(null, { head, rows }), [])
+})
+
+test('Mijn Conduction draws Overzicht and Toegangsgegevens under the environment and credentials heads', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	for (const key of ['stackiq:clientEnvironments', 'keepiq:credentialHandovers']) {
+		const head = pageHeadFor(site.portal.pageHeads, { key }, 'nl')
+		assert.deepEqual(
+			head.tabs.map((tab) => [tab.route, tab.label, tab.current]),
+			[
+				[
+					'/mijn/stackiq/clientEnvironments',
+					'Overzicht',
+					key === 'stackiq:clientEnvironments',
+				],
+				[
+					'/mijn/keepiq/credentialHandovers',
+					'Toegangsgegevens',
+					key === 'keepiq:credentialHandovers',
+				],
+			],
+			key,
+		)
+		assert.equal(head.tabs[1].count, 'openHandovers', key)
+		assert.ok(
+			head.rows.some(
+				(row) =>
+					row.app === 'keepiq'
+					&& row.counts?.some((rule) => rule.as === 'openHandovers'),
+			),
+			key,
+		)
+		const en = pageHeadFor(site.portal.pageHeads, { key }, 'en')
+		assert.deepEqual(
+			en.tabs.map((tab) => tab.label),
+			['Overview', 'Access details'],
+		)
+	}
+})
+
+test('Mijn Commonground counts the open handovers on the Toegangsgegevens tab of every environment head', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const keys = [
+		'stackiq:clientEnvironments',
+		'stackiq:clientMaintenance',
+		'keepiq:credentialHandovers',
+	]
+	const tabsOf = (key) =>
+		pageHeadFor(site.portal.pageHeads, { key }, 'nl').tabs.map((tab) => [
+			tab.route,
+			tab.label,
+			tab.count ?? null,
+		])
+	for (const key of keys) {
+		const head = pageHeadFor(site.portal.pageHeads, { key }, 'nl')
+		assert.equal(head.tabs[2].label, 'Toegangsgegevens', key)
+		assert.equal(head.tabs[2].count, 'openHandovers', key)
+		assert.ok(
+			head.rows.some(
+				(row) =>
+					row.app === 'keepiq'
+					&& row.collection === 'credentialHandovers'
+					&& row.counts?.some(
+						(rule) =>
+							rule.as === 'openHandovers'
+							&& rule.field === 'status'
+							&& rule.values.join() === 'sent,shown',
+					),
+			),
+			key,
+		)
+		// Every environment head draws the same tabs, so the number stays put when the visitor moves between them.
+		assert.deepEqual(tabsOf(key), tabsOf(keys[0]), key)
+		assert.equal(
+			pageHeadFor(site.portal.pageHeads, { key }, 'en').tabs[2].label,
+			'Access details',
+			key,
+		)
+	}
 })
 
 test('a head with only tabs is still a head', () => {

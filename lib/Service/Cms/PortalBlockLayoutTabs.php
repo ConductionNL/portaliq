@@ -84,27 +84,37 @@ class PortalBlockLayoutTabs {
 			return [];
 		}
 
-		$items = [];
-		$seen  = [];
-		foreach ($tabs['items'] as $item) {
-			$one = $this->tab(item: $item);
-			if ($one === null || isset($seen[$one['id']]) === true) {
-				continue;
-			}
-
-			$seen[$one['id']] = true;
-			$items[]          = $one;
-			if (count($items) === self::MAX_TABS) {
-				break;
-			}
-		}
-
+		$items = $this->distinctTabs(declared: $tabs['items']);
 		if ($items === []) {
 			return [];
 		}
 
 		return ['tabs' => array_merge(['field' => $tabs['field'], 'items' => $items], $this->clear(clear: ($tabs['clear'] ?? null)))];
 	}//end forEntry()
+
+	/**
+	 * The tabs of a list, each id once, up to the most a block may have.
+	 *
+	 * @param array<mixed> $declared The tabs as written.
+	 *
+	 * @return list<array<string, mixed>> The kept tabs.
+	 */
+	private function distinctTabs(array $declared): array {
+		// Keyed by id, so a repeated id keeps its first tab.
+		$items = [];
+		foreach ($declared as $item) {
+			$one = $this->tab(item: $item);
+			if ($one !== null && isset($items[$one['id']]) === false) {
+				$items[$one['id']] = $one;
+			}
+
+			if (count($items) === self::MAX_TABS) {
+				break;
+			}
+		}
+
+		return array_values($items);
+	}//end distinctTabs()
 
 	/**
 	 * The closing words of the counted line (`clear`): a field, or a field of
@@ -169,8 +179,26 @@ class PortalBlockLayoutTabs {
 			$out['in'] = $values;
 		}
 
-		return array_merge($out, $this->sentence(item: $item), $this->tone(item: $item));
+		return array_merge($out, $this->ownField(item: $item), $this->sentence(item: $item), $this->tone(item: $item));
 	}//end tab()
+
+	/**
+	 * The tab's own field, when it reads another field than the other tabs
+	 * (board commonground/PtTickets: "Storingen en onderhoud" reads the
+	 * request type where the other tabs read the status).
+	 *
+	 * @param mixed $item The tab.
+	 *
+	 * @return array{field?: string} The field, or nothing.
+	 */
+	private function ownField(mixed $item): array {
+		$field = $this->text(value: (((array) $item)['field'] ?? ''));
+		if (preg_match(self::NAME, $field) === 1) {
+			return ['field' => $field];
+		}
+
+		return [];
+	}//end ownField()
 
 	/**
 	 * A tab's count tone: `warning` draws the count in the set's warning colour
