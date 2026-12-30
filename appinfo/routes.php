@@ -105,6 +105,11 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // T11). Admin-only.
         ['name' => 'portalSignin#index', 'url' => '/api/portals/{slug}/signin', 'verb' => 'GET'],
         ['name' => 'portalSignin#update', 'url' => '/api/portals/{slug}/signin', 'verb' => 'PUT'],
+        // How each client organisation of a portal's operator signs in (its
+        // identity provider, e-mail domain and since when), read by the
+        // client's team page (portaliq#5772). Operator administrators only.
+        ['name' => 'clientSignInSettings#index', 'url' => '/api/portals/{slug}/client-signin', 'verb' => 'GET'],
+        ['name' => 'clientSignInSettings#update', 'url' => '/api/portals/{slug}/client-signin', 'verb' => 'PUT'],
         // The accessibility measurement and the audit its statement rests on
         // (site-accessibility-statement). Admin, or a group the action matrix
         // names for portal.measure-accessibility.
