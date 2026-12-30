@@ -906,6 +906,18 @@ export function emptyState(empty, action, locale = '') {
 }
 
 /**
+ * @param {{label: string, labels?: unknown}} heading The authored heading: Dutch `label`, and `labels` per page language (`{en: 'To sign'}`).
+ * @param {string} [locale] The page language.
+ * @return {string} The heading in the page language, `label` when that language has none.
+ * @spec openspec/changes/own-record-list-heading-language/specs/client-documents-overview/spec.md#requirement-the-own-record-list-heading-follows-the-page-language
+ */
+export function headingIn({ label, labels }, locale = '') {
+	const language = textLanguage(locale, MIJN_LANGUAGES)
+	const own = labels && typeof labels === 'object' ? textIn(labels[language]) : ''
+	return own || label
+}
+
+/**
  * @param {unknown} action The authored action.
  * @param {string} language The page language.
  * @return {{label: string, href: string, route: string}|null} The action, null without a label or a safe link.
