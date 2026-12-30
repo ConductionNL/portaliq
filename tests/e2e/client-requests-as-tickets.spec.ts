@@ -97,11 +97,16 @@ const ENVIRONMENTS = {
 	],
 }
 
-/** The update to Nextcloud 33.0.2, planned for Saturday 20 December, 02.00. */
+/**
+ * The update to Nextcloud 33.0.2, planned 30 days after the test's clock, at
+ * 02.00, so it is always still to come.
+ */
+const UPDATE_AT = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+UPDATE_AT.setUTCHours(1, 0, 0, 0)
 const UPDATE = {
 	id: 'mnt-1',
 	title: 'Update naar Nextcloud 33.0.2',
-	startsAt: '2027-12-20T02:00:00+01:00',
+	startsAt: UPDATE_AT.toISOString(),
 	downtimeMinutes: 30,
 	release: '33.0.2',
 	status: 'planned',

@@ -213,7 +213,8 @@ export function withAttached(initial, attached) {
 /**
  * The record a form attaches: with the attachment's `next`, the one whose
  * date in that field is the first at or after the attachment's `now` (the
- * current time when it has none); else, or when none is, the first record.
+ * current time when it has none), or none when no record is still to come;
+ * without `next`, the first record.
  *
  * @param {Array<object>|null} rows The visitor's own rows.
  * @param {{next: string, now?: number}} attachment What `authoredAttachment` kept.
@@ -225,8 +226,11 @@ export function attachedRow(rows, attachment) {
 	if (list.length === 0) {
 		return null
 	}
-	const upcoming = nonEmpty(attachment.next) ? upcomingRows(list, attachment) : []
-	return upcoming.length > 0 ? upcoming[0] : list[0]
+	if (!nonEmpty(attachment.next)) {
+		return list[0]
+	}
+	const upcoming = upcomingRows(list, attachment)
+	return upcoming.length > 0 ? upcoming[0] : null
 }
 
 /**

@@ -23,3 +23,17 @@ A detail block's `omitActions` SHALL name attached actions its card does not off
 - **GIVEN** the ticket page, whose reply stands in its own card
 - **WHEN** its Details card is drawn
 - **THEN** Details has no extra "Reageren" button
+
+### Requirement: A layout entry may draw one more copy of a block and keep only some fields
+A layout entry with `again: true` SHALL draw one more copy of the block it matches, laid out by that entry alone. A detail block's `only` SHALL keep just the fields it names, and `quietWhenNoFacts: true` SHALL leave the whole card out when none of its fields has a value.
+
+#### Scenario: Hoort bij card
+- **GIVEN** a ticket that names an app, its version and an environment, and a contract with an SLA
+- **WHEN** the signed-in ticket page is opened
+- **THEN** the aside shows a "Hoort bij" card (en "Belongs to") with the app, the version, the environment and the SLA, and Details no longer repeats them
+
+#### Scenario: A ticket without those fields
+- **GIVEN** a ticket with no app, version, environment or agreement
+- **WHEN** the page opens
+- **THEN** the "Hoort bij" card is left out, not drawn empty
+
