@@ -259,16 +259,6 @@
 				"lede": "Sleutels en wachtwoorden voor je omgeving. Je bekijkt elk gegeven één keer, hier, nooit per mail.",
 				"filledTitle": "Mijn toegangsgegevens",
 				"filledLede": "Sleutels en wachtwoorden voor {host}. Je bekijkt elk gegeven één keer, hier, nooit per mail.",
-				"actions": [
-					{
-						"action": "rotateCredential",
-						"label": "Vraag rotatie aan",
-						"labels": {
-							"en": "Ask for a rotation"
-						},
-						"tone": "secondary"
-					}
-				],
 				"rows": [
 					{
 						"app": "stackiq",
@@ -316,7 +306,7 @@
 				"actions": [
 					{
 						"route": "/mijn/pipelinq/organisationRequests",
-						"label": "Rotatie aanvragen",
+						"label": "Vraag rotatie aan",
 						"labels": {
 							"en": "Ask for a rotation"
 						},
@@ -327,22 +317,6 @@
 						"label": "Bekijk wat klaarstaat",
 						"labels": {
 							"en": "See what is ready"
-						},
-						"tone": "primary"
-					}
-				],
-				"actions": [
-					{
-						"action": "revealCredential",
-						"fromRow": {
-							"field": "status",
-							"in": [
-								"sent"
-							]
-						},
-						"label": "Bekijk wat klaarstaat",
-						"labels": {
-							"en": "View what is ready"
 						},
 						"tone": "primary"
 					}
@@ -2956,6 +2930,25 @@
 				"translations": {
 					"en": {
 						"text": "Ready: {ready} · Rotation running: {rotating} · Expired: {expired}"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"at": "top",
+				"text": "Ontvangers: {recipients}",
+				"counts": {
+					"recipients": {
+						"names": {
+							"field": "recipients"
+						}
+					}
+				},
+				"translations": {
+					"en": {
+						"text": "Recipients: {recipients}"
 					}
 				}
 			},
