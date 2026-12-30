@@ -52,3 +52,4 @@ Every mail the portal sends SHALL be logged with time, masked recipient, templat
 #### Scenario: Test before saving
 - **WHEN** an admin chooses "Testmail versturen" on the invitation template
 - **THEN** only the admin's own address receives it, filled with sample values
+- @e2e exclude covered in part by tests/Unit/Controller/MailTemplateTestMailGoldenTest.php::testASentSampleIsAsRecorded (phpunit): the test mail goes to the admin's own address only, with the portal's sample values; the "Testmail versturen" button is not clicked in a browser
