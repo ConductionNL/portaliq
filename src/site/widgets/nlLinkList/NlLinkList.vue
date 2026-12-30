@@ -573,13 +573,11 @@ export default {
 		async loadCounts() {
 			// A later call (a sign-out, another visitor) wins over a read
 			// still under way, so a count never outlives its visitor.
-			const load = ++this.countLoad
+			const load = this.startCountLoad()
 			if (ownShell(this.mijn) === null) {
 				this.countStore = {}
 				return
 			}
-			// A fresh papers reader per load, so a sign-out or a failed read is not kept.
-			this.paperApi = null
 			const store = {}
 			for (const source of distinctCountSources(this.links)) {
 				store[countKey(source)] = await this.readCount(source)
@@ -588,6 +586,19 @@ export default {
 				}
 			}
 			this.countStore = store
+		},
+
+		/**
+		 * Start a new count load: the papers reader starts afresh and the
+		 * load number moves on, so an older load stops writing.
+		 *
+		 * @return {number} The number of this load.
+		 * @spec openspec/changes/folder-paper-counts/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 */
+		startCountLoad() {
+			// A fresh papers reader per load, so a sign-out or a failed read is not kept.
+			this.paperApi = null
+			return ++this.countLoad
 		},
 
 		/**
@@ -605,7 +616,7 @@ export default {
 			}
 			const rows = await ownRows(this.mijn, collection)
 			return source.documents
-				? this.readPaperCount(collection, rows, source.documents)
+				? this.readPaperCount({ collection, rows, group: source.documents })
 				: rows
 		},
 
@@ -613,15 +624,13 @@ export default {
 		 * The papers of one group on the given rows, read through the same
 		 * once-per-row reader the documents table uses.
 		 *
-		 * @param {object} collection The collection the papers hang on.
-		 * @param {Array|null} rows Its rows.
-		 * @param {string} group The papers group.
+		 * @param {{collection: object, rows: Array|null, group: string}} read The collection the papers hang on, its rows and the papers group.
 		 * @return {Promise<Array|null>} The papers, or null when they cannot be read.
 		 * @spec openspec/changes/folder-paper-counts/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
 		 */
-		readPaperCount(collection, rows, group) {
+		readPaperCount(read) {
 			this.paperApi = this.paperApi || documentsReadOnce(this.mijn?.api)
-			return readPapers({ api: this.paperApi, collection, rows, group })
+			return readPapers({ ...read, api: this.paperApi })
 		},
 
 		/**

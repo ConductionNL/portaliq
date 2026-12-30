@@ -2941,36 +2941,21 @@
 									"labels": {
 										"en": "SLA"
 									},
-									"href": "/documenten/sla",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts",
-										"documents": "SLA"
-									}
+									"href": "/documenten/sla"
 								},
 								{
 									"label": "Privacy",
 									"labels": {
 										"en": "Privacy"
 									},
-									"href": "/documenten/privacy",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts",
-										"documents": "Privacy"
-									}
+									"href": "/documenten/privacy"
 								},
 								{
 									"label": "Rapportages",
 									"labels": {
 										"en": "Reports"
 									},
-									"href": "/documenten/rapportages",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts",
-										"documents": "Rapportages"
-									}
+									"href": "/documenten/rapportages"
 								}
 							]
 						}
@@ -3031,36 +3016,21 @@
 									"labels": {
 										"en": "SLA"
 									},
-									"href": "/documenten/sla",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts",
-										"documents": "SLA"
-									}
+									"href": "/documenten/sla"
 								},
 								{
 									"label": "Privacy",
 									"labels": {
 										"en": "Privacy"
 									},
-									"href": "/documenten/privacy",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts",
-										"documents": "Privacy"
-									}
+									"href": "/documenten/privacy"
 								},
 								{
 									"label": "Rapportages",
 									"labels": {
 										"en": "Reports"
 									},
-									"href": "/documenten/rapportages",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts",
-										"documents": "Rapportages"
-									}
+									"href": "/documenten/rapportages"
 								}
 							]
 						}
