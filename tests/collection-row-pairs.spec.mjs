@@ -101,7 +101,7 @@ test('a block picks and heads its own facts, in its own order', async () => {
 			},
 		],
 	}
-	const nl = blockCollectionOf(collection, block, 'nl')
+	const nl = blockCollectionOf({ collection, block, locale: 'nl' })
 	assert.deepEqual(
 		nl.columns.map((c) => [c.field, c.label]),
 		[
@@ -113,7 +113,7 @@ test('a block picks and heads its own facts, in its own order', async () => {
 	)
 	assert.equal(nl.columns[3].render, 'longDate')
 	assert.equal(nl.label, 'Omgevingen')
-	const en = blockCollectionOf(collection, block, 'en')
+	const en = blockCollectionOf({ collection, block, locale: 'en' })
 	assert.deepEqual(
 		en.columns.map((c) => c.label),
 		['Nextcloud', 'Host', 'Package', 'Customer since'],
@@ -135,10 +135,17 @@ test('a block without columns or words draws the collection as declared', async 
 	const { blockCollectionOf } = await import('../src/site/lib/blockLayout.js')
 	const collection = { columns }
 	assert.equal(
-		blockCollectionOf(collection, { display: 'pairs' }, 'nl'),
+		blockCollectionOf({ collection, block: { display: 'pairs' }, locale: 'nl' }),
 		collection,
 	)
-	assert.equal(blockCollectionOf(null, { columns: ['host'] }, 'nl'), null)
+	assert.equal(
+		blockCollectionOf({
+			collection: null,
+			block: { columns: ['host'] },
+			locale: 'nl',
+		}),
+		null,
+	)
 })
 
 test("Mijn Conduction picks the board's four facts for the environment", () => {
@@ -158,9 +165,16 @@ test("Mijn Conduction picks the board's four facts for the environment", () => {
 })
 
 test('a long date writes its month out, per language', async () => {
-	const { formatCell } = await import('../src/site/components/collections/cells.js')
+	const { formatCell } =
+		await import('../src/site/components/collections/cells.js')
 	const t = (text) => text
-	assert.equal(formatCell('2024-03-14', 'longDate', { locale: 'nl', t }), '14 maart 2024')
-	assert.equal(formatCell('2024-03-14', 'longDate', { locale: 'en', t }), 'March 14, 2024')
+	assert.equal(
+		formatCell('2024-03-14', 'longDate', { locale: 'nl', t }),
+		'14 maart 2024',
+	)
+	assert.equal(
+		formatCell('2024-03-14', 'longDate', { locale: 'en', t }),
+		'March 14, 2024',
+	)
 	assert.equal(formatCell('soon', 'longDate', { locale: 'nl', t }), 'soon')
 })

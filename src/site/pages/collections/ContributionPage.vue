@@ -3583,7 +3583,11 @@ export default {
 		 * @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-pairs-block-may-pick-its-own-facts
 		 */
 		displayCollectionOf(item) {
-			return blockCollectionOf(item.collection, item.block, this.lang)
+			return blockCollectionOf({
+				collection: item.collection,
+				block: item.block,
+				locale: this.lang,
+			})
 		},
 
 		/**
@@ -3597,7 +3601,11 @@ export default {
 		 */
 		tableCollectionOf(item) {
 			// An overview block keeps its headings per language: read them first.
-			const picked = blockCollectionOf(item.collection, item.block, this.lang)
+			const picked = blockCollectionOf({
+				collection: item.collection,
+				block: item.block,
+				locale: this.lang,
+			})
 			const text = blockEmptyText(item.block, this.locale)
 			const shown = text ? { ...picked, empty: { text } } : picked
 			// The tabs' counted line stands for the collection's own lead, so
