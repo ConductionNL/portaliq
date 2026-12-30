@@ -2939,6 +2939,25 @@
 				"collection": "credentialHandovers",
 				"type": "collection",
 				"at": "top",
+				"text": "Ontvangers: {recipients}",
+				"counts": {
+					"recipients": {
+						"names": {
+							"field": "recipients"
+						}
+					}
+				},
+				"translations": {
+					"en": {
+						"text": "Recipients: {recipients}"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"at": "top",
 				"fromRecord": true,
 				"fromRow": {
 					"field": "status",
