@@ -94,6 +94,7 @@ const SOURCE_FIELDS = [
 	'amount',
 	'size',
 	'download',
+	'ubl',
 	'share',
 	'date',
 	'until',
@@ -492,7 +493,9 @@ function rowLines(source, row, locale) {
 		amount: amountOf(source, row, locale),
 		size: source.size ? formatSize(row[source.size], locale) : '',
 		download: actionUrl(source.download, row),
+		ubl: actionUrl(source.ubl, row),
 		share: actionUrl(source.share, row),
+		open: isOpenRow(source, row),
 		date: termText(dateText(dateValueOf(source, row), locale), end),
 		...dueAndDescriptionOf(source, { row, locale }),
 		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
@@ -535,6 +538,40 @@ export function dueToneOf(source, row) {
 	const open = Array.isArray(source.openStatuses) ? source.openStatuses : []
 	const raw = statusOf(source, row)
 	return source.due && lineOf(row[source.due]) !== '' && open.includes(raw) ? 'warning' : ''
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {boolean} Whether the row's status is one the source calls open (still to pay).
+ * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
+ */
+function isOpenRow(source, row) {
+	const open = Array.isArray(source.openStatuses) ? source.openStatuses : []
+	return open.length > 0 && open.includes(statusOf(source, row))
+}
+
+/**
+ * The rows a card display shows: only those whose status the source calls
+ * open, so a paid invoice never gets a card (board conduction/PtDocuments).
+ *
+ * @param {Array<{open?: boolean}>} rows The rows `recordRows` made.
+ * @return {Array<object>} The open rows, in the order given.
+ * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
+ */
+export function openRows(rows) {
+	return Array.isArray(rows) ? rows.filter((row) => row.open === true) : []
+}
+
+/**
+ * The displays a placement may choose: the table, or one card per open row.
+ *
+ * @param {unknown} value The authored `display`.
+ * @return {'table'|'open-cards'} The display, the table when unknown.
+ * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
+ */
+export function displayIn(value) {
+	return value === 'open-cards' ? 'open-cards' : 'table'
 }
 
 /**
@@ -673,8 +710,8 @@ function isActionAddress(url) {
  */
 export function hasActions(rows) {
 	return (
-		Array.isArray(rows) &&
-		rows.some((row) => row.download || row.share || row.paper)
+		Array.isArray(rows)
+		&& rows.some((row) => row.download || row.ubl || row.share || row.paper)
 	)
 }
 

@@ -5139,6 +5139,7 @@
 						"props": {
 							"card": true,
 							"ledeBeside": true,
+							"display": "open-cards",
 							"label": "Facturen",
 							"lede": "Op factuur, geen automatische incasso.",
 							"limit": 3,
@@ -5157,6 +5158,9 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
+									"description": "invoiceNote",
+									"openStatuses": ["issued", "overdue"],
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
@@ -5182,7 +5186,7 @@
 									"amount": "grossAmount"
 								}
 							],
-							"empty": "Er staat nog geen factuur voor je klaar."
+							"empty": "Je hebt geen openstaande facturen."
 						}
 					},
 					{
@@ -5485,6 +5489,7 @@
 						"props": {
 							"card": true,
 							"ledeBeside": true,
+							"display": "open-cards",
 							"label": "Invoices",
 							"lede": "By invoice, no direct debit.",
 							"limit": 3,
@@ -5503,6 +5508,9 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
+									"description": "invoiceNote",
+									"openStatuses": ["issued", "overdue"],
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
@@ -5528,7 +5536,7 @@
 									"amount": "grossAmount"
 								}
 							],
-							"empty": "There is no invoice for you yet."
+							"empty": "You have no open invoices."
 						}
 					},
 					{
