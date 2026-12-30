@@ -253,7 +253,8 @@ test("mijn-conduction's Mappen cards count contracts, invoices, papers and all o
 			}
 		}
 	}
-	assert.equal(cards, 14)
+	// The invoices pages (nl, en) draw no folder rail, as board conduction/PtInvoices.
+	assert.equal(cards, 12)
 })
 
 test('each counted collection is read once, in the order the links name it', () => {
