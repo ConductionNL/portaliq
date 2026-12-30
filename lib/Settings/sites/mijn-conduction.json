@@ -2677,7 +2677,7 @@
 						"labels": {
 							"en": "Customer since"
 						},
-						"render": "date"
+						"render": "longDate"
 					}
 				],
 				"heading": false

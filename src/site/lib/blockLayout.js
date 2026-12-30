@@ -1072,6 +1072,7 @@ export function omittedFields(omit) {
 const OWN_COLUMN_RENDERS = new Set([
 	'text',
 	'date',
+	'longDate',
 	'month',
 	'currency',
 	'badge',

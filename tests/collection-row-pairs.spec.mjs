@@ -97,7 +97,7 @@ test('a block picks and heads its own facts, in its own order', async () => {
 				field: 'clientSince',
 				label: 'Klant sinds',
 				labels: { en: 'Customer since' },
-				render: 'date',
+				render: 'longDate',
 			},
 		],
 	}
@@ -111,7 +111,7 @@ test('a block picks and heads its own facts, in its own order', async () => {
 			['clientSince', 'Klant sinds'],
 		],
 	)
-	assert.equal(nl.columns[3].render, 'date')
+	assert.equal(nl.columns[3].render, 'longDate')
 	assert.equal(nl.label, 'Omgevingen')
 	const en = blockCollectionOf(collection, block, 'en')
 	assert.deepEqual(
@@ -155,4 +155,12 @@ test("Mijn Conduction picks the board's four facts for the environment", () => {
 		entry.columns.map((c) => c.field),
 		['nextcloudVersion', 'hostingParty', 'packageName', 'clientSince'],
 	)
+})
+
+test('a long date writes its month out, per language', async () => {
+	const { formatCell } = await import('../src/site/components/collections/cells.js')
+	const t = (text) => text
+	assert.equal(formatCell('2024-03-14', 'longDate', { locale: 'nl', t }), '14 maart 2024')
+	assert.equal(formatCell('2024-03-14', 'longDate', { locale: 'en', t }), 'March 14, 2024')
+	assert.equal(formatCell('soon', 'longDate', { locale: 'nl', t }), 'soon')
 })
