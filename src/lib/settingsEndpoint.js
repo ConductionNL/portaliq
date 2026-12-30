@@ -17,11 +17,13 @@
  * @param {(url: string) => Promise<{data: object}>} deps.get GETs JSON.
  * @param {(url: string, body: object) => Promise<{data: object}>} deps.put PUTs JSON.
  * @param {(path: string, params: object) => string} deps.url Builds an app url.
- * @param {string} path The route, with `{slug}`.
- * @return {{read: (slug: string) => Promise<object>, write: (slug: string, body: object, refused: (error: string) => object) => Promise<object>}} The route.
+ * @param {object} route The route.
+ * @param {string} route.path Its path, with `{slug}`.
+ * @param {(error: string) => object} route.refused What a refused save answers, given the server's error code ('' when it named none).
+ * @return {{read: (slug: string) => Promise<object>, write: (slug: string, body: object) => Promise<object>}} The route.
  * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
  */
-export function createSettingsEndpoint({ get, put, url }, path) {
+export function createSettingsEndpoint({ get, put, url }, { path, refused }) {
 	return {
 		/**
 		 * @param {string} slug The portal slug.
@@ -43,11 +45,10 @@ export function createSettingsEndpoint({ get, put, url }, path) {
 		/**
 		 * @param {string} slug The portal slug.
 		 * @param {object} body The body.
-		 * @param {(error: string) => object} refused What a refused save answers, given the server's error code ('' when it named none).
 		 * @return {Promise<object>} `{outcome: 'saved', settings}`, or what `refused` makes of the error.
 		 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
 		 */
-		async write(slug, body, refused) {
+		async write(slug, body) {
 			try {
 				const { data } = await put(url(path, { slug }), body)
 				return { outcome: 'saved', settings: data }

@@ -77,7 +77,12 @@ function trimmed(value) {
  * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
  */
 export function createPortalSigninSettings(deps) {
-	const route = createSettingsEndpoint(deps, '/api/portals/{slug}/signin')
+	const route = createSettingsEndpoint(deps, {
+		path: '/api/portals/{slug}/signin',
+		refused: (error) => ({
+			outcome: error === 'broker_incomplete' ? 'incomplete' : 'failed',
+		}),
+	})
 	return {
 		/**
 		 * The portal's sign-in settings.
@@ -97,9 +102,6 @@ export function createPortalSigninSettings(deps) {
 		 * @return {Promise<object>}
 		 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
 		 */
-		save: (slug, body) =>
-			route.write(slug, body, (error) => ({
-				outcome: error === 'broker_incomplete' ? 'incomplete' : 'failed',
-			})),
+		save: (slug, body) => route.write(slug, body),
 	}
 }

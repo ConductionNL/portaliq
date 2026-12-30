@@ -68,7 +68,10 @@ function invalidOrFailed(error) {
  * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
  */
 export function createPortalClientSignin(deps) {
-	const route = createSettingsEndpoint(deps, '/api/portals/{slug}/client-signin')
+	const route = createSettingsEndpoint(deps, {
+		path: '/api/portals/{slug}/client-signin',
+		refused: invalidOrFailed,
+	})
 	return {
 		/**
 		 * Every client organisation's link of the portal's operator.
@@ -87,6 +90,6 @@ export function createPortalClientSignin(deps) {
 		 * @return {Promise<object>} `saved` with the links, `invalid` with the refused field, or `failed`.
 		 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
 		 */
-		save: (slug, body) => route.write(slug, body, invalidOrFailed),
+		save: (slug, body) => route.write(slug, body),
 	}
 }
