@@ -23,8 +23,8 @@
 		<template v-else>
 			<div class="nl-own-record-list__head">
 				<div class="nl-own-record-list__heading">
-					<h2 v-if="label" class="utrecht-heading-2">
-						{{ label }}
+					<h2 v-if="heading" class="utrecht-heading-2">
+						{{ heading }}
 					</h2>
 					<p
 						v-if="shownLede"
@@ -252,6 +252,7 @@ import {
 	hasDescriptions,
 	hasDueDates,
 	hasSizes,
+	headingIn,
 	readPapers,
 	recordCount,
 	recordRows,
@@ -315,6 +316,8 @@ export default {
 	props: {
 		/** The heading. */
 		label: { type: String, default: '' },
+		/** The heading per page language (`{en: 'To sign'}`); `label` stays the fallback. */
+		labels: { type: Object, default: null },
 		/** The line under the heading; `{count}` in it counts the rows. */
 		lede: { type: String, default: '' },
 		/** What an empty table says, text or `{nl, en}`; the widget's own sentence when absent. */
@@ -368,6 +371,13 @@ export default {
 		 */
 		pageLocale() {
 			return this.mijn?.locale || this.locale
+		},
+
+		/**
+		 * @return {string} The heading in the page language.
+		 */
+		heading() {
+			return headingIn(this.label, this.labels, this.pageLocale)
 		},
 
 		/**

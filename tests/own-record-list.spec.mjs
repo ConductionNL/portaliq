@@ -16,6 +16,7 @@ import {
 	countedLede,
 	emptyState,
 	hasAmounts,
+	headingIn,
 	kindIn,
 	recordCount,
 	recordRows,
@@ -657,4 +658,11 @@ test('every documents source of mijn-conduction names its file type (REQ-CDO-009
 	// 22 sources on main, plus filinq's papers to sign in four lists
 	// (client-support-contract REQ-CSP-006).
 	assert.equal(kinds.length, 26)
+})
+
+test('the heading follows the page language and falls back to the Dutch label', () => {
+	assert.equal(headingIn('Te tekenen', { en: 'To sign' }, 'en'), 'To sign')
+	assert.equal(headingIn('Te tekenen', { en: 'To sign' }, 'nl'), 'Te tekenen')
+	assert.equal(headingIn('Te tekenen', null, 'en'), 'Te tekenen')
+	assert.equal(headingIn('Te tekenen', { en: '' }, 'en'), 'Te tekenen')
 })

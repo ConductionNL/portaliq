@@ -41,6 +41,7 @@ export const metaOf = {
 	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Kop' },
+		{ name: 'labels', kind: 'json', label: 'Kop per taal (en)' },
 		{
 			name: 'lede',
 			kind: 'string',
