@@ -242,6 +242,16 @@ export function usageLines(environment, contracted, tr, locale = 'nl') {
 	if (!environment || typeof environment !== 'object') {
 		return []
 	}
+	const users = line(
+		{
+			key: 'users',
+			title: tr('Users'),
+			used: amount(environment.usersTotal),
+			contracted: contractedOf(contracted, 'licences'),
+			text: (value) => countText(value, locale),
+		},
+		tr,
+	)
 	return [
 		line(
 			{
@@ -253,17 +263,25 @@ export function usageLines(environment, contracted, tr, locale = 'nl') {
 			},
 			tr,
 		),
-		line(
-			{
-				key: 'users',
-				title: tr('Users'),
-				used: amount(environment.usersTotal),
-				contracted: contractedOf(contracted, 'licences'),
-				text: (value) => countText(value, locale),
-			},
-			tr,
-		),
+		withActiveToday(users, environment, locale),
 	].filter((item) => item !== null)
+}
+
+/**
+ * The users line with today's active users among its figures, for its note ("{active} actief vandaag").
+ *
+ * @param {object|null} users The users line, or null when it has no figure in use.
+ * @param {object} environment The environment row (`usersActiveToday`).
+ * @param {string} locale The page language.
+ * @return {object|null} The line; unchanged when the row has no count of today's active users.
+ * @spec openspec/changes/usage-active-today/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
+ */
+function withActiveToday(users, environment, locale) {
+	const active = amount(environment.usersActiveToday)
+	if (users === null || active === null) {
+		return users
+	}
+	return { ...users, words: { ...users.words, active: countText(active, locale) } }
 }
 
 /**
@@ -337,7 +355,7 @@ function lineTexts(spec, language) {
  * @return {string} The note, or ''.
  */
 function filled(template, figures) {
-	const names = template.match(/\{(used|contracted|left|percent)\}/g) || []
+	const names = template.match(/\{(used|contracted|left|percent|active)\}/g) || []
 	if (names.some((name) => figures[name.slice(1, -1)] === undefined)) {
 		return ''
 	}
