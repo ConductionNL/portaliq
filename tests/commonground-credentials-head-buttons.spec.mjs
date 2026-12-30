@@ -24,7 +24,7 @@ test('the head holds the rotation and the ready buttons in Dutch', () => {
 	const buttons = headActions(head.actions, 'nl')
 	assert.deepEqual(
 		buttons.map((one) => one.label),
-		['Rotatie aanvragen', 'Bekijk wat klaarstaat'],
+		['Vraag rotatie aan', 'Bekijk wat klaarstaat'],
 	)
 	assert.deepEqual(
 		buttons.map((one) => one.tone),
