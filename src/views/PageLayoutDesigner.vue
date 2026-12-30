@@ -329,11 +329,11 @@ export default {
 		/**
 		 * Whether this is a shared block (site-shared-page-blocks) rather than a page.
 		 *
-		 * @return {boolean} True on the shared block layout route.
+		 * @return {boolean} True on the shared block's Layout tab.
 		 * @spec openspec/changes/site-shared-page-blocks/tasks.md#t05
 		 */
 		isBlock() {
-			return this.$route?.name === 'SharedBlockLayout'
+			return this.$route?.name === 'SharedBlockDetail'
 		},
 
 		/**
@@ -416,7 +416,7 @@ export default {
 		 */
 		makeEditor() {
 			const pageId = String(this.$route?.params?.id || '')
-			const isBlock = this.$route?.name === 'SharedBlockLayout'
+			const isBlock = this.$route?.name === 'SharedBlockDetail'
 			const schema = isBlock ? 'sharedBlock' : 'page'
 			const saver = createPageSaver({
 				// A shared block is edited as a page: translate at the edge.

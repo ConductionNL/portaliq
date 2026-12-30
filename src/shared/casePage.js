@@ -288,6 +288,80 @@ export function decisionDateRows(caseRow, t, locale) {
 	)
 }
 
+/** Days before the legal decision date at which the page turns to the warning colour. */
+export const DEADLINE_WARNING_DAYS = 5
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/**
+ * @param {Date} date A moment.
+ * @return {number} Midnight of that day, as a timestamp.
+ */
+function startOfDay(date) {
+	return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+}
+
+/**
+ * Where the case stands against its legal decision date: open, soon (within
+ * five days) or overdue, with the whole days left or past.
+ *
+ * @param {object|null} caseRow The case.
+ * @param {Date} now The current time.
+ * @return {{state: string, days: number}|null} The state, or null when the case has no valid date.
+ * @spec openspec/changes/resident-case-page-owns-its-log/specs/citizen-case-documents/spec.md#scenario-the-timeline-and-the-deadline
+ */
+export function deadlineState(caseRow, now) {
+	const date = new Date(caseRow?.legalDecisionDate || NaN)
+	if (Number.isNaN(date.getTime())) {
+		return null
+	}
+	const days = Math.round((startOfDay(date) - startOfDay(now)) / DAY_MS)
+	if (days < 0) {
+		return { state: 'overdue', days: -days }
+	}
+	return { state: days <= DEADLINE_WARNING_DAYS ? 'soon' : 'open', days }
+}
+
+/**
+ * The sentence under the deadline notice and the message the "Ask for an
+ * explanation" action fills in.
+ *
+ * @param {{caseRow: object, status: {state: string, days: number}, t: Function, locale: string}} input The case, what deadlineState() answered, the translator and the page language.
+ * @return {{text: string, message: string}} The notice sentence and the prefilled message.
+ * @spec openspec/changes/resident-case-page-owns-its-log/specs/citizen-case-documents/spec.md#scenario-the-timeline-and-the-deadline
+ */
+export function deadlineWords({ caseRow, status, t, locale }) {
+	const date = dayWords(caseRow.legalDecisionDate, locale, true)
+	const days = String(status.days)
+	if (status.state === 'overdue') {
+		return overdueWords({ caseRow, date, days, t })
+	}
+	return {
+		text: t('Time left until the deadline of {date}: {days} days.', {
+			date,
+			days,
+		}),
+		message: '',
+	}
+}
+
+/**
+ * @param {{caseRow: object, date: string, days: string, t: Function}} input The case, its date in words, the days past and the translator.
+ * @return {{text: string, message: string}} The overdue sentence and the prefilled message.
+ */
+function overdueWords({ caseRow, date, days, t }) {
+	return {
+		text: t(
+			'The deadline of {date} passed {days} days ago. We have not made a decision yet. You may ask us for an explanation.',
+			{ date, days },
+		),
+		message: t(
+			'The deadline of my case {reference} passed on {date}. Can you explain why there is no decision yet and when I can expect it?',
+			{ reference: String(caseRow.reference ?? ''), date },
+		),
+	}
+}
+
 /**
  * The case app's own sentence about the term (woo-dossier-in-my-cases
  * REQ-WDM-002): under "Ready by", or in its place when no date is set. It is

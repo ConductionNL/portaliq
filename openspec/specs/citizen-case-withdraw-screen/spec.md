@@ -19,13 +19,13 @@ The citizen case screen SHALL read the `withdrawal` state the server returns wit
 - **GIVEN** a request whose case type declares no withdrawal
 - **WHEN** the resident opens it
 - **THEN** no withdrawal button and no withdrawal sentence are shown
-- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'the screen shows exactly what the server declares' and 'site: the case offers withdrawal exactly as the server declares, and shows the withdrawn state' (node)
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'the screen shows exactly what the server declares' (kind none) and 'site: the case offers withdrawal exactly as the server declares, and shows the withdrawn state' (node)
 
 #### Scenario: A decided request says why
 - **GIVEN** a request past its withdrawal window
 - **WHEN** the resident opens it
 - **THEN** the case app's closed reason is shown and no button
-- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'the screen shows exactly what the server declares' and 'site: the case offers withdrawal exactly as the server declares, and shows the withdrawn state' (node)
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'the screen shows exactly what the server declares' (kind closed) and 'site: the case offers withdrawal exactly as the server declares, and shows the withdrawn state' (node)
 
 ### Requirement: Withdrawing takes a confirmation, with an optional reason (REQ-WDS-002)
 
@@ -41,7 +41,7 @@ Pressing "Aanvraag intrekken" SHALL open a confirmation step (board WithdrawCase
 - **GIVEN** a resident on the confirmation step
 - **WHEN** they type "Ik ben toch niet verhuisd." and press "Withdraw request"
 - **THEN** the screen says "Your request has been withdrawn." and the case carries that reason
-- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'withdrawCitizenCase posts only the reason, with the bearer, to the withdraw route' and 'site: cancelling sends nothing and puts focus back on the withdraw button; confirming withdraws and reads the case again' (node)
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'withdrawCitizenCase posts only the reason, with the bearer, to the withdraw route' and 'site: the modal opens with focus on its heading and sends the trimmed reason only on confirm' (node)
 
 #### Scenario: The server refuses
 - **GIVEN** a window that closed while the resident had the screen open
@@ -57,7 +57,7 @@ After a withdrawal the case screen SHALL show the answers read-only, "Ingetrokke
 - **GIVEN** a request the resident withdrew with a reason
 - **WHEN** they reload the case screen
 - **THEN** it shows the answers, "Ingetrokken op" with the date, and their reason, and no withdraw or undo control
-- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'site: the case offers withdrawal exactly as the server declares, and shows the withdrawn state' and 'a withdrawn case offers no way to reverse it: no withdraw button, no closed notice, no dialog' (node)
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'site: the case offers withdrawal exactly as the server declares, and shows the withdrawn state', 'the withdrawal fields are not listed as ordinary answers' and 'a withdrawn case offers no way to reverse it: no withdraw button, no closed notice, no dialog' (node)
 
 ### Requirement: The case screen lists the resident's answers and asks for a case once
 

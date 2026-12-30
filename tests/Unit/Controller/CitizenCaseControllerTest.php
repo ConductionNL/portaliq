@@ -1282,9 +1282,9 @@ class CitizenCaseControllerTest extends TestCase {
 		$locator->method('locate')->willReturn($provider);
 
 		$audit = $this->createMock(PortalAuditHook::class);
-		$audit->method('download')->willReturnCallback(
-			function (string $subjectRef, string $organisation, string $register, string $schema, string $id): void {
-				$this->downloads[] = [$subjectRef, $register, $schema, $id];
+		$audit->method('documentDownload')->willReturnCallback(
+			function (array $download): void {
+				$this->downloads[] = [$download['subjectRef'], $download['register'], $download['schema'], $download['id']];
 			}
 		);
 

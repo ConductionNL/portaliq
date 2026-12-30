@@ -282,7 +282,7 @@ class PortalResidentMenu {
 
 		$out = [];
 		foreach (array_slice($declared, 0, 40, true) as $name => $titles) {
-			if (is_string($name) === false || str_contains($name, ':') === false || $this->isName(item: $name) === false) {
+			if ($this->isPageName(name: $name) === false) {
 				continue;
 			}
 
@@ -294,6 +294,17 @@ class PortalResidentMenu {
 
 		return $out;
 	}//end labels()
+
+	/**
+	 * Whether a map key names a contributed page: an item name with a colon (`app:page`).
+	 *
+	 * @param mixed $name The key.
+	 *
+	 * @return bool
+	 */
+	private function isPageName(mixed $name): bool {
+		return is_string($name) === true && str_contains($name, ':') === true && $this->isName(item: $name) === true;
+	}//end isPageName()
 
 	/**
 	 * Whether a value is an item name: a section, `app:page`, or a theme's

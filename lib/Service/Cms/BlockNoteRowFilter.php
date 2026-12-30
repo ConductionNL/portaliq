@@ -61,6 +61,20 @@ class BlockNoteRowFilter {
 	}//end project()
 
 	/**
+	 * A page head button's `fromRow` (board commonground/PtCredentials "Bekijk
+	 * wat klaarstaat"), kept only when it names a field and at least one value.
+	 *
+	 * @param mixed $given The button's `fromRow` as stored.
+	 *
+	 * @return array<string, mixed> `['fromRow' => ['field' => ..., 'in' => [...]]]`, or nothing.
+	 *
+	 * @spec openspec/changes/head-button-opens-a-row-action/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-row-action-on-the-first-row-that-matches
+	 */
+	public function fromRow(mixed $given): array {
+		return $this->filter(key: 'fromRow', given: $given);
+	}//end fromRow()
+
+	/**
 	 * One filter kept under its key, only when it names a field and at least
 	 * one value: `fromRow` picks the block's row, `whenRecord` the states of
 	 * the open record the note is drawn for (board commonground/PtCredentialDone).

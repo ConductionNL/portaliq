@@ -68,6 +68,19 @@ class SessionControllerTest extends TestCase {
 
 	}//end testIndexReturnsSubjectShapeForAValidBearer()
 
+	public function testIndexCarriesWhenTheSessionEndsForASignedInResident(): void {
+		$session = $this->createMock(PortalSessionService::class);
+		$session->method('resolveFromBearer')->willReturn(self::SUBJECT);
+		$session->method('sessionTimes')->willReturn(['expiresAt' => 1000900, 'hardExpiresAt' => 1028800, 'idleTimeout' => 900]);
+
+		$data = $this->controller(session: $session)->index()->getData();
+
+		$this->assertSame(1000900, $data['expiresAt']);
+		$this->assertSame(1028800, $data['hardExpiresAt']);
+		$this->assertSame(900, $data['idleTimeout']);
+
+	}//end testIndexCarriesWhenTheSessionEndsForASignedInResident()
+
 	public function testIndexReturns401ForAnInvalidBearer(): void {
 		$session = $this->createMock(PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn(null);
