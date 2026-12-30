@@ -156,6 +156,32 @@ test('the table headers read in Dutch as the board', () => {
 	}
 })
 
+test('the table sizes its columns to their content and scrolls inside its card', () => {
+	const vue = readFileSync(
+		new URL('../src/site/widgets/nlOwnApps/NlOwnApps.vue', import.meta.url),
+		'utf8',
+	)
+	const style = vue.slice(vue.indexOf('<style'))
+	// The site's reset fixes every table's layout, which ran a long name or
+	// state into the next column (portaliq#5242, board conduction/PtEnvironment).
+	assert.match(style, /\.pq-apps-table \{[^}]*table-layout: auto;/)
+	// As a grid item the widget must not grow the page past a 390 px screen.
+	assert.match(style, /\.nl-own-apps--table \{[^}]*min-inline-size: 0;/)
+	assert.match(style, /\.pq-apps__scroll \{[^}]*overflow-x: auto;/)
+})
+
+test('the table\'s line under its title reads in body text, not the card\'s mono', () => {
+	const vue = readFileSync(
+		new URL('../src/site/widgets/nlOwnApps/NlOwnApps.vue', import.meta.url),
+		'utf8',
+	)
+	const style = vue.slice(vue.indexOf('<style'))
+	assert.match(
+		style,
+		/\.nl-own-apps--table \.pq-apps__lede \{[^}]*font-family: var\(--nldesign-website-own-apps-table-lede-font-family, inherit\);/,
+	)
+})
+
 test('the table overrides the base stylesheet fixed layout and scrolls inside its card', () => {
 	const source = readFileSync(
 		new URL('../src/site/widgets/nlOwnApps/NlOwnApps.vue', import.meta.url),

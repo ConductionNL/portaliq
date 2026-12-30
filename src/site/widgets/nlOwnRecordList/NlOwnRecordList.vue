@@ -23,8 +23,8 @@
 		<template v-else>
 			<div class="nl-own-record-list__head">
 				<div class="nl-own-record-list__heading">
-					<h2 v-if="label" class="utrecht-heading-2">
-						{{ label }}
+					<h2 v-if="heading" class="utrecht-heading-2">
+						{{ heading }}
 					</h2>
 					<p
 						v-if="shownLede"
@@ -226,7 +226,10 @@
 						<td
 							v-if="withDueDates"
 							class="utrecht-table__cell"
-							:class="{ 'nl-own-record-list__due--warning': row.dueTone === 'warning' }"
+							:class="{
+								'nl-own-record-list__due--warning':
+									row.dueTone === 'warning',
+							}"
 							data-testid="nl-own-record-list-due">
 							{{ row.due }}
 						</td>
@@ -333,6 +336,7 @@ import {
 	hasDescriptions,
 	hasDueDates,
 	hasSizes,
+	headingIn,
 	openRows,
 	readPapers,
 	recordCount,
@@ -397,6 +401,8 @@ export default {
 	props: {
 		/** The heading. */
 		label: { type: String, default: '' },
+		/** The heading per page language (`{en: 'To sign'}`); `label` stays the fallback. */
+		labels: { type: Object, default: null },
 		/** The line under the heading; `{count}` in it counts the rows. */
 		lede: { type: String, default: '' },
 		/** What an empty table says, text or `{nl, en}`; the widget's own sentence when absent. */
@@ -452,6 +458,14 @@ export default {
 		 */
 		pageLocale() {
 			return this.mijn?.locale || this.locale
+		},
+
+		/**
+		 * @return {string} The heading in the page language.
+		 * @spec openspec/changes/own-record-list-heading-language/specs/client-documents-overview/spec.md#requirement-the-own-record-list-heading-follows-the-page-language
+		 */
+		heading() {
+			return headingIn({ label: this.label, labels: this.labels }, this.pageLocale)
 		},
 
 		/**
@@ -680,8 +694,7 @@ export default {
 }
 
 .nl-own-record-list__card {
-	padding: var(--utrecht-space-block-md, 1rem)
-		var(--utrecht-space-inline-md, 1rem);
+	padding: var(--utrecht-space-block-md, 1rem) var(--utrecht-space-inline-md, 1rem);
 	border: 1px solid var(--nldesign-color-border, CanvasText);
 	border-radius: var(--nldesign-website-border-radius, 4px);
 	background: var(--nldesign-color-background, Canvas);
@@ -714,6 +727,21 @@ export default {
    line per column; the column heads stay for a screen reader only. */
 .nl-own-record-list {
 	container: nl-own-record-list / inline-size;
+}
+
+/* A gap between the table's columns, so a header or a value never runs into the next one
+   ('GrootteStatus'); a theme's own table padding wins through the same tokens. */
+.nl-own-record-list__table .utrecht-table__cell,
+.nl-own-record-list__table .utrecht-table__header-cell {
+	padding-inline-end: var(--utrecht-table-cell-padding-inline-end, 1rem);
+}
+
+.nl-own-record-list__table .utrecht-table__header-cell {
+	padding-inline-end: var(--utrecht-table-header-cell-padding-inline-end, 1rem);
+}
+
+.nl-own-record-list__table .utrecht-table__row > :last-child {
+	padding-inline-end: 0;
 }
 
 @container nl-own-record-list (max-width: 37.5rem) {
