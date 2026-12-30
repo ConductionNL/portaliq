@@ -1,0 +1,5 @@
+{
+  "change": "site-reads-catalog-same-origin",
+  "tracking_issue": 5729,
+  "feature_branch": "feature/5729/site-reads-catalog-same-origin"
+}

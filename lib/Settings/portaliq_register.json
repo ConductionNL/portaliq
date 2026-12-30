@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.278.0"
+        "version": "0.281.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.278.0",
+                "version": "0.281.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3033,7 +3033,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.158.0",
+                "version": "0.161.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4029,7 +4029,8 @@
                                             "route": { "type": "string", "title": "Route", "description": "The page of the site the tab opens." },
                                             "label": { "type": "string", "title": "Label", "description": "The tab's words." },
                                             "labels": { "type": "object", "title": "Labels per language", "description": "The tab's words per language tag.", "additionalProperties": { "type": "string" } },
-                                            "count": { "type": "string", "title": "Count", "description": "The name (as) of a counts rule of the head's rows; the tab shows that number of the visitor's own rows beside its words, and nothing when it is nought. Board conduction/PtEnvironment: Toegangsgegevens with the open handovers.", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" }
+                                            "count": { "type": "string", "title": "Count", "description": "The name (as) of a counts rule of the head's rows; the tab shows that number of the visitor's own rows beside its words, and nothing when it is nought. Board conduction/PtEnvironment: Toegangsgegevens with the open handovers.", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+                                            "currentOn": { "title": "Current on", "description": "The pages, besides its own route, on which the tab is the current one: an app:page key or a section, or a list of them. A record page's route never equals a tab's route, so a record page's tabs name it here. Board commonground/PtEnvironment: Apps on stackiq:environment.", "oneOf": [ { "type": "string", "maxLength": 128 }, { "type": "array", "maxItems": 12, "items": { "type": "string", "maxLength": 128 } } ] }
                                         },
                                         "required": ["route", "label"]
                                     }
@@ -5625,7 +5626,7 @@
                                 "besideRecord": {"type": "boolean", "title": "Beside an open record", "description": "On a collection entry only: while a record of the list is open, the list stands in the side column beside it (board commonground/PtTickets); with nothing open it keeps its place."},
                                 "leads": {"type": "object", "title": "Leads per language", "description": "A collection table block: its own lead per page language, keyed by language code, in the shape of an overview block's `lead` (`where`, `one`, `many`, `none`), in place of the app's lead in that language.", "additionalProperties": {"oneOf": [{"type": "object"}, {"type": "array", "maxItems": 4, "items": {"type": "object"}}]}},
                                 "paging": {"type": "object", "title": "Paging", "description": "Pages a collection table (board conduction/PtTickets): `size` rows per page, from 2 to 100, and the line under the table, {from}, {to} and {total} its numbers, per language in `lines`.", "properties": {"size": {"type": "integer", "minimum": 2, "maximum": 100, "title": "Rows per page", "description": "How many rows one page shows."}, "line": {"type": "string", "maxLength": 80, "title": "Line under the table", "description": "Which rows show, such as {from} tot {to} van {total} tickets."}, "lines": {"type": "object", "title": "Lines", "description": "The line under the table per language code."}}},
-                                "columns": {"type": "array", "maxItems": 20, "title": "Columns", "description": "A collection table: the collection's columns it draws, in this order (board conduction/PtTickets: Ticket, Prioriteit, Status, Afspraak, Behandelaar). A name the collection has no column for is skipped; without a name left the table draws every column. An object `{field, label, labels?, render?, itemField?, emphasis?, word?, words?}` draws a column of the block's own for a field the rows carry (board commonground/PtInvoices: Periode from the invoice date as a month, Omschrijving from the names of the invoice lines).", "items": {"oneOf": [{"type": "string", "maxLength": 80}, {"type": "object", "required": ["field"], "properties": {"field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The rows' field the column shows."}, "label": {"type": "string", "maxLength": 80, "title": "Heading", "description": "The column's heading."}, "labels": {"type": "object", "title": "Headings", "description": "The heading per language code."}, "render": {"type": "string", "enum": ["text", "date", "month", "currency", "badge", "number", "open"], "title": "Render", "description": "How a cell reads its value: month reads a date as its month and year (december 2026); open draws the column's word as a button that opens the row (board commonground/PtInvoices: pdf · UBL opens the invoice and its papers)."}, "itemField": {"type": "string", "maxLength": 80, "title": "Item field", "description": "For a list value: the field of each item the cell shows, joined with commas."}, "emphasis": {"type": "string", "enum": ["strong"], "title": "Emphasis", "description": "strong draws the column's cells in bold, in the colour the portal gives it (board commonground/PtInvoices: Periode and Bedrag)."}, "word": {"type": "string", "maxLength": 40, "title": "Word", "description": "For an open column: the word every row draws."}, "words": {"type": "object", "title": "Words", "description": "For an open column: the word per language code."}}}]}},
+                                "columns": {"type": "array", "maxItems": 20, "title": "Columns", "description": "A collection table: the collection's columns it draws, in this order (board conduction/PtTickets: Ticket, Prioriteit, Status, Afspraak, Behandelaar). A name the collection has no column for is skipped; without a name left the table draws every column. An object `{field, label, labels?, render?, itemField?, emphasis?, word?, words?}` draws a column of the block's own for a field the rows carry (board commonground/PtInvoices: Periode from the invoice date as a month, Omschrijving from the names of the invoice lines).", "items": {"oneOf": [{"type": "string", "maxLength": 80}, {"type": "object", "required": ["field"], "properties": {"field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The rows' field the column shows."}, "label": {"type": "string", "maxLength": 80, "title": "Heading", "description": "The column's heading."}, "labels": {"type": "object", "title": "Headings", "description": "The heading per language code."}, "render": {"type": "string", "enum": ["text", "date", "longDate", "month", "currency", "badge", "number", "open"], "title": "Render", "description": "How a cell reads its value: longDate writes a date with its month (14 maart 2024); month reads a date as its month and year (december 2026); open draws the column's word as a button that opens the row (board commonground/PtInvoices: pdf · UBL opens the invoice and its papers)."}, "itemField": {"type": "string", "maxLength": 80, "title": "Item field", "description": "For a list value: the field of each item the cell shows, joined with commas."}, "emphasis": {"type": "string", "enum": ["strong"], "title": "Emphasis", "description": "strong draws the column's cells in bold, in the colour the portal gives it (board commonground/PtInvoices: Periode and Bedrag)."}, "word": {"type": "string", "maxLength": 40, "title": "Word", "description": "For an open column: the word every row draws."}, "words": {"type": "object", "title": "Words", "description": "For an open column: the word per language code."}}}]}},
                                 "search": {
                                     "title": "Search",
                                     "type": "object",
@@ -6931,7 +6932,8 @@
                             "clientField": {"type": "string", "description": "The contact field holding the client's id.", "title": "Client field"},
                             "clientSchema": {"type": "string", "description": "The schema of a client, read for its name. Optional.", "title": "Client schema"},
                             "nameField": {"type": "string", "description": "The client field holding its name. Default name.", "title": "Name field"},
-                            "sinceField": {"type": "string", "description": "The client field holding the year or date the client became a client, served as the clientSince claim. Optional.", "title": "Client since field"}
+                            "sinceField": {"type": "string", "description": "The client field holding the year or date the client became a client, served as the clientSince claim. Optional.", "title": "Client since field"},
+                            "derivedClaims": {"type": "array", "title": "Derived claims", "description": "Claims written in other apps' namespaces at the same moment as the link's own: each is the id of the one record in `register`/`schema` whose `field` holds the linked client's id, stored as `claim` under `app`. No client, no record or two records clear it (client-link-derived-claims).", "items": {"type": "object", "properties": {"app": {"type": "string", "title": "App", "description": "The claim namespace to write in."}, "claim": {"type": "string", "title": "Claim", "description": "The claim name."}, "register": {"type": "string", "title": "Register", "description": "The register of the record."}, "schema": {"type": "string", "title": "Schema", "description": "The schema of the record."}, "field": {"type": "string", "title": "Field", "description": "The record field holding the client's id."}}, "required": ["app", "claim", "register", "schema", "field"]}}
                         },
                         "example": {
                             "app": "pipelinq",

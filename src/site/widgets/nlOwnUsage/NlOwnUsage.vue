@@ -27,7 +27,11 @@
 				:link="link"
 				:language="language"
 				@navigate="$emit('navigate', $event)" />
-			<ul v-if="lines.length > 0" class="pq-usage">
+			<ul
+				v-if="lines.length > 0"
+				class="pq-usage"
+				:class="{ 'pq-usage--columns': columns }"
+				:data-display="columns ? 'columns' : 'list'">
 				<li
 					v-for="item in lines"
 					:key="item.key"
@@ -36,7 +40,7 @@
 					data-testid="nl-own-usage-row">
 					<span class="pq-usage__title">{{ item.title }}</span>
 					<span class="pq-usage__figure">{{ item.figure }}</span>
-					<span v-if="item.percent" class="pq-usage__meta">{{
+					<span v-if="item.percent && !columns" class="pq-usage__meta">{{
 						item.percent
 					}}</span>
 					<DataBadge
@@ -97,6 +101,7 @@ import {
 	contractedFigures,
 	extendHref,
 	notedLines,
+	usageDisplay,
 	usageEnvironment,
 	usageLines,
 } from './usage.js'
@@ -131,6 +136,11 @@ export default {
 		 * with `{used}`, `{contracted}`, `{left}` and `{percent}`; `warns: false` keeps the line out of the warning tone (board commonground/PtStart "8 licenties vrij").
 		 */
 		notes: { type: Object, default: null },
+		/**
+		 * `columns` draws the lines side by side, each with its figure beside its title and
+		 * no percentage (board conduction/PtEnvironment); anything else draws one line under the other.
+		 */
+		display: { type: String, default: 'list' },
 	},
 
 	emits: ['navigate'],
@@ -140,6 +150,14 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {boolean} Whether the lines stand side by side.
+		 * @spec openspec/changes/usage-line-columns/specs/client-environment-status/spec.md#requirement-the-usage-widget-may-draw-its-lines-side-by-side
+		 */
+		columns() {
+			return usageDisplay(this.display) === 'columns'
+		},
+
 		/**
 		 * @return {string} The page language the heading link is read in.
 		 * @spec openspec/changes/archive/2026-12-26-widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
@@ -270,6 +288,30 @@ export default {
 	display: block;
 	block-size: 100%;
 	background: var(--utrecht-link-color, CanvasText);
+}
+
+.pq-usage--columns {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+	gap: 1.5rem;
+}
+
+.pq-usage--columns .pq-usage__row {
+	gap: 0.5rem 0.75rem;
+	padding-block: 0;
+	border-block-end: 0;
+}
+
+.pq-usage--columns .pq-usage__title {
+	font-weight: 600;
+}
+
+.pq-usage--columns .pq-usage__figure {
+	font-family: var(--utrecht-code-font-family, inherit);
+}
+
+.pq-usage--columns .pq-usage__bar {
+	block-size: 0.5rem;
 }
 
 .pq-usage__row--warning .pq-usage__fill {

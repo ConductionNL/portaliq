@@ -271,3 +271,4 @@ lost-password or login page.
 - GIVEN a portal that does not offer the `nextcloud` mode
 - WHEN an address is posted
 - THEN the answer is 404 `mode_not_offered` and nothing is queued
+- @e2e exclude covered by PasswordResetControllerTest::testAPortalWithoutAccountsAnswersNotFound (phpunit)

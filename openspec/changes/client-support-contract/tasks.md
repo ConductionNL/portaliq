@@ -7,7 +7,7 @@
 - [ ] 2. Ticket page: conversation, timeline, details, reply with a file, mark as solved (REQ-CSP-002).
   - [x] 2a. Reply with a file of up to 50 MB: the form and its limit are pinned by `tests/ticket-reply-with-file.spec.mjs`.
 - [x] 3. Clock as reported by pipelinq (REQ-CSP-003).
-- [ ] 4. Service-level block for the month (REQ-CSP-004), after Q1.
+- [x] 4. Service-level block for the month (REQ-CSP-004), after Q1.
 - [ ] 5. Support hours and outage report from site configuration (REQ-CSP-005).
   - [x] 5a. Support hours and outage line shown on every signed-in page (portaliq#5151). Reporting an outage stays open (portaliq#5104, needs a ticket priority).
   - [x] 5b. A side-column note may carry a `preset`; Mijn Conduction's "Meld een storing" opens the new ticket with `requestType: storing` (portaliq#5104). That the request then gets P1 is pipelinq's part.

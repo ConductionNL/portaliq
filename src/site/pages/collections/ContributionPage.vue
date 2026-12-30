@@ -313,6 +313,24 @@
 				@click="closeRecord">
 				{{ tr('Back to {label}', { label: backLabel }) }}
 			</button>
+			<!-- The portal's tabs under the record's own head (pageHeads
+			     `tabs` of the record page, board commonground/PtEnvironment). -->
+			<nav
+				v-if="recordTabs.length > 0"
+				class="pq-account__tabs pq-record__tabs"
+				:aria-label="tr('Pages')"
+				data-testid="record-head-tabs">
+				<a
+					v-for="tab in recordTabs"
+					:key="tab.route"
+					class="pq-account__tab"
+					:class="{ 'pq-account__tab--current': tab.current }"
+					:href="recordTabHref(tab.route)"
+					:aria-current="tab.current ? 'page' : null"
+					@click.prevent="$emit('navigate', tab.route)">
+					{{ tab.label }}
+				</a>
+			</nav>
 		</div>
 		<p
 			v-else-if="recordPage && recordRows.length > 1 && !switching && ownHint"
@@ -512,7 +530,7 @@
 							:is="displayComponent(item.block.display)"
 							:rows="tableWindow(item).rows"
 							:block="item.block"
-							:collection="item.collection"
+							:collection="displayCollectionOf(item)"
 							:label="item.block.label || item.collection.label || ''"
 							:level="sectionLevel"
 							:loading="loadedOf(item.collection).loading"
@@ -1455,9 +1473,8 @@ import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
 	besideOpenRecord,
-	blockColumnsIn,
+	blockCollectionOf,
 	cellLineIn,
-	columnsPicked,
 	openingRow,
 	pageOfRows,
 	pageParts,
@@ -1479,6 +1496,7 @@ import {
 	inReadingOrder,
 	withPageGrid,
 } from '../../lib/pageGrid.js'
+import { pageHeadFor } from '../../lib/pageHead.js'
 import {
 	drawableHeadButtons,
 	headIconPath,
@@ -1739,6 +1757,21 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The portal's tabs under the open record's own head (pageHeads `tabs`
+		 * keyed by this record page, board commonground/PtEnvironment), or none.
+		 * Only the tabs are taken: the record head keeps its own words.
+		 *
+		 * @return {Array<{route: string, label: string, current: boolean}>} The tabs.
+		 * @spec openspec/changes/record-page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-the-tabs-of-its-page-head
+		 */
+		recordTabs() {
+			if (!this.recordPage || !this.activeRecord) {
+				return []
+			}
+			return pageHeadFor(this.portal?.pageHeads, this.entry, this.lang)?.tabs || []
+		},
+
 		/**
 		 * What the notes lists of the aside share.
 		 *
@@ -2718,6 +2751,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The address of a tab under the record's own head.
+		 *
+		 * @param {string} route A tab's route.
+		 * @return {string} The address of that page of the site.
+		 * @spec openspec/changes/record-page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-the-tabs-of-its-page-head
+		 */
+		recordTabHref(route) {
+			return siteHref(route)
+		},
+
 		apartTargetId,
 		apartTargetOf,
 		chipLook,
@@ -3575,6 +3619,23 @@ export default {
 		},
 
 		/**
+		 * The collection a block drawn as pairs, rows, bars or chips reads its
+		 * columns from: the facts the block picks, with its own words per value
+		 * (board conduction/PtEnvironment: Nextcloud, Host, Pakket, Klant sinds).
+		 *
+		 * @param {object} item The block.
+		 * @return {object} The collection.
+		 * @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-pairs-block-may-pick-its-own-facts
+		 */
+		displayCollectionOf(item) {
+			return blockCollectionOf({
+				collection: item.collection,
+				block: item.block,
+				locale: this.lang,
+			})
+		},
+
+		/**
 		 * The collection a table block draws, with the columns the block picks
 		 * and the block's own words per value.
 		 *
@@ -3584,11 +3645,12 @@ export default {
 		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 		 */
 		tableCollectionOf(item) {
-			const picked = valueLabelsWorded(
-				// An overview block keeps its headings per language: read them first.
-				columnsPicked(item.collection, blockColumnsIn(item.block.columns, this.lang)),
-				item.block.valueLabels,
-			)
+			// An overview block keeps its headings per language: read them first.
+			const picked = blockCollectionOf({
+				collection: item.collection,
+				block: item.block,
+				locale: this.lang,
+			})
 			const text = blockEmptyText(item.block, this.locale)
 			const shown = text ? { ...picked, empty: { text } } : picked
 			// The tabs' counted line stands for the collection's own lead, so
@@ -5147,6 +5209,11 @@ export default {
 	justify-content: space-between;
 	gap: var(--utrecht-space-block-sm, 0.5rem);
 	margin-block-end: var(--utrecht-space-block-md, 1rem);
+}
+
+/* The tab row takes a line of its own under the head, rule edge to edge. */
+.pq-record__tabs {
+	flex: 1 0 100%;
 }
 
 /* A portal's head band (--nldesign-website-record-head-band-*, board

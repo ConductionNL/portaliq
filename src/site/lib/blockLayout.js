@@ -1072,6 +1072,7 @@ export function omittedFields(omit) {
 const OWN_COLUMN_RENDERS = new Set([
 	'text',
 	'date',
+	'longDate',
 	'month',
 	'currency',
 	'badge',
@@ -1274,6 +1275,25 @@ function wordsOf(map, locale) {
 		.filter(([, word]) => word.trim() !== '')
 		.slice(0, 50)
 	return words.length > 0 ? Object.fromEntries(words) : null
+}
+
+/**
+ * The collection a block draws with: the columns the block picks or heads
+ * itself, in the page language, and the block's own words per value. A block
+ * without either draws the collection as the app declares it.
+ *
+ * @param {object} part The collection, the block and the page language.
+ * @param {object|null} part.collection The collection.
+ * @param {object|null} part.block The laid-out block, with `columns` and `valueLabels`.
+ * @param {string} [part.locale] The page language, for the block's own headings.
+ * @return {object|null} The collection, or a copy with the block's columns and words.
+ * @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-pairs-block-may-pick-its-own-facts
+ */
+export function blockCollectionOf({ collection, block, locale = '' }) {
+	return valueLabelsWorded(
+		columnsPicked(collection, blockColumnsIn(block?.columns, locale)),
+		block?.valueLabels,
+	)
 }
 
 /**
