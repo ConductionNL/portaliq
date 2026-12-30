@@ -313,6 +313,24 @@
 				@click="closeRecord">
 				{{ tr('Back to {label}', { label: backLabel }) }}
 			</button>
+			<!-- The portal's tabs under the record's own head (pageHeads
+			     `tabs` of the record page, board commonground/PtEnvironment). -->
+			<nav
+				v-if="recordTabs.length > 0"
+				class="pq-account__tabs pq-record__tabs"
+				:aria-label="tr('Pages')"
+				data-testid="record-head-tabs">
+				<a
+					v-for="tab in recordTabs"
+					:key="tab.route"
+					class="pq-account__tab"
+					:class="{ 'pq-account__tab--current': tab.current }"
+					:href="recordTabHref(tab.route)"
+					:aria-current="tab.current ? 'page' : null"
+					@click.prevent="$emit('navigate', tab.route)">
+					{{ tab.label }}
+				</a>
+			</nav>
 		</div>
 		<p
 			v-else-if="recordPage && recordRows.length > 1 && !switching && ownHint"
@@ -1479,6 +1497,7 @@ import {
 	inReadingOrder,
 	withPageGrid,
 } from '../../lib/pageGrid.js'
+import { pageHeadFor } from '../../lib/pageHead.js'
 import {
 	drawableHeadButtons,
 	headIconPath,
@@ -1739,6 +1758,21 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The portal's tabs under the open record's own head (pageHeads `tabs`
+		 * keyed by this record page, board commonground/PtEnvironment), or none.
+		 * Only the tabs are taken: the record head keeps its own words.
+		 *
+		 * @return {Array<{route: string, label: string, current: boolean}>} The tabs.
+		 * @spec openspec/changes/record-page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-the-tabs-of-its-page-head
+		 */
+		recordTabs() {
+			if (!this.recordPage || !this.activeRecord) {
+				return []
+			}
+			return pageHeadFor(this.portal?.pageHeads, this.entry, this.lang)?.tabs || []
+		},
+
 		/**
 		 * What the notes lists of the aside share.
 		 *
@@ -2718,6 +2752,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The address of a tab under the record's own head.
+		 *
+		 * @param {string} route A tab's route.
+		 * @return {string} The address of that page of the site.
+		 * @spec openspec/changes/record-page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-the-tabs-of-its-page-head
+		 */
+		recordTabHref(route) {
+			return siteHref(route)
+		},
+
 		apartTargetId,
 		apartTargetOf,
 		chipLook,
@@ -5147,6 +5192,11 @@ export default {
 	justify-content: space-between;
 	gap: var(--utrecht-space-block-sm, 0.5rem);
 	margin-block-end: var(--utrecht-space-block-md, 1rem);
+}
+
+/* The tab row takes a line of its own under the head, rule edge to edge. */
+.pq-record__tabs {
+	flex: 1 0 100%;
 }
 
 /* A portal's head band (--nldesign-website-record-head-band-*, board
