@@ -4113,6 +4113,12 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 		center / contain no-repeat;
 }
 
+/* A card that names its own icon draws that icon alone, not the briefcase
+   beside it (signin-card-matches-board). */
+.pq-site:has(.pq-site__header--designed) .pq-signin__mark--eherkenning:has(svg)::before {
+	content: none;
+}
+
 /*
  * THE RESIDENT MENU (board MyMenu): group names 14px with 0.04em between
  * the capitals, in line with the entries; entries 60px rows in 500; the count
