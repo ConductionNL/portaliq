@@ -226,7 +226,10 @@
 						<td
 							v-if="withDueDates"
 							class="utrecht-table__cell"
-							:class="{ 'nl-own-record-list__due--warning': row.dueTone === 'warning' }"
+							:class="{
+								'nl-own-record-list__due--warning':
+									row.dueTone === 'warning',
+							}"
 							data-testid="nl-own-record-list-due">
 							{{ row.due }}
 						</td>
@@ -680,8 +683,7 @@ export default {
 }
 
 .nl-own-record-list__card {
-	padding: var(--utrecht-space-block-md, 1rem)
-		var(--utrecht-space-inline-md, 1rem);
+	padding: var(--utrecht-space-block-md, 1rem) var(--utrecht-space-inline-md, 1rem);
 	border: 1px solid var(--nldesign-color-border, CanvasText);
 	border-radius: var(--nldesign-website-border-radius, 4px);
 	background: var(--nldesign-color-background, Canvas);
@@ -714,6 +716,21 @@ export default {
    line per column; the column heads stay for a screen reader only. */
 .nl-own-record-list {
 	container: nl-own-record-list / inline-size;
+}
+
+/* A gap between the table's columns, so a header or a value never runs into the next one
+   ('GrootteStatus'); a theme's own table padding wins through the same tokens. */
+.nl-own-record-list__table .utrecht-table__cell,
+.nl-own-record-list__table .utrecht-table__header-cell {
+	padding-inline-end: var(--utrecht-table-cell-padding-inline-end, 1rem);
+}
+
+.nl-own-record-list__table .utrecht-table__header-cell {
+	padding-inline-end: var(--utrecht-table-header-cell-padding-inline-end, 1rem);
+}
+
+.nl-own-record-list__table .utrecht-table__row > :last-child {
+	padding-inline-end: 0;
 }
 
 @container nl-own-record-list (max-width: 37.5rem) {
