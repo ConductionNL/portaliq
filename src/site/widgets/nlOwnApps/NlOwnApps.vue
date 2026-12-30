@@ -604,8 +604,18 @@ export default {
 	overflow-x: auto;
 }
 
+/* As a grid item the widget would grow to the table's width and push the
+   page wider than the screen; it keeps the width it is given instead. */
+.nl-own-apps--table {
+	min-inline-size: 0;
+}
+
 .pq-apps-table {
 	inline-size: 100%;
+	/* The site's reset fixes every table's layout, which gives each column
+	   the same width so a long name or state runs into the next column.
+	   This table sizes its columns to their content and scrolls instead. */
+	table-layout: auto;
 	border-collapse: collapse;
 }
 
