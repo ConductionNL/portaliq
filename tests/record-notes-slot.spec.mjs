@@ -60,6 +60,13 @@ test('without an open record the list stands as before', () => {
 	assert.deepEqual(blocks.map((item) => item.kind), ['table'])
 })
 
+test('a list that stays beside the open record keeps its own notes and adds no slot', () => {
+	const beside = { ...LIST, block: { type: 'collection', besideRecord: true } }
+	const vm = { ...vmWith([{ fromRecord: true }]), blocks: [beside, DETAIL] }
+	const blocks = page.computed.recordBlocks.call(vm)
+	assert.deepEqual(blocks.map((item) => item.kind), ['table', 'detail'])
+})
+
 /**
  * The page methods that fill the list's notes, over the given notes and rows.
  *
