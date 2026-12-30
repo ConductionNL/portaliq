@@ -9063,7 +9063,8 @@ OC.L10N.register(
         "The client sign-in links are saved.": "De inloglinks van klanten zijn opgeslagen.",
         "Check the client organisation, the identity provider, the e-mail domain and the date.": "Controleer de klantorganisatie, de identiteitsprovider, het e-maildomein en de datum.",
         "The client sign-in links could not be saved.": "De inloglinks van klanten konden niet worden opgeslagen.",
-        "Client sign-in links": "Inloglinks van klanten"
+        "Client sign-in links": "Inloglinks van klanten",
+        "Remove the sign-in link of {client}": "De inloglink van {client} verwijderen"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -63,6 +63,11 @@
 							<NcButton
 								variant="tertiary"
 								:disabled="saving"
+								:aria-label="
+									t('portaliq', 'Remove the sign-in link of {client}', {
+										client: link.clientOrganisation,
+									})
+								"
 								data-testid="portal-client-signin-remove"
 								@click="remove(link)">
 								{{ t('portaliq', 'Remove') }}

@@ -55,6 +55,13 @@ function trimmed(value) {
 export function createPortalClientSignin({ get, put, url }) {
 	const path = (slug) => url('/api/portals/{slug}/client-signin', { slug })
 	return {
+		/**
+		 * Every client organisation's link of the portal's operator.
+		 *
+		 * @param {string} slug The portal slug.
+		 * @return {Promise<{state: string, settings: object|null}>} `ready` with the links, or `error`.
+		 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
+		 */
 		async load(slug) {
 			if (!slug) {
 				return { state: 'error', settings: null }
@@ -67,6 +74,14 @@ export function createPortalClientSignin({ get, put, url }) {
 			}
 		},
 
+		/**
+		 * Set or remove one client organisation's link.
+		 *
+		 * @param {string} slug The portal slug.
+		 * @param {object} body The link, as `linkBody` makes it.
+		 * @return {Promise<object>} `saved` with the links, `invalid` with the refused field, or `failed`.
+		 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
+		 */
 		async save(slug, body) {
 			try {
 				const { data } = await put(path(slug), body)

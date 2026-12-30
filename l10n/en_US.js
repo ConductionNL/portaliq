@@ -890,7 +890,8 @@ OC.L10N.register(
         "Check the client organisation, the identity provider, the e-mail domain and the date.": "Check the client organisation, the identity provider, the e-mail domain and the date.",
         "The client sign-in links could not be saved.": "The client sign-in links could not be saved.",
         "Client sign-in links": "Client sign-in links",
-        "Actions": "Actions"
+        "Actions": "Actions",
+        "Remove the sign-in link of {client}": "Remove the sign-in link of {client}"
     },
     "nplurals=2; plural=(n != 1);"
 )

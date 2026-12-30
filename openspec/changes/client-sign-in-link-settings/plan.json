@@ -9,7 +9,7 @@
   "tasks": [
     {"id": 1, "title": "1.1 Where the screen lives, and the spec delta (REQ-COU-007).", "status": "done"},
     {"id": 2, "title": "1.2 Operator-only write of clientSignIn.<client organisation>, checked on the server.", "status": "done"},
-    {"id": 3, "title": "1.3 The settings screen as manifest configuration over the existing form widgets.", "status": "done"},
+    {"id": 3, "title": "1.3 The settings screen on the portal's Settings tab (custom widget PortalClientSignin, ratchet note in src/registry.js).", "status": "done"},
     {"id": 4, "title": "1.4 Unit tests for every scenario.", "status": "done"},
     {"id": 5, "title": "1.5 A Playwright test for the screen.", "status": "done"}
   ]

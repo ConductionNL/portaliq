@@ -4108,6 +4108,11 @@
                   "widgetId": "portal-settings-oidc"
                 },
                 {
+                  "key": "client-signin",
+                  "title": "Client sign-in links",
+                  "widgetId": "portal-settings-client-signin"
+                },
+                {
                   "key": "registration",
                   "title": "Registration",
                   "widgetId": "portal-settings-registration"
