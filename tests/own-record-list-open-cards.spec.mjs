@@ -188,3 +188,41 @@ test('the widget draws a card per open invoice with its PDF and UBL, and no tabl
 	assert.match(table, /<table/)
 	assert.match(table, /Factuur CD-001/, 'the table keeps every row')
 })
+
+test('a client whose invoices are all paid reads the empty sentence and sees no card', async () => {
+	const { loadSfc, renderComponent } = await import('./support/render-sfc.mjs')
+	const component = await loadSfc(
+		'src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue',
+	)
+	const paid = {
+		'shillinq:salesInvoices': STORE['shillinq:salesInvoices'].filter(
+			(row) => row.lifecycleState === 'paid',
+		),
+	}
+	const loaded = {
+		...component,
+		data() {
+			return { ...component.data.call(this), store: paid }
+		},
+		mounted() {},
+	}
+	const html = await renderComponent(loaded, {
+		label: 'Facturen',
+		display: 'open-cards',
+		empty: 'Je hebt geen openstaande facturen.',
+		sources: [INVOICES],
+		mijn: {
+			locale: 'nl',
+			api: {
+				async fetchCollection() {
+					return null
+				},
+			},
+			contributions: [{ app: 'shillinq', collections: [{ id: 'salesInvoices' }] }],
+		},
+	})
+	assert.doesNotMatch(html, /data-testid="nl-own-record-list-card"/)
+	assert.doesNotMatch(html, /<table/)
+	assert.match(html, /data-testid="nl-own-record-list-no-open"/)
+	assert.match(html, /Je hebt geen openstaande facturen\./)
+})

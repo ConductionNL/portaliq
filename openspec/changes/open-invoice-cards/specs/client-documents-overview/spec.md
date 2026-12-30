@@ -30,4 +30,4 @@ draw its table as before.
 - **GIVEN** a client whose invoices are all paid
 - **WHEN** the documents page is opened
 - **THEN** Facturen says 'Je hebt geen openstaande facturen.' and shows no card
-- @e2e exclude covered by tests/own-record-list-open-cards.spec.mjs 'a source without openStatuses gives no card at all' (node)
+- @e2e exclude covered by tests/own-record-list-open-cards.spec.mjs 'a client whose invoices are all paid reads the empty sentence and sees no card' (node)
