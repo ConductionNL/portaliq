@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { asideNotesFor, blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
 import {
+	besideOpenRecord,
 	blockValueLabelsIn,
 	columnsPicked,
 	omittedFields,
@@ -20,6 +21,7 @@ import {
 	pageParts,
 	placeOf,
 	rowIsDone,
+	staysBesideRecord,
 	stepsCount,
 	stepsShown,
 	valueLabelsWorded,
@@ -997,4 +999,46 @@ test('a ticket that waits on the client reads "Wacht op jou" in the warning tone
 		portal.tokens['--nldesign-website-table-badge-high-color'],
 		'the waiting colour is the warning orange the board draws',
 	)
+})
+
+// @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md#requirement-a-collection-list-may-stay-beside-an-open-record
+const TICKETS = {
+	id: 'tickets',
+	blocks: [
+		{ type: 'collection', collection: 'clientRequests' },
+		{ type: 'detail', collection: 'clientRequests' },
+	],
+}
+const BESIDE = [{ type: 'collection', collection: 'clientRequests', besideRecord: true }]
+
+test('a list that asks to stay beside an open record moves to the side column while one is open', () => {
+	const page = withBlockLayout(TICKETS, BESIDE, 'pipelinq', 'nl')
+	const items = page.blocks.map((block, index) => ({ index, kind: block.type === 'collection' ? 'table' : 'detail', block }))
+	const parts = pageParts(besideOpenRecord(items, true), false)
+	assert.deepEqual(parts.map((part) => part.place), ['main', 'aside'])
+	assert.deepEqual(parts[0].items.map((item) => item.index), [1])
+	assert.deepEqual(parts[1].items.map((item) => item.index), [0])
+})
+
+test('with no record open the list keeps the full width', () => {
+	const page = withBlockLayout(TICKETS, BESIDE, 'pipelinq', 'nl')
+	const items = page.blocks.map((block, index) => ({ index, kind: block.type === 'collection' ? 'table' : 'detail', block }))
+	assert.deepEqual(besideOpenRecord(items, false), items)
+	assert.deepEqual(pageParts(besideOpenRecord(items, false), false), [{ place: 'all', items }])
+})
+
+test('a portal without the option is unchanged, and the option is kept on a collection only', () => {
+	const plain = withBlockLayout(TICKETS, [{ type: 'collection', collection: 'clientRequests' }], 'pipelinq', 'nl')
+	assert.deepEqual(plain.blocks, TICKETS.blocks)
+	const items = TICKETS.blocks.map((block, index) => ({ index, kind: block.type === 'collection' ? 'table' : 'detail', block }))
+	assert.deepEqual(pageParts(besideOpenRecord(items, true), false), [{ place: 'all', items }])
+	const detail = withBlockLayout(TICKETS, [{ type: 'detail', collection: 'clientRequests', besideRecord: true }], 'pipelinq', 'nl')
+	assert.equal(detail.blocks[1].besideRecord, undefined)
+})
+
+test('only a list that asks for it stays on the page while a record is open', () => {
+	assert.equal(staysBesideRecord({ kind: 'table', block: { besideRecord: true } }), true)
+	assert.equal(staysBesideRecord({ kind: 'table', block: {} }), false)
+	assert.equal(staysBesideRecord({ kind: 'detail', block: { besideRecord: true } }), false)
+	assert.equal(staysBesideRecord(null), false)
 })

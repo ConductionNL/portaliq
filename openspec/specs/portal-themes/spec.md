@@ -18,6 +18,7 @@ SHALL also carry `poorCount`, the number of `poor` rows.
 
 - **GIVEN** a published portal whose theme's footer text measures below 4.5:1 on its footer background
 - **THEN** its row has `contrast: "poor"` and `poorCount` is at least 1
+- @e2e exclude covered by PortalThemeOverviewTest::testEveryPortalGetsItsThemesVerdict (phpunit): a portal whose theme fails reads `poor` and `poorCount` is 1
 
 #### Scenario: no theme app
 
@@ -36,6 +37,7 @@ warning note SHALL explain a poor theme while `poorCount` is above 0.
 - **GIVEN** three portals, one with a theme whose footer text fails
 - **THEN** that row's pill reads "Slecht leesbaar" and the note under the table explains what that means and where to
   change the house style
+- @e2e exclude covered by tests/themes-contrast-column.spec.mjs 'the table reads the overview with the board columns' and 'the note shows only while a theme is hard to read, under the table' (node)
 
 ### Requirement: A secondary button on a portal site takes the hover step on hover
 

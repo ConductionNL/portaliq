@@ -5,4 +5,4 @@
 - [x] 1.3 Register schema: `counts`, `noteCounted`, `noteCounteds` on a figure; register 0.258.0, portal 0.141.0.
 - [x] 1.4 mijn-commonground: the Tickets figure names the tickets that wait on the client, nl and en.
 - [x] 1.5 Tests: tests/figure-subset-counts.spec.mjs, PortalFigureCountsTest, PortaliqRegisterConfigTest.
-- [ ] 1.6 Merge the delta into openspec/specs/site-mijn-omgeving/spec.md when archiving.
+- [x] 1.6 Merge the delta into openspec/specs/site-mijn-omgeving/spec.md when archiving.

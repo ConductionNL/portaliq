@@ -38,8 +38,10 @@ class PortalTokenCss {
 	 * The token families a portal may override. `thematiq` is the theme
 	 * layer's own knobs, such as the hero band's colour (board
 	 * frankendesk/PtStart draws a white hero on a set whose band is violet).
+	 * `nl` is the NL Design System components' own tokens, such as a data
+	 * badge's shape (board commonground/PtStart draws status labels as pills).
 	 */
-	private const FAMILIES = ['nldesign', 'utrecht', 'tilburg', 'conduction', 'ams', 'c', 'thematiq'];
+	private const FAMILIES = ['nldesign', 'utrecht', 'tilburg', 'conduction', 'ams', 'c', 'thematiq', 'nl'];
 
 	/**
 	 * Strings a value may never contain, whatever its characters.

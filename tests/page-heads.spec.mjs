@@ -901,6 +901,47 @@ test('Mijn Conduction draws Overzicht and Toegangsgegevens under the environment
 	}
 })
 
+test('Mijn Commonground counts the open handovers on the Toegangsgegevens tab of every environment head', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const keys = [
+		'stackiq:clientEnvironments',
+		'stackiq:clientMaintenance',
+		'keepiq:credentialHandovers',
+	]
+	const tabsOf = (key) =>
+		pageHeadFor(site.portal.pageHeads, { key }, 'nl').tabs.map((tab) => [
+			tab.route,
+			tab.label,
+			tab.count ?? null,
+		])
+	for (const key of keys) {
+		const head = pageHeadFor(site.portal.pageHeads, { key }, 'nl')
+		assert.equal(head.tabs[2].label, 'Toegangsgegevens', key)
+		assert.equal(head.tabs[2].count, 'openHandovers', key)
+		assert.ok(
+			head.rows.some(
+				(row) =>
+					row.app === 'keepiq'
+					&& row.collection === 'credentialHandovers'
+					&& row.counts?.some(
+						(rule) =>
+							rule.as === 'openHandovers'
+							&& rule.field === 'status'
+							&& rule.values.join() === 'sent,shown',
+					),
+			),
+			key,
+		)
+		// Every environment head draws the same tabs, so the number stays put when the visitor moves between them.
+		assert.deepEqual(tabsOf(key), tabsOf(keys[0]), key)
+		assert.equal(
+			pageHeadFor(site.portal.pageHeads, { key }, 'en').tabs[2].label,
+			'Access details',
+			key,
+		)
+	}
+})
+
 test('a head with only tabs is still a head', () => {
 	const head = pageHeadFor(
 		{
