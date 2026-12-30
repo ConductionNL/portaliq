@@ -3190,6 +3190,7 @@ A contribution MAY declare `publicDetail` for an item kind of its public index: 
 - **GIVEN** a course without a run to come
 - **WHEN** its address is opened
 - **THEN** the answer is the shared 404
+- @e2e exclude covered by PublicDetailTest::testAnItemIsFoundOnlyThroughTheIndex (phpunit)
 
 ### Requirement: A public page may hold an action that asks for sign-in first
 
