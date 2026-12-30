@@ -600,12 +600,20 @@ export default {
 }
 /* The table of board conduction/PtEnvironment "Apps". On a narrow screen
    the table scrolls inside its card, so the page never does. */
+.nl-own-apps--table {
+	/* A grid or flex parent would otherwise grow to the table's width. */
+	min-inline-size: 0;
+}
+
 .pq-apps__scroll {
 	overflow-x: auto;
+	max-inline-size: 100%;
 }
 
 .pq-apps-table {
 	inline-size: 100%;
+	/* Narrower than this the columns overprint each other; the card scrolls instead. */
+	min-inline-size: 36rem;
 	border-collapse: collapse;
 }
 

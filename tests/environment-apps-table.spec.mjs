@@ -155,3 +155,12 @@ test('the table headers read in Dutch as the board', () => {
 		}
 	}
 })
+
+test('the table keeps a minimum width so a phone scrolls it instead of overprinting its columns', () => {
+	const vue = readFileSync(
+		new URL('../src/site/widgets/nlOwnApps/NlOwnApps.vue', import.meta.url),
+		'utf8',
+	)
+	assert.match(vue, /\.pq-apps-table \{[^}]*min-inline-size: 36rem/)
+	assert.match(vue, /\.nl-own-apps--table \{[^}]*min-inline-size: 0/)
+})
