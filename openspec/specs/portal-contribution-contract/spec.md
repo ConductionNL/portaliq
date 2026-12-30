@@ -1181,7 +1181,7 @@ When a `create` action declares `scopeClaim`, the writer MUST stamp the action's
 - AND learniq's action `createExcuseRequest` with `scopeField: submittedByRef` and `scopeClaim: guardianRef`
 - WHEN the guardian reports their child absent
 - THEN the stored report's `submittedByRef` is the guardian's learniq reference
-- @e2e learniq `tests/e2e/po-parent-flows.spec.ts`
+- @e2e exclude covered by ActionScopeResolverTest::testTheReportCarriesTheGuardiansLearniqReference (phpunit); the browser flow stays in learniq `tests/e2e/po-parent-flows.spec.ts`
 
 #### Scenario: No claim, no write
 
