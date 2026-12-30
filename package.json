@@ -81,6 +81,7 @@
     "check:invoice-due-and-description": "node --test tests/invoice-due-and-description.spec.mjs",
     "check:own-record-list-folder-column": "node --test tests/own-record-list-folder-column.spec.mjs",
     "check:own-record-list-in-year": "node --test tests/own-record-list-in-year.spec.mjs",
+    "check:own-record-list-total": "node --test tests/own-record-list-total.spec.mjs",
     "check:invoices-lead": "node --test tests/invoices-lead.spec.mjs",
     "check:table-own-columns": "node --test tests/table-own-columns.spec.mjs",
     "check:table-open-column": "node --test tests/table-open-column.spec.mjs",

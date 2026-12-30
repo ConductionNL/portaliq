@@ -266,6 +266,7 @@ import {
 	readPapers,
 	recordCount,
 	recordRows,
+	recordTotal,
 	rowLimit,
 	rowsMatching,
 	sourceKey,
@@ -326,7 +327,7 @@ export default {
 	props: {
 		/** The heading. */
 		label: { type: String, default: '' },
-		/** The line under the heading; `{count}` in it counts the rows. */
+		/** The line under the heading; `{count}` in it counts the rows, `{total}` sums their amounts. */
 		lede: { type: String, default: '' },
 		/** What an empty table says, text or `{nl, en}`; the widget's own sentence when absent. */
 		empty: { type: [String, Object], default: '' },
@@ -467,6 +468,9 @@ export default {
 			return countedLede(
 				this.lede,
 				this.loading ? 0 : recordCount(this.ownSources, this.store),
+				this.loading
+					? ''
+					: recordTotal(this.ownSources, this.store, this.pageLocale),
 			)
 		},
 

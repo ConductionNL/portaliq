@@ -28,3 +28,12 @@ A source of the own-record list MAY name a date field as `inYear`; the list SHAL
 - WHEN the invoices page is opened
 - THEN the table lists only this year's invoices
 - AND a source without `inYear` still lists all its rows
+
+### Requirement: The line under the heading may name the total of the rows
+The line under the own-record list's heading MAY carry `{total}`; it SHALL then show the sum of the amounts of the rows the table draws, in euros in the page language, and SHALL be left out while no row has an amount.
+
+#### Scenario: Total beside the invoices heading
+- GIVEN the invoices list's line reads "Totaal {total} zonder btw" and its source names `inYear: invoiceDate`
+- WHEN the invoices page is opened
+- THEN the line shows the sum of this year's invoice amounts
+- AND a list without amounts shows no line

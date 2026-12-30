@@ -872,15 +872,63 @@ export function recordCount(sources, store, now = new Date()) {
  *
  * @param {unknown} lede The authored line.
  * @param {number} count The number of rows.
+ * @param {string} [total] The rows' total (`recordTotal`); a line with `{total}` is left out while there is none.
  * @return {string} The line to show, '' for none.
  * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
  */
-export function countedLede(lede, count) {
+export function countedLede(lede, count, total = '') {
 	const text = textIn(lede)
-	if (!text.includes('{count}')) {
-		return text
+	if (text.includes('{total}') && total === '') {
+		return ''
 	}
-	return count > 0 ? text.split('{count}').join(String(count)) : ''
+	const totalled = text.split('{total}').join(total)
+	if (!totalled.includes('{count}')) {
+		return totalled
+	}
+	return count > 0 ? totalled.split('{count}').join(String(count)) : ''
+}
+
+/**
+ * The sum of the amounts of every row the sources list, in euros in the page
+ * language: the board's "Totaal € 41.880,00 zonder btw" beside the invoices
+ * heading. Only the rows the table would draw count, so a source with
+ * `inYear` sums this year's rows.
+ *
+ * @param {Array<object>} sources The sources `authoredSources` kept.
+ * @param {object} store The rows per source, keyed `<app>:<collection>`.
+ * @param {string} [locale] The page language.
+ * @param {Date} [now] The moment that counts as now, for a source's `inYear`.
+ * @return {string} The total, '' when no row has an amount.
+ * @spec openspec/changes/invoices-board-layout/specs/client-documents-overview/spec.md#requirement-the-line-under-the-heading-may-name-the-total-of-the-rows
+ */
+export function recordTotal(sources, store, locale = '', now = new Date()) {
+	let sum = 0
+	let counted = false
+	for (const source of Array.isArray(sources) ? sources : []) {
+		if (!source.amount) {
+			continue
+		}
+		const objects = Array.isArray(store?.[sourceKey(source)])
+			? store[sourceKey(source)]
+			: []
+		for (const row of objects) {
+			const drawn =
+				row && typeof row === 'object' && lineOf(row[source.title]) !== ''
+			const inYear = !source.inYear || inYearOf(row?.[source.inYear], now)
+			const value = drawn && inYear ? Number(row[source.amount]) : NaN
+			if (
+				row?.[source.amount] !== ''
+				&& row?.[source.amount] !== null
+				&& Number.isFinite(value)
+			) {
+				sum += value
+				counted = true
+			}
+		}
+	}
+	return counted
+		? renderedFact(Math.round(sum * 100) / 100, 'currency', locale)
+		: ''
 }
 
 /**
