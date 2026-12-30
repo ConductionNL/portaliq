@@ -21,4 +21,4 @@ read "Joris werkt eraan" like any other.
 `reporterKind` ("team" for a ticket without a reporting contact that holds a
 reporter name) comes from pipelinq (ticket schema 1.31.0, pipelinq#5533). Until
 a pipelinq release carries it, no row has the value and the line reads as
-before. Register 0.276.0, portal schema 0.157.0 (additive; above main's 0.275.0 / 0.156.0).
+before. Register 0.277.0, portal schema 0.157.0 (additive; above main's 0.276.0 / 0.156.0).

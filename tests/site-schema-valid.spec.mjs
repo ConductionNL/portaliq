@@ -25,6 +25,7 @@ import addFormats from 'ajv-formats'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { resolveRelativeDates } from './support/relative-dates.mjs'
 
 const root = new URL('../', import.meta.url)
 const read = (path) => JSON.parse(readFileSync(new URL(path, root), 'utf8'))
@@ -131,7 +132,12 @@ for (const file of sites) {
 			assert.ok(schemas[schema], `the register has a ${schema} schema`)
 			const validate = validatorOf(schema)
 			site[list].forEach((object, index) => {
-				const written = owned(schema, object, site.portal)
+				// The catalogue resolves the news's relative-date placeholders before install.
+				const written = owned(
+					schema,
+					list === 'news' ? resolveRelativeDates(object) : object,
+					site.portal,
+				)
 				assert.ok(
 					validate(written),
 					`${list}[${index}]: ${JSON.stringify(validate.errors?.slice(0, 5))}`,

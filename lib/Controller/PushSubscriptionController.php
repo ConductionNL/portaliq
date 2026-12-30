@@ -126,17 +126,24 @@ class PushSubscriptionController extends Controller implements PortalProtected {
 
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
 		$existingId = $this->findExistingId(objectService: $objectService, subjectRef: $subjectRef, endpoint: $endpoint);
+		$subscription = ['subjectRef' => $subjectRef, 'endpoint' => $endpoint, 'keys' => $keys, 'deviceRef' => $deviceRef];
 
+		return $this->saveSubscription(objectService: $objectService, subscription: $subscription, existingId: $existingId);
+	}//end subscribe()
+
+	/**
+	 * Store one push subscription, over the existing one when there is one.
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param array<string, mixed> $subscription  The subject, endpoint, keys and device.
+	 * @param string|null          $existingId    The id of the stored subscription, or null.
+	 *
+	 * @return JSONResponse 204 when stored, 500 when the save failed.
+	 */
+	private function saveSubscription(object $objectService, array $subscription, ?string $existingId): JSONResponse {
 		try {
 			$objectService->saveObject(
-				object: [
-					'subjectRef' => $subjectRef,
-					'endpoint' => $endpoint,
-					'keys' => $keys,
-					'deviceRef' => $deviceRef,
-					'createdAt' => gmdate('c'),
-					'active' => true,
-				],
+				object: $subscription + ['createdAt' => gmdate('c'), 'active' => true],
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
 					uuid: $existingId
@@ -150,7 +157,7 @@ class PushSubscriptionController extends Controller implements PortalProtected {
 		}
 
 		return new JSONResponse([], Http::STATUS_NO_CONTENT);
-	}//end subscribe()
+	}//end saveSubscription()
 
 	/**
 	 * Deactivate the calling guardian's own subscription for an endpoint.

@@ -855,18 +855,21 @@ no share rule SHALL hold. Each collection SHALL be read once per block.
 - **GIVEN** a storage figure of 1,84 TB measured against a subscription of 2 TB, with the note "van {against}" and the share rule `from 90: Bijna vol (warn)`
 - **WHEN** the block shows it
 - **THEN** its note reads "van 2 TB" and its chip reads "Bijna vol" in the warning tone
+- @e2e exclude covered by tests/figure-measured-against.spec.mjs 'a share rule holds the figure as a percentage of the other value' (node)
 
 #### Scenario: Seats left
 
 - **GIVEN** a users figure of 412 measured against 420 seats, with the note "{left} licenties vrij"
 - **WHEN** the block shows it
 - **THEN** its note reads "8 licenties vrij"
+- @e2e exclude covered by tests/figure-measured-against.spec.mjs '{left} is what remains, never below zero' (node)
 
 #### Scenario: The other source is unknown
 
 - **GIVEN** the same storage figure while the subscription cannot be read
 - **WHEN** the block shows it
 - **THEN** its note is its plain note and no share rule holds
+- @e2e exclude covered by tests/figure-measured-against.spec.mjs 'while the other source is unknown the plain note stands and no share rule holds' (node)
 
 ### Requirement: A greeting says a status line from the client's rows
 

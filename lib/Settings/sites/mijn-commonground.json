@@ -179,7 +179,8 @@
 						"label": "Toegangsgegevens",
 						"labels": {
 							"en": "Access details"
-						}
+						},
+						"count": "openHandovers"
 					}
 				],
 				"translations": {
@@ -187,7 +188,23 @@
 						"eyebrow": "Environment and apps",
 						"lede": "This is on in your environment. Want to turn an app on or off? Ask for it in a ticket."
 					}
-				}
+				},
+				"rows": [
+					{
+						"app": "keepiq",
+						"collection": "credentialHandovers",
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"sent",
+									"shown"
+								],
+								"as": "openHandovers"
+							}
+						]
+					}
+				]
 			},
 			"stackiq:clientMaintenance": {
 				"eyebrow": "Omgeving en apps",
@@ -211,34 +228,55 @@
 						"label": "Toegangsgegevens",
 						"labels": {
 							"en": "Access details"
-						}
+						},
+						"count": "openHandovers"
 					}
 				],
 				"translations": {
 					"en": {
 						"eyebrow": "Environment and apps"
 					}
-				}
+				},
+				"rows": [
+					{
+						"app": "keepiq",
+						"collection": "credentialHandovers",
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"sent",
+									"shown"
+								],
+								"as": "openHandovers"
+							}
+						]
+					}
+				]
 			},
 			"keepiq:credentialHandovers": {
 				"eyebrow": "Omgeving en apps · toegangsgegevens",
 				"lede": "Sleutels en wachtwoorden voor je omgeving. Je bekijkt elk gegeven één keer, hier, nooit per mail.",
 				"filledTitle": "Mijn toegangsgegevens",
 				"filledLede": "Sleutels en wachtwoorden voor {host}. Je bekijkt elk gegeven één keer, hier, nooit per mail.",
-				"actions": [
-					{
-						"action": "rotateCredential",
-						"label": "Vraag rotatie aan",
-						"labels": {
-							"en": "Ask for a rotation"
-						},
-						"tone": "secondary"
-					}
-				],
 				"rows": [
 					{
 						"app": "stackiq",
 						"collection": "clientEnvironments"
+					},
+					{
+						"app": "keepiq",
+						"collection": "credentialHandovers",
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"sent",
+									"shown"
+								],
+								"as": "openHandovers"
+							}
+						]
 					}
 				],
 				"tabs": [
@@ -261,13 +299,14 @@
 						"label": "Toegangsgegevens",
 						"labels": {
 							"en": "Access details"
-						}
+						},
+						"count": "openHandovers"
 					}
 				],
 				"actions": [
 					{
 						"route": "/mijn/pipelinq/organisationRequests",
-						"label": "Rotatie aanvragen",
+						"label": "Vraag rotatie aan",
 						"labels": {
 							"en": "Ask for a rotation"
 						},
@@ -354,6 +393,20 @@
 			"--nldesign-website-table-badge-issued-text-color": "#6b4e00",
 			"--nldesign-website-table-badge-overdue-background": "#fde4e1",
 			"--nldesign-website-table-badge-overdue-text-color": "#a3261b",
+			"--nldesign-website-collection-tile-border-radius": "6px",
+			"--nldesign-website-collection-tile-mark-size": "8px",
+			"--nldesign-website-collection-tile-mark-offset": "2px",
+			"--nldesign-website-account-figures-over-edge-padding-inline": "0px",
+			"--nldesign-website-collection-tile-mark-radius": "0",
+			"--nldesign-website-collection-tile-mark-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+			"--nl-data-badge-border-width": "0",
+			"--nl-data-badge-border-radius": "12px",
+			"--nl-data-badge-font-size": "0.75rem",
+			"--nl-data-badge-line-height": "1.25rem",
+			"--nl-data-badge-padding-block": "2px",
+			"--nl-data-badge-padding-inline": "10px",
+			"--nldesign-website-badge-neutral-background-color": "#ebf8fd",
+			"--nldesign-website-badge-neutral-color": "#006b99",
 			"--nldesign-website-own-people-initials-size": "44px",
 			"--nldesign-website-own-people-initials-radius": "0",
 			"--nldesign-website-own-people-initials-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
@@ -364,6 +417,8 @@
 			"--nldesign-website-own-people-line-gap": "14px",
 			"--nldesign-website-own-maintenance-card-background": "#143462",
 			"--nldesign-website-own-maintenance-card-color": "#ffffff",
+			"--nldesign-website-own-maintenance-card-border-width": "1px",
+			"--nldesign-website-own-maintenance-card-border-color": "#143462",
 			"--nldesign-website-own-maintenance-card-eyebrow-color": "#f6ad00",
 			"--nldesign-website-own-maintenance-card-text-color": "#e6edf7",
 			"--nldesign-website-own-maintenance-card-title-font-size": "20px",
@@ -372,6 +427,15 @@
 			"--nldesign-website-own-maintenance-card-secondary-border-color": "#a9bad6",
 			"--nldesign-website-own-maintenance-card-secondary-color": "#ffffff",
 			"--nldesign-color-header-background": "#ffffff",
+			"--nldesign-website-signin-ground": "#143462",
+			"--nldesign-website-signin-panel-background": "#143462",
+			"--nldesign-website-signin-panel-color": "#ffffff",
+			"--nldesign-website-signin-panel-width": "568px",
+			"--nldesign-website-signin-panel-margin": "24px",
+			"--nldesign-website-signin-panel-radius": "24px",
+			"--nldesign-website-signin-panel-title-size": "36px",
+			"--nldesign-website-signin-card-radius": "24px",
+			"--nldesign-website-signin-card-border-width": "0",
 			"--nldesign-color-header-text": "#262d30",
 			"--nldesign-color-page-background": "#f5f7fa",
 			"--nldesign-website-header-band": "light",
@@ -386,6 +450,17 @@
 			"--nldesign-website-account-figure-box-shadow": "none",
 			"--nldesign-website-account-figure-padding-block": "24px",
 			"--nldesign-website-account-figure-padding-inline": "24px",
+			"--nldesign-website-account-figure-state-padding": "0",
+			"--nldesign-website-account-figure-state-font-size": "13px",
+			"--nldesign-website-account-figure-state-font-weight": "700",
+			"--nldesign-website-account-figure-state-mark-block-size": "8px",
+			"--nldesign-website-account-figure-value-font-size": "30px",
+			"--nldesign-website-account-figure-value-font-weight": "800",
+			"--nldesign-website-account-figure-state-background": "transparent",
+			"--nldesign-website-account-figure-state-ok-background": "transparent",
+			"--nldesign-website-account-figure-state-info-background": "transparent",
+			"--nldesign-website-account-figure-state-warn-background": "transparent",
+			"--nldesign-website-account-figure-state-bad-background": "transparent",
 			"--nldesign-website-overview-card-title-font-size": "20px",
 			"--nldesign-website-overview-card-title-line-height": "24px",
 			"--nldesign-website-account-greeting-font-size": "32px",
@@ -770,7 +845,7 @@
 				"intro": "Voor gebruikers van DAWO.",
 				"layout": "split",
 				"panel": {
-					"tone": "accent",
+					"tone": "primary",
 					"logo": "inverse",
 					"holds": "help",
 					"wordmark": "Common Ground",
@@ -822,7 +897,7 @@
 						"intro": "For DAWO users.",
 						"layout": "split",
 						"panel": {
-							"tone": "accent",
+							"tone": "primary",
 							"logo": "inverse",
 							"holds": "help",
 							"wordmark": "Common Ground",
@@ -1068,21 +1143,6 @@
 				"stackiq:clientEnvironmentBackups",
 				"stackiq:clientEnvironmentEvents"
 			]
-		},
-		"support": {
-			"hours": "Werkdagen 8.00 tot 18.00 uur",
-			"outage": {
-				"text": "Storingen: 24 uur per dag, support@commonground.nu",
-				"href": "mailto:support@commonground.nu"
-			},
-			"translations": {
-				"en": {
-					"hours": "Working days 8:00 to 18:00",
-					"outage": {
-						"text": "Outages: 24 hours a day, support@commonground.nu"
-					}
-				}
-			}
 		},
 		"footer": {
 			"description": "Vraag over je omgeving, je gebruikers of je contract? Mail ons, we helpen je graag.",
@@ -2569,6 +2629,50 @@
 								}
 							]
 						}
+					},
+					{
+						"widgetKey": "nlOwnRecordList",
+						"props": {
+							"label": "Te tekenen",
+							"labels": {
+								"en": "To sign"
+							},
+							"sources": [
+								{
+									"app": "filinq",
+									"collection": "signerSigningRequests",
+									"folder": "Contracten",
+									"folders": {
+										"en": "Contracts"
+									},
+									"kind": "PDF",
+									"title": "documentName",
+									"until": "deadline",
+									"status": "status",
+									"statuses": {
+										"PENDING": {
+											"label": "Nieuw, teken voor {until}",
+											"labels": {
+												"en": "New, sign before {until}"
+											}
+										},
+										"IN_PROGRESS": {
+											"label": "Wordt getekend",
+											"labels": {
+												"en": "Being signed"
+											}
+										},
+										"COMPLETED": {
+											"label": "Getekend",
+											"labels": {
+												"en": "Signed"
+											}
+										}
+									},
+									"href": "/mijn/filinq/signerSigningRequests"
+								}
+							]
+						}
 					}
 				],
 				"link": {
@@ -2832,6 +2936,25 @@
 				"translations": {
 					"en": {
 						"text": "Ready: {ready} · Rotation running: {rotating} · Expired: {expired}"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"at": "top",
+				"text": "Ontvangers: {recipients}",
+				"counts": {
+					"recipients": {
+						"names": {
+							"field": "recipients"
+						}
+					}
+				},
+				"translations": {
+					"en": {
+						"text": "Recipients: {recipients}"
 					}
 				}
 			},

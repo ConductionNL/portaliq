@@ -121,10 +121,12 @@
 		</div>
 		<SensitiveReveal
 			v-if="revealed !== null"
-			:fields="revealed"
+			:fields="revealed.fields"
+			:note="revealed.note"
+			:trail="revealed.trail"
 			:seconds="revealSeconds"
 			:t="t"
-			@hidden="revealed = []" />
+			@hidden="revealed = { fields: [] }" />
 		<p
 			class="utrecht-paragraph pq-rowaction__status"
 			role="status"
@@ -163,7 +165,7 @@ import {
 	rowNotice,
 	runRowAction,
 } from '../../../shared/rowAction.js'
-import { revealSeconds } from '../../../shared/sensitiveReveal.js'
+import { revealSeconds, revealState } from '../../../shared/sensitiveReveal.js'
 import {
 	fieldConfig,
 	fieldErrors,
@@ -416,7 +418,7 @@ export default {
 			}
 			// A value shown once stays in the reveal block only (keepiq portal-handover).
 			if (outcome.revealed) {
-				this.revealed = outcome.revealed
+				this.revealed = revealState(outcome)
 				this.$emit('done')
 				return
 			}

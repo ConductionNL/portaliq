@@ -86,7 +86,7 @@ class PortalHeadButtons {
 			return null;
 		}
 
-		$button = array_merge($target, ['label' => $label]);
+		$button = array_merge($target, ['label' => $label], $this->headRowFilter(target: $target, one: $one));
 		$labels = $this->headLabels(given: ($one['labels'] ?? null));
 		if ($labels !== []) {
 			$button['labels'] = $labels;
@@ -98,6 +98,26 @@ class PortalHeadButtons {
 
 		return array_merge($button, $this->headIcon(icon: ($one['icon'] ?? null)));
 	}//end headAction()
+
+	/**
+	 * A button naming a row action keeps its well-formed `fromRow`: it opens
+	 * that action on the first row in a state (board commonground/PtCredentials
+	 * "Bekijk wat klaarstaat"); any other button keeps none.
+	 *
+	 * @param array<string, string>   $target What the button opens.
+	 * @param array<array-key, mixed> $one    The button as stored.
+	 *
+	 * @return array<string, mixed> `['fromRow' => ...]`, or nothing.
+	 *
+	 * @spec openspec/changes/head-button-opens-a-row-action/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-row-action-on-the-first-row-that-matches
+	 */
+	private function headRowFilter(array $target, array $one): array {
+		if (isset($target['action']) === false) {
+			return [];
+		}
+
+		return (new BlockNoteRowFilter())->fromRow(given: ($one['fromRow'] ?? null));
+	}//end headRowFilter()
 
 	/**
 	 * What a head button opens: the call to action it names, else the page

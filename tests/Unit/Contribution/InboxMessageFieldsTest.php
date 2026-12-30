@@ -400,7 +400,7 @@ class InboxMessageFieldsTest extends TestCase {
 	 * A collection may name the field that says who wrote a message; the row
 	 * serves it as `direction`. A collection without it serves none.
 	 *
-	 * @spec openspec/changes/inbox-own-posts/tasks.md#t1
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-open-thread-draws-the-clients-own-posts-apart
 	 *
 	 * @return void
 	 */
