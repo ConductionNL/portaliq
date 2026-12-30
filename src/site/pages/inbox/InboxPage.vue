@@ -1819,7 +1819,7 @@ export default {
 		 *
 		 * @param {object} message A post.
 		 * @return {boolean} True for the client's own post.
-		 * @spec openspec/changes/inbox-own-posts/tasks.md#t2
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-open-thread-draws-the-clients-own-posts-apart
 		 */
 		isOwnPost(message) {
 			return message?.direction === 'inbound'
