@@ -20,7 +20,7 @@
  * @param {object} route The route.
  * @param {string} route.path Its path, with `{slug}`.
  * @param {(error: string) => object} route.refused What a refused save answers, given the server's error code ('' when it named none).
- * @return {{read: (slug: string) => Promise<object>, write: (slug: string, body: object) => Promise<object>}} The route.
+ * @return {{load: (slug: string) => Promise<object>, save: (slug: string, body: object) => Promise<object>}} The route.
  * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
  */
 export function createSettingsEndpoint({ get, put, url }, { path, refused }) {
@@ -30,7 +30,7 @@ export function createSettingsEndpoint({ get, put, url }, { path, refused }) {
 		 * @return {Promise<{state: string, settings: object|null}>} `ready` with the settings, or `error` (no slug, or the read failed).
 		 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
 		 */
-		async read(slug) {
+		async load(slug) {
 			if (!slug) {
 				return { state: 'error', settings: null }
 			}
@@ -48,7 +48,7 @@ export function createSettingsEndpoint({ get, put, url }, { path, refused }) {
 		 * @return {Promise<object>} `{outcome: 'saved', settings}`, or what `refused` makes of the error.
 		 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
 		 */
-		async write(slug, body) {
+		async save(slug, body) {
 			try {
 				const { data } = await put(url(path, { slug }), body)
 				return { outcome: 'saved', settings: data }

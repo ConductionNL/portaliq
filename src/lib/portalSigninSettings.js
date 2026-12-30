@@ -77,31 +77,10 @@ function trimmed(value) {
  * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
  */
 export function createPortalSigninSettings(deps) {
-	const route = createSettingsEndpoint(deps, {
+	return createSettingsEndpoint(deps, {
 		path: '/api/portals/{slug}/signin',
 		refused: (error) => ({
 			outcome: error === 'broker_incomplete' ? 'incomplete' : 'failed',
 		}),
 	})
-	return {
-		/**
-		 * The portal's sign-in settings.
-		 *
-		 * @param {string} slug The portal slug.
-		 * @return {Promise<object>} `{state, settings}`.
-		 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
-		 */
-		load: (slug) => route.read(slug),
-
-		/**
-		 * Save. Answers `saved` with the settings, `incomplete` when a broker
-		 * route lacks a setting, or `failed`.
-		 *
-		 * @param {string} slug The portal slug.
-		 * @param {object} body The body from `saveBody()`.
-		 * @return {Promise<object>}
-		 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
-		 */
-		save: (slug, body) => route.write(slug, body),
-	}
 }
