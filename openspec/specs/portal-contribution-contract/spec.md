@@ -5655,6 +5655,7 @@ draw it as a bar in the row, and SHALL draw no bar otherwise.
 - **GIVEN** the same note
 - **WHEN** no ticket this month has a first response
 - **THEN** the row reads its head, target and line under it, without a bar
+- @e2e exclude covered by tests/rows-note-line.spec.mjs, 'a row leaves its line out when its count measured nothing, and draws no bar' (node)
 
 ### Requirement: The apps block may draw as a grid of tiles
 
