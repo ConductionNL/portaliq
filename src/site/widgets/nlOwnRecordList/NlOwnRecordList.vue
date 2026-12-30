@@ -96,7 +96,12 @@
 						{{ tr('Pay by') }} {{ row.due }}
 					</p>
 					<span
-						v-if="row.download || row.ubl"
+						v-if="
+							row.download
+							|| row.ubl
+							|| filesOf(row).pdf
+							|| filesOf(row).ubl
+						"
 						class="nl-own-record-list__actions">
 						<a
 							v-if="row.download"
@@ -107,11 +112,27 @@
 							>PDF</a
 						>
 						<a
+							v-else-if="filesOf(row).pdf"
+							class="utrecht-link"
+							href="#"
+							data-testid="nl-own-record-list-card-pdf"
+							@click.prevent="openCardFile(row, filesOf(row).pdf)"
+							>PDF</a
+						>
+						<a
 							v-if="row.ubl"
 							class="utrecht-link"
 							:href="row.ubl"
 							download
 							data-testid="nl-own-record-list-card-ubl"
+							>UBL</a
+						>
+						<a
+							v-else-if="filesOf(row).ubl"
+							class="utrecht-link"
+							href="#"
+							data-testid="nl-own-record-list-card-ubl"
+							@click.prevent="openCardFile(row, filesOf(row).ubl)"
 							>UBL</a
 						>
 					</span>
@@ -226,7 +247,10 @@
 						<td
 							v-if="withDueDates"
 							class="utrecht-table__cell"
-							:class="{ 'nl-own-record-list__due--warning': row.dueTone === 'warning' }"
+							:class="{
+								'nl-own-record-list__due--warning':
+									row.dueTone === 'warning',
+							}"
 							data-testid="nl-own-record-list-due">
 							{{ row.due }}
 						</td>
@@ -326,6 +350,7 @@ import {
 	countedLede,
 	displayIn,
 	documentsReadOnce,
+	downloadCardFile,
 	downloadPaper,
 	emptyState,
 	hasActions,
@@ -334,6 +359,7 @@ import {
 	hasDueDates,
 	hasSizes,
 	openRows,
+	readCardFiles,
 	readPapers,
 	recordCount,
 	recordRows,
@@ -434,6 +460,7 @@ export default {
 			loading: false,
 			failed: false,
 			query: '',
+			cardFiles: {},
 		}
 	},
 
@@ -634,6 +661,39 @@ export default {
 			)
 			this.failed = done.some((read) => read.rows === null)
 			this.loading = false
+			if (this.cards) {
+				this.cardFiles = await readCardFiles({
+					api: this.mijn?.api,
+					collections: this.collections,
+					rows: this.cardRows.filter((row) => !row.download && !row.ubl),
+				})
+			}
+		},
+
+		/**
+		 * @param {{key: string}} row A card row.
+		 * @return {{pdf: object|null, ubl: object|null}} The row's released pdf and UBL file, none while they are not read.
+		 * @spec openspec/changes/open-invoice-card-files/specs/client-documents-overview/spec.md#requirement-an-open-card-opens-its-released-pdf-and-ubl-file-req-cdo-016
+		 */
+		filesOf(row) {
+			return this.cardFiles[row.key] || { pdf: null, ubl: null }
+		},
+
+		/**
+		 * Open one of a card's released files through the portal api.
+		 *
+		 * @param {{key: string}} row The card row.
+		 * @param {object} entry The file entry.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/open-invoice-card-files/specs/client-documents-overview/spec.md#requirement-an-open-card-opens-its-released-pdf-and-ubl-file-req-cdo-016
+		 */
+		async openCardFile(row, entry) {
+			await downloadCardFile({
+				api: this.mijn?.api,
+				collections: this.collections,
+				row,
+				entry,
+			})
 		},
 
 		/**
@@ -680,8 +740,7 @@ export default {
 }
 
 .nl-own-record-list__card {
-	padding: var(--utrecht-space-block-md, 1rem)
-		var(--utrecht-space-inline-md, 1rem);
+	padding: var(--utrecht-space-block-md, 1rem) var(--utrecht-space-inline-md, 1rem);
 	border: 1px solid var(--nldesign-color-border, CanvasText);
 	border-radius: var(--nldesign-website-border-radius, 4px);
 	background: var(--nldesign-color-background, Canvas);
