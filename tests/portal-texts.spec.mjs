@@ -194,6 +194,41 @@ test('a je-portal words what an app wrote on its collections, a u-portal keeps i
 	assert.equal(withOwnCollectionWords(contribution, null, 'nl'), contribution)
 })
 
+test('a portal words the actions an app wrote: their button, form fields and help text', () => {
+	const contribution = {
+		actions: [
+			{
+				id: 'reply',
+				label: 'Reageren',
+				submitLabel: 'Verstuur antwoord',
+				fieldConfigs: {
+					attachmentIds: {
+						label: 'Bijlage',
+						help: 'Een schermafbeelding of document helpt ons het snelst. Niet verplicht.',
+					},
+				},
+			},
+			{ id: 'other', label: 'Iets anders' },
+		],
+	}
+	const worded = withOwnCollectionWords(contribution, site('mijn-conduction').portal.texts, 'en')
+	assert.equal(worded.actions[0].label, 'Reply')
+	assert.equal(worded.actions[0].fieldConfigs.attachmentIds.label, 'Attachment')
+	assert.equal(
+		worded.actions[0].fieldConfigs.attachmentIds.help,
+		'A screenshot or document helps us fastest. Optional.',
+	)
+	// A text the portal has no words for stays as the app sent it, and so does the app's object.
+	assert.equal(worded.actions[1].label, 'Iets anders')
+	assert.equal(worded.actions[0].submitLabel, 'Verstuur antwoord')
+	assert.equal(contribution.actions[0].label, 'Reageren')
+	// Dutch is unchanged.
+	assert.equal(
+		withOwnCollectionWords(contribution, site('mijn-conduction').portal.texts, 'nl').actions[0].label,
+		'Reageren',
+	)
+})
+
 test('a je-portal words every u-string of the shared catalogue and the account pages, in je', async () => {
 	// Mijn Conduction read "Dan laten we u weten als er iets verandert." on cloud.
 	const shared = bundle('nl')
@@ -276,4 +311,35 @@ test('a portal words the columns and the empty word of a field of lines', () => 
 		contribution.collections[0].fieldConfigs.apps.columns[0].emptyText,
 		'geen',
 	)
+})
+
+test('a portal words the word of a link column', () => {
+	const contribution = {
+		collections: [
+			{
+				id: 'clientEnvironments',
+				fieldConfigs: {
+					apps: {
+						format: 'lines',
+						columns: [
+							{
+								field: 'appId',
+								label: 'Actie',
+								render: 'link',
+								href: 'https://apps.nextcloud.com/apps/{value}',
+								text: 'Bekijk',
+							},
+						],
+					},
+				},
+			},
+		],
+	}
+	const texts = { en: { Actie: 'Action', Bekijk: 'View' } }
+	const [apps] = withOwnCollectionWords(contribution, texts, 'en').collections
+	const [action] = apps.fieldConfigs.apps.columns
+	assert.equal(action.label, 'Action')
+	assert.equal(action.text, 'View')
+	assert.equal(action.href, 'https://apps.nextcloud.com/apps/{value}')
+	assert.equal(contribution.collections[0].fieldConfigs.apps.columns[0].text, 'Bekijk')
 })

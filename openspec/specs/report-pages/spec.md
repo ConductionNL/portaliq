@@ -23,12 +23,14 @@ page title or a traffic event.
 - **WHEN** they describe what happened, leave the contact block empty and press "Send report"
 - **THEN** the page shows a receipt code and "Keep this code. We cannot send it to you again."
 - e2e: `tests/e2e/intake-report-pages.spec.ts`
+- @e2e exclude covered by tests/report-pages.spec.mjs 'the form says what to fill in, sends nothing empty and shows the code once with the line to keep it' (node), tests/Unit/Service/Reports/ReportWithoutAnAccountTest.php::testAReportIsAcceptedWithNoAccountAndNoContactDetail (phpunit) and tests/e2e/a-report-without-an-account-and-a-custodian-who-may-reveal-it.spec.ts 'a stranger files a report, keeps the code, and reads the answer with it' (playwright)
 
 #### Scenario: The code does not leak into the address bar
 - **GIVEN** a reporter who has just received a receipt code
 - **WHEN** the page URL, `localStorage` and `sessionStorage` are read
 - **THEN** none of them contains the code
 - e2e: `tests/e2e/intake-report-pages.spec.ts`
+- @e2e exclude covered by tests/report-pages.spec.mjs 'the form says what to fill in, sends nothing empty and shows the code once with the line to keep it' (node: the widget source touches no localStorage, sessionStorage, document.title, history or location)
 
 ### Requirement: A reporter follows up with the code alone (REQ-IRP-002)
 
@@ -42,6 +44,7 @@ unknown code SHALL get the same message.
 - **WHEN** the reporter enters the receipt code on the follow-up page
 - **THEN** they see the message and the terms, type an answer and see it in the thread
 - e2e: `tests/e2e/intake-report-pages.spec.ts`
+- @e2e exclude covered by tests/report-pages.spec.mjs 'the follow-up opens with the code, says the same for a wrong code, and answers on the thread' (node) and tests/e2e/a-report-without-an-account-and-a-custodian-who-may-reveal-it.spec.ts 'a stranger files a report, keeps the code, and reads the answer with it' (playwright)
 
 #### Scenario: A wrong code says nothing about what exists
 - **GIVEN** a visitor on the follow-up page
@@ -62,6 +65,7 @@ portal's `traffic.excludedPaths`.
 - **WHEN** they open the page in the designer
 - **THEN** the warning is shown
 - e2e: `tests/e2e/intake-report-pages.spec.ts`
+- @e2e exclude covered by tests/report-pages.spec.mjs 'a report widget on a page outside the excluded paths is counted; one inside, or below one, is not' and "both editor hosts hand the portal's excluded paths to the one editor, which shows the warning" (node)
 
 ### Requirement: Handlers see reports through the projection only (REQ-IRP-004)
 
@@ -77,6 +81,7 @@ OpenRegister index.
 - **WHEN** they open "Reports of wrongdoing", open the report, tick "Visible to the reporter" and send a question
 - **THEN** the question appears in the thread, and the reporter sees it on the follow-up page
 - e2e: `tests/e2e/intake-report-pages.spec.ts`
+- @e2e exclude covered in part by tests/Unit/Service/Reports/ReportWithoutAnAccountTest.php::testAnInternalNoteNeverReachesTheReporter (phpunit: a message marked visible reaches the reporter's thread, an internal one does not) and tests/e2e/a-report-without-an-account-and-a-custodian-who-may-reveal-it.spec.ts 'a stranger files a report, keeps the code, and reads the answer with it' (playwright); no test ticks "Visible to the reporter" on the staff screen
 
 #### Scenario: The report list never carries the contact
 - **GIVEN** a report whose reporter left an email address
@@ -111,6 +116,7 @@ confirmation, and SHALL NOT show them anywhere else afterwards.
 - **WHEN** they choose "Allow", type a reason and confirm
 - **THEN** the screen shows the contact the reporter gave, and the report detail afterwards shows who asked, who allowed it and why, without the contact
 - e2e: `tests/e2e/intake-report-pages.spec.ts`
+- @e2e exclude covered by tests/report-staff-lists.spec.mjs 'allowing posts the decision and shows the contact once, never in a toast' (node) and tests/Unit/Service/Reports/ReportWithoutAnAccountTest.php::testTheCustodianRevealsAndTheRecordNamesEverybody (phpunit: the record names who asked, who allowed and why, without the contact)
 
 #### Scenario: An administrator who is not the custodian sees no requests
 - **GIVEN** an instance administrator outside the custodian group

@@ -108,6 +108,7 @@ configuration SHALL fail closed to `public` read-only.
 - **WHEN** a visitor attempts to sign in
 - **THEN** no session is issued and no write is permitted
 - **AND** anonymous read of published content still works
+- @e2e exclude covered by tests/Unit/Auth/PortalAuthConfigTest.php::testAMalformedBlockOffersNoWayIn and tests/Unit/Service/Identity/EmailLink/EmailLinkSettingTest.php::testAMalformedAuthenticationBlockOffersNoLink (phpunit: a malformed block offers no mode to sign in with, so no session is issued and nothing can write, while readsPublicly() keeps published content readable)
 
 #### Scenario: An OIDC portal accepts only its configured provider
 
@@ -212,27 +213,32 @@ only by the site.
 - **GIVEN** the portal `mijn-commonground` with `closed: true`
 - **WHEN** a visitor who is not signed in opens `https://mijn.commonground.nu/`
 - **THEN** the address stays `https://mijn.commonground.nu/` and the page is the portal's sign-in page, without the header menu "Wat je krijgt / De apps / Pakketten / Hoe het werkt / Vertrouwen"
+- @e2e exclude covered by tests/client-portal-chrome.spec.mjs 'a closed portal starts in its own area, and both client portals are closed' and 'a portal without a public start keeps its bare address for the own area', tests/full-page-signin.spec.mjs 'a closed portal signed out on its sign-in is the whole page' (node) and tests/Unit/Controller/ContentControllerTest.php::testAClosedPortalShowsASignedOutCallerOnlyItsFooter (phpunit: signed out, the menus are the footer only, so the header menu is not served)
 
 #### Scenario: the client signs in on the bare address
 - **GIVEN** the same portal and a visitor on `https://mijn.commonground.nu/`
 - **WHEN** they sign in with the portal's own form
 - **THEN** the page is the overview and the address still reads `https://mijn.commonground.nu/`
 - **AND** a link they follow from there writes its own route as usual
+- @e2e exclude covered by tests/client-portal-chrome.spec.mjs 'a portal without a public start keeps its bare address for the own area' (node: the bare address is kept for the overview and its sub-routes; a route outside the own area writes its own address)
 
 #### Scenario: the content API refuses a non-public page
 - **GIVEN** the same portal
 - **WHEN** a caller without a session reads `GET /api/content/page?route=/&portal=mijn-commonground`
 - **THEN** the answer is 401 with `error: authentication_required` and the portal's modes
+- @e2e exclude covered by tests/Unit/Controller/ContentControllerTest.php::testAClosedPortalRefusesASignedOutCallerItsStart and ::testAClosedPortalRefusesASignedOutCallerItsGlossary (phpunit: 401, `authentication_required` and the portal's modes, without reading the page)
 
 #### Scenario: the legal pages stay public
 - **GIVEN** the same portal, whose footer menu links to `/toegankelijkheid`
 - **WHEN** a caller without a session reads that page
 - **THEN** the page is served
+- @e2e exclude covered by tests/Unit/Controller/ContentControllerTest.php::testAClosedPortalServesItsFooterPagesSignedOut and tests/Unit/Service/Cms/ClosedPortalTest.php::testPublicRoutesAreTheStatementAndTheFootersInSiteLinks (phpunit: the statement and every page a footer menu links are served signed out)
 
 #### Scenario: a signed-in client reads the portal as before
 - **GIVEN** the same portal and a caller with a portal session
 - **WHEN** they read the menus and the page at `/`
 - **THEN** every menu and the page are served as on an open portal
+- @e2e exclude covered by tests/Unit/Controller/ContentControllerTest.php::testAClosedPortalReadsAsOpenWithASession (phpunit: with a session the page is served and both menus come back)
 
 ### Requirement: A closed portal's sign-in fills the page
 On a closed portal (`closed: true`) the site SHALL show its sign-in page to a signed-out visitor as
@@ -247,6 +253,7 @@ page, and on an open portal the site SHALL keep its header and footer as before.
 - **WHEN** a visitor who is not signed in opens `https://mijn.conduction.nl/`
 - **THEN** the page holds no site header and no site footer, the brand panel and the form together span the full width and at least the full height of the viewport
 - **AND** a row in the page links the other language and the accessibility statement
+- @e2e exclude covered by tests/full-page-signin.spec.mjs 'a closed portal signed out on its sign-in is the whole page', 'the header, hero and footer regions stay out of a full-page sign-in', 'the split fills the viewport and lets go of the reading width' and 'the languages and legal links stay reachable inside the page' (node)
 
 #### Scenario: legal links that live in a footer column reach the sign-in row
 - **GIVEN** the portal `mijn-commonground` with `closed: true`, no legal strip, and a footer column "Over deze website" linking Toegankelijkheid and Privacy
@@ -257,6 +264,7 @@ page, and on an open portal the site SHALL keep its header and footer as before.
 - **GIVEN** a portal without `closed`
 - **WHEN** a signed-out visitor opens `/mijn`
 - **THEN** the sign-in page stands between the site header and the site footer as before
+- @e2e exclude covered by tests/full-page-signin.spec.mjs 'an open portal, a session or a public page keep the chrome' (node)
 
 ### Requirement: The Conduction sign-in panel may carry the hex wave
 A split sign-in panel MAY name `motif: "hex-wave"`. The site SHALL then draw the beating hex grid of
@@ -270,11 +278,13 @@ hexes gets them; mijn-conduction names it, mijn-commonground does not.
 - **GIVEN** the portal `mijn-conduction`, whose sign-in panel names `motif: "hex-wave"`
 - **WHEN** a signed-out visitor opens the portal
 - **THEN** the panel holds an `aria-hidden` hex grid behind its words, animated unless the visitor asked for reduced motion
+- @e2e exclude covered in part by tests/full-page-signin.spec.mjs 'only a split panel that names the hex-wave motif beats', "the wave is nextcloud-vue's mountHexWave, loaded on demand" and 'mijn-conduction names the hex wave, mijn-commonground does not' (node); the aria-hidden grid and the reduced-motion stop belong to nextcloud-vue's mountHexWave and are not asserted here
 
 #### Scenario: the commonground panel keeps its own look
 - **GIVEN** the portal `mijn-commonground`, whose panel names no motif
 - **WHEN** a signed-out visitor opens the portal
 - **THEN** the panel holds no hex grid
+- @e2e exclude covered by tests/full-page-signin.spec.mjs 'mijn-conduction names the hex wave, mijn-commonground does not' and 'only a split panel that names the hex-wave motif beats' (node: a panel without a motif draws no wave)
 
 ### Requirement: A closed portal paints once
 The page config the server inlines with the site shell SHALL carry `closed` for the serving portal.
@@ -292,14 +302,17 @@ until it has focus, also before the stylesheets have applied.
 - **GIVEN** the portal `mijn-conduction` with `closed: true` and a full-bleed sign-in panel
 - **WHEN** a signed-out visitor opens `/`
 - **THEN** no white or light frame and no bare skip link is on screen before the sign-in; every frame stands on the panel's colour
+- @e2e exclude covered by tests/full-page-signin.spec.mjs "a closed portal's document stands on its sign-in ground from the first frame" and 'the skip link stays off screen until focused, before any sheet has loaded' (node)
 
 #### Scenario: a signed-out visitor opens a closed portal
 - **GIVEN** the portal `mijn-conduction` with `closed: true`
 - **WHEN** a signed-out visitor opens `/`
 - **THEN** no site header, footer or "Loading…" line is on screen before the full-page sign-in
 - **AND** the browser sent no glossary, contributions or editing-context request
+- @e2e exclude covered by tests/full-page-signin.spec.mjs 'a closed portal holds its first paint until the boot settles', 'while it holds, the shell draws no header, footer or loading line' and 'a signed-out visitor of a closed portal causes no 401 reads', and tests/site-shell-load-site.spec.mjs 'a closed portal reads no glossary or contributions for a visitor without a session' (node)
 
 #### Scenario: a signed-in client opens a closed portal
 - **GIVEN** the portal `mijn-conduction` with `closed: true`
 - **WHEN** a signed-in client opens `/`
 - **THEN** the sign-in is never on screen before the overview
+- @e2e exclude covered by tests/full-page-signin.spec.mjs 'a closed portal holds its first paint until the boot settles' and 'an open portal, a session or a public page keep the chrome' (node: the page stays hidden until the session read settles, and with a session the sign-in is not the page)

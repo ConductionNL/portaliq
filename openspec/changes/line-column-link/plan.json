@@ -1,0 +1,15 @@
+{
+  "change": "line-column-link",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5242,
+  "feature_branch": "feature/5242/environment-app-details",
+  "created": "2026-12-28",
+  "tasks": [
+    { "id": 1, "title": "1. The field config normaliser keeps render: link with a safe href and a text; a link total reads as text.", "status": "done" },
+    { "id": 2, "title": "2. The line table builds each link cell; the detail card draws it as a link.", "status": "done" },
+    { "id": 3, "title": "3. A portal's texts word a link column's text.", "status": "done" },
+    { "id": 4, "title": "4. PHPUnit and node spec tests.", "status": "done" }
+  ]
+}

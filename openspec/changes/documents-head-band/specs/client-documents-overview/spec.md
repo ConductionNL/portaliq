@@ -34,3 +34,21 @@ field whose target it does not name. A field without a target SHALL NOT be drawn
 - **GIVEN** an `nlSearchField` without a `target`
 - **THEN** the page draws no field for it and announces nothing
 - @e2e exclude covered by tests/documents-head-search.spec.mjs 'without a target nothing is announced and nothing listens' (node)
+
+### Requirement: A documents list may draw its lede on the right of its heading (REQ-CDO-014)
+
+A documents list (`nlOwnRecordList`) SHALL accept `ledeBeside`. With it, the list SHALL draw its
+lede on the heading's line, on the right, and the lede SHALL wrap under the heading when the line
+has no room. Without it, a list SHALL draw its lede under the heading as before.
+
+#### Scenario: Facturen with its payment note on the right
+- **GIVEN** the documents page of `mijn-conduction`, whose open invoices list has `ledeBeside`
+- **WHEN** a signed-in client opens the page at 1440 px
+- **THEN** 'Op factuur, geen automatische incasso.' stands on the right of the heading 'Facturen', on its line (board conduction/PtDocuments)
+- **AND** the count line of Alle documenten stands on the right of its heading the same way
+- @e2e exclude covered by tests/documents-lede-beside.spec.mjs 'the documents pages put the invoices note and the documents count beside their headings' (node); the place is checked by the 1440 px render on the story
+
+#### Scenario: A narrow screen
+- **GIVEN** the same page at 390 px
+- **THEN** the lede wraps under its heading and nothing overflows the screen (board conduction/PtDocumentsPhone)
+- @e2e exclude covered by tests/documents-lede-beside.spec.mjs 'a lede beside its heading wraps under it when the line is full' (node); the width is checked by the 390 px render on the story

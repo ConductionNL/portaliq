@@ -61,7 +61,7 @@ function isEnabledApp(line) {
  * @param {Array<object>} apps The installed apps.
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @param {(value: string) => string} dayText Formats a day.
- * @return {Array<{key: string, name: string, installed: string, available: string, state: string, tone: string, kind: string, usage: string}>} The rows.
+ * @return {Array<{key: string, name: string, installed: string, available: string, state: string, tone: string, kind: string, usage: string, releaseNotes: string}>} The rows.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-each-app-with-its-version-and-what-is-next-req-ces-005
  */
 export function appItems(apps, tr, dayText) {
@@ -76,19 +76,32 @@ export function appItems(apps, tr, dayText) {
  * @return {object} The row.
  */
 function appRow(line, fmt) {
-	const { index, tr } = fmt
 	const id = String(line.appId ?? '')
 	const { state, tone } = appState(line, fmt)
 	return {
-		key: id || `app-${index}`,
+		key: id || `app-${fmt.index}`,
 		name: trimmed(line.name) || id,
 		installed: String(line.installedVersion || ''),
-		available: availableText(line, tr),
+		available: availableText(line, fmt.tr),
 		state,
 		tone,
 		kind: appKind(line),
 		usage: trimmed(line.usage),
+		releaseNotes: releaseNotesUrl(line.releaseNotesUrl),
 	}
+}
+
+/**
+ * The app store address of an app's release notes: only an https address on
+ * apps.nextcloud.com is a link (REQ-CES-012).
+ *
+ * @param {*} value The address the server marked on the line.
+ * @return {string} The address, or ''.
+ */
+export function releaseNotesUrl(value) {
+	return typeof value === 'string' && value.startsWith('https://apps.nextcloud.com/apps/')
+		? value
+		: ''
 }
 
 /**
