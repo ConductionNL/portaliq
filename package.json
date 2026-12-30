@@ -29,6 +29,7 @@
     "check:mijn-account-language-lines": "node --test tests/mijn-account-language-lines.spec.mjs",
     "check:start-board-tiles-and-pills": "node --test tests/start-board-tiles-and-pills.spec.mjs",
     "check:usage-line-notes": "node --test tests/usage-line-notes.spec.mjs",
+    "check:usage-line-columns": "node --test tests/usage-line-columns.spec.mjs",
     "check:fact-value-labels": "node --test tests/fact-value-labels.spec.mjs",
     "check:settings-change-request-pages": "node --test tests/settings-change-request-pages.spec.mjs",
     "check:attached-fields": "node --test tests/attached-fields.spec.mjs",
