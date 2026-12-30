@@ -234,6 +234,7 @@
     "check:sign-in-eyebrow": "node --test tests/sign-in-eyebrow.spec.mjs",
     "check:full-page-signin": "node --test tests/full-page-signin.spec.mjs",
     "check:sign-in-full-bleed": "node --test tests/sign-in-full-bleed.spec.mjs",
+    "check:signin-board-tokens": "node --test tests/signin-board-tokens.spec.mjs",
     "check:sign-in-panel-holds-help": "node --test tests/sign-in-panel-holds-help.spec.mjs",
     "check:address-block": "node --test tests/address-block.spec.mjs",
     "check:family-members": "node --test tests/family-members.spec.mjs",
