@@ -36,13 +36,13 @@ test('the same buttons read in English', () => {
 	const buttons = headActions(head.actions, 'en')
 	assert.deepEqual(
 		buttons.map((one) => one.label),
-		['Ask for a rotation', 'See what is ready'],
+		['Ask for a rotation', 'View what is ready'],
 	)
 })
 
-test('each button opens a page of the site', () => {
-	for (const one of headActions(head.actions, 'nl')) {
-		assert.equal(one.action, '')
-		assert.match(one.route, /^\/mijn\/\w+\/\w+$/)
-	}
+test('the rotation button opens a page of the site and the ready button opens the ready row', () => {
+	const [rotation, ready] = headActions(head.actions, 'nl')
+	assert.equal(rotation.action, '')
+	assert.match(rotation.route, /^\/mijn\/\w+\/\w+$/)
+	assert.equal(ready.action, 'revealCredential')
 })

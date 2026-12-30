@@ -323,16 +323,6 @@
 						"tone": "secondary"
 					},
 					{
-						"route": "/mijn/keepiq/credentialHandovers",
-						"label": "Bekijk wat klaarstaat",
-						"labels": {
-							"en": "See what is ready"
-						},
-						"tone": "primary"
-					}
-				],
-				"actions": [
-					{
 						"action": "revealCredential",
 						"fromRow": {
 							"field": "status",
