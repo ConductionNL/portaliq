@@ -1,0 +1,16 @@
+{
+  "change": "client-sign-in-link-settings",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5772,
+  "feature_branch": "feature/5772/client-sign-in-link-settings",
+  "created": "2026-12-30",
+  "tasks": [
+    {"id": 1, "title": "1.1 Where the screen lives, and the spec delta (REQ-COU-007).", "status": "done"},
+    {"id": 2, "title": "1.2 Operator-only write of clientSignIn.<client organisation>, checked on the server.", "status": "done"},
+    {"id": 3, "title": "1.3 The settings screen as manifest configuration over the existing form widgets.", "status": "pending"},
+    {"id": 4, "title": "1.4 Unit tests for every scenario.", "status": "done"},
+    {"id": 5, "title": "1.5 A Playwright test for the screen.", "status": "pending"}
+  ]
+}
