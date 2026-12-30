@@ -92,6 +92,29 @@ class PortalPartyTreeResolverTest extends TestCase {
 		$this->assertFalse($scope['refused']);
 	}//end testOneMandateReachesTheWholeGroup()
 
+	/**
+	 * A mandate on one subsidiary reaches that subsidiary and what is below it, never a sibling.
+	 *
+	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md#scenario-a-sibling-is-not-below
+	 *
+	 * @return void
+	 */
+	public function testAMandateOnOneSubsidiaryDoesNotReachItsSibling(): void {
+		// OpenRegister answers the tree below the entity it is asked about: 20000000 and its child 40000000.
+		$this->answer = [
+			'nodes' => [self::node('20000000', 0), self::node('40000000', 1)],
+			'truncated' => false,
+			'truncatedBy' => null,
+		];
+
+		$scope = $this->resolver()->entitiesFor(root: '20000000', reachesDown: true);
+
+		$this->assertSame('20000000', $this->calls[0]['identity'], 'the tree is read below the mandated entity, not below the parent');
+		$this->assertSame(['20000000', '40000000'], $scope['entities']);
+		$this->assertNotContains('30000000', $scope['entities'], 'a sibling is not below');
+		$this->assertNotContains('10000000', $scope['entities'], 'the parent is not below either');
+	}//end testAMandateOnOneSubsidiaryDoesNotReachItsSibling()
+
 	public function testTheTreeCarriesNamesAndLevelsFromOne(): void {
 		$this->answer = self::group();
 

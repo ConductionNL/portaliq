@@ -92,7 +92,7 @@ class CitizenCaseDocuments implements CitizenCaseDocumentsInterface {
 	 * @spec openspec/specs/citizen-case-documents/spec.md#requirement-the-decision-is-shown-first-req-cdc-003
 	 */
 	public function listFor(array $context, string $register, string $schema, string $id): array {
-		$entries = $this->organisationEntries(context: $context, register: $register, schema: $schema, id: $id);
+		$entries = $this->publicOnly(entries: $this->organisationEntries(context: $context, register: $register, schema: $schema, id: $id));
 
 		$decisions = array_values(array_filter($entries, static fn (array $e): bool => $e['kind'] === 'decision'));
 		usort($decisions, static fn (array $a, array $b): int => strcmp((string)$b['date'], (string)$a['date']));
@@ -128,17 +128,33 @@ class CitizenCaseDocuments implements CitizenCaseDocumentsInterface {
 			return $context;
 		}
 
+		$target = ['register' => $register, 'schema' => $schema, 'id' => $id, 'documentId' => $documentId];
+
+		return ($this->refusal(context: $context, target: $target) ?? $this->streamOrNotFound(context: $context, target: $target));
+	}//end open()
+
+	/**
+	 * The document's stream, or the one identical 404 when it cannot be served.
+	 *
+	 * @param array<string, mixed>|JSONResponse $context The resolved case context, or its refusal.
+	 * @param array<string, string>             $target  The case (register, schema, id) and the document id.
+	 *
+	 * @return Response
+	 */
+	private function streamOrNotFound(array|JSONResponse $context, array $target): Response {
 		$stream = null;
 		if (is_array($context) === true) {
-			$stream = $this->stream(context: $context, register: $register, schema: $schema, id: $id, documentId: $documentId);
+			$stream = $this->stream(
+				context: $context,
+				register: $target['register'],
+				schema: $target['schema'],
+				id: $target['id'],
+				documentId: $target['documentId']
+			);
 		}
 
-		if ($stream === null) {
-			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
-		}
-
-		return $stream;
-	}//end open()
+		return ($stream ?? new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND));
+	}//end streamOrNotFound()
 
 	/**
 	 * Stream one listed document, audited, or null when this case lists no
@@ -165,14 +181,8 @@ class CitizenCaseDocuments implements CitizenCaseDocumentsInterface {
 			return null;
 		}
 
-		$subject = (array)($context['subject'] ?? []);
-		$this->audit->download(
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			register: $register,
-			schema: $schema,
-			id: $id
-		);
+		$target = ['register' => $register, 'schema' => $schema, 'id' => $id, 'documentId' => $documentId];
+		$this->record(context: $context, download: $target + ['result' => 'served']);
 
 		return $stream;
 	}//end stream()
@@ -194,7 +204,7 @@ class CitizenCaseDocuments implements CitizenCaseDocumentsInterface {
 			return null;
 		}
 
-		$listed = $this->organisationEntries(context: $context, register: $register, schema: $schema, id: $id);
+		$listed = $this->publicOnly(entries: $this->organisationEntries(context: $context, register: $register, schema: $schema, id: $id));
 		if (str_starts_with($documentId, self::UPLOAD) === true) {
 			$listed = $this->uploads(register: $register, schema: $schema, id: $id);
 		}
@@ -207,6 +217,77 @@ class CitizenCaseDocuments implements CitizenCaseDocumentsInterface {
 
 		return null;
 	}//end fileFor()
+
+	/**
+	 * The entries the provider has not marked internal.
+	 *
+	 * @param array<int,array<string,mixed>> $entries The provider's entries.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function publicOnly(array $entries): array {
+		return array_values(array_filter($entries, static fn (array $entry): bool => ($entry['public'] ?? true) !== false));
+	}//end publicOnly()
+
+	/**
+	 * Whether the document is one of the case's but not public.
+	 *
+	 * @param array<string,mixed>  $context The resolved portal context.
+	 * @param array<string,string> $target  The case (register, schema, id) and the document id.
+	 *
+	 * @return bool
+	 */
+	private function isInternal(array $context, array $target): bool {
+		$entries = $this->organisationEntries(
+			context: $context,
+			register: $target['register'],
+			schema: $target['schema'],
+			id: $target['id']
+		);
+		foreach ($entries as $entry) {
+			if (($entry['id'] ?? null) === $target['documentId'] && ($entry['public'] ?? true) === false) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isInternal()
+
+	/**
+	 * The 403 for an internal document, with its refusal recorded; null for any other document.
+	 *
+	 * @param array<string,mixed>|JSONResponse $context The resolved portal context.
+	 * @param array<string,string>             $target  The case (register, schema, id) and the document id.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function refusal(array|JSONResponse $context, array $target): ?JSONResponse {
+		if (is_array($context) === false || $this->isInternal(context: $context, target: $target) === false) {
+			return null;
+		}
+
+		$this->record(context: $context, download: $target + ['result' => 'refused']);
+
+		return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+	}//end refusal()
+
+	/**
+	 * Write the download record: who (pseudonymous subject), which document and the result.
+	 *
+	 * @param array<string,mixed>  $context  The resolved portal context.
+	 * @param array<string,string> $download The case (register, schema, id), the document id and the result (`served` or `refused`).
+	 *
+	 * @return void
+	 */
+	private function record(array $context, array $download): void {
+		$subject = (array)($context['subject'] ?? []);
+		$this->audit->documentDownload(
+			[
+				'subjectRef' => (string)($subject['subjectRef'] ?? ''),
+				'organisation' => (string)($subject['organisation'] ?? ''),
+			] + $download
+		);
+	}//end record()
 
 	/**
 	 * What the organisation made visible: the app's published documents when

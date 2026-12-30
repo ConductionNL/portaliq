@@ -153,8 +153,6 @@ class TrafficReportDelivery implements TrafficReportDeliveryInterface {
 			$portalName = (string)($portal['title'] ?? $portal['slug'] ?? '');
 			$line = $this->alertLine(l: $l, alert: $alert, value: $value, change: $change);
 			$subject = $l->t('Traffic alert: %1$s (%2$s)', [(string)$alert['name'], $portalName]);
-			$link = $this->trafficLink();
-			$linkText = $l->t('Open the Traffic page');
 			if ($userId !== '') {
 				$done += (int)$this->notify(
 					userId: $userId,
@@ -169,21 +167,39 @@ class TrafficReportDelivery implements TrafficReportDeliveryInterface {
 				continue;
 			}
 
-			$sections = [[
-				'heading' => $subject,
-				'lines' => [$line, $l->t('Period: %1$s to %2$s.', [(string)$period['from'], (string)$period['to']])],
-			]];
-			$done += (int)$this->sendMail(
-				address: $address,
-				subject: $subject,
-				plain: $this->mail->plain(sections: $sections, link: $link, linkText: $linkText),
-				sections: $sections,
-				link: $link,
-				linkText: $linkText
-			);
+			$done += $this->mailAlert(l: $l, address: $address, subject: $subject, line: $line, period: $period);
 		}
 
 		return $done;
+	}
+
+	/**
+	 * Mail one alert with its period, HTML and plain.
+	 *
+	 * @param \OCP\IL10N           $l       The recipient's language.
+	 * @param string               $address The address.
+	 * @param string               $subject The subject, also the heading.
+	 * @param string               $line    What the alert says.
+	 * @param array<string, mixed> $period  The period.
+	 *
+	 * @return int 1 when sent, else 0.
+	 */
+	private function mailAlert(\OCP\IL10N $l, string $address, string $subject, string $line, array $period): int {
+		$link = $this->trafficLink();
+		$linkText = $l->t('Open the Traffic page');
+		$sections = [[
+			'heading' => $subject,
+			'lines' => [$line, $l->t('Period: %1$s to %2$s.', [(string)$period['from'], (string)$period['to']])],
+		]];
+
+		return (int)$this->sendMail(
+			address: $address,
+			subject: $subject,
+			plain: $this->mail->plain(sections: $sections, link: $link, linkText: $linkText),
+			sections: $sections,
+			link: $link,
+			linkText: $linkText
+		);
 	}
 
 	/**

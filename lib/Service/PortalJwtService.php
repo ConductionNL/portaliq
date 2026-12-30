@@ -89,6 +89,8 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 */
 	public const BRANCH_ASSERTION_CLAIM = ScopeClaims::BRANCH_ASSERTION_CLAIM;
 
+	public const CLIENT_ROLE_ASSERTION_CLAIM = ScopeClaims::CLIENT_ROLE_ASSERTION_CLAIM;
+
 	/**
 	 * The `use` claim value marking a reference session (identity-ways-in-screens
 	 * D2). `resolveFromBearer()` refuses it like every special-use token.
@@ -323,7 +325,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 * @param int|null $ttl Override the assertion TTL (seconds).
 	 * @param string $scopeClaim The action's declared scope claim (`app.claimName` or `claimName`), or ''.
 	 * @param string $scopeValue The server-resolved value of that claim, or ''.
-	 * @param string $branch The branch the originating session acts for, or '' (decision 173).
+	 * @param array<string, string> $optional The optional claims by name: `branch` (decision 173) and `clientRole`; empty values add none.
 	 *
 	 * @return string Compact JWT string.
 	 *
@@ -339,7 +341,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 		?int $ttl = null,
 		string $scopeClaim = '',
 		string $scopeValue = '',
-		string $branch = '',
+		array $optional = [],
 	): string {
 		$iat = time();
 		$exp = ($iat + ($ttl ?? self::ASSERTION_TTL));
@@ -356,13 +358,28 @@ class PortalJwtService implements PortalJwtServiceInterface {
 			'iss' => self::ISSUER,
 		];
 
-		// Decision 173: the one optional claim, present only for a branch session.
-		if ($branch !== '') {
-			$claims[self::BRANCH_ASSERTION_CLAIM] = $branch;
+		$scope = $this->scopeClaim(scopeClaim: $scopeClaim, scopeValue: $scopeValue);
+
+		return $this->signed(claims: array_replace($claims, $this->optionalClaims(optional: $optional), $scope));
+	}//end createAssertion()
+
+	/**
+	 * The optional claims that carry a value, in order: `branch` (decision 173) then `clientRole`.
+	 *
+	 * @param array<string, string> $optional The optional claims by name.
+	 *
+	 * @return array<string, string>
+	 */
+	private function optionalClaims(array $optional): array {
+		$claims = [];
+		foreach ([self::BRANCH_ASSERTION_CLAIM, self::CLIENT_ROLE_ASSERTION_CLAIM] as $name) {
+			if ((string)($optional[$name] ?? '') !== '') {
+				$claims[$name] = (string)$optional[$name];
+			}
 		}
 
-		return $this->signed(claims: array_replace($claims, $this->scopeClaim(scopeClaim: $scopeClaim, scopeValue: $scopeValue)));
-	}//end createAssertion()
+		return $claims;
+	}//end optionalClaims()
 
 	/**
 	 * The action's declared scope claim with its server-resolved value, when
