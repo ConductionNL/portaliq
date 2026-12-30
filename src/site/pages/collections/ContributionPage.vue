@@ -530,7 +530,7 @@
 							:is="displayComponent(item.block.display)"
 							:rows="tableWindow(item).rows"
 							:block="item.block"
-							:collection="item.collection"
+							:collection="displayCollectionOf(item)"
 							:label="item.block.label || item.collection.label || ''"
 							:level="sectionLevel"
 							:loading="loadedOf(item.collection).loading"
@@ -1473,9 +1473,8 @@ import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
 	besideOpenRecord,
-	blockColumnsIn,
+	blockCollectionOf,
 	cellLineIn,
-	columnsPicked,
 	openingRow,
 	pageOfRows,
 	pageParts,
@@ -3620,6 +3619,23 @@ export default {
 		},
 
 		/**
+		 * The collection a block drawn as pairs, rows, bars or chips reads its
+		 * columns from: the facts the block picks, with its own words per value
+		 * (board conduction/PtEnvironment: Nextcloud, Host, Pakket, Klant sinds).
+		 *
+		 * @param {object} item The block.
+		 * @return {object} The collection.
+		 * @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-pairs-block-may-pick-its-own-facts
+		 */
+		displayCollectionOf(item) {
+			return blockCollectionOf({
+				collection: item.collection,
+				block: item.block,
+				locale: this.lang,
+			})
+		},
+
+		/**
 		 * The collection a table block draws, with the columns the block picks
 		 * and the block's own words per value.
 		 *
@@ -3629,11 +3645,12 @@ export default {
 		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 		 */
 		tableCollectionOf(item) {
-			const picked = valueLabelsWorded(
-				// An overview block keeps its headings per language: read them first.
-				columnsPicked(item.collection, blockColumnsIn(item.block.columns, this.lang)),
-				item.block.valueLabels,
-			)
+			// An overview block keeps its headings per language: read them first.
+			const picked = blockCollectionOf({
+				collection: item.collection,
+				block: item.block,
+				locale: this.lang,
+			})
 			const text = blockEmptyText(item.block, this.locale)
 			const shown = text ? { ...picked, empty: { text } } : picked
 			// The tabs' counted line stands for the collection's own lead, so
