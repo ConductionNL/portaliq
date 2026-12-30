@@ -199,7 +199,11 @@ test('only a link list with a counting link gets the signed-in data', () => {
 		join(ROOT, 'src/site/components/WidgetGrid.vue'),
 		'utf8',
 	)
-	assert.match(grid, /countsLinks\(widget\)/)
+	assert.match(grid, /handsMijn\(widget\)/)
+	assert.match(
+		readFileSync(join(ROOT, 'src/site/lib/blockProps.js'), 'utf8'),
+		/return countsLinks\(widget\) \|\|/,
+	)
 	assert.match(SFC, /data-testid="nl-link-list-count"/)
 	assert.match(
 		SFC,
@@ -233,9 +237,16 @@ test("mijn-conduction's Mappen cards count contracts, invoices and both", () => 
 			assert.deepEqual(byHref['/documenten'], [CONTRACTS, INVOICES])
 			assert.deepEqual(byHref['/documenten/contracten'], [CONTRACTS])
 			assert.deepEqual(byHref['/documenten/facturen'], [INVOICES])
+			for (const slug of ['sla', 'privacy', 'rapportages']) {
+				assert.deepEqual(
+					byHref[`/documenten/${slug}`],
+					[],
+					'a paper folder counts nothing: its papers hang on each contract',
+				)
+			}
 		}
 	}
-	assert.equal(cards, 8, 'the six document pages and the two strip card pages')
+	assert.equal(cards, 14)
 })
 
 test('each counted collection is read once, in the order the links name it', () => {

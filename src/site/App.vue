@@ -732,6 +732,7 @@ import { ContactPrompt } from './components/e/index.js'
 import { InstallBanner } from './components/f/index.js'
 import { portalTextIn } from './components/mijn/greeting.js'
 import { isJumpOnPage } from './components/mijn/links.js'
+import { applyOwnScheme } from './displayScheme.js'
 import {
 	authoredStatement,
 	isStatementRoute,
@@ -1102,6 +1103,9 @@ export default {
 			siteOrganisationType: () => this.site?.organisationTypeLabel || '',
 			// How often an open case page reads the case again; 0 reads it once.
 			siteCaseRefreshSeconds: () => Number(this.site?.caseRefreshSeconds) || 0,
+			// How the portal's forms are laid out when a form block names no
+			// presentation of its own (PtForm formPresentation).
+			siteFormPresentation: () => String(this.site?.formPresentation || ''),
 			// The own area's name and the contact page's route, for the
 			// actions of a form that is not available (FormNotAvailable).
 			siteAccountLabel: () =>
@@ -2617,6 +2621,28 @@ export default {
 			this.linkSent = null
 		},
 
+		/**
+		 * Once signed in, apply the person's stored display scheme, so it
+		 * holds on every page and device (portal-display-scheme).
+		 *
+		 * @param {object|null} api The signed-in portal api, or null.
+		 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+		 */
+		'mijnContext.api': {
+			immediate: true,
+			/**
+			 * Apply the stored scheme once the signed-in api is there.
+			 *
+			 * @param {object|null} api The signed-in portal api, or null.
+			 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+			 */
+			handler(api) {
+				if (api) {
+					applyOwnScheme(api, document.body)
+				}
+			},
+		},
+
 		locale: {
 			immediate: true,
 			/**
@@ -3545,6 +3571,7 @@ export default {
 			}
 			const minted = await api.devLogin(
 				this.signinConfig.audience || undefined,
+				this.signinConfig.signinOrganisation || undefined,
 			)
 			if (!minted) {
 				this.devError = this.t('Dev-login is disabled on this environment.')

@@ -218,13 +218,30 @@ class PortalActionForwarder implements PortalActionForwarderInterface {
 
 		return [
 			'X-Portal-Subject' => $this->session->issueAssertion(
-				subject: $forward->subject,
+				subject: $this->subjectFor(forward: $forward),
 				scopeClaim: $scopeClaim,
 				scopeValue: $forward->scopeValue
 			),
 			'Content-Type' => 'application/json',
 		];
 	}//end forwardHeaders()
+
+	/**
+	 * The subject the assertion is minted for: the resolved subject, plus the client role the action
+	 * required (which the guards checked before this forward) when it required one.
+	 *
+	 * @param ActionForward $forward The forward.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function subjectFor(ActionForward $forward): array {
+		$role = ($forward->action['clientRole'] ?? '');
+		if (is_string($role) === true && $role !== '') {
+			return ($forward->subject + ['clientRole' => $role]);
+		}
+
+		return $forward->subject;
+	}//end subjectFor()
 
 	/**
 	 * Send the forward through the instance loopback; null on a transport

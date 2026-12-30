@@ -42,6 +42,7 @@ body untouched.
 - **GIVEN** a page with a saved draft
 - **WHEN** the editor discards it
 - **THEN** the page keeps the body it had, and no draft remains
+- @e2e tests/e2e/page-designer-entry-points.spec.ts ('discarding a draft keeps the published body and leaves no draft')
 
 ### Requirement: Who may edit pages MUST be configurable and enforced at the write
 
@@ -139,6 +140,7 @@ The designer SHALL let an editor add a widget to a page from the shared widget p
 - **GIVEN** a page open in the designer
 - **WHEN** the editor chooses a card in the widget picker and chooses Add widget
 - **THEN** the widget is placed on the grid with a valid geometry and its own identifier
+- @e2e tests/e2e/page-designer-entry-points.spec.ts ('a widget added from the palette lands at the first free spot below the page, selected')
 
 #### Scenario: The grid may be edited without a pointer
 - **GIVEN** a page open in the designer
@@ -173,18 +175,21 @@ instance whose domain is not delegated.
 - **GIVEN** an administrator on a portal page's detail page
 - **WHEN** they look at the page's actions
 - **THEN** an action opens the layout designer for that same page
+- @e2e tests/e2e/page-designer-entry-points.spec.ts ('the page detail offers an action that opens the designer for that page')
 
 #### Scenario: The pages overview offers the designer per row
 
 - **GIVEN** an administrator on the pages overview
 - **WHEN** they open a row's actions
 - **THEN** an action opens the layout designer for that row's page
+- @e2e tests/e2e/page-designer-entry-points.spec.ts ('a row of the pages overview opens the designer for that row's page')
 
 #### Scenario: The designer links to the page on the public site
 
 - **GIVEN** an editor in the layout designer for a page that belongs to a portal
 - **WHEN** they follow the link to the site
 - **THEN** the URL carries the page's route and that portal's slug
+- @e2e tests/e2e/page-designer-entry-points.spec.ts ('the designer's way back carries the page's route and its portal's slug')
 
 ### Requirement: The designer MUST keep a markdown page's markdown (REQ-PIE-001)
 
