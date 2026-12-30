@@ -93,6 +93,7 @@ After staff save, publish or take back a news item from the News page, the list 
 - GIVEN staff are on page 2 of the News list, sorted by title
 - WHEN they publish an item on that page
 - THEN the list still shows page 2, sorted by title, with the item published
+- @e2e tests/e2e/news-list-keeps-its-place.spec.ts
 
 ### Requirement: Only staff may open portaliq's Nextcloud app and read its register
 
