@@ -24,8 +24,12 @@
 			<div class="nl-own-record-list__head">
 				<div class="nl-own-record-list__heading">
 					<h2 v-if="heading" class="utrecht-heading-2">
-						{{ heading }}
+						{{ shownLabel }}
 					</h2>
+					<DataBadge
+						v-if="shownChip"
+						:text="shownChip"
+						data-testid="nl-own-record-list-chip" />
 					<p
 						v-if="shownLede"
 						class="utrecht-paragraph nl-own-record-list__lede"
@@ -149,10 +153,16 @@
 				class="utrecht-table nl-own-record-list__table">
 				<thead class="utrecht-table__header">
 					<tr class="utrecht-table__row">
-						<th scope="col" class="utrecht-table__header-cell">
-							{{ tr('Document') }}
+						<th
+							scope="col"
+							class="utrecht-table__header-cell"
+							data-testid="own-record-list-document-head">
+							{{ documentHead || tr('Document') }}
 						</th>
-						<th scope="col" class="utrecht-table__header-cell">
+						<th
+							v-if="!hideFolder"
+							scope="col"
+							class="utrecht-table__header-cell">
 							{{ tr('Folder') }}
 						</th>
 						<th scope="col" class="utrecht-table__header-cell">
@@ -238,7 +248,10 @@
 								</span>
 							</span>
 						</th>
-						<td class="utrecht-table__cell" :data-label="tr('Folder')">
+						<td
+							v-if="!hideFolder"
+							class="utrecht-table__cell"
+							:data-label="tr('Folder')">
 							{{ row.folder }}
 						</td>
 						<td class="utrecht-table__cell" :data-label="tr('Date')">
@@ -340,6 +353,7 @@
 </template>
 
 <script>
+import DataBadge from '../../components/mijn/DataBadge.vue'
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { staysInSite } from '../../components/mijn/links.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
@@ -364,9 +378,12 @@ import {
 	readPapers,
 	recordCount,
 	recordRows,
+	recordTotal,
 	rowLimit,
 	rowsMatching,
 	sourceKey,
+	totalChip,
+	yearLabel,
 } from './records.js'
 
 import '@utrecht/link-css/dist/index.css'
@@ -456,11 +473,13 @@ async function openCardFiles(list) {
 export default {
 	name: 'NlOwnRecordList',
 
-	components: { SignInPrompt },
+	components: { DataBadge, SignInPrompt },
 
 	props: {
-		/** The heading. */
+		/** The heading; `{year}` in it is the current year (board conduction/PtInvoices 'Facturen 2026'). */
 		label: { type: String, default: '' },
+		/** The chip beside the heading, text or `{nl, en}`; `{total}` in it sums the sources' `total` field in euros, and no chip shows while that is zero. */
+		chip: { type: [String, Object], default: '' },
 		/** The heading per page language (`{en: 'To sign'}`); `label` stays the fallback. */
 		labels: { type: Object, default: null },
 		/** The line under the heading; `{count}` in it counts the rows. */
@@ -469,7 +488,7 @@ export default {
 		empty: { type: [String, Object], default: '' },
 		/** What an empty table offers: `{label, labels?, href}`. */
 		emptyAction: { type: Object, default: null },
-		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?, documents?}`; `documents` names a group (such as `SLA`) and lists the papers of that group on each row instead of the rows. */
+		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?, documents?, thisYear?, totalStates?}`; `totalStates` lists the status values whose rows count towards the chip total (all rows when absent); `documents` names a group (such as `SLA`) and lists the papers of that group on each row instead of the rows; `thisYear: true` lists only the rows dated this year. */
 		sources: { type: Array, default: () => [] },
 		/** Whether a search field narrows the table (board conduction/PtDocuments 'Zoek in documenten'). */
 		search: { type: Boolean, default: false },
@@ -479,6 +498,18 @@ export default {
 		card: { type: Boolean, default: false },
 		/** Whether the lede stands on the right of the heading, on its line (board conduction/PtDocuments 'Facturen' and the count of 'Alle documenten'). */
 		ledeBeside: { type: Boolean, default: false },
+		/**
+		 * Whether the table leaves out the folder column, where every row sits in one folder (board conduction/PtInvoices).
+		 *
+		 * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-a-documents-list-may-leave-out-its-folder-column-req-cdo-016
+		 */
+		hideFolder: { type: Boolean, default: false },
+		/**
+		 * The head of the first column, in the page language, where the rows are all one kind of paper ("Factuur" on board conduction/PtInvoices). Empty: "Document".
+		 *
+		 * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-a-documents-list-may-name-its-first-column-req-cdo-019
+		 */
+		documentHead: { type: String, default: '' },
 		/** `table` (the default) or `open-cards`: one card per row whose status a source names in `openStatuses`, with its number, status, amount, description, pay-by date and its `download` (PDF) and `ubl` files (board conduction/PtDocuments 'Facturen'). */
 		display: { type: String, default: 'table' },
 		/** How many rows, at most. */
@@ -613,6 +644,28 @@ export default {
 		 */
 		withActions() {
 			return hasActions(this.rows)
+		},
+
+		/**
+		 * @return {string} The heading, with the year written in.
+		 * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-a-documents-list-may-show-its-total-as-a-chip-beside-its-heading-req-cdo-018
+		 */
+		shownLabel() {
+			return yearLabel(this.heading, new Date().getFullYear())
+		},
+
+		/**
+		 * @return {string} The chip beside the heading, '' for none.
+		 * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-a-documents-list-may-show-its-total-as-a-chip-beside-its-heading-req-cdo-018
+		 */
+		shownChip() {
+			if (this.loading) {
+				return ''
+			}
+			return totalChip(this.chip, {
+				total: recordTotal(this.ownSources, this.store),
+				locale: this.pageLocale,
+			})
 		},
 
 		/**

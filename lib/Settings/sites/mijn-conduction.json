@@ -456,6 +456,7 @@
 			"--nldesign-website-overview-card-heading-font-size": "16px",
 			"--nldesign-website-overview-card-heading-line-height": "19.2px",
 			"--nldesign-website-own-maintenance-card-background": "#eef2f8",
+			"--nldesign-website-own-facts-badge-background": "#eef2f8",
 			"--nldesign-website-own-maintenance-card-border-width": "1px",
 			"--nldesign-website-own-maintenance-card-border-color": "#b6c2dd",
 			"--nldesign-website-own-maintenance-card-border-radius": "10px",
@@ -6381,60 +6382,26 @@
 						}
 					},
 					{
-						"id": "mc-docs-facturen-total",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"text": "Bedragen zonder btw.",
-							"state": {
-								"source": {
-									"app": "shillinq",
-									"collection": "salesInvoices",
-									"field": "netAmount",
-									"aggregate": "sum",
-									"decimals": 2,
-									"prefix": "€ ",
-									"where": {
-										"field": "lifecycleState",
-										"in": [
-											"issued",
-											"overdue",
-											"disputed",
-											"paid"
-										]
-									}
-								},
-								"inYear": "invoiceDate",
-								"when": [
-									{
-										"from": 0.01,
-										"state": "facturen {year} · totaal {value} zonder btw",
-										"states": {
-											"en": "invoices {year} · total {value} excl. VAT"
-										}
-									}
-								]
-							}
-						}
-					},
-					{
 						"id": "mc-docs-facturen-all",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 0,
-						"gridY": 3,
+						"gridY": 2,
 						"gridWidth": 8,
 						"gridHeight": 8,
 						"props": {
+							"hideFolder": true,
+							"documentHead": "Factuur",
 							"card": true,
-							"label": "Facturen",
-							"lede": "{count} documenten, nieuwste eerst",
+							"label": "Facturen {year}",
+							"chip": "Totaal {total} zonder btw",
+							"ledeBeside": true,
 							"sources": [
 								{
 									"app": "shillinq",
 									"collection": "salesInvoices",
+									"thisYear": true,
+									"total": "netAmount",
+									"totalStates": ["issued", "overdue", "disputed", "paid"],
 									"folder": "Facturen",
 									"folders": {
 										"en": "Invoices"
@@ -6489,6 +6456,12 @@
 						"gridWidth": 4,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
+							"badge": {
+								"field": "paymentTermDays",
+								"title": "{value} dagen betaaltermijn",
+								"text": "Afgesproken in {contractNumber}. Standaard is 14 dagen."
+							},
 							"label": "Betaalafspraken",
 							"app": "shillinq",
 							"collection": "myBilling",
@@ -7122,60 +7095,26 @@
 						}
 					},
 					{
-						"id": "mc-docs-facturen-en-total",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"text": "Amounts excl. VAT.",
-							"state": {
-								"source": {
-									"app": "shillinq",
-									"collection": "salesInvoices",
-									"field": "netAmount",
-									"aggregate": "sum",
-									"decimals": 2,
-									"prefix": "€ ",
-									"where": {
-										"field": "lifecycleState",
-										"in": [
-											"issued",
-											"overdue",
-											"disputed",
-											"paid"
-										]
-									}
-								},
-								"inYear": "invoiceDate",
-								"when": [
-									{
-										"from": 0.01,
-										"state": "facturen {year} · totaal {value} zonder btw",
-										"states": {
-											"en": "invoices {year} · total {value} excl. VAT"
-										}
-									}
-								]
-							}
-						}
-					},
-					{
 						"id": "mc-docs-facturen-en-all",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 0,
-						"gridY": 3,
+						"gridY": 2,
 						"gridWidth": 8,
 						"gridHeight": 8,
 						"props": {
+							"hideFolder": true,
+							"documentHead": "Invoice",
 							"card": true,
-							"label": "Invoices",
-							"lede": "{count} documents, newest first",
+							"label": "Invoices {year}",
+							"chip": "Total {total} excl. VAT",
+							"ledeBeside": true,
 							"sources": [
 								{
 									"app": "shillinq",
 									"collection": "salesInvoices",
+									"thisYear": true,
+									"total": "netAmount",
+									"totalStates": ["issued", "overdue", "disputed", "paid"],
 									"folder": "Facturen",
 									"folders": {
 										"en": "Invoices"
@@ -7230,6 +7169,12 @@
 						"gridWidth": 4,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
+							"badge": {
+								"field": "paymentTermDays",
+								"title": "{value}-day payment term",
+								"text": "Agreed in {contractNumber}. The standard is 14 days."
+							},
 							"label": "Payment terms",
 							"app": "shillinq",
 							"collection": "myBilling",

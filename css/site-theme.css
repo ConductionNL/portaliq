@@ -7357,6 +7357,18 @@ button.pq-password-signin__lost {
 	background-color: var(--nldesign-website-card-background-color, Canvas);
 }
 
+/* Facts on a white card (board conduction/PtInvoices 'Betaalafspraken'). */
+.nl-own-facts--card {
+	box-sizing: border-box;
+	padding: 24px;
+	border: 1px solid var(--nldesign-color-border, transparent);
+	border-radius: var(
+		--nldesign-website-card-border-radius,
+		var(--nldesign-border-radius-medium, 8px)
+	);
+	background-color: var(--nldesign-website-card-background-color, Canvas);
+}
+
 .nl-own-record-list__search-field {
 	box-sizing: border-box;
 	inline-size: 100%;

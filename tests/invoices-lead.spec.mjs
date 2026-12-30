@@ -253,37 +253,22 @@ test('signed in the state reads only a collection the visitor was handed', async
 	assert.deepEqual(read, ['salesInvoices'], 'an undeclared collection is not read')
 })
 
-test("the yearly total sums this year's invoices without VAT", () => {
-	const total = placement('mc-docs-facturen-total').props.state
-	const now = new Date('2026-12-27T10:00:00Z')
-	const rowsBySource = {
-		'shillinq:salesInvoices': [
-			{ invoiceDate: '2026-12-06', netAmount: 3490, lifecycleState: 'issued' },
-			{ invoiceDate: '2026-11-05', netAmount: 3490, lifecycleState: 'paid' },
-			{ invoiceDate: '2025-12-05', netAmount: 9999, lifecycleState: 'paid' },
-			{ invoiceDate: '2026-10-01', netAmount: 500, lifecycleState: 'draft' },
-		],
+test('the yearly total is the chip on the invoices table, not a paragraph above it', () => {
+	const pages = (site.pages || []).filter(
+		(page) => page.route === '/documenten/facturen',
+	)
+	assert.equal(pages.length, 2)
+	for (const page of pages) {
+		const widgets = page.body.widgets
+		assert.equal(
+			widgets.some((widget) => /-total$/u.test(widget.id)),
+			false,
+			'no separate total paragraph repeats the chip',
+		)
+		const list = widgets.find((widget) => widget.widgetKey === 'nlOwnRecordList')
+		assert.match(list.props.chip, /\{total\}/u)
+		assert.equal(list.gridY, 2, 'the table takes the row the paragraph left')
 	}
-	const said = (locale) =>
-		headingStateOf(headingStateIn(total, locale), { rowsBySource, locale, now })
-	assert.equal(
-		said('nl').replace(/\s/gu, ' '),
-		'facturen 2026 · totaal € 6.980,00 zonder btw',
-	)
-	assert.equal(
-		said('en').replace(/\s/gu, ' '),
-		'invoices 2026 · total € 6,980.00 excl. VAT',
-	)
-	assert.equal(
-		headingStateOf(headingStateIn(total, 'nl'), {
-			rowsBySource: { 'shillinq:salesInvoices': [] },
-			locale: 'nl',
-			now,
-		}),
-		'',
-		'no invoice this year, no total: the authored text stays',
-	)
-	assert.equal(statesHeading(placement('mc-docs-facturen-total')), true)
 })
 
 test('an invoice dated 1 January counts in its own year in every zone', async () => {
