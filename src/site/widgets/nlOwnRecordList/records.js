@@ -1029,12 +1029,14 @@ export async function readCardFiles({ api, collections, rows }) {
 	if (!listsDocuments(api) || !Array.isArray(rows)) {
 		return files
 	}
-	for (const row of rows) {
-		const read = await readRowFiles({ api, collections }, row)
-		if (read !== null) {
-			files[row.key] = read
+	const reads = await Promise.all(
+		rows.map((row) => readRowFiles({ api, collections }, row)),
+	)
+	rows.forEach((row, index) => {
+		if (reads[index] !== null) {
+			files[row.key] = reads[index]
 		}
-	}
+	})
 	return files
 }
 
