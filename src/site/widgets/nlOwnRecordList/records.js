@@ -79,6 +79,7 @@ export function authoredSources(sources, locale = '') {
 			prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
 			kind: kindIn(entry.kind),
 			documents: textIn(entry.documents),
+			inYear: fieldIn(entry.inYear),
 			...sourceFields(entry),
 			statuses: statusLabels(entry.statuses, language),
 			href: link ? link.href : '',
@@ -224,12 +225,19 @@ function lineOf(value) {
  * @param {object} store The rows per source, keyed `<app>:<collection>`.
  * @param {string} [locale] The page language, for the date.
  * @param {number} [limit] How many rows, at most.
+ * @param {Date} [now] The moment that counts as now; a source with `inYear` keeps only the rows whose date falls in its year.
  * @return {Array<{key: string, title: string, meta: string, folder: string, date: string, status: string, href: string, route: string}>} The rows.
  * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
-export function recordRows(sources, store, locale = '', limit = MAX_ROWS) {
+export function recordRows(
+	sources,
+	store,
+	locale = '',
+	limit = MAX_ROWS,
+	now = new Date(),
+) {
 	const rows = (Array.isArray(sources) ? sources : []).flatMap((source) =>
-		sourceEntries(source, store, locale),
+		sourceEntries(source, store, locale, now),
 	)
 	return rows
 		.sort((a, b) => timeRank(b) - timeRank(a))
@@ -255,14 +263,38 @@ export function rowLimit(limit) {
  * @param {object} source One source.
  * @param {object} store The rows per source, keyed `<app>:<collection>`.
  * @param {string} locale The page language.
+ * @param {Date} now The moment that counts as now, for a source's `inYear`.
  * @return {Array<object>} The source's entries, each with its time.
  */
-function sourceEntries(source, store, locale) {
+function sourceEntries(source, store, locale, now) {
 	const key = sourceKey(source)
 	const objects = Array.isArray(store?.[key]) ? store[key] : []
 	return objects
+		.filter((row) => !source.inYear || inYearOf(row?.[source.inYear], now))
 		.map((row, index) => recordEntry(source, key, row, index, locale))
 		.filter((entry) => entry !== null)
+}
+
+/**
+ * Whether a date falls in the year of now (board conduction/PtInvoices lists
+ * this year's invoices). A date-only value is a calendar day, so its year is
+ * read from the text and 1 January counts in its own year in every zone.
+ *
+ * @param {unknown} value A date field's value.
+ * @param {Date} now The moment that counts as now.
+ * @return {boolean} True when the value is a date in the year of now.
+ * @spec openspec/changes/invoices-board-layout/specs/client-documents-overview/spec.md#requirement-a-source-may-list-only-the-rows-of-this-year
+ */
+export function inYearOf(value, now) {
+	if (typeof value !== 'string' || value.trim() === '') {
+		return false
+	}
+	const day = /^(\d{4})-\d{2}-\d{2}$/.exec(value.trim())
+	if (day) {
+		return Number(day[1]) === now.getFullYear()
+	}
+	const at = new Date(value)
+	return !Number.isNaN(at.getTime()) && at.getFullYear() === now.getFullYear()
 }
 
 /**

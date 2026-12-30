@@ -6234,6 +6234,7 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"inYear": "invoiceDate",
 									"due": "dueDate",
 									"description": "invoiceNote",
 									"status": "lifecycleState",
@@ -6971,6 +6972,7 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"inYear": "invoiceDate",
 									"due": "dueDate",
 									"description": "invoiceNote",
 									"status": "lifecycleState",

@@ -18,3 +18,13 @@ The own-record list SHALL draw its folder column only when at least one of its r
 - WHEN the page is opened
 - THEN the table has no folder column
 - AND the documents page, whose sources name their folders, still shows its folder column
+
+### Requirement: A source may list only the rows of this year
+A source of the own-record list MAY name a date field as `inYear`; the list SHALL then keep only the rows of that source whose date falls in the current year, so the invoices table of board PtInvoices shows this year's invoices beside the yearly total.
+
+#### Scenario: Invoices of this year
+- GIVEN the invoices source names `inYear: invoiceDate`
+- AND the client has invoices dated this year and last year
+- WHEN the invoices page is opened
+- THEN the table lists only this year's invoices
+- AND a source without `inYear` still lists all its rows
