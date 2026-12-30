@@ -39,7 +39,7 @@ test('the badge takes the words of the page language', () => {
 test('an unknown placeholder stays as written', () => {
 	const badge = { field: 'paymentTermDays', title: '{value} {nothere}' }
 	assert.equal(
-		factBadge({ badge: badge, record: { paymentTermDays: 14 }, items: [], language: 'nl' }).title,
+		factBadge({ badge, record: { paymentTermDays: 14 }, items: [], language: 'nl' }).title,
 		'14 {nothere}',
 	)
 })
