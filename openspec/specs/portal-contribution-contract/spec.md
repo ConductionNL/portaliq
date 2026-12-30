@@ -5946,6 +5946,7 @@ cells the same way.
 - **GIVEN** an invoices table block with columns `invoiceNumber`, `{field: invoiceDate, label: Periode, render: month}`, `{field: invoiceLines, label: Omschrijving, itemField: itemName}` and `{field: netAmount, label: Bedrag (zonder btw), render: currency}`
 - **WHEN** an invoice of 8 December 2026 has the lines "420 licenties Gemeente" and "2 TB extra opslag" and a net amount of 1340
 - **THEN** its row reads the number, "december 2026", "420 licenties Gemeente, 2 TB extra opslag" and "€ 1.340,00"
+- @e2e exclude covered by tests/table-own-columns.spec.mjs, 'the invoice of 8 December reads its number, month, lines and net amount' (node)
 
 #### Scenario: A column the block cannot keep
 
