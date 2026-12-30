@@ -953,6 +953,7 @@ A figures overview block MAY set `stateFirst: true`. Each figure SHALL then show
 - GIVEN a figures block that sets `stateFirst` to "yes", and a greeting block that sets it to true
 - WHEN the portal's overview is stored
 - THEN neither block keeps the option
+- @e2e exclude covered by PortalOverviewTest::testAFiguresBlockKeepsStateFirstOnlyAsTrue (phpunit)
 
 ### Requirement: A figure's state may follow its value
 
@@ -1005,6 +1006,7 @@ A greeting overview block MAY declare `headingState`: one clause in the shape of
 - GIVEN a greeting block whose `headingState` has a source but no `when` rules
 - WHEN the portal's overview is stored
 - THEN the block keeps no `headingState`
+- @e2e exclude covered by PortalOverviewStatusLineTest::testAHeadingStateWithoutARuleIsLeftOut (phpunit)
 
 ### Requirement: A heading state may stay silent while its collection is empty
 
