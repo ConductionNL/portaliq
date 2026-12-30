@@ -41,7 +41,7 @@ function shownValues(value, items = []) {
 	const shown = { value }
 	for (const item of items) {
 		const field = factName(item)
-		if (isNewFact(shown, field, item)) {
+		if (!(field in shown) && isNamedFact(field, item)) {
 			shown[field] = item.value
 		}
 	}
@@ -49,13 +49,12 @@ function shownValues(value, items = []) {
 }
 
 /**
- * @param {object} shown The names already taken.
  * @param {string} field The field a fact is about.
  * @param {{value?: unknown}} item The fact.
- * @return {boolean} Whether the fact adds a name not yet taken, with text to show.
+ * @return {boolean} Whether the fact has a name and text to show.
  */
-function isNewFact(shown, field, item) {
-	return field !== '' && !(field in shown) && typeof item.value === 'string'
+function isNamedFact(field, item) {
+	return field !== '' && typeof item.value === 'string'
 }
 
 /**
