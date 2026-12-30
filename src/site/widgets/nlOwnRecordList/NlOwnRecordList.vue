@@ -190,6 +190,14 @@
 									>{{ tr('Download') }}</a
 								>
 								<a
+									v-else-if="row.paper"
+									class="utrecht-link"
+									href="#"
+									data-testid="nl-own-record-list-download"
+									@click.prevent="download(row)"
+									>{{ tr('Download') }}</a
+								>
+								<a
 									v-if="row.share"
 									class="utrecht-link"
 									:href="row.share"

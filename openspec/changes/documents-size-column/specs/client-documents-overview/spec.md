@@ -23,14 +23,20 @@ size.
 
 A source of the own-record list MAY name `download` and `share`, fields that hold an address: a link on
 this site or an https address. The row SHALL show a Download and a Share link for each address it holds
-and ignore any other value. The table SHALL draw the Actions column only when at least one row has an
-address.
+and ignore any other value. A paper row (a papers source) SHALL show a Download action that downloads the paper through the portal.
+The table SHALL draw the Actions column only when at least one row has an address or is a paper.
 
 #### Scenario: A row with a download and a share address
 
 - **GIVEN** a source that names `download` and `share`, and a document that holds both addresses
 - **WHEN** the table is drawn
 - **THEN** the row shows a Download and a Share link under Acties
+
+#### Scenario: A paper row downloads under Acties
+
+- **GIVEN** a papers source (`documents`) whose row is a paper the portal downloads, without a `download` address
+- **WHEN** the table is drawn
+- **THEN** the table has an Actions column and the paper's row shows a Download action that downloads the paper, as its title link does
 
 #### Scenario: No row has an address
 

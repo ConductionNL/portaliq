@@ -122,6 +122,12 @@ test('each row carries its download and share address and the column shows only 
 	assert.equal(hasActions([]), false)
 })
 
+test('a paper row counts as an action, so the Actions column is drawn for it', () => {
+	const paper = { download: '', share: '', paper: { owner: 'c-1', entry: { id: 'p-1', title: 'SLA' } } }
+	assert.equal(hasActions([paper]), true)
+	assert.equal(hasActions([{ download: '', share: '' }]), false)
+})
+
 test('the action words exist in every language', () => {
 	for (const [language, words] of Object.entries(strings)) {
 		if (words && typeof words === 'object' && 'Amount' in words) {

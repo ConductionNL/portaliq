@@ -667,12 +667,15 @@ function isActionAddress(url) {
  * Whether any row can be downloaded or shared, so the table only draws the
  * actions column when it has an action to show.
  *
- * @param {Array<{download: string, share: string}>} rows The rows `recordRows` made.
- * @return {boolean} True when a row has a download or a share address.
+ * @param {Array<{download: string, share: string, paper?: object}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a download or a share address, or is a paper that downloads through the portal.
  * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
  */
 export function hasActions(rows) {
-	return Array.isArray(rows) && rows.some((row) => row.download || row.share)
+	return (
+		Array.isArray(rows) &&
+		rows.some((row) => row.download || row.share || row.paper)
+	)
 }
 
 /**
