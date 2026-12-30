@@ -60,8 +60,11 @@
 				class="utrecht-table nl-own-record-list__table">
 				<thead class="utrecht-table__header">
 					<tr class="utrecht-table__row">
-						<th scope="col" class="utrecht-table__header-cell">
-							{{ tr('Document') }}
+						<th
+							scope="col"
+							class="utrecht-table__header-cell"
+							data-testid="own-record-list-document-head">
+							{{ documentHead || tr('Document') }}
 						</th>
 						<th
 							v-if="!hideFolder"
@@ -353,6 +356,12 @@ export default {
 		 * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-a-documents-list-may-leave-out-its-folder-column-req-cdo-016
 		 */
 		hideFolder: { type: Boolean, default: false },
+		/**
+		 * The head of the first column, in the page language, where the rows are all one kind of paper ("Factuur" on board conduction/PtInvoices). Empty: "Document".
+		 *
+		 * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-a-documents-list-may-name-its-first-column-req-cdo-019
+		 */
+		documentHead: { type: String, default: '' },
 		/** How many rows, at most. */
 		limit: { type: [Number, String], default: 50 },
 		/** The shell's signed-in data; handed down by the grid, never authored. */

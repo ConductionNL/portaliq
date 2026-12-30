@@ -43,3 +43,17 @@ The own-record list SHALL write `{year}` in its heading as the current year. Whe
 - GIVEN the same list
 - WHEN the client has no invoice dated this year
 - THEN no chip is shown
+
+### Requirement: A documents list may name its first column (REQ-CDO-019)
+The own-record list SHALL head its first column with the placement's `documentHead`, written in the page language; without it the head SHALL read "Document". The yearly total SHALL be the chip of REQ-CDO-018 only, with no separate paragraph above the table repeating it.
+
+#### Scenario: Factuur over the invoices
+- GIVEN the Dutch invoices page of mijn-conduction, whose list sets `documentHead: "Factuur"`
+- WHEN it is opened signed in
+- THEN the first column of the table is headed "Factuur"
+- AND no paragraph above the table repeats the total of the chip
+
+#### Scenario: Invoice in English
+- GIVEN the English invoices page, whose list sets `documentHead: "Invoice"`
+- WHEN it is opened signed in
+- THEN the first column of the table is headed "Invoice"

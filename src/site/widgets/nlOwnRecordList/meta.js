@@ -75,6 +75,11 @@ export const metaOf = {
 			label: 'Chip naast de kop ({total} telt het totaal)',
 		},
 		{ name: 'hideFolder', kind: 'boolean', label: 'Zonder kolom met de map' },
+		{
+			name: 'documentHead',
+			kind: 'text',
+			label: 'Kop van de eerste kolom (leeg: Document)',
+		},
 		{ name: 'limit', kind: 'number', label: 'Aantal' },
 	],
 	defaultSize: { gridWidth: 12, gridHeight: 6 },

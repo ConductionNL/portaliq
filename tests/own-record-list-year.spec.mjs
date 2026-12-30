@@ -170,3 +170,34 @@ test('the heading writes {year} as the year', () => {
 	assert.equal(yearLabel('Facturen {year}', 2026), 'Facturen 2026')
 	assert.equal(yearLabel('Facturen', 2026), 'Facturen')
 })
+
+test('the first column takes documentHead, and reads Document without it', () => {
+	const vue = readFileSync(
+		new URL(
+			'../src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue',
+			import.meta.url,
+		),
+		'utf8',
+	)
+	assert.match(vue, /\{\{ documentHead \|\| tr\('Document'\) \}\}/u)
+	assert.match(vue, /documentHead: \{ type: String, default: '' \}/u)
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const heads = site.pages
+		.filter((page) => page.route === '/documenten/facturen')
+		.map((page) => [
+			page.locale,
+			page.body.widgets.find(
+				(widget) => widget.widgetKey === 'nlOwnRecordList',
+			).props.documentHead,
+		])
+		.sort()
+	assert.deepEqual(heads, [
+		['en', 'Invoice'],
+		['nl', 'Factuur'],
+	])
+})
