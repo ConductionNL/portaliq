@@ -11,11 +11,15 @@
  * @return {string} The words.
  */
 function wordsIn({ plain, map, language }) {
-	const own = map && typeof map === 'object' ? map[language] : ''
-	if (typeof own === 'string' && own !== '') {
-		return own
-	}
-	return typeof plain === 'string' ? plain : ''
+	return textOf(map && map[language]) || textOf(plain)
+}
+
+/**
+ * @param {unknown} value Any value.
+ * @return {string} The value when it is a string, else ''.
+ */
+function textOf(value) {
+	return typeof value === 'string' ? value : ''
 }
 
 /**
@@ -33,17 +37,23 @@ function valueText(raw) {
  * @param {Array<{key: string, value: string}>} items The facts as the list shows them.
  * @return {object} The text of each name.
  */
-function shownValues(value, items) {
+function shownValues(value, items = []) {
 	const shown = { value }
-	for (const item of items || []) {
-		const field = String(item.key || '')
-			.split(':')
-			.pop()
-		if (field !== '' && !(field in shown) && typeof item.value === 'string') {
+	for (const item of items) {
+		const field = factName(item)
+		if (field && !(field in shown) && typeof item.value === 'string') {
 			shown[field] = item.value
 		}
 	}
 	return shown
+}
+
+/**
+ * @param {{key?: string}} item A fact as the list shows it.
+ * @return {string} The field the fact is about, the part of its key after the last colon.
+ */
+function factName(item) {
+	return String(item.key || '').split(':').pop()
 }
 
 /**
@@ -64,13 +74,11 @@ function fill(words, shown) {
  * `{<field>}` is the value of the fact of that field as the list shows it.
  * Without a value there is no badge.
  *
- * @param {object|null} badge The badge as written: `{field, title, titles?, text?, texts?}`.
- * @param {object|null} record The record the facts are about.
- * @param {{items: Array<{key: string, value: string}>, language: string}} context The facts as the list shows them and the page language.
+ * @param {{badge: object|null, record: object|null, items: Array<{key: string, value: string}>, language: string}} input The badge as written (`{field, title, titles?, text?, texts?}`), the record the facts are about, the facts as the list shows them and the page language.
  * @return {{value: string, title: string, text: string}|null} The badge, or null.
  * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-facts-may-open-with-a-badge-req-cdo-020
  */
-export function factBadge(badge, record, { items, language }) {
+export function factBadge({ badge, record, items, language }) {
 	if (!badge || typeof badge.field !== 'string' || !record) {
 		return null
 	}
