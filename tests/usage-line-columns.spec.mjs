@@ -28,8 +28,13 @@ function tr(key, vars = {}) {
 	)
 }
 
-const source = (path) =>
-	readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+/**
+ * @param {string} path A path from the repository root.
+ * @return {string} The file's text.
+ */
+function source(path) {
+	return readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+}
 
 /**
  * The usage widget's props on mijn-conduction's environment page.
