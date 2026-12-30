@@ -540,4 +540,24 @@ export default {
 	justify-content: flex-end;
 	margin-block-start: 0;
 }
+
+/* On a phone (390 px) the file line and the send button stack, the button
+   under the file field at the end of the line, as the board draws it. */
+@media (max-width: 600px) {
+	.pq-action-block__form--open :deep(.pq-schema-form) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.pq-action-block__form--open
+		:deep(.pq-schema-form > .pq-field:has(input[type='file'])),
+	.pq-action-block__form--open
+		:deep(.pq-schema-form > .pq-schema-form__buttons) {
+		grid-column: 1;
+	}
+
+	.pq-action-block__form--open
+		:deep(.pq-schema-form > .pq-schema-form__buttons) {
+		margin-block-start: var(--utrecht-space-block-md, 1rem);
+	}
+}
 </style>

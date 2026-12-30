@@ -400,7 +400,7 @@ class InboxMessageFieldsTest extends TestCase {
 	 * A collection may name the field that says who wrote a message; the row
 	 * serves it as `direction`. A collection without it serves none.
 	 *
-	 * @spec openspec/changes/inbox-own-posts/tasks.md#t1
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-open-thread-draws-the-clients-own-posts-apart
 	 *
 	 * @return void
 	 */
@@ -417,4 +417,22 @@ class InboxMessageFieldsTest extends TestCase {
 		$plain = $fields->apply(row: ['id' => 'm2', 'direction' => 'inbound'], collection: ['kind' => 'inbox']);
 		$this->assertSame(expected: ['id' => 'm2', 'direction' => 'inbound'], actual: $plain);
 	}//end testADirectionFieldServesWhoWroteTheMessage()
+
+	/**
+	 * An inbox collection without `directionField` serves no row with a
+	 * `direction` key, whatever the row itself carries under other names.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#scenario-without-a-direction-field-nothing-changes
+	 *
+	 * @return void
+	 */
+	public function testWithoutADirectionFieldNoRowGainsADirectionKey(): void {
+		$fields = new InboxMessageFields();
+		$inbox  = $fields->normalise(collection: ['kind' => 'inbox']);
+		$this->assertArrayNotHasKey(key: 'directionField', array: $inbox);
+
+		$served = $fields->apply(row: ['id' => 'm3', 'subject' => 'Hello', 'who' => 'inbound'], collection: $inbox);
+		$this->assertArrayNotHasKey(key: 'direction', array: $served);
+		$this->assertSame(expected: 'Hello', actual: $served['subject']);
+	}//end testWithoutADirectionFieldNoRowGainsADirectionKey()
 }//end class

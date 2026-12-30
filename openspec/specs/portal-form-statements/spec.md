@@ -40,6 +40,7 @@ After a submission the confirmation page SHALL show the binding's title, its bod
 #### Scenario: A full mailbox
 - **WHEN** the mail server refuses the confirmation
 - **THEN** PtSubmissions lists the submission under "Bevestiging mislukt"
+- @e2e exclude covered in part by tests/Unit/Service/Intake/FormConfirmationMailerTest.php::testEachSendIsLoggedAsDeliveredOrFailed (phpunit): a refused send is logged as failed; the PtSubmissions listing under "Bevestiging mislukt" is not asserted
 
 #### Scenario: No decision date
 - **WHEN** the case type gives no decision date
@@ -57,3 +58,4 @@ When a signed-in resident's submission becomes a record in one of that resident'
 #### Scenario: An anonymous request
 - **WHEN** a visitor who is not signed in sends a form
 - **THEN** the answer carries no `caseLink` and the page shows neither button
+- @e2e exclude covered in part by tests/form-statements.spec.mjs 'the confirmation offers "Naar mijn zaken" to a signed-in resident only' (node): a guest gets no link; that the answer carries no `caseLink` for an anonymous send is not asserted

@@ -48,7 +48,7 @@ class PortalResidentMenu {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, descriptions?, badges?,
+	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, descriptions?, badges?, summaries?,
 	 *                              onlyDeclared?, inHeader?, actingForInHeader?}`.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
@@ -73,7 +73,7 @@ class PortalResidentMenu {
 				'leaveOut'  => $this->leaveOut(declared: ($menu['leaveOut'] ?? [])),
 				// A contributed page under the portal's own name, per language.
 				'labels'    => $this->labels(declared: ($menu['labels'] ?? null)),
-				// Item descriptions (PtChrome) and counts beside contributed pages.
+				// Item descriptions and counts, and the counted line under a dropdown (PtChrome).
 				...$this->itemExtras(menu: $menu),
 			],
 			static fn ($part): bool => $part !== '' && $part !== []
@@ -282,7 +282,7 @@ class PortalResidentMenu {
 
 		$out = [];
 		foreach (array_slice($declared, 0, 40, true) as $name => $titles) {
-			if (is_string($name) === false || str_contains($name, ':') === false || $this->isName(item: $name) === false) {
+			if ($this->isPageName(name: $name) === false) {
 				continue;
 			}
 
@@ -294,6 +294,17 @@ class PortalResidentMenu {
 
 		return $out;
 	}//end labels()
+
+	/**
+	 * Whether a map key names a contributed page: an item name with a colon (`app:page`).
+	 *
+	 * @param mixed $name The key.
+	 *
+	 * @return bool
+	 */
+	private function isPageName(mixed $name): bool {
+		return is_string($name) === true && str_contains($name, ':') === true && $this->isName(item: $name) === true;
+	}//end isPageName()
 
 	/**
 	 * Whether a value is an item name: a section, `app:page`, or a theme's
@@ -328,17 +339,18 @@ class PortalResidentMenu {
 
 	/**
 	 * What a portal adds to the menu's items: a one-line description under a
-	 * dropdown item (board conduction/PtChrome) and a count beside a
-	 * contributed page whose app declares none.
+	 * dropdown item, a count beside a contributed page whose app declares
+	 * none, and the counted line under a dropdown (board conduction/PtChrome).
 	 *
 	 * @param array<array-key, mixed> $menu The portal's `residentMenu`.
 	 *
-	 * @return array{descriptions: array<string, mixed>, badges: array<string, mixed>}
+	 * @return array{descriptions: array<string, mixed>, badges: array<string, mixed>, summaries: array<string, mixed>}
 	 */
 	private function itemExtras(array $menu): array {
 		return [
 			'descriptions' => (new ResidentMenuDescriptions())->project(declared: ($menu['descriptions'] ?? null)),
 			'badges'       => (new ResidentMenuBadges())->project(declared: ($menu['badges'] ?? null)),
+			'summaries'    => (new ResidentMenuSummaries())->project(declared: ($menu['summaries'] ?? null)),
 		];
 	}//end itemExtras()
 }//end class

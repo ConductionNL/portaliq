@@ -94,6 +94,8 @@ class PasswordResetControllerTest extends TestCase {
 	/**
 	 * A portal without the account way in, or no portal, answers 404.
 	 *
+	 * @spec openspec/specs/portal-ways-in/spec.md#scenario-a-portal-without-accounts
+	 *
 	 * @return void
 	 */
 	public function testAPortalWithoutAccountsAnswersNotFound(): void {

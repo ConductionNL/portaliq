@@ -127,6 +127,7 @@ A portal's public search MUST include published `newsItem` rows whose audience i
 - **GIVEN** De Wilgenboom published the news item "Zo werkt de ouderavond dit jaar" for the whole school and the school guide as a public PDF
 - **WHEN** a visitor searches "ouderavond"
 - **THEN** the news item is found with "Hele school" and its date, and the facet "Nieuws" counts it
+- @e2e exclude covered by PortalSearchTest::testSchoolNewsAndGuideAreFoundWithTheirFacets (phpunit: "Ouderavond" finds the news item with audience "Hele school" and its date, and the kind facet counts one news item; the facet label is the kind key the screen translates to "Nieuws")
 
 #### Scenario: A group letter stays out
 - **GIVEN** a news item for groep 7 only, containing "ouderavond"

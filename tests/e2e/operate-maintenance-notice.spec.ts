@@ -148,6 +148,18 @@ test('visitors read the maintenance notice, and an expired or draft one is gone'
 			contentBox!.y + 1,
 		)
 	}
+
+	// @e2e example-site::the-closure-notice-is-a-full-width-bar
+	// One notice style: a bar across the full width, as the board's banner,
+	// not a boxed alert card.
+	const bar = page.getByTestId('site-notice').first()
+	await expect(bar).not.toHaveClass(/utrecht-alert/)
+	const barBox = await bar.boundingBox()
+	const viewport = page.viewportSize()
+	expect(barBox).not.toBeNull()
+	expect(viewport).not.toBeNull()
+	expect(barBox!.x).toBeLessThanOrEqual(1)
+	expect(barBox!.width).toBeGreaterThanOrEqual(viewport!.width - 20)
 })
 
 // @e2e portal-notices::a-closed-notice-stays-closed-while-browsing

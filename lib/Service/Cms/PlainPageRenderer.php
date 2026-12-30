@@ -289,25 +289,40 @@ class PlainPageRenderer implements PlainPageRendererInterface {
 			}
 
 			foreach ((array)($menu['items'] ?? []) as $item) {
-				$link = $this->menuLink(item: (array)$item, address: $address);
-				if ($link === null) {
-					continue;
+				$entry = $this->menuEntry(item: (array)$item, address: $address);
+				if ($entry !== null) {
+					$links[] = $entry;
 				}
-
-				$children = [];
-				foreach ((array)($item['items'] ?? []) as $child) {
-					$childLink = $this->menuLink(item: (array)$child, address: $address);
-					if ($childLink !== null) {
-						$children[] = $childLink;
-					}
-				}
-
-				$links[] = $link + ['items' => $children];
 			}
 		}
 
 		return $links;
 	}//end menu()
+
+	/**
+	 * One top-level menu entry with its children (one level deep), or null when it has no link.
+	 *
+	 * @param array<string, mixed> $item    The entry.
+	 * @param PlainAddress         $address The addresses.
+	 *
+	 * @return array{label: string, href: string, items: list<array{label: string, href: string}>}|null
+	 */
+	private function menuEntry(array $item, PlainAddress $address): ?array {
+		$link = $this->menuLink(item: $item, address: $address);
+		if ($link === null) {
+			return null;
+		}
+
+		$children = [];
+		foreach ((array)($item['items'] ?? []) as $child) {
+			$childLink = $this->menuLink(item: (array)$child, address: $address);
+			if ($childLink !== null) {
+				$children[] = $childLink;
+			}
+		}
+
+		return $link + ['items' => $children];
+	}//end menuEntry()
 
 	/**
 	 * One menu entry as a link, or null when it has no name or no address.
