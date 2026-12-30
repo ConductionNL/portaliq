@@ -929,6 +929,7 @@ A key figure with an `against` source MAY set `shareAsValue: true`. The figure S
 - GIVEN a figure that sets `shareAsValue` without an `against` source
 - WHEN the portal's overview is stored
 - THEN the option is left out
+- @e2e exclude covered by PortalFigureAgainstTest::testShareAsValueWithoutAnAgainstSourceIsLeftOut (phpunit)
 
 ### Requirement: A figures block may open each figure with its state
 
