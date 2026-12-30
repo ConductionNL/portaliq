@@ -6044,6 +6044,32 @@
                                         "relations"
                                     ]
                                 },
+                                "only": {
+                                    "title": "Only fields",
+                                    "type": "array",
+                                    "maxItems": 20,
+                                    "items": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}$"
+                                    },
+                                    "description": "A detail block only: the fields its card keeps alone; every field when empty (board PtTicket 'Hoort bij' keeps the app, what the ticket belongs to and the agreement).",
+                                    "example": [
+                                        "appName",
+                                        "relations"
+                                    ]
+                                },
+                                "quietWhenNoFacts": {
+                                    "title": "Quiet when no facts",
+                                    "type": "boolean",
+                                    "description": "A detail block only: leaves the whole card out when none of its fields has a value, instead of drawing it empty. Only true counts.",
+                                    "default": false
+                                },
+                                "again": {
+                                    "title": "Again",
+                                    "type": "boolean",
+                                    "description": "Draws one more copy of the block this entry matches, laid out by this entry alone, so one record can show two cards (board PtTicket: the ticket's Details and its 'Hoort bij' card). The first entry that matches a block without `again` lays out the block itself. Only true counts.",
+                                    "default": false
+                                },
                                 "omitActions": {
                                     "title": "Omit actions",
                                     "type": "array",

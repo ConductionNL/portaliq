@@ -131,7 +131,19 @@ export function entryFor(layout, block, app, page) {
 	if (!Array.isArray(layout) || !block || typeof block !== 'object') {
 		return null
 	}
-	return layout.find((entry) => entryMatches(entry, { block, app, page })) || null
+	const where = { block, app, page }
+	return layout.find((entry) => isFirstMatch(entry, where)) || null
+}
+
+/**
+ * Whether the entry lays out the block itself: it matches and is no `again` copy.
+ *
+ * @param {*} entry The layout entry.
+ * @param {{block: object, app: string, page: string}} where The page block, the contributing app and the page id.
+ * @return {boolean} True when it does.
+ */
+function isFirstMatch(entry, where) {
+	return entry?.again !== true && entryMatches(entry, where)
 }
 
 /**
@@ -662,17 +674,45 @@ function applyDetailHead({ changed, entry, locale }) {
  * @return {void}
  */
 function applyDetailLists({ changed, entry, locale }) {
-	const lists = {
+	const lists = detailLists(entry, locale)
+	for (const key of Object.keys(lists)) {
+		if (lists[key].length > 0) {
+			changed[key] = lists[key]
+		}
+	}
+	applyQuietWhenNoFacts({ changed, entry })
+}
+
+/**
+ * The lists a detail entry names, each cleaned.
+ *
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {object} The lists by key.
+ */
+function detailLists(entry, locale) {
+	return {
 		omit: omittedFields(entry.omit),
+		only: omittedFields(entry.only),
 		fieldOrder: fieldOrderIn(entry.fieldOrder),
 		joinFacts: joinFactsIn(entry.joinFacts, locale),
 		apartFields: omittedFields(entry.apartFields),
 		omitActions: omittedFields(entry.omitActions),
 	}
-	for (const key of Object.keys(lists)) {
-		if (lists[key].length > 0) {
-			changed[key] = lists[key]
-		}
+}
+
+/**
+ * A detail card with nothing to say is left out, not drawn empty (board
+ * conduction/PtTicket 'Hoort bij'): only a boolean true counts.
+ *
+ * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @param {object} part.changed The block being laid out.
+ * @param {object} part.entry The layout entry.
+ * @return {void}
+ */
+function applyQuietWhenNoFacts({ changed, entry }) {
+	if (entry.quietWhenNoFacts === true) {
+		changed.quietWhenNoFacts = true
 	}
 }
 
@@ -1420,14 +1460,21 @@ export function withBlockLayout(page, layout, app, locale) {
 	) {
 		return page
 	}
-	const blocks = page.blocks.map((block) => {
-		const entry = entryFor(
-			layout,
-			block,
-			String(app || ''),
-			String(page.id || ''),
-		)
-		return entry ? laidOut(block, entry, locale) : block
+	const blocks = page.blocks.flatMap((block) => {
+		const where = { app: String(app || ''), page: String(page.id || '') }
+		const entry = entryFor(layout, block, where.app, where.page)
+		const first = entry ? laidOut(block, entry, locale) : block
+		// An entry with `again` draws one more copy of the block it matches,
+		// laid out by itself (board conduction/PtTicket: the ticket's facts
+		// and its 'Hoort bij' card both read the open ticket).
+		const more = layout
+			.filter(
+				(extra) =>
+					extra?.again === true
+					&& entryMatches(extra, { block, ...where }),
+			)
+			.map((extra) => laidOut(block, extra, locale))
+		return [first, ...more]
 	})
 	return {
 		...page,

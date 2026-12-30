@@ -2427,11 +2427,9 @@
 					"reference",
 					"status",
 					"priority",
-					"appName",
 					"occurredAt",
 					"handlerName",
-					"followerNames",
-					"relations"
+					"followerNames"
 				],
 				"kindRoutes": {
 					"environment": "/mijn/stackiq/clientEnvironments",
@@ -2445,9 +2443,6 @@
 						"low": "P4, wens"
 					}
 				},
-				"apartFields": [
-					"relations"
-				],
 				"omitActions": [
 					"answerRequest"
 				],
@@ -2557,8 +2552,60 @@
 					"firstResponseAt",
 					"description",
 					"customerMessage",
-					"category"
+					"category",
+					"appName",
+					"agreement",
+					"relations"
 				]
+			},
+			{
+				"type": "detail",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"again": true,
+				"place": "aside",
+				"display": "pairs",
+				"label": "Hoort bij",
+				"labels": {
+					"en": "Belongs to"
+				},
+				"only": [
+					"appName",
+					"relations",
+					"agreement"
+				],
+				"fieldOrder": [
+					"appName",
+					"relations",
+					"agreement"
+				],
+				"quietWhenNoFacts": true,
+				"kindRoutes": {
+					"environment": "/mijn/stackiq/clientEnvironments",
+					"agreement": "/mijn/pipelinq/contracts"
+				},
+				"omitActions": [
+					"answerRequest"
+				],
+				"fieldWords": {
+					"appName": {
+						"label": "App",
+						"labels": {
+							"en": "App"
+						}
+					},
+					"agreement": {
+						"label": "Afspraak",
+						"labels": {
+							"en": "Agreement"
+						},
+						"note": "De klok staat stil zolang het ticket op jou wacht.",
+						"notes": {
+							"en": "The clock stands still while the ticket waits on you."
+						}
+					}
+				}
 			},
 			{
 				"type": "timeline",
