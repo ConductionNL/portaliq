@@ -955,8 +955,18 @@ export default {
 	}
 
 	.nl-link-list--side .utrecht-link-list__link[aria-current='page'] {
+		position: relative;
 		border-radius: 0.375rem;
-		box-shadow: inset 0 -3px 0 var(--nldesign-color-primary, currentcolor);
+	}
+
+	/* The bar under the current tab stops where the corner curve starts. */
+	.nl-link-list--side .utrecht-link-list__link[aria-current='page']::after {
+		content: '';
+		position: absolute;
+		inset-block-end: 0;
+		inset-inline: 0.375rem;
+		border-block-end: 3px solid var(--nldesign-color-primary, currentcolor);
+		pointer-events: none;
 	}
 }
 
