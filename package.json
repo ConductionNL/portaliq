@@ -64,6 +64,7 @@
     "check:site-reload": "node --test tests/site-reload.spec.mjs",
     "check:page-ground-surfaces": "node --test tests/page-ground-surfaces.spec.mjs",
     "check:list-status-words": "node --test tests/list-status-words.spec.mjs",
+    "check:licence-plate": "node --test tests/licence-plate.spec.mjs",
     "check:prepaid-hours": "node --test tests/prepaid-hours.spec.mjs",
     "check:help-strings": "node --test tests/help-strings.spec.mjs",
     "check:own-record-list": "node --test tests/own-record-list.spec.mjs tests/own-record-list-papers.spec.mjs",
