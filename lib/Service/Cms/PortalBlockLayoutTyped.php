@@ -205,18 +205,34 @@ final class PortalBlockLayoutTyped {
 			return [];
 		}
 
-		$values = array_values(
-			array_filter(
-				$when['in'],
-				static fn (mixed $value): bool => is_string($value) === true || is_int($value) === true || is_bool($value) === true
-			)
-		);
-		if ($values === [] || count($values) > self::MAX_OPENS_ROW_VALUES) {
+		$values = $this->opensValues(values: $when['in']);
+		if ($values === []) {
 			return [];
 		}
 
 		return ['opensRow' => ['field' => $field, 'in' => $values]];
 	}//end opensRow()
+
+	/**
+	 * The strings, numbers and booleans of a list, or [] when there are none or more than the cap.
+	 *
+	 * @param array<mixed> $values The list as stored.
+	 *
+	 * @return list<mixed> The kept values.
+	 */
+	private function opensValues(array $values): array {
+		$kept = array_values(
+			array_filter(
+				$values,
+				static fn (mixed $value): bool => is_string($value) === true || is_int($value) === true || is_bool($value) === true
+			)
+		);
+		if ($kept === [] || count($kept) > self::MAX_OPENS_ROW_VALUES) {
+			return [];
+		}
+
+		return $kept;
+	}//end opensValues()
 
 	/**
 	 * A steps block's `reached` (kept only as true) and its count line
@@ -275,6 +291,24 @@ final class PortalBlockLayoutTyped {
 	}//end headingLink()
 
 	/**
+	 * Keeps `besideRecord` on a collection entry: the list stays beside an
+	 * opened record (board commonground/PtTickets).
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, bool> `besideRecord` when it is true, else nothing.
+	 *
+	 * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+	 */
+	private function besideRecordOf(array $entry): array {
+		if (($entry['besideRecord'] ?? null) === true) {
+			return ['besideRecord' => true];
+		}
+
+		return [];
+	}//end besideRecordOf()
+
+	/**
 	 * A collection table's rows, tabs, search field, filters, export button, paging, foot line, words per value and picked columns.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
@@ -285,6 +319,7 @@ final class PortalBlockLayoutTyped {
 	 */
 	private function collectionTable(array $entry): array {
 		return array_merge(
+			$this->besideRecordOf(entry: $entry),
 			(new PortalBlockLayoutRows())->forEntry(entry: $entry),
 			(new PortalBlockLayoutTabs())->forEntry(entry: $entry),
 			(new PortalBlockLayoutSearch())->forEntry(entry: $entry),

@@ -153,4 +153,20 @@ class PortalCaseDocumentReaderTest extends TestCase {
 		$this->assertSame([], $this->reader(new RuntimeException('down'))->entries(appId: 'dossiq', method: 'caseDocuments', caseId: 'case-1'));
 		$this->assertSame([], $this->reader('niet een lijst')->entries(appId: 'dossiq', method: 'caseDocuments', caseId: 'case-1'));
 	}//end testAFailingProviderGivesNoEntries()
-}//end class
+
+	/**
+	 * An entry the provider marks `public: false` keeps the mark; a public one carries none.
+	 *
+	 * @return void
+	 */
+	public function testAnInternalEntryKeepsItsMark(): void {
+		$file     = ['register' => 'zaken', 'schema' => 'document', 'id' => 'd-1', 'fileId' => '71'];
+		$internal = ['id' => 'a', 'title' => 'Note', 'kind' => 'document', 'date' => '', 'file' => $file, 'public' => false];
+		$public   = ['id' => 'b', 'title' => 'Letter', 'kind' => 'document', 'date' => '', 'file' => $file, 'public' => true];
+
+		$entries = $this->reader([$internal, $public])->entries(appId: 'dossiq', method: 'caseDocuments', caseId: 'case-1');
+
+		$this->assertSame($internal, $entries[0]);
+		$this->assertArrayNotHasKey('public', $entries[1]);
+	}//end testAnInternalEntryKeepsItsMark()
+}
