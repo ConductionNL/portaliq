@@ -1,0 +1,15 @@
+{
+  "change": "portal-tickets-list-set-tokens",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5790,
+  "feature_branch": "feature/5790/portal-tickets-list-set-tokens",
+  "created": "2026-12-29",
+  "tasks": [
+    {"id": 1, "title": "1. The page grid, the search field and the initials badge read their look from the set.", "status": "done"},
+    {"id": 2, "title": "2. mijn-conduction's tokens give the board's values.", "status": "done"},
+    {"id": 3, "title": "3. The pressed chip and the pager.", "status": "pending"},
+    {"id": 4, "title": "4. Measure again and post the row.", "status": "pending"}
+  ]
+}

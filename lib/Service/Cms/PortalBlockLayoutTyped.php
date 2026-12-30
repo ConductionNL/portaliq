@@ -112,6 +112,8 @@ final class PortalBlockLayoutTyped {
 				$this->opensRow(when: ($entry['opensRow'] ?? null)),
 				$this->headingLink(link: ($entry['link'] ?? null)),
 				$this->omitted(omit: ($entry['omit'] ?? null)),
+				$this->omitted(omit: ($entry['only'] ?? null), key: 'only'),
+				self::copyFlags(entry: $entry),
 				(new PortalBlockLayoutFacts())->forEntry(entry: $entry),
 				(new PortalBlockLayoutValueLabels())->forEntry(entry: $entry)
 			);
@@ -291,6 +293,24 @@ final class PortalBlockLayoutTyped {
 	}//end headingLink()
 
 	/**
+	 * Keeps `besideRecord` on a collection entry: the list stays beside an
+	 * opened record (board commonground/PtTickets).
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, bool> `besideRecord` when it is true, else nothing.
+	 *
+	 * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+	 */
+	private function besideRecordOf(array $entry): array {
+		if (($entry['besideRecord'] ?? null) === true) {
+			return ['besideRecord' => true];
+		}
+
+		return [];
+	}//end besideRecordOf()
+
+	/**
 	 * A collection table's rows, tabs, search field, filters, export button, paging, foot line, words per value and picked columns.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
@@ -301,6 +321,7 @@ final class PortalBlockLayoutTyped {
 	 */
 	private function collectionTable(array $entry): array {
 		return array_merge(
+			$this->besideRecordOf(entry: $entry),
 			(new PortalBlockLayoutRows())->forEntry(entry: $entry),
 			(new PortalBlockLayoutTabs())->forEntry(entry: $entry),
 			(new PortalBlockLayoutSearch())->forEntry(entry: $entry),
@@ -314,16 +335,17 @@ final class PortalBlockLayoutTyped {
 	}//end collectionTable()
 
 	/**
-	 * The fields a detail block leaves out (`omit`): field names only, each
-	 * once, at most twenty.
+	 * The fields a detail block leaves out (`omit`) or keeps (`only`): field
+	 * names only, each once, at most twenty.
 	 *
-	 * @param mixed $omit The list as stored.
+	 * @param mixed  $omit The names as stored.
+	 * @param string $key  The key the kept names go under: `omit`, or `only` for the fields a block keeps.
 	 *
-	 * @return array<string, array<int, string>> The omit list, or empty.
+	 * @return array<string, array<int, string>> The name list, or empty.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-leave-fields-out-of-a-detail-block
 	 */
-	private function omitted(mixed $omit): array {
+	private function omitted(mixed $omit, string $key = 'omit'): array {
 		if (is_array($omit) === false) {
 			return [];
 		}
@@ -339,8 +361,30 @@ final class PortalBlockLayoutTyped {
 			return [];
 		}
 
-		return ['omit' => array_slice($names, 0, 20)];
+		return [$key => array_slice($names, 0, 20)];
 	}//end omitted()
+
+	/**
+	 * A detail block's copy flags, each kept only as true: `again` draws one
+	 * more copy of the block it matches, `quietWhenNoFacts` leaves a card
+	 * with no fact out (board conduction/PtTicket 'Hoort bij').
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, bool> The kept flags.
+	 *
+	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
+	 */
+	private static function copyFlags(array $entry): array {
+		$out = [];
+		foreach (['again', 'quietWhenNoFacts'] as $flag) {
+			if (($entry[$flag] ?? null) === true) {
+				$out[$flag] = true;
+			}
+		}
+
+		return $out;
+	}//end copyFlags()
 
 	/**
 	 * Whether a value is a field name that is not in the list yet.

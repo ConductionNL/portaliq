@@ -964,6 +964,128 @@
                 }
             }
         },
+        "/accounts/{subjectRef}/link": {
+            "post": {
+                "operationId": "portal-account-contact-link-link",
+                "summary": "Link a portal account to a contact",
+                "description": "Link a portal account to one contact and announce it. Needs a signed-in Nextcloud user who may perform the staff action portal.provision.",
+                "tags": [
+                    "portal-account-contact-link"
+                ],
+                "parameters": [
+                    {
+                        "name": "subjectRef",
+                        "in": "path",
+                        "required": true,
+                        "description": "The account.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "contactId": {
+                                        "type": "string",
+                                        "description": "The contact to link."
+                                    }
+                                },
+                                "required": [
+                                    "contactId"
+                                ],
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/Problem502"
+                    }
+                }
+            }
+        },
+        "/accounts/{subjectRef}/unlink": {
+            "post": {
+                "operationId": "portal-account-contact-link-unlink",
+                "summary": "Unlink a portal account from its contact",
+                "description": "Unlink a portal account from its contact. Needs a signed-in Nextcloud user who may perform the staff action portal.provision.",
+                "tags": [
+                    "portal-account-contact-link"
+                ],
+                "parameters": [
+                    {
+                        "name": "subjectRef",
+                        "in": "path",
+                        "required": true,
+                        "description": "The account.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/Problem502"
+                    }
+                }
+            }
+        },
         "/accounts/{subjectRef}/sign-in-address": {
             "post": {
                 "operationId": "portal-account-admin-sign-in-address",

@@ -33,6 +33,7 @@ cannot enter through it and cannot tell the two refusals apart by status.
 - **GIVEN** a portal whose `authentication.modes` includes `nextcloud`
 - **WHEN** the site renders its sign-in menu
 - **THEN** it shows "Inloggen met uw account" linking to the Nextcloud sign-in route
+- @e2e exclude covered in part by tests/site-auth.spec.mjs 'nextcloud routes to the nextcloud edge, not to OIDC' (node, run by check:specs: a portal whose modes include `nextcloud` gets the route labelled "Inloggen met uw account" that points at the session/nextcloud edge); no test renders the menu and reads the link
 
 ### Requirement: Nextcloud checks the password, never the portal (REQ-NCL-002)
 
@@ -45,6 +46,7 @@ the endpoint after signing in.
 - **GIVEN** a visitor with no Nextcloud session
 - **WHEN** they choose "Inloggen met uw account"
 - **THEN** they are sent to Nextcloud's login form, and after signing in they return to the endpoint
+- @e2e exclude covered in part by tests/Unit/Service/Identity/NextcloudSignInTest.php::testLoginRedirectSendsTheVisitorToTheLoginFormAndBack (phpunit: the visitor gets a 302 to `core.login.showLoginForm` carrying the return address); the return to the endpoint after signing in is Nextcloud's own and is not run here
 
 ### Requirement: Only an existing, active portal account gets a session (REQ-NCL-003)
 
@@ -87,6 +89,7 @@ password. When no session can be issued it SHALL answer 503 `not_configured`.
 - **GIVEN** an active portal account for the Nextcloud user
 - **WHEN** the session is issued
 - **THEN** its trust is `low`, so content with `minTrust: substantial` stays closed
+- @e2e exclude covered in part by tests/Unit/Service/Identity/NextcloudSignInTest.php::testSessionIssuesALowTrustNextcloudSessionAndStampsTheLogin (phpunit: the session is issued with trust `low`); that content with `minTrust: substantial` then stays closed is the trust gate's rule and is not asserted by this test
 
 ### Requirement: The bearer travels in the fragment (REQ-NCL-004)
 

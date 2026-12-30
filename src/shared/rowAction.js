@@ -13,7 +13,7 @@
 // the row under the subject's scope and refuses a row outside `rowWhen`. These
 // helpers keep the screen honest, they are not the authority.
 
-import { revealedFields } from './sensitiveReveal.js'
+import { revealContext, revealedFields } from './sensitiveReveal.js'
 
 /**
  * Whether a resolved row action is an endpoint row action (forwarded to its
@@ -607,7 +607,7 @@ async function sourcedRowAction(api, { collection, rowId, action, answers }) {
 	if (action.sensitive === true && result.ok) {
 		const revealed = revealedFields(result.body)
 		if (revealed.length > 0) {
-			return { redirect: null, messageKey: '', revealed }
+			return { redirect: null, messageKey: '', revealed, ...revealContext(result.body) }
 		}
 	}
 	return rowActionOutcome(result)

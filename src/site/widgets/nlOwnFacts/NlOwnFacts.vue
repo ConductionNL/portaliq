@@ -17,14 +17,19 @@
 <template>
 	<div class="nl-own-facts" data-testid="nl-own-facts">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
-		<template v-else-if="items.length > 0">
+		<template v-else>
+			<!-- The heading stands in every signed-in state, so an empty or
+			     failed block still says what it is (board commonground/PtStart). -->
 			<WidgetHeading
 				:label="label"
 				:labels="labels"
 				:link="link"
 				:language="language"
 				@navigate="$emit('navigate', $event)" />
-			<DescriptionList :items="items" itemTestid="nl-own-facts-item">
+			<DescriptionList
+				v-if="items.length > 0"
+				:items="items"
+				itemTestid="nl-own-facts-item">
 				<template
 					v-for="item in linkItems"
 					:key="item.key"
@@ -48,19 +53,19 @@
 					</span>
 				</template>
 			</DescriptionList>
+			<p
+				v-else-if="failed"
+				class="utrecht-paragraph"
+				data-testid="nl-own-facts-failed">
+				{{ tr('Not available right now.') }}
+			</p>
+			<p
+				v-else-if="!loading"
+				class="utrecht-paragraph"
+				data-testid="nl-own-facts-none">
+				{{ tr('There is nothing to show here yet.') }}
+			</p>
 		</template>
-		<p
-			v-else-if="failed"
-			class="utrecht-paragraph"
-			data-testid="nl-own-facts-failed">
-			{{ tr('Not available right now.') }}
-		</p>
-		<p
-			v-else-if="!loading"
-			class="utrecht-paragraph"
-			data-testid="nl-own-facts-none">
-			{{ tr('There is nothing to show here yet.') }}
-		</p>
 	</div>
 </template>
 

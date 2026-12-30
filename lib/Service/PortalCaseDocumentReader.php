@@ -173,8 +173,23 @@ class PortalCaseDocumentReader {
 			'kind' => $this->kindOf(entry: $entry),
 			'date' => $this->text(value: ($entry['date'] ?? null)),
 			'file' => $file,
-		] + $this->fileFacts(entry: $entry) + (new DocumentEntryExtras())->extrasOf(entry: $entry);
+		] + $this->fileFacts(entry: $entry) + $this->internalMark(entry: $entry) + (new DocumentEntryExtras())->extrasOf(entry: $entry);
 	}//end wellFormed()
+
+	/**
+	 * The mark of an entry the provider says is not public: `public: false`. A public entry carries no mark.
+	 *
+	 * @param array<string,mixed> $entry The provider's entry.
+	 *
+	 * @return array<string,bool>
+	 */
+	private function internalMark(array $entry): array {
+		if (($entry['public'] ?? true) === false) {
+			return ['public' => false];
+		}
+
+		return [];
+	}//end internalMark()
 
 	/**
 	 * The entry's kind: anything but a decision is a document.

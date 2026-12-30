@@ -26,7 +26,9 @@ export const PLACES = ['top', 'main', 'aside']
 export const DISPLAYS = {
 	steps: ['list', 'bars', 'highlight'],
 	cases: ['folder', 'compact', 'row'],
-	collection: ['list'],
+	// A row as label and value pairs (collection-row-pairs, board
+	// conduction/PtEnvironment: the environment's facts as key/value lines).
+	collection: ['list', 'pairs'],
 	// The facts as label-over-value pairs in two columns, without row rules
 	// (detail-facts-as-pairs, board kvk/PtStatus 'Wat KVK heeft vastgelegd').
 	detail: ['pairs'],
@@ -129,7 +131,19 @@ export function entryFor(layout, block, app, page) {
 	if (!Array.isArray(layout) || !block || typeof block !== 'object') {
 		return null
 	}
-	return layout.find((entry) => entryMatches(entry, { block, app, page })) || null
+	const where = { block, app, page }
+	return layout.find((entry) => isFirstMatch(entry, where)) || null
+}
+
+/**
+ * Whether the entry lays out the block itself: it matches and is no `again` copy.
+ *
+ * @param {*} entry The layout entry.
+ * @param {{block: object, app: string, page: string}} where The page block, the contributing app and the page id.
+ * @return {boolean} True when it does.
+ */
+function isFirstMatch(entry, where) {
+	return entry?.again !== true && entryMatches(entry, where)
 }
 
 /**
@@ -393,6 +407,9 @@ function applyCollection({ changed, entry, locale }) {
 	}
 	applyColumns({ changed, entry, locale })
 	applyRows({ changed, entry, locale })
+	if (entry.besideRecord === true) {
+		changed.besideRecord = true
+	}
 }
 
 /**
@@ -461,7 +478,7 @@ function applyColumns({ changed, entry, locale }) {
  *
  * @param {object} block The laid-out block.
  * @param {string} locale The page language.
- * @return {object|null} `{subtitleTemplate?, subtitleTemplates?}`, or null.
+ * @return {object|null} `{subtitleTemplate?, subtitleTemplates?, subtitleTemplateFields?}`, or null.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
  */
 export function cellLineIn(block, locale) {
@@ -469,7 +486,7 @@ export function cellLineIn(block, locale) {
 		? null
 		: rowsIn(block?.rows, locale)
 	const line = Object.fromEntries(
-		['subtitleTemplate', 'subtitleTemplates']
+		['subtitleTemplate', 'subtitleTemplates', 'subtitleTemplateFields']
 			.filter((key) => rows?.[key] !== undefined)
 			.map((key) => [key, rows[key]]),
 	)
@@ -657,17 +674,45 @@ function applyDetailHead({ changed, entry, locale }) {
  * @return {void}
  */
 function applyDetailLists({ changed, entry, locale }) {
-	const lists = {
+	const lists = detailLists(entry, locale)
+	for (const key of Object.keys(lists)) {
+		if (lists[key].length > 0) {
+			changed[key] = lists[key]
+		}
+	}
+	applyQuietWhenNoFacts({ changed, entry })
+}
+
+/**
+ * The lists a detail entry names, each cleaned.
+ *
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {object} The lists by key.
+ */
+function detailLists(entry, locale) {
+	return {
 		omit: omittedFields(entry.omit),
+		only: omittedFields(entry.only),
 		fieldOrder: fieldOrderIn(entry.fieldOrder),
 		joinFacts: joinFactsIn(entry.joinFacts, locale),
 		apartFields: omittedFields(entry.apartFields),
 		omitActions: omittedFields(entry.omitActions),
 	}
-	for (const key of Object.keys(lists)) {
-		if (lists[key].length > 0) {
-			changed[key] = lists[key]
-		}
+}
+
+/**
+ * A detail card with nothing to say is left out, not drawn empty (board
+ * conduction/PtTicket 'Hoort bij'): only a boolean true counts.
+ *
+ * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @param {object} part.changed The block being laid out.
+ * @param {object} part.entry The layout entry.
+ * @return {void}
+ */
+function applyQuietWhenNoFacts({ changed, entry }) {
+	if (entry.quietWhenNoFacts === true) {
+		changed.quietWhenNoFacts = true
 	}
 }
 
@@ -1415,19 +1460,61 @@ export function withBlockLayout(page, layout, app, locale) {
 	) {
 		return page
 	}
-	const blocks = page.blocks.map((block) => {
-		const entry = entryFor(
-			layout,
-			block,
-			String(app || ''),
-			String(page.id || ''),
-		)
-		return entry ? laidOut(block, entry, locale) : block
+	const blocks = page.blocks.flatMap((block) => {
+		const where = { app: String(app || ''), page: String(page.id || '') }
+		const entry = entryFor(layout, block, where.app, where.page)
+		const first = entry ? laidOut(block, entry, locale) : block
+		// An entry with `again` draws one more copy of the block it matches,
+		// laid out by itself (board conduction/PtTicket: the ticket's facts
+		// and its 'Hoort bij' card both read the open ticket).
+		const more = layout
+			.filter(
+				(extra) =>
+					extra?.again === true
+					&& entryMatches(extra, { block, ...where }),
+			)
+			.map((extra) => laidOut(block, extra, locale))
+		return [first, ...more]
 	})
 	return {
 		...page,
 		blocks: ordered(blocks.filter((block) => block?.hidden !== true)),
 	}
+}
+
+/**
+ * Whether a resolved block stays on the page while a record of its list is
+ * open: a list that asks to stand beside the open record (`besideRecord`,
+ * board commonground/PtTickets). Every other list block steps aside then.
+ *
+ * @param {object} item The resolved block.
+ * @return {boolean} True when the block stays beside the open record.
+ * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+ */
+export function staysBesideRecord(item) {
+	return item?.kind === 'table' && item?.block?.besideRecord === true
+}
+
+/**
+ * The blocks as they stand while a record may be open: a list that stays
+ * beside the open record (`besideRecord`) moves to the side column then, and
+ * keeps its own place while nothing is open.
+ *
+ * @param {Array<object>} items The visible resolved blocks.
+ * @param {boolean} recordOpen Whether a record is open on the page.
+ * @return {Array<object>} The blocks, a moved list with `place: 'aside'`.
+ * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+ */
+export function besideOpenRecord(items, recordOpen) {
+	const list = Array.isArray(items) ? items : []
+	if (recordOpen !== true) {
+		return list
+	}
+	return list.map((item) =>
+		staysBesideRecord(item)
+			? { ...item, block: { ...item.block, place: 'aside' } }
+			: item,
+	)
 }
 
 /**
@@ -1468,6 +1555,11 @@ export function pageParts(items, asideNotes = false) {
 }
 
 /**
+ * A plain field name, as the tabs' own `field`.
+ */
+const FIELD_NAME = /^[A-Za-z][A-Za-z0-9_-]*$/
+
+/**
  * The tabs a collection table draws over one of its fields, in the page
  * language: `{field, items: [{id, label, in, sentence?}]}`, where `in` lists
  * the field's values of the tab, or is null for a tab that shows every row
@@ -1493,6 +1585,12 @@ export function tabsIn(raw, locale) {
 			id: item.id,
 			label: labelIn(item, { locale }),
 			in: Array.isArray(item.in) ? item.in.map(String) : null,
+			// A tab may read another field than the others (board
+			// commonground/PtTickets: "Storingen en onderhoud" reads the
+			// request type where the other tabs read the status).
+			...(FIELD_NAME.test(String(item.field || ''))
+				? { field: item.field }
+				: {}),
 			// The count in the set's warning colour (board
 			// commonground/PtTickets: the yellow count of "Wacht op jou").
 			...(item.tone === 'warning' ? { tone: 'warning' } : {}),
@@ -1566,16 +1664,17 @@ function nonEmptyString(value) {
 
 /**
  * Whether a row belongs in a tab: every row for a tab without values,
- * otherwise a row whose field holds one of them.
+ * otherwise a row whose field holds one of them. The field is the tab's own
+ * when it names one, else the tabs' field.
  *
  * @param {object} row The row.
- * @param {{field: string, tab: {in: Array<string>|null}}} tabbed The tabs' field and the tab.
+ * @param {{field: string, tab: {in: Array<string>|null, field?: string}}} tabbed The tabs' field and the tab.
  * @return {boolean}
  */
 function inTab(row, tabbed) {
+	const field = tabbed.tab.field || tabbed.field
 	return (
-		tabbed.tab.in === null
-		|| tabbed.tab.in.includes(String(row?.[tabbed.field] ?? ''))
+		tabbed.tab.in === null || tabbed.tab.in.includes(String(row?.[field] ?? ''))
 	)
 }
 
@@ -1796,7 +1895,7 @@ export function searchIn(raw, locale) {
  * @param {string} locale The page language.
  * @return {{sentence: string, sumLabel: string, sumField: string, yearField?: string}|null} The foot.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
- * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+ * @spec openspec/changes/archive/2026-12-26-foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
  */
 export function footIn(raw, locale) {
 	if (!(raw instanceof Object)) {

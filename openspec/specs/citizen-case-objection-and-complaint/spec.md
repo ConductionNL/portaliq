@@ -30,7 +30,7 @@ The citizen case response SHALL carry `caseActions`: every create action of the 
 - **GIVEN** a case of the resident whose `decisionSentAt` is 2 October 2026 and today is 20 October 2026
 - **WHEN** the resident opens the case page
 - **THEN** the group "Meer acties voor deze zaak" shows "Bezwaar maken" and "Klacht indienen"
-- @e2e exclude covered by CaseActionsResolverTest::testTheWindowOpensTheDayAfterTheDecisionAndClosesAfterTheLastDay (phpunit, the window is open on 20 October for a decision of 2 October) and tests/case-page-objection-and-complaint.spec.mjs 'an open action is a button with its form, a closed one its sentence' (node); the group heading itself is not asserted
+- @e2e exclude covered by tests/case-page-objection-and-complaint.spec.mjs 'an open action is a button with its form, a closed one its sentence' (node) and CaseActionsResolverTest::testTheCaseListsItsActionsInOrderWithTheClosedSentence (phpunit)
 
 #### Scenario: A case app that declares nothing shows nothing
 - **GIVEN** a contribution with no `onCase` on any action
@@ -46,7 +46,7 @@ When `onCase.window` is declared, the action SHALL be open from the day after th
 - **GIVEN** a case whose `decisionSentAt` is 1 August 2026 and a bezwaar window of 42 days
 - **WHEN** the resident opens the case page on 20 October 2026
 - **THEN** "Bezwaar maken" is not shown and "De termijn voor bezwaar is voorbij." is shown
-- @e2e exclude covered by CaseActionsResolverTest::testTheCaseListsItsActionsInOrderWithTheClosedSentence and ::testTheWindowOpensTheDayAfterTheDecisionAndClosesAfterTheLastDay (phpunit) and tests/case-page-objection-and-complaint.spec.mjs 'an open action is a button with its form, a closed one its sentence' (node)
+- @e2e exclude covered by CaseActionsResolverTest::testTheWindowOpensTheDayAfterTheDecisionAndClosesAfterTheLastDay and testTheCaseListsItsActionsInOrderWithTheClosedSentence (phpunit) and tests/case-page-objection-and-complaint.spec.mjs 'an open action is a button with its form, a closed one its sentence' (node)
 
 #### Scenario: A stale page cannot file late
 - **GIVEN** a resident who opened the case page on the last day of the window and submits after midnight
@@ -101,6 +101,6 @@ After a successful submission the case screen SHALL replace the form with a noti
 #### Scenario: A klacht is received
 - **GIVEN** a resident who submits "Klacht indienen" on case 2026-0082
 - **WHEN** the server answers with reference K-2026-0311
-- **THEN** the case page shows "Uw klacht is ontvangen. Kenmerk K-2026-0311."
+- **THEN** the case page shows "Wij hebben het ontvangen. Kenmerk K-2026-0311." and "U vindt het als eigen zaak in Mijn zaken." (in English "We have received it. Reference <ref>.")
 - **AND** "Klacht indienen" is still offered
-- @e2e exclude covered in part by tests/case-page-objection-and-complaint.spec.mjs 'the receipt gives the reference and where the new case is' (node --test: the receipt names the reference and says the submission is now a case of its own). Spec drift: the receipt reads "We have received it. Reference <ref>.", not "Uw klacht is ontvangen. Kenmerk <ref>.". Not covered: the button staying offered after the receipt. Needs the spec corrected.
+- @e2e exclude covered by tests/case-page-objection-and-complaint.spec.mjs 'the receipt gives the reference and where the new case is', 'the receipt reads in Dutch as a resident reads it' and 'the case action button stays offered beside the receipt' (node)

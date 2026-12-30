@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { withBlockLayout } from '../src/site/lib/blockLayout.js'
 import {
+	chosenWithPressed,
 	filterChoices,
 	filtersIn,
 	rowsChosen,
@@ -145,7 +146,32 @@ test('Mijn Conduction filters its tickets on app and priority, and on your own',
 		assert.deepEqual(laid.blocks[0].filters, [
 			{ field: 'category', label: words[0] },
 			{ field: 'priority', label: words[1] },
-			{ field: 'reporterName', label: words[2], mine: true },
+			{ field: 'reporterName', label: words[2], mine: true, pressed: true },
 		])
 	}
+})
+
+test('a chip that starts pressed keeps the person\'s rows until it is released', () => {
+	const filters = [
+		{ field: 'reporterName', label: 'Mine', mine: true, pressed: true },
+		{ field: 'priority', label: 'Priority', mine: true },
+	]
+	const session = { displayName: 'Fatima el Idrissi' }
+	assert.deepEqual(chosenWithPressed({ filters, session }), {
+		reporterName: 'Fatima el Idrissi',
+	})
+	assert.deepEqual(chosenWithPressed({ filters, chosen: { reporterName: '' }, session }), {
+		reporterName: '',
+	})
+	assert.deepEqual(
+		chosenWithPressed({
+			filters,
+			chosen: { reporterName: 'Other', priority: 'P2' },
+			session,
+		}),
+		{ reporterName: 'Other', priority: 'P2' },
+	)
+	assert.deepEqual(chosenWithPressed({ filters, session: null }), {
+		reporterName: '',
+	})
 })

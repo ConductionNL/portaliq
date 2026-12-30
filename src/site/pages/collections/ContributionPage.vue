@@ -905,6 +905,7 @@
 							:link="item.block.link || null"
 							:omit="item.block.omit || []"
 							:only="item.block.only || []"
+							:quietWhenNoFacts="item.block.quietWhenNoFacts === true"
 							:fieldOrder="item.block.fieldOrder || []"
 							:joinFacts="item.block.joinFacts || []"
 							:kindRoutes="item.block.kindRoutes || {}"
@@ -1183,6 +1184,7 @@
 							:t="tr"
 							:locale="lang"
 							:portalHelp="(portal && portal.help) || null"
+							:opening="openingFor({ block: askBlock(item) })"
 							@created="
 								(object, written) => afterAsk(item, written)
 							" />
@@ -1207,6 +1209,7 @@
 							:t="tr"
 							:locale="lang"
 							:portalHelp="(portal && portal.help) || null"
+							:opening="openingFor({ block: askBlock(item) })"
 							@created="
 								(object, written) => afterAsk(item, written)
 							" />
@@ -1244,6 +1247,7 @@
 						"
 						:stepsOnPage="hasStepsBlock"
 						@stepAction="stepAction = $event"
+						@askExplanation="askForExplanation"
 						@offers="caseOffers = $event"
 						@navigate="$emit('navigate', $event)" />
 
@@ -1468,6 +1472,7 @@ import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
+	besideOpenRecord,
 	blockColumnsIn,
 	cellLineIn,
 	columnsPicked,
@@ -1478,11 +1483,13 @@ import {
 	rowsInTab,
 	rowsMatching,
 	rowsWhere,
+	staysBesideRecord,
 	tabCounts,
 	tabsLine,
 	valueLabelsWorded,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
+import { headRowActionTarget } from '../../lib/headRowAction.js'
 import {
 	freeWidgetParts,
 	gridOf,
@@ -1515,7 +1522,12 @@ import {
 	exportOverTable,
 	tableCsv,
 } from '../../lib/tableExport.js'
-import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
+import {
+	chosenWithPressed,
+	filterChoices,
+	mineChoice,
+	rowsChosen,
+} from '../../lib/tableFilters.js'
 import { footDownload, footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
@@ -1644,6 +1656,7 @@ export default {
 		NextStepCard: defineAsyncComponent(mijnBlocks.nextStep),
 		GradeBars: defineAsyncComponent(mijnBlocks.bars),
 		AvailabilityDays: defineAsyncComponent(mijnBlocks.availability),
+		RowPairs: defineAsyncComponent(mijnBlocks.rowPairs),
 		MarkChips: defineAsyncComponent(mijnBlocks.chips),
 		SegmentedFigure: defineAsyncComponent(mijnBlocks.segments),
 		GreetingBlock: defineAsyncComponent(mijnBlocks.greeting),
@@ -2049,12 +2062,6 @@ export default {
 		},
 
 		/**
-		 * The visible blocks in the parts they stand in (top, main, aside).
-		 *
-		 * @return {Array<{place: string, items: Array<object>}>}
-		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
-		 */
-		/**
 		 * Every item of the page, in reading order.
 		 *
 		 * @return {Array<object>}
@@ -2064,6 +2071,14 @@ export default {
 			return this.parts.flatMap((part) => part.items || [])
 		},
 
+		/**
+		 * The visible blocks in the parts they stand in (top, main, aside); a
+		 * `besideRecord` list stands in the side column while a record is open.
+		 *
+		 * @return {Array<{place: string, items: Array<object>}>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+		 */
 		parts() {
 			if (this.pageGrid) {
 				return inReadingOrder([
@@ -2071,7 +2086,10 @@ export default {
 					...freeWidgetParts(this.pageGrid),
 				])
 			}
-			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
+			return pageParts(
+				besideOpenRecord(this.visibleBlocks, this.recordId !== ''),
+				this.asideNotes.length > 0,
+			)
 		},
 
 		/**
@@ -2570,7 +2588,10 @@ export default {
 					(item) => withList(item) || item.kind === 'richText',
 				)
 			}
-			const open = this.blocks.filter((item) => !withList(item))
+			// A list with `besideRecord` stays, beside the open record (board commonground/PtTickets).
+			const open = this.blocks.filter(
+				(item) => !withList(item) || staysBesideRecord(item),
+			)
 			return readUnderMandate(this.activeRecord)
 				? withoutRecordWrites(open)
 				: open
@@ -2929,6 +2950,7 @@ export default {
 					bars: 'GradeBars',
 					chips: 'MarkChips',
 					availability: 'AvailabilityDays',
+					pairs: 'RowPairs',
 				}[display] || null
 			)
 		},
@@ -3322,16 +3344,33 @@ export default {
 		 * A note's preset fills in its fields ("Meld een storing" opens the
 		 * request as an outage).
 		 *
+		 * A page head button with `fromRow` opens the row action it names on the
+		 * first row in that state (board commonground/PtCredentials "Bekijk wat
+		 * klaarstaat").
+		 *
 		 * @param {string} action The action.
 		 * @param {object|null} preset The fields the note fills in, or null.
+		 * @param {object|null} headButton The page head button pressed, or null.
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-person
 		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
+		 * @spec openspec/changes/head-button-opens-a-row-action/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-row-action-on-the-first-row-that-matches
 		 */
-		openFromAction(action, preset = null) {
+		openFromAction(action, preset = null, headButton = null) {
 			const button = this.ownHeadButtons.find((one) => one.action === action)
 			if (button) {
 				this.openFromHead(preset ? { ...button, preset } : button)
+				return
+			}
+			const target = headRowActionTarget(
+				{
+					parts: this.parts,
+					rowsOf: (item) => this.countedRowsOf({ collection: item.collection?.id || '', counts: true }),
+				},
+				headButton,
+			)
+			if (target) {
+				this.onRowAction(target.item, target.action, target.row)
 				return
 			}
 			// The page head's 'Exporteren' downloads the page's table (board
@@ -3359,6 +3398,33 @@ export default {
 			const offered = this.caseOffers?.[action]
 			if (typeof offered === 'function') {
 				offered()
+			}
+		},
+
+		/**
+		 * The case page's "Ask for an explanation" opens the messages block's
+		 * ask form with the explanation request filled in.
+		 *
+		 * @param {{message: string}} payload The prefilled message.
+		 * @return {void}
+		 * @spec openspec/changes/resident-case-page-owns-its-log/specs/citizen-case-documents/spec.md#scenario-the-timeline-and-the-deadline
+		 */
+		askForExplanation({ message }) {
+			const items = (this.parts || []).flatMap((part) => part.items || [])
+			const ask = items.find(
+				(item) => item.kind === 'messages' && item.action && item.block?.askAction,
+			)
+			if (!ask) {
+				return
+			}
+			const fields = ask.action.fields || []
+			const field = fields.find((name) => name !== ask.action.recordField) || ''
+			this.headPick = {
+				key: '',
+				action: String(ask.block.askAction),
+				label: '',
+				...(field && message ? { preset: { [field]: message } } : {}),
+				n: (this.headPick?.n || 0) + 1,
 			}
 		},
 
@@ -3605,7 +3671,11 @@ export default {
 			)
 			return rowsChosen(matched, {
 				filters: item.block.filters,
-				chosen: this.chosenFilters[item.index],
+				chosen: chosenWithPressed({
+					filters: item.block.filters,
+					chosen: this.chosenFilters[item.index],
+					session: this.session,
+				}),
 			})
 		},
 
@@ -4349,7 +4419,13 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
 		 */
 		chosenOf(item, field) {
-			return this.chosenFilters[item.index]?.[field] || ''
+			return (
+				chosenWithPressed({
+					filters: item.block.filters,
+					chosen: this.chosenFilters[item.index],
+					session: this.session,
+				})[field] || ''
+			)
 		},
 
 		/**
@@ -4856,7 +4932,7 @@ export default {
 			var(--utrecht-color-blue-40, #1d3f8f)
 		);
 	border-radius: var(--nldesign-website-table-chip-border-radius, 999px);
-	background: transparent;
+	background: var(--nldesign-website-table-chip-background-color, transparent);
 	color: var(
 		--nldesign-website-table-chip-color,
 		var(--utrecht-color-blue-40, #1d3f8f)
@@ -4875,6 +4951,10 @@ export default {
 	color: var(--nldesign-website-table-chip-pressed-color, #fff);
 }
 
+.pq-contribution-page__chip::after {
+	content: var(--nldesign-website-table-chip-suffix, none);
+}
+
 .pq-contribution-page__chip[aria-pressed='true']::after {
 	content: ' \00d7';
 }
@@ -4891,6 +4971,16 @@ export default {
 .pq-contribution-page__search-input {
 	inline-size: 100%;
 	max-inline-size: 360px;
+	/* A set draws the search field's magnifier (board conduction/PtTickets:
+	   18px icon, text from 42px); unset, the field stays plain. */
+	background-image: var(--nldesign-website-search-icon, none);
+	background-repeat: no-repeat;
+	background-position: var(--nldesign-website-search-icon-position, 14px center);
+	background-size: var(--nldesign-website-search-icon-size, 18px 18px);
+	padding-inline-start: var(
+		--nldesign-website-search-padding-inline-start,
+		var(--utrecht-textbox-padding-inline-start)
+	);
 }
 
 .pq-contribution-page__tabs {
@@ -5402,7 +5492,9 @@ export default {
 
 @media (min-width: 64em) {
 	.pq-contribution-page--columns {
-		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+		grid-template-columns:
+			minmax(0, 2fr)
+			var(--nldesign-website-page-aside-width, minmax(0, 1fr));
 	}
 
 	.pq-contribution-page--columns

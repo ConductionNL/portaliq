@@ -1232,6 +1232,37 @@ class ContentControllerTest extends TestCase {
 
 
 	/**
+	 * PtForm: the site record carries the portal's form layout, empty when the
+	 * portal sets none so the site falls back to steps.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+	 */
+	public function testTheSiteRecordCarriesThePortalFormPresentation(): void {
+		$portal = $this->portal();
+		$this->resolver->method('resolve')->willReturn($portal);
+		$this->assertSame('', $this->controller()->site()->getData()['formPresentation'], 'none set');
+	}//end testTheSiteRecordCarriesThePortalFormPresentation()
+
+
+	/**
+	 * A portal that sets a form layout is served that layout.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+	 */
+	public function testAPortalThatSetsAFormPresentationIsServedIt(): void {
+		$portal = $this->portal();
+		$portal['formPresentation'] = 'one-page';
+		$this->resolver->method('resolve')->willReturn($portal);
+
+		$this->assertSame('one-page', $this->controller()->site()->getData()['formPresentation']);
+	}//end testAPortalThatSetsAFormPresentationIsServedIt()
+
+
+	/**
 	 * Both publication features are off on a new portal; switched on, the
 	 * site record says so, and never names the owner
 	 * (publication-error-reports-and-withheld-notices REQ-PER-001, REQ-PER-003).
