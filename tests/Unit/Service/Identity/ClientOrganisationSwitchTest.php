@@ -35,6 +35,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Portaliq\Service\Identity\ClientOrganisationSwitch
  * @uses   \OCA\Portaliq\Service\Identity\ClientAccountAtPortal
  * @uses   \OCA\Portaliq\Service\Identity\ClientContactLink
+ * @uses   \OCA\Portaliq\Service\Identity\ClientDerivedClaims
  * @uses   \OCA\Portaliq\Service\Identity\ClientContactChoice
  * @uses   \OCA\Portaliq\Service\Identity\ClientLinkConfig
  * @uses   \OCA\Portaliq\Service\Identity\ClientLinkConfigReader
