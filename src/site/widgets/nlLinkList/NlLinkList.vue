@@ -231,6 +231,7 @@
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 import { pageLocale } from '../../pages/inbox/translate.js'
 import { listLines } from '../nlList/lines.js'
+import { documentsReadOnce, readPapers } from '../nlOwnRecordList/records.js'
 import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import { linkFacts } from './facts.js'
 import { listFooter } from './footer.js'
@@ -600,7 +601,21 @@ export default {
 				source.app,
 				source.collection,
 			)
-			return collection ? ownRows(this.mijn, collection) : null
+			if (!collection) {
+				return null
+			}
+			const rows = await ownRows(this.mijn, collection)
+			if (!source.documents) {
+				return rows
+			}
+			// A group of papers on the rows: the same reader the documents table uses.
+			this.paperApi = this.paperApi || documentsReadOnce(this.mijn?.api)
+			return readPapers({
+				api: this.paperApi,
+				collection,
+				rows,
+				group: source.documents,
+			})
 		},
 
 		/**

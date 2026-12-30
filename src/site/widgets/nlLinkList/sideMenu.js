@@ -69,10 +69,12 @@ function ownLabel(link, language) {
 /**
  * The collections a link counts (board conduction/PtDocuments, the number
  * beside each folder in "Mappen"): `count` names one `{app, collection}` or
- * a list of them; anything without both names is left out.
+ * a list of them; anything without both names is left out. A source that
+ * also names `documents` counts that group of papers on the collection's
+ * rows (SLA, Privacy, Rapportages) instead of the rows themselves.
  *
  * @param {object} link The authored link.
- * @return {Array<{app: string, collection: string}>} The sources, none when the link counts nothing.
+ * @return {Array<{app: string, collection: string, documents?: string}>} The sources, none when the link counts nothing.
  * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
  */
 export function linkCountSources(link) {
@@ -80,10 +82,14 @@ export function linkCountSources(link) {
 	const list = Array.isArray(named) ? named : named ? [named] : []
 	return list
 		.filter((source) => source && typeof source === 'object')
-		.map((source) => ({
-			app: String(source.app || '').trim(),
-			collection: String(source.collection || '').trim(),
-		}))
+		.map((source) => {
+			const documents = String(source.documents || '').trim()
+			return {
+				app: String(source.app || '').trim(),
+				collection: String(source.collection || '').trim(),
+				...(documents ? { documents } : {}),
+			}
+		})
 		.filter((source) => source.app !== '' && source.collection !== '')
 }
 
@@ -111,11 +117,12 @@ export function linkCount(sources, store) {
 /**
  * The key a collection's rows are stored under.
  *
- * @param {{app: string, collection: string}} source A counted collection.
- * @return {string} The `app:collection` key.
+ * @param {{app: string, collection: string, documents?: string}} source A counted collection.
+ * @return {string} The `app:collection` key, `app:collection:documents` for a group of papers.
  */
 export function countKey(source) {
-	return `${source.app}:${source.collection}`
+	const group = source.documents ? `:${source.documents}` : ''
+	return `${source.app}:${source.collection}${group}`
 }
 
 /**
