@@ -1025,6 +1025,16 @@
 			"clientField": "client",
 			"clientSchema": "client",
 			"sinceField": "customerSince"
+,
+			"derivedClaims": [
+				{
+					"app": "shillinq",
+					"claim": "customerMasterId",
+					"register": "shillinq",
+					"schema": "CustomerMaster",
+					"field": "externalReference"
+				}
+			]
 		},
 		"help": {
 			"intro": "Hulp nodig?",
@@ -1181,6 +1191,19 @@
 				"keepiq:credentialHandovers": {
 					"nl": "Toegangsgegevens",
 					"en": "Access details"
+				}
+			},
+			"summaries": {
+				"pipelinq:organisationRequests": {
+					"counts": {
+						"waiting": {
+							"status": ["awaiting_customer"]
+						}
+					},
+					"texts": {
+						"nl": "{count} open, {waiting} wachten op jou",
+						"en": "{count} open, {waiting} waiting for you"
+					}
 				}
 			},
 			"badges": {
@@ -2650,6 +2673,37 @@
 				"labels": {
 					"en": "Key facts"
 				},
+				"columns": [
+					{
+						"field": "nextcloudVersion",
+						"label": "Nextcloud",
+						"labels": {
+							"en": "Nextcloud"
+						}
+					},
+					{
+						"field": "hostingParty",
+						"label": "Host",
+						"labels": {
+							"en": "Host"
+						}
+					},
+					{
+						"field": "packageName",
+						"label": "Pakket",
+						"labels": {
+							"en": "Package"
+						}
+					},
+					{
+						"field": "clientSince",
+						"label": "Klant sinds",
+						"labels": {
+							"en": "Customer since"
+						},
+						"render": "longDate"
+					}
+				],
 				"heading": false
 			},
 			{
@@ -3106,6 +3160,7 @@
 							"contractCollection": "subscriptions",
 							"storageField": "contractedStorageBytes",
 							"licencesField": "contractedSeats",
+							"display": "columns",
 							"notes": {
 								"storage": {
 									"note": "Back-ups tellen niet mee.",
@@ -3115,6 +3170,10 @@
 								},
 								"users": {
 									"warns": false,
+									"figure": "{used} van {contracted} licenties",
+									"figures": {
+										"en": "{used} of {contracted} licences"
+									},
 									"note": "Meer nodig? Vraag het aan via een ticket.",
 									"notes": {
 										"en": "Need more? Ask for it with a ticket."
@@ -3375,6 +3434,101 @@
 					"en": {
 						"title": "Your administrator account is yours",
 						"text": "You created it yourself when your environment started. Conduction never had that password and cannot see it. Lost it? Recover it through your own sign-in service."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"at": "top",
+				"fromRecord": true,
+				"whenRecord": {
+					"field": "status",
+					"in": [
+						"confirmed"
+					]
+				},
+				"display": "rows",
+				"title": "Opgeslagen en bevestigd",
+				"text": "Door jou, {confirmedByName}, {confirmedAt}. | De sleutel staat niet meer in het portaal.\nGetoond | {revealedAt}, één keer\nBevestigd | {confirmedAt}\nConduction ziet | deze twee regels, niets meer",
+				"translations": {
+					"en": {
+						"title": "Saved and confirmed",
+						"text": "By you, {confirmedByName}, {confirmedAt}. | The key is no longer in the portal.\nShown | {revealedAt}, once\nConfirmed | {confirmedAt}\nConduction sees | these two lines, nothing more"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"fromRecord": true,
+				"whenRecord": {
+					"field": "status",
+					"in": [
+						"confirmed"
+					]
+				},
+				"display": "rows",
+				"title": "Wat er nu gebeurt",
+				"text": "De sleutel werkt vanaf nu | Zet hem in de instellingen waar hij hoort. Hij vervalt op {expiresAt}; je krijgt op tijd een nieuwe klaargezet.\nKwijt, gelekt of iemand weg? | Vraag rotatie aan. Je krijgt een nieuwe sleutel via dezelfde weg en de oude stopt. Bij vermoeden van misbruik binnen 4 kantooruren, anders in het volgende onderhoudsvenster.",
+				"translations": {
+					"en": {
+						"title": "What happens now",
+						"text": "The key works from now on | Put it in the settings where it belongs. It expires on {expiresAt}; you get a new one set ready in time.\nLost, leaked or someone gone? | Ask for a rotation. You get a new key the same way and the old one stops. On suspected misuse within 4 office hours, otherwise in the next maintenance window."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"fromRecord": true,
+				"whenRecord": {
+					"field": "status",
+					"in": [
+						"confirmed"
+					]
+				},
+				"fromRow": {
+					"field": "status",
+					"in": [
+						"sent"
+					]
+				},
+				"title": "Nog één gegeven staat klaar",
+				"text": "{label}, verloopt {expiresAt}. Zelfde stappen: lezen, tonen, bevestigen.",
+				"action": "revealCredential",
+				"link": {
+					"label": "Nu bekijken"
+				},
+				"translations": {
+					"en": {
+						"title": "One more detail is ready",
+						"text": "{label}, expires {expiresAt}. Same steps: read, show, confirm.",
+						"label": "View it now"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"fromRecord": true,
+				"whenRecord": {
+					"field": "status",
+					"in": [
+						"confirmed"
+					]
+				},
+				"place": "aside",
+				"title": "Goed om te weten",
+				"text": "Conduction vraagt je nooit om een sleutel of wachtwoord terug te sturen. Ook niet per telefoon.\nNieuwe gegevens komen altijd hier. Een mail of chat met een wachtwoord erin is niet van ons.\nJe beheerdersaccount van de omgeving is van jou. Dat wachtwoord kennen wij niet.",
+				"translations": {
+					"en": {
+						"title": "Good to know",
+						"text": "Conduction never asks you to send a key or password back. Not by phone either.\nNew details always arrive here. A mail or chat with a password in it is not from us.\nThe administrator account of your environment is yours. We do not know that password."
 					}
 				}
 			},
@@ -3648,6 +3802,52 @@
 				],
 				"trailCurrent": "{contractNumber}",
 				"back": false
+			},
+			{
+				"collection": "credentialHandovers",
+				"app": "keepiq",
+				"hint": false,
+				"eyebrow": "Toegangsgegeven · {environmentLabel}",
+				"meta": "{type} · Klaargezet door {sentByName}, {sentAt}.",
+				"trail": [
+					{
+						"label": "Omgeving",
+						"labels": {
+							"en": "Environment"
+						},
+						"route": "/mijn/stackiq/clientEnvironments"
+					},
+					{
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						},
+						"route": "/mijn/keepiq/credentialHandovers"
+					}
+				],
+				"trailCurrent": "{label}",
+				"foot": [
+					{
+						"label": "Terug naar mijn toegangsgegevens",
+						"labels": {
+							"en": "Back to my access details"
+						},
+						"route": "/mijn/keepiq/credentialHandovers"
+					},
+					{
+						"label": "Naar de omgeving",
+						"labels": {
+							"en": "To the environment"
+						},
+						"route": "/mijn/stackiq/clientEnvironments"
+					}
+				],
+				"translations": {
+					"en": {
+						"eyebrow": "Access detail · {environmentLabel}",
+						"meta": "{type} · Set ready by {sentByName}, {sentAt}."
+					}
+				}
 			}
 		]
 	},
@@ -5157,6 +5357,7 @@
 						"props": {
 							"card": true,
 							"ledeBeside": true,
+							"display": "open-cards",
 							"label": "Facturen",
 							"lede": "Op factuur, geen automatische incasso.",
 							"limit": 3,
@@ -5175,6 +5376,9 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
+									"description": "invoiceNote",
+									"openStatuses": ["issued", "overdue"],
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
@@ -5200,7 +5404,7 @@
 									"amount": "grossAmount"
 								}
 							],
-							"empty": "Er staat nog geen factuur voor je klaar."
+							"empty": "Je hebt geen openstaande facturen."
 						}
 					},
 					{
@@ -5536,6 +5740,7 @@
 						"props": {
 							"card": true,
 							"ledeBeside": true,
+							"display": "open-cards",
 							"label": "Invoices",
 							"lede": "By invoice, no direct debit.",
 							"limit": 3,
@@ -5554,6 +5759,9 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
+									"description": "invoiceNote",
+									"openStatuses": ["issued", "overdue"],
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
@@ -5579,7 +5787,7 @@
 									"amount": "grossAmount"
 								}
 							],
-							"empty": "There is no invoice for you yet."
+							"empty": "You have no open invoices."
 						}
 					},
 					{

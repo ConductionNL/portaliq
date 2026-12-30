@@ -929,6 +929,7 @@ A key figure with an `against` source MAY set `shareAsValue: true`. The figure S
 - GIVEN a figure that sets `shareAsValue` without an `against` source
 - WHEN the portal's overview is stored
 - THEN the option is left out
+- @e2e exclude covered by PortalFigureAgainstTest::testShareAsValueWithoutAnAgainstSourceIsLeftOut (phpunit)
 
 ### Requirement: A figures block may open each figure with its state
 
@@ -952,6 +953,7 @@ A figures overview block MAY set `stateFirst: true`. Each figure SHALL then show
 - GIVEN a figures block that sets `stateFirst` to "yes", and a greeting block that sets it to true
 - WHEN the portal's overview is stored
 - THEN neither block keeps the option
+- @e2e exclude covered by PortalOverviewTest::testAFiguresBlockKeepsStateFirstOnlyAsTrue (phpunit)
 
 ### Requirement: A figure's state may follow its value
 
@@ -975,6 +977,7 @@ An empty figure SHALL show no state. A rule without a state SHALL be ignored.
 - **GIVEN** a users figure with the rule `from 1: {value} actief (ok)`
 - **WHEN** it counts 412 users
 - **THEN** its chip reads "412 actief"
+- @e2e exclude covered by tests/figure-state-from-value.spec.mjs, '{value} is filled with the shown value' (node)
 
 #### Scenario: No value, no state
 
@@ -1004,6 +1007,7 @@ A greeting overview block MAY declare `headingState`: one clause in the shape of
 - GIVEN a greeting block whose `headingState` has a source but no `when` rules
 - WHEN the portal's overview is stored
 - THEN the block keeps no `headingState`
+- @e2e exclude covered by PortalOverviewStatusLineTest::testAHeadingStateWithoutARuleIsLeftOut (phpunit)
 
 ### Requirement: A heading state may stay silent while its collection is empty
 

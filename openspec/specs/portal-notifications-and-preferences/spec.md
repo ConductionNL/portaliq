@@ -853,3 +853,4 @@ badge and a pale bubble; every other post keeps the primary colour.
 - **GIVEN** an inbox collection without `directionField`
 - **WHEN** its rows are served
 - **THEN** no row gains a `direction` key and every post is drawn as before
+- @e2e exclude covered by InboxMessageFieldsTest::testWithoutADirectionFieldNoRowGainsADirectionKey (phpunit)

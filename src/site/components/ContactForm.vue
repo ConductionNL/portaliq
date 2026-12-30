@@ -67,7 +67,9 @@
 			:action="resolved"
 			:api="api"
 			:t="translate"
-			:preset="preset"
+			:app="app"
+			:send="endpoint ? sendForward : null"
+			:preset="sentValues"
 			:initial="startValues"
 			:presentation="shownPresentation"
 			:cancellable="cancelRoute !== ''"
@@ -80,6 +82,8 @@
 <script>
 import SchemaForm from './c/SchemaForm.vue'
 import { createPortalApi } from '../../shared/portalApi.js'
+import { redirectTarget } from '../../shared/rowAction.js'
+import { actionFormIn, withActionForm } from '../lib/actionForm.js'
 import {
 	attachedRow,
 	attachedText,
@@ -92,10 +96,12 @@ import {
 	storeSessionToken,
 } from '../lib/authApi.js'
 import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
+import { findFormAction, valuesFromQuery } from '../lib/formAction.js'
 import { blockLinkAddress } from '../lib/siteLink.js'
 import formStrings from '../pages/c/strings.js'
 import { pageLocale, withBundles } from '../pages/inbox/translate.js'
 import { ownCollection, ownRows } from '../widgets/ownData.js'
+import { forwardResult, isEndpointAction } from './c/forms.js'
 import { chosenPresentation } from './forms/presentation.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
@@ -124,6 +130,20 @@ const SAMPLE_API = Object.freeze({
 	fetchOptions: async () => [],
 	createObject: async () => ({ ok: false }),
 })
+
+/**
+ * The named action among the contributions, with the block's own form words.
+ *
+ * @param {{app: string, action: string, form: object|null, locale: string}} block The block's props.
+ * @param {Array<object>} contributions The resident's contributions.
+ * @return {object|null} The action, or null when it is not offered.
+ */
+function shapeAction(block, contributions) {
+	const target = { app: block.app, action: block.action }
+	const found = findFormAction(contributions, target)
+	const words = actionFormIn(block.form, pageLocale(block.locale))
+	return withActionForm(found || null, words)
+}
 
 /**
  * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t01
@@ -181,6 +201,18 @@ export default {
 		/** Values the form starts from and the reader may change, by field. */
 		initial: { type: Object, default: () => ({}) },
 		/**
+		 * The portal's own words and choice cards for the action's fields, as a
+		 * block layout's `form` (`fields` with label, help and options). It only
+		 * shapes what the action declares; the server checks the same answers.
+		 */
+		form: { type: Object, default: null },
+		/**
+		 * Fields filled from the page address, as { queryParameter: field }:
+		 * a step that opens for one item reads which one from the link.
+		 * They are sent and not asked, like `preset`.
+		 */
+		fromQuery: { type: Object, default: () => ({}) },
+		/**
 		 * How the form is laid out (PtForm): `steps` (default), `one-page`
 		 * (every step at once as numbered blocks) or `compact` (required
 		 * questions, the rest behind "More details, optional"). Empty takes
@@ -217,6 +249,29 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The values the page address hands over, under the preset values: a link
+		 * never overrides what the site itself configured.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/credential-rotate-page/specs/portal-contribution-contract/spec.md
+		 */
+		sentValues() {
+			const search = typeof window === 'undefined' ? '' : window.location.search
+			return { ...valuesFromQuery(search, this.fromQuery), ...this.preset }
+		},
+
+		/**
+		 * Whether the action is an endpoint action: its answers go to the
+		 * contributing app through the portal's forward, not to a create path.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/credential-rotate-page/specs/portal-contribution-contract/spec.md
+		 */
+		endpoint() {
+			return this.resolved !== null && isEndpointAction(this.resolved)
+		},
+
 		/**
 		 * The block's own presentation, else the portal's (PtForm).
 		 *
@@ -353,18 +408,35 @@ export default {
 			this.state = 'loading'
 			try {
 				const answer = await this.api.getContributions()
-				const contribution = (answer?.contributions || []).find(
-					(entry) => !this.app || entry?.app === this.app,
-				)
-				const found = (contribution?.actions || []).find(
-					(entry) => entry?.id === this.action && entry?.type === 'create',
-				)
-				this.resolved = found || null
+				this.resolved = shapeAction(this, answer?.contributions)
 			} catch {
 				this.resolved = null
 			}
 			await this.loadAttached()
 			this.state = this.resolved ? 'ready' : 'missing'
+		},
+
+		/**
+		 * Send an endpoint action's answers to the contributing app through the
+		 * portal, and follow a checked redirect the app answers with.
+		 *
+		 * @param {object} body The typed answers.
+		 * @param {{submissionKey?: string}} [options] The form's submission key.
+		 * @return {Promise<object>} The result in the form's send shape.
+		 * @spec openspec/changes/credential-rotate-page/specs/portal-contribution-contract/spec.md
+		 */
+		async sendForward(body, options = {}) {
+			const result = await this.api.forwardAction(
+				this.resolved.app || this.app,
+				this.resolved.id,
+				body,
+				options,
+			)
+			const redirect = redirectTarget(result)
+			if (redirect) {
+				window.location.assign(redirect)
+			}
+			return forwardResult(result)
 		},
 
 		/**

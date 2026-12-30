@@ -82,4 +82,18 @@ class PortalFigureAgainstTest extends TestCase {
 		);
 		$this->assertSame(expected: [], actual: $this->project(figure: ['against' => ['field' => 'seats']]));
 	}//end testASourceWithoutAFieldGivesNoMeasure()
+
+	/**
+	 * A figure that sets `shareAsValue` without an `against` source keeps
+	 * neither: the option is left out of the stored overview.
+	 *
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#scenario-the-option-needs-an-against-source
+	 *
+	 * @return void
+	 */
+	public function testShareAsValueWithoutAnAgainstSourceIsLeftOut(): void {
+		$this->assertSame(expected: [], actual: $this->project(figure: ['shareAsValue' => true]));
+		$this->assertSame(expected: [], actual: $this->project(figure: ['against' => null, 'shareAsValue' => true]));
+		$this->assertArrayNotHasKey(key: 'shareAsValue', array: $this->project(figure: ['against' => 'seats', 'shareAsValue' => true]));
+	}//end testShareAsValueWithoutAnAgainstSourceIsLeftOut()
 }//end class

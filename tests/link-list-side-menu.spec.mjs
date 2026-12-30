@@ -108,7 +108,12 @@ test('on a phone the side menu is one scrolling row of tabs, the bar under the c
 	)
 	assert.match(
 		rule,
-		/\[aria-current='page'\] \{[^}]*box-shadow: inset 0 -3px 0 var\(--nldesign-color-primary/s,
+		/\[aria-current='page'\]::after \{[^}]*border-block-end: 3px solid var\(--nldesign-color-primary/s,
+	)
+	assert.doesNotMatch(
+		rule,
+		/\[aria-current='page'\] \{[^}]*box-shadow/s,
+		'a bar on a rounded tab is a straight bar, not a shadow that bends into the corner',
 	)
 })
 

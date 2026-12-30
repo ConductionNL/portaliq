@@ -1968,6 +1968,27 @@ export default {
 		},
 
 		/**
+		 * What the bar's dropdowns read for their counted lines: the portal's
+		 * summaries, the counts and rows those read, and the page language
+		 * (board conduction/PtChrome).
+		 *
+		 * @return {object} `{title, descriptions, summaries, badges, recordRows, locale}`.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		barMenuNamed() {
+			const menu = this.site?.residentMenu || {}
+			return {
+				title: this.accountLabel || this.t('My area'),
+				descriptions: menu.descriptions,
+				summaries: menu.summaries,
+				badges: menu.badges,
+				recordRows: this.recordRows,
+				locale: this.locale,
+			}
+		},
+
+		/**
 		 * The resident menu as one bar menu for the header, null unless the
 		 * portal draws it there (board rijkshuisstijl/PtHeader).
 		 *
@@ -1980,6 +2001,20 @@ export default {
 			if (!lib) {
 				return null
 			}
+			return lib.withSummaries(this.describedBarMenu, this.barMenuNamed)
+		},
+
+		/**
+		 * The bar menu with the portal's item descriptions, before the counted
+		 * lines go under its dropdowns; read only through ownBarMenu, which
+		 * checks the menu is drawn in the header.
+		 *
+		 * @return {object|null} `{title, items}`.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		describedBarMenu() {
+			const lib = this.residentMenuLib
 			return lib.withDescriptions(
 				lib.residentBarMenu(
 					lib.residentMenuGroups(this.nav, this.residentMenuSource),
