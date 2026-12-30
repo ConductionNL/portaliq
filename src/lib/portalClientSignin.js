@@ -3,6 +3,8 @@
  * Copyright (C) 2026 Conduction B.V.
  */
 
+import { createSettingsEndpoint } from './settingsEndpoint.js'
+
 /**
  * The operator's client sign-in links: per client organisation its identity
  * provider, e-mail domain and since when, read by the client's team page
@@ -46,14 +48,27 @@ function trimmed(value) {
 }
 
 /**
+ * A refused save: `invalid` with the field the server named, else `failed`.
+ *
+ * @param {string} error The server's error code.
+ * @return {{outcome: string, field?: string}} The outcome.
+ * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
+ */
+function invalidOrFailed(error) {
+	return FIELD_ERRORS.includes(error)
+		? { outcome: 'invalid', field: error }
+		: { outcome: 'failed' }
+}
+
+/**
  * The api over a transport.
  *
- * @param {{get: (url: string) => Promise<{data: object}>, put: (url: string, body: object) => Promise<{data: object}>, url: (path: string, params: object) => string}} transport The transport.
+ * @param {{get: (url: string) => Promise<{data: object}>, put: (url: string, body: object) => Promise<{data: object}>, url: (path: string, params: object) => string}} deps The transport.
  * @return {{load: (slug: string) => Promise<object>, save: (slug: string, body: object) => Promise<object>}} The api.
  * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
  */
-export function createPortalClientSignin({ get, put, url }) {
-	const path = (slug) => url('/api/portals/{slug}/client-signin', { slug })
+export function createPortalClientSignin(deps) {
+	const route = createSettingsEndpoint(deps, '/api/portals/{slug}/client-signin')
 	return {
 		/**
 		 * Every client organisation's link of the portal's operator.
@@ -62,17 +77,7 @@ export function createPortalClientSignin({ get, put, url }) {
 		 * @return {Promise<{state: string, settings: object|null}>} `ready` with the links, or `error`.
 		 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
 		 */
-		async load(slug) {
-			if (!slug) {
-				return { state: 'error', settings: null }
-			}
-			try {
-				const { data } = await get(path(slug))
-				return { state: 'ready', settings: data }
-			} catch {
-				return { state: 'error', settings: null }
-			}
-		},
+		load: (slug) => route.read(slug),
 
 		/**
 		 * Set or remove one client organisation's link.
@@ -82,16 +87,6 @@ export function createPortalClientSignin({ get, put, url }) {
 		 * @return {Promise<object>} `saved` with the links, `invalid` with the refused field, or `failed`.
 		 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
 		 */
-		async save(slug, body) {
-			try {
-				const { data } = await put(path(slug), body)
-				return { outcome: 'saved', settings: data }
-			} catch (error) {
-				const code = error?.response?.data?.error
-				return FIELD_ERRORS.includes(code)
-					? { outcome: 'invalid', field: code }
-					: { outcome: 'failed' }
-			}
-		},
+		save: (slug, body) => route.write(slug, body, invalidOrFailed),
 	}
 }

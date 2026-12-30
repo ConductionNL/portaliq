@@ -15,10 +15,12 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service;
 
+use OCA\Portaliq\Service\ClientSignInEntry;
 use OCA\Portaliq\Service\ClientSignInLink;
 use OCA\Portaliq\Service\ClientSignInSettings;
 use OCA\Portaliq\Service\OidcClaimMapperService;
 use OCA\Portaliq\Service\PortalOrganisationConfigService;
+use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -102,7 +104,11 @@ class ClientSignInSettingsTest extends TestCase {
 		);
 
 		$this->orgConfig = new PortalOrganisationConfigService($container, $appConfig, $this->createMock(LoggerInterface::class), new OidcClaimMapperService());
-		return new ClientSignInSettings($this->orgConfig);
+		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
+		$reader->method('readCollection')->willReturnCallback(
+			fn (string $register, string $schema, string $scopeField, string $subjectRef): array => $subjectRef === 'mijn-conduction' ? [self::PORTAL] : []
+		);
+		return new ClientSignInSettings($this->orgConfig, $reader);
 	}//end settings()
 
 	/**
@@ -124,7 +130,7 @@ class ClientSignInSettingsTest extends TestCase {
 	 */
 	public function testTheOperatorSetsAClientsSignInLink(): void {
 		$settings = $this->settings();
-		$result   = $settings->save(portal: self::PORTAL, clientOrganisation: 'zuiddrecht', provider: 'Entra ID', domain: ' Zuiddrecht.NL ', since: '2024-05-02');
+		$result   = $settings->save(portal: self::PORTAL, entry: new ClientSignInEntry(input: ['clientOrganisation' => 'zuiddrecht', 'provider' => 'Entra ID', 'domain' => ' Zuiddrecht.NL ', 'since' => '2024-05-02']));
 
 		$this->assertArrayNotHasKey('error', $result);
 		$this->assertSame(
@@ -144,10 +150,10 @@ class ClientSignInSettingsTest extends TestCase {
 	 */
 	public function testTheOperatorRemovesALink(): void {
 		$settings = $this->settings();
-		$settings->save(portal: self::PORTAL, clientOrganisation: 'zuiddrecht', provider: 'Entra ID', domain: 'zuiddrecht.nl', since: '');
-		$settings->save(portal: self::PORTAL, clientOrganisation: 'noorderwaard', provider: 'Google', domain: '', since: '');
+		$settings->save(portal: self::PORTAL, entry: new ClientSignInEntry(input: ['clientOrganisation' => 'zuiddrecht', 'provider' => 'Entra ID', 'domain' => 'zuiddrecht.nl', 'since' => '']));
+		$settings->save(portal: self::PORTAL, entry: new ClientSignInEntry(input: ['clientOrganisation' => 'noorderwaard', 'provider' => 'Google', 'domain' => '', 'since' => '']));
 
-		$result = $settings->save(portal: self::PORTAL, clientOrganisation: 'zuiddrecht', provider: '', domain: '', since: '');
+		$result = $settings->save(portal: self::PORTAL, entry: new ClientSignInEntry(input: ['clientOrganisation' => 'zuiddrecht', 'provider' => '', 'domain' => '', 'since' => '']));
 
 		$this->assertSame(['noorderwaard'], array_column($result['links'], 'clientOrganisation'));
 		$this->assertFalse($this->teamPageLink(client: 'zuiddrecht')['configured']);
@@ -162,7 +168,7 @@ class ClientSignInSettingsTest extends TestCase {
 	public function testOtherOverridesStay(): void {
 		$this->config['org_presentation_org-uuid-1'] = (string)json_encode(['theme' => 'conduction-new', 'loginRoutes' => ['digid' => 'broker']]);
 		$settings = $this->settings();
-		$settings->save(portal: self::PORTAL, clientOrganisation: 'zuiddrecht', provider: 'Entra ID', domain: '', since: '');
+		$settings->save(portal: self::PORTAL, entry: new ClientSignInEntry(input: ['clientOrganisation' => 'zuiddrecht', 'provider' => 'Entra ID', 'domain' => '', 'since' => '']));
 
 		$overrides = (array)$this->orgConfig?->presentationFor(orgSlug: 'conduction')['overrides'];
 		$this->assertSame('conduction-new', $overrides['theme'] ?? null);
@@ -170,25 +176,15 @@ class ClientSignInSettingsTest extends TestCase {
 	}//end testOtherOverridesStay()
 
 	/**
-	 * Invalid fields are refused and nothing is written.
+	 * The portal is found by its slug, and an unknown slug finds none.
 	 *
 	 * @return void
 	 */
-	public function testInvalidFieldsAreRefusedAndNothingIsWritten(): void {
+	public function testThePortalIsFoundBySlug(): void {
 		$settings = $this->settings();
-		$cases    = [
-			'invalid_client' => ['../etc', 'Entra ID', '', ''],
-			'invalid_provider' => ['zuiddrecht', '<script>', '', ''],
-			'invalid_domain' => ['zuiddrecht', 'Entra ID', 'not a domain', ''],
-			'invalid_since' => ['zuiddrecht', 'Entra ID', '', '2024-02-30'],
-		];
-		foreach ($cases as $error => [$client, $provider, $domain, $since]) {
-			$result = $settings->save(portal: self::PORTAL, clientOrganisation: $client, provider: $provider, domain: $domain, since: $since);
-			$this->assertSame(['error' => $error], $result, $error);
-		}
-
-		$this->assertSame([], $this->config, 'nothing was written');
-	}//end testInvalidFieldsAreRefusedAndNothingIsWritten()
+		$this->assertSame(self::PORTAL, $settings->portalBySlug(slug: 'mijn-conduction'));
+		$this->assertNull($settings->portalBySlug(slug: 'unknown'));
+	}//end testThePortalIsFoundBySlug()
 
 	/**
 	 * A portal without a known organisation, and a write that fails.
@@ -198,10 +194,10 @@ class ClientSignInSettingsTest extends TestCase {
 	public function testNoOrganisationAndAFailedWrite(): void {
 		$settings = $this->settings();
 		$this->assertNull($settings->view(portal: ['slug' => 'x', 'organisation' => 'unknown']));
-		$this->assertSame(['error' => 'no_organisation'], $settings->save(portal: ['organisation' => 'unknown'], clientOrganisation: 'zuiddrecht', provider: 'Entra ID', domain: '', since: ''));
+		$this->assertSame(['error' => 'no_organisation'], $settings->save(portal: ['organisation' => 'unknown'], entry: new ClientSignInEntry(input: ['clientOrganisation' => 'zuiddrecht', 'provider' => 'Entra ID', 'domain' => '', 'since' => ''])));
 
 		$this->refuseWrites = true;
-		$this->assertSame(['error' => 'save_failed'], $settings->save(portal: self::PORTAL, clientOrganisation: 'zuiddrecht', provider: 'Entra ID', domain: '', since: ''));
+		$this->assertSame(['error' => 'save_failed'], $settings->save(portal: self::PORTAL, entry: new ClientSignInEntry(input: ['clientOrganisation' => 'zuiddrecht', 'provider' => 'Entra ID', 'domain' => '', 'since' => ''])));
 	}//end testNoOrganisationAndAFailedWrite()
 
 	/**

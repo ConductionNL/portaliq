@@ -18,6 +18,8 @@
  * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
  */
 
+import { createSettingsEndpoint } from './settingsEndpoint.js'
+
 /**
  * The provider labels residents see on the login buttons.
  */
@@ -74,7 +76,8 @@ function trimmed(value) {
  * @return {object}
  * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
  */
-export function createPortalSigninSettings({ get, put, url }) {
+export function createPortalSigninSettings(deps) {
+	const route = createSettingsEndpoint(deps, '/api/portals/{slug}/signin')
 	return {
 		/**
 		 * The portal's sign-in settings.
@@ -83,19 +86,7 @@ export function createPortalSigninSettings({ get, put, url }) {
 		 * @return {Promise<object>} `{state, settings}`.
 		 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
 		 */
-		async load(slug) {
-			if (!slug) {
-				return { state: 'error', settings: null }
-			}
-			try {
-				const { data } = await get(
-					url('/api/portals/{slug}/signin', { slug }),
-				)
-				return { state: 'ready', settings: data }
-			} catch {
-				return { state: 'error', settings: null }
-			}
-		},
+		load: (slug) => route.read(slug),
 
 		/**
 		 * Save. Answers `saved` with the settings, `incomplete` when a broker
@@ -106,19 +97,9 @@ export function createPortalSigninSettings({ get, put, url }) {
 		 * @return {Promise<object>}
 		 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
 		 */
-		async save(slug, body) {
-			try {
-				const { data } = await put(
-					url('/api/portals/{slug}/signin', { slug }),
-					body,
-				)
-				return { outcome: 'saved', settings: data }
-			} catch (error) {
-				if (error?.response?.data?.error === 'broker_incomplete') {
-					return { outcome: 'incomplete' }
-				}
-				return { outcome: 'failed' }
-			}
-		},
+		save: (slug, body) =>
+			route.write(slug, body, (error) => ({
+				outcome: error === 'broker_incomplete' ? 'incomplete' : 'failed',
+			})),
 	}
 }

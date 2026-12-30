@@ -20,6 +20,12 @@
 			}}
 		</NcNoteCard>
 		<template v-else>
+			<NcNoteCard
+				v-if="notice"
+				:type="noticeType"
+				data-testid="portal-client-signin-notice">
+				{{ notice }}
+			</NcNoteCard>
 			<p v-if="links.length === 0" data-testid="portal-client-signin-none">
 				{{
 					t(
@@ -76,53 +82,46 @@
 					</tr>
 				</tbody>
 			</table>
-			<fieldset class="portal-client-signin__form">
-				<legend>{{ t('portaliq', 'Set a sign-in link') }}</legend>
-				<NcTextField
-					v-model="draft.clientOrganisation"
-					:label="t('portaliq', 'Client organisation')"
-					data-testid="portal-client-signin-client" />
-				<NcTextField
-					v-model="draft.provider"
-					:label="t('portaliq', 'Identity provider')"
-					data-testid="portal-client-signin-provider" />
-				<NcTextField
-					v-model="draft.domain"
-					:label="t('portaliq', 'E-mail domain')"
-					data-testid="portal-client-signin-domain" />
-				<NcTextField
-					v-model="draft.since"
-					type="date"
-					:label="t('portaliq', 'Since')"
-					data-testid="portal-client-signin-since" />
-			</fieldset>
-			<NcNoteCard v-if="notice" :type="noticeType">
-				{{ notice }}
-			</NcNoteCard>
-			<NcButton
-				variant="primary"
-				:disabled="saving"
-				data-testid="portal-client-signin-save"
-				@click="save">
-				{{ t('portaliq', 'Save') }}
-			</NcButton>
+			<form
+				class="portal-client-signin__form"
+				data-testid="portal-client-signin-form"
+				@submit.prevent="save">
+				<fieldset class="portal-client-signin__fields">
+					<legend>{{ t('portaliq', 'Set a sign-in link') }}</legend>
+					<NcTextField
+						v-model="draft.clientOrganisation"
+						:label="t('portaliq', 'Client organisation')"
+						data-testid="portal-client-signin-client" />
+					<NcTextField
+						v-model="draft.provider"
+						:label="t('portaliq', 'Identity provider')"
+						data-testid="portal-client-signin-provider" />
+					<NcTextField
+						v-model="draft.domain"
+						:label="t('portaliq', 'E-mail domain')"
+						data-testid="portal-client-signin-domain" />
+					<NcTextField
+						v-model="draft.since"
+						type="date"
+						:label="t('portaliq', 'Since')"
+						data-testid="portal-client-signin-since" />
+				</fieldset>
+				<NcButton
+					type="submit"
+					variant="primary"
+					:disabled="saving"
+					data-testid="portal-client-signin-save">
+					{{ t('portaliq', 'Save') }}
+				</NcButton>
+			</form>
 		</template>
 	</div>
 </template>
 
 <script>
-import axios from '@nextcloud/axios'
-import { generateUrl } from '@nextcloud/router'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcTextField,
-} from '@nextcloud/vue'
-import {
-	createPortalClientSignin,
-	linkBody,
-} from '../lib/portalClientSignin.js'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
+import { appHttpTransport } from '../lib/appHttpTransport.js'
+import { createPortalClientSignin, linkBody } from '../lib/portalClientSignin.js'
 import portalWidgetMixin from './portalWidgetMixin.js'
 
 /**
@@ -154,11 +153,7 @@ export default {
 	 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
 	 */
 	created() {
-		this.api = createPortalClientSignin({
-			get: (url) => axios.get(url),
-			put: (url, body) => axios.put(url, body),
-			url: (path, params) => generateUrl('/apps/portaliq' + path, params),
-		})
+		this.api = createPortalClientSignin(appHttpTransport())
 		this.load()
 	},
 
@@ -200,19 +195,29 @@ export default {
 			this.saving = false
 			if (result.outcome === 'saved') {
 				this.links = result.settings?.links || []
-				this.noticeType = 'success'
-				this.notice = t('portaliq', 'The client sign-in links are saved.')
-				return true
 			}
-			this.noticeType = 'error'
+			this.showOutcome(result.outcome)
+			return result.outcome === 'saved'
+		},
+
+		/**
+		 * Say how the save went.
+		 *
+		 * @param {string} outcome `saved`, `invalid` or `failed`.
+		 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
+		 */
+		showOutcome(outcome) {
+			const notices = {
+				saved: t('portaliq', 'The client sign-in links are saved.'),
+				invalid: t(
+					'portaliq',
+					'Check the client organisation, the identity provider, the e-mail domain and the date.',
+				),
+			}
+			this.noticeType = outcome === 'saved' ? 'success' : 'error'
 			this.notice =
-				result.outcome === 'invalid'
-					? t(
-							'portaliq',
-							'Check the client organisation, the identity provider, the e-mail domain and the date.',
-						)
-					: t('portaliq', 'The client sign-in links could not be saved.')
-			return false
+				notices[outcome] ||
+				t('portaliq', 'The client sign-in links could not be saved.')
 		},
 	},
 }
@@ -230,7 +235,7 @@ export default {
 	text-align: start;
 }
 
-.portal-client-signin__form {
+.portal-client-signin__fields {
 	display: flex;
 	flex-direction: column;
 	gap: 4px;

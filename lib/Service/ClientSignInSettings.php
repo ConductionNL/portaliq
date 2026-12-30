@@ -29,39 +29,40 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service;
 
 /**
- * Reads and writes the sign-in links of the client organisations of one
- * operator organisation. Who may call it is decided by the controller.
+ * Finds a portal by slug, and reads and writes the sign-in links of its
+ * operator organisation's client organisations. Who may call it is decided
+ * by the controller.
  *
  * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
  */
 class ClientSignInSettings {
 
 	/**
-	 * A client organisation key: letters, digits, dot, dash and underscore.
-	 */
-	private const CLIENT_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/';
-
-	/**
-	 * An e-mail domain: labels of letters, digits and dashes, at least one dot.
-	 */
-	private const DOMAIN_PATTERN = '/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/';
-
-	/**
-	 * The longest provider name kept.
-	 */
-	private const PROVIDER_MAX = 64;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param PortalOrganisationConfigService $orgConfig Reads and writes the operator organisation's override.
+	 * @param ScopedCollectionReaderInterface $reader    Finds the portal by slug.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly PortalOrganisationConfigService $orgConfig,
+		private readonly ScopedCollectionReaderInterface $reader,
 	) {
 	}//end __construct()
+
+	/**
+	 * The portal with this slug, or null.
+	 *
+	 * @param string $slug The portal slug.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
+	 */
+	public function portalBySlug(string $slug): ?array {
+		return (new PortalSlugLookup(reader: $this->reader))->find(slug: $slug);
+	}//end portalBySlug()
 
 	/**
 	 * Every client organisation's link for the portal's operator organisation,
@@ -74,61 +75,35 @@ class ClientSignInSettings {
 	 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
 	 */
 	public function view(array $portal): ?array {
-		$organisation = trim((string)($portal['organisation'] ?? ''));
-		$presentation = $this->orgConfig->presentationFor(orgSlug: $organisation);
-		if ($presentation === null) {
+		$found = $this->presentationOf(portal: $portal);
+		if ($found === null) {
 			return null;
 		}
 
-		return ['organisation' => $organisation, 'links' => $this->linksOf(overrides: $presentation['overrides'])];
+		return ['organisation' => $found['organisation'], 'links' => $this->linksOf(overrides: $found['overrides'])];
 	}//end view()
 
 	/**
-	 * Set or remove one client organisation's link. An empty provider removes
-	 * it, so the team page says the organisation signs in with portal
-	 * accounts. Answers the new view, or an `error`: `no_organisation`,
-	 * `invalid_client`, `invalid_provider`, `invalid_domain`, `invalid_since`
-	 * or `save_failed`; on an error nothing is written.
+	 * Set or remove one client organisation's link, keeping the rest of the
+	 * override. Answers the new view, or an `error`: `no_organisation` or
+	 * `save_failed`.
 	 *
-	 * @param array<string, mixed> $portal             The portal.
-	 * @param string               $clientOrganisation The client organisation.
-	 * @param string               $provider           The identity provider, '' to remove the link.
-	 * @param string               $domain             The e-mail domain, or ''.
-	 * @param string               $since              The date it applies from (YYYY-MM-DD), or ''.
+	 * @param array<string, mixed> $portal The portal.
+	 * @param ClientSignInEntry    $entry  The validated link.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
 	 */
-	public function save(array $portal, string $clientOrganisation, string $provider, string $domain, string $since): array {
-		$presentation = $this->orgConfig->presentationFor(orgSlug: trim((string)($portal['organisation'] ?? '')));
-		if ($presentation === null) {
+	public function save(array $portal, ClientSignInEntry $entry): array {
+		$found = $this->presentationOf(portal: $portal);
+		if ($found === null) {
 			return ['error' => 'no_organisation'];
 		}
 
-		$client = trim($clientOrganisation);
-		if (preg_match(self::CLIENT_PATTERN, $client) !== 1) {
-			return ['error' => 'invalid_client'];
-		}
-
-		$link = $this->linkFrom(provider: $provider, domain: $domain, since: $since);
-		if (isset($link['error']) === true) {
-			return $link;
-		}
-
-		$overrides = $presentation['overrides'];
-		$links     = $overrides[ClientSignInLink::OVERRIDE_KEY] ?? [];
-		if (is_array($links) === false) {
-			$links = [];
-		}
-
-		unset($links[$client]);
-		if ($link !== []) {
-			$links[$client] = $link;
-		}
-
-		$overrides[ClientSignInLink::OVERRIDE_KEY] = $links;
-		if ($this->orgConfig->writePresentation(organisationUuid: $presentation['uuid'], overrides: $overrides) === false) {
+		$overrides = $found['overrides'];
+		$overrides[ClientSignInLink::OVERRIDE_KEY] = $this->withEntry(overrides: $overrides, entry: $entry);
+		if ($this->orgConfig->writePresentation(organisationUuid: $found['uuid'], overrides: $overrides) === false) {
 			return ['error' => 'save_failed'];
 		}
 
@@ -136,89 +111,77 @@ class ClientSignInSettings {
 	}//end save()
 
 	/**
-	 * The link to store, `[]` to remove it, or an `error`.
+	 * The portal's operator organisation, its uuid and its override, or null.
 	 *
-	 * @param string $provider The identity provider, '' to remove the link.
-	 * @param string $domain   The e-mail domain, or ''.
-	 * @param string $since    The date it applies from, or ''.
+	 * @param array<string, mixed> $portal The portal.
 	 *
-	 * @return array<string, string>
-	 *
-	 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
+	 * @return array{organisation: string, uuid: string, overrides: array<string, mixed>}|null
 	 */
-	private function linkFrom(string $provider, string $domain, string $since): array {
-		$name = trim($provider);
-		if ($name === '') {
-			return [];
+	private function presentationOf(array $portal): ?array {
+		$organisation = trim((string)($portal['organisation'] ?? ''));
+		$presentation = $this->orgConfig->presentationFor(orgSlug: $organisation);
+		if ($presentation === null) {
+			return null;
 		}
 
-		if (mb_strlen($name) > self::PROVIDER_MAX || preg_match('/[\x00-\x1F\x7F<>]/u', $name) === 1) {
-			return ['error' => 'invalid_provider'];
-		}
-
-		$host = strtolower(trim($domain));
-		if ($host !== '' && preg_match(self::DOMAIN_PATTERN, $host) !== 1) {
-			return ['error' => 'invalid_domain'];
-		}
-
-		$from = trim($since);
-		if ($from !== '' && $this->isDate(value: $from) === false) {
-			return ['error' => 'invalid_since'];
-		}
-
-		return ['provider' => $name, 'domain' => $host, 'since' => $from];
-	}//end linkFrom()
+		return ['organisation' => $organisation, 'uuid' => $presentation['uuid'], 'overrides' => $presentation['overrides']];
+	}//end presentationOf()
 
 	/**
-	 * Whether the value is a real calendar date written YYYY-MM-DD.
+	 * The stored links with the entry set, or without it when it removes.
 	 *
-	 * @param string $value The value.
+	 * @param array<string, mixed> $overrides The operator organisation's override.
+	 * @param ClientSignInEntry    $entry     The validated link.
 	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
+	 * @return array<string, mixed>
 	 */
-	private function isDate(string $value): bool {
-		if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $parts) !== 1) {
-			return false;
+	private function withEntry(array $overrides, ClientSignInEntry $entry): array {
+		$links = $this->storedLinks(overrides: $overrides);
+		unset($links[$entry->clientOrganisation]);
+		if ($entry->removes() === false) {
+			$links[$entry->clientOrganisation] = $entry->link;
 		}
 
-		return checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1]);
-	}//end isDate()
+		return $links;
+	}//end withEntry()
 
 	/**
-	 * The stored links, each read the way the team page reads it, sorted by
-	 * client organisation.
+	 * The stored links map, empty when the override holds none.
 	 *
 	 * @param array<string, mixed> $overrides The operator organisation's override.
 	 *
-	 * @return list<array{clientOrganisation: string, provider: string, domain: string, since: string}>
-	 *
-	 * @spec openspec/changes/client-sign-in-link-settings/specs/client-organisation-users/spec.md#requirement-an-operator-administrator-sets-each-client-organisations-sign-in-link-req-cou-007
+	 * @return array<string, mixed>
 	 */
-	private function linksOf(array $overrides): array {
-		$stored = $overrides[ClientSignInLink::OVERRIDE_KEY] ?? [];
+	private function storedLinks(array $overrides): array {
+		$stored = ($overrides[ClientSignInLink::OVERRIDE_KEY] ?? []);
 		if (is_array($stored) === false) {
 			return [];
 		}
 
+		return $stored;
+	}//end storedLinks()
+
+	/**
+	 * The stored links, each read the way the team page reads it, sorted by
+	 * client organisation; an entry without a provider is left out.
+	 *
+	 * @param array<string, mixed> $overrides The operator organisation's override.
+	 *
+	 * @return list<array{clientOrganisation: string, provider: string, domain: string, since: string}>
+	 */
+	private function linksOf(array $overrides): array {
+		$clients = array_map('strval', array_keys($this->storedLinks(overrides: $overrides)));
+		sort($clients);
 		$reader = new ClientSignInLink();
 		$links  = [];
-		foreach (array_keys($stored) as $client) {
-			$link = $reader->for(overrides: $overrides, clientOrganisation: (string)$client);
-			if ($link['configured'] === false) {
-				continue;
+		foreach ($clients as $client) {
+			$link = $reader->for(overrides: $overrides, clientOrganisation: $client);
+			if ($link['configured'] === true) {
+				unset($link['configured']);
+				$links[] = ['clientOrganisation' => $client] + $link;
 			}
-
-			$links[] = [
-				'clientOrganisation' => (string)$client,
-				'provider' => $link['provider'],
-				'domain' => $link['domain'],
-				'since' => $link['since'],
-			];
 		}
 
-		usort($links, static fn (array $one, array $two): int => strcmp($one['clientOrganisation'], $two['clientOrganisation']));
 		return $links;
 	}//end linksOf()
 }//end class
