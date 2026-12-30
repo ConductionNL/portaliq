@@ -128,6 +128,9 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalAccountAdmin#approve', 'url' => '/api/accounts/{subjectRef}/approve', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#refuse', 'url' => '/api/accounts/{subjectRef}/refuse', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#signInAddress', 'url' => '/api/accounts/{subjectRef}/sign-in-address', 'verb' => 'POST'],
+        // Link a portal account to a contact, or unlink it; each raises an event the contact's app hears.
+        ['name' => 'portalAccountContactLink#link', 'url' => '/api/accounts/{subjectRef}/link', 'verb' => 'POST'],
+        ['name' => 'portalAccountContactLink#unlink', 'url' => '/api/accounts/{subjectRef}/unlink', 'verb' => 'POST'],
         // The pages hidden for one client account, staff only
         // (operate-pages-per-portal-and-client REQ-PGC-002).
         ['name' => 'portalAccountPages#index', 'url' => '/api/accounts/{subjectRef}/pages', 'verb' => 'GET'],
@@ -515,6 +518,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // The client administrator changes a role in, or withdraws access from, their own team (client-organisation-users REQ-COU-004).
         // Actor and organisation from the bearer only.
         ['name' => 'clientTeam#list', 'url' => '/portal/api/team', 'verb' => 'GET'],
+        // How the client's organisation signs in, for its administrator only (client-organisation-users REQ-COU-006).
+        ['name' => 'clientSignIn#show', 'url' => '/portal/api/team/sign-in', 'verb' => 'GET'],
         // The signed-in person's own read-only card (client-organisation-users REQ-COU-005).
         ['name' => 'clientOwnCard#show', 'url' => '/portal/api/team/me', 'verb' => 'GET'],
         ['name' => 'clientTeam#changeRole', 'url' => '/portal/api/team/{subjectRef}/role', 'verb' => 'PATCH'],

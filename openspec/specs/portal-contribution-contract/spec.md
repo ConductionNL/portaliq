@@ -705,7 +705,6 @@ the client left out SHALL refuse only when it is `required`.
   citizen's own cases
 - **WHEN** the body names a case that is not theirs
 - **THEN** the write SHALL be refused and nothing SHALL be stored
-- @e2e exclude server-side refusal before anything is stored; proven by tests/Unit/Service/PortalCrossRefGuardTest.php (testAReferenceOutsideTheSubjectsScopeRefuses, testTheRefusalIsA403NamingTheField, seen failing with the foreign-reference check disabled) (phpunit)
 
 #### Scenario: A citizen names their own case
 
@@ -1226,6 +1225,7 @@ A contribution page MAY declare `record` with a `collection` id and optional `ti
 - GIVEN a page declaring `record: {collection: 'unknown'}`
 - WHEN the manifest is normalised
 - THEN the page has no `record` key
+- @e2e exclude covered by RecordPageNormaliserTest::testARecordIsKeptOnlyWhenItsCollectionResolves (phpunit)
 
 ### Requirement: A block on a record page MAY narrow its rows to the open record
 
@@ -1314,7 +1314,6 @@ A collection column MAY declare `"render": "user"`, meaning its value is a Nextc
 - GIVEN a `render: "user"` value that names no user on the instance
 - WHEN the row is answered
 - THEN the value is `''`
-- @e2e exclude covered by tests/Unit/Service/PortalUserDisplayNamesTest.php (testValuesBecomeNamesAndNothingElseLeaks: a value that names no user is '', seen failing with the id shown in place of an empty name) (phpunit)
 
 ### Requirement: A column and a form field may declare how their values read
 
@@ -1408,7 +1407,7 @@ A `kpi` card's `unit`, and the `label` of each of its `details`, MUST be either 
 - GIVEN a card with `unit: {one: "dag"}`
 - WHEN the contribution is normalised
 - THEN the card keeps no unit
-- @e2e exclude covered by tests/Unit/Contribution/RecordPageNormaliserTest.php (testAKpiUnitMayNameItsSingularAndPlural: a unit with only one form is dropped, seen failing with the plural form no longer required) (phpunit)
+- @e2e exclude covered by RecordPageNormaliserTest::testAKpiUnitMayNameItsSingularAndPlural (phpunit)
 
 ### Requirement: A collection MUST be able to declare an item list read from its app (REQ-MYD-001)
 
@@ -1683,19 +1682,18 @@ The page resolver MUST keep these page keys and drop malformed ones: `group` (a 
 - WHEN the guardian opens `/mijn/learniq/parentGrades` from a bookmark
 - THEN the page renders
 - AND the menu does not list it
-- @e2e exclude covered by tests/mijn-home.spec.mjs (REQ-SMO-020 scenario "Old routes stay, the menu shrinks") (node)
 
 #### Scenario: A page per child
 - GIVEN a page "Afwezigheid" with `record: { collection: parentChildren }` and `perRecord: parentChildren`
 - AND the guardian may read Vera and Sami
 - WHEN the menu renders
 - THEN "Afwezigheid" appears under "Vera" and under "Sami", each linking to that child's record
-- @e2e exclude covered by tests/mijn-home.spec.mjs (REQ-SMO-020 scenario "A page per child") (node)
 
 #### Scenario: A perRecord on another collection is dropped
 - GIVEN a page with `record: { collection: parentChildren }` and `perRecord: parentGrades`
 - WHEN the contribution is normalised
 - THEN the page has no `perRecord`
+- @e2e exclude covered by PageMenuKeysTest::testPerRecordNeedsItsRecordCollection (phpunit)
 
 ### Requirement: A contributed page MAY use the tasks, inbox, cases, steps, documents and timeline blocks (REQ-SMO-021)
 
@@ -1706,13 +1704,11 @@ The block resolver MUST accept the block types `tasks`, `inbox`, `cases`, `steps
 - AND the guardian's child has eight grades
 - WHEN the block renders
 - THEN it shows the three newest and a link to all grades
-- @e2e exclude covered by tests/mijn-lists.spec.mjs ("the three newest grades, and a link to all of them") (node, seen failing with the window one row too wide)
 
 #### Scenario: This week only
 - GIVEN a `calendar` block with `range: week`
 - WHEN the guardian opens the overview on Friday 2 October 2026
 - THEN the block lists only items from Monday 28 September to Sunday 4 October
-- @e2e exclude covered by tests/mijn-lists.spec.mjs ("this week only: Monday 28 September to Sunday 4 October") (node)
 
 #### Scenario: Today only
 - GIVEN a pupil's `calendar` block with `range: day`
@@ -2079,11 +2075,13 @@ A contribution collection MAY declare `intro`, a plain text shown above the coll
 - GIVEN a collection declares `intro: '<b>Let op</b>'`
 - WHEN the portal shows the collection
 - THEN the resident reads `<b>Let op</b>` as text
+- @e2e tests/e2e/my-cases-collection-intros.spec.ts ('a blank intro is dropped and markup reads as typed')
 
 #### Scenario: An empty or non-text intro is dropped
 - GIVEN a collection declares `intro: '  '` or `intro: 42`
 - WHEN the manifest is normalised
 - THEN `intro` is dropped
+- @e2e exclude covered by CollectionIntroKeyTest::testBlankIntroIsRemoved and ::testNonTextIntroIsRemoved (phpunit)
 
 ### Requirement: A create action may say where each answer lands
 
@@ -2348,19 +2346,16 @@ The site MUST draw a code and a link for a `qr` value only when it is an `http` 
 - GIVEN a certificate row whose `walletOfferUri` is `openid-credential-offer://?credential_offer_uri=https%3A%2F%2Fexample.org%2Foffers%2F42`
 - WHEN the participant opens it on the detail card
 - THEN the card shows a QR code that encodes exactly that address, and a link "Add to wallet" to it
-- @e2e exclude covered by tests/site-qr-field.spec.mjs ("a wallet offer is drawn, and the drawn code reads back as the offer") (node)
 
 #### Scenario: A script address is never drawn
 - GIVEN a `qr` value `javascript:alert(1)`
 - WHEN the row is rendered
 - THEN the cell shows the text and contains no code and no link
-- @e2e exclude covered by tests/site-qr-field.spec.mjs ("a refused scheme renders as text and a path is made absolute": no link, no button, no code) (node, seen failing with the scheme check widened to javascript)
 
 #### Scenario: A path becomes a full address
 - GIVEN a site at `https://portaal.example.nl/` and a `qr` value `/zaken/123`
 - WHEN the detail card is rendered
 - THEN the code encodes `https://portaal.example.nl/zaken/123`
-- @e2e exclude covered by tests/site-qr-field.spec.mjs ("a refused scheme renders as text and a path is made absolute") (node)
 
 #### Scenario: No offer, no code
 - GIVEN a certificate whose `walletOfferUri` is empty
@@ -4378,7 +4373,6 @@ A text block filled from the record MAY declare `months`, a list of field names.
 - GIVEN a template "Klant sinds {customerSince}" with `months: ["customerSince"]` and a record whose `customerSince` is 2024-06-12
 - WHEN the page is read in Dutch
 - THEN it reads "Klant sinds juni 2024"
-- @e2e exclude covered by tests/details-sections.spec.mjs (fillTemplate writes the month and year) (node)
 
 ### Requirement: A rows block may draw a two-state status as a switch
 
@@ -5682,6 +5676,24 @@ they are.
 - **WHEN** a resident opens the overview
 - **THEN** the apps show as the card's rows or the plain list, as before
 
+### Requirement: An action field may show only when another answer holds
+
+A contribution action's field config MAY declare `visibleWhen`, a local condition over the form's other answers in the shape intake forms use. The portal SHALL keep it when it can decide it locally and SHALL drop it otherwise, so the field then always shows. The site SHALL show the field only while the condition holds and SHALL NOT send the answer of a field it hides.
+
+#### Scenario: A request type's field shows only for that type
+@e2e exclude covered by ActionConfigNormaliserTest::testALocalVisibleWhenIsKeptAndAnUndecidableOneDropped (phpunit): a local condition is kept on the field config, a clock condition and a non-object are dropped
+
+- **GIVEN** an action whose field `affectedApp` declares `visibleWhen` `{field: requestType, op: in, value: [bug, storing]}`
+- **WHEN** the portal normalises the contribution
+- **THEN** the field config of `affectedApp` keeps that `visibleWhen`
+
+#### Scenario: A condition the portal cannot decide is dropped
+@e2e exclude covered by ActionConfigNormaliserTest::testALocalVisibleWhenIsKeptAndAnUndecidableOneDropped (phpunit)
+
+- **GIVEN** an action field whose `visibleWhen` compares with `@today`
+- **WHEN** the portal normalises the contribution
+- **THEN** the field config has no `visibleWhen` and the field always shows
+
 ## Non-Functional Requirements
 
 - **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
@@ -6071,9 +6083,15 @@ that is not a public widget MUST draw nothing.
 
 #### Scenario: props that are not plain values
 
-- **GIVEN** a note widget whose props hold a list
+- **GIVEN** a note widget whose props hold a list of text values
 - **THEN** the server keeps the widget without that prop
 - @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAPublicWidgetWithPlainProps (phpunit)
+
+#### Scenario: a list prop keeps its entries and their words
+
+- **GIVEN** a note widget with a list prop whose entries are maps, one holding `role: {nl: 'Je consultant', en: 'Your consultant', de: 5}`
+- **THEN** the server keeps at most twelve entries, each with its plain names only, drops an entry that is not a map, and keeps `role` with its words per language, a number such as `de: 5` as it is
+- @e2e exclude covered by PortalNoteWidgetTest::testAListPropKeepsItsEntriesAndTheirWords (phpunit): the entry keeps its plain names and the words per language one level deeper, and a number stays a number
 
 ### Requirement: A side-column note may draw several live widgets
 

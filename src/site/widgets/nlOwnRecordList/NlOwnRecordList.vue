@@ -14,7 +14,10 @@
 <template>
 	<section
 		class="nl-own-record-list"
-		:class="{ 'nl-own-record-list--card': card }"
+		:class="{
+			'nl-own-record-list--card': card,
+			'nl-own-record-list--lede-beside': ledeBeside,
+		}"
 		data-testid="nl-own-record-list">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else>
@@ -187,6 +190,14 @@
 									>{{ tr('Download') }}</a
 								>
 								<a
+									v-else-if="row.paper"
+									class="utrecht-link"
+									href="#"
+									data-testid="nl-own-record-list-download"
+									@click.prevent="download(row)"
+									>{{ tr('Download') }}</a
+								>
+								<a
 									v-if="row.share"
 									class="utrecht-link"
 									:href="row.share"
@@ -318,6 +329,8 @@ export default {
 		searchFrom: { type: String, default: '' },
 		/** Whether the list sits on a white card, with the search on the right of the heading (board conduction/PtDocuments). */
 		card: { type: Boolean, default: false },
+		/** Whether the lede stands on the right of the heading, on its line (board conduction/PtDocuments 'Facturen' and the count of 'Alle documenten'). */
+		ledeBeside: { type: Boolean, default: false },
 		/** How many rows, at most. */
 		limit: { type: [Number, String], default: 50 },
 		/** The shell's signed-in data; handed down by the grid, never authored. */
