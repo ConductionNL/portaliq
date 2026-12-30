@@ -943,6 +943,16 @@
 			"emailField": "email",
 			"clientField": "client",
 			"clientSchema": "client"
+,
+			"derivedClaims": [
+				{
+					"app": "shillinq",
+					"claim": "customerMasterId",
+					"register": "shillinq",
+					"schema": "CustomerMaster",
+					"field": "externalReference"
+				}
+			]
 		},
 		"hiddenFields": {
 			"stackiq:clientEnvironments": [
