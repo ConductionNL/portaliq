@@ -103,7 +103,11 @@ class ClientSignInSettings {
 
 		$overrides = $found['overrides'];
 		$overrides[ClientSignInLink::OVERRIDE_KEY] = $this->withEntry(overrides: $overrides, entry: $entry);
-		if ($this->orgConfig->writePresentation(organisationUuid: $found['uuid'], overrides: $overrides) === false) {
+		// Nextcloud's app config answers false for a value it already holds,
+		// so an unchanged override is not written and is not a failure.
+		if ($overrides !== $found['overrides']
+			&& $this->orgConfig->writePresentation(organisationUuid: $found['uuid'], overrides: $overrides) === false
+		) {
 			return ['error' => 'save_failed'];
 		}
 

@@ -94,7 +94,8 @@ class ClientSignInSettingsTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default));
 		$appConfig->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value): bool {
-				if ($this->refuseWrites === true) {
+				// As Nextcloud does: false when refused or when the value is already held.
+				if ($this->refuseWrites === true || ($this->config[$key] ?? null) === $value) {
 					return false;
 				}
 
@@ -174,6 +175,34 @@ class ClientSignInSettingsTest extends TestCase {
 		$this->assertSame('conduction-new', $overrides['theme'] ?? null);
 		$this->assertSame(['digid' => 'broker'], $overrides['loginRoutes'] ?? null);
 	}//end testOtherOverridesStay()
+
+	/**
+	 * Saving a link the override already holds answers the links, not save_failed.
+	 *
+	 * @return void
+	 */
+	public function testSavingTheSameLinkAgainIsNotAFailure(): void {
+		$settings = $this->settings();
+		$entry    = new ClientSignInEntry(input: ['clientOrganisation' => 'zuiddrecht', 'provider' => 'Entra ID', 'domain' => 'zuiddrecht.nl', 'since' => '2024-05-02']);
+		$settings->save(portal: self::PORTAL, entry: $entry);
+
+		$result = $settings->save(portal: self::PORTAL, entry: $entry);
+
+		$this->assertArrayNotHasKey('error', $result);
+		$this->assertSame(['zuiddrecht'], array_column($result['links'], 'clientOrganisation'));
+	}//end testSavingTheSameLinkAgainIsNotAFailure()
+
+	/**
+	 * Removing a link the operator organisation does not hold is not a failure either.
+	 *
+	 * @return void
+	 */
+	public function testRemovingAnAbsentLinkIsNotAFailure(): void {
+		$this->config['org_presentation_org-uuid-1'] = (string)json_encode(['clientSignIn' => []]);
+		$result = $this->settings()->save(portal: self::PORTAL, entry: new ClientSignInEntry(input: ['clientOrganisation' => 'zuiddrecht', 'provider' => '']));
+
+		$this->assertSame(['organisation' => 'conduction', 'links' => []], $result);
+	}//end testRemovingAnAbsentLinkIsNotAFailure()
 
 	/**
 	 * The portal is found by its slug, and an unknown slug finds none.
