@@ -19,10 +19,14 @@
 		:class="{
 			'nl-own-apps--card': display === 'card',
 			'nl-own-apps--grid': display === 'grid',
+			'nl-own-apps--table': display === 'table',
 		}"
 		data-testid="nl-own-apps">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
-		<template v-else-if="display === 'card' || display === 'grid'">
+		<template
+			v-else-if="
+				display === 'card' || display === 'grid' || display === 'table'
+			">
 			<!-- Board conduction/PtHome "Je omgeving": the heading with the
 			     environment's line under it and one link beside it, then per
 			     app a mark, its name and use, its version and its state. -->
@@ -32,7 +36,7 @@
 						{{ cardLabel }}
 					</h2>
 					<p
-						v-if="ledeText && display === 'card'"
+						v-if="ledeText && display !== 'grid'"
 						class="pq-apps__lede"
 						data-testid="nl-own-apps-lede">
 						{{ ledeText }}
@@ -47,10 +51,74 @@
 					>{{ headLink.label }}</a
 				>
 			</div>
+			<!-- Board conduction/PtEnvironment "Apps": a table with per app
+			     its mark and name, version, what is available, state, use and
+			     the action authored for its state. -->
+			<div
+				v-if="display === 'table' && items.length > 0"
+				class="pq-apps__scroll">
+				<table class="pq-apps-table" data-testid="nl-own-apps-table">
+					<thead>
+						<tr>
+							<th scope="col">{{ tr('App') }}</th>
+							<th scope="col">{{ tr('Version') }}</th>
+							<th scope="col">{{ tr('Available') }}</th>
+							<th scope="col">{{ tr('State') }}</th>
+							<th scope="col">{{ tr('Use') }}</th>
+							<th
+								v-if="hasActions"
+								scope="col"
+								class="pq-apps-table__action">
+								{{ tr('Action') }}
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr
+							v-for="item in items"
+							:key="item.key"
+							data-testid="nl-own-apps-row">
+							<td>
+								<span class="pq-apps-table__app">
+									<span class="pq-apps__mark" aria-hidden="true">{{
+										markOf(item.name)
+									}}</span>
+									<span class="pq-apps__name">{{
+										item.name
+									}}</span>
+								</span>
+							</td>
+							<td class="pq-apps-table__version">
+								{{ item.installed }}
+							</td>
+							<td class="pq-apps-table__version">
+								{{ item.available }}
+							</td>
+							<td class="pq-apps-table__state">
+								<DataBadge
+									v-if="item.state"
+									:text="item.state"
+									:state="item.tone" />
+							</td>
+							<td>{{ item.usage }}</td>
+							<td v-if="hasActions" class="pq-apps-table__action">
+								<a
+									v-if="actionOf(item)"
+									class="utrecht-link"
+									:href="actionOf(item).href"
+									data-testid="nl-own-apps-action"
+									@click="follow($event, actionOf(item))"
+									>{{ actionOf(item).label }}</a
+								>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
 			<!-- Board commonground/PtStart "Apps": the apps as tiles, a mark
 			     over each name, four in a row, the line under them. -->
 			<ul
-				v-if="items.length > 0"
+				v-else-if="display !== 'table' && items.length > 0"
 				class="pq-apps"
 				:class="display === 'grid' ? 'pq-apps--grid' : 'pq-apps--card'">
 				<li
@@ -78,6 +146,15 @@
 							v-if="item.state"
 							:text="item.state"
 							:state="item.tone" />
+						<!-- A self-hosted client updates in their own app store
+						     (board conduction/PtHomeMkb): the newer release links its notes. -->
+						<a
+							v-if="item.releaseNotes"
+							class="utrecht-link pq-apps__notes"
+							data-testid="nl-own-apps-release-notes"
+							:href="item.releaseNotes"
+							target="_blank"
+							rel="noopener noreferrer">{{ tr('Release notes') }}</a>
 					</template>
 				</li>
 			</ul>
@@ -127,6 +204,13 @@
 					<span v-if="item.usage" class="pq-apps__usage">{{
 						item.usage
 					}}</span>
+					<a
+						v-if="item.releaseNotes"
+						class="utrecht-link pq-apps__notes"
+						data-testid="nl-own-apps-release-notes"
+						:href="item.releaseNotes"
+						target="_blank"
+						rel="noopener noreferrer">{{ tr('Release notes') }}</a>
 				</li>
 			</ul>
 		</template>
@@ -162,6 +246,7 @@ import {
 	environmentLede,
 	installedApps,
 	localText,
+	rowAction,
 } from './apps.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
@@ -179,12 +264,14 @@ export default {
 	props: {
 		/** The row field that lists the installed apps. */
 		appsField: { type: String, default: 'apps' },
-		/** `card` draws the block as board conduction/PtHome "Je omgeving", `grid` as tiles (board commonground/PtStart "Apps"); '' as a plain list. */
+		/** `card` draws the block as board conduction/PtHome "Je omgeving", `grid` as tiles (board commonground/PtStart "Apps"), `table` as the table of board conduction/PtEnvironment; '' as a plain list. */
 		display: { type: String, default: '' },
 		/** The line under the heading, `{field}` from the environment row: one text or `{nl, en}`. */
 		lede: { type: [String, Object], default: '' },
 		/** The link beside the heading: `{label, labels?, href}`, a path in the site. */
 		link: { type: Object, default: null },
+		/** The table's row actions, one per state kind (`planned`, `trial`, `update`, `current`, `default`): `[{kind, label, labels?, href}]`, a path in the site. */
+		actions: { type: Array, default: null },
 		/** What the card says without apps: one text or `{nl, en}`. */
 		empty: { type: [String, Object], default: '' },
 	},
@@ -249,6 +336,14 @@ export default {
 		},
 
 		/**
+		 * @return {boolean} Whether the table draws an action column.
+		 * @spec openspec/changes/environment-apps-table/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-table-with-an-action-per-app
+		 */
+		hasActions() {
+			return this.items.some((item) => this.actionOf(item) !== null)
+		},
+
+		/**
 		 * @return {(key: string, vars?: object) => string} The translator.
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
@@ -270,6 +365,20 @@ export default {
 		 */
 		markOf(name) {
 			return appMark(name)
+		},
+
+		/**
+		 * The table's action for one row, by the row's state kind.
+		 *
+		 * @param {{kind: string}} item The row.
+		 * @return {{label: string, href: string, route: string}|null} The action.
+		 * @spec openspec/changes/environment-apps-table/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-table-with-an-action-per-app
+		 */
+		actionOf(item) {
+			return rowAction(this.actions, {
+				kind: item.kind,
+				language: this.language,
+			})
 		},
 
 		/**
@@ -348,6 +457,11 @@ export default {
 	color: var(--utrecht-document-muted-color, inherit);
 	font-family: var(--nldesign-website-own-apps-lede-font-family, inherit);
 	font-size: var(--nldesign-website-own-apps-lede-font-size, 0.75rem);
+}
+
+/* The release notes link of an app with an update waiting. */
+.pq-apps__notes {
+	font-size: var(--nldesign-website-head-link-font-size, 0.875rem);
 }
 
 /* The head link takes the shared head-link tokens, like WidgetHeading. */
@@ -483,5 +597,60 @@ export default {
 	color: var(--utrecht-document-muted-color, inherit);
 	font-family: var(--nldesign-website-own-apps-lede-font-family, inherit);
 	font-size: 0.75rem;
+}
+/* The table of board conduction/PtEnvironment "Apps". On a narrow screen
+   the table scrolls inside its card, so the page never does. */
+.pq-apps__scroll {
+	overflow-x: auto;
+	/* The wide table scrolls in here and never widens the page. */
+	contain: inline-size;
+}
+
+.pq-apps-table {
+	inline-size: 100%;
+	border-collapse: collapse;
+	/* The base stylesheet fixes every table's layout, which gives six equal columns. */
+	table-layout: auto;
+}
+
+.pq-apps-table th,
+.pq-apps-table td {
+	padding: 0.75rem;
+	border-block-end: 1px solid
+		var(--nldesign-website-record-pairs-rule-color, currentcolor);
+	text-align: start;
+	vertical-align: middle;
+}
+
+.pq-apps-table th {
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.pq-apps-table__app {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.pq-apps-table__version {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* A name and a state keep their own column: the table grows and scrolls
+   inside its card instead of letting them run over the next column. */
+.pq-apps-table .pq-apps__name {
+	flex: 0 1 auto;
+	white-space: nowrap;
+}
+
+.pq-apps-table__state {
+	white-space: nowrap;
+}
+
+.pq-apps-table .pq-apps-table__action {
+	text-align: end;
+	white-space: nowrap;
 }
 </style>

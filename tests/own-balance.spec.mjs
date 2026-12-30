@@ -168,12 +168,36 @@ test('mijn-conduction places the strip card between Volgende stap and Berichten'
 	const keys = aside.map((block) => block.widget?.widgetKey || block.type)
 	const at = keys.indexOf('nlOwnBalance')
 	assert.equal(keys[at - 1], 'nlOwnMaintenance')
-	assert.equal(keys[at + 1], 'inbox')
+	assert.equal(keys[at + 1], 'nlOwnBalance')
+	assert.equal(keys[at + 2], 'inbox')
 	const props = aside[at].widget.props
 	assert.equal(props.app, 'shillinq')
 	assert.equal(props.collection, 'myStripCards')
 	assert.equal(props.units.en, 'hours')
 	assert.equal(props.untilField, 'bundles.0.validUntil')
+})
+
+test('mijn-conduction places the support hours of this month under the strip card', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+		),
+	)
+	const aside = site.portal.overview.filter((block) => block.place === 'aside')
+	const card = aside.find(
+		(block) => block.widget?.props?.collection === 'mySupportHours',
+	)
+	assert.ok(card, 'the overview has a support-hours card')
+	const props = card.widget.props
+	assert.equal(card.widget.widgetKey, 'nlOwnBalance')
+	assert.equal(props.app, 'shillinq')
+	assert.equal(props.valueField, 'hoursLeft')
+	assert.equal(props.totalField, 'includedHours')
+	assert.equal(props.lapseField, 'periodEnd')
+	assert.equal(props.display, 'used')
+	assert.equal(props.link.href, '/bericht')
+	assert.match(props.link.label, /Support plus/)
+	assert.match(props.link.labels.en, /Support plus/)
 })
 
 test('the figures hold what is left between nothing and the total', () => {

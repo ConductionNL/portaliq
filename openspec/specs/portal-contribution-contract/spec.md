@@ -705,7 +705,6 @@ the client left out SHALL refuse only when it is `required`.
   citizen's own cases
 - **WHEN** the body names a case that is not theirs
 - **THEN** the write SHALL be refused and nothing SHALL be stored
-- @e2e exclude server-side refusal before anything is stored; proven by tests/Unit/Service/PortalCrossRefGuardTest.php (testAReferenceOutsideTheSubjectsScopeRefuses, testTheRefusalIsA403NamingTheField, seen failing with the foreign-reference check disabled) (phpunit)
 
 #### Scenario: A citizen names their own case
 
@@ -1226,6 +1225,7 @@ A contribution page MAY declare `record` with a `collection` id and optional `ti
 - GIVEN a page declaring `record: {collection: 'unknown'}`
 - WHEN the manifest is normalised
 - THEN the page has no `record` key
+- @e2e exclude covered by RecordPageNormaliserTest::testARecordIsKeptOnlyWhenItsCollectionResolves (phpunit)
 
 ### Requirement: A block on a record page MAY narrow its rows to the open record
 
@@ -1314,7 +1314,6 @@ A collection column MAY declare `"render": "user"`, meaning its value is a Nextc
 - GIVEN a `render: "user"` value that names no user on the instance
 - WHEN the row is answered
 - THEN the value is `''`
-- @e2e exclude covered by tests/Unit/Service/PortalUserDisplayNamesTest.php (testValuesBecomeNamesAndNothingElseLeaks: a value that names no user is '', seen failing with the id shown in place of an empty name) (phpunit)
 
 ### Requirement: A column and a form field may declare how their values read
 
@@ -1408,7 +1407,7 @@ A `kpi` card's `unit`, and the `label` of each of its `details`, MUST be either 
 - GIVEN a card with `unit: {one: "dag"}`
 - WHEN the contribution is normalised
 - THEN the card keeps no unit
-- @e2e exclude covered by tests/Unit/Contribution/RecordPageNormaliserTest.php (testAKpiUnitMayNameItsSingularAndPlural: a unit with only one form is dropped, seen failing with the plural form no longer required) (phpunit)
+- @e2e exclude covered by RecordPageNormaliserTest::testAKpiUnitMayNameItsSingularAndPlural (phpunit)
 
 ### Requirement: A collection MUST be able to declare an item list read from its app (REQ-MYD-001)
 
@@ -1683,19 +1682,18 @@ The page resolver MUST keep these page keys and drop malformed ones: `group` (a 
 - WHEN the guardian opens `/mijn/learniq/parentGrades` from a bookmark
 - THEN the page renders
 - AND the menu does not list it
-- @e2e exclude covered by tests/mijn-home.spec.mjs (REQ-SMO-020 scenario "Old routes stay, the menu shrinks") (node)
 
 #### Scenario: A page per child
 - GIVEN a page "Afwezigheid" with `record: { collection: parentChildren }` and `perRecord: parentChildren`
 - AND the guardian may read Vera and Sami
 - WHEN the menu renders
 - THEN "Afwezigheid" appears under "Vera" and under "Sami", each linking to that child's record
-- @e2e exclude covered by tests/mijn-home.spec.mjs (REQ-SMO-020 scenario "A page per child") (node)
 
 #### Scenario: A perRecord on another collection is dropped
 - GIVEN a page with `record: { collection: parentChildren }` and `perRecord: parentGrades`
 - WHEN the contribution is normalised
 - THEN the page has no `perRecord`
+- @e2e exclude covered by PageMenuKeysTest::testPerRecordNeedsItsRecordCollection (phpunit)
 
 ### Requirement: A contributed page MAY use the tasks, inbox, cases, steps, documents and timeline blocks (REQ-SMO-021)
 
@@ -1706,13 +1704,11 @@ The block resolver MUST accept the block types `tasks`, `inbox`, `cases`, `steps
 - AND the guardian's child has eight grades
 - WHEN the block renders
 - THEN it shows the three newest and a link to all grades
-- @e2e exclude covered by tests/mijn-lists.spec.mjs ("the three newest grades, and a link to all of them") (node, seen failing with the window one row too wide)
 
 #### Scenario: This week only
 - GIVEN a `calendar` block with `range: week`
 - WHEN the guardian opens the overview on Friday 2 October 2026
 - THEN the block lists only items from Monday 28 September to Sunday 4 October
-- @e2e exclude covered by tests/mijn-lists.spec.mjs ("this week only: Monday 28 September to Sunday 4 October") (node)
 
 #### Scenario: Today only
 - GIVEN a pupil's `calendar` block with `range: day`
@@ -2079,11 +2075,13 @@ A contribution collection MAY declare `intro`, a plain text shown above the coll
 - GIVEN a collection declares `intro: '<b>Let op</b>'`
 - WHEN the portal shows the collection
 - THEN the resident reads `<b>Let op</b>` as text
+- @e2e tests/e2e/my-cases-collection-intros.spec.ts ('a blank intro is dropped and markup reads as typed')
 
 #### Scenario: An empty or non-text intro is dropped
 - GIVEN a collection declares `intro: '  '` or `intro: 42`
 - WHEN the manifest is normalised
 - THEN `intro` is dropped
+- @e2e exclude covered by CollectionIntroKeyTest::testBlankIntroIsRemoved and ::testNonTextIntroIsRemoved (phpunit)
 
 ### Requirement: A create action may say where each answer lands
 
@@ -2348,19 +2346,16 @@ The site MUST draw a code and a link for a `qr` value only when it is an `http` 
 - GIVEN a certificate row whose `walletOfferUri` is `openid-credential-offer://?credential_offer_uri=https%3A%2F%2Fexample.org%2Foffers%2F42`
 - WHEN the participant opens it on the detail card
 - THEN the card shows a QR code that encodes exactly that address, and a link "Add to wallet" to it
-- @e2e exclude covered by tests/site-qr-field.spec.mjs ("a wallet offer is drawn, and the drawn code reads back as the offer") (node)
 
 #### Scenario: A script address is never drawn
 - GIVEN a `qr` value `javascript:alert(1)`
 - WHEN the row is rendered
 - THEN the cell shows the text and contains no code and no link
-- @e2e exclude covered by tests/site-qr-field.spec.mjs ("a refused scheme renders as text and a path is made absolute": no link, no button, no code) (node, seen failing with the scheme check widened to javascript)
 
 #### Scenario: A path becomes a full address
 - GIVEN a site at `https://portaal.example.nl/` and a `qr` value `/zaken/123`
 - WHEN the detail card is rendered
 - THEN the code encodes `https://portaal.example.nl/zaken/123`
-- @e2e exclude covered by tests/site-qr-field.spec.mjs ("a refused scheme renders as text and a path is made absolute") (node)
 
 #### Scenario: No offer, no code
 - GIVEN a certificate whose `walletOfferUri` is empty
@@ -3608,7 +3603,7 @@ key is not a language code SHALL be left out.
 
 ### Requirement: A portal may place a note under a contributed block
 
-A portal MAY name `blockNotes`, at most twelve entries. An entry names its block by `collection`
+A portal MAY name `blockNotes`, at most 24 entries. An entry names its block by `collection`
 (the collection id of a collection block an app contributes) and optionally by `app` (the
 contributing app); it carries an optional `title`, a `text` and optionally a `link` of a `label`
 and an in-site `route` (one leading slash), and MAY carry `translations` keyed by language with
@@ -3629,6 +3624,18 @@ page stays generic.
 - **WHEN** the page is in English
 - **THEN** it reads "Maintenance contract" with the English text and "Compare Basis and Zeker"
 - @e2e exclude covered by tests/block-notes.spec.mjs 'Mijn Zuidwaard places the maintenance contract under the installations, nl and en' (node)
+
+#### Scenario: A portal with thirteen notes
+- **GIVEN** mijn-conduction names thirteen block notes, the last one "Laatste wijzigingen" beside the environment
+- **WHEN** the portal object is validated against the portal schema and its notes are read
+- **THEN** it is valid and all thirteen notes are kept, "Laatste wijzigingen" included
+- @e2e exclude covered by tests/Unit/Service/Cms/PortalBlockNotesTest.php testNoneOrTooMany (PHPUnit, at most 24 notes are kept)
+
+#### Scenario: A widget note with a heading and no text
+- **GIVEN** the "Laatste wijzigingen" note has a title and the `nlOwnChanges` widget and no text
+- **WHEN** a client opens the environment page in Dutch or English
+- **THEN** the side column draws the heading and the list of changes, with no line of text
+- @e2e exclude covered by tests/environment-notes.spec.mjs 'mijn-conduction draws the back-up runs and the latest changes beside the environment (board conduction/PtEnvironment)' (node)
 
 #### Scenario: Another app's block of the same name
 - **GIVEN** the note names `app` planninq
@@ -4366,7 +4373,6 @@ A text block filled from the record MAY declare `months`, a list of field names.
 - GIVEN a template "Klant sinds {customerSince}" with `months: ["customerSince"]` and a record whose `customerSince` is 2024-06-12
 - WHEN the page is read in Dutch
 - THEN it reads "Klant sinds juni 2024"
-- @e2e exclude covered by tests/details-sections.spec.mjs (fillTemplate writes the month and year) (node)
 
 ### Requirement: A rows block may draw a two-state status as a switch
 
@@ -5613,6 +5619,22 @@ and the CSV export SHALL leave the column out.
 - **WHEN** the portal lays out the table
 - **THEN** the column reads as text and no button is drawn
 
+### Requirement: a behind-button form whose action the page head carries draws no button of its own
+
+When an action block keeps its form behind a button (`behindButton`) and a button of the page's
+head names the same call to action, the portal MUST NOT draw the block's own button: the head
+button opens the form, and cancelling the form closes it. A behind-button block whose action no
+head button names keeps its own button.
+
+#### Scenario: Nieuw ticket shows once on the Tickets page
+
+- **GIVEN** Mijn Conduction's Tickets page head carries "Nieuw ticket" (action `createRequest`)
+- **AND** the page's `createRequest` form is kept behind a button
+- **WHEN** a client opens Tickets
+- **THEN** "Nieuw ticket" shows beside the title only, not again under the tickets card
+- **AND** pressing it opens the form
+- @e2e exclude covered by tests/page-heads.spec.mjs 'the head opens a behind-button form whose action it carries' (node): the rule, the ActionBlock template condition and Mijn Conduction's head and layout entry
+
 ### Requirement: A side-column note may show the share of its rows done within a time
 
 A note count MAY declare `within: {from, to, minutes}`. The portal SHALL
@@ -5653,6 +5675,61 @@ they are.
 - **GIVEN** an apps widget with `display: "card"` or no display
 - **WHEN** a resident opens the overview
 - **THEN** the apps show as the card's rows or the plain list, as before
+
+### Requirement: An action field may show only when another answer holds
+
+A contribution action's field config MAY declare `visibleWhen`, a local condition over the form's other answers in the shape intake forms use. The portal SHALL keep it when it can decide it locally and SHALL drop it otherwise, so the field then always shows. The site SHALL show the field only while the condition holds and SHALL NOT send the answer of a field it hides.
+
+#### Scenario: A request type's field shows only for that type
+@e2e exclude covered by ActionConfigNormaliserTest::testALocalVisibleWhenIsKeptAndAnUndecidableOneDropped (phpunit): a local condition is kept on the field config, a clock condition and a non-object are dropped
+
+- **GIVEN** an action whose field `affectedApp` declares `visibleWhen` `{field: requestType, op: in, value: [bug, storing]}`
+- **WHEN** the portal normalises the contribution
+- **THEN** the field config of `affectedApp` keeps that `visibleWhen`
+
+#### Scenario: A condition the portal cannot decide is dropped
+@e2e exclude covered by ActionConfigNormaliserTest::testALocalVisibleWhenIsKeptAndAnUndecidableOneDropped (phpunit)
+
+- **GIVEN** an action field whose `visibleWhen` compares with `@today`
+- **WHEN** the portal normalises the contribution
+- **THEN** the field config has no `visibleWhen` and the field always shows
+
+### Requirement: A record head may stand on a band and carry an overflow menu
+The record head SHALL stand, with its trail, on a band as wide as the screen when the portal sets `--nldesign-website-record-head-band-background`, closed by a rule in `--nldesign-website-record-head-band-rule-color`. A head's `menu` SHALL draw an overflow button beside its buttons that opens the in-site links it names.
+
+#### Scenario: Head
+- **GIVEN** board conduction/PtTicket
+- **WHEN** the signed-in ticket page is opened at 1440 px
+- **THEN** the head sits on its own white band, and "Zet op opgelost" has the overflow (⋮) button beside it
+
+### Requirement: A timeline block may stand in a card
+A timeline block with `card: true` SHALL draw in a card with the detail card's tokens.
+
+#### Scenario: Aside
+- **GIVEN** the ticket page
+- **WHEN** its aside is compared with the board
+- **THEN** Tijdlijn sits in a card
+
+### Requirement: A detail block may leave actions out
+A detail block's `omitActions` SHALL name attached actions its card does not offer, because the page offers them elsewhere.
+
+#### Scenario: Aside
+- **GIVEN** the ticket page, whose reply stands in its own card
+- **WHEN** its Details card is drawn
+- **THEN** Details has no extra "Reageren" button
+
+### Requirement: A layout entry may draw one more copy of a block and keep only some fields
+A layout entry with `again: true` SHALL draw one more copy of the block it matches, laid out by that entry alone. A detail block's `only` SHALL keep just the fields it names, and `quietWhenNoFacts: true` SHALL leave the whole card out when none of its fields has a value.
+
+#### Scenario: Hoort bij card
+- **GIVEN** a ticket that names an app, its version and an environment, and a contract with an SLA
+- **WHEN** the signed-in ticket page is opened
+- **THEN** the aside shows a "Hoort bij" card (en "Belongs to") with the app, the version, the environment and the SLA, and Details no longer repeats them
+
+#### Scenario: A ticket without those fields
+- **GIVEN** a ticket with no app, version, environment or agreement
+- **WHEN** the page opens
+- **THEN** the "Hoort bij" card is left out, not drawn empty
 
 ## Non-Functional Requirements
 
@@ -5723,6 +5800,50 @@ they are.
   `openspec/specs/portal-contribution-contract/spec.md`,
   ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
   it archives.
+
+### Requirement: a record head may write a field as a moment
+
+A record head MAY name `moments`, a list of up to four record fields. Where its meta line or intro
+names one of those fields and its value is a date with a time, that placeholder MUST read as a
+moment: the day and month in words in the page language, the year only when it is not the current
+year, then the time to the minute ("9 december, 11:20"). A value without a time MUST read as its date
+in words. Fields not named in `moments` keep reading as a date. The server MUST keep only plain field
+names, without repeats, at most four, and MUST leave out a `moments` that is not a list.
+
+#### Scenario: the ticket head on Mijn Conduction says when the ticket was reported
+@e2e exclude covered by tests/record-head.spec.mjs (node) and PortalRecordHeadsTest::testMomentsAreKeptAsFieldNames (phpunit): the head's filled intro is a pure function of the head and the record.
+- GIVEN mijn-conduction's `clientRequests` head reads "Gemeld door {reporterName} op {occurredAt}." and names `occurredAt` in `moments`
+- WHEN a client opens a ticket reported by Fatima el Idrissi on 9 December of this year at 11:20
+- THEN the intro reads "Gemeld door Fatima el Idrissi op 9 december, 11:20."
+- AND a ticket reported on 9 December of last year reads the year after the month
+
+#### Scenario: a head without moments keeps its dates
+@e2e exclude covered by tests/record-head.spec.mjs (node): no visible difference to set up in a browser beyond the scenario above.
+- GIVEN a record head whose intro names `{startDate}` and that names no `moments`
+- WHEN a resident opens a case started on 4 November 2026 at 10:00
+- THEN the intro reads "4 november 2026" without a time
+
+### Requirement: A row's sub line may name when the record last changed, relative to today
+
+A place in a row's sub line (`subtitleTemplate`, `subtitleTemplates`) MAY name
+a member of the record's envelope as `{@self.<member>}`. A place MAY end in
+`:relative`: when its value is a day that is today or yesterday, the portal
+SHALL write the page language's word for it ("vandaag", "gisteren"), and any
+other day as the sub line writes a day. A part of the sub line whose place has
+no day SHALL be left out, as for any empty place.
+
+#### Scenario: A ticket that waits since yesterday
+
+- **GIVEN** an open-tickets list whose sub line for `awaiting_customer` reads "{reference} · wacht op jouw akkoord sinds {@self.updated:relative}"
+- **AND** ticket T-2026-0418 that waits on the client and last changed yesterday
+- **WHEN** the list shows it on a Dutch page
+- **THEN** its sub line reads "T-2026-0418 · wacht op jouw akkoord sinds gisteren"
+
+#### Scenario: An older change
+
+- **GIVEN** the same ticket last changed on 10 December of this year
+- **WHEN** the list shows it
+- **THEN** its sub line reads "T-2026-0418 · wacht op jouw akkoord sinds 10 december"
 
 ### Requirement: A page head button may open a page of the site
 
@@ -5999,9 +6120,15 @@ that is not a public widget MUST draw nothing.
 
 #### Scenario: props that are not plain values
 
-- **GIVEN** a note widget whose props hold a list
+- **GIVEN** a note widget whose props hold a list of text values
 - **THEN** the server keeps the widget without that prop
 - @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAPublicWidgetWithPlainProps (phpunit)
+
+#### Scenario: a list prop keeps its entries and their words
+
+- **GIVEN** a note widget with a list prop whose entries are maps, one holding `role: {nl: 'Je consultant', en: 'Your consultant', de: 5}`
+- **THEN** the server keeps at most twelve entries, each with its plain names only, drops an entry that is not a map, and keeps `role` with its words per language, a number such as `de: 5` as it is
+- @e2e exclude covered by PortalNoteWidgetTest::testAListPropKeepsItsEntriesAndTheirWords (phpunit): the entry keeps its plain names and the words per language one level deeper, and a number stays a number
 
 ### Requirement: A side-column note may draw several live widgets
 
@@ -6067,6 +6194,94 @@ meet the action's `rowWhen` SHALL draw no such button.
 - **THEN** the head draws no such button
 - @e2e exclude covered by tests/record-head.spec.mjs 'head buttons: a row action the open record offers runs on the record (board conduction/PtTicket "Zet op opgelost")' (node)
 
+### Requirement: A tinted side-column note is tinted on every page
+
+A block note with `tone: tint` placed in the side column SHALL draw on the
+set's tint (`--nldesign-website-note-tint-background`, else the record page's
+aside tint, else the subtle ground) on a collection page as on a record page.
+
+#### Scenario: The billing address beside the invoices
+
+- **GIVEN** mijn-commonground's Factuuradres note with `tone: tint` and the token `#fef3d7`
+- **WHEN** a signed-in client opens Facturen
+- **THEN** the Factuuradres card beside the invoices is pale yellow and the e-mail address stays inside it
+
+### Requirement: A fact may draw one row per item of a list
+
+A fact of the own-facts widget MAY declare `itemLabel`, and with it
+`itemCount` and `itemAmount`, naming fields of the items of a list value. The
+portal SHALL then draw one description list row per item, labelled with the
+item's `itemLabel` field, valued with its `itemAmount` as euros in the page
+language preceded by its `itemCount` and " × " and followed by " = " and the
+line's total when that count is not 1 (change `fact-item-line-total`), or the
+count alone without an amount. It SHALL leave out an item without a label
+or a value, and draw nothing for a value that is not a list.
+
+#### Scenario: A contract's lines
+
+- **GIVEN** a contract with lines Licenties pakket Gemeente (420 at 3) and 2 TB extra opslag (1 at 80)
+- **WHEN** the "Je contract" card is drawn on a Dutch page
+- **THEN** it shows "Licenties pakket Gemeente  420 × € 3,00 = € 1.260,00" and "2 TB extra opslag  € 80,00" under Pakket
+
+#### Scenario: An item without a label
+
+- **GIVEN** a list item whose label field is empty
+- **WHEN** the facts are drawn
+- **THEN** that item draws no row
+
+### Requirement: A fact may follow its value with a suffix per language
+
+A fact of the own-facts widget MAY declare `suffix`, per language in
+`suffixes`. The portal SHALL write it after a non-empty value, separated by a
+space ("€ 1.340,00 zonder btw"), and SHALL draw no row for an empty value.
+
+#### Scenario: The amount per month without VAT
+
+- **GIVEN** the "Per maand" fact with render currency and suffix "zonder btw" (en "excl. VAT")
+- **WHEN** the card is drawn on a Dutch page and on an English page
+- **THEN** it reads "€ 1.340,00 zonder btw" and "€1,340.00 excl. VAT"
+
+### Requirement: A foot line may name the year of its rows
+
+When a collection table's layout entry declares a `foot` with a well formed
+`yearField`, the portal SHALL fill `{year}` in the foot's sentence and sum
+label with the year of the newest value of that field among the rows the
+table holds for its tab, search and filters. When no held row gives a year,
+the sentence or sum label that asks for `{year}` SHALL be left out whole. A
+foot without a `yearField` SHALL read as before.
+
+#### Scenario: The invoices of a client
+- **GIVEN** mijn-commonground lays its invoices table out with a foot "{count} van {all} facturen in {year}", sum label "Totaal {year}" and year field `invoiceDate`
+- **AND** the client's newest invoice is dated in 2026
+- **WHEN** a client opens the invoices page
+- **THEN** under the table stands "7 van 10 facturen in 2026" and "Totaal 2026: € 12.920,00"
+
+#### Scenario: Rows without a date
+- **GIVEN** a foot whose sentence holds `{year}`
+- **AND** no held row carries a date in its year field
+- **WHEN** the table is drawn
+- **THEN** the sentence is left out and the total stands without its label
+
+### Requirement: A foot line with a total stands for the collection's own sums
+
+When a collection table's layout entry declares a `foot` with a well formed
+`sumField`, the portal SHALL draw that table without the collection's own
+`sums`, so the table says its total once. A foot without a sum field SHALL
+leave the collection's sums as they are. The collection's other keys (its
+lead, columns and empty text) SHALL stay.
+
+#### Scenario: The invoices of a client
+- **GIVEN** shillinq's salesInvoices declares sums "Betaald tot nu toe" and "Nog te betalen"
+- **AND** mijn-commonground lays its invoices table out with a foot summing `netAmount` as "Totaal"
+- **WHEN** a client opens the invoices page
+- **THEN** under the table stands only the foot line "9 van 9 facturen · Totaal: € 12.060,00"
+- **AND** the lead "Eén factuur staat open" still stands over the table
+
+#### Scenario: A foot that only counts
+- **GIVEN** a table whose foot has a sentence and no sum field
+- **WHEN** the table is drawn
+- **THEN** the collection's own sums stand under its rows as before
+
 ### Requirement: An action MAY name its save-for-later button
 
 An action that keeps a `draft` MAY declare `draftLabel`, a string. The normaliser
@@ -6090,3 +6305,45 @@ portaliq's own words otherwise.
 - **THEN** the button reads "Opslaan en later verdergaan"
 
 @e2e exclude covered by `node --test tests/site-form-drafts.spec.mjs`
+### Requirement: A page that owns its heading draws the portal's page head while it lists
+
+When a contributed page owns its heading (its record's name is the h1, `record.heading: record`),
+the shell MUST hand it the portal's `pageHeads` entry for that page: its eyebrow, its lede and its
+buttons. While no record is open, the page MUST draw that eyebrow above its title, the lede under it
+and the buttons beside it, each button opening its call to action or its route as the shell's head
+buttons do. Those buttons MUST count as the page head's, so the table draws no export button of its
+own and a form kept behind a button draws no button of its own. Once a record is open, the record's
+own head stands and the list head's buttons are not drawn.
+
+#### Scenario: Board conduction/PtTickets
+- **GIVEN** Mijn Conduction's `pipelinq:organisationRequests` head carries the eyebrow "Support · {organisationName}" and the buttons Exporteren (export) and Nieuw ticket (createRequest)
+- **WHEN** a client of Gemeente Zuiddrecht opens Tickets
+- **THEN** "SUPPORT · GEMEENTE ZUIDDRECHT" stands over the title and Exporteren and Nieuw ticket beside it
+- **AND** the list card carries no Exporteren of its own and no Nieuw ticket button under it
+- **WHEN** they press Nieuw ticket
+- **THEN** the form "Een verzoek indienen namens je organisatie" opens
+
+#### Scenario: A ticket is open
+- **GIVEN** the client opens ticket T-2026-0866
+- **THEN** the ticket's own head stands, without the list head's buttons
+
+### Requirement: A list may number its rows
+
+A collection block drawn as a list MAY declare `numbered: true` in its
+`rows`. The portal SHALL then lead each row with its place in the list
+(1, 2, 3, ...) in a badge coloured by the row's status tone, and SHALL hide the
+badge from assistive technology, since the list itself already conveys the
+order. Without `numbered`, or with any value other than `true`, the rows SHALL
+have no badge.
+
+#### Scenario: Open tickets on the start page
+
+- **GIVEN** an Open tickets list with `numbered: true` and the status tone `warning` for `awaiting_customer`
+- **WHEN** it shows a ticket waiting on the client and two in progress
+- **THEN** the rows lead with 1 in the warning tone, then 2 and 3 in the neutral tone
+
+#### Scenario: Not numbered
+
+- **GIVEN** the same list without `numbered`
+- **WHEN** it shows its rows
+- **THEN** no row has a number badge

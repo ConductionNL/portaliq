@@ -122,6 +122,7 @@ A resident SHALL be able to switch e-mail and push on or off separately for "Cha
 - **GIVEN** a resident's session
 - **WHEN** they send preferences naming another account
 - **THEN** only their own account changes
+- @e2e exclude covered by tests/Unit/Controller/PortalAccountSelfControllerTest.php::testPreferencesAreTheCallersOwn (phpunit: a body naming another subject or account writes only the session's own account)
 
 ### Requirement: The choices live on the inbox page (REQ-NAP-008)
 
@@ -132,6 +133,7 @@ The inbox page SHALL offer a "Notification settings" section with one labelled c
 - **WHEN** they open "Notification settings", clear "E-mail" for new messages and save
 - **THEN** the page says "Uw keuzes zijn opgeslagen." (board Berichten) and the box stays cleared after a reload
 - e2e: `tests/e2e/inbox-notifications-and-preferences.spec.ts`
+- @e2e exclude covered in part by tests/notification-settings-save.spec.mjs (node: a save takes the server's answer and the page says "Uw keuzes zijn opgeslagen.") and tests/e2e/inbox-notifications-and-preferences.spec.ts 'switching e-mail off for case changes survives a reload' (playwright, through the API); no test clicks the checkbox for new messages in the browser
 
 ### Requirement: A change rule may reach residents by a claim (REQ-NAP-012)
 
@@ -190,21 +192,22 @@ A resident MUST be able to delete one or several of their own inbox messages. Po
 
 #### Scenario: A parent deletes one message after confirming
 
-@e2e exclude The server side is covered by tests/Unit/Service/PortalObjectWriterDeleteTest.php::testItDeletesTheSubjectsOwnRowWithRbacBypassed (phpunit: the writer deletes the signed-in subject's own row) and ::testItNeverDeletesARowThatIsNotTheSubjectsAlone (phpunit: a row that is not the subject's alone is never deleted). The Verwijderen and "Ja, verwijderen" steps and the unread count are not driven there, so a browser test is still open.
 - GIVEN a parent with a notice in Berichten
 - WHEN she presses "Verwijderen" and then "Ja, verwijderen"
 - THEN the notice is gone from her inbox and the page says "Het bericht is verwijderd."
+- @e2e tests/e2e/portal-inbox-delete.spec.ts 'delete asks on the page, cancel keeps the notice, confirm removes it' and tests/inbox-delete.spec.mjs 'deleting one message asks first on the page, and Cancel deletes nothing' (node)
 
 #### Scenario: Cancel deletes nothing
 - GIVEN the question is on the page
 - WHEN the parent presses "Annuleren"
 - THEN nothing is deleted
-- @e2e exclude covered by tests/inbox-delete.spec.mjs ("deleting one message asks first on the page, and Cancel deletes nothing": the question reads in Dutch, no call is made, and Annuleren clears it) (node, seen failing with cancel no longer clearing the question)
+- @e2e tests/inbox-delete.spec.mjs 'deleting one message asks first on the page, and Cancel deletes nothing' (node)
 
 #### Scenario: Several messages at once
 - GIVEN three notices
 - WHEN the parent chooses "Alles selecteren", "Verwijderen (3 geselecteerd)" (board Berichten) and confirms
 - THEN all three are deleted and the unread count follows
+- @e2e tests/e2e/portal-inbox-delete.spec.ts 'select all deletes every notice after one confirmation' and tests/inbox-delete.spec.mjs 'deleting the selected messages removes them, updates the count and says so' (node)
 
 #### Scenario: Another resident's message is never deleted
 - GIVEN a message id that belongs to another resident, or is shared with one
@@ -304,6 +307,7 @@ of loaded rows not marked read, also when notices arrived after sign-in.
 - **AND** a background job writes 6 more notices for them
 - **WHEN** they open the inbox
 - **THEN** the badge says 8
+- @e2e exclude covered by tests/inbox-unread.spec.mjs 'the unread count is the number of loaded rows not marked read' (node)
 
 ### Requirement: The inbox does not repeat the open link in the text (REQ-NAP-012)
 
@@ -338,12 +342,13 @@ address and "Bekijk de link" for any other. An address outside this site SHALL s
 - **GIVEN** the notice "Wij hebben het besluit ... gepubliceerd. Lees het besluit en de openbaar gemaakte documenten hier: <site>?route=/publicatie/<id>"
 - **WHEN** the resident opens the inbox
 - **THEN** the row reads "Wij hebben het besluit ... gepubliceerd." followed by the link "Bekijk de publicatie"
+- @e2e exclude covered by tests/inbox-open-link.spec.mjs 'the decision notice names its publication link in place of the lead-in' (node)
 
 #### Scenario: An address outside this site
 - **GIVEN** a notice body with an address on another origin, or outside `/apps/portaliq/site`
 - **WHEN** the resident opens the inbox
 - **THEN** the address shows as plain text and no link is made of it
-- @e2e exclude covered by tests/inbox-links-and-routes.spec.mjs ("only an http(s) address on this origin under the site becomes a named link": another origin, plain http and a path outside /apps/portaliq/site stay text) (node, seen failing with the origin check removed and with the path check removed)
+- @e2e exclude covered by tests/inbox-open-link.spec.mjs 'an address outside this site stays plain text, never a link' (node)
 
 ### Requirement: Another app's notice with a declared rule key MUST be sent by email (REQ-WJE-006)
 
@@ -583,11 +588,13 @@ and show it in a new tab opened on the click. Without the option only "Downloade
 - GIVEN mijn-kvk sets `openFiles` and her confirmation carries the letter
 - WHEN she chooses "Openen" on the Bijlage card
 - THEN the letter shows in a new tab
+- @e2e exclude covered in part by tests/inbox-open-file.spec.mjs 'choosing Openen fetches the letter into the tab opened on the click' and tests/site-inbox-split.spec.mjs 'an attachment offers Open beside Download only when the portal opts in (inbox-open-file)' (node); how the api writes the file into the tab is not asserted
 
 #### Scenario: the download is refused
 - GIVEN the file cannot be fetched
 - WHEN the resident chooses "Openen"
 - THEN the new tab closes and the inbox says the download did not work
+- @e2e exclude covered by tests/inbox-open-file.spec.mjs 'a refused download closes the tab and says it did not work' (node: the tab closes and downloadFailedFor names the message, which shows the download-failed line)
 
 ### Requirement: A resident may mark a message unread again
 The portal SHALL let a resident set one of their own inbox messages unread again, with the guards
@@ -664,6 +671,7 @@ lookup.
 - WHEN she opens it in Berichten
 - THEN the message shows the letter as an attachment and its download button
 - AND downloading it serves the PDF
+- @e2e exclude covered in part by tests/Unit/Service/PortalInboxReaderTest.php::testAnOwnMessageWithFilesListsThem (phpunit: a portal message with `withFiles: true` carries its files and its own collection for the download); no test downloads the PDF itself
 
 #### Scenario: another resident's message
 - GIVEN a portalMessage of another resident with a file
@@ -700,10 +708,12 @@ open message. Without these keys the split inbox MUST draw as before.
 #### Scenario: Noor answers in the open message
 - **WHEN** the message's app lets her answer and she types her answer and presses "Verstuur antwoord"
 - **THEN** the answer is sent with the message's subject and case, and the form says it was sent
+- @e2e exclude covered by tests/inbox-reply.spec.mjs 'the reply is sent without its files, then each file goes into the new reply' and 'the reply control renders closed, and sending closes it with the confirmation' (node)
 
 #### Scenario: The kvk split inbox is unchanged
 - **WHEN** the kvk site sets `inboxSplit` without layout keys
 - **THEN** its tabs read Alle, Nieuw and Met bijlage with their counts, and its open message keeps its head, buttons and read button
+- @e2e exclude covered by PortalInboxSplitLayoutTest::testWithoutLayoutKeysNothingChanges (phpunit)
 
 ### Requirement: A portal may word what an empty inbox shows
 
@@ -720,6 +730,7 @@ path and a mark that is not an SVG path SHALL be left out.
 - GIVEN mijn-conduction words its empty inbox "Je hebt nog geen berichten" with "Naar je tickets"
 - WHEN a signed-in client with no messages opens Berichten
 - THEN the inbox shows the mark, the sentence, the line under it and the button to their tickets
+- @e2e exclude covered by tests/inbox-empty-state.spec.mjs 'mijn-conduction words its empty inbox' and 'the inbox draws the empty state before its plain line' (node), and tests/Unit/Service/Cms/PortalInboxEmptyStateTest.php::testTheBoardsEmptyStateIsKept (phpunit: the sentence, its line, the mark and the button to the tickets reach the page)
 
 #### Scenario: A portal that words nothing
 
@@ -741,9 +752,104 @@ client's message. A key that is not a public site widget SHALL draw nothing.
 - GIVEN mijn-conduction places nlOwnPeople "Wie leest je bericht" beside its empty inbox
 - WHEN a signed-in client with no messages opens Berichten
 - THEN the people of their organisation's team stand beside the empty inbox card
+- @e2e exclude covered by tests/inbox-empty-state.spec.mjs 'mijn-conduction places its team beside the empty inbox' and 'the empty inbox keeps a public live widget beside it', and tests/own-people.spec.mjs 'the widget is registered, signed-in only, and reads its own rows' (node), and tests/Unit/Service/Cms/PortalInboxEmptyStateTest.php::testTheWidgetBesideItIsKept (phpunit)
 
 #### Scenario: A key that is no public widget
 
 - GIVEN a portal whose `inboxSplit.empty.aside` names a key that is not a public site widget
 - WHEN a resident with no messages opens the inbox
 - THEN the empty inbox card stands alone
+- @e2e exclude covered by tests/inbox-empty-state.spec.mjs 'the empty inbox keeps a public live widget beside it' and tests/Unit/Service/Cms/PortalInboxEmptyStateTest.php::testTheWidgetBesideItIsKept (node, phpunit: an aside whose key is no public site widget is dropped, so the card stands alone)
+
+### Requirement: A split inbox may show the sender's initials before each conversation
+
+A portal's `inboxSplit` MAY set `itemAvatar` to `round` or `hex`; any other
+value MUST draw nothing. With it, each listed conversation that has a sender
+MUST start with a decorative badge (hidden from assistive technology) holding
+the sender's initials: the first letter of the first word and of the last
+word, in capitals, punctuation left out; the badge of an unread conversation stands in the
+portal's primary colour and that of a read one is pale. The open conversation MUST show the same badge beside its text. A conversation without a sender
+MUST draw no badge.
+
+#### Scenario: The list shows the sender's initials in a hexagon
+
+- **GIVEN** mijn-conduction's inbox with `inboxSplit.itemAvatar: "hex"`
+- **WHEN** a conversation from "Noor de Vries" is listed
+- **THEN** it starts with a hexagonal badge reading "NV"
+- **AND** a conversation from "Conduction support" reads "CS"
+- **AND** the open conversation shows the same badge beside its text
+
+#### Scenario: Without the option no badge is drawn
+
+- **GIVEN** a portal whose `inboxSplit` has no `itemAvatar`, or an unknown one
+- **WHEN** its inbox lists conversations
+- **THEN** no badge is drawn and the rows keep their earlier layout
+
+### Requirement: A split inbox may head each conversation with its sender and moment
+
+A portal's `inboxSplit` MAY set `itemHead` to `sender`; any other value MUST
+keep the subject as the first line. With it, each listed conversation MUST
+start with a head line holding its sender (the sender's role, else the source
+app's label) on the left and when it came in on the right, with the subject
+under it; the grey line under the subject MUST then hold only the record, so
+the sender and moment are not written twice. A conversation with neither a
+sender nor a moment MUST draw no head line.
+
+#### Scenario: The list heads a conversation with its sender and moment
+
+- **GIVEN** mijn-conduction's inbox with `inboxSplit.itemHead: "sender"`
+- **WHEN** a conversation from "Noor de Vries" about "T-2026-0871" that came in today at 10:12 is listed
+- **THEN** its first line reads "Noor de Vries" on the left and "vandaag 10:12" on the right
+- **AND** the subject stands under it
+- **AND** the grey line reads only "T-2026-0871"
+
+#### Scenario: Without the option the subject comes first
+
+- **GIVEN** a portal whose `inboxSplit` has no `itemHead`, or an unknown one
+- **WHEN** its inbox lists conversations
+- **THEN** no head line is drawn and the rows keep their earlier layout
+
+### Requirement: A split inbox may search its conversations
+
+A portal's `inboxSplit` MAY set `search: true` (only a boolean true counts).
+With it, the split inbox MUST draw a labelled search field above its tabs, and
+the listed conversations MUST be those on the chosen tab whose subject, sender,
+record or text holds every word typed, ignoring case and accents. An empty
+search MUST keep every conversation of the tab. With a search that matches
+nothing the list MUST say so in its own sentence. Without `search` no field is
+drawn.
+
+#### Scenario: An empty search keeps every conversation
+
+- **GIVEN** mijn-conduction's inbox with `inboxSplit.search: true` and seven conversations
+- **WHEN** the client has typed nothing, or only spaces
+- **THEN** all seven conversations are listed, newest first
+
+#### Scenario: A search keeps the conversations that hold every word
+
+- **GIVEN** the same inbox
+- **WHEN** the client types "support 0871"
+- **THEN** only the conversation from Conduction support about ticket T-2026-0871 is listed
+- **AND** typing "zoe" also finds a conversation from "Zoë Smit"
+
+### Requirement: The open thread draws the client's own posts apart
+
+An inbox collection MAY name a `directionField`; each row MUST then serve that
+field's value as `direction`, and a malformed field name MUST be dropped. In
+the open thread of a split inbox (`inboxSplit.threadPosts`), a post whose
+`direction` is `inbound` (written by the client) MUST be drawn with a pale
+badge and a pale bubble; every other post keeps the primary colour.
+
+#### Scenario: The client's own reply is pale
+
+- **GIVEN** pipelinq's portal messages collection naming `directionField: "direction"`
+- **AND** an open thread with Noor's message (direction outbound) and Fatima's reply (direction inbound)
+- **WHEN** the client opens the conversation in mijn-conduction
+- **THEN** Fatima's reply has a pale badge and a pale bubble
+- **AND** Noor's message keeps the primary colour
+
+#### Scenario: Without a direction field nothing changes
+
+- **GIVEN** an inbox collection without `directionField`
+- **WHEN** its rows are served
+- **THEN** no row gains a `direction` key and every post is drawn as before

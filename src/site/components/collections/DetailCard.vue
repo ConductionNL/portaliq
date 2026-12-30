@@ -32,7 +32,7 @@
 		<em>{{ t('Select an item.') }}</em>
 	</p>
 	<div
-		v-else-if="row"
+		v-else-if="row && !(quietWhenNoFacts && facts.length === 0)"
 		class="pq-detail"
 		:class="`pq-detail--${layout}`"
 		data-testid="detail-card">
@@ -132,7 +132,7 @@
 							:class="{
 								'pq-detail__num':
 									c > 0
-									&& !['text', 'chip'].includes(column.render),
+									&& !['text', 'chip', 'link'].includes(column.render),
 							}">
 							{{ column.label }}
 						</th>
@@ -151,7 +151,7 @@
 							:class="{
 								'pq-detail__num':
 									c > 0
-									&& !['text', 'chip'].includes(
+									&& !['text', 'chip', 'link'].includes(
 										table.columns[c].render,
 									),
 							}">
@@ -161,6 +161,11 @@
 								"
 								:text="cell"
 								:state="table.tones[r][c]" />
+							<a
+								v-else-if="table.links[r][c] !== '' && cell !== ''"
+								class="utrecht-link"
+								:href="table.links[r][c]"
+								data-testid="detail-card-line-link">{{ cell }}</a>
 							<template v-else>
 								{{ cell }}
 							</template>
@@ -514,6 +519,8 @@ export default {
 		link: { type: Object, default: null },
 		/** The fields this card leaves out (blockLayout `omit`), so a fact a side note shows reads once. */
 		omit: { type: Array, default: () => [] },
+		/** Leaves the whole card out when none of its fields has a value (blockLayout `quietWhenNoFacts`). */
+		quietWhenNoFacts: { type: Boolean, default: false },
 		// The fields the card keeps alone; every field when empty (board
 		// commonground/PtStart 'Apps' draws one field of a record with many).
 		only: { type: Array, default: () => [] },

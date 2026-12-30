@@ -262,6 +262,44 @@ class CollectionFieldConfigNormaliserTest extends TestCase {
 	}//end testALineColumnKeepsItsEmptyText()
 
 	/**
+	 * A link column keeps its address and word; a total asking for a link
+	 * reads as text.
+	 *
+	 * @return void
+	 */
+	public function testALinkColumnKeepsItsAddressAndATotalNeverLinks(): void {
+		$normalised = (new CollectionFieldConfigNormaliser())->normalise(
+			collection: [
+				'fieldConfigs' => [
+					'apps' => [
+						'format'  => 'lines',
+						'columns' => [
+							['field' => 'appId', 'label' => 'Actie', 'render' => 'link', 'href' => 'https://apps.nextcloud.com/apps/{value}', 'text' => 'Details'],
+							['field' => 'name', 'render' => 'link', 'href' => 'javascript:{value}', 'text' => 'x'],
+						],
+						'totals'  => [
+							['field' => 'total', 'render' => 'link', 'href' => '/a/{value}', 'text' => 'x'],
+						],
+					],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: [
+				'format'  => 'lines',
+				'columns' => [
+					['field' => 'appId', 'label' => 'Actie', 'render' => 'link', 'href' => 'https://apps.nextcloud.com/apps/{value}', 'text' => 'Details'],
+					['field' => 'name', 'render' => 'text'],
+				],
+				'totals'  => [
+					['field' => 'total', 'render' => 'text'],
+				],
+			],
+			actual: $normalised['fieldConfigs']['apps']
+		);
+	}//end testALinkColumnKeepsItsAddressAndATotalNeverLinks()
+
+	/**
 	 * A chip column keeps its words and its known tones per value; an unknown
 	 * tone goes, and a column of another render keeps neither.
 	 *

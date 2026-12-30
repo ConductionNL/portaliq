@@ -1,0 +1,8 @@
+{
+  "change": "inbox-post-files",
+  "tracking_issue": 5225,
+  "feature_branch": "feature/5225/inbox-post-files",
+  "tasks": [
+    { "id": "t1", "title": "An earlier post shows its files inside its bubble", "status": "done" }
+  ]
+}
