@@ -82,7 +82,21 @@ test('the widget draws the folder column unless hideFolder is set', () => {
 	assert.equal((vue.match(/v-if="!hideFolder"/g) || []).length, 2)
 })
 
-test('both invoices pages list this year without a Map column', () => {
+test('the facts widget stands on a card only when card is set', () => {
+	const vue = readFileSync(
+		new URL('../src/site/widgets/nlOwnFacts/NlOwnFacts.vue', import.meta.url),
+		'utf8',
+	)
+	assert.match(vue, /card: \{ type: Boolean, default: false \}/)
+	assert.match(vue, /'nl-own-facts--card': card/)
+	const css = readFileSync(
+		new URL('../css/site-theme.css', import.meta.url),
+		'utf8',
+	)
+	assert.match(css, /\.nl-own-facts--card \{/)
+})
+
+test('both invoices pages list this year without a Map column, terms on a card', () => {
 	const site = JSON.parse(
 		readFileSync(
 			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
@@ -97,5 +111,9 @@ test('both invoices pages list this year without a Map column', () => {
 		)
 		assert.equal(list.props.hideFolder, true)
 		assert.equal(list.props.sources[0].thisYear, true)
+		const terms = page.body.widgets.find(
+			(widget) => widget.widgetKey === 'nlOwnFacts',
+		)
+		assert.equal(terms.props.card, true)
 	}
 })

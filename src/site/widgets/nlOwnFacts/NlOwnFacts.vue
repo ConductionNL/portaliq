@@ -15,7 +15,10 @@
 	widget shows a sign-in prompt and reads nothing (REQ-SNW-012).
 -->
 <template>
-	<div class="nl-own-facts" data-testid="nl-own-facts">
+	<div
+		class="nl-own-facts"
+		:class="{ 'nl-own-facts--card': card }"
+		data-testid="nl-own-facts">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else>
 			<!-- The heading stands in every signed-in state, so an empty or
@@ -106,6 +109,12 @@ export default {
 		ofOpenRecord: { type: Boolean, default: false },
 		/** The facts to show: `{field, label, labels?, link?, render?}`, link being the label of a link that opens the value, labels the label per language, render `currency`, `date`, `shortDate` or `month`; with `itemLabel` (and `itemCount`, `itemAmount`, `itemState`) a list value draws one row per item, `itemState` naming the item field written in the words of `valueLabels`; with `from` (`{app, collection}`) the fact reads the newest row of that collection, `chip` naming a field of it drawn as a chip toned by `chipTones`. */
 		fields: { type: Array, default: () => [] },
+		/**
+		 * Whether the facts stand on a white card (board conduction/PtInvoices 'Betaalafspraken').
+		 *
+		 * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-facts-may-stand-on-a-card-req-cdo-017
+		 */
+		card: { type: Boolean, default: false },
 		/** The link beside the heading: `{label, labels?, href}`, a path in the site (board commonground/PtStart "Bekijken"). */
 		link: { type: Object, default: null },
 	},

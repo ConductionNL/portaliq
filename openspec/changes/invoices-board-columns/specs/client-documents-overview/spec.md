@@ -21,3 +21,11 @@ The own-record list SHALL draw its folder column unless the placement sets `hide
 - GIVEN the invoices page of mijn-conduction, whose list sets `hideFolder: true`
 - WHEN it is opened signed in
 - THEN the table has no Map column
+
+### Requirement: Facts may stand on a card (REQ-CDO-017)
+The facts widget SHALL stand on a white card when the placement sets `card`, as the record list does; without it the facts SHALL be drawn as before.
+
+#### Scenario: Betaalafspraken on a card
+- GIVEN the invoices page of mijn-conduction, whose Betaalafspraken placement sets `card: true`
+- WHEN it is opened signed in
+- THEN Betaalafspraken stands on a white card beside the table

@@ -6283,6 +6283,7 @@
 						"gridWidth": 4,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
 							"label": "Betaalafspraken",
 							"app": "shillinq",
 							"collection": "myBilling",
@@ -7026,6 +7027,7 @@
 						"gridWidth": 4,
 						"gridHeight": 4,
 						"props": {
+							"card": true,
 							"label": "Payment terms",
 							"app": "shillinq",
 							"collection": "myBilling",
