@@ -364,7 +364,7 @@ export function filledHead(head, record, locale) {
  *
  * @param {object} head The head.
  * @return {Array<string>} The field names.
- * @spec openspec/changes/record-head-moment/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-write-a-field-as-a-moment
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-write-a-field-as-a-moment
  */
 function momentsOf(head) {
 	return Array.isArray(head.moments)
@@ -713,11 +713,11 @@ function linkLabel(link, locale) {
 }
 
 /**
- * A head's `trail` or `foot` links in the page language: `{label, route}`,
+ * A head's `trail`, `foot` or `menu` links in the page language: `{label, route}`,
  * the ones with both (record-head-trail-and-foot, board kvk/PtStatus).
  *
  * @param {object|null} head The head.
- * @param {'trail'|'foot'} key Which links.
+ * @param {'trail'|'foot'|'menu'} key Which links.
  * @param {string} locale The page language.
  * @return {Array<{label: string, route: string}>} The links.
  * @spec openspec/specs/portal-contribution-contract/spec.md

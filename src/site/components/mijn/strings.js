@@ -25,6 +25,7 @@ export default {
 			'Je logt in met je Nextcloud-account.',
 		'You sign in with DigiD.': 'Je logt in met DigiD.',
 		'You sign in with eHerkenning.': 'Je logt in met eHerkenning.',
+		'You sign in with a link sent to your e-mail address.': 'Je logt in met een link die we naar je e-mailadres sturen.',
 		"You sign in through your organisation's account.":
 			'Je logt in via het account van je organisatie.',
 		'Second step': 'Tweede stap',
@@ -35,6 +36,12 @@ export default {
 		'Signed in on {date}': 'Ingelogd op {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Waar je bent ingelogd",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Weergave",
+		"Light, dark or follow your device.": "Licht, donker of volg je apparaat.",
+		"Follow my device": "Volg mijn apparaat",
+		"Light": "Licht",
+		"Dark": "Donker",
 		"This device": "Dit apparaat",
 		"Sign that device out": "Log uit",
 		"Phone": "Telefoon",
@@ -138,9 +145,16 @@ export default {
 		'Planned {date}': 'Gepland {date}',
 		Trial: 'Proef',
 		'Update ready': 'Update klaar',
+		App: 'App',
+		Version: 'Versie',
+		Available: 'Beschikbaar',
+		State: 'Status',
+		Use: 'Gebruik',
 		'Up to date': 'Actueel',
 		'Installed {version}': 'Geïnstalleerd {version}',
 		'Available {version}': 'Beschikbaar {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Release-notes',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Dagelijkse back-up',
 		'Database back-up': 'Back-up van de database',
@@ -177,6 +191,15 @@ export default {
 		'{used} in use': '{used} in gebruik',
 		'{used} of {contracted}': '{used} van {contracted}',
 		'Almost full': 'Bijna vol',
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
+		Valid: 'Loopt',
+		'Used up': 'Op',
+		Ended: 'Verlopen',
+		'Strip card': 'Strippenkaart',
+		'Bought on {date}.': 'Gekocht op {date}.',
+		'Valid until {date}.': 'Geldig tot {date}.',
+		'{left} hours left of {bought}': '{left} uur over van {bought}',
+		'{used} hours used': '{used} uur gebruikt',
 		Extend: 'Uitbreiden',
 		// client-organisation-users task 2: the team block (REQ-COU-002)
 		Administrator: 'Beheerder',
@@ -186,6 +209,18 @@ export default {
 		'{used} seats in use': '{used} plekken in gebruik',
 		'Only an administrator sees the team.':
 			'Alleen een beheerder ziet het team.',
+		'Sign in through your organisation':
+			'Inloggen via je organisatie',
+		'Your organisation signs in with portal accounts.':
+			'Je organisatie logt in met portaalaccounts.',
+		'Your organisation signs in through {provider} of {domain}.':
+			'Je organisatie logt in via {provider} van {domain}.',
+		'Your organisation signs in through {provider} of {domain} since {since}.':
+			'Je organisatie logt in via {provider} van {domain} sinds {since}.',
+		'Only an administrator sees how the organisation signs in.':
+			'Alleen een beheerder ziet hoe de organisatie inlogt.',
+		'Ask for a change':
+			'Vraag een wijziging aan',
 		'Make administrator': 'Maak beheerder',
 		'Make member': 'Maak lid',
 		// board conduction/PtTeam: the team table's heads and what each role may
@@ -222,7 +257,7 @@ export default {
 			'De berichten konden niet worden geladen.',
 		'There are no messages about this case yet.':
 			'Er zijn nog geen berichten over deze zaak.',
-		'Ask a question about this case': 'Stel een vraag over deze zaak',
+		'Ask a question about this case': 'Een vraag over deze zaak?',
 		'You wrote': 'U schreef',
 		'{name} wrote': '{name} schreef',
 		'The organisation wrote': 'De organisatie schreef',
@@ -382,6 +417,7 @@ export default {
 			'You sign in with your Nextcloud account.',
 		'You sign in with DigiD.': 'You sign in with DigiD.',
 		'You sign in with eHerkenning.': 'You sign in with eHerkenning.',
+		'You sign in with a link sent to your e-mail address.': 'You sign in with a link sent to your e-mail address.',
 		"You sign in through your organisation's account.":
 			"You sign in through your organisation's account.",
 		'Second step': 'Second step',
@@ -392,6 +428,12 @@ export default {
 		'Signed in on {date}': 'Signed in on {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Where you are signed in",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Display",
+		"Light, dark or follow your device.": "Light, dark or follow your device.",
+		"Follow my device": "Follow my device",
+		"Light": "Light",
+		"Dark": "Dark",
 		"This device": "This device",
 		"Sign that device out": "Sign out",
 		"Phone": "Phone",
@@ -493,9 +535,16 @@ export default {
 		'Planned {date}': 'Planned {date}',
 		Trial: 'Trial',
 		'Update ready': 'Update ready',
+		App: 'App',
+		Version: 'Version',
+		Available: 'Available',
+		State: 'State',
+		Use: 'Use',
 		'Up to date': 'Up to date',
 		'Installed {version}': 'Installed {version}',
 		'Available {version}': 'Available {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Release notes',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Daily back-up',
 		'Database back-up': 'Database back-up',
@@ -532,6 +581,15 @@ export default {
 		'{used} in use': '{used} in use',
 		'{used} of {contracted}': '{used} of {contracted}',
 		'Almost full': 'Almost full',
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
+		Valid: 'Valid',
+		'Used up': 'Used up',
+		Ended: 'Ended',
+		'Strip card': 'Strip card',
+		'Bought on {date}.': 'Bought on {date}.',
+		'Valid until {date}.': 'Valid until {date}.',
+		'{left} hours left of {bought}': '{left} hours left of {bought}',
+		'{used} hours used': '{used} hours used',
 		Extend: 'Extend',
 		// client-organisation-users task 2: the team block (REQ-COU-002)
 		Administrator: 'Administrator',
@@ -541,6 +599,18 @@ export default {
 		'{used} seats in use': '{used} seats in use',
 		'Only an administrator sees the team.':
 			'Only an administrator sees the team.',
+		'Sign in through your organisation':
+			'Sign in through your organisation',
+		'Your organisation signs in with portal accounts.':
+			'Your organisation signs in with portal accounts.',
+		'Your organisation signs in through {provider} of {domain}.':
+			'Your organisation signs in through {provider} of {domain}.',
+		'Your organisation signs in through {provider} of {domain} since {since}.':
+			'Your organisation signs in through {provider} of {domain} since {since}.',
+		'Only an administrator sees how the organisation signs in.':
+			'Only an administrator sees how the organisation signs in.',
+		'Ask for a change':
+			'Ask for a change',
 		'Make administrator': 'Make administrator',
 		'Make member': 'Make member',
 		// board conduction/PtTeam: the team table's heads and what each role may
@@ -575,7 +645,7 @@ export default {
 		'The messages could not be loaded.': 'The messages could not be loaded.',
 		'There are no messages about this case yet.':
 			'There are no messages about this case yet.',
-		'Ask a question about this case': 'Ask a question about this case',
+		'Ask a question about this case': 'A question about this case?',
 		'You wrote': 'You wrote',
 		'{name} wrote': '{name} wrote',
 		'The organisation wrote': 'The organisation wrote',
@@ -729,6 +799,7 @@ export default {
 			'Vous vous connectez avec votre compte Nextcloud.',
 		'You sign in with DigiD.': 'Vous vous connectez avec DigiD.',
 		'You sign in with eHerkenning.': 'Vous vous connectez avec eHerkenning.',
+		'You sign in with a link sent to your e-mail address.': 'Vous vous connectez avec un lien envoyé à votre adresse e-mail.',
 		"You sign in through your organisation's account.":
 			'Vous vous connectez via le compte de votre organisation.',
 		'Second step': 'Deuxième étape',
@@ -739,6 +810,12 @@ export default {
 		'Signed in on {date}': 'Connecté le {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Où vous êtes connecté",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Affichage",
+		"Light, dark or follow your device.": "Clair, sombre ou selon votre appareil.",
+		"Follow my device": "Suivre mon appareil",
+		"Light": "Clair",
+		"Dark": "Sombre",
 		"This device": "Cet appareil",
 		"Sign that device out": "Déconnecter",
 		"Phone": "Téléphone",
@@ -841,9 +918,16 @@ export default {
 		'Planned {date}': 'Prévu le {date}',
 		Trial: 'Essai',
 		'Update ready': 'Mise à jour prête',
+		App: 'Application',
+		Version: 'Version',
+		Available: 'Disponible',
+		State: 'État',
+		Use: 'Utilisation',
 		'Up to date': 'À jour',
 		'Installed {version}': 'Installée {version}',
 		'Available {version}': 'Disponible {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Notes de version',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Sauvegarde quotidienne',
 		'Database back-up': 'Sauvegarde de la base de données',
@@ -880,6 +964,15 @@ export default {
 		'{used} in use': '{used} utilisés',
 		'{used} of {contracted}': '{used} sur {contracted}',
 		'Almost full': 'Presque plein',
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
+		Valid: 'En cours',
+		'Used up': 'Épuisée',
+		Ended: 'Expirée',
+		'Strip card': "Carte d'heures",
+		'Bought on {date}.': 'Achetée le {date}.',
+		'Valid until {date}.': "Valable jusqu'au {date}.",
+		'{left} hours left of {bought}': '{left} heures restantes sur {bought}',
+		'{used} hours used': '{used} heures utilisées',
 		Extend: 'Étendre',
 		// client-organisation-users task 2: the team block (REQ-COU-002)
 		Administrator: 'Administrateur',
@@ -889,6 +982,18 @@ export default {
 		'{used} seats in use': '{used} places utilisées',
 		'Only an administrator sees the team.':
 			"Seul un administrateur voit l'équipe.",
+		'Sign in through your organisation':
+			'Se connecter via votre organisation',
+		'Your organisation signs in with portal accounts.':
+			'Votre organisation se connecte avec des comptes du portail.',
+		'Your organisation signs in through {provider} of {domain}.':
+			'Votre organisation se connecte via {provider} de {domain}.',
+		'Your organisation signs in through {provider} of {domain} since {since}.':
+			'Votre organisation se connecte via {provider} de {domain} depuis le {since}.',
+		'Only an administrator sees how the organisation signs in.':
+			"Seul un administrateur voit comment l'organisation se connecte.",
+		'Ask for a change':
+			'Demander une modification',
 		'Make administrator': 'Nommer administrateur',
 		'Make member': 'Nommer membre',
 		// board conduction/PtTeam: the team table's heads and what each role may
@@ -924,7 +1029,7 @@ export default {
 			"Les messages n'ont pas pu être chargés.",
 		'There are no messages about this case yet.':
 			"Il n'y a pas encore de messages sur ce dossier.",
-		'Ask a question about this case': 'Poser une question sur ce dossier',
+		'Ask a question about this case': 'Une question sur ce dossier ?',
 		'You wrote': 'Vous avez écrit',
 		'{name} wrote': '{name} a écrit',
 		'The organisation wrote': "L'organisation a écrit",
@@ -1083,6 +1188,7 @@ export default {
 			'Sie melden sich mit Ihrem Nextcloud-Konto an.',
 		'You sign in with DigiD.': 'Sie melden sich mit DigiD an.',
 		'You sign in with eHerkenning.': 'Sie melden sich mit eHerkenning an.',
+		'You sign in with a link sent to your e-mail address.': 'Sie melden sich mit einem Link an, der an Ihre E-Mail-Adresse gesendet wird.',
 		"You sign in through your organisation's account.":
 			'Sie melden sich über das Konto Ihrer Organisation an.',
 		'Second step': 'Zweiter Schritt',
@@ -1093,6 +1199,12 @@ export default {
 		'Signed in on {date}': 'Angemeldet am {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
 		"Where you are signed in": "Wo Sie angemeldet sind",
+		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
+		"Display": "Darstellung",
+		"Light, dark or follow your device.": "Hell, dunkel oder wie Ihr Gerät.",
+		"Follow my device": "Wie mein Gerät",
+		"Light": "Hell",
+		"Dark": "Dunkel",
 		"This device": "Dieses Gerät",
 		"Sign that device out": "Abmelden",
 		"Phone": "Telefon",
@@ -1197,9 +1309,16 @@ export default {
 		'Planned {date}': 'Geplant {date}',
 		Trial: 'Test',
 		'Update ready': 'Update bereit',
+		App: 'App',
+		Version: 'Version',
+		Available: 'Verfügbar',
+		State: 'Status',
+		Use: 'Nutzung',
 		'Up to date': 'Aktuell',
 		'Installed {version}': 'Installiert {version}',
 		'Available {version}': 'Verfügbar {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Versionshinweise',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Tägliches Backup',
 		'Database back-up': 'Datenbank-Backup',
@@ -1236,6 +1355,15 @@ export default {
 		'{used} in use': '{used} belegt',
 		'{used} of {contracted}': '{used} von {contracted}',
 		'Almost full': 'Fast voll',
+		// client-documents-overview REQ-CDO-014: the prepaid-hours block (board conduction/PtStripCards)
+		Valid: 'Läuft',
+		'Used up': 'Aufgebraucht',
+		Ended: 'Abgelaufen',
+		'Strip card': 'Stundenkontingent',
+		'Bought on {date}.': 'Gekauft am {date}.',
+		'Valid until {date}.': 'Gültig bis {date}.',
+		'{left} hours left of {bought}': '{left} Stunden übrig von {bought}',
+		'{used} hours used': '{used} Stunden verbraucht',
 		Extend: 'Erweitern',
 		// client-organisation-users task 2: the team block (REQ-COU-002)
 		Administrator: 'Administrator',
@@ -1245,6 +1373,18 @@ export default {
 		'{used} seats in use': '{used} Plätze belegt',
 		'Only an administrator sees the team.':
 			'Nur ein Administrator sieht das Team.',
+		'Sign in through your organisation':
+			'Anmelden über Ihre Organisation',
+		'Your organisation signs in with portal accounts.':
+			'Ihre Organisation meldet sich mit Portalkonten an.',
+		'Your organisation signs in through {provider} of {domain}.':
+			'Ihre Organisation meldet sich über {provider} von {domain} an.',
+		'Your organisation signs in through {provider} of {domain} since {since}.':
+			'Ihre Organisation meldet sich seit {since} über {provider} von {domain} an.',
+		'Only an administrator sees how the organisation signs in.':
+			'Nur ein Administrator sieht, wie sich die Organisation anmeldet.',
+		'Ask for a change':
+			'Änderung anfragen',
 		'Make administrator': 'Zum Administrator machen',
 		'Make member': 'Zum Mitglied machen',
 		// board conduction/PtTeam: the team table's heads and what each role may
@@ -1283,7 +1423,7 @@ export default {
 			'Die Nachrichten konnten nicht geladen werden.',
 		'There are no messages about this case yet.':
 			'Zu diesem Vorgang gibt es noch keine Nachrichten.',
-		'Ask a question about this case': 'Eine Frage zu diesem Vorgang stellen',
+		'Ask a question about this case': 'Eine Frage zu diesem Vorgang?',
 		'You wrote': 'Sie schrieben',
 		'{name} wrote': '{name} schrieb',
 		'The organisation wrote': 'Die Organisation schrieb',

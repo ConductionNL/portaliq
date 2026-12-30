@@ -25,6 +25,7 @@ use OCA\Portaliq\Service\Identity\ContactAddressValues;
 use OCA\Portaliq\Service\RequestedPortal;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Service\Signin\SiteReturnAddress;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * portal-controller-http-test-coverage: the three HTTP-facing behaviours
@@ -66,6 +67,19 @@ class SessionControllerTest extends TestCase {
 		$this->assertSame('low', $data['trust']);
 
 	}//end testIndexReturnsSubjectShapeForAValidBearer()
+
+	public function testIndexCarriesWhenTheSessionEndsForASignedInResident(): void {
+		$session = $this->createMock(PortalSessionService::class);
+		$session->method('resolveFromBearer')->willReturn(self::SUBJECT);
+		$session->method('sessionTimes')->willReturn(['expiresAt' => 1000900, 'hardExpiresAt' => 1028800, 'idleTimeout' => 900]);
+
+		$data = $this->controller(session: $session)->index()->getData();
+
+		$this->assertSame(1000900, $data['expiresAt']);
+		$this->assertSame(1028800, $data['hardExpiresAt']);
+		$this->assertSame(900, $data['idleTimeout']);
+
+	}//end testIndexCarriesWhenTheSessionEndsForASignedInResident()
 
 	public function testIndexReturns401ForAnInvalidBearer(): void {
 		$session = $this->createMock(PortalSessionService::class);
@@ -467,7 +481,7 @@ class SessionControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-09-29-signin-integriq-broker-login/design.md#d2-two-new-routes-and-the-spas-follow-the-route-field
 	 */
 	public function testOidcStartFromTheSiteResolvesTheOrganisationFromThePortalSlug(): void {
-		$portals = $this->createMock(originalClassName: PortalResolver::class);
+		$portals = $this->createMock(PortalResolver::class);
 		$portals->expects($this->once())->method('resolve')
 			->with($this->anything(), 'la-franken')
 			->willReturn(['slug' => 'la-franken', 'organisation' => 'gemeente-x']);
@@ -506,7 +520,7 @@ class SessionControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-09-29-signin-integriq-broker-login/design.md#d2-two-new-routes-and-the-spas-follow-the-route-field
 	 */
 	public function testOidcStartWithAnExplicitOrgDoesNotConsultThePortal(): void {
-		$portals = $this->createMock(originalClassName: PortalResolver::class);
+		$portals = $this->createMock(PortalResolver::class);
 		$portals->expects($this->never())->method('resolve');
 
 		$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
@@ -531,7 +545,7 @@ class SessionControllerTest extends TestCase {
 	 */
 	public function testOidcStartWithAnUnknownPortalIsTheGenericError(): void {
 		foreach ([null, ['slug' => 'la-franken']] as $resolved) {
-			$portals = $this->createMock(originalClassName: PortalResolver::class);
+			$portals = $this->createMock(PortalResolver::class);
 			$portals->method('resolve')->willReturn($resolved);
 
 			$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
@@ -600,9 +614,8 @@ class SessionControllerTest extends TestCase {
 	 * verification failure, unmappable claims, account/session mint failure
 	 * — returns the EXACT SAME generic error (status + body), never a
 	 * distinguishing detail (no oracle).
-	 *
-	 * @dataProvider oidcCallbackFailureProvider
 	 */
+	#[DataProvider('oidcCallbackFailureProvider')]
 	public function testOidcCallbackEveryFailureModeIsTheIdenticalGenericError(callable $scenario): void {
 		$s = $scenario($this);
 
@@ -706,25 +719,25 @@ class SessionControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
 	 */
 	public function testOidcCallbackCarriesTheCompanyKvkIntoTheSession(): void {
-		$orgConfig = $this->createMock(originalClassName: PortalOrganisationConfigService::class);
+		$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
 		$orgConfig->method('isLoginProviderAllowed')->willReturn(true);
 		$mapper = new OidcClaimMapperService();
 		$broker = ['issuer' => 'https://broker.example', 'clientId' => 'rp', 'clientSecret' => 'x', 'claimMap' => ['kvk' => 'kvkNummer']];
 		$orgConfig->method('resolveOidcConfig')->willReturn($mapper->applyPreset('eherkenning', $broker));
 
-		$oidc = $this->createMock(originalClassName: OidcClientService::class);
+		$oidc = $this->createMock(OidcClientService::class);
 		$oidc->method('discover')->willReturn($this->discoveryFixture());
 		$oidc->method('exchangeCode')->willReturn(['id_token' => 'x.y.z']);
 		$oidc->method('verifyIdToken')->willReturn(['sub' => 'person-7f3', 'acr' => 'high-loa', 'kvkNummer' => '87654321']);
 
-		$stateStore = $this->createMock(originalClassName: OidcStateStoreService::class);
+		$stateStore = $this->createMock(OidcStateStoreService::class);
 		$stateStore->method('consume')->willReturn($this->pendingFixture());
 
-		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts = $this->createMock(PortalAccountService::class);
 		$accounts->method('findOrCreate')->willReturn(['subjectRef' => 'server-derived-subject', 'isNew' => false]);
 
 		$issuedWith = [];
-		$session    = $this->createMock(originalClassName: PortalSessionService::class);
+		$session    = $this->createMock(PortalSessionService::class);
 		$session->expects($this->once())->method('issueSession')
 			->willReturnCallback(
 				function (...$args) use (&$issuedWith): array {
@@ -733,7 +746,7 @@ class SessionControllerTest extends TestCase {
 				}
 			);
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(fn (string $url) => 'https://portal.example' . $url);
 
 		$this->controller(
@@ -906,7 +919,7 @@ class SessionControllerTest extends TestCase {
 	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
 	 */
 	public function testOidcStartRefusesAProviderThePortalDoesNotName(): void {
-		$portals = $this->createMock(originalClassName: PortalResolver::class);
+		$portals = $this->createMock(PortalResolver::class);
 		$portals->method('resolve')->willReturn(
 			['slug' => 'la-franken', 'organisation' => 'gemeente-x', 'authentication' => ['modes' => ['eherkenning'], 'oidc' => ['issuer' => 'https://other-broker.example']]]
 		);
@@ -1652,14 +1665,14 @@ class SessionControllerTest extends TestCase {
 			($claimMapper ?? $this->createMock(OidcClaimMapperService::class)),
 			($stateStore ?? $this->createMock(OidcStateStoreService::class)),
 			($accounts ?? $this->createMock(PortalAccountService::class)),
-			($urlGenerator ?? $this->createMock(originalClassName: IURLGenerator::class)),
-			($userSession ?? $this->createMock(originalClassName: IUserSession::class)),
-			($portals ?? $this->createMock(originalClassName: PortalResolver::class)),
+			($urlGenerator ?? $this->createMock(IURLGenerator::class)),
+			($userSession ?? $this->createMock(IUserSession::class)),
+			($portals ?? $this->createMock(PortalResolver::class)),
 			new ContactAddressValues(),
 			new RequestedPortal(),
 			new SiteReturnAddress(
-				portalResolver: $this->createMock(originalClassName: PortalResolverInterface::class),
-				request: $this->createMock(originalClassName: IRequest::class)
+				portalResolver: $this->createMock(PortalResolverInterface::class),
+				request: $this->createMock(IRequest::class)
 			),
 			$loginConfig
 		);
@@ -1675,14 +1688,14 @@ class SessionControllerTest extends TestCase {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
 	 */
 	public function testNextcloudSignInSendsAnAnonymousVisitorToTheLoginForm(): void {
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->never())->method('issueSession');
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$urlGenerator->method('linkToRoute')->willReturn('/login?redirect_url=x');
 
 		$response = $this->controller(session: $session, urlGenerator: $urlGenerator)->nextcloud(portal: 'demo');
 
-		$this->assertInstanceOf(expected: RedirectResponse::class, actual: $response);
+		$this->assertInstanceOf(RedirectResponse::class, $response);
 		$this->assertSame(expected: '/login?redirect_url=x', actual: $response->getRedirectURL());
 
 	}//end testNextcloudSignInSendsAnAnonymousVisitorToTheLoginForm()
@@ -1696,9 +1709,9 @@ class SessionControllerTest extends TestCase {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
 	 */
 	public function testNextcloudSignInRefusesAPortalThatDoesNotOfferTheMode(): void {
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->never())->method('issueSession');
-		$portals = $this->createMock(originalClassName: PortalResolver::class);
+		$portals = $this->createMock(PortalResolver::class);
 		$portals->method('resolve')->willReturn(['slug' => 'demo', 'authentication' => ['modes' => ['public', 'digid']]]);
 
 		$response = $this->controller(
@@ -1721,9 +1734,9 @@ class SessionControllerTest extends TestCase {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
 	 */
 	public function testNextcloudSignInRefusesAUserWithoutAPortalAccount(): void {
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->never())->method('issueSession');
-		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts = $this->createMock(PortalAccountService::class);
 		$accounts->method('findBySubjectRef')->willReturn(null);
 		$accounts->expects($this->never())->method('findOrCreate');
 
@@ -1748,11 +1761,11 @@ class SessionControllerTest extends TestCase {
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
 	 */
 	public function testNextcloudSignInSendsABrowserWithoutAnAccountToThePortalPage(): void {
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->never())->method('issueSession');
-		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts = $this->createMock(PortalAccountService::class);
 		$accounts->method('findBySubjectRef')->willReturn(null);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://nc.example'.$path);
 
 		$response = $this->controller(
@@ -1779,7 +1792,7 @@ class SessionControllerTest extends TestCase {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
 	 */
 	public function testNextcloudSignInHandsTheTokenBackInTheFragment(): void {
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->once())
 			->method('issueSession')
 			// The session is bound to the portal the user signed in on
@@ -1788,11 +1801,11 @@ class SessionControllerTest extends TestCase {
 			// this account (documents-grouped-per-record task 3).
 			->with('alice', 'client', 'org-1', 'low', ['client:read'], '', 'nextcloud', '', [], 'demo')
 			->willReturn(['token' => 'tok en']);
-		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts = $this->createMock(PortalAccountService::class);
 		$accounts->method('findBySubjectRef')->willReturn(
 			['subjectRef' => 'alice', 'audience' => 'client', 'organisation' => 'org-1', 'status' => 'active']
 		);
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://nc.example' . $url);
 
 		$response = $this->controller(
@@ -1803,7 +1816,7 @@ class SessionControllerTest extends TestCase {
 			portals: $this->portalOffering(mode: 'nextcloud')
 		)->nextcloud(portal: 'demo', returnTo: '/apps/portaliq/site?portal=demo');
 
-		$this->assertInstanceOf(expected: RedirectResponse::class, actual: $response);
+		$this->assertInstanceOf(RedirectResponse::class, $response);
 		$this->assertSame(
 			expected: 'https://nc.example/apps/portaliq/site?portal=demo#token=tok%20en',
 			actual: $response->getRedirectURL()
@@ -1820,13 +1833,13 @@ class SessionControllerTest extends TestCase {
 	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#scenario-back-on-the-portal-signed-in
 	 */
 	public function testNextcloudSignInWithoutAReturnAddressLandsOnThePortalsSite(): void {
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->once())->method('issueSession')->willReturn(['token' => 'bearer-1']);
-		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts = $this->createMock(PortalAccountService::class);
 		$accounts->method('findBySubjectRef')->willReturn(
 			['subjectRef' => 'alice', 'audience' => 'client', 'organisation' => 'org-1', 'status' => 'active']
 		);
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://nc.example' . $url);
 
 		$response = $this->controller(
@@ -1852,9 +1865,9 @@ class SessionControllerTest extends TestCase {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
 	 */
 	public function testNextcloudSignInRefusesAnUnknownPortalAndAnInactiveAccount(): void {
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->never())->method('issueSession');
-		$portals = $this->createMock(originalClassName: PortalResolver::class);
+		$portals = $this->createMock(PortalResolver::class);
 		$portals->method('resolve')->willReturn(null);
 
 		$unknown = $this->controller(
@@ -1866,7 +1879,7 @@ class SessionControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $unknown->getStatus());
 		$this->assertSame(expected: ['error' => 'portal_not_found'], actual: $unknown->getData());
 
-		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts = $this->createMock(PortalAccountService::class);
 		$accounts->method('findBySubjectRef')->willReturn(
 			['subjectRef' => 'alice', 'audience' => 'client', 'organisation' => 'org-1', 'status' => 'suspended']
 		);
@@ -1893,12 +1906,12 @@ class SessionControllerTest extends TestCase {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
 	 */
 	public function testNextcloudSignInWithoutASecretIs503AndWithoutReturnToLandsOnThePortal(): void {
-		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts = $this->createMock(PortalAccountService::class);
 		$accounts->method('findBySubjectRef')->willReturn(['subjectRef' => 'alice']);
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://nc.example' . $url);
 
-		$unconfigured = $this->createMock(originalClassName: PortalSessionService::class);
+		$unconfigured = $this->createMock(PortalSessionService::class);
 		$unconfigured->method('issueSession')->willReturn(null);
 		$refused = $this->controller(
 			session: $unconfigured,
@@ -1910,7 +1923,7 @@ class SessionControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $refused->getStatus());
 		$this->assertSame(expected: ['error' => 'not_configured'], actual: $refused->getData());
 
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->once())
 			->method('issueSession')
 			->with('alice', 'client', 'dev-org', 'low', ['client:read'])
@@ -1923,7 +1936,7 @@ class SessionControllerTest extends TestCase {
 			portals: $this->portalOffering(mode: 'nextcloud')
 		)->nextcloud(portal: 'demo');
 
-		$this->assertInstanceOf(expected: RedirectResponse::class, actual: $response);
+		$this->assertInstanceOf(RedirectResponse::class, $response);
 		$this->assertSame(expected: Http::STATUS_FOUND, actual: $response->getStatus());
 		$this->assertStringStartsWith('https://nc.example/apps/portaliq/site?portal=', $response->getRedirectURL());
 		$this->assertStringEndsWith('#token=t', $response->getRedirectURL());
@@ -1966,9 +1979,9 @@ class SessionControllerTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function signedIn(string $uid): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 
 		return $userSession;
@@ -1983,7 +1996,7 @@ class SessionControllerTest extends TestCase {
 	 * @return PortalResolver
 	 */
 	private function portalOffering(string $mode): PortalResolver {
-		$portals = $this->createMock(originalClassName: PortalResolver::class);
+		$portals = $this->createMock(PortalResolver::class);
 		$portals->method('resolve')->willReturn(['slug' => 'demo', 'authentication' => ['modes' => [$mode]]]);
 
 		return $portals;

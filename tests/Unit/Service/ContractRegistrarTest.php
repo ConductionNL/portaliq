@@ -38,7 +38,7 @@ class ContractRegistrarTest extends TestCase {
 	 */
 	private function aliases(): array {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerServiceAlias')->willReturnCallback(
 			static function (string $alias, string $target) use (&$aliases): void {
 				$aliases[] = [$alias, $target];
@@ -56,7 +56,7 @@ class ContractRegistrarTest extends TestCase {
 	 */
 	public function testEveryAliasPointsAtAnImplementation(): void {
 		$aliases = $this->aliases();
-		$this->assertGreaterThan(expected: 250, actual: count($aliases));
+		$this->assertGreaterThan(250, count($aliases));
 		foreach ($aliases as [$contract, $implementation]) {
 			$this->assertTrue(condition: interface_exists($contract), message: $contract.' is not an interface');
 			$this->assertStringStartsWith(prefix: 'OCA\\Portaliq\\Kernel\\Contracts\\', string: $contract);

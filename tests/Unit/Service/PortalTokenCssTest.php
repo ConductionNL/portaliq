@@ -7,6 +7,7 @@ namespace OCA\Portaliq\Tests\Unit\Service;
 use OCA\Portaliq\Service\PortalTokenCss;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * REQ-PTB-002: a portal's token overrides paint when valid and are dropped,
@@ -45,13 +46,23 @@ class PortalTokenCssTest extends TestCase {
 		$this->assertSame(expected: ':root{--thematiq-hero-background-color:#ffffff}', actual: $css);
 	}//end testTheThemeLayersOwnKnobsMayBeSet()
 
+	/**
+	 * A portal may set the NL Design System components' own tokens, such as
+	 * the shape of a data badge.
+	 *
+	 * @return void
+	 */
+	public function testTheComponentTokensMayBeSet(): void {
+		$css = (new PortalTokenCss())->css(tokens: ['--nl-data-badge-border-radius' => '12px', '--nl' => 'red']);
+
+		$this->assertSame(expected: ':root{--nl-data-badge-border-radius:12px}', actual: $css);
+	}//end testTheComponentTokensMayBeSet()
+
 	public function testAnUnknownFamilyIsDropped(): void {
 		$this->assertSame('', (new PortalTokenCss())->css(['--evil-background' => 'red', 'color' => 'red', '--nldesign' => 'red']));
 	}//end testAnUnknownFamilyIsDropped()
 
-	/**
-	 * @dataProvider hostileValues
-	 */
+	#[DataProvider('hostileValues')]
 	public function testAHostileValueIsDropped(string $value): void {
 		$this->assertSame('', (new PortalTokenCss())->css(['--c-token' => $value]));
 	}//end testAHostileValueIsDropped()

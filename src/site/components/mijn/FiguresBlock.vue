@@ -34,6 +34,7 @@
 					'pq-figures__figure--empty': !figure.known,
 					'pq-figures__figure--stated': Boolean(figure.state),
 					'pq-figures__figure--linked': Boolean(figure.link),
+					'pq-figures__figure--unavailable': figure.unavailable,
 				}"
 				:data-figure="figure.key"
 				data-testid="mijn-figure">
@@ -88,8 +89,8 @@ import { staysInSite } from './links.js'
 
 /**
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
- * @spec openspec/changes/figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
- * @spec openspec/changes/figure-empty-label/specs/site-mijn-omgeving/spec.md#requirement-an-empty-figure-keeps-its-label-visible
+ * @spec openspec/changes/archive/2026-12-26-figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
+ * @spec openspec/changes/archive/2026-12-26-figure-empty-label/specs/site-mijn-omgeving/spec.md#requirement-an-empty-figure-keeps-its-label-visible
  */
 export default {
 	name: 'FiguresBlock',
@@ -147,6 +148,10 @@ export default {
 
 	watch: {
 		figures: { handler: 'load', immediate: true },
+		// The contributions load apart from the page and may arrive after the
+		// first read; read again then, so a source is not left marked as not
+		// answering only because its contribution had not arrived yet.
+		contributions: 'load',
 	},
 
 	methods: {
@@ -165,7 +170,10 @@ export default {
 			}
 		},
 
-		/** Read each source once; a source the api cannot read stays empty. */
+		/**
+		 * Read each source once; a source the api cannot read stays empty.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
+		 */
 		async load() {
 			if (typeof this.api?.fetchCollection !== 'function') {
 				return
@@ -175,6 +183,8 @@ export default {
 					const key = `${source.app}:${source.collection}`
 					const collection = figureCollectionOf(source, this.contributions)
 					if (!collection) {
+						// The app does not contribute it: the source does not answer.
+						this.rows = { ...this.rows, [key]: 'failed' }
 						return
 					}
 					let answer
@@ -308,7 +318,10 @@ export default {
 		--nldesign-website-account-figure-value-font-size,
 		var(--utrecht-typography-scale-2xl, 1.75rem)
 	);
-	font-weight: var(--utrecht-typography-weight-scale-bold, 700);
+	font-weight: var(
+		--nldesign-website-account-figure-value-font-weight,
+		var(--utrecht-typography-weight-scale-bold, 700)
+	);
 	letter-spacing: var(
 		--nldesign-website-account-figure-value-letter-spacing,
 		normal
@@ -362,7 +375,7 @@ export default {
 		--nldesign-website-account-figure-state-font-size,
 		var(--utrecht-typography-scale-xs, 0.75rem)
 	);
-	font-weight: 600;
+	font-weight: var(--nldesign-website-account-figure-state-font-weight, 600);
 	white-space: nowrap;
 }
 
@@ -406,7 +419,7 @@ export default {
 	content: '';
 	flex: none;
 	inline-size: 8px;
-	block-size: 9px;
+	block-size: var(--nldesign-website-account-figure-state-mark-block-size, 9px);
 	background: var(--nldesign-color-primary, currentcolor);
 	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 }

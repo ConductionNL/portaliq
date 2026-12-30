@@ -37,8 +37,8 @@ class StaffNavigationListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMenuBeingReadAddsTheStaffEntry(): void {
-		$navigation = $this->createMock(originalClassName: INavigationManager::class);
-		$staff      = $this->createMock(originalClassName: StaffNavigation::class);
+		$navigation = $this->createMock(INavigationManager::class);
+		$staff      = $this->createMock(StaffNavigation::class);
 		$staff->expects($this->once())
 			->method('register')
 			->with($navigation)
@@ -54,10 +54,10 @@ class StaffNavigationListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherEventDoesNothing(): void {
-		$staff = $this->createMock(originalClassName: StaffNavigation::class);
+		$staff = $this->createMock(StaffNavigation::class);
 		$staff->expects($this->never())->method('register');
 
-		(new StaffNavigationListener(staffNavigation: $staff, navigation: $this->createMock(originalClassName: INavigationManager::class)))
+		(new StaffNavigationListener(staffNavigation: $staff, navigation: $this->createMock(INavigationManager::class)))
 			->handle(event: new Event());
 	}//end testAnotherEventDoesNothing()
 

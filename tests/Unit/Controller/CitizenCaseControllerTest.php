@@ -733,9 +733,9 @@ class CitizenCaseControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md (17.3)
 	 */
 	public function testTheCaseAnswerCarriesTheLayoutAskedAsTheVisitor(): void {
-		$layout = $this->createMock(originalClassName: CasePageLayout::class);
+		$layout = $this->createMock(CasePageLayout::class);
 		$layout->expects($this->once())->method('forCase')
-			->with(['register' => 'zaken', 'schema' => 'zaak', 'id' => self::CASE_ID], $this->isType(type: 'array'), $this->isType(type: 'array'))
+			->with(['register' => 'zaken', 'schema' => 'zaak', 'id' => self::CASE_ID], $this->callback(static fn (mixed $value): bool => is_array($value)), $this->callback(static fn (mixed $value): bool => is_array($value)))
 			->willReturn(['header' => ['fields' => ['identifier']], 'tabs' => []]);
 
 		$data = $this->controller(pageLayout: $layout)->show('zaken', 'zaak', self::CASE_ID)->getData();
@@ -1282,9 +1282,9 @@ class CitizenCaseControllerTest extends TestCase {
 		$locator->method('locate')->willReturn($provider);
 
 		$audit = $this->createMock(PortalAuditHook::class);
-		$audit->method('download')->willReturnCallback(
-			function (string $subjectRef, string $organisation, string $register, string $schema, string $id): void {
-				$this->downloads[] = [$subjectRef, $register, $schema, $id];
+		$audit->method('documentDownload')->willReturnCallback(
+			function (array $download): void {
+				$this->downloads[] = [$download['subjectRef'], $download['register'], $download['schema'], $download['id']];
 			}
 		);
 
@@ -1292,7 +1292,7 @@ class CitizenCaseControllerTest extends TestCase {
 			files: $fileReader,
 			published: new PortalCaseDocumentReader(
 				locator: $locator,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				timelineMethod: new TimelineProviderMethod(),
 			),
 			audit: $audit

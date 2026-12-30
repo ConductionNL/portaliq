@@ -31,10 +31,13 @@ export const blocks = {
 	serviceLevels: () => import('./ServiceLevelsBlock.vue'),
 	// site-school-blocks
 	dateRows: () => import('./DateRows.vue'),
+	nextStep: () => import('./NextStepCard.vue'),
 	bars: () => import('./GradeBars.vue'),
 	// Day rows as availability over a period (board conduction/PtEnvironment).
 	availability: () => import('./AvailabilityDays.vue'),
 	chips: () => import('./MarkChips.vue'),
+	// A row as label and value pairs (collection-row-pairs).
+	rowPairs: () => import('./RowPairs.vue'),
 	segments: () => import('./SegmentedFigure.vue'),
 	greeting: () => import('./GreetingBlock.vue'),
 	calendarTiles: () => import('./CalendarTiles.vue'),

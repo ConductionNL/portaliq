@@ -68,7 +68,8 @@ final class SessionClaims {
 		] + $this->branch(claims: $claims) + [
 			// Change signin-session-idle-warning-and-sso: the OIDC provider
 			// ('' for none) and when this bearer expires.
-			'provider' => (string)($claims['provider'] ?? ''),
+			// and the way in of a broker login ('' for none), for the Beveiliging card.
+			...self::wayOf(claims: $claims),
 			'expiresAt' => (int)($claims['exp'] ?? 0),
 			// Change site-mandates-the-represented-manage D8: the company an
 			// eHerkenning session signs in for ('' for none).
@@ -81,6 +82,17 @@ final class SessionClaims {
 			'portal' => $this->portal(claims: $claims),
 		];
 	}//end subject()
+
+	/**
+	 * The OIDC provider and the broker way in the claims carry, '' for none.
+	 *
+	 * @param array<string, mixed> $claims The live session's claims.
+	 *
+	 * @return array{provider: string, wayIn: string}
+	 */
+	private static function wayOf(array $claims): array {
+		return ['provider' => (string)($claims['provider'] ?? ''), 'wayIn' => (string)($claims['wayIn'] ?? '')];
+	}//end wayOf()
 
 	/**
 	 * The signed portal slug, or '' when absent or malformed.

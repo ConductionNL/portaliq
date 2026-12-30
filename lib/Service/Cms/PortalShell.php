@@ -60,6 +60,16 @@ class PortalShell {
 
 
 	/**
+	 * Header switches that hold on their own: the globe language button and the phone menu as an icon.
+	 */
+	private const HEADER_FLAGS = ['languageMenu', 'compactMenu'];
+
+	/**
+	 * Header switches that only hold with the account menu itself.
+	 */
+	private const HEADER_MENU_FLAGS = ['languagesInMenu', 'accountEntryFirst', 'organisationSwitch'];
+
+	/**
 	 * The header shapes a portal may choose. The first is the default.
 	 */
 	public const HEADER_VARIANTS = ['double', 'single', 'emblem'];
@@ -573,7 +583,7 @@ class PortalShell {
 			}
 		}
 
-		return array_merge($out, self::headerMenuTools(tools: $tools));
+		return array_merge($out, self::headerMenuTools(tools: $tools), (new AccountEntryRoute())->route(tools: $tools));
 	}//end headerTools()
 
 	/**
@@ -605,7 +615,8 @@ class PortalShell {
 	 * The header's on/off switches, each passed only as true. The account-menu ones only hold with
 	 * the menu itself: the other languages in the menu (board conduction/PtHeader) and the own area
 	 * first and the organisation switch (board conduction/PtChrome). The globe language button
-	 * beside the bell holds on its own (board conduction/PtChrome).
+	 * beside the bell holds on its own (board conduction/PtChrome), and so does the phone's menu as an
+	 * icon on the logo row (board conduction/PtHomePhone).
 	 *
 	 * @param array<string, mixed> $tools The portal's `headerTools`.
 	 *
@@ -615,22 +626,20 @@ class PortalShell {
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-put-the-own-area-first-in-the-account-menu
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-offer-its-languages-as-one-button-beside-the-bell
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+	 * @spec openspec/changes/mijn-conduction-compact-phone-menu/specs/site-chrome/spec.md#requirement-a-portal-may-draw-the-phone-menu-as-an-icon-on-the-logo-row
 	 */
 	private static function headerFlags(array $tools): array {
-		$menu    = (($tools['accountMenu'] ?? false) === true);
-		$allowed = [
-			'languagesInMenu'    => $menu,
-			'accountEntryFirst'  => $menu,
-			'languageMenu'       => true,
-			'organisationSwitch' => $menu,
-		];
-		$on      = array_filter(
-			array: $allowed,
-			callback: static fn (bool $ok, string $flag): bool => $ok === true && ($tools[$flag] ?? false) === true,
-			mode: ARRAY_FILTER_USE_BOTH
+		$flags = self::HEADER_FLAGS;
+		if (($tools['accountMenu'] ?? false) === true) {
+			$flags = array_merge(self::HEADER_FLAGS, self::HEADER_MENU_FLAGS);
+		}
+
+		$on = array_filter(
+			array: $flags,
+			callback: static fn (string $flag): bool => ($tools[$flag] ?? false) === true
 		);
 
-		return array_fill_keys(keys: array_keys(array: $on), value: true);
+		return array_fill_keys(keys: array_values(array: $on), value: true);
 	}//end headerFlags()
 
 	/**

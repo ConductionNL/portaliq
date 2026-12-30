@@ -86,7 +86,8 @@ export function headerToolsOf(config, ctx) {
  * The tools that only exist when the portal declares them: the account
  * menu's extra entries, the signed-out word, the organisation chip, the
  * languages listed in the account menu (only with the menu itself) and the
- * languages as one globe button beside the bell (board conduction/PtChrome).
+ * languages as one globe button beside the bell (board conduction/PtChrome)
+ * and the phone's menu as an icon on the logo row (board conduction/PtHomePhone).
  *
  * @param {object} config The portal's `headerTools`.
  * @param {object|null} ctx `{t, locale, session}`.
@@ -105,7 +106,13 @@ function optionalToolsOf(config, ctx) {
 		...(config.accountMenu === true && config.accountEntryFirst === true
 			? { accountEntryFirst: true }
 			: {}),
+		...(config.accountMenu === true
+		&& typeof config.accountEntryRoute === 'string'
+		&& /^\/(?!\/)/.test(config.accountEntryRoute)
+			? { accountEntryRoute: config.accountEntryRoute }
+			: {}),
 		...(config.languageMenu === true ? { languageMenu: true } : {}),
+		...(config.compactMenu === true ? { compactMenu: true } : {}),
 		...(config.accountMenu === true && config.organisationSwitch === true
 			? { organisationSwitch: true }
 			: {}),

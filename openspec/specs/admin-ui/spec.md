@@ -36,6 +36,7 @@ The system MUST register a section in Nextcloud's admin settings panel so
 that the app has a dedicated place to render its configuration form.
 
 #### Scenario: Section appears in admin navigation
+@e2e exclude no UI surface, the section is read by Nextcloud's settings enumeration; PHPUnit tests/Unit/Sections/SettingsSectionTest.php::testIdIsTheAppId, testNameMatchesTheAppDisplayName, testIconIsTheAppDarkIconFromTheUrlGenerator and testPriorityIsAStableValueInTheSectionRange assert the four getters
 
 - GIVEN the app is installed and enabled
 - WHEN Nextcloud enumerates admin-setting sections
@@ -43,7 +44,7 @@ that the app has a dedicated place to render its configuration form.
 - AND `SettingsSection::getName()` MUST return a localised display name (via `IL10N::t()`)
 - AND `SettingsSection::getPriority()` MUST return an integer controlling ordering (template uses `75`)
 - AND `SettingsSection::getIcon()` MUST return an image path produced by `IURLGenerator::imagePath()` (template uses `portaliq/app-dark.svg`)
-- @e2e exclude covered in part by tests/Unit/Sections/SettingsSectionTest.php::testIdIsTheAppId, ::testNameMatchesTheAppDisplayName and ::testPriorityIsAStableValueInTheSectionRange (phpunit: the id, the display name and the priority of the section). Not covered: Nextcloud listing the section in its admin navigation.
+- @e2e exclude covered by tests/Unit/Sections/SettingsSectionTest.php::testIdIsTheAppId, ::testNameMatchesTheAppDisplayName, ::testPriorityIsAStableValueInTheSectionRange and ::testIconIsTheAppDarkIconFromTheUrlGenerator (phpunit); the name is asserted against the app's name in info.xml, not through a translated string
 
 ### Requirement: Render the admin settings form (ISettings) (REQ-UI-002)
 
@@ -52,19 +53,21 @@ admin section, and it MUST pass the running app version into the template so
 the admin UI can display it.
 
 #### Scenario: Admin opens the app's settings section
+@e2e exclude no UI surface of its own; PHPUnit tests/Unit/Settings/AdminSettingsTest.php::testTheFormRendersTheAdminTemplateWithTheVersion asserts the settings/admin template and the app version
 
 - GIVEN an admin user opens the app section registered by REQ-UI-001
 - WHEN Nextcloud invokes `AdminSettings::getForm()`
 - THEN the system MUST return a `TemplateResponse` rendering the `settings/admin` template
 - AND the response parameters MUST include the current app version (fetched via `IAppManager::getAppVersion()`)
-- @e2e exclude covered by AdminSettingsTest::testTheFormRendersTheAdminTemplateWithTheVersion (phpunit)
+- @e2e exclude covered by tests/Unit/Settings/AdminSettingsTest.php::testTheFormRendersTheAdminTemplateWithTheVersion (phpunit)
 
 #### Scenario: Section join key
+@e2e exclude no UI surface of its own; PHPUnit tests/Unit/Settings/AdminSettingsTest.php::testThePageSitsInPortaliqsSectionAtPriorityTen asserts the section id and the integer priority
 
 - WHEN Nextcloud resolves which section the form belongs to
 - THEN `AdminSettings::getSection()` MUST return the same string that `SettingsSection::getID()` returns
 - AND `AdminSettings::getPriority()` MUST return an integer controlling the form's position within the section
-- @e2e exclude covered by tests/Unit/Settings/AdminSettingsTest.php::testThePageSitsInPortaliqsSectionAtPriorityTen (phpunit: `getSection()` is `portaliq`, as `SettingsSectionTest::testIdIsTheAppId` asserts for the section id, and `getPriority()` is the integer 10).
+- @e2e exclude covered by tests/Unit/Settings/AdminSettingsTest.php::testThePageSitsInPortaliqsSectionAtPriorityTen and tests/Unit/Sections/SettingsSectionTest.php::testIdIsTheAppId (phpunit)
 
 ### Requirement: The app menu must show a user only the pages their role may use
 
@@ -108,6 +111,7 @@ portaliq's register and every schema in it SHALL grant read, create, update and 
 - @e2e exclude a property of the shipped register; PHPUnit `RegisterAccessDeclaredTest::testOnlyThePublicSiteContentIsPublic`
 
 #### Scenario: A signed-in account that is not staff is refused the app
+@e2e exclude the refusal is a server response; PHPUnit tests/Unit/Controller/DashboardControllerTest.php::testAnAccountThatIsNotStaffIsRefused asserts the 403 template and that no initial state (no access flags) is provided
 - **GIVEN** a Nextcloud account that is not a resident, not an administrator, not in the staff group, not an editor and holds no action
 - **WHEN** it opens `/apps/portaliq/`
 - **THEN** it gets a 403 and no access flags

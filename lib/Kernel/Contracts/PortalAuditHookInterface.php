@@ -52,4 +52,15 @@ interface PortalAuditHookInterface {
 	 * @spec openspec/specs/supplier-portal/spec.md#download-emits-an-audit-hook
 	 */
 	public function download(string $subjectRef, string $organisation, string $register, string $schema, string $id): void;
+
+	/**
+	 * Record that a resident's case document was served or refused.
+	 *
+	 * @param array<string,string> $download The subject, the case, the documentId and the result (`served` or `refused`).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/resident-case-page-owns-its-log/specs/citizen-case-documents/spec.md#scenario-a-download-is-recorded
+	 */
+	public function documentDownload(array $download): void;
 }//end interface

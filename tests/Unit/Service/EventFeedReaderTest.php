@@ -212,14 +212,14 @@ class EventFeedReaderTest extends TestCase {
 			['id' => 'e2', 'status' => 'published', 'target' => ['schoolRef' => 'school-other'], 'title' => 'Another school'],
 			['id' => 'e3', 'status' => 'published', 'target' => ['childRefs' => ['pupil-noor']], 'title' => 'For her guardians'],
 		];
-		$learner = $this->createMock(originalClassName: LeafLearnerAudienceReader::class);
+		$learner = $this->createMock(LeafLearnerAudienceReader::class);
 		$learner->expects($this->atLeastOnce())->method('resolveAudience')->with('pupil-noor')
 			->willReturn(['schoolRef' => 'school-zuiddrecht', 'groupRefs' => ['3havo'], 'childRefs' => [], 'photoConsent' => []]);
 
 		$reader = new EventFeedReader(
 			container: $this->container(eventRows: $events),
 			audienceReader: $this->audienceReader(groupRefs: []),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			learnerAudience: $learner
 		);
 		$feed = $reader->feedFor(subjectRef: 'pupil-noor');
@@ -240,13 +240,13 @@ class EventFeedReaderTest extends TestCase {
 	 */
 	public function testAGuardiansAudienceDoesNotAskForTheLearnersOne(): void {
 		$events = [['id' => 'e1', 'status' => 'published', 'target' => ['groupRefs' => ['groep-5a']], 'title' => 'Musical']];
-		$learner = $this->createMock(originalClassName: LeafLearnerAudienceReader::class);
+		$learner = $this->createMock(LeafLearnerAudienceReader::class);
 		$learner->expects($this->never())->method('resolveAudience');
 
 		$reader = new EventFeedReader(
 			container: $this->container(eventRows: $events),
 			audienceReader: $this->audienceReader(groupRefs: ['groep-5a']),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			learnerAudience: $learner
 		);
 
@@ -260,13 +260,13 @@ class EventFeedReaderTest extends TestCase {
 	 */
 	public function testNoAudienceAnywhereReadsNoEvents(): void {
 		$events = [['id' => 'e1', 'status' => 'published', 'target' => ['schoolRef' => 'school-zuiddrecht'], 'title' => 'Evening']];
-		$learner = $this->createMock(originalClassName: LeafLearnerAudienceReader::class);
+		$learner = $this->createMock(LeafLearnerAudienceReader::class);
 		$learner->method('resolveAudience')->willReturn(null);
 
 		$reader = new EventFeedReader(
 			container: $this->container(eventRows: $events),
 			audienceReader: $this->audienceReader(groupRefs: []),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			learnerAudience: $learner
 		);
 

@@ -122,6 +122,12 @@ test('each row carries its download and share address and the column shows only 
 	assert.equal(hasActions([]), false)
 })
 
+test('a paper row counts as an action, so the Actions column is drawn for it', () => {
+	const paper = { download: '', share: '', paper: { owner: 'c-1', entry: { id: 'p-1', title: 'SLA' } } }
+	assert.equal(hasActions([paper]), true)
+	assert.equal(hasActions([{ download: '', share: '' }]), false)
+})
+
 test('the action words exist in every language', () => {
 	for (const [language, words] of Object.entries(strings)) {
 		if (words && typeof words === 'object' && 'Amount' in words) {
@@ -151,7 +157,7 @@ test('the actions sit in a span, so their cell stays a table cell', () => {
 
 test('a card list sits on a white card with the search on the right of its heading', () => {
 	assert.match(VUE, /card: \{ type: Boolean, default: false \}/)
-	assert.match(VUE, /:class="\{ 'nl-own-record-list--card': card \}"/)
+	assert.match(VUE, /'nl-own-record-list--card': card,/)
 	const card = THEME.match(/\.nl-own-record-list--card \{[^}]*\}/)
 	assert.ok(card, 'the card rule exists')
 	assert.match(
@@ -178,7 +184,7 @@ test('every searchable documents list of mijn-conduction is a card', () => {
 		} else if (node && typeof node === 'object') {
 			if (
 				node.props
-				&& node.props.search === true
+				&& (node.props.search === true || Boolean(node.props.searchFrom))
 				&& Array.isArray(node.props.sources)
 			) {
 				lists.push(node.props)

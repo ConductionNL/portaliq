@@ -70,7 +70,11 @@
 			:app="app"
 			:send="endpoint ? sendForward : null"
 			:preset="sentValues"
-			:initial="initial"
+			:initial="startValues"
+			:presentation="shownPresentation"
+			:cancellable="cancelRoute !== ''"
+			:stepper="progress === 'stepper'"
+			@cancel="leave"
 			@submitted="state = 'sent'" />
 	</div>
 </template>
@@ -81,6 +85,12 @@ import { createPortalApi } from '../../shared/portalApi.js'
 import { redirectTarget } from '../../shared/rowAction.js'
 import { actionFormIn, withActionForm } from '../lib/actionForm.js'
 import {
+	attachedRow,
+	attachedText,
+	authoredAttachment,
+	withAttached,
+} from '../lib/attachedFields.js'
+import {
 	adoptSessionToken,
 	authBaseFrom,
 	storeSessionToken,
@@ -90,7 +100,9 @@ import { findFormAction, valuesFromQuery } from '../lib/formAction.js'
 import { blockLinkAddress } from '../lib/siteLink.js'
 import formStrings from '../pages/c/strings.js'
 import { pageLocale, withBundles } from '../pages/inbox/translate.js'
+import { ownCollection, ownRows } from '../widgets/ownData.js'
 import { forwardResult, isEndpointAction } from './c/forms.js'
+import { chosenPresentation } from './forms/presentation.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -141,6 +153,11 @@ export default {
 
 	components: { SchemaForm },
 
+	inject: {
+		// The portal's formPresentation (PtForm), provided by the site shell.
+		siteFormPresentation: { default: () => () => '' },
+	},
+
 	props: {
 		/** The contributing app whose create action takes the question. */
 		app: { type: String, default: '' },
@@ -171,6 +188,16 @@ export default {
 		 * server still decides what is kept.
 		 */
 		preset: { type: Object, default: () => ({}) },
+		/**
+		 * Where Annuleer leads, and where the form goes after "save for
+		 * later": a page route. Empty, the form offers no Annuleer.
+		 */
+		cancelRoute: { type: String, default: '' },
+		/**
+		 * How a form in steps shows its progress: `stepper` draws the steps
+		 * alone, without the "Stap 1 van 3" line; empty keeps the progress list.
+		 */
+		progress: { type: String, default: '' },
 		/** Values the form starts from and the reader may change, by field. */
 		initial: { type: Object, default: () => ({}) },
 		/**
@@ -185,6 +212,13 @@ export default {
 		 * They are sent and not asked, like `preset`.
 		 */
 		fromQuery: { type: Object, default: () => ({}) },
+		/**
+		 * How the form is laid out (PtForm): `steps` (default), `one-page`
+		 * (every step at once as numbered blocks) or `compact` (required
+		 * questions, the rest behind "More details, optional"). Empty takes
+		 * the portal's `formPresentation`.
+		 */
+		presentation: { type: String, default: '' },
 		/** The reader's locale; the page language when empty. */
 		locale: { type: String, default: '' },
 		/** The portal api (test seam); built from the page's session otherwise. */
@@ -195,12 +229,22 @@ export default {
 		 * nothing is read or sent.
 		 */
 		sampleAction: { type: Object, default: null },
+		/**
+		 * Fields of the visitor's own record the form starts with, so the
+		 * ticket carries them: `{app, collection, fields, heading, headings,
+		 * into}`, each field a name or `{field, label, labels}`. A
+		 * settings-change page attaches the settings as they are now.
+		 */
+		attach: { type: Object, default: null },
+		/** The shell's signed-in data, supplied by the host for `attach`. */
+		mijn: { type: Object, default: null },
 	},
 
 	data() {
 		return {
 			state: this.sampleAction ? 'ready' : 'idle',
 			resolved: this.sampleAction || null,
+			attached: '',
 		}
 	},
 
@@ -226,6 +270,41 @@ export default {
 		 */
 		endpoint() {
 			return this.resolved !== null && isEndpointAction(this.resolved)
+		},
+
+		/**
+		 * The block's own presentation, else the portal's (PtForm).
+		 *
+		 * @return {string} The presentation handed to the form.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+		 */
+		shownPresentation() {
+			return chosenPresentation(this.presentation, this.siteFormPresentation())
+		},
+
+		/**
+		 * The values the form starts from: `initial`, with the attached
+		 * fields of the visitor's own record.
+		 *
+		 * @return {object} The start values.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
+		 */
+		startValues() {
+			if (!this.attachment) {
+				return this.initial
+			}
+			const into = this.attachment.into
+			return withAttached(this.initial, { text: this.attached, into })
+		},
+
+		/**
+		 * The fields of the visitor's own record this form attaches, or null.
+		 *
+		 * @return {object|null} What `authoredAttachment` kept.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
+		 */
+		attachment() {
+			return authoredAttachment(this.attach, pageLocale(this.locale))
 		},
 
 		/**
@@ -305,6 +384,19 @@ export default {
 
 	methods: {
 		/**
+		 * Leave the form for the cancel route: on Annuleer, and once a draft
+		 * is saved for later.
+		 *
+		 * @spec openspec/changes/ticket-new-board/specs/site-forms/spec.md#requirement-a-ticket-form-may-be-left-with-annuleer
+		 */
+		leave() {
+			if (this.cancelRoute === '' || typeof window === 'undefined') {
+				return
+			}
+			window.location.assign(blockLinkAddress(this.cancelRoute))
+		},
+
+		/**
 		 * Find the question action among the resident's contributions. The
 		 * block never posts to an action it could not find there, so the
 		 * action's whitelist and audience are the server's.
@@ -320,6 +412,7 @@ export default {
 			} catch {
 				this.resolved = null
 			}
+			await this.loadAttached()
 			this.state = this.resolved ? 'ready' : 'missing'
 		},
 
@@ -344,6 +437,25 @@ export default {
 				window.location.assign(redirect)
 			}
 			return forwardResult(result)
+		},
+
+		/**
+		 * Read the attached fields from the visitor's own record, through the
+		 * shell's subject-scoped read. A record that cannot be read attaches
+		 * nothing and the form still opens.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
+		 */
+		async loadAttached() {
+			const attachment = this.attachment
+			if (!this.resolved || !attachment || !this.mijn) {
+				return
+			}
+			const { app, collection } = attachment
+			const source = ownCollection(this.mijn, app, collection)
+			const rows = await ownRows(this.mijn, source)
+			this.attached = attachedText(attachedRow(rows, attachment), attachment)
 		},
 	},
 }

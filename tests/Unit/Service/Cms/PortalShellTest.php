@@ -376,6 +376,24 @@ class PortalShellTest extends TestCase {
 	}//end testTheOwnAreaFirstHoldsOnlyWithTheAccountMenu()
 
 	/**
+	 * The route of the account menu's first entry holds only with the menu and only as a route.
+	 *
+	 * @return void
+	 */
+	public function testTheAccountRouteHoldsOnlyWithTheAccountMenuAndAsARoute(): void {
+		$shell = new PortalShell();
+
+		$tools = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'accountEntryRoute' => '/account']])['headerTools'];
+		$this->assertSame(expected: '/account', actual: $tools['accountEntryRoute']);
+
+		$noMenu = $shell->project(portal: ['headerTools' => ['accountEntryRoute' => '/account']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'accountEntryRoute', array: $noMenu);
+
+		$notRoute = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'accountEntryRoute' => 'account']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'accountEntryRoute', array: $notRoute);
+	}//end testTheAccountRouteHoldsOnlyWithTheAccountMenuAndAsARoute()
+
+	/**
 	 * The languages as one globe button reach the site only as true (board conduction/PtChrome).
 	 *
 	 * @return void
@@ -411,6 +429,25 @@ class PortalShellTest extends TestCase {
 		$notTrue = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'organisationSwitch' => 1]])['headerTools'];
 		$this->assertArrayNotHasKey(key: 'organisationSwitch', array: $notTrue);
 	}//end testTheOrganisationSwitchHoldsOnlyWithTheAccountMenu()
+
+	/**
+	 * The phone's menu as an icon on the logo row reaches the site only as true, with or without the
+	 * account menu (board conduction/PtHomePhone).
+	 *
+	 * @return void
+	 */
+	public function testTheCompactMenuHoldsOnlyAsTrue(): void {
+		$shell = new PortalShell();
+
+		$tools = $shell->project(portal: ['headerTools' => ['compactMenu' => true]])['headerTools'];
+		$this->assertTrue(condition: $tools['compactMenu']);
+
+		$notTrue = $shell->project(portal: ['headerTools' => ['compactMenu' => 'yes']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'compactMenu', array: $notTrue);
+
+		$unset = $shell->project(portal: ['headerTools' => ['accountMenu' => true]])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'compactMenu', array: $unset);
+	}//end testTheCompactMenuHoldsOnlyAsTrue()
 
 	/**
 	 * The page heads keep trimmed eyebrows and ledes per page key, and their translations.

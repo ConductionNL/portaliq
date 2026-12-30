@@ -13,7 +13,10 @@
 		Loaded on demand by BrandHeader, only for a portal that declares an
 		account label or a header search: the site's entry carries none of it.
 	-->
-	<div class="pq-header-tools" data-testid="site-header-tools">
+	<div
+		class="pq-header-tools"
+		:class="{ 'pq-header-tools--compact-menu': compactMenu }"
+		data-testid="site-header-tools">
 		<form
 			v-if="searchBox.enabled"
 			class="pq-header-tools__search"
@@ -238,7 +241,7 @@
 					<li v-if="accountLink && !accountEntryFirst" role="none">
 						<a
 							role="menuitem"
-							:href="accountLink.href"
+							:href="ownEntryHref"
 							@click.prevent="openAccountLink"
 							>{{ accountLink.label }}</a
 						>
@@ -355,7 +358,7 @@
 					stroke-width="2.4"
 					stroke-linecap="round" />
 			</svg>
-			{{ menuLabel }}
+			<span class="pq-header-tools__menu-label">{{ menuLabel }}</span>
 		</button>
 	</div>
 </template>
@@ -406,12 +409,18 @@ export default {
 		hasMenu: { type: Boolean, default: false },
 		menuOpen: { type: Boolean, default: false },
 		menuLabel: { type: String, default: 'Menu' },
+		/** Whether the phone's menu button is an icon on the logo row (headerTools.compactMenu, board conduction/PtHomePhone). */
+		compactMenu: { type: Boolean, default: false },
 		/** `[{kind, route, label, count}]` from headerToolsOf(): the bell and help buttons. */
 		actions: { type: Array, default: () => [] },
 		/** Whether the chip opens a menu holding the own area and signing out. */
 		accountMenu: { type: Boolean, default: false },
 		/** Whether the own area comes first in the menu, before the menu's own entries. */
 		accountEntryFirst: { type: Boolean, default: false },
+
+		/** The route the own-area entry opens instead of the own area (headerTools.accountEntryRoute); empty keeps the own area. */
+		accountEntryRoute: { type: String, default: '' },
+
 		/** `[{route, label}]` from headerToolsOf(): the menu's own entries before the own area. */
 		menuItems: { type: Array, default: () => [] },
 		/** The other languages as menu links (`{locale, label, href}`), when the account menu lists them. */
@@ -455,6 +464,16 @@ export default {
 
 	computed: {
 		/**
+		 * @return {string} Where the own-area entry points: the portal's account route, else the own area.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-put-the-own-area-first-in-the-account-menu
+		 */
+		ownEntryHref() {
+			return this.accountEntryRoute
+				? this.hrefFor(this.accountEntryRoute)
+				: this.accountLink?.href
+		},
+
+		/**
 		 * The menu entries before the languages: the own area when it comes
 		 * first, then the portal's own entries.
 		 *
@@ -468,7 +487,7 @@ export default {
 							{
 								key: 'own-area',
 								own: true,
-								href: this.accountLink.href,
+								href: this.ownEntryHref,
 								label: this.accountLink.label,
 							},
 						]
@@ -503,10 +522,15 @@ export default {
 		 * Close the account menu and follow its account link.
 		 *
 		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-put-the-own-area-first-in-the-account-menu
 		 */
 		openAccountLink() {
 			this.accountMenuOpen = false
-			this.$emit('navigate', this.accountLink.route)
+			this.$emit(
+				'navigate',
+				this.accountEntryRoute || this.accountLink.route,
+			)
 		},
 
 		/**

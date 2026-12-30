@@ -89,6 +89,8 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 */
 	public const BRANCH_ASSERTION_CLAIM = ScopeClaims::BRANCH_ASSERTION_CLAIM;
 
+	public const CLIENT_ROLE_ASSERTION_CLAIM = ScopeClaims::CLIENT_ROLE_ASSERTION_CLAIM;
+
 	/**
 	 * The `use` claim value marking a reference session (identity-ways-in-screens
 	 * D2). `resolveFromBearer()` refuses it like every special-use token.
@@ -181,7 +183,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 			claims: array_replace(
 				$claims,
 				$this->branchClaims(context: $context),
-				$this->providerClaim(context: $context),
+				$this->providerClaim(context: $context) + $this->wayInClaim(context: $context),
 				$this->kvkClaim(context: $context),
 				$this->attributesClaim(context: $context),
 				$this->portalClaim(context: $context)
@@ -225,6 +227,26 @@ class PortalJwtService implements PortalJwtServiceInterface {
 
 		return ['provider' => (string)$context['provider']];
 	}//end providerClaim()
+
+	/**
+	 * The way in a broker login came through, for the Beveiliging card.
+	 * Signed only when set, and never as `nextcloud`: that value would let a
+	 * broker session pass for a Nextcloud sign-in.
+	 *
+	 * @param array<string, mixed> $context The login's context.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
+	 */
+	private function wayInClaim(array $context): array {
+		$wayIn = (string)($context['wayIn'] ?? '');
+		if ($wayIn === '' || $wayIn === 'nextcloud') {
+			return [];
+		}
+
+		return ['wayIn' => $wayIn];
+	}//end wayInClaim()
 
 	/**
 	 * Change site-mandates-the-represented-manage D8: the KVK number of the
@@ -303,7 +325,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 * @param int|null $ttl Override the assertion TTL (seconds).
 	 * @param string $scopeClaim The action's declared scope claim (`app.claimName` or `claimName`), or ''.
 	 * @param string $scopeValue The server-resolved value of that claim, or ''.
-	 * @param string $branch The branch the originating session acts for, or '' (decision 173).
+	 * @param array<string, string> $optional The optional claims by name: `branch` (decision 173) and `clientRole`; empty values add none.
 	 *
 	 * @return string Compact JWT string.
 	 *
@@ -319,7 +341,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 		?int $ttl = null,
 		string $scopeClaim = '',
 		string $scopeValue = '',
-		string $branch = '',
+		array $optional = [],
 	): string {
 		$iat = time();
 		$exp = ($iat + ($ttl ?? self::ASSERTION_TTL));
@@ -336,13 +358,28 @@ class PortalJwtService implements PortalJwtServiceInterface {
 			'iss' => self::ISSUER,
 		];
 
-		// Decision 173: the one optional claim, present only for a branch session.
-		if ($branch !== '') {
-			$claims[self::BRANCH_ASSERTION_CLAIM] = $branch;
+		$scope = $this->scopeClaim(scopeClaim: $scopeClaim, scopeValue: $scopeValue);
+
+		return $this->signed(claims: array_replace($claims, $this->optionalClaims(optional: $optional), $scope));
+	}//end createAssertion()
+
+	/**
+	 * The optional claims that carry a value, in order: `branch` (decision 173) then `clientRole`.
+	 *
+	 * @param array<string, string> $optional The optional claims by name.
+	 *
+	 * @return array<string, string>
+	 */
+	private function optionalClaims(array $optional): array {
+		$claims = [];
+		foreach ([self::BRANCH_ASSERTION_CLAIM, self::CLIENT_ROLE_ASSERTION_CLAIM] as $name) {
+			if ((string)($optional[$name] ?? '') !== '') {
+				$claims[$name] = (string)$optional[$name];
+			}
 		}
 
-		return $this->signed(claims: array_replace($claims, $this->scopeClaim(scopeClaim: $scopeClaim, scopeValue: $scopeValue)));
-	}//end createAssertion()
+		return $claims;
+	}//end optionalClaims()
 
 	/**
 	 * The action's declared scope claim with its server-resolved value, when
