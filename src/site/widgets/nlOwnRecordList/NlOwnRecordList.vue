@@ -59,7 +59,10 @@
 						<th scope="col" class="utrecht-table__header-cell">
 							{{ tr('Document') }}
 						</th>
-						<th scope="col" class="utrecht-table__header-cell">
+						<th
+							v-if="!hideFolder"
+							scope="col"
+							class="utrecht-table__header-cell">
 							{{ tr('Folder') }}
 						</th>
 						<th scope="col" class="utrecht-table__header-cell">
@@ -145,7 +148,10 @@
 								</span>
 							</span>
 						</th>
-						<td class="utrecht-table__cell" :data-label="tr('Folder')">
+						<td
+							v-if="!hideFolder"
+							class="utrecht-table__cell"
+							:data-label="tr('Folder')">
 							{{ row.folder }}
 						</td>
 						<td class="utrecht-table__cell" :data-label="tr('Date')">
@@ -321,7 +327,7 @@ export default {
 		empty: { type: [String, Object], default: '' },
 		/** What an empty table offers: `{label, labels?, href}`. */
 		emptyAction: { type: Object, default: null },
-		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?, documents?}`; `documents` names a group (such as `SLA`) and lists the papers of that group on each row instead of the rows. */
+		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?, documents?, thisYear?}`; `documents` names a group (such as `SLA`) and lists the papers of that group on each row instead of the rows; `thisYear: true` lists only the rows dated this year. */
 		sources: { type: Array, default: () => [] },
 		/** Whether a search field narrows the table (board conduction/PtDocuments 'Zoek in documenten'). */
 		search: { type: Boolean, default: false },
@@ -331,6 +337,12 @@ export default {
 		card: { type: Boolean, default: false },
 		/** Whether the lede stands on the right of the heading, on its line (board conduction/PtDocuments 'Facturen' and the count of 'Alle documenten'). */
 		ledeBeside: { type: Boolean, default: false },
+		/**
+		 * Whether the table leaves out the folder column, where every row sits in one folder (board conduction/PtInvoices).
+		 *
+		 * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-a-documents-list-may-leave-out-its-folder-column-req-cdo-016
+		 */
+		hideFolder: { type: Boolean, default: false },
 		/** How many rows, at most. */
 		limit: { type: [Number, String], default: 50 },
 		/** The shell's signed-in data; handed down by the grid, never authored. */

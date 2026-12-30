@@ -6220,13 +6220,15 @@
 						"gridWidth": 8,
 						"gridHeight": 8,
 						"props": {
+							"hideFolder": true,
 							"card": true,
 							"label": "Facturen",
-							"lede": "{count} documenten, nieuwste eerst",
+							"lede": "{count} facturen dit jaar, nieuwste eerst",
 							"sources": [
 								{
 									"app": "shillinq",
 									"collection": "salesInvoices",
+									"thisYear": true,
 									"folder": "Facturen",
 									"folders": {
 										"en": "Invoices"
@@ -6961,13 +6963,15 @@
 						"gridWidth": 8,
 						"gridHeight": 8,
 						"props": {
+							"hideFolder": true,
 							"card": true,
 							"label": "Invoices",
-							"lede": "{count} documents, newest first",
+							"lede": "{count} invoices this year, newest first",
 							"sources": [
 								{
 									"app": "shillinq",
 									"collection": "salesInvoices",
+									"thisYear": true,
 									"folder": "Facturen",
 									"folders": {
 										"en": "Invoices"

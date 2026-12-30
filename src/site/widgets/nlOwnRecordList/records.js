@@ -79,6 +79,7 @@ export function authoredSources(sources, locale = '') {
 			prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
 			kind: kindIn(entry.kind),
 			documents: textIn(entry.documents),
+			thisYear: entry.thisYear === true,
 			...sourceFields(entry),
 			statuses: statusLabels(entry.statuses, language),
 			href: link ? link.href : '',
@@ -258,9 +259,25 @@ export function rowLimit(limit) {
 function sourceEntries(source, store, locale) {
 	const key = sourceKey(source)
 	const objects = Array.isArray(store?.[key]) ? store[key] : []
-	return objects
+	const entries = objects
 		.map((row, index) => recordEntry(source, key, row, index, locale))
 		.filter((entry) => entry !== null)
+	return source.thisYear ? entriesInYear(entries, new Date().getFullYear()) : entries
+}
+
+/**
+ * The entries dated in one calendar year (board conduction/PtInvoices
+ * 'Facturen 2026'); an entry without a date is left out.
+ *
+ * @param {Array<{time: number}>} entries The entries, each with its time.
+ * @param {number} year The year to keep.
+ * @return {Array<{time: number}>} The entries of that year.
+ * @spec openspec/changes/invoices-board-columns/specs/client-documents-overview/spec.md#requirement-a-source-may-list-only-this-years-rows-req-cdo-015
+ */
+export function entriesInYear(entries, year) {
+	return (Array.isArray(entries) ? entries : []).filter(
+		(entry) => !Number.isNaN(entry.time) && new Date(entry.time).getFullYear() === year,
+	)
 }
 
 /**

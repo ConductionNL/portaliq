@@ -55,7 +55,7 @@ export const metaOf = {
 		{
 			name: 'sources',
 			kind: 'json',
-			label: 'Bronnen (app, collection, folder, kind, title, meta, amount, date, until, due, description, status, statuses, openStatuses, href, documents)',
+			label: 'Bronnen (app, collection, folder, kind, title, meta, amount, date, until, due, description, status, statuses, openStatuses, href, documents, thisYear)',
 		},
 		{ name: 'search', kind: 'boolean', label: 'Zoekveld boven de tabel' },
 		{
@@ -69,6 +69,7 @@ export const metaOf = {
 			kind: 'boolean',
 			label: 'Toelichting rechts naast de kop',
 		},
+		{ name: 'hideFolder', kind: 'boolean', label: 'Zonder kolom met de map' },
 		{ name: 'limit', kind: 'number', label: 'Aantal' },
 	],
 	defaultSize: { gridWidth: 12, gridHeight: 6 },
