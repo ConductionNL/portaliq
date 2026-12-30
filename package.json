@@ -34,6 +34,7 @@
     "check:attached-fields": "node --test tests/attached-fields.spec.mjs",
     "check:maintenance-agree-pages": "node --test tests/maintenance-agree-pages.spec.mjs",
     "check:record-form-endpoint-action": "node --test tests/record-form-endpoint-action.spec.mjs",
+    "check:staff-session-message-lists": "node --test tests/staff-session-message-lists.spec.mjs",
     "check:dashboard-unread-messages": "node --test tests/dashboard-unread-messages-tile.spec.mjs",
     "check:dexie": "node scripts/check-single-dexie.js",
     "check:gitignore": "bash scripts/check-gitignore.sh",
