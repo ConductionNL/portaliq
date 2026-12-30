@@ -63,7 +63,6 @@ conduction/PtTickets ("Je afspraken", "Deze maand"), commonground/PtTickets ("Re
 maand").
 
 #### Scenario: The month against the targets
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN a first-response target under 4 hours and an average of 1 hour 40 this month
 - WHEN Fatima opens the tickets page
 - THEN she reads the target, the average and how far within the target it is
