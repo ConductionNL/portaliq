@@ -103,6 +103,29 @@ class PortalAuditHook implements PortalAuditHookInterface {
 	}//end download()
 
 	/**
+	 * Record that a case document was served or refused, with the document and the result.
+	 *
+	 * @param array<string,string> $download The subject, the case, the documentId and the result (`served` or `refused`).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/resident-case-page-owns-its-log/specs/citizen-case-documents/spec.md#scenario-a-download-is-recorded
+	 */
+	public function documentDownload(array $download): void {
+		$service = $this->auditService();
+		if ($service === null) {
+			return;
+		}
+
+		$detail = ['documentId' => $download['documentId'], 'result' => $download['result']];
+		try {
+			$service->record(...(['verb' => 'download', 'detail' => $detail] + array_diff_key($download, $detail)));
+		} catch (Throwable $e) {
+			$this->logger->warning('Portaliq: audit hook failed', ['verb' => 'download', 'reason' => $e->getMessage()]);
+		}
+	}//end documentDownload()
+
+	/**
 	 * Resolve the audit trail service, or null when unavailable (today: it
 	 * does not exist yet, as documented above).
 	 *
