@@ -118,8 +118,52 @@ class ClientContactLink {
 		);
 		$account['claims'] = $claims;
 
-		return $account;
+		return $this->writeDerived(config: $config, account: $account, client: (string)($values['clientId'] ?? ''));
 	}//end refresh()
+
+	/**
+	 * Write the claims the link derives in other apps' namespaces, and put
+	 * them on the account as it now reads. A namespace that cannot be written
+	 * keeps its old claims and is logged, as the link's own claims are.
+	 *
+	 * @param ClientLinkConfig     $config  The portal's client link.
+	 * @param array<string, mixed> $account The account, its link claims written.
+	 * @param string               $client  The linked client's id, or '' for none.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/client-link-derived-claims/specs/client-organisation-users/spec.md
+	 */
+	private function writeDerived(ClientLinkConfig $config, array $account, string $client): array {
+		$derived = (new ClientDerivedClaims(reader: $this->reader, logger: $this->logger))->valuesFor(
+			config: $config,
+			client: $client,
+			organisation: (string)($account['organisation'] ?? '')
+		);
+
+		foreach ($derived as $app => $values) {
+			try {
+				$written = $this->accounts->setClaims(account: $account, appId: $app, values: $values);
+			} catch (Throwable $failure) {
+				$this->logger->warning('Portaliq could not write a derived client claim', ['exception' => $failure, 'app' => $app]);
+				continue;
+			}
+
+			if ($written === false) {
+				$this->logger->warning('Portaliq could not store a derived client claim on the account', ['app' => $app]);
+				continue;
+			}
+
+			$claims       = (array)($account['claims'] ?? []);
+			$claims[$app] = array_filter(
+				array_replace((array)($claims[$app] ?? []), $values),
+				static fn (mixed $value): bool => $value !== null && $value !== ''
+			);
+			$account['claims'] = $claims;
+		}
+
+		return $account;
+	}//end writeDerived()
 
 	/**
 	 * The claim values for the account: the contact's and its client's, or
