@@ -266,7 +266,7 @@ export function rowLimit(limit) {
  * @param {Date} now The moment that counts as now, for a source's `inYear`.
  * @return {Array<object>} The source's entries, each with its time.
  */
-function sourceEntries(source, store, locale, now) {
+function sourceEntries(source, store, locale, now = new Date()) {
 	const key = sourceKey(source)
 	const objects = Array.isArray(store?.[key]) ? store[key] : []
 	return objects
@@ -854,12 +854,13 @@ function statusOf(source, row) {
  *
  * @param {Array<object>} sources The sources `authoredSources` kept.
  * @param {object} store The rows per source, keyed `<app>:<collection>`.
+ * @param {Date} [now] The moment that counts as now, for a source's `inYear`.
  * @return {number} The count.
  * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
  */
-export function recordCount(sources, store) {
+export function recordCount(sources, store, now = new Date()) {
 	return (Array.isArray(sources) ? sources : []).reduce(
-		(sum, source) => sum + sourceEntries(source, store, '').length,
+		(sum, source) => sum + sourceEntries(source, store, '', now).length,
 		0,
 	)
 }

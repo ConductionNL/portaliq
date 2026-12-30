@@ -13,6 +13,7 @@ import { test } from 'node:test'
 import {
 	authoredSources,
 	inYearOf,
+	recordCount,
 	recordRows,
 } from '../src/site/widgets/nlOwnRecordList/records.js'
 
@@ -42,6 +43,12 @@ test('a source with inYear keeps only the rows of this year', () => {
 		'F-2026-1206',
 		'F-2026-0101',
 	])
+})
+
+test('the count under the heading counts only the rows of this year', () => {
+	const sources = authoredSources([{ ...invoices, inYear: 'invoiceDate' }], 'nl')
+	assert.equal(recordCount(sources, store, now), 2)
+	assert.equal(typeof recordCount(sources, store), 'number')
 })
 
 test('a source without inYear keeps every row', () => {
