@@ -19,8 +19,9 @@ import { test } from 'node:test'
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
 const MANIFEST = JSON.parse(read('src/manifest.json'))
 const page = (id) => MANIFEST.pages.find((entry) => entry.id === id)
-const keys = (config) =>
-	config.columns.map((column) => (typeof column === 'string' ? column : column.key))
+function keys(config) {
+	return config.columns.map((column) => (typeof column === 'string' ? column : column.key))
+}
 
 test('a session row shows who, audience, level, issue, expiry and whether it was revoked', () => {
 	const sessions = page('PortalSessions')

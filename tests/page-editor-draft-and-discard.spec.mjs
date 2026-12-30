@@ -25,15 +25,17 @@ const WIDGET = {
 	props: {},
 }
 const PUBLISHED = { type: 'grid', widgets: [WIDGET] }
-const page = (extra = {}) => ({
-	title: 'Over ons',
-	route: '/over-ons',
-	portal: 'p',
-	status: 'published',
-	'@self': { updated: '2026-09-29T10:00:00+00:00' },
-	body: PUBLISHED,
-	...extra,
-})
+function page(extra = {}) {
+	return {
+		title: 'Over ons',
+		route: '/over-ons',
+		portal: 'p',
+		status: 'published',
+		'@self': { updated: '2026-09-29T10:00:00+00:00' },
+		body: PUBLISHED,
+		...extra,
+	}
+}
 
 /**
  * An editor over a store that records what it is asked to write.
