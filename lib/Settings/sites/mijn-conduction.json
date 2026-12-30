@@ -6227,118 +6227,11 @@
 						}
 					},
 					{
-						"id": "mc-docs-facturen-search",
-						"widgetKey": "nlSearchField",
-						"gridX": 8,
-						"gridY": 1,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"placeholder": "Zoek op naam of factuurnummer",
-							"label": "Zoek in documenten",
-							"target": "mc-docs-facturen-all"
-						}
-					},
-					{
-						"id": "mc-docs-facturen-folders",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 3,
-						"gridHeight": 4,
-						"props": {
-							"heading": "Mappen",
-							"headingLook": "eyebrow",
-							"linkIcon": "folder",
-							"note": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
-							"display": "side",
-							"links": [
-								{
-									"label": "Alles",
-									"href": "/documenten",
-									"count": [
-										{
-											"app": "pipelinq",
-											"collection": "clientContracts"
-										},
-										{
-											"app": "shillinq",
-											"collection": "salesInvoices"
-										},
-										{
-											"app": "pipelinq",
-											"collection": "clientContracts",
-											"documents": "SLA"
-										},
-										{
-											"app": "pipelinq",
-											"collection": "clientContracts",
-											"documents": "Privacy"
-										},
-										{
-											"app": "pipelinq",
-											"collection": "clientContracts",
-											"documents": "Rapportages"
-										}
-									]
-								},
-								{
-									"label": "Contracten",
-									"href": "/documenten/contracten",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts"
-									}
-								},
-								{
-									"label": "Facturen",
-									"href": "/documenten/facturen",
-									"current": true,
-									"count": {
-										"app": "shillinq",
-										"collection": "salesInvoices"
-									}
-								},
-								{
-									"label": "Strippenkaarten",
-									"href": "/documenten/strippenkaarten"
-								},
-								{
-									"label": "SLA",
-									"href": "/documenten/sla",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts",
-										"documents": "SLA"
-									}
-								},
-								{
-									"label": "Privacy",
-									"href": "/documenten/privacy",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts",
-										"documents": "Privacy"
-									}
-								},
-								{
-									"label": "Rapportages",
-									"href": "/documenten/rapportages",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts",
-										"documents": "Rapportages"
-									}
-								}
-							]
-						}
-					},
-					{
 						"id": "mc-docs-facturen-total",
 						"widgetKey": "nlParagraph",
-						"gridX": 3,
+						"gridX": 0,
 						"gridY": 2,
-						"gridWidth": 9,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Bedragen zonder btw.",
@@ -6376,13 +6269,12 @@
 					{
 						"id": "mc-docs-facturen-all",
 						"widgetKey": "nlOwnRecordList",
-						"gridX": 3,
+						"gridX": 0,
 						"gridY": 3,
-						"gridWidth": 9,
+						"gridWidth": 8,
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"searchFrom": "mc-docs-facturen-all",
 							"label": "Facturen",
 							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
@@ -6438,9 +6330,9 @@
 					{
 						"id": "mc-docs-facturen-terms",
 						"widgetKey": "nlOwnFacts",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 3,
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
 						"gridHeight": 4,
 						"props": {
 							"label": "Betaalafspraken",
@@ -6488,11 +6380,12 @@
 					{
 						"id": "mc-docs-facturen-question",
 						"widgetKey": "nlNote",
-						"gridX": 0,
-						"gridY": 10,
-						"gridWidth": 3,
+						"gridX": 8,
+						"gridY": 6,
+						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
+							"tone": "card",
 							"heading": "Klopt er iets niet?",
 							"text": "Stel een vraag over een factuur. De betaaltermijn loopt pas weer als we hebben geantwoord.",
 							"buttons": [
@@ -7075,118 +6968,11 @@
 						}
 					},
 					{
-						"id": "mc-docs-facturen-en-search",
-						"widgetKey": "nlSearchField",
-						"gridX": 8,
-						"gridY": 1,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"placeholder": "Search by name or invoice number",
-							"label": "Search documents",
-							"target": "mc-docs-facturen-en-all"
-						}
-					},
-					{
-						"id": "mc-docs-facturen-en-folders",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 3,
-						"gridHeight": 4,
-						"props": {
-							"heading": "Folders",
-							"headingLook": "eyebrow",
-							"linkIcon": "folder",
-							"note": "Missing a document? Ask for it with a ticket and we put it here.",
-							"display": "side",
-							"links": [
-								{
-									"label": "All",
-									"href": "/documenten",
-									"count": [
-										{
-											"app": "pipelinq",
-											"collection": "clientContracts"
-										},
-										{
-											"app": "shillinq",
-											"collection": "salesInvoices"
-										},
-										{
-											"app": "pipelinq",
-											"collection": "clientContracts",
-											"documents": "SLA"
-										},
-										{
-											"app": "pipelinq",
-											"collection": "clientContracts",
-											"documents": "Privacy"
-										},
-										{
-											"app": "pipelinq",
-											"collection": "clientContracts",
-											"documents": "Rapportages"
-										}
-									]
-								},
-								{
-									"label": "Contracts",
-									"href": "/documenten/contracten",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts"
-									}
-								},
-								{
-									"label": "Invoices",
-									"href": "/documenten/facturen",
-									"current": true,
-									"count": {
-										"app": "shillinq",
-										"collection": "salesInvoices"
-									}
-								},
-								{
-									"label": "Strip cards",
-									"href": "/documenten/strippenkaarten"
-								},
-								{
-									"label": "SLA",
-									"href": "/documenten/sla",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts",
-										"documents": "SLA"
-									}
-								},
-								{
-									"label": "Privacy",
-									"href": "/documenten/privacy",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts",
-										"documents": "Privacy"
-									}
-								},
-								{
-									"label": "Reports",
-									"href": "/documenten/rapportages",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts",
-										"documents": "Rapportages"
-									}
-								}
-							]
-						}
-					},
-					{
 						"id": "mc-docs-facturen-en-total",
 						"widgetKey": "nlParagraph",
-						"gridX": 3,
+						"gridX": 0,
 						"gridY": 2,
-						"gridWidth": 9,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Amounts excl. VAT.",
@@ -7224,13 +7010,12 @@
 					{
 						"id": "mc-docs-facturen-en-all",
 						"widgetKey": "nlOwnRecordList",
-						"gridX": 3,
+						"gridX": 0,
 						"gridY": 3,
-						"gridWidth": 9,
+						"gridWidth": 8,
 						"gridHeight": 8,
 						"props": {
 							"card": true,
-							"searchFrom": "mc-docs-facturen-en-all",
 							"label": "Invoices",
 							"lede": "{count} documents, newest first",
 							"sources": [
@@ -7286,9 +7071,9 @@
 					{
 						"id": "mc-docs-facturen-en-terms",
 						"widgetKey": "nlOwnFacts",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 3,
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
 						"gridHeight": 4,
 						"props": {
 							"label": "Payment terms",
@@ -7336,11 +7121,12 @@
 					{
 						"id": "mc-docs-facturen-en-question",
 						"widgetKey": "nlNote",
-						"gridX": 0,
-						"gridY": 10,
-						"gridWidth": 3,
+						"gridX": 8,
+						"gridY": 6,
+						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
+							"tone": "card",
 							"heading": "Something not right?",
 							"text": "Ask a question about an invoice. The payment term only runs again once we have answered.",
 							"buttons": [
