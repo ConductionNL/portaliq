@@ -459,6 +459,14 @@ export default {
 	font-size: var(--nldesign-website-own-apps-lede-font-size, 0.75rem);
 }
 
+/* The table's line under its title reads in body text (board
+   conduction/PtEnvironment), where the card draws its host line in mono
+   (board conduction/PtHome); a theme may set it with its own tokens. */
+.nl-own-apps--table .pq-apps__lede {
+	font-family: var(--nldesign-website-own-apps-table-lede-font-family, inherit);
+	font-size: var(--nldesign-website-own-apps-table-lede-font-size, 0.875rem);
+}
+
 /* The release notes link of an app with an update waiting. */
 .pq-apps__notes {
 	font-size: var(--nldesign-website-head-link-font-size, 0.875rem);

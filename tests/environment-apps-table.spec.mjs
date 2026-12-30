@@ -169,3 +169,15 @@ test('the table sizes its columns to their content and scrolls inside its card',
 	assert.match(style, /\.nl-own-apps--table \{[^}]*min-inline-size: 0;/)
 	assert.match(style, /\.pq-apps__scroll \{[^}]*overflow-x: auto;/)
 })
+
+test('the table\'s line under its title reads in body text, not the card\'s mono', () => {
+	const vue = readFileSync(
+		new URL('../src/site/widgets/nlOwnApps/NlOwnApps.vue', import.meta.url),
+		'utf8',
+	)
+	const style = vue.slice(vue.indexOf('<style'))
+	assert.match(
+		style,
+		/\.nl-own-apps--table \.pq-apps__lede \{[^}]*font-family: var\(--nldesign-website-own-apps-table-lede-font-family, inherit\);/,
+	)
+})
