@@ -4532,8 +4532,16 @@
 									"href": "#mc-team-03"
 								},
 								{
+									"label": "Rollen",
+									"href": "#nl-own-team-roles-title"
+								},
+								{
 									"label": "Organisatie",
 									"href": "#mc-team-organisation"
+								},
+								{
+									"label": "Inloggen via je organisatie",
+									"href": "#mc-team-signin"
 								}
 							]
 						}
@@ -4659,8 +4667,16 @@
 									"href": "#mc-team-en-03"
 								},
 								{
+									"label": "Roles",
+									"href": "#nl-own-team-roles-title"
+								},
+								{
 									"label": "Organisation",
 									"href": "#mc-team-en-organisation"
+								},
+								{
+									"label": "Sign in through your organisation",
+									"href": "#mc-team-en-signin"
 								}
 							]
 						}
