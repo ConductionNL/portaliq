@@ -125,6 +125,9 @@ test('every Documenten folder opens a Documenten page of the site', () => {
 			'/documenten/contracten',
 			'/documenten/facturen',
 			'/documenten/strippenkaarten',
+			'/documenten/sla',
+			'/documenten/privacy',
+			'/documenten/rapportages',
 		])
 		for (const href of hrefs) {
 			assert.ok(pageRoutes.has(href), `${href} is a page of the site`)

@@ -356,7 +356,7 @@ function filled(template, figures) {
  * @param {object} line The line, as usageLines gives it.
  * @param {{quiet: boolean, note: string, warning: string}} texts The line's notes.
  * @return {object} The line with `note` and `warningNoted`.
- * @spec openspec/changes/usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
+ * @spec openspec/changes/archive/2026-12-26-usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
  */
 export function notedLine(line, texts) {
 	const warning = line.warning && !texts.quiet
@@ -376,7 +376,7 @@ export function notedLine(line, texts) {
  * @param {Array<object>} lines The lines, as usageLines gives them.
  * @param {{notes: unknown, language: string}} placement The placement's notes and the page language.
  * @return {Array<object>} The lines with `note` and `warningNoted`.
- * @spec openspec/changes/usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
+ * @spec openspec/changes/archive/2026-12-26-usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
  */
 export function notedLines(lines, { notes, language }) {
 	const table = isPlain(notes) ? notes : {}

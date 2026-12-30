@@ -151,7 +151,7 @@ test('the actions sit in a span, so their cell stays a table cell', () => {
 
 test('a card list sits on a white card with the search on the right of its heading', () => {
 	assert.match(VUE, /card: \{ type: Boolean, default: false \}/)
-	assert.match(VUE, /:class="\{ 'nl-own-record-list--card': card \}"/)
+	assert.match(VUE, /'nl-own-record-list--card': card,/)
 	const card = THEME.match(/\.nl-own-record-list--card \{[^}]*\}/)
 	assert.ok(card, 'the card rule exists')
 	assert.match(

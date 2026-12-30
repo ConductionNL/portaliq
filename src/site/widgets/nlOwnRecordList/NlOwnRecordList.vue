@@ -14,7 +14,10 @@
 <template>
 	<section
 		class="nl-own-record-list"
-		:class="{ 'nl-own-record-list--card': card }"
+		:class="{
+			'nl-own-record-list--card': card,
+			'nl-own-record-list--lede-beside': ledeBeside,
+		}"
 		data-testid="nl-own-record-list">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else>
@@ -151,6 +154,7 @@
 						<td
 							v-if="withDueDates"
 							class="utrecht-table__cell"
+							:class="{ 'nl-own-record-list__due--warning': row.dueTone === 'warning' }"
 							data-testid="nl-own-record-list-due">
 							{{ row.due }}
 						</td>
@@ -317,6 +321,8 @@ export default {
 		searchFrom: { type: String, default: '' },
 		/** Whether the list sits on a white card, with the search on the right of the heading (board conduction/PtDocuments). */
 		card: { type: Boolean, default: false },
+		/** Whether the lede stands on the right of the heading, on its line (board conduction/PtDocuments 'Facturen' and the count of 'Alle documenten'). */
+		ledeBeside: { type: Boolean, default: false },
 		/** How many rows, at most. */
 		limit: { type: [Number, String], default: 50 },
 		/** The shell's signed-in data; handed down by the grid, never authored. */
@@ -556,6 +562,12 @@ export default {
 </script>
 
 <style scoped>
+/* An invoice still to pay: its pay-by date reads in the warning tone. */
+.nl-own-record-list__due--warning {
+	color: var(--nldesign-color-warning, currentcolor);
+	font-weight: 600;
+}
+
 /* Board conduction/PtDocumentsPhone: in a narrow box (a phone, a side
    column) each row reads as a card, its name on top and one "label value"
    line per column; the column heads stay for a screen reader only. */

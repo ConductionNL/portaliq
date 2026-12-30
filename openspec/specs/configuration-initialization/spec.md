@@ -73,8 +73,7 @@ The system MUST, when the repair step runs, invoke `SettingsService::loadConfigu
 - THEN the system MUST write a progress message to the repair `IOutput`
 - AND the system MUST call `SettingsService::loadConfiguration(force: true)`
 - AND on success, it MUST record the result (the imported version and the import's message) in the server-side log at info level
-
-Test: `tests/Unit/Repair/InitializeSettingsTest.php::testHappyPathImportsAndReportsSuccessToTheOperator`
+- @e2e exclude covered by tests/Unit/Repair/InitializeSettingsTest.php::testHappyPathImportsAndReportsSuccessToTheOperator (phpunit)
 
 #### Scenario: OpenRegister is missing
 

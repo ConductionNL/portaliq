@@ -132,7 +132,7 @@
 							:class="{
 								'pq-detail__num':
 									c > 0
-									&& !['text', 'chip'].includes(column.render),
+									&& !['text', 'chip', 'link'].includes(column.render),
 							}">
 							{{ column.label }}
 						</th>
@@ -151,7 +151,7 @@
 							:class="{
 								'pq-detail__num':
 									c > 0
-									&& !['text', 'chip'].includes(
+									&& !['text', 'chip', 'link'].includes(
 										table.columns[c].render,
 									),
 							}">
@@ -161,6 +161,11 @@
 								"
 								:text="cell"
 								:state="table.tones[r][c]" />
+							<a
+								v-else-if="table.links[r][c] !== '' && cell !== ''"
+								class="utrecht-link"
+								:href="table.links[r][c]"
+								data-testid="detail-card-line-link">{{ cell }}</a>
 							<template v-else>
 								{{ cell }}
 							</template>
