@@ -1165,6 +1165,7 @@
 							:t="tr"
 							:locale="lang"
 							:portalHelp="(portal && portal.help) || null"
+							:opening="openingFor({ block: askBlock(item) })"
 							@created="
 								(object, written) => afterAsk(item, written)
 							" />
@@ -1189,6 +1190,7 @@
 							:t="tr"
 							:locale="lang"
 							:portalHelp="(portal && portal.help) || null"
+							:opening="openingFor({ block: askBlock(item) })"
 							@created="
 								(object, written) => afterAsk(item, written)
 							" />
@@ -1226,6 +1228,7 @@
 						"
 						:stepsOnPage="hasStepsBlock"
 						@stepAction="stepAction = $event"
+						@askExplanation="askForExplanation"
 						@offers="caseOffers = $event"
 						@navigate="$emit('navigate', $event)" />
 
@@ -1467,6 +1470,7 @@ import {
 	valueLabelsWorded,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
+import { headRowActionTarget } from '../../lib/headRowAction.js'
 import {
 	freeWidgetParts,
 	gridOf,
@@ -3294,16 +3298,33 @@ export default {
 		 * A note's preset fills in its fields ("Meld een storing" opens the
 		 * request as an outage).
 		 *
+		 * A page head button with `fromRow` opens the row action it names on the
+		 * first row in that state (board commonground/PtCredentials "Bekijk wat
+		 * klaarstaat").
+		 *
 		 * @param {string} action The action.
 		 * @param {object|null} preset The fields the note fills in, or null.
+		 * @param {object|null} headButton The page head button pressed, or null.
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-person
 		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
+		 * @spec openspec/changes/head-button-opens-a-row-action/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-row-action-on-the-first-row-that-matches
 		 */
-		openFromAction(action, preset = null) {
+		openFromAction(action, preset = null, headButton = null) {
 			const button = this.ownHeadButtons.find((one) => one.action === action)
 			if (button) {
 				this.openFromHead(preset ? { ...button, preset } : button)
+				return
+			}
+			const target = headRowActionTarget(
+				{
+					parts: this.parts,
+					rowsOf: (item) => this.countedRowsOf({ collection: item.collection?.id || '', counts: true }),
+				},
+				headButton,
+			)
+			if (target) {
+				this.onRowAction(target.item, target.action, target.row)
 				return
 			}
 			// The page head's 'Exporteren' downloads the page's table (board
@@ -3331,6 +3352,33 @@ export default {
 			const offered = this.caseOffers?.[action]
 			if (typeof offered === 'function') {
 				offered()
+			}
+		},
+
+		/**
+		 * The case page's "Ask for an explanation" opens the messages block's
+		 * ask form with the explanation request filled in.
+		 *
+		 * @param {{message: string}} payload The prefilled message.
+		 * @return {void}
+		 * @spec openspec/changes/resident-case-page-owns-its-log/specs/citizen-case-documents/spec.md#scenario-the-timeline-and-the-deadline
+		 */
+		askForExplanation({ message }) {
+			const items = (this.parts || []).flatMap((part) => part.items || [])
+			const ask = items.find(
+				(item) => item.kind === 'messages' && item.action && item.block?.askAction,
+			)
+			if (!ask) {
+				return
+			}
+			const fields = ask.action.fields || []
+			const field = fields.find((name) => name !== ask.action.recordField) || ''
+			this.headPick = {
+				key: '',
+				action: String(ask.block.askAction),
+				label: '',
+				...(field && message ? { preset: { [field]: message } } : {}),
+				n: (this.headPick?.n || 0) + 1,
 			}
 		},
 
