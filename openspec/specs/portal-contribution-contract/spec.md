@@ -2892,6 +2892,7 @@ An action that is not a `create`, names an `endpoint` and keeps a `draft` MAY de
 - WHEN the trainer fills in the first step and chooses "Opslaan als concept"
 - THEN the answers are kept as a draft on `werkproces-assessment-draft`, stamped with her `practicalTrainerId`
 - AND learniq's endpoint receives nothing
+- @e2e exclude covered by PortalDraftControllerTest::testAnEndpointForwardActionSavesItsDraftOnTheDraftSchemaStampedWithTheTrainer (phpunit)
 
 #### Scenario: Sending the finished assessment ends the draft
 - GIVEN the trainer resumed her draft and sends the assessment
