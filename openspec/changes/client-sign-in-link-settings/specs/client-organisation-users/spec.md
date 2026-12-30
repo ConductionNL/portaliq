@@ -15,16 +15,13 @@ calendar date (YYYY-MM-DD) SHALL be refused, and nothing SHALL be written.
 - **GIVEN** an operator administrator and the client organisation Gemeente Zuiddrecht
 - **WHEN** she sets provider Entra ID, domain `zuiddrecht.nl` and the date 2 May 2024 for Zuiddrecht and saves
 - **THEN** Zuiddrecht's administrator reads that link on the team page
-- @e2e exclude covered by tests/Unit/Service/ClientSignInSettingsTest.php::testTheOperatorSetsAClientsSignInLink until the settings screen lands
 
 #### Scenario: The operator removes a link
 - **GIVEN** a client organisation with a sign-in link
 - **WHEN** the operator removes it and saves
 - **THEN** the client's team page says the organisation signs in with portal accounts
-- @e2e exclude covered by tests/Unit/Service/ClientSignInSettingsTest.php::testTheOperatorRemovesALink until the settings screen lands
 
 #### Scenario: Only an operator administrator may change it
 - **GIVEN** a staff member who is not an operator administrator
 - **WHEN** they try to save a sign-in link
 - **THEN** the save is refused and the link is unchanged
-- @e2e exclude covered by tests/Unit/Controller/ClientSignInSettingsControllerTest.php::testANonAdministratorIsRefusedAndNothingIsWritten

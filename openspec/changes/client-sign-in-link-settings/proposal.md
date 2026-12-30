@@ -14,8 +14,8 @@ so the link can only be set by editing that override by hand (portaliq#5772, fol
   `adminGroups`, PortalAdminScope) may call them; anyone else gets the unknown-portal 404 and nothing is
   read or written. Invalid fields are refused with 422 and nothing is written.
 - `ClientSignInSettings` writes the entry into the override and keeps the rest of the override.
-- A settings screen as manifest configuration over the existing form widgets (next slice).
+- A "Client sign-in links" section on the portal's Settings tab, beside Sign in: the links in a table with a Remove button each, and a form to set one (`PortalClientSignin`).
 
-## Not in this slice
+## Not in this change
 
-The admin screen and its Playwright test follow on the same branch.
+Picking the client organisation from a list: it is typed as the key the client accounts carry (`clientOrganisation`).

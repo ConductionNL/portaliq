@@ -4445,6 +4445,12 @@
             "content": {}
           },
           {
+            "id": "portal-settings-client-signin",
+            "type": "PortalClientSignin",
+            "title": "Client sign-in links",
+            "content": {}
+          },
+          {
             "id": "portal-settings-oidc",
             "type": "settings-form",
             "title": "OIDC provider",

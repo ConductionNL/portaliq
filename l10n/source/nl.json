@@ -5089,7 +5089,17 @@
         "The client organisation the person acts for (client-organisation-users): the same value as the linked app's `clientOrganisation` claim, written with it at every sign-in and on an invitation, so the client team can be read by it. Empty when the account is not linked to a client.": "De klantorganisatie waarvoor de persoon optreedt (client-organisation-users): dezelfde waarde als de claim `clientOrganisation` van de gekoppelde app, bij elke aanmelding en bij een uitnodiging samen met die claim geschreven, zodat het klantteam erop gelezen kan worden. Leeg als het account niet aan een klant gekoppeld is.",
         "The subject reference of the client administrator who invited this person (client-organisation-users REQ-COU-003). Empty for an account that was not invited from the client side.": "De subjectverwijzing van de klantbeheerder die deze persoon heeft uitgenodigd (client-organisation-users REQ-COU-003). Leeg voor een account dat niet vanaf de klantkant is uitgenodigd.",
         "Subtitle template fields": "Velden die de subregel kiezen",
-        "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status).": "De velden waarvan de waarde een `subtitleTemplates`-regel kiest, in volgorde: het eerste veld waarvan de waarde een regel heeft wint, anders `subtitleTemplate`. Zonder deze lijst kiest het statusveld (board commonground/PtStart: een ticket dat een team meldde leest \"vraag van Team Communicatie\", wat de status ook is)."
+        "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status).": "De velden waarvan de waarde een `subtitleTemplates`-regel kiest, in volgorde: het eerste veld waarvan de waarde een regel heeft wint, anders `subtitleTemplate`. Zonder deze lijst kiest het statusveld (board commonground/PtStart: een ticket dat een team meldde leest \"vraag van Team Communicatie\", wat de status ook is).",
+        "The client sign-in links could not be loaded. The portal needs an organisation.": "De inloglinks van klanten konden niet worden geladen. Het portaal heeft een organisatie nodig.",
+        "Every client organisation signs in with portal accounts.": "Elke klantorganisatie logt in met portaalaccounts.",
+        "Identity provider": "Identiteitsprovider",
+        "E-mail domain": "E-maildomein",
+        "Since": "Sinds",
+        "Set a sign-in link": "Een inloglink instellen",
+        "The client sign-in links are saved.": "De inloglinks van klanten zijn opgeslagen.",
+        "Check the client organisation, the identity provider, the e-mail domain and the date.": "Controleer de klantorganisatie, de identiteitsprovider, het e-maildomein en de datum.",
+        "The client sign-in links could not be saved.": "De inloglinks van klanten konden niet worden opgeslagen.",
+        "Client sign-in links": "Inloglinks van klanten"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
