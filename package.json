@@ -532,6 +532,7 @@
     "check:maintenance-card-window-title": "node --test tests/maintenance-card-window-title.spec.mjs",
     "check:own-balance": "node --test tests/own-balance.spec.mjs",
     "check:link-list-side-menu": "node --test tests/link-list-side-menu.spec.mjs",
+    "check:link-list-paper-counts": "node --test tests/link-list-paper-counts.spec.mjs",
     "check:widget-head-link": "node --test tests/widget-head-link.spec.mjs",
     "check:foot-notes": "node --test tests/foot-notes.spec.mjs tests/tab-count-tone.spec.mjs",
     "check:block-note-above": "node --test tests/block-note-above.spec.mjs",
