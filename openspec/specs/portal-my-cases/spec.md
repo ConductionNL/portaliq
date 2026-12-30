@@ -19,6 +19,7 @@ read, each row naming the app and organisation it comes from.
 - **GIVEN** a resident with one case in dossiq and one in pipelinq, both contributed as `kind: cases`
 - **WHEN** they open "My cases"
 - **THEN** both cases are in one list, newest first, each naming its source
+- @e2e exclude covered by tests/my-cases-page.spec.mjs 'site: every app's cases are in one list, each naming its source, with the tabs counted' (node)
 
 #### Scenario: Nothing to show
 - **GIVEN** a resident with no case in any contribution
@@ -36,6 +37,7 @@ that declares no closed marker SHALL have all its cases shown as open.
 - **GIVEN** a collection declaring `closedField: endDate` and a case with an end date
 - **WHEN** the resident opens "My cases"
 - **THEN** that case is on the "Afgerond" tab and not on "Open" (board MyCases)
+- @e2e exclude covered by tests/mijn-case-closed-and-turn.spec.mjs 'a case is closed by the server's mark, else by a filled closed field' and tests/my-cases-page.spec.mjs 'open and closed cases are split by the server marker, keeping the order' (node)
 
 ### Requirement: A case you see through a mandate says why (REQ-CMC-003)
 
@@ -45,6 +47,7 @@ A case the person may read because of a mandate SHALL show that mandate's label.
 - **GIVEN** a business user acting under the mandate "Bakkerij Jansen BV"
 - **WHEN** they open "My cases"
 - **THEN** each of the company's cases shows "Bakkerij Jansen BV"
+- @e2e exclude covered by tests/my-cases-acting-for.spec.mjs 'site: a mandated case carries its label, a group too large is refused, and the case screen reads under the mandate' (node)
 
 ### Requirement: You choose whom you act for (REQ-CMC-004)
 
@@ -60,16 +63,19 @@ message, never shown as a partial list.
 - **GIVEN** a resident who holds a mandate for their father
 - **WHEN** they choose their father's mandate under "Wissel naar"
 - **THEN** "My cases" lists the father's cases with the mandate's label, and opening one shows it under that mandate
+- @e2e exclude covered by tests/my-cases-acting-for.spec.mjs 'site: "My cases" is read under the mandate in effect and tells the store what it holds' (node)
 
 #### Scenario: A mandated case is read, not changed
 - **GIVEN** a business user who opened a company case under the mandate "Bakkerij Jansen BV"
 - **WHEN** the case screen shows it
 - **THEN** they read "You are viewing this case on behalf of Bakkerij Jansen BV. It cannot be changed here." and no change, document or withdrawal is offered
+- @e2e exclude covered by MandatedCaseReaderTest::testOnlyANotYoursRefusalBecomesTheReadOnlyScreen (phpunit)
 
 #### Scenario: Too large to list
 - **GIVEN** a mandate whose party tree is larger than the portal's bound
 - **WHEN** the person chooses it
 - **THEN** they read "This organisation has too many cases to list here. Choose a narrower mandate." and no partial list
+- @e2e exclude covered by tests/my-cases-acting-for.spec.mjs 'site: a mandated case carries its label, a group too large is refused, and the case screen reads under the mandate' (node)
 
 ### Requirement: A case opens where it lives (REQ-CMC-005)
 
@@ -80,6 +86,7 @@ came from, with the case selected.
 - **GIVEN** a dossiq case in "My cases"
 - **WHEN** the resident chooses it
 - **THEN** the portal opens dossiq's case screen for that case
+- @e2e exclude covered by tests/my-cases-page.spec.mjs 'site: opening a case hands the shell the target and the row' (node)
 
 ### Requirement: A cases collection may name the field its status reads as
 

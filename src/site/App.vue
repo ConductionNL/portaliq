@@ -1103,6 +1103,9 @@ export default {
 			siteOrganisationType: () => this.site?.organisationTypeLabel || '',
 			// How often an open case page reads the case again; 0 reads it once.
 			siteCaseRefreshSeconds: () => Number(this.site?.caseRefreshSeconds) || 0,
+			// How the portal's forms are laid out when a form block names no
+			// presentation of its own (PtForm formPresentation).
+			siteFormPresentation: () => String(this.site?.formPresentation || ''),
 			// The own area's name and the contact page's route, for the
 			// actions of a form that is not available (FormNotAvailable).
 			siteAccountLabel: () =>
@@ -3568,6 +3571,7 @@ export default {
 			}
 			const minted = await api.devLogin(
 				this.signinConfig.audience || undefined,
+				this.signinConfig.signinOrganisation || undefined,
 			)
 			if (!minted) {
 				this.devError = this.t('Dev-login is disabled on this environment.')

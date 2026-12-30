@@ -34,10 +34,37 @@ class CmsContentModelTest extends TestCase {
 	 */
 	private function valid(string $schema, array $data): bool {
 		$validator = new Validator();
-		$result    = $validator->validate(json_decode((string)json_encode($data)), self::$schemas[$schema]);
+		$result    = $validator->validate(json_decode((string)json_encode($data)), $this->withoutRelationRefs(schema: self::$schemas[$schema]));
 
 		return $result->isValid();
 	}//end valid()
+
+	/**
+	 * The schema without its relation references.
+	 *
+	 * A property that names another register schema in `$ref` (`glossaryTerm`) is an OpenRegister relation, which this
+	 * stand-alone validator cannot resolve; the type and format beside it still apply.
+	 *
+	 * @param mixed $schema The schema node.
+	 *
+	 * @return mixed
+	 */
+	private function withoutRelationRefs(mixed $schema): mixed {
+		if (is_object($schema) === false) {
+			return $schema;
+		}
+
+		$copy = new \stdClass();
+		foreach ((array)$schema as $key => $value) {
+			if ($key === '$ref' && is_string($value) === true && preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $value) === 1) {
+				continue;
+			}
+
+			$copy->$key = is_object($value) === true ? $this->withoutRelationRefs(schema: $value) : $value;
+		}
+
+		return $copy;
+	}//end withoutRelationRefs()
 
 	/**
 	 * A menu as OpenCatalogi stores it today: Dutch names, two levels, every
@@ -122,4 +149,18 @@ class CmsContentModelTest extends TestCase {
 			$this->assertContains($key, $props, 'portal declares ' . $key);
 		}
 	}//end testThePortalDeclaresWhatARendererNeeds()
+
+	/**
+	 * A glossary term's related terms are relations to other glossary terms in
+	 * the canonical dialect (ADR-062): a uuid string with `$ref` naming the
+	 * target schema, which OpenRegister resolves instead of keeping a loose id.
+	 *
+	 * @spec openspec/specs/cms-content-model/spec.md#requirement-the-register-must-declare-a-glossary-term
+	 */
+	public function testAGlossaryTermsRelationsReferenceGlossaryTerms(): void {
+		$items = self::$schemas['glossaryTerm']->properties->relations->items;
+		$this->assertSame('string', $items->type);
+		$this->assertSame('uuid', $items->format);
+		$this->assertSame('glossaryTerm', $items->{'$ref'} ?? null, 'relations must carry $ref: glossaryTerm');
+	}//end testAGlossaryTermsRelationsReferenceGlossaryTerms()
 }//end class

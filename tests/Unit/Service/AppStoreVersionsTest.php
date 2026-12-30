@@ -94,6 +94,11 @@ class AppStoreVersionsTest extends TestCase {
 		$this->assertNull(actual: AppStoreLines::withUpdateVersion(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.5.0'], newest: ['dossiq' => '2.5.0'], config: $config))['updateVersion']);
 
 		$unreadable = AppStoreLines::withUpdateVersion(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: null, config: $config));
+		$this->assertSame(
+			expected: 'https://apps.nextcloud.com/apps/dossiq/releases',
+			actual: AppStoreLines::withReleaseNotes(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.4.1'], newest: ['dossiq' => '2.5.0'], config: $config), config: $config)['releaseNotesUrl']
+		);
+		$this->assertArrayNotHasKey(key: 'releaseNotesUrl', array: AppStoreLines::withReleaseNotes(marked: AppStoreLines::marked(line: ['appId' => 'dossiq', 'installedVersion' => '2.5.0'], newest: ['dossiq' => '2.5.0'], config: $config), config: $config));
 		$this->assertNull(actual: $unreadable['availableVersion']);
 		$this->assertSame(expected: 'unreadable', actual: $unreadable['availableVersionState']);
 		$this->assertNull(actual: $unreadable['updateVersion']);

@@ -153,6 +153,8 @@ export default {
 		'Up to date': 'Actueel',
 		'Installed {version}': 'Geïnstalleerd {version}',
 		'Available {version}': 'Beschikbaar {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Release-notes',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Dagelijkse back-up',
 		'Database back-up': 'Back-up van de database',
@@ -207,6 +209,18 @@ export default {
 		'{used} seats in use': '{used} plekken in gebruik',
 		'Only an administrator sees the team.':
 			'Alleen een beheerder ziet het team.',
+		'Sign in through your organisation':
+			'Inloggen via je organisatie',
+		'Your organisation signs in with portal accounts.':
+			'Je organisatie logt in met portaalaccounts.',
+		'Your organisation signs in through {provider} of {domain}.':
+			'Je organisatie logt in via {provider} van {domain}.',
+		'Your organisation signs in through {provider} of {domain} since {since}.':
+			'Je organisatie logt in via {provider} van {domain} sinds {since}.',
+		'Only an administrator sees how the organisation signs in.':
+			'Alleen een beheerder ziet hoe de organisatie inlogt.',
+		'Ask for a change':
+			'Vraag een wijziging aan',
 		'Make administrator': 'Maak beheerder',
 		'Make member': 'Maak lid',
 		// board conduction/PtTeam: the team table's heads and what each role may
@@ -529,6 +543,8 @@ export default {
 		'Up to date': 'Up to date',
 		'Installed {version}': 'Installed {version}',
 		'Available {version}': 'Available {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Release notes',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Daily back-up',
 		'Database back-up': 'Database back-up',
@@ -583,6 +599,18 @@ export default {
 		'{used} seats in use': '{used} seats in use',
 		'Only an administrator sees the team.':
 			'Only an administrator sees the team.',
+		'Sign in through your organisation':
+			'Sign in through your organisation',
+		'Your organisation signs in with portal accounts.':
+			'Your organisation signs in with portal accounts.',
+		'Your organisation signs in through {provider} of {domain}.':
+			'Your organisation signs in through {provider} of {domain}.',
+		'Your organisation signs in through {provider} of {domain} since {since}.':
+			'Your organisation signs in through {provider} of {domain} since {since}.',
+		'Only an administrator sees how the organisation signs in.':
+			'Only an administrator sees how the organisation signs in.',
+		'Ask for a change':
+			'Ask for a change',
 		'Make administrator': 'Make administrator',
 		'Make member': 'Make member',
 		// board conduction/PtTeam: the team table's heads and what each role may
@@ -898,6 +926,8 @@ export default {
 		'Up to date': 'À jour',
 		'Installed {version}': 'Installée {version}',
 		'Available {version}': 'Disponible {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Notes de version',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Sauvegarde quotidienne',
 		'Database back-up': 'Sauvegarde de la base de données',
@@ -952,6 +982,18 @@ export default {
 		'{used} seats in use': '{used} places utilisées',
 		'Only an administrator sees the team.':
 			"Seul un administrateur voit l'équipe.",
+		'Sign in through your organisation':
+			'Se connecter via votre organisation',
+		'Your organisation signs in with portal accounts.':
+			'Votre organisation se connecte avec des comptes du portail.',
+		'Your organisation signs in through {provider} of {domain}.':
+			'Votre organisation se connecte via {provider} de {domain}.',
+		'Your organisation signs in through {provider} of {domain} since {since}.':
+			'Votre organisation se connecte via {provider} de {domain} depuis le {since}.',
+		'Only an administrator sees how the organisation signs in.':
+			"Seul un administrateur voit comment l'organisation se connecte.",
+		'Ask for a change':
+			'Demander une modification',
 		'Make administrator': 'Nommer administrateur',
 		'Make member': 'Nommer membre',
 		// board conduction/PtTeam: the team table's heads and what each role may
@@ -1275,6 +1317,8 @@ export default {
 		'Up to date': 'Aktuell',
 		'Installed {version}': 'Installiert {version}',
 		'Available {version}': 'Verfügbar {version}',
+		// self-hosted client: the app store's release notes (REQ-CES-012)
+		'Release notes': 'Versionshinweise',
 		// client-environment-status task 2: the back-ups block (REQ-CES-008)
 		'Daily back-up': 'Tägliches Backup',
 		'Database back-up': 'Datenbank-Backup',
@@ -1329,6 +1373,18 @@ export default {
 		'{used} seats in use': '{used} Plätze belegt',
 		'Only an administrator sees the team.':
 			'Nur ein Administrator sieht das Team.',
+		'Sign in through your organisation':
+			'Anmelden über Ihre Organisation',
+		'Your organisation signs in with portal accounts.':
+			'Ihre Organisation meldet sich mit Portalkonten an.',
+		'Your organisation signs in through {provider} of {domain}.':
+			'Ihre Organisation meldet sich über {provider} von {domain} an.',
+		'Your organisation signs in through {provider} of {domain} since {since}.':
+			'Ihre Organisation meldet sich seit {since} über {provider} von {domain} an.',
+		'Only an administrator sees how the organisation signs in.':
+			'Nur ein Administrator sieht, wie sich die Organisation anmeldet.',
+		'Ask for a change':
+			'Änderung anfragen',
 		'Make administrator': 'Zum Administrator machen',
 		'Make member': 'Zum Mitglied machen',
 		// board conduction/PtTeam: the team table's heads and what each role may

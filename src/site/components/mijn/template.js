@@ -105,7 +105,7 @@ function dateWords(text, locale, month) {
  * @param {string} locale The page language.
  * @param {Date} [now] The present (for tests).
  * @return {string} The moment in words.
- * @spec openspec/changes/record-head-moment/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-write-a-field-as-a-moment
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-write-a-field-as-a-moment
  */
 export function momentWords(text, locale, now = new Date()) {
 	if (!/T\d{2}:\d{2}/.test(text)) {

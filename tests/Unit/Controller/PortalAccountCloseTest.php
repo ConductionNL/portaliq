@@ -24,6 +24,7 @@ use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Service\Identity\PortalAccountCloseHandler;
 use OCA\Portaliq\Service\Identity\PortalAccountCloser;
+use OCA\Portaliq\Service\Identity\PortalAccountContactLink;
 use OCA\Portaliq\Service\PortalAccountService;
 use OCA\Portaliq\Service\StaffClerk;
 use OCP\AppFramework\Http;
@@ -122,6 +123,33 @@ class PortalAccountCloseTest extends TestCase {
 		$this->assertSame(3, $closer->revokeSessions(account: $closed, closedBy: 'clerk-anna'));
 
 	}//end testTheCloserRevokesTheSessionsOfTheAccountItClosed()
+
+	public function testTheCloserUnlinksTheContactBeforeItClosesTheAccount(): void {
+		$calls = [];
+		$accounts = $this->getMockBuilder(PortalAccountService::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['findBySubjectRef', 'withdraw'])
+			->getMock();
+		$accounts->method('findBySubjectRef')->willReturn(['subjectRef' => 'subject-1', 'organisation' => 'conduction', 'status' => 'active']);
+		$accounts->method('withdraw')->willReturnCallback(
+			static function () use (&$calls): bool {
+				$calls[] = 'withdraw';
+				return true;
+			}
+		);
+		$link = $this->createMock(PortalAccountContactLink::class);
+		$link->expects($this->once())->method('unlink')->with('subject-1')->willReturnCallback(
+			static function () use (&$calls): string {
+				$calls[] = 'unlink';
+				return '';
+			}
+		);
+
+		$closer = new PortalAccountCloser(accounts: $accounts, sessions: $this->createMock(PortalSessionServiceInterface::class), link: $link);
+
+		$this->assertNotNull($closer->closeActive(subjectRef: 'subject-1', reason: 'Test account'));
+		$this->assertSame(['unlink', 'withdraw'], $calls, 'a closed account is read as absent, so it is unlinked first');
+	}//end testTheCloserUnlinksTheContactBeforeItClosesTheAccount()
 
 	public function testTheHandlerRefusesOnItsOwnWithoutAClerk(): void {
 		$closer = $this->closer();
