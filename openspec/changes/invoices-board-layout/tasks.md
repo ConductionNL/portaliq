@@ -4,3 +4,4 @@
 - [x] 2. Place the table and total left, Betaalafspraken and the question card right
 - [x] 3. Make the question note a card so its button shows
 - [x] 4. Update the documents-page specs that expected a rail and search on every documents page
+- [x] 5. Draw the folder column of the own-record list only when a row sits in a folder, and name no folder on the invoices sources (nl, en)

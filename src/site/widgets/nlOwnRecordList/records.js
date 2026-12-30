@@ -153,7 +153,9 @@ function isReadableSource(entry) {
  * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-an-open-invoice
  */
 function openStatusesIn(value) {
-	return Array.isArray(value) ? value.map(textIn).filter((entry) => entry !== '') : []
+	return Array.isArray(value)
+		? value.map(textIn).filter((entry) => entry !== '')
+		: []
 }
 
 /**
@@ -534,7 +536,9 @@ function dueOf(source, { row, locale }) {
 export function dueToneOf(source, row) {
 	const open = Array.isArray(source.openStatuses) ? source.openStatuses : []
 	const raw = statusOf(source, row)
-	return source.due && lineOf(row[source.due]) !== '' && open.includes(raw) ? 'warning' : ''
+	return source.due && lineOf(row[source.due]) !== '' && open.includes(raw)
+		? 'warning'
+		: ''
 }
 
 /**
@@ -673,8 +677,8 @@ function isActionAddress(url) {
  */
 export function hasActions(rows) {
 	return (
-		Array.isArray(rows) &&
-		rows.some((row) => row.download || row.share || row.paper)
+		Array.isArray(rows)
+		&& rows.some((row) => row.download || row.share || row.paper)
 	)
 }
 
@@ -712,6 +716,19 @@ export function hasDueDates(rows) {
  */
 export function hasDescriptions(rows) {
 	return Array.isArray(rows) && rows.some((row) => !!row.description)
+}
+
+/**
+ * Whether any row sits in a folder, so the table only draws the folder column
+ * when a source names one (board conduction/PtInvoices lists invoices only and
+ * has no folder column).
+ *
+ * @param {Array<{folder: string}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a folder.
+ * @spec openspec/changes/invoices-board-layout/specs/client-documents-overview/spec.md#requirement-a-document-list-draws-its-folder-column-only-when-a-row-sits-in-a-folder
+ */
+export function hasFolders(rows) {
+	return Array.isArray(rows) && rows.some((row) => !!row.folder)
 }
 
 /**

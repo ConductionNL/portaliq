@@ -9,3 +9,12 @@ The signed-in invoices page SHALL show the invoices table without a folder rail 
 - THEN there is no folder rail and no search field
 - AND Betaalafspraken and "Klopt er iets niet?" stand to the right of the table
 - AND "Klopt er iets niet?" shows the button "Vraag stellen over een factuur"
+
+### Requirement: A document list draws its folder column only when a row sits in a folder
+The own-record list SHALL draw its folder column only when at least one of its rows names a folder, so a list of one kind of document, such as the invoices of board PtInvoices, shows no folder column.
+
+#### Scenario: Invoices without a folder column
+- GIVEN the invoices page lists the client's invoices from a source that names no folder
+- WHEN the page is opened
+- THEN the table has no folder column
+- AND the documents page, whose sources name their folders, still shows its folder column

@@ -59,7 +59,10 @@
 						<th scope="col" class="utrecht-table__header-cell">
 							{{ tr('Document') }}
 						</th>
-						<th scope="col" class="utrecht-table__header-cell">
+						<th
+							v-if="withFolders"
+							scope="col"
+							class="utrecht-table__header-cell">
 							{{ tr('Folder') }}
 						</th>
 						<th scope="col" class="utrecht-table__header-cell">
@@ -145,7 +148,11 @@
 								</span>
 							</span>
 						</th>
-						<td class="utrecht-table__cell" :data-label="tr('Folder')">
+						<td
+							v-if="withFolders"
+							class="utrecht-table__cell"
+							:data-label="tr('Folder')"
+							data-testid="nl-own-record-list-folder">
 							{{ row.folder }}
 						</td>
 						<td class="utrecht-table__cell" :data-label="tr('Date')">
@@ -154,7 +161,10 @@
 						<td
 							v-if="withDueDates"
 							class="utrecht-table__cell"
-							:class="{ 'nl-own-record-list__due--warning': row.dueTone === 'warning' }"
+							:class="{
+								'nl-own-record-list__due--warning':
+									row.dueTone === 'warning',
+							}"
 							data-testid="nl-own-record-list-due">
 							{{ row.due }}
 						</td>
@@ -251,6 +261,7 @@ import {
 	hasAmounts,
 	hasDescriptions,
 	hasDueDates,
+	hasFolders,
 	hasSizes,
 	readPapers,
 	recordCount,
@@ -422,6 +433,14 @@ export default {
 		 */
 		withDueDates() {
 			return hasDueDates(this.rows)
+		},
+
+		/**
+		 * @return {boolean} Whether the table draws a folder column.
+		 * @spec openspec/changes/invoices-board-layout/specs/client-documents-overview/spec.md#requirement-a-document-list-draws-its-folder-column-only-when-a-row-sits-in-a-folder
+		 */
+		withFolders() {
+			return hasFolders(this.rows)
 		},
 
 		/**

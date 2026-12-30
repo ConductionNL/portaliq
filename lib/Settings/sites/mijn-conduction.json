@@ -6227,10 +6227,6 @@
 								{
 									"app": "shillinq",
 									"collection": "salesInvoices",
-									"folder": "Facturen",
-									"folders": {
-										"en": "Invoices"
-									},
 									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
@@ -6968,10 +6964,6 @@
 								{
 									"app": "shillinq",
 									"collection": "salesInvoices",
-									"folder": "Facturen",
-									"folders": {
-										"en": "Invoices"
-									},
 									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
