@@ -185,6 +185,11 @@ class InitializeSettingsTest extends TestCase {
 
 		$this->repairWith($settingsService, $logger)->run($output);
 
+		$this->assertContains(
+			'Initializing Portaliq configuration...',
+			$seen,
+			'the step must write its progress message to IOutput before it imports'
+		);
 		$this->assertNotSame(
 			[],
 			array_filter($seen, static fn (string $m): bool => stripos($m, 'imported successfully') !== false),

@@ -45,6 +45,26 @@ class PortalJwtServiceTest extends TestCase {
 
 	}//end testRoundTripReturnsClaims()
 
+	/**
+	 * A broker login's way in is signed, and `nextcloud` is never signed as one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
+	 */
+	public function testTheWayInIsSignedButNeverAsNextcloud(): void {
+		$jwt = new PortalJwtService(self::SECRET);
+
+		$digid = $jwt->validate($jwt->createSession(subjectRef: 's', audience: 'client', organisation: 'o', jti: 'j1', context: ['wayIn' => 'digid']));
+		$this->assertSame('digid', $digid['wayIn']);
+
+		$forged = $jwt->validate($jwt->createSession(subjectRef: 's', audience: 'client', organisation: 'o', jti: 'j2', context: ['wayIn' => 'nextcloud']));
+		$this->assertArrayNotHasKey('wayIn', $forged);
+
+		$none = $jwt->validate($jwt->createSession(subjectRef: 's', audience: 'client', organisation: 'o', jti: 'j3'));
+		$this->assertArrayNotHasKey('wayIn', $none);
+	}//end testTheWayInIsSignedButNeverAsNextcloud()
+
 	public function testTamperedPayloadIsRejected(): void {
 		$jwt = new PortalJwtService(self::SECRET);
 		$token = $jwt->createSession(
@@ -268,7 +288,7 @@ class PortalJwtServiceTest extends TestCase {
 			organisation: 'org-1',
 			trust: 'substantial',
 			jti: 'session-jti-1',
-			branch: '000012345678'
+			optional: ['branch' => '000012345678']
 		);
 
 		$claims = json_decode($this->b64UrlDecode(explode('.', $assertion)[1]), true);
@@ -287,7 +307,7 @@ class PortalJwtServiceTest extends TestCase {
 			jti: 'session-jti-1',
 			scopeClaim: 'signerEmail',
 			scopeValue: 'signer@example.org',
-			branch: '000012345678'
+			optional: ['branch' => '000012345678']
 		);
 		$claims = json_decode($this->b64UrlDecode(explode('.', $assertion)[1]), true);
 		$this->assertSame(
@@ -297,6 +317,39 @@ class PortalJwtServiceTest extends TestCase {
 
 	}//end testABranchSessionAddsExactlyTheOptionalBranchClaim()
 
+
+	/**
+	 * A declared client role adds exactly one claim, after the branch and before a scope claim; an empty one adds none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/signing-role-in-assertion/specs/portal-contribution-contract/spec.md
+	 */
+	public function testAClientRoleAddsExactlyTheOptionalRoleClaim(): void {
+		$jwt = new PortalJwtService(self::SECRET);
+		$assertion = $jwt->createAssertion(
+			subjectRef: 's1',
+			audience: 'client',
+			organisation: 'org-1',
+			trust: 'substantial',
+			jti: 'session-jti-1',
+			scopeClaim: 'clientId',
+			scopeValue: 'client-1',
+			optional: ['branch' => '000012345678', 'clientRole' => 'administrator']
+		);
+		$claims = json_decode($this->b64UrlDecode(explode('.', $assertion)[1]), true);
+		$this->assertSame(
+			['sub', 'audience', 'organisation', 'trust', 'jti', 'use', 'iat', 'exp', 'iss', 'branch', 'clientRole', 'clientId'],
+			array_keys($claims)
+		);
+		$this->assertSame('administrator', $claims['clientRole']);
+
+		$bare = $jwt->createAssertion(subjectRef: 's1', audience: 'client', organisation: 'org-1', trust: 'substantial', jti: 'j', optional: ['clientRole' => '']);
+		$claims = json_decode($this->b64UrlDecode(explode('.', $bare)[1]), true);
+		$this->assertArrayNotHasKey('clientRole', $claims);
+		$this->assertNull(PortalJwtService::scopeClaimName(scopeClaim: 'clientRole'));
+		$this->assertTrue(PortalJwtService::isReservedScopeClaim(scopeClaim: 'clientRole'));
+	}//end testAClientRoleAddsExactlyTheOptionalRoleClaim()
 
 	/**
 	 * An empty branch adds nothing, and an action can never declare `branch`
@@ -314,7 +367,7 @@ class PortalJwtServiceTest extends TestCase {
 			organisation: 'org-1',
 			trust: 'low',
 			jti: 'session-jti-1',
-			branch: ''
+			optional: ['branch' => '']
 		);
 		$claims = json_decode($this->b64UrlDecode(explode('.', $assertion)[1]), true);
 		$this->assertSame(

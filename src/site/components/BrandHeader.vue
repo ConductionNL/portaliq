@@ -810,6 +810,7 @@ export default {
 				languageLabel: this.languageLabel,
 				organisations: this.switchOrganisations,
 				organisationLabel: this.organisationLabel,
+				compactMenu: this.headerTools.compactMenu === true,
 			}
 		},
 
@@ -825,6 +826,7 @@ export default {
 				actions: this.headerTools.actions,
 				accountMenu: this.headerTools.accountMenu,
 				accountEntryFirst: this.headerTools.accountEntryFirst === true,
+				accountEntryRoute: this.headerTools.accountEntryRoute || '',
 				...this.headerToolsSwitches,
 				menuItems: this.headerTools.menuItems || [],
 				accountMenuLabel: this.accountMenuLabel,

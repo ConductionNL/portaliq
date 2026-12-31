@@ -96,11 +96,10 @@ import HeroBlock from './HeroBlock.vue'
 import MarkdownBlock from './MarkdownBlock.vue'
 import { assistantAvailable } from '../lib/assistantAvailable.js'
 import {
-	countsLinks,
+	handsMijn,
 	heroInnerBlocks,
 	heroWithPortalImage,
 	languageNavProps,
-	statesHeading,
 	withoutStyling,
 } from '../lib/blockProps.js'
 import {
@@ -410,7 +409,12 @@ const HOST_PROPS = {
 
 	// The host names the portal, the session and the ways in; the author
 	// names the action and the wording (contactForm).
-	contactForm: (vm, props) => withSignIn(vm, withPortal(vm, props)),
+	// `attach` reads the visitor's own record, so a form that names one gets the
+	// shell's signed-in data (client-environment-status REQ-CES-010).
+	contactForm: (vm, props) => ({
+		...withSignIn(vm, withPortal(vm, props)),
+		mijn: props?.attach && vm.signedIn === true ? vm.$props.mijn : null,
+	}),
 
 	// The report blocks file and read on THIS portal's report routes.
 	report: withPortal,
@@ -938,7 +942,7 @@ export default {
 			if (SIGNED_IN_WIDGETS.includes(widget.widgetKey)) {
 				return this.signedInProps(withoutStyling(widget.props))
 			}
-			return countsLinks(widget) || statesHeading(widget)
+			return handsMijn(widget)
 				? {
 						...this.propsFor(widget),
 						mijn: this.signedIn === true ? this.mijn : null,

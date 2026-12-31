@@ -5,7 +5,7 @@
 // says its total once (board commonground/PtInvoices: only "Totaal: € 12.920,00"
 // under the invoices).
 //
-// @spec openspec/changes/foot-total-said-once/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-with-a-total-stands-for-the-collections-own-sums
+// @spec openspec/changes/archive/2026-12-26-foot-total-said-once/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-with-a-total-stands-for-the-collections-own-sums
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

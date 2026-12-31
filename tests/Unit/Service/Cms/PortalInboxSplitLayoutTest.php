@@ -103,7 +103,7 @@ class PortalInboxSplitLayoutTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inbox-split-avatars/tasks.md#t1
+	 * @spec openspec/changes/archive/2026-12-26-inbox-split-avatars/tasks.md#t1
 	 */
 	public function testTheItemAvatarTakesOnlyANamedLook(): void {
 		$split = new PortalInboxSplitLayout();
@@ -119,7 +119,7 @@ class PortalInboxSplitLayoutTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inbox-split-item-head/tasks.md#t1
+	 * @spec openspec/changes/archive/2026-12-26-inbox-split-item-head/tasks.md#t1
 	 */
 	public function testTheItemHeadTakesOnlySender(): void {
 		$split = new PortalInboxSplitLayout();

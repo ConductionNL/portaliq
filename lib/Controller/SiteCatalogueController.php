@@ -1,0 +1,122 @@
+<?php
+
+/**
+ * Portaliq Site Catalogue Controller
+ *
+ * The featured subjects and the open-information counts of the public site's
+ * home page, answered on the site's own origin (site-reads-catalog-same-origin).
+ *
+ * @category Controller
+ * @package  OCA\Portaliq\Controller
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Controller;
+
+use OCA\Portaliq\Service\Cms\SiteCatalogueRead;
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IRequest;
+
+/**
+ * Public, read-only answers over opencatalogi's themes and publications.
+ *
+ * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
+ */
+class SiteCatalogueController extends Controller {
+
+	/**
+	 * @param string            $appName The app id.
+	 * @param IRequest          $request The request.
+	 * @param SiteCatalogueRead $read    The catalogue read.
+	 *
+	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
+	 */
+	public function __construct(
+		string $appName,
+		IRequest $request,
+		private readonly SiteCatalogueRead $read,
+	) {
+		parent::__construct(appName: $appName, request: $request);
+	}//end __construct()
+
+	/**
+	 * The subjects, featured ones when asked.
+	 *
+	 * @return JSONResponse The list, or 503 when opencatalogi does not answer.
+	 *
+	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 240, period: 60)]
+	public function subjects(): JSONResponse {
+		return $this->answer(path: SiteCatalogueRead::THEMES);
+	}//end subjects()
+
+	/**
+	 * One subject by its slug.
+	 *
+	 * @param string $slug The subject's slug.
+	 *
+	 * @return JSONResponse The subject, 404 when it is unknown or not public, or 503 when it cannot be read.
+	 *
+	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 240, period: 60)]
+	public function subject(string $slug): JSONResponse {
+		return $this->answer(path: SiteCatalogueRead::THEMES . '/' . $slug);
+	}//end subject()
+
+	/**
+	 * The publications search the counts are read from.
+	 *
+	 * @return JSONResponse The answer, or 503 when opencatalogi does not answer.
+	 *
+	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 240, period: 60)]
+	public function publications(): JSONResponse {
+		return $this->answer(path: SiteCatalogueRead::PUBLICATIONS);
+	}//end publications()
+
+	/**
+	 * Read one list with the visitor's query.
+	 *
+	 * @param string $path THEMES or PUBLICATIONS.
+	 *
+	 * @return JSONResponse The answer.
+	 */
+	private function answer(string $path): JSONResponse {
+		$read = $this->read->read(path: $path, query: $this->request->getParams());
+		if ($read['status'] === Http::STATUS_NOT_FOUND) {
+			return new JSONResponse(data: ['message' => 'not found'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		if ($read['status'] !== 200) {
+			return new JSONResponse(data: ['message' => 'unavailable'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		return new JSONResponse(data: $read['body']);
+	}//end answer()
+}//end class

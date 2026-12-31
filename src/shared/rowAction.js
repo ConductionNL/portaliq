@@ -13,7 +13,7 @@
 // the row under the subject's scope and refuses a row outside `rowWhen`. These
 // helpers keep the screen honest, they are not the authority.
 
-import { revealedFields } from './sensitiveReveal.js'
+import { revealContext, revealedFields } from './sensitiveReveal.js'
 
 /**
  * Whether a resolved row action is an endpoint row action (forwarded to its
@@ -419,7 +419,7 @@ export async function runRowAction(
 	api,
 	{ collection, row, action, answers = {}, files = [] },
 ) {
-	const rowId = rowIdOf(row)
+	const rowId = actionRowIdOf(action, row)
 	if (![api, rowId].every(Boolean)) {
 		return refusedOutcome()
 	}
@@ -431,6 +431,98 @@ export async function runRowAction(
 		upload: uploadOf(action, files),
 	})
 	return rowActionOutcome(result)
+}
+
+/**
+ * The id of the row whose record page opens after a row action answered, or
+ * '' to stay where the resident is. Only an action that says
+ * `thenOpen: "record"` opens one, and only after a plain success: a
+ * redirect, a refusal, a form error or a one-time reveal keeps the step open
+ * (credential-done-step, boards commonground/PtCredentialDone and
+ * conduction/PtCredentialDone).
+ *
+ * @param {object} ran The action that ran and its answer.
+ * @param {object|null} ran.action The endpoint row action.
+ * @param {object|null} ran.row The row it ran on.
+ * @param {object|null} ran.outcome What runRowAction answered.
+ * @return {string} The row's id, or ''.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-row-action-may-open-its-rows-record-page-when-it-succeeds
+ */
+export function recordToOpenAfter({ action, row, outcome }) {
+	if (action?.thenOpen !== 'record' || !succeededPlainly(outcome)) {
+		return ''
+	}
+	return String(actionRowIdOf(action, row) ?? '')
+}
+
+/**
+ * Whether a row action answered a plain success: no redirect, no refusal,
+ * no form error and no one-time reveal.
+ *
+ * @param {object|null} outcome What runRowAction answered.
+ * @return {boolean} Whether it is a plain success.
+ */
+function succeededPlainly(outcome) {
+	return (
+		Boolean(outcome)
+		&& !outcome.redirect
+		&& !outcome.errors
+		&& !outcome.revealed
+		&& outcome.messageKey === 'Done.'
+	)
+}
+
+/**
+ * The id a row action runs on: the row's own id, else the value under the
+ * action's `rowField` (keepiq's handover rows carry `itemId` and no `id`).
+ *
+ * @param {object|null} action The row action.
+ * @param {object|null} row The row.
+ * @return {string|undefined} The id.
+ */
+function actionRowIdOf(action, row) {
+	return rowIdOf(row) || rowFieldValue(row, action?.rowField)
+}
+
+/**
+ * The value under a field of a row as a string, or undefined when the field
+ * is not named or holds no string or number.
+ *
+ * @param {object|null} row The row.
+ * @param {unknown} field The field name.
+ * @return {string|undefined} The value.
+ */
+function rowFieldValue(row, field) {
+	return typeof field === 'string' && field !== ''
+		? scalarString(row?.[field])
+		: undefined
+}
+
+/**
+ * A string or number as a string, anything else as undefined.
+ *
+ * @param {unknown} value The value.
+ * @return {string|undefined} The string.
+ */
+function scalarString(value) {
+	return typeof value === 'string' || typeof value === 'number'
+		? String(value)
+		: undefined
+}
+
+/**
+ * The record page of one row on a page's route (`<route>/<id>`), or '' when
+ * either is missing.
+ *
+ * @param {string} route The page's route, for example `/mijn/keepiq/credentialHandovers`.
+ * @param {string|undefined} id The row's id.
+ * @return {string} The record page's route, or ''.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-row-action-may-open-its-rows-record-page-when-it-succeeds
+ */
+export function recordPageRoute(route, id) {
+	const base = String(route || '').replace(/\/+$/, '')
+	const own = String(id ?? '')
+	return base !== '' && own !== '' ? `${base}/${encodeURIComponent(own)}` : ''
 }
 
 /**
@@ -515,7 +607,7 @@ async function sourcedRowAction(api, { collection, rowId, action, answers }) {
 	if (action.sensitive === true && result.ok) {
 		const revealed = revealedFields(result.body)
 		if (revealed.length > 0) {
-			return { redirect: null, messageKey: '', revealed }
+			return { redirect: null, messageKey: '', revealed, ...revealContext(result.body) }
 		}
 	}
 	return rowActionOutcome(result)

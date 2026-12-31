@@ -101,8 +101,8 @@ class ZuiddrechtLindelaanRelatedTest extends TestCase {
 		$this->assertSame(expected: 'Aanleg fietspad Lindelaan', actual: $permit['title']);
 		$this->assertNotEmpty(actual: $permit['endDate']);
 		$this->assertLessThan(
-			expected: array_search('woo-fietspad', $keys, true),
-			actual: array_search('omgevingsvergunning-fietspad', $keys, true)
+			array_search('woo-fietspad', $keys, true),
+			array_search('omgevingsvergunning-fietspad', $keys, true)
 		);
 
 		$woo = $objects['woo-fietspad']['data'];

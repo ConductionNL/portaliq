@@ -239,6 +239,9 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// board conduction/PtAccount: the sign-in protection card, rows of a
 		// label, a value and a link; layout and tokens only.
 		'nlOwnSecurity',
+		// board conduction/PtAccount: the language and display choice drawn as a
+		// card; layout and tokens only.
+		'nlLanguageNav',
 		// board conduction/PtTeam: the own account card, a composition of a
 		// hexagon avatar, a heading and a read-only field; layout and tokens only.
 		'nlOwnAccount',
@@ -278,6 +281,10 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// against the contract, each with a share bar, which no Utrecht component
 		// draws. Layout and theme tokens only.
 		'nlOwnUsage',
+		// client-documents-overview REQ-CDO-014 (board conduction/PtStripCards):
+		// a card per strip card with a bar of the hours used, which no Utrecht
+		// component draws. Layout and theme tokens only.
+		'nlOwnPrepaidHours',
 		// client-organisation-users task 2 (REQ-COU-002): the team as rows with a
 		// role badge; layout and theme tokens only.
 		'nlOwnTeam',
@@ -304,6 +311,10 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// draws; the line display keeps Utrecht's paragraph. Layout and theme
 		// tokens only.
 		'nlOwnMaintenance',
+		// board conduction/PtDocumentsPhone: the own record list's rows as
+		// cards in a narrow box, which Utrecht's table does not draw; layout
+		// and theme tokens only.
+		'nlOwnRecordList',
 		// overview-strip-card (board conduction/PtHome "Strippenkaart"): what is
 		// left over what was bought as a large figure with a share bar, which no
 		// Utrecht component draws. Layout and theme tokens only.

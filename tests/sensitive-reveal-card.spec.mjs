@@ -14,6 +14,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { mountSfc } from './support/mount-sfc.mjs'
 import { renderSfc } from './support/render-sfc.mjs'
 
 const FILE = 'src/site/modals/c/SensitiveReveal.vue'
@@ -59,4 +60,92 @@ test('the head names the lock as decoration and reads the time left for assistiv
 		html,
 		/role="status"[^>]*aria-live="polite"[^>]*aria-label="Hides in 1:30"/,
 	)
+})
+
+test('the card names the three steps of the handover and marks the current one', async () => {
+	const html = await renderSfc(FILE, { fields: FIELDS, seconds: 60, t })
+	assert.match(html, /aria-label="Steps of the handover"/)
+	const steps = [
+		...html.matchAll(
+			/<li class="pq-reveal__step[^"]*"([^>]*)>\s*([^<]+?)\s*<\/li>/g,
+		),
+	]
+	assert.deepEqual(
+		steps.map((m) => m[2]),
+		['Read it', 'Show', 'Confirm'],
+	)
+	assert.equal((html.match(/aria-current="step"/g) || []).length, 1)
+	assert.match(html, /aria-current="step">\s*Show/)
+})
+
+test('the card asks the client to confirm the value is saved in a vault, unchecked at first', async () => {
+	const html = await renderSfc(FILE, { fields: FIELDS, seconds: 60, t })
+	assert.match(
+		html,
+		/data-testid="sensitive-reveal-confirm"[^>]*>\s*<input[^>]*type="checkbox"/,
+	)
+	assert.match(
+		html,
+		/I saved it in a password vault, not in mail, chat or a document\./,
+	)
+	assert.doesNotMatch(html, /type="checkbox"[^>]*checked/)
+	assert.equal((html.match(/pq-reveal__step--done/g) || []).length, 1)
+})
+
+test('the confirm button is disabled until the client ticks the box', async () => {
+	const html = await renderSfc(FILE, { fields: FIELDS, seconds: 60, t })
+	assert.match(
+		html,
+		/data-testid="sensitive-reveal-done"[^>]*disabled[^>]*>\s*I saved it/,
+	)
+})
+
+test('the card draws the sender\'s note and the breadcrumb when it is given them, and neither without', async () => {
+	const html = await renderSfc(FILE, {
+		fields: FIELDS,
+		seconds: 60,
+		t,
+		note: { author: 'Noor de Vries', text: 'Alleen lezen op het register Zaken.' },
+		trail: ['Toegangsgegevens', 'API-sleutel OpenRegister'],
+	})
+	assert.match(html, /data-testid="sensitive-reveal-note"[^>]*>\s*<strong[^>]*>Note from Noor de Vries<\/strong>/)
+	assert.match(html, /Alleen lezen op het register Zaken\./)
+	assert.match(html, /<nav[^>]*aria-label="You are here"[^>]*data-testid="sensitive-reveal-trail"/)
+	assert.match(html, /<li aria-current="page">\s*API-sleutel OpenRegister\s*<\/li>/)
+	assert.equal((html.match(/aria-current="page"/g) || []).length, 1)
+
+	const bare = await renderSfc(FILE, { fields: FIELDS, seconds: 60, t })
+	assert.doesNotMatch(bare, /sensitive-reveal-note/)
+	assert.doesNotMatch(bare, /sensitive-reveal-trail/)
+})
+
+test('a note without an author is titled Note', async () => {
+	const html = await renderSfc(FILE, { fields: FIELDS, seconds: 60, t, note: { author: '', text: 'Hallo' } })
+	assert.match(html, /<strong[^>]*>Note<\/strong>/)
+})
+
+test('"I saved it" hides the values and tells the page only once the box is ticked', async () => {
+	const card = await mountSfc(FILE, { fields: FIELDS, seconds: 60, t })
+	const done = card.find('sensitive-reveal-done')
+	assert.ok(done, 'the confirm button is drawn')
+
+	await card.fire(done, 'click')
+	assert.equal(
+		card.emitted.confirmed,
+		undefined,
+		'an unticked box confirms nothing',
+	)
+	assert.ok(card.find('sensitive-reveal-done'), 'the values stay shown')
+
+	const box = card.findAll(
+		(n) => n.tag === 'input' && n.props.type === 'checkbox',
+	)[0]
+	assert.ok(box, 'the confirm checkbox is drawn')
+	await card.fire(box, 'change', { checked: true })
+	await card.fire(card.find('sensitive-reveal-done'), 'click')
+
+	assert.equal(card.emitted.confirmed.length, 1)
+	assert.equal(card.emitted.hidden.length, 1)
+	assert.equal(card.find('sensitive-reveal-done'), null, 'the values are dropped')
+	assert.doesNotMatch(card.text(), /k-123|s-456/)
 })

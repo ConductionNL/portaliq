@@ -800,7 +800,20 @@
         "The note from the row per language.": "The note from the row per language.",
         "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, an `emptyNote` shown instead of the note while the figure is empty (none when left out), a `noteFrom` filled from the row the value comes from (`{field}`, `{field:time}`, `{field:day}`; the plain note stands when a placeholder has no value), a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Beside a `field`, `aggregate` folds the rows that match `where`: `mean` averages a number field, shown with `decimals` and a `suffix` (\"99,96%\"), `soonest` shows the earliest date still to come as day and month (\"18 dec\"). Empty keeps the composed overview.": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, an `emptyNote` shown instead of the note while the figure is empty (none when left out), a `noteFrom` filled from the row the value comes from (`{field}`, `{field:time}`, `{field:day}`; the plain note stands when a placeholder has no value), a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Beside a `field`, `aggregate` folds the rows that match `where`: `mean` averages a number field, shown with `decimals` and a `suffix` (\"99,96%\"), `soonest` shows the earliest date still to come as day and month (\"18 dec\"). Empty keeps the composed overview.",
         "The client field holding the year or date the client became a client, served as the clientSince claim. Optional.": "The client field holding the year or date the client became a client, served as the clientSince claim. Optional.",
-        "Client since field": "Client since field"
+        "Client since field": "Client since field",
+        "The client sign-in links could not be loaded. The portal needs an organisation.": "The client sign-in links could not be loaded. The portal needs an organisation.",
+        "Every client organisation signs in with portal accounts.": "Every client organisation signs in with portal accounts.",
+        "Client organisation": "Client organisation",
+        "Identity provider": "Identity provider",
+        "E-mail domain": "E-mail domain",
+        "Since": "Since",
+        "Set a sign-in link": "Set a sign-in link",
+        "The client sign-in links are saved.": "The client sign-in links are saved.",
+        "Check the client organisation, the identity provider, the e-mail domain and the date.": "Check the client organisation, the identity provider, the e-mail domain and the date.",
+        "The client sign-in links could not be saved.": "The client sign-in links could not be saved.",
+        "Client sign-in links": "Client sign-in links",
+        "Actions": "Actions",
+        "Remove the sign-in link of {client}": "Remove the sign-in link of {client}"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

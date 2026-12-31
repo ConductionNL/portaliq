@@ -6,6 +6,8 @@
 // block, and Enter in a widget's search field searches for the typed words,
 // not for "[object Event]" (portal-proof run 3, De Wilgenboom).
 //
+// @spec openspec/specs/site-search/spec.md#requirement-enter-in-a-search-field-must-search-for-the-typed-words
+//
 // Usage:
 //   node --test tests/portal-subject-rate-limit.spec.mjs
 

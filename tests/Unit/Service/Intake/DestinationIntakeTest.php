@@ -80,6 +80,29 @@ class DestinationIntakeTest extends TestCase {
 		$this->assertCount(1, $fake->calls);
 	}//end testASubmitSendsTheMappedAnswersAndTheServerValuesAndWritesNothingInPortaliq()
 
+	/**
+	 * A field the form does not declare never reaches the destination: the
+	 * mapping OpenRegister's submit service writes through names only the
+	 * declared fields, so an extra `isAdmin` in the body has no property to land on.
+	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#scenario-a-field-not-declared-on-the-form-is-dropped-never-persisted
+	 */
+	public function testAFieldTheFormDoesNotDeclareHasNoPlaceInTheMapping(): void {
+		$fake = new FormSubmitFake(outcome: ['reference' => 'r', 'id' => 'u-1', 'receivedAt' => '2026-10-11T09:00:00+00:00', 'confirmation' => []]);
+		$this->intake(fake: $fake)->submit(
+			binding: $this->binding(),
+			render: ['fields' => $this->fields()],
+			answers: ['title' => 'Bezwaar', 'description' => 'Toelichting', 'isAdmin' => true]
+		);
+
+		$this->assertCount(1, $fake->calls);
+		$mapped = array_map(static fn (array $field): string => (string)($field['name'] ?? ''), (array)$fake->calls[0]['mapping']['fields']);
+		$this->assertContains('title', $mapped);
+		$this->assertContains('description', $mapped);
+		$this->assertNotContains('isAdmin', $mapped);
+		$this->assertArrayNotHasKey('isAdmin', $fake->calls[0]['mapping']['fixed']);
+	}//end testAFieldTheFormDoesNotDeclareHasNoPlaceInTheMapping()
+
 	public function testADestinationRefusalComesBackOnTheField(): void {
 		$fake   = new FormSubmitFake(outcome: FormSubmitFake::refusal(status: 422, findings: [['property' => 'title', 'code' => 'enum', 'message' => 'Kies een waarde uit de lijst.']]));
 		$result = $this->intake(fake: $fake)->submit(binding: $this->binding(), render: ['fields' => $this->fields()], answers: ['title' => 'x']);
@@ -167,12 +190,12 @@ class DestinationIntakeTest extends TestCase {
 	 * @spec openspec/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 	 */
 	public function testAnUnansweredSubmitGetsAnErrorCodeAndALogLine(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'gemeente-x/bezwaar answered 503'));
 		$failures = new SubmitFailureLog(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			logger: $logger,
-			time: $this->createMock(originalClassName: ITimeFactory::class)
+			time: $this->createMock(ITimeFactory::class)
 		);
 
 		$result = $this->intake(fake: new FormSubmitFake(outcome: new \RuntimeException('down')), failures: $failures)
@@ -190,12 +213,12 @@ class DestinationIntakeTest extends TestCase {
 	 * @spec openspec/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 	 */
 	public function testARefusalAndASuccessCarryNoErrorCode(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 		$failures = new SubmitFailureLog(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			logger: $logger,
-			time: $this->createMock(originalClassName: ITimeFactory::class)
+			time: $this->createMock(ITimeFactory::class)
 		);
 
 		$refused = $this->intake(fake: new FormSubmitFake(outcome: FormSubmitFake::refusal(status: 422, findings: [])), failures: $failures)
@@ -219,12 +242,12 @@ class DestinationIntakeTest extends TestCase {
 	 * @spec openspec/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 	 */
 	public function testABindingWithoutADestinationIsALoggedFailure(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'The form names no destination.'));
 		$failures = new SubmitFailureLog(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			logger: $logger,
-			time: $this->createMock(originalClassName: ITimeFactory::class)
+			time: $this->createMock(ITimeFactory::class)
 		);
 
 		$result = $this->intake(fake: new FormSubmitFake(outcome: ['reference' => 'r']), failures: $failures)
@@ -238,7 +261,7 @@ class DestinationIntakeTest extends TestCase {
 		$fake     = new FormSubmitFake(outcome: ['reference' => 'r', 'id' => 'u-1']);
 		$accounts = $this->getMockBuilder(PortalAccountLookup::class)->disableOriginalConstructor()->onlyMethods(['bySubjectRef'])->getMock();
 		$accounts->expects($this->once())->method('bySubjectRef')->with('sub-123')->willReturn(['claims' => ['portaliq' => ['kvkNumber' => '12345678']]]);
-		$schemas  = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemas  = $this->createMock(PortalSchemaReader::class);
 		$schemas->method('readSchema')->willReturn(json_decode((string)file_get_contents(__DIR__ . '/../../../Fixtures/dossiq-case-schema-d179.json'), true)['schema']);
 		$intake   = new DestinationIntake(
 			submitter: new DestinationSubmit($fake->container([]), $this->createMock(LoggerInterface::class)),
@@ -271,7 +294,7 @@ class DestinationIntakeTest extends TestCase {
 	 */
 	private function intake(FormSubmitFake $fake, bool $realValidator = false, ?SubmitFailureLog $failures = null): DestinationIntake {
 		$schema  = json_decode((string)file_get_contents(__DIR__ . '/../../../Fixtures/dossiq-case-schema-d179.json'), true)['schema'];
-		$schemas = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemas = $this->createMock(PortalSchemaReader::class);
 		$schemas->method('readSchema')->willReturn($schema);
 
 		$more = [];

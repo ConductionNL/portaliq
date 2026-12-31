@@ -108,6 +108,14 @@ MAY open Mijn zaken on mijn-conduction, which has no cases. Board: conduction/Pt
 - THEN she sees the page Facturen with her invoices only, and Facturen is marked in the card
 - AND she never sees the page 'Mijn zaken'
 
+#### Scenario: Each paper folder has its own page
+@e2e exclude render check in the conduction demo first; tests/own-record-list.spec.mjs covers the pages and links
+- GIVEN a client whose contract carries an SLA, a processing agreement and a monthly report
+- WHEN they open Documenten
+- THEN the 'Mappen' card lists SLA, Privacy and Rapportages next to Contracten and Facturen
+- AND each opens its own page (`/documenten/sla`, `/documenten/privacy`, `/documenten/rapportages`) listing only that folder's papers
+- AND the English pages show the folders as SLA, Privacy and Reports
+
 ### Requirement: The invoices page states the client's payment agreement (REQ-CDO-008)
 
 The Facturen page MUST show, beside the invoices, a 'Betaalafspraken' card with the client's own
@@ -165,3 +173,75 @@ conduction/PtDocuments.
 - GIVEN Fatima is on Documenten and her contract source names `kind: PDF`
 - WHEN the table shows her contract CON-2024-031
 - THEN the row shows the badge PDF in front of the contract's name
+
+### Requirement: The strip cards folder shows each strip card with the hours left (REQ-CDO-014)
+
+The 'Mappen' card MUST carry a folder Strippenkaarten that opens a Documenten page of its own. That
+page MUST show each prepaid hour bundle (strip card) of the visitor's own organisation as a card:
+its title and number, the hours left of the hours bought ("14,5 uur over van 40"), a bar of the
+share used, the term ("Gekocht op 1 september 2026. Geldig tot 1 september 2027.") and its state
+in a data badge whose text says it (Loopt, Op, Verlopen). Running cards come first. A bundle
+without hours bought is left out; the block never makes up a figure. The rows come from the
+subject-scoped collection the placement names (shillinq `myStripCards`), the field names are the
+placement's. The bookings table under the cards waits on the bookings collection (shillinq change
+portal-client-strip-cards, task 4) and is not part of this requirement. Board: conduction/PtStripCards.
+
+#### Scenario: Fatima sees how many hours are left on her strip card
+@e2e exclude render check in the conduction demo first; tests/prepaid-hours.spec.mjs covers the card
+- GIVEN Fatima's organisation bought a strip card of 40 hours and 25,5 hours are booked
+- WHEN she opens the folder Strippenkaarten in the 'Mappen' card
+- THEN she sees a card "14,5 uur over van 40" with the state Loopt and the term
+- AND Strippenkaarten is marked in the card
+
+### Requirement: A search field elsewhere on the page may narrow the table (REQ-CDO-013)
+
+The site SHALL offer a search field widget, `nlSearchField`, with a `placeholder`, a `label` for
+screen readers (the placeholder when absent) and a `target`. A documents list whose `searchFrom`
+names that target SHALL narrow its rows by what the visitor types in the field, as its own search
+does (REQ-CDO-005), and SHALL NOT draw a search field of its own. A list SHALL NOT react to a
+field whose target it does not name. A field without a target SHALL NOT be drawn. Without
+`searchFrom`, a list SHALL behave as before.
+
+#### Scenario: The documents search on the right of the head band
+- **GIVEN** the documents page of `mijn-conduction` with an `nlSearchField` on row 0, columns 8 to 12 (row 1 on the invoices pages, where a button stands beside the heading), its placeholder 'Zoek op naam of factuurnummer' and its target `mc-docs-all`
+- **AND** the Alle documenten list with `searchFrom: mc-docs-all`
+- **WHEN** a signed-in client opens the page at 1440 px
+- **THEN** the search stands on the right of the white head band, level with the heading (board conduction/PtDocuments)
+- **AND** the Alle documenten card shows no search field of its own
+- @e2e exclude covered by tests/documents-head-search.spec.mjs 'every mijn-conduction documents page puts the search on the right of its head band' (node); the place on the band is checked by the 1440 px render on the story
+
+#### Scenario: The search field shows a magnifier
+- **GIVEN** an `nlSearchField` with a target
+- **WHEN** the page draws it
+- **THEN** a magnifier stands at the start of the field, hidden from screen readers, and the typed text starts after it (board conduction/PtDocuments)
+- @e2e exclude covered by tests/documents-head-search.spec.mjs 'the search field draws a magnifier that screen readers skip' (node); the look is checked by the 1440 px render on the story
+
+#### Scenario: Typing in the head band narrows the table
+- **GIVEN** the same page, with an invoice 'Factuur F-2026-014' and an SLA in Alle documenten
+- **WHEN** the client types 'f-2026' in the search in the head band
+- **THEN** Alle documenten lists the invoice and not the SLA
+- **AND** the open invoices card above it, which names no `searchFrom`, keeps every row
+- @e2e exclude covered by tests/documents-head-search.spec.mjs 'a query reaches the list that listens under the field's target, and no other' (node)
+
+#### Scenario: A field without a target
+- **GIVEN** an `nlSearchField` without a `target`
+- **THEN** the page draws no field for it and announces nothing
+- @e2e exclude covered by tests/documents-head-search.spec.mjs 'without a target nothing is announced and nothing listens' (node)
+
+### Requirement: A documents list may draw its lede on the right of its heading (REQ-CDO-014)
+
+A documents list (`nlOwnRecordList`) SHALL accept `ledeBeside`. With it, the list SHALL draw its
+lede on the heading's line, on the right, and the lede SHALL wrap under the heading when the line
+has no room. Without it, a list SHALL draw its lede under the heading as before.
+
+#### Scenario: Facturen with its payment note on the right
+- **GIVEN** the documents page of `mijn-conduction`, whose open invoices list has `ledeBeside`
+- **WHEN** a signed-in client opens the page at 1440 px
+- **THEN** 'Op factuur, geen automatische incasso.' stands on the right of the heading 'Facturen', on its line (board conduction/PtDocuments)
+- **AND** the count line of Alle documenten stands on the right of its heading the same way
+- @e2e exclude covered by tests/documents-lede-beside.spec.mjs 'the documents pages put the invoices note and the documents count beside their headings' (node); the place is checked by the 1440 px render on the story
+
+#### Scenario: A narrow screen
+- **GIVEN** the same page at 390 px
+- **THEN** the lede wraps under its heading and nothing overflows the screen (board conduction/PtDocumentsPhone)
+- @e2e exclude covered by tests/documents-lede-beside.spec.mjs 'a lede beside its heading wraps under it when the line is full' (node); the width is checked by the 390 px render on the story

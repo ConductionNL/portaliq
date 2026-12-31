@@ -183,7 +183,7 @@ class TrafficStoresGoldenTest extends TestCase {
 	 * @return PortalRegisterContext
 	 */
 	private function context(): PortalRegisterContext {
-		$context = $this->createMock(originalClassName: PortalRegisterContext::class);
+		$context = $this->createMock(PortalRegisterContext::class);
 		$context->method('apply')->willReturn(true);
 
 		return $context;
@@ -196,7 +196,7 @@ class TrafficStoresGoldenTest extends TestCase {
 	 */
 	private function logger(): LoggerInterface {
 		$asked  = &$this->asked;
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['error', 'warning', 'info'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				static function (string $message, array $context = []) use (&$asked, $level): void {
@@ -303,7 +303,7 @@ class TrafficStoresGoldenTest extends TestCase {
 			};
 		}//end if
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($service): object {
 				if ($id === self::OS && $service !== null) {

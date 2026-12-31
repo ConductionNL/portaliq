@@ -23,6 +23,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Traffic;
 
 use OCA\Portaliq\Service\Traffic\TrafficExport;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The traffic export.
@@ -142,9 +143,8 @@ class TrafficExportTest extends TestCase {
 	 * @param string $termCell The exported zero-result terms cell.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider formulaCells
 	 */
+	#[DataProvider('formulaCells')]
 	public function testAFormulaCellIsExportedAsText(string $value, string $cell, string $termCell): void {
 		$export = new TrafficExport();
 		$header = implode(',', TrafficExport::COLUMNS) . "\r\n";

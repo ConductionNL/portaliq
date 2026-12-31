@@ -6,7 +6,7 @@
 // further down the page. The field and the table are two placements, so the
 // field announces its query and the table listens under the same name.
 //
-// @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md
+// @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/client-documents-overview/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -92,15 +92,27 @@ test('the list hides its own field and filters when a search field elsewhere nar
 
 test('every mijn-conduction documents page puts the search on the right of its head band', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	// The invoices pages follow board conduction/PtInvoices, which draws no
+	// search: one year of invoices needs none.
 	const pages = site.pages.filter((page) =>
-		(page.body?.bands ?? []).some((band) => band.tone === 'surface'),
+		(page.body?.bands ?? []).some((band) => band.tone === 'surface')
+		&& page.route !== '/documenten/facturen',
 	)
-	assert.equal(pages.length, 6)
+	assert.equal(pages.length, 4)
 	for (const page of pages) {
 		const widgets = page.body.widgets
 		const field = widgets.find((widget) => widget.widgetKey === 'nlSearchField')
 		assert.ok(field, `${page.route} (${page.locale}) has a search field`)
-		assert.equal(field.gridY, 1, 'on the head band')
+		const besideHeading = !widgets.some(
+			(widget) => widget !== field && widget.gridY === 0 && widget.gridX >= 8,
+		)
+		assert.equal(
+			field.gridY,
+			besideHeading ? 0 : 1,
+			'beside the heading, or beside the lead when a button stands beside the heading',
+		)
+		const heading = widgets.find((widget) => widget.widgetKey === 'nlHeading' && widget.gridY === 0)
+		assert.ok(heading.gridX + heading.gridWidth <= field.gridX || field.gridY === 1, 'the heading leaves room for the field')
 		assert.equal(field.gridX + field.gridWidth, 12, 'on its right edge')
 		assert.ok(field.props.placeholder !== '')
 		const list = widgets.find((widget) => widget.id === field.props.target)
@@ -108,4 +120,21 @@ test('every mijn-conduction documents page puts the search on the right of its h
 		assert.equal(list.widgetKey, 'nlOwnRecordList')
 		assert.equal(list.props.searchFrom, field.props.target)
 	}
+})
+
+test('the search field draws a magnifier that screen readers skip', () => {
+	const vue = read('src/site/widgets/nlSearchField/NlSearchField.vue')
+	const icon = vue.match(/<svg[^>]*class="nl-search-field__icon"[^>]*>/)
+	assert.ok(icon, 'the field has a magnifier')
+	assert.match(icon[0], /aria-hidden="true"/)
+	assert.match(icon[0], /focusable="false"/)
+	assert.match(vue, /class="[^"]*nl-search-field__input[^"]*"/)
+	const css = read('css/site-theme.css')
+	const input = css.match(/\.nl-search-field__input\.nl-own-record-list__search-field \{([^}]*)\}/)
+	assert.ok(input, 'the field has its own rule')
+	assert.match(input[1], /padding-inline-start: 36px/, 'the text starts after the icon')
+	const name = css.match(/\.nl-search-field > \.sr-only \{([^}]*)\}/)
+	assert.ok(name, 'the name for screen readers is anchored in the field')
+	assert.match(name[1], /inset-inline-start: 0/, 'so it cannot stand past a phone screen')
+	assert.match(css, /\.nl-search-field \{\s*position: relative;/)
 })

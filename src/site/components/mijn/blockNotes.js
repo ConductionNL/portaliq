@@ -8,12 +8,16 @@
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
 
 import { formatTag } from '../../../shared/readingLanguage.js'
+import { rawLogOf } from './handoverLog.js'
+
+/** The ways a note's lines draw as rows. */
+const ROW_DISPLAYS = new Set(['rows', 'cards'])
 
 /** An in-site path: one leading slash, no spaces. */
 const IN_SITE = /^\/(?!\/)\S*$/
 
 /** The ways a note's lines may draw besides plain lines. */
-const DISPLAYS = ['rows', 'terms', 'person', 'widget']
+const DISPLAYS = ['rows', 'cards', 'terms', 'person', 'widget']
 
 /** The name of a call to action of the page a note's button may open. */
 const ACTION = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
@@ -398,6 +402,52 @@ function addRecordFields(shaped, from) {
 	if (fromRow) {
 		shaped.fromRow = fromRow
 	}
+	const whenRecord = whenRecordOf(from.note)
+	if (whenRecord) {
+		shaped.whenRecord = whenRecord
+	}
+}
+
+/**
+ * Which states of the open record a note filled from it is drawn for
+ * (`whenRecord: {field, in}`, board commonground/PtCredentialDone: only a
+ * confirmed handover), or null when it names none.
+ *
+ * @param {object} note The note.
+ * @return {{field: string, in: Array<string>}|null} The filter.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-a-main-column-note-may-be-filled-from-the-open-record-and-shown-for-some-of-its-states
+ */
+function whenRecordOf(note) {
+	const given = note?.whenRecord
+	return isRowFilter(given)
+		? { field: given.field, in: given.in.slice(0, 12).map(String) }
+		: null
+}
+
+/**
+ * Whether a record is open and in a state the note is drawn for.
+ *
+ * @param {object} note The note.
+ * @param {object|null} record The open record.
+ * @return {boolean} Whether to draw it.
+ */
+function matchingRecord(note, record) {
+	return Boolean(record) && recordMatches(note, record)
+}
+
+/**
+ * Whether the open record holds one of the values a note's `whenRecord`
+ * names; a note without one matches every record.
+ *
+ * @param {object} note The note.
+ * @param {object|null} record The open record.
+ * @return {boolean} Whether the note is drawn for this record.
+ */
+export function recordMatches(note, record) {
+	const filter = whenRecordOf(note)
+	return (
+		filter === null || filter.in.includes(String(record?.[filter.field] ?? ''))
+	)
 }
 
 /**
@@ -490,9 +540,28 @@ function picked(rules, source) {
 }
 
 /**
+ * The log a note shows under its lines, by its shape (`log: {action, rowField}`).
+ *
+ * @param {object} note The note.
+ * @return {{log: {action: string, rowField: string}}|null} The field.
+ * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+ */
+function logField(note) {
+	const log = rawLogOf(note)
+	return log ? { log } : null
+}
+
+/**
  * How a note draws and where it stands, each rule answering its fields or null.
  */
-const DISPLAY_FIELDS = [displayField, toneField, iconField, countFields, atField]
+const DISPLAY_FIELDS = [
+	displayField,
+	toneField,
+	iconField,
+	countFields,
+	atField,
+	logField,
+]
 
 /**
  * The icon before a note's title, by its icon name (`Alert`, board
@@ -510,7 +579,7 @@ function iconField(note) {
 }
 
 /**
- * How the lines draw (`rows`, `terms`, `person`).
+ * How the lines draw (`rows`, `cards`, `terms`, `person`).
  *
  * @param {object} note The note.
  * @return {{display: string}|null} The field.
@@ -1323,7 +1392,7 @@ export function noteForRecord(note, record, context) {
 			locale,
 		})
 	}
-	if (!record) {
+	if (!matchingRecord(note, record)) {
 		return null
 	}
 	const values = {
@@ -1636,7 +1705,9 @@ function partsOf(line, { values, emphasis }) {
 /**
  * The note with its lines in their display. `rows`: the words before
  * ` | ` as the head, the words after it under the head ("Esther van Dam",
- * "verzoeker (u)"). `terms`: the words before ` | ` as a small term, the
+ * "verzoeker (u)"). `cards`: the same rows, drawn as cards side by side
+ * (board commonground/PtCredentials: "Eén keer bekijken", "Wat het platform
+ * ziet", "Kwijt of twijfel" across the column). `terms`: the words before ` | ` as a small term, the
  * words after it as its value under it ("Naam", "Esther van Dam"); a line
  * without ` | ` stands as a sentence after the terms. Otherwise several
  * lines read as a list.
@@ -1646,7 +1717,7 @@ function partsOf(line, { values, emphasis }) {
  * @return {object} The note.
  */
 function withLineShape(out, { display, lines }) {
-	if (display === 'rows') {
+	if (ROW_DISPLAYS.has(display)) {
 		out.rows = lines.map(splitLine)
 	} else if (display === 'person') {
 		addPerson(out, lines)

@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.269.0"
+        "version": "0.281.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.269.0",
+                "version": "0.281.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -865,7 +865,7 @@
                     ]
                 },
                 "icon": "AccountKey",
-                "version": "0.21.0",
+                "version": "0.23.0",
                 "configuration": {
                     "linkedTypes": [
                         "calendar"
@@ -1026,6 +1026,14 @@
                         "description": "The language this person reads school messages in, as a language tag such as ar or tr. Messages from school are translated by AI into it and marked as such. Empty shows messages as written. Only the person themselves sets it.",
                         "example": "ar"
                     },
+                    "displayScheme": {
+                        "title": "Display scheme",
+                        "type": "string",
+                        "enum": ["device", "light", "dark"],
+                        "default": "device",
+                        "description": "How the portal shows itself to this person: light, dark, or following their device's colour scheme. Stored on the account so the choice holds on every device they sign in on. Only the person themselves sets it.",
+                        "example": "dark"
+                    },
                     "status": {
                         "title": "Status",
                         "type": "string",
@@ -1086,6 +1094,12 @@
                             }
                         }
                     },
+                    "linkedContactId": {
+                        "title": "Linked contact",
+                        "type": "string",
+                        "description": "The contact in the case app that this account is linked to. Set by an operator through the link action, which announces it with PortalSubjectLinkedEvent; empty when unlinked. An account holds at most one contact.",
+                        "example": "00000000-0000-0000-0000-000000000000"
+                    },
                     "clientRole": {
                         "title": "Client role",
                         "type": "string",
@@ -1095,6 +1109,18 @@
                             "member"
                         ],
                         "example": "administrator"
+                    },
+                    "clientOrganisation": {
+                        "title": "Client organisation",
+                        "type": "string",
+                        "description": "The client organisation the person acts for (client-organisation-users): the same value as the linked app's `clientOrganisation` claim, written with it at every sign-in and on an invitation, so the client team can be read by it. Empty when the account is not linked to a client.",
+                        "example": "0ac16d57-1f13-52a9-a961-f92453beac97"
+                    },
+                    "invitedBy": {
+                        "title": "Invited by",
+                        "type": "string",
+                        "description": "The subject reference of the client administrator who invited this person (client-organisation-users REQ-COU-003). Empty for an account that was not invited from the client side.",
+                        "example": "fatima"
                     },
                     "verifiedEmail": {
                         "title": "Verified email",
@@ -3007,7 +3033,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.152.0",
+                "version": "0.161.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3870,8 +3896,10 @@
                         "properties": {
                             "accountMenu": { "type": "boolean", "default": false , "title": "Account menu", "description": "Account menu for the header tools of the portal."},
                             "accountEntryFirst": { "type": "boolean", "default": false, "title": "Own area first in the account menu", "description": "With the account menu on: the own-area entry (accountLabel) comes first, before the portal's own menuItems (board conduction/PtChrome: Account, Team, Uitloggen). Unset, the menuItems come first, as before." },
+                            "accountEntryRoute": { "type": "string", "title": "Route of the account entry", "description": "With the account menu on: the route the first entry (accountLabel, the own area) opens, such as /account (board conduction/PtChrome: Account opens PtAccount). Unset, it opens the own area as before." },
                             "organisationSwitch": { "type": "boolean", "default": false, "title": "Organisation switch in the account menu", "description": "With the account menu on: a person who is a contact at more than one client finds their organisations at the top of the account menu, the active one checked, and switches the one they read (board conduction/PtChrome). With one organisation nothing is drawn." },
                             "languageMenu": { "type": "boolean", "default": false, "title": "Languages as one button", "description": "The header draws the portal's languages as one button with a globe and the current language's code beside the bell, which opens the language list; no row of language links (board conduction/PtChrome). Unset, the header keeps its language links." },
+                            "compactMenu": { "type": "boolean", "default": false, "title": "Menu as an icon on a phone", "description": "On a phone the menu button is a 44px icon on the logo row, beside the languages and the bell, instead of a Menu bar across the width under the logo (board conduction/PtHomePhone). Wider screens are unchanged." },
                             "languagesInMenu": { "type": "boolean", "default": false, "title": "Languages in the account menu", "description": "With the account menu on: a signed-in person finds the other languages in the account menu and the header draws no language switch (board conduction/PtHeader). Signed out the switch stays in the header." },
                             "notifications": { "type": "string" , "title": "Notifications", "description": "Notifications for the header tools of the portal."},
                             "help": { "type": "string" , "title": "Help text", "description": "Help text for the header tools of the portal."},
@@ -4001,7 +4029,8 @@
                                             "route": { "type": "string", "title": "Route", "description": "The page of the site the tab opens." },
                                             "label": { "type": "string", "title": "Label", "description": "The tab's words." },
                                             "labels": { "type": "object", "title": "Labels per language", "description": "The tab's words per language tag.", "additionalProperties": { "type": "string" } },
-                                            "count": { "type": "string", "title": "Count", "description": "The name (as) of a counts rule of the head's rows; the tab shows that number of the visitor's own rows beside its words, and nothing when it is nought. Board conduction/PtEnvironment: Toegangsgegevens with the open handovers.", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" }
+                                            "count": { "type": "string", "title": "Count", "description": "The name (as) of a counts rule of the head's rows; the tab shows that number of the visitor's own rows beside its words, and nothing when it is nought. Board conduction/PtEnvironment: Toegangsgegevens with the open handovers.", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+                                            "currentOn": { "title": "Current on", "description": "The pages, besides its own route, on which the tab is the current one: an app:page key or a section, or a list of them. A record page's route never equals a tab's route, so a record page's tabs name it here. Board commonground/PtEnvironment: Apps on stackiq:environment.", "oneOf": [ { "type": "string", "maxLength": 128 }, { "type": "array", "maxItems": 12, "items": { "type": "string", "maxLength": 128 } } ] }
                                         },
                                         "required": ["route", "label"]
                                     }
@@ -4567,6 +4596,46 @@
                                         }
                                     }
                                 },
+                                "log": {
+                                    "title": "Log",
+                                    "type": "object",
+                                    "description": "On a note at a block: show the merged log of the block's rows. The own area calls the block's endpoint action `action` once per row (at most ten), forwarding the row id under `rowField`, and draws the answered lines newest first, at most twenty (board commonground/PtCredentials: the log of the access details). A sensitive action is refused.",
+                                    "properties": {
+                                        "action": {
+                                            "title": "Action",
+                                            "type": "string",
+                                            "description": "The id of the endpoint action that answers a row's log lines, such as `credentialLog`.",
+                                            "example": "credentialLog"
+                                        },
+                                        "rowField": {
+                                            "title": "Row field",
+                                            "type": "string",
+                                            "description": "The row field whose value is forwarded as the row id.",
+                                            "example": "itemId"
+                                        }
+                                    }
+                                },
+                                "whenRecord": {
+                                    "title": "When the record",
+                                    "type": "object",
+                                    "description": "With `fromRecord`: draw the note only while the open record's `field` is one of `in`, and nothing for any other state (board commonground/PtCredentialDone: \"Opgeslagen en bevestigd\" only on a confirmed handover).",
+                                    "properties": {
+                                        "field": {
+                                            "title": "Field",
+                                            "type": "string",
+                                            "description": "The record field whose value decides, such as `status`.",
+                                            "example": "status"
+                                        },
+                                        "in": {
+                                            "title": "Values",
+                                            "type": "array",
+                                            "description": "The values for which the note is drawn.",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                },
                                 "counts": {
                                     "type": "object",
                                     "title": "Counts",
@@ -4709,11 +4778,12 @@
                                     "enum": [
                                         "text",
                                         "rows",
+                                        "cards",
                                         "terms",
                                         "person",
                                         "widget"
                                     ],
-                                    "description": "How a note draws its lines: as text (the default); as `widget`, the note's live widget alone, without the note's own ground, edge or padding, for a widget that draws its own card (board conduction/PtEnvironment \"Onderhoudsvenster\"), where a note may then leave out its text; as `rows`, each line a row whose words before ` | ` are its head and the words after it the line under it, such as who sees a case; or as `terms`, each line with ` | ` a small term over its value (Naam, then the name), the lines without one a sentence after them. `{viewer}` in a line is the signed-in person's name, with or without a record, `{address}` (without a record) their registered address from the BRP on one line, and `{bsn}` (without a record) their BSN masked to its last four digits (****3021; the whole BSN never reaches the browser); a line whose value is empty is left out; or as `person`, filled from the record: the first line with ` | ` is a person, drawn as a square tile with their initials beside the name (before ` | `) and its line (after it, left out when empty), the other lines a sentence under them; a note whose person is empty is not drawn (board kvk/PtStatus 'Behandeld door').",
+                                    "description": "How a note draws its lines: as text (the default); as `widget`, the note's live widget alone, without the note's own ground, edge or padding, for a widget that draws its own card (board conduction/PtEnvironment \"Onderhoudsvenster\"), where a note may then leave out its text; as `rows`, each line a row whose words before ` | ` are its head and the words after it the line under it, such as who sees a case; as `cards`, the same rows drawn as cards side by side across the column, wrapping under each other on a narrow screen (board commonground/PtCredentials \"Eén keer bekijken\", \"Wat het platform ziet\", \"Kwijt of twijfel\"); or as `terms`, each line with ` | ` a small term over its value (Naam, then the name), the lines without one a sentence after them. `{viewer}` in a line is the signed-in person's name, with or without a record, `{address}` (without a record) their registered address from the BRP on one line, and `{bsn}` (without a record) their BSN masked to its last four digits (****3021; the whole BSN never reaches the browser); a line whose value is empty is left out; or as `person`, filled from the record: the first line with ` | ` is a person, drawn as a square tile with their initials beside the name (before ` | `) and its line (after it, left out when empty), the other lines a sentence under them; a note whose person is empty is not drawn (board kvk/PtStatus 'Behandeld door').",
                                     "example": "rows"
                                 },
                                 "action": {
@@ -4961,6 +5031,42 @@
                                         }
                                     }
                                 },
+                                "menu": {
+                                    "title": "Menu",
+                                    "type": "array",
+                                    "maxItems": 4,
+                                    "description": "Links behind the overflow button beside the head's buttons (board conduction/PtTicket, the three dots). In-site routes only.",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "label",
+                                            "route"
+                                        ],
+                                        "properties": {
+                                            "label": {
+                                                "title": "Label",
+                                                "description": "Label for the menu of the portal.",
+                                                "type": "string",
+                                                "maxLength": 80
+                                            },
+                                            "labels": {
+                                                "title": "Labels",
+                                                "description": "Labels for the menu of the portal.",
+                                                "type": "object",
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "route": {
+                                                "title": "Route",
+                                                "description": "Route for the menu of the portal.",
+                                                "type": "string",
+                                                "maxLength": 200,
+                                                "example": "/mijn/cases"
+                                            }
+                                        }
+                                    }
+                                },
                                 "buttons": {
                                     "title": "Buttons",
                                     "type": "array",
@@ -5091,6 +5197,8 @@
                                 "labels": {"type": "object", "title": "Labels", "description": "Labels for the overview of the portal."},
                                 "empty": {"type": "string", "maxLength": 300, "title": "Sentence without rows", "description": "A collection or detail block: the calm sentence it shows when it has no rows, instead of the standard one. The card stays.", "example": "Je hebt geen open tickets."},
                                 "empties": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}, "title": "Sentences without rows per language", "description": "The sentence without rows per page language, keyed by language code.", "example": {"en": "You have no open tickets."}},
+                                "more": {"type": "string", "maxLength": 80, "title": "Link to the row", "description": "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\"."},
+                                "mores": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}, "title": "Links to the row per language", "description": "The link under a next-step card per page language, keyed by language code.", "example": {"en": "See the plan"}},
                                 "eyebrow": {"type": "string", "maxLength": 120, "title": "Line over the greeting", "description": "A greeting block: the short line over the greeting instead of today's date, with what the signed-in account says in braces, as the line under the greeting takes them (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). A line with a value missing is not shown and the date stands. The previous sign-in, when the portal names it, goes first.", "example": "{organisationName}"},
                                 "eyebrows": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 120}, "title": "Line over the greeting per language", "description": "A greeting block: that line in another language of the site, by language code, with the same braces."},
                                 "motif": {"type": "string", "enum": ["hex-mesh"], "title": "Pattern on the greeting band", "description": "A greeting block shown as a band: the pattern drawn at the band's end edge. hex-mesh is the Conduction hexagon raster (board conduction/PtHome), in the band's deeper tone; without it the band is plain."},
@@ -5126,6 +5234,26 @@
                                             },
                                             "title": "Values",
                                             "description": "Values a kept row holds."
+                                        }
+                                    }
+                                },
+                                "shownWhen": {
+                                    "title": "Shown when",
+                                    "type": "object",
+                                    "description": "The block is drawn only when one of the visitor's rows in this collection holds one of the in values in its field (board conduction/PtHomeMkb: a self-hosted client sees no hosting or maintenance block). While the rows are read the block waits; when they cannot be read the block shows.",
+                                    "required": ["app", "collection", "where"],
+                                    "properties": {
+                                        "app": {"type": "string", "maxLength": 100, "title": "App", "description": "The app that contributes the collection."},
+                                        "collection": {"type": "string", "maxLength": 100, "title": "Collection", "description": "The collection of the visitor's own rows."},
+                                        "where": {
+                                            "title": "Where",
+                                            "type": "object",
+                                            "description": "The condition a row meets.",
+                                            "required": ["field", "in"],
+                                            "properties": {
+                                                "field": {"type": "string", "maxLength": 100, "title": "Field", "description": "The field the condition reads."},
+                                                "in": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 100}, "title": "Values", "description": "The values that let the block show."}
+                                            }
                                         }
                                     }
                                 },
@@ -5168,6 +5296,16 @@
                                             "additionalProperties": {
                                                 "type": "string",
                                                 "maxLength": 200
+                                            }
+                                        },
+                                        "subtitleTemplateFields": {
+                                            "title": "Subtitle template fields",
+                                            "description": "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status).",
+                                            "type": "array",
+                                            "maxItems": 4,
+                                            "items": {
+                                                "type": "string",
+                                                "maxLength": 80
                                             }
                                         },
                                         "amountField": {
@@ -5251,6 +5389,8 @@
                                             "notes": {"type": "object", "title": "Notes", "description": "Notes for the figures of the portal."},
                                             "emptyNote": {"type": "string", "maxLength": 200, "title": "Empty note", "description": "Empty note for the figures of the portal."},
                                             "emptyNotes": {"type": "object", "title": "Empty notes", "description": "Empty notes for the figures of the portal."},
+                                            "unavailable": {"type": "string", "maxLength": 120, "title": "Not available", "description": "What the figure shows in place of its empty value when its source does not answer, such as Nu niet beschikbaar. Left out, the calm empty value stands."},
+                                            "unavailables": {"type": "object", "title": "Not available per language", "description": "The not available text per language."},
                                             "href": {"type": "string", "maxLength": 200, "title": "Link", "description": "A path in the site, such as /mijn/pipelinq/clientRequests, that the figure opens. Anything that is not a path in the site is dropped."},
                                             "noteFrom": {"type": "string", "maxLength": 200, "title": "Note from the row", "description": "A note filled from the row the figure's value comes from, such as {title}, {startsAt:time} tot {endsAt:time}."},
                                             "noteFroms": {"type": "object", "title": "Notes from the row", "description": "The note from the row per language."},
@@ -5396,6 +5536,11 @@
                                     "description": "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). A timeline block draws what happened oldest first, as a lifecycle. Without it the newest stands on top.",
                                     "example": true
                                 },
+                                "card": {
+                                    "title": "Card",
+                                    "type": "boolean",
+                                    "description": "A timeline block stands in a card like the detail card (board conduction/PtTicket 'Tijdlijn'). Only true is kept."
+                                },
                                 "upcoming": {
                                     "title": "Upcoming steps",
                                     "type": "array",
@@ -5476,11 +5621,12 @@
                                     "description": "An action block's form waits behind its button: the block shows its label as a primary button and opens the form when pressed (board conduction/PtTickets)."
                                 },
                                 "export": {"type": "object", "title": "Export", "description": "An export button over a collection table (board conduction/PtTickets: Exporteren): `{label, labels?}`. It downloads the rows the chosen tab, the search and the filters keep, every one of them in the table's order, as CSV with the table's columns and words.", "properties": {"label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The words on the export button."}, "labels": {"type": "object", "title": "Labels", "description": "The label per language."}}},
-                                "filters": {"type": "array", "maxItems": 5, "title": "Filters", "description": "Choice filters over a collection table (board conduction/PtTickets: Alle apps, Prioriteit): at most five `{field, label, labels?}`. Each draws a select whose first choice, its label, keeps every row; the other choices are the values the table's rows hold in that field, in the collection's words.", "items": {"type": "object", "properties": {"field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The rows' field the filter chooses on."}, "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The first choice, which keeps every row."}, "labels": {"type": "object", "title": "Labels", "description": "The label per language."}, "mine": {"type": "boolean", "title": "Own rows chip", "description": "Draws the filter as a chip that keeps the rows naming the signed-in person in its field (board conduction/PtTickets: Gemeld door mij)."}}}},
+                                "filters": {"type": "array", "maxItems": 5, "title": "Filters", "description": "Choice filters over a collection table (board conduction/PtTickets: Alle apps, Prioriteit): at most five `{field, label, labels?}`. Each draws a select whose first choice, its label, keeps every row; the other choices are the values the table's rows hold in that field, in the collection's words.", "items": {"type": "object", "properties": {"field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The rows' field the filter chooses on."}, "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The first choice, which keeps every row."}, "labels": {"type": "object", "title": "Labels", "description": "The label per language."}, "mine": {"type": "boolean", "title": "Own rows chip", "description": "Draws the filter as a chip that keeps the rows naming the signed-in person in its field (board conduction/PtTickets: Gemeld door mij)."}, "pressed": {"type": "boolean", "title": "Starts pressed", "description": "With `mine`, the chip starts pressed, so the table opens on the signed-in person's own rows. Releasing the chip shows every row."}}}},
                                 "valueLabels": {"type": "object", "title": "Words per value", "description": "A collection table's or detail block's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4, conduction/PtTicket as 'P2, verstoring zonder uitval'): {field: {value: word}}. A word is one string, or per language ({nl: Ontvangen, en: Received}), read in the page language. They replace the app's words for those values in this block only.", "additionalProperties": {"type": "object", "additionalProperties": {"oneOf": [{"type": "string", "maxLength": 80}, {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}]}}},
+                                "besideRecord": {"type": "boolean", "title": "Beside an open record", "description": "On a collection entry only: while a record of the list is open, the list stands in the side column beside it (board commonground/PtTickets); with nothing open it keeps its place."},
                                 "leads": {"type": "object", "title": "Leads per language", "description": "A collection table block: its own lead per page language, keyed by language code, in the shape of an overview block's `lead` (`where`, `one`, `many`, `none`), in place of the app's lead in that language.", "additionalProperties": {"oneOf": [{"type": "object"}, {"type": "array", "maxItems": 4, "items": {"type": "object"}}]}},
                                 "paging": {"type": "object", "title": "Paging", "description": "Pages a collection table (board conduction/PtTickets): `size` rows per page, from 2 to 100, and the line under the table, {from}, {to} and {total} its numbers, per language in `lines`.", "properties": {"size": {"type": "integer", "minimum": 2, "maximum": 100, "title": "Rows per page", "description": "How many rows one page shows."}, "line": {"type": "string", "maxLength": 80, "title": "Line under the table", "description": "Which rows show, such as {from} tot {to} van {total} tickets."}, "lines": {"type": "object", "title": "Lines", "description": "The line under the table per language code."}}},
-                                "columns": {"type": "array", "maxItems": 20, "title": "Columns", "description": "A collection table: the collection's columns it draws, in this order (board conduction/PtTickets: Ticket, Prioriteit, Status, Afspraak, Behandelaar). A name the collection has no column for is skipped; without a name left the table draws every column. An object `{field, label, labels?, render?, itemField?, emphasis?, word?, words?}` draws a column of the block's own for a field the rows carry (board commonground/PtInvoices: Periode from the invoice date as a month, Omschrijving from the names of the invoice lines).", "items": {"oneOf": [{"type": "string", "maxLength": 80}, {"type": "object", "required": ["field"], "properties": {"field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The rows' field the column shows."}, "label": {"type": "string", "maxLength": 80, "title": "Heading", "description": "The column's heading."}, "labels": {"type": "object", "title": "Headings", "description": "The heading per language code."}, "render": {"type": "string", "enum": ["text", "date", "month", "currency", "badge", "number", "open"], "title": "Render", "description": "How a cell reads its value: month reads a date as its month and year (december 2026); open draws the column's word as a button that opens the row (board commonground/PtInvoices: pdf · UBL opens the invoice and its papers)."}, "itemField": {"type": "string", "maxLength": 80, "title": "Item field", "description": "For a list value: the field of each item the cell shows, joined with commas."}, "emphasis": {"type": "string", "enum": ["strong"], "title": "Emphasis", "description": "strong draws the column's cells in bold, in the colour the portal gives it (board commonground/PtInvoices: Periode and Bedrag)."}, "word": {"type": "string", "maxLength": 40, "title": "Word", "description": "For an open column: the word every row draws."}, "words": {"type": "object", "title": "Words", "description": "For an open column: the word per language code."}}}]}},
+                                "columns": {"type": "array", "maxItems": 20, "title": "Columns", "description": "A collection table: the collection's columns it draws, in this order (board conduction/PtTickets: Ticket, Prioriteit, Status, Afspraak, Behandelaar). A name the collection has no column for is skipped; without a name left the table draws every column. An object `{field, label, labels?, render?, itemField?, emphasis?, word?, words?}` draws a column of the block's own for a field the rows carry (board commonground/PtInvoices: Periode from the invoice date as a month, Omschrijving from the names of the invoice lines).", "items": {"oneOf": [{"type": "string", "maxLength": 80}, {"type": "object", "required": ["field"], "properties": {"field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The rows' field the column shows."}, "label": {"type": "string", "maxLength": 80, "title": "Heading", "description": "The column's heading."}, "labels": {"type": "object", "title": "Headings", "description": "The heading per language code."}, "render": {"type": "string", "enum": ["text", "date", "longDate", "month", "currency", "badge", "number", "open"], "title": "Render", "description": "How a cell reads its value: longDate writes a date with its month (14 maart 2024); month reads a date as its month and year (december 2026); open draws the column's word as a button that opens the row (board commonground/PtInvoices: pdf · UBL opens the invoice and its papers)."}, "itemField": {"type": "string", "maxLength": 80, "title": "Item field", "description": "For a list value: the field of each item the cell shows, joined with commas."}, "emphasis": {"type": "string", "enum": ["strong"], "title": "Emphasis", "description": "strong draws the column's cells in bold, in the colour the portal gives it (board commonground/PtInvoices: Periode and Bedrag)."}, "word": {"type": "string", "maxLength": 40, "title": "Word", "description": "For an open column: the word every row draws."}, "words": {"type": "object", "title": "Words", "description": "For an open column: the word per language code."}}}]}},
                                 "search": {
                                     "title": "Search",
                                     "type": "object",
@@ -5511,7 +5657,11 @@
                                         "sumField": {"type": "string", "maxLength": 80, "title": "Sum field", "description": "The field of the rows whose values add up to the total."},
                                         "sumLabel": {"type": "string", "maxLength": 80, "title": "Sum label", "description": "The words before the total, such as Totaal."},
                                         "sumLabels": {"type": "object", "title": "Sum labels", "description": "The words before the total per language, keyed by language code."},
-                                        "yearField": {"type": "string", "maxLength": 80, "title": "Year field", "description": "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value."}
+                                        "yearField": {"type": "string", "maxLength": 80, "title": "Year field", "description": "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value."},
+                                        "download": {"type": "string", "maxLength": 120, "title": "Year download", "description": "The words of a button under the table that downloads the papers of the year as one zip, with {year} for the year of the year field; needs a year field and a collection whose documents declare a year."},
+                                        "downloads": {"type": "object", "title": "Year download per language", "description": "The words of the year download per language, keyed by language code."},
+                                        "monthsLabel": {"type": "string", "maxLength": 120, "title": "Cost per month heading", "description": "The heading of the cost per month under the table, with {year} for the year of the year field; needs a sum field and a year field."},
+                                        "monthsLabels": {"type": "object", "title": "Cost per month heading per language", "description": "The heading of the cost per month per language, keyed by language code."}
                                     }
                                 },
                                 "tabs": {
@@ -5532,6 +5682,7 @@
                                                     "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "Label for the items of the portal."},
                                                     "labels": {"type": "object", "title": "Labels", "description": "Labels for the items of the portal."},
                                                     "in": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "title": "Context", "description": "Context for the portal."},
+                                                    "field": {"type": "string", "maxLength": 80, "title": "Own field", "description": "The field this tab reads in place of the tabs' field, such as requestType for Storingen en onderhoud on board commonground/PtTickets where the other tabs read the status."},
                                                     "sentence": {"type": "string", "maxLength": 80, "title": "Counted sentence", "description": "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row."},
                                                     "sentences": {"type": "object", "title": "Counted sentences", "description": "The counted sentence per language code."},
                                                     "tone": {"type": "string", "enum": ["warning"], "title": "Count tone", "description": "Draws the tab's count in the set's warning colour, such as the yellow count of Wacht op jou on board commonground/PtTickets."}
@@ -5583,6 +5734,16 @@
                                             "additionalProperties": {
                                                 "type": "string",
                                                 "maxLength": 200
+                                            }
+                                        },
+                                        "subtitleTemplateFields": {
+                                            "title": "Subtitle template fields",
+                                            "description": "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status).",
+                                            "type": "array",
+                                            "maxItems": 4,
+                                            "items": {
+                                                "type": "string",
+                                                "maxLength": 80
                                             }
                                         },
                                         "amountField": {
@@ -5916,6 +6077,45 @@
                                     "description": "A detail block only: fields drawn as a section of their own after the timeline instead of in the details card (board PtTicket 'Hoort bij').",
                                     "example": [
                                         "relations"
+                                    ]
+                                },
+                                "only": {
+                                    "title": "Only fields",
+                                    "type": "array",
+                                    "maxItems": 20,
+                                    "items": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}$"
+                                    },
+                                    "description": "A detail block only: the fields its card keeps alone; every field when empty (board PtTicket 'Hoort bij' keeps the app, what the ticket belongs to and the agreement).",
+                                    "example": [
+                                        "appName",
+                                        "relations"
+                                    ]
+                                },
+                                "quietWhenNoFacts": {
+                                    "title": "Quiet when no facts",
+                                    "type": "boolean",
+                                    "description": "A detail block only: leaves the whole card out when none of its fields has a value, instead of drawing it empty. Only true counts.",
+                                    "default": false
+                                },
+                                "again": {
+                                    "title": "Again",
+                                    "type": "boolean",
+                                    "description": "Draws one more copy of the block this entry matches, laid out by this entry alone, so one record can show two cards (board PtTicket: the ticket's Details and its 'Hoort bij' card). The first entry that matches a block without `again` lays out the block itself. Only true counts.",
+                                    "default": false
+                                },
+                                "omitActions": {
+                                    "title": "Omit actions",
+                                    "type": "array",
+                                    "maxItems": 20,
+                                    "items": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}$"
+                                    },
+                                    "description": "A detail block only: ids of actions attached to the record that the card does not offer, because the page offers them elsewhere (board PtTicket: the reply stands in its own card, so Details has no 'Reageren' button).",
+                                    "example": [
+                                        "answerRequest"
                                     ]
                                 },
                                 "fieldWords": {
@@ -6613,6 +6813,26 @@
                                     }
                                 }
                             },
+                            "summaries": {
+                                "title": "Dropdown summaries",
+                                "type": "object",
+                                "description": "A counted line at the foot of a menu dropdown, by the counted item it summarises (app:page, with a count under badges): a text per language code (texts) where {count} is the item's counted rows and each named count (counts) is the rows its field values keep. The first summarised item in a dropdown with counted rows draws the line; without counted rows there is no line.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "required": ["texts"],
+                                    "properties": {
+                                        "texts": {"type": "object", "additionalProperties": {"type": "string"}},
+                                        "counts": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}}
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "example": {
+                                    "pipelinq:organisationRequests": {
+                                        "counts": {"waiting": {"status": ["awaiting_customer"]}},
+                                        "texts": {"nl": "{count} open, {waiting} wachten op jou", "en": "{count} open, {waiting} waiting for you"}
+                                    }
+                                }
+                            },
                             "badges": {
                                 "title": "Item counts",
                                 "type": "object",
@@ -6714,7 +6934,8 @@
                             "clientField": {"type": "string", "description": "The contact field holding the client's id.", "title": "Client field"},
                             "clientSchema": {"type": "string", "description": "The schema of a client, read for its name. Optional.", "title": "Client schema"},
                             "nameField": {"type": "string", "description": "The client field holding its name. Default name.", "title": "Name field"},
-                            "sinceField": {"type": "string", "description": "The client field holding the year or date the client became a client, served as the clientSince claim. Optional.", "title": "Client since field"}
+                            "sinceField": {"type": "string", "description": "The client field holding the year or date the client became a client, served as the clientSince claim. Optional.", "title": "Client since field"},
+                            "derivedClaims": {"type": "array", "title": "Derived claims", "description": "Claims written in other apps' namespaces at the same moment as the link's own: each is the id of the one record in `register`/`schema` whose `field` holds the linked client's id, stored as `claim` under `app`. No client, no record or two records clear it (client-link-derived-claims).", "items": {"type": "object", "properties": {"app": {"type": "string", "title": "App", "description": "The claim namespace to write in."}, "claim": {"type": "string", "title": "Claim", "description": "The claim name."}, "register": {"type": "string", "title": "Register", "description": "The register of the record."}, "schema": {"type": "string", "title": "Schema", "description": "The schema of the record."}, "field": {"type": "string", "title": "Field", "description": "The record field holding the client's id."}}, "required": ["app", "claim", "register", "schema", "field"]}}
                         },
                         "example": {
                             "app": "pipelinq",
@@ -6831,6 +7052,13 @@
                                         "example": [
                                             "gemeente-x.nl"
                                         ]
+                                    },
+                                    "selfService": {
+                                        "title": "Self-registration",
+                                        "type": "boolean",
+                                        "description": "Whether the sign-in page shows the Create an account link to the registration app's form. Absent means true. Set it to false when residents get their account another way; the resident group still admits them.",
+                                        "default": true,
+                                        "example": false
                                     },
                                     "residentGroup": {
                                         "title": "Resident group",
@@ -8172,6 +8400,13 @@
                             "dossiq:startParkeervergunningBewoners"
                         ]
                     },
+                    "formPresentation": {
+                        "title": "Form presentation",
+                        "type": "string",
+                        "enum": ["steps", "one-page", "compact"],
+                        "description": "How the portal's forms are laid out when a form block names no presentation of its own: steps (the default) walks the steps one at a time, one-page shows every step at once as numbered blocks with one submit, compact shows the required questions and puts the optional ones behind one disclosure. The form schema is the same in all three.",
+                        "default": "steps"
+                    },
                     "caseRefreshSeconds": {
                         "title": "Case page refresh",
                         "type": "integer",
@@ -9190,7 +9425,7 @@
             "glossaryTerm": {
                 "slug": "glossaryTerm",
                 "icon": "BookAlphabet",
-                "version": "0.2.1",
+                "version": "0.2.2",
                 "title": "Glossary Term",
                 "configuration": {
                     "objectNameField": "term",
@@ -9256,7 +9491,8 @@
                         "description": "Other glossary terms on the SAME portal that this one relates to.",
                         "items": {
                             "type": "string",
-                            "format": "uuid"
+                            "format": "uuid",
+                            "$ref": "glossaryTerm"
                         },
                         "example": []
                     },

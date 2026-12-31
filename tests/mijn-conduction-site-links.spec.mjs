@@ -124,6 +124,10 @@ test('every Documenten folder opens a Documenten page of the site', () => {
 			'/documenten',
 			'/documenten/contracten',
 			'/documenten/facturen',
+			'/documenten/strippenkaarten',
+			'/documenten/sla',
+			'/documenten/privacy',
+			'/documenten/rapportages',
 		])
 		for (const href of hrefs) {
 			assert.ok(pageRoutes.has(href), `${href} is a page of the site`)
@@ -138,11 +142,15 @@ test('every Documenten folder opens a Documenten page of the site', () => {
 
 test('each folder page lists exactly its own folder, in Dutch and English', () => {
 	// The contracts folder also lists the quotes waiting for a signature: a
-	// signed quote is the contract (contract-flow, 23 Dec 2026).
+	// signed quote is the contract (contract-flow, 23 Dec 2026). Beside them
+	// stand filinq's papers to sign (client-support-contract REQ-CSP-006).
 	for (const [route, collections] of [
 		[
 			'/documenten/contracten',
-			['pipelinq:myQuotes', 'pipelinq:clientContracts'],
+			[
+				'pipelinq:myQuotes,filinq:signerSigningRequests',
+				'pipelinq:clientContracts',
+			],
 		],
 		['/documenten/facturen', ['shillinq:salesInvoices']],
 	]) {
@@ -163,11 +171,38 @@ test('each folder page lists exactly its own folder, in Dutch and English', () =
 			const folders = page.body.widgets.find(
 				(widget) => widget.widgetKey === 'nlLinkList',
 			)
+			if (route === '/documenten/facturen') {
+				// Board conduction/PtInvoices draws no folder rail.
+				assert.equal(folders, undefined)
+				continue
+			}
 			assert.equal(
 				folders.props.links.find((link) => link.current === true).href,
 				route,
 			)
 		}
+	}
+})
+
+test('the strip cards folder shows the strip cards of shillinq, in Dutch and English', () => {
+	const pages = site.pages.filter(
+		(page) => page.route === '/documenten/strippenkaarten',
+	)
+	assert.deepEqual(pages.map((page) => page.locale).sort(), ['en', 'nl'])
+	for (const page of pages) {
+		const cards = page.body.widgets.filter(
+			(widget) => widget.widgetKey === 'nlOwnPrepaidHours',
+		)
+		assert.equal(cards.length, 1)
+		assert.equal(cards[0].props.app, 'shillinq')
+		assert.equal(cards[0].props.collection, 'myStripCards')
+		const folders = page.body.widgets.find(
+			(widget) => widget.widgetKey === 'nlLinkList',
+		)
+		assert.equal(
+			folders.props.links.find((link) => link.current === true).href,
+			'/documenten/strippenkaarten',
+		)
 	}
 })
 

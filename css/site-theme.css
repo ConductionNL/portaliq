@@ -843,11 +843,11 @@
  * announced politely.
  */
 .pq-site .utrecht-alert--notice {
-	border-inline-start: var(--utrecht-alert-notice-border-width, 6px) solid
-		var(
-			--utrecht-alert-notice-border-color,
-			var(--nldesign-color-warning, currentColor)
-		);
+	position: relative;
+	padding-inline-start: calc(
+		var(--utrecht-alert-padding-inline-start, 24px) +
+			var(--utrecht-alert-notice-border-width, 6px)
+	);
 	border-radius: var(
 		--nldesign-website-border-radius,
 		var(--utrecht-border-radius-md, 6px)
@@ -856,6 +856,23 @@
 		--utrecht-alert-notice-background-color,
 		var(--nldesign-component-status-badge-warning-background-color, transparent)
 	);
+}
+
+/* The line along the start stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.pq-site .utrecht-alert--notice::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(
+		--nldesign-website-border-radius,
+		var(--utrecht-border-radius-md, 6px)
+	);
+	border-inline-start: var(--utrecht-alert-notice-border-width, 6px) solid
+		var(
+			--utrecht-alert-notice-border-color,
+			var(--nldesign-color-warning, currentColor)
+		);
+	pointer-events: none;
 }
 
 .pq-site .utrecht-alert__content {
@@ -1968,7 +1985,9 @@ body:has(.pq-site) {
  * set's accent instead of its primary colour.
  */
 .pq-signin--split {
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	grid-template-columns:
+		var(--nldesign-website-signin-panel-width, minmax(0, 1fr))
+		minmax(0, 1fr);
 	gap: 0;
 	align-items: stretch;
 	padding-block: 0;
@@ -1984,7 +2003,8 @@ body:has(.pq-site) {
 	gap: 20px;
 	order: -1;
 	padding: 56px 72px;
-	border-radius: 0;
+	margin: var(--nldesign-website-signin-panel-margin, 0);
+	border-radius: var(--nldesign-website-signin-panel-radius, 0);
 	background-color: var(
 		--nldesign-website-signin-panel-background,
 		var(--nldesign-color-primary, var(--nldesign-color-footer-background))
@@ -2143,7 +2163,8 @@ body:has(.pq-site) {
 	inline-size: min(440px, calc(100% - 64px));
 	margin-block: 56px;
 	padding: 40px;
-	border: 1px solid var(--nldesign-color-border, currentcolor);
+	border: var(--nldesign-website-signin-card-border-width, 1px) solid
+		var(--nldesign-color-border, currentcolor);
 	border-radius: var(--nldesign-website-signin-card-radius, 10px);
 	background-color: var(--nldesign-color-background, Canvas);
 }
@@ -2575,8 +2596,21 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 	);
 	color: var(--nldesign-color-text, var(--utrecht-document-color));
 	font-weight: 700;
-	box-shadow: inset 4px 0 0
+}
+
+/* The bar beside the page on screen stops where the corner curve starts. */
+.pq-site .pq-account .pq-resident-menu__link--current {
+	position: relative;
+}
+
+.pq-site .pq-account .pq-resident-menu__link--current::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--nldesign-website-border-radius, 0px);
+	border-inline-start: 4px solid
 		var(--thematiq-accent-color, var(--nldesign-color-primary));
+	pointer-events: none;
 }
 
 /* The Den Haag link label is a flex row, so a subline would sit beside the
@@ -4109,6 +4143,12 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 		center / contain no-repeat;
 }
 
+/* A card that names its own icon draws that icon alone, not the briefcase
+   beside it (signin-card-matches-board). */
+.pq-site:has(.pq-site__header--designed) .pq-signin__mark--eherkenning:has(svg)::before {
+	content: none;
+}
+
 /*
  * THE RESIDENT MENU (board MyMenu): group names 14px with 0.04em between
  * the capitals, in line with the entries; entries 60px rows in 500; the count
@@ -4137,6 +4177,13 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 	.pq-account
 	.pq-resident-menu__link--current {
 	font-weight: 700;
+}
+
+/* The designed menu's links are square, so the bar beside the current page runs their full height. */
+.pq-site:has(.pq-site__header--designed)
+	.pq-account
+	.pq-resident-menu__link--current::before {
+	inset-block: 0;
 }
 
 .pq-site:has(.pq-site__header--designed) .pq-account .pq-resident-menu__badge {
@@ -4180,6 +4227,11 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 			var(--utrecht-heading-1-line-height, revert)
 		)
 	);
+	/* One long word (Toegangsgegevens at 44px) is wider than a 390px phone:
+	   it breaks, hyphenated where the language allows, instead of pushing
+	   the page sideways (board commonground/PtCredentials, Phone). */
+	overflow-wrap: break-word;
+	hyphens: auto;
 	/* A set whose boards track the title tighter names it (conduction-new:
 	   -0.02em); without the token the title inherits, as before. */
 	letter-spacing: var(--nldesign-website-account-title-letter-spacing, inherit);
@@ -4520,8 +4572,18 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 }
 
 .pq-site:has(.pq-site__header--designed) .pq-inbox-row--unread {
-	box-shadow: inset 4px 0 0
+	position: relative;
+}
+
+/* The accent bar of an unread message stops where the corner curve starts. */
+.pq-site:has(.pq-site__header--designed) .pq-inbox-row--unread::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--nldesign-website-border-radius-large, 6px);
+	border-inline-start: 4px solid
 		var(--thematiq-accent-color, var(--nldesign-color-primary));
+	pointer-events: none;
 }
 
 .pq-site:has(.pq-site__header--designed) .pq-inbox-row__header {
@@ -7269,6 +7331,19 @@ button.pq-password-signin__lost {
 	margin-inline-start: auto;
 }
 
+/* The lede on the right of the heading, on its line (nlOwnRecordList
+   `ledeBeside`; board conduction/PtDocuments 'Facturen' with its payment note,
+   'Alle documenten' with its count). On a narrow screen the lede wraps under
+   the heading and starts at its left edge. */
+.nl-own-record-list--lede-beside .nl-own-record-list__heading {
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	gap: 0 24px;
+	align-items: baseline;
+	justify-content: space-between;
+}
+
 /* A card list: a white card (board conduction/PtDocuments 'Alle documenten',
    Mappen and the open invoices). */
 .nl-own-record-list--card {
@@ -7300,10 +7375,43 @@ button.pq-password-signin__lost {
    conduction/PtDocuments 'Zoek op naam of factuurnummer' on the right of the
    head band). It keeps to the right end of its cell, level with the lead. */
 .nl-search-field {
+	position: relative;
 	display: flex;
 	justify-content: flex-end;
 	align-items: center;
 	block-size: 100%;
+}
+
+/* The field's name for screen readers is anchored at the start of the field,
+   so its one pixel cannot stand past the right edge of a phone screen. */
+.nl-search-field > .sr-only {
+	inset-block-start: 0;
+	inset-inline-start: 0;
+}
+
+/* The field and its magnifier (board conduction/PtDocuments draws the icon at
+   the start of the field). The icon is drawn over the field's padding. */
+.nl-search-field__box {
+	position: relative;
+	display: block;
+	inline-size: 100%;
+	max-inline-size: 360px;
+}
+
+.nl-search-field__icon {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 12px;
+	inline-size: 16px;
+	block-size: 16px;
+	transform: translateY(-50%);
+	color: var(--nldesign-color-text-secondary, currentcolor);
+	pointer-events: none;
+}
+
+.nl-search-field__input.nl-own-record-list__search-field {
+	max-inline-size: none;
+	padding-inline-start: 36px;
 }
 
 /* The sender's initials before each row (inboxSplit.itemAvatar; board
@@ -7356,6 +7464,27 @@ button.pq-password-signin__lost {
 
 .pq-inbox-split__said--own .pq-inbox-split__body--bubble {
 	background-color: var(--nldesign-color-primary-light, Canvas);
+}
+
+/* An earlier post's files inside its bubble: one button per file, its name. */
+.pq-inbox-split__post-files {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 10px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-inbox-split__post-file {
+	padding: 6px 12px;
+	border: 1px solid var(--_pq-split-line, currentcolor);
+	border-radius: 8px;
+	background: var(--nldesign-color-background, Canvas);
+	color: var(--nldesign-color-primary, currentcolor);
+	font: inherit;
+	font-size: 14px;
+	cursor: pointer;
 }
 
 /* A post's head: the name in bold with the role after it, the moment on the right. */
@@ -8979,6 +9108,73 @@ button.pq-password-signin__lost {
 		.pq-header-tools__account-menu
 		.pq-header-tools__chevron {
 		display: none;
+	}
+}
+
+/*
+ * THE COMPACT PHONE MENU (headerTools.compactMenu, board conduction/PtHomePhone):
+ * on a phone the menu button is a 44px icon at the end of the logo row, after
+ * the languages, the bell and the person, instead of the Menu bar across the
+ * width under the logo. The open menu and the acting-for row keep their rows
+ * under it. Its word stays the button's name for a screen reader. Only a
+ * portal that asks for it; the Menu bar of MobileHome stays everyone else's.
+ */
+@media (max-width: 767px) {
+	.pq-site
+		.pq-site__header.pq-site__header--designed
+		.ac-header__navigation-main:has(.pq-header-tools--compact-menu) {
+		grid-template-areas:
+			'logo account menu'
+			'acting acting acting'
+			'nav nav nav'
+			'form form form';
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		grid-template-rows: minmax(64px, auto) auto auto auto;
+	}
+
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools--compact-menu
+		.pq-header-tools__session {
+		margin-inline-end: 4px;
+	}
+
+	/* The language button is its code alone, as the board draws it, so the
+	   logo keeps its emblem on a 390px row. The code still names the button. */
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools--compact-menu
+		:is(.pq-language-menu__globe, .pq-language-menu__chevron) {
+		display: none;
+	}
+
+	/* Its own cell at the end of the logo row: the full-width column of the
+	   Menu bar rule above would otherwise lay it over the logo. */
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools.pq-header-tools--compact-menu
+		.pq-header-tools__menu {
+		grid-area: menu;
+		justify-content: center;
+		inline-size: 44px;
+		min-block-size: 44px;
+		block-size: 44px;
+		margin-inline-end: 12px;
+		padding: 0;
+		border: 0;
+		border-radius: 6px;
+	}
+
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools--compact-menu
+		.pq-header-tools__menu-label {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 }
 

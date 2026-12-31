@@ -39,7 +39,7 @@
 		:api="api"
 		:t="t"
 		:navigate="navigate"
-		@done="$emit('done')"
+		@done="$emit('done', $event)"
 		@close="$emit('close')" />
 </template>
 

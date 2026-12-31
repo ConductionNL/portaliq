@@ -181,6 +181,21 @@ class NextcloudAccountRegistrationTest extends TestCase {
 	}//end testTheDoorLeadsToTheRegistrationForm()
 
 	/**
+	 * A portal that turns self-registration off keeps its resident group but
+	 * draws no "Create an account" link; set to true, or absent, it still does.
+	 *
+	 * @return void
+	 */
+	public function testSelfServiceOffShutsTheDoor(): void {
+		$off = self::portalWith(['modes' => ['nextcloud'], 'registration' => ['residentGroup' => 'inwoners', 'selfService' => false]]);
+		$on  = self::portalWith(['modes' => ['nextcloud'], 'registration' => ['residentGroup' => 'inwoners', 'selfService' => true]]);
+
+		$this->assertSame('', $this->door()->registerUrl(portal: $off));
+		$this->assertSame('inwoners', $this->door()->residentGroup(portal: $off), 'the group still admits residents');
+		$this->assertSame(self::FORM, $this->door()->registerUrl(portal: $on));
+	}//end testSelfServiceOffShutsTheDoor()
+
+	/**
 	 * A portal that names no group, does not offer the account route, or
 	 * offers only the e-mail link has no door; neither has one whose group
 	 * the registration app does not fill, nor one on an instance without
@@ -397,8 +412,8 @@ class NextcloudAccountRegistrationTest extends TestCase {
 			new ContactAddressValues(),
 			new RequestedPortal(),
 			new SiteReturnAddress(
-				portalResolver: $this->createMock(originalClassName: PortalResolverInterface::class),
-				request: $this->createMock(originalClassName: IRequest::class)
+				portalResolver: $this->createMock(PortalResolverInterface::class),
+				request: $this->createMock(IRequest::class)
 			),
 			null,
 			$this->door(published: [$portal], provisioner: new NextcloudAccountProvisioner($reader, $writer, $users, $published))

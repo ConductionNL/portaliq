@@ -732,6 +732,7 @@ import { ContactPrompt } from './components/e/index.js'
 import { InstallBanner } from './components/f/index.js'
 import { portalTextIn } from './components/mijn/greeting.js'
 import { isJumpOnPage } from './components/mijn/links.js'
+import { applyOwnScheme } from './displayScheme.js'
 import {
 	authoredStatement,
 	isStatementRoute,
@@ -1102,6 +1103,9 @@ export default {
 			siteOrganisationType: () => this.site?.organisationTypeLabel || '',
 			// How often an open case page reads the case again; 0 reads it once.
 			siteCaseRefreshSeconds: () => Number(this.site?.caseRefreshSeconds) || 0,
+			// How the portal's forms are laid out when a form block names no
+			// presentation of its own (PtForm formPresentation).
+			siteFormPresentation: () => String(this.site?.formPresentation || ''),
 			// The own area's name and the contact page's route, for the
 			// actions of a form that is not available (FormNotAvailable).
 			siteAccountLabel: () =>
@@ -1964,6 +1968,27 @@ export default {
 		},
 
 		/**
+		 * What the bar's dropdowns read for their counted lines: the portal's
+		 * summaries, the counts and rows those read, and the page language
+		 * (board conduction/PtChrome).
+		 *
+		 * @return {object} `{title, descriptions, summaries, badges, recordRows, locale}`.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		barMenuNamed() {
+			const menu = this.site?.residentMenu || {}
+			return {
+				title: this.accountLabel || this.t('My area'),
+				descriptions: menu.descriptions,
+				summaries: menu.summaries,
+				badges: menu.badges,
+				recordRows: this.recordRows,
+				locale: this.locale,
+			}
+		},
+
+		/**
 		 * The resident menu as one bar menu for the header, null unless the
 		 * portal draws it there (board rijkshuisstijl/PtHeader).
 		 *
@@ -1976,6 +2001,20 @@ export default {
 			if (!lib) {
 				return null
 			}
+			return lib.withSummaries(this.describedBarMenu, this.barMenuNamed)
+		},
+
+		/**
+		 * The bar menu with the portal's item descriptions, before the counted
+		 * lines go under its dropdowns; read only through ownBarMenu, which
+		 * checks the menu is drawn in the header.
+		 *
+		 * @return {object|null} `{title, items}`.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		describedBarMenu() {
+			const lib = this.residentMenuLib
 			return lib.withDescriptions(
 				lib.residentBarMenu(
 					lib.residentMenuGroups(this.nav, this.residentMenuSource),
@@ -2615,6 +2654,28 @@ export default {
 		/** Going anywhere leaves the status page after a sign-in link. */
 		route() {
 			this.linkSent = null
+		},
+
+		/**
+		 * Once signed in, apply the person's stored display scheme, so it
+		 * holds on every page and device (portal-display-scheme).
+		 *
+		 * @param {object|null} api The signed-in portal api, or null.
+		 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+		 */
+		'mijnContext.api': {
+			immediate: true,
+			/**
+			 * Apply the stored scheme once the signed-in api is there.
+			 *
+			 * @param {object|null} api The signed-in portal api, or null.
+			 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+			 */
+			handler(api) {
+				if (api) {
+					applyOwnScheme(api, document.body)
+				}
+			},
 		},
 
 		locale: {
@@ -3545,6 +3606,7 @@ export default {
 			}
 			const minted = await api.devLogin(
 				this.signinConfig.audience || undefined,
+				this.signinConfig.signinOrganisation || undefined,
 			)
 			if (!minted) {
 				this.devError = this.t('Dev-login is disabled on this environment.')
