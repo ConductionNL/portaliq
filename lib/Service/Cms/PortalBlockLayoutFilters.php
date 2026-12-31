@@ -72,7 +72,7 @@ class PortalBlockLayoutFilters {
 	}//end forEntry()
 
 	/**
-	 * One filter as `{field, label, mine?, labels?}`, or empty without a field name or a label.
+	 * One filter as `{field, label, mine?, pressed?, labels?}`, or empty without a field name or a label.
 	 *
 	 * @param mixed $filter The filter as stored.
 	 *
@@ -92,14 +92,31 @@ class PortalBlockLayoutFilters {
 			return [];
 		}
 
-		// A chip that keeps the signed-in person's own rows ("Gemeld door mij").
-		$mine = [];
-		if (($filter['mine'] ?? null) === true) {
-			$mine = ['mine' => true];
+		$labels = $this->labels(words: $words, labels: ($filter['labels'] ?? null));
+
+		return array_merge(['field' => $field, 'label' => $label], $this->chip(filter: $filter), $labels);
+	}//end filter()
+
+	/**
+	 * The chip flags of a filter: `mine` keeps the signed-in person's own rows
+	 * ("Gemeld door mij"), `pressed` starts that chip pressed so the list opens
+	 * on them; a plain filter has neither.
+	 *
+	 * @param array<mixed> $filter The filter as stored.
+	 *
+	 * @return array<string, bool> The chip flags, or empty.
+	 */
+	private function chip(array $filter): array {
+		if (($filter['mine'] ?? null) !== true) {
+			return [];
 		}
 
-		return array_merge(['field' => $field, 'label' => $label], $mine, $this->labels(words: $words, labels: ($filter['labels'] ?? null)));
-	}//end filter()
+		if (($filter['pressed'] ?? null) === true) {
+			return ['mine' => true, 'pressed' => true];
+		}
+
+		return ['mine' => true];
+	}//end chip()
 
 	/**
 	 * A filter's label per language, as `['labels' => ...]`, or empty.

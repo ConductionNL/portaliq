@@ -280,6 +280,26 @@ test('the editor notices and the delete button read at AA contrast, from tokens 
 	}
 })
 
+test('the edit bar reads in Dutch as the board draws it: the title, the draft state and the six actions (REQ-PGW-006)', () => {
+	const nl = JSON.parse(read('l10n/source/nl.json')).translations
+	const mode = read('src/editor/SiteEditMode.vue')
+	const bar = mode.slice(mode.indexOf('data-testid="site-edit-bar"'), mode.indexOf('</header>'))
+	const dutch = {
+		'You are editing {page}': 'Je bewerkt {page}',
+		Undo: 'Ongedaan maken',
+		Redo: 'Opnieuw',
+		'Add widget': 'Widget toevoegen',
+		'Save draft': 'Concept opslaan',
+		Discard: 'Weggooien',
+		Publish: 'Publiceren',
+	}
+	for (const [english, expected] of Object.entries(dutch)) {
+		assert.ok(bar.includes(`'portaliq', '${english}'`), `the bar uses "${english}"`)
+		assert.equal(nl[english], expected, `"${english}" reads ${expected}`)
+	}
+	assert.deepEqual(nl['_Draft · %n change_::_Draft · %n changes_'], ['Concept · %n wijziging', 'Concept · %n wijzigingen'])
+})
+
 test('the edit bar offers the six actions of REQ-PGW-006 and no dashboard controls', () => {
 	const mode = read('src/editor/SiteEditMode.vue')
 	const bar = mode.slice(mode.indexOf('data-testid="site-edit-bar"'), mode.indexOf('</header>'))

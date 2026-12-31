@@ -6,6 +6,20 @@
 <template>
 	<div class="pq-reveal" data-testid="sensitive-reveal">
 		<template v-if="shown.length > 0">
+			<nav
+				v-if="trail.length > 0"
+				class="pq-reveal__trail"
+				:aria-label="translate('You are here')"
+				data-testid="sensitive-reveal-trail">
+				<ol>
+					<li
+						v-for="(label, index) in trail"
+						:key="index"
+						:aria-current="index === trail.length - 1 ? 'page' : null">
+						{{ label }}
+					</li>
+				</ol>
+			</nav>
 			<ol
 				class="pq-reveal__steps"
 				:aria-label="translate('Steps of the handover')"
@@ -57,6 +71,19 @@
 					>{{ left }}</span
 				>
 			</header>
+			<aside
+				v-if="note"
+				class="pq-reveal__note"
+				data-testid="sensitive-reveal-note">
+				<strong class="pq-reveal__note-author">{{
+					note.author !== ''
+						? translate('Note from {author}', { author: note.author })
+						: translate('Note')
+				}}</strong>
+				<p class="pq-reveal__note-text">
+					{{ note.text }}
+				</p>
+			</aside>
 			<div
 				class="pq-reveal__bar"
 				role="progressbar"
@@ -157,6 +184,10 @@ export default {
 	props: {
 		/** The values, `[{label, value}]`. Read once into the component. */
 		fields: { type: Array, required: true },
+		/** The sender's note, `{author, text}`, or null without one. */
+		note: { type: Object, default: null },
+		/** The breadcrumb labels, the last being this page; none draws no trail. */
+		trail: { type: Array, default: () => [] },
 		/** Seconds before the values hide. */
 		seconds: { type: Number, default: 60 },
 		/** The translator `t(key, vars)`. */
@@ -263,6 +294,40 @@ export default {
 </script>
 
 <style scoped>
+.pq-reveal__trail ol {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--utrecht-space-inline-xs, 0.5rem);
+	margin: 0;
+	padding: var(--utrecht-space-block-sm, 0.75rem)
+		var(--utrecht-space-inline-lg, 1.5rem) 0;
+	list-style: none;
+	font-size: 0.8125rem;
+}
+
+.pq-reveal__trail li + li::before {
+	content: '›';
+	margin-inline-end: var(--utrecht-space-inline-xs, 0.5rem);
+}
+
+.pq-reveal__trail li[aria-current='page'] {
+	font-weight: 700;
+}
+
+.pq-reveal__note {
+	margin: var(--utrecht-space-block-md, 1rem)
+		var(--utrecht-space-inline-lg, 1.5rem) 0;
+	padding: var(--utrecht-space-block-sm, 0.75rem)
+		var(--utrecht-space-inline-md, 1rem);
+	border-inline-start: 3px solid var(--pq-reveal-accent, #c64e0b);
+	background: var(--pq-reveal-note-background, #f4f6fa);
+}
+
+.pq-reveal__note-text {
+	margin: var(--utrecht-space-block-xs, 0.25rem) 0 0;
+	overflow-wrap: anywhere;
+}
+
 .pq-reveal__steps {
 	display: flex;
 	gap: var(--utrecht-space-inline-md, 1rem);

@@ -22,7 +22,7 @@ import { renderSfc } from './support/render-sfc.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
-// SiteNotices.vue imports the Utrecht alert stylesheet, which node cannot
+// SiteNotices.vue imports Utrecht stylesheets, which node cannot
 // load; a stylesheet is nothing to a render, so it loads as an empty module.
 register(
 	'data:text/javascript,' +
@@ -75,8 +75,8 @@ test('the site renders each notice in a labelled section, never as an alert', as
 	const later2 = { ...second, endsAt: '2999-01-01T00:00:00+00:00' }
 	const html = await renderSfc('src/site/components/SiteNotices.vue', { notices: [later, later2], locale: 'nl' })
 	assert.match(html, /<section class="pq-site-notices" aria-label="Melding" data-testid="site-notices"/)
-	assert.match(html, /class="utrecht-alert--warning utrecht-alert"/)
-	assert.match(html, /class="utrecht-alert--info utrecht-alert"/)
+	assert.match(html, /class="pq-site-notice--warning pq-site-notice"/)
+	assert.match(html, /class="pq-site-notice--info pq-site-notice"/)
 	assert.match(html, /Saturday from 22:00 to 02:00 you cannot submit requests\./)
 	assert.match(html, /<a class="utrecht-link" href="https:\/\/example.nl\/open">Opening hours<\/a>/)
 	assert.equal((html.match(/Deze melding sluiten/g) || []).length, 2)
@@ -85,6 +85,16 @@ test('the site renders each notice in a labelled section, never as an alert', as
 	const english = await renderSfc('src/site/components/SiteNotices.vue', { notices: [later], locale: 'en' })
 	assert.match(english, /aria-label="Notice"/)
 	assert.match(english, /Close this notice/)
+})
+
+test('each notice is a full-width bar with its text in the page container, as the board banner', async () => {
+	const later = { ...warning, endsAt: '2999-01-01T00:00:00+00:00' }
+	const html = await renderSfc('src/site/components/SiteNotices.vue', { notices: [later], locale: 'nl' })
+	assert.match(html, /<div class="pq-site-notice--warning pq-site-notice" data-testid="site-notice"><div class="container pq-site-notice__line">/)
+	assert.doesNotMatch(html, /utrecht-alert/, 'no boxed alert card')
+	const source = readFileSync(join(ROOT, 'src', 'site', 'components', 'SiteNotices.vue'), 'utf8')
+	assert.doesNotMatch(source, /alert-css/, 'the boxed alert stylesheet is not loaded')
+	assert.doesNotMatch(source, /#[0-9a-fA-F]{3,6}\b|rgb\(/, 'tokens only, no literal colours')
 })
 
 test('no notice, no section', async () => {

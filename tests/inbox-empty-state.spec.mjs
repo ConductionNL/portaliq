@@ -89,6 +89,21 @@ test('mijn-conduction words its empty inbox', () => {
 	assert.equal(en.actions[0].label, 'Send your first message')
 })
 
+// Board conduction/PtMessagesEmpty: beside the empty card stand the people of
+// the client's team, under "Wie leest je bericht".
+test('mijn-conduction places its team beside the empty inbox', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const { aside } = inboxEmptyStateFor(site.portal.inboxSplit.empty, 'nl')
+	assert.equal(aside.widgetKey, 'nlOwnPeople')
+	assert.equal(aside.props.label, 'Wie leest je bericht')
+	assert.equal(aside.props.app, 'pipelinq')
+})
+
 // "Stuur je eerste bericht" opens a page whose message becomes a pipelinq
 // ticket filed under Support: a ticket keeps its own conversation.
 test('mijn-conduction sends a first message as a ticket through pipelinq createRequest', () => {

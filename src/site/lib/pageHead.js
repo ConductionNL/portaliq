@@ -202,27 +202,57 @@ function rowEvery(every) {
 	if (!isObject(every)) {
 		return {}
 	}
-	const values = (Array.isArray(every.values) ? every.values : [])
+	const rule = {
+		field: String(every.field || '').trim(),
+		values: ruleValues(every.values),
+		as: String(every.as || '').trim(),
+		word: String(every.word || '').trim(),
+		words: ruleWords(every.words),
+	}
+	return isFieldRule(rule) && rule.word !== '' ? { every: rule } : {}
+}
+
+/**
+ * A rule's `values`: its filled strings, trimmed, at most ten.
+ *
+ * @param {unknown} values The rule's `values`.
+ * @return {Array<string>} The values to match.
+ */
+function ruleValues(values) {
+	return (Array.isArray(values) ? values : [])
 		.filter((one) => typeof one === 'string' && one.trim() !== '')
 		.map((one) => one.trim())
 		.slice(0, 10)
-	const word = String(every.word || '').trim()
-	const words = {}
-	for (const [lang, text] of Object.entries(
-		isObject(every.words) ? every.words : {},
-	)) {
+}
+
+/**
+ * A rule's `words`: per language its filled text, trimmed.
+ *
+ * @param {unknown} words The rule's `words`.
+ * @return {object} The texts by language.
+ */
+function ruleWords(words) {
+	const kept = {}
+	for (const [lang, text] of Object.entries(isObject(words) ? words : {})) {
 		if (typeof text === 'string' && text.trim() !== '') {
-			words[lang] = text.trim()
+			kept[lang] = text.trim()
 		}
 	}
-	const field = String(every.field || '').trim()
-	const as = String(every.as || '').trim()
-	return FIELD_NAME.test(field)
-		&& FIELD_NAME.test(as)
-		&& values.length > 0
-		&& word !== ''
-		? { every: { field, values, as, word, words } }
-		: {}
+	return kept
+}
+
+/**
+ * Whether a rule names a valid `field` and `as` and has values to match.
+ *
+ * @param {{field: string, values: Array<string>, as: string}} rule The cleaned rule.
+ * @return {boolean} True when the rule can be applied.
+ */
+function isFieldRule(rule) {
+	return (
+		FIELD_NAME.test(rule.field)
+		&& FIELD_NAME.test(rule.as)
+		&& rule.values.length > 0
+	)
 }
 
 /**
@@ -243,18 +273,10 @@ function rowCounts(counts) {
 		.filter(isObject)
 		.map((one) => ({
 			field: String(one.field || '').trim(),
-			values: (Array.isArray(one.values) ? one.values : [])
-				.filter((value) => typeof value === 'string' && value.trim() !== '')
-				.map((value) => value.trim())
-				.slice(0, 10),
+			values: ruleValues(one.values),
 			as: String(one.as || '').trim(),
 		}))
-		.filter(
-			(one) =>
-				FIELD_NAME.test(one.field)
-				&& FIELD_NAME.test(one.as)
-				&& one.values.length > 0,
-		)
+		.filter(isFieldRule)
 		.slice(0, 3)
 	return rules.length > 0 ? { counts: rules } : {}
 }
@@ -566,7 +588,9 @@ const HEAD_TABS_MAX = 6
  * "Facturen", "Contract en afspraken"): links to sibling pages of the site,
  * each a route and its words (`label`, `labels[locale]` wins); a tab without
  * either is left out, at most six. The tab whose route is the page on screen
- * is the current one.
+ * is the current one, and so is a tab that names the page on screen in its
+ * `currentOn` (an `app:page` key or a section, or a list of them): a record
+ * page's route never equals a tab's route (board commonground/PtEnvironment).
  *
  * @param {unknown} tabs The head's `tabs`.
  * @param {string} locale The page language.
@@ -576,6 +600,7 @@ const HEAD_TABS_MAX = 6
  * @return {Array<{route: string, label: string, current: boolean, count?: string}>} The tabs.
  * @spec openspec/changes/page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-draw-tabs-to-its-sibling-pages
  * @spec openspec/changes/page-head-tab-count/specs/portal-contribution-contract/spec.md#requirement-a-page-head-tab-may-show-a-count-of-the-visitors-own-rows
+ * @spec openspec/changes/record-page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-the-tabs-of-its-page-head
  */
 export function headTabs(tabs, locale, entry) {
 	if (!Array.isArray(tabs)) {
@@ -590,7 +615,7 @@ export function headTabs(tabs, locale, entry) {
 			const tab = {
 				route,
 				label: tabLabel(one, lang),
-				current: route !== '' && route === here,
+				current: (route !== '' && route === here) || isCurrentOn(one.currentOn, entry),
 			}
 			return withTabCount(tab, one.count)
 		})
@@ -645,6 +670,27 @@ export function tabRowMenuRoute(route, heads) {
 		}
 	}
 	return here
+}
+
+/**
+ * Whether a tab's `currentOn` names the page on screen: its `app:page` key or
+ * its special section, one name or a list of them.
+ *
+ * @param {unknown} currentOn The tab's `currentOn`.
+ * @param {{key?: string, special?: string}|null} entry The page's navigation entry.
+ * @return {boolean} Whether the tab is the current one there.
+ * @spec openspec/changes/record-page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-the-tabs-of-its-page-head
+ */
+export function isCurrentOn(currentOn, entry) {
+	if (!isObject(entry)) {
+		return false
+	}
+	const names = (Array.isArray(currentOn) ? currentOn : [currentOn])
+		.map((name) => (typeof name === 'string' ? name.trim() : ''))
+		.filter((name) => name !== '')
+	return [entry.key, entry.special]
+		.map((name) => String(name || ''))
+		.some((name) => name !== '' && names.includes(name))
 }
 
 /**
@@ -917,7 +963,7 @@ export function headOpensBehindButton(block, headActions) {
  * @param {string} lede The head's lede, filled where the head fills it.
  * @param {string} [title] The head's filled title, or ''.
  * @return {{eyebrow: string, lede: string, title: string, actions: Array<object>}} The list head.
- * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+ * @spec openspec/changes/archive/2026-12-26-list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
  * @spec openspec/changes/page-head-row-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-count-the-visitors-own-rows-per-state
  */
 export function listHeadOf(head, lede, title = '') {
@@ -935,7 +981,7 @@ export function listHeadOf(head, lede, title = '') {
  *
  * @param {{actions?: Array<object>}|null} listHead The list head.
  * @return {Array<object>} The buttons.
- * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+ * @spec openspec/changes/archive/2026-12-26-list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
  */
 export function drawableHeadButtons(listHead) {
 	const actions = Array.isArray(listHead?.actions) ? listHead.actions : []

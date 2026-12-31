@@ -14,12 +14,14 @@ portaliq SHALL declare a manifest page of type `store` that renders the shared m
 - **WHEN** the admin opens the marketplace page
 - **THEN** the page SHALL request `/apps/portaliq/api/store/items`
 - **AND** the page SHALL list the published themes, page sets and form flows the store returns
+- @e2e exclude the list is the shared nextcloud-vue marketplace page and runs against OpenRegister's store plane, which this repository cannot start in CI; portaliq's half (the declared `store` page, the admin-only menu entry, no own controller) is covered by tests/store-page-manifest.spec.mjs and the routes by StoreRouteWiringTest. The request and the click are not asserted here (node, phpunit)
 
 #### Scenario: An admin installs an item
 - **GIVEN** the marketplace page lists a published page set
 - **WHEN** the admin chooses install on that item
 - **THEN** the page SHALL post to `/apps/portaliq/api/store/items/{slug}/install`
 - **AND** the installed configuration SHALL be available in the portal afterwards
+- @e2e exclude the install is the shared nextcloud-vue marketplace page and runs against OpenRegister's store plane, which this repository cannot start in CI; portaliq's half (the declared `store` page, the admin-only menu entry, no own controller) is covered by tests/store-page-manifest.spec.mjs and the routes by StoreRouteWiringTest. The request and the click are not asserted here (node, phpunit)
 
 #### Scenario: The store routes answer instead of the page fallback
 - **GIVEN** portaliq is installed

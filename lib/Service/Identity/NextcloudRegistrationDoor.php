@@ -227,16 +227,20 @@ class NextcloudRegistrationDoor implements NextcloudRegistrationDoorInterface {
 	 * enabled, and that app puts new users in exactly that group. A
 	 * registration app that puts them in another group, or in none, would
 	 * make accounts this portal never admits, so the link is not drawn.
+	 * A portal that sets `authentication.registration.selfService` to false
+	 * keeps its resident group for sign-in but draws no link either: its
+	 * residents get their account another way (signin-card-matches-board).
 	 *
 	 * @param array<string, mixed> $portal The portal's own configuration row.
 	 *
 	 * @return string The absolute address, or ''.
 	 *
 	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-the-sign-in-page-leads-to-nextclouds-own-registration-req-ncl-005
+	 * @spec openspec/changes/signin-card-matches-board/specs/portal-sign-in-in-page/spec.md#scenario-a-portal-without-self-registration-shows-no-account-aanmaken
 	 */
 	public function registerUrl(array $portal): string {
 		$group = $this->residentGroup(portal: $portal);
-		if ($group === '') {
+		if ($group === '' || $this->selfServiceOff(portal: $portal) === true) {
 			return '';
 		}
 
@@ -250,6 +254,19 @@ class NextcloudRegistrationDoor implements NextcloudRegistrationDoorInterface {
 
 		return $this->urls->linkToRouteAbsolute(self::REGISTRATION_ROUTE);
 	}//end registerUrl()
+
+	/**
+	 * Whether the portal turned self-registration off
+	 * (`authentication.registration.selfService` is false). Absent means on.
+	 *
+	 * @param array<string, mixed> $portal The portal's own configuration row.
+	 *
+	 * @return bool
+	 */
+	private function selfServiceOff(array $portal): bool {
+		$registration = (((array)($portal['authentication'] ?? []))['registration'] ?? []);
+		return is_array($registration) === true && ($registration['selfService'] ?? true) === false;
+	}//end selfServiceOff()
 
 	/**
 	 * Write the first portal account of a resident or business contact;
