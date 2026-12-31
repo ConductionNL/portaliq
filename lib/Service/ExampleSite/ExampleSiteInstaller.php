@@ -127,9 +127,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		// The organisation and the logo address only this instance can name
 		// (example-site-binds-its-organisation-and-logo), before anything is
 		// written, so shared blocks and the proof see the bound portal too.
-		if ($this->binding !== null) {
-			$site = $this->binding->bound(site: $site);
-		}
+		$site = $this->bound(site: $site);
 
 		$run = $this->reloader->begin(run: new ExampleSiteInstallRun(site: $site, record: $this->record->read(site: $report['site'])), mode: $mode);
 
@@ -148,6 +146,21 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 
 		return $this->proven(report: $this->reloader->reported(report: $report, run: $run), run: $run);
 	}//end install()
+
+	/**
+	 * The declaration bound to this instance, or as declared when nothing binds it.
+	 *
+	 * @param array<string, mixed> $site The declaration.
+	 *
+	 * @return array<string, mixed> The declaration to install.
+	 */
+	private function bound(array $site): array {
+		if ($this->binding === null) {
+			return $site;
+		}
+
+		return $this->binding->bound(site: $site);
+	}//end bound()
 
 	/**
 	 * The report before anything is written.
@@ -318,7 +331,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 			$ids[(string)$title] = $this->store->idOf(row: $row);
 		}
 
-		$run->site = ($this->media ?? new ExampleSiteMedia())->placed(site: $run->site, ids: $ids, created: $run->created['media']);
+		$run->site = ($this->media ?? new ExampleSiteMedia())->placed(site: $run->site, installed: ['ids' => $ids, 'created' => $run->created['media']]);
 	}//end withInstalledMedia()
 
 	/**
