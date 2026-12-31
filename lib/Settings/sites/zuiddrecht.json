@@ -13,6 +13,11 @@
         "contactsEnabled": true,
         "plansEnabled": true,
         "headerVariant": "double",
+        "texts": {
+            "nl": {
+                "Your account has no access to this portal yet. Ask your contact at {organisation} for access.": "Uw account heeft nog geen toegang tot dit portaal. Vraag uw contactpersoon bij {organisation} om toegang."
+            }
+        },
         "domains": [],
         "locales": [
             "nl",
