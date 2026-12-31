@@ -72,14 +72,13 @@ class DestinationIntakeRemoteTest extends TestCase {
 			submitter: $this->createMock(DestinationSubmit::class),
 			mapping: new DestinationMapping(),
 			schemas: $this->createMock(PortalSchemaReader::class),
-			remotes: $remotes,
 			endpointForm: new EndpointFormSubmit(forwarder: $forwarder, remotes: $remotes, remote: $post)
 		);
 
 		$answer = $intake->submitToEndpoint(action: ['destination' => ['remote' => 'conduction', 'endpoint' => self::ENDPOINT]], answers: []);
 		$this->assertSame(['object' => ['id' => 'lead-1']], $answer?->getData());
 		$this->assertNull($intake->submitToEndpoint(action: ['destination' => ['register' => 'r', 'schema' => 's']], answers: []));
-		$this->assertNull($this->intake(withRemotes: true)->submitToEndpoint(action: ['destination' => ['endpoint' => self::ENDPOINT]], answers: []));
+		$this->assertNull($this->intake(withRemotes: false)->submitToEndpoint(action: ['destination' => ['endpoint' => self::ENDPOINT]], answers: []));
 	}//end testSubmitToEndpointPostsAnAllowedRemoteAndPassesOnAnythingElse()
 
 	/**
@@ -99,7 +98,7 @@ class DestinationIntakeRemoteTest extends TestCase {
 			submitter: $submitter,
 			mapping: new DestinationMapping(),
 			schemas: $this->createMock(PortalSchemaReader::class),
-			remotes: ($withRemotes === true ? new RemoteFormDestinations(appConfig: $config) : null)
+			endpointForm: ($withRemotes === true ? new EndpointFormSubmit(forwarder: $this->createMock(PortalActionForwarderInterface::class), remotes: new RemoteFormDestinations(appConfig: $config)) : null)
 		);
 	}//end intake()
 }//end class

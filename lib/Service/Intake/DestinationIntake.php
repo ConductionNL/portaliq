@@ -62,7 +62,6 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 * @param PortalSchemaReader $schemas   Reads the destination schema.
 	 * @param SubmitFailureLog|null $failures Gives a failed submit its error code and log line.
 	 * @param PortalAccountLookup|null $accounts Finds the resident's account.
-	 * @param RemoteFormDestinations|null $remotes The administrator's allowed remote destinations.
 	 * @param EndpointFormSubmit|null $endpointForm Submits a form to an app endpoint, local or an allowed remote.
 	 */
 	public function __construct(
@@ -71,7 +70,6 @@ class DestinationIntake implements DestinationIntakeInterface {
 		private readonly PortalSchemaReader $schemas,
 		private readonly ?SubmitFailureLog $failures = null,
 		private readonly ?PortalAccountLookup $accounts = null,
-		private readonly ?RemoteFormDestinations $remotes = null,
 		private readonly ?EndpointFormSubmit $endpointForm = null,
 	) {
 	}//end __construct()
@@ -341,8 +339,12 @@ class DestinationIntake implements DestinationIntakeInterface {
 			return [];
 		}
 
-		$finding = ($this->remotes?->finding(destination: $destination) ?? 'Remote form destinations are not available on this instance.');
-		if ($this->remotes !== null && $this->remotes->urlOf(destination: $destination) !== null) {
+		$finding = 'Remote form destinations are not available on this instance.';
+		if ($this->endpointForm !== null) {
+			$finding = $this->endpointForm->remoteFinding(destination: $destination);
+		}
+
+		if ($finding === null) {
 			return [];
 		}
 

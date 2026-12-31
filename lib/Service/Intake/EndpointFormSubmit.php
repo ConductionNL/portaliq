@@ -75,6 +75,24 @@ final class EndpointFormSubmit {
 	}//end __construct()
 
 	/**
+	 * Why a remote destination is refused, or null when the administrator
+	 * allowed it. Without the allowlist every remote is refused.
+	 *
+	 * @param array<string, mixed> $destination The endpoint destination naming a remote.
+	 *
+	 * @return string|null The finding.
+	 *
+	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
+	 */
+	public function remoteFinding(array $destination): ?string {
+		if ($this->remotes === null) {
+			return 'Remote form destinations are not available on this instance.';
+		}
+
+		return $this->remotes->finding(destination: $destination);
+	}//end remoteFinding()
+
+	/**
 	 * Whether an action's destination is an instance-local endpoint.
 	 *
 	 * @param array<string, mixed> $action The matched landing-page action.
