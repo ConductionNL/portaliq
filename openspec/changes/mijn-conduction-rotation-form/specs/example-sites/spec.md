@@ -18,3 +18,24 @@ A portal's action form step MAY carry a `note` with a title, a text and at most 
 - **THEN** it ends with a note "Wat er daarna gebeurt" or "What happens next" listing four steps
 - @e2e exclude layout declaration; pinned by tests/mijn-conduction-rotation-form.spec.mjs and PortalBlockLayoutFormTest
 
+
+### Requirement: A form step may list who will be told about the request
+A portal's action form step MAY carry a `recipients` block: a title, a role, and a line for those no longer listed, each in Dutch and, under `translations`, in other languages. The form draws it as a card that cannot be edited. The card names the signed-in organisation's approved portal contacts that hold the role, the signed-in user first, each with their display name and the role. The names come from the portal's own contact read, never from the action's form data, so the card shows only people the client may already see. A contact who has left the organisation is no longer approved, so the card does not name them, and the block's line says so. When no contact holds the role, the card says that nobody else will be told. The rotation form on both mijn portals uses the card for "Wie krijgt bericht" with the role `beheer`.
+
+#### Scenario: The rotation form names the people who will be told
+- **GIVEN** a client signed in to mijn-conduction whose organisation has two approved contacts with the role `beheer`, the client being one of them
+- **WHEN** they open "Vraag rotatie aan"
+- **THEN** the form shows a card "Wie krijgt bericht" naming the client first and then the other contact, each with the role, and the line that a departed colleague is no longer listed
+- @e2e tests/e2e/mijn-conduction-rotation-recipients.spec.ts
+
+#### Scenario: A departed colleague is not named
+- **GIVEN** a contact with the role `beheer` whose link to the organisation was withdrawn
+- **WHEN** a client of that organisation opens "Vraag rotatie aan"
+- **THEN** the card does not name the withdrawn contact
+- @e2e exclude contact approval is decided by PortalContactService; pinned by a unit test of the recipients read
+
+#### Scenario: Nobody else holds the role
+- **GIVEN** a client who is the only approved contact of their organisation, without the role `beheer`
+- **WHEN** they open "Vraag rotatie aan"
+- **THEN** the card says that nobody else will be told
+- @e2e exclude layout of an empty list; pinned by tests/mijn-conduction-rotation-form.spec.mjs
