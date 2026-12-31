@@ -1463,8 +1463,8 @@ import {
 	noteForRecord,
 	notesAsk,
 	notesAt,
-	noteStandsAbove,
 	noteSitsInCard,
+	noteStandsAbove,
 	noteWithCounts,
 	recordMatches,
 } from '../../components/mijn/blockNotes.js'
