@@ -602,6 +602,7 @@ export default {
 		 * The link to the Woo search with the term the visitor came with, or ''.
 		 *
 		 * @return {string}
+		 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-a-woo-publication-in-the-site-search-opens-its-publication-page
 		 */
 		wooSearchHref() {
 			if (this.searchLink === '' || typeof window === 'undefined') {

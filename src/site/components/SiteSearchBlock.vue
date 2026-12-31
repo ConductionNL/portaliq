@@ -154,18 +154,37 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The count per kind of the results.
+		 *
+		 * @return {Array<{kind: string, count: number}>}
+		 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-results-can-be-narrowed-by-kind
+		 */
 		counts() {
 			return kindCounts(this.results)
 		},
 
+		/**
+		 * The results of the kind picked, all of them without one.
+		 *
+		 * @return {object[]}
+		 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-results-can-be-narrowed-by-kind
+		 */
 		shown() {
 			return filterByKind(this.results, this.kind)
 		},
 	},
 
+	/**
+	 * Move an old Woo search link with filters to the Woo search page, else
+	 * search for the address's term.
+	 *
+	 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-woo-search-is-its-own-page
+	 */
 	mounted() {
-		// An old Woo search link with filters moves to the Woo search page.
-		const moved = movedWooSearch(this.searchRoute, window.location.search, {
+		const moved = movedWooSearch({
+			route: this.searchRoute,
+			search: window.location.search,
 			from: this.searchRoute,
 			to: this.wooRoute,
 		})
@@ -180,6 +199,13 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The words a kind is shown with.
+		 *
+		 * @param {string} kind The kind.
+		 * @return {string}
+		 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-results-can-be-narrowed-by-kind
+		 */
 		kindLabel(kind) {
 			return this.kindLabels[kind] || KIND_LABELS[kind] || kind
 		},
@@ -190,6 +216,7 @@ export default {
 		 *
 		 * @param {object} result A merged result.
 		 * @return {string} The in-site route.
+		 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-a-woo-publication-in-the-site-search-opens-its-publication-page
 		 */
 		linkOf(result) {
 			if (result.kind !== 'publication' || this.term === '') {
@@ -199,14 +226,34 @@ export default {
 			return `${result.href}?${new URLSearchParams({ _search: this.term }).toString()}`
 		},
 
+		/**
+		 * The href of an in-site route, keeping the portal and the language.
+		 *
+		 * @param {string} route The in-site route.
+		 * @return {string}
+		 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-header-search-must-search-the-whole-site
+		 */
 		hrefOf(route) {
 			return addressOfRoute(route, window.location.href, runtimeConfig()).toString()
 		},
 
+		/**
+		 * Hand a route to the host renderer, which owns routing.
+		 *
+		 * @param {string} route The in-site route.
+		 * @return {void}
+		 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-header-search-must-search-the-whole-site
+		 */
 		go(route) {
 			this.$emit('navigate', route)
 		},
 
+		/**
+		 * Put the typed term in the address and search for it.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-header-search-must-search-the-whole-site
+		 */
 		submit() {
 			const url = new URL(window.location.href)
 			url.searchParams.delete('q')
@@ -220,9 +267,10 @@ export default {
 		},
 
 		/**
-		 * Read every source for the term and merge the answers.
+		 * Search every source for the typed term and merge the answers.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-header-search-must-search-the-whole-site
 		 */
 		async run() {
 			this.term = this.draft.trim()
@@ -231,38 +279,47 @@ export default {
 				this.results = mergeResults(this.sampleAnswer, this.$props)
 				return
 			}
-			if (this.term === '') {
-				// Supersede a read still in flight for the previous term.
-				this.sequence++
-				this.loading = false
-				this.failed = []
-				this.results = []
-				return
-			}
-
+			// A new search, an empty one included, supersedes one in flight.
 			const mine = ++this.sequence
-			this.loading = true
-			const sources = {
-				content: sourceUrl(contentSearchEndpoint(resolveApiBase(), this.portal), this.term),
-				subjects: sourceUrl(this.subjectsEndpoint, this.term),
-				publications: sourceUrl(this.publicationsEndpoint, this.term),
+			this.loading = this.term !== ''
+			const answers = this.term === '' ? { byName: {}, failed: [] } : await this.readAll()
+			if (mine === this.sequence) {
+				this.show(answers)
 			}
-			const names = Object.keys(sources).filter((name) => sources[name] !== '')
-			const answers = await Promise.all(names.map((name) => this.read(sources[name])))
-			if (mine !== this.sequence) {
-				return
-			}
+		},
 
-			const byName = {}
-			this.failed = []
-			names.forEach((name, index) => {
-				if (answers[index] === undefined) {
-					this.failed.push(name)
-				}
-				byName[name] = answers[index]
-			})
-			this.results = mergeResults(byName, this.$props)
+		/**
+		 * Show the answers of the latest search.
+		 *
+		 * @param {{byName: object, failed: string[]}} answers The answers by source, and the sources that failed.
+		 * @return {void}
+		 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-header-search-must-search-the-whole-site
+		 */
+		show(answers) {
 			this.loading = false
+			this.failed = answers.failed
+			this.results = mergeResults(answers.byName, this.$props)
+		},
+
+		/**
+		 * Read every source for the term side by side.
+		 *
+		 * @return {Promise<{byName: object, failed: string[]}>} The answers by source, and the sources that failed.
+		 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-header-search-must-search-the-whole-site
+		 */
+		async readAll() {
+			const sources = {
+				content: contentSearchEndpoint(resolveApiBase(), this.portal),
+				subjects: this.subjectsEndpoint,
+				publications: this.publicationsEndpoint,
+			}
+			const urls = Object.entries(sources)
+				.map(([name, endpoint]) => [name, sourceUrl({ endpoint, term: this.term })])
+				.filter(([, url]) => url !== '')
+			const answers = await Promise.all(urls.map(([, url]) => this.read(url)))
+			const byName = Object.fromEntries(urls.map(([name], index) => [name, answers[index]]))
+
+			return { byName, failed: urls.filter((entry, index) => answers[index] === undefined).map(([name]) => name) }
 		},
 
 		/**
@@ -270,6 +327,7 @@ export default {
 		 *
 		 * @param {string} url The address.
 		 * @return {Promise<object|undefined>}
+		 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-header-search-must-search-the-whole-site
 		 */
 		async read(url) {
 			try {

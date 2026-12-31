@@ -34,26 +34,46 @@ export const DEFAULT_LIMIT = 20
 /**
  * The address of one source's read for a term.
  *
- * @param {string} endpoint The source's same-origin endpoint.
- * @param {string} term The visitor's term.
- * @param {{portal?: string, limit?: number}} options The portal shown and the row limit.
+ * @param {{endpoint: string, term: string, portal?: string, limit?: number}} read The source's same-origin endpoint, the visitor's term, the portal shown and the row limit.
  * @return {string} The address, '' for a missing endpoint or an empty term.
  * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-header-search-must-search-the-whole-site
  */
-export function sourceUrl(endpoint, term, { portal = '', limit = DEFAULT_LIMIT } = {}) {
-	const base = String(endpoint || '').trim()
-	const words = String(term || '').trim()
+export function sourceUrl(read) {
+	const { endpoint, term, portal, limit } = { limit: DEFAULT_LIMIT, ...read }
+	const base = trimmed(endpoint)
+	const words = trimmed(term)
 	if (base === '' || words === '') {
 		return ''
 	}
 
 	const params = new URLSearchParams({ _search: words, _limit: String(limit) })
-	const slug = String(portal || '').trim()
-	if (slug !== '') {
-		params.set('portal', slug)
+	if (trimmed(portal) !== '') {
+		params.set('portal', trimmed(portal))
 	}
 
 	return `${base}${base.includes('?') ? '&' : '?'}${params.toString()}`
+}
+
+/**
+ * A value as a trimmed string, '' for none.
+ *
+ * @param {unknown} value The value.
+ * @return {string}
+ */
+function trimmed(value) {
+	return value === undefined || value === null ? '' : String(value).trim()
+}
+
+/**
+ * The first value that is a non-empty string, else the fallback.
+ *
+ * @param {Array<unknown>} values Candidates, in order of preference.
+ * @param {string} fallback What to answer without one.
+ * @return {string}
+ */
+function firstText(values, fallback) {
+	const found = values.find((value) => typeof value === 'string' && value.trim() !== '')
+	return found === undefined ? fallback : found
 }
 
 /**
@@ -82,25 +102,32 @@ function under(route, prefixes) {
  * @return {object|null} The result, or null for a row without a route on the site.
  * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-header-search-must-search-the-whole-site
  */
-export function contentResult(row, { productRoutes = [] } = {}) {
+export function contentResult(row, options = {}) {
 	const source = row || {}
 	const href = contentRoute(source.route)
 	if (href === '') {
 		return null
 	}
 
-	let kind = source.kind === 'news' ? 'news' : 'page'
-	if (kind === 'page' && under(href, productRoutes)) {
-		kind = 'product'
-	}
-
+	const kind = source.kind === 'news' ? 'news' : pageKind(href, options.productRoutes)
 	return {
 		kind,
-		key: `${kind}:${source.id || href}`,
-		title: String(source.title || 'Zonder titel'),
+		key: `${kind}:${firstText([source.id], href)}`,
+		title: firstText([source.title], 'Zonder titel'),
 		text: textOf(source.summary),
 		href,
 	}
+}
+
+/**
+ * The kind of a content page: a product under a product route, else a page.
+ *
+ * @param {string} href The page's route.
+ * @param {string[]|undefined} productRoutes The placement's product routes.
+ * @return {string}
+ */
+function pageKind(href, productRoutes) {
+	return under(href, productRoutes) ? 'product' : 'page'
 }
 
 /**
@@ -121,8 +148,8 @@ export function subjectResult(row, { subjectRoute = '/onderwerp' } = {}) {
 	return {
 		kind: 'subject',
 		key: `subject:${slug}`,
-		title: String(source.title || source.name || slug),
-		text: textOf(source.summary || source.description),
+		title: firstText([source.title, source.name], slug),
+		text: textOf(firstText([source.summary, source.description], '')),
 		href: `${trimRoute(subjectRoute)}/${slug}`,
 	}
 }
@@ -270,28 +297,42 @@ export function wooSearchLink(wooRoute, term) {
  * with the same query, or '' when the address is not the old one or carries
  * nothing but a term (a term alone on the old route is a site search now).
  *
- * @param {string} route The route asked for.
- * @param {string} search The address's query string, with or without '?'.
- * @param {{from: string, to: string}} move The old and the new Woo search route.
+ * @param {{route: string, search: string, from: string, to: string}} move The route asked for, the address's query string (with or without '?'), and the old and the new Woo search route.
  * @return {string} The address to go to, or ''.
  * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-woo-search-is-its-own-page
  */
-export function movedWooSearch(route, search, { from, to }) {
+export function movedWooSearch({ route, search, from, to }) {
 	if (trimRoute(route) !== trimRoute(from) || trimRoute(to) === '') {
 		return ''
 	}
 
-	const params = new URLSearchParams(String(search || '').replace(/^\?/, ''))
-	// The address's own keys (the portal, the language, the long address's
-	// route) say where the page is, not what to search: they never make a
-	// search a Woo search, and the host puts them back on the next address.
+	const params = searchParams(search)
+	return hasFilter(params) ? `${trimRoute(to)}?${params.toString()}` : ''
+}
+
+/**
+ * The query of an address without the address's own keys: the portal, the
+ * language and the long address's route say where the page is, not what to
+ * search, and the host puts them back on the next address.
+ *
+ * @param {string} search The query string, with or without '?'.
+ * @return {URLSearchParams}
+ */
+function searchParams(search) {
+	const params = new URLSearchParams(trimmed(search).replace(/^\?/, ''))
 	for (const key of ADDRESS_KEYS) {
 		params.delete(key)
 	}
-	const facetKeys = [...params.keys()].filter((key) => key !== '_search' && key !== 'q')
-	if (facetKeys.length === 0) {
-		return ''
-	}
 
-	return `${trimRoute(to)}?${params.toString()}`
+	return params
+}
+
+/**
+ * Whether a query names anything besides the term.
+ *
+ * @param {URLSearchParams} params The query.
+ * @return {boolean}
+ */
+function hasFilter(params) {
+	return [...params.keys()].some((key) => key !== '_search' && key !== 'q')
 }

@@ -66,10 +66,10 @@ test('Scenario: Only what the visitor may read: a row is never linked off the si
 })
 
 test('each source is read with the term, the limit and the portal', () => {
-	assert.equal(sourceUrl('/api/content/search', ' afval ', { portal: 'zuiddrecht', limit: 5 }), '/api/content/search?_search=afval&_limit=5&portal=zuiddrecht')
-	assert.equal(sourceUrl('/portal/api/site/subjects?featured=0', 'afval'), '/portal/api/site/subjects?featured=0&_search=afval&_limit=20')
-	assert.equal(sourceUrl('/api/content/search', '  '), '')
-	assert.equal(sourceUrl('', 'afval'), '')
+	assert.equal(sourceUrl({ endpoint: '/api/content/search', term: ' afval ', portal: 'zuiddrecht', limit: 5 }), '/api/content/search?_search=afval&_limit=5&portal=zuiddrecht')
+	assert.equal(sourceUrl({ endpoint: '/portal/api/site/subjects?featured=0', term: 'afval' }), '/portal/api/site/subjects?featured=0&_search=afval&_limit=20')
+	assert.equal(sourceUrl({ endpoint: '/api/content/search', term: '  ' }), '')
+	assert.equal(sourceUrl({ endpoint: '', term: 'afval' }), '')
 })
 
 test('Scenario: Results can be narrowed by kind, with the count per kind kept', () => {
@@ -101,13 +101,13 @@ test('Scenario: A Woo publication in the site search links to the Woo search wit
 test('Scenario: The Woo search is its own page: an old Woo search address with filters moves there', () => {
 	const move = { from: '/zoeken', to: '/woo-publicaties' }
 
-	assert.equal(movedWooSearch('/zoeken', '?_search=fietspad&category=besluit', move), '/woo-publicaties?_search=fietspad&category=besluit')
-	assert.equal(movedWooSearch('/zoeken', '?_search=afval', move), '')
-	assert.equal(movedWooSearch('/zoeken', '', move), '')
-	assert.equal(movedWooSearch('/nieuws', '?category=besluit', move), '')
+	assert.equal(movedWooSearch({ route: '/zoeken', search: '?_search=fietspad&category=besluit', ...move }), '/woo-publicaties?_search=fietspad&category=besluit')
+	assert.equal(movedWooSearch({ route: '/zoeken', search: '?_search=afval', ...move }), '')
+	assert.equal(movedWooSearch({ route: '/zoeken', search: '', ...move }), '')
+	assert.equal(movedWooSearch({ route: '/nieuws', search: '?category=besluit', ...move }), '')
 	// The address's own keys are not filters: a site search on the long
 	// address, or with a portal or language on it, stays a site search.
-	assert.equal(movedWooSearch('/zoeken', '?portal=zuiddrecht&route=%2Fzoeken&_search=afval', move), '')
-	assert.equal(movedWooSearch('/zoeken', '?lang=en&_search=afval', move), '')
-	assert.equal(movedWooSearch('/zoeken', '?portal=zuiddrecht&route=%2Fzoeken&category=besluit', move), '/woo-publicaties?category=besluit')
+	assert.equal(movedWooSearch({ route: '/zoeken', search: '?portal=zuiddrecht&route=%2Fzoeken&_search=afval', ...move }), '')
+	assert.equal(movedWooSearch({ route: '/zoeken', search: '?lang=en&_search=afval', ...move }), '')
+	assert.equal(movedWooSearch({ route: '/zoeken', search: '?portal=zuiddrecht&route=%2Fzoeken&category=besluit', ...move }), '/woo-publicaties?category=besluit')
 })
