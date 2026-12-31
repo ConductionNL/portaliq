@@ -622,6 +622,12 @@ export default {
    page wider than the screen; it keeps the width it is given instead. */
 .nl-own-apps--table {
 	min-inline-size: 0;
+	/* The card comes from the theme (board conduction/PtEnvironment); unthemed it stays plain. */
+	padding: var(--nldesign-website-collection-card-padding, 0);
+	border: var(--nldesign-website-collection-card-border-width, 0) solid
+		var(--nldesign-website-collection-card-border-color, transparent);
+	border-radius: var(--nldesign-website-collection-card-border-radius, 0);
+	background: var(--nldesign-website-collection-card-background, transparent);
 }
 
 .pq-apps-table {

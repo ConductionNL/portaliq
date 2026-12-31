@@ -161,3 +161,43 @@ test('the counter row spans the content width, as the board draws it', () => {
 		'0px',
 	)
 })
+
+test('a collection head draws its divider from tokens, none by default', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	const style = page.slice(page.indexOf('.pq-contribution-page__table-head {'))
+	const rule = style.slice(0, style.indexOf('}'))
+	assert.match(
+		rule,
+		/padding-block-end: var\(--nldesign-website-collection-table-head-padding-block-end, 0\)/,
+	)
+	assert.match(
+		rule,
+		/border-block-end: var\(--nldesign-website-collection-table-head-border-block-end, 0\)/,
+	)
+})
+
+test('mijn-commonground rules the Open tickets head as PtStart draws it', () => {
+	assert.equal(
+		tokens['--nldesign-website-collection-table-head-border-block-end'],
+		'1px solid #e3e3e3',
+	)
+	assert.equal(
+		tokens['--nldesign-website-collection-table-head-padding-block-end'],
+		'14px',
+	)
+})
+
+test('the tickets counter opens with its state, like the other counters', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const block = site.portal.overview.find((entry) => Array.isArray(entry?.figures))
+	assert.equal(block.stateFirst, true)
+	const tickets = block.figures.find((figure) => figure.key === 'tickets')
+	assert.deepEqual(tickets.stateRules, [
+		{
+			from: 1,
+			state: '{value} open',
+			states: { en: '{value} open' },
+			tone: 'info',
+		},
+	])
+})

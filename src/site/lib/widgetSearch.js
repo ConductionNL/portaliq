@@ -19,7 +19,7 @@ export const WIDGET_SEARCH_EVENT = 'portaliq:widget-search'
  *
  * @param {object|null|undefined} target The event target.
  * @return {boolean} True when it has the three event methods.
- * @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
+ * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
  */
 function carriesEvents(target) {
 	return (
@@ -36,7 +36,7 @@ function carriesEvents(target) {
  *
  * @param {unknown} widget The value.
  * @return {boolean} True for a placement id.
- * @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
+ * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
  */
 function isPlacementId(widget) {
 	return typeof widget === 'string' && widget !== ''
@@ -47,7 +47,7 @@ function isPlacementId(widget) {
  *
  * @param {EventTarget|undefined} target The target given, or none.
  * @return {EventTarget|undefined} The target.
- * @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
+ * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
  */
 function eventTarget(target) {
 	return target === undefined ? globalThis.window : target
@@ -58,7 +58,7 @@ function eventTarget(target) {
  *
  * @param {{widget: string, query: string, target?: EventTarget}} search The id of the placement to narrow, what the visitor typed, and where to announce it (the window by default).
  * @return {boolean} True when it was announced.
- * @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
+ * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
  */
 export function announceSearch({ widget, query, target }) {
 	const on = eventTarget(target)
@@ -77,7 +77,7 @@ export function announceSearch({ widget, query, target }) {
  *
  * @param {{widget: string, handler: (query: string) => void, target?: EventTarget}} listening The id of the placement that listens, the function called with each query for it, and where to listen (the window by default).
  * @return {() => void} Stops listening.
- * @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
+ * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
  */
 export function listenForSearch({ widget, handler, target }) {
 	const on = eventTarget(target)
