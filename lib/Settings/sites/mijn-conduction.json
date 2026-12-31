@@ -4766,6 +4766,7 @@
 						"gridHeight": 3,
 						"props": {
 							"label": "Organisatie",
+							"card": true,
 							"app": "pipelinq",
 							"collection": "clientOrganisation",
 							"fields": [
@@ -4901,6 +4902,7 @@
 						"gridHeight": 3,
 						"props": {
 							"label": "Organisation",
+							"card": true,
 							"app": "pipelinq",
 							"collection": "clientOrganisation",
 							"fields": [
