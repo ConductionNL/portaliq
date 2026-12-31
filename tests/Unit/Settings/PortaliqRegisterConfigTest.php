@@ -606,6 +606,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.178.0 (portal 0.70.0): `ownAreaBreadcrumb`, whether the own area's pages show the breadcrumb trail (board kvk/PtHome has none). Additive; default true. Written as 0.177.0 on its branch, moved past development's 0.177.0 (crossOrganisation read rules) at merge time.
 		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['ownAreaBreadcrumb']['type']);
 		$this->assertTrue(condition: self::$register['components']['schemas']['portal']['properties']['ownAreaBreadcrumb']['default']);
+		// 0.282.0 (portal 0.162.0): `installOffer`, whether the site offers to install the portal as an app (install-offer-is-opt-in). Additive; default false.
+		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['installOffer']['type']);
+		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['installOffer']['default']);
 		// 0.179.0 (portal 0.71.0): `factsCheck`, `overviewAside` and organisationCard `placement`, `intro`, `link` and a row's `change` (overview-facts-check-and-aside, board kvk/PtHome). Additive.
 		$portal = self::$register['components']['schemas']['portal']['properties'];
 		$this->assertSame(expected: ['', 'aside'], actual: $portal['organisationCard']['properties']['placement']['enum']);
@@ -710,8 +713,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.279.0 (portal 0.159.0): a pageHeads tab's `currentOn`, the record pages on which it is the current tab (record-page-head-tabs, board commonground/PtEnvironment); moved past main's 0.278.0 (portal 0.158.0) at merge time. Additive.
 		// 0.280.0 (portal 0.160.0): a block column may render a date as `longDate`, its month written out (collection-row-pairs, board conduction/PtEnvironment 'Klant sinds'). Additive; moved past main's 0.278.0 (portal 0.158.0), then 0.279.0 (portal 0.159.0), at merge time.
 		// 0.281.0 (portal 0.161.0): `residentMenu.summaries`, the counted line that closes a menu dropdown (board conduction/PtChrome); moved past main's 0.280.0 (portal 0.160.0) at merge time. Additive.
-		// 0.283.0 (portal 0.162.0): `tokensDark`, the token overrides a portal sets when the page shows dark (portal-display-scheme-dark-tokens); moved past main's 0.282.0 (portal 0.161.0) at merge time. Additive.
-		$this->assertSame(expected: '0.162.0', actual: self::$register['components']['schemas']['portal']['version']);
+		// 0.283.0 (portal 0.163.0): `tokensDark`, the token overrides a portal sets when the page shows dark (portal-display-scheme-dark-tokens); moved past main's 0.282.0 (portal 0.162.0, `installOffer`) at merge time. Additive.
+		$this->assertSame(expected: '0.163.0', actual: self::$register['components']['schemas']['portal']['version']);
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['tokensDark']['type']);
 		// 0.276.0 (portalAccount 0.23.0): the account's `clientOrganisation` and `invitedBy`, so the client team can be read (client-organisation-users REQ-COU-002, REQ-COU-003). Additive; moved past main's 0.271.0, then 0.275.0, at merge time.
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalAccount']['properties']['clientOrganisation']['type']);
@@ -949,7 +952,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(['admin'], self::$register['components']['schemas']['portalTrafficRecording']['authorization']['read']);
 		$this->assertContains('portalTrafficRecording', self::$register['components']['registers']['portaliq']['schemas']);
 		$this->assertSame(expected: '0.13.0', actual: self::$register['components']['schemas']['page']['version']);
-		$this->assertSame(expected: '0.162.0', actual: self::$register['components']['schemas']['portal']['version']);
+		$this->assertSame(expected: '0.163.0', actual: self::$register['components']['schemas']['portal']['version']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['greetingLines']['additionalProperties']['type']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['residentMenu']['properties']['cardLabels']['additionalProperties']['type']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['texts']['additionalProperties']['additionalProperties']['type']);
