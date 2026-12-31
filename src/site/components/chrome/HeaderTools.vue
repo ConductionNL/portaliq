@@ -13,7 +13,10 @@
 		Loaded on demand by BrandHeader, only for a portal that declares an
 		account label or a header search: the site's entry carries none of it.
 	-->
-	<div class="pq-header-tools" data-testid="site-header-tools">
+	<div
+		class="pq-header-tools"
+		:class="{ 'pq-header-tools--compact-menu': compactMenu }"
+		data-testid="site-header-tools">
 		<form
 			v-if="searchBox.enabled"
 			class="pq-header-tools__search"
@@ -355,7 +358,7 @@
 					stroke-width="2.4"
 					stroke-linecap="round" />
 			</svg>
-			{{ menuLabel }}
+			<span class="pq-header-tools__menu-label">{{ menuLabel }}</span>
 		</button>
 	</div>
 </template>
@@ -406,6 +409,8 @@ export default {
 		hasMenu: { type: Boolean, default: false },
 		menuOpen: { type: Boolean, default: false },
 		menuLabel: { type: String, default: 'Menu' },
+		/** Whether the phone's menu button is an icon on the logo row (headerTools.compactMenu, board conduction/PtHomePhone). */
+		compactMenu: { type: Boolean, default: false },
 		/** `[{kind, route, label, count}]` from headerToolsOf(): the bell and help buttons. */
 		actions: { type: Array, default: () => [] },
 		/** Whether the chip opens a menu holding the own area and signing out. */

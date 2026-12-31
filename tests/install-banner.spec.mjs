@@ -219,6 +219,23 @@ test('the shell mounts the banner and registers the worker after mounting', () =
 	)
 })
 
+// install-offer-is-opt-in: a portal that has not opted in keeps no offer and links no manifest.
+test('the shell keeps the browser offer only for a portal that opts in', () => {
+	const app = readFileSync(join(ROOT, 'src', 'site', 'App.vue'), 'utf8')
+	const created = app.slice(app.indexOf('\tcreated() {'), app.indexOf('\t/**', app.indexOf('\tcreated() {')))
+	assert.match(created, /if \(runtimeConfig\(\)\.installOffer === true\) \{\s+window\.addEventListener\('beforeinstallprompt', this\.onInstallOffer\)\s+\}/)
+})
+
+test('the head links the web app manifest only when the portal opts in', () => {
+	const template = readFileSync(join(ROOT, 'templates', 'site.php'), 'utf8')
+	const link = template.indexOf('<link rel="manifest"')
+	assert.ok(link > 0)
+	const guard = template.lastIndexOf("if (($portalConfig['installOffer'] ?? false) === true) {", link)
+	assert.ok(guard > 0 && guard < link, 'the manifest link sits inside the opt-in guard')
+	assert.equal(template.indexOf('<link rel="manifest"', link + 1), -1, 'one manifest link only')
+	assert.doesNotMatch(template.slice(guard, link), /<\/head>/)
+})
+
 // site-matches-the-zuiddrecht-boards: the offer is a dialog over the page, not
 // a strip in its flow, and "Not now" is remembered.
 test('the offer is a modal dialog over the page, never in its flow', async () => {

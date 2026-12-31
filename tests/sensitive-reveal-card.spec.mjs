@@ -100,6 +100,30 @@ test('the confirm button is disabled until the client ticks the box', async () =
 	)
 })
 
+test('the card draws the sender\'s note and the breadcrumb when it is given them, and neither without', async () => {
+	const html = await renderSfc(FILE, {
+		fields: FIELDS,
+		seconds: 60,
+		t,
+		note: { author: 'Noor de Vries', text: 'Alleen lezen op het register Zaken.' },
+		trail: ['Toegangsgegevens', 'API-sleutel OpenRegister'],
+	})
+	assert.match(html, /data-testid="sensitive-reveal-note"[^>]*>\s*<strong[^>]*>Note from Noor de Vries<\/strong>/)
+	assert.match(html, /Alleen lezen op het register Zaken\./)
+	assert.match(html, /<nav[^>]*aria-label="You are here"[^>]*data-testid="sensitive-reveal-trail"/)
+	assert.match(html, /<li aria-current="page">\s*API-sleutel OpenRegister\s*<\/li>/)
+	assert.equal((html.match(/aria-current="page"/g) || []).length, 1)
+
+	const bare = await renderSfc(FILE, { fields: FIELDS, seconds: 60, t })
+	assert.doesNotMatch(bare, /sensitive-reveal-note/)
+	assert.doesNotMatch(bare, /sensitive-reveal-trail/)
+})
+
+test('a note without an author is titled Note', async () => {
+	const html = await renderSfc(FILE, { fields: FIELDS, seconds: 60, t, note: { author: '', text: 'Hallo' } })
+	assert.match(html, /<strong[^>]*>Note<\/strong>/)
+})
+
 test('"I saved it" hides the values and tells the page only once the box is ticked', async () => {
 	const card = await mountSfc(FILE, { fields: FIELDS, seconds: 60, t })
 	const done = card.find('sensitive-reveal-done')

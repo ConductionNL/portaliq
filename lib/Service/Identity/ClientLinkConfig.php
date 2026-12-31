@@ -45,6 +45,7 @@ final class ClientLinkConfig {
 	 * @param string $clientSchema  The schema of a client, or '' to leave the name out.
 	 * @param string $nameField     The client's name field.
 	 * @param string $sinceField    The client's "client since" field, or '' to leave it out.
+	 * @param array<int, array<string, string>> $derivedClaims Claims in other apps' namespaces (app, claim, register, schema, field).
 	 */
 	public function __construct(
 		public readonly string $app,
@@ -55,6 +56,7 @@ final class ClientLinkConfig {
 		public readonly string $clientSchema,
 		public readonly string $nameField,
 		public readonly string $sinceField = '',
+		public readonly array $derivedClaims = [],
 	) {
 	}//end __construct()
 

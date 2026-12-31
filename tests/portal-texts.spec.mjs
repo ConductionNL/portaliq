@@ -312,3 +312,34 @@ test('a portal words the columns and the empty word of a field of lines', () => 
 		'geen',
 	)
 })
+
+test('a portal words the word of a link column', () => {
+	const contribution = {
+		collections: [
+			{
+				id: 'clientEnvironments',
+				fieldConfigs: {
+					apps: {
+						format: 'lines',
+						columns: [
+							{
+								field: 'appId',
+								label: 'Actie',
+								render: 'link',
+								href: 'https://apps.nextcloud.com/apps/{value}',
+								text: 'Bekijk',
+							},
+						],
+					},
+				},
+			},
+		],
+	}
+	const texts = { en: { Actie: 'Action', Bekijk: 'View' } }
+	const [apps] = withOwnCollectionWords(contribution, texts, 'en').collections
+	const [action] = apps.fieldConfigs.apps.columns
+	assert.equal(action.label, 'Action')
+	assert.equal(action.text, 'View')
+	assert.equal(action.href, 'https://apps.nextcloud.com/apps/{value}')
+	assert.equal(contribution.collections[0].fieldConfigs.apps.columns[0].text, 'Bekijk')
+})

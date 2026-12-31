@@ -89,8 +89,8 @@ import { staysInSite } from './links.js'
 
 /**
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
- * @spec openspec/changes/figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
- * @spec openspec/changes/figure-empty-label/specs/site-mijn-omgeving/spec.md#requirement-an-empty-figure-keeps-its-label-visible
+ * @spec openspec/changes/archive/2026-12-26-figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
+ * @spec openspec/changes/archive/2026-12-26-figure-empty-label/specs/site-mijn-omgeving/spec.md#requirement-an-empty-figure-keeps-its-label-visible
  */
 export default {
 	name: 'FiguresBlock',
@@ -318,7 +318,10 @@ export default {
 		--nldesign-website-account-figure-value-font-size,
 		var(--utrecht-typography-scale-2xl, 1.75rem)
 	);
-	font-weight: var(--utrecht-typography-weight-scale-bold, 700);
+	font-weight: var(
+		--nldesign-website-account-figure-value-font-weight,
+		var(--utrecht-typography-weight-scale-bold, 700)
+	);
 	letter-spacing: var(
 		--nldesign-website-account-figure-value-letter-spacing,
 		normal
@@ -372,7 +375,7 @@ export default {
 		--nldesign-website-account-figure-state-font-size,
 		var(--utrecht-typography-scale-xs, 0.75rem)
 	);
-	font-weight: 600;
+	font-weight: var(--nldesign-website-account-figure-state-font-weight, 600);
 	white-space: nowrap;
 }
 
@@ -416,7 +419,7 @@ export default {
 	content: '';
 	flex: none;
 	inline-size: 8px;
-	block-size: 9px;
+	block-size: var(--nldesign-website-account-figure-state-mark-block-size, 9px);
 	background: var(--nldesign-color-primary, currentcolor);
 	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 }
