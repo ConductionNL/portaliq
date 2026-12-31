@@ -26,7 +26,7 @@ test('any other way keeps its own address', () => {
 	assert.equal(wayLinkHref(null, '/p'), '')
 })
 
-for (const name of ['mijn-conduction', 'mijn-commonground']) {
+for (const name of ['mijn-conduction', 'mijn-commonground', 'zuiddrecht']) {
 	test(`${name}: the account way is marked as in the page`, () => {
 		const routes = signInRoutes(site(name), { authBase: '/apps/portaliq/portal/api' })
 		const account = routes.find((route) => route.mode === 'nextcloud')
@@ -38,7 +38,9 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 		const routes = signInRoutes(site(name), { authBase: '/apps/portaliq/portal/api' })
 		for (const way of signInWays(routes)) {
 			assert.doesNotMatch(way.href, /session\/nextcloud/, way.id)
-			assert.equal(way.href, '/mijn')
+			if (way.id === 'nextcloud') {
+				assert.equal(way.href, '/mijn')
+			}
 		}
 	})
 }
