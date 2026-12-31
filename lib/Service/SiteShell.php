@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service;
 
 use OCA\Portaliq\Kernel\Contracts\SiteShellInterface;
+use OCA\Portaliq\Service\Cms\InstallOffer;
 use OCA\Portaliq\Service\Cms\SiteIcon;
 use OCP\IRequest;
 use OCP\IURLGenerator;
@@ -149,6 +150,8 @@ class SiteShell implements SiteShellInterface {
 			// Title: see siteTitle(). Signed-in notices: see sitePortalNotices().
 			// Whether the serving portal is closed: see siteClosed().
 			...$this->siteTitleAndClosed(),
+			// Whether the portal opts in to the install offer (install-offer-is-opt-in).
+			'installOffer' => (new InstallOffer())->isOn(portal: $this->servingPortal()),
 			'signin' => $this->siteSignin(),
 			'portalNotices' => $this->sitePortalNotices(),
 			// How page addresses read on this host: at its root, or under

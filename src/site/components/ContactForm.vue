@@ -73,6 +73,7 @@
 			:initial="startValues"
 			:presentation="shownPresentation"
 			:cancellable="cancelRoute !== ''"
+			:cancelLabel="words.cancel"
 			:stepper="progress === 'stepper'"
 			@cancel="leave"
 			@submitted="state = 'sent'" />
@@ -113,6 +114,7 @@ const STRINGS = {
 		missing: 'U kunt nu geen vraag stellen. Probeer het later opnieuw.',
 		sent: 'Wij hebben uw vraag ontvangen. U vindt hem terug bij Mijn vragen.',
 		questions: 'Naar Mijn vragen',
+		cancel: 'Annuleren',
 	},
 	en: {
 		signIn: 'Log in to ask a question.',
@@ -120,6 +122,7 @@ const STRINGS = {
 		missing: 'You cannot ask a question right now. Try again later.',
 		sent: 'We have received your question. You find it back under My questions.',
 		questions: 'Go to My questions',
+		cancel: 'Cancel',
 	},
 }
 
@@ -154,6 +157,8 @@ export default {
 	components: { SchemaForm },
 
 	inject: {
+		// The portal's own words for the site's strings (src/site/lib/portalTexts.js).
+		sitePortalWords: { default: () => () => ({}) },
 		// The portal's formPresentation (PtForm), provided by the site shell.
 		siteFormPresentation: { default: () => () => '' },
 	},
@@ -331,7 +336,24 @@ export default {
 		 * @spec openspec/specs/site-forms/spec.md#requirement-the-contact-question-form-reads-in-the-pages-language
 		 */
 		translate() {
-			return withBundles(formStrings, null, this.locale)
+			const base = withBundles(formStrings, null, this.locale)
+			const own =
+				(typeof this.sitePortalWords === 'function' && this.sitePortalWords()) || {}
+			if (Object.keys(own).length === 0) {
+				return base
+			}
+			// A je-portal words the form's strings itself (portal `texts`), as the other site pages do.
+			const translate = (key, vars) => {
+				if (typeof own[key] !== 'string' || own[key] === '') {
+					return base(key, vars)
+				}
+				return Object.entries(vars || {}).reduce(
+					(text, [name, value]) => text.split(`{${name}}`).join(String(value)),
+					own[key],
+				)
+			}
+			translate.portalWords = own
+			return translate
 		},
 
 		/**

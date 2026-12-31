@@ -37,6 +37,7 @@
 				}}</label>
 				<input
 					:id="`${id}-user`"
+					ref="user"
 					v-model="user"
 					class="pq-password-signin__input"
 					name="user"
@@ -73,6 +74,16 @@
 					data-testid="site-account-signin-route"
 					data-mode="nextcloud">
 					{{ buttonLabel }}
+				</button>
+				<!-- The instance's passwordless sign-in, when the card turns it on and the browser can (passkey-sign-in-on-the-card). -->
+				<button
+					v-if="showPasskey"
+					type="button"
+					class="pq-password-signin__button pq-password-signin__button--passkey"
+					:disabled="sending"
+					data-testid="site-signin-passkey"
+					@click="sendPasskey">
+					{{ passkeyLabel }}
 				</button>
 				<!-- The portal's own reset (client-password-reset-in-the-portal): a client never meets the platform's lost-password page. -->
 				<button
@@ -143,6 +154,11 @@
 
 <script>
 import {
+	passkeySupported,
+	signInWithPasskey,
+	webauthnAddresses,
+} from '../../lib/passkeySignIn.js'
+import {
 	loginOutcome,
 	platformAddresses,
 	requestReset,
@@ -188,6 +204,8 @@ export default {
 			type: String,
 			default: 'Het e-mailadres of het wachtwoord klopt niet. Controleer beide en probeer het opnieuw.',
 		},
+		/** The passkey button's text, from the card's `passkey`; empty when the card does not turn passkeys on. */
+		passkeyLabel: { type: String, default: '' },
 	},
 
 	data() {
@@ -207,6 +225,14 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {boolean} Whether the passkey button shows: the card turns it on and the browser has WebAuthn.
+		 * @spec openspec/changes/passkey-sign-in-on-the-card/specs/portal-ways-in/spec.md#scenario-no-passkey-support-offers-no-button
+		 */
+		showPasskey() {
+			return this.passkeyLabel !== '' && passkeySupported()
+		},
+
 		/**
 		 * @return {{url: string, portal: string}} The portal's own reset, from the account route.
 		 * @spec openspec/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
@@ -256,6 +282,50 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Sign in with a passkey for the login name typed on the card, then
+		 * return through the account route as the password form does. Every
+		 * other ending shows the password form's own failure message.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/passkey-sign-in-on-the-card/specs/portal-ways-in/spec.md#scenario-a-resident-signs-in-with-a-passkey
+		 * @spec openspec/changes/passkey-sign-in-on-the-card/specs/portal-ways-in/spec.md#scenario-a-failed-passkey-sign-in-says-so-plainly
+		 */
+		async sendPasskey() {
+			const loginName = this.user.trim()
+			if (loginName === '') {
+				this.$refs.user.reportValidity()
+				return
+			}
+			this.sending = true
+			this.failed = false
+			if ((await this.passkeySignedIn(loginName)) && this.redirectUrl !== '') {
+				window.location.assign(this.redirectUrl)
+				return
+			}
+			this.sending = false
+			this.failed = true
+		},
+
+		/**
+		 * Fetch the request token, then drive the instance's passwordless sign-in.
+		 *
+		 * @param {string} loginName The login name as typed on the card.
+		 * @return {Promise<boolean>} True when the instance signed the resident in.
+		 * @spec openspec/changes/passkey-sign-in-on-the-card/specs/portal-ways-in/spec.md#scenario-a-resident-signs-in-with-a-passkey
+		 */
+		async passkeySignedIn(loginName) {
+			const token = await this.fetchToken()
+			if (token === '') {
+				return false
+			}
+			return signInWithPasskey({
+				loginName,
+				token,
+				addresses: webauthnAddresses(this.addresses.login),
+			})
+		},
+
 		/**
 		 * Open or close the reset form, carrying the address already typed.
 		 *

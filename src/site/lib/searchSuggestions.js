@@ -23,9 +23,9 @@ export const TIMEOUT_MS = 1000
 /** Suggestions shown at most. */
 export const LIMIT = 5
 
-/** The federation endpoint the search block already uses. */
+/** The site's own read of the publications, which the search block uses too. */
 export const DEFAULT_ENDPOINT =
-	'/index.php/apps/opencatalogi/api/federation/publications'
+	'/index.php/apps/portaliq/portal/api/site/publications'
 
 /**
  * The request for one typed text: the text, five rows and only the fields a

@@ -76,6 +76,7 @@ When the absolute cap ends the session before another extension is possible, the
 - **GIVEN** a resident signed in with DigiD at the organisation's broker for another service
 - **WHEN** they follow that service's link to the portal with `silent=1`
 - **THEN** they land in the portal signed in, without a login prompt
+- @e2e exclude covered by SessionControllerTest::testASilentAttemptTheBrokerAnswersLandsSignedIn and ::testSilentStartRecordsTheFlag (phpunit)
 
 #### Scenario: The broker does not know the resident
 - **GIVEN** a resident with no session at the broker

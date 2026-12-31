@@ -38,6 +38,8 @@ class PortalSignInText {
 	 * @param PortalLinkSentText  $linkSent The page after a sign-in link is asked for.
 	 * @param PortalAccountHelpText $accountHelp The block on how to get an account.
 	 * @param SignInWords         $words    Keeps the authored texts, links and buttons in shape.
+	 *
+	 * @spec openspec/changes/passkey-sign-in-on-the-card/specs/portal-ways-in/spec.md#requirement-a-resident-may-sign-in-with-a-passkey-on-the-account-card
 	 */
 	public function __construct(
 		private readonly PortalSignInOverlay $overlay=new PortalSignInOverlay(),
@@ -54,7 +56,9 @@ class PortalSignInText {
 	public const MODES = ['nextcloud', 'local', 'oidc', 'digid', 'eherkenning', 'eidas', 'email-link'];
 
 	/**
-	 * The texts a sign-in card may carry.
+	 * The texts a sign-in card may carry, `passkey` the passkey button's.
+	 *
+	 * @spec openspec/changes/passkey-sign-in-on-the-card/specs/portal-ways-in/spec.md#requirement-a-resident-may-sign-in-with-a-passkey-on-the-account-card
 	 */
 	private const CARD_KEYS = [
 		'title',
@@ -70,6 +74,7 @@ class PortalSignInText {
 		'resetButtonLabel',
 		'resetSentLabel',
 		'wrongPasswordLabel',
+		'passkey',
 	];
 
 	/**
