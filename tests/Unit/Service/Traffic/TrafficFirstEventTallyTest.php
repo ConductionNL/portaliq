@@ -80,4 +80,13 @@ class TrafficFirstEventTallyTest extends TestCase {
 		$this->assertSame(expected: ["/a\0"], actual: array_keys(array: $tally));
 		$this->assertSame(expected: ['/a', ''], actual: $tally["/a\0"]['values']);
 	}//end testSessionsWithoutValuesAreSkipped()
+
+	/**
+	 * No sessions give an empty tally.
+	 *
+	 * @return void
+	 */
+	public function testNoSessionsGiveAnEmptyTally(): void {
+		$this->assertSame(expected: [], actual: (new TrafficFirstEventTally())->tally(sessions: [], keys: ['path']));
+	}//end testNoSessionsGiveAnEmptyTally()
 }//end class
