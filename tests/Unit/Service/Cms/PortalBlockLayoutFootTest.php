@@ -221,5 +221,16 @@ class PortalBlockLayoutFootTest extends TestCase {
 		$noWords['monthsLabel'] = '   ';
 		$this->assertArrayNotHasKey(key: 'monthsLabel', array: $foot->forEntry(entry: ['foot' => $noWords])['foot']);
 		$this->assertArrayNotHasKey(key: 'monthsLabels', array: $foot->forEntry(entry: ['foot' => $noWords])['foot']);
+
+		$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/mijn-commonground.json';
+		$layout = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['blockLayout'];
+		$found  = array_values(
+			array_filter(
+				(new PortalBlockLayout())->project(layout: $layout),
+				static fn (array $entry): bool => isset($entry['foot']) === true
+			)
+		);
+		$this->assertSame(expected: 'Kosten per maand in {year}', actual: $found[0]['foot']['monthsLabel']);
+		$this->assertSame(expected: ['en' => 'Cost per month in {year}'], actual: $found[0]['foot']['monthsLabels']);
 	}//end testAFootKeepsItsCostPerMonthBesideASumAndAYearField()
 }//end class

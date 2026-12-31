@@ -34,9 +34,18 @@ test('every month from January to the newest one, with its total and share', () 
 	const months = footMonths(footIn(raw, 'nl'), { all: rows, locale: 'nl' })
 	assert.equal(months.label, 'Kosten per maand in 2026')
 	assert.equal(months.year, '2026')
-	assert.deepEqual(months.months.map((month) => month.month), ['2026-01', '2026-02', '2026-03', '2026-04'])
-	assert.deepEqual(months.months.map((month) => month.amount), [1340, 0, 0.3, 2680])
-	assert.deepEqual(months.months.map((month) => month.share), [0.5, 0, 0.3 / 2680, 1])
+	assert.deepEqual(
+		months.months.map((month) => month.month),
+		['2026-01', '2026-02', '2026-03', '2026-04'],
+	)
+	assert.deepEqual(
+		months.months.map((month) => month.amount),
+		[1340, 0, 0.3, 2680],
+	)
+	assert.deepEqual(
+		months.months.map((month) => month.share),
+		[0.5, 0, 0.3 / 2680, 1],
+	)
 	assert.equal(months.months[0].name, 'januari')
 	assert.match(months.months[3].total, /^€\s?2\.680,00$/)
 	assert.match(months.months[1].total, /^€\s?0,00$/)
@@ -50,11 +59,30 @@ test('the heading and the month names follow the page language', () => {
 })
 
 test('no heading, no sum field, no year field or nothing to add: no months', () => {
-	const without = (key) => Object.fromEntries(Object.entries(raw).filter(([name]) => name !== key))
-	assert.equal(footMonths(footIn(without('monthsLabel'), 'nl'), { all: rows, locale: 'nl' }), null)
-	assert.equal(footMonths(footIn(without('sumField'), 'nl'), { all: rows, locale: 'nl' }), null)
-	assert.equal(footMonths(footIn(without('yearField'), 'nl'), { all: rows, locale: 'nl' }), null)
-	assert.equal(footMonths(footIn(raw, 'nl'), { all: [{ netAmount: 'x', invoiceDate: '2026-02-01' }], locale: 'nl' }), null)
+	const without = (key) =>
+		Object.fromEntries(Object.entries(raw).filter(([name]) => name !== key))
+	assert.equal(
+		footMonths(footIn(without('monthsLabel'), 'nl'), {
+			all: rows,
+			locale: 'nl',
+		}),
+		null,
+	)
+	assert.equal(
+		footMonths(footIn(without('sumField'), 'nl'), { all: rows, locale: 'nl' }),
+		null,
+	)
+	assert.equal(
+		footMonths(footIn(without('yearField'), 'nl'), { all: rows, locale: 'nl' }),
+		null,
+	)
+	assert.equal(
+		footMonths(footIn(raw, 'nl'), {
+			all: [{ netAmount: 'x', invoiceDate: '2026-02-01' }],
+			locale: 'nl',
+		}),
+		null,
+	)
 	assert.equal(footMonths(footIn(raw, 'nl'), { all: [], locale: 'nl' }), null)
 	assert.equal(footMonths(null, { all: rows, locale: 'nl' }), null)
 })

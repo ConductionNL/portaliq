@@ -18,7 +18,7 @@
   - [x] 7c. shillinq's `salesInvoices` declaring `documents.year` (ConductionNL/shillinq#4592, PR shillinq#4593), then a Playwright test of the download.
   - [x] 7d. An open invoice draws its pay-by date in the warning tone: a source's `openStatuses` (Mijn Conduction: issued, overdue), node spec `tests/invoice-due-warning-tone.spec.mjs`.
   - [ ] 7e. PDF and UBL per invoice and the cost per month chart.
-  - [ ] 7f. The cost per month: a foot's `monthsLabel` (per language in `monthsLabels`) beside its sum and year field, kept by `PortalBlockLayoutFoot` and `footIn`, added up per month by `footMonths` (node spec `tests/foot-cost-per-month.spec.mjs`, PortalBlockLayoutFootTest). Still to do: draw it under the invoices table as bars with a table alternative, place it on Mijn Commonground's invoices page and add its Playwright test.
+  - [ ] 7f. The cost per month: a foot's `monthsLabel` (per language in `monthsLabels`) beside its sum and year field, kept by `PortalBlockLayoutFoot` and `footIn`, added up per month by `footMonths` (node spec `tests/foot-cost-per-month.spec.mjs`, PortalBlockLayoutFootTest). `MonthlyCosts` draws it under the table as bars with a table alternative; Mijn Commonground's invoices page uses it (Playwright `tests/e2e/mijn-commonground-cost-per-month.spec.ts`).
 - [x] 8. Document folders (REQ-CSP-008).
 - [ ] 9. Support hour budget (REQ-CSP-009), after Q4.
   - [x] 9a. Q4 resolved: the bundle is shillinq's periodic hour `RetainerPool`, contributed as `mySupportHours` (design.md, ConductionNL/shillinq#4637). `nlOwnBalance` draws it as the board does: `display: used` gives "3 van 8 uur gebruikt", `lapseField` gives the day unused hours lapse (node tests in `tests/own-balance.spec.mjs`).

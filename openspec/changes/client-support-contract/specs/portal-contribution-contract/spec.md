@@ -89,7 +89,6 @@ them. Rows of another year and values that are not a number MUST NOT count. With
 that have a number to add, nothing is shown. Board: commonground/PtInvoices ("Kosten per maand").
 
 #### Scenario: The cost per month of the year
-@e2e exclude covered by the node spec tests/foot-cost-per-month.spec.mjs and PortalBlockLayoutFootTest; the Playwright test lands with the chart on the invoices page
 - GIVEN invoices of € 1.340,00 in January and € 2.680,00 in April 2026, and one of December 2025
 - WHEN Sanne opens her invoices
 - THEN she reads "Kosten per maand in 2026" with January € 1.340,00, February and March € 0,00 and April € 2.680,00, as bars and as a table
