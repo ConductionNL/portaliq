@@ -63,12 +63,14 @@ final class EndpointFormSubmit {
 	 * @param PortalRateLimitInterface|null  $rateLimit Limits anonymous submits per visitor address.
 	 * @param RemoteFormDestinations|null    $remotes   The administrator's allowed remote destinations.
 	 * @param RemoteFormPost|null            $remote    Posts to an allowed remote instance, server side.
+	 * @param SubmitFailureLog|null          $failures  Gives a failed remote post its error code and log line.
 	 */
 	public function __construct(
 		private readonly PortalActionForwarderInterface $forwarder,
 		private readonly ?PortalRateLimitInterface $rateLimit = null,
 		private readonly ?RemoteFormDestinations $remotes = null,
 		private readonly ?RemoteFormPost $remote = null,
+		private readonly ?SubmitFailureLog $failures = null,
 	) {
 	}//end __construct()
 
@@ -105,7 +107,7 @@ final class EndpointFormSubmit {
 
 		$destination = (array)$action['destination'];
 		if (array_key_exists('remote', $destination) === true) {
-			return $this->submitRemote(destination: $destination, answers: $answers);
+			return $this->submitRemote(action: $action, answers: $answers);
 		}
 
 		$response = $this->send(endpoint: (string)$destination['endpoint'], body: $this->body(destination: $destination, answers: $answers));
@@ -121,14 +123,15 @@ final class EndpointFormSubmit {
 	 * A remote that is not on the administrator's list is refused and nothing
 	 * is posted.
 	 *
-	 * @param array<string, mixed> $destination The remote destination.
-	 * @param array<string, mixed> $answers     The whitelisted answers.
+	 * @param array<string, mixed> $action  The matched landing-page action, its destination remote.
+	 * @param array<string, mixed> $answers The whitelisted answers.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
 	 */
-	private function submitRemote(array $destination, array $answers): JSONResponse {
+	private function submitRemote(array $action, array $answers): JSONResponse {
+		$destination = (array)$action['destination'];
 		$url = $this->remotes?->urlOf(destination: $destination);
 		if ($url === null || $this->remote === null) {
 			$finding = ($this->remotes?->finding(destination: $destination) ?? 'Remote form destinations are not available.');
@@ -136,11 +139,27 @@ final class EndpointFormSubmit {
 		}
 
 		$response = $this->remote->post(url: $url, body: $this->body(destination: $destination, answers: $answers));
-		if ($response === null) {
-			return $this->tryAgainLater();
+		$answer   = $this->tryAgainLater();
+		if ($response !== null) {
+			$answer = $this->answer(response: $response);
 		}
 
-		return $this->answer(response: $response);
+		if ($answer->getStatus() === Http::STATUS_SERVICE_UNAVAILABLE && $this->failures !== null) {
+			// The visitor keeps the answers and gets a code staff can find in
+			// the submit failure log (REQ-FGV-003).
+			$code = $this->failures->record(
+				binding: [
+					'portal' => (string)($action['portal'] ?? ''),
+					'route' => (string)($action['route'] ?? ''),
+					'title' => (string)($action['title'] ?? ''),
+				],
+				status: ($response?->getStatusCode() ?? 0),
+				message: 'remote form post to '.trim((string)$destination['remote']).' failed'
+			);
+			$answer->setData(['error' => 'try_again_later', 'code' => $code]);
+		}
+
+		return $answer;
 	}//end submitRemote()
 
 	/**

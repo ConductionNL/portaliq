@@ -49,6 +49,11 @@ class DestinationIntake implements DestinationIntakeInterface {
 	public const UNCHECKED = 'destination-unreachable';
 
 	/**
+	 * The finding code for a remote destination the administrator did not allow.
+	 */
+	public const REMOTE_NOT_ALLOWED = 'destination-remote-not-allowed';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DestinationSubmit  $submitter Calls OpenRegister's submit service and validator.
@@ -56,6 +61,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 * @param PortalSchemaReader $schemas   Reads the destination schema.
 	 * @param SubmitFailureLog|null $failures Gives a failed submit its error code and log line.
 	 * @param PortalAccountLookup|null $accounts Finds the resident's account.
+	 * @param RemoteFormDestinations|null $remotes The administrator's allowed remote destinations.
 	 */
 	public function __construct(
 		private readonly DestinationSubmit $submitter,
@@ -63,6 +69,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 		private readonly PortalSchemaReader $schemas,
 		private readonly ?SubmitFailureLog $failures = null,
 		private readonly ?PortalAccountLookup $accounts = null,
+		private readonly ?RemoteFormDestinations $remotes = null,
 	) {
 	}//end __construct()
 
@@ -308,8 +315,24 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
 	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-binding-onto-a-closed-destination-is-checked-as-portal-system-req-pcd-003
 	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-an-endpoint-destination-is-checked-and-drained-as-such-req-lfe-003
+	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
 	 */
 	private function checkOne(array $binding, array $render): array {
+		if (is_array($binding['destination'] ?? null) === true && array_key_exists('remote', $binding['destination']) === true) {
+			// A remote endpoint validates its own input; here only the
+			// administrator's allowlist is checked (REQ-LFE-004).
+			$finding = 'Remote form destinations are not available on this instance.';
+			if ($this->remotes !== null) {
+				$finding = $this->remotes->finding(destination: $binding['destination']);
+			}
+
+			if ($finding === null) {
+				return [];
+			}
+
+			return $this->single(code: self::REMOTE_NOT_ALLOWED, message: $finding);
+		}
+
 		$destination = $this->mapping->destinationOf(binding: $binding);
 		if ($destination === null && (new LocalEndpoint())->endpointOf(destination: ($binding['destination'] ?? null)) !== null) {
 			// An app endpoint on this instance validates its own input; there
