@@ -63,6 +63,7 @@ conduction/PtTickets ("Je afspraken", "Deze maand"), commonground/PtTickets ("Re
 maand").
 
 #### Scenario: The month against the targets
+@e2e exclude covered by the node spec tests/service-levels-block.spec.mjs, which draws the month against the targets, and PortalServiceLevelsControllerTest, which computes it
 - GIVEN a first-response target under 4 hours and an average of 1 hour 40 this month
 - WHEN Fatima opens the tickets page
 - THEN she reads the target, the average and how far within the target it is
@@ -108,6 +109,7 @@ it. Board: commonground/PtInvoices ("Je contract", "Documenten"), conduction/PtD
 Contracten, SLA, Privacy), conduction/PtTeam (contract facts), conduction/PtHomeMkb ("Je contract").
 
 #### Scenario: A new processing agreement to sign
+@e2e client-support-contract::a-new-processing-agreement-to-sign
 - GIVEN the processing agreement 2027 is ready to sign
 - WHEN Sanne opens the contract block
 - THEN the document is marked new and offers to sign it
@@ -151,6 +153,7 @@ the hours used of the hours in the bundle this month and when unused hours lapse
 a larger bundle. Board: conduction/PtHomeMkb ("Supporturen in december 3 van 8 gebruikt").
 
 #### Scenario: Hours left this month
+@e2e client-support-contract::hours-left-this-month
 - GIVEN Veldhuis Engineering has 8 hours in December and used 3
 - WHEN Bram opens the overview
 - THEN he reads 3 of 8 used, that unused hours lapse on 1 January, and a link to Support plus

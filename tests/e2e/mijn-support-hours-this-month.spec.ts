@@ -201,6 +201,7 @@ async function openOverview(
 test.describe('the support hours of this month', () => {
 	test('Hours left this month', async ({ page, request: api }) => {
 		// @e2e client-support-contract::hours-left-this-month
+		// @e2e client-support-contract::hours-left-this-month
 		await openOverview(page, api, [DECEMBER])
 
 		const card = page.getByTestId('nl-own-balance')

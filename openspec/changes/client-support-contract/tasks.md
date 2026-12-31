@@ -25,3 +25,4 @@
   - [x] 9b. After shillinq#4637 merges: place the support-hours card (`collection: mySupportHours`, `valueField: hoursLeft`, `totalField: includedHours`, `lapseField: periodEnd`, `display: used`) on the Mijn Conduction overview with the link to Support plus, and the Playwright test of "Hours left this month" (the card is in `lib/Settings/sites/mijn-conduction.json`; the test is `tests/e2e/mijn-support-hours-this-month.spec.ts`).
 - [x] 10. Contact people on the overview (REQ-CSP-010), after Q5.
 - [ ] 11. Tests: PHPUnit for scoping and the folder grouping, Playwright per scenario; drop each `@e2e exclude` line as its test lands.
+  - [x] 11a. Every scenario names its test: the Playwright tests of "A new processing agreement to sign" (`tests/e2e/mijn-contract-to-sign.spec.ts`) and "Hours left this month" (`tests/e2e/mijn-support-hours-this-month.spec.ts`) carry their `@e2e` ids, and "The month against the targets" names its node spec and PHPUnit test.

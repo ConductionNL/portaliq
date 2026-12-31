@@ -216,6 +216,7 @@ async function openContract(
 test.describe('the contract documents to sign', () => {
 	test('A new processing agreement to sign', async ({ page, request: api }) => {
 		// @e2e client-support-contract::a-new-processing-agreement-to-sign
+		// @e2e client-support-contract::a-new-processing-agreement-to-sign
 		await openContract(page, api, REQUESTS)
 
 		const list = page.getByTestId('nl-own-record-list')
