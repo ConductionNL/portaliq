@@ -145,7 +145,7 @@ class SiteShellTest extends TestCase {
 	 * @return void
 	 */
 	public function testTemplateParamsForThemedPortal(): void {
-		[$shell] = $this->shell(['portal' => 'zuid', 'route' => '/x'], 'nl-NL,nl;q=0.9', ['slug' => 'zuid', 'title' => 'Zuid', 'theme' => 'child', 'tokens' => ['--utrecht-color' => '#112233', '--bad-x' => '#fff']]);
+		[$shell] = $this->shell(['portal' => 'zuid', 'route' => '/x'], 'nl-NL,nl;q=0.9', ['slug' => 'zuid', 'title' => 'Zuid', 'theme' => 'child', 'tokens' => ['--utrecht-color' => '#112233', '--bad-x' => '#fff'], 'tokensDark' => ['--nldesign-color-page-background' => '#0a172f']]);
 
 		$params = $shell->templateParams();
 
@@ -160,6 +160,7 @@ class SiteShellTest extends TestCase {
 		$this->assertSame('/css/child.css', $params['themeStylesheet']);
 		$this->assertSame(['/css/base.css'], $params['themeParents']);
 		$this->assertStringContainsString('#112233', $params['themeTokenCss']);
+		$this->assertStringContainsString('body[data-theme-dark]{--nldesign-color-page-background:#0a172f}', $params['themeTokenCss']);
 		$this->assertSame('/css/nlds.css', $params['nldsStylesheet']);
 		$this->assertSame('nl-NL', $params['locale']);
 		$this->assertSame(['title' => 'Head'], $params['head']);
