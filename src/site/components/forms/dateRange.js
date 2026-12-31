@@ -204,3 +204,25 @@ export function rangeAnswer(config, values, { first, textOf, until }) {
 	}
 	return `${firstText} ${until} ${textOf(end)}`
 }
+
+/**
+ * A typed day (YYYY-MM-DD) in words in the page language ("3 maart 2027"),
+ * or null when the value is not a day.
+ *
+ * @param {string} value The typed value.
+ * @param {string} lang The page language.
+ * @return {string|null} The day in words.
+ *
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
+ */
+export function dayInWords(value, lang) {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+		return null
+	}
+	const [year, month, day] = value.split('-').map(Number)
+	return new Intl.DateTimeFormat(lang, {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+	}).format(new Date(year, month - 1, day))
+}

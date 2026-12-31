@@ -14,14 +14,17 @@
 <template>
 	<section
 		class="nl-own-record-list"
-		:class="{ 'nl-own-record-list--card': card }"
+		:class="{
+			'nl-own-record-list--card': card,
+			'nl-own-record-list--lede-beside': ledeBeside,
+		}"
 		data-testid="nl-own-record-list">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else>
 			<div class="nl-own-record-list__head">
 				<div class="nl-own-record-list__heading">
-					<h2 v-if="label" class="utrecht-heading-2">
-						{{ label }}
+					<h2 v-if="heading" class="utrecht-heading-2">
+						{{ heading }}
 					</h2>
 					<p
 						v-if="shownLede"
@@ -43,13 +46,106 @@
 				</label>
 			</div>
 			<p
-				v-if="allRows.length > 0 && rows.length === 0"
+				v-if="!cards && allRows.length > 0 && rows.length === 0"
 				class="utrecht-paragraph"
 				data-testid="nl-own-record-list-no-match">
 				{{ tr('No documents match your search.') }}
 			</p>
+			<ul
+				v-if="cards && cardRows.length > 0"
+				class="nl-own-record-list__cards"
+				data-testid="nl-own-record-list-cards">
+				<li
+					v-for="row in cardRows"
+					:key="row.key"
+					class="nl-own-record-list__card"
+					data-testid="nl-own-record-list-card">
+					<div class="nl-own-record-list__card-head">
+						<a
+							v-if="row.href"
+							class="utrecht-link nl-own-record-list__card-title"
+							:href="row.href"
+							@click="open($event, row)"
+							>{{ row.title }}</a
+						>
+						<span v-else class="nl-own-record-list__card-title">{{
+							row.title
+						}}</span>
+						<span
+							v-if="row.status"
+							class="nl-own-record-list__card-status"
+							data-testid="nl-own-record-list-card-status"
+							>{{ row.status }}</span
+						>
+						<span
+							v-if="row.amount"
+							class="nl-own-record-list__card-amount"
+							data-testid="nl-own-record-list-card-amount"
+							>{{ row.amount }}</span
+						>
+					</div>
+					<p
+						v-if="row.description"
+						class="utrecht-paragraph nl-own-record-list__card-description">
+						{{ row.description }}
+					</p>
+					<p
+						v-if="row.due"
+						class="utrecht-paragraph nl-own-record-list__due--warning"
+						data-testid="nl-own-record-list-card-due">
+						{{ tr('Pay by') }} {{ row.due }}
+					</p>
+					<span
+						v-if="
+							row.download
+							|| row.ubl
+							|| filesOf(row).pdf
+							|| filesOf(row).ubl
+						"
+						class="nl-own-record-list__actions">
+						<a
+							v-if="row.download"
+							class="utrecht-link"
+							:href="row.download"
+							download
+							data-testid="nl-own-record-list-card-pdf"
+							>PDF</a
+						>
+						<a
+							v-else-if="filesOf(row).pdf"
+							class="utrecht-link"
+							href="#"
+							data-testid="nl-own-record-list-card-pdf"
+							@click.prevent="openCardFile(row, filesOf(row).pdf)"
+							>PDF</a
+						>
+						<a
+							v-if="row.ubl"
+							class="utrecht-link"
+							:href="row.ubl"
+							download
+							data-testid="nl-own-record-list-card-ubl"
+							>UBL</a
+						>
+						<a
+							v-else-if="filesOf(row).ubl"
+							class="utrecht-link"
+							href="#"
+							data-testid="nl-own-record-list-card-ubl"
+							@click.prevent="openCardFile(row, filesOf(row).ubl)"
+							>UBL</a
+						>
+					</span>
+				</li>
+			</ul>
+			<p
+				v-else-if="cards && !loading && !failed && allRows.length > 0"
+				class="utrecht-paragraph"
+				data-testid="nl-own-record-list-no-open">
+				{{ empties.text || tr('There is nothing to show here yet.') }}
+			</p>
 			<table
-				v-if="rows.length > 0"
+				v-else-if="!cards && rows.length > 0"
 				class="utrecht-table nl-own-record-list__table">
 				<thead class="utrecht-table__header">
 					<tr class="utrecht-table__row">
@@ -151,6 +247,10 @@
 						<td
 							v-if="withDueDates"
 							class="utrecht-table__cell"
+							:class="{
+								'nl-own-record-list__due--warning':
+									row.dueTone === 'warning',
+							}"
 							data-testid="nl-own-record-list-due">
 							{{ row.due }}
 						</td>
@@ -184,6 +284,22 @@
 									download
 									data-testid="nl-own-record-list-download"
 									>{{ tr('Download') }}</a
+								>
+								<a
+									v-else-if="row.paper"
+									class="utrecht-link"
+									href="#"
+									data-testid="nl-own-record-list-download"
+									@click.prevent="download(row)"
+									>{{ tr('Download') }}</a
+								>
+								<a
+									v-if="row.ubl"
+									class="utrecht-link"
+									:href="row.ubl"
+									download
+									data-testid="nl-own-record-list-ubl"
+									>UBL</a
 								>
 								<a
 									v-if="row.share"
@@ -232,7 +348,9 @@ import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import {
 	authoredSources,
 	countedLede,
+	displayIn,
 	documentsReadOnce,
+	downloadCardFile,
 	downloadPaper,
 	emptyState,
 	hasActions,
@@ -240,6 +358,9 @@ import {
 	hasDescriptions,
 	hasDueDates,
 	hasSizes,
+	headingIn,
+	openRows,
+	readCardFiles,
 	readPapers,
 	recordCount,
 	recordRows,
@@ -295,6 +416,43 @@ async function readSources(mijn, sources) {
 	return reads.filter(Boolean)
 }
 
+/**
+ * What a load keeps of its reads: the collections and the rows per source key,
+ * and whether any read failed.
+ *
+ * @param {Array<{key: string, collection: object, rows: Array<object>|null}>} done The reads.
+ * @return {{collections: object, store: object, failed: boolean}} The list's new state.
+ * @spec openspec/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ */
+function keptReads(done) {
+	return {
+		collections: Object.fromEntries(
+			done.map((read) => [read.key, read.collection]),
+		),
+		store: Object.fromEntries(done.map((read) => [read.key, read.rows || []])),
+		failed: done.some((read) => read.rows === null),
+	}
+}
+
+/**
+ * The released files of each open card whose row names no file address;
+ * none when the list draws no cards.
+ *
+ * @param {{cards: boolean, cardRows: Array<object>, collections: {[key: string]: object}, mijn: object|null}} list The list.
+ * @return {Promise<{[key: string]: {pdf: object|null, ubl: object|null}}>} The files per row key.
+ * @spec openspec/changes/open-invoice-card-files/specs/client-documents-overview/spec.md#requirement-an-open-card-opens-its-released-pdf-and-ubl-file-req-cdo-016
+ */
+async function openCardFiles(list) {
+	if (!list.cards) {
+		return {}
+	}
+	return readCardFiles({
+		api: list.mijn?.api,
+		collections: list.collections,
+		rows: list.cardRows.filter((row) => !row.download && !row.ubl),
+	})
+}
+
 export default {
 	name: 'NlOwnRecordList',
 
@@ -303,6 +461,8 @@ export default {
 	props: {
 		/** The heading. */
 		label: { type: String, default: '' },
+		/** The heading per page language (`{en: 'To sign'}`); `label` stays the fallback. */
+		labels: { type: Object, default: null },
 		/** The line under the heading; `{count}` in it counts the rows. */
 		lede: { type: String, default: '' },
 		/** What an empty table says, text or `{nl, en}`; the widget's own sentence when absent. */
@@ -317,6 +477,10 @@ export default {
 		searchFrom: { type: String, default: '' },
 		/** Whether the list sits on a white card, with the search on the right of the heading (board conduction/PtDocuments). */
 		card: { type: Boolean, default: false },
+		/** Whether the lede stands on the right of the heading, on its line (board conduction/PtDocuments 'Facturen' and the count of 'Alle documenten'). */
+		ledeBeside: { type: Boolean, default: false },
+		/** `table` (the default) or `open-cards`: one card per row whose status a source names in `openStatuses`, with its number, status, amount, description, pay-by date and its `download` (PDF) and `ubl` files (board conduction/PtDocuments 'Facturen'). */
+		display: { type: String, default: 'table' },
 		/** How many rows, at most. */
 		limit: { type: [Number, String], default: 50 },
 		/** The shell's signed-in data; handed down by the grid, never authored. */
@@ -336,6 +500,7 @@ export default {
 			loading: false,
 			failed: false,
 			query: '',
+			cardFiles: {},
 		}
 	},
 
@@ -354,6 +519,14 @@ export default {
 		 */
 		pageLocale() {
 			return this.mijn?.locale || this.locale
+		},
+
+		/**
+		 * @return {string} The heading in the page language.
+		 * @spec openspec/changes/own-record-list-heading-language/specs/client-documents-overview/spec.md#requirement-the-own-record-list-heading-follows-the-page-language
+		 */
+		heading() {
+			return headingIn({ label: this.label, labels: this.labels }, this.pageLocale)
 		},
 
 		/**
@@ -384,6 +557,22 @@ export default {
 		 */
 		allRows() {
 			return recordRows(this.ownSources, this.store, this.pageLocale)
+		},
+
+		/**
+		 * @return {boolean} Whether the placement shows one card per open row instead of the table.
+		 * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
+		 */
+		cards() {
+			return displayIn(this.display) === 'open-cards'
+		},
+
+		/**
+		 * @return {Array<object>} The open rows a card display shows, newest first, within the limit.
+		 * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
+		 */
+		cardRows() {
+			return openRows(this.allRows).slice(0, rowLimit(this.limit))
 		},
 
 		/**
@@ -512,14 +701,35 @@ export default {
 			this.loading = true
 			this.failed = false
 			const done = await readSources(this.mijn, this.ownSources)
-			this.collections = Object.fromEntries(
-				done.map((read) => [read.key, read.collection]),
-			)
-			this.store = Object.fromEntries(
-				done.map((read) => [read.key, read.rows || []]),
-			)
-			this.failed = done.some((read) => read.rows === null)
+			Object.assign(this, keptReads(done))
 			this.loading = false
+			this.cardFiles = await openCardFiles(this)
+		},
+
+		/**
+		 * @param {{key: string}} row A card row.
+		 * @return {{pdf: object|null, ubl: object|null}} The row's released pdf and UBL file, none while they are not read.
+		 * @spec openspec/changes/open-invoice-card-files/specs/client-documents-overview/spec.md#requirement-an-open-card-opens-its-released-pdf-and-ubl-file-req-cdo-016
+		 */
+		filesOf(row) {
+			return this.cardFiles[row.key] || { pdf: null, ubl: null }
+		},
+
+		/**
+		 * Open one of a card's released files through the portal api.
+		 *
+		 * @param {{key: string}} row The card row.
+		 * @param {object} entry The file entry.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/open-invoice-card-files/specs/client-documents-overview/spec.md#requirement-an-open-card-opens-its-released-pdf-and-ubl-file-req-cdo-016
+		 */
+		async openCardFile(row, entry) {
+			await downloadCardFile({
+				api: this.mijn?.api,
+				collections: this.collections,
+				row,
+				entry,
+			})
 		},
 
 		/**
@@ -556,11 +766,64 @@ export default {
 </script>
 
 <style scoped>
+/* Board conduction/PtDocuments 'Facturen': each open invoice on its own white card. */
+.nl-own-record-list__cards {
+	display: grid;
+	gap: var(--utrecht-space-block-sm, 0.5rem);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.nl-own-record-list__card {
+	padding: var(--utrecht-space-block-md, 1rem) var(--utrecht-space-inline-md, 1rem);
+	border: 1px solid var(--nldesign-color-border, CanvasText);
+	border-radius: var(--nldesign-website-border-radius, 4px);
+	background: var(--nldesign-color-background, Canvas);
+}
+
+.nl-own-record-list__card-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--utrecht-space-inline-sm, 0.5rem);
+}
+
+.nl-own-record-list__card-title {
+	font-weight: 600;
+}
+
+.nl-own-record-list__card-amount {
+	margin-inline-start: auto;
+	font-weight: 600;
+}
+
+/* An invoice still to pay: its pay-by date reads in the warning tone. */
+.nl-own-record-list__due--warning {
+	color: var(--nldesign-color-warning, currentcolor);
+	font-weight: 600;
+}
+
 /* Board conduction/PtDocumentsPhone: in a narrow box (a phone, a side
    column) each row reads as a card, its name on top and one "label value"
    line per column; the column heads stay for a screen reader only. */
 .nl-own-record-list {
 	container: nl-own-record-list / inline-size;
+}
+
+/* A gap between the table's columns, so a header or a value never runs into the next one
+   ('GrootteStatus'); a theme's own table padding wins through the same tokens. */
+.nl-own-record-list__table .utrecht-table__cell,
+.nl-own-record-list__table .utrecht-table__header-cell {
+	padding-inline-end: var(--utrecht-table-cell-padding-inline-end, 1rem);
+}
+
+.nl-own-record-list__table .utrecht-table__header-cell {
+	padding-inline-end: var(--utrecht-table-header-cell-padding-inline-end, 1rem);
+}
+
+.nl-own-record-list__table .utrecht-table__row > :last-child {
+	padding-inline-end: 0;
 }
 
 @container nl-own-record-list (max-width: 37.5rem) {

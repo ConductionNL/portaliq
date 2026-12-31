@@ -84,10 +84,22 @@ one and since when, and offer the administrator a way to ask for a change. A cha
 through a ticket. Board: conduction/PtTeam ("Inloggen via je organisatie", "Beheer de koppeling").
 
 #### Scenario: The link to the identity provider is shown
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN Gemeente Zuiddrecht signs in through Entra ID of `zuiddrecht.nl` since 2 May 2024
-- WHEN Fatima opens the team page
+- WHEN Fatima, client administrator, opens the team page
 - THEN she reads that link and its date, and a request to change it opens a ticket
+- @e2e tests/e2e/mijn-conduction-team-sign-in.spec.ts
+
+#### Scenario: No provider configured yet
+- GIVEN a client organisation with no identity provider for its e-mail domain
+- WHEN its administrator opens the team page
+- THEN the block says the organisation signs in with portal accounts, and the change request still opens a ticket
+- @e2e tests/e2e/mijn-conduction-team-sign-in.spec.ts
+
+#### Scenario: Only an administrator sees the block
+- GIVEN a member, not an administrator, of the client organisation
+- WHEN she opens the team page
+- THEN the sign-in link is not shown and its reader answers 403
+- @e2e tests/e2e/mijn-conduction-team-sign-in.spec.ts
 
 ### Requirement: The client administrator sees the users and groups of the environment (REQ-COU-007)
 

@@ -196,7 +196,8 @@ class PortalOverviewTest extends TestCase {
 	/**
 	 * A figures block keeps `stateFirst` only as true; a non-boolean value, or the flag on another block, is dropped.
 	 *
-	 * @spec openspec/changes/figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
+	 * @spec openspec/changes/archive/2026-12-26-figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#scenario-the-option-is-kept-only-as-true-on-a-figures-block
 	 *
 	 * @return void
 	 */

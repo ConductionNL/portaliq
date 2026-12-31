@@ -115,7 +115,7 @@ class PortalBlockLayoutFootTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+	 * @spec openspec/changes/archive/2026-12-26-foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
 	 */
 	public function testAFootKeepsAWellFormedYearField(): void {
 		$foot = new PortalBlockLayoutFoot();

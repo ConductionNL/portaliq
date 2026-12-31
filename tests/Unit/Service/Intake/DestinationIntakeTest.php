@@ -80,6 +80,29 @@ class DestinationIntakeTest extends TestCase {
 		$this->assertCount(1, $fake->calls);
 	}//end testASubmitSendsTheMappedAnswersAndTheServerValuesAndWritesNothingInPortaliq()
 
+	/**
+	 * A field the form does not declare never reaches the destination: the
+	 * mapping OpenRegister's submit service writes through names only the
+	 * declared fields, so an extra `isAdmin` in the body has no property to land on.
+	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#scenario-a-field-not-declared-on-the-form-is-dropped-never-persisted
+	 */
+	public function testAFieldTheFormDoesNotDeclareHasNoPlaceInTheMapping(): void {
+		$fake = new FormSubmitFake(outcome: ['reference' => 'r', 'id' => 'u-1', 'receivedAt' => '2026-10-11T09:00:00+00:00', 'confirmation' => []]);
+		$this->intake(fake: $fake)->submit(
+			binding: $this->binding(),
+			render: ['fields' => $this->fields()],
+			answers: ['title' => 'Bezwaar', 'description' => 'Toelichting', 'isAdmin' => true]
+		);
+
+		$this->assertCount(1, $fake->calls);
+		$mapped = array_map(static fn (array $field): string => (string)($field['name'] ?? ''), (array)$fake->calls[0]['mapping']['fields']);
+		$this->assertContains('title', $mapped);
+		$this->assertContains('description', $mapped);
+		$this->assertNotContains('isAdmin', $mapped);
+		$this->assertArrayNotHasKey('isAdmin', $fake->calls[0]['mapping']['fixed']);
+	}//end testAFieldTheFormDoesNotDeclareHasNoPlaceInTheMapping()
+
 	public function testADestinationRefusalComesBackOnTheField(): void {
 		$fake   = new FormSubmitFake(outcome: FormSubmitFake::refusal(status: 422, findings: [['property' => 'title', 'code' => 'enum', 'message' => 'Kies een waarde uit de lijst.']]));
 		$result = $this->intake(fake: $fake)->submit(binding: $this->binding(), render: ['fields' => $this->fields()], answers: ['title' => 'x']);

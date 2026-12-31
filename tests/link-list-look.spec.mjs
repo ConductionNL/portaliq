@@ -58,10 +58,13 @@ test('the widget draws the eyebrow, a hidden icon and the note after a rule', ()
 
 test('every mijn-conduction documents page draws its folders as the board does', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	// The invoices pages follow board conduction/PtInvoices, which draws no
+	// folder rail.
 	const pages = site.pages.filter((page) =>
-		(page.body?.bands ?? []).some((band) => band.tone === 'surface'),
+		(page.body?.bands ?? []).some((band) => band.tone === 'surface')
+		&& page.route !== '/documenten/facturen',
 	)
-	assert.equal(pages.length, 6)
+	assert.equal(pages.length, 4)
 	for (const page of pages) {
 		const folders = page.body.widgets.find(
 			(widget) =>

@@ -108,7 +108,12 @@ test('on a phone the side menu is one scrolling row of tabs, the bar under the c
 	)
 	assert.match(
 		rule,
-		/\[aria-current='page'\] \{[^}]*box-shadow: inset 0 -3px 0 var\(--nldesign-color-primary/s,
+		/\[aria-current='page'\]::after \{[^}]*border-block-end: 3px solid var\(--nldesign-color-primary/s,
+	)
+	assert.doesNotMatch(
+		rule,
+		/\[aria-current='page'\] \{[^}]*box-shadow/s,
+		'a bar on a rounded tab is a straight bar, not a shadow that bends into the corner',
 	)
 })
 
@@ -216,7 +221,7 @@ test('only a link list with a counting link gets the signed-in data', () => {
 	)
 })
 
-test("mijn-conduction's Mappen cards count contracts, invoices and both", () => {
+test("mijn-conduction's Mappen cards count contracts, invoices, papers and all of them", () => {
 	const site = JSON.parse(
 		readFileSync(join(ROOT, 'lib/Settings/sites/mijn-conduction.json'), 'utf8'),
 	)
@@ -234,12 +239,27 @@ test("mijn-conduction's Mappen cards count contracts, invoices and both", () => 
 			const byHref = Object.fromEntries(
 				links.map((l) => [l.href, linkCountSources(l)]),
 			)
-			assert.deepEqual(byHref['/documenten'], [CONTRACTS, INVOICES])
+			const papers = (group) => ({ ...CONTRACTS, documents: group })
+			assert.deepEqual(byHref['/documenten'], [
+				CONTRACTS,
+				INVOICES,
+				papers('SLA'),
+				papers('Privacy'),
+				papers('Rapportages'),
+			])
 			assert.deepEqual(byHref['/documenten/contracten'], [CONTRACTS])
 			assert.deepEqual(byHref['/documenten/facturen'], [INVOICES])
+			for (const group of ['SLA', 'Privacy', 'Rapportages']) {
+				assert.deepEqual(
+					byHref[`/documenten/${group.toLowerCase()}`],
+					[papers(group)],
+					'a paper folder counts its papers on the contracts (portaliq#5928)',
+				)
+			}
 		}
 	}
-	assert.equal(cards, 8, 'the six document pages and the two strip card pages')
+	// The invoices pages (nl, en) draw no folder rail, as board conduction/PtInvoices.
+	assert.equal(cards, 12)
 })
 
 test('each counted collection is read once, in the order the links name it', () => {
@@ -287,4 +307,19 @@ test('the side menu sits on a white card, as the Mappen card of board conduction
 		rule[0],
 		/background-color: var\(--nldesign-website-card-background-color, Canvas\)/,
 	)
+})
+
+test('a count source may name a group of papers, counted under its own key', () => {
+	const [papers, rows] = linkCountSources({
+		count: [
+			{ app: 'pipelinq', collection: 'clientContracts', documents: 'Privacy' },
+			{ app: 'pipelinq', collection: 'clientContracts' },
+		],
+	})
+	assert.equal(papers.documents, 'Privacy')
+	assert.equal(rows.documents, undefined)
+	assert.equal(countKey(papers), 'pipelinq:clientContracts:Privacy')
+	assert.equal(countKey(rows), 'pipelinq:clientContracts')
+	const store = { [countKey(papers)]: [{}], [countKey(rows)]: [{}, {}] }
+	assert.equal(linkCount([papers, rows], store), 3)
 })

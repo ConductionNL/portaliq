@@ -1526,6 +1526,115 @@ function barEntry(group) {
 }
 
 /**
+ * The bar menu with the portal's counted line under each dropdown it
+ * summarises (`residentMenu.summaries`, board conduction/PtChrome: "3 open,
+ * 1 waiting for you"); the menu itself when there are none.
+ *
+ * @param {{title: string, items: Array<object>}|null} menu The bar menu, from residentBarMenu().
+ * @param {{summaries?: object, badges?: object, recordRows?: object, locale?: string}|null} describe The summaries, the portal's counts, the loaded rows and the page language.
+ * @return {{title: string, items: Array<object>}|null} The menu.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+ */
+export function withSummaries(menu, describe) {
+	if (!menu || !describe?.summaries || typeof describe.summaries !== 'object') {
+		return menu
+	}
+	return {
+		...menu,
+		items: menu.items.map((entry) => summarisedEntry(entry, describe)),
+	}
+}
+
+/**
+ * A bar entry with the counted line under its dropdown, or itself without one.
+ *
+ * @param {object} entry The bar entry.
+ * @param {object} describe The summaries, counts, rows and page language.
+ * @return {object} The entry.
+ */
+function summarisedEntry(entry, describe) {
+	if (!Array.isArray(entry.items)) {
+		return entry
+	}
+	const summary = summaryOf(entry.items, describe)
+	return summary === '' ? entry : { ...entry, summary }
+}
+
+/**
+ * The counted line under a dropdown (`residentMenu.summaries`, board
+ * conduction/PtChrome: "3 open, 1 waiting for you"): the text of the first
+ * item the portal summarises that has counted rows, in the page language,
+ * with `{count}` the counted rows and each named count the rows its `where`
+ * keeps; '' when none applies or nothing is counted.
+ *
+ * @param {Array<object>} items The group's items.
+ * @param {{summaries?: object, badges?: object, recordRows?: object, locale?: string}|null} describe The summaries, the portal's counts, the loaded rows and the page language.
+ * @return {string} The line, or ''.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+ */
+export function summaryOf(items, describe) {
+	const summaries = describe?.summaries
+	if (!summaries || typeof summaries !== 'object' || !Array.isArray(items)) {
+		return ''
+	}
+	const item = items.find((one) => summarisedRows(one?.key, describe).length > 0)
+	return item ? summaryLine(item.key, describe) : ''
+}
+
+/**
+ * The line of one summarised item that has counted rows.
+ *
+ * @param {string} key The item's name (`app:page`).
+ * @param {{summaries: object, locale?: string}} describe The summaries, counts, rows and page language.
+ * @return {string} The line, or '' without a text in the page language.
+ */
+function summaryLine(key, describe) {
+	const { texts, counts } = describe.summaries[key]
+	const text = nameIn(texts, localeChain(describe.locale))
+	const rows = summarisedRows(key, describe)
+	return text === '' ? '' : filledSummary(text, { rows, counts })
+}
+
+/**
+ * The rows a summarised item counts: those of the portal's count beside it
+ * (`residentMenu.badges`), as the shell loaded them; none when the item is
+ * not summarised or not counted.
+ *
+ * @param {string|undefined} key The item's name (`app:page`).
+ * @param {{summaries: object, badges?: object, recordRows?: object}} describe The summaries, counts and loaded rows.
+ * @return {Array<object>} The rows.
+ */
+function summarisedRows(key, describe) {
+	const badge = describe.badges?.[key]
+	if (
+		typeof key !== 'string'
+		|| !Object.hasOwn(describe.summaries, key)
+		|| !badge
+	) {
+		return []
+	}
+	const entry = { contribution: { app: key.split(':')[0] }, page: { badge } }
+	return badgeRows(entry, describe.recordRows) || []
+}
+
+/**
+ * A summary's text with its counts filled in.
+ *
+ * @param {string} text The text.
+ * @param {{rows: Array<object>, counts?: Record<string, object>}} counted The counted rows and the named counts, each a `where`.
+ * @return {string} The line.
+ */
+function filledSummary(text, { rows, counts }) {
+	const values = { count: rows.length }
+	for (const [name, where] of Object.entries(counts || {})) {
+		values[name] = rowsWhere(rows, where).length
+	}
+	return text.replace(/\{([A-Za-z]+)\}/g, (whole, name) =>
+		Object.hasOwn(values, name) ? String(values[name]) : whole,
+	)
+}
+
+/**
  * The plain entry of a group: its key, name and address from its first item.
  *
  * @param {object} group The group.

@@ -32,7 +32,6 @@ Board: conduction/PtTickets ("De maand tegen de afspraken").
 - THEN the block is kept, and on a collection that does not declare it the block is dropped
 
 #### Scenario: The tickets page shows the organisation's month
-@e2e exclude covered by ListBlockNormaliserTest and tests/service-levels-block.spec.mjs; the tickets page's e2e test lands with pipelinq's placement of the block
 - GIVEN pipelinq's tickets page, whose record is `clientRequests`, with a block `{type: serviceLevels, collection: clientOrganisation, eachRecord: true}`
 - WHEN Fatima opens the tickets page
 - THEN the block is kept, the page loads `clientOrganisation`, and the block reads the service levels of her organisation's row

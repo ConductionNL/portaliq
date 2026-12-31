@@ -525,6 +525,14 @@ test('a widget reads by its name: the public label, the registry name, else the 
 	assert.equal(widgetLabel('myOwnWidget', {}), 'My Own Widget')
 })
 
+test('a widget’s public label outranks its registry name, in the bar and in the dialog title', async () => {
+	const { widgetLabel } = await import('../src/lib/widgetLabels.js')
+	const registry = { markdown: { displayName: 'Tekst (markdown)' } }
+	assert.equal(widgetLabel('markdown', registry), 'Tekst')
+	const source = readFileSync(join(ROOT, 'src', 'editor', 'PageGridEditor.vue'), 'utf8')
+	assert.match(source, /'Widget settings: \{name\}',\s*\{\s*name: this\.labelOf\(widget\.type\)/)
+})
+
 test('the editor shows the widget name, never the raw key, in the cell bar, the item name and the inspector', () => {
 	const source = readFileSync(join(ROOT, 'src', 'editor', 'PageGridEditor.vue'), 'utf8')
 	assert.doesNotMatch(source, /cell-key">\{\{\s*item\.widgetKey\s*\}\}/)
