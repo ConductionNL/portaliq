@@ -108,6 +108,51 @@
 			</p>
 		</form>
 		<form
+			v-if="resetLink && ownReset"
+			class="pq-password-signin pq-password-signin--set"
+			data-testid="site-signin-set-form"
+			@submit.prevent="sendNewPassword">
+			<p
+				v-if="newPasswordState === 'done'"
+				class="pq-password-signin__note"
+				role="status"
+				data-testid="site-signin-set-done">
+				{{ passwordSetLabel }}
+			</p>
+			<template v-else>
+				<div class="pq-password-signin__field">
+					<label class="pq-password-signin__label" :for="`${id}-new`">{{
+						newPasswordLabel
+					}}</label>
+					<input
+						:id="`${id}-new`"
+						v-model="newPassword"
+						class="pq-password-signin__input"
+						name="new-password"
+						type="password"
+						autocomplete="new-password"
+						required
+						data-testid="site-signin-set-password" />
+				</div>
+				<div class="pq-password-signin__row">
+					<button
+						type="submit"
+						class="pq-password-signin__button"
+						:disabled="newPasswordSending"
+						data-testid="site-signin-set-send">
+						{{ setPasswordButtonLabel }}
+					</button>
+				</div>
+				<p
+					v-if="newPasswordState !== ''"
+					class="pq-password-signin__error"
+					role="alert"
+					data-testid="site-signin-set-error">
+					{{ newPasswordMessage }}
+				</p>
+			</template>
+		</form>
+		<form
 			v-if="resetting"
 			class="pq-password-signin pq-password-signin--reset"
 			data-testid="site-signin-reset-form"
@@ -164,6 +209,8 @@ import {
 	requestReset,
 	requestTokenFromPage,
 	resetAddress,
+	resetLinkOf,
+	setNewPassword,
 } from '../../lib/passwordSignIn.js'
 
 let counter = 0
@@ -199,6 +246,26 @@ export default {
 			default: 'Inloggen lukt nu niet. Probeer het later opnieuw.',
 		},
 
+		/** The new-password form's field label, for a person who opened the mailed link. */
+		newPasswordLabel: { type: String, default: 'Nieuw wachtwoord' },
+		/** The new-password form's button. */
+		setPasswordButtonLabel: { type: String, default: 'Wachtwoord opslaan' },
+		/** What the page says once the new password is set. */
+		passwordSetLabel: {
+			type: String,
+			default: 'Je nieuwe wachtwoord is opgeslagen. Je kunt nu inloggen.',
+		},
+		/** What the page says when the mailed link is used up, expired or wrong. */
+		invalidLinkLabel: {
+			type: String,
+			default: 'Deze link werkt niet meer. Vraag een nieuwe link aan via "Wachtwoord vergeten".',
+		},
+		/** What the page says when the platform's password rules refuse the new password. */
+		passwordRefusedLabel: {
+			type: String,
+			default: 'Dit wachtwoord is niet toegestaan. Kies een langer of moeilijker wachtwoord.',
+		},
+
 		/** What the card says when the platform did not accept the e-mail address and password. */
 		wrongPasswordLabel: {
 			type: String,
@@ -221,6 +288,9 @@ export default {
 			resetSending: false,
 			resetSent: false,
 			resetFailed: false,
+			newPassword: '',
+			newPasswordSending: false,
+			newPasswordState: '',
 		}
 	},
 
@@ -247,6 +317,22 @@ export default {
 		 */
 		ownReset() {
 			return this.reset.url !== ''
+		},
+
+		/**
+		 * @return {{userId: string, token: string}|null} The mailed link's account and token from the page's address.
+		 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+		 */
+		resetLink() {
+			return typeof window === 'undefined' ? null : resetLinkOf(window.location.search)
+		},
+
+		/** @return {string} What the new-password form says about a failed try. */
+		newPasswordMessage() {
+			if (this.newPasswordState === 'refused') {
+				return this.passwordRefusedLabel
+			}
+			return this.newPasswordState === 'invalid' ? this.invalidLinkLabel : this.failedLabel
 		},
 
 		/**
@@ -355,6 +441,27 @@ export default {
 			this.resetSending = false
 			this.resetSent = accepted
 			this.resetFailed = !accepted
+		},
+
+		/**
+		 * Set the new password with the mailed link's token. A refused password
+		 * keeps the form for another try; a set password ends it.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+		 */
+		async sendNewPassword() {
+			this.newPasswordSending = true
+			this.newPasswordState = ''
+			this.newPasswordState = await setNewPassword({
+				...this.reset,
+				...this.resetLink,
+				password: this.newPassword,
+			})
+			this.newPasswordSending = false
+			if (this.newPasswordState === 'done') {
+				this.newPassword = ''
+			}
 		},
 
 		/**

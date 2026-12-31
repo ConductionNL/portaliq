@@ -128,3 +128,44 @@ export async function requestReset({ url, portal, email }, fetchImpl = fetch) {
 		return false
 	}
 }
+
+/**
+ * The account and token of a mailed set-password link, read from the page's
+ * address (`?resetUser=…&resetToken=…`). Both must be there, or the page shows
+ * no new-password form.
+ *
+ * @param {string} search The page's query string.
+ * @return {{userId: string, token: string}|null} The link's parts, or null.
+ * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+ */
+export function resetLinkOf(search) {
+	const params = new URLSearchParams(String(search || ''))
+	const userId = (params.get('resetUser') || '').trim()
+	const token = (params.get('resetToken') || '').trim()
+	return userId !== '' && token !== '' ? { userId, token } : null
+}
+
+/**
+ * Set the new password with a mailed link's token. A refused password and a
+ * bad link are told apart, so the form can keep the link for another try.
+ *
+ * @param {{url: string, portal: string, userId: string, token: string, password: string}} ask The reset address (from `resetAddress`), the portal, the link's parts and the new password.
+ * @param {typeof fetch} fetchImpl The fetch to use.
+ * @return {Promise<'done'|'invalid'|'refused'|'failed'>} How it ended.
+ * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+ */
+export async function setNewPassword({ url, portal, userId, token, password }, fetchImpl = fetch) {
+	try {
+		const body = JSON.stringify({ portal, userId, token, password })
+		const response = await fetchImpl(`${url}/set`, { ...JSON_POST, body })
+		if (response.ok) {
+			return 'done'
+		}
+		if (response.status === 422) {
+			return 'refused'
+		}
+		return response.status === 400 ? 'invalid' : 'failed'
+	} catch {
+		return 'failed'
+	}
+}
