@@ -83,7 +83,7 @@ class SiteCatalogueController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 240, period: 60)]
 	public function subject(string $slug): JSONResponse {
-		return $this->answer(path: SiteCatalogueRead::THEMES . '/' . $slug);
+		return $this->answer(path: SiteCatalogueRead::THEMES . '/' . $slug, routeKey: 'slug');
 	}//end subject()
 
 	/**
@@ -113,7 +113,7 @@ class SiteCatalogueController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 240, period: 60)]
 	public function publication(string $id): JSONResponse {
-		return $this->answer(path: SiteCatalogueRead::PUBLICATIONS . '/' . $id);
+		return $this->answer(path: SiteCatalogueRead::PUBLICATIONS . '/' . $id, routeKey: 'id');
 	}//end publication()
 
 	/**
@@ -129,18 +129,24 @@ class SiteCatalogueController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 240, period: 60)]
 	public function attachments(string $id): JSONResponse {
-		return $this->answer(path: SiteCatalogueRead::PUBLICATIONS . '/' . $id . '/attachments');
+		return $this->answer(path: SiteCatalogueRead::PUBLICATIONS . '/' . $id . '/attachments', routeKey: 'id');
 	}//end attachments()
 
 	/**
 	 * Read one list with the visitor's query.
 	 *
-	 * @param string $path THEMES or PUBLICATIONS.
+	 * The route's own parameter is part of the path, so it is not passed on as a filter as well:
+	 * a plain field name now passes as one, and `id=<publication>` would filter the attachments list.
+	 *
+	 * @param string $path     THEMES or PUBLICATIONS, or one of them and a plain id.
+	 * @param string $routeKey The route parameter already in the path, or '' for a list.
 	 *
 	 * @return JSONResponse The answer.
 	 */
-	private function answer(string $path): JSONResponse {
-		$read = $this->read->read(path: $path, query: $this->request->getParams());
+	private function answer(string $path, string $routeKey=''): JSONResponse {
+		$query = $this->request->getParams();
+		unset($query[$routeKey]);
+		$read = $this->read->read(path: $path, query: $query);
 		if ($read['status'] === Http::STATUS_NOT_FOUND) {
 			return new JSONResponse(data: ['message' => 'not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}

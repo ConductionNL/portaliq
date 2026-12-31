@@ -142,4 +142,19 @@ class SiteCatalogueControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame('Bijlage', $response->getData()['results'][0]['title']);
 	}//end testAttachmentsAnswersThePublicationsDocuments()
+
+	/**
+	 * The id or slug in the path is not passed on as a filter too; the rest of the query is.
+	 *
+	 * @return void
+	 */
+	public function testTheRouteParameterIsNotPassedOnAsAFilter(): void {
+		[$attachments, $read] = $this->controller(answer: ['status' => 200, 'body' => ['results' => []]], params: ['id' => 'abc', '_limit' => '5']);
+		$read->expects($this->once())->method('read')->with(SiteCatalogueRead::PUBLICATIONS . '/abc/attachments', ['_limit' => '5']);
+		$attachments->attachments(id: 'abc');
+
+		[$subject, $themes] = $this->controller(answer: ['status' => 200, 'body' => ['slug' => 'parkeren']], params: ['slug' => 'parkeren']);
+		$themes->expects($this->once())->method('read')->with(SiteCatalogueRead::THEMES . '/parkeren', []);
+		$subject->subject(slug: 'parkeren');
+	}//end testTheRouteParameterIsNotPassedOnAsAFilter()
 }//end class
