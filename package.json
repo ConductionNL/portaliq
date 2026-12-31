@@ -685,7 +685,7 @@
     "postcss": "^8.5.35",
     "prettier": "^3.9.10",
     "sass": "^1.109.0",
-    "sass-loader": "^17.1.1",
+    "sass-loader": "^17.2.0",
     "style-loader": "~4.0.0",
     "stylelint": "^18.2.0",
     "terser-webpack-plugin": "^5.3.14",
