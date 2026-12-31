@@ -208,6 +208,7 @@ export default {
 		'Last active {date}': 'Laatst actief {date}',
 		'{used} of {limit} seats in use': '{used} van {limit} plekken in gebruik',
 		'{used} seats in use': '{used} plekken in gebruik',
+		'{used} seat in use': '{used} plek in gebruik',
 		'Only an administrator sees the team.':
 			'Alleen een beheerder ziet het team.',
 		'Sign in through your organisation':
@@ -599,6 +600,7 @@ export default {
 		'Last active {date}': 'Last active {date}',
 		'{used} of {limit} seats in use': '{used} of {limit} seats in use',
 		'{used} seats in use': '{used} seats in use',
+		'{used} seat in use': '{used} seat in use',
 		'Only an administrator sees the team.':
 			'Only an administrator sees the team.',
 		'Sign in through your organisation':
@@ -983,6 +985,7 @@ export default {
 		'Last active {date}': 'Dernière activité {date}',
 		'{used} of {limit} seats in use': '{used} places utilisées sur {limit}',
 		'{used} seats in use': '{used} places utilisées',
+		'{used} seat in use': '{used} place utilisée',
 		'Only an administrator sees the team.':
 			"Seul un administrateur voit l'équipe.",
 		'Sign in through your organisation':
@@ -1375,6 +1378,7 @@ export default {
 		'Last active {date}': 'Zuletzt aktiv {date}',
 		'{used} of {limit} seats in use': '{used} von {limit} Plätzen belegt',
 		'{used} seats in use': '{used} Plätze belegt',
+		'{used} seat in use': '{used} Platz belegt',
 		'Only an administrator sees the team.':
 			'Nur ein Administrator sieht das Team.',
 		'Sign in through your organisation':
