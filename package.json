@@ -560,7 +560,8 @@
     "check:draft-rows": "node --test tests/draft-rows.spec.mjs",
     "check:notification-settings-save": "node --test tests/notification-settings-save.spec.mjs",
     "check:portal-objects-over": "node --test tests/portal-objects-over.spec.mjs",
-    "check:ticket-reply-with-file": "node --test tests/ticket-reply-with-file.spec.mjs"
+    "check:ticket-reply-with-file": "node --test tests/ticket-reply-with-file.spec.mjs",
+    "check:site-link": "node --test tests/site-link.spec.mjs"
   },
   "browserslist": [
     "extends @nextcloud/browserslist-config"
