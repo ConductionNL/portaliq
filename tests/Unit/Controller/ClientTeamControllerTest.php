@@ -172,6 +172,15 @@ class ClientTeamControllerTest extends TestCase {
 		$this->assertSame(7, $this->controller->list()->getData()['seats']['limit']);
 	}
 
+	public function testWhenNothingNamesASeatLimitTheTeamReaderReportsItUnknown(): void {
+		$admin = $this->account('a1', 'administrator');
+		$this->signedInAs($admin, [$admin]);
+		$this->roster->method('openInvitations')->willReturn(0);
+		$this->config->method('getValueInt')->willReturnCallback(static fn (string $app, string $key, int $default): int => $default);
+		$this->subscriptions->method('readCollection')->willReturn([]);
+		$this->assertSame(['inUse' => 1, 'invited' => 0, 'limit' => null], $this->controller->list()->getData()['seats']);
+	}
+
 	public function testAMemberCannotReadTheTeam(): void {
 		$member = $this->account('m1', 'member');
 		$this->signedInAs($member, [$this->account('a1', 'administrator'), $member]);

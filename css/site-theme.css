@@ -843,11 +843,11 @@
  * announced politely.
  */
 .pq-site .utrecht-alert--notice {
-	border-inline-start: var(--utrecht-alert-notice-border-width, 6px) solid
-		var(
-			--utrecht-alert-notice-border-color,
-			var(--nldesign-color-warning, currentColor)
-		);
+	position: relative;
+	padding-inline-start: calc(
+		var(--utrecht-alert-padding-inline-start, 24px) +
+			var(--utrecht-alert-notice-border-width, 6px)
+	);
 	border-radius: var(
 		--nldesign-website-border-radius,
 		var(--utrecht-border-radius-md, 6px)
@@ -856,6 +856,23 @@
 		--utrecht-alert-notice-background-color,
 		var(--nldesign-component-status-badge-warning-background-color, transparent)
 	);
+}
+
+/* The line along the start stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.pq-site .utrecht-alert--notice::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(
+		--nldesign-website-border-radius,
+		var(--utrecht-border-radius-md, 6px)
+	);
+	border-inline-start: var(--utrecht-alert-notice-border-width, 6px) solid
+		var(
+			--utrecht-alert-notice-border-color,
+			var(--nldesign-color-warning, currentColor)
+		);
+	pointer-events: none;
 }
 
 .pq-site .utrecht-alert__content {
@@ -2579,8 +2596,21 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 	);
 	color: var(--nldesign-color-text, var(--utrecht-document-color));
 	font-weight: 700;
-	box-shadow: inset 4px 0 0
+}
+
+/* The bar beside the page on screen stops where the corner curve starts. */
+.pq-site .pq-account .pq-resident-menu__link--current {
+	position: relative;
+}
+
+.pq-site .pq-account .pq-resident-menu__link--current::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--nldesign-website-border-radius, 0px);
+	border-inline-start: 4px solid
 		var(--thematiq-accent-color, var(--nldesign-color-primary));
+	pointer-events: none;
 }
 
 /* The Den Haag link label is a flex row, so a subline would sit beside the
@@ -4149,6 +4179,13 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 	font-weight: 700;
 }
 
+/* The designed menu's links are square, so the bar beside the current page runs their full height. */
+.pq-site:has(.pq-site__header--designed)
+	.pq-account
+	.pq-resident-menu__link--current::before {
+	inset-block: 0;
+}
+
 .pq-site:has(.pq-site__header--designed) .pq-account .pq-resident-menu__badge {
 	display: inline-flex;
 	align-items: center;
@@ -4535,8 +4572,18 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 }
 
 .pq-site:has(.pq-site__header--designed) .pq-inbox-row--unread {
-	box-shadow: inset 4px 0 0
+	position: relative;
+}
+
+/* The accent bar of an unread message stops where the corner curve starts. */
+.pq-site:has(.pq-site__header--designed) .pq-inbox-row--unread::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--nldesign-website-border-radius-large, 6px);
+	border-inline-start: 4px solid
 		var(--thematiq-accent-color, var(--nldesign-color-primary));
+	pointer-events: none;
 }
 
 .pq-site:has(.pq-site__header--designed) .pq-inbox-row__header {
@@ -6183,6 +6230,14 @@ body:has(.pq-plain__header) .pq-site__skip {
 	font: inherit;
 	font-weight: 500;
 	cursor: pointer;
+}
+
+/* The passkey button beside the account's own: outlined, so the password
+ * form's button stays the card's one primary action
+ * (passkey-sign-in-on-the-card). */
+.pq-password-signin__button--passkey {
+	background-color: transparent;
+	color: var(--nldesign-color-action, var(--nldesign-color-primary, CanvasText));
 }
 
 .pq-password-signin__lost {

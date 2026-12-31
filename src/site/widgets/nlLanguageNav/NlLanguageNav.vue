@@ -12,7 +12,10 @@
 	for the same reason.
 -->
 <template>
-	<section v-if="cards && listed.length > 1" data-testid="nl-language-cards">
+	<section
+		v-if="cards && listed.length > 1"
+		class="nl-language-nav__card"
+		data-testid="nl-language-cards">
 		<fieldset class="utrecht-form-fieldset utrecht-form-fieldset--html-fieldset">
 			<legend
 				class="utrecht-form-fieldset__legend utrecht-form-fieldset__legend--html-legend">
@@ -275,3 +278,17 @@ export default {
 	},
 }
 </script>
+
+<style scoped>
+/* Board conduction/PtAccount draws "Taal en weergave" as a card, like the
+   Beveiliging card beside it: layout and theme tokens only. */
+.nl-language-nav__card {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 24px;
+	background: var(--utrecht-document-background-color, Canvas);
+	border: 1px solid var(--nldesign-color-border, currentcolor);
+	border-radius: 10px;
+}
+</style>

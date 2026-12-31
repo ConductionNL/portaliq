@@ -9039,6 +9039,10 @@ OC.L10N.register(
         "For an open column: the word per language code.": "Voor een open-kolom: het woord per taalcode.",
         "Ask form": "Antwoordformulier",
         "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares.": "Het antwoordformulier van een berichtenblok in de eigen woorden van het portaal (bord conduction/PtTicket: de placeholder in 'Je antwoord'). Zelfde vorm als het `form` van een actieblok; de site past het alleen toe op velden die de askAction van de app kent.",
+        "A counted line at the foot of a menu dropdown, by the counted item it summarises (app:page, with a count under badges): a text per language code (texts) where {count} is the item's counted rows and each named count (counts) is the rows its field values keep. The first summarised item in a dropdown with counted rows draws the line; without counted rows there is no line.": "Een getelde regel onderaan een uitklapmenu, per getelde ingang die hij samenvat (app:page, met een telling onder badges): een tekst per taalcode (texts) waarin {count} de getelde rijen van de ingang is en elke benoemde telling (counts) de rijen die de veldwaarden overhouden. De eerste samengevatte ingang in een uitklapmenu met getelde rijen tekent de regel; zonder getelde rijen is er geen regel.",
+        "A one-line description under an item of the menu's dropdowns, by item name (app:page or a section) or, for a plain link, by its route (/aanvragen); each a text per language code. An item without one shows only its name.": "Een beschrijving van één regel onder een ingang van de uitklapmenu's, per ingangsnaam (app:page of een sectie) of, voor een gewone link, per route (/aanvragen); elk een tekst per taalcode. Een ingang zonder beschrijving toont alleen de naam.",
+        "Dropdown summaries": "Samenvattingen van uitklapmenu's",
+        "Item descriptions": "Beschrijvingen van ingangen",
         "On a messages block: the words beside a staff post's name when the app names no organisation for it; per language in `staffOrganisations`.": "Op een berichtenblok: de woorden naast de naam van een medewerker als de app voor dat bericht geen organisatie noemt; per taal in `staffOrganisations`.",
         "Staff organisation": "Organisatie van medewerkers",
         "Staff organisation per language": "Organisatie van medewerkers per taal",
@@ -9053,7 +9057,18 @@ OC.L10N.register(
         "The client organisation the person acts for (client-organisation-users): the same value as the linked app's `clientOrganisation` claim, written with it at every sign-in and on an invitation, so the client team can be read by it. Empty when the account is not linked to a client.": "De klantorganisatie waarvoor de persoon optreedt (client-organisation-users): dezelfde waarde als de claim `clientOrganisation` van de gekoppelde app, bij elke aanmelding en bij een uitnodiging samen met die claim geschreven, zodat het klantteam erop gelezen kan worden. Leeg als het account niet aan een klant gekoppeld is.",
         "The subject reference of the client administrator who invited this person (client-organisation-users REQ-COU-003). Empty for an account that was not invited from the client side.": "De subjectverwijzing van de klantbeheerder die deze persoon heeft uitgenodigd (client-organisation-users REQ-COU-003). Leeg voor een account dat niet vanaf de klantkant is uitgenodigd.",
         "Subtitle template fields": "Velden die de subregel kiezen",
-        "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status).": "De velden waarvan de waarde een `subtitleTemplates`-regel kiest, in volgorde: het eerste veld waarvan de waarde een regel heeft wint, anders `subtitleTemplate`. Zonder deze lijst kiest het statusveld (board commonground/PtStart: een ticket dat een team meldde leest \"vraag van Team Communicatie\", wat de status ook is)."
+        "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status).": "De velden waarvan de waarde een `subtitleTemplates`-regel kiest, in volgorde: het eerste veld waarvan de waarde een regel heeft wint, anders `subtitleTemplate`. Zonder deze lijst kiest het statusveld (board commonground/PtStart: een ticket dat een team meldde leest \"vraag van Team Communicatie\", wat de status ook is).",
+        "The client sign-in links could not be loaded. The portal needs an organisation.": "De inloglinks van klanten konden niet worden geladen. Het portaal heeft een organisatie nodig.",
+        "Every client organisation signs in with portal accounts.": "Elke klantorganisatie logt in met portaalaccounts.",
+        "Identity provider": "Identiteitsprovider",
+        "E-mail domain": "E-maildomein",
+        "Since": "Sinds",
+        "Set a sign-in link": "Een inloglink instellen",
+        "The client sign-in links are saved.": "De inloglinks van klanten zijn opgeslagen.",
+        "Check the client organisation, the identity provider, the e-mail domain and the date.": "Controleer de klantorganisatie, de identiteitsprovider, het e-maildomein en de datum.",
+        "The client sign-in links could not be saved.": "De inloglinks van klanten konden niet worden opgeslagen.",
+        "Client sign-in links": "Inloglinks van klanten",
+        "Remove the sign-in link of {client}": "De inloglink van {client} verwijderen"
     },
     "nplurals=2; plural=(n != 1);"
 )

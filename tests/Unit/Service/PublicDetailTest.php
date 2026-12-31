@@ -66,6 +66,13 @@ class PublicDetailTest extends TestCase {
 		$this->assertNull((new PublicDetailShape())->detail('nope'));
 	}
 
+	/**
+	 * An item the index does not return, or one without a detail (a course with no run to come), answers the shared 404.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#scenario-an-item-that-is-not-public
+	 *
+	 * @return void
+	 */
 	public function testAnItemIsFoundOnlyThroughTheIndex(): void {
 		$controller = $this->controller();
 

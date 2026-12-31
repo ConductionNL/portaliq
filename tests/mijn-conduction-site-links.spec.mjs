@@ -171,6 +171,11 @@ test('each folder page lists exactly its own folder, in Dutch and English', () =
 			const folders = page.body.widgets.find(
 				(widget) => widget.widgetKey === 'nlLinkList',
 			)
+			if (route === '/documenten/facturen') {
+				// Board conduction/PtInvoices draws no folder rail.
+				assert.equal(folders, undefined)
+				continue
+			}
 			assert.equal(
 				folders.props.links.find((link) => link.current === true).href,
 				route,

@@ -206,10 +206,10 @@ Outside edit mode the square SHALL offer, in this order (board `portaliq/PtSiteP
 - @e2e exclude covered by tests/buildiq-square.spec.mjs 'outside edit mode: edit, add (disabled), pages, menu, beheeromgeving, in that order' (node)
 
 #### Scenario: Concept opslaan saves a draft
+
 - **GIVEN** the edit mode on `/over-ons` with one widget added
 - **WHEN** the editor chooses "Concept opslaan" in the buildiq square
 - **THEN** the page's `draftBody` holds the new widget and the public page is unchanged
-- @e2e exclude the write is the editor's own payload, covered by tests/page-editor-draft-and-discard.spec.mjs 'Concept opslaan puts the edited body in draftBody and leaves the published body' (node, check:page-editor-draft-and-discard)
 
 #### Scenario: A route without a page
 - **GIVEN** an editor on a route that resolves to no page

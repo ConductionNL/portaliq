@@ -33,10 +33,10 @@ it SHALL wait for staff.
 - **THEN** their account is active and the screen reads "Uw account is klaar. Log in met DigiD." (board CreateAccount, DigiD being the provider)
 
 #### Scenario: Registration is off
+
 - **GIVEN** a portal with registration policy off
 - **WHEN** a visitor opens the sign-in screen
 - **THEN** there is no "Create an account" door
-- @e2e exclude covered by PortalWaysInResolverTest::testRegistrationOffNoRegistration (phpunit)
 
 ### Requirement: A case number and an e-mail address open one case (REQ-IWI-003)
 
@@ -81,10 +81,10 @@ allows it and the path after it works: registration needs an e-mail based
 sign-in, the reference door needs a case type admitting the reference kind.
 
 #### Scenario: No e-mail based sign-in, no registration
+
 - **GIVEN** a portal whose only sign-in is DigiD and whose registration policy is approval
 - **WHEN** a visitor opens the sign-in screen
 - **THEN** there is no "Create an account" door
-- @e2e exclude covered by PortalWaysInResolverTest::testNoEmailSignInNoRegistration (phpunit)
 
 ### Requirement: The sign-in page leads to Nextcloud's own password reset (REQ-PWR-001)
 
@@ -96,9 +96,9 @@ For a portal that offers the account route, the sign-in page SHALL show "Wachtwo
 - **AND** after the reset and sign-in she lands back on the portal signed in
 
 #### Scenario: A DigiD-only portal
+
 - **WHEN** a portal offers only DigiD
 - **THEN** the sign-in page shows no "Wachtwoord vergeten"
-- @e2e exclude covered by ContentControllerTest::testADigidOnlyPortalIsServedNoLostPasswordAddress (phpunit)
 
 ### Requirement: A portal may let an existing e-mail account sign in with a one-time e-mail link (REQ-IWI-006)
 
@@ -271,3 +271,4 @@ lost-password or login page.
 - GIVEN a portal that does not offer the `nextcloud` mode
 - WHEN an address is posted
 - THEN the answer is 404 `mode_not_offered` and nothing is queued
+- @e2e exclude covered by PasswordResetControllerTest::testAPortalWithoutAccountsAnswersNotFound (phpunit)
