@@ -376,7 +376,7 @@
 				     commonground/PtCredentials: the line counting what waits,
 				     what rotates and what expired, over the list). -->
 					<template
-						v-if="item.kind === 'table' || item.kind === 'detail'">
+						v-if="item.kind === 'table' || item.kind === 'detail' || item.kind === 'recordNotes'">
 						<template
 							v-for="(note, n) in blockNotesAbove(item)"
 							:key="`note-above-${n}`">
@@ -1291,7 +1291,7 @@
 			     card); it shows only where its block shows. -->
 					<BlockNote
 						v-if="
-							(item.kind === 'table' || item.kind === 'detail')
+							(item.kind === 'table' || item.kind === 'detail' || item.kind === 'recordNotes')
 							&& blockNoteUnder(item)
 						"
 						:note="blockNoteUnder(item)"
@@ -1601,6 +1601,21 @@ function tableChoices() {
 		chosenFilters: {},
 		chosenPages: {},
 	}
+}
+
+/**
+ * Whether a note of the list speaks of the open record, so it stays on that
+ * record when the list leaves (board conduction/PtCredentialDone): one filled
+ * from the record, or one filled from a row but drawn only for the record's
+ * states ("Nog één gegeven staat klaar"). A note filled from a row alone
+ * ("Staat klaar") belongs to the list.
+ *
+ * @param {object} note The note in the page language.
+ * @return {boolean} Whether it stands on the open record.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md
+ */
+function speaksOfTheOpenRecord(note) {
+	return Boolean(note?.fromRecord) && (!note.fromRow || Boolean(note.whenRecord))
 }
 
 export default {
@@ -2591,9 +2606,15 @@ export default {
 			const open = this.blocks.filter(
 				(item) => !withList(item) || staysBesideRecord(item),
 			)
-			return readUnderMandate(this.activeRecord)
+			const shown = readUnderMandate(this.activeRecord)
 				? withoutRecordWrites(open)
 				: open
+			// The list leaves the open record, but its notes filled from that
+			// record ("Opgeslagen en bevestigd", board conduction/PtCredentialDone)
+			// still stand on it, in a notes-only slot.
+			const listBlock = this.blocks.find(isList)
+			const slot = listBlock && !staysBesideRecord(listBlock) ? { ...listBlock, kind: 'recordNotes' } : null
+			return slot && this.blockNotesOf(slot).length > 0 ? [slot, ...shown] : shown
 		},
 
 		openRecordGroups() {
@@ -2825,7 +2846,8 @@ export default {
 			return (
 				notesAt(this.asideNoteSource, {
 					app: this.currentContribution?.app || '',
-					blocks: this.visibleBlocks.map((item) => ({
+					// The list's notes-only slot on an open record places no side notes.
+					blocks: this.visibleBlocks.filter((item) => item.kind !== 'recordNotes').map((item) => ({
 						type: item.block?.type || '',
 						collection:
 							item.collection?.id || item.block?.collection || '',
@@ -4235,6 +4257,10 @@ export default {
 					locale: this.lang,
 				},
 			)
+				// The list's notes-only slot on an open record keeps only the notes
+				// that speak of that record: filled from it, or filled from a row but
+				// shown for its states ("Nog één gegeven staat klaar").
+				.filter((note) => item.kind !== 'recordNotes' || speaksOfTheOpenRecord(note))
 				// A note counting its block's rows draws only once they are known.
 				.map((note) =>
 					noteWithCounts(note, this.countedRowsOf(note), new Date(), this.lang),

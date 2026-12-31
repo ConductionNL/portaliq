@@ -100,7 +100,7 @@
 									:text="item.state"
 									:state="item.tone" />
 							</td>
-							<td>{{ item.usage }}</td>
+							<td class="pq-apps-table__usage">{{ item.usage }}</td>
 							<td v-if="hasActions" class="pq-apps-table__action">
 								<a
 									v-if="actionOf(item)"
@@ -154,7 +154,9 @@
 							data-testid="nl-own-apps-release-notes"
 							:href="item.releaseNotes"
 							target="_blank"
-							rel="noopener noreferrer">{{ tr('Release notes') }}</a>
+							rel="noopener noreferrer"
+							>{{ tr('Release notes') }}</a
+						>
 					</template>
 				</li>
 			</ul>
@@ -210,7 +212,9 @@
 						data-testid="nl-own-apps-release-notes"
 						:href="item.releaseNotes"
 						target="_blank"
-						rel="noopener noreferrer">{{ tr('Release notes') }}</a>
+						rel="noopener noreferrer"
+						>{{ tr('Release notes') }}</a
+					>
 				</li>
 			</ul>
 		</template>
@@ -627,6 +631,14 @@ export default {
 	   This table sizes its columns to their content and scrolls instead. */
 	table-layout: auto;
 	border-collapse: collapse;
+}
+
+.pq-apps-table .pq-apps__name {
+	flex: 0 1 auto;
+}
+
+.pq-apps-table__usage {
+	min-inline-size: 9rem;
 }
 
 .pq-apps-table th,
