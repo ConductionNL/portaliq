@@ -536,7 +536,21 @@
 							:loading="loadedOf(item.collection).loading"
 							:t="tr"
 							:locale="lang"
-							v-bind="rowsProps(item)" />
+							v-bind="rowsProps(item)">
+							<!-- The portal's note drawn inside the block's card (`in: card`,
+							     board conduction/PtEnvironment "Opslag" and "Gebruikers"
+							     in the Kerngegevens card). -->
+							<template v-if="blockNoteInCard(item)">
+								<GridFreeWidget
+									v-for="widget in blockNoteInCard(item).widgets || []"
+									:key="widget.id"
+									:widget="widget"
+									:portal="String((portal && portal.slug) || '')"
+									:mijn="mijnContext"
+									:locale="locale"
+									:record="String(recordId || '')" />
+							</template>
+						</component>
 						<!-- A dated row's action takes the same step as the table's. -->
 						<RowActionStep
 							v-if="pendingHere(item)"
@@ -1450,6 +1464,7 @@ import {
 	notesAsk,
 	notesAt,
 	noteStandsAbove,
+	noteSitsInCard,
 	noteWithCounts,
 	recordMatches,
 } from '../../components/mijn/blockNotes.js'
@@ -4457,7 +4472,40 @@ export default {
 		 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
 		 */
 		blockNoteUnder(item) {
-			return this.blockNotesOf(item).find((note) => !noteStandsAbove(note)) || null
+			return (
+				this.blockNotesOf(item).find(
+					(note) =>
+						!noteStandsAbove(note)
+						&& !(noteSitsInCard(note) && this.drawsNoteInCard(item)),
+				) || null
+			)
+		},
+
+		/**
+		 * The portal's note drawn inside a block's card, after its rows
+		 * (`in: card`), or null without one.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object|null} The note.
+		 * @spec openspec/changes/block-note-in-its-card/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-note-inside-its-blocks-card
+		 */
+		blockNoteInCard(item) {
+			if (!this.drawsNoteInCard(item)) {
+				return null
+			}
+			return this.blockNotesOf(item).find((note) => noteSitsInCard(note)) || null
+		},
+
+		/**
+		 * Whether a block draws a note inside its own card: only the pairs
+		 * display has room for one; under any other block the note stands
+		 * under it.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {boolean} Whether it does.
+		 */
+		drawsNoteInCard(item) {
+			return item.kind === 'table' && item.block?.display === 'pairs'
 		},
 
 		/**

@@ -551,9 +551,10 @@ test('the side column hands the note its widget', () => {
 // "Log in om dit te zien." there (board commonground/PtStart "Storingen en onderhoud").
 test('a side note hands its live widgets the signed-in data', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	// A free widget, the widgets of a note under a block and of a foot-row note;
-	// the two aside lists through their shared props.
-	assert.equal((page.match(/:mijn="mijnContext"/g) || []).length, 3)
+	// A free widget, the widgets of a note under a block, of a note inside its
+	// block's card (`in: card`) and of a foot-row note; the two aside lists
+	// through their shared props.
+	assert.equal((page.match(/:mijn="mijnContext"/g) || []).length, 4)
 	assert.equal((page.match(/v-bind="asideListProps"/g) || []).length, 2)
 	assert.match(page, /mijn: this\.mijnContext/)
 	// The side-column notes themselves read the visitor's own row for a chip

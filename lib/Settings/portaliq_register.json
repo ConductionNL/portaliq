@@ -4575,6 +4575,16 @@
                                     "description": "Where a note stands: a side-column note among the blocks placed there, a note without a place beside its own block. By default under them, or `top`, above them (board kvk/PtStatus \"Termijn\" over \"Afspraak\"; board commonground/PtCredentials: the summary line over the list).",
                                     "example": "top"
                                 },
+                                "in": {
+                                    "title": "In",
+                                    "type": "string",
+                                    "enum": [
+                                        "",
+                                        "card"
+                                    ],
+                                    "description": "Whether a note without a place draws inside its block's card, after the block's rows (`card`, board conduction/PtEnvironment: \"Opslag\" and \"Gebruikers\" in the Kerngegevens card). By default it stands under its block. Only a block drawn as pairs (display `pairs`) takes it; under any other block the note stands under it.",
+                                    "example": "card"
+                                },
                                 "fromRow": {
                                     "title": "From row",
                                     "type": "object",

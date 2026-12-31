@@ -3148,6 +3148,7 @@
 			{
 				"app": "stackiq",
 				"collection": "clientEnvironments",
+				"in": "card",
 				"title": "Opslag en gebruikers",
 				"widget": [
 					{

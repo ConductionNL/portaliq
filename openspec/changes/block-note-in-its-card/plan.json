@@ -1,0 +1,9 @@
+{
+  "change": "block-note-in-its-card",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5242,
+  "feature_branch": "feature/5242/usage-in-facts-card",
+  "created": "2026-12-31"
+}

@@ -26,6 +26,8 @@
 		<p v-if="!loading && entries.length === 0" class="utrecht-paragraph">
 			{{ translate('Nothing here yet.') }}
 		</p>
+		<!-- @slot What the portal draws inside the card after the pairs (a note with `in: card`). -->
+		<slot />
 	</section>
 </template>
 

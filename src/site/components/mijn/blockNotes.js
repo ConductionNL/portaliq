@@ -638,6 +638,7 @@ function atField(note) {
  *
  * @param {object} note The note.
  * @return {{in: string}|null} The field.
+ * @spec openspec/changes/block-note-in-its-card/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-note-inside-its-blocks-card
  */
 function inField(note) {
 	return note.in === 'card' ? { in: 'card' } : null
@@ -648,6 +649,7 @@ function inField(note) {
  *
  * @param {object|null} note The note.
  * @return {boolean} Whether it draws inside the card.
+ * @spec openspec/changes/block-note-in-its-card/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-note-inside-its-blocks-card
  */
 export function noteSitsInCard(note) {
 	return Boolean(note) && note.in === 'card'
