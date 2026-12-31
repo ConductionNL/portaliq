@@ -35,13 +35,18 @@ import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 // app pages; this entry is a separate bundle.
 const libraryTranslationsReady = registerTranslations({ appId: 'portaliq' })
 
-loadTranslations('portaliq', () => {
-	const app = createApp(AdminRoot)
-	// Vue 3: global API is per-app. PiniaVuePlugin was the Vue-2-only shim;
-	// in Vue 3 the pinia instance IS the plugin.
-	app.mixin({ methods: { t, n } })
-	app.use(pinia)
-	whenLibraryTranslated(libraryTranslationsReady, () =>
-		app.mount('#portaliq-settings'),
-	)
-})
+// @nextcloud/l10n 4 dropped the callback argument of loadTranslations: the
+// page mounts once the returned promise settles. A failed load (a 404 for the
+// catalogue) still mounts, and the strings fall back to their English source.
+loadTranslations('portaliq')
+	.catch(() => {})
+	.then(() => {
+		const app = createApp(AdminRoot)
+		// Vue 3: global API is per-app. PiniaVuePlugin was the Vue-2-only shim;
+		// in Vue 3 the pinia instance IS the plugin.
+		app.mixin({ methods: { t, n } })
+		app.use(pinia)
+		whenLibraryTranslated(libraryTranslationsReady, () =>
+			app.mount('#portaliq-settings'),
+		)
+	})
