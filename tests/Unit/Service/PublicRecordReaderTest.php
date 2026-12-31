@@ -59,7 +59,7 @@ class RecordingRecordsProvider {
 	 */
 	public function publicMembers(): array {
 		$this->listed++;
-		$rows = [['id' => 'p1', 'title' => '<b>Sanne Mulder</b>', 'subtitle' => 'Raadslid, GroenLinks', 'bsn' => '111222333'], ['id' => 'p2'], 'x'];
+		$rows = [['id' => 'p1', 'title' => '<b>Sanne Mulder</b>', 'subtitle' => 'Raadslid, GroenLinks', 'slug' => 'sanne-mulder', 'bsn' => '111222333'], ['id' => 'p2'], 'x'];
 		for ($i = 0; $i < 600; $i++) {
 			$rows[] = ['id' => 'f'.$i, 'title' => 'Lid '.$i];
 		}
@@ -203,7 +203,7 @@ class PublicRecordReaderTest extends TestCase {
 		$entries = $this->reader()->entries(app: 'decidiq', list: 'memberVotingRecords');
 
 		$this->assertCount(PublicRecordReader::MAX_ENTRIES, $entries);
-		$this->assertSame(['id' => 'p1', 'title' => 'Sanne Mulder', 'subtitle' => 'Raadslid, GroenLinks'], $entries[0]);
+		$this->assertSame(['id' => 'p1', 'title' => 'Sanne Mulder', 'subtitle' => 'Raadslid, GroenLinks', 'slug' => 'sanne-mulder'], $entries[0]);
 		$this->assertStringNotContainsString('111222333', json_encode($entries));
 
 	}//end testTheListKeepsAtMostFiveHundredEntriesAndOnlyTheContractKeys()
