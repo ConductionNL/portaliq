@@ -9,7 +9,7 @@ app, priority and "reported by me", paging and an export. A ticket waiting on th
 out. Board: conduction/PtTickets, commonground/PtTickets.
 
 #### Scenario: A ticket waits on the client
-@e2e exclude covered by the node spec tests/block-layout.spec.mjs; the render follows the conduction demo check
+@e2e client-support-contract::a-ticket-waits-on-the-client
 - GIVEN ticket T-2026-0871, priority P2, waits on Gemeente Zuiddrecht
 - WHEN Fatima opens the tickets page
 - THEN the ticket shows "Wacht op jou" in the warning tone, and the tab "Wacht op jou" counts 1
