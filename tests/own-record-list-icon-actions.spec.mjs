@@ -32,8 +32,10 @@ test('download and share are icon buttons with an accessible name', () => {
 		const at = actions.indexOf(`data-testid="${testId}"`)
 		assert.ok(at > 0, `${testId} is drawn`)
 		const anchor = actions.slice(at, actions.indexOf('</a', at))
-		assert.match(anchor, /<svg[^>]*aria-hidden="true"/)
-		assert.match(anchor, /nl-own-record-list__sr/)
+		assert.match(
+			anchor,
+			/<ActionIcon\s+name="(download|share)"\s+:label="tr\('(Download|Share)'\)"/,
+		)
 	}
 })
 
@@ -49,4 +51,16 @@ test('every icon action also carries a title', () => {
 			.length,
 		3,
 	)
+})
+
+test('the icon is decorative and its label is visually hidden text', () => {
+	const icon = readFileSync(
+		new URL(
+			'../src/site/widgets/nlOwnRecordList/ActionIcon.vue',
+			import.meta.url,
+		),
+		'utf8',
+	)
+	assert.match(icon, /<svg[^>]*aria-hidden="true"/)
+	assert.match(icon, /nl-own-record-list__sr/)
 })
