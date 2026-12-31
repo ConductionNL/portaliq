@@ -232,6 +232,10 @@ export default {
 				return
 			}
 			if (this.term === '') {
+				// Supersede a read still in flight for the previous term.
+				this.sequence++
+				this.loading = false
+				this.failed = []
 				this.results = []
 				return
 			}

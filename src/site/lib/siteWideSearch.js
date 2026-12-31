@@ -263,9 +263,9 @@ export function wooSearchLink(wooRoute, term) {
 }
 
 /**
- * Where an old Woo search address with a term goes now: the Woo search page
+ * Where an old Woo search address with filters goes now: the Woo search page
  * with the same query, or '' when the address is not the old one or carries
- * no term (the bare old route is the site search now).
+ * nothing but a term (a term alone on the old route is a site search now).
  *
  * @param {string} route The route asked for.
  * @param {string} search The address's query string, with or without '?'.

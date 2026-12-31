@@ -48,7 +48,7 @@ const site = JSON.parse(
 	readFileSync(new URL('../../lib/Settings/sites/zuiddrecht.json', import.meta.url), 'utf8'),
 )
 const placement = site.pages
-	.find((page) => page.route === '/zoeken')
+	.find((page) => page.route === '/woo-publicaties')
 	.body.widgets.find((widget) => widget.widgetKey === 'federatedSearch')
 
 test('nothing found with a filter on: the tips, the button that clears and the way on', async () => {
