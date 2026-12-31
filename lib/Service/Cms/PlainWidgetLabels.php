@@ -50,6 +50,7 @@ class PlainWidgetLabels {
 		'glossary'           => 'Begrippenlijst',
 		'contributions'      => 'Bijdragen',
 		'federatedSearch'    => 'Federatief zoeken',
+		'nlSiteSearch'       => 'Zoeken op de website',
 		'publicationDetail'  => 'Publicatiedetail',
 		'intakeCatalogue'    => 'Aanvragen per onderwerp',
 		'intakeForm'         => 'Aanvraagformulier',

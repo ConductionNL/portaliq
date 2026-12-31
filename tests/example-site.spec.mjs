@@ -207,6 +207,7 @@ const publicMap = widgetGrid.slice(
 const blockComponents = {
 	hero: 'src/site/components/HeroBlock.vue',
 	federatedSearch: 'src/site/components/FederatedSearchBlock.vue',
+	nlSiteSearch: 'src/site/components/SiteSearchBlock.vue',
 	publicationDetail: 'src/site/components/PublicationDetailBlock.vue',
 	contactForm: 'src/site/components/ContactForm.vue',
 	publicRecords: 'src/site/components/PublicRecordsBlock.vue',
@@ -553,7 +554,7 @@ test('the Zuiddrecht site holds what the design shows', () => {
 	)
 	// Counts the installer's own test and the documentation name.
 	assert.equal(site.menus.length, 3)
-	assert.equal(site.pages.length, 58)
+	assert.equal(site.pages.length, 59)
 	assert.equal(site.news.length, 4)
 })
 

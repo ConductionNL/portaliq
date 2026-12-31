@@ -23,3 +23,11 @@ The content search knows `page`, `news` and `document`. Products on the zuiddrec
 - `src/site/lib/siteWideSearch.js`: request building, merging, kind counts and filter (framework-free, node tests in `tests/site-wide-search.spec.mjs`).
 - `src/site/components/SiteSearchBlock.vue`: the block.
 - `lib/Settings/sites/zuiddrecht.json`: the site search page, the Woo search on `/woo-publicaties`, and the links pointed there.
+
+## The publication page's link back
+
+The site search opens a Woo publication on `/publicatie/<id>?_search=<term>`. The publication block, given `searchLink` (the Woo search route), shows "Zoek in alle Woo-publicaties" leading to that search with the same term. Without a term in the address it shows no link.
+
+## Not in this change
+
+The no-JavaScript page renderer (`lib/Service/Cms/Plain*`) draws the publication widgets only; the site search block has no plain rendering yet. That is a follow-up story.

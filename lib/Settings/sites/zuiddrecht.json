@@ -373,7 +373,7 @@
                 {
                     "order": 6,
                     "name": "Woo-publicaties",
-                    "link": "/zoeken"
+                    "link": "/woo-publicaties"
                 },
                 {
                     "order": 7,
@@ -399,7 +399,7 @@
                 {
                     "order": 3,
                     "name": "Woo-publicaties",
-                    "link": "/zoeken"
+                    "link": "/woo-publicaties"
                 },
                 {
                     "order": 4,
@@ -580,7 +580,7 @@
                                 },
                                 {
                                     "label": "Woo-publicaties",
-                                    "href": "/zoeken",
+                                    "href": "/woo-publicaties",
                                     "icon": "bookLines",
                                     "iconPath": "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"
                                 },
@@ -688,12 +688,12 @@
                             "heading": "Openbare informatie",
                             "intro": "Besluiten, rapporten en antwoorden op Woo-verzoeken.",
                             "by": "category",
-                            "searchRoute": "/zoeken",
+                            "searchRoute": "/woo-publicaties",
                             "display": "card",
                             "limit": 4,
                             "note": "De aantallen zijn live, en tellen wat een bezoeker zonder inloggen kan zien.",
                             "linkLabel": "Zoeken in Woo-publicaties",
-                            "linkHref": "/zoeken"
+                            "linkHref": "/woo-publicaties"
                         },
                         "requiresApp": "opencatalogi"
                     },
@@ -2070,7 +2070,7 @@
                                 },
                                 {
                                     "label": "Zoeken in Woo-publicaties",
-                                    "href": "/zoeken"
+                                    "href": "/woo-publicaties"
                                 },
                                 {
                                     "label": "Inspreken bij de raad",
@@ -2346,7 +2346,7 @@
                                 },
                                 {
                                     "label": "Zoeken in Woo-publicaties",
-                                    "href": "/zoeken"
+                                    "href": "/woo-publicaties"
                                 }
                             ]
                         }
@@ -2409,7 +2409,7 @@
                                 },
                                 {
                                     "label": "Zoeken in Woo-publicaties",
-                                    "href": "/zoeken"
+                                    "href": "/woo-publicaties"
                                 }
                             ]
                         }
@@ -2449,7 +2449,7 @@
                             "links": [
                                 {
                                     "label": "Zoeken in Woo-publicaties",
-                                    "href": "/zoeken"
+                                    "href": "/woo-publicaties"
                                 }
                             ]
                         }
@@ -3030,7 +3030,7 @@
                                 },
                                 {
                                     "label": "Woo-publicaties",
-                                    "href": "/zoeken"
+                                    "href": "/woo-publicaties"
                                 },
                                 {
                                     "label": "Woo-verzoek indienen",
@@ -3621,6 +3621,42 @@
         },
         {
             "route": "/zoeken",
+            "title": "Zoeken op de website",
+            "summary": "Zoek in pagina's, nieuws, onderwerpen, producten en Woo-publicaties.",
+            "status": "published",
+            "locale": "nl",
+            "body": {
+                "type": "grid",
+                "widgets": [
+                    {
+                        "id": "zd-sitezoeken-01-nlsitesearch",
+                        "widgetKey": "nlSiteSearch",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 12,
+                        "gridHeight": 8,
+                        "props": {
+                            "productRoutes": [
+                                "/afval/container",
+                                "/parkeren/bezoekersvergunning",
+                                "/parkeren/parkeervergunning-bewoners",
+                                "/parkeren/laadpaal-aanvragen",
+                                "/uittreksel",
+                                "/verhuizing-doorgeven",
+                                "/buurtfeest-aanvragen"
+                            ],
+                            "subjectRoute": "/onderwerp",
+                            "detailRoute": "/publicatie",
+                            "searchRoute": "/zoeken",
+                            "wooRoute": "/woo-publicaties",
+                            "contactRoute": "/contact"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "route": "/woo-publicaties",
             "title": "Zoeken in Woo-publicaties",
             "summary": "Zoek in besluiten, rapporten en antwoorden op Woo-verzoeken.",
             "status": "published",
@@ -3683,6 +3719,7 @@
                         "gridHeight": 8,
                         "props": {
                             "endpoint": "/index.php/apps/opencatalogi/api/federation/publications",
+                            "searchLink": "/woo-publicaties",
                             "variant": "cards",
                             "part": "article"
                         }

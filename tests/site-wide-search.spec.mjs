@@ -5,9 +5,8 @@
 //
 // @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-header-search-must-search-the-whole-site
 
-import { test } from 'node:test'
 import assert from 'node:assert/strict'
-
+import { test } from 'node:test'
 import {
 	contentResult,
 	filterByKind,
