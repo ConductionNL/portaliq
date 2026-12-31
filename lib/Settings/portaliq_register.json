@@ -5659,7 +5659,9 @@
                                         "sumLabels": {"type": "object", "title": "Sum labels", "description": "The words before the total per language, keyed by language code."},
                                         "yearField": {"type": "string", "maxLength": 80, "title": "Year field", "description": "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value."},
                                         "download": {"type": "string", "maxLength": 120, "title": "Year download", "description": "The words of a button under the table that downloads the papers of the year as one zip, with {year} for the year of the year field; needs a year field and a collection whose documents declare a year."},
-                                        "downloads": {"type": "object", "title": "Year download per language", "description": "The words of the year download per language, keyed by language code."}
+                                        "downloads": {"type": "object", "title": "Year download per language", "description": "The words of the year download per language, keyed by language code."},
+                                        "monthsLabel": {"type": "string", "maxLength": 120, "title": "Cost per month heading", "description": "The heading of the cost per month under the table, with {year} for the year of the year field; needs a sum field and a year field."},
+                                        "monthsLabels": {"type": "object", "title": "Cost per month heading per language", "description": "The heading of the cost per month per language, keyed by language code."}
                                     }
                                 },
                                 "tabs": {
