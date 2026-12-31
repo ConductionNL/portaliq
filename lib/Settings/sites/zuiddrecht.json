@@ -4831,9 +4831,46 @@
             }
         }
     ],
+    "media": [
+        {
+            "title": "Fietspad Lindelaan",
+            "alt": "Een rood fietspad met een rij lantaarnpalen loopt onder een betonnen viaduct door het groen.",
+            "description": "Foto: Havang(nl), CC0. Bron: https://commons.wikimedia.org/wiki/File:Nijmegen,_fietspad_op_dijk_Maas-Waalkanaal_onder_Hatertse_brug.JPG",
+            "kind": "image",
+            "status": "published",
+            "file": "fietspad-lindelaan.jpg"
+        },
+        {
+            "title": "Afvalcontainers",
+            "alt": "Een lange rij grijze minicontainers staat langs de stoep in een woonwijk.",
+            "description": "Foto: Havang(nl), CC0. Bron: https://commons.wikimedia.org/wiki/File:Garbage_bins.JPG",
+            "kind": "image",
+            "status": "published",
+            "file": "afvalcontainers.jpg"
+        },
+        {
+            "title": "Stadskantoor",
+            "alt": "Een modern gemeentehuis van lichte baksteen aan een breed plein met een grote boom.",
+            "description": "Foto: F.Erades, CC0 (alleen de linkerkant van de foto). Bron: https://commons.wikimedia.org/wiki/File:Gemeentehuis_Heumen.jpg",
+            "kind": "image",
+            "status": "published",
+            "file": "stadskantoor.jpg"
+        },
+        {
+            "title": "Havenpark",
+            "alt": "Een oude haven met bootjes aan steigers, een grasdijk met fluitenkruid en oude pakhuizen op de achtergrond.",
+            "description": "Foto: Apdency, CC0. Bron: https://commons.wikimedia.org/wiki/File:Doesburg,_passantenhaven.jpg",
+            "kind": "image",
+            "status": "published",
+            "file": "havenpark.jpg"
+        }
+    ],
     "news": [
         {
             "title": "Fietspad Lindelaan krijgt verlichting",
+            "photoRefs": [
+                "media:Fietspad Lindelaan"
+            ],
             "status": "published",
             "public": true,
             "publishedAt": "{{datetime:-3 09:00}}",
@@ -4845,6 +4882,9 @@
         },
         {
             "title": "Nieuwe afvalkalender voor 2027",
+            "photoRefs": [
+                "media:Afvalcontainers"
+            ],
             "status": "published",
             "public": true,
             "publishedAt": "{{datetime:-7 09:00}}",
@@ -4856,6 +4896,9 @@
         },
         {
             "title": "Stadskantoor voortaan ook op zaterdag open",
+            "photoRefs": [
+                "media:Stadskantoor"
+            ],
             "status": "published",
             "public": true,
             "publishedAt": "{{datetime:-14 09:00}}",
@@ -4867,6 +4910,9 @@
         },
         {
             "title": "Denk mee over het nieuwe Havenpark",
+            "photoRefs": [
+                "media:Havenpark"
+            ],
             "status": "published",
             "public": true,
             "publishedAt": "{{datetime:-21 09:00}}",

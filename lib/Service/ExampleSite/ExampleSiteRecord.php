@@ -37,7 +37,7 @@ class ExampleSiteRecord {
 	/**
 	 * The schemas a record lists ids for, besides the portal.
 	 */
-	public const SCHEMAS = ['menu', 'page', 'newsItem', 'glossaryTerm', 'form', 'sharedBlock'];
+	public const SCHEMAS = ['menu', 'page', 'media', 'newsItem', 'glossaryTerm', 'form', 'sharedBlock'];
 
 	/**
 	 * The prefix of the app-config key that holds a site's record.
@@ -67,7 +67,7 @@ class ExampleSiteRecord {
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-site
 	 */
 	public function read(string $site): array {
-		$record  = ['portal' => '', 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => [], 'form' => [], 'sharedBlock' => []];
+		$record  = ['portal' => '', 'menu' => [], 'page' => [], 'media' => [], 'newsItem' => [], 'glossaryTerm' => [], 'form' => [], 'sharedBlock' => []];
 		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::PREFIX . $site, ''), true);
 		if (is_array($decoded) === false) {
 			return $record;
