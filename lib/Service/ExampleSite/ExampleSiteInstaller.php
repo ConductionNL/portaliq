@@ -313,27 +313,12 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 			return;
 		}
 
-		$installed = $this->rows->keyed(schema: 'media', slug: $run->slug);
-		foreach ($run->site['media'] ?? [] as $declared) {
-			$title = (string)($declared['title'] ?? '');
-			$file  = (string)($declared['file'] ?? '');
-			if ($this->media !== null && $file !== '' && in_array($title, $run->created['media'], true) === true && isset($installed[$title]) === true) {
-				$this->media->attach(slug: $run->site['id'], id: $this->store->idOf(row: $installed[$title]), file: $file);
-			}
+		$ids = [];
+		foreach ($this->rows->keyed(schema: 'media', slug: $run->slug) as $title => $row) {
+			$ids[(string)$title] = $this->store->idOf(row: $row);
 		}
 
-		foreach ($run->site['media'] ?? [] as $m => $declared) {
-			unset($run->site['media'][$m]['file']);
-		}
-
-		foreach ($run->site['news'] ?? [] as $n => $item) {
-			foreach ((array)($item['photoRefs'] ?? []) as $r => $ref) {
-				$title = substr((string)$ref, 6);
-				if (str_starts_with((string)$ref, 'media:') === true && isset($installed[$title]) === true) {
-					$run->site['news'][$n]['photoRefs'][$r] = 'media:' . $this->store->idOf(row: $installed[$title]);
-				}
-			}
-		}
+		$run->site = ($this->media ?? new ExampleSiteMedia())->placed(site: $run->site, ids: $ids, created: $run->created['media']);
 	}//end withInstalledMedia()
 
 	/**

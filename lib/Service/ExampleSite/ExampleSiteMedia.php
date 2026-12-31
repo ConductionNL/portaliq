@@ -35,7 +35,7 @@ class ExampleSiteMedia {
 	/**
 	 * Constructor.
 	 *
-	 * @param PortalFileWriter $files   Attaches a file to an object.
+	 * @param PortalFileWriter|null $files Attaches a file to an object; null attaches none.
 	 * @param string                    $folder  The folder that holds the sites' media folders.
 	 *
 	 * @return void
@@ -43,7 +43,7 @@ class ExampleSiteMedia {
 	 * @spec openspec/changes/example-site-media/specs/example-site/spec.md#requirement-the-example-site-shows-a-rights-free-photo-with-each-news-item
 	 */
 	public function __construct(
-		private readonly PortalFileWriter $files,
+		private readonly ?PortalFileWriter $files=null,
 		private readonly string $folder='',
 	) {
 	}//end __construct()
@@ -71,6 +71,10 @@ class ExampleSiteMedia {
 			return false;
 		}
 
+		if ($this->files === null) {
+			return false;
+		}
+
 		$attached = $this->files->attachFile(
 			register: PortalRegisterContext::REGISTER,
 			schema: 'media',
@@ -81,4 +85,40 @@ class ExampleSiteMedia {
 
 		return $attached !== null;
 	}//end attach()
+
+	/**
+	 * Attach the declared files to the media items this run created, then
+	 * turn each news item's `media:<title>` photo into `media:<id>` and drop
+	 * the declared `file` keys, so the proof compares what is stored.
+	 *
+	 * @param array<string, mixed>                $site      The declaration.
+	 * @param array<string, string>               $ids       The installed media items' ids, by title.
+	 * @param array<int, string>                  $created   The titles of the items this run created.
+	 *
+	 * @return array<string, mixed> The declaration to prove.
+	 *
+	 * @spec openspec/changes/example-site-media/specs/example-site/spec.md#requirement-the-example-site-shows-a-rights-free-photo-with-each-news-item
+	 */
+	public function placed(array $site, array $ids, array $created): array {
+		foreach (($site['media'] ?? []) as $m => $declared) {
+			$title = (string)($declared['title'] ?? '');
+			$file  = (string)($declared['file'] ?? '');
+			if ($file !== '' && in_array($title, $created, true) === true && isset($ids[$title]) === true) {
+				$this->attach(slug: (string)$site['id'], id: $ids[$title], file: $file);
+			}
+
+			unset($site['media'][$m]['file']);
+		}
+
+		foreach (($site['news'] ?? []) as $n => $item) {
+			foreach ((array)($item['photoRefs'] ?? []) as $r => $ref) {
+				$title = substr((string)$ref, 6);
+				if (str_starts_with((string)$ref, 'media:') === true && isset($ids[$title]) === true) {
+					$site['news'][$n]['photoRefs'][$r] = 'media:' . $ids[$title];
+				}
+			}
+		}
+
+		return $site;
+	}//end placed()
 }//end class
