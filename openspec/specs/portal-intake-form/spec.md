@@ -144,6 +144,7 @@ A valid submission SHALL create the case in the same request. The confirmation S
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts` (a missing answer is a field error)
 
 #### Scenario: A destination that is down refuses, it does not queue
+
 - **GIVEN** the destination app is unavailable
 - **WHEN** a citizen submits
 - **THEN** the page says the request was not sent and to try again later, and keeps the answers in the form

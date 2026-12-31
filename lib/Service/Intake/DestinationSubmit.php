@@ -127,12 +127,37 @@ class DestinationSubmit {
 			idempotencyKey: $key
 		);
 
-		$run = $write;
+		return $this->outcome(run: $this->runnerFor(destination: $destination, scope: $scope, write: $write), destination: $destination, scope: $scope);
+	}//end submit()
+
+	/**
+	 * The write, wrapped to run for the portal organisation when the destination is closed.
+	 *
+	 * @param array<string, mixed> $destination The destination pair.
+	 * @param string               $scope       The submitter's scope.
+	 * @param callable             $write       The write.
+	 *
+	 * @return callable The write to run.
+	 */
+	private function runnerFor(array $destination, string $scope, callable $write): callable {
 		if ($this->isClosed(destination: $destination) === true) {
 			$portal = explode('/', $scope, 2)[0];
-			$run    = fn (): mixed => $this->closedWrite(portal: $portal, write: $write);
+			return fn (): mixed => $this->closedWrite(portal: $portal, write: $write);
 		}
 
+		return $write;
+	}//end runnerFor()
+
+	/**
+	 * Run the write and shape its answer, or the refusal it ended in.
+	 *
+	 * @param callable             $run         The write to run.
+	 * @param array<string, mixed> $destination The destination pair.
+	 * @param string               $scope       The submitter's scope.
+	 *
+	 * @return array<string, mixed> The submit outcome.
+	 */
+	private function outcome(callable $run, array $destination, string $scope): array {
 		try {
 			$answer = $run();
 		} catch (CannotActAsApp $exception) {
@@ -150,7 +175,7 @@ class DestinationSubmit {
 		}
 
 		return ['ok' => true, 'status' => 201, 'answer' => $answer, 'message' => '', 'findings' => []];
-	}//end submit()
+	}//end outcome()
 
 
 	/**

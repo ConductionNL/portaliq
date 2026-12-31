@@ -39,19 +39,21 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 	/**
 	 * The object lists a declaration holds besides its portal, by key.
 	 */
-	public const LISTS = ['forms', 'sharedBlocks', 'menus', 'pages', 'news', 'glossary'];
+	public const LISTS = ['forms', 'sharedBlocks', 'menus', 'pages', 'media', 'news', 'glossary'];
 
 	/**
 	 * Constructor.
 	 *
 	 * @param string|null $directory Where the declarations live; the shipped folder when null.
 	 * @param IAppManager|null $apps Tells which apps are installed, for a page that needs one; none means none is.
+	 * @param string|null $today A fixed day (Y-m-d) the news dates count from, for a test; today when null.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ?string $directory = null,
 		private readonly ?IAppManager $apps = null,
+		private readonly ?string $today = null,
 	) {
 	}//end __construct()
 
@@ -103,11 +105,28 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 			}
 		}
 
+		return $this->installable(site: $site);
+	}//end byId()
+
+	/**
+	 * The site as it is installed: pages and forms only with their apps, and
+	 * news dated relative to the day it is read, so a demo never shows old news.
+	 *
+	 * @param array<string, mixed> $site The checked declaration.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/relative-demo-dates/specs/example-site/spec.md
+	 */
+	private function installable(array $site): array {
 		$site['pages'] = $this->pagesWithTheirApps(value: $site['pages']);
 		$site['forms'] = $this->pagesWithTheirApps(value: $site['forms']);
 
+		$dates        = new ExampleSiteRelativeDates();
+		$site['news'] = $dates->resolve(value: $site['news'], today: $dates->today(date: $this->today));
+
 		return $site;
-	}//end byId()
+	}//end installable()
 
 	/**
 	 * Keep an object that needs an app only when that app is installed, and

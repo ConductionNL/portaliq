@@ -69,7 +69,12 @@ test('"Liever bellen?" is an amber notice with no mark, polite, and a text link'
 	).replace(/\s+/g, ' ')
 	assert.match(
 		css,
-		/\.pq-site \.utrecht-alert--notice \{ border-inline-start: [^}]*var\(--nldesign-color-warning, currentColor\)[^}]*--nldesign-component-status-badge-warning-background-color/,
+		/\.pq-site \.utrecht-alert--notice \{[^}]*--nldesign-component-status-badge-warning-background-color/,
+	)
+	// The line along its start is a straight bar that stops where the corner starts.
+	assert.match(
+		css,
+		/\.pq-site \.utrecht-alert--notice::before \{[^}]*inset-block: var\( ?--nldesign-website-border-radius[^}]*border-inline-start: [^}]*var\( ?--nldesign-color-warning, currentColor/,
 	)
 })
 

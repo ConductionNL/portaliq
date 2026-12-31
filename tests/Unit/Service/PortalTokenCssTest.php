@@ -46,6 +46,18 @@ class PortalTokenCssTest extends TestCase {
 		$this->assertSame(expected: ':root{--thematiq-hero-background-color:#ffffff}', actual: $css);
 	}//end testTheThemeLayersOwnKnobsMayBeSet()
 
+	/**
+	 * A portal may set the NL Design System components' own tokens, such as
+	 * the shape of a data badge.
+	 *
+	 * @return void
+	 */
+	public function testTheComponentTokensMayBeSet(): void {
+		$css = (new PortalTokenCss())->css(tokens: ['--nl-data-badge-border-radius' => '12px', '--nl' => 'red']);
+
+		$this->assertSame(expected: ':root{--nl-data-badge-border-radius:12px}', actual: $css);
+	}//end testTheComponentTokensMayBeSet()
+
 	public function testAnUnknownFamilyIsDropped(): void {
 		$this->assertSame('', (new PortalTokenCss())->css(['--evil-background' => 'red', 'color' => 'red', '--nldesign' => 'red']));
 	}//end testAnUnknownFamilyIsDropped()

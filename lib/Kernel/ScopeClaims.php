@@ -47,6 +47,11 @@ final class ScopeClaims {
 	public const BRANCH_ASSERTION_CLAIM = 'branch';
 
 	/**
+	 * The optional assertion claim holding the client role portaliq verified for an action that declares `clientRole`.
+	 */
+	public const CLIENT_ROLE_ASSERTION_CLAIM = 'clientRole';
+
+	/**
 	 * Whether a declared scope claim names one of the nine frozen assertion
 	 * claims (case-actions-sign-a-document T03) or the optional `branch`
 	 * claim only the session fills (decision 173). Anything that is not a
@@ -64,7 +69,8 @@ final class ScopeClaims {
 		}
 
 		$name = self::bareClaimName(scopeClaim: $scopeClaim);
-		return in_array($name, self::RESERVED_ASSERTION_CLAIMS, true) === true || $name === self::BRANCH_ASSERTION_CLAIM;
+		return in_array($name, self::RESERVED_ASSERTION_CLAIMS, true) === true || $name === self::BRANCH_ASSERTION_CLAIM
+			|| $name === self::CLIENT_ROLE_ASSERTION_CLAIM;
 	}//end isReserved()
 
 	/**

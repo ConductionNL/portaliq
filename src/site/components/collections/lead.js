@@ -88,7 +88,7 @@ function wordingOf(lead, { matched, total }) {
  * @param {object} lead The lead (`average`, `since`, `text`).
  * @param {{rows: Array<object>, context: {locale: string, today?: Date}}} table The rows (counted where its `where` holds), and how to write it.
  * @return {string}
- * @spec openspec/changes/overview-lead-average/specs/portal-contribution-contract/spec.md#requirement-a-lead-sentence-may-say-the-mean-time-between-two-moments
+ * @spec openspec/changes/archive/2026-12-31-overview-lead-average/specs/portal-contribution-contract/spec.md#requirement-a-lead-sentence-may-say-the-mean-time-between-two-moments
  */
 function averageSentence(lead, { rows: all, context }) {
 	const rows = all.filter((row) => counts(row, lead.where))
@@ -167,7 +167,7 @@ export function collectionLead(collection, rows, context) {
  * @param {{lead?: object, leads?: Object<string, object>}|null} block The block.
  * @param {string} locale The page language (`nl`, `en-GB`).
  * @return {object|null}
- * @spec openspec/changes/overview-lead-average/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-lead-its-table-with-its-own-sentence
+ * @spec openspec/changes/archive/2026-12-31-overview-lead-average/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-lead-its-table-with-its-own-sentence
  */
 export function blockLead(block, locale) {
 	const lang = String(locale || '').split('-')[0]

@@ -105,6 +105,10 @@ const PortalSearchRanking = lazyComponent(
 	() => import('./widgets/PortalSearchRanking.vue'),
 	'PortalSearchRanking',
 )
+const PortalClientSignin = lazyComponent(
+	() => import('./widgets/PortalClientSignin.vue'),
+	'PortalClientSignin',
+)
 const PortalSignin = lazyComponent(
 	() => import('./widgets/PortalSignin.vue'),
 	'PortalSignin',
@@ -385,6 +389,17 @@ export default {
 		allowedSlots: ['body'],
 		propsSchema: null,
 		_note: 'A summary card on the portal page: content.kind is domain, theme, status or editors. Reads the portal the page shows.',
+	},
+	// @custom-widget-ratchet exclude a list of per-client sign-in links in the operator organisation's override, each set or removed through an admin controller that validates the client key, domain and date, which no built-in widget writes
+	PortalClientSignin: {
+		kind: 'widget',
+		component: PortalClientSignin,
+		defaultSize: { w: 12, h: 6 },
+		minSize: { w: 6, h: 4 },
+		maxSize: { w: 12, h: 12 },
+		allowedSlots: ['body'],
+		propsSchema: null,
+		_note: "How each client organisation of the portal's operator signs in: its identity provider, e-mail domain and since when, as the client's team page reads it (portaliq#5772). Custom because each link is stored in the operator organisation's override through an admin controller.",
 	},
 	// @custom-widget-ratchet exclude per provider a route choice, the broker settings and a write-only secret, saved through an admin controller that refuses a broker route whose settings are incomplete, which no built-in widget does
 	PortalSignin: {
