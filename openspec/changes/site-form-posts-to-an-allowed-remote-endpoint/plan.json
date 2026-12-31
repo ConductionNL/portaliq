@@ -1,0 +1,15 @@
+{
+  "change": "site-form-posts-to-an-allowed-remote-endpoint",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 6049,
+  "feature_branch": "feature/6049/site-form-posts-to-an-allowed-remote-endpoint",
+  "created": "2026-12-31",
+  "tasks": [
+    {"id": 1, "title": "1. Remote destination in EndpointFormSubmit.", "status": "in-progress"},
+    {"id": 2, "title": "2. Admin setting for the allowlist.", "status": "pending"},
+    {"id": 3, "title": "3. Zuiddrecht demo access page.", "status": "pending"},
+    {"id": 4, "title": "4. Tests.", "status": "in-progress"}
+  ]
+}

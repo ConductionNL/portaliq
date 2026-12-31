@@ -245,6 +245,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *                                                   behind a mailed one-time link. Absent answers 404.
 	 * @param PortalPageGrids|null        $pageGrids     The published grids of the serving portal's Mijn pages, read server-side.
 	 * @param AppStoreLines|null          $appStoreLines Marks installed apps against the app store (client-environment-status).
+	 * @param EndpointFormSubmit|null     $endpointForm  Forwards an endpoint form, to this instance or an allowed remote (REQ-LFE-004).
 	 */
 	public function __construct(
 		IRequest $request,
@@ -291,6 +292,7 @@ class ContributionController extends Controller implements PortalProtected {
 		private readonly ?AccountExportInterface $accountExport = null,
 		private readonly ?PortalPageGrids $pageGrids = null,
 		private readonly ?AppStoreLines $appStoreLines = null,
+		private readonly ?EndpointFormSubmit $endpointForm = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -3059,7 +3061,9 @@ class ContributionController extends Controller implements PortalProtected {
 
 		// A form that posts to an app endpoint on this instance is forwarded
 		// there; nothing is written here (REQ-LFE-001).
-		$endpointForm = new EndpointFormSubmit(forwarder: $this->forwarder, rateLimit: $this->rateLimit);
+		// A remote destination (REQ-LFE-004) needs the injected submit, which
+		// carries the administrator's allowlist; without it a remote is refused.
+		$endpointForm = ($this->endpointForm ?? new EndpointFormSubmit(forwarder: $this->forwarder, rateLimit: $this->rateLimit));
 		if ($endpointForm->isEndpointDestination(action: $action) === true) {
 			return $endpointForm->submit(action: $action, answers: $whitelisted);
 		}
