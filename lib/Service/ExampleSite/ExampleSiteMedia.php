@@ -64,9 +64,17 @@ class ExampleSiteMedia {
 			return false;
 		}
 
-		$base = ($this->folder !== '') ? $this->folder : (dirname(__DIR__, 2) . '/Settings/sites');
+		$base = $this->folder;
+		if ($base === '') {
+			$base = (dirname(__DIR__, 2) . '/Settings/sites');
+		}
+
 		$path = $base . '/' . $slug . '-media/' . $file;
-		$bytes = is_file($path) ? file_get_contents($path) : false;
+		if (is_file($path) === false) {
+			return false;
+		}
+
+		$bytes = file_get_contents($path);
 		if ($bytes === false) {
 			return false;
 		}
