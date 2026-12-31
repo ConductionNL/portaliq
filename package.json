@@ -25,6 +25,7 @@
     "check:apart-target": "node --test tests/apart-target.spec.mjs",
     "check:display-scheme": "node --test tests/display-scheme.spec.mjs",
     "check:own-notices-intro": "node --test tests/own-notices-intro.spec.mjs",
+    "check:account-language-intro": "node --test tests/account-language-intro.spec.mjs",
     "check:account-card-intros": "node --test tests/account-card-intros.spec.mjs",
     "check:mijn-account-language-lines": "node --test tests/mijn-account-language-lines.spec.mjs",
     "check:start-board-tiles-and-pills": "node --test tests/start-board-tiles-and-pills.spec.mjs",
