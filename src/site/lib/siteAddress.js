@@ -300,3 +300,38 @@ export function splitRoute(link) {
 		query: new URLSearchParams(text.slice(at + 1)),
 	}
 }
+
+/**
+ * A short path split into the page it names and the record segment after it
+ * (`/bestuur/besluiten/vaststelling-2027` → page `/bestuur/besluiten`,
+ * segment `vaststelling-2027`). A path that is itself a page has no segment.
+ * Only the last path segment can name a record, and only under a page that
+ * exists, so a mistyped page never reads as a record of its parent's parent.
+ *
+ * @param {string} path The route read from the address, with a leading slash.
+ * @param {string[]} pageRoutes The routes of the site's pages.
+ * @return {{route: string, segment: string}} The page route and the segment, or '' for none.
+ * @spec openspec/changes/short-paths-for-pages-and-records/specs/portal-settings/spec.md#requirement-a-record-must-open-on-a-path-of-its-page-req-srh-006
+ */
+export function recordPathOf(path, pageRoutes) {
+	const routes = new Set((pageRoutes || []).map((route) => '/' + String(route).replace(/^\/+|\/+$/g, '')))
+	const clean = '/' + String(path || '').replace(/^\/+|\/+$/g, '')
+	if (routes.has(clean) || clean === '/') {
+		return { route: clean, segment: '' }
+	}
+
+	const cut = clean.lastIndexOf('/')
+	const parent = cut > 0 ? clean.slice(0, cut) : ''
+	if (parent !== '' && routes.has(parent)) {
+		let segment = clean.slice(cut + 1)
+		try {
+			segment = decodeURIComponent(segment)
+		} catch {
+			// A malformed escape stays as written: it finds no record.
+		}
+
+		return { route: parent, segment }
+	}
+
+	return { route: clean, segment: '' }
+}
