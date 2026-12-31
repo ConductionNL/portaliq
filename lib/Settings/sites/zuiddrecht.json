@@ -64,7 +64,9 @@
                 "title": "Inloggen op Mijn Zuiddrecht",
                 "intro": "Kies hoe u inlogt. Als inwoner gebruikt u DigiD. Namens een bedrijf gebruikt u eHerkenning. Zonder wettelijke identificatie kunt u een account gebruiken.",
                 "notice": {
-                    "text": "Geen DigiD? Bel 14 0999. Wij helpen u op een andere manier."
+                    "text": "Geen DigiD? Bel 14 0999. Wij helpen u op een andere manier.",
+                    "linkLabel": "Toegang tot de demo aanvragen",
+                    "linkHref": "/demo-toegang"
                 }
             },
             "translations": {

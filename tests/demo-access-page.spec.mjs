@@ -56,3 +56,12 @@ test('the home page links to the page', () => {
 	const links = JSON.stringify(home.body.widgets)
 	assert.ok(links.includes('"href":"/demo-toegang"'), 'the home page links to /demo-toegang')
 })
+
+test('the sign-in page links to the page, through a notice link the page renders', async () => {
+	const { signInNoticeLink } = await import('../src/site/lib/blockProps.js')
+	const notice = site.portal.authentication.signInPage.notice
+	assert.deepEqual(signInNoticeLink(notice), { label: 'Toegang tot de demo aanvragen', href: '/demo-toegang' })
+	assert.equal(signInNoticeLink({ text: 'x', linkLabel: 'Kijk', linkHref: 'javascript:alert(1)' }), null)
+	assert.equal(signInNoticeLink({ text: 'x', linkHref: '/demo-toegang' }), null)
+	assert.equal(signInNoticeLink(null), null)
+})

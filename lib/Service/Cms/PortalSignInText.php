@@ -312,7 +312,8 @@ class PortalSignInText {
 	}//end withBlocks()
 
 	/**
-	 * The parts with the notice under the cards, when it has a text.
+	 * The parts with the notice under the cards, when it has a text, with its
+	 * link when that has a label and a followable destination.
 	 *
 	 * @param array<string, mixed>    $kept The parts so far.
 	 * @param array<array-key, mixed> $page The authored block.
@@ -320,7 +321,12 @@ class PortalSignInText {
 	 * @return array<string, mixed>
 	 */
 	private function withNotice(array $kept, array $page): array {
-		$notice = $this->words->texts(source: ($page['notice'] ?? null), keys: ['title', 'text']);
+		$notice = $this->words->texts(source: ($page['notice'] ?? null), keys: ['title', 'text', 'linkLabel', 'linkHref']);
+		if (($notice['linkLabel'] ?? '') === '' || $this->words->followable(href: ($notice['linkHref'] ?? '')) === false) {
+			// A link shows only with a label and a destination a visitor can follow.
+			unset($notice['linkLabel'], $notice['linkHref']);
+		}
+
 		if (($notice['text'] ?? '') !== '') {
 			$kept['notice'] = $notice;
 		}

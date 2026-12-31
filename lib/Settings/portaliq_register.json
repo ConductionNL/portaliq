@@ -7237,6 +7237,16 @@
                                                 "title": "Text",
                                                 "type": "string",
                                                 "description": "The text of the box."
+                                            },
+                                            "linkLabel": {
+                                                "title": "Link label",
+                                                "type": "string",
+                                                "description": "The words of a link under the text. Shown only with a link address."
+                                            },
+                                            "linkHref": {
+                                                "title": "Link address",
+                                                "type": "string",
+                                                "description": "Where the link goes: a page of the site (starting with /), or a web, mail or phone address."
                                             }
                                         }
                                     },
