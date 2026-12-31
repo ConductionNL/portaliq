@@ -481,6 +481,7 @@ class PortalSignInTextTest extends TestCase {
 						'lostPasswordLabel' => 'Wachtwoord vergeten?',
 						'resetButtonLabel'  => 'Stuur een link',
 						'resetSentLabel'    => 'Kijk in je mail.',
+						'wrongPasswordLabel' => 'Klopt niet.',
 						'icon'              => 'none',
 						'password'          => 'never',
 					],
@@ -500,6 +501,7 @@ class PortalSignInTextTest extends TestCase {
 				'lostPasswordLabel' => 'Wachtwoord vergeten?',
 				'resetButtonLabel'  => 'Stuur een link',
 				'resetSentLabel'    => 'Kijk in je mail.',
+				'wrongPasswordLabel' => 'Klopt niet.',
 			],
 			actual: $public['modeLabels']['nextcloud']
 		);

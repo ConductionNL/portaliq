@@ -117,6 +117,7 @@
 						"
 						:resetButtonLabel="way.card.resetButtonLabel || undefined"
 						:resetSentLabel="way.card.resetSentLabel || undefined"
+						:wrongPasswordLabel="way.card.wrongPasswordLabel || undefined"
 						:failedLabel="failedLabel" />
 					<!-- The e-mail link is a form on its card (sign-in-with-an-email-link). -->
 					<EmailLinkForm

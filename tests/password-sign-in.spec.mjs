@@ -76,3 +76,14 @@ test('the card posts from the page, so a wrong password never leaves the portal 
 	assert.ok(source.includes('await this.signInInPage()'))
 	assert.ok(!source.includes('this.$refs.form.submit()'))
 })
+
+test('the Zuiddrecht card says what a wrong password is and speaks "u"', () => {
+	const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/zuiddrecht.json', import.meta.url), 'utf8'))
+	const card = site.portal.authentication.modeLabels.nextcloud
+	for (const key of ['wrongPasswordLabel', 'resetSentLabel']) {
+		assert.ok(card[key], key)
+		assert.ok(!/\b(je|jij|jouw|jou)\b/i.test(card[key]), `${key} is in "u" form`)
+	}
+	const source = readFileSync(new URL('../src/site/components/chrome/PasswordSignIn.vue', import.meta.url), 'utf8')
+	assert.ok(source.includes("this.failed = 'refused'"))
+})

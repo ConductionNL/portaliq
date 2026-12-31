@@ -93,7 +93,7 @@
 				</a>
 			</div>
 			<p v-if="failed" class="pq-password-signin__error" role="alert">
-				{{ failedLabel }}
+				{{ failed === 'refused' ? wrongPasswordLabel : failedLabel }}
 			</p>
 		</form>
 		<form
@@ -181,6 +181,12 @@ export default {
 		failedLabel: {
 			type: String,
 			default: 'Inloggen lukt nu niet. Probeer het later opnieuw.',
+		},
+
+		/** What the card says when the platform did not accept the e-mail address and password. */
+		wrongPasswordLabel: {
+			type: String,
+			default: 'Het e-mailadres of het wachtwoord klopt niet. Controleer beide en probeer het opnieuw.',
 		},
 	},
 
@@ -375,7 +381,7 @@ export default {
 				return
 			}
 			this.sending = false
-			this.failed = true
+			this.failed = 'refused'
 		},
 	},
 }
