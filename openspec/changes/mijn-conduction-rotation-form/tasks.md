@@ -7,7 +7,7 @@
 ## 2. Still open (story 5234)
 - [x] 2.1 "Wat er daarna gebeurt" as a note of the form's step (a step note with lines), not a notes aside.
 - [ ] 2.2 The contacts to notify, as a `recipients` block of the form step (spec: "A form step may list who will be told about the request").
-  - [ ] 2.2.1 `actionForm.js` reads a step's `recipients` block (title, role, line, translations) like its `note`, with tests.
+  - [x] 2.2.1 `actionForm.js` reads a step's `recipients` block (title, role, line, translations) like its `note`, with tests.
   - [ ] 2.2.2 A read of the signed-in organisation's approved contacts holding a role, built on `PortalContactService::approvedContacts`, signed-in user first, with a unit test (a withdrawn contact is left out).
   - [ ] 2.2.3 `ActionBlock.vue` draws the card that cannot be edited, including the "nobody else" case.
   - [ ] 2.2.4 Both mijn portals declare "Wie krijgt bericht" / "Who will be told" with the role `beheer` on the rotation step.

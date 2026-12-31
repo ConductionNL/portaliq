@@ -120,7 +120,32 @@ function stepIn(raw, locale) {
 		return { ...head, review: true }
 	}
 	const fields = listOf(raw.fields).filter(isId)
-	return fields.length === 0 ? null : { ...head, ...noteOf(raw.note, locale), fields }
+	return fields.length === 0 ? null : { ...head, ...noteOf(raw.note, locale), ...recipientsOf(raw.recipients, locale), fields }
+}
+
+/**
+ * A step's recipients block, `{title, role, line}` with its own
+ * `translations` per language, as `{recipients}`; `{}` without a title or a
+ * valid role (board conduction/PtCredentialRotate, "Wie krijgt bericht").
+ * The names are never stored here: the portal reads the contacts holding
+ * the role when it draws the card.
+ *
+ * @param {unknown} raw The stored recipients block.
+ * @param {string} locale The page language.
+ * @return {{recipients?: {title: string, role: string, line?: string}}} The block.
+ */
+function recipientsOf(raw, locale) {
+	if (!isObj(raw) || !ID.test(String(raw.role || ''))) {
+		return {}
+	}
+	const own = langWords(isObj(raw.translations) ? raw.translations : {}, locale)
+	const words = isObj(own) ? { ...raw, ...own } : raw
+	const title = trimmed(words.title)
+	if (title === '') {
+		return {}
+	}
+	const line = trimmed(words.line)
+	return { recipients: line === '' ? { title, role: raw.role } : { title, role: raw.role, line } }
 }
 
 /**

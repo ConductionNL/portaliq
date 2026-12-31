@@ -267,3 +267,31 @@ test('an action takes the button words of its form and keeps its own without the
 	assert.equal(plain.label, 'Reageren')
 	assert.equal(plain.submitLabel, 'Verstuur antwoord')
 })
+
+// A form step may list who will be told about the request (story portaliq#5234, task 2.2.1).
+test('a step carries its recipients block in the page language', () => {
+	const raw = {
+		steps: [{
+			id: 'rotate',
+			title: 'Rotatie',
+			fields: ['reason'],
+			recipients: {
+				title: 'Wie krijgt bericht',
+				role: 'beheer',
+				line: 'Een vertrokken collega staat hier niet meer.',
+				translations: { en: { title: 'Who will be told', line: 'A colleague who left is no longer listed.' } },
+			},
+		}],
+	}
+	assert.deepEqual(actionFormIn(raw, 'nl').steps[0].recipients, { title: 'Wie krijgt bericht', role: 'beheer', line: 'Een vertrokken collega staat hier niet meer.' })
+	assert.deepEqual(actionFormIn(raw, 'en-GB').steps[0].recipients, { title: 'Who will be told', role: 'beheer', line: 'A colleague who left is no longer listed.' })
+})
+
+test('a recipients block without a title or a valid role is left out', () => {
+	const step = (recipients) => actionFormIn({ steps: [{ id: 's', title: 'S', fields: ['reason'], recipients }] }, 'nl').steps[0]
+	assert.equal('recipients' in step({ title: 'Wie', role: '' }), false)
+	assert.equal('recipients' in step({ title: 'Wie', role: 'not a role!' }), false)
+	assert.equal('recipients' in step({ title: '  ', role: 'beheer' }), false)
+	assert.equal('recipients' in step('beheer'), false)
+	assert.deepEqual(step({ title: ' Wie ', role: 'beheer', line: ' ' }).recipients, { title: 'Wie', role: 'beheer' })
+})
