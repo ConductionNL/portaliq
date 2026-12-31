@@ -15,3 +15,5 @@ A detail page's config names `pathProperty`. When it is missing, or a record has
 ## D3. The redirect is server-side and permanent
 
 `PortalPageController` builds the short path with `SiteAddressing` and answers 301 only on a host whose verified domain declares `servedAtRoot`. Only `lang` is kept from the query. Elsewhere the long address is served as today.
+
+The redirect lives in `SiteAddressing::shortAddress()` and is answered by `site()` only. `sitePath()` never redirects: the proxy in front of a root host rewrites a short path to `/site/<path>`, and a redirect there would loop. For the same reason the proxy must rewrite a short path to the path form, never to `?route=`. A record moves as its id, because the server does not read the record; the site finds a record by id as well as by `pathProperty`.

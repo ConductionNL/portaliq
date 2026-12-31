@@ -302,6 +302,18 @@ class SiteShell implements SiteShellInterface {
 	}//end stringParam()
 
 	/**
+	 * The short address an old `?route=` or `?record=` address of this request
+	 * moves to, on a host that serves the site at its root; null elsewhere.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/short-paths-for-pages-and-records/specs/portal-settings/spec.md#requirement-old-addresses-must-redirect-to-the-short-path-on-a-root-host-req-srh-007
+	 */
+	public function shortAddress(): ?string {
+		return $this->site()->shortAddress();
+	}//end shortAddress()
+
+	/**
 	 * Whether this request resolves to a portal at all: by the slug it names
 	 * or by its host. False for an unknown host, an unverified domain and an
 	 * unknown slug, which the caller answers with 404.
