@@ -2491,11 +2491,11 @@ render as before.
 A `newsItem` MUST be served to the public website of a portal only when its status is `published`, its `public` flag is the boolean `true` and its `portal` equals that portal's slug. An item whose target names single children MUST NOT be served publicly, whatever its flag says. A public read MUST return only the id, title, a plain-text intro, the publication moment, the staff-written `audienceLabel` and an image; it MUST NOT return the target, the author, the read receipts or the translations. An image MUST be served only when it is a published item of the same portal's media library. The read MUST apply the portal's declared sign-in modes like every other content read, and MUST be publicly cacheable only for a caller without a bearer. Updating an item without naming `public` MUST leave its website choice unchanged.
 
 #### Scenario: A whole-school item on the website
+
 - GIVEN a published `newsItem` with `public: true`, `portal: "wilgenboom"` and `audienceLabel: "hele school"`
 - WHEN a visitor who is not signed in asks `/api/content/news?portal=wilgenboom`
 - THEN the item is in the list with its title, intro, date and "hele school"
 - AND the response carries no target, author or read receipts
-- @e2e exclude covered by PublicNewsReaderTest::testAVisitorGetsNoTargetAuthorOrReceipts (phpunit): the list carries title, intro, date and the audience label
 
 #### Scenario: An item about one child stays off the website
 - GIVEN a published, public item for `wilgenboom` whose target names a child

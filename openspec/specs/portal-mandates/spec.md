@@ -46,10 +46,10 @@ A business session MUST see every mandate and open invitation whose `onBehalfOf`
 - THEN he sees Petra and Kramer as "Actief" with their end dates, and Tom Visser as "Wacht op antwoord"
 
 #### Scenario: Another company's mandate is not found
+
 - GIVEN a mandate on behalf of KVK 87654321
 - WHEN the session of KVK 12345678 asks to revoke it
 - THEN the answer is 404 and the mandate stays active
-- @e2e exclude covered by PortalMandateAdminServiceTest::testAnotherPartysMandateIsNotFound (phpunit)
 
 ### Requirement: A party MUST invite, never look up, the person it authorises (REQ-SMR-003)
 
@@ -63,10 +63,10 @@ Portaliq holds no BSN, so a person who never signed in cannot be named. "Iemand 
 - AND after sending, the invitation link goes to the email address only and the secret is not answered to the inviter
 
 #### Scenario: The inviter cannot accept their own invitation
+
 - GIVEN an invitation Jan sent from his own session
 - WHEN Jan himself opens the link and accepts
 - THEN no mandate is written and the answer is that he cannot accept his own invitation
-- @e2e exclude covered by PortalMandateAdminServiceTest::testTheInviterCannotAcceptAndAnInvitationIsSpentOnce (phpunit)
 
 #### Scenario: Tom accepts
 - GIVEN an invitation from KVK 12345678 to tom@example.nl for "Mag alleen bezwaren indienen en volgen", valid until 30 June 2027
@@ -82,21 +82,21 @@ Portaliq holds no BSN, so a person who never signed in cannot be named. "Iemand 
 - AND H. Bakker's list shows Linda as "Actief"
 
 #### Scenario: An end date in the past is refused
+
 - GIVEN the invitation form with end date 1 January 2026
 - WHEN the party sends it on 2 October 2026
 - THEN no invitation is sent and the form names the end date
-- @e2e exclude covered by PortalMandateAdminServiceTest::testAnInvitationNeedsAnAddressAndAFutureEndDate (phpunit)
 
 ### Requirement: Either side MUST be able to end a mandate (REQ-SMR-004)
 
 The represented party MUST be able to revoke a mandate, revoke an open invitation and set or move the end date to a future date. The holder MUST be able to stop their own mandate. Each end MUST record who and when. A revoked or expired mandate MUST grant nothing from the next request on, and an acting-for choice under it MUST fall back to acting for oneself.
 
 #### Scenario: Linda stops acting for her father
+
 - GIVEN Linda Bakker holds a mandate on behalf of H. Bakker and is acting under it
 - WHEN she chooses "Machtiging stoppen" and confirms
 - THEN the mandate is revoked with Linda as `revokedBy`
 - AND her next page shows her own cases and no acting-for bar
-- @e2e exclude covered by PortalMandateAdminServiceTest::testTheCompanyRevokesKramerAndTheHolderStopsItsOwn (phpunit) and tests/mandates-page.spec.mjs 'stopping a held mandate asks first, and acting under it falls back to yourself' (node)
 
 #### Scenario: The company revokes Kramer
 - GIVEN Administratiekantoor Kramer holds an active mandate from KVK 12345678
@@ -130,10 +130,10 @@ When an eHerkenning session for a company accepts an invitation, the mandate's h
 An invitation MUST be pending until it is accepted, revoked or expired. Accepting a pending invitation MUST create an active mandate. An active mandate MUST become revoked when either side ends it, and expired once its end date has passed. Revoked and expired MUST be final: no route MAY make either active again, and moving the end date MUST be refused once a mandate is revoked or expired. A new mandate needs a new invitation.
 
 #### Scenario: Pending to active
+
 - GIVEN a pending invitation
 - WHEN the invitee signs in and accepts it
 - THEN the invitation reads accepted and an active mandate exists
-- @e2e exclude covered by PortalMandateAdminServiceTest::testTomAcceptsAndTheMandateCarriesTheTerms (phpunit)
 
 #### Scenario: Pending to revoked
 - GIVEN a pending invitation
@@ -142,10 +142,10 @@ An invitation MUST be pending until it is accepted, revoked or expired. Acceptin
 - @e2e exclude covered by PortalMandateAdminServiceTest::testARevokedOrExpiredInvitationCannotBeAccepted (phpunit)
 
 #### Scenario: Active to revoked
+
 - GIVEN an active mandate
 - WHEN its holder stops it
 - THEN it reads revoked and grants nothing on the next request
-- @e2e exclude covered by PortalMandateAdminServiceTest::testTheCompanyRevokesKramerAndTheHolderStopsItsOwn (phpunit)
 
 #### Scenario: Active to expired
 - GIVEN an active mandate with end date 1 October 2026

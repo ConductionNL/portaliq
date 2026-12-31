@@ -15,10 +15,10 @@ Every portal bearer, new or rotated, SHALL expire one idle window after it was m
 - **THEN** `GET /portal/api/session` with that bearer answers 401
 
 #### Scenario: The session reports when it ends
+
 - **GIVEN** a signed-in resident
 - **WHEN** the portal SPA calls `GET /portal/api/session`
 - **THEN** the answer carries `expiresAt`, `hardExpiresAt` and `idleTimeout`
-- @e2e exclude covered by SessionControllerTest::testIndexCarriesWhenTheSessionEndsForASignedInResident (phpunit)
 
 ### Requirement: Only activity keeps a session alive (REQ-SIS-002)
 
@@ -63,10 +63,10 @@ Two minutes before the bearer expires, or at 40 percent of the window when the w
 When the absolute cap ends the session before another extension is possible, the warning SHALL say the session ends and that the resident must sign in again, and SHALL NOT offer "Stay signed in".
 
 #### Scenario: Near the cap there is nothing to extend
+
 - **GIVEN** a resident seven hours and 58 minutes into an eight hour session
 - **WHEN** the warning appears
 - **THEN** it says the session ends and offers only to sign in again
-- @e2e exclude covered by tests/idle-session.spec.mjs 'the session can be extended only before the cap' (node)
 
 ### Requirement: A resident known to the broker reaches the portal without signing in again (REQ-SIS-005)
 
