@@ -44,7 +44,7 @@ class SiteCatalogueReadTest extends TestCase {
 	}//end read()
 
 	/**
-	 * Only the paging, filter and facet keys pass; every other key is dropped.
+	 * The paging, search, order, facet and filter keys pass; keys that are not a plain field name are dropped.
 	 *
 	 * @return void
 	 */
@@ -54,11 +54,33 @@ class SiteCatalogueReadTest extends TestCase {
 			'featured' => 'true',
 			'_limit' => '0',
 			'_search' => 'x',
+			'_content' => 'true',
+			'_fuzzy' => 'true',
+			'_order' => ['publicationDate' => 'DESC', 'bad key' => 'ASC'],
 			'_facets' => ['wooCategory' => ['type' => 'terms'], 'bad key' => ['type' => 'terms']],
-			'organisation' => 'secret',
+			'categories' => ['0' => 'a', '1' => 'b'],
+			'publicationDate' => ['gte' => '2026-01-01', 'lte' => '2026-12-31T23:59:59Z', 'eq' => '1'],
+			'_private' => 'x',
+			'bad key' => 'x',
+			'../objects' => 'x',
 		]);
 
-		$this->assertSame(['featured' => 'true', '_limit' => '0', '_facets[wooCategory][type]' => 'terms'], $kept);
+		$this->assertSame(
+			[
+				'featured' => 'true',
+				'_limit' => '0',
+				'_search' => 'x',
+				'_content' => 'true',
+				'_fuzzy' => 'true',
+				'_order[publicationDate]' => 'DESC',
+				'_facets[wooCategory][type]' => 'terms',
+				'categories[0]' => 'a',
+				'categories[1]' => 'b',
+				'publicationDate[gte]' => '2026-01-01',
+				'publicationDate[lte]' => '2026-12-31T23:59:59Z',
+			],
+			$kept
+		);
 	}//end testOnlyTheListedQueryKeysPass()
 
 	/**
@@ -69,7 +91,7 @@ class SiteCatalogueReadTest extends TestCase {
 	public function testAThemesReadAsksTheFixedRouteWithTheAllowedKeys(): void {
 		$asked = null;
 		$read = $this->read(answer: ['status' => 200, 'body' => ['results' => [['slug' => 'parkeren']]]], asked: $asked);
-		$answer = $read->read(path: SiteCatalogueRead::THEMES, query: ['featured' => 'true', 'other' => '1']);
+		$answer = $read->read(path: SiteCatalogueRead::THEMES, query: ['featured' => 'true', 'not a field' => '1']);
 
 		$this->assertSame(200, $answer['status']);
 		$this->assertSame('parkeren', $answer['body']['results'][0]['slug']);
@@ -113,6 +135,36 @@ class SiteCatalogueReadTest extends TestCase {
 		$this->assertSame(404, $this->read(answer: ['status' => 404, 'body' => []])->read(path: $path, query: [])['status']);
 		$this->assertSame(404, $this->read(answer: ['status' => 403, 'body' => []])->read(path: $path, query: [])['status']);
 	}//end testAnUnknownOrHiddenSubjectStaysA404()
+
+	/**
+	 * One publication by a plain id is read through the aggregated endpoint; an id with a path in it is refused.
+	 *
+	 * @return void
+	 */
+	public function testOnePublicationIsReadByPlainIdOnly(): void {
+		$asked = null;
+		$read = $this->read(answer: ['status' => 200, 'body' => ['title' => 'Besluit']], asked: $asked);
+		$path = SiteCatalogueRead::PUBLICATIONS . '/3f2a9c10-aaaa-bbbb-cccc-0123456789ab';
+
+		$this->assertSame(200, $read->read(path: $path, query: ['_search' => 'x'])['status']);
+		$this->assertSame([$path, ['_search' => 'x']], $asked);
+		$this->assertSame(503, $read->read(path: SiteCatalogueRead::PUBLICATIONS . '/../objects', query: [])['status']);
+		$this->assertSame(503, $read->read(path: SiteCatalogueRead::PUBLICATIONS . '/a/attachments', query: [])['status']);
+	}//end testOnePublicationIsReadByPlainIdOnly()
+
+	/**
+	 * A withdrawn publication keeps its 410 and notice; a 410 without a body is unavailable.
+	 *
+	 * @return void
+	 */
+	public function testAWithdrawnPublicationKeepsItsNotice(): void {
+		$path = SiteCatalogueRead::PUBLICATIONS . '/abc';
+		$gone = $this->read(answer: ['status' => 410, 'body' => ['withdrawn' => true]])->read(path: $path, query: []);
+
+		$this->assertSame(410, $gone['status']);
+		$this->assertSame(['withdrawn' => true], $gone['body']);
+		$this->assertSame(503, $this->read(answer: ['status' => 410, 'body' => null])->read(path: $path, query: [])['status']);
+	}//end testAWithdrawnPublicationKeepsItsNotice()
 
 	/**
 	 * No call made, a failing answer and a body that is not a list or object all read as unavailable.

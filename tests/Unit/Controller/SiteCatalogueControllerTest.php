@@ -98,4 +98,33 @@ class SiteCatalogueControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['slug' => 'parkeren'], $response->getData());
 	}//end testSubjectAsksTheThemesRouteWithItsSlug()
+
+	/**
+	 * The publication route asks for the publication under the aggregated endpoint and answers its body.
+	 *
+	 * @return void
+	 */
+	public function testPublicationAnswersOnePublication(): void {
+		[$controller, $read] = $this->controller(answer: ['status' => 200, 'body' => ['title' => 'Besluit']], params: []);
+		$read->expects($this->once())->method('read')->with(SiteCatalogueRead::PUBLICATIONS . '/abc', []);
+
+		$response = $controller->publication(id: 'abc');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['title' => 'Besluit'], $response->getData());
+	}//end testPublicationAnswersOnePublication()
+
+	/**
+	 * A withdrawn publication answers 410 with its notice, an unknown one 404.
+	 *
+	 * @return void
+	 */
+	public function testPublicationAnswersGoneWithItsNoticeAndNotFound(): void {
+		[$gone] = $this->controller(answer: ['status' => 410, 'body' => ['withdrawn' => true]], params: []);
+		[$missing] = $this->controller(answer: ['status' => 404, 'body' => null], params: []);
+
+		$this->assertSame(Http::STATUS_GONE, $gone->publication(id: 'abc')->getStatus());
+		$this->assertSame(['withdrawn' => true], $gone->publication(id: 'abc')->getData());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $missing->publication(id: 'abc')->getStatus());
+	}//end testPublicationAnswersGoneWithItsNoticeAndNotFound()
 }//end class

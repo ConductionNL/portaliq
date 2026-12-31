@@ -101,6 +101,22 @@ class SiteCatalogueController extends Controller {
 	}//end publications()
 
 	/**
+	 * One publication by its id or slug, for the publication page.
+	 *
+	 * @param string $id The publication's id or slug.
+	 *
+	 * @return JSONResponse The publication, 404 when it is unknown or not public, 410 when withdrawn, or 503 when it cannot be read.
+	 *
+	 * @spec openspec/changes/woo-search-reads-same-origin/specs/portal-federated-search/spec.md#requirement-the-woo-search-reads-publications-from-the-sites-own-origin
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 240, period: 60)]
+	public function publication(string $id): JSONResponse {
+		return $this->answer(path: SiteCatalogueRead::PUBLICATIONS . '/' . $id);
+	}//end publication()
+
+	/**
 	 * Read one list with the visitor's query.
 	 *
 	 * @param string $path THEMES or PUBLICATIONS.
@@ -111,6 +127,10 @@ class SiteCatalogueController extends Controller {
 		$read = $this->read->read(path: $path, query: $this->request->getParams());
 		if ($read['status'] === Http::STATUS_NOT_FOUND) {
 			return new JSONResponse(data: ['message' => 'not found'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		if ($read['status'] === Http::STATUS_GONE) {
+			return new JSONResponse(data: $read['body'], statusCode: Http::STATUS_GONE);
 		}
 
 		if ($read['status'] !== 200) {

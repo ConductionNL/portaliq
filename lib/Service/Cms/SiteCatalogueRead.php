@@ -44,9 +44,19 @@ class SiteCatalogueRead {
 	private const NOT_FOUND = ['status' => 404, 'body' => null];
 
 	/**
-	 * The query keys a visitor may pass on: the paging and filter keys and the facet request.
+	 * The query keys a visitor may pass on: paging, the search term and its switches, the order,
+	 * the facet request, and a filter on a plain field name (a period as `[gte]` or `[lte]`,
+	 * several ticked values as `[0]`, `[1]`). Other underscore keys are dropped.
 	 */
-	private const KEY = '~^(featured|_limit|_page|_facets\[[A-Za-z0-9_.]+\]\[(type|interval)\])$~';
+	private const KEY = '~^(featured|_limit|_page|_search|_content|_fuzzy'
+		. '|_order\[[A-Za-z0-9_.@-]+\]'
+		. '|_facets\[[A-Za-z0-9_.@-]+\]\[(type|interval)\]'
+		. '|[A-Za-z@][A-Za-z0-9_.@-]*(\[(gte|lte|[0-9]{1,3})\])?)$~';
+
+	/**
+	 * One publication by a plain id or slug.
+	 */
+	private const ONE_ID = '[A-Za-z0-9][A-Za-z0-9_-]*';
 
 	/**
 	 * @param PlainPublicationReader $reader The anonymous opencatalogi reader the site already uses.
@@ -81,10 +91,10 @@ class SiteCatalogueRead {
 	/**
 	 * Ask opencatalogi for one of the two lists or one subject.
 	 *
-	 * @param string       $path  THEMES, PUBLICATIONS or THEMES and a slug.
+	 * @param string       $path  THEMES, PUBLICATIONS, or one of them and a plain id.
 	 * @param array<mixed> $query What the visitor sent.
 	 *
-	 * @return array{status:int,body:mixed} 404 for an unknown or hidden subject, 503 when opencatalogi does not answer.
+	 * @return array{status:int,body:mixed} 404 for an unknown or hidden subject, 410 for a withdrawn publication, 503 when opencatalogi does not answer.
 	 *
 	 * @spec openspec/changes/site-reads-catalog-same-origin/specs/portal-federated-search/spec.md#requirement-the-site-reads-subjects-and-counts-from-its-own-origin
 	 */
@@ -97,6 +107,11 @@ class SiteCatalogueRead {
 		// An unknown or not public subject stays a 404, which the page reads as "not found", not as a failure.
 		if ($this->missing(answer: $answer) === true) {
 			return self::NOT_FOUND;
+		}
+
+		// A withdrawn publication answers 410 with its notice, which the detail page shows.
+		if ($answer !== null && $answer['status'] === 410 && is_array($answer['body']) === true) {
+			return ['status' => 410, 'body' => $answer['body']];
 		}
 
 		return $this->answerOf(answer: $answer);
@@ -133,7 +148,7 @@ class SiteCatalogueRead {
 	}//end answerOf()
 
 	/**
-	 * Whether the path is one of the two lists or one subject by a plain slug.
+	 * Whether the path is one of the two lists, one subject or one publication by a plain id.
 	 *
 	 * @param string $path The path asked.
 	 *
@@ -144,7 +159,9 @@ class SiteCatalogueRead {
 			return true;
 		}
 
-		return preg_match('~^' . preg_quote(self::THEMES, '~') . '/[A-Za-z0-9][A-Za-z0-9_-]*$~', $path) === 1;
+		$one = '~^(' . preg_quote(self::THEMES, '~') . '|' . preg_quote(self::PUBLICATIONS, '~') . ')/' . self::ONE_ID . '$~';
+
+		return preg_match($one, $path) === 1;
 	}//end fixed()
 
 	/**
