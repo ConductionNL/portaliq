@@ -172,6 +172,8 @@ class PortalBlockLayoutFoot {
 	 * @param string               $text The key of the text: `sentence`, `sumLabel`, `download` or `monthsLabel`.
 	 *
 	 * @return array<string, mixed> `[$text => ..., $plural => ...]`, or empty.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
 	 */
 	private function words(array $foot, string $text): array {
 		$rules = new PortalBlockLayoutTabs();

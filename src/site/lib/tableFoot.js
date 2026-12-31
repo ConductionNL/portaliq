@@ -75,46 +75,80 @@ export function footDownload(foot, { all }) {
  * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
  */
 export function footMonths(foot, { all, locale }) {
-	if (
-		!(foot instanceof Object)
-		|| typeof foot.monthsLabel !== 'string'
-		|| foot.monthsLabel === ''
-		|| !foot.sumField
-	) {
+	if (!asksForMonths(foot)) {
 		return null
 	}
 	const held = listOf(all)
 	const year = yearOf(foot, held)
-	if (year === '') {
-		return null
-	}
-	const cents = new Map()
-	held.forEach((row) => {
-		const match = /^(\d{4})-(\d{2})/.exec(String(row?.[foot.yearField] ?? ''))
-		const value = row?.[foot.sumField]
-		if (match === null || match[1] !== year || !addable(value)) {
-			return
-		}
-		const month = Number(match[2])
-		cents.set(month, (cents.get(month) ?? 0) + Math.round(Number(value) * 100))
-	})
+	const cents = year === '' ? new Map() : centsPerMonth(foot, held, year)
 	if (cents.size === 0) {
 		return null
 	}
-	const last = Math.max(...cents.keys())
-	const amounts = Array.from({ length: last }, (_, index) => (cents.get(index + 1) ?? 0) / 100)
-	const largest = Math.max(...amounts)
 	return {
 		label: foot.monthsLabel.split('{year}').join(year),
 		year,
-		months: amounts.map((amount, index) => ({
-			month: year + '-' + String(index + 1).padStart(2, '0'),
-			name: monthName(Number(year), index, locale),
-			amount,
-			total: euros(amount, locale),
-			share: largest > 0 ? amount / largest : 0,
-		})),
+		months: monthsOf(cents, year, locale),
 	}
+}
+
+/**
+ * Whether a foot asks for the cost per month: it has the heading and a sum field.
+ *
+ * @param {unknown} foot The block's foot.
+ * @return {boolean}
+ */
+function asksForMonths(foot) {
+	return (
+		foot instanceof Object
+		&& typeof foot.monthsLabel === 'string'
+		&& foot.monthsLabel !== ''
+		&& Boolean(foot.sumField)
+	)
+}
+
+/**
+ * The cents of the sum field per month (1 to 12) over the rows of one year.
+ *
+ * @param {{sumField: string, yearField: string}} foot The block's foot.
+ * @param {Array<object>} rows The held rows.
+ * @param {string} year The year, such as "2026".
+ * @return {Map<number, number>} The cents per month that has a row.
+ */
+function centsPerMonth(foot, rows, year) {
+	const cents = new Map()
+	rows.forEach((row) => {
+		const match = /^(\d{4})-(\d{2})/.exec(String(row?.[foot.yearField] ?? ''))
+		const value = row?.[foot.sumField]
+		if (match !== null && match[1] === year && addable(value)) {
+			const month = Number(match[2])
+			cents.set(month, (cents.get(month) ?? 0) + Math.round(Number(value) * 100))
+		}
+	})
+	return cents
+}
+
+/**
+ * Every month from January to the newest one with cents, with its amount,
+ * total and share of the largest month.
+ *
+ * @param {Map<number, number>} cents The cents per month.
+ * @param {string} year The year.
+ * @param {string} locale The page language.
+ * @return {Array<{month: string, name: string, amount: number, total: string, share: number}>} The months.
+ */
+function monthsOf(cents, year, locale) {
+	const amounts = Array.from(
+		{ length: Math.max(...cents.keys()) },
+		(_, index) => (cents.get(index + 1) ?? 0) / 100,
+	)
+	const largest = Math.max(...amounts)
+	return amounts.map((amount, index) => ({
+		month: year + '-' + String(index + 1).padStart(2, '0'),
+		name: monthName(Number(year), index, locale),
+		amount,
+		total: euros(amount, locale),
+		share: largest > 0 ? amount / largest : 0,
+	}))
 }
 
 /**
