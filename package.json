@@ -73,7 +73,7 @@
     "check:licence-plate": "node --test tests/licence-plate.spec.mjs",
     "check:prepaid-hours": "node --test tests/prepaid-hours.spec.mjs",
     "check:help-strings": "node --test tests/help-strings.spec.mjs",
-    "check:own-record-list": "node --test tests/own-record-list.spec.mjs tests/own-record-list-papers.spec.mjs",
+    "check:own-record-list": "node --test tests/own-record-list.spec.mjs tests/own-record-list-papers.spec.mjs tests/own-record-list-table-fits.spec.mjs",
     "check:own-record-list-card-files": "node --test tests/own-record-list-card-files.spec.mjs",
     "check:contract-signing-block": "node --test tests/contract-signing-block.spec.mjs",
     "check:cms-content-model": "node --test tests/cms-content-model.spec.mjs",
