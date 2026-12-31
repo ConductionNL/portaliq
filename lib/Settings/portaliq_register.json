@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.283.0"
+        "version": "0.284.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.283.0",
+                "version": "0.284.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3033,7 +3033,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.163.0",
+                "version": "0.164.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -6931,7 +6931,7 @@
                     "clientLink": {
                         "title": "Client link",
                         "type": "object",
-                        "description": "Where the operator keeps the contact persons of its clients. At a `nextcloud` sign-in the account is linked to the one contact whose address is the account's verified e-mail, and `contactId`, `clientId`, `clientOrganisation`, `organisationName` and `clientSince` are written in the claim namespace `app`. No single match removes them (client-organisation-users; keepiq REQ-COS-007).",
+                        "description": "Where the operator keeps the contact persons of its clients. At a `nextcloud` sign-in the account is linked to the one contact whose address is the account's verified e-mail, and `contactId`, `clientId`, `clientOrganisation`, `organisationName` and `clientSince` are written in the claim namespace `app`. No single match removes them (client-organisation-users; keepiq REQ-COS-007). When the verified address belongs to contacts at several clients, the person is linked through the client they chose (`PUT /portal/api/organisations/active`), else through the first by client id (client-organisation-switch).",
                         "properties": {
                             "app": {"type": "string", "description": "The claim namespace, the app that owns the contacts.", "title": "App"},
                             "register": {"type": "string", "description": "The register of contacts and clients.", "title": "Register"},

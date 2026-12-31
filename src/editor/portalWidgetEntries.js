@@ -137,6 +137,23 @@ export const PORTAL_BLOCKS = {
 			},
 		},
 	},
+	nlSiteSearch: {
+		kind: 'nav',
+		displayName: 'Search the whole site',
+		description:
+			'Search pages, news, subjects, products and Woo publications at once, with a filter by kind.',
+		synonyms: ['zoeken', 'website', 'zoekresultaten'],
+		sampleContent: {
+			sampleAnswer: {
+				content: {
+					results: [
+						{ id: 'sample-1', kind: 'page', title: 'Afvalkalender', summary: 'Wanneer wordt uw afval opgehaald?', route: '/afval' },
+						{ id: 'sample-2', kind: 'news', title: 'Nieuwe afvalpas', summary: 'Vanaf maart met de nieuwe pas.', route: '/nieuws' },
+					],
+				},
+			},
+		},
+	},
 	publicationDetail: {
 		kind: 'content',
 		displayName: 'Publication page',
