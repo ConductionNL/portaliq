@@ -547,6 +547,7 @@
     "check:widget-head-link": "node --test tests/widget-head-link.spec.mjs",
     "check:foot-notes": "node --test tests/foot-notes.spec.mjs tests/tab-count-tone.spec.mjs",
     "check:block-note-above": "node --test tests/block-note-above.spec.mjs",
+    "check:block-note-in-card": "node --test tests/block-note-in-card.spec.mjs",
     "check:handover-log": "node --test tests/handover-log.spec.mjs",
     "check:block-note-cards": "node --test tests/block-note-cards.spec.mjs",
     "check:account-title-wrap": "node --test tests/account-title-wrap.spec.mjs",

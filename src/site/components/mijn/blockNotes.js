@@ -560,6 +560,7 @@ const DISPLAY_FIELDS = [
 	iconField,
 	countFields,
 	atField,
+	inField,
 	logField,
 ]
 
@@ -627,6 +628,29 @@ function toneField(note) {
  */
 function atField(note) {
 	return note.at === 'top' ? { at: 'top' } : null
+}
+
+/**
+ * Whether the note draws inside its block's card, after the block's rows
+ * (`in: card`, board conduction/PtEnvironment: "Opslag" and "Gebruikers" in
+ * the Kerngegevens card); a note stands under its block by default, and that
+ * default is left out.
+ *
+ * @param {object} note The note.
+ * @return {{in: string}|null} The field.
+ */
+function inField(note) {
+	return note.in === 'card' ? { in: 'card' } : null
+}
+
+/**
+ * Whether a note from {@link blockNotesFor} draws inside its block's card.
+ *
+ * @param {object|null} note The note.
+ * @return {boolean} Whether it draws inside the card.
+ */
+export function noteSitsInCard(note) {
+	return Boolean(note) && note.in === 'card'
 }
 
 /**

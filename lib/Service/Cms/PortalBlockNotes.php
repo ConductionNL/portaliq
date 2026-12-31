@@ -314,7 +314,9 @@ class PortalBlockNotes {
 	 *
 	 * `at: top`: above the blocks placed there (board kvk/PtStatus "Termijn"
 	 * over "Afspraak"); without it a note stands under them, where every note
-	 * stood before. `emphasis`: the viewer placeholders whose values read in
+	 * stood before. `in: card`: inside its block's card, after the block's rows
+	 * (board conduction/PtEnvironment "Opslag" in the Kerngegevens card).
+	 * `emphasis`: the viewer placeholders whose values read in
 	 * bold ("U handelt ook namens **J. van Dam**").
 	 *
 	 * @param array<string, mixed> $note The note as stored.
@@ -327,6 +329,10 @@ class PortalBlockNotes {
 		$out = [];
 		if (($note['at'] ?? null) === 'top') {
 			$out['at'] = 'top';
+		}
+
+		if (($note['in'] ?? null) === 'card') {
+			$out['in'] = 'card';
 		}
 
 		$emphasis = $this->emphasis(note: $note);

@@ -464,6 +464,25 @@ class PortalBlockNotesTest extends TestCase {
 		$this->assertSame(expected: 'aside', actual: $notes[0]['place']);
 		$this->assertArrayNotHasKey(key: 'at', array: $notes[1]);
 	}//end testASideNoteMayStandAtTheTop()
+
+	/**
+	 * A note may draw inside its block's card (`in: card`, board
+	 * conduction/PtEnvironment "Opslag" in the Kerngegevens card); any other
+	 * value is dropped, so the note stands under its block.
+	 *
+	 * @return void
+	 */
+	public function testANoteMayDrawInsideItsBlockCard(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['app' => 'stackiq', 'collection' => 'clientEnvironments', 'in' => 'card', 'text' => 'Opslag.'],
+				['app' => 'stackiq', 'collection' => 'clientEnvironments', 'in' => 'aside', 'text' => 'Under.'],
+			],
+		);
+
+		$this->assertSame(expected: 'card', actual: $notes[0]['in']);
+		$this->assertArrayNotHasKey(key: 'in', array: $notes[1]);
+	}//end testANoteMayDrawInsideItsBlockCard()
 	/**
 	 * The client portals' ticket list carries its side column (boards
 	 * conduction/PtTickets and commonground/PtTickets): the agreements as
