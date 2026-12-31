@@ -31,6 +31,42 @@ function secondStepText(second, tr) {
 }
 
 /**
+ * The row fields each fact reads, the name stackiq's environment row uses
+ * first and the older name after it.
+ */
+const FIELDS = {
+	domain: ['host', 'domain'],
+	aliases: ['otherHosts', 'aliases'],
+	certificateEnds: ['certificateValidUntil', 'certificateEnds'],
+	second: ['secondFactorForAdmins', 'adminSecondStep'],
+}
+
+/**
+ * The first of the named row fields that holds a value.
+ *
+ * @param {object} row The visitor's own environment row.
+ * @param {Array<string>} names The field names, in order of preference.
+ * @return {unknown} The value, undefined when none holds one.
+ */
+function firstOf(row, names) {
+	return names
+		.map((name) => row[name])
+		.find((value) => value !== null && value !== undefined)
+}
+
+/**
+ * The second-step setting as words, or the stored text when it is no boolean.
+ *
+ * @param {object} row The visitor's own environment row.
+ * @param {(key: string) => string} tr The translator.
+ * @return {string} The text, '' when not stated.
+ */
+function secondOf(row, tr) {
+	const raw = firstOf(row, FIELDS.second)
+	return secondStepText(raw, tr) || factText(raw)
+}
+
+/**
  * The facts of the domain block as list items, in the order the board draws
  * them. A fact without a value is left out.
  *
@@ -44,19 +80,17 @@ export function domainItems(row, tr, formatDay) {
 	if (!row || typeof row !== 'object') {
 		return []
 	}
-	// stackiq's environment row names these host, otherHosts,
-	// certificateValidUntil and secondFactorForAdmins; the older names stay
-	// readable.
-	const secondRaw = row.secondFactorForAdmins ?? row.adminSecondStep
-	const secondText =
-		secondStepText(secondRaw, tr) || factText(secondRaw)
 	const candidates = [
-		['domain', tr('Address of the workplace'), factText(row.host ?? row.domain)],
-		['aliases', tr('Other addresses'), factText(row.otherHosts ?? row.aliases)],
+		[
+			'domain',
+			tr('Address of the workplace'),
+			factText(firstOf(row, FIELDS.domain)),
+		],
+		['aliases', tr('Other addresses'), factText(firstOf(row, FIELDS.aliases))],
 		[
 			'certificateEnds',
 			tr('Certificate valid until'),
-			formatDay(row.certificateValidUntil ?? row.certificateEnds),
+			formatDay(firstOf(row, FIELDS.certificateEnds)),
 		],
 		[
 			'identityProvider',
@@ -64,7 +98,7 @@ export function domainItems(row, tr, formatDay) {
 			factText(row.identityProvider),
 		],
 		['groupSync', tr('Group synchronisation'), factText(row.groupSync)],
-		['adminSecondStep', tr('Second step for administrators'), secondText],
+		['adminSecondStep', tr('Second step for administrators'), secondOf(row, tr)],
 	]
 	return candidates
 		.filter(([, , value]) => value !== '')
