@@ -5276,6 +5276,10 @@
 											"collection": "clientContracts"
 										},
 										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										},
+										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
 										},
@@ -5299,10 +5303,16 @@
 								{
 									"label": "Contracten",
 									"href": "/documenten/contracten",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts"
-									}
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										}
+									]
 								},
 								{
 									"label": "Facturen",
@@ -5659,6 +5669,10 @@
 											"collection": "clientContracts"
 										},
 										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										},
+										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
 										},
@@ -5682,10 +5696,16 @@
 								{
 									"label": "Contracts",
 									"href": "/documenten/contracten",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts"
-									}
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										}
+									]
 								},
 								{
 									"label": "Invoices",
@@ -6032,6 +6052,10 @@
 											"collection": "clientContracts"
 										},
 										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										},
+										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
 										},
@@ -6056,10 +6080,16 @@
 									"label": "Contracten",
 									"href": "/documenten/contracten",
 									"current": true,
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts"
-									}
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										}
+									]
 								},
 								{
 									"label": "Facturen",
@@ -6608,6 +6638,10 @@
 											"collection": "clientContracts"
 										},
 										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										},
+										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
 										},
@@ -6631,10 +6665,16 @@
 								{
 									"label": "Contracten",
 									"href": "/documenten/contracten",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts"
-									}
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										}
+									]
 								},
 								{
 									"label": "Facturen",
@@ -6773,6 +6813,10 @@
 											"collection": "clientContracts"
 										},
 										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										},
+										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
 										},
@@ -6797,10 +6841,16 @@
 									"label": "Contracts",
 									"href": "/documenten/contracten",
 									"current": true,
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts"
-									}
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										}
+									]
 								},
 								{
 									"label": "Invoices",
@@ -7349,6 +7399,10 @@
 											"collection": "clientContracts"
 										},
 										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										},
+										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
 										},
@@ -7372,10 +7426,16 @@
 								{
 									"label": "Contracts",
 									"href": "/documenten/contracten",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts"
-									}
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										}
+									]
 								},
 								{
 									"label": "Invoices",
@@ -8294,6 +8354,10 @@
 											"collection": "clientContracts"
 										},
 										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										},
+										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
 										},
@@ -8317,10 +8381,16 @@
 								{
 									"label": "Contracten",
 									"href": "/documenten/contracten",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts"
-									}
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										}
+									]
 								},
 								{
 									"label": "Facturen",
@@ -8457,6 +8527,10 @@
 											"collection": "clientContracts"
 										},
 										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										},
+										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
 										},
@@ -8480,10 +8554,16 @@
 								{
 									"label": "Contracten",
 									"href": "/documenten/contracten",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts"
-									}
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										}
+									]
 								},
 								{
 									"label": "Facturen",
@@ -8620,6 +8700,10 @@
 											"collection": "clientContracts"
 										},
 										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										},
+										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
 										},
@@ -8643,10 +8727,16 @@
 								{
 									"label": "Contracten",
 									"href": "/documenten/contracten",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts"
-									}
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										}
+									]
 								},
 								{
 									"label": "Facturen",
@@ -8783,6 +8873,10 @@
 											"collection": "clientContracts"
 										},
 										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										},
+										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
 										},
@@ -8806,10 +8900,16 @@
 								{
 									"label": "Contracts",
 									"href": "/documenten/contracten",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts"
-									}
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										}
+									]
 								},
 								{
 									"label": "Invoices",
@@ -8946,6 +9046,10 @@
 											"collection": "clientContracts"
 										},
 										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										},
+										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
 										},
@@ -8969,10 +9073,16 @@
 								{
 									"label": "Contracts",
 									"href": "/documenten/contracten",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts"
-									}
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										}
+									]
 								},
 								{
 									"label": "Invoices",
@@ -9109,6 +9219,10 @@
 											"collection": "clientContracts"
 										},
 										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										},
+										{
 											"app": "shillinq",
 											"collection": "salesInvoices"
 										},
@@ -9132,10 +9246,16 @@
 								{
 									"label": "Contracts",
 									"href": "/documenten/contracten",
-									"count": {
-										"app": "pipelinq",
-										"collection": "clientContracts"
-									}
+									"count": [
+										{
+											"app": "pipelinq",
+											"collection": "clientContracts"
+										},
+										{
+											"app": "filinq",
+											"collection": "signerSigningRequests"
+										}
+									]
 								},
 								{
 									"label": "Invoices",
