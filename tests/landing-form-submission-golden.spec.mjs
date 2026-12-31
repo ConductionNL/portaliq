@@ -41,6 +41,14 @@ test('without tracking or a form id the body carries empty touches and no action
 	assert.deepEqual(calls[0].body, { name: 'B', utmFirstTouch: null, utmLastTouch: null, referrer: '' })
 })
 
+test('a filled honeypot travels as _hp, an empty one not at all', async () => {
+	const calls = stubSite('/apps/portaliq/api/content/site')
+	await submitLandingPageForm({ name: 'B' }, {}, 'form-b', 'http://spam.example')
+	await submitLandingPageForm({ name: 'B' }, {}, 'form-b', '')
+	assert.equal(calls[0].body._hp, 'http://spam.example')
+	assert.equal('_hp' in calls[1].body, false)
+})
+
 test('an answer without an object envelope is returned as it is', async () => {
 	stubSite('/apps/portaliq/api/content/site', { status: 201, body: { reference: 'R-1' } })
 	assert.deepEqual(await submitLandingPageForm({}, {}, ''), { reference: 'R-1' })

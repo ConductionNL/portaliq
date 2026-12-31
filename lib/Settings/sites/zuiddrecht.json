@@ -315,6 +315,7 @@
         },
         {
             "externalReference": "demo-access",
+            "sourceApp": "pipelinq",
             "pageRoute": "/demo-toegang",
             "fields": [
                 {

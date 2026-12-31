@@ -3065,6 +3065,12 @@ class ContributionController extends Controller implements PortalProtected {
 		// carries the administrator's allowlist; without it a remote is refused.
 		$endpointForm = ($this->endpointForm ?? new EndpointFormSubmit(forwarder: $this->forwarder, rateLimit: $this->rateLimit));
 		if ($endpointForm->isEndpointDestination(action: $action) === true) {
+			// A filled honeypot is a bot: it reads a success and nothing is
+			// sent (REQ-LFE-004, spam protection).
+			if (trim((string)$this->request->getParam(key: '_hp', default: '')) !== '') {
+				return new JSONResponse(['object' => []]);
+			}
+
 			return $endpointForm->submit(action: $action, answers: $whitelisted);
 		}
 

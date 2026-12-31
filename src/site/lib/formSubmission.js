@@ -69,15 +69,21 @@ function submissionUrl(formId) {
  *
  * @param {object} values The visitor's field values.
  * @param {object} tracking `{utmFirstTouch, utmLastTouch, referrer}`.
+ * @param {string} [honeypot] The honeypot's value; sent only when a bot filled it.
  * @return {object} The body.
  */
-function submissionBody(values, tracking) {
-	return {
+function submissionBody(values, tracking, honeypot = '') {
+	const body = {
 		...values,
 		utmFirstTouch: compactTouch(tracking.utmFirstTouch),
 		utmLastTouch: compactTouch(tracking.utmLastTouch),
 		referrer: tracking.referrer || '',
 	}
+	// Only a bot fills the honeypot; a person's submit never carries it.
+	if (String(honeypot || '') !== '') {
+		body._hp = String(honeypot)
+	}
+	return body
 }
 
 /**
@@ -95,16 +101,17 @@ function submissionBody(values, tracking) {
  * @param {object} values The visitor's field values, keyed by the form's own field ids.
  * @param {object} [tracking] `{utmFirstTouch, utmLastTouch, referrer}` captured client-side.
  * @param {string} [formId] The bound form's id, which names its create action.
+ * @param {string} [honeypot] The honeypot's value; sent only when a bot filled it.
  * @return {Promise<object>} The destination's answer: `reference`, `id`, `receivedAt`.
  *
  * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
  * @spec openspec/changes/archive/2026-10-07-create-names-its-action/tasks.md#T3
  */
-export async function submitLandingPageForm(values, tracking = {}, formId = '') {
+export async function submitLandingPageForm(values, tracking = {}, formId = '', honeypot = '') {
 	const response = await fetch(submissionUrl(formId), {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-		body: JSON.stringify(submissionBody(values, tracking)),
+		body: JSON.stringify(submissionBody(values, tracking, honeypot)),
 	})
 
 	if (!response.ok) {

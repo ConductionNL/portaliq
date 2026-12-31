@@ -323,6 +323,20 @@
 				{{ consentText }}
 			</p>
 
+			<!-- The honeypot: hidden from people and from assistive technology, so
+				only a bot fills it (site-form-posts-to-an-allowed-remote-endpoint). -->
+			<div class="pq-form__hp" aria-hidden="true">
+				<label :for="`pq-form-hp-${formId}`">Website</label>
+				<input
+					:id="`pq-form-hp-${formId}`"
+					v-model="honeypot"
+					name="_hp"
+					type="text"
+					tabindex="-1"
+					autocomplete="off"
+					data-testid="form-honeypot">
+			</div>
+
 			<button
 				type="submit"
 				class="utrecht-button utrecht-button--primary-action"
@@ -597,6 +611,7 @@ export default {
 			submitting: false,
 			status: null,
 			refusal: '',
+			honeypot: '',
 		}
 	},
 
@@ -910,6 +925,7 @@ export default {
 					this.values,
 					campaignOf(this.portal),
 					this.formId,
+					this.honeypot,
 				)
 				this.filesNotSent = await filesNotSentAfter(
 					answerFields(this.fields),
@@ -1009,6 +1025,14 @@ export default {
 	display: flex;
 	align-items: center;
 	gap: var(--utrecht-space-inline-sm, 0.5rem);
+}
+
+.pq-form__hp {
+	position: absolute;
+	inset-inline-start: -10000px;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
 }
 
 .pq-form__consent,
