@@ -215,6 +215,7 @@ import {
 import {
 	addressOfRecord,
 	addressOfRoute,
+	pageRouteOf,
 	routeOfLocation,
 } from '../lib/siteAddress.js'
 import { pageLocale } from '../pages/inbox/translate.js'
@@ -293,7 +294,7 @@ export default {
 		pageSize: { type: Number, default: 0 },
 		/** Links under the side card: `[{label, href}]`, `href` a site route or an http(s) address. */
 		links: { type: Array, default: () => [] },
-		/** The record id (test seam); read from `?record=` otherwise. */
+		/** The record segment of a short record path (from the route), else read from `?record=`. */
 		recordParam: { type: String, default: '' },
 		/** `{list(app, list), record(app, list, id)}` (test seam); the public routes otherwise. */
 		apiOverride: { type: Object, default: null },
@@ -514,8 +515,13 @@ export default {
 			try {
 				const href = window.location.href
 				const config = runtimeConfig()
+				// On a record path the record is the last segment: the list
+				// is the page above it (short-paths-for-pages-and-records).
 				return addressOfRoute(
-					routeOfLocation(new URL(href), config),
+					pageRouteOf(
+						routeOfLocation(new URL(href), config),
+						this.recordParam,
+					),
 					href,
 					config,
 				).toString()
@@ -651,6 +657,7 @@ export default {
 					String(entry.id),
 					window.location.href,
 					runtimeConfig(),
+					this.recordParam,
 				).toString()
 			} catch {
 				return `?record=${encodeURIComponent(entry.id)}`
