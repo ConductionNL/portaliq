@@ -1222,10 +1222,10 @@ A contribution page MAY declare `record` with a `collection` id and optional `ti
 - THEN she sees a heading "Vera Hulstkamp", a button back to her children, and Vera's blocks
 
 #### Scenario: A record page whose collection is unknown keeps its blocks but loses `record`
+
 - GIVEN a page declaring `record: {collection: 'unknown'}`
 - WHEN the manifest is normalised
 - THEN the page has no `record` key
-- @e2e exclude covered by RecordPageNormaliserTest::testARecordIsKeptOnlyWhenItsCollectionResolves (phpunit)
 
 ### Requirement: A block on a record page MAY narrow its rows to the open record
 
@@ -1404,10 +1404,10 @@ A `kpi` card's `unit`, and the `label` of each of its `details`, MUST be either 
 - THEN it says "dagen"
 
 #### Scenario: Half a pair is dropped
+
 - GIVEN a card with `unit: {one: "dag"}`
 - WHEN the contribution is normalised
 - THEN the card keeps no unit
-- @e2e exclude covered by RecordPageNormaliserTest::testAKpiUnitMayNameItsSingularAndPlural (phpunit)
 
 ### Requirement: A collection MUST be able to declare an item list read from its app (REQ-MYD-001)
 
@@ -1690,10 +1690,10 @@ The page resolver MUST keep these page keys and drop malformed ones: `group` (a 
 - THEN "Afwezigheid" appears under "Vera" and under "Sami", each linking to that child's record
 
 #### Scenario: A perRecord on another collection is dropped
+
 - GIVEN a page with `record: { collection: parentChildren }` and `perRecord: parentGrades`
 - WHEN the contribution is normalised
 - THEN the page has no `perRecord`
-- @e2e exclude covered by PageMenuKeysTest::testPerRecordNeedsItsRecordCollection (phpunit)
 
 ### Requirement: A contributed page MAY use the tasks, inbox, cases, steps, documents and timeline blocks (REQ-SMO-021)
 
@@ -2078,10 +2078,10 @@ A contribution collection MAY declare `intro`, a plain text shown above the coll
 - @e2e tests/e2e/my-cases-collection-intros.spec.ts ('a blank intro is dropped and markup reads as typed')
 
 #### Scenario: An empty or non-text intro is dropped
+
 - GIVEN a collection declares `intro: '  '` or `intro: 42`
 - WHEN the manifest is normalised
 - THEN `intro` is dropped
-- @e2e exclude covered by CollectionIntroKeyTest::testBlankIntroIsRemoved and ::testNonTextIntroIsRemoved (phpunit)
 
 ### Requirement: A create action may say where each answer lands
 
