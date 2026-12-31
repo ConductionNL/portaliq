@@ -2798,6 +2798,31 @@
 				}
 			},
 			{
+				"app": "shillinq",
+				"collection": "salesInvoices",
+				"type": "collection",
+				"place": "foot",
+				"title": "Kosten per maand",
+				"text": "Wat je facturen per maand kosten, zonder btw.",
+				"translations": {
+					"en": {
+						"title": "Cost per month",
+						"text": "What your invoices cost per month, excluding VAT."
+					}
+				},
+				"widget": [
+					{
+						"widgetKey": "nlOwnMonthTotals",
+						"props": {
+							"app": "shillinq",
+							"collection": "salesInvoices",
+							"dateField": "invoiceDate",
+							"valueField": "netAmount"
+						}
+					}
+				]
+			},
+			{
 				"app": "pipelinq",
 				"collection": "clientRequests",
 				"type": "collection",

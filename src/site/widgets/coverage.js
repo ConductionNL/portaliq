@@ -1052,6 +1052,11 @@ export const SITE_COMPOSITIONS = [
 		why: "What is left of something the signed-in visitor bought, such as hours on a strip card: left over bought, a bar, what was used and until when it holds; which fields is placement configuration (overview-strip-card, board conduction/PtHome 'Strippenkaart').",
 	},
 	{
+		key: 'nlOwnMonthTotals',
+		composes: ['Table'],
+		why: "The sum of an amount per month of one year over the signed-in visitor's own rows, such as what the invoices cost, as a bar chart hidden from assistive technology with the same figures in a table; which date and amount count is placement configuration (client-support-contract REQ-CSP-007, board commonground/PtInvoices 'Kosten per maand').",
+	},
+	{
 		key: 'nlOwnTiles',
 		composes: ['Card as Link', 'Data Badge'],
 		why: "The overview's row of tiles, each a link with a state in a data badge, a number read from the app that owns it and a short note; which tiles and in which order is site configuration (client-environment-status task 8, REQ-CES-013).",

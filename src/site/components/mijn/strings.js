@@ -101,6 +101,9 @@ export default {
 		'There is nothing to show here yet.': 'Er is hier nog niets te zien.',
 		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
 		'Not available right now.': 'Niet beschikbaar op dit moment.',
+		// own-month-totals: nlOwnMonthTotals (board commonground/PtInvoices Kosten per maand)
+		'Month': 'Maand',
+		'Total {year}': 'Totaal {year}',
 		Document: 'Document',
 		Folder: 'Map',
 		Date: 'Datum',
@@ -493,6 +496,9 @@ export default {
 		'There is nothing to show here yet.': 'There is nothing to show here yet.',
 		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
 		'Not available right now.': 'Not available right now.',
+		// own-month-totals: nlOwnMonthTotals (board commonground/PtInvoices Kosten per maand)
+		'Month': 'Month',
+		'Total {year}': 'Total {year}',
 		Document: 'Document',
 		Folder: 'Folder',
 		Date: 'Date',
@@ -876,6 +882,9 @@ export default {
 		'There is nothing to show here yet.': "Il n'y a encore rien à afficher ici.",
 		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
 		'Not available right now.': 'Pas disponible pour le moment.',
+		// own-month-totals: nlOwnMonthTotals (board commonground/PtInvoices Kosten per maand)
+		'Month': 'Mois',
+		'Total {year}': 'Total {year}',
 		Document: 'Document',
 		Folder: 'Dossier',
 		Date: 'Date',
@@ -1267,6 +1276,9 @@ export default {
 		'There is nothing to show here yet.': 'Hier gibt es noch nichts anzuzeigen.',
 		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
 		'Not available right now.': 'Im Moment nicht verfügbar.',
+		// own-month-totals: nlOwnMonthTotals (board commonground/PtInvoices Kosten per maand)
+		'Month': 'Monat',
+		'Total {year}': 'Summe {year}',
 		Document: 'Dokument',
 		Folder: 'Ordner',
 		Date: 'Datum',

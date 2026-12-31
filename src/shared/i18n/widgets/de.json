@@ -194,5 +194,7 @@
 	"People of your own record": "Personen Ihres eigenen Datensatzes",
 	"The people one of your own records names, each with a role and one action, such as your team at the supplier.": "Die Personen, die einer Ihrer eigenen Datensätze nennt, jeweils mit einer Rolle und einer Aktion, etwa Ihr Team beim Anbieter.",
 	"Search field": "Suchfeld",
-	"A search field that narrows a list elsewhere on the page.": "Ein Suchfeld, das eine Liste an anderer Stelle der Seite eingrenzt."
+	"A search field that narrows a list elsewhere on the page.": "Ein Suchfeld, das eine Liste an anderer Stelle der Seite eingrenzt.",
+	"A total per month of your own records": "Eine Summe pro Monat Ihrer eigenen Daten",
+	"The sum of an amount per month of one year, such as what your invoices cost, as a bar chart with the same figures in a table.": "Die Summe eines Betrags pro Monat eines Jahres, etwa was Ihre Rechnungen kosten, als Balkendiagramm mit denselben Zahlen in einer Tabelle."
 }

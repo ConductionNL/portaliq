@@ -102,6 +102,7 @@ class PlainWidgetLabels {
 		'nlOwnUsage'         => 'Opslag en gebruikers van je omgeving',
 		'nlOwnPrepaidHours'  => 'Je strippenkaarten',
 		'nlOwnBalance'       => 'Tegoed, zoals je strippenkaart',
+		'nlOwnMonthTotals'   => 'Kosten per maand, zoals je facturen',
 		'nlOwnTiles'         => 'Overzichtstegels',
 		'nlOwnTeam'          => 'Team van je organisatie',
 		'nlOwnSignIn'        => 'Inloggen via je organisatie',

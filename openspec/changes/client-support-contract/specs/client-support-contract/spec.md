@@ -132,6 +132,12 @@ conduction/PtDocuments ("Facturen", "PDF", "UBL").
 - WHEN Sanne downloads all
 - THEN she gets one zip with the seven invoices, and the page shows the total for 2026
 
+#### Scenario: The cost per month
+@e2e exclude covered by the node spec tests/own-month-totals.spec.mjs (the sums per month and the table alternative's rows); the chart's drawing follows the commonground demo check
+- GIVEN invoices of € 1.210,00 dated 1 February 2026 and 1 March 2026, and one of € 605,00 dated 15 March 2026
+- WHEN Sanne opens her invoices
+- THEN she reads the cost per month of 2026 as a chart, with € 1.210,00 in February, € 1.815,00 in March and € 0,00 in the other months, and the same figures in a table
+
 ### Requirement: Documents are grouped in folders (REQ-CSP-008)
 
 The documents page MUST group the organisation's documents in folders with a count each (all,

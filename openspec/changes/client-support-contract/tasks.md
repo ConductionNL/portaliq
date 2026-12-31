@@ -17,9 +17,10 @@
   - [x] 7b. The download button under a table: a foot's `download` words (per language in `downloads`) with `{year}` offer the year's zip; Mijn Commonground's invoices page uses it.
   - [ ] 7c. shillinq's `salesInvoices` declaring `documents.year` (ConductionNL/shillinq#4592, PR shillinq#4593), then a Playwright test of the download.
   - [x] 7d. An open invoice draws its pay-by date in the warning tone: a source's `openStatuses` (Mijn Conduction: issued, overdue), node spec `tests/invoice-due-warning-tone.spec.mjs`.
-  - [ ] 7e. PDF and UBL per invoice and the cost per month chart.
+  - [ ] 7e. PDF and UBL per invoice.
+  - [x] 7f. The cost per month with a table alternative: the `nlOwnMonthTotals` widget sums an own collection's amount per month of one year (date and amount fields are placement configuration) as bars hidden from assistive technology with the same figures in a table; Mijn Commonground places it under the invoices (`invoiceDate`, `netAmount`), node spec `tests/own-month-totals.spec.mjs`.
 - [x] 8. Document folders (REQ-CSP-008).
-- [ ] 9. Support hour budget (REQ-CSP-009), after Q4.
+- [x] 9. Support hour budget (REQ-CSP-009), after Q4.
   - [x] 9a. Q4 resolved: the bundle is shillinq's periodic hour `RetainerPool`, contributed as `mySupportHours` (design.md, ConductionNL/shillinq#4637). `nlOwnBalance` draws it as the board does: `display: used` gives "3 van 8 uur gebruikt", `lapseField` gives the day unused hours lapse (node tests in `tests/own-balance.spec.mjs`).
   - [x] 9b. After shillinq#4637 merges: place the support-hours card (`collection: mySupportHours`, `valueField: hoursLeft`, `totalField: includedHours`, `lapseField: periodEnd`, `display: used`) on the Mijn Conduction overview with the link to Support plus, and the Playwright test of "Hours left this month" (the card is in `lib/Settings/sites/mijn-conduction.json`; the test is `tests/e2e/mijn-support-hours-this-month.spec.ts`).
 - [x] 10. Contact people on the overview (REQ-CSP-010), after Q5.

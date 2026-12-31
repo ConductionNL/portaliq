@@ -316,6 +316,11 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// left over what was bought as a large figure with a share bar, which no
 		// Utrecht component draws. Layout and theme tokens only.
 		'nlOwnBalance',
+		// client-support-contract (board commonground/PtInvoices "Kosten per
+		// maand"): twelve bars of a year, which no Utrecht component draws;
+		// the figures themselves sit in Utrecht's table. Layout and theme
+		// tokens only.
+		'nlOwnMonthTotals',
 	]
 
 	for (const { key, source } of components()) {
