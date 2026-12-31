@@ -134,10 +134,22 @@ test.beforeAll(async () => {
 								collection: 'clientEnvironments',
 								heading: 'Huidige instellingen',
 								fields: [
-									{ field: 'host', label: 'Adres van de werkplek' },
-									{ field: 'otherHosts', label: 'Ook bereikbaar op' },
-									{ field: 'identityProvider', label: 'Inlogdienst' },
-									{ field: 'groupSync', label: 'Groepen synchroniseren' },
+									{
+										field: 'host',
+										label: 'Adres van de werkplek',
+									},
+									{
+										field: 'otherHosts',
+										label: 'Ook bereikbaar op',
+									},
+									{
+										field: 'identityProvider',
+										label: 'Inlogdienst',
+									},
+									{
+										field: 'groupSync',
+										label: 'Groepen synchroniseren',
+									},
 									{
 										field: 'secondFactorForAdmins',
 										label: 'Tweede stap voor beheerders',
@@ -233,7 +245,9 @@ test.describe('the change request for the domain and sign-in settings', () => {
 		const form = page.getByTestId('schema-form')
 		await expect(form).toBeVisible()
 		const description = form.getByLabel('Wat wil je wijzigen?')
-		await expect(description).toHaveValue(/Adres van de werkplek: werkplek\.noorderwaard\.nl/)
+		await expect(description).toHaveValue(
+			/Adres van de werkplek: werkplek\.noorderwaard\.nl/,
+		)
 		await description.fill(
 			`${await description.inputValue()}\n\nGraag een extra adres per 1 februari.`,
 		)
