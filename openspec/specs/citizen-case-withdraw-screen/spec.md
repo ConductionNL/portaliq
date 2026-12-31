@@ -10,16 +10,19 @@ A resident withdraws their own request from the case screen of the portal: a but
 The citizen case screen SHALL read the `withdrawal` state the server returns with the case. It SHALL show no withdrawal control when the case type declares none. It SHALL show "Aanvraag intrekken" (board Zaak) when the withdrawal is declared and open. It SHALL show the server's reason, and no button, when the withdrawal is declared and closed. This realises REQ-WOC-001 on the screen.
 
 #### Scenario: A resident sees the button
+
 - **GIVEN** a running request whose case type declares withdrawal open in its current status
 - **WHEN** the resident opens it on the portal case screen
 - **THEN** an "Aanvraag intrekken" button is shown
 
 #### Scenario: A type without withdrawal shows nothing
+
 - **GIVEN** a request whose case type declares no withdrawal
 - **WHEN** the resident opens it
 - **THEN** no withdrawal button and no withdrawal sentence are shown
 
 #### Scenario: A decided request says why
+
 - **GIVEN** a request past its withdrawal window
 - **WHEN** the resident opens it
 - **THEN** the case app's closed reason is shown and no button
@@ -29,11 +32,13 @@ The citizen case screen SHALL read the `withdrawal` state the server returns wit
 Pressing "Aanvraag intrekken" SHALL open a confirmation step (board WithdrawCase) that states what withdrawing means, in the case app's words when it supplies them, and offers an optional reason. The withdrawal SHALL be sent only when the resident confirms, with only the reason in the request. Cancelling SHALL send nothing. A refusal SHALL be shown as the server's sentence. This realises REQ-WOC-003 on the screen.
 
 #### Scenario: Cancelling changes nothing
+
 - **GIVEN** a resident on the confirmation step
 - **WHEN** they press "Aanvraag houden"
 - **THEN** no request is sent and the request is still running after a reload
 
 #### Scenario: A resident withdraws with a reason
+
 - **GIVEN** a resident on the confirmation step
 - **WHEN** they type "Ik ben toch niet verhuisd." and press "Withdraw request"
 - **THEN** the screen says "Your request has been withdrawn." and the case carries that reason
@@ -42,12 +47,14 @@ Pressing "Aanvraag intrekken" SHALL open a confirmation step (board WithdrawCase
 - **GIVEN** a window that closed while the resident had the screen open
 - **WHEN** they confirm the withdrawal
 - **THEN** the screen shows the server's sentence and the request is unchanged
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'site: a refused withdrawal shows the server sentence and leaves the request as it was' and 'a refusal comes back with the server sentence' (node)
 
 ### Requirement: A withdrawn request stays readable and cannot be undone from the portal (REQ-WDS-003)
 
 After a withdrawal the case screen SHALL show the answers read-only, "Ingetrokken op {date}." (board CaseCompleted), and the reason when one was given. It SHALL NOT list the withdrawal fields as ordinary answers, and SHALL offer no control to undo, reopen or delete. This realises REQ-WOC-005 on the screen.
 
 #### Scenario: The withdrawn request after a reload
+
 - **GIVEN** a request the resident withdrew with a reason
 - **WHEN** they reload the case screen
 - **THEN** it shows the answers, "Ingetrokken op" with the date, and their reason, and no withdraw or undo control
@@ -60,6 +67,7 @@ The case screen MUST list only the fields the writable set names, each with its 
 - GIVEN dossiq's `mijnZaken` page has a `collection`, a `detail` and a `citizenCase` block on `mijnZaken`
 - WHEN the resident opens the page without choosing a case
 - THEN the page shows "Kies een item." and not "Kies een zaak."
+- @e2e exclude covered by tests/site-collections.spec.mjs 'a case screen under a detail card on its collection waits quietly for a case' (node --test, run by check:site-collections in check:specs)
 
 #### Scenario: Only answers are listed
 - GIVEN a case whose writable set names `naam`

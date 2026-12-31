@@ -16,8 +16,8 @@
  * @param {{sentence: string, sumLabel: string, sumField: string, yearField?: string}|null} foot The block's foot (footIn).
  * @param {{shown: Array<object>, all: Array<object>, locale: string}} rows The rows shown, the rows held and the page language.
  * @return {{sentence: string, sumLabel: string, total: string}} The parts of the line: the sentence, the total's label and the total.
- * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
- * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ * @spec openspec/changes/archive/2026-12-26-foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
  */
 export function footLine(foot, { shown, all, locale }) {
 	if (!(foot instanceof Object)) {
@@ -30,6 +30,140 @@ export function footLine(foot, { shown, all, locale }) {
 		sentence: filled(String(foot.sentence ?? ''), counts),
 		sumLabel: total === '' ? '' : filled(String(foot.sumLabel ?? ''), counts),
 		total,
+	}
+}
+
+/**
+ * The year download a foot offers under its table (client-support-contract,
+ * "The year in one download"): the year of the held rows' newest
+ * `yearField` value and the foot's `download` words with `{year}` filled, or
+ * null when the foot offers none or no row gives a year.
+ *
+ * @param {{download?: string, yearField?: string}|null} foot The block's foot (footIn).
+ * @param {{all: Array<object>}} rows The rows the table holds.
+ * @return {{label: string, year: string}|null} The download.
+ * @spec openspec/changes/client-support-contract/tasks.md#task-7
+ */
+export function footDownload(foot, { all }) {
+	if (
+		!(foot instanceof Object)
+		|| typeof foot.download !== 'string'
+		|| foot.download === ''
+	) {
+		return null
+	}
+	const year = yearOf(foot, listOf(all))
+	if (year === '') {
+		return null
+	}
+	return { label: foot.download.split('{year}').join(year), year }
+}
+
+/**
+ * The cost per month a foot shows under its table (client-support-contract
+ * REQ-CSP-007, board commonground/PtInvoices "Kosten per maand"): for the year
+ * of the held rows' newest `yearField` value, every month from January up to
+ * the newest month with a row, each with the total of the sum field over its
+ * rows, as an amount and as a share of the largest month, so a chart and its
+ * table alternative draw the same numbers. A month without rows reads € 0,00.
+ * Null when the foot has no `monthsLabel`, or no row of that year has a number
+ * to add.
+ *
+ * @param {{monthsLabel?: string, sumField?: string, yearField?: string}|null} foot The block's foot (footIn).
+ * @param {{all: Array<object>, locale: string}} rows The rows the table holds and the page language.
+ * @return {{label: string, year: string, months: Array<{month: string, name: string, amount: number, total: string, share: number}>}|null} The months.
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+ */
+export function footMonths(foot, { all, locale }) {
+	if (!asksForMonths(foot)) {
+		return null
+	}
+	const held = listOf(all)
+	const year = yearOf(foot, held)
+	const cents = year === '' ? new Map() : centsPerMonth(foot, { rows: held, year })
+	return cents.size === 0
+		? null
+		: {
+			label: foot.monthsLabel.split('{year}').join(year),
+			year,
+			months: monthsOf(cents, { year, locale }),
+		}
+}
+
+/**
+ * Whether a foot asks for the cost per month: it has the heading and a sum field.
+ *
+ * @param {unknown} foot The block's foot.
+ * @return {boolean}
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+ */
+function asksForMonths(foot) {
+	return (
+		foot instanceof Object
+		&& typeof foot.monthsLabel === 'string'
+		&& foot.monthsLabel !== ''
+		&& Boolean(foot.sumField)
+	)
+}
+
+/**
+ * The cents of the sum field per month (1 to 12) over the rows of one year.
+ *
+ * @param {{sumField: string, yearField: string}} foot The block's foot.
+ * @param {{rows: Array<object>, year: string}} part The held rows and the year, such as "2026".
+ * @return {Map<number, number>} The cents per month that has a row.
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+ */
+function centsPerMonth(foot, { rows, year }) {
+	const cents = new Map()
+	rows.forEach((row) => {
+		const match = /^(\d{4})-(\d{2})/.exec(String(row?.[foot.yearField] ?? ''))
+		const value = row?.[foot.sumField]
+		if (match !== null && match[1] === year && addable(value)) {
+			const month = Number(match[2])
+			cents.set(month, (cents.get(month) ?? 0) + Math.round(Number(value) * 100))
+		}
+	})
+	return cents
+}
+
+/**
+ * Every month from January to the newest one with cents, with its amount,
+ * total and share of the largest month.
+ *
+ * @param {Map<number, number>} cents The cents per month.
+ * @param {{year: string, locale: string}} part The year and the page language.
+ * @return {Array<{month: string, name: string, amount: number, total: string, share: number}>} The months.
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+ */
+function monthsOf(cents, { year, locale }) {
+	const amounts = Array.from(
+		{ length: Math.max(...cents.keys()) },
+		(_, index) => (cents.get(index + 1) ?? 0) / 100,
+	)
+	const largest = Math.max(...amounts)
+	return amounts.map((amount, index) => ({
+		month: year + '-' + String(index + 1).padStart(2, '0'),
+		name: monthName(new Date(Date.UTC(Number(year), index, 1)), locale),
+		amount,
+		total: euros(amount, locale),
+		share: largest > 0 ? amount / largest : 0,
+	}))
+}
+
+/**
+ * The name of a month in the page language, such as "januari".
+ *
+ * @param {Date} date The first day of the month, in UTC.
+ * @param {string} locale The page language.
+ * @return {string} The name.
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+ */
+function monthName(date, locale) {
+	try {
+		return new Intl.DateTimeFormat(locale || 'nl', { month: 'long', timeZone: 'UTC' }).format(date)
+	} catch {
+		return String(date.getUTCMonth() + 1)
 	}
 }
 
@@ -55,7 +189,7 @@ function countsOf(foot, { shown, held }) {
  * @param {{yearField?: string}} foot The block's foot.
  * @param {Array<object>} rows The held rows.
  * @return {string} Such as "2026", or ''.
- * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+ * @spec openspec/changes/archive/2026-12-26-foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
  */
 function yearOf(foot, rows) {
 	if (typeof foot.yearField !== 'string' || foot.yearField === '') {
@@ -159,7 +293,7 @@ function euros(amount, locale) {
  * @param {object} collection The collection as the table would draw it.
  * @param {{sumField?: string}|null} foot The block's foot (footIn).
  * @return {object} The collection, without `sums` when the foot has a sum field.
- * @spec openspec/changes/foot-total-said-once/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-with-a-total-stands-for-the-collections-own-sums
+ * @spec openspec/changes/archive/2026-12-26-foot-total-said-once/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-with-a-total-stands-for-the-collections-own-sums
  */
 export function withoutSumsTheFootSays(collection, foot) {
 	if (!(collection instanceof Object) || !(foot instanceof Object)) {

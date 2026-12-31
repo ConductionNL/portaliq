@@ -64,7 +64,7 @@ class PortalOverviewTest extends TestCase {
 	}//end testBlocksKeepAKnownTypeTheirAppAndTheirOrder()
 
 	/**
-	 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
 	 */
 	public function testInboxKeepsAKnownDisplay(): void {
 		$blocks = (new PortalOverview())->project(
@@ -86,7 +86,7 @@ class PortalOverviewTest extends TestCase {
 	}//end testInboxKeepsAKnownDisplay()
 
 	/**
-	 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
 	 */
 	public function testCollectionKeepsAWellFormedHeadLink(): void {
 		$blocks = (new PortalOverview())->project(
@@ -145,6 +145,29 @@ class PortalOverviewTest extends TestCase {
 	}//end testFiguresKeepTheirLabelEmptyValueAndSource()
 
 	/**
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
+	 */
+	public function testFiguresKeepTheirUnavailableTextPerLanguage(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'    => 'figures',
+					'figures' => [
+						['label' => 'A', 'unavailable' => 'Nu niet beschikbaar', 'unavailables' => ['en' => 'Not available right now', 'xx-bad-1' => 'dropped']],
+						['label' => 'B'],
+					],
+				],
+			]
+		);
+
+		$figures = $blocks[0]['figures'];
+		$this->assertSame('Nu niet beschikbaar', $figures[0]['unavailable']);
+		$this->assertSame(['en' => 'Not available right now'], $figures[0]['unavailables']);
+		$this->assertArrayNotHasKey('unavailable', $figures[1]);
+		$this->assertArrayNotHasKey('unavailables', $figures[1]);
+	}//end testFiguresKeepTheirUnavailableTextPerLanguage()
+
+	/**
 	 * A greeting keeps a known display (the band of board conduction/PtHome); an unknown one is dropped.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
@@ -169,6 +192,36 @@ class PortalOverviewTest extends TestCase {
 			$blocks
 		);
 	}//end testGreetingKeepsAKnownDisplay()
+
+	/**
+	 * A figures block keeps `stateFirst` only as true; a non-boolean value, or the flag on another block, is dropped.
+	 *
+	 * @spec openspec/changes/archive/2026-12-26-figure-state-first/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-may-open-each-figure-with-its-state
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#scenario-the-option-is-kept-only-as-true-on-a-figures-block
+	 *
+	 * @return void
+	 */
+	public function testAFiguresBlockKeepsStateFirstOnlyAsTrue(): void {
+		$figure = [['key' => 'users', 'label' => 'Gebruikers']];
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'figures', 'stateFirst' => true, 'figures' => $figure],
+				['type' => 'figures', 'stateFirst' => 'yes', 'figures' => $figure],
+				['type' => 'figures', 'stateFirst' => false, 'figures' => $figure],
+				['type' => 'greeting', 'stateFirst' => true],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'figures', 'figures' => $figure, 'stateFirst' => true],
+				['type' => 'figures', 'figures' => $figure],
+				['type' => 'figures', 'figures' => $figure],
+				['type' => 'greeting'],
+			],
+			actual: $blocks
+		);
+	}//end testAFiguresBlockKeepsStateFirstOnlyAsTrue()
 
 	/**
 	 * A greeting band keeps a known pattern (the hexagon raster of board conduction/PtHome); an unknown one, or a pattern on another block, is dropped.
@@ -419,6 +472,39 @@ class PortalOverviewTest extends TestCase {
 	}//end testATilesBlockKeepsHowItsRowsRead()
 
 	/**
+	 * A next-step block keeps how its row reads and the link that opens it; a table keeps no link.
+	 *
+	 * @spec openspec/changes/overview-next-step-card/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-first-row-as-a-next-step-card
+	 *
+	 * @return void
+	 */
+	public function testANextStepBlockKeepsItsRowAndItsLink(): void {
+		$plan   = ['app' => 'stackiq', 'collection' => 'clientMaintenance'];
+		$rows   = ['titleTemplate' => '{title}', 'subtitleTemplate' => '{changes}'];
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'  => 'collection',
+					...$plan,
+					'display' => 'nextStep',
+					'rows'    => $rows,
+					'more'    => 'Bekijk het plan',
+					'mores'   => ['en' => 'See the plan', 'x!' => 'no'],
+				],
+				['type' => 'collection', ...$plan, 'display' => 'table', 'rows' => $rows],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'collection', ...$plan, 'display' => 'nextStep', 'rows' => $rows, 'more' => 'Bekijk het plan', 'mores' => ['en' => 'See the plan']],
+				['type' => 'collection', ...$plan, 'display' => 'table', 'rows' => ['subtitleTemplate' => '{changes}']],
+			],
+			actual: $blocks
+		);
+	}//end testANextStepBlockKeepsItsRowAndItsLink()
+
+	/**
 	 * A table keeps only the line under its first cell; a table without one,
 	 * and a block without a display, keeps no rows.
 	 *
@@ -508,6 +594,48 @@ class PortalOverviewTest extends TestCase {
 		);
 	}//end testACollectionBlockPicksItsColumns()
 
+	/**
+	 * A collection table on the overview may head a column itself, in each
+	 * language; a column without a plain field name is dropped (board conduction/PtHome "Ticket").
+	 *
+	 * @spec openspec/changes/overview-column-heading/specs/site-mijn-omgeving/spec.md#requirement-a-collection-table-on-the-overview-may-head-a-column-itself
+	 *
+	 * @return void
+	 */
+	public function testACollectionBlockHeadsAColumnItself(): void {
+		$tickets = ['app' => 'pipelinq', 'collection' => 'clientRequests'];
+		$blocks  = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'    => 'collection',
+					...$tickets,
+					'columns' => [
+						['field' => 'title', 'label' => 'Ticket', 'labels' => ['en' => 'Ticket']],
+						'status',
+						['field' => 'bad name', 'label' => 'x'],
+						['label' => 'no field'],
+						'handlerName',
+					],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'    => 'collection',
+					...$tickets,
+					'columns' => [
+						['field' => 'title', 'label' => 'Ticket', 'labels' => ['en' => 'Ticket']],
+						'status',
+						'handlerName',
+					],
+				],
+			],
+			actual: $blocks
+		);
+	}//end testACollectionBlockHeadsAColumnItself()
+
 	public function testAtMostMaxBlocksAndFiguresReachTheSite(): void {
 		$figures = array_fill(0, 10, ['label' => 'x']);
 		$blocks  = (new PortalOverview())->project(overview: array_fill(0, 30, ['type' => 'figures', 'figures' => $figures]));
@@ -552,7 +680,7 @@ class PortalOverviewTest extends TestCase {
 	public function testTheClientPortalsDeclareTheirBoardsOverview(): void {
 		$expected = [
 			'mijn-conduction'   => [
-				['greeting', 'figures', 'widget', 'collection', 'widget', 'inbox', 'widget'],
+				['greeting', 'figures', 'widget', 'collection', 'widget', 'widget', 'widget', 'inbox', 'widget'],
 				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
 			],
 			'mijn-commonground' => [
@@ -576,6 +704,28 @@ class PortalOverviewTest extends TestCase {
 			}
 		}
 	}//end testTheClientPortalsDeclareTheirBoardsOverview()
+
+	/**
+	 * Mijn-conduction draws its maintenance card only for an environment the
+	 * operator runs: a self-hosted client sees no maintenance (REQ-CES-012).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
+	 */
+	public function testMijnConductionShowsMaintenanceOnlyForAnEnvironmentTheOperatorRuns(): void {
+		$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/mijn-conduction.json';
+		$raw    = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['overview'];
+		$blocks = (new PortalOverview())->project(overview: $raw);
+
+		$gated = array_values(array_filter($blocks, static fn (array $block): bool => isset($block['shownWhen']) === true));
+		$this->assertCount(expectedCount: 1, haystack: $gated);
+		$this->assertSame(expected: 'nlOwnMaintenance', actual: $gated[0]['widget']['widgetKey']);
+		$this->assertSame(
+			expected: ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'where' => ['field' => 'kind', 'in' => ['platform', 'instance']]],
+			actual: $gated[0]['shownWhen']
+		);
+	}//end testMijnConductionShowsMaintenanceOnlyForAnEnvironmentTheOperatorRuns()
 
 	/**
 	 * Board commonground/PtStart: health, usage and open tickets in the main column; the next
@@ -676,7 +826,7 @@ class PortalOverviewTest extends TestCase {
 	}//end testABlockKeepsItsEmptySentence()
 
 	/**
-	 * @spec openspec/changes/overview-lead-average/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-lead-its-table-with-its-own-sentence
+	 * @spec openspec/changes/archive/2026-12-31-overview-lead-average/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-lead-its-table-with-its-own-sentence
 	 */
 	public function testCollectionKeepsItsOwnWellFormedLead(): void {
 		$open    = ['where' => ['field' => 'status', 'values' => ['open']], 'many' => '{count} open,'];

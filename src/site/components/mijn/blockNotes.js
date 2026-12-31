@@ -8,12 +8,16 @@
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
 
 import { formatTag } from '../../../shared/readingLanguage.js'
+import { rawLogOf } from './handoverLog.js'
+
+/** The ways a note's lines draw as rows. */
+const ROW_DISPLAYS = new Set(['rows', 'cards'])
 
 /** An in-site path: one leading slash, no spaces. */
 const IN_SITE = /^\/(?!\/)\S*$/
 
 /** The ways a note's lines may draw besides plain lines. */
-const DISPLAYS = ['rows', 'terms', 'person', 'widget']
+const DISPLAYS = ['rows', 'cards', 'terms', 'person', 'widget']
 
 /** The name of a call to action of the page a note's button may open. */
 const ACTION = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
@@ -89,6 +93,38 @@ export function blockNoteFor(notes, where, locale) {
 	}
 	const note = notes.find((candidate) => isBlockNote(candidate, where))
 	return noteIn(note, locale)
+}
+
+/**
+ * Whether a note under a block stands above it instead (`at: top`, board
+ * commonground/PtCredentials: the summary line over the list). Without `at`
+ * it stands under its block, where every block note stood before.
+ *
+ * @param {object|null} note A note from {@link blockNoteFor}.
+ * @return {boolean} Whether it stands above its block.
+ * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
+ */
+export function noteStandsAbove(note) {
+	return Boolean(note) && note.at === 'top'
+}
+
+/**
+ * Every note the portal places at one block, in the page language and in the
+ * portal's order: under it, and above it with `at: top`.
+ *
+ * @param {Array<object>|null} notes The portal's `blockNotes`.
+ * @param {{app?: string, collection?: string, type?: string, locale?: string}} where The block's app, collection id and type, and the page language.
+ * @return {Array<object>} The notes.
+ * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+ */
+export function blockNotesFor(notes, where) {
+	if (!canMatch(notes, String(where?.collection || ''))) {
+		return []
+	}
+	return notes
+		.filter((candidate) => isBlockNote(candidate, where))
+		.map((note) => noteIn(note, where?.locale))
+		.filter((note) => note !== null)
 }
 
 /**
@@ -249,7 +285,7 @@ export function asideNotesFor(notes, where, locale) {
  * @param {Array<object>|null} notes The portal's `blockNotes`.
  * @param {{app?: string, blocks?: Array<{type: string, collection: string}>, locale?: string, place?: string}} where The contributing app, the blocks on the page, the page language and the place (`aside` unless said).
  * @return {Array<object>} The notes for that place.
- * @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
  */
 export function notesAt(notes, where) {
 	if (!Array.isArray(notes)) {
@@ -273,7 +309,7 @@ export function notesAt(notes, where) {
  *
  * @param {object} note The note.
  * @return {{id: string, widgetKey: string, props: object}|null} The placement.
- * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
  */
 export function noteWidgetOf(note) {
 	return placementOf(note?.widget)
@@ -287,7 +323,7 @@ export function noteWidgetOf(note) {
  *
  * @param {object} note The note.
  * @return {Array<{id: string, widgetKey: string, props: object}>} The placements.
- * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
  */
 export function noteWidgetsOf(note) {
 	const given = note?.widget
@@ -362,6 +398,104 @@ function addRecordFields(shaped, from) {
 	}
 	shaped.fromRecord = true
 	Object.assign(shaped, picked(RECORD_FIELDS, from))
+	const fromRow = fromRowOf(from.note)
+	if (fromRow) {
+		shaped.fromRow = fromRow
+	}
+	const whenRecord = whenRecordOf(from.note)
+	if (whenRecord) {
+		shaped.whenRecord = whenRecord
+	}
+}
+
+/**
+ * Which states of the open record a note filled from it is drawn for
+ * (`whenRecord: {field, in}`, board commonground/PtCredentialDone: only a
+ * confirmed handover), or null when it names none.
+ *
+ * @param {object} note The note.
+ * @return {{field: string, in: Array<string>}|null} The filter.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md#requirement-a-main-column-note-may-be-filled-from-the-open-record-and-shown-for-some-of-its-states
+ */
+function whenRecordOf(note) {
+	const given = note?.whenRecord
+	return isRowFilter(given)
+		? { field: given.field, in: given.in.slice(0, 12).map(String) }
+		: null
+}
+
+/**
+ * Whether a record is open and in a state the note is drawn for.
+ *
+ * @param {object} note The note.
+ * @param {object|null} record The open record.
+ * @return {boolean} Whether to draw it.
+ */
+function matchingRecord(note, record) {
+	return Boolean(record) && recordMatches(note, record)
+}
+
+/**
+ * Whether the open record holds one of the values a note's `whenRecord`
+ * names; a note without one matches every record.
+ *
+ * @param {object} note The note.
+ * @param {object|null} record The open record.
+ * @return {boolean} Whether the note is drawn for this record.
+ */
+export function recordMatches(note, record) {
+	const filter = whenRecordOf(note)
+	return (
+		filter === null || filter.in.includes(String(record?.[filter.field] ?? ''))
+	)
+}
+
+/**
+ * Which row of its block a note is filled from (`fromRow: {field, in}`,
+ * board commonground/PtCredentials: the first handover that waits), or null.
+ *
+ * @param {object} note The note.
+ * @return {{field: string, in: Array<string>}|null} The filter.
+ * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+ */
+function fromRowOf(note) {
+	const given = note?.fromRow
+	return isRowFilter(given)
+		? { field: given.field, in: given.in.slice(0, 12).map(String) }
+		: null
+}
+
+/**
+ * @param {unknown} given A note's `fromRow`.
+ * @return {boolean} Whether it names a field and at least one value.
+ */
+function isRowFilter(given) {
+	return (
+		Boolean(given)
+		&& /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(String(given.field || ''))
+		&& Array.isArray(given.in)
+		&& given.in.length > 0
+	)
+}
+
+/**
+ * The first of a block's rows a note is filled from (`fromRow`), or null when
+ * the note names none, the rows are unknown or no row matches.
+ *
+ * @param {object|null} note The note in the page language.
+ * @param {Array<object>|null} rows The block's rows, or null when unknown.
+ * @return {object|null} The row.
+ * @spec openspec/changes/block-note-from-a-row/specs/portal-contribution-contract/spec.md#requirement-a-note-above-a-block-may-be-filled-from-the-first-row-that-matches
+ */
+export function firstRowFor(note, rows) {
+	const filter = fromRowOf(note)
+	if (!filter || !Array.isArray(rows)) {
+		return null
+	}
+	return (
+		rows.find((row) => filter.in.includes(String(row?.[filter.field] ?? '')))
+		|| null
+	)
 }
 
 /**
@@ -406,9 +540,28 @@ function picked(rules, source) {
 }
 
 /**
+ * The log a note shows under its lines, by its shape (`log: {action, rowField}`).
+ *
+ * @param {object} note The note.
+ * @return {{log: {action: string, rowField: string}}|null} The field.
+ * @spec openspec/changes/handover-log-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-show-the-merged-log-of-a-blocks-rows
+ */
+function logField(note) {
+	const log = rawLogOf(note)
+	return log ? { log } : null
+}
+
+/**
  * How a note draws and where it stands, each rule answering its fields or null.
  */
-const DISPLAY_FIELDS = [displayField, toneField, iconField, countFields, atField]
+const DISPLAY_FIELDS = [
+	displayField,
+	toneField,
+	iconField,
+	countFields,
+	atField,
+	logField,
+]
 
 /**
  * The icon before a note's title, by its icon name (`Alert`, board
@@ -426,7 +579,7 @@ function iconField(note) {
 }
 
 /**
- * How the lines draw (`rows`, `terms`, `person`).
+ * How the lines draw (`rows`, `cards`, `terms`, `person`).
  *
  * @param {object} note The note.
  * @return {{display: string}|null} The field.
@@ -512,12 +665,70 @@ function noteIn(note, locale) {
 	addRecordFields(shaped, { note, words })
 	addDisplayFields(shaped, note)
 	addEmptyAndEmphasis(shaped, { note, words })
+	addChipAndPreset(shaped, note)
+	const lines = lineList(words.text)
+	return lines.length > 1 ? { ...shaped, lines } : shaped
+}
+
+/** A field name a preset may fill in. */
+const PRESET_FIELD = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
+
+/**
+ * The fields a note's button fills in when it opens its call to action
+ * (board conduction/PtTickets: "Meld een storing" opens "Nieuw ticket" with
+ * `requestType: storing`), or null without one: at most five fields, each a
+ * plain name with a short text. The form fills in only the fields its action
+ * asks.
+ *
+ * @param {object|undefined} note The note.
+ * @return {object|null} The preset.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
+ */
+export function notePresetOf(note) {
+	const preset = note?.preset
+	if (!isNoteObject(preset) || Array.isArray(preset)) {
+		return null
+	}
+	const kept = Object.entries(preset)
+		.filter(isPresetEntry)
+		.slice(0, 5)
+		.map(([field, value]) => [field, value.trim()])
+	return kept.length > 0 ? Object.fromEntries(kept) : null
+}
+
+/**
+ * Whether a preset entry is a plain field name with a short text.
+ *
+ * @param {Array} entry The field and its value.
+ * @return {boolean}
+ */
+function isPresetEntry(entry) {
+	const [field, value] = entry
+	return (
+		PRESET_FIELD.test(field)
+		&& typeof value === 'string'
+		&& value.trim() !== ''
+		&& value.length <= 200
+	)
+}
+
+/**
+ * Add the note's chip and, for a note whose button opens an action, its
+ * preset (changes the shaped note in place).
+ *
+ * @param {object} shaped The note being shaped.
+ * @param {object} note The note.
+ * @return {void}
+ */
+function addChipAndPreset(shaped, note) {
 	const chip = noteChipOf(note)
 	if (chip) {
 		shaped.chip = chip
 	}
-	const lines = lineList(words.text)
-	return lines.length > 1 ? { ...shaped, lines } : shaped
+	const preset = shaped.action ? notePresetOf(note) : null
+	if (preset) {
+		shaped.preset = preset
+	}
 }
 
 /** An app's name, a collection id and a field name a chip may read. */
@@ -535,7 +746,7 @@ const CHIP_NAMES = {
  *
  * @param {object|undefined} note The note.
  * @return {{app: string, collection: string, field: string}|null} The chip.
- * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
  */
 export function noteChipOf(note) {
 	const chip = note?.chip
@@ -557,7 +768,7 @@ export function noteChipOf(note) {
  * @param {Array<object>|null} rows The visitor's own rows.
  * @param {string} field The field.
  * @return {string} The word, at most 40 characters.
- * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
  */
 export function chipWord(rows, field) {
 	for (const row of Array.isArray(rows) ? rows : []) {
@@ -1181,7 +1392,7 @@ export function noteForRecord(note, record, context) {
 			locale,
 		})
 	}
-	if (!record) {
+	if (!matchingRecord(note, record)) {
 		return null
 	}
 	const values = {
@@ -1203,12 +1414,30 @@ function recordNote(note, fill) {
 	const { values, locale } = fill
 	const lines = filledLines(note, fill)
 	const figure = note.figure ? filledLine(note.figure, { values, locale }) : null
-	if (lines.length === 0 && !figure) {
+	const widgets = widgetsOf(note)
+	if (hasNothingToShow({ lines, figure, widgets })) {
 		return null
 	}
 	const out = recordNoteBase(note, lines)
+	addWidgets(out, widgets)
 	addRecordNoteFields(out, { ...fill, note, figure })
 	return drawable(note, withLineShape(out, { display: note.display, lines }))
+}
+
+/**
+ * @param {object} note The note in the page language.
+ * @return {Array<object>} The live widgets the note draws, or [].
+ */
+function widgetsOf(note) {
+	return Array.isArray(note.widgets) ? note.widgets : []
+}
+
+/**
+ * @param {{lines: Array<string>, figure: object|null, widgets: Array<object>}} parts What the note would draw.
+ * @return {boolean} Whether the note has no line, no figure and no widget.
+ */
+function hasNothingToShow({ lines, figure, widgets }) {
+	return lines.length === 0 && !figure && widgets.length === 0
 }
 
 /**
@@ -1338,8 +1567,7 @@ export function notesAsk(notes, name) {
  */
 function noteForViewer(note, { values, locale }) {
 	const text = String(note.text || '')
-	const fills = /\{(viewer|mandates|address|bsn)\}/.test(text)
-	if (!DISPLAYS.includes(note.display) && !fills) {
+	if (staysAsIs(note, text)) {
 		return note
 	}
 	const kept = keptLines(text, { values, locale })
@@ -1351,6 +1579,22 @@ function noteForViewer(note, { values, locale }) {
 	out.text = lines.join('\n')
 	const shaped = withLineShape(out, { display: note.display, lines })
 	return emphasised(shaped, { first: kept[0], values, note })
+}
+
+/**
+ * Whether the viewer fill leaves a note as it is: it has no placeholder and no
+ * display to shape, or it is only its widgets and has no text line to keep.
+ *
+ * @param {object} note The note in the page language.
+ * @param {string} text The note text.
+ * @return {boolean} True when the note is drawn unchanged.
+ */
+function staysAsIs(note, text) {
+	const fills = /\{(viewer|mandates|address|bsn)\}/.test(text)
+	if (!DISPLAYS.includes(note.display) && !fills) {
+		return true
+	}
+	return text.trim() === '' && noteWidgetsOf(note).length > 0
 }
 
 /**
@@ -1461,7 +1705,9 @@ function partsOf(line, { values, emphasis }) {
 /**
  * The note with its lines in their display. `rows`: the words before
  * ` | ` as the head, the words after it under the head ("Esther van Dam",
- * "verzoeker (u)"). `terms`: the words before ` | ` as a small term, the
+ * "verzoeker (u)"). `cards`: the same rows, drawn as cards side by side
+ * (board commonground/PtCredentials: "Eén keer bekijken", "Wat het platform
+ * ziet", "Kwijt of twijfel" across the column). `terms`: the words before ` | ` as a small term, the
  * words after it as its value under it ("Naam", "Esther van Dam"); a line
  * without ` | ` stands as a sentence after the terms. Otherwise several
  * lines read as a list.
@@ -1471,7 +1717,7 @@ function partsOf(line, { values, emphasis }) {
  * @return {object} The note.
  */
 function withLineShape(out, { display, lines }) {
-	if (display === 'rows') {
+	if (ROW_DISPLAYS.has(display)) {
 		out.rows = lines.map(splitLine)
 	} else if (display === 'person') {
 		addPerson(out, lines)
@@ -1511,7 +1757,7 @@ function splitLine(line) {
  *
  * @param {string|undefined} meter The row's filled meter words.
  * @return {number|null} The percentage, or null.
- * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
  */
 export function meterPercent(meter) {
 	const match = /^(\d{1,3}(?:[.,]\d+)?)\s*%$/.exec(String(meter ?? '').trim())
@@ -1568,7 +1814,7 @@ const PERIODS = ['month']
  *
  * @param {object|null|undefined} counts The note's `counts`.
  * @return {Record<string, object>|null} The counts, or null when none is left.
- * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
  */
 export function countsOf(counts) {
 	if (!isObjectMap(counts)) {
@@ -1629,6 +1875,8 @@ const COUNT_PARTS = {
 			? { from: average.from, to: average.to }
 			: null,
 	mean: (mean) => (mean && isField(mean.field) ? { field: mean.field } : null),
+	names: (names) =>
+		names && isField(names.field) ? { field: names.field } : null,
 	within: (within) =>
 		within
 		&& isField(within.from)
@@ -1644,7 +1892,7 @@ const COUNT_PARTS = {
  *
  * @param {object|null|undefined} spec The count's specification.
  * @return {object|null} The count's kept parts, or null.
- * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
  */
 function countOf(spec) {
 	if (!spec || typeof spec !== 'object') {
@@ -1748,7 +1996,7 @@ export function averageMinutes(rows, average, count, today) {
  * @param {Array<object>} rows The collection's rows.
  * @param {{count: object, today: Date}} counted The count (its `where` and `since` pick the rows, its `within` holds the two moments and the limit) and today.
  * @return {number|null} The percentage 0 to 100, or null.
- * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
  */
 export function withinShare(rows, counted) {
 	const { within } = counted.count
@@ -1875,6 +2123,58 @@ function countValue(count, rows, today, locale) {
 }
 
 /**
+ * The distinct names a field holds over the rows (a text, or a list of
+ * texts such as keepiq's `recipients`), in order of first appearance.
+ *
+ * @param {Array<object>} rows The rows the count takes.
+ * @param {string} field The field holding the names.
+ * @return {Array<string>} The names.
+ * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-name-the-distinct-values-of-a-field-over-its-rows
+ */
+export function distinctNames(rows, field) {
+	const all = rows.flatMap((row) => [row?.[field]].flat())
+	const names = all
+		.filter((one) => typeof one === 'string')
+		.map((one) => one.trim())
+		.filter((one) => one !== '')
+	return [...new Set(names)]
+}
+
+/**
+ * Names joined as a list in the page language ("Anna, Bram en Cor"), '–'
+ * when there are none (board commonground/PtCredentials "Wie mag bekijken").
+ *
+ * @param {Array<string>} names The names.
+ * @param {string} locale The site language.
+ * @return {string} The names as one text.
+ * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-note-may-name-the-distinct-values-of-a-field-over-its-rows
+ */
+export function namesList(names, locale) {
+	if (names.length === 0) {
+		return '–'
+	}
+	try {
+		return new Intl.ListFormat(String(locale || 'nl'), {
+			type: 'conjunction',
+		}).format(names)
+	} catch {
+		return names.join(', ')
+	}
+}
+
+/**
+ * The text of a `names` count over the rows it takes.
+ *
+ * @param {object} count The count definition.
+ * @param {{rows: Array<object>, today: Date, locale: string}} over The rows, today and the site language.
+ * @return {string} The names as one text.
+ */
+function namesValue(count, over) {
+	const taken = rowsOf(over.rows, { count, today: over.today })
+	return namesList(distinctNames(taken, count.names.field), over.locale)
+}
+
+/**
  * Every count of a note by placeholder name.
  *
  * @param {object} counts The note's counts.
@@ -1887,7 +2187,9 @@ function countValues(counts, rows, today, locale) {
 	return Object.fromEntries(
 		Object.entries(counts).map(([name, count]) => [
 			name,
-			countValue(count, rows, today, locale),
+			count.names
+				? namesValue(count, { rows, today, locale })
+				: countValue(count, rows, today, locale),
 		]),
 	)
 }
@@ -1938,7 +2240,7 @@ function filledRow(row, fill) {
  * @param {Date} [today] Today.
  * @param {string} [locale] The site language, for an `average` count's words.
  * @return {object|null} The note to draw, or null.
- * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
  */
 export function noteWithCounts(note, rows, today = new Date(), locale = '') {
 	if (!note?.counts) {

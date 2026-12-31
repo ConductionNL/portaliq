@@ -105,6 +105,11 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // T11). Admin-only.
         ['name' => 'portalSignin#index', 'url' => '/api/portals/{slug}/signin', 'verb' => 'GET'],
         ['name' => 'portalSignin#update', 'url' => '/api/portals/{slug}/signin', 'verb' => 'PUT'],
+        // How each client organisation of a portal's operator signs in (its
+        // identity provider, e-mail domain and since when), read by the
+        // client's team page (portaliq#5772). Operator administrators only.
+        ['name' => 'clientSignInSettings#index', 'url' => '/api/portals/{slug}/client-signin', 'verb' => 'GET'],
+        ['name' => 'clientSignInSettings#update', 'url' => '/api/portals/{slug}/client-signin', 'verb' => 'PUT'],
         // The accessibility measurement and the audit its statement rests on
         // (site-accessibility-statement). Admin, or a group the action matrix
         // names for portal.measure-accessibility.
@@ -128,6 +133,9 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalAccountAdmin#approve', 'url' => '/api/accounts/{subjectRef}/approve', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#refuse', 'url' => '/api/accounts/{subjectRef}/refuse', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#signInAddress', 'url' => '/api/accounts/{subjectRef}/sign-in-address', 'verb' => 'POST'],
+        // Link a portal account to a contact, or unlink it; each raises an event the contact's app hears.
+        ['name' => 'portalAccountContactLink#link', 'url' => '/api/accounts/{subjectRef}/link', 'verb' => 'POST'],
+        ['name' => 'portalAccountContactLink#unlink', 'url' => '/api/accounts/{subjectRef}/unlink', 'verb' => 'POST'],
         // The pages hidden for one client account, staff only
         // (operate-pages-per-portal-and-client REQ-PGC-002).
         ['name' => 'portalAccountPages#index', 'url' => '/api/accounts/{subjectRef}/pages', 'verb' => 'GET'],
@@ -448,11 +456,15 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // A step's fetch, asked of integriq on the server (data-lookups-and-checks-in-forms).
         ['name' => 'formStepFetch#fetch', 'url' => '/portal/api/intake/fetch', 'verb' => 'POST'],
         ['name' => 'portalIntake#catalogue', 'url' => '/portal/api/intake/catalogue', 'verb' => 'GET'],
+        // The site's featured subjects and counts on the site's own origin (site-reads-catalog-same-origin).
+        ['name' => 'siteCatalogue#subjects', 'url' => '/portal/api/site/subjects', 'verb' => 'GET'],
+        ['name' => 'siteCatalogue#subject', 'url' => '/portal/api/site/subjects/{slug}', 'verb' => 'GET', 'requirements' => ['slug' => '[A-Za-z0-9][A-Za-z0-9_-]*']],
+        ['name' => 'siteCatalogue#publications', 'url' => '/portal/api/site/publications', 'verb' => 'GET'],
         // Street and town for a postcode and house number (data-lookups-and-checks-in-forms).
         ['name' => 'portalIntake#address', 'url' => '/portal/api/intake/address', 'verb' => 'GET'],
         // Pay the fee of a submitted request (intake-pay-on-submit).
-        ['name' => 'portalIntake#pay', 'url' => '/portal/api/intake/pay', 'verb' => 'POST'],
-        ['name' => 'portalIntake#family', 'url' => '/portal/api/intake/family', 'verb' => 'GET'],
+        ['name' => 'portalIntakeStatus#pay', 'url' => '/portal/api/intake/pay', 'verb' => 'POST'],
+        ['name' => 'portalIntakeStatus#family', 'url' => '/portal/api/intake/family', 'verb' => 'GET'],
         ['name' => 'portalIntake#form', 'url' => '/portal/api/intake/form', 'verb' => 'GET'],
         ['name' => 'portalIntake#submit', 'url' => '/portal/api/intake/submit', 'verb' => 'POST'],
         ['name' => 'portalIntake#onBehalf', 'url' => '/portal/api/intake/on-behalf', 'verb' => 'POST'],
@@ -463,7 +475,7 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalCosign#open', 'url' => '/portal/api/cosign', 'verb' => 'GET'],
         ['name' => 'portalCosign#sign', 'url' => '/portal/api/cosign/sign', 'verb' => 'POST'],
         ['name' => 'portalCosign#refuse', 'url' => '/portal/api/cosign/refuse', 'verb' => 'POST'],
-        ['name' => 'portalIntake#status', 'url' => '/portal/api/intake/status', 'verb' => 'GET'],
+        ['name' => 'portalIntakeStatus#status', 'url' => '/portal/api/intake/status', 'verb' => 'GET'],
         // Save and continue later (intake-conditional-questions-and-drafts T06): the answers so far as an
         // OpenRegister journey run of the binding's journeyRef; saving creates no case.
         ['name' => 'portalIntakeDraft#save', 'url' => '/portal/api/intake/drafts', 'verb' => 'POST'],
@@ -511,9 +523,12 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'guestAction#act', 'url' => '/portal/api/guest/{appId}/{actionId}', 'verb' => 'POST'],
         ['name' => 'portalAccountSelf#updateDetails', 'url' => '/portal/api/identity/details', 'verb' => 'PATCH'],
         ['name' => 'portalAccountSelf#details', 'url' => '/portal/api/identity/details', 'verb' => 'GET'],
+        ['name' => 'portalAccountSecurity#security', 'url' => '/portal/api/identity/security', 'verb' => 'GET'],
         // The client administrator changes a role in, or withdraws access from, their own team (client-organisation-users REQ-COU-004).
         // Actor and organisation from the bearer only.
         ['name' => 'clientTeam#list', 'url' => '/portal/api/team', 'verb' => 'GET'],
+        // How the client's organisation signs in, for its administrator only (client-organisation-users REQ-COU-006).
+        ['name' => 'clientSignIn#show', 'url' => '/portal/api/team/sign-in', 'verb' => 'GET'],
         // The signed-in person's own read-only card (client-organisation-users REQ-COU-005).
         ['name' => 'clientOwnCard#show', 'url' => '/portal/api/team/me', 'verb' => 'GET'],
         ['name' => 'clientTeam#changeRole', 'url' => '/portal/api/team/{subjectRef}/role', 'verb' => 'PATCH'],
@@ -535,6 +550,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // (inbox-notifications-and-preferences).
         ['name' => 'portalAccountSelf#notificationPreferences', 'url' => '/portal/api/identity/notification-preferences', 'verb' => 'GET'],
         ['name' => 'portalAccountSelf#updateNotificationPreferences', 'url' => '/portal/api/identity/notification-preferences', 'verb' => 'PATCH'],
+        ['name' => 'portalDisplayScheme#show', 'url' => '/portal/api/identity/display-scheme', 'verb' => 'GET'],
+        ['name' => 'portalDisplayScheme#update', 'url' => '/portal/api/identity/display-scheme', 'verb' => 'PUT'],
         ['name' => 'portalAccountSelf#confirmEmail', 'url' => '/portal/api/identity/email/confirm', 'verb' => 'POST'],
         // The signed-in person hands back an invitation's one-time secret
         // (invitation-secret-joins-the-signed-in-account).
@@ -598,6 +615,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'contribution#downloadExport', 'url' => '/portal/api/account/export/{token}', 'verb' => 'GET'],
         ['name' => 'contribution#exportCollectionPdf', 'url' => '/portal/api/collections/{register}/{schema}/export.pdf', 'verb' => 'GET'],
         ['name' => 'contribution#exportObjectPdf', 'url' => '/portal/api/collections/{register}/{schema}/{id}/export.pdf', 'verb' => 'GET'],
+        // client-support-contract: the papers of one year of the subject's own collection as one zip, before the {id} route.
+        ['name' => 'portalCollectionDocuments#year', 'url' => '/portal/api/collections/{register}/{schema}/documents-year/{year}', 'verb' => 'GET', 'requirements' => ['year' => '\\d{4}']],
         ['name' => 'contribution#object', 'url' => '/portal/api/collections/{register}/{schema}/{id}', 'verb' => 'GET'],
         // site-member-voting-record-and-confidential-papers: the papers of one object, on any collection that declares `documents`.
         ['name' => 'portalCollectionDocuments#list', 'url' => '/portal/api/collections/{register}/{schema}/{id}/documents', 'verb' => 'GET'],
@@ -624,6 +643,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalTimeline#steps', 'url' => '/portal/api/collections/{register}/{schema}/{id}/steps', 'verb' => 'GET'],
         // The appointments marked for the person one record is about (case-appointments-in-the-side-column).
         ['name' => 'portalTimeline#appointments', 'url' => '/portal/api/collections/{register}/{schema}/{id}/appointments', 'verb' => 'GET'],
+        // How the operator did this month against one organisation's service levels (client-support-contract REQ-CSP-004).
+        ['name' => 'portalServiceLevels#show', 'url' => '/portal/api/collections/{register}/{schema}/{id}/service-levels', 'verb' => 'GET'],
         // The messages about one case, both ways, from its app's messages provider (capability-rows-said-and-planned T07).
         ['name' => 'portalTimeline#messages', 'url' => '/portal/api/collections/{register}/{schema}/{id}/messages', 'verb' => 'GET'],
         // One object's items, e.g. a dossier's publications (my-dossiers).

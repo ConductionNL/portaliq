@@ -41,7 +41,7 @@ use OCA\Portaliq\Service\WriteRefusal;
  * collection read of a `kind: cases` collection with a `caseTypeSource`
  * stamps `_caseTypeName` (site-mijn-omgeving-components REQ-SMO-030, wave 4).
  *
- * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-my-cases/spec.md#requirement-my-cases-must-name-each-cases-type-req-smo-030
+ * @spec openspec/specs/portal-my-cases/spec.md#requirement-my-cases-must-name-each-cases-type-req-smo-030
  */
 class ContributionControllerCaseTypeNamesTest extends TestCase {
 	/**

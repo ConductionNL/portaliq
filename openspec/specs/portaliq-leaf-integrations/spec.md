@@ -36,6 +36,7 @@ mediated by the portal edge reading OpenRegister objects; a portal bearer sessio
 - GIVEN the portal-edge content endpoints (`ContentController::site/pages/page`, `ContributionController::inbox/collection/object`)
 - WHEN any of them serialises a response for a portal visitor
 - THEN no `integrationId` key and no `{"type": "integration"}` widget MUST appear in the payload
+- @e2e exclude covered by CmsReaderTest::testALeafShapedWidgetIsStrippedFromAVisitorResponse (phpunit); the staff pages sit in src/manifest.json, which the portal edge never reads, and the one authored-data path that could cross is the page widget whitelist this test pins
 
 #### Scenario: A leaf artifact URL cannot reach a visitor
 
@@ -68,6 +69,7 @@ a portal visitor SHALL never be shown or invited into the Nextcloud Forms app.
 - WHEN it lists submissions
 - THEN its columns are drawn from `appId`, `actionId`, `submittedAt` and `deliveryStatus`
 - AND `payloadCopy` renders only on the detail page
+- @e2e exclude covered by tests/submissions-index-facts.spec.mjs 'the submissions index draws its columns from the facts, and the payload only on the detail page' (node)
 
 ### Requirement: The talk leaf bridges a portal message to a staff-only Talk conversation
 
@@ -151,6 +153,7 @@ icon it names SHALL be registered in `src/icons.js`.
 - WHEN it renders in the Nextcloud shell
 - THEN the widget's `integrationId` is present in the page's integration registry
 - AND the check MUST read the registry rather than the DOM, because an absent card and an uninstalled Nextcloud app look identical
+- @e2e exclude a registry read needs the Nextcloud shell; the node spec reads the manifest and the bundle instead: tests/leaf-integrations.spec.mjs 'every integration widget names an integration', 'every integration widget is placed in its page layout' and 'the bundle that renders a leaf installs the registry first' (node-test)
 
 #### Scenario: A schema carrying a new leaf is imported rather than skipped
 

@@ -112,6 +112,7 @@ final class PortalBlockLayoutTyped {
 				$this->opensRow(when: ($entry['opensRow'] ?? null)),
 				$this->headingLink(link: ($entry['link'] ?? null)),
 				$this->omitted(omit: ($entry['omit'] ?? null)),
+				$this->omitted(omit: ($entry['only'] ?? null), key: 'only'),
 				(new PortalBlockLayoutFacts())->forEntry(entry: $entry),
 				(new PortalBlockLayoutValueLabels())->forEntry(entry: $entry)
 			);
@@ -205,18 +206,34 @@ final class PortalBlockLayoutTyped {
 			return [];
 		}
 
-		$values = array_values(
-			array_filter(
-				$when['in'],
-				static fn (mixed $value): bool => is_string($value) === true || is_int($value) === true || is_bool($value) === true
-			)
-		);
-		if ($values === [] || count($values) > self::MAX_OPENS_ROW_VALUES) {
+		$values = $this->opensValues(values: $when['in']);
+		if ($values === []) {
 			return [];
 		}
 
 		return ['opensRow' => ['field' => $field, 'in' => $values]];
 	}//end opensRow()
+
+	/**
+	 * The strings, numbers and booleans of a list, or [] when there are none or more than the cap.
+	 *
+	 * @param array<mixed> $values The list as stored.
+	 *
+	 * @return list<mixed> The kept values.
+	 */
+	private function opensValues(array $values): array {
+		$kept = array_values(
+			array_filter(
+				$values,
+				static fn (mixed $value): bool => is_string($value) === true || is_int($value) === true || is_bool($value) === true
+			)
+		);
+		if ($kept === [] || count($kept) > self::MAX_OPENS_ROW_VALUES) {
+			return [];
+		}
+
+		return $kept;
+	}//end opensValues()
 
 	/**
 	 * A steps block's `reached` (kept only as true) and its count line
@@ -275,6 +292,24 @@ final class PortalBlockLayoutTyped {
 	}//end headingLink()
 
 	/**
+	 * Keeps `besideRecord` on a collection entry: the list stays beside an
+	 * opened record (board commonground/PtTickets).
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, bool> `besideRecord` when it is true, else nothing.
+	 *
+	 * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+	 */
+	private function besideRecordOf(array $entry): array {
+		if (($entry['besideRecord'] ?? null) === true) {
+			return ['besideRecord' => true];
+		}
+
+		return [];
+	}//end besideRecordOf()
+
+	/**
 	 * A collection table's rows, tabs, search field, filters, export button, paging, foot line, words per value and picked columns.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
@@ -285,6 +320,7 @@ final class PortalBlockLayoutTyped {
 	 */
 	private function collectionTable(array $entry): array {
 		return array_merge(
+			$this->besideRecordOf(entry: $entry),
 			(new PortalBlockLayoutRows())->forEntry(entry: $entry),
 			(new PortalBlockLayoutTabs())->forEntry(entry: $entry),
 			(new PortalBlockLayoutSearch())->forEntry(entry: $entry),
@@ -298,23 +334,24 @@ final class PortalBlockLayoutTyped {
 	}//end collectionTable()
 
 	/**
-	 * The fields a detail block leaves out (`omit`): field names only, each
-	 * once, at most twenty.
+	 * The fields a detail block leaves out (`omit`) or keeps (`only`): field
+	 * names only, each once, at most twenty.
 	 *
-	 * @param mixed $omit The list as stored.
+	 * @param mixed  $omit The names as stored.
+	 * @param string $key  The key the kept names go under: `omit`, or `only` for the fields a block keeps.
 	 *
-	 * @return array<string, array<int, string>> The omit list, or empty.
+	 * @return array<string, array<int, string>> The name list, or empty.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-leave-fields-out-of-a-detail-block
 	 */
-	private function omitted(mixed $omit): array {
+	private function omitted(mixed $omit, string $key = 'omit'): array {
 		if (is_array($omit) === false) {
 			return [];
 		}
 
 		$names = [];
 		foreach ($omit as $name) {
-			if (is_string($name) === true && preg_match(self::FIELD_NAME, $name) === 1 && in_array($name, $names, true) === false) {
+			if (self::isNewFieldName(name: $name, names: $names) === true) {
 				$names[] = $name;
 			}
 		}
@@ -323,6 +360,19 @@ final class PortalBlockLayoutTyped {
 			return [];
 		}
 
-		return ['omit' => array_slice($names, 0, 20)];
+		return [$key => array_slice($names, 0, 20)];
 	}//end omitted()
+
+
+	/**
+	 * Whether a value is a field name that is not in the list yet.
+	 *
+	 * @param mixed              $name  The candidate.
+	 * @param array<int, string> $names The names kept so far.
+	 *
+	 * @return bool
+	 */
+	private static function isNewFieldName(mixed $name, array $names): bool {
+		return is_string($name) === true && preg_match(self::FIELD_NAME, $name) === 1 && in_array($name, $names, true) === false;
+	}//end isNewFieldName()
 }//end class

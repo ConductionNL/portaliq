@@ -30,7 +30,7 @@ use OCA\Portaliq\Contribution\CreateBody;
  * draft object of its own.
  *
  * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
- * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+ * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
  */
 #[CoversClass(PortalDraftController::class)]
 #[UsesClass(ActionDraft::class)]
@@ -89,7 +89,7 @@ class PortalDraftControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/create-action-field-map/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-say-where-each-answer-lands
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-say-where-each-answer-lands
 	 */
 	public function testAMappedDraftIsSavedAtItsPathsAndReadsBackByName(): void {
 		$action     = ['fields' => ['onderwerp', 'periodeVan'], 'fieldMap' => ['onderwerp' => 'title', 'periodeVan' => 'wooRequest.periodeVan']] + self::ACTION;
@@ -139,7 +139,7 @@ class PortalDraftControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-the-own-area-lists-unfinished-forms-req-fsr-003
+	 * @spec openspec/specs/site-forms/spec.md#requirement-the-own-area-lists-unfinished-forms-req-fsr-003
 	 */
 	public function testIndexListsTheLiveDrafts(): void {
 		$labelled = self::ACTION + ['label' => 'Woo-verzoek'];
@@ -176,7 +176,7 @@ class PortalDraftControllerTest extends TestCase {
 	/**
 	 * No draft yet is a quiet 200 `{found: false}`; an unknown action stays 404.
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-form-asks-for-a-draft-only-when-its-action-can-keep-one-req-rr3-005
+	 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-asks-for-a-draft-only-when-its-action-can-keep-one-req-rr3-005
 	 */
 	public function testNoDraftIsAQuietAnswerAndAnUnknownActionIsNotFound(): void {
 		$none = $this->controller(subjectRef: 'sanne')->show('dossiq', 'request');
@@ -296,4 +296,37 @@ class PortalDraftControllerTest extends TestCase {
 			$drafts
 		);
 	}//end controller()
+
+	/**
+	 * The trainer saves an assessment halfway: the answers are kept as a draft on
+	 * the action's draft schema, stamped with her trainer id, and nothing is sent
+	 * to the app's endpoint.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#scenario-the-trainer-saves-an-assessment-halfway
+	 *
+	 * @return void
+	 */
+	public function testAnEndpointForwardActionSavesItsDraftOnTheDraftSchemaStampedWithTheTrainer(): void {
+		$action     = [
+			'id' => 'request',
+			'type' => 'endpoint-forward',
+			'endpoint' => '/apps/dossiq/api/portal/assessments',
+			'subjectField' => 'practicalTrainerId',
+			'fields' => ['title'],
+			'draft' => ['retentionDays' => 30],
+			'draftSchema' => ['register' => 'dossiq', 'schema' => 'assessment-draft'],
+		];
+		$controller = $this->controller(subjectRef: 'trainer-1', outcome: ['id' => 'd-9', 'status' => 'draft'], action: $action);
+		$response   = $controller->save('dossiq', 'request', ['title' => 'Step one', 'other' => 'x']);
+		$save       = $this->call('saveDraft');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['register' => 'dossiq', 'schema' => 'assessment-draft'], $save['destination']);
+		$this->assertSame('trainer-1', $save['payload']['practicalTrainerId']);
+		$this->assertSame('Step one', $save['payload']['title']);
+		$this->assertArrayNotHasKey('other', $save['payload']);
+		foreach ($this->fake->calls as $call) {
+			$this->assertArrayNotHasKey('idempotencyKey', $call, 'a saved draft is never submitted to the app');
+		}
+	}//end testAnEndpointForwardActionSavesItsDraftOnTheDraftSchemaStampedWithTheTrainer()
 }//end class

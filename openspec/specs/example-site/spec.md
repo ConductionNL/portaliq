@@ -31,6 +31,7 @@ The Zuiddrecht example site SHALL have a page `/softwarecatalogus` that places t
 - **GIVEN** an instance without stackiq
 - **WHEN** the example site is installed
 - **THEN** it has no /softwarecatalogus page
+- @e2e exclude covered by ExampleSiteCatalogueTest::testWithoutStackiqTheSoftwareCatalogueIsNotInstalled (phpunit)
 
 ### Requirement: The example site shows the status of the services
 
@@ -185,6 +186,7 @@ without one MUST keep "Mijn omgeving".
 - GIVEN a portal with `accountLabel` "Mijn Zuiddrecht"
 - WHEN a visitor opens `/mijn`
 - THEN the breadcrumb reads "Home", "Mijn Zuiddrecht"
+- @e2e exclude covered by tests/example-site.spec.mjs 'the own area carries the name the portal gives it' (node --test, run by check:specs)
 
 ### Requirement: The Zuiddrecht site must offer its two ways in as the design shows
 
@@ -211,11 +213,13 @@ Rijksoverheid, and every name, number and organisation in it SHALL be fictional.
 #### Scenario: Installing the site
 - **WHEN** an administrator runs `occ portaliq:example-site:install mijnoverheid-voorbeeld`
 - **THEN** the portal `mijnoverheid-voorbeeld`, its start page and its six linked pages exist, and the list of installable sites names `mijnoverheid-voorbeeld`
+- @e2e exclude covered by ExampleSiteInstallerTest::testInstallingMijnoverheidVoorbeeldCreatesItsPortalStartPageAndLinkedPages (phpunit)
 
 #### Scenario: A visitor opens the start page
 - **GIVEN** the site is installed
 - **WHEN** a visitor opens `/index.php/apps/portaliq/site?portal=mijnoverheid-voorbeeld`
 - **THEN** the page shows "MijnOverheid (voorbeeld)", the button "Inloggen met DigiD" with the note that no real DigiD is used, and the footer's example statement
+- @e2e tests/e2e/mijnoverheid-start-page.spec.ts
 
 ### Requirement: Portaliq ships a customer portal example site for the business example (REQ-EXS-MZ-001)
 
@@ -227,12 +231,14 @@ is fictional, and every name, number and address in it SHALL be fictional.
 
 #### Scenario: Installing the customer portal site
 - **WHEN** an administrator runs `occ portaliq:example-site:install mijn-zuidwaard`
-- **THEN** the portal `mijn-zuidwaard`, its three menus and its 17 pages exist in Dutch and in English, and the list of installable sites names `mijn-zuidwaard`
+- **THEN** the portal `mijn-zuidwaard`, its three menus and its 18 pages exist in Dutch and in English, and the list of installable sites names `mijn-zuidwaard`
+- @e2e exclude covered by ShippedPortalSitesTest::testTheCustomerPortalHasItsMenusAndPagesInDutchAndEnglish (phpunit), which reads the declaration the install command installs
 
 #### Scenario: A visitor opens the customer portal start page
 - **GIVEN** the site is installed
 - **WHEN** a visitor opens `/index.php/apps/portaliq/site?portal=mijn-zuidwaard`
-- **THEN** the page shows "Mijn Zuidwaard", the sign-in card with the note that the demo signs in as Wilma Brands, and the footer's example statement
+- **THEN** the page shows "Mijn Zuidwaard", the sign-in card with the note that it is a demo and sends no real sign-in link, and the footer's example statement
+- @e2e tests/e2e/mijn-zuidwaard-start-page.spec.ts
 
 ### Requirement: The business example's client signs in with one click (REQ-EXS-MZ-002)
 
@@ -256,11 +262,13 @@ rerun and on remove.
 - **WHEN** the administrator installs it
 - **THEN** both pages are created
 - **AND** a rerun creates neither again
+- @e2e exclude covered by ExampleSiteRowsTest::testAPageInAnotherLocaleIsToldApartByIt and ExampleSiteInstallerTest::testASecondRunChangesNothing (phpunit)
 
 #### Scenario: A site installed before
 - **GIVEN** an installed site whose pages all carry the portal's first locale
 - **WHEN** the administrator reruns the install
 - **THEN** every page is kept and none is created
+- @e2e exclude covered by ExampleSiteInstallerTest::testASecondRunChangesNothing (phpunit)
 
 ### Requirement: An example portal may bind the instance's default organisation (REQ-EXS-BIND-001)
 
@@ -272,11 +280,13 @@ the declared `organisation` when no default organisation resolves. The key itsel
 - **GIVEN** an instance whose only organisation is `default-organisation`
 - **WHEN** an administrator installs `mijn-kvk`
 - **THEN** the portal `mijn-kvk` has organisation `default-organisation`, and a clerk's account for an organisation is made (no 503)
+- @e2e exclude covered by ExampleSitePortalBindingTest::testTheDefaultOrganisationReplacesTheDeclaredOne and ::testTheShippedKvkSiteDeclaresBoth (phpunit)
 
 #### Scenario: Without a default organisation the declaration stays
 - **GIVEN** OpenRegister cannot name a default organisation
 - **WHEN** the site is installed
 - **THEN** the portal keeps the declared organisation and a warning names why
+- @e2e exclude covered by ExampleSitePortalBindingTest::testAnUnresolvedDefaultKeepsTheDeclaredOrganisation (phpunit)
 
 ### Requirement: An example portal may name a logo the app ships (REQ-EXS-BIND-002)
 
@@ -300,6 +310,7 @@ SHALL be fictional.
 #### Scenario: Installing the business portal site
 - **WHEN** an administrator runs `occ portaliq:example-site:install mijn-kvk`
 - **THEN** the portal `mijn-kvk` and its start page exist, and the list of installable sites names `mijn-kvk`
+- @e2e exclude covered by ShippedPortalSitesTest::testTheBusinessPortalHasItsPortalAndStartPage (phpunit), which reads the declaration the install command installs
 
 #### Scenario: A business signs in
 - **GIVEN** the site is installed and a clerk made an account for Bakkerij De Gouden Korst
@@ -324,6 +335,7 @@ statement that the Republic of Lindenmark and its ministry are fictional.
 - WHEN the administrator runs `occ portaliq:example-site:install mijn-lindenmark`
 - THEN the portal `mijn-lindenmark` exists with its menus and pages
 - AND a visitor of `/` sees "Wat heeft u nodig?", the sign-in card and six service cards
+- @e2e exclude covered by MijnLindenmarkSiteTest::testThePortalIsLaFrankendesksCitizenPortal, ::testEveryPageShipsInEveryLanguage and ::testTheStartPageFollowsTheBoard (phpunit over the shipped site); the install itself by ExampleSiteCommandsTest::testInstallReportsWhatArrived
 
 #### Scenario: a signed-in resident's overview follows board PtOverview
 
@@ -334,12 +346,14 @@ statement that the Republic of Lindenmark and its ministry are fictional.
 - AND its side column says for whom she also acts, with 'Machtigingen beheren', and how to reach a person
 - AND it shows neither the start tiles nor the list of recent changes
 
+- @e2e exclude covered by MijnLindenmarkSiteTest::testTheOverviewFollowsTheBoard (phpunit over the shipped site)
 #### Scenario: a resident's case page follows board PtCase
 
 - GIVEN the example resident opens one of her cases
 - THEN its head shows the status, 'Zaaknummer <number> · ingediend op <day>' and a 'Bericht sturen' button
 - AND its side column says what she may expect from the ministry and which team handles the case
 
+- @e2e exclude covered by MijnLindenmarkSiteTest::testTheCasePageAndSideColumnFollowTheBoards (phpunit over the shipped site)
 ### Requirement: a link in a link list may carry facts (REQ-EXS-ML-002)
 
 A link in `nlLinkList` MAY carry `facts`, a list of short lines (at most four) shown under its
@@ -350,6 +364,7 @@ description. Empty lines and values that are no text MUST be left out.
 - GIVEN a card link with facts `Gratis`, `5 minuten`, `Verwerkt in 1 werkdag`
 - WHEN the start page renders
 - THEN the card shows the three facts under its description
+- @e2e exclude covered by tests/link-list-facts.spec.mjs 'the link list renders the facts as a list under the description' and 'the Lindenmark start page gives each service card its three facts' (node --test, run by check:specs)
 
 ### Requirement: the sign-in card may stand beside the hero, and a portal may set the theme layer's knobs (REQ-EXS-ML-003)
 
@@ -363,3 +378,204 @@ the listed ones stay dropped.
 - WHEN a visitor opens `/`
 - THEN the sign-in card with the European digital identity and the account stands beside the search
 - AND the hero band is white, as board frankendesk/PtStart draws it
+- @e2e exclude covered by MijnLindenmarkSiteTest::testTheStartPageFollowsTheBoard and ::testTheHeroBandIsWhiteAsPtStartDrawsIt (phpunit over the shipped site)
+
+### Requirement: An install that creates nothing must say why (REQ-EXS-REFUSAL-001)
+
+When OpenRegister refuses a read or a write during `occ portaliq:example-site:install`, the
+command SHALL print the first refusal, naming the call, the schema and OpenRegister's reason,
+and SHALL exit non-zero. It SHALL NOT report an incomplete site with counts alone.
+
+#### Scenario: A schema missing from the register is named
+- **GIVEN** the portaliq register on the instance lacks the `menu` schema
+- **WHEN** an administrator installs `mijn-conduction`
+- **THEN** the output holds `OpenRegister refused: read menu: the schema is not in the portaliq register here`
+- **AND** the command exits 2
+- @e2e exclude covered by ExampleSiteStoreTest::testTheFirstRefusalIsKeptWithItsReason and ExampleSiteCommandsTest::testInstallExitsTwoWhenSomethingDidNotArrive (phpunit)
+
+#### Scenario: A refused write keeps OpenRegister's reason
+- **GIVEN** OpenRegister refuses to save the portal with a validation error
+- **WHEN** an administrator installs the site
+- **THEN** the output names `create portal` and the validation error
+- @e2e exclude covered by ExampleSiteStoreTest::testTheFirstRefusalIsKeptWithItsReason (phpunit)
+
+#### Scenario: Every shipped site installs whole on a fresh register
+- **GIVEN** a fresh instance with an empty portaliq register
+- **WHEN** an administrator installs any shipped site
+- **THEN** every declared object is created and found afterwards, and no refusal is reported
+- @e2e exclude covered by ExampleSiteInstallerTest::testEveryShippedSiteInstallsWholeOnAFreshInstance (phpunit)
+
+### Requirement: A reinstall completes the portal the site installed (REQ-EXS-REINSTALL-001)
+
+When the instance already holds the portal an example site installed, a reinstall SHALL add every
+declared portal key the stored portal does not hold, such as a `logoAsset` logo added later. It
+SHALL NOT change a key the stored portal holds. A portal that was there before the site's first
+install SHALL NOT be changed.
+
+#### Scenario: A reinstall brings a logo added later
+- **GIVEN** `mijn-conduction` was installed before its declaration named `logoAsset`
+- **WHEN** an administrator installs `mijn-conduction` again
+- **THEN** its portal's `logo` is the address of `img/example-sites/conduction-emblem.svg`
+- **AND** a portal title the administrator changed stays as they set it
+- @e2e exclude covered in part by tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php::testAReinstallAddsAPortalKeyTheInstalledPortalLacks (phpunit: a reinstall writes a declared portal `logo` the installed portal lacks and keeps the title an administrator changed, and reports the portal as kept and updated); the resolution of `logoAsset` to the address of `img/example-sites/conduction-emblem.svg` is not asserted by that test (ExampleSitePortalBindingTest checks the bound `logoAsset` and that its file exists)
+
+#### Scenario: A portal that was there before is left alone
+- **GIVEN** a portal `zuiddrecht` that the site did not install
+- **WHEN** an administrator installs `zuiddrecht`
+- **THEN** that portal is not changed
+- @e2e exclude covered by ExampleSiteInstallerTest::testAPortalThatWasThereBeforeIsKept (phpunit)
+
+### Requirement: An administrator reloads a shipped site without losing edits
+
+An administrator SHALL be able to load a portal's shipped site definition again over HTTP, through
+the same installer as `occ portaliq:example-site:install`. An object that still holds what the
+install last wrote SHALL take its new declaration. An object staff changed since SHALL be kept and
+named in the answer. An object installed before the install kept fingerprints SHALL be kept and
+named, unless the administrator confirms that such objects may be replaced.
+
+#### Scenario: An untouched page takes the new definition
+- **GIVEN** a portal installed from its shipped definition
+- **AND** a newer definition changes the title of a page nobody edited
+- **WHEN** an administrator posts `/api/sites/{portal}/reload`
+- **THEN** the page has the new title
+- **AND** the answer lists the page under `replaced`
+- @e2e exclude covered by ExampleSiteInstallerTest::testAReloadReplacesUntouchedObjectsAndKeepsEditedOnes (phpunit)
+
+#### Scenario: An edited page is kept
+- **GIVEN** a page staff retitled in the editor after the install
+- **WHEN** an administrator reloads the site
+- **THEN** the page keeps the title staff gave it
+- **AND** the answer lists the page under `edited`
+- @e2e exclude covered by ExampleSiteInstallerTest::testAReloadReplacesUntouchedObjectsAndKeepsEditedOnes (phpunit)
+
+#### Scenario: A site installed before fingerprints asks for confirmation
+- **GIVEN** a portal installed before the install kept fingerprints
+- **WHEN** an administrator reloads the site
+- **THEN** no existing object changes and the answer lists them under `unrecorded`
+- **WHEN** the administrator reloads with `unrecorded=replace`
+- **THEN** every declared object takes its new declaration
+- @e2e exclude covered by ExampleSiteInstallerTest::testAnUnrecordedSiteIsReplacedOnlyWhenConfirmed (phpunit)
+
+### Requirement: A reload names and, on request, applies the portal's own settings
+
+A reload of a shipped site SHALL bring the shipped portal settings to a portal object that still
+holds what the install last wrote. A portal object staff edited, or one with no fingerprint, SHALL
+be kept whole, and the answer SHALL name under `portal.differs` every declared setting, as a dotted
+path, whose stored value differs from the shipped one before the reload, under `portal.applied` the
+settings that took the shipped value, and under `portal.kept` the settings that still differ. The
+settings an administrator names in `apply` SHALL take the shipped value. A field the shipped file
+does not declare SHALL never be written. An object keyed by free text (tokens, page heads, the
+words of one language) SHALL be one setting. The portal's own words (`texts`) SHALL merge per
+language: the shipped words win and words only the stored portal has stay.
+
+#### Scenario: An untouched portal takes the shipped settings
+@e2e exclude service logic, pinned by ExampleSiteInstallerTest and ExampleSitePortalReloaderTest; a live reload is checked by hand on the instance (task 3.1)
+- **GIVEN** a portal installed from its shipped definition and not changed since
+- **AND** a newer definition sets `closed` to true
+- **WHEN** an administrator reloads the site
+- **THEN** the portal is closed
+- **AND** the answer lists the portal under `replaced` and names `closed` under `portal.applied`
+
+#### Scenario: An edited portal is kept and its differences are named
+@e2e exclude service logic, pinned by ExampleSiteInstallerTest and ExampleSitePortalReloaderTest; a live reload is checked by hand on the instance (task 3.1)
+- **GIVEN** a portal whose title staff changed after the install
+- **WHEN** an administrator reloads a definition that also changes `headerSearch.label`
+- **THEN** the portal keeps its title and its old search label
+- **AND** the answer lists the portal under `edited` and names `title` and `headerSearch.label` under `portal.differs`
+
+#### Scenario: The administrator takes named settings
+@e2e exclude service logic, pinned by ExampleSiteInstallerTest and ExampleSitePortalReloaderTest; a live reload is checked by hand on the instance (task 3.1)
+- **GIVEN** an edited portal whose `closed` and `title` differ from the shipped file
+- **WHEN** an administrator reloads with `{"apply": ["closed"]}`
+- **THEN** `closed` takes the shipped value and the title stays
+- **AND** the answer names `closed` under `portal.applied` and `title` under `portal.kept`
+
+#### Scenario: An undeclared setting is never written
+@e2e exclude service logic, pinned by ExampleSiteInstallerTest and ExampleSitePortalReloaderTest; a live reload is checked by hand on the instance (task 3.1)
+- **WHEN** an administrator reloads with `apply` naming a field the shipped file does not declare
+- **THEN** that field keeps its stored value
+- **AND** the answer names it under `portal.skipped`
+
+#### Scenario: The portal's own words merge per language
+@e2e exclude service logic, pinned by ExampleSiteInstallerTest and ExampleSitePortalReloaderTest; a live reload is checked by hand on the instance (task 3.1)
+- **GIVEN** a portal whose Dutch words hold a text the shipped file does not have
+- **WHEN** an administrator reloads with `{"apply": ["texts"]}`
+- **THEN** every shipped Dutch text takes the shipped words
+- **AND** the text only the portal had stays
+
+### Requirement: A reload never writes the portal's instance wiring
+
+A reload SHALL never write the fields that tie a portal to its instance: `organisation`,
+`bindsDefaultOrganisation`, `domains`, `clientLink`, and every part of `authentication` except its
+presentation (`signInPage`, `modeLabels` and their `translations`). They SHALL not be named under
+`portal.differs`, an `apply` that names one SHALL list it under `portal.skipped`, and a change the
+instance made to them SHALL not count as an edit of the portal.
+
+#### Scenario: An untouched portal keeps its domains and sign-in modes
+@e2e exclude service logic, pinned by ExampleSiteInstallerTest and ExampleSitePortalReloaderTest; a live reload is checked by hand on the instance (task 3.1)
+- **GIVEN** a portal installed from its shipped definition whose domains and sign-in modes the instance set for itself
+- **AND** a newer definition with other domains, other modes and a new sign-in page title
+- **WHEN** an administrator reloads the site
+- **THEN** the portal takes the new sign-in page title
+- **AND** it keeps its own domains, organisation and sign-in modes
+
+#### Scenario: Applying wiring by name changes nothing
+@e2e exclude service logic, pinned by ExampleSiteInstallerTest and ExampleSitePortalReloaderTest; a live reload is checked by hand on the instance (task 3.1)
+- **WHEN** an administrator reloads with `{"apply": ["domains", "authentication.modes", "authentication"]}`
+- **THEN** the domains and modes keep their stored values and the sign-in presentation takes the shipped value
+- **AND** the answer names `domains` and `authentication.modes` under `portal.skipped`
+
+### Requirement: The administrator chooses per field which shipped settings to take
+
+"Ontwerp opnieuw laden" on the portal's detail page SHALL, when a reload kept a portal whose
+settings differ from the shipped file, list the differing fields with one checkbox each, none
+ticked, and reload with `apply` set to the differing settings of the ticked fields only.
+
+#### Scenario: The administrator ticks one field
+@e2e exclude the dialog is pinned by tests/site-reload.spec.mjs; a live reload needs an installed shipped site, checked by hand on the instance (task 3.1)
+- **GIVEN** a reload that names `closed`, `residentMenu.onlyDeclared` and `title` as kept
+- **WHEN** the administrator ticks `residentMenu` and confirms
+- **THEN** the page reloads with `{"apply": ["residentMenu.onlyDeclared"]}`
+- **AND** `closed` and `title` keep their stored values
+
+### Requirement: A reload updates the portal in place
+
+A reload, in any mode, MUST write over the stored portal object in place: it MUST keep the stored object's id, uuid and slug, and it MUST NOT delete the portal or create it anew. Every portal account that resolved before the reload MUST still resolve after it. When the store does not take the write (for example a locked database), the reload MUST report it as an error (`portal.error`, `success: false`, HTTP 500), not as settings it kept.
+
+#### Scenario: A replace keeps the portal's identity
+- GIVEN a stored portal with id `p-1` and slug `demo`
+- WHEN a reload replaces its settings with a declaration that names another slug
+- THEN the portal is written to id `p-1` and keeps slug `demo`
+- @e2e exclude service logic, covered by ExampleSitePortalReloaderTest::testAnAppliedSettingKeepsThePortalsIdentity (phpunit)
+
+#### Scenario: A storage error is an error
+- GIVEN the store refuses the portal write
+- WHEN a reload runs
+- THEN `portal.error` names the failure, nothing is reported as applied, and the reload answers `success: false`
+- @e2e exclude service logic, covered by ExampleSitePortalReloaderTest::testAStorageErrorIsReportedAsAnError and SiteReloadControllerTest::testAPortalTheStoreDidNotTakeIsAnError (phpunit)
+
+
+### Requirement: The example set installs the example site
+
+When OpenRegister installs an example set whose portaliq fragment declares a seed with hook
+`OCA\Portaliq\Service\ExampleSite\ExampleSiteSeedHook`, portaliq MUST install the shipped
+example site named by the seed id, without changing content that already exists, and MUST
+record what it created so that removing the set removes the site.
+
+#### Scenario: The config line installs the Zuiddrecht site
+
+- GIVEN an instance with the `zuiddrecht` example set configured in `openregister.example_sets`
+- WHEN the trigger job runs the set's install
+- THEN the portal `zuiddrecht` exists and `/apps/portaliq/site?portal=zuiddrecht` shows "Gemeente Zuiddrecht"
+
+#### Scenario: A repeated run records nothing new
+
+- GIVEN the example site is already installed
+- WHEN the set runs again (daily refresh)
+- THEN the hook creates nothing and records nothing
+
+#### Scenario: An unknown site fails the hook, not the set
+
+- GIVEN a seed id that names no shipped example site
+- WHEN the hook applies
+- THEN it fails with "No example site" and OpenRegister reports the seed as failed

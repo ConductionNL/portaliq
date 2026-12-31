@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCA\Portaliq\Service\Cms\PortalBlockLayoutColumns;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
  */
 class PortalBlockLayoutColumnsTest extends TestCase {
 
@@ -36,7 +36,7 @@ class PortalBlockLayoutColumnsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
 	 */
 	public function testColumnsKeepNamesAndOwnColumns(): void {
 		$out = (new PortalBlockLayoutColumns())->forEntry(
@@ -79,7 +79,7 @@ class PortalBlockLayoutColumnsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
 	 */
 	public function testNothingKeptDrawsEveryColumnAndTwentyAtMost(): void {
 		$columns = new PortalBlockLayoutColumns();
@@ -96,7 +96,7 @@ class PortalBlockLayoutColumnsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
 	 */
 	public function testTheCommongroundInvoicesTableDrawsItsOwnColumns(): void {
 		$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/mijn-commonground.json';
@@ -120,7 +120,7 @@ class PortalBlockLayoutColumnsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
 	 */
 	public function testOpenColumnKeepsItsWord(): void {
 		$out = (new PortalBlockLayoutColumns())->forEntry(
@@ -178,5 +178,34 @@ class PortalBlockLayoutColumnsTest extends TestCase {
 			actual: $out
 		);
 	}//end testColumnKeepsStrongEmphasisOnly()
+
+	/**
+	 * A column may write its date out with the month (board
+	 * conduction/PtEnvironment: Klant sinds 14 maart 2024); an unknown
+	 * render is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-pairs-block-may-pick-its-own-facts
+	 */
+	public function testColumnKeepsALongDateRender(): void {
+		$out = (new PortalBlockLayoutColumns())->forEntry(
+			entry: [
+				'columns' => [
+					['field' => 'clientSince', 'label' => 'Klant sinds', 'render' => 'longDate'],
+					['field' => 'createdAt', 'render' => 'longdate'],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: ['columns' => [
+				['field' => 'clientSince', 'label' => 'Klant sinds', 'render' => 'longDate'],
+				['field' => 'createdAt'],
+			],
+			],
+			actual: $out
+		);
+	}//end testColumnKeepsALongDateRender()
 
 }//end class

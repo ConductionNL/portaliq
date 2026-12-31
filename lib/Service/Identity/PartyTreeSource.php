@@ -98,40 +98,61 @@ class PartyTreeSource {
 		}
 
 		try {
-			$objects->setRegister(register: $register);
-			$objects->setSchema(schema: $schema);
-			$rows = $objects->findAll(
-				config: ['filters' => [$identityField => $identity], 'limit' => 2, 'offset' => 0],
-				_rbac: false,
-				_multitenancy: false
-			);
-
-			$root = $this->rootOf(objects: $objects, rows: (array)$rows, register: $register, schema: $schema);
-			if ($root === null) {
-				return null;
-			}
-
-			$queryClass = self::TREE_QUERY;
-			$tree       = $trees->tree(
-				query: new $queryClass(
-					root: $root,
-					direction: 'descendants',
-					depth: $maxDepth,
-					fields: [$identityField]
-				),
-				_rbac: false
-			);
+			$read = ['scope' => [$register, $schema], 'root' => [$identityField, $identity], 'maxDepth' => $maxDepth];
+			return $this->descendants(services: ['objects' => $objects, 'trees' => $trees], read: $read);
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: the party tree could not be read', ['schema' => $schema, 'reason' => $e->getMessage()]);
 			return ['nodes' => [], 'truncated' => true, 'truncatedBy' => 'unreadable'];
 		}
+	}//end below()
 
-		if (is_array($tree) === false) {
+	/**
+	 * Find the root by its identity and read the organisations below it.
+	 *
+	 * @param array{objects: object, trees: object} $services OpenRegister's object service and tree service.
+	 * @param array{scope: array{0: string, 1: string}, root: array{0: string, 1: string}, maxDepth: int} $read What to read and how deep.
+	 *
+	 * @return array<mixed>|null OpenRegister's tree answer, or null when the root is not exactly one object or the answer is no array.
+	 */
+	private function descendants(array $services, array $read): ?array {
+		['objects' => $objects, 'trees' => $trees] = $services;
+		$rootEntity = $this->findRoot(objects: $objects, lookup: ['scope' => $read['scope'], 'root' => $read['root']]);
+		if ($rootEntity === null) {
 			return null;
 		}
 
-		return $tree;
-	}//end below()
+		$queryClass = self::TREE_QUERY;
+		$query      = new $queryClass(root: $rootEntity, direction: 'descendants', depth: $read['maxDepth'], fields: [$read['root'][0]]);
+
+		$answer = $trees->tree(query: $query, _rbac: false);
+		if (is_array($answer) === false) {
+			return null;
+		}
+
+		return $answer;
+	}//end descendants()
+
+	/**
+	 * Look the root up by its identity.
+	 *
+	 * @param object $objects OpenRegister's object service.
+	 * @param array{scope: array{0: string, 1: string}, root: array{0: string, 1: string}} $lookup The register and schema, the identity field and value.
+	 *
+	 * @return object|null The root entity, or null when the lookup is not exactly one object.
+	 */
+	private function findRoot(object $objects, array $lookup): ?object {
+		[$register, $schema] = $lookup['scope'];
+		$root = $lookup['root'];
+		$objects->setRegister(register: $register);
+		$objects->setSchema(schema: $schema);
+		$rows = $objects->findAll(
+			config: ['filters' => [$root[0] => $root[1]], 'limit' => 2, 'offset' => 0],
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		return $this->rootOf(objects: $objects, rows: (array)$rows, register: $register, schema: $schema);
+	}//end findRoot()
 
 	/**
 	 * The one object a lookup found, as the entity the tree read takes.
@@ -156,11 +177,7 @@ class PartyTreeSource {
 			return $row;
 		}
 
-		$uuid = '';
-		if (is_array($row) === true) {
-			$uuid = (string)($row['@self']['id'] ?? ($row['id'] ?? ($row['uuid'] ?? '')));
-		}
-
+		$uuid = $this->uuidOf(row: $row);
 		if ($uuid === '') {
 			return null;
 		}
@@ -178,6 +195,21 @@ class PartyTreeSource {
 
 		return $entity;
 	}//end rootOf()
+
+	/**
+	 * The uuid an array row carries, or ''.
+	 *
+	 * @param mixed $row The lookup's row.
+	 *
+	 * @return string
+	 */
+	private function uuidOf(mixed $row): string {
+		if (is_array($row) === false) {
+			return '';
+		}
+
+		return (string)($row['@self']['id'] ?? ($row['id'] ?? ($row['uuid'] ?? '')));
+	}//end uuidOf()
 
 	/**
 	 * An OpenRegister service, or null when it is not there.

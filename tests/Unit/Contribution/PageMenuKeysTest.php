@@ -1,215 +1,257 @@
 <?php
 
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
 declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Contribution;
 
-use OCA\Portaliq\Contribution\PortalManifestNormaliser;
+use OCA\Portaliq\Contribution\PageMenuKeys;
 use PHPUnit\Framework\TestCase;
 
 /**
- * site-mijn-omgeving-components REQ-SMO-020: the page keys `menu: false`,
- * `records`, `perRecord` and `home`, read through the whole manifest
- * normaliser so the wiring from PortalPageResolver is what is tested.
+ * What a contributed page may declare about its menu entry, its records, its
+ * home placement and its badge, and what is dropped when a declaration is bad.
  *
- * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-place-itself-in-the-menu-per-record-or-as-home-req-smo-020
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-place-itself-in-the-menu-per-record-or-as-home-req-smo-020
  */
 class PageMenuKeysTest extends TestCase {
 
 	/**
-	 * The normalised pages of a contribution over two collections.
+	 * The collection ids of the contribution used throughout.
 	 *
-	 * @param array<int, mixed> $pages The declared pages.
-	 *
-	 * @return array<int, array<string, mixed>>
+	 * @var array<int, string>
 	 */
-	private function pages(array $pages): array {
-		$out = (new PortalManifestNormaliser())->normalise(
-			[
-				'collections' => [
-					['id' => 'parentChildren', 'schema' => 'learner-profile', 'fields' => ['givenName', 'familyName']],
-					['id' => 'parentGrades', 'schema' => 'grade-entry'],
-				],
-				'actions' => [],
-				'pages' => $pages,
-			]
-		);
-
-		return $out['pages'];
-	}
+	private const COLLECTIONS = ['children', 'meetings'];
 
 	/**
-	 * A page with one collection block and the given extra keys.
+	 * Normalise a declared page.
 	 *
-	 * @param array<string, mixed> $keys The extra page keys.
+	 * @param array<string, mixed> $page  The declared page.
+	 * @param array<string, mixed> $entry The page as normalised so far.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function page(array $keys): array {
-		return array_merge(['id' => 'p', 'blocks' => [['type' => 'collection', 'collection' => 'parentGrades']]], $keys);
-	}
+	private function keys(array $page, array $entry = []): array {
+		return (new PageMenuKeys())->keys($page, $entry, self::COLLECTIONS);
+	}//end keys()
 
-	public function testMenuFalseKeepsTheRoute(): void {
-		$pages = $this->pages([$this->page(['menu' => false])]);
+	/**
+	 * A page that declares nothing keeps nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyDeclarationKeepsNothing(): void {
+		$this->assertSame([], $this->keys([]));
+	}//end testAnEmptyDeclarationKeepsNothing()
 
-		$this->assertSame('p', $pages[0]['id']);
-		$this->assertFalse($pages[0]['menu']);
-	}
+	/**
+	 * `menu` is kept only when false; `true` is the default and is dropped.
+	 *
+	 * @return void
+	 */
+	public function testMenuIsKeptOnlyWhenFalse(): void {
+		$this->assertSame(['menu' => false], $this->keys(['menu' => false]));
+		$this->assertSame([], $this->keys(['menu' => true]));
+		$this->assertSame([], $this->keys(['menu' => 'no']));
+	}//end testMenuIsKeptOnlyWhenFalse()
 
-	public function testOnlyFalseAndTrueAreKept(): void {
-		$pages = $this->pages([$this->page(['menu' => 'no', 'home' => 'yes'])]);
+	/**
+	 * `home` wins over `homeSection` and `detailsSection`, so a home page is never drawn under itself.
+	 *
+	 * @return void
+	 */
+	public function testHomeWinsOverTheSections(): void {
+		$page = ['home' => true, 'homeSection' => true, 'detailsSection' => true, 'detailsLead' => true];
 
-		$this->assertArrayNotHasKey('menu', $pages[0]);
-		$this->assertArrayNotHasKey('home', $pages[0]);
+		$this->assertSame(['home' => true], $this->keys($page));
+	}//end testHomeWinsOverTheSections()
 
-		$pages = $this->pages([$this->page(['home' => true, 'menu' => true])]);
-		$this->assertTrue($pages[0]['home']);
-		$this->assertArrayNotHasKey('menu', $pages[0]);
-	}
-
-	public function testABareRecordsIdIsReadAsACollection(): void {
-		$pages = $this->pages(
-			[
-				$this->page(['id' => 'bare', 'records' => 'parentChildren']),
-				$this->page(['id' => 'full', 'records' => ['collection' => 'parentChildren', 'titleFields' => ['givenName', '', 3], 'subtitleFields' => ['familyName']]]),
-				$this->page(['id' => 'foreign', 'records' => 'elsewhere']),
-			]
-		);
-
-		$this->assertSame(['collection' => 'parentChildren'], $pages[0]['records']);
+	/**
+	 * Without `home`, the sections and the details lead are kept when true, and only then.
+	 *
+	 * @return void
+	 */
+	public function testSectionsAreKeptWithoutHome(): void {
+		$this->assertSame(['homeSection' => true], $this->keys(['homeSection' => true]));
 		$this->assertSame(
-			['collection' => 'parentChildren', 'titleFields' => ['givenName'], 'subtitleFields' => ['familyName']],
-			$pages[1]['records']
+			['detailsSection' => true, 'detailsLead' => true],
+			$this->keys(['detailsSection' => true, 'detailsLead' => true])
 		);
-		$this->assertArrayNotHasKey('records', $pages[2]);
-	}
+		$this->assertSame([], $this->keys(['detailsLead' => true]), 'a lead needs its details section');
+		$this->assertSame(['detailsSection' => true], $this->keys(['detailsSection' => true, 'detailsLead' => 'yes']));
+		$this->assertSame([], $this->keys(['home' => 'true', 'homeSection' => 1]));
+	}//end testSectionsAreKeptWithoutHome()
 
 	/**
-	 * A switcher takes its subtitle from one related record: the lookup
-	 * names a collection of the contribution and two fields; anything else
-	 * is dropped and the switcher stays (site-mijn-omgeving-components
-	 * REQ-SMO-026).
+	 * A records declaration may be a bare collection id or a map, and keeps its non-empty field lists.
 	 *
 	 * @return void
 	 */
-	public function testASubtitleLookupNamesACollectionAndTwoFields(): void {
-		$lookup = ['collection' => 'parentChildren', 'matchField' => 'learnerRef', 'valueField' => 'cohortName'];
-		$pages = $this->pages(
-			[
-				$this->page(['id' => 'kept', 'records' => ['collection' => 'parentChildren', 'subtitleLookup' => $lookup + ['extra' => 1]]]),
-				$this->page(['id' => 'foreign', 'records' => ['collection' => 'parentChildren', 'subtitleLookup' => ['collection' => 'elsewhere'] + $lookup]]),
-				$this->page(['id' => 'half', 'records' => ['collection' => 'parentChildren', 'subtitleLookup' => ['valueField' => ''] + $lookup]]),
-			]
-		);
+	public function testRecordsAreKeptForACollectionOfTheContribution(): void {
+		$this->assertSame(['records' => ['collection' => 'children']], $this->keys(['records' => 'children']));
 
-		$this->assertSame(['collection' => 'parentChildren', 'subtitleLookup' => $lookup], $pages[0]['records']);
-		$this->assertSame(['collection' => 'parentChildren'], $pages[1]['records']);
-		$this->assertSame(['collection' => 'parentChildren'], $pages[2]['records']);
-	}
-
-	/**
-	 * Every records key together keeps its order; a lookup that is not a
-	 * map and a records value that is neither a name nor a map are dropped.
-	 *
-	 * @return void
-	 */
-	public function testEveryRecordsKeyTogetherIsAsRecorded(): void {
-		$lookup = ['collection' => 'parentChildren', 'matchField' => 'learnerRef', 'valueField' => 'cohortName'];
-		$pages  = $this->pages(
-			[
-				$this->page(['id' => 'all', 'records' => ['subtitleLookup' => $lookup, 'subtitleFields' => ['familyName'], 'collection' => 'parentChildren', 'titleFields' => ['givenName']]]),
-				$this->page(['id' => 'scalar', 'records' => ['collection' => 'parentChildren', 'subtitleLookup' => 'parentChildren', 'titleFields' => 'givenName']]),
-				$this->page(['id' => 'number', 'records' => 7]),
-			]
-		);
+		$page = [
+			'records' => [
+				'collection'     => 'children',
+				'titleFields'    => ['firstName', '', 7, 'lastName'],
+				'subtitleFields' => [],
+			],
+		];
 
 		$this->assertSame(
-			['collection' => 'parentChildren', 'titleFields' => ['givenName'], 'subtitleFields' => ['familyName'], 'subtitleLookup' => $lookup],
-			$pages[0]['records']
+			['records' => ['collection' => 'children', 'titleFields' => ['firstName', 'lastName']]],
+			$this->keys($page)
 		);
-		$this->assertSame(['collection' => 'parentChildren'], $pages[1]['records']);
-		$this->assertArrayNotHasKey('records', $pages[2]);
-	}//end testEveryRecordsKeyTogetherIsAsRecorded()
+	}//end testRecordsAreKeptForACollectionOfTheContribution()
 
-	public function testPerRecordNeedsItsRecordCollection(): void {
-		$pages = $this->pages(
+	/**
+	 * A records declaration naming another app's collection, or none, is dropped whole.
+	 *
+	 * @return void
+	 */
+	public function testRecordsOfAnotherCollectionAreDropped(): void {
+		$this->assertSame([], $this->keys(['records' => 'invoices']));
+		$this->assertSame([], $this->keys(['records' => ['titleFields' => ['name']]]));
+		$this->assertSame([], $this->keys(['records' => 42]));
+	}//end testRecordsOfAnotherCollectionAreDropped()
+
+	/**
+	 * A subtitle lookup is kept only for a collection of the contribution with both its fields.
+	 *
+	 * @return void
+	 */
+	public function testSubtitleLookupNeedsItsCollectionAndBothFields(): void {
+		$lookup = ['collection' => 'meetings', 'matchField' => 'child', 'valueField' => 'date'];
+
+		$kept = $this->keys(['records' => ['collection' => 'children', 'subtitleLookup' => $lookup]]);
+		$this->assertSame($lookup, $kept['records']['subtitleLookup']);
+
+		foreach (
 			[
-				$this->page(['id' => 'onRecord', 'record' => ['collection' => 'parentChildren'], 'perRecord' => 'parentChildren']),
-				$this->page(['id' => 'onRecords', 'records' => 'parentChildren', 'perRecord' => 'parentChildren']),
-				$this->page(['id' => 'other', 'record' => ['collection' => 'parentChildren'], 'perRecord' => 'parentGrades']),
-				$this->page(['id' => 'noRecord', 'perRecord' => 'parentChildren']),
-			]
+				['collection' => 'invoices', 'matchField' => 'child', 'valueField' => 'date'],
+				['collection' => 'meetings', 'matchField' => 'child'],
+				['collection' => 'meetings', 'matchField' => '', 'valueField' => 'date'],
+			] as $bad
+		) {
+			$dropped = $this->keys(['records' => ['collection' => 'children', 'subtitleLookup' => $bad]]);
+			$this->assertArrayNotHasKey('subtitleLookup', $dropped['records']);
+		}
+	}//end testSubtitleLookupNeedsItsCollectionAndBothFields()
+
+	/**
+	 * `perRecord` is kept when it names the page's record collection or its records collection.
+	 *
+	 * @return void
+	 */
+	public function testPerRecordNamesTheRecordCollection(): void {
+		$entry = ['record' => ['collection' => 'meetings']];
+
+		$this->assertSame(['perRecord' => 'meetings'], $this->keys(['perRecord' => 'meetings'], $entry));
+		$this->assertSame(
+			['records' => ['collection' => 'children'], 'perRecord' => 'children'],
+			$this->keys(['records' => 'children', 'perRecord' => 'children'])
 		);
-
-		$this->assertSame('parentChildren', $pages[0]['perRecord']);
-		$this->assertSame('parentChildren', $pages[1]['perRecord']);
-		$this->assertArrayNotHasKey('perRecord', $pages[2]);
-		$this->assertArrayNotHasKey('perRecord', $pages[3]);
-	}
-
-	/**
-	 * A badge counts a collection of the same contribution, with an optional
-	 * label; anything else is dropped (page-badge-key).
-	 *
-	 * @spec openspec/changes/page-badge-key/specs/portal-contribution-contract/spec.md#requirement-a-page-may-show-a-count-in-its-menu-entry
-	 */
-	public function testABadgeNamesACollectionOfTheContribution(): void {
-		$pages = $this->pages([$this->page(['badge' => ['collection' => 'parentGrades', 'label' => ' {count} nieuw ', 'colour' => 'red']])]);
-		$this->assertSame(['collection' => 'parentGrades', 'label' => '{count} nieuw'], $pages[0]['badge']);
-
-		$pages = $this->pages([$this->page(['badge' => ['collection' => 'parentChildren', 'label' => str_repeat('x', 81)]])]);
-		$this->assertSame(['collection' => 'parentChildren'], $pages[0]['badge'], 'a label that is too long is dropped, the count stays');
-
-		foreach ([['collection' => 'otherAppsRows'], 'parentGrades', ['label' => 'x'], true] as $bad) {
-			$this->assertArrayNotHasKey('badge', $this->pages([$this->page(['badge' => $bad])])[0], (string)json_encode($bad));
-		}
-	}//end testABadgeNamesACollectionOfTheContribution()
+		$this->assertSame([], $this->keys(['perRecord' => 'children'], $entry));
+		$this->assertSame([], $this->keys(['perRecord' => 'meetings']));
+		$this->assertSame([], $this->keys(['perRecord' => ''], ['record' => ['collection' => '']]));
+		$this->assertSame([], $this->keys(['perRecord' => ['meetings']], $entry));
+	}//end testPerRecordNamesTheRecordCollection()
 
 	/**
-	 * A badge may count only the rows whose field holds a named value: keepiq
-	 * counts the handovers that wait. A malformed `where` is dropped, the
-	 * count stays.
-	 *
-	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
-	 */
-	public function testABadgeMayCountOnlyTheRowsItNames(): void {
-		$pages = $this->pages([$this->page(['badge' => ['collection' => 'parentGrades', 'where' => ['status' => 'sent', 'kind' => ['a', 'b'], 'bad field' => 'x', 'nested' => [['x']], 'empty' => []]]])]);
-		$this->assertSame(['collection' => 'parentGrades', 'where' => ['status' => ['sent'], 'kind' => ['a', 'b']]], $pages[0]['badge']);
-
-		foreach ([['sent'], 'sent', ['status' => ['x' => 'sent']]] as $bad) {
-			$pages = $this->pages([$this->page(['badge' => ['collection' => 'parentGrades', 'where' => $bad]])]);
-			$this->assertSame(['collection' => 'parentGrades'], $pages[0]['badge'], (string)json_encode($bad));
-		}
-	}//end testABadgeMayCountOnlyTheRowsItNames()
-
-	public function testAHomeSectionIsKeptOnlyWhenTrueAndNeverBesideHome(): void {
-		$this->assertTrue($this->pages([$this->page(['homeSection' => true])])[0]['homeSection']);
-		$this->assertArrayNotHasKey('homeSection', $this->pages([$this->page(['homeSection' => 'yes'])])[0]);
-
-		$both = $this->pages([$this->page(['home' => true, 'homeSection' => true])])[0];
-		$this->assertTrue($both['home']);
-		$this->assertArrayNotHasKey('homeSection', $both);
-	}//end testAHomeSectionIsKeptOnlyWhenTrueAndNeverBesideHome()
-
-	/**
-	 * A details section (board zuidwaard/PtAccount) is kept only when true, never beside home.
+	 * A badge counts a collection of the contribution; one naming any other collection is dropped.
 	 *
 	 * @return void
 	 */
-	public function testADetailsSectionIsKeptOnlyWhenTrueAndNeverBesideHome(): void {
-		$this->assertTrue($this->pages([$this->page(['detailsSection' => true, 'menu' => false])])[0]['detailsSection']);
-		$this->assertArrayNotHasKey('detailsSection', $this->pages([$this->page(['detailsSection' => 1])])[0]);
-		$this->assertArrayNotHasKey('detailsSection', $this->pages([$this->page(['home' => true, 'detailsSection' => true])])[0]);
-	}//end testADetailsSectionIsKeptOnlyWhenTrueAndNeverBesideHome()
+	public function testBadgeCanOnlyCountTheContributionsOwnRows(): void {
+		$this->assertSame(['badge' => ['collection' => 'meetings']], $this->keys(['badge' => ['collection' => 'meetings']]));
+		$this->assertSame([], $this->keys(['badge' => ['collection' => 'invoices']]));
+		$this->assertSame([], $this->keys(['badge' => 'meetings']));
+	}//end testBadgeCanOnlyCountTheContributionsOwnRows()
 
 	/**
-	 * A details lead is kept only when true and only on a details section.
+	 * The badge label is trimmed and kept up to 80 characters; a blank or longer one is dropped.
 	 *
 	 * @return void
 	 */
-	public function testADetailsLeadIsKeptOnlyWhenTrueOnADetailsSection(): void {
-		$this->assertTrue($this->pages([$this->page(['detailsSection' => true, 'detailsLead' => true])])[0]['detailsLead']);
-		$this->assertArrayNotHasKey('detailsLead', $this->pages([$this->page(['detailsSection' => true, 'detailsLead' => 'yes'])])[0]);
-		$this->assertArrayNotHasKey('detailsLead', $this->pages([$this->page(['detailsLead' => true])])[0]);
-	}//end testADetailsLeadIsKeptOnlyWhenTrueOnADetailsSection()
-}
+	public function testBadgeLabelIsTrimmedAndBounded(): void {
+		$badge = static fn (mixed $label): array => ['badge' => ['collection' => 'meetings', 'label' => $label]];
+
+		$this->assertSame(
+			['badge' => ['collection' => 'meetings', 'label' => '{count} meetings']],
+			$this->keys($badge('  {count} meetings  '))
+		);
+		$this->assertSame(
+			['badge' => ['collection' => 'meetings', 'label' => str_repeat('a', 80)]],
+			$this->keys($badge(str_repeat('a', 80)))
+		);
+		$this->assertSame(['badge' => ['collection' => 'meetings']], $this->keys($badge(str_repeat('a', 81))));
+		$this->assertSame(['badge' => ['collection' => 'meetings']], $this->keys($badge('   ')));
+		$this->assertSame(['badge' => ['collection' => 'meetings']], $this->keys($badge(12)));
+	}//end testBadgeLabelIsTrimmedAndBounded()
+
+	/**
+	 * A badge `where` keeps each valid field as a list, a single value read as a list of one.
+	 *
+	 * @return void
+	 */
+	public function testBadgeWhereKeepsValidFieldsAsLists(): void {
+		$page = [
+			'badge' => [
+				'collection' => 'meetings',
+				'where'      => ['status' => 'sent', 'priority' => [1, 2], 'urgent' => true],
+			],
+		];
+
+		$this->assertSame(
+			['status' => ['sent'], 'priority' => [1, 2], 'urgent' => [true]],
+			$this->keys($page)['badge']['where']
+		);
+	}//end testBadgeWhereKeepsValidFieldsAsLists()
+
+	/**
+	 * Fields with a bad name or non-scalar values are dropped, and an emptied `where` is dropped whole.
+	 *
+	 * @return void
+	 */
+	public function testBadgeWhereDropsBadFieldsAndEmptyMaps(): void {
+		$page = [
+			'badge' => [
+				'collection' => 'meetings',
+				'where'      => [
+					'status'      => ['sent', 'open'],
+					'1bad'        => 'x',
+					'has space'   => 'x',
+					'mixed'       => ['a', ['b']],
+					'nothing'     => [],
+					'keyed'       => ['k' => 'v'],
+				],
+			],
+		];
+		$this->assertSame(['status' => ['sent', 'open']], $this->keys($page)['badge']['where']);
+
+		foreach ([['x'], [], 'status', ['1bad' => 'x']] as $declared) {
+			$this->assertSame(
+				['badge' => ['collection' => 'meetings']],
+				$this->keys(['badge' => ['collection' => 'meetings', 'where' => $declared]])
+			);
+		}
+	}//end testBadgeWhereDropsBadFieldsAndEmptyMaps()
+
+	/**
+	 * A field name of 64 characters is kept and one of 65 is dropped.
+	 *
+	 * @return void
+	 */
+	public function testBadgeWhereFieldNameLengthIsBounded(): void {
+		$long  = 'a'.str_repeat('b', 63);
+		$tooLong = 'a'.str_repeat('b', 64);
+
+		$kept = $this->keys(['badge' => ['collection' => 'meetings', 'where' => [$long => 'x', $tooLong => 'x']]]);
+
+		$this->assertSame([$long => ['x']], $kept['badge']['where']);
+	}//end testBadgeWhereFieldNameLengthIsBounded()
+}//end class

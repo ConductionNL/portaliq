@@ -14,6 +14,7 @@ apps can name the portal. An empty value SHALL mean no name is set.
 
 - **GIVEN** `portalName` is "Mijn Zuiddrecht"
 - **THEN** dossiq's outbound message line reads "Ontvangstbevestiging via Mijn Zuiddrecht, ..."
+- @e2e exclude portaliq's half is covered by PortalNameSettingTest::testTheNameIsReadUnderTheSharedKey (the name is read under `portalName`, trimmed); the message line itself is dossiq's and is tested in that app (phpunit)
 
 ### Requirement: An installed site names the portal when none is set
 
@@ -25,6 +26,7 @@ SHALL leave a name already set.
 - **GIVEN** no portal name is set
 - **WHEN** the Zuiddrecht example site is installed
 - **THEN** `portalName` is "Mijn Zuiddrecht"
+- @e2e exclude covered by ExampleSiteInstallerTest::testTheInstallNamesThePortalOnlyWhenNoneIsSet (phpunit)
 
 #### Scenario: an administrator's name stays
 

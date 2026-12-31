@@ -16,6 +16,7 @@ every contribution collection declared as `kind: cases` that the person may
 read, each row naming the app and organisation it comes from.
 
 #### Scenario: Cases from two apps in one list
+
 - **GIVEN** a resident with one case in dossiq and one in pipelinq, both contributed as `kind: cases`
 - **WHEN** they open "My cases"
 - **THEN** both cases are in one list, newest first, each naming its source
@@ -33,6 +34,7 @@ show open and closed cases on separate tabs with their counts. A collection
 that declares no closed marker SHALL have all its cases shown as open.
 
 #### Scenario: A decided case moves to Closed
+
 - **GIVEN** a collection declaring `closedField: endDate` and a case with an end date
 - **WHEN** the resident opens "My cases"
 - **THEN** that case is on the "Afgerond" tab and not on "Open" (board MyCases)
@@ -42,10 +44,10 @@ that declares no closed marker SHALL have all its cases shown as open.
 A case the person may read because of a mandate SHALL show that mandate's label.
 
 #### Scenario: A mandated case carries its label
+
 - **GIVEN** a business user acting under the mandate "Bakkerij Jansen BV"
 - **WHEN** they open "My cases"
 - **THEN** each of the company's cases shows "Bakkerij Jansen BV"
-- @e2e exclude covered by tests/my-cases-acting-for.spec.mjs 'site: a mandated case carries its label, a group too large is refused, and the case screen reads under the mandate' (node)
 
 ### Requirement: You choose whom you act for (REQ-CMC-004)
 
@@ -58,16 +60,19 @@ mandate that reaches more cases than the portal lists SHALL be refused with a
 message, never shown as a partial list.
 
 #### Scenario: Switching to a mandate
+
 - **GIVEN** a resident who holds a mandate for their father
 - **WHEN** they choose their father's mandate under "Wissel naar"
 - **THEN** "My cases" lists the father's cases with the mandate's label, and opening one shows it under that mandate
 
 #### Scenario: A mandated case is read, not changed
+
 - **GIVEN** a business user who opened a company case under the mandate "Bakkerij Jansen BV"
 - **WHEN** the case screen shows it
 - **THEN** they read "You are viewing this case on behalf of Bakkerij Jansen BV. It cannot be changed here." and no change, document or withdrawal is offered
 
 #### Scenario: Too large to list
+
 - **GIVEN** a mandate whose party tree is larger than the portal's bound
 - **WHEN** the person chooses it
 - **THEN** they read "This organisation has too many cases to list here. Choose a narrower mandate." and no partial list
@@ -78,6 +83,7 @@ Choosing a case in the list SHALL open it on the page of the contribution it
 came from, with the case selected.
 
 #### Scenario: Opening a case from the list
+
 - **GIVEN** a dossiq case in "My cases"
 - **WHEN** the resident chooses it
 - **THEN** the portal opens dossiq's case screen for that case
@@ -92,6 +98,7 @@ A `cases` collection MAY declare `statusLabelField`. The normaliser MUST keep it
 - WHEN the resident opens "Mijn zaken"
 - THEN the row shows "Ontvangen"
 - AND the row still carries the raw `status`
+- @e2e exclude covered by CaseStatusLabelFieldTest::testARowIsStampedWithItsLabel and PortalCaseListReaderTest::testEachRowCarriesTheStatusWordsTheCollectionNames (phpunit)
 
 #### Scenario: A label field the rows never carry is dropped
 - GIVEN a `cases` collection with `fields: ["status"]` and `statusLabelField: "statusPublicLabel"`
@@ -107,6 +114,7 @@ Each case on the site's "My cases" page MUST show its status as the status's pub
 - GIVEN a case with `status: 3c0f5a00-...-b001` (the status type's uuid) and `statusPublicLabel: "Ontvangen"`
 - WHEN the resident opens "Mijn zaken"
 - THEN the row reads the title, "Dossiq" and "Ontvangen", and no uuid
+- @e2e exclude partly covered by tests/Unit/Service/PortalCaseListReaderTest.php::testEachRowCarriesTheStatusWordsTheCollectionNames (phpunit): the row carries the declared status words as `_statusLabel` and only for a row that has them; the rendered "Mijn zaken" row is not driven
 
 #### Scenario: A status known only by its uuid
 - GIVEN a case whose only status value is a uuid
@@ -122,11 +130,13 @@ For a `cases` collection that declares `caseTypeSource`, the case list MUST stam
 - GIVEN dossiq's `mijnZaken` declares `caseTypeSource` and a case of type "Woo-verzoek"
 - WHEN the resident opens "Mijn zaken"
 - THEN the case shows "Woo-verzoek" and no uuid
+- @e2e exclude covered by PortalCaseListReaderTest::testEachRowCarriesItsCaseTypeName (phpunit)
 
 #### Scenario: An unknown type stays silent
 - GIVEN a case whose type id is not in the case type source
 - WHEN "Mijn zaken" renders
 - THEN the case shows no type
+- @e2e exclude covered by PortalCaseListReaderTest::testAnUnknownTypeLeavesNoName (phpunit)
 
 ### Requirement: Mijn zaken lets a representative choose whose cases it lists (REQ-MZC-001)
 Mijn zaken MUST show the acting-for bar (REQ-SMO-008) to a resident who holds a mandate, with the options under "Wissel naar": themself by name, each party a mandate names, and everyone they act for. Choosing a party MUST list that party's cases and act for it for the rest of the session. Choosing everyone MUST list the resident's own cases and every mandate's, each case once. A resident without a mandate MUST NOT see the bar.
@@ -169,6 +179,7 @@ When the page a case opens on is a record page, choosing a case that "My cases" 
 - GIVEN a record link to a case that is not in the resident's list and carries no mandate
 - WHEN the record page opens
 - THEN no case opens
+- @e2e exclude covered by tests/collection-loader.spec.mjs 'a record page opens a row picked under a mandate, and nothing else outside the list' (node --test, run by check:specs)
 
 ### Requirement: Everyone is the default and reads every active mandate (REQ-RR3-002)
 
@@ -195,10 +206,12 @@ The case page SHALL list the resident's open tasks whose `caseField` value equal
 #### Scenario: A task of another case stays away
 - **WHEN** the resident opens case 2026-0082 while her only open task belongs to case 2026-0061
 - **THEN** the case page shows no task banner
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'tasksOfCase keeps the open tasks of this case, soonest first, and no other' and 'site: one open task shows the banner with a link to the task; another case's task shows none' (node)
 
 #### Scenario: The task read fails
 - **WHEN** the tasks collection answers with an error
 - **THEN** the page shows "Uw taken konden niet worden geladen." and never an empty banner
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'site: a failed task read says so and never shows an empty banner' (node)
 
 ### Requirement: The case page tells the planned and the legal decision date apart (REQ-CPT-002)
 
@@ -212,6 +225,7 @@ The case page SHALL list the resident's open tasks whose `caseField` value equal
 #### Scenario: Only the legal date is set
 - **WHEN** a case has only `legalDecisionDate`
 - **THEN** Gegevens shows "Uiterlijk klaar op" and no "Verwacht besluit" row
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'decisionDateRows shows each date only when set' and 'site: Gegevens shows both dates, or only the one that is set' (node)
 
 ### Requirement: The current status step offers the next action (REQ-CPT-003)
 
@@ -226,6 +240,7 @@ The case page SHALL list the resident's open tasks whose `caseField` value equal
 #### Scenario: The task is already done
 - **WHEN** the mapped task type has no open task on the case
 - **THEN** the current step shows no button
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'the button follows the case type: a task that is open, a page, an action that is offered' (node)
 
 ### Requirement: A company session lists the cases filed for its company
 

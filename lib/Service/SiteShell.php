@@ -101,59 +101,9 @@ class SiteShell implements SiteShellInterface {
 	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
 	 */
 	public function templateParams(string $path = ''): array {
-		$theme = $this->site()->theme();
-
 		return [
-			// The ONLY things resolved server-side: which site, when the caller
-			// named one (`?portal=` or `?org=`), and which token stylesheet to
-			// load. Host resolution, the normal path, needs nothing here.
-			'portalConfig' => [
-				'portal'  => $this->requestedPortalSlug(),
-				'apiBase' => $this->urlGenerator->linkToRoute('portaliq.content.site'),
-				// The serving portal's slug, resolved the same way the theme
-				// above is (host, or the named site). Content still comes from
-				// the API; this only lets first-party campaign capture key its
-				// storage by portal at boot, synchronously, instead of after
-				// the site fetch, where a quick visitor lost the landing.
-				'resolvedPortal' => $this->siteResolvedSlug(),
-				// Title: see siteTitle(). Signed-in notices: see sitePortalNotices().
-				// Whether the serving portal is closed: see siteClosed().
-				...$this->siteTitleAndClosed(),
-				'signin' => $this->siteSignin(),
-				'portalNotices' => $this->sitePortalNotices(),
-				// How page addresses read on this host: at its root, or under
-				// the site route, and the page its bare address opens
-				// (site-at-the-root-of-a-portal-host). Read from the verified
-				// domain the host matches, so an unknown host gets neither.
-				'addressing' => $this->site()->addressingOfRequest(),
-				// The signed-in reader's language, so the site never asks the
-				// instance for it (portal-signed-in-load-1222).
-				...$this->siteUserLanguage(),
-			],
-			// THEME TOKENS ARE THE ONE THING THAT CANNOT WAIT FOR THE API.
-			// Everything else this renderer shows is fetched after boot,
-			// and that is the point of the headless split. Colours are
-			// different in kind: resolving them client-side means the
-			// first paint is unthemed and the page visibly repaints into
-			// its brand a moment later. A consumer that is NOT this
-			// renderer gets the same information — `theme` is on
-			// `/api/content/site` — so this resolves no content the
-			// contract withholds; it only decides which stylesheet tag to emit.
-			'themeStylesheet' => $theme->stylesheet(),
-			// The sets it extends, parent first, and the portal's own token
-			// overrides (portal-theme-blocks-and-contributed-pages REQ-PTB-002, REQ-PTB-003).
-			'themeParents' => $theme->parents(),
-			'themeTokenCss' => $theme->tokenCss(),
-			'themeLogoUrl' => $theme->logoUrl(),
-			'themeAppSheets' => $theme->appSheets(),
-			// How the set draws its hero band (hero-links-read-on-every-hero).
-			'themeHeroGround' => $theme->heroGround(),
-			// The NLDS token set this app ships for the serving portal's
-			// theme, when it has one. Separate from the line above because
-			// they answer different questions: that one is "which theme
-			// app file", this one is "do we have the `--utrecht-*` tokens
-			// the component CSS reads".
-			'nldsStylesheet'  => $theme->nldsStylesheet(),
+			'portalConfig' => $this->sitePortalConfig(),
+			...$this->siteThemeParams(),
 			// The standalone shell owns the whole document now, so it needs
 			// the document language. Resolved from Accept-Language the same
 			// way index() does — the visitor is unauthenticated here, so
@@ -179,6 +129,75 @@ class SiteShell implements SiteShellInterface {
 			'creator'         => $this->siteCreator(),
 		];
 	}//end templateParams()
+
+	/**
+	 * The `portalConfig` entry of the site template parameters: the portal the
+	 * request names, the API base, and the per-request values the site boots with.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function sitePortalConfig(): array {
+		return [
+			'portal'  => $this->requestedPortalSlug(),
+			'apiBase' => $this->urlGenerator->linkToRoute('portaliq.content.site'),
+			// The serving portal's slug, resolved the same way the theme
+			// above is (host, or the named site). Content still comes from
+			// the API; this only lets first-party campaign capture key its
+			// storage by portal at boot, synchronously, instead of after
+			// the site fetch, where a quick visitor lost the landing.
+			'resolvedPortal' => $this->siteResolvedSlug(),
+			// Title: see siteTitle(). Signed-in notices: see sitePortalNotices().
+			// Whether the serving portal is closed: see siteClosed().
+			...$this->siteTitleAndClosed(),
+			'signin' => $this->siteSignin(),
+			'portalNotices' => $this->sitePortalNotices(),
+			// How page addresses read on this host: at its root, or under
+			// the site route, and the page its bare address opens
+			// (site-at-the-root-of-a-portal-host). Read from the verified
+			// domain the host matches, so an unknown host gets neither.
+			'addressing' => $this->site()->addressingOfRequest(),
+			// The signed-in reader's language, so the site never asks the
+			// instance for it (portal-signed-in-load-1222).
+			...$this->siteUserLanguage(),
+		];
+	}//end sitePortalConfig()
+
+	/**
+	 * The theme entries of the site template parameters, resolved from the
+	 * serving portal's theme.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function siteThemeParams(): array {
+		$theme = $this->site()->theme();
+
+		return [
+			// THEME TOKENS ARE THE ONE THING THAT CANNOT WAIT FOR THE API.
+			// Everything else this renderer shows is fetched after boot,
+			// and that is the point of the headless split. Colours are
+			// different in kind: resolving them client-side means the
+			// first paint is unthemed and the page visibly repaints into
+			// its brand a moment later. A consumer that is NOT this
+			// renderer gets the same information — `theme` is on
+			// `/api/content/site` — so this resolves no content the
+			// contract withholds; it only decides which stylesheet tag to emit.
+			'themeStylesheet' => $theme->stylesheet(),
+			// The sets it extends, parent first, and the portal's own token
+			// overrides (portal-theme-blocks-and-contributed-pages REQ-PTB-002, REQ-PTB-003).
+			'themeParents' => $theme->parents(),
+			'themeTokenCss' => $theme->tokenCss(),
+			'themeLogoUrl' => $theme->logoUrl(),
+			'themeAppSheets' => $theme->appSheets(),
+			// How the set draws its hero band (hero-links-read-on-every-hero).
+			'themeHeroGround' => $theme->heroGround(),
+			// The NLDS token set this app ships for the serving portal's
+			// theme, when it has one. Separate from the line above because
+			// they answer different questions: that one is "which theme
+			// app file", this one is "do we have the `--utrecht-*` tokens
+			// the component CSS reads".
+			'nldsStylesheet'  => $theme->nldsStylesheet(),
+		];
+	}//end siteThemeParams()
 
 	/**
 	 * The address of the plain version of the page this request asks for:
@@ -524,7 +543,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 	 */
 	private function siteClosed(): bool {
 		return (($this->servingPortal()['closed'] ?? false) === true);
@@ -541,7 +560,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return string One of "panel", "ground" or ''.
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 	 */
 	private function siteClosedGround(): string {
 		$portal = $this->servingPortal();
@@ -567,7 +586,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return array{title: string, closed: bool, closedGround: string}
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 	 */
 	private function siteTitleAndClosed(): array {
 		return [

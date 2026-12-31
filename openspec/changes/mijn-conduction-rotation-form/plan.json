@@ -1,0 +1,16 @@
+{
+  "change": "mijn-conduction-rotation-form",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5234,
+  "feature_branch": "feature/5234/rotation-form-layout",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "1.1 Layout of rotateCredential.", "status": "done"},
+    {"id": 2, "title": "1.2 Layout test.", "status": "done"},
+    {"id": 3, "title": "2.1 Side card.", "status": "pending"},
+    {"id": 4, "title": "2.2 Contacts to notify.", "status": "pending"},
+    {"id": 5, "title": "2.3 Screenshot comparison.", "status": "pending"}
+  ]
+}

@@ -111,23 +111,13 @@
 				class="pq-greeting__organisation"
 				data-testid="mijn-greeting-organisation"
 				@click="go($event, organisation.route)">
-				<svg
+				<PathGlyph
 					class="pq-greeting__organisation-icon"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					focusable="false">
-					<path
-						d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
-				</svg>
+					d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
 				<span translate="no">{{ organisation.label }}</span>
-				<svg
+				<PathGlyph
 					class="pq-greeting__organisation-chevron"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					focusable="false">
-					<path
-						d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
-				</svg>
+					d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
 			</button>
 		</div>
 		<!-- An action opens where the page opens actions: the host fills this. -->
@@ -162,14 +152,10 @@
 				@click="go($event, action.route)">
 				<!-- The button's icon (greetingActions `icon`, board
 				     conduction/PtHome): decorative, the words carry the meaning. -->
-				<svg
+				<PathGlyph
 					v-if="iconPathOf(action)"
 					class="pq-greeting__action-icon"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					focusable="false">
-					<path :d="iconPathOf(action)" />
-				</svg>
+					:d="iconPathOf(action)" />
 				{{ action.label }}
 			</a>
 		</div>
@@ -178,9 +164,11 @@
 
 <script>
 import NoTranslate from '../NoTranslate.vue'
+import PathGlyph from '../PathGlyph.vue'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
 import { headIconPath } from '../../lib/pageHead.js'
+import { takePlainClick } from '../../lib/plainClick.js'
 import { figureCollectionOf } from './figures.js'
 import {
 	dateLineOf,
@@ -193,8 +181,15 @@ import {
 	portalTextIn,
 	salutationOf,
 } from './greeting.js'
+import { lineFactsIn, lineFactValues, lineWithRowFacts } from './lineFacts.js'
 import { siteHref } from './siteHref.js'
-import { statusLineIn, statusLineOf, statusLineSources } from './statusLine.js'
+import {
+	headingStateIn,
+	headingStateOf,
+	statusLineIn,
+	statusLineOf,
+	statusLineSources,
+} from './statusLine.js'
 import { mijnTranslator } from './translator.js'
 
 /**
@@ -203,7 +198,7 @@ import { mijnTranslator } from './translator.js'
 export default {
 	name: 'GreetingBlock',
 
-	components: { NoTranslate },
+	components: { PathGlyph, NoTranslate },
 
 	props: {
 		/** The greeting block. */
@@ -230,6 +225,8 @@ export default {
 		dateCapitalised: { type: Boolean, default: true },
 		/** The placeholder names whose values the line sets in bold (`greetingLineStrong`). */
 		lineStrong: { type: Array, default: () => [] },
+		/** The portal's `greetingLineFacts`: placeholders of the line filled from the client's rows. */
+		lineFacts: { type: Object, default: null },
 		/** The organisation button under the line, `{label, route}`, already filled; null draws none. */
 		organisation: { type: Object, default: null },
 		/** The portal's `greetingSalutation`: greet by the session's salutation ("Welkom, mevrouw Van Dam") when it has one. */
@@ -286,11 +283,34 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		words() {
+			const state = headingStateOf(this.headingState, {
+				rowsBySource: this.statusRows,
+				now: this.now || new Date(),
+			})
+			return state === '' ? this.greeting : `${this.greeting}, ${state}`
+		},
+
+		/**
+		 * @return {string} "Goedemorgen, Fatima", without a heading state.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 */
+		greeting() {
 			return greetingFor(this.session, this.now || new Date(), this.tr, {
 				comma: this.comma,
 				salutation: this.salutation,
 				locale: this.locale,
 			})
+		},
+
+		/**
+		 * The block's state after the greeting, in the page language (board
+		 * commonground/PtStart: "Goedemorgen Sanne, alles werkt").
+		 *
+		 * @return {object|null} The clause, or null without one.
+		 * @spec openspec/changes/archive/2026-12-26-greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 */
+		headingState() {
+			return headingStateIn(this.block?.headingState, this.locale)
 		},
 
 		/**
@@ -370,7 +390,7 @@ export default {
 		 * The block's status line in the page language (board conduction/PtHome).
 		 *
 		 * @return {Array<Array<object>>} Its sentences.
-		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
 		 */
 		statusSentences() {
 			return statusLineIn(this.block?.statusLine, this.locale)
@@ -382,7 +402,7 @@ export default {
 		 * wacht op je antwoord ..."); either alone when the other is empty.
 		 *
 		 * @return {string} The line, or ''.
-		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
 		 */
 		shownLine() {
 			const status = statusLineOf(this.statusSentences, {
@@ -390,7 +410,59 @@ export default {
 				locale: this.locale,
 				now: this.now || new Date(),
 			})
-			return [this.line, status].filter((part) => part !== '').join(' ')
+			return [this.lineWithFacts, status]
+				.filter((part) => part !== '')
+				.join(' ')
+		},
+
+		/**
+		 * The portal's facts from the client's rows, well formed.
+		 *
+		 * @return {object} The facts per placeholder name.
+		 * @spec openspec/changes/archive/2026-12-26-greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 */
+		rowFacts() {
+			return lineFactsIn(this.lineFacts)
+		},
+
+		/**
+		 * The portal's line with its row facts filled in ("· pakket Gemeente ·");
+		 * a part whose fact has no value yet is left out.
+		 *
+		 * @return {string} The line, or ''.
+		 * @spec openspec/changes/archive/2026-12-26-greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 */
+		lineWithFacts() {
+			if (Object.keys(this.rowFacts).length === 0) {
+				return this.line
+			}
+			return lineWithRowFacts(
+				this.line,
+				lineFactValues(this.rowFacts, {
+					rowsBySource: this.statusRows,
+					locale: this.locale,
+				}),
+			)
+		},
+
+		/**
+		 * What the block reads from the client's rows: the status line's
+		 * clauses, the heading state and the line's row facts.
+		 *
+		 * @return {Array<Array<object>>} Everything with a source, per sentence.
+		 * @spec openspec/changes/archive/2026-12-26-greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 * @spec openspec/changes/archive/2026-12-26-greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+		 */
+		statusReads() {
+			const reads = [...this.statusSentences]
+			if (this.headingState) {
+				reads.push([this.headingState])
+			}
+			const facts = Object.values(this.rowFacts)
+			if (facts.length > 0) {
+				reads.push(facts)
+			}
+			return reads
 		},
 
 		/**
@@ -418,7 +490,7 @@ export default {
 	},
 
 	watch: {
-		statusSentences: { handler: 'loadStatus', immediate: true },
+		statusReads: { handler: 'loadStatus', immediate: true },
 	},
 
 	methods: {
@@ -427,34 +499,55 @@ export default {
 		 * api cannot read, or that no app contributes, stays unsaid.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
 		 */
 		async loadStatus() {
 			if (typeof this.api?.fetchCollection !== 'function') {
 				return
 			}
 			await Promise.all(
-				statusLineSources(this.statusSentences).map(async (source) => {
-					const collection = figureCollectionOf(source, this.contributions)
-					if (!collection) {
-						return
-					}
-					let answer
-					try {
-						answer = await this.api.fetchCollection(collection, {
-							orNull: true,
-						})
-					} catch {
-						answer = null
-					}
-					this.statusRows = {
-						...this.statusRows,
-						[`${source.app}:${source.collection}`]: Array.isArray(answer)
-							? answer
-							: 'failed',
-					}
-				}),
+				statusLineSources(this.statusReads).map((source) =>
+					this.loadStatusSource(source),
+				),
 			)
+		},
+
+		/**
+		 * Read one collection the status line, the heading state or the
+		 * line's facts name; a
+		 * collection no app contributes stays unsaid.
+		 *
+		 * @param {{app: string, collection: string}} source The source.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		async loadStatusSource(source) {
+			const collection = figureCollectionOf(source, this.contributions)
+			if (!collection) {
+				return
+			}
+			// Await before spreading: the collections load in parallel, and a
+			// spread taken before the await would drop the rows of another.
+			const rows = await this.statusRowsOf(collection)
+			this.statusRows = {
+				...this.statusRows,
+				[`${source.app}:${source.collection}`]: rows,
+			}
+		},
+
+		/**
+		 * @param {object} collection The collection to read.
+		 * @return {Promise<Array<object>|string>} Its rows, or 'failed' when the api cannot read it.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		async statusRowsOf(collection) {
+			let answer
+			try {
+				answer = await this.api.fetchCollection(collection, { orNull: true })
+			} catch {
+				answer = null
+			}
+			return Array.isArray(answer) ? answer : 'failed'
 		},
 
 		/**
@@ -476,11 +569,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		open(event) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', this.cta.route)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', this.cta.route)
 		},
 
 		/**
@@ -492,11 +583,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
 		 */
 		go(event, route) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', route)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', route)
 		},
 	},
 }

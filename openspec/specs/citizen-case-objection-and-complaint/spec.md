@@ -27,21 +27,23 @@ The contribution contract SHALL accept an `onCase` key on a create action, with 
 The citizen case response SHALL carry `caseActions`: every create action of the resident's contributions whose `onCase.crossRef` points at the collection of this case, in `order`. Each entry MUST say whether it is open, and when closed carry the sentence to show. The case screen MUST draw open actions as buttons in the group "Meer acties voor deze zaak", before "Wijziging voorstellen" and "Aanvraag intrekken", and a closed action as its sentence without a button.
 
 #### Scenario: A resident sees Bezwaar maken on a decided case
+
 - **GIVEN** a case of the resident whose `decisionSentAt` is 2 October 2026 and today is 20 October 2026
 - **WHEN** the resident opens the case page
 - **THEN** the group "Meer acties voor deze zaak" shows "Bezwaar maken" and "Klacht indienen"
-- @e2e exclude covered by tests/zuiddrecht-resident-boards.spec.mjs 'with onCase declared, Bezwaar maken and Klacht indienen are in the case screen group, not on the overview' (node)
 
 #### Scenario: A case app that declares nothing shows nothing
 - **GIVEN** a contribution with no `onCase` on any action
 - **WHEN** the resident opens one of its cases
 - **THEN** the case page shows no bezwaar or klacht button and no sentence about them
+- @e2e exclude covered by tests/case-page-objection-and-complaint.spec.mjs 'a case without case actions draws nothing' (node)
 
 ### Requirement: The window is computed on the server (REQ-COC-003)
 
 When `onCase.window` is declared, the action SHALL be open from the day after the `from` date through the last of `days` days, ending at 23:59 Europe/Amsterdam. Portaliq MUST treat a missing or unparseable `from` value as closed. The create route MUST refuse a submission outside the window with 409 `case_action_closed`, also when the screen showed the button.
 
 #### Scenario: The six weeks have passed
+
 - **GIVEN** a case whose `decisionSentAt` is 1 August 2026 and a bezwaar window of 42 days
 - **WHEN** the resident opens the case page on 20 October 2026
 - **THEN** "Bezwaar maken" is not shown and "De termijn voor bezwaar is voorbij." is shown
@@ -56,6 +58,7 @@ When `onCase.window` is declared, the action SHALL be open from the day after th
 - **GIVEN** a running case with no `decisionSentAt`
 - **WHEN** the resident opens the case page
 - **THEN** "Bezwaar maken" is not shown
+- @e2e exclude covered by CaseActionsResolverTest::testAnActionWhoseWindowHasNotStartedIsNotListed (phpunit)
 
 ### Requirement: An action whose window has not started is not listed
 
@@ -74,10 +77,10 @@ The create route MUST still refuse a submission of that action with 409 `case_ac
 The form opened from the case page SHALL NOT show the cross-reference field. A create request with `onCase` MUST re-read the case through the scoped reader, write the case's id into the declared cross-reference field over any value in the body, and then run `PortalCrossRefGuard` unchanged.
 
 #### Scenario: The case is filled in
+
 - **GIVEN** a resident on case 2026-0082 who presses "Bezwaar maken"
 - **WHEN** they write their grounds and submit
 - **THEN** the stored bezwaar's `againstCaseId` is the id of case 2026-0082
-- @e2e exclude covered by ContributionControllerOnCaseTest::testTheCaseIsFilledInOverAForgedBody (phpunit)
 
 #### Scenario: A forged body is overwritten
 - **GIVEN** a create request with `onCase` naming the resident's own case and a body whose `againstCaseId` names another person's case
@@ -96,7 +99,8 @@ The form opened from the case page SHALL NOT show the cross-reference field. A c
 After a successful submission the case screen SHALL replace the form with a notice naming the reference from the submission receipt, and a line saying the bezwaar or klacht is now a case in Mijn zaken. The button MUST stay available while the action is open.
 
 #### Scenario: A klacht is received
+
 - **GIVEN** a resident who submits "Klacht indienen" on case 2026-0082
 - **WHEN** the server answers with reference K-2026-0311
-- **THEN** the case page shows "Uw klacht is ontvangen. Kenmerk K-2026-0311."
+- **THEN** the case page shows "Wij hebben het ontvangen. Kenmerk K-2026-0311." and "U vindt het als eigen zaak in Mijn zaken." (in English "We have received it. Reference <ref>.")
 - **AND** "Klacht indienen" is still offered

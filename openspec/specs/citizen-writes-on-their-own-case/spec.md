@@ -20,7 +20,6 @@ field outside that set SHALL be refused.
 - **WHEN** the citizen opens the case in the portal
 - **THEN** those two fields are editable and every other field is read-only
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
-- @e2e exclude covered by CitizenWritableSetResolverTest::testOnlyTheDeclaredFieldsAreWritable (phpunit)
 
 #### Scenario: A write outside the set is refused
 - **GIVEN** the same case
@@ -57,6 +56,7 @@ citizen's. Outside the window the request SHALL be read-only.
 - **GIVEN** an amended answer
 - **WHEN** a case worker opens the case
 - **THEN** the earlier answer and the amendment are both visible with their times
+- @e2e exclude covered by CitizenWriteRecorderTest::testTheRecordNamesTheIdentityTheMandateAndBothAnswers and ::testAnAmendmentIsAppendedNotWrittenOver (phpunit); the case worker's screen that shows the history is dossiq's
 
 ### Requirement: The citizen adds a document to their running case (REQ-CWOC-003)
 
@@ -71,14 +71,12 @@ case.
 - **WHEN** the citizen adds a file from the portal
 - **THEN** the file is on the case, recorded as the citizen's
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
-- @e2e exclude covered by CitizenCaseControllerTest::testAnAanvullingReachesTheCaseAsTheirs (phpunit)
 
 #### Scenario: Nothing already on the case is replaced
 - **GIVEN** a case with a document the municipality added
 - **WHEN** the citizen adds a document of the same name
 - **THEN** both documents exist and neither is overwritten
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
-- @e2e exclude covered by CitizenCaseControllerTest::testADocumentOfTheSameNameDoesNotOverwrite (phpunit)
 
 ### Requirement: A task is published to the citizen and its answer returns to the process (REQ-CWOC-004)
 
@@ -92,6 +90,7 @@ task SHALL NOT be answerable twice.
 - **WHEN** the citizen answers it in the portal
 - **THEN** the answer reaches the process that raised it and the task reads answered
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
+- @e2e exclude covered by PortalTaskProxyControllerTest::testAnswersAndUploadsAreNormalisedForTheForward and ::testACompletionStampMarksTheTaskAnswered (phpunit)
 
 #### Scenario: A task is answered once
 - **GIVEN** an answered task
@@ -104,6 +103,7 @@ task SHALL NOT be answerable twice.
 - **GIVEN** a task with a deadline
 - **WHEN** the citizen opens their case
 - **THEN** the deadline is shown beside the task
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'site: one open task shows the banner with a link to the task; another case\'s task shows none' (node)
 
 ### Requirement: A citizen write raises its own event (REQ-CWOC-005)
 
@@ -117,6 +117,7 @@ a rule can fire on it.
 - **WHEN** the citizen amends their request
 - **THEN** the rule fires once, with the case and the identity
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
+- @e2e exclude covered by CitizenWriteRecorderTest::testTheEventIsRaisedOnceWithTheCaseAndTheIdentity and PortalTaskProxyControllerTest::testAClientAnswerRaisesTheCitizenWriteEvent (phpunit)
 
 #### Scenario: A staff write is not a portal write
 - **GIVEN** the same rule
@@ -140,6 +141,7 @@ and SHALL NOT translate or rewrite the label it is given.
 - **GIVEN** a case whose status carries the label the case app chose
 - **WHEN** the case is rendered
 - **THEN** the text shown is the label from the contribution, unchanged
+- @e2e exclude covered by tests/case-documents-screen.spec.mjs 'site: the case shows its status, closed answers with their reason, open answers as inputs, and the documents grouped decision first' (node)
 
 ### Requirement: A case that has ended takes no changes and keeps the question to the handler
 
@@ -151,6 +153,7 @@ A case has ended when it carries `withdrawnAt`, or when the `closedField` its co
 - THEN the screen shows "Deze zaak is afgerond op 14 oktober 2026." with the status and the decision to download
 - AND it shows "Een vraag over deze zaak?" with a message field and "Bericht sturen"
 - AND it does not show "Wilt u iets aanvullen?" or a way to add a document or withdraw
+- @e2e exclude covered in part by tests/case-withdraw-screen.spec.mjs 'site: an ended case shows its state, never an invitation to add to it' and 'a withdrawn or closed case has ended; a running one has not' (node --test, run by check:specs: a case closed by staff shows no "already being handled" sentences and no withdraw control, and the case screen keeps its state); the "Deze zaak is afgerond op ..." sentence, the downloadable decision and the question box are not asserted for a closed case
 
 #### Scenario: A withdrawn Woo request takes no more changes
 - GIVEN a resident withdrew their Woo request in the portal
@@ -158,6 +161,7 @@ A case has ended when it carries `withdrawnAt`, or when the `closedField` its co
 - THEN the screen shows "Ingetrokken op" with the date and the status
 - AND it does not show "Wilt u iets aanvullen?"
 - AND it offers "Een vraag over deze zaak?" with "Bericht sturen", as a closed case does
+- @e2e exclude covered in part by tests/case-withdraw-screen.spec.mjs 'site: an ended case shows its state, never an invitation to add to it' and 'a withdrawn case offers no way to reverse it: no withdraw button, no closed notice, no dialog' (node --test, run by check:specs: a withdrawn case shows "Withdrawn on <date>" and its status and no invitation to add to it); the question box with "Bericht sturen" is not asserted for an ended case, and the screen's label reads "Ask a question about this case" (nl: "Stel een vraag over deze zaak"), not the spec's "Een vraag over deze zaak?"
 
 #### Scenario: A case closed by staff takes nothing more
 - GIVEN the collection declares `closedField: isFinalStatus` and the case's status is final

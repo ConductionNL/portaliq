@@ -93,7 +93,7 @@ use OCA\Portaliq\Contribution\TimelineProviderMethod;
  * @uses   \OCA\Portaliq\Kernel\Support\SessionTrust
  * @uses   \OCA\Portaliq\Service\CasePageReaders
  *
- * @spec openspec/changes/what-the-citizen-may-write-on-their-own-case/specs/citizen-writes-on-their-own-case/spec.md
+ * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Controller\CaseWriteData::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\CasePageAnswer::class)]
@@ -733,9 +733,9 @@ class CitizenCaseControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md (17.3)
 	 */
 	public function testTheCaseAnswerCarriesTheLayoutAskedAsTheVisitor(): void {
-		$layout = $this->createMock(originalClassName: CasePageLayout::class);
+		$layout = $this->createMock(CasePageLayout::class);
 		$layout->expects($this->once())->method('forCase')
-			->with(['register' => 'zaken', 'schema' => 'zaak', 'id' => self::CASE_ID], $this->isType(type: 'array'), $this->isType(type: 'array'))
+			->with(['register' => 'zaken', 'schema' => 'zaak', 'id' => self::CASE_ID], $this->callback(static fn (mixed $value): bool => is_array($value)), $this->callback(static fn (mixed $value): bool => is_array($value)))
 			->willReturn(['header' => ['fields' => ['identifier']], 'tabs' => []]);
 
 		$data = $this->controller(pageLayout: $layout)->show('zaken', 'zaak', self::CASE_ID)->getData();
@@ -1282,9 +1282,9 @@ class CitizenCaseControllerTest extends TestCase {
 		$locator->method('locate')->willReturn($provider);
 
 		$audit = $this->createMock(PortalAuditHook::class);
-		$audit->method('download')->willReturnCallback(
-			function (string $subjectRef, string $organisation, string $register, string $schema, string $id): void {
-				$this->downloads[] = [$subjectRef, $register, $schema, $id];
+		$audit->method('documentDownload')->willReturnCallback(
+			function (array $download): void {
+				$this->downloads[] = [$download['subjectRef'], $download['register'], $download['schema'], $download['id']];
 			}
 		);
 
@@ -1292,7 +1292,7 @@ class CitizenCaseControllerTest extends TestCase {
 			files: $fileReader,
 			published: new PortalCaseDocumentReader(
 				locator: $locator,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				timelineMethod: new TimelineProviderMethod(),
 			),
 			audit: $audit
@@ -1406,7 +1406,7 @@ class CitizenCaseControllerTest extends TestCase {
 	 * request. The status is the case app's, the reason travels with it, a
 	 * second withdrawal is refused, and a refusal writes nothing.
 	 *
-	 * @spec openspec/changes/withdrawing-your-own-case-from-the-portal/specs/withdrawing-your-own-case/spec.md
+	 * @spec openspec/specs/withdrawing-your-own-case/spec.md
 	 */
 	public function testAWithdrawalLandsOnTheStatusTheCaseTypeDeclares(): void {
 		$controller = $this->controller(
@@ -1768,7 +1768,7 @@ class CitizenCaseControllerTest extends TestCase {
 	 * ones the screen itself works with, never a field the case app keeps for
 	 * its staff (citizen-case-shows-only-its-fields).
 	 *
-	 * @spec openspec/changes/citizen-case-shows-only-its-fields/specs/citizen-writes-on-their-own-case/spec.md
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
 	 */
 	public function testTheCaseScreenReceivesOnlyTheDeclaredFields(): void {
 		$data = $this->controller(collections: self::DECLARING_FIELDS)->show('zaken', 'zaak', self::CASE_ID)->getData();
@@ -1812,7 +1812,7 @@ class CitizenCaseControllerTest extends TestCase {
 	 * The withdrawn case that comes back is projected the same way, and still
 	 * carries the withdrawal the screen shows.
 	 *
-	 * @spec openspec/changes/citizen-case-shows-only-its-fields/specs/citizen-writes-on-their-own-case/spec.md
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
 	 */
 	public function testAWithdrawnCaseComesBackWithoutTheStaffFields(): void {
 		$data = $this->controller(
@@ -1834,7 +1834,7 @@ class CitizenCaseControllerTest extends TestCase {
 	/**
 	 * An amended case comes back projected too.
 	 *
-	 * @spec openspec/changes/citizen-case-shows-only-its-fields/specs/citizen-writes-on-their-own-case/spec.md
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
 	 */
 	public function testAnAmendedCaseComesBackWithoutTheStaffFields(): void {
 		$data = $this->controller(
@@ -1852,7 +1852,7 @@ class CitizenCaseControllerTest extends TestCase {
 	 * A malformed declaration narrows to the identifiers, not to the screen's
 	 * own fields and never to the whole row.
 	 *
-	 * @spec openspec/changes/citizen-case-shows-only-its-fields/specs/citizen-writes-on-their-own-case/spec.md
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
 	 */
 	public function testAMalformedDeclarationShowsOnlyTheIdentifiers(): void {
 		$data = $this->controller(
@@ -1866,7 +1866,7 @@ class CitizenCaseControllerTest extends TestCase {
 	 * Only a collection on the case's own register and schema counts: fields
 	 * declared over another schema do not open or close anything here.
 	 *
-	 * @spec openspec/changes/citizen-case-shows-only-its-fields/specs/citizen-writes-on-their-own-case/spec.md
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
 	 */
 	public function testFieldsDeclaredOnAnotherSchemaDoNotApply(): void {
 		$data = $this->controller(

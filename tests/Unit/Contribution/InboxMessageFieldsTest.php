@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * its message text in `content` and its date in `sentAt`; without the map the
  * inbox showed a subject line only.
  *
- * @spec openspec/changes/inbox-reads-each-apps-message-fields/specs/supplier-portal/spec.md#requirement-an-inbox-collection-names-its-own-message-fields-req-imf-001
+ * @spec openspec/specs/supplier-portal/spec.md#requirement-an-inbox-collection-names-its-own-message-fields-req-imf-001
  */
 class InboxMessageFieldsTest extends TestCase {
 
@@ -148,7 +148,7 @@ class InboxMessageFieldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inbox-reads-each-apps-message-fields/specs/supplier-portal/spec.md#requirement-mark-read-writes-the-collections-own-read-field-req-imf-002
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-mark-read-writes-the-collections-own-read-field-req-imf-002
 	 */
 	public function testReadPayloadWritesTheNamedField(): void {
 		$fields = new InboxMessageFields();
@@ -350,7 +350,7 @@ class InboxMessageFieldsTest extends TestCase {
 	 * `recordField` and `recordCollection` give the row a `recordLink`, so
 	 * "Naar uw zaak" and the case card open that record's page.
 	 *
-	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
+	 * @spec openspec/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
 	 *
 	 * @return void
 	 */
@@ -395,4 +395,44 @@ class InboxMessageFieldsTest extends TestCase {
 		$opener = $fields->apply(row: ['id' => 'm1'], collection: $inbox);
 		$this->assertArrayNotHasKey(key: 'thread', array: $opener);
 	}//end testAThreadFieldServesTheConversation()
+
+	/**
+	 * A collection may name the field that says who wrote a message; the row
+	 * serves it as `direction`. A collection without it serves none.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-open-thread-draws-the-clients-own-posts-apart
+	 *
+	 * @return void
+	 */
+	public function testADirectionFieldServesWhoWroteTheMessage(): void {
+		$fields = new InboxMessageFields();
+
+		$inbox = $fields->normalise(collection: ['kind' => 'inbox', 'directionField' => 'direction']);
+		$this->assertSame(expected: 'direction', actual: $inbox['directionField']);
+		$this->assertSame(expected: ['kind' => 'inbox'], actual: $fields->normalise(collection: ['kind' => 'inbox', 'directionField' => 'who wrote']));
+
+		$own = $fields->apply(row: ['id' => 'm2', 'direction' => 'inbound'], collection: $inbox);
+		$this->assertSame(expected: 'inbound', actual: $own['direction']);
+
+		$plain = $fields->apply(row: ['id' => 'm2', 'direction' => 'inbound'], collection: ['kind' => 'inbox']);
+		$this->assertSame(expected: ['id' => 'm2', 'direction' => 'inbound'], actual: $plain);
+	}//end testADirectionFieldServesWhoWroteTheMessage()
+
+	/**
+	 * An inbox collection without `directionField` serves no row with a
+	 * `direction` key, whatever the row itself carries under other names.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#scenario-without-a-direction-field-nothing-changes
+	 *
+	 * @return void
+	 */
+	public function testWithoutADirectionFieldNoRowGainsADirectionKey(): void {
+		$fields = new InboxMessageFields();
+		$inbox  = $fields->normalise(collection: ['kind' => 'inbox']);
+		$this->assertArrayNotHasKey(key: 'directionField', array: $inbox);
+
+		$served = $fields->apply(row: ['id' => 'm3', 'subject' => 'Hello', 'who' => 'inbound'], collection: $inbox);
+		$this->assertArrayNotHasKey(key: 'direction', array: $served);
+		$this->assertSame(expected: 'Hello', actual: $served['subject']);
+	}//end testWithoutADirectionFieldNoRowGainsADirectionKey()
 }//end class

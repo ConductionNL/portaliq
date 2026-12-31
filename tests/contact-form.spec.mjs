@@ -72,6 +72,7 @@ test('load finds the create action of the named app and shows the form', async (
 		state: 'idle',
 		resolved: null,
 		api: { getContributions: async () => ({ contributions }) },
+		loadAttached: async () => {},
 	})
 	const ready = vm([{ app: 'other', actions: [ACTION] }, { app: 'pipelinq', actions: [ACTION] }])
 	await screen.methods.load.call(ready)
@@ -148,7 +149,7 @@ test('contactForm is a registered block the host feeds portal, session and ways'
 	assert.equal(props.signedIn, true)
 	assert.deepEqual(props.ways, [{ id: 'digid', label: 'DigiD', href: '/inloggen/digid' }])
 	const catalogue = readFileSync('src/lib/pageWidgetCatalogue.js', 'utf8')
-	assert.match(catalogue, /contactForm: \['portal', 'signedIn', 'ways', 'apiOverride'\]/)
+	assert.match(catalogue, /contactForm: \['portal', 'signedIn', 'ways', 'apiOverride', 'mijn'\]/)
 })
 
 test('the example contact page binds to the question action pipelinq contributes', () => {
@@ -157,6 +158,19 @@ test('the example contact page binds to the question action pipelinq contributes
 	const block = page.body.widgets.find((widget) => widget.widgetKey === 'contactForm')
 	assert.equal(block.props.app, 'pipelinq')
 	assert.equal(block.props.action, 'askQuestion')
+})
+
+// @e2e site-contact::installing-the-example-site
+test('the example contact page carries the three channel cards, the hours table, and "Naar Berichten" opens the question form', () => {
+	const site = JSON.parse(readFileSync('lib/Settings/sites/zuiddrecht.json', 'utf8'))
+	const page = site.pages.find((entry) => entry.route === '/contact')
+	const cards = page.body.widgets.filter((widget) => widget.widgetKey === 'nlLinkList' && widget.props.display === 'card')
+	assert.deepEqual(cards.map((card) => card.props.heading), ['Bellen', 'Een bericht sturen', 'Langskomen'])
+	const message = cards.find((card) => card.props.heading === 'Een bericht sturen')
+	assert.deepEqual(message.props.links.map((link) => [link.label, link.href]), [['Naar Berichten', '/contact/vraag']])
+	const hours = page.body.widgets.find((widget) => widget.widgetKey === 'nlTable')
+	assert.deepEqual(hours.props.columns, ['Dag', 'Telefonisch', 'Stadskantoor'])
+	assert.ok(site.pages.some((entry) => entry.route === '/contact/vraag'), 'the question page exists')
 })
 
 // client-plan-order: an order page writes its order as a ticket through the
@@ -181,8 +195,50 @@ test('a page may give the block its own lines; a line that is no text keeps the 
 
 test('the block hands its preset and starting values to the schema form', () => {
 	const source = readFileSync(FORM, 'utf8')
-	assert.match(source, /:preset="preset"/)
-	assert.match(source, /:initial="initial"/)
+	assert.match(source, /:preset="sentValues"/)
+	assert.match(source, /\.\.\.this\.preset/)
+	assert.match(source, /:initial="startValues"/)
+})
+
+// client-environment-status REQ-CES-010: a settings-change ticket carries the
+// settings as they are now, read from the visitor's own record only.
+test('attach starts the form with the fields of the visitor\'s own record', async () => {
+	const screen = await loadSfc(FORM)
+	const attach = {
+		app: 'stackiq',
+		collection: 'clientEnvironments',
+		heading: 'Huidige instellingen',
+		fields: [{ field: 'host', label: 'Adres' }, { field: 'identityProvider', label: 'Inlogdienst' }],
+	}
+	const read = []
+	const mijn = {
+		contributions: [{ app: 'stackiq', collections: [{ id: 'clientEnvironments' }] }],
+		api: {
+			fetchCollection: async (collection) => {
+				read.push(collection.id)
+				return [{ host: 'werkplek.noorderwaard.nl', identityProvider: 'Keycloak' }]
+			},
+		},
+	}
+	const vm = { attach, mijn, locale: 'nl', attached: '', resolved: ACTION, initial: { title: 'Instelling wijzigen: ' } }
+	vm.attachment = screen.computed.attachment.call(vm)
+	await screen.methods.loadAttached.call(vm)
+	assert.deepEqual(read, ['clientEnvironments'])
+	assert.equal(vm.attached, 'Huidige instellingen\nAdres: werkplek.noorderwaard.nl\nInlogdienst: Keycloak')
+	assert.deepEqual(screen.computed.startValues.call(vm), {
+		title: 'Instelling wijzigen: ',
+		description: 'Huidige instellingen\nAdres: werkplek.noorderwaard.nl\nInlogdienst: Keycloak',
+	})
+
+	const signedOut = { attach, mijn: null, locale: 'nl', attached: '', resolved: ACTION }
+	signedOut.attachment = screen.computed.attachment.call(signedOut)
+	await screen.methods.loadAttached.call(signedOut)
+	assert.equal(signedOut.attached, '', 'without the shell nothing is read')
+
+	const host = await hostProps('contactForm', { attach, mijn: { forged: true } }, { signedIn: true, $props: { mijn } })
+	assert.equal(host.mijn, mijn, 'the host hands the shell, never an authored one')
+	const plain = await hostProps('contactForm', { mijn: { forged: true } }, { signedIn: true, $props: { mijn } })
+	assert.equal(plain.mijn, null, 'a form without attach gets no shell')
 })
 
 test('both client portals order through pipelinq createRequest, filed under Sales, without a price', () => {
@@ -209,4 +265,44 @@ test('both client portals order through pipelinq createRequest, filed under Sale
 	const conduction = JSON.parse(readFileSync('lib/Settings/sites/mijn-conduction.json', 'utf8'))
 	const tickets = conduction.portal.residentMenu.groups.find((group) => group.title === 'Tickets')
 	assert.ok(tickets.items.some((item) => item?.link === '/aanvragen'), 'the request page is in the menu')
+})
+
+// credential-rotate-page: the rotation page acts through the portal's forward.
+test('the rotation request is forwarded with the item from the address and the typed answers only', async () => {
+	const screen = await loadSfc(FORM)
+	const previous = globalThis.window
+	globalThis.window = { location: { search: '?item=handover-7&reason=injected' } }
+	try {
+		const block = { preset: {}, fromQuery: { item: 'itemId' } }
+		const sent = screen.computed.sentValues.call(block)
+		assert.deepEqual(sent, { itemId: 'handover-7' })
+
+		const calls = []
+		const vm = {
+			app: 'keepiq',
+			resolved: { app: 'keepiq', id: 'requestCredentialRotation' },
+			api: { forwardAction: async (...args) => { calls.push(args); return { ok: true } } },
+		}
+		const answers = { itemId: 'handover-7', reason: 'lost', urgency: 'today', note: 'Kwijt', notify: 'admins' }
+		await screen.methods.sendForward.call(vm, answers, { submissionKey: 'k1' })
+		assert.equal(calls.length, 1)
+		assert.deepEqual(calls[0], ['keepiq', 'requestCredentialRotation', answers, { submissionKey: 'k1' }])
+	} finally {
+		globalThis.window = previous
+	}
+})
+
+test('a link never overrides a value the site configured as sent, not asked', async () => {
+	const screen = await loadSfc(FORM)
+	const previous = globalThis.window
+	globalThis.window = { location: { search: '?category=Spam&item=a' } }
+	try {
+		const sent = screen.computed.sentValues.call({
+			preset: { category: 'Sales' },
+			fromQuery: { category: 'category', item: 'itemId' },
+		})
+		assert.deepEqual(sent, { category: 'Sales', itemId: 'a' })
+	} finally {
+		globalThis.window = previous
+	}
 })

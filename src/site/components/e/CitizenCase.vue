@@ -50,25 +50,11 @@
 				{{ nextStep.button.label }}
 			</button>
 		</p>
-		<div
+		<CaseOutcome
 			v-if="outcome"
-			class="pq-case-outcome pq-case-outcome--block"
-			data-testid="case-outcome">
-			<h3 class="utrecht-heading-3">
-				{{ t('Outcome') }}
-			</h3>
-			<p
-				class="utrecht-paragraph pq-case-outcome-label"
-				data-testid="case-outcome-label">
-				<strong>{{ outcome.label }}</strong>
-			</p>
-			<p
-				v-if="outcome.description"
-				class="utrecht-paragraph"
-				data-testid="case-outcome-description">
-				{{ outcome.description }}
-			</p>
-		</div>
+			:outcome="outcome"
+			:heading="t('Outcome')"
+			block />
 	</template>
 	<template v-else-if="!caseId">
 		<!-- Under a detail card on the same collection, the card says it. -->
@@ -216,25 +202,10 @@
 			:hrefOf="taskHref"
 			@open="openTask" />
 
-		<div
+		<CaseOutcome
 			v-if="!actionsOnly && outcome"
-			class="pq-case-outcome"
-			data-testid="case-outcome">
-			<h3 class="utrecht-heading-3">
-				{{ t('Outcome') }}
-			</h3>
-			<p
-				class="utrecht-paragraph pq-case-outcome-label"
-				data-testid="case-outcome-label">
-				<strong>{{ outcome.label }}</strong>
-			</p>
-			<p
-				v-if="outcome.description"
-				class="utrecht-paragraph"
-				data-testid="case-outcome-description">
-				{{ outcome.description }}
-			</p>
-		</div>
+			:outcome="outcome"
+			:heading="t('Outcome')" />
 
 		<div
 			v-if="!actionsOnly && writableSet.status && writableSet.status.label"
@@ -274,6 +245,25 @@
 			>
 		</p>
 
+		<div
+			v-if="!actionsOnly && deadline"
+			class="pq-case-deadline"
+			:class="`pq-case-deadline--${deadline.state}`"
+			role="status"
+			:data-testid="`case-deadline-${deadline.state}`">
+			<p class="utrecht-paragraph">
+				{{ deadline.text }}
+			</p>
+			<button
+				v-if="deadline.state === 'overdue'"
+				type="button"
+				class="utrecht-button utrecht-button--primary-action"
+				data-testid="case-ask-explanation"
+				@click="$emit('askExplanation', { message: deadline.message })">
+				{{ t('Ask for an explanation') }}
+			</button>
+		</div>
+
 		<dl
 			v-if="!actionsOnly && dateRows.length > 0"
 			class="pq-case-dates"
@@ -287,26 +277,12 @@
 			</div>
 		</dl>
 
-		<div
+		<OkNotice
 			v-if="actionsOnly && !windowOpen && !ended && windowReason"
-			class="utrecht-alert utrecht-alert--ok pq-case-ok"
-			role="status"
+			class="pq-case-ok"
 			data-testid="case-window-closed">
-			<svg
-				class="pq-case-ok__icon"
-				viewBox="0 0 24 24"
-				aria-hidden="true"
-				focusable="false">
-				<path
-					d="M5 12.5l4.5 4.5L19 7"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2.4"
-					stroke-linecap="round"
-					stroke-linejoin="round" />
-			</svg>
-			<p class="utrecht-paragraph pq-case-ok__text">{{ windowReason }}</p>
-		</div>
+			{{ windowReason }}
+		</OkNotice>
 		<p
 			v-else-if="!windowOpen && !ended"
 			class="utrecht-paragraph pq-case-closed"
@@ -486,13 +462,17 @@
 <script>
 import WithdrawCaseConfirm from '../../modals/e/WithdrawCaseConfirm.vue'
 import FileItem from '../mijn/FileItem.vue'
+import OkNotice from '../OkNotice.vue'
 import CaseActionForm from './CaseActionForm.vue'
 import CaseField from './CaseField.vue'
+import CaseOutcome from './CaseOutcome.vue'
 import CaseTasksBanner from './CaseTasksBanner.vue'
 import { groupDocuments } from '../../../shared/caseDocuments.js'
 import { caseOutcome } from '../../../shared/caseOutcome.js'
 import {
 	bannerSentence,
+	deadlineState,
+	deadlineWords,
 	decisionDateRows,
 	nextStepView,
 	resultLinkOf,
@@ -527,8 +507,10 @@ export default {
 	components: {
 		CaseActionForm,
 		CaseField,
+		CaseOutcome,
 		CaseTasksBanner,
 		FileItem,
+		OkNotice,
 		WithdrawCaseConfirm,
 	},
 
@@ -575,7 +557,7 @@ export default {
 		initialQuestionStates: { type: Object, default: null },
 	},
 
-	emits: ['navigate', 'stepAction', 'offers'],
+	emits: ['navigate', 'stepAction', 'offers', 'askExplanation'],
 
 	data() {
 		return {
@@ -766,6 +748,26 @@ export default {
 		/**
 		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
+		/**
+		 * @return {{state: string, text: string, message: string}|null} The deadline notice, or null without a legal date.
+		 * @spec openspec/changes/resident-case-page-owns-its-log/specs/citizen-case-documents/spec.md#scenario-the-timeline-and-the-deadline
+		 */
+		deadline() {
+			const status = deadlineState(this.caseRow, new Date())
+			if (status === null || this.ended === true) {
+				return null
+			}
+			return {
+				state: status.state,
+				...deadlineWords({
+					caseRow: this.caseRow,
+					status,
+					t: this.t,
+					locale: readerLocale(this.locale),
+				}),
+			}
+		},
+
 		dateRows() {
 			return decisionDateRows(this.caseRow, this.t, readerLocale(this.locale))
 		},
@@ -1416,6 +1418,23 @@ export default {
 	color: var(--utrecht-color-grey-600, #5f6368);
 }
 
+.pq-case-deadline {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--utrecht-space-block-sm, 0.5rem);
+	padding: var(--utrecht-space-block-sm, 0.5rem) var(--utrecht-space-inline-md, 1rem);
+	border-inline-start: 4px solid var(--utrecht-feedback-info-border-color, currentcolor);
+}
+
+.pq-case-deadline--soon {
+	border-inline-start-color: var(--utrecht-feedback-warning-border-color, #b45f06);
+}
+
+.pq-case-deadline--overdue {
+	border-inline-start-color: var(--utrecht-feedback-danger-border-color, #cc0000);
+}
+
 .pq-case-dates {
 	display: grid;
 	gap: 0.25rem;
@@ -1445,42 +1464,5 @@ export default {
 		var(--nldesign-color-error, currentcolor)
 	);
 	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
-}
-
-/* The closed window as a notice in the ok tone: a tick and one sentence. */
-.pq-case-ok {
-	display: flex;
-	align-items: center;
-	gap: 0.75rem;
-	padding: 1rem 1.25rem;
-	border: 1px solid
-		var(
-			--utrecht-alert-ok-border-color,
-			var(--nldesign-color-success, currentcolor)
-		);
-	border-radius: var(--utrecht-alert-border-radius, 0.25rem);
-	background-color: var(
-		--utrecht-alert-ok-background-color,
-		var(
-			--nldesign-component-status-badge-success-background-color,
-			rgba(var(--nldesign-color-success-rgb, 57, 135, 12), 0.12)
-		)
-	);
-	color: var(--utrecht-alert-ok-color, inherit);
-}
-
-.pq-case-ok__icon {
-	flex: none;
-	inline-size: 1.375rem;
-	block-size: 1.375rem;
-	color: var(
-		--utrecht-alert-icon-ok-color,
-		var(--nldesign-color-success, currentcolor)
-	);
-}
-
-.pq-case-ok__text {
-	margin: 0;
-	font-size: 1.125rem;
 }
 </style>

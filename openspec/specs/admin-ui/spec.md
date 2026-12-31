@@ -77,6 +77,7 @@ Portaliq's Nextcloud app MUST show each menu entry only to a user whose role may
 - GIVEN the same teacher
 - WHEN the teacher opens `/apps/portaliq/themes`
 - THEN the dashboard opens
+- @e2e exclude covered by tests/admin-menu-access.spec.mjs 'the router sends a typed address of a hidden page to the dashboard' and 'a page hidden from the menu does not open by its address' (node)
 
 ### Requirement: Saving from a list must keep the list where it was
 
@@ -86,6 +87,7 @@ After staff save, publish or take back a news item from the News page, the list 
 - GIVEN staff are on page 2 of the News list, sorted by title
 - WHEN they publish an item on that page
 - THEN the list still shows page 2, sorted by title, with the item published
+- @e2e tests/e2e/news-list-keeps-its-place.spec.ts
 
 ### Requirement: Only staff may open portaliq's Nextcloud app and read its register
 
@@ -104,6 +106,7 @@ portaliq's register and every schema in it SHALL grant read, create, update and 
 - @e2e exclude a property of the shipped register; PHPUnit `RegisterAccessDeclaredTest::testOnlyThePublicSiteContentIsPublic`
 
 #### Scenario: A signed-in account that is not staff is refused the app
+
 - **GIVEN** a Nextcloud account that is not a resident, not an administrator, not in the staff group, not an editor and holds no action
 - **WHEN** it opens `/apps/portaliq/`
 - **THEN** it gets a 403 and no access flags
@@ -118,6 +121,7 @@ portaliq's register and every schema in it SHALL grant read, create, update and 
 - **GIVEN** an editor group configured in the page editor setting
 - **WHEN** the setting is saved or the register is re-imported
 - **THEN** the group is in the `read` rule of page, media, menu, portalNotice and sharedBlock, and a group removed from the setting leaves it
+- @e2e exclude covered by PageEditorServiceTest::testAnEditorGroupReadsTheFiveDraftSchemasAndAFormerOneDoesNot and SettingsServiceTest::testTheImportReAppliesTheEditorGroups (phpunit)
 
 #### Scenario: Portal paths keep working
 - **GIVEN** the closed register
@@ -140,20 +144,41 @@ A repair step SHALL create `portaliq-medewerkers` on install and upgrade and, on
 The portaliq admin page MUST be one `CnAdminSettingsShell` with the board look and an underline tab strip: General (the version card, Organisation, Page editors), Sign-in and access (Portal auth edge, Sign-in with an e-mail link, Calls to this server), Visitors (Visitor geography) and Actions. Only the open tab MUST be mounted, and the open tab MUST be the address fragment (`#<id>`). A link to a section MUST open the tab that holds it. Nextcloud MUST register the delegated admin settings class, so an administrator can delegate the page.
 
 #### Scenario: A fragment opens its tab
+
 - GIVEN an administrator
 - WHEN they open /settings/admin/portaliq#access
 - THEN the Sign-in and access tab MUST be open, with the portal auth edge, the e-mail link sign-in and the internal address
 - AND the sections of the other tabs MUST NOT be mounted
 
 #### Scenario: A link to a section opens its tab
+
 - GIVEN the address /settings/admin/portaliq#section-visitor-geography
 - WHEN the page loads
 - THEN the address MUST read /settings/admin/portaliq#visitors
 - AND the Visitors tab MUST be open and the page MUST scroll to the Visitor geography section
-- @e2e exclude covered by tests/admin-settings-tabs.spec.mjs 'a link to a section opens its tab and scrolls to it once; a tab fragment stays as it is' (node)
 
 #### Scenario: The page can be delegated
 - GIVEN appinfo/info.xml
 - WHEN Nextcloud registers the admin page
 - THEN the registered class MUST be `PortaliqAdmin`, an `IDelegatedSettings` that grants no app config key
 - @e2e exclude covered by PortaliqAdminTest::testInfoXmlRegistersTheDelegatedAdminPage, PortaliqAdminTest::testMarkerImplementsDelegatedSettings and PortaliqAdminTest::testMarkerGrantsNothingToDelegatedAdmins (phpunit)
+
+### Requirement: The app menu must offer portaliq only to users who may open it
+
+Nextcloud's app menu and top bar MUST show the Portaliq entry only to a signed-in user
+the dashboard lets in: a Nextcloud administrator, a member of the staff group, a page
+editor, or a user granted any staff action. Every other account MUST NOT see the entry,
+so it can never open a page that answers "access forbidden" from the menu. With nobody
+signed in no entry is added.
+
+#### Scenario: A staff member sees the entry
+- GIVEN a member of the staff group
+- WHEN they open any Nextcloud page
+- THEN the app menu shows Portaliq, linking to the dashboard
+- @e2e exclude covered by StaffNavigationTest::testAStaffMemberSeesTheEntry (phpunit)
+
+#### Scenario: A colleague who is not staff sees no entry
+- GIVEN `noor`, signed in, no administrator, not in the staff group, no editor group or action grant
+- WHEN she opens any Nextcloud page
+- THEN the app menu and the top bar show no Portaliq entry
+- @e2e exclude covered by StaffNavigationTest::testAUserWhoIsNotStaffSeesNoEntry (phpunit)

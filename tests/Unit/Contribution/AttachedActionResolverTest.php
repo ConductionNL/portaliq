@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
  * Actions that attach to another app's collection (woo-journey-entry-points
  * D3): pipelinq's question and dossiq's Woo request on opencatalogi's dossier.
  *
- * @spec openspec/changes/woo-journey-entry-points/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-attach-to-another-apps-collection-req-wje-004
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-attach-to-another-apps-collection-req-wje-004
  */
 class AttachedActionResolverTest extends TestCase {
 	/**
@@ -109,7 +109,7 @@ class AttachedActionResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-draft-label/tasks.md#T1
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-name-its-save-for-later-button
 	 */
 	public function testTheListingCarriesTheStepFlow(): void {
 		$flow = [
@@ -213,10 +213,10 @@ class AttachedActionResolverTest extends TestCase {
 		$resolver = new AttachedActionResolver();
 		$out = $resolver->resolve(contributions: $this->contributions(action: $this->ask()));
 
-		$found = $resolver->attachedAction(contributions: $out, collectionApp: 'opencatalogi', collection: $out[0]['collections'][0], actionApp: 'pipelinq', actionId: 'askAboutDossier');
+		$found = $resolver->attachedAction(contributions: $out, target: ['app' => 'opencatalogi', 'collection' => $out[0]['collections'][0]], actionApp: 'pipelinq', actionId: 'askAboutDossier');
 		self::assertSame('askAboutDossier', $found['id'] ?? null);
-		self::assertNull($resolver->attachedAction(contributions: $out, collectionApp: 'opencatalogi', collection: $out[0]['collections'][1], actionApp: 'pipelinq', actionId: 'askAboutDossier'));
-		self::assertNull($resolver->attachedAction(contributions: $out, collectionApp: 'opencatalogi', collection: $out[0]['collections'][0], actionApp: 'dossiq', actionId: 'askAboutDossier'));
+		self::assertNull($resolver->attachedAction(contributions: $out, target: ['app' => 'opencatalogi', 'collection' => $out[0]['collections'][1]], actionApp: 'pipelinq', actionId: 'askAboutDossier'));
+		self::assertNull($resolver->attachedAction(contributions: $out, target: ['app' => 'opencatalogi', 'collection' => $out[0]['collections'][0]], actionApp: 'dossiq', actionId: 'askAboutDossier'));
 	}//end testFindsTheAttachedActionForAForward()
 
 	/**
@@ -255,7 +255,7 @@ class AttachedActionResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/attach-to-own-collection/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-be-able-to-name-one-collection-and-its-own-app-req-ato-001
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-be-able-to-name-one-collection-and-its-own-app-req-ato-001
 	 */
 	public function testAttachToCollectionNarrowsToThatCollection(): void {
 		$out = $this->ownQuestions();
@@ -271,7 +271,7 @@ class AttachedActionResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/attach-to-own-collection/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-carry-its-rowwhen-to-the-renderer-req-ato-002
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-carry-its-rowwhen-to-the-renderer-req-ato-002
 	 */
 	public function testTheListingCarriesRowWhen(): void {
 		$listed = $this->ownQuestions()[0]['collections'][1]['attachedActions'][0];
@@ -285,7 +285,7 @@ class AttachedActionResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/attach-to-own-collection/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-be-able-to-name-one-collection-and-its-own-app-req-ato-001
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-be-able-to-name-one-collection-and-its-own-app-req-ato-001
 	 */
 	public function testTheForwardLookupHonoursTheCollection(): void {
 		$resolver = new AttachedActionResolver();
@@ -295,8 +295,8 @@ class AttachedActionResolverTest extends TestCase {
 		// A forged listing on the other collection still finds nothing.
 		$requests['attachedActions'] = [['app' => 'pipelinq', 'id' => 'replyToQuestion']];
 
-		self::assertSame('replyToQuestion', $resolver->attachedAction(contributions: $out, collectionApp: 'pipelinq', collection: $questions, actionApp: 'pipelinq', actionId: 'replyToQuestion')['id'] ?? null);
-		self::assertNull($resolver->attachedAction(contributions: $out, collectionApp: 'pipelinq', collection: $requests, actionApp: 'pipelinq', actionId: 'replyToQuestion'));
+		self::assertSame('replyToQuestion', $resolver->attachedAction(contributions: $out, target: ['app' => 'pipelinq', 'collection' => $questions], actionApp: 'pipelinq', actionId: 'replyToQuestion')['id'] ?? null);
+		self::assertNull($resolver->attachedAction(contributions: $out, target: ['app' => 'pipelinq', 'collection' => $requests], actionApp: 'pipelinq', actionId: 'replyToQuestion'));
 	}//end testTheForwardLookupHonoursTheCollection()
 
 	/**
@@ -305,7 +305,7 @@ class AttachedActionResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/attach-to-own-collection/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-be-able-to-name-one-collection-and-its-own-app-req-ato-001
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-be-able-to-name-one-collection-and-its-own-app-req-ato-001
 	 */
 	public function testAMalformedCollectionAttachesNothing(): void {
 		$out = (new AttachedActionResolver())->resolve(contributions: $this->contributions(action: $this->ask(['attachTo' => ['app' => 'opencatalogi', 'schema' => 'collection', 'collection' => ['x']]])));

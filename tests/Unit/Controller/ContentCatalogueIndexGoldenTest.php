@@ -47,7 +47,6 @@ use TypeError;
 #[UsesClass(\OCA\Portaliq\Service\CatalogueScope::class)]
 #[UsesClass(\OCA\Portaliq\Service\CatalogueScopeFilter::class)]
 #[UsesClass(\OCA\Portaliq\Auth\PortalAuthConfig::class)]
-#[UsesClass(\OCA\Portaliq\Service\Cms\ClosedPortal::class)]
 class ContentCatalogueIndexGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../Fixtures/Golden/content-catalogue-index.json';
@@ -82,7 +81,7 @@ class ContentCatalogueIndexGoldenTest extends TestCase {
 	private function trace(array $world): array {
 		$log     = [];
 		$params  = ($world['params'] ?? []);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($params): mixed {
 				if (array_key_exists($key, $params) === true) {
@@ -102,7 +101,7 @@ class ContentCatalogueIndexGoldenTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: PortalResolver::class);
+		$resolver = $this->createMock(PortalResolver::class);
 		$resolver->method('resolve')->willReturnCallback(
 			static function ($asked, ?string $portalSlug = null) use (&$log, $world): ?array {
 				$log[] = ['resolver.resolve', $portalSlug];
@@ -113,14 +112,14 @@ class ContentCatalogueIndexGoldenTest extends TestCase {
 				return ['slug' => 'zuid'];
 			}
 		);
-		$session = $this->createMock(originalClassName: BearerSessionResolver::class);
+		$session = $this->createMock(BearerSessionResolver::class);
 		$session->method('resolveFromBearer')->willReturnCallback(
 			static function (string $header) use (&$log, $world): ?array {
 				$log[] = ['session.resolveFromBearer', $header];
 				return ($world['subject'] ?? null);
 			}
 		);
-		$catalogue = $this->createMock(originalClassName: PublicCatalogue::class);
+		$catalogue = $this->createMock(PublicCatalogue::class);
 		$catalogue->method('itemsFor')->willReturnCallback(
 			function (string $portal) use (&$log, $world): array {
 				$log[] = ['catalogue.itemsFor', $portal];

@@ -11,7 +11,7 @@
 // Usage:
 //   node --test tests/shared-page-blocks.spec.mjs
 //
-// @spec openspec/changes/site-shared-page-blocks/specs/portal-shared-page-blocks/spec.md
+// @spec openspec/specs/portal-shared-page-blocks/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -106,16 +106,18 @@ test('the public renderer, the catalogue and the designer all know the block', a
 	assert.match(catalogue, /sharedBlock: \[\{ name: 'block', kind: 'block'/)
 
 	const designer = read('src/views/PageLayoutDesigner.vue')
-	assert.match(designer, /this\.\$route\?\.name === 'SharedBlockLayout'/)
+	assert.match(designer, /this\.\$route\?\.name === 'SharedBlockDetail'/)
 	assert.match(designer, /portaliq\/\$\{schema\}\//)
 
 	const manifest = JSON.parse(read('src/manifest.json'))
-	const layout = manifest.pages.find((page) => page.id === 'SharedBlockLayout')
-	assert.equal(layout.route, '/shared-blocks/:id/layout')
-	assert.equal(layout.component, 'PageLayoutDesigner')
+	assert.equal(manifest.pages.some((page) => page.id === 'SharedBlockLayout'), false, 'the layout is a tab of the block, not a route')
+	const detail = manifest.pages.find((page) => page.id === 'SharedBlockDetail')
+	const layoutWidget = detail.config.widgets.find((widget) => widget.id === 'shared-block-layout')
+	assert.equal(layoutWidget.type, 'PageLayoutEditor')
+	const tabs = detail.config.widgets.find((widget) => widget.id === 'shared-block-tabs')
+	assert.ok(tabs.content.tabs.some((tab) => tab.widgetId === 'shared-block-layout'), 'the block page has a Layout tab')
 	const index = manifest.pages.find((page) => page.id === 'SharedBlocks')
 	assert.equal(index.config.schema, 'sharedBlock')
-	assert.equal(index.config.actions[0].target, 'SharedBlockLayout')
 })
 
 test('the register holds the block with an organisation and no portal', () => {

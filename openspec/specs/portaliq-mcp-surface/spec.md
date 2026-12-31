@@ -55,6 +55,7 @@ a real downside.
 - WHEN the derived catalog for `portaliq` is built
 - THEN it MUST emit exactly `portaliq.portalmessage.search` and `portaliq.portalmessage.get`
 - AND both MUST carry `readOnlyHint: true` and `scope: 'read'`
+- @e2e exclude covered by PortaliqMcpSurfaceTest::testTheInboxToolsReadOnlyWhatTheStaffGroupMayRead, ::testEveryInboxVerbIsReadOnly and ::testTheSearchFiltersAreDeclaredProperties (phpunit)
 
 #### Scenario: No write tool is derivable for Portaliq
 - GIVEN every `x-openregister-mcp` block in `portaliq_register.json`
@@ -67,6 +68,7 @@ a real downside.
 - WHEN `portaliq.portalmessage.search` or `portaliq.portalmessage.get` is invoked
 - THEN `portalMessage` MUST grant read and export to the staff group `portaliq-medewerkers` only, so a Nextcloud user outside that group reads no subject's message
 - AND no portal subject MUST be able to read any message, their own or another's, through a tool
+- @e2e exclude covered by PortaliqMcpSurfaceTest::testTheInboxToolsReadOnlyWhatTheStaffGroupMayRead and PortalBearerReachesNoToolTest::testTheSameBearerIsRefusedByEveryToolLikeAForgedOne (phpunit)
 
 ### Requirement: Portal identity and session objects are not tools
 The system MUST NOT declare `x-openregister-mcp` on `portalAccount`, `portalSession` or `exampleDocument` — for read verbs as well as write verbs.
@@ -102,6 +104,7 @@ its refusal of `update`/`delete`.
 - WHEN it invokes `portaliq.portalsubmission.search` filtered on `deliveryStatus` and bounded to today
 - THEN the matching `portalSubmission` records are returned under OpenRegister RBAC
 - AND no write tool is needed or invoked to answer
+- @e2e exclude covered by PortaliqMcpSurfaceTest::testTheOperationalRecordsCarryReadOnlyDialects (phpunit); the search itself runs in OpenRegister under its RBAC
 
 #### Scenario: The derived catalog stays read-only
 
@@ -134,6 +137,7 @@ tool invocation MUST NOT bypass any server-side authorization the equivalent UI 
 - WHEN it invokes the tool
 - THEN the invocation is denied without reaching `PortalObjectWriter`
 - AND the denial is the governor's decision, not a portaliq 500
+- @e2e exclude covered in part by tests/Unit/Mcp/PortaliqToolProviderTest.php::testEveryToolDeclaresScopeReachAndHints and ::testTheApprovalRequiredSetIsPinned (phpunit: the declarations the governor decides on) and ::testEveryToolRefusesACallWithoutANextcloudUser (phpunit: a call without a user reaches nothing behind it); the grant check itself is hermiq's governor and is asserted there, so no test here makes a governor deny a call
 
 #### Scenario: The tool layer adds no authorization bypass
 
@@ -161,6 +165,7 @@ every keystroke.
 - WHEN it invokes `portaliq.publishPortalPage`
 - THEN execution is suspended until a human approves the specific publication
 - AND on approval the page becomes live at the portal edge; on rejection nothing visitor-facing changes
+- @e2e exclude covered by PortaliqToolProviderTest::testTheApprovalRequiredSetIsPinned and ::testPublishingPromotesTheDraft (phpunit); the suspension is OpenRegister's approval gate
 
 #### Scenario: Chat commands an incident response, with a human in the loop
 
@@ -168,6 +173,7 @@ every keystroke.
 - WHEN the agent invokes `portaliq.revokeOrganisationSessions` for that organisation
 - THEN the approval gate presents the action and its blast radius to a human before anything is revoked
 - AND after approval every active `portalSession` for the organisation is revoked via the existing admin path
+- @e2e exclude covered by PortaliqToolProviderTest::testTheApprovalRequiredSetIsPinned and ::testRevokingSessionsAnswersCountsAndAuditsTheFact (phpunit); the suspension is OpenRegister's approval gate
 
 ### Requirement: MCP tools are unreachable from the external portal edge
 
@@ -211,6 +217,7 @@ grant denials are the governor's records and MUST NOT be double-written by porta
 - WHEN it executes
 - THEN a `portalAuditEntry` exists recording the verb and target
 - AND the entry contains no page content, only facts
+- @e2e exclude covered by PortaliqToolProviderTest::testAPublicationIsAuditedWithFactsOnly (phpunit)
 
 #### Scenario: An audit outage does not silently block the action
 

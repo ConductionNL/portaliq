@@ -16,15 +16,16 @@
 			{{ eyebrowText }}
 		</p>
 		<component :is="tag" :class="headingClass" data-testid="nl-heading">
-			{{ text }}
+			{{ shownText }}
 		</component>
 	</div>
 	<component :is="tag" v-else :class="headingClass" data-testid="nl-heading">
-		{{ text }}
+		{{ shownText }}
 	</component>
 </template>
 
 <script>
+import ownStateMixin from '../ownStateMixin.js'
 import { eyebrowLine } from './eyebrow.js'
 
 import '@utrecht/heading-1-css/dist/index.css'
@@ -37,8 +38,11 @@ import '@utrecht/heading-6-css/dist/index.css'
 export default {
 	name: 'NlHeading',
 
+	mixins: [ownStateMixin],
+
 	inject: {
 		siteOrganisationName: { default: () => () => '' },
+		sitePersonName: { default: () => () => '' },
 	},
 
 	props: {
@@ -49,18 +53,30 @@ export default {
 		/**
 		 * A short line above the heading (board conduction/PtTeam 'Account en
 		 * team · {organisationName}'); `{organisationName}` is the signed-in
-		 * organisation.
+		 * organisation and `{personName}` the signed-in person (board PtAccount).
 		 */
 		eyebrow: { type: String, default: '' },
 	},
 
 	computed: {
 		/**
+		 * @return {string} The state when it says something, else the text.
+		 * @spec openspec/changes/invoices-lead/specs/site-mijn-omgeving/spec.md#requirement-a-heading-may-be-said-from-the-visitors-own-rows
+		 */
+		shownText() {
+			return this.stateText || this.text
+		},
+
+		/**
 		 * @return {string} The line above the heading, or ''.
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/account-eyebrow-person-name/tasks.md#task-1
 		 */
 		eyebrowText() {
-			return eyebrowLine(this.eyebrow, this.siteOrganisationName())
+			return eyebrowLine(this.eyebrow, {
+				organisationName: this.siteOrganisationName(),
+				personName: this.sitePersonName(),
+			})
 		},
 
 		/**

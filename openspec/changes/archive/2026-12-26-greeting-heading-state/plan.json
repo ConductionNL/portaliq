@@ -1,0 +1,15 @@
+{
+  "change": "greeting-heading-state",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5086,
+  "feature_branch": "feature/5086/greeting-heading-state",
+  "created": "2026-12-25",
+  "tasks": [
+    {"id": 1, "title": "1.1 statusLine.js heading state; GreetingBlock.vue says it", "status": "done"},
+    {"id": 2, "title": "1.2 PortalOverviewStatusLine keeps headingState; register and portal schema bumped", "status": "done"},
+    {"id": 3, "title": "1.3 mijn-commonground greeting declares it", "status": "done"},
+    {"id": 4, "title": "1.4 node spec and PHPUnit cases", "status": "done"}
+  ]
+}

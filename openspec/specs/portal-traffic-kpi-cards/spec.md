@@ -23,6 +23,7 @@ The portal detail page SHALL show page views, sessions, visitors and engaged ses
 - WHEN the admin picks "Last 7 days" on the page views card
 - THEN that card shows the page views of the last 7 days
 - AND the other three cards keep their own period
+- @e2e exclude drift: portal-page-period replaced the per-card pickers with one period for the whole page, so no card has a picker to change. tests/portal-page-period.spec.mjs 'every traffic figure reads the page period and has no picker of its own' (node) and tests/e2e/traffic-kpi-cards.spec.ts 'a measured portal opens with its four cards, and they follow the page period' (playwright) assert that instead. This scenario should be rewritten to the page period
 
 #### Scenario: An unmeasured portal says so
 
@@ -67,7 +68,6 @@ The Traffic page SHALL show page views, sessions, visitors and engaged sessions 
 
 - WHEN the summary is requested with `days=12`
 - THEN the response is 400 with `invalid-period`
-- @e2e exclude covered by TrafficReportControllerTest::testABadSummaryRequestIsRefusedWithAReason (phpunit)
 
 ### Requirement: The Traffic page MUST show what was measured, and say when it was not
 

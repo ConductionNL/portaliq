@@ -17,13 +17,19 @@
 <template>
 	<div class="nl-own-facts" data-testid="nl-own-facts">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
-		<template v-else-if="items.length > 0">
+		<template v-else>
+			<!-- The heading stands in every signed-in state, so an empty or
+			     failed block still says what it is (board commonground/PtStart). -->
 			<WidgetHeading
 				:label="label"
+				:labels="labels"
 				:link="link"
 				:language="language"
 				@navigate="$emit('navigate', $event)" />
-			<DescriptionList :items="items" itemTestid="nl-own-facts-item">
+			<DescriptionList
+				v-if="items.length > 0"
+				:items="items"
+				itemTestid="nl-own-facts-item">
 				<template
 					v-for="item in linkItems"
 					:key="item.key"
@@ -47,19 +53,19 @@
 					</span>
 				</template>
 			</DescriptionList>
+			<p
+				v-else-if="failed"
+				class="utrecht-paragraph"
+				data-testid="nl-own-facts-failed">
+				{{ tr('Not available right now.') }}
+			</p>
+			<p
+				v-else-if="!loading"
+				class="utrecht-paragraph"
+				data-testid="nl-own-facts-none">
+				{{ tr('There is nothing to show here yet.') }}
+			</p>
 		</template>
-		<p
-			v-else-if="failed"
-			class="utrecht-paragraph"
-			data-testid="nl-own-facts-failed">
-			{{ tr('Not available right now.') }}
-		</p>
-		<p
-			v-else-if="!loading"
-			class="utrecht-paragraph"
-			data-testid="nl-own-facts-none">
-			{{ tr('There is nothing to show here yet.') }}
-		</p>
 	</div>
 </template>
 
@@ -95,7 +101,10 @@ export default {
 	mixins: [ownRowsMixin],
 
 	props: {
-		/** The facts to show: `{field, label, labels?, link?, render?}`, link being the label of a link that opens the value, labels the label per language, render `currency`, `date`, `shortDate` or `month`; with `itemLabel` (and `itemCount`, `itemAmount`) a list value draws one row per item; with `from` (`{app, collection}`) the fact reads the newest row of that collection, `chip` naming a field of it drawn as a chip toned by `chipTones`. */
+		/** Whether a note beside a record page reads the record that is open there instead of the first row (board conduction/PtContractSign "Wie tekent"). */
+		// eslint-disable-next-line vue/no-unused-properties -- read by GridFreeWidget, which hands the open record in as routeParam
+		ofOpenRecord: { type: Boolean, default: false },
+		/** The facts to show: `{field, label, labels?, link?, render?}`, link being the label of a link that opens the value, labels the label per language, render `currency`, `date`, `shortDate` or `month`; with `itemLabel` (and `itemCount`, `itemAmount`, `itemState`) a list value draws one row per item, `itemState` naming the item field written in the words of `valueLabels`; with `from` (`{app, collection}`) the fact reads the newest row of that collection, `chip` naming a field of it drawn as a chip toned by `chipTones`. */
 		fields: { type: Array, default: () => [] },
 		/** The link beside the heading: `{label, labels?, href}`, a path in the site (board commonground/PtStart "Bekijken"). */
 		link: { type: Object, default: null },
@@ -118,7 +127,7 @@ export default {
 
 		/**
 		 * @return {object} The collections of the facts' second sources, by source key, as the visitor's contributions declare them.
-		 * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+		 * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
 		 */
 		sourceCollections() {
 			return Object.fromEntries(
@@ -133,7 +142,7 @@ export default {
 
 		/**
 		 * @return {string} The page language the heading link is read in.
-		 * @spec openspec/changes/widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
+		 * @spec openspec/changes/archive/2026-12-26-widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
 		 */
 		language() {
 			return textLanguage(this.mijn?.locale || this.locale, MIJN_LANGUAGES)
@@ -188,7 +197,7 @@ export default {
 		 * Read the second sources again when the shell's contributions arrive or change.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+		 * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
 		 */
 		sourceCollections() {
 			this.loadSources()
@@ -205,7 +214,7 @@ export default {
 		 * subject-scoped read; a source that cannot be read draws nothing.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+		 * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
 		 */
 		async loadSources() {
 			if (!this.signedIn) {

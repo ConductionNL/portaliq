@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+ * @spec openspec/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The reset answers the same for every well-formed address and queues one job.
  *
- * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+ * @spec openspec/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
  */
 class PasswordResetControllerTest extends TestCase {
 
@@ -94,11 +94,14 @@ class PasswordResetControllerTest extends TestCase {
 	/**
 	 * A portal without the account way in, or no portal, answers 404.
 	 *
+	 * @spec openspec/specs/portal-ways-in/spec.md#scenario-a-portal-without-accounts
+	 *
 	 * @return void
 	 */
 	public function testAPortalWithoutAccountsAnswersNotFound(): void {
 		$answer = $this->controller(portal: ['slug' => 'open', 'authentication' => ['modes' => ['public']]])->request(email: 'fenna@example.org');
 		$this->assertSame(Http::STATUS_NOT_FOUND, $answer->getStatus());
+		$this->assertSame(['error' => 'mode_not_offered'], $answer->getData());
 		$this->assertSame([], $this->queued);
 
 		$answer = $this->controller(portal: null)->request(email: 'fenna@example.org');

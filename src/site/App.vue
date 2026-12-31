@@ -130,9 +130,7 @@
 				v-else
 				:widgets="[block]"
 				v-bind="gridContext"
-				@navigate="go"
-				@search="goSearch"
-				@subject="onSubject" />
+				v-on="gridListeners" />
 		</template>
 
 		<!-- The warning before an inactivity sign-out (signin-session-idle-warning-and-sso T06). -->
@@ -247,9 +245,7 @@
 					data-testid="site-region-hero"
 					:widgets="regions.hero"
 					v-bind="gridContext"
-					@navigate="go"
-					@search="goSearch"
-					@subject="onSubject" />
+					v-on="gridListeners" />
 
 				<!--
 					THE SIDE MENU (site-navigation-block). When the side region
@@ -269,9 +265,7 @@
 						<WidgetGrid
 							:widgets="regions.aside"
 							v-bind="gridContext"
-							@navigate="go"
-							@search="goSearch"
-							@subject="onSubject" />
+							v-on="gridListeners" />
 					</aside>
 					<div class="pq-site__content">
 						<!-- A signed link opens its one act before any page (REQ-GST-002). -->
@@ -546,9 +540,7 @@
 								:widgets="regions.main"
 								v-bind="gridContext"
 								:rowBands="pageRowBands"
-								@navigate="go"
-								@search="goSearch"
-								@subject="onSubject" />
+								v-on="gridListeners" />
 
 							<div v-else class="container">
 								<MarkdownBlock
@@ -578,9 +570,7 @@
 					<WidgetGrid
 						:widgets="regions.aside"
 						v-bind="gridContext"
-						@navigate="go"
-						@search="goSearch"
-						@subject="onSubject" />
+						v-on="gridListeners" />
 				</aside>
 
 				<!--
@@ -662,7 +652,13 @@
 					<li v-for="item in signInLegalLinks" :key="item.href">
 						<a
 							class="utrecht-link"
-							:href="hrefForRoute(item.href)"
+							:href="signInFootHref(item.href)"
+							:target="isExternalLink(item.href) ? '_blank' : undefined"
+							:rel="
+								isExternalLink(item.href)
+									? 'noopener noreferrer'
+									: undefined
+							"
 							data-testid="site-signin-foot-legal"
 							@click="onSignInFootLink($event, item.href)">
 							{{ item.label }}
@@ -690,9 +686,7 @@
 				v-else
 				:widgets="[block]"
 				v-bind="gridContext"
-				@navigate="go"
-				@search="goSearch"
-				@subject="onSubject" />
+				v-on="gridListeners" />
 		</template>
 
 		<!--
@@ -738,6 +732,7 @@ import { ContactPrompt } from './components/e/index.js'
 import { InstallBanner } from './components/f/index.js'
 import { portalTextIn } from './components/mijn/greeting.js'
 import { isJumpOnPage } from './components/mijn/links.js'
+import { applyOwnScheme } from './displayScheme.js'
 import {
 	authoredStatement,
 	isStatementRoute,
@@ -809,7 +804,7 @@ import {
 import { tabRowMenuRoute } from './lib/pageHead.js'
 import { blocksOwnHeading } from './lib/pageHeading.js'
 import { loadPortalApi, portalApiLib } from './lib/portalApiLoader.js'
-import { withPortalTexts } from './lib/portalTexts.js'
+import { portalTextsFor, withPortalTexts } from './lib/portalTexts.js'
 import { pageRegionsOf, resolveRegions } from './lib/regions.js'
 // The resident menu itself (lib/residentMenu.js) loads with the account
 // reads, once a resident is signed in: a public page never shows it
@@ -823,6 +818,7 @@ import {
 	headerSearchOf,
 	headerVariantOf,
 	legalLinksOf,
+	linkAddress,
 	menuLabelFor,
 	menusWithAddresses,
 	registerRouteOf,
@@ -846,7 +842,7 @@ import {
 	showsGeneratedSearch,
 } from './lib/siteSearch.js'
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
-import { supportBlockOf } from './lib/supportBlock.js'
+import { supportBlockOf, supportInLanguage } from './lib/supportBlock.js'
 import { isSurveyRoute, surveyAnchor } from './lib/surveyRoute.js'
 import { hasWayInLink, waysInFrom } from './lib/waysInBoot.js'
 import {
@@ -896,7 +892,7 @@ const CLAIM_STORAGE_KEY = 'portaliq.claimInvitation'
  *
  * @return {object} The initial boot state.
  *
- * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
  */
 function bootState() {
 	return {
@@ -1107,6 +1103,9 @@ export default {
 			siteOrganisationType: () => this.site?.organisationTypeLabel || '',
 			// How often an open case page reads the case again; 0 reads it once.
 			siteCaseRefreshSeconds: () => Number(this.site?.caseRefreshSeconds) || 0,
+			// How the portal's forms are laid out when a form block names no
+			// presentation of its own (PtForm formPresentation).
+			siteFormPresentation: () => String(this.site?.formPresentation || ''),
 			// The own area's name and the contact page's route, for the
 			// actions of a form that is not available (FormNotAvailable).
 			siteAccountLabel: () =>
@@ -1115,12 +1114,17 @@ export default {
 			siteContactRoute: () => this.site?.contactRoute || '',
 			// The signed-in organisation, for a heading's eyebrow (nlHeading).
 			siteOrganisationName: () => String(this.session?.organisationName || ''),
+			// The signed-in person, for an eyebrow's `{personName}` (board PtAccount).
+			sitePersonName: () => this.residentName,
 
 			siteHref: (route) => this.hrefForRoute(route),
 			// The DigiD way in a form's introduction offers to a visitor who is
 			// not signed in (board FormStart), worked out when asked so it
 			// returns to the page the form is on.
 			siteFormSignInWay: () => this.formSignInWayNow(),
+			// The portal's own words for the page language, so the help
+			// details (written once, in Dutch) read in it too.
+			sitePortalWords: () => portalTextsFor(this.site?.texts, this.locale),
 		}
 	},
 
@@ -1275,7 +1279,7 @@ export default {
 		 *
 		 * @return {boolean} True for a closed portal.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
 		closedPortal() {
 			return this.site.closed === true || runtimeConfig().closed === true
@@ -1289,7 +1293,7 @@ export default {
 		 *
 		 * @return {boolean} True while the closed portal holds.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
 		closedBootHold() {
 			return this.closedPortal && !this.bootSettled
@@ -1304,7 +1308,7 @@ export default {
 		 *
 		 * @return {boolean} True when the sign-in fills the page.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
 		 */
 		fullPageSignIn() {
 			return (
@@ -1320,7 +1324,7 @@ export default {
 		 *
 		 * @return {boolean} True on the sign-in screen, signed out.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
 		 */
 		signedOutOnSignIn() {
 			return (
@@ -1336,7 +1340,7 @@ export default {
 		 *
 		 * @return {boolean} True when the sign-in is not on screen.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
 		 */
 		signInReplaced() {
 			return Boolean(
@@ -1352,7 +1356,7 @@ export default {
 		 *
 		 * @return {Array<object>} `{locale, label, href}` entries.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
 		 */
 		signInLanguages() {
 			return Array.isArray(this.languages.locales)
@@ -1594,6 +1598,15 @@ export default {
 		 *
 		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
 		 */
+		// What every widget grid tells the shell.
+		gridListeners() {
+			return {
+				navigate: this.go,
+				search: this.goSearch,
+				subject: this.onSubject,
+			}
+		},
+
 		gridContext() {
 			return {
 				glossary: this.glossary,
@@ -1955,6 +1968,27 @@ export default {
 		},
 
 		/**
+		 * What the bar's dropdowns read for their counted lines: the portal's
+		 * summaries, the counts and rows those read, and the page language
+		 * (board conduction/PtChrome).
+		 *
+		 * @return {object} `{title, descriptions, summaries, badges, recordRows, locale}`.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		barMenuNamed() {
+			const menu = this.site?.residentMenu || {}
+			return {
+				title: this.accountLabel || this.t('My area'),
+				descriptions: menu.descriptions,
+				summaries: menu.summaries,
+				badges: menu.badges,
+				recordRows: this.recordRows,
+				locale: this.locale,
+			}
+		},
+
+		/**
 		 * The resident menu as one bar menu for the header, null unless the
 		 * portal draws it there (board rijkshuisstijl/PtHeader).
 		 *
@@ -1963,17 +1997,46 @@ export default {
 		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
 		 */
 		ownBarMenu() {
-			if (!this.residentMenuInHeader) {
-				return null
-			}
-			const lib = this.residentMenuLib
+			const lib = this.residentMenuInHeader ? this.residentMenuLib : null
 			if (!lib) {
 				return null
 			}
-			return lib.residentBarMenu(
-				lib.residentMenuGroups(this.nav, this.residentMenuSource),
-				this.accountLabel || this.t('My area'),
+			return lib.withSummaries(this.describedBarMenu, this.barMenuNamed)
+		},
+
+		/**
+		 * The bar menu with the portal's item descriptions, before the counted
+		 * lines go under its dropdowns; read only through ownBarMenu, which
+		 * checks the menu is drawn in the header.
+		 *
+		 * @return {object|null} `{title, items}`.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		describedBarMenu() {
+			const lib = this.residentMenuLib
+			return lib.withDescriptions(
+				lib.residentBarMenu(
+					lib.residentMenuGroups(this.nav, this.residentMenuSource),
+					this.accountLabel || this.t('My area'),
+				),
+				this.residentMenuDescribe,
 			)
+		},
+
+		/**
+		 * The portal's one-line descriptions of the bar's dropdown items and
+		 * the page language they are read in (board conduction/PtChrome).
+		 *
+		 * @return {{descriptions: object|undefined, locale: string}} The two.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		residentMenuDescribe() {
+			return {
+				descriptions: this.site?.residentMenu?.descriptions,
+				locale: this.locale,
+			}
 		},
 
 		/**
@@ -2369,7 +2432,7 @@ export default {
 		/**
 		 * @return {string} The sentence the sign-in header shows: a failed sign-in, else no access, else ''.
 		 *
-		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
 		 */
 		signinMessage() {
 			return this.signinFailed
@@ -2380,7 +2443,7 @@ export default {
 		/**
 		 * @return {string} The no-access sentence after the Nextcloud way in, or ''.
 		 *
-		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
 		 */
 		signinNoAccessMessage() {
 			if (!this.signinNoAccess) {
@@ -2423,7 +2486,7 @@ export default {
 		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
 		 */
 		supportBlock() {
-			return supportBlockOf(this.site?.support, this.session !== null)
+			return supportBlockOf(supportInLanguage(this.site?.support, this.locale), this.session !== null)
 		},
 
 		/**
@@ -2463,7 +2526,7 @@ export default {
 		 *
 		 * @return {Array} `{label, href}` entries.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
 		 */
 		signInLegalLinks() {
 			return withStatementLink(
@@ -2593,6 +2656,28 @@ export default {
 			this.linkSent = null
 		},
 
+		/**
+		 * Once signed in, apply the person's stored display scheme, so it
+		 * holds on every page and device (portal-display-scheme).
+		 *
+		 * @param {object|null} api The signed-in portal api, or null.
+		 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+		 */
+		'mijnContext.api': {
+			immediate: true,
+			/**
+			 * Apply the stored scheme once the signed-in api is there.
+			 *
+			 * @param {object|null} api The signed-in portal api, or null.
+			 * @spec openspec/changes/portal-display-scheme/specs/portal-profile/spec.md#requirement-you-choose-light-dark-or-your-devices-scheme-req-ipp-009
+			 */
+			handler(api) {
+				if (api) {
+					applyOwnScheme(api, document.body)
+				}
+			},
+		},
+
 		locale: {
 			immediate: true,
 			/**
@@ -2631,7 +2716,7 @@ export default {
 	 *
 	 * @return {Promise<void>} Resolves when booted.
 	 *
-	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 	 */
 	async mounted() {
 		// The landing's campaign parameters are captured HERE, on every page
@@ -2856,7 +2941,7 @@ export default {
 		 *
 		 * @return {Promise<Array>} The site, the menus and the glossary.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
 		readPortal() {
 			return Promise.all([
@@ -2881,7 +2966,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when read, or at once signed out.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
 		async catchUpSignedIn() {
 			if (!this.session) {
@@ -3061,7 +3146,7 @@ export default {
 		 *     menu's counts and record rows after the account settled.
 		 * @return {Promise<void>} Resolves when the account loaded.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
 		async enterAccount({ countsLater = false } = {}) {
 			if (this.session) {
@@ -3521,6 +3606,7 @@ export default {
 			}
 			const minted = await api.devLogin(
 				this.signinConfig.audience || undefined,
+				this.signinConfig.signinOrganisation || undefined,
 			)
 			if (!minted) {
 				this.devError = this.t('Dev-login is disabled on this environment.')
@@ -4519,8 +4605,31 @@ export default {
 		 * @param {Event} event The click.
 		 * @param {string} link The route.
 		 *
-		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
 		 */
+		/**
+		 * The href of a legal link in the full-page sign-in's foot row: a site
+		 * route in the site's own addressing, a link to another site as authored.
+		 *
+		 * @param {string} link The authored link.
+		 * @return {string} The href.
+		 *
+		 * @spec openspec/changes/signin-legal-links-keep-external/specs/site-navigation/spec.md#requirement-a-menu-link-to-a-site-page-carries-the-sites-own-address
+		 */
+		signInFootHref(link) {
+			return linkAddress(link, (route) => this.hrefForRoute(route))
+		},
+
+		/**
+		 * Whether a link goes to another site, as the footer decides it.
+		 *
+		 * @param {string} link The authored link.
+		 * @return {boolean} True for an http(s) address.
+		 */
+		isExternalLink(link) {
+			return /^https?:\/\//i.test(String(link || ''))
+		},
+
 		onSignInFootLink(event, link) {
 			if (!String(link || '').startsWith('/')) {
 				return

@@ -47,6 +47,13 @@ class PortalBlockLayoutRows {
 	private const MAX_STATUSES = 20;
 
 	/**
+	 * At most this many fields pick a row's sub line.
+	 *
+	 * @var integer
+	 */
+	private const MAX_PICK_FIELDS = 4;
+
+	/**
 	 * A sentence is at most this long.
 	 */
 	private const SENTENCE_LENGTH = 200;
@@ -82,8 +89,8 @@ class PortalBlockLayoutRows {
 
 	/**
 	 * The row keys, well formed: `{titleTemplate?, subtitleTemplate?,
-	 * subtitleTemplates?, amountField?, statusField?, statusTones?,
-	 * numbered?, translations?}`; empty when nothing usable is left.
+	 * subtitleTemplates?, subtitleTemplateFields?, amountField?, statusField?,
+	 * statusTones?, numbered?, translations?}`; empty when nothing usable is left.
 	 *
 	 * @param mixed $rows The entry's `rows`.
 	 *
@@ -96,7 +103,7 @@ class PortalBlockLayoutRows {
 			return [];
 		}
 
-		$out = $this->sentences(words: $rows);
+		$out = array_merge($this->sentences(words: $rows), $this->pickFields(rows: $rows));
 		foreach (['amountField', 'statusField'] as $key) {
 			$field = $this->text(value: ($rows[$key] ?? ''));
 			if (preg_match(self::FIELD, $field) === 1) {
@@ -140,16 +147,77 @@ class PortalBlockLayoutRows {
 			}
 		}
 
-		$own = $this->byStatus(
-			values: ($words['subtitleTemplates'] ?? null),
-			keep: fn (mixed $text): ?string => $this->ownSentence(value: $text)
-		);
-		if ($own !== []) {
-			$out['subtitleTemplates'] = $own;
+		return $out + $this->statusWords(words: $words);
+	}//end sentences()
+
+	/**
+	 * `subtitleTemplateFields`: the fields whose value picks a `subtitleTemplates`
+	 * entry, in order, each once, field names only, at most {@see self::MAX_PICK_FIELDS}.
+	 *
+	 * @param array<mixed> $rows The rows' keys.
+	 *
+	 * @return array<string, list<string>> The key, or nothing when no field is usable.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-write-its-sub-line-as-a-sentence-with-fields
+	 */
+	private function pickFields(array $rows): array {
+		$fields = ($rows['subtitleTemplateFields'] ?? null);
+		if (is_array($fields) === false || array_is_list($fields) === false) {
+			return [];
 		}
 
-		return $out;
-	}//end sentences()
+		$names = array_map(fn (mixed $field): string => $this->text(value: $field), $fields);
+		$kept  = array_filter($names, fn (string $name): bool => preg_match(self::FIELD, $name) === 1);
+		$kept  = array_slice(array_values(array_unique($kept)), 0, self::MAX_PICK_FIELDS);
+
+		if ($kept === []) {
+			return [];
+		}
+
+		return ['subtitleTemplateFields' => $kept];
+	}//end pickFields()
+
+	/**
+	 * The words that differ per stored status: the line under the title and the chip.
+	 *
+	 * @param array<mixed> $words The keys or one translation.
+	 *
+	 * @return array<string, array<string, string>> The maps given, by key.
+	 */
+	private function statusWords(array $words): array {
+		$maps = [
+			'subtitleTemplates' => $this->byStatus(
+				values: ($words['subtitleTemplates'] ?? null),
+				keep: fn (mixed $text): ?string => $this->ownSentence(value: $text)
+			),
+			'statusLabels'      => $this->statusLabels(words: $words),
+		];
+
+		return array_filter($maps, static fn (array $map): bool => $map !== []);
+	}//end statusWords()
+
+	/**
+	 * The chip's word per stored status, per language through `translations` (board commonground/PtStart).
+	 *
+	 * @param array<mixed> $words The keys or one translation.
+	 *
+	 * @return array<string, string> The words, by status.
+	 *
+	 * @spec openspec/changes/list-status-words-per-language/specs/portal-contribution-contract/spec.md#requirement-a-list-block-may-word-its-status-chips-per-language
+	 */
+	private function statusLabels(array $words): array {
+		return $this->byStatus(
+			values: ($words['statusLabels'] ?? null),
+			keep: function (mixed $text): ?string {
+				$word = $this->text(value: $text);
+				if ($word === '' || mb_strlen($word) > 60) {
+					return null;
+				}
+
+				return $word;
+			}
+		);
+	}//end statusLabels()
 
 	/**
 	 * A map by stored status, each value kept by `$keep`.

@@ -20,7 +20,7 @@
         "loadAction": "load-demo-data",
         "title": "Load example data?",
         "required": false,
-        "body": "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install."
+        "body": "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install."
       },
       {
         "id": "done",
@@ -893,8 +893,8 @@
             "type": "tile",
             "icon": "M16,9H21.5L16,3.5V9M7,2H17L23,8V18A2,2 0 0,1 21,20H7C5.89,20 5,19.1 5,18V4A2,2 0 0,1 7,2M3,6V22H21V24H3A2,2 0 0,1 1,22V6H3Z",
             "iconType": "svg",
-            "backgroundColor": "color-mix(in srgb, var(--color-primary-element) 80%, black)",
-            "textColor": "var(--color-primary-element-text)",
+            "backgroundColor": "var(--color-primary-element-light)",
+            "textColor": "var(--color-primary-element-light-text)",
             "linkType": "app",
             "linkValue": "portaliq/portals",
             "content": {
@@ -4108,6 +4108,11 @@
                   "widgetId": "portal-settings-oidc"
                 },
                 {
+                  "key": "client-signin",
+                  "title": "Client sign-in links",
+                  "widgetId": "portal-settings-client-signin"
+                },
+                {
                   "key": "registration",
                   "title": "Registration",
                   "widgetId": "portal-settings-registration"
@@ -4442,6 +4447,12 @@
             "id": "portal-settings-signin",
             "type": "PortalSignin",
             "title": "Sign in",
+            "content": {}
+          },
+          {
+            "id": "portal-settings-client-signin",
+            "type": "PortalClientSignin",
+            "title": "Client sign-in links",
             "content": {}
           },
           {
@@ -7632,15 +7643,6 @@
             }
           }
         ],
-        "actions": [
-          {
-            "id": "open-layout",
-            "label": "Layout",
-            "icon": "ViewDashboardOutline",
-            "type": "open-page",
-            "target": "SharedBlockLayout"
-          }
-        ],
         "sidebar": {
           "enabled": true,
           "showMetadata": true
@@ -7659,15 +7661,6 @@
           "enabled": true,
           "showMetadata": true
         },
-        "headerActions": [
-          {
-            "id": "open-layout",
-            "label": "Layout",
-            "icon": "ViewDashboardOutline",
-            "type": "open-page",
-            "target": "SharedBlockLayout"
-          }
-        ],
         "widgets": [
           {
             "id": "shared-block-data",
@@ -7708,6 +7701,12 @@
             }
           },
           {
+            "id": "shared-block-layout",
+            "type": "PageLayoutEditor",
+            "title": "Layout",
+            "content": {}
+          },
+          {
             "id": "shared-block-history",
             "type": "audit-trail",
             "title": "Historie",
@@ -7723,6 +7722,11 @@
                 {
                   "widgetId": "shared-block-data",
                   "label": "Overzicht"
+                },
+                {
+                  "id": "layout",
+                  "widgetId": "shared-block-layout",
+                  "label": "Layout"
                 },
                 {
                   "widgetId": "shared-block-pages",
@@ -7749,14 +7753,6 @@
         "tabsLabel": "Onderdelen van het blok",
         "_note": "The block's detail (site-shared-page-blocks REQ-SPB-005, T06). Pagina's lists the pages of the block's organisation whose published layout places it, from GET /api/shared-blocks/{id}/pages (page editors only), so an editor sees every page a change reaches before publishing it. A placement that is only in a page's draft is not listed."
       }
-    },
-    {
-      "id": "SharedBlockLayout",
-      "route": "/shared-blocks/:id/layout",
-      "type": "custom",
-      "title": "Shared block layout",
-      "component": "PageLayoutDesigner",
-      "_note": "The page designer on a shared block: it saves `draftWidgets` and publishes into `widgets` (src/editor/blockSaver.js)."
     },
     {
       "id": "AdminRights",

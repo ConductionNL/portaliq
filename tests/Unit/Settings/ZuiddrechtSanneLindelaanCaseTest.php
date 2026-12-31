@@ -112,7 +112,7 @@ class ZuiddrechtSanneLindelaanCaseTest extends TestCase {
 			static fn (array $object): bool => ($object['schema'] ?? '') === 'case' && ($object['data']['portalSubject'] ?? '') === '{{cast:sanne.uid}}'
 		);
 
-		$this->assertGreaterThanOrEqual(expected: 2, actual: count($cases));
+		$this->assertGreaterThanOrEqual(2, count($cases));
 		foreach ($cases as $case) {
 			$this->assertSame(expected: '{{lookup:sanne}}', actual: $case['data']['requester'], message: $case['key']);
 			$this->assertSame(expected: 'brpPerson', actual: $case['lookups']['sanne']['schema'], message: $case['key']);
@@ -132,7 +132,7 @@ class ZuiddrechtSanneLindelaanCaseTest extends TestCase {
 		$moments = [];
 		foreach ($this->objects() as $index => $object) {
 			if (($object['schema'] ?? '') === 'contactmoment' && ($object['data']['case'] ?? '') === '{{object:woo-fietspad.id}}') {
-				$this->assertGreaterThan(expected: $caseAt, actual: $index, message: $object['key'].' comes before the case it points at');
+				$this->assertGreaterThan($caseAt, $index, message: $object['key'].' comes before the case it points at');
 				$moments[] = [$object['data']['notificationChannel'], $object['data']['direction']];
 			}
 		}

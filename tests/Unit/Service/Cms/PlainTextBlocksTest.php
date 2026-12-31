@@ -139,7 +139,27 @@ class PlainTextBlocksTest extends TestCase {
 				['label' => 'mailto:a@b.nl', 'href' => 'mailto:a@b.nl', 'description' => ''],
 				['label' => '/afval?x=1', 'href' => '/site/plain?route=/afval&x=1', 'description' => ''],
 			],
+			'note' => '',
 		], $result);
+	}
+
+	/**
+	 * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
+	 */
+	public function testLinksBlockKeepsTheNoteUnderTheLinks(): void {
+		$address = new PlainAddress('/site', '');
+		$result = $this->blocks->linksBlock([
+			'heading' => 'Mappen',
+			'headingLook' => 'eyebrow',
+			'linkIcon' => 'folder',
+			'note' => ' Mis je een document? Vraag het via een ticket. ',
+			'links' => [['href' => '/documenten', 'label' => 'Alles']],
+		], $address);
+
+		$this->assertSame('Mis je een document? Vraag het via een ticket.', $result['note']);
+		$this->assertSame('Mappen', $result['heading']);
+		$this->assertSame(['Alles'], array_column($result['links'], 'label'));
+		$this->assertSame('', $this->blocks->linksBlock(['links' => [['href' => '/documenten', 'label' => 'Alles']]], $address)['note']);
 	}
 
 	public function testLinksBlockListsTheLinksOfEveryGroup(): void {
@@ -157,6 +177,21 @@ class PlainTextBlocksTest extends TestCase {
 			['Verhuizing doorgeven', 'Paspoort aanvragen'],
 			array_column($result['links'], 'label')
 		);
+	}
+
+	/**
+	 * @spec openspec/changes/link-list-footer/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-a-footer-under-its-links
+	 */
+	public function testLinksBlockListsTheFooterLinkLast(): void {
+		$address = new PlainAddress('/site', '');
+		$result = $this->blocks->linksBlock([
+			'display' => 'side',
+			'links' => [['href' => '/documenten', 'label' => 'Documenten']],
+			'footer' => ['caption' => 'Je organisatie', 'text' => '{organisationName}', 'link' => ['label' => 'Naar Team', 'href' => '/team']],
+		], $address);
+
+		$this->assertSame(['Documenten', 'Naar Team'], array_column($result['links'], 'label'));
+		$this->assertNull($this->blocks->linksBlock(['footer' => ['caption' => 'Je organisatie']], $address));
 	}
 
 	public function testLinksBlockNullWithoutLinks(): void {

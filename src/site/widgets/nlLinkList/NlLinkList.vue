@@ -8,7 +8,8 @@
 
 	A `nav`, because that is what a list of links to other pages is, and a
 	screen-reader user navigates by landmark. The heading names the landmark,
-	so three link lists on one page are three different landmarks. A list
+	so three link lists on one page are three different landmarks; with
+	`headingHidden` it names the landmark without being drawn. A list
 	without a heading has no name to give, so it is no landmark: an unnamed
 	`nav` beside a named one is the axe `landmark-unique` finding.
 -->
@@ -26,7 +27,14 @@
 		"
 		:aria-labelledby="heading ? headingId : undefined"
 		data-testid="nl-link-list">
-		<h2 v-if="heading" :id="headingId" class="utrecht-heading-3">
+		<h2
+			v-if="heading"
+			:id="headingId"
+			class="utrecht-heading-3"
+			:class="{
+				'nl-link-list__eyebrow': headingShownAs === 'eyebrow',
+				'nl-link-list__hidden': headingHidden,
+			}">
 			{{ heading }}
 		</h2>
 		<p v-if="intro" class="utrecht-paragraph nl-link-list__intro">
@@ -145,6 +153,14 @@
 						:href="link.href"
 						:aria-current="link.current ? 'page' : undefined"
 						@click="open($event, link)"
+						><svg
+							v-if="iconPath"
+							class="nl-link-list__icon"
+							data-testid="nl-link-list-icon"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							focusable="false">
+							<path :d="iconPath" fill="currentColor" /></svg
 						>{{ link.label
 						}}<svg
 							v-if="isTile"
@@ -154,7 +170,13 @@
 							focusable="false">
 							<path
 								d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" /></svg
-					></a>
+						><span
+							v-if="link.count !== null"
+							class="nl-link-list__count"
+							data-testid="nl-link-list-count"
+							>{{ link.count }}</span
+						></a
+					>
 					<span
 						v-if="link.description"
 						class="utrecht-link-list__description">
@@ -172,6 +194,35 @@
 					</ul>
 				</li>
 			</ul>
+			<!-- A note under the links, after a rule (board conduction/PtDocuments:
+			     "Mis je een document?" under the folders). -->
+			<p
+				v-if="note"
+				class="utrecht-paragraph nl-link-list__note"
+				data-testid="nl-link-list-note">
+				{{ note }}
+			</p>
+			<!-- Under the links: a caption, a line that may name the signed-in
+			     organisation and one link (board conduction/PtAccount: "Je
+			     organisatie", the name, "Naar Team"). -->
+			<div
+				v-if="footerShown"
+				class="nl-link-list__footer"
+				data-testid="nl-link-list-footer">
+				<span v-if="footerShown.caption" class="nl-link-list__footer-caption">{{
+					footerShown.caption
+				}}</span>
+				<strong v-if="footerShown.text" class="nl-link-list__footer-text">{{
+					footerShown.text
+				}}</strong>
+				<a
+					v-if="footerShown.link"
+					class="utrecht-link nl-link-list__footer-link"
+					:href="footerShown.link.href"
+					@click="open($event, footerShown.link)"
+					>{{ footerShown.link.label }}</a
+				>
+			</div>
 		</template>
 	</component>
 </template>
@@ -180,9 +231,21 @@
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 import { pageLocale } from '../../pages/inbox/translate.js'
 import { listLines } from '../nlList/lines.js'
+import { documentsReadOnce, readPapers } from '../nlOwnRecordList/records.js'
+import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import { linkFacts } from './facts.js'
+import { listFooter } from './footer.js'
 import { gridColumns, groupsInView, linkTopics, topicList } from './linkIndex.js'
-import { currentLinkIndex, linkLabel, linkListDisplay } from './sideMenu.js'
+import { headingLook, linkIconPath } from './look.js'
+import {
+	countKey,
+	currentLinkIndex,
+	distinctCountSources,
+	linkCount,
+	linkCountSources,
+	linkLabel,
+	linkListDisplay,
+} from './sideMenu.js'
 import strings from './strings.js'
 
 import '@utrecht/link-list-css/dist/index.css'
@@ -196,9 +259,18 @@ let instances = 0
 export default {
 	name: 'NlLinkList',
 
+	inject: {
+		siteOrganisationName: { default: () => () => '' },
+	},
+
 	props: {
 		/** The heading above the list. */
 		heading: { type: String, default: '' },
+		/**
+		 * Keep the heading for screen readers only: it still names the
+		 * landmark, but is not drawn (a side menu the board draws bare).
+		 */
+		headingHidden: { type: Boolean, default: false },
 		/**
 		 * The links: `{label, href, description, facts}`. `facts` are short
 		 * lines under the description, such as a service's cost and duration.
@@ -215,6 +287,12 @@ export default {
 		display: { type: String, default: 'plain' },
 		/** A line under the heading, before the links. */
 		intro: { type: String, default: '' },
+		/** 'eyebrow' draws the heading as a small uppercase line over the list (board conduction/PtDocuments, "Mappen"); 'heading', the default, as a heading. */
+		headingLook: { type: String, default: 'heading' },
+		/** An icon before each link, such as 'folder'; none when absent or unknown. */
+		linkIcon: { type: String, default: '' },
+		/** A line under the links, after a rule, such as "Mis je een document? Vraag het via een ticket.". */
+		note: { type: String, default: '' },
 		/**
 		 * Lines that are no links, between the intro and the links, each
 		 * marked by a small square in the primary colour (board
@@ -242,6 +320,18 @@ export default {
 		topicsLabel: { type: String, default: '' },
 		/** The label of the button that shows all; the page language's word when empty. */
 		allLabel: { type: String, default: '' },
+		/**
+		 * The shell's signed-in data, handed down by the grid only when a link
+		 * names a `count`; never authored. Signed out no link shows a number.
+		 */
+		mijn: { type: Object, default: null },
+		/**
+		 * A part under the links: `{caption, text, link}`, with the words per
+		 * page language in `captions`, `texts` and the link's `labels`. The
+		 * text may name the signed-in organisation with `{organisationName}`
+		 * (board conduction/PtAccount: "Je organisatie", the name, "Naar Team").
+		 */
+		footer: { type: Object, default: null },
 	},
 
 	emits: ['navigate'],
@@ -262,10 +352,41 @@ export default {
 			query: '',
 			/** The chosen topic of an index, '' for all. */
 			topic: '',
+			/** Rows per `app:collection` the links count, null for a failed read. */
+			countStore: {},
+			/** The number of the latest count read; an older one is dropped. */
+			countLoad: 0,
 		}
 	},
 
 	computed: {
+		/**
+		 * @return {string} How the heading is drawn: 'heading' or 'eyebrow'.
+		 * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
+		 */
+		headingShownAs() {
+			return headingLook(this.headingLook)
+		},
+
+		/**
+		 * @return {string} The SVG path of the icon before each link, or '' for none.
+		 * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
+		 */
+		iconPath() {
+			return linkIconPath(this.linkIcon)
+		},
+
+		/**
+		 * @return {object|null} The footer with its words in the page language, or null.
+		 * @spec openspec/changes/link-list-footer/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-a-footer-under-its-links
+		 */
+		footerShown() {
+			return listFooter(this.footer, {
+				language: pageLocale(),
+				organisation: this.siteOrganisationName(),
+			})
+		},
+
 		/**
 		 * @return {Array<{title: string, text: string}>} The lines with text.
 		 * @spec openspec/specs/site-look/spec.md#requirement-a-link-list-may-hold-lines-that-are-no-links
@@ -386,6 +507,23 @@ export default {
 		},
 	},
 
+	watch: {
+		/**
+		 * The shell answers the contributions after the session: count once
+		 * they arrive, and again when a sign-in or sign-out replaces them.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 */
+		'mijn.contributions': function () {
+			this.loadCounts()
+		},
+	},
+
+	mounted() {
+		this.loadCounts()
+	},
+
 	methods: {
 		/**
 		 * The links that have both a text and an address inside this site or on
@@ -410,6 +548,7 @@ export default {
 					description: String(link.description || '').trim(),
 					facts: linkFacts(link.facts),
 					topics: linkTopics(link.topics),
+					count: linkCount(linkCountSources(link), this.countStore),
 				}))
 				.filter((link) => link.authored !== null)
 				.map((link) => ({
@@ -420,7 +559,78 @@ export default {
 					description: link.description,
 					facts: link.facts,
 					topics: link.topics,
+					count: link.count,
 				}))
+		},
+
+		/**
+		 * Read every collection a link counts, once the shell holds a visitor.
+		 * Each collection is read once, however many links count it.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 */
+		async loadCounts() {
+			// A later call (a sign-out, another visitor) wins over a read
+			// still under way, so a count never outlives its visitor.
+			const load = this.startCountLoad()
+			if (ownShell(this.mijn) === null) {
+				this.countStore = {}
+				return
+			}
+			const store = {}
+			for (const source of distinctCountSources(this.links)) {
+				store[countKey(source)] = await this.readCount(source)
+				if (load !== this.countLoad) {
+					return
+				}
+			}
+			this.countStore = store
+		},
+
+		/**
+		 * Start a new count load: the papers reader starts afresh and the
+		 * load number moves on, so an older load stops writing.
+		 *
+		 * @return {number} The number of this load.
+		 * @spec openspec/changes/folder-paper-counts/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 */
+		startCountLoad() {
+			// A fresh papers reader per load, so a sign-out or a failed read is not kept.
+			this.paperApi = null
+			return ++this.countLoad
+		},
+
+		/**
+		 * The rows of one counted collection, or its papers when the source
+		 * names a group of them; null when it is not offered.
+		 *
+		 * @param {{app: string, collection: string, documents?: string}} source A counted collection.
+		 * @return {Promise<Array|null>} The rows or papers, or null.
+		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 */
+		async readCount(source) {
+			const collection = ownCollection(this.mijn, source.app, source.collection)
+			if (!collection) {
+				return null
+			}
+			const rows = await ownRows(this.mijn, collection)
+			return source.documents
+				? this.readPaperCount({ collection, rows, group: source.documents })
+				: rows
+		},
+
+		/**
+		 * The papers of one group on the given rows, read through the same
+		 * once-per-row reader the documents table uses.
+		 *
+		 * @param {{collection: object, rows: Array|null, group: string}} read The collection the papers hang on, its rows and the papers group.
+		 * @return {Promise<Array|null>} The papers, or null when they cannot be read.
+		 * @spec openspec/changes/folder-paper-counts/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 */
+		readPaperCount(read) {
+			this.paperApi = this.paperApi || documentsReadOnce(this.mijn?.api)
+			return readPapers({ ...read, api: this.paperApi })
 		},
 
 		/**
@@ -561,6 +771,35 @@ export default {
 	content: none;
 }
 
+/* The number beside a folder (board conduction/PtDocuments, "Mappen"): a
+   pill at the end of the row, filled on the page on screen. */
+.nl-link-list__count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 22px;
+	height: 22px;
+	margin-inline-start: auto;
+	padding: 0 7px;
+	box-sizing: border-box;
+	border-radius: 999px;
+	background: var(
+		--nldesign-color-primary-light,
+		var(--color-primary-element-light)
+	);
+	color: var(
+		--nldesign-color-primary-dark,
+		var(--color-primary-element-light-text)
+	);
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+[aria-current='page'] > .nl-link-list__count {
+	background: var(--nldesign-color-primary, var(--color-primary-element));
+	color: var(--nldesign-color-primary-text, var(--color-primary-element-text));
+}
+
 /* A side menu (boards conduction/PtTeam and PtEnvironment, "Instellingen"):
    a card of full-width rows, the current page on a tinted ground with a bar
    in the primary colour at its start. No list markers. */
@@ -578,6 +817,7 @@ export default {
 		--nldesign-website-border-radius-large,
 		var(--utrecht-border-radius-md, 0.625rem)
 	);
+	background-color: var(--nldesign-website-card-background-color, Canvas);
 	--utrecht-link-list-marker-color: transparent;
 }
 
@@ -620,6 +860,74 @@ export default {
 	font-weight: 700;
 }
 
+/* A heading drawn as an eyebrow (board conduction/PtDocuments, "Mappen"). */
+.nl-link-list__eyebrow {
+	margin: 0;
+	padding: 0.25rem 0.75rem 0.625rem;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--nldesign-color-text-secondary, inherit);
+}
+
+/* The icon before each link (linkIcon), in the link's own colour. */
+.nl-link-list__icon {
+	flex: none;
+	inline-size: 20px;
+	block-size: 20px;
+	margin-inline-end: 0.625rem;
+}
+
+/* A note under the links, set off by a rule (board conduction/PtDocuments). */
+.nl-link-list__note {
+	margin: 0.875rem 0.75rem 0;
+	padding-block-start: 0.875rem;
+	border-block-start: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border, currentcolor)
+		);
+	font-size: 0.8125rem;
+	line-height: 1.5;
+	color: var(--nldesign-color-text-secondary, inherit);
+}
+
+/* The part under the links (board conduction/PtAccount: "Je organisatie",
+   the name, "Naar Team"), set off by a rule. */
+.nl-link-list__footer {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+	margin-block-start: 0.625rem;
+	padding: 0.75rem 0.75rem 0.25rem;
+	border-block-start: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(
+				--nldesign-color-border-dark,
+				var(--utrecht-color-grey-80, currentcolor)
+			)
+		);
+}
+
+.nl-link-list__footer-caption {
+	font-size: 0.6875rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.nl-link-list__footer-text {
+	font-size: 0.875rem;
+	color: var(--nldesign-color-text, inherit);
+}
+
+.nl-link-list__footer-link {
+	font-size: 0.875rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+
 /* On a phone the side menu is a row of tabs that scrolls sideways (boards
    conduction/PtTeamPhone, PtDocumentsPhone and PtAccountPhone): one line,
    no wrapping, and the bar of the current page moves under it. 48rem is
@@ -647,8 +955,18 @@ export default {
 	}
 
 	.nl-link-list--side .utrecht-link-list__link[aria-current='page'] {
+		position: relative;
 		border-radius: 0.375rem;
-		box-shadow: inset 0 -3px 0 var(--nldesign-color-primary, currentcolor);
+	}
+
+	/* The bar under the current tab stops where the corner curve starts. */
+	.nl-link-list--side .utrecht-link-list__link[aria-current='page']::after {
+		content: '';
+		position: absolute;
+		inset-block-end: 0;
+		inset-inline: 0.375rem;
+		border-block-end: 3px solid var(--nldesign-color-primary, currentcolor);
+		pointer-events: none;
 	}
 }
 

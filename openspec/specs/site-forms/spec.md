@@ -193,6 +193,7 @@ leaves the page, MUST no longer count.
 - GIVEN Mijn gegevens with shillinq's Contact card offering `contactEdit`
 - WHEN Wilma presses "Gegevens wijzigen" beside the heading
 - THEN the Contact card's edit form opens with her telephone and "Liefst bereikbaar"
+- @e2e exclude covered by tests/details-change-button.spec.mjs 'My details shows the button only while a card offers its change, and it opens that card' and 'a detail card registers its offered change with the page and opens its own form' (node)
 
 #### Scenario: No card offers a change
 - GIVEN My details whose cards offer no update action, or a record read under a mandate
@@ -300,7 +301,6 @@ Every form the site renders (the published intake form, a create or update actio
 - THEN the label reads "Wilt u iets toelichten? (niet verplicht)"
 - AND no label on the form carries an asterisk
 - AND the text above the fields reads: Een veld zonder "niet verplicht" moet u invullen.
-- @e2e exclude covered by tests/site-form-fields.spec.mjs 'the suffix sits inside the label of an optional field, never on a required one' (node)
 
 #### Scenario: A required field is announced as required
 - GIVEN a required field on a published intake form
@@ -317,7 +317,6 @@ When a submit or a step fails validation, on the client or on the server, the fo
 - THEN a summary with the heading "Er ontbreekt nog iets" appears above the fields and has focus
 - AND it holds the link "Kies de laatste dag dat Vera afwezig is"
 - AND following the link puts focus in the "Tot en met welke dag?" field
-- @e2e exclude covered by tests/site-form-fields.spec.mjs 'the summary heading takes focus, each link focuses its field, the title says Fout' (node)
 
 #### Scenario: A step with three errors
 - GIVEN step 2 of the Woo request with a wrong e-mail address, a wrong postcode and the privacy statement not accepted
@@ -344,7 +343,6 @@ When a submit or a step fails validation, on the client or on the server, the fo
 - WHEN the resident submits
 - THEN the summary lists the server's message for `email` as a link
 - AND the message also shows under the `email` field
-- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'the server refusal of an empty required field lands in the summary of an action form' (node)
 
 ### Requirement: A date field MUST be asked as day, month and year (REQ-SMF-003)
 
@@ -474,13 +472,11 @@ A `dateChoices` field MAY name a second date field of the same action as `rangeE
 - **GIVEN** the same form
 - **WHEN** his mother picks "Meerdere dagen" and types 5 10 2026 and 7 10 2026
 - **THEN** the form sends `dateTo` `2026-10-07`, and the review reads "5 oktober 2026 tot en met 7 oktober 2026"
-- @e2e exclude covered by tests/date-range-answer.spec.mjs 'the review reads the first and the last day' (node)
 
 #### Scenario: The last day before the first
 - **GIVEN** the same form
 - **WHEN** the last day typed is 5 10 2026 and the first 7 10 2026
 - **THEN** the question "Wanneer?" shows that the last day cannot be before the first day, and nothing is sent
-- @e2e exclude covered by tests/date-range-answer.spec.mjs 'a last day before the first day is refused on the question' (node)
 
 #### Scenario: A range end that does not fit
 - **GIVEN** an app declares `rangeEnd` naming the field itself, a field outside its `fields`, or a field that is no date
@@ -498,10 +494,12 @@ vanuit de lijst nog doen."; the page's lists SHALL reload either way.
 #### Scenario: Fenna hands in her leesverslag
 - **WHEN** Fenna fills in the hand-in form on Mijn Zuiddrecht and presses "Inleveren"
 - **THEN** the submission is created and handed in, and "Je inleveringen" shows it as Ingeleverd
+- @e2e exclude covered by tests/create-action-follow-up.spec.mjs 'the submit button creates the record and runs the follow-up on it' and 'runFollowUp forwards the row action on the new record through its collection' (node); the Ingeleverd status in the list is learniq's row
 
 #### Scenario: Handing in is refused
 - **WHEN** the follow-up answers with a refusal
 - **THEN** the draft stays and the form says the next step did not go through
+- @e2e exclude covered by tests/create-action-follow-up.spec.mjs 'a follow-up that does not go through keeps the record and says so' (node)
 
 ### Requirement: A form whose create has a follow-up offers a second button that only saves
 
@@ -512,6 +510,7 @@ under the buttons. On a form with steps both SHALL show on the review only.
 #### Scenario: Fenna keeps a concept
 - **WHEN** Fenna presses "Bewaren als concept"
 - **THEN** the submission is created as a draft and nothing is handed in
+- @e2e exclude covered by tests/create-action-follow-up.spec.mjs 'the second button creates the record only' (node)
 
 ### Requirement: An action field may be one tick
 
@@ -549,3 +548,31 @@ as something to do.
 - THEN Vraagt uw actie lists "Maak uw aanvraag Uittreksel bevolkingsregister af", "Concept, opgeslagen op ... · 2 van 4 onderdelen ingevuld" and the tag Concept, after the questions the ministry asks her (board frankendesk/PtOverview)
 - test: `tests/mijn-components.spec.mjs` ('a tasks block with drafts lists the unfinished forms after its own rows'), PHPUnit `ActionDraftLiveDraftsTest::testADraftOfAFormInPartsSaysHowFarItGot`, `PortalBlockLayoutTest::testATasksEntryMayListTheUnfinishedForms`
 - @e2e exclude covered by tests/mijn-components.spec.mjs ('a tasks block with drafts lists the unfinished forms after its own rows'), ActionDraftLiveDraftsTest::testADraftOfAFormInPartsSaysHowFarItGot, PortalBlockLayoutTest::testATasksEntryMayListTheUnfinishedForms (node, named by this scenario)
+
+### Requirement: A site form may be presented in steps, on one page or compact
+
+A form block (`contactForm`) MAY set `presentation` to `steps` (the default), `one-page` or `compact`; the Dutch `stappen` and `een-pagina` SHALL be read the same, and any other value SHALL fall back to `steps`. The form schema SHALL be the same in all three: the presentation only switches the renderer (PtForm, design-system#1593).
+- `steps` SHALL walk the action's declared steps, as before.
+- `one-page` SHALL show every step at once, each as a numbered block (a fieldset whose legend carries the number in the portal's house mark (a hex on Conduction) and the step title, the number spoken as "Deel 2:"), with one submit at the bottom and no review step. Fields in no step SHALL form a last block "Overige vragen"; a form without steps SHALL show one unnumbered block.
+- `compact` SHALL show the required questions and put every optional one behind one disclosure "Meer details, optioneel", which SHALL open by itself when one of its fields holds an error.
+
+A portal MAY set `formPresentation` (same three values, default `steps`) as the client's setting: a form block that names no `presentation` of its own SHALL show the portal's, and a block's own value SHALL win over it.
+
+#### Scenario: A client asks for an app on one page
+- GIVEN a request action with the steps "Wat vraag je aan" and "Je omgeving"
+- WHEN the form block sets `presentation: een-pagina`
+- THEN both steps show at once as blocks 1 and 2 with their titles, and one button sends the request
+- test: `tests/form-presentation.spec.mjs`
+
+#### Scenario: A compact form hides the optional questions
+- GIVEN a request action with a required title and an optional description
+- WHEN the form block sets `presentation: compact`
+- THEN the title shows and the description sits behind "Meer details, optioneel"
+- test: `tests/form-presentation.spec.mjs`
+
+#### Scenario: A client's portal lays all its forms out on one page
+- GIVEN a portal with `formPresentation: one-page`
+- AND a form block that names no presentation
+- WHEN the page shows the form
+- THEN it shows on one page as numbered blocks; a block that sets `presentation: compact` still shows compact
+- test: `tests/form-presentation.spec.mjs`

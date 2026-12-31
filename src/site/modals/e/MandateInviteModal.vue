@@ -38,11 +38,9 @@
 					:aria-label="t('Close')"
 					data-testid="mandate-invite-close"
 					@click="$emit('cancel')">
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<path
-							d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"
-							fill="currentColor" />
-					</svg>
+					<PathGlyph
+						d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"
+						fill="currentColor" />
 				</button>
 			</div>
 			<div class="pq-mandate-invite__body">
@@ -161,14 +159,9 @@
 					class="utrecht-button utrecht-button--primary-action"
 					data-testid="mandate-invite-submit"
 					:disabled="busy">
-					<svg
+					<PathGlyph
 						class="pq-button-icon"
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-						focusable="false">
-						<path
-							d="M22 5.5H9C7.9 5.5 7 6.4 7 7.5V16.5C7 17.61 7.9 18.5 9 18.5H22C23.11 18.5 24 17.61 24 16.5V7.5C24 6.4 23.11 5.5 22 5.5M22 16.5H9V9.17L15.5 12.5L22 9.17V16.5M15.5 10.81L9 7.5H22L15.5 10.81M5 16.5C5 16.67 5.03 16.83 5.05 17H1C.448 17 0 16.55 0 16S.448 15 1 15H5V16.5M3 7H5.05C5.03 7.17 5 7.33 5 7.5V9H3C2.45 9 2 8.55 2 8S2.45 7 3 7M1 12C1 11.45 1.45 11 2 11H5V13H2C1.45 13 1 12.55 1 12Z" />
-					</svg>
+						d="M22 5.5H9C7.9 5.5 7 6.4 7 7.5V16.5C7 17.61 7.9 18.5 9 18.5H22C23.11 18.5 24 17.61 24 16.5V7.5C24 6.4 23.11 5.5 22 5.5M22 16.5H9V9.17L15.5 12.5L22 9.17V16.5M15.5 10.81L9 7.5H22L15.5 10.81M5 16.5C5 16.67 5.03 16.83 5.05 17H1C.448 17 0 16.55 0 16S.448 15 1 15H5V16.5M3 7H5.05C5.03 7.17 5 7.33 5 7.5V9H3C2.45 9 2 8.55 2 8S2.45 7 3 7M1 12C1 11.45 1.45 11 2 11H5V13H2C1.45 13 1 12.55 1 12Z" />
 					{{ t('Send the invitation') }}
 				</button>
 			</div>
@@ -177,6 +170,7 @@
 </template>
 
 <script>
+import PathGlyph from '../../components/PathGlyph.vue'
 import { mandatesApi } from '../../../shared/areaApi.js'
 import { endDayOf, mandateProblemText } from '../../components/e/mandates.js'
 
@@ -188,6 +182,8 @@ const DATE_PARTS = [
 
 export default {
 	name: 'MandateInviteModal',
+
+	components: { PathGlyph },
 
 	props: {
 		/** The portal API adapter (`createPortalApi` shape). */

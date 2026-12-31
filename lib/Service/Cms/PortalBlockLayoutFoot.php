@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Holds a collection table's foot line to a fixed shape.
  *
- * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
  */
 class PortalBlockLayoutFoot {
 
@@ -43,15 +43,16 @@ class PortalBlockLayoutFoot {
 	private const FIELD = '/^[A-Za-z][A-Za-z0-9_]*$/';
 
 	/**
-	 * The entry's `foot` as `{sentence?, sentences?, sumField?, sumLabel?, sumLabels?, yearField?}`,
+	 * The entry's `foot` as `{sentence?, sentences?, sumField?, sumLabel?, sumLabels?, yearField?, download?, downloads?,
+	 * monthsLabel?, monthsLabels?}`,
 	 * or nothing without a sentence and without a sum field.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
 	 * @return array<string, array<string, mixed>> `['foot' => ...]`, or empty.
 	 *
-	 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
-	 * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+	 * @spec openspec/changes/archive/2026-12-26-foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
 	 */
 	public function forEntry(array $entry): array {
 		$foot = ($entry['foot'] ?? null);
@@ -64,8 +65,35 @@ class PortalBlockLayoutFoot {
 			return [];
 		}
 
-		return ['foot' => array_merge($out, $this->named(foot: $foot, key: 'yearField'))];
+		return ['foot' => array_merge($out, $this->yearParts(foot: $foot, out: $out))];
 	}//end forEntry()
+
+	/**
+	 * The parts of a foot that need its year field: the field itself, the words of the
+	 * year download and, beside a sum field, the heading of the cost per month, each with
+	 * its texts per language; nothing without a well formed year field.
+	 *
+	 * @param array<string, mixed> $foot The stored foot.
+	 * @param array<string, mixed> $out  The foot's words and sum so far.
+	 *
+	 * @return array<string, mixed> `['yearField' => ..., 'download'? ..., 'monthsLabel'? ...]`, or empty.
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-the-year-in-one-download
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+	 */
+	private function yearParts(array $foot, array $out): array {
+		$year = $this->named(foot: $foot, key: 'yearField');
+		if ($year === []) {
+			return [];
+		}
+
+		$months = [];
+		if (isset($out['sumField']) === true) {
+			$months = $this->words(foot: $foot, text: 'monthsLabel');
+		}
+
+		return array_merge($year, $this->words(foot: $foot, text: 'download'), $months);
+	}//end yearParts()
 
 	/**
 	 * The foot's sum field and the words before its total, or nothing without a well formed sum field.
@@ -119,9 +147,11 @@ class PortalBlockLayoutFoot {
 	 * One wording of the foot: its text and its texts per language under the plural, or nothing without text.
 	 *
 	 * @param array<string, mixed> $foot The stored foot.
-	 * @param string               $text The key of the text: `sentence` or `sumLabel`.
+	 * @param string               $text The key of the text: `sentence`, `sumLabel`, `download` or `monthsLabel`.
 	 *
 	 * @return array<string, mixed> `[$text => ..., $plural => ...]`, or empty.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
 	 */
 	private function words(array $foot, string $text): array {
 		$rules = new PortalBlockLayoutTabs();

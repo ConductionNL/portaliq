@@ -15,119 +15,148 @@
 	<div class="nl-own-team" data-testid="nl-own-team">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else-if="lines.length > 0">
-			<div class="pq-team__head">
-				<h2 v-if="label" class="utrecht-heading-2 pq-team__title">
-					{{ label }}
-				</h2>
-				<span
-					v-if="seats"
-					class="pq-team__chip"
-					data-testid="nl-own-team-seats"
-					>{{ seats }}</span
-				>
-			</div>
-			<p
-				v-if="actionFailed"
-				class="utrecht-paragraph"
-				role="alert"
-				data-testid="nl-own-team-action-failed">
-				{{ tr('The change could not be saved.') }}
-			</p>
-			<div class="pq-team__scroll">
-				<table class="pq-team" data-testid="nl-own-team-table">
-					<thead>
-						<tr>
-							<th scope="col" class="pq-team__th">
-								{{ tr('Name') }}
-							</th>
-							<th scope="col" class="pq-team__th">
-								{{ tr('Role') }}
-							</th>
-							<th scope="col" class="pq-team__th">
-								{{ tr('May') }}
-							</th>
-							<th scope="col" class="pq-team__th">
-								{{ tr('Last active') }}
-							</th>
-							<th scope="col" class="pq-team__th pq-team__th--end">
-								{{ tr('Action') }}
-							</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr
-							v-for="item in lines"
-							:key="item.key"
-							class="pq-team__row"
-							data-testid="nl-own-team-row">
-							<td class="pq-team__td">
-								<span class="pq-team__who">
-									<span
-										v-if="item.initials"
-										class="pq-team__initials"
-										:class="{
-											'pq-team__initials--self': item.self,
-										}"
-										aria-hidden="true"
-										data-testid="nl-own-team-initials"
-										>{{ item.initials }}</span
-									>
-									<span class="pq-team__person">
-										<strong class="pq-team__name">{{
-											item.name
-										}}</strong>
+			<section class="pq-team__card" data-testid="nl-own-team-card">
+				<div class="pq-team__head">
+					<h2 v-if="label" class="utrecht-heading-2 pq-team__title">
+						{{ label }}
+					</h2>
+					<span
+						v-if="seats"
+						class="pq-team__chip"
+						data-testid="nl-own-team-seats"
+						>{{ seats }}</span
+					>
+				</div>
+				<p
+					v-if="actionFailed"
+					class="utrecht-paragraph"
+					role="alert"
+					data-testid="nl-own-team-action-failed">
+					{{ tr('The change could not be saved.') }}
+				</p>
+				<div class="pq-team__scroll">
+					<table class="pq-team" data-testid="nl-own-team-table">
+						<thead>
+							<tr>
+								<th scope="col" class="pq-team__th">
+									{{ tr('Name') }}
+								</th>
+								<th scope="col" class="pq-team__th">
+									{{ tr('Role') }}
+								</th>
+								<th scope="col" class="pq-team__th">
+									{{ tr('May') }}
+								</th>
+								<th scope="col" class="pq-team__th">
+									{{ tr('Last active') }}
+								</th>
+								<th scope="col" class="pq-team__th pq-team__th--end">
+									{{ tr('Action') }}
+								</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr
+								v-for="item in lines"
+								:key="item.key"
+								class="pq-team__row"
+								data-testid="nl-own-team-row">
+								<td class="pq-team__td">
+									<span class="pq-team__who">
 										<span
-											v-if="item.email"
-											class="pq-team__email"
-											data-testid="nl-own-team-email"
-											>{{ item.email }}</span
+											v-if="item.initials"
+											class="pq-team__initials"
+											:class="{
+												'pq-team__initials--self': item.self,
+											}"
+											aria-hidden="true"
+											data-testid="nl-own-team-initials"
+											>{{ item.initials }}</span
 										>
+										<span class="pq-team__person">
+											<strong class="pq-team__name">{{
+												item.name
+											}}</strong>
+											<span
+												v-if="item.email"
+												class="pq-team__email"
+												data-testid="nl-own-team-email"
+												>{{ item.email }}</span
+											>
+										</span>
 									</span>
-								</span>
-							</td>
-							<td class="pq-team__td">
-								<DataBadge :text="item.role" state="info" />
-							</td>
-							<td
-								class="pq-team__td pq-team__meta"
-								data-testid="nl-own-team-may">
-								{{ item.may }}
-							</td>
-							<td class="pq-team__td pq-team__nowrap">
-								{{ item.active || tr('Not signed in yet') }}
-							</td>
-							<td class="pq-team__td pq-team__td--end">
-								<span
-									v-if="item.self"
-									class="pq-team__self"
-									data-testid="nl-own-team-self"
-									>{{ tr("That's you") }}</span
-								>
-								<button
-									v-if="item.subjectRef && !item.self"
-									type="button"
-									class="pq-team__action"
-									data-testid="nl-own-team-role"
-									@click="changeRole(item)">
-									{{
-										item.roleKey === 'administrator'
-											? tr('Make member')
-											: tr('Make administrator')
-									}}
-								</button>
-								<button
-									v-if="item.subjectRef && !item.self"
-									type="button"
-									class="pq-team__action"
-									data-testid="nl-own-team-withdraw"
-									@click="withdraw(item)">
-									{{ tr('Withdraw access') }}
-								</button>
-							</td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
+								</td>
+								<td class="pq-team__td">
+									<DataBadge :text="item.role" state="info" />
+								</td>
+								<td
+									class="pq-team__td pq-team__meta"
+									data-testid="nl-own-team-may">
+									{{ item.may }}
+								</td>
+								<td class="pq-team__td pq-team__nowrap">
+									{{ item.active || tr('Not signed in yet') }}
+								</td>
+								<td class="pq-team__td pq-team__td--end">
+									<span
+										v-if="item.self"
+										class="pq-team__self"
+										data-testid="nl-own-team-self"
+										>{{ tr("That's you") }}</span
+									>
+									<button
+										v-if="item.subjectRef && !item.self"
+										type="button"
+										class="pq-team__action"
+										data-testid="nl-own-team-role"
+										@click="changeRole(item)">
+										{{
+											item.roleKey === 'administrator'
+												? tr('Make member')
+												: tr('Make administrator')
+										}}
+									</button>
+									<button
+										v-if="item.subjectRef && !item.self"
+										type="button"
+										class="pq-team__action"
+										data-testid="nl-own-team-withdraw"
+										@click="withdraw(item)">
+										{{ tr('Withdraw access') }}
+									</button>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+			<section
+				v-if="lines.length > 0"
+				class="pq-team__card pq-team__roles"
+				aria-labelledby="nl-own-team-roles-title"
+				data-testid="nl-own-team-roles">
+				<h3 id="nl-own-team-roles-title" class="pq-team__roles-title">
+					{{ tr('Roles') }}
+				</h3>
+				<p class="pq-team__meta">
+					{{ tr('Everyone has one role. Change it in the table above.') }}
+				</p>
+				<ul class="pq-team__role-list">
+					<li
+						v-for="role in roles"
+						:key="role.key"
+						class="pq-team__role"
+						data-testid="nl-own-team-role-line">
+						<span class="pq-team__role-name">{{ role.label }}</span>
+						<span class="pq-team__meta">{{ role.text }}</span>
+						<span
+							class="pq-team__role-count"
+							data-testid="nl-own-team-role-count"
+							>{{ role.count }}</span
+						>
+					</li>
+				</ul>
+			</section>
 			<form
 				id="nl-own-team-invite"
 				class="pq-team__invite"
@@ -196,7 +225,7 @@ import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import { ownShell } from '../ownData.js'
 import ownRowsMixin from '../ownRowsMixin.js'
-import { inviteMessage, seatsText, teamLines } from './team.js'
+import { inviteMessage, roleSummary, seatsText, teamLines } from './team.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -229,6 +258,14 @@ export default {
 		 */
 		lines() {
 			return teamLines(this.team, this.tr, this.mijn?.locale || this.locale)
+		},
+
+		/**
+		 * @return {Array<object>} The roles with what each may and how many hold it.
+		 * @spec openspec/changes/team-roles-block/specs/client-portal-site/spec.md#requirement-the-team-page-lists-the-roles-with-their-counts
+		 */
+		roles() {
+			return roleSummary(this.lines, this.tr)
 		},
 
 		/**
@@ -363,6 +400,15 @@ export default {
 </script>
 
 <style scoped>
+/* Board conduction/PtTeam draws the team table and the roles each as a card;
+   layout and theme tokens only. */
+.pq-team__card {
+	padding: 24px;
+	background: var(--utrecht-document-background-color, Canvas);
+	border: 1px solid var(--nldesign-color-border, currentcolor);
+	border-radius: 10px;
+}
+
 /* Board conduction/PtTeam: the card's heading with the seats in use as a
    chip on the right. */
 .pq-team__head {
@@ -500,6 +546,37 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 0.25rem;
+}
+
+.pq-team__roles {
+	margin-block-start: 1.5rem;
+}
+
+.pq-team__roles-title {
+	margin-block: 0 0.25rem;
+}
+
+.pq-team__role-list {
+	display: flex;
+	flex-direction: column;
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-team__role {
+	display: grid;
+	grid-template-columns: 10rem 1fr auto;
+	align-items: center;
+	gap: 0.75rem;
+	padding-block: 0.75rem;
+	border-block-end: 1px solid
+		var(--nldesign-website-record-pairs-rule-color, currentcolor);
+}
+
+.pq-team__role-name,
+.pq-team__role-count {
+	font-weight: 600;
 }
 
 .pq-team__meta {

@@ -71,9 +71,13 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 * holds the id of the message that opened the conversation.
 	 * `aboutTitleField` names the field with the record's own title, so the
 	 * open message reads 'hoort bij LM-2026-00871, Verhuizing doorgeven'
-	 * (board frankendesk/PtMessages).
+	 * (board frankendesk/PtMessages). `directionField` names the field that says
+	 * who wrote the message, `inbound` for the client and `outbound` for the
+	 * organisation, so the open thread draws the client's own posts apart
+	 * (board conduction/PtMessages).
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-1
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-open-thread-draws-the-clients-own-posts-apart
 	 */
 	public const EXTRA = [
 		'senderRoleField' => 'senderRole',
@@ -83,6 +87,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 		'actionField'     => 'action',
 		'tabField'        => 'tab',
 		'threadField'     => 'thread',
+		'directionField'  => 'direction',
 	];
 
 	/**
@@ -165,7 +170,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 
 	/**
 	 * Keep the plain field names of `senderRoleField`, `aboutField`,
-	 * `aboutTitleField`, `aboutLinkField`, `actionField`, `tabField`, `threadField`,
+	 * `aboutTitleField`, `aboutLinkField`, `actionField`, `tabField`, `threadField`, `directionField`,
 	 * `recordField` and `recordCollection` on an inbox collection; drop each malformed one, and
 	 * all of them anywhere else.
 	 *

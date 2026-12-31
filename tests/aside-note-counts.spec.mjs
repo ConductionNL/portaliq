@@ -4,7 +4,7 @@
 // A side-column note may count the rows of its collection on the page
 // (`counts`, board conduction/PtTickets "Deze maand").
 //
-// @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -141,7 +141,7 @@ test('mijn-conduction shows "Deze maand" beside the tickets', () => {
 	})
 })
 
-// @spec openspec/changes/aside-note-average-duration/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-mean-time-between-two-moments-of-its-rows
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-mean-time-between-two-moments-of-its-rows
 const ANSWERED = [
 	{ occurredAt: '2026-12-02T09:00:00Z', firstResponseAt: '2026-12-02T10:00:00Z' },
 	{ occurredAt: '2026-12-03T09:00:00Z', firstResponseAt: '2026-12-03T11:20:00Z' },
@@ -211,7 +211,7 @@ test('a malformed average leaves its count out', () => {
 	assert.deepEqual(countsOf({ replyTime: REPLY }), { replyTime: REPLY })
 })
 
-// @spec openspec/changes/aside-note-mean/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-mean-of-a-number-of-its-rows
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-mean-of-a-number-of-its-rows
 const RATED = [
 	{ occurredAt: '2026-12-02T09:00:00Z', satisfaction: 5 },
 	{ occurredAt: '2026-12-03T09:00:00Z', satisfaction: 4.6 },
@@ -256,7 +256,7 @@ test("a mean count reads the mean of this month's numbers with one decimal, in t
 	})
 })
 
-// @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
 test("a within count takes the share of this month's answered rows done in time, and a rows line draws it as a bar", () => {
 	const within = { from: 'occurredAt', to: 'firstResponseAt', minutes: 90 }
 	const count = { since: { field: 'occurredAt', period: 'month' }, within }

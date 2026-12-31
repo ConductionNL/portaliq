@@ -10,7 +10,8 @@
  * (as a key figure's), an optional `inMonth` date field and `when` rules
  * in the shape of a figure's `stateRules`: a `state` (per language in
  * `states`) said while the clause's number is `from` or more and `below`
- * the other bound.
+ * the other bound. A clause may carry `silentWhenEmpty: true`: it then says
+ * nothing while its collection holds no rows at all.
  *
  * @category Service
  * @package  OCA\Portaliq\Service\Cms
@@ -24,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
  */
 
 declare(strict_types=1);
@@ -34,7 +35,7 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Holds a greeting block's status line to a fixed shape.
  *
- * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
  */
 class PortalOverviewStatusLine {
 
@@ -66,20 +67,54 @@ class PortalOverviewStatusLine {
 	}//end __construct()
 
 	/**
-	 * A greeting block's `statusLine`, when it says anything.
+	 * A greeting block's `statusLine` and `headingState`, each when it says anything.
 	 *
 	 * @param array<mixed> $block The declared greeting block.
 	 *
-	 * @return array<string, mixed> `['statusLine' => [...]]`, or [].
+	 * @return array<string, mixed> `['statusLine' => [...], 'headingState' => [...]]`, either or neither.
 	 *
-	 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+	 * @spec openspec/changes/archive/2026-12-26-greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
 	 */
 	public function project(array $block): array {
-		$sentences = ($block['statusLine'] ?? null);
+		$out   = $this->statusLine(sentences: ($block['statusLine'] ?? null));
+		$state = $this->clause(clause: ($block['headingState'] ?? null));
+		if ($state !== null) {
+			// The state said after the greeting (board commonground/PtStart).
+			$out['headingState'] = $state;
+		}
+
+		return $out;
+	}//end project()
+
+	/**
+	 * The status line's sentences that can stand.
+	 *
+	 * @param mixed $sentences The declared `statusLine`.
+	 *
+	 * @return array<string, mixed> `['statusLine' => [...]]`, or [].
+	 */
+	private function statusLine(mixed $sentences): array {
 		if (is_array($sentences) === false || array_is_list($sentences) === false) {
 			return [];
 		}
 
+		$out = $this->sentences(sentences: $sentences);
+		if ($out === []) {
+			return [];
+		}
+
+		return ['statusLine' => $out];
+	}//end statusLine()
+
+	/**
+	 * The sentences that can stand, at most MAX_SENTENCES.
+	 *
+	 * @param list<mixed> $sentences The declared sentences.
+	 *
+	 * @return list<list<array<string, mixed>>> The sentences.
+	 */
+	private function sentences(array $sentences): array {
 		$out = [];
 		foreach (array_slice($sentences, 0, self::MAX_SENTENCES) as $clauses) {
 			$sentence = $this->sentence(clauses: $clauses);
@@ -88,12 +123,8 @@ class PortalOverviewStatusLine {
 			}
 		}
 
-		if ($out === []) {
-			return [];
-		}
-
-		return ['statusLine' => $out];
-	}//end project()
+		return $out;
+	}//end sentences()
 
 	/**
 	 * One sentence: its clauses that can stand.
@@ -136,13 +167,27 @@ class PortalOverviewStatusLine {
 			return null;
 		}
 
-		$one     = ['source' => $source];
+		return ['source' => $source] + $this->options(clause: $clause) + ['when' => $when];
+	}//end clause()
+
+	/**
+	 * A clause's optional keys: a well-formed `inMonth` and a `silentWhenEmpty` that is true.
+	 *
+	 * @param array<string, mixed> $clause The declared clause.
+	 *
+	 * @return array<string, mixed> The kept keys.
+	 */
+	private function options(array $clause): array {
+		$out     = [];
 		$inMonth = ($clause['inMonth'] ?? '');
 		if (is_string($inMonth) === true && preg_match(self::FIELD_PATTERN, $inMonth) === 1) {
-			$one['inMonth'] = $inMonth;
+			$out['inMonth'] = $inMonth;
 		}
 
-		$one['when'] = $when;
-		return $one;
-	}//end clause()
+		if (($clause['silentWhenEmpty'] ?? false) === true) {
+			$out['silentWhenEmpty'] = true;
+		}
+
+		return $out;
+	}//end options()
 }//end class

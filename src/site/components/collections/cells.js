@@ -520,7 +520,7 @@ function formatMoment(value, withTime, locale) {
  * @param {string|number} value The value.
  * @param {string} locale The language.
  * @return {string}
- * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
  */
 export function monthOf(value, locale) {
 	const date = new Date(value)
@@ -529,6 +529,27 @@ export function monthOf(value, locale) {
 	}
 	try {
 		return date.toLocaleDateString(locale, { month: 'long', year: 'numeric' })
+	} catch {
+		return String(value)
+	}
+}
+
+/**
+ * A date with its month written out ("14 maart 2024", board
+ * conduction/PtEnvironment 'Klant sinds'), or the value itself when it is no date.
+ *
+ * @param {string|number} value The value.
+ * @param {string} locale The language.
+ * @return {string}
+ * @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-pairs-block-may-pick-its-own-facts
+ */
+export function longDateOf(value, locale) {
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	try {
+		return date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
 	} catch {
 		return String(value)
 	}
@@ -912,6 +933,7 @@ const RENDERED = {
 	boolean: (value, { t }) => (value ? t('Yes') : t('No')),
 	date: (value, { locale }) => formatMoment(value, false, locale),
 	month: (value, { locale }) => monthOf(value, locale),
+	longDate: (value, { locale }) => longDateOf(value, locale),
 	datetime: (value, { locale }) => formatMoment(value, true, locale),
 	moment: (value, { locale }) => wordedMoment(value, { locale }),
 	'nl-licence-plate': (value) => plateWithDashes(String(value)),
@@ -955,7 +977,7 @@ export function fieldValue(row, field) {
  * @param {object|null} row The row.
  * @param {{field: string, itemField?: string}} column The column.
  * @return {unknown} The value, or undefined.
- * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
  */
 export function columnValue(row, column) {
 	const value = fieldValue(row, column?.field)
@@ -1096,32 +1118,72 @@ export function fieldsWorded(fields, words) {
 	}
 	return fields.map((field) => {
 		const own = Object.hasOwn(words, field.field) ? words[field.field] : null
-		if (!own) {
-			return field
-		}
-		return {
-			...field,
-			...(typeof own.label === 'string' && own.label.trim() !== ''
-				? { label: own.label.trim() }
-				: {}),
-			...(own.render === 'text' || Object.hasOwn(RENDERED, String(own.render))
-				? { render: own.render }
-				: {}),
-			// The portal's words per stored value lie over the app's (board
-			// conduction/PtTicket 'Wacht op jou', not 'Wacht op je reactie').
-			...(own.valueLabels && typeof own.valueLabels === 'object'
-				? {
-						valueLabels: {
-							...(field.valueLabels || {}),
-							...own.valueLabels,
-						},
-					}
-				: {}),
-			...(typeof own.note === 'string' && own.note.trim() !== ''
-				? { note: own.note.trim() }
-				: {}),
-		}
+		return own ? wordedField(field, own) : field
 	})
+}
+
+/**
+ * One detail field with the block's words over it; a word that is empty or
+ * unknown leaves the field's own in place.
+ *
+ * @param {object} field The field as the collection words it.
+ * @param {{label?: string, render?: string, valueLabels?: object, note?: string}} own The block's words for it.
+ * @return {object} The field.
+ */
+function wordedField(field, own) {
+	return {
+		...field,
+		...filledPart('label', filledText(own.label)),
+		...filledPart('note', filledText(own.note)),
+		...renderPart(own.render),
+		...valueLabelsPart(field, own.valueLabels),
+	}
+}
+
+/**
+ * A one-key object holding a text, or nothing when the text is empty.
+ *
+ * @param {string} key The key to set.
+ * @param {string} text The text.
+ * @return {object} The part.
+ */
+function filledPart(key, text) {
+	return text === '' ? {} : { [key]: text }
+}
+
+/**
+ * The render the block names, when it is one the portal draws.
+ *
+ * @param {unknown} render The block's render.
+ * @return {object} The part.
+ */
+function renderPart(render) {
+	return (render === 'text' || Object.hasOwn(RENDERED, String(render))) ? { render } : {}
+}
+
+/**
+ * The portal's words per stored value lie over the app's (board
+ * conduction/PtTicket 'Wacht op jou', not 'Wacht op je reactie').
+ *
+ * @param {object} field The field as the collection words it.
+ * @param {unknown} valueLabels The block's words per stored value.
+ * @return {object} The part.
+ */
+function valueLabelsPart(field, valueLabels) {
+	if (!valueLabels || typeof valueLabels !== 'object') {
+		return {}
+	}
+	return { valueLabels: { ...(field.valueLabels || {}), ...valueLabels } }
+}
+
+/**
+ * A text trimmed, or '' when it is not a string.
+ *
+ * @param {unknown} value The text.
+ * @return {string} The trimmed text.
+ */
+function filledText(value) {
+	return typeof value === 'string' ? value.trim() : ''
 }
 
 /**
