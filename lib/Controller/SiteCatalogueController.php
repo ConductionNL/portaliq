@@ -117,6 +117,22 @@ class SiteCatalogueController extends Controller {
 	}//end publication()
 
 	/**
+	 * The documents of one publication, for the publication page.
+	 *
+	 * @param string $id The publication's id or slug.
+	 *
+	 * @return JSONResponse The attachments, 404 when the publication is unknown or not public, or 503 when they cannot be read.
+	 *
+	 * @spec openspec/changes/woo-search-reads-same-origin/specs/portal-federated-search/spec.md#requirement-the-woo-search-reads-publications-from-the-sites-own-origin
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 240, period: 60)]
+	public function attachments(string $id): JSONResponse {
+		return $this->answer(path: SiteCatalogueRead::PUBLICATIONS . '/' . $id . '/attachments');
+	}//end attachments()
+
+	/**
 	 * Read one list with the visitor's query.
 	 *
 	 * @param string $path THEMES or PUBLICATIONS.

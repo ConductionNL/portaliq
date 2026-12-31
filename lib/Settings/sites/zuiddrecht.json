@@ -3677,7 +3677,7 @@
                         "gridWidth": 8,
                         "gridHeight": 8,
                         "props": {
-                            "endpoint": "/index.php/apps/opencatalogi/api/federation/publications",
+                            "endpoint": "/index.php/apps/portaliq/portal/api/site/publications",
                             "variant": "cards",
                             "part": "article"
                         }
@@ -3725,7 +3725,7 @@
                         "gridWidth": 12,
                         "gridHeight": 6,
                         "props": {
-                            "endpoint": "/index.php/apps/opencatalogi/api/federation/publications",
+                            "endpoint": "/index.php/apps/portaliq/portal/api/site/publications",
                             "part": "details"
                         }
                     }

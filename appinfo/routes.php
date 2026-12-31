@@ -461,6 +461,7 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'siteCatalogue#subject', 'url' => '/portal/api/site/subjects/{slug}', 'verb' => 'GET', 'requirements' => ['slug' => '[A-Za-z0-9][A-Za-z0-9_-]*']],
         ['name' => 'siteCatalogue#publications', 'url' => '/portal/api/site/publications', 'verb' => 'GET'],
         ['name' => 'siteCatalogue#publication', 'url' => '/portal/api/site/publications/{id}', 'verb' => 'GET', 'requirements' => ['id' => '[A-Za-z0-9][A-Za-z0-9_-]*']],
+        ['name' => 'siteCatalogue#attachments', 'url' => '/portal/api/site/publications/{id}/attachments', 'verb' => 'GET', 'requirements' => ['id' => '[A-Za-z0-9][A-Za-z0-9_-]*']],
         // Street and town for a postcode and house number (data-lookups-and-checks-in-forms).
         ['name' => 'portalIntake#address', 'url' => '/portal/api/intake/address', 'verb' => 'GET'],
         // Pay the fee of a submitted request (intake-pay-on-submit).

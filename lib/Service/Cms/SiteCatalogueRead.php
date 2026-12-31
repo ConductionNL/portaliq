@@ -45,16 +45,16 @@ class SiteCatalogueRead {
 
 	/**
 	 * The query keys a visitor may pass on: paging, the search term and its switches, the order,
-	 * the facet request, and a filter on a plain field name (a period as `[gte]` or `[lte]`,
+	 * the fields wanted, the facet request, and a filter on a plain field name (a period as `[gte]` or `[lte]`,
 	 * several ticked values as `[0]`, `[1]`). Other underscore keys are dropped.
 	 */
-	private const KEY = '~^(featured|_limit|_page|_search|_content|_fuzzy'
+	private const KEY = '~^(featured|_limit|_page|_search|_content|_fuzzy|_fields'
 		. '|_order\[[A-Za-z0-9_.@-]+\]'
 		. '|_facets\[[A-Za-z0-9_.@-]+\]\[(type|interval)\]'
 		. '|[A-Za-z@][A-Za-z0-9_.@-]*(\[(gte|lte|[0-9]{1,3})\])?)$~';
 
 	/**
-	 * One publication by a plain id or slug.
+	 * One publication by a plain id or slug, or its attachments.
 	 */
 	private const ONE_ID = '[A-Za-z0-9][A-Za-z0-9_-]*';
 
@@ -148,7 +148,7 @@ class SiteCatalogueRead {
 	}//end answerOf()
 
 	/**
-	 * Whether the path is one of the two lists, one subject or one publication by a plain id.
+	 * Whether the path is one of the two lists, one subject, or one publication or its attachments by a plain id.
 	 *
 	 * @param string $path The path asked.
 	 *
@@ -159,9 +159,10 @@ class SiteCatalogueRead {
 			return true;
 		}
 
-		$one = '~^(' . preg_quote(self::THEMES, '~') . '|' . preg_quote(self::PUBLICATIONS, '~') . ')/' . self::ONE_ID . '$~';
+		$themes = '~^' . preg_quote(self::THEMES, '~') . '/' . self::ONE_ID . '$~';
+		$publication = '~^' . preg_quote(self::PUBLICATIONS, '~') . '/' . self::ONE_ID . '(/attachments)?$~';
 
-		return preg_match($one, $path) === 1;
+		return preg_match($themes, $path) === 1 || preg_match($publication, $path) === 1;
 	}//end fixed()
 
 	/**

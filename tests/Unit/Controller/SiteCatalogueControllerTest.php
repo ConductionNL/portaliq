@@ -127,4 +127,19 @@ class SiteCatalogueControllerTest extends TestCase {
 		$this->assertSame(['withdrawn' => true], $gone->publication(id: 'abc')->getData());
 		$this->assertSame(Http::STATUS_NOT_FOUND, $missing->publication(id: 'abc')->getStatus());
 	}//end testPublicationAnswersGoneWithItsNoticeAndNotFound()
+
+	/**
+	 * The attachments route asks for the publication's attachments and answers their body.
+	 *
+	 * @return void
+	 */
+	public function testAttachmentsAnswersThePublicationsDocuments(): void {
+		[$controller, $read] = $this->controller(answer: ['status' => 200, 'body' => ['results' => [['title' => 'Bijlage']]]], params: []);
+		$read->expects($this->once())->method('read')->with(SiteCatalogueRead::PUBLICATIONS . '/abc/attachments', []);
+
+		$response = $controller->attachments(id: 'abc');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('Bijlage', $response->getData()['results'][0]['title']);
+	}//end testAttachmentsAnswersThePublicationsDocuments()
 }//end class

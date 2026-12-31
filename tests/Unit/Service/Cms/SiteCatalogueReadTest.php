@@ -56,6 +56,7 @@ class SiteCatalogueReadTest extends TestCase {
 			'_search' => 'x',
 			'_content' => 'true',
 			'_fuzzy' => 'true',
+			'_fields' => 'name,title',
 			'_order' => ['publicationDate' => 'DESC', 'bad key' => 'ASC'],
 			'_facets' => ['wooCategory' => ['type' => 'terms'], 'bad key' => ['type' => 'terms']],
 			'categories' => ['0' => 'a', '1' => 'b'],
@@ -72,6 +73,7 @@ class SiteCatalogueReadTest extends TestCase {
 				'_search' => 'x',
 				'_content' => 'true',
 				'_fuzzy' => 'true',
+				'_fields' => 'name,title',
 				'_order[publicationDate]' => 'DESC',
 				'_facets[wooCategory][type]' => 'terms',
 				'categories[0]' => 'a',
@@ -149,7 +151,10 @@ class SiteCatalogueReadTest extends TestCase {
 		$this->assertSame(200, $read->read(path: $path, query: ['_search' => 'x'])['status']);
 		$this->assertSame([$path, ['_search' => 'x']], $asked);
 		$this->assertSame(503, $read->read(path: SiteCatalogueRead::PUBLICATIONS . '/../objects', query: [])['status']);
-		$this->assertSame(503, $read->read(path: SiteCatalogueRead::PUBLICATIONS . '/a/attachments', query: [])['status']);
+		$this->assertSame(200, $read->read(path: $path . '/attachments', query: [])['status']);
+		$this->assertSame($path . '/attachments', $asked[0]);
+		$this->assertSame(503, $read->read(path: $path . '/attachments/x', query: [])['status']);
+		$this->assertSame(503, $read->read(path: SiteCatalogueRead::PUBLICATIONS . '/a/b', query: [])['status']);
 	}//end testOnePublicationIsReadByPlainIdOnly()
 
 	/**
