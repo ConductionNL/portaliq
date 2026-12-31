@@ -32,3 +32,12 @@ The split sign-in SHALL read its grid columns, gap, inline and block padding, a 
 - **GIVEN** a portal whose tokens name none of the band tokens
 - **WHEN** its split sign-in is drawn
 - **THEN** the panel and the form share the page as before, with no ground image
+
+### Requirement: The sign-in card's title is the page heading
+On the split sign-in the card's title SHALL be the page's only `h1`; the panel's title SHALL be an `h2` drawn at the set's panel title size, so a set can make it look like the board's large white title without it becoming the page heading (decided by Ruben on 31 Dec 2026 for board commonground/PtSignIn, which draws the panel title as the `h1`).
+
+#### Scenario: commonground/PtSignIn headings
+- **GIVEN** the sign-in of mijn-commonground signed out
+- **WHEN** a screen reader lists the headings
+- **THEN** "Inloggen op Mijn commonground.nu" is the one heading of level 1 and "Mijn commonground.nu" in the panel is a heading of level 2, drawn at 36 px in white
+- @e2e exclude covered by tests/signin-board-tokens.spec.mjs 'the card title is the page heading and the panel title an h2 drawn as the board' (node); measured live in PR #6026

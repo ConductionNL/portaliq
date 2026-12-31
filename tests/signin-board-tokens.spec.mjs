@@ -80,3 +80,17 @@ test('mijn-commonground keeps its header and footer around the sign-in', () => {
 	const body = app.slice(start, app.indexOf('\t\t},', start))
 	assert.match(body, /\.signInPage\?\.chrome !== true/)
 })
+
+test('the card title is the page heading and the panel title an h2 drawn as the board', () => {
+	const page = readFileSync(join(ROOT, 'src/site/components/chrome/SignInPage.vue'), 'utf8')
+	const template = page.slice(0, page.indexOf('<script'))
+	const h1s = [...template.matchAll(/<h1\b[^>]*>/g)].map((match) => match[0])
+	assert.equal(h1s.length, 1)
+	assert.match(h1s[0], /pq-signin__title/)
+	assert.match(template, /<h2 v-if="panel\.title" class="[^"]*pq-signin__panel-title"/)
+	assert.match(
+		ruleOf('.pq-signin--split .pq-signin__panel-title.utrecht-heading-3'),
+		/--nldesign-website-signin-panel-title-size, 2\.75rem\)/,
+	)
+	assert.equal(tokens['--nldesign-website-signin-panel-title-size'], '36px')
+})
