@@ -1286,7 +1286,7 @@ class ContentControllerTest extends TestCase {
 
 	/**
 	 * REQ-PWR-001: a portal offering the account route is served the address of
-	 * Nextcloud's login page with a way back; one that does not is served none.
+	 * its own sign-in page, never Nextcloud's login page; one that does not is served none.
 	 *
 	 * @return void
 	 */
@@ -1295,8 +1295,7 @@ class ContentControllerTest extends TestCase {
 		$withAccount['authentication'] = ['modes' => ['nextcloud']];
 		$this->resolver->method('resolve')->willReturn($withAccount);
 		$url = $this->controller()->site()->getData()['lostPasswordUrl'];
-		$this->assertStringStartsWith('https://portaal.example/index.php/login?redirect_url=', $url);
-		$this->assertStringContainsString(rawurlencode('session/nextcloud?portal=open-tilburg'), $url);
+		$this->assertSame('/mijn', $url);
 	}//end testALostPasswordAddressIsServedOnlyWithTheAccountRoute()
 
 
