@@ -297,6 +297,7 @@
     "check:idle-session": "node --test tests/idle-session.spec.mjs",
     "check:federated-search": "node tests/federated-search.spec.mjs",
     "check:site-search-page": "node --test tests/site-search-page.spec.mjs",
+    "check:site-wide-search": "node --test tests/site-wide-search.spec.mjs",
     "check:federated-search-sort-by-date": "node --test tests/federated-search-sort-by-date.spec.mjs",
     "check:federated-search-utrecht-pagination": "node --test tests/federated-search-utrecht-pagination.spec.mjs",
     "check:publication-documents": "node --test tests/publication-documents.spec.mjs",
