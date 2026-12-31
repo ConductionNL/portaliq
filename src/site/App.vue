@@ -83,7 +83,6 @@
 				:accountLink="ownAreaLink"
 				:signInRoutes="signInRoutes"
 				:registerRoute="registerRoute"
-				:signinFailedMessage="signinMessage"
 				:registerLabel="t('Register')"
 				:signOutLabel="t('Sign out')"
 				:headerTools="headerTools"
@@ -229,6 +228,25 @@
 				`section` bringing its own `.container` — so each region below
 				takes one, and `WidgetGrid` decides per block whether to.
 			-->
+			<!--
+				AN ACCOUNT MESSAGE IS A NOTICE ABOVE THE CONTENT, NOT A LINE IN
+				THE HEADER (account-messages-as-alert). The failed sign-in and
+				the no-access sentence share one NL Design System alert, under
+				the header, so the header keeps its place and size.
+			-->
+			<div
+				v-if="signinMessage"
+				class="container pq-site__account-message"
+				data-testid="site-account-message">
+				<div
+					class="utrecht-alert utrecht-alert--warning pq-site__account-alert"
+					role="alert"
+					data-testid="site-signin-failed">
+					<p class="utrecht-paragraph">
+						{{ signinMessage }}
+					</p>
+				</div>
+			</div>
 			<div>
 				<!-- THE HERO REGION: the page's own hero band, else the
 				     portal's, unless the page clears it (REQ-PTB-009). -->
@@ -4813,6 +4831,33 @@ body.layout-base .pq-site {
 </style>
 
 <style scoped>
+/*
+ * The account message above the content. Alert tokens only, so a portal
+ * that themes its alerts themes this one; it wraps inside the column.
+ */
+.pq-site__account-message {
+	padding-block-start: var(--utrecht-space-block-md, 16px);
+}
+
+.pq-site__account-alert {
+	box-sizing: border-box;
+	max-inline-size: 100%;
+	overflow-wrap: anywhere;
+	padding: var(--utrecht-alert-padding-block, 12px)
+		var(--utrecht-alert-padding-inline, 16px);
+	border: var(--utrecht-alert-border-width, 1px) solid
+		var(--utrecht-alert-warning-border-color, var(--utrecht-color-orange-30));
+	background-color: var(
+		--utrecht-alert-warning-background-color,
+		var(--utrecht-document-background-color)
+	);
+	color: var(--utrecht-alert-warning-color, var(--utrecht-document-color));
+}
+
+.pq-site__account-alert .utrecht-paragraph {
+	margin: 0;
+}
+
 .pq-site-hero {
 	display: block;
 	max-width: 100%;

@@ -83,10 +83,7 @@ test('site: the login screen starts each button at the edge for its portal and s
 
 	const app = readFileSync(join(ROOT, 'src', 'site', 'App.vue'), 'utf8')
 	assert.match(app, /\.\.\.takeSigninNotices\(\)/)
-	assert.match(
-		app,
-		/:signinFailedMessage="signinMessage"/,
-	)
+	assert.match(app, /v-if="signinMessage"[\s\S]*?\{\{ signinMessage \}\}/)
 	assert.match(
 		app,
 		/this\.t\(\s*'Signing in did not work\. Try again or choose another way in\.',?\s*\)/,
