@@ -51,6 +51,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		'sharedBlocks' => 'sharedBlock',
 		'menus'        => 'menu',
 		'pages'        => 'page',
+		'media'        => 'media',
 		'news'         => 'newsItem',
 		'glossary'     => 'glossaryTerm',
 	];
@@ -79,6 +80,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 * @param PortalThemeResolver $themes Says whether the theme app offers the site's set.
 	 * @param PortalNameSetting   $name   Names the portal for other apps.
 	 * @param ExampleSitePortalBinding|null $binding Binds the portal to this instance; null installs it as declared.
+	 * @param ExampleSiteMedia|null         $media   Attaches the shipped image files; null attaches none.
 	 *
 	 * @return void
 	 *
@@ -92,6 +94,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		private readonly PortalThemeResolver $themes,
 		private readonly PortalNameSetting $name,
 		private readonly ?ExampleSitePortalBinding $binding=null,
+		private readonly ?ExampleSiteMedia $media=null,
 	) {
 		$fingerprint          = new ExampleSiteFingerprint();
 		$this->reloader       = new ExampleSiteReloader(store: $store, fingerprint: $fingerprint);
@@ -137,6 +140,8 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 			$report['types'][$schema] = $this->installList(list: $list, run: $run);
 			// The forms exist now, so a page's form block can carry the id of the form it names.
 			$this->withInstalledForms(schema: $schema, run: $run);
+			// The media items exist now: their files go on, and the news names them.
+			$this->withInstalledMedia(schema: $schema, run: $run);
 		}
 
 		$this->record->write(site: $report['site'], record: $run->record);
@@ -251,6 +256,11 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 			return $object + ['organisation' => (string)($run->site['portal']['organisation'] ?? ''), 'status' => 'published'];
 		}
 
+		if ($schema === 'media') {
+			// The file is attached after the item exists, it is no property of the item.
+			unset($object['file']);
+		}
+
 		return $object + ['portal' => $run->slug];
 	}//end owned()
 
@@ -285,6 +295,46 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 			);
 		}
 	}//end withInstalledForms()
+
+	/**
+	 * Attach the declared files to the media items this run created, then point
+	 * the news items at them: a news item's `photoRefs` of `media:<title>` become
+	 * `media:<id>`, the only form the news reader accepts.
+	 *
+	 * @param string                $schema The list just installed.
+	 * @param ExampleSiteInstallRun $run    The run; its declaration is updated.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-media/specs/example-site/spec.md#requirement-the-example-site-shows-a-rights-free-photo-with-each-news-item
+	 */
+	private function withInstalledMedia(string $schema, ExampleSiteInstallRun $run): void {
+		if ($schema !== 'media') {
+			return;
+		}
+
+		$installed = $this->rows->keyed(schema: 'media', slug: $run->slug);
+		foreach ($run->site['media'] ?? [] as $declared) {
+			$title = (string)($declared['title'] ?? '');
+			$file  = (string)($declared['file'] ?? '');
+			if ($this->media !== null && $file !== '' && in_array($title, $run->created['media'], true) === true && isset($installed[$title]) === true) {
+				$this->media->attach(slug: $run->site['id'], id: $this->store->idOf(row: $installed[$title]), file: $file);
+			}
+		}
+
+		foreach ($run->site['media'] ?? [] as $m => $declared) {
+			unset($run->site['media'][$m]['file']);
+		}
+
+		foreach ($run->site['news'] ?? [] as $n => $item) {
+			foreach ((array)($item['photoRefs'] ?? []) as $r => $ref) {
+				$title = substr((string)$ref, 6);
+				if (str_starts_with((string)$ref, 'media:') === true && isset($installed[$title]) === true) {
+					$run->site['news'][$n]['photoRefs'][$r] = 'media:' . $this->store->idOf(row: $installed[$title]);
+				}
+			}
+		}
+	}//end withInstalledMedia()
 
 	/**
 	 * The pages with each placement of a widget's key written as the

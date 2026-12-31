@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.281.0"
+        "version": "0.282.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.281.0",
+                "version": "0.282.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -9507,7 +9507,7 @@
             "media": {
                 "slug": "media",
                 "icon": "FolderOutline",
-                "version": "0.2.0",
+                "version": "0.3.0",
                 "title": "Media item",
                 "authorization": {
                     "read": [
@@ -9548,6 +9548,13 @@
                         "maxLength": 250,
                         "description": "What the image shows, read aloud to someone who cannot see it. Required for an image.",
                         "example": "Het stadhuis aan de Markt"
+                    },
+                    "description": {
+                        "title": "Description",
+                        "type": "string",
+                        "maxLength": 1000,
+                        "description": "Where the item comes from: for a photo the source page, the author and the licence. Editors read it; it is never shown to the public.",
+                        "example": "Foto: Havang(nl), CC0."
                     },
                     "kind": {
                         "title": "Kind",

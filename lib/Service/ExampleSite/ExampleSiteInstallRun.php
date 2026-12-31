@@ -40,7 +40,7 @@ final class ExampleSiteInstallRun {
 	 *
 	 * @var array<string, array<int, string>>
 	 */
-	public array $created = ['portal' => [], 'form' => [], 'sharedBlock' => [], 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => []];
+	public array $created = ['portal' => [], 'form' => [], 'sharedBlock' => [], 'menu' => [], 'page' => [], 'media' => [], 'newsItem' => [], 'glossaryTerm' => []];
 
 	/**
 	 * Whether the run reloads the declaration over objects it installed earlier.

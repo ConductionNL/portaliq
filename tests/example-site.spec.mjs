@@ -594,6 +594,16 @@ for (const { file, site } of sites) {
 				problems,
 			),
 		)
+		;(site.media || []).forEach((item, index) => {
+			const { file, ...stored } = item
+			assert.match(String(file), /^[A-Za-z0-9][A-Za-z0-9._-]*\.jpg$/)
+			hold(
+				{ ...stored, portal: site.portal.slug },
+				schemas.media,
+				`media[${index}]`,
+				problems,
+			)
+		})
 		for (const form of site.forms || []) {
 			hold(
 				{ ...form, portal: site.portal.slug },
