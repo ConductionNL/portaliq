@@ -67,6 +67,46 @@ function secondOf(row, tr) {
 }
 
 /**
+ * The facts about where the workplace answers, as [key, label, value] rows.
+ *
+ * @param {object} row The visitor's own environment row.
+ * @param {(key: string) => string} tr The translator.
+ * @param {(value: unknown) => string} formatDay Draws a stored date as a day, or ''.
+ * @return {Array<Array<string>>} The rows.
+ */
+function addressFacts(row, tr, formatDay) {
+	const ends = formatDay(firstOf(row, FIELDS.certificateEnds))
+	return [
+		[
+			'domain',
+			tr('Address of the workplace'),
+			factText(firstOf(row, FIELDS.domain)),
+		],
+		['aliases', tr('Other addresses'), factText(firstOf(row, FIELDS.aliases))],
+		['certificateEnds', tr('Certificate valid until'), ends],
+	]
+}
+
+/**
+ * The facts about how people sign in, as [key, label, value] rows.
+ *
+ * @param {object} row The visitor's own environment row.
+ * @param {(key: string) => string} tr The translator.
+ * @return {Array<Array<string>>} The rows.
+ */
+function signInFacts(row, tr) {
+	return [
+		[
+			'identityProvider',
+			tr('Identity provider'),
+			factText(row.identityProvider),
+		],
+		['groupSync', tr('Group synchronisation'), factText(row.groupSync)],
+		['adminSecondStep', tr('Second step for administrators'), secondOf(row, tr)],
+	]
+}
+
+/**
  * The facts of the domain block as list items, in the order the board draws
  * them. A fact without a value is left out.
  *
@@ -80,27 +120,7 @@ export function domainItems(row, tr, formatDay) {
 	if (!row || typeof row !== 'object') {
 		return []
 	}
-	const candidates = [
-		[
-			'domain',
-			tr('Address of the workplace'),
-			factText(firstOf(row, FIELDS.domain)),
-		],
-		['aliases', tr('Other addresses'), factText(firstOf(row, FIELDS.aliases))],
-		[
-			'certificateEnds',
-			tr('Certificate valid until'),
-			formatDay(firstOf(row, FIELDS.certificateEnds)),
-		],
-		[
-			'identityProvider',
-			tr('Identity provider'),
-			factText(row.identityProvider),
-		],
-		['groupSync', tr('Group synchronisation'), factText(row.groupSync)],
-		['adminSecondStep', tr('Second step for administrators'), secondOf(row, tr)],
-	]
-	return candidates
+	return [...addressFacts(row, tr, formatDay), ...signInFacts(row, tr)]
 		.filter(([, , value]) => value !== '')
 		.map(([key, label, value]) => ({ key, label, value }))
 }
