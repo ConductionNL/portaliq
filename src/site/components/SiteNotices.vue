@@ -9,6 +9,10 @@
 	helper the React portal used. Deliberately not an alert role:
 	a notice that is there on every page load must not interrupt a screen
 	reader each time.
+
+	Each notice is a bar across the full width with its text in the page's
+	container, the same look as the board's banner (portaliq/Home), so a
+	closure notice is never a boxed card stacked above the page's own banner.
 -->
 <template>
 	<section
@@ -16,17 +20,17 @@
 		class="pq-site-notices"
 		:aria-label="label.notice"
 		data-testid="site-notices">
-		<div class="container">
-			<div
-				v-for="notice in shown"
-				:key="notice.id"
-				class="utrecht-alert"
-				:class="
-					notice.level === 'warning'
-						? 'utrecht-alert--warning'
-						: 'utrecht-alert--info'
-				"
-				data-testid="site-notice">
+		<div
+			v-for="notice in shown"
+			:key="notice.id"
+			class="pq-site-notice"
+			:class="
+				notice.level === 'warning'
+					? 'pq-site-notice--warning'
+					: 'pq-site-notice--info'
+			"
+			data-testid="site-notice">
+			<div class="container pq-site-notice__line">
 				<p class="utrecht-paragraph">
 					{{ notice.message }}
 					<a
@@ -55,7 +59,8 @@ import {
 	visibleNotices,
 } from '../../shared/notices.js'
 
-import '@utrecht/alert-css/dist/index.css'
+import '@utrecht/paragraph-css/dist/index.css'
+import '@utrecht/button-css/dist/index.css'
 
 const LABELS = {
 	en: { notice: 'Notice', close: 'Close this notice', more: 'More information' },
@@ -126,12 +131,42 @@ export default {
 </script>
 
 <style scoped>
-.pq-site-notices .utrecht-alert {
+/*
+ * TOKENS ONLY, no literal colours: the bar reads the alert tokens, so a
+ * portal that themes its alerts themes these bars with them (as NlBanner).
+ */
+.pq-site-notice {
+	border-block-end: var(--utrecht-alert-border-width, 1px) solid
+		var(--utrecht-alert-info-border-color, var(--utrecht-color-grey-30));
+	background-color: var(
+		--utrecht-alert-info-background-color,
+		var(--utrecht-document-background-color)
+	);
+	color: var(--utrecht-alert-info-color, var(--utrecht-document-color));
+}
+
+.pq-site-notice--warning {
+	border-block-end-color: var(
+		--utrecht-alert-warning-border-color,
+		var(--utrecht-color-orange-30)
+	);
+	background-color: var(
+		--utrecht-alert-warning-background-color,
+		var(--utrecht-document-background-color)
+	);
+	color: var(--utrecht-alert-warning-color, var(--utrecht-document-color));
+}
+
+.pq-site-notice__line {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--utrecht-space-inline-md, 12px);
-	margin-block: var(--utrecht-space-block-sm, 8px);
+	padding-block: var(--utrecht-space-block-sm, 8px);
+}
+
+.pq-site-notice__line .utrecht-paragraph {
+	margin: 0;
 }
 </style>

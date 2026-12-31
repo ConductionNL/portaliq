@@ -484,7 +484,7 @@ export default {
 		 */
 		endpoint: {
 			type: String,
-			default: '/index.php/apps/opencatalogi/api/federation/publications',
+			default: '/index.php/apps/portaliq/portal/api/site/publications',
 		},
 
 		/**

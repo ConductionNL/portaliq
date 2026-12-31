@@ -114,7 +114,6 @@ carries `notFound: [{ path, hits }]` and the Pages widget lists them under
 - **WHEN** a visitor opens a route the site has no page for
 - **THEN** the client posts `page_not_found` for that location
 - **AND** after aggregation the rollup lists the path and the Traffic page shows it as a missing page
-- @e2e exclude covered in part by tests/Unit/Service/Traffic/TrafficRollupTest.php::testOutcomesAreRolledUpFromTheDefinitions (phpunit: a `page_not_found` event is listed in the rollup as the route the renderer reported, with its hits) and tests/traffic-summary.spec.mjs (node: the not-found rows of the daily records are merged into the summary). Not covered: the client posting `page_not_found` when the site has no page for a route, and the Traffic page drawing the missing pages.
 
 ### Requirement: Custom dimensions MUST be declared before they are stored
 

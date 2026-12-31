@@ -29,7 +29,6 @@ The portal SHALL offer "Samenwerken" to a signed-in resident: the plans they own
 #### Scenario: Debt help from a template
 - **WHEN** Sanne starts "Schuldhulp op orde" with Mark Jansen on 1 September 2026
 - **THEN** the plan has the template's goal, five actions and end date 27 October 2026, and Mark sees it
-- @e2e exclude covered by tests/Unit/Service/Plans/PortalPlanServiceTest.php (testDebtHelpFromATemplate: the goal, five actions, the end date, and Mark sees it) (phpunit)
 
 #### Scenario: Not a contact
 - **WHEN** a request adds a participant who is not an approved contact of the owner
@@ -42,12 +41,10 @@ Every participant SHALL be able to change the goal, add and edit the plan's acti
 #### Scenario: Mark uploads a new budget plan
 - **WHEN** Mark uploads a new Budgetplan.pdf on 6 October
 - **THEN** the plan lists "Versie 2, nieuwste" by Mark and keeps "Versie 1" under "Eerdere versies (1)"
-- @e2e exclude covered by tests/Unit/Service/Plans/PortalPlanServiceTest.php (testMarkUploadsANewBudgetPlan: version 2 is the newest, version 1 is kept as an earlier version) (phpunit)
 
 #### Scenario: A participant cannot remove the owner
 - **WHEN** Mark tries to remove Sanne from the plan
 - **THEN** the portal refuses it
-- @e2e exclude server-side refusal; proven by tests/Unit/Service/Plans/PortalPlanServiceTest.php (testWhatAParticipantMayChange, seen failing with the owner no longer protected from removal) (phpunit)
 
 ### Requirement: A plan near its end date asks for action (REQ-SPL-004)
 

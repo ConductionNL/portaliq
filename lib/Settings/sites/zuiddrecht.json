@@ -13,6 +13,11 @@
         "contactsEnabled": true,
         "plansEnabled": true,
         "headerVariant": "double",
+        "texts": {
+            "nl": {
+                "Your account has no access to this portal yet. Ask your contact at {organisation} for access.": "Uw account heeft nog geen toegang tot dit portaal. Vraag uw contactpersoon bij {organisation} om toegang."
+            }
+        },
         "domains": [],
         "locales": [
             "nl",
@@ -29,7 +34,8 @@
             "minTrust": "low",
             "registration": {
                 "residentGroup": "inwoners",
-                "businessGroup": "ondernemers"
+                "businessGroup": "ondernemers",
+                "selfService": false
             },
             "modeLabels": {
                 "digid": {
@@ -40,12 +46,18 @@
                 "eherkenning": {
                     "title": "Namens een bedrijf",
                     "text": "Voor vergunningen, meldingen en zaken van uw organisatie.",
-                    "button": "Inloggen met eHerkenning"
+                    "button": "Inloggen met eHerkenning",
+                    "icon": "Lock"
                 },
                 "nextcloud": {
                     "title": "Met een account",
+                    "passkey": "Inloggen met passkey",
                     "text": "Voor wie publicaties volgt, dossiers bewaart of een vraag stelt. Geen DigiD nodig.",
-                    "button": "Inloggen met uw account"
+                    "button": "Inloggen",
+                    "form": "password",
+                    "userLabel": "E-mailadres",
+                    "passwordLabel": "Wachtwoord",
+                    "lostPasswordLabel": "Wachtwoord vergeten"
                 }
             },
             "signInPage": {
@@ -66,12 +78,17 @@
                         "eherkenning": {
                             "title": "On behalf of a business",
                             "text": "For permits, reports and cases of your organisation.",
-                            "button": "Log in with eHerkenning"
+                            "button": "Log in with eHerkenning",
+                            "icon": "Lock"
                         },
                         "nextcloud": {
                             "title": "With an account",
+                            "passkey": "Log in with a passkey",
                             "text": "For anyone who follows publications, keeps files or asks a question. No DigiD needed.",
-                            "button": "Log in with your account"
+                            "button": "Log in",
+                            "userLabel": "E-mail address",
+                            "passwordLabel": "Password",
+                            "lostPasswordLabel": "Forgot your password"
                         }
                     },
                     "signInPage": {
@@ -457,7 +474,7 @@
                             "closable": true,
                             "closeLabel": "Deze mededeling sluiten",
                             "lead": "Let op",
-                            "text": "Zaterdag 10 oktober is het stadskantoor open van 9:00 tot 13:00 uur.",
+                            "text": "Zaterdag is het stadskantoor open van 9:00 tot 13:00 uur.",
                             "linkLabel": "Bekijk de openingstijden",
                             "linkHref": "/contact"
                         }
@@ -3667,7 +3684,7 @@
                         "gridWidth": 8,
                         "gridHeight": 8,
                         "props": {
-                            "endpoint": "/index.php/apps/opencatalogi/api/federation/publications",
+                            "endpoint": "/index.php/apps/portaliq/portal/api/site/publications",
                             "variant": "cards",
                             "part": "article"
                         }
@@ -3715,7 +3732,7 @@
                         "gridWidth": 12,
                         "gridHeight": 6,
                         "props": {
-                            "endpoint": "/index.php/apps/opencatalogi/api/federation/publications",
+                            "endpoint": "/index.php/apps/portaliq/portal/api/site/publications",
                             "part": "details"
                         }
                     }
@@ -4816,12 +4833,49 @@
             }
         }
     ],
+    "media": [
+        {
+            "title": "Fietspad Lindelaan",
+            "alt": "Een rood fietspad met een rij lantaarnpalen loopt onder een betonnen viaduct door het groen.",
+            "description": "Foto: Havang(nl), CC0. Bron: https://commons.wikimedia.org/wiki/File:Nijmegen,_fietspad_op_dijk_Maas-Waalkanaal_onder_Hatertse_brug.JPG",
+            "kind": "image",
+            "status": "published",
+            "file": "fietspad-lindelaan.jpg"
+        },
+        {
+            "title": "Afvalcontainers",
+            "alt": "Een lange rij grijze minicontainers staat langs de stoep in een woonwijk.",
+            "description": "Foto: Havang(nl), CC0. Bron: https://commons.wikimedia.org/wiki/File:Garbage_bins.JPG",
+            "kind": "image",
+            "status": "published",
+            "file": "afvalcontainers.jpg"
+        },
+        {
+            "title": "Stadskantoor",
+            "alt": "Een modern gemeentehuis van lichte baksteen aan een breed plein met een grote boom.",
+            "description": "Foto: F.Erades, CC0 (alleen de linkerkant van de foto). Bron: https://commons.wikimedia.org/wiki/File:Gemeentehuis_Heumen.jpg",
+            "kind": "image",
+            "status": "published",
+            "file": "stadskantoor.jpg"
+        },
+        {
+            "title": "Havenpark",
+            "alt": "Een oude haven met bootjes aan steigers, een grasdijk met fluitenkruid en oude pakhuizen op de achtergrond.",
+            "description": "Foto: Apdency, CC0. Bron: https://commons.wikimedia.org/wiki/File:Doesburg,_passantenhaven.jpg",
+            "kind": "image",
+            "status": "published",
+            "file": "havenpark.jpg"
+        }
+    ],
     "news": [
         {
             "title": "Fietspad Lindelaan krijgt verlichting",
+            "photoRefs": [
+                "media:Fietspad Lindelaan"
+            ],
             "status": "published",
             "public": true,
-            "publishedAt": "2026-10-02T09:00:00+02:00",
+            "publishedAt": "{{datetime:-3 09:00}}",
             "authorRef": "zuiddrecht-webredactie",
             "target": {
                 "schoolRef": "zuiddrecht"
@@ -4830,9 +4884,12 @@
         },
         {
             "title": "Nieuwe afvalkalender voor 2027",
+            "photoRefs": [
+                "media:Afvalcontainers"
+            ],
             "status": "published",
             "public": true,
-            "publishedAt": "2026-09-28T09:00:00+02:00",
+            "publishedAt": "{{datetime:-7 09:00}}",
             "authorRef": "zuiddrecht-webredactie",
             "target": {
                 "schoolRef": "zuiddrecht"
@@ -4841,9 +4898,12 @@
         },
         {
             "title": "Stadskantoor voortaan ook op zaterdag open",
+            "photoRefs": [
+                "media:Stadskantoor"
+            ],
             "status": "published",
             "public": true,
-            "publishedAt": "2026-09-21T09:00:00+02:00",
+            "publishedAt": "{{datetime:-14 09:00}}",
             "authorRef": "zuiddrecht-webredactie",
             "target": {
                 "schoolRef": "zuiddrecht"
@@ -4852,9 +4912,12 @@
         },
         {
             "title": "Denk mee over het nieuwe Havenpark",
+            "photoRefs": [
+                "media:Havenpark"
+            ],
             "status": "published",
             "public": true,
-            "publishedAt": "2026-09-14T09:00:00+02:00",
+            "publishedAt": "{{datetime:-21 09:00}}",
             "authorRef": "zuiddrecht-webredactie",
             "target": {
                 "schoolRef": "zuiddrecht"

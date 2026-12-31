@@ -160,16 +160,19 @@ The portal site SHALL render a `payment` journey step of provider `shillinq` wit
 - **WHEN** the resident reaches its `payment` step of provider `shillinq`
 - **THEN** the site posts to `/portal/api/collections/r/s/A/actions/journeyPaymentStep` with the portal bearer, the run id and no amount
 - **AND** the answer's outcome and request id become the step's outcome
+- @e2e exclude covered by tests/journey-payment-step.spec.mjs 'the request goes to the portal forward and carries the run, never an amount', 'askPaymentStep sends the bearer and fails closed on a network error' and 'the component emits the outcome of a good answer and nothing on a refusal' (node --test: the post goes to the journeyPaymentStep action of the written row with the bearer and the run id and no amount, and the answer's outcome and request id are emitted as the step's outcome)
 
 #### Scenario: A refused or failed lookup is no outcome
 - **GIVEN** the forward answers 403, 502 or an outcome outside the four
 - **WHEN** the step renders the answer
 - **THEN** no outcome is emitted and the resident can try again
+- @e2e exclude covered by tests/journey-payment-step.spec.mjs 'only a 2xx answer with one of the four outcomes is an outcome' and 'the component emits the outcome of a good answer and nothing on a refusal' (node --test: a 403 or an outcome outside the four emits nothing and leaves the resident able to retry)
 
 #### Scenario: A required fee holds the resident until paid
 - **GIVEN** the step answers `blocked`
 - **WHEN** the resident has paid and checks again
 - **THEN** the next answer `complete` becomes the step's outcome
+- @e2e exclude covered in part by tests/journey-payment-step.spec.mjs 'the view says what is owed, and only a blocked fee offers to check again', 'the rendered step shows the amount and the hold' and 'the component emits the outcome of a good answer and nothing on a refusal' (node --test: a blocked fee shows the amount and "Opnieuw kijken", and an answer's outcome is emitted); no test runs a blocked answer followed by a `complete` one in sequence
 
 ### Requirement: A portal page runs a published journey through a portal-session proxy (REQ-IPS-009)
 

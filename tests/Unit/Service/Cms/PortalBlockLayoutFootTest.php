@@ -115,7 +115,7 @@ class PortalBlockLayoutFootTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+	 * @spec openspec/changes/archive/2026-12-26-foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
 	 */
 	public function testAFootKeepsAWellFormedYearField(): void {
 		$foot = new PortalBlockLayoutFoot();
@@ -139,4 +139,98 @@ class PortalBlockLayoutFootTest extends TestCase {
 		);
 		$this->assertSame(expected: 'invoiceDate', actual: $found[0]['foot']['yearField']);
 	}//end testAFootKeepsAWellFormedYearField()
+	/**
+	 * A foot keeps the words of its year download, per language too, only beside a year field;
+	 * the commonground invoices foot offers the year's invoices as one download.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-the-year-in-one-download
+	 */
+	public function testAFootKeepsItsYearDownloadBesideAYearField(): void {
+		$foot   = new PortalBlockLayoutFoot();
+		$stored = [
+			'sentence'  => '{count} in {year}',
+			'yearField' => 'invoiceDate',
+			'download'  => 'Download alle facturen van {year}',
+			'downloads' => ['en' => 'Download all invoices of {year}'],
+		];
+		$this->assertSame(expected: ['foot' => $stored], actual: $foot->forEntry(entry: ['foot' => $stored]));
+
+		$noYear = $stored;
+		unset($noYear['yearField']);
+		$this->assertSame(
+			expected: ['foot' => ['sentence' => '{count} in {year}']],
+			actual: $foot->forEntry(entry: ['foot' => $noYear]),
+		);
+
+		$noWords = $stored;
+		$noWords['download'] = '';
+		$this->assertSame(
+			expected: ['foot' => ['sentence' => '{count} in {year}', 'yearField' => 'invoiceDate']],
+			actual: $foot->forEntry(entry: ['foot' => $noWords]),
+		);
+
+		$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/mijn-commonground.json';
+		$layout = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['blockLayout'];
+		$found  = array_values(
+			array_filter(
+				(new PortalBlockLayout())->project(layout: $layout),
+				static fn (array $entry): bool => isset($entry['foot']) === true
+			)
+		);
+		$this->assertSame(expected: 'Download alle facturen van {year}', actual: $found[0]['foot']['download']);
+		$this->assertSame(expected: ['en' => 'Download all invoices of {year}'], actual: $found[0]['foot']['downloads']);
+	}//end testAFootKeepsItsYearDownloadBesideAYearField()
+
+	/**
+	 * A foot keeps the heading of its cost per month only beside a sum field and a
+	 * year field: without the one there is nothing to add up, without the other no
+	 * row has a month.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+	 */
+	public function testAFootKeepsItsCostPerMonthBesideASumAndAYearField(): void {
+		$foot   = new PortalBlockLayoutFoot();
+		$stored = [
+			'sentence'     => '{count} in {year}',
+			'sumField'     => 'netAmount',
+			'yearField'    => 'invoiceDate',
+			'monthsLabel'  => 'Kosten per maand in {year}',
+			'monthsLabels' => ['en' => 'Cost per month in {year}'],
+		];
+		$this->assertSame(expected: ['foot' => $stored], actual: $foot->forEntry(entry: ['foot' => $stored]));
+
+		$noSum = $stored;
+		unset($noSum['sumField']);
+		$this->assertSame(
+			expected: ['foot' => ['sentence' => '{count} in {year}', 'yearField' => 'invoiceDate']],
+			actual: $foot->forEntry(entry: ['foot' => $noSum]),
+		);
+
+		$noYear = $stored;
+		unset($noYear['yearField']);
+		$this->assertSame(
+			expected: ['foot' => ['sentence' => '{count} in {year}', 'sumField' => 'netAmount']],
+			actual: $foot->forEntry(entry: ['foot' => $noYear]),
+		);
+
+		$noWords = $stored;
+		$noWords['monthsLabel'] = '   ';
+		$this->assertArrayNotHasKey(key: 'monthsLabel', array: $foot->forEntry(entry: ['foot' => $noWords])['foot']);
+		$this->assertArrayNotHasKey(key: 'monthsLabels', array: $foot->forEntry(entry: ['foot' => $noWords])['foot']);
+
+		$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/mijn-commonground.json';
+		$layout = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['blockLayout'];
+		$found  = array_values(
+			array_filter(
+				(new PortalBlockLayout())->project(layout: $layout),
+				static fn (array $entry): bool => isset($entry['foot']) === true
+			)
+		);
+		$this->assertSame(expected: 'Kosten per maand in {year}', actual: $found[0]['foot']['monthsLabel']);
+		$this->assertSame(expected: ['en' => 'Cost per month in {year}'], actual: $found[0]['foot']['monthsLabels']);
+	}//end testAFootKeepsItsCostPerMonthBesideASumAndAYearField()
 }//end class
