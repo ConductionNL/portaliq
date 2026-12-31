@@ -19,3 +19,16 @@ The split sign-in page SHALL read the panel's column width, margin and radius an
 - WHEN its split sign-in is drawn
 - THEN the columns are equal, the panel is square and the card keeps its 1 px border
 - @e2e exclude covered by tests/signin-board-tokens.spec.mjs (node)
+
+### Requirement: The split sign-in may stand in a centred band
+The split sign-in SHALL read its grid columns, gap, inline and block padding, a ground image and the panel's padding from the set tokens `--nldesign-website-signin-columns`, `-gap`, `-padding-inline`, `-padding-block`, `-ground-image` and `-panel-padding`. A portal that sets none of them SHALL keep today's layout.
+
+#### Scenario: commonground/PtSignIn band
+- **GIVEN** board commonground/PtSignIn
+- **WHEN** /apps/portaliq/site/mijn?portal=mijn-commonground is opened signed out at 1440 px
+- **THEN** the sign-in stands on a band whose left half is yellow (#f6ad00) and right half blue (#00a1e5), the dark blue panel (48 px padding, 24 px radius) and the 440 px card sit side by side in a 1040 px column with a 32 px gap
+
+#### Scenario: a set without the band tokens
+- **GIVEN** a portal whose tokens name none of the band tokens
+- **WHEN** its split sign-in is drawn
+- **THEN** the panel and the form share the page as before, with no ground image

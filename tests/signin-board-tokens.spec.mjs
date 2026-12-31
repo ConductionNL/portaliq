@@ -35,7 +35,11 @@ function ruleOf(selector) {
 
 test('the split sign-in keeps today\'s values when no token is set', () => {
 	assert.match(ruleOf('.pq-signin--split'), /--nldesign-website-signin-panel-width, minmax\(0, 1fr\)\)/)
+	assert.match(ruleOf('.pq-signin--split'), /--nldesign-website-signin-gap, 0\)/)
+	assert.match(ruleOf('.pq-signin--split'), /--nldesign-website-signin-padding-inline, 0\)/)
+	assert.match(ruleOf('.pq-signin--split'), /--nldesign-website-signin-ground-image, none\)/)
 	assert.match(ruleOf('.pq-signin--split .pq-signin__panel'), /--nldesign-website-signin-panel-margin, 0\)/)
+	assert.match(ruleOf('.pq-signin--split .pq-signin__panel'), /--nldesign-website-signin-panel-padding, 56px 72px\)/)
 	assert.match(ruleOf('.pq-signin--split .pq-signin__panel'), /--nldesign-website-signin-panel-radius, 0\)/)
 	assert.match(ruleOf('.pq-signin--split .pq-signin__main'), /--nldesign-website-signin-card-border-width, 1px\)/)
 })
@@ -44,7 +48,13 @@ test('mijn-commonground draws commonground/PtSignIn', () => {
 	assert.equal(tokens['--nldesign-website-signin-ground'], '#143462')
 	assert.equal(tokens['--nldesign-website-signin-panel-background'], '#143462')
 	assert.equal(tokens['--nldesign-website-signin-panel-color'], '#ffffff')
-	assert.equal(tokens['--nldesign-website-signin-panel-width'], '568px')
+	assert.equal(
+		tokens['--nldesign-website-signin-ground-image'],
+		'linear-gradient(to right, #f6ad00 50%, #00a1e5 50%)',
+	)
+	assert.equal(tokens['--nldesign-website-signin-columns'], 'minmax(0, 1fr) 440px')
+	assert.equal(tokens['--nldesign-website-signin-gap'], '32px')
+	assert.equal(tokens['--nldesign-website-signin-panel-padding'], '48px')
 	assert.equal(tokens['--nldesign-website-signin-panel-radius'], '24px')
 	assert.equal(tokens['--nldesign-website-signin-panel-title-size'], '36px')
 	assert.equal(tokens['--nldesign-website-signin-card-radius'], '24px')
@@ -53,4 +63,12 @@ test('mijn-commonground draws commonground/PtSignIn', () => {
 
 test('the panel no longer asks for the yellow accent tone', () => {
 	assert.equal(site.portal.authentication.signInPage.panel.tone, 'primary')
+})
+
+test('mijn-commonground keeps its header and footer around the sign-in', () => {
+	assert.equal(site.portal.authentication.signInPage.chrome, true)
+	const app = readFileSync(join(ROOT, 'src/site/App.vue'), 'utf8')
+	const start = app.indexOf('\t\tfullPageSignIn() {')
+	const body = app.slice(start, app.indexOf('\t\t},', start))
+	assert.match(body, /\.signInPage\?\.chrome !== true/)
 })

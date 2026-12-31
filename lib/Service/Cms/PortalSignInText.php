@@ -235,6 +235,12 @@ class PortalSignInText {
 			$kept['breadcrumb'] = false;
 		}
 
+		// `chrome: true`: a closed portal's sign-in keeps the site's header
+		// and footer instead of filling the page (board commonground/PtSignIn).
+		if (($page['chrome'] ?? null) === true) {
+			$kept['chrome'] = true;
+		}
+
 		if ($this->words->text(value: ($page['ground'] ?? '')) === 'primary-light') {
 			$kept['ground'] = 'primary-light';
 		}
