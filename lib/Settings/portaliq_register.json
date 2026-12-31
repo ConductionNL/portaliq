@@ -10988,7 +10988,7 @@
                     "destination": {
                         "title": "Destination",
                         "type": "object",
-                        "description": "The object a submit of this form creates, in the same request, or the app endpoint on this instance it is posted to.",
+                        "description": "The object a submit of this form creates, in the same request, or the app endpoint it is posted to, on this instance or on an allowed remote instance.",
                         "properties": {
                             "endpoint": {
                                 "type": "string",
@@ -11001,6 +11001,12 @@
                                 "title": "Body key",
                                 "example": "organisation",
                                 "description": "The key the answers are wrapped under in the body posted to the endpoint."
+                            },
+                            "remote": {
+                                "type": "string",
+                                "title": "Remote instance",
+                                "example": "conduction",
+                                "description": "The name of another instance the endpoint lives on, as the administrator allowed it in portaliq's settings. Portaliq posts there server side; a name that is not allowed is refused."
                             },
                             "register": {
                                 "type": "string",
