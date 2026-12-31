@@ -815,7 +815,7 @@ export default {
    ('GrootteStatus'); a theme's own table padding wins through the same tokens. */
 .nl-own-record-list__table .utrecht-table__cell,
 .nl-own-record-list__table .utrecht-table__header-cell {
-	padding-inline-start: 0.5rem;
+	padding-inline-start: var(--utrecht-table-cell-padding-inline-start, 0.5rem);
 	padding-inline-end: var(--utrecht-table-cell-padding-inline-end, 0.5rem);
 }
 

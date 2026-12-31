@@ -24,7 +24,7 @@ const source = readFileSync(
 )
 
 test('a cell keeps at most half a rem of padding on each side', () => {
-	assert.match(source, /padding-inline-start:\s*0\.5rem/)
+	assert.match(source, /--utrecht-table-cell-padding-inline-start,\s*0\.5rem/)
 	assert.match(source, /--utrecht-table-cell-padding-inline-end,\s*0\.5rem/)
 	assert.match(source, /--utrecht-table-header-cell-padding-inline-end,\s*0\.5rem/)
 	assert.doesNotMatch(source, /padding-inline-end,\s*1rem/)
