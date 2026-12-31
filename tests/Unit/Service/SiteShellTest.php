@@ -213,6 +213,29 @@ class SiteShellTest extends TestCase {
 	}//end testThePageConfigSaysWhetherThePortalIsClosed()
 
 	/**
+	 * The page config offers the install only to a portal that turned it on, and only a literal
+	 * true does; a portal without the setting and a request that resolves to no portal offer none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/install-offer-is-opt-in/specs/site-portal-parity/spec.md#scenario-a-portal-that-has-not-opted-in-never-offers-an-install
+	 * @spec openspec/changes/install-offer-is-opt-in/specs/site-portal-parity/spec.md#scenario-a-portal-that-opts-in-keeps-the-dismissible-offer
+	 */
+	public function testThePageConfigOffersTheInstallOnlyWhenThePortalOptsIn(): void {
+		[$on] = $this->shell([], 'nl', ['slug' => 'mijn', 'installOffer' => true]);
+		$this->assertTrue($on->templateParams()['portalConfig']['installOffer']);
+
+		[$default] = $this->shell([], 'nl', ['slug' => 'mijn']);
+		$this->assertFalse($default->templateParams()['portalConfig']['installOffer']);
+
+		[$truthy] = $this->shell([], 'nl', ['slug' => 'mijn', 'installOffer' => 'yes']);
+		$this->assertFalse($truthy->templateParams()['portalConfig']['installOffer']);
+
+		[$none] = $this->shell([], 'nl', null);
+		$this->assertFalse($none->templateParams()['portalConfig']['installOffer']);
+	}//end testThePageConfigOffersTheInstallOnlyWhenThePortalOptsIn()
+
+	/**
 	 * The page config names the ground a closed portal's first frame stands
 	 * on: the panel's colour for a full-bleed sign-in, the sign-in ground for
 	 * any other closed sign-in, nothing for an open portal (closed-portal A5).

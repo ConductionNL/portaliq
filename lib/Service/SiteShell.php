@@ -149,6 +149,8 @@ class SiteShell implements SiteShellInterface {
 			// Title: see siteTitle(). Signed-in notices: see sitePortalNotices().
 			// Whether the serving portal is closed: see siteClosed().
 			...$this->siteTitleAndClosed(),
+			// Whether the portal opts in to the install offer: see siteInstallOffer().
+			'installOffer' => $this->siteInstallOffer(),
 			'signin' => $this->siteSignin(),
 			'portalNotices' => $this->sitePortalNotices(),
 			// How page addresses read on this host: at its root, or under
@@ -536,6 +538,19 @@ class SiteShell implements SiteShellInterface {
 
 		return (string)($portal['slug'] ?? '');
 	}//end siteResolvedSlug()
+
+	/**
+	 * Whether the serving portal offers to be installed as an app: only a
+	 * literal true turns the offer on, and a request that resolves to no portal
+	 * offers nothing.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/install-offer-is-opt-in/specs/site-portal-parity/spec.md#requirement-the-install-offer-is-opt-in
+	 */
+	private function siteInstallOffer(): bool {
+		return (($this->servingPortal()['installOffer'] ?? false) === true);
+	}//end siteInstallOffer()
 
 	/**
 	 * Whether the serving portal is closed: only a literal true closes it, and

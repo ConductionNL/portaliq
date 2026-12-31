@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.281.0"
+        "version": "0.282.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.281.0",
+                "version": "0.282.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3033,7 +3033,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.161.0",
+                "version": "0.162.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4065,6 +4065,12 @@
                         "title": "Closed portal",
                         "type": "boolean",
                         "description": "Whether the portal is closed to visitors who are not signed in: they only get its sign-in, the accessibility statement and the pages its footer menus link to. The start opens the sign-in, the header menu is left out, and the content API refuses every other page. For a client portal with nothing to show the public. Off keeps the portal open.",
+                        "default": false
+                    },
+                    "installOffer": {
+                        "title": "Offer to install the portal",
+                        "type": "boolean",
+                        "description": "Whether the site offers to install the portal as an app on the visitor's device: its own install control, and the web app manifest linked from the page head. Off, the default, offers nothing, so a first visit starts with the page the visitor came for. Turn it on for a portal that is meant to be installed.",
                         "default": false
                     },
                     "startsInOwnArea": {

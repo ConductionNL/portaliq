@@ -2701,13 +2701,17 @@ export default {
 	},
 
 	/**
-	 * Keep the browser's install offer from the start: the banner that shows
-	 * it loads only once there is one (public-bundle-budget).
+	 * Keep the browser's install offer from the start, when the portal opts in
+	 * to one: the banner that shows it loads only once there is one
+	 * (public-bundle-budget).
 	 *
 	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-install-offer-must-be-dismissible-req-srp-046
 	 */
 	created() {
-		window.addEventListener('beforeinstallprompt', this.onInstallOffer)
+		// Only a portal that opts in keeps the browser's offer (install-offer-is-opt-in).
+		if (runtimeConfig().installOffer === true) {
+			window.addEventListener('beforeinstallprompt', this.onInstallOffer)
+		}
 	},
 
 	/**
