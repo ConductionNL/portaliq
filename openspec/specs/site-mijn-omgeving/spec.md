@@ -439,8 +439,6 @@ over pipelinq's `clientOrganisation.portalTeam`.
 - THEN the card says "Your team at Conduction" and the English line
 - @e2e exclude covered by tests/own-people.spec.mjs 'the heading, the line and the empty sentence go through the page translator' (node)
 
-
-
 ### Requirement: The people block may take the portal's own marks and sizes
 
 The `nlOwnPeople` widget SHALL read the size, weight and letter spacing of its
@@ -490,6 +488,7 @@ Board commonground/PtStart "Je aanspreekpunt" places it in the overview aside.
 - **WHEN** the page is in English
 - **THEN** the line reads "Joris Bakker is your contact"
 - @e2e exclude covered by tests/own-people.spec.mjs 'the line display draws the first person in the authored sentence' (node)
+
 ### Requirement: A portal may declare its own overview
 
 A portal's site definition MAY declare `overview`: an ordered list of blocks, each naming the app
@@ -647,7 +646,6 @@ the rest. Without a matching row it MUST show nothing rather than an empty table
 - **THEN** "Je omgeving" shows that environment's address, status, package, Nextcloud version and users as labelled facts
 - **AND** it shows no table and no column headers
 
-
 ### Requirement: A detail block on the overview may keep only the fields it names
 
 A `detail` block on the declared overview MAY carry `only`, a list of field names. The card MUST
@@ -675,6 +673,7 @@ the colour is never the only signal. Without `rows` the block MUST draw as befor
   `display: tiles` and rows titled by the service, the check's text under it and the state as status
 - **WHEN** Sanne opens `/mijn`
 - **THEN** she sees one tile per service with its state, not a table with column headers
+
 ### Requirement: A collection table on the overview may draw a line under its first cell
 
 A `collection` block of the declared overview drawn as a `table` MAY carry `rows` with
@@ -855,18 +854,21 @@ no share rule SHALL hold. Each collection SHALL be read once per block.
 - **GIVEN** a storage figure of 1,84 TB measured against a subscription of 2 TB, with the note "van {against}" and the share rule `from 90: Bijna vol (warn)`
 - **WHEN** the block shows it
 - **THEN** its note reads "van 2 TB" and its chip reads "Bijna vol" in the warning tone
+- @e2e exclude covered by tests/figure-measured-against.spec.mjs 'a share rule holds the figure as a percentage of the other value' (node)
 
 #### Scenario: Seats left
 
 - **GIVEN** a users figure of 412 measured against 420 seats, with the note "{left} licenties vrij"
 - **WHEN** the block shows it
 - **THEN** its note reads "8 licenties vrij"
+- @e2e exclude covered by tests/figure-measured-against.spec.mjs '{left} is what remains, never below zero' (node)
 
 #### Scenario: The other source is unknown
 
 - **GIVEN** the same storage figure while the subscription cannot be read
 - **WHEN** the block shows it
 - **THEN** its note is its plain note and no share rule holds
+- @e2e exclude covered by tests/figure-measured-against.spec.mjs 'while the other source is unknown the plain note stands and no share rule holds' (node)
 
 ### Requirement: A greeting says a status line from the client's rows
 
@@ -926,6 +928,7 @@ A key figure with an `against` source MAY set `shareAsValue: true`. The figure S
 - GIVEN a figure that sets `shareAsValue` without an `against` source
 - WHEN the portal's overview is stored
 - THEN the option is left out
+- @e2e exclude covered by PortalFigureAgainstTest::testShareAsValueWithoutAnAgainstSourceIsLeftOut (phpunit)
 
 ### Requirement: A figures block may open each figure with its state
 
@@ -949,6 +952,7 @@ A figures overview block MAY set `stateFirst: true`. Each figure SHALL then show
 - GIVEN a figures block that sets `stateFirst` to "yes", and a greeting block that sets it to true
 - WHEN the portal's overview is stored
 - THEN neither block keeps the option
+- @e2e exclude covered by PortalOverviewTest::testAFiguresBlockKeepsStateFirstOnlyAsTrue (phpunit)
 
 ### Requirement: A figure's state may follow its value
 
@@ -972,6 +976,7 @@ An empty figure SHALL show no state. A rule without a state SHALL be ignored.
 - **GIVEN** a users figure with the rule `from 1: {value} actief (ok)`
 - **WHEN** it counts 412 users
 - **THEN** its chip reads "412 actief"
+- @e2e exclude covered by tests/figure-state-from-value.spec.mjs, '{value} is filled with the shown value' (node)
 
 #### Scenario: No value, no state
 
@@ -1001,6 +1006,7 @@ A greeting overview block MAY declare `headingState`: one clause in the shape of
 - GIVEN a greeting block whose `headingState` has a source but no `when` rules
 - WHEN the portal's overview is stored
 - THEN the block keeps no `headingState`
+- @e2e exclude covered by PortalOverviewStatusLineTest::testAHeadingStateWithoutARuleIsLeftOut (phpunit)
 
 ### Requirement: A heading state may stay silent while its collection is empty
 
@@ -1036,3 +1042,42 @@ A portal MAY declare `greetingLineFacts`: per placeholder name a `source` in the
 - GIVEN the same line, and the checks could not be read
 - WHEN the overview shows the greeting
 - THEN the line reads "DAWO van Gemeente Noorderwaard · noorderwaard.commonground.nu · pakket Gemeente"
+
+### Requirement: A figure's note may name counts of its own rows
+
+A figure MAY declare `counts`, at most three entries of `field`, `values` (at most ten) and `as`. Each counts the rows of the figure's source whose `field` holds one of `values`, over all rows of the source. A count without a field, a name or a value MUST be left out. A figure MAY declare `noteCounted` (per language in `noteCounteds`), which names counts as `{as}`. While the figure has a value and every count it names is above zero, the figure MUST show `noteCounted` with the counts filled in. Otherwise it MUST show its plain `note`. A note filled from the row behind the value (`noteFrom`) still wins over both.
+
+#### Scenario: Tickets that wait on the client
+
+- **GIVEN** mijn-commonground's Tickets figure counts open tickets and declares `counts` of status `awaiting_customer` as `waitingCount`, with `noteCounted` "open tickets, {waitingCount} wacht op jou"
+- **WHEN** a client with four open tickets, one of them awaiting the client, opens the start page
+- **THEN** the figure reads "4" with the note "open tickets, 1 wacht op jou", and in English "open tickets, 1 waiting on you"
+- @e2e exclude covered by tests/figure-subset-counts.spec.mjs 'the note names how many open tickets wait on the client' (node)
+
+#### Scenario: Nothing waits on the client
+
+- **GIVEN** the same figure
+- **WHEN** no open ticket has status `awaiting_customer`
+- **THEN** the figure shows its plain note "open tickets"
+- @e2e exclude covered by tests/figure-subset-counts.spec.mjs 'with nothing waiting the plain note stands' (node)
+
+#### Scenario: A count that is not whole
+
+- **GIVEN** a figure whose `counts` holds an entry without values
+- **WHEN** the portal is read
+- **THEN** that entry is left out, and a `noteCounted` that names it shows the plain note
+- @e2e exclude covered by tests/figure-subset-counts.spec.mjs 'a count that is not whole is left out, at most three are kept' (node)
+
+### Requirement: An overview collection may lead its table with its own sentence
+
+A declared overview `collection` block MAY carry `lead`, one lead or a list of at most four in the shape of a collection's lead, and `leads`, the same per two-letter language code. `PortalOverview` MUST keep each only when the collection lead normaliser keeps it, and MUST drop a `leads` entry under any other key. Above the block's table the site MUST show the block's lead for the page language (`leads[lang]`, else `lead`) in place of the collection's own lead, counted over the same rows; a block without `lead` keeps the collection's lead.
+
+#### Scenario: Mijn Conduction's Open tickets says what is open and the reply time
+- GIVEN mijn-conduction's overview block "Open tickets" declares the leads "{count} open.", "1 wacht op jou." over `awaiting_customer` and "Reactietijd deze maand: {average}."
+- WHEN a contact with three open tickets, one waiting on them, opens Mijn Conduction and this month's first answers took 1 hour 40 on average
+- THEN above the card's table they read "3 open. 1 wacht op jou. Reactietijd deze maand: 1u 40.", as board conduction/PtHome opens the card, and not pipelinq's tickets-page lead
+
+#### Scenario: A malformed block lead is dropped
+- GIVEN an overview collection block whose `lead` holds no well-formed sentence, or whose `leads` uses a key that is not a two-letter language code
+- WHEN the portal shell projects the overview
+- THEN that key is not served, and the collection's own lead stands

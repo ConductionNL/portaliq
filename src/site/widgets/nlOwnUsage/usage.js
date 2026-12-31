@@ -242,6 +242,16 @@ export function usageLines(environment, contracted, tr, locale = 'nl') {
 	if (!environment || typeof environment !== 'object') {
 		return []
 	}
+	const users = line(
+		{
+			key: 'users',
+			title: tr('Users'),
+			used: amount(environment.usersTotal),
+			contracted: contractedOf(contracted, 'licences'),
+			text: (value) => countText(value, locale),
+		},
+		tr,
+	)
 	return [
 		line(
 			{
@@ -253,17 +263,21 @@ export function usageLines(environment, contracted, tr, locale = 'nl') {
 			},
 			tr,
 		),
-		line(
-			{
-				key: 'users',
-				title: tr('Users'),
-				used: amount(environment.usersTotal),
-				contracted: contractedOf(contracted, 'licences'),
-				text: (value) => countText(value, locale),
-			},
-			tr,
-		),
+		users && { ...users, words: { ...users.words, ...activeTodayWords(environment, locale) } },
 	].filter((item) => item !== null)
+}
+
+/**
+ * Today's active users as a figure of the users line, for its note ("{active} actief vandaag").
+ *
+ * @param {object} environment The environment row (`usersActiveToday`).
+ * @param {string} locale The page language.
+ * @return {{active?: string}} The figure; empty when the row has no count of today's active users.
+ * @spec openspec/changes/usage-active-today/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
+ */
+function activeTodayWords(environment, locale) {
+	const active = amount(environment.usersActiveToday)
+	return active === null ? {} : { active: countText(active, locale) }
 }
 
 /**
@@ -311,20 +325,21 @@ function textIn({ text, texts }, language) {
 
 /**
  * One line's notes in the page language: `{quiet, note, warning}` from the
- * placement's `{note, notes?, warning?, warnings?, warns?}`.
+ * placement's `{note, notes?, warning?, warnings?, warns?, figure?, figures?}`.
  *
  * @param {unknown} spec The placement's notes of the line.
  * @param {string} language The page language.
- * @return {{quiet: boolean, note: string, warning: string}} The notes.
+ * @return {{quiet: boolean, note: string, warning: string, figure: string}} The notes.
  */
 function lineTexts(spec, language) {
 	if (!isPlain(spec)) {
-		return { quiet: false, note: '', warning: '' }
+		return { quiet: false, note: '', warning: '', figure: '' }
 	}
 	return {
 		quiet: spec.warns === false,
 		note: textIn({ text: spec.note, texts: spec.notes }, language),
 		warning: textIn({ text: spec.warning, texts: spec.warnings }, language),
+		figure: textIn({ text: spec.figure, texts: spec.figures }, language),
 	}
 }
 
@@ -337,7 +352,7 @@ function lineTexts(spec, language) {
  * @return {string} The note, or ''.
  */
 function filled(template, figures) {
-	const names = template.match(/\{(used|contracted|left|percent)\}/g) || []
+	const names = template.match(/\{(used|contracted|left|percent|active)\}/g) || []
 	if (names.some((name) => figures[name.slice(1, -1)] === undefined)) {
 		return ''
 	}
@@ -348,15 +363,31 @@ function filled(template, figures) {
 }
 
 /**
+ * The line's figure in the placement's own words (board conduction/PtEnvironment,
+ * "212 van 250 licenties"), else the figure the line has.
+ *
+ * @param {object} line The line, as usageLines gives it.
+ * @param {string|undefined} template The figure text, or '' / undefined.
+ * @return {string} The figure.
+ * @spec openspec/changes/usage-line-columns/specs/client-environment-status/spec.md#requirement-the-usage-widget-may-draw-its-lines-side-by-side
+ */
+function ownFigure(line, template) {
+	return filled(template || '', line.words || {}) || line.figure
+}
+
+/**
  * One line with its note (board commonground/PtStart, "8 licenties vrij"):
  * the warning text while the line is almost full, which then stands in for
  * the chip (`warningNoted`), else the plain note. `warns: false` keeps the
- * line out of the warning tone.
+ * line out of the warning tone. A `figure` text replaces the line's figure
+ * (board conduction/PtEnvironment, "212 van 250 licenties"), filled the same
+ * way; one that names a figure the line does not have leaves the figure as is.
  *
  * @param {object} line The line, as usageLines gives it.
- * @param {{quiet: boolean, note: string, warning: string}} texts The line's notes.
+ * @param {{quiet: boolean, note: string, warning: string, figure?: string}} texts The line's notes.
  * @return {object} The line with `note` and `warningNoted`.
  * @spec openspec/changes/archive/2026-12-26-usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
+ * @spec openspec/changes/usage-line-columns/specs/client-environment-status/spec.md#requirement-the-usage-widget-may-draw-its-lines-side-by-side
  */
 export function notedLine(line, texts) {
 	const warning = line.warning && !texts.quiet
@@ -364,10 +395,24 @@ export function notedLine(line, texts) {
 	const warned = warning ? filled(texts.warning, figures) : ''
 	return {
 		...line,
+		figure: ownFigure(line, texts.figure),
 		warning,
 		note: warned || filled(texts.note, figures),
 		warningNoted: warned !== '',
 	}
+}
+
+/**
+ * How the widget lays out its lines: `columns` side by side, each with its
+ * figure beside its title and no percentage (board conduction/PtEnvironment),
+ * else `list`, one line under the other (board commonground/PtStart).
+ *
+ * @param {unknown} display The placement's display.
+ * @return {'list'|'columns'} The layout.
+ * @spec openspec/changes/usage-line-columns/specs/client-environment-status/spec.md#requirement-the-usage-widget-may-draw-its-lines-side-by-side
+ */
+export function usageDisplay(display) {
+	return display === 'columns' ? 'columns' : 'list'
 }
 
 /**

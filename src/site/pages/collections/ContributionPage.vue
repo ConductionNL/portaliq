@@ -313,6 +313,24 @@
 				@click="closeRecord">
 				{{ tr('Back to {label}', { label: backLabel }) }}
 			</button>
+			<!-- The portal's tabs under the record's own head (pageHeads
+			     `tabs` of the record page, board commonground/PtEnvironment). -->
+			<nav
+				v-if="recordTabs.length > 0"
+				class="pq-account__tabs pq-record__tabs"
+				:aria-label="tr('Pages')"
+				data-testid="record-head-tabs">
+				<a
+					v-for="tab in recordTabs"
+					:key="tab.route"
+					class="pq-account__tab"
+					:class="{ 'pq-account__tab--current': tab.current }"
+					:href="recordTabHref(tab.route)"
+					:aria-current="tab.current ? 'page' : null"
+					@click.prevent="$emit('navigate', tab.route)">
+					{{ tab.label }}
+				</a>
+			</nav>
 		</div>
 		<p
 			v-else-if="recordPage && recordRows.length > 1 && !switching && ownHint"
@@ -358,7 +376,7 @@
 				     commonground/PtCredentials: the line counting what waits,
 				     what rotates and what expired, over the list). -->
 					<template
-						v-if="item.kind === 'table' || item.kind === 'detail'">
+						v-if="item.kind === 'table' || item.kind === 'detail' || item.kind === 'recordNotes'">
 						<template
 							v-for="(note, n) in blockNotesAbove(item)"
 							:key="`note-above-${n}`">
@@ -512,7 +530,7 @@
 							:is="displayComponent(item.block.display)"
 							:rows="tableWindow(item).rows"
 							:block="item.block"
-							:collection="item.collection"
+							:collection="displayCollectionOf(item)"
 							:label="item.block.label || item.collection.label || ''"
 							:level="sectionLevel"
 							:loading="loadedOf(item.collection).loading"
@@ -817,6 +835,13 @@
 								:offer="yearDownloadOf(item)"
 								:api="api"
 								:locale="lang" />
+							<!-- The cost per month of the year as bars with a table
+							     alternative (blockLayout `foot.monthsLabel`,
+							     client-support-contract REQ-CSP-007). -->
+							<MonthlyCosts
+								v-if="item.block.foot && monthsOf(item)"
+								:months="monthsOf(item)"
+								:locale="lang" />
 						</div>
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
@@ -887,6 +912,7 @@
 							:link="item.block.link || null"
 							:omit="item.block.omit || []"
 							:only="item.block.only || []"
+							:quietWhenNoFacts="item.block.quietWhenNoFacts === true"
 							:fieldOrder="item.block.fieldOrder || []"
 							:joinFacts="item.block.joinFacts || []"
 							:kindRoutes="item.block.kindRoutes || {}"
@@ -1165,6 +1191,7 @@
 							:t="tr"
 							:locale="lang"
 							:portalHelp="(portal && portal.help) || null"
+							:opening="openingFor({ block: askBlock(item) })"
 							@created="
 								(object, written) => afterAsk(item, written)
 							" />
@@ -1189,6 +1216,7 @@
 							:t="tr"
 							:locale="lang"
 							:portalHelp="(portal && portal.help) || null"
+							:opening="openingFor({ block: askBlock(item) })"
 							@created="
 								(object, written) => afterAsk(item, written)
 							" />
@@ -1226,6 +1254,7 @@
 						"
 						:stepsOnPage="hasStepsBlock"
 						@stepAction="stepAction = $event"
+						@askExplanation="askForExplanation"
 						@offers="caseOffers = $event"
 						@navigate="$emit('navigate', $event)" />
 
@@ -1269,7 +1298,7 @@
 			     card); it shows only where its block shows. -->
 					<BlockNote
 						v-if="
-							(item.kind === 'table' || item.kind === 'detail')
+							(item.kind === 'table' || item.kind === 'detail' || item.kind === 'recordNotes')
 							&& blockNoteUnder(item)
 						"
 						:note="blockNoteUnder(item)"
@@ -1450,9 +1479,9 @@ import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
-	blockColumnsIn,
+	besideOpenRecord,
+	blockCollectionOf,
 	cellLineIn,
-	columnsPicked,
 	openingRow,
 	pageOfRows,
 	pageParts,
@@ -1460,11 +1489,13 @@ import {
 	rowsInTab,
 	rowsMatching,
 	rowsWhere,
+	staysBesideRecord,
 	tabCounts,
 	tabsLine,
 	valueLabelsWorded,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
+import { headRowActionTarget } from '../../lib/headRowAction.js'
 import {
 	freeWidgetParts,
 	gridOf,
@@ -1472,6 +1503,7 @@ import {
 	inReadingOrder,
 	withPageGrid,
 } from '../../lib/pageGrid.js'
+import { pageHeadFor } from '../../lib/pageHead.js'
 import {
 	drawableHeadButtons,
 	headIconPath,
@@ -1496,8 +1528,13 @@ import {
 	exportOverTable,
 	tableCsv,
 } from '../../lib/tableExport.js'
-import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
-import { footDownload, footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
+import {
+	chosenWithPressed,
+	filterChoices,
+	mineChoice,
+	rowsChosen,
+} from '../../lib/tableFilters.js'
+import { footDownload, footLine, footMonths, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -1573,6 +1610,21 @@ function tableChoices() {
 	}
 }
 
+/**
+ * Whether a note of the list speaks of the open record, so it stays on that
+ * record when the list leaves (board conduction/PtCredentialDone): one filled
+ * from the record, or one filled from a row but drawn only for the record's
+ * states ("Nog één gegeven staat klaar"). A note filled from a row alone
+ * ("Staat klaar") belongs to the list.
+ *
+ * @param {object} note The note in the page language.
+ * @return {boolean} Whether it stands on the open record.
+ * @spec openspec/changes/credential-done-step/specs/portal-contribution-contract/spec.md
+ */
+function speaksOfTheOpenRecord(note) {
+	return Boolean(note?.fromRecord) && (!note.fromRow || Boolean(note.whenRecord))
+}
+
 export default {
 	name: 'ContributionPage',
 
@@ -1587,6 +1639,11 @@ export default {
 		// On demand: only a collection that opted in with `exportPdf` loads it.
 		PdfDownloadButton: defineAsyncComponent(
 			() => import('../../components/collections/PdfDownloadButton.vue'),
+		),
+
+		// On demand: only a table whose foot shows the cost per month loads it.
+		MonthlyCosts: defineAsyncComponent(
+			() => import('../../components/collections/MonthlyCosts.vue'),
 		),
 
 		// On demand: only a table whose foot offers a year download loads it.
@@ -1625,6 +1682,7 @@ export default {
 		NextStepCard: defineAsyncComponent(mijnBlocks.nextStep),
 		GradeBars: defineAsyncComponent(mijnBlocks.bars),
 		AvailabilityDays: defineAsyncComponent(mijnBlocks.availability),
+		RowPairs: defineAsyncComponent(mijnBlocks.rowPairs),
 		MarkChips: defineAsyncComponent(mijnBlocks.chips),
 		SegmentedFigure: defineAsyncComponent(mijnBlocks.segments),
 		GreetingBlock: defineAsyncComponent(mijnBlocks.greeting),
@@ -1726,6 +1784,21 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The portal's tabs under the open record's own head (pageHeads `tabs`
+		 * keyed by this record page, board commonground/PtEnvironment), or none.
+		 * Only the tabs are taken: the record head keeps its own words.
+		 *
+		 * @return {Array<{route: string, label: string, current: boolean}>} The tabs.
+		 * @spec openspec/changes/record-page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-the-tabs-of-its-page-head
+		 */
+		recordTabs() {
+			if (!this.recordPage || !this.activeRecord) {
+				return []
+			}
+			return pageHeadFor(this.portal?.pageHeads, this.entry, this.lang)?.tabs || []
+		},
+
 		/**
 		 * What the notes lists of the aside share.
 		 *
@@ -2015,12 +2088,6 @@ export default {
 		},
 
 		/**
-		 * The visible blocks in the parts they stand in (top, main, aside).
-		 *
-		 * @return {Array<{place: string, items: Array<object>}>}
-		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
-		 */
-		/**
 		 * Every item of the page, in reading order.
 		 *
 		 * @return {Array<object>}
@@ -2030,6 +2097,14 @@ export default {
 			return this.parts.flatMap((part) => part.items || [])
 		},
 
+		/**
+		 * The visible blocks in the parts they stand in (top, main, aside); a
+		 * `besideRecord` list stands in the side column while a record is open.
+		 *
+		 * @return {Array<{place: string, items: Array<object>}>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+		 */
 		parts() {
 			if (this.pageGrid) {
 				return inReadingOrder([
@@ -2037,7 +2112,10 @@ export default {
 					...freeWidgetParts(this.pageGrid),
 				])
 			}
-			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
+			return pageParts(
+				besideOpenRecord(this.visibleBlocks, this.recordId !== ''),
+				this.asideNotes.length > 0,
+			)
 		},
 
 		/**
@@ -2536,10 +2614,19 @@ export default {
 					(item) => withList(item) || item.kind === 'richText',
 				)
 			}
-			const open = this.blocks.filter((item) => !withList(item))
-			return readUnderMandate(this.activeRecord)
+			// A list with `besideRecord` stays, beside the open record (board commonground/PtTickets).
+			const open = this.blocks.filter(
+				(item) => !withList(item) || staysBesideRecord(item),
+			)
+			const shown = readUnderMandate(this.activeRecord)
 				? withoutRecordWrites(open)
 				: open
+			// The list leaves the open record, but its notes filled from that
+			// record ("Opgeslagen en bevestigd", board conduction/PtCredentialDone)
+			// still stand on it, in a notes-only slot.
+			const listBlock = this.blocks.find(isList)
+			const slot = listBlock && !staysBesideRecord(listBlock) ? { ...listBlock, kind: 'recordNotes' } : null
+			return slot && this.blockNotesOf(slot).length > 0 ? [slot, ...shown] : shown
 		},
 
 		openRecordGroups() {
@@ -2697,6 +2784,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The address of a tab under the record's own head.
+		 *
+		 * @param {string} route A tab's route.
+		 * @return {string} The address of that page of the site.
+		 * @spec openspec/changes/record-page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-record-page-may-show-the-tabs-of-its-page-head
+		 */
+		recordTabHref(route) {
+			return siteHref(route)
+		},
+
 		apartTargetId,
 		apartTargetOf,
 		chipLook,
@@ -2760,7 +2858,8 @@ export default {
 			return (
 				notesAt(this.asideNoteSource, {
 					app: this.currentContribution?.app || '',
-					blocks: this.visibleBlocks.map((item) => ({
+					// The list's notes-only slot on an open record places no side notes.
+					blocks: this.visibleBlocks.filter((item) => item.kind !== 'recordNotes').map((item) => ({
 						type: item.block?.type || '',
 						collection:
 							item.collection?.id || item.block?.collection || '',
@@ -2884,6 +2983,7 @@ export default {
 					bars: 'GradeBars',
 					chips: 'MarkChips',
 					availability: 'AvailabilityDays',
+					pairs: 'RowPairs',
 				}[display] || null
 			)
 		},
@@ -3277,16 +3377,33 @@ export default {
 		 * A note's preset fills in its fields ("Meld een storing" opens the
 		 * request as an outage).
 		 *
+		 * A page head button with `fromRow` opens the row action it names on the
+		 * first row in that state (board commonground/PtCredentials "Bekijk wat
+		 * klaarstaat").
+		 *
 		 * @param {string} action The action.
 		 * @param {object|null} preset The fields the note fills in, or null.
+		 * @param {object|null} headButton The page head button pressed, or null.
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-person
 		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
+		 * @spec openspec/changes/head-button-opens-a-row-action/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-row-action-on-the-first-row-that-matches
 		 */
-		openFromAction(action, preset = null) {
+		openFromAction(action, preset = null, headButton = null) {
 			const button = this.ownHeadButtons.find((one) => one.action === action)
 			if (button) {
 				this.openFromHead(preset ? { ...button, preset } : button)
+				return
+			}
+			const target = headRowActionTarget(
+				{
+					parts: this.parts,
+					rowsOf: (item) => this.countedRowsOf({ collection: item.collection?.id || '', counts: true }),
+				},
+				headButton,
+			)
+			if (target) {
+				this.onRowAction(target.item, target.action, target.row)
 				return
 			}
 			// The page head's 'Exporteren' downloads the page's table (board
@@ -3314,6 +3431,33 @@ export default {
 			const offered = this.caseOffers?.[action]
 			if (typeof offered === 'function') {
 				offered()
+			}
+		},
+
+		/**
+		 * The case page's "Ask for an explanation" opens the messages block's
+		 * ask form with the explanation request filled in.
+		 *
+		 * @param {{message: string}} payload The prefilled message.
+		 * @return {void}
+		 * @spec openspec/changes/resident-case-page-owns-its-log/specs/citizen-case-documents/spec.md#scenario-the-timeline-and-the-deadline
+		 */
+		askForExplanation({ message }) {
+			const items = (this.parts || []).flatMap((part) => part.items || [])
+			const ask = items.find(
+				(item) => item.kind === 'messages' && item.action && item.block?.askAction,
+			)
+			if (!ask) {
+				return
+			}
+			const fields = ask.action.fields || []
+			const field = fields.find((name) => name !== ask.action.recordField) || ''
+			this.headPick = {
+				key: '',
+				action: String(ask.block.askAction),
+				label: '',
+				...(field && message ? { preset: { [field]: message } } : {}),
+				n: (this.headPick?.n || 0) + 1,
 			}
 		},
 
@@ -3509,6 +3653,23 @@ export default {
 		},
 
 		/**
+		 * The collection a block drawn as pairs, rows, bars or chips reads its
+		 * columns from: the facts the block picks, with its own words per value
+		 * (board conduction/PtEnvironment: Nextcloud, Host, Pakket, Klant sinds).
+		 *
+		 * @param {object} item The block.
+		 * @return {object} The collection.
+		 * @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-pairs-block-may-pick-its-own-facts
+		 */
+		displayCollectionOf(item) {
+			return blockCollectionOf({
+				collection: item.collection,
+				block: item.block,
+				locale: this.lang,
+			})
+		},
+
+		/**
 		 * The collection a table block draws, with the columns the block picks
 		 * and the block's own words per value.
 		 *
@@ -3518,11 +3679,12 @@ export default {
 		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 		 */
 		tableCollectionOf(item) {
-			const picked = valueLabelsWorded(
-				// An overview block keeps its headings per language: read them first.
-				columnsPicked(item.collection, blockColumnsIn(item.block.columns, this.lang)),
-				item.block.valueLabels,
-			)
+			// An overview block keeps its headings per language: read them first.
+			const picked = blockCollectionOf({
+				collection: item.collection,
+				block: item.block,
+				locale: this.lang,
+			})
 			const text = blockEmptyText(item.block, this.locale)
 			const shown = text ? { ...picked, empty: { text } } : picked
 			// The tabs' counted line stands for the collection's own lead, so
@@ -3560,7 +3722,11 @@ export default {
 			)
 			return rowsChosen(matched, {
 				filters: item.block.filters,
-				chosen: this.chosenFilters[item.index],
+				chosen: chosenWithPressed({
+					filters: item.block.filters,
+					chosen: this.chosenFilters[item.index],
+					session: this.session,
+				}),
 			})
 		},
 
@@ -3689,6 +3855,20 @@ export default {
 		 */
 		yearDownloadOf(item) {
 			return footDownload(item.block.foot, { all: this.tableRowsChosen(item) })
+		},
+
+		/**
+		 * The cost per month a table's foot shows, or null.
+		 *
+		 * @param {object} item The table block.
+		 * @return {{label: string, year: string, months: Array<object>}|null}
+		 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+		 */
+		monthsOf(item) {
+			return footMonths(item.block.foot, {
+				all: this.tableRowsChosen(item),
+				locale: this.lang,
+			})
 		},
 
 		/**
@@ -4103,6 +4283,10 @@ export default {
 					locale: this.lang,
 				},
 			)
+				// The list's notes-only slot on an open record keeps only the notes
+				// that speak of that record: filled from it, or filled from a row but
+				// shown for its states ("Nog één gegeven staat klaar").
+				.filter((note) => item.kind !== 'recordNotes' || speaksOfTheOpenRecord(note))
 				// A note counting its block's rows draws only once they are known.
 				.map((note) =>
 					noteWithCounts(note, this.countedRowsOf(note), new Date(), this.lang),
@@ -4304,7 +4488,13 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
 		 */
 		chosenOf(item, field) {
-			return this.chosenFilters[item.index]?.[field] || ''
+			return (
+				chosenWithPressed({
+					filters: item.block.filters,
+					chosen: this.chosenFilters[item.index],
+					session: this.session,
+				})[field] || ''
+			)
 		},
 
 		/**
@@ -4811,7 +5001,7 @@ export default {
 			var(--utrecht-color-blue-40, #1d3f8f)
 		);
 	border-radius: var(--nldesign-website-table-chip-border-radius, 999px);
-	background: transparent;
+	background: var(--nldesign-website-table-chip-background-color, transparent);
 	color: var(
 		--nldesign-website-table-chip-color,
 		var(--utrecht-color-blue-40, #1d3f8f)
@@ -4830,6 +5020,10 @@ export default {
 	color: var(--nldesign-website-table-chip-pressed-color, #fff);
 }
 
+.pq-contribution-page__chip::after {
+	content: var(--nldesign-website-table-chip-suffix, none);
+}
+
 .pq-contribution-page__chip[aria-pressed='true']::after {
 	content: ' \00d7';
 }
@@ -4846,6 +5040,16 @@ export default {
 .pq-contribution-page__search-input {
 	inline-size: 100%;
 	max-inline-size: 360px;
+	/* A set draws the search field's magnifier (board conduction/PtTickets:
+	   18px icon, text from 42px); unset, the field stays plain. */
+	background-image: var(--nldesign-website-search-icon, none);
+	background-repeat: no-repeat;
+	background-position: var(--nldesign-website-search-icon-position, 14px center);
+	background-size: var(--nldesign-website-search-icon-size, 18px 18px);
+	padding-inline-start: var(
+		--nldesign-website-search-padding-inline-start,
+		var(--utrecht-textbox-padding-inline-start)
+	);
 }
 
 .pq-contribution-page__tabs {
@@ -4909,6 +5113,8 @@ export default {
 	align-items: baseline;
 	justify-content: space-between;
 	gap: 0.5rem;
+	padding-block-end: var(--nldesign-website-collection-table-head-padding-block-end, 0);
+	border-block-end: var(--nldesign-website-collection-table-head-border-block-end, 0);
 }
 
 .pq-contribution-page__table-head > :is(h2, h3, h4, h5) {
@@ -5057,6 +5263,11 @@ export default {
 	justify-content: space-between;
 	gap: var(--utrecht-space-block-sm, 0.5rem);
 	margin-block-end: var(--utrecht-space-block-md, 1rem);
+}
+
+/* The tab row takes a line of its own under the head, rule edge to edge. */
+.pq-record__tabs {
+	flex: 1 0 100%;
 }
 
 /* A portal's head band (--nldesign-website-record-head-band-*, board
@@ -5352,7 +5563,9 @@ export default {
 
 @media (min-width: 64em) {
 	.pq-contribution-page--columns {
-		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+		grid-template-columns:
+			minmax(0, 2fr)
+			var(--nldesign-website-page-aside-width, minmax(0, 1fr));
 	}
 
 	.pq-contribution-page--columns

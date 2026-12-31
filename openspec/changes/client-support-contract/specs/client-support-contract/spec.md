@@ -9,7 +9,7 @@ app, priority and "reported by me", paging and an export. A ticket waiting on th
 out. Board: conduction/PtTickets, commonground/PtTickets.
 
 #### Scenario: A ticket waits on the client
-@e2e exclude covered by the node spec tests/block-layout.spec.mjs; the render follows the conduction demo check
+@e2e client-support-contract::a-ticket-waits-on-the-client
 - GIVEN ticket T-2026-0871, priority P2, waits on Gemeente Zuiddrecht
 - WHEN Fatima opens the tickets page
 - THEN the ticket shows "Wacht op jou" in the warning tone, and the tab "Wacht op jou" counts 1
@@ -63,7 +63,6 @@ conduction/PtTickets ("Je afspraken", "Deze maand"), commonground/PtTickets ("Re
 maand").
 
 #### Scenario: The month against the targets
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN a first-response target under 4 hours and an average of 1 hour 40 this month
 - WHEN Fatima opens the tickets page
 - THEN she reads the target, the average and how far within the target it is
@@ -109,7 +108,6 @@ it. Board: commonground/PtInvoices ("Je contract", "Documenten"), conduction/PtD
 Contracten, SLA, Privacy), conduction/PtTeam (contract facts), conduction/PtHomeMkb ("Je contract").
 
 #### Scenario: A new processing agreement to sign
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the processing agreement 2027 is ready to sign
 - WHEN Sanne opens the contract block
 - THEN the document is marked new and offers to sign it
@@ -123,13 +121,12 @@ show the billing address with a way to change it. Board: commonground/PtInvoices
 conduction/PtDocuments ("Facturen", "PDF", "UBL").
 
 #### Scenario: An open invoice
-@e2e exclude partly built: the due date in the warning tone and the PDF and UBL links are covered by tests/own-record-list-due.spec.mjs, tests/invoice-due-warning-tone.spec.mjs and tests/own-record-list-files.spec.mjs; shillinq writes no UBL file yet (ConductionNL/shillinq#4500), and the e2e test comes with it
+@e2e exclude covered by the node spec tests/invoice-due-warning-tone.spec.mjs; the render follows the conduction demo check
 - GIVEN invoice 2026-118 of € 4.840,00 is due on 20 December
 - WHEN Fatima opens her documents
 - THEN the invoice shows open with its due date in the warning tone, with PDF and UBL
 
 #### Scenario: The year in one download
-@e2e exclude the zip is built server-side, proven by tests/Unit/Service/CollectionYearBundleTest.php, tests/Unit/Service/DocumentYearArchiveTest.php and tests/Unit/Controller/PortalCollectionDocumentsControllerTest.php and tests/foot-year-download.spec.mjs; the Playwright test lands once shillinq declares the year (shillinq#4592)
 - GIVEN seven invoices in 2026
 - WHEN Sanne downloads all
 - THEN she gets one zip with the seven invoices, and the page shows the total for 2026

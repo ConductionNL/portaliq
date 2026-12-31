@@ -1,0 +1,56 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: EUPL-1.2
+// Copyright (C) 2026 Conduction B.V.
+//
+// signin-board-tokens.spec.mjs: the split sign-in reads its panel and card
+// measures as set tokens with today's values as fallbacks, and
+// mijn-commonground sets them to board commonground/PtSignIn
+// (commonground-sign-in-board, portaliq#5789).
+//
+// Usage:
+//   node --test tests/signin-board-tokens.spec.mjs
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const css = readFileSync(join(ROOT, 'css/site-theme.css'), 'utf8')
+const site = JSON.parse(readFileSync(join(ROOT, 'lib/Settings/sites/mijn-commonground.json'), 'utf8'))
+const tokens = site.portal.tokens
+
+/**
+ * The CSS text of the rule with this exact selector (first match).
+ *
+ * @param {string} selector The selector, as written.
+ * @return {string} The rule's body.
+ */
+function ruleOf(selector) {
+	const start = css.indexOf(`\n${selector} {`)
+	assert.ok(start >= 0, `${selector} is a rule`)
+	return css.slice(start, css.indexOf('\n}', start))
+}
+
+test('the split sign-in keeps today\'s values when no token is set', () => {
+	assert.match(ruleOf('.pq-signin--split'), /--nldesign-website-signin-panel-width, minmax\(0, 1fr\)\)/)
+	assert.match(ruleOf('.pq-signin--split .pq-signin__panel'), /--nldesign-website-signin-panel-margin, 0\)/)
+	assert.match(ruleOf('.pq-signin--split .pq-signin__panel'), /--nldesign-website-signin-panel-radius, 0\)/)
+	assert.match(ruleOf('.pq-signin--split .pq-signin__main'), /--nldesign-website-signin-card-border-width, 1px\)/)
+})
+
+test('mijn-commonground draws commonground/PtSignIn', () => {
+	assert.equal(tokens['--nldesign-website-signin-ground'], '#143462')
+	assert.equal(tokens['--nldesign-website-signin-panel-background'], '#143462')
+	assert.equal(tokens['--nldesign-website-signin-panel-color'], '#ffffff')
+	assert.equal(tokens['--nldesign-website-signin-panel-width'], '568px')
+	assert.equal(tokens['--nldesign-website-signin-panel-radius'], '24px')
+	assert.equal(tokens['--nldesign-website-signin-panel-title-size'], '36px')
+	assert.equal(tokens['--nldesign-website-signin-card-radius'], '24px')
+	assert.equal(tokens['--nldesign-website-signin-card-border-width'], '0')
+})
+
+test('the panel no longer asks for the yellow accent tone', () => {
+	assert.equal(site.portal.authentication.signInPage.panel.tone, 'primary')
+})

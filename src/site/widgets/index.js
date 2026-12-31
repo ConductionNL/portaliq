@@ -75,7 +75,6 @@ import { metaOf as ownAvailabilityMeta } from './nlOwnAvailability/meta.js'
 import { metaOf as ownBackupsMeta } from './nlOwnBackups/meta.js'
 import { metaOf as ownBalanceMeta } from './nlOwnBalance/meta.js'
 import { metaOf as ownChangesMeta } from './nlOwnChanges/meta.js'
-import { metaOf as ownCostPerMonthMeta } from './nlOwnCostPerMonth/meta.js'
 import { metaOf as ownDomainMeta } from './nlOwnDomain/meta.js'
 import { metaOf as ownFactsMeta } from './nlOwnFacts/meta.js'
 import { metaOf as ownHandoversMeta } from './nlOwnHandovers/meta.js'
@@ -87,6 +86,7 @@ import { metaOf as ownPeopleMeta } from './nlOwnPeople/meta.js'
 import { metaOf as ownPrepaidHoursMeta } from './nlOwnPrepaidHours/meta.js'
 import { metaOf as ownRecordListMeta } from './nlOwnRecordList/meta.js'
 import { metaOf as ownSecurityMeta } from './nlOwnSecurity/meta.js'
+import { metaOf as ownSignInMeta } from './nlOwnSignIn/meta.js'
 import { metaOf as ownTeamMeta } from './nlOwnTeam/meta.js'
 import { metaOf as ownTilesMeta } from './nlOwnTiles/meta.js'
 import { metaOf as ownUsageMeta } from './nlOwnUsage/meta.js'
@@ -200,12 +200,12 @@ export const metas = {
 	nlOwnApps: ownAppsMeta,
 	nlOwnBackups: ownBackupsMeta,
 	nlOwnHandovers: ownHandoversMeta,
-	nlOwnCostPerMonth: ownCostPerMonthMeta,
 	nlOwnUsage: ownUsageMeta,
 	nlOwnPrepaidHours: ownPrepaidHoursMeta,
 	nlOwnBalance: ownBalanceMeta,
 	nlOwnTiles: ownTilesMeta,
 	nlOwnTeam: ownTeamMeta,
+	nlOwnSignIn: ownSignInMeta,
 	nlOwnPeople: ownPeopleMeta,
 	nlOwnDomain: ownDomainMeta,
 	nlOwnRecordList: ownRecordListMeta,

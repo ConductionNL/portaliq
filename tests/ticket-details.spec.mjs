@@ -42,19 +42,31 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 			)
 			const card = laid.blocks.find((block) => block.type === 'detail')
 			assert.equal(card.label, label)
-			// Mijn Conduction reads the app with its installed version (pipelinq
-			// appName, board 'OpenCatalogi 2.4.0') in place of the bare category.
-			const app = name === 'mijn-conduction' ? 'appName' : 'category'
-			assert.deepEqual(card.fieldOrder, [
-				'reference',
-				'status',
-				'priority',
-				app,
-				'occurredAt',
-				'handlerName',
-				'followerNames',
-				'relations',
-			])
+			// Mijn Conduction reads the app with its installed version and what the
+			// ticket belongs to in the card of its own, 'Hoort bij' (pipelinq
+			// appName and relations, board 'OpenCatalogi 2.4.0').
+			assert.deepEqual(
+				card.fieldOrder,
+				name === 'mijn-conduction'
+					? [
+							'reference',
+							'status',
+							'priority',
+							'occurredAt',
+							'handlerName',
+							'followerNames',
+						]
+					: [
+							'reference',
+							'status',
+							'priority',
+							'category',
+							'occurredAt',
+							'handlerName',
+							'followerNames',
+							'relations',
+						],
+			)
 		}
 	})
 }
@@ -90,7 +102,7 @@ test('mijn-conduction lays out an open ticket in two columns under its trail', (
 		]),
 		[
 			['main', ['messages']],
-			['aside', ['detail']],
+			['aside', ['detail', 'detail']],
 		],
 	)
 
@@ -118,6 +130,11 @@ test('mijn-conduction lays out an open ticket in two columns under its trail', (
 		'description',
 		'customerMessage',
 		'category',
+		// The app, the agreement and what the ticket belongs to stand in the
+		// 'Hoort bij' card beside it.
+		'appName',
+		'agreement',
+		'relations',
 	])
 	assert.equal(head.back, false)
 })

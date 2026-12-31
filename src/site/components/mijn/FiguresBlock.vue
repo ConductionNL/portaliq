@@ -318,7 +318,10 @@ export default {
 		--nldesign-website-account-figure-value-font-size,
 		var(--utrecht-typography-scale-2xl, 1.75rem)
 	);
-	font-weight: var(--utrecht-typography-weight-scale-bold, 700);
+	font-weight: var(
+		--nldesign-website-account-figure-value-font-weight,
+		var(--utrecht-typography-weight-scale-bold, 700)
+	);
 	letter-spacing: var(
 		--nldesign-website-account-figure-value-letter-spacing,
 		normal
@@ -372,7 +375,7 @@ export default {
 		--nldesign-website-account-figure-state-font-size,
 		var(--utrecht-typography-scale-xs, 0.75rem)
 	);
-	font-weight: 600;
+	font-weight: var(--nldesign-website-account-figure-state-font-weight, 600);
 	white-space: nowrap;
 }
 
@@ -416,7 +419,7 @@ export default {
 	content: '';
 	flex: none;
 	inline-size: 8px;
-	block-size: 9px;
+	block-size: var(--nldesign-website-account-figure-state-mark-block-size, 9px);
 	background: var(--nldesign-color-primary, currentcolor);
 	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 }

@@ -40,3 +40,10 @@ test('an object with a name still reads by its name, and an empty one reads as n
 	assert.equal(factText({ country: 'NL' }), '')
 	assert.equal(factText(null), '')
 })
+
+test('a house number stored as a number is kept', () => {
+	assert.equal(
+		factText({ street: 'Lindelaan', houseNumber: 14, city: 'Zuiddrecht' }),
+		'Lindelaan 14, Zuiddrecht',
+	)
+})

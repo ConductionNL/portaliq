@@ -59,7 +59,7 @@ const CHIP_TONES = ['neutral', 'success', 'warning', 'error', 'info']
  * @param {string} [locale] The page language, for `labels`.
  * @return {Array<{field: string, label: string, link: string, render: string, prefix: string, suffix: string, itemLabel: string, itemCount: string, itemAmount: string, itemState: string, from: {app: string, collection: string}|null, chip: string, chipTones: object, valueLabels: object}>} The facts.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
- * @spec openspec/changes/facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
+ * @spec openspec/changes/archive/2026-12-26-facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
  * @spec openspec/changes/archive/2026-12-26-fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
  * @spec openspec/changes/fact-second-value/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-add-a-second-value
@@ -439,7 +439,10 @@ function nameOfObject(value) {
  * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
  */
 function addressOf(value) {
-	const part = (key) => (typeof value[key] === 'string' ? value[key].trim() : '')
+	const part = (key) =>
+		typeof value[key] === 'string' || typeof value[key] === 'number'
+			? String(value[key]).trim()
+			: ''
 	const street = [part('street'), part('houseNumber')].filter(Boolean).join(' ')
 	const town = [part('postcode'), part('city')].filter(Boolean).join(' ')
 	return [street, town].filter(Boolean).join(', ')
@@ -576,7 +579,7 @@ function chipWord(value, words) {
  * @param {{field: string, itemLabel: string, itemCount?: string, itemAmount?: string, itemState?: string, valueLabels?: object}} fact The fact.
  * @param {string} locale The page language.
  * @return {Array<object|null>} The items.
- * @spec openspec/changes/facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
+ * @spec openspec/changes/archive/2026-12-26-facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
  */
 export function listItems(value, fact, locale = '') {
 	if (!Array.isArray(value)) {
@@ -659,7 +662,7 @@ function itemState(entry, fact) {
  * @param {{itemCount?: string, itemAmount?: string}} fact The fact.
  * @param {string} locale The page language.
  * @return {string} "420 × € 3,00 = € 1.260,00", "€ 80,00", "420" or ''.
- * @spec openspec/changes/fact-item-line-total/specs/portal-contribution-contract/spec.md#requirement-a-list-item-with-a-count-and-an-amount-states-its-total
+ * @spec openspec/changes/archive/2026-12-31-fact-item-line-total/specs/portal-contribution-contract/spec.md#requirement-a-list-item-with-a-count-and-an-amount-states-its-total
  */
 function itemValue(entry, fact, locale) {
 	const price = fact.itemAmount

@@ -40,6 +40,12 @@ A `blockNotes` entry with `fromRecord: true` MAY be placed in the main column, f
 - WHEN its record page is opened
 - THEN the "Opgeslagen en bevestigd" note is not drawn
 
+#### Scenario: The list's record notes stay when its record is open
+
+- GIVEN a collection page whose list carries a `fromRecord` note, and one of its records open
+- WHEN the record page is drawn
+- THEN the list itself leaves the page, its notes filled from the open record still stand above the record's blocks, and its other notes do not
+
 ### Requirement: A record page MAY show its log from an endpoint action
 
 A sourced collection MAY name `source.log: {action, rowField}`, an endpoint action that answers the record's log as `{results: [{event, at, actorName, text}]}`. The site SHALL call it with the open record's id under the action's `rowField` and draw the lines newest first, each with its text and its date in words in the page language. A refused or failed read, or an empty answer, SHALL draw no log. The log SHALL never draw a value the answer does not carry.

@@ -29,7 +29,8 @@
             "minTrust": "low",
             "registration": {
                 "residentGroup": "inwoners",
-                "businessGroup": "ondernemers"
+                "businessGroup": "ondernemers",
+                "selfService": false
             },
             "modeLabels": {
                 "digid": {
@@ -40,12 +41,17 @@
                 "eherkenning": {
                     "title": "Namens een bedrijf",
                     "text": "Voor vergunningen, meldingen en zaken van uw organisatie.",
-                    "button": "Inloggen met eHerkenning"
+                    "button": "Inloggen met eHerkenning",
+                    "icon": "Lock"
                 },
                 "nextcloud": {
                     "title": "Met een account",
                     "text": "Voor wie publicaties volgt, dossiers bewaart of een vraag stelt. Geen DigiD nodig.",
-                    "button": "Inloggen met uw account"
+                    "button": "Inloggen",
+                    "form": "password",
+                    "userLabel": "E-mailadres",
+                    "passwordLabel": "Wachtwoord",
+                    "lostPasswordLabel": "Wachtwoord vergeten"
                 }
             },
             "signInPage": {
@@ -66,12 +72,16 @@
                         "eherkenning": {
                             "title": "On behalf of a business",
                             "text": "For permits, reports and cases of your organisation.",
-                            "button": "Log in with eHerkenning"
+                            "button": "Log in with eHerkenning",
+                            "icon": "Lock"
                         },
                         "nextcloud": {
                             "title": "With an account",
                             "text": "For anyone who follows publications, keeps files or asks a question. No DigiD needed.",
-                            "button": "Log in with your account"
+                            "button": "Log in",
+                            "userLabel": "E-mail address",
+                            "passwordLabel": "Password",
+                            "lostPasswordLabel": "Forgot your password"
                         }
                     },
                     "signInPage": {
@@ -457,7 +467,7 @@
                             "closable": true,
                             "closeLabel": "Deze mededeling sluiten",
                             "lead": "Let op",
-                            "text": "Zaterdag 10 oktober is het stadskantoor open van 9:00 tot 13:00 uur.",
+                            "text": "Zaterdag is het stadskantoor open van 9:00 tot 13:00 uur.",
                             "linkLabel": "Bekijk de openingstijden",
                             "linkHref": "/contact"
                         }
@@ -4821,7 +4831,7 @@
             "title": "Fietspad Lindelaan krijgt verlichting",
             "status": "published",
             "public": true,
-            "publishedAt": "2026-10-02T09:00:00+02:00",
+            "publishedAt": "{{datetime:-3 09:00}}",
             "authorRef": "zuiddrecht-webredactie",
             "target": {
                 "schoolRef": "zuiddrecht"
@@ -4832,7 +4842,7 @@
             "title": "Nieuwe afvalkalender voor 2027",
             "status": "published",
             "public": true,
-            "publishedAt": "2026-09-28T09:00:00+02:00",
+            "publishedAt": "{{datetime:-7 09:00}}",
             "authorRef": "zuiddrecht-webredactie",
             "target": {
                 "schoolRef": "zuiddrecht"
@@ -4843,7 +4853,7 @@
             "title": "Stadskantoor voortaan ook op zaterdag open",
             "status": "published",
             "public": true,
-            "publishedAt": "2026-09-21T09:00:00+02:00",
+            "publishedAt": "{{datetime:-14 09:00}}",
             "authorRef": "zuiddrecht-webredactie",
             "target": {
                 "schoolRef": "zuiddrecht"
@@ -4854,7 +4864,7 @@
             "title": "Denk mee over het nieuwe Havenpark",
             "status": "published",
             "public": true,
-            "publishedAt": "2026-09-14T09:00:00+02:00",
+            "publishedAt": "{{datetime:-21 09:00}}",
             "authorRef": "zuiddrecht-webredactie",
             "target": {
                 "schoolRef": "zuiddrecht"

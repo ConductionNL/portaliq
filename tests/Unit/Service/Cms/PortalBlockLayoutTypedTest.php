@@ -103,6 +103,26 @@ class PortalBlockLayoutTypedTest extends TestCase {
 		$this->assertSame(array_slice($names, 0, 20), $this->typed()->forEntry(entry: ['omit' => $names], type: 'detail')['omit']);
 	}//end testOmittedNamesStopAtTwenty()
 
+	public function testADetailCopyKeepsAgainItsOnlyFieldsAndQuietWhenNoFacts(): void {
+		$out = $this->typed()->forEntry(
+			entry: ['again' => true, 'only' => ['appName', 'appName', 'bad field', 'relations'], 'quietWhenNoFacts' => true],
+			type: 'detail'
+		);
+
+		$this->assertTrue($out['again']);
+		$this->assertTrue($out['quietWhenNoFacts']);
+		$this->assertSame(['appName', 'relations'], $out['only']);
+	}//end testADetailCopyKeepsAgainItsOnlyFieldsAndQuietWhenNoFacts()
+
+	public function testTheCopyFlagsAreKeptOnlyAsTrue(): void {
+		$out = $this->typed()->forEntry(entry: ['again' => 'yes', 'quietWhenNoFacts' => 1, 'only' => 'appName'], type: 'detail');
+
+		$this->assertArrayNotHasKey('again', $out);
+		$this->assertArrayNotHasKey('quietWhenNoFacts', $out);
+		$this->assertArrayNotHasKey('only', $out);
+		$this->assertArrayNotHasKey('again', $this->typed()->forEntry(entry: ['again' => true], type: 'cases'));
+	}//end testTheCopyFlagsAreKeptOnlyAsTrue()
+
 	public function testACollectionKeepsItsPickedColumns(): void {
 		$out = $this->typed()->forEntry(entry: ['columns' => ['title', 'bad field', 'status']], type: 'collection');
 
