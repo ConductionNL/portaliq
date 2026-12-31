@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Identity;
 
+use OCA\Portaliq\Service\RetiredBundleAddress;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Security\VerificationToken\IVerificationToken;
@@ -60,14 +61,16 @@ class PasswordSetupLink {
 	 * A fresh set-password link for the user. A new link replaces an earlier
 	 * one: Nextcloud keeps one lost-password token per user.
 	 *
-	 * @param IUser $user The account holder.
+	 * @param IUser  $user       The account holder.
+	 * @param string $portalHost The portal's own host. When given, the link opens the portal's sign-in
+	 *                           card there (`/mijn?resetUser=&resetToken=`) instead of Nextcloud's form.
 	 *
 	 * @return string The absolute link, or '' when the user has no address
 	 *                (Nextcloud's form ties the token to the address).
 	 *
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
 	 */
-	public function linkFor(IUser $user): string {
+	public function linkFor(IUser $user, string $portalHost = ''): string {
 		$email = (string)($user->getEMailAddress() ?? '');
 		if ($email === '') {
 			return '';
@@ -76,6 +79,12 @@ class PasswordSetupLink {
 		// The same subject and prefix as LostController::sendEmail, so the
 		// form at core.lost.resetform accepts it and a sign-in expires it.
 		$token = $this->tokens->create(user: $user, subject: self::SUBJECT, passwordPrefix: $email);
+
+		if ($portalHost !== '') {
+			return 'https://'.$portalHost.RetiredBundleAddress::OWN_AREA.'?'.http_build_query(
+				data: ['resetUser' => $user->getUID(), 'resetToken' => $token]
+			);
+		}
 
 		return $this->urls->linkToRouteAbsolute(
 			routeName: 'core.lost.resetform',
