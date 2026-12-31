@@ -51,6 +51,11 @@ export default {
 	color: var(--color-main-text);
 }
 
+.pq-support a {
+	color: inherit;
+	text-decoration: underline;
+}
+
 .pq-support p {
 	margin: 0 0 var(--default-grid-baseline, 4px);
 }

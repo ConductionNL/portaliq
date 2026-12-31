@@ -6232,6 +6232,14 @@ body:has(.pq-plain__header) .pq-site__skip {
 	cursor: pointer;
 }
 
+/* The passkey button beside the account's own: outlined, so the password
+ * form's button stays the card's one primary action
+ * (passkey-sign-in-on-the-card). */
+.pq-password-signin__button--passkey {
+	background-color: transparent;
+	color: var(--nldesign-color-action, var(--nldesign-color-primary, CanvasText));
+}
+
 .pq-password-signin__lost {
 	font-size: 15px;
 }

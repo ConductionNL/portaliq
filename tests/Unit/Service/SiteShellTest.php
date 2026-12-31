@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service;
 
+use OCA\Portaliq\Service\Cms\InstallOffer;
 use OCA\Portaliq\Service\Cms\SiteHead;
 use OCA\Portaliq\Service\Cms\SiteCreator;
 use OCA\Portaliq\Service\Cms\SiteIcon;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SiteShellTheme::class)]
 #[CoversClass(SiteShellRequest::class)]
 #[CoversClass(SiteDressing::class)]
+#[UsesClass(InstallOffer::class)]
 #[UsesClass(SiteAddressing::class)]
 #[UsesClass(SiteCreator::class)]
 #[UsesClass(PortalThemeParents::class)]
@@ -143,7 +145,7 @@ class SiteShellTest extends TestCase {
 	 * @return void
 	 */
 	public function testTemplateParamsForThemedPortal(): void {
-		[$shell] = $this->shell(['portal' => 'zuid', 'route' => '/x'], 'nl-NL,nl;q=0.9', ['slug' => 'zuid', 'title' => 'Zuid', 'theme' => 'child', 'tokens' => ['--utrecht-color' => '#112233', '--bad-x' => '#fff']]);
+		[$shell] = $this->shell(['portal' => 'zuid', 'route' => '/x'], 'nl-NL,nl;q=0.9', ['slug' => 'zuid', 'title' => 'Zuid', 'theme' => 'child', 'tokens' => ['--utrecht-color' => '#112233', '--bad-x' => '#fff'], 'tokensDark' => ['--nldesign-color-page-background' => '#0a172f']]);
 
 		$params = $shell->templateParams();
 
@@ -158,6 +160,7 @@ class SiteShellTest extends TestCase {
 		$this->assertSame('/css/child.css', $params['themeStylesheet']);
 		$this->assertSame(['/css/base.css'], $params['themeParents']);
 		$this->assertStringContainsString('#112233', $params['themeTokenCss']);
+		$this->assertStringContainsString('body[data-theme-dark]{--nldesign-color-page-background:#0a172f}', $params['themeTokenCss']);
 		$this->assertSame('/css/nlds.css', $params['nldsStylesheet']);
 		$this->assertSame('nl-NL', $params['locale']);
 		$this->assertSame(['title' => 'Head'], $params['head']);
@@ -211,6 +214,29 @@ class SiteShellTest extends TestCase {
 		[$none] = $this->shell([], 'nl', null);
 		$this->assertFalse($none->templateParams()['portalConfig']['closed']);
 	}//end testThePageConfigSaysWhetherThePortalIsClosed()
+
+	/**
+	 * The page config offers the install only to a portal that turned it on, and only a literal
+	 * true does; a portal without the setting and a request that resolves to no portal offer none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/install-offer-is-opt-in/specs/site-portal-parity/spec.md#scenario-a-portal-that-has-not-opted-in-never-offers-an-install
+	 * @spec openspec/changes/install-offer-is-opt-in/specs/site-portal-parity/spec.md#scenario-a-portal-that-opts-in-keeps-the-dismissible-offer
+	 */
+	public function testThePageConfigOffersTheInstallOnlyWhenThePortalOptsIn(): void {
+		[$on] = $this->shell([], 'nl', ['slug' => 'mijn', 'installOffer' => true]);
+		$this->assertTrue($on->templateParams()['portalConfig']['installOffer']);
+
+		[$default] = $this->shell([], 'nl', ['slug' => 'mijn']);
+		$this->assertFalse($default->templateParams()['portalConfig']['installOffer']);
+
+		[$truthy] = $this->shell([], 'nl', ['slug' => 'mijn', 'installOffer' => 'yes']);
+		$this->assertFalse($truthy->templateParams()['portalConfig']['installOffer']);
+
+		[$none] = $this->shell([], 'nl', null);
+		$this->assertFalse($none->templateParams()['portalConfig']['installOffer']);
+	}//end testThePageConfigOffersTheInstallOnlyWhenThePortalOptsIn()
 
 	/**
 	 * The page config names the ground a closed portal's first frame stands
