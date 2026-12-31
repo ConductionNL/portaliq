@@ -9,10 +9,12 @@
 
 		The form posts straight to the instance's own sign-in (`/login`), never
 		to this app: the password is the platform's business, as it was when
-		the button led to its login page. The platform signs the visitor in and
-		sends the browser on to the account route (`redirect_url`), which mints
-		the portal session and returns to the site. A wrong password lands on
-		the platform's own sign-in page with its own message.
+		the button led to its login page. The post is made from this page
+		(`signInInPage`), so the visitor never meets the platform's page: a
+		signed-in visitor goes on to the account route, which mints the portal
+		session and returns to the site, and a wrong password shows the card's
+		own message here. An account with a second step continues on the
+		platform's challenge page and comes back to the account route.
 
 		The platform refuses a post without its request token, so the token is
 		read the moment the visitor sends from the platform's own sign-in page,
@@ -141,6 +143,7 @@
 
 <script>
 import {
+	loginOutcome,
 	platformAddresses,
 	requestReset,
 	requestTokenFromPage,
@@ -328,7 +331,51 @@ export default {
 				return
 			}
 			await this.$nextTick()
-			this.$refs.form.submit()
+			await this.signInInPage()
+		},
+
+		/**
+		 * Post the card to the platform's sign-in from the page, so the visitor
+		 * never sees the platform's own page: a wrong password stays on this card,
+		 * a signed-in visitor goes on to the account route, and an account with a
+		 * second step continues on the platform's challenge page, which comes back
+		 * to the account route afterwards.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-nextcloud-account-login/spec.md#scenario-a-wrong-password-stays-on-the-portal-page
+		 */
+		async signInInPage() {
+			const body = new URLSearchParams(new FormData(this.$refs.form))
+			// The account route mints the session and its token travels in the
+			// address fragment, so it is opened by the browser after this post.
+			body.set('redirect_url', '')
+			let outcome = 'wrong-password'
+			let finalUrl = ''
+			try {
+				const response = await fetch(this.addresses.login, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: { Accept: 'text/html' },
+					body,
+				})
+				finalUrl = response.url
+				outcome = loginOutcome(finalUrl, this.addresses.login)
+			} catch {
+				outcome = 'wrong-password'
+			}
+			const back = this.redirectUrl || '/'
+			if (outcome === 'signed-in') {
+				window.location.assign(back)
+				return
+			}
+			if (outcome === 'second-step') {
+				const challenge = new URL(finalUrl, window.location.origin)
+				challenge.searchParams.set('redirect_url', back)
+				window.location.assign(challenge.pathname + challenge.search)
+				return
+			}
+			this.sending = false
+			this.failed = true
 		},
 	},
 }

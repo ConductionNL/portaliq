@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { platformAddresses, requestTokenFromPage } from '../src/site/lib/passwordSignIn.js'
+import { loginOutcome, platformAddresses, requestTokenFromPage } from '../src/site/lib/passwordSignIn.js'
 
 test('the sign-in, its token and the way back follow the account route', () => {
 	assert.deepEqual(
@@ -59,4 +59,20 @@ test('the site page lets the browser name its origin on the sign-in post, as the
 	// `Origin: null`, and the platform refuses a sign-in from an untrusted origin.
 	const shell = readFileSync(new URL('../templates/site.php', import.meta.url), 'utf8')
 	assert.ok(shell.includes('<meta name="referrer" content="same-origin">'))
+})
+
+test('the platform answer to the in-page sign-in tells a wrong password from a second step and a success', () => {
+	assert.equal(loginOutcome('https://portal.example/index.php/login?user=ann&direct=1', '/index.php/login'), 'wrong-password')
+	assert.equal(loginOutcome('/login?user=ann', '/login'), 'wrong-password')
+	assert.equal(loginOutcome('/index.php/login/challenge/totp?redirect_url=x', '/index.php/login'), 'second-step')
+	assert.equal(loginOutcome('/login/challenge/totp', '/index.php/login'), 'second-step')
+	assert.equal(loginOutcome('https://portal.example/index.php/apps/dashboard/', '/index.php/login'), 'signed-in')
+	assert.equal(loginOutcome('/', '/login'), 'signed-in')
+	assert.equal(loginOutcome('', '/login'), 'wrong-password')
+})
+
+test('the card posts from the page, so a wrong password never leaves the portal page', () => {
+	const source = readFileSync(new URL('../src/site/components/chrome/PasswordSignIn.vue', import.meta.url), 'utf8')
+	assert.ok(source.includes('await this.signInInPage()'))
+	assert.ok(!source.includes('this.$refs.form.submit()'))
 })

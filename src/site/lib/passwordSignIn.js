@@ -27,6 +27,38 @@ export function platformAddresses(href) {
 }
 
 /**
+ * What the platform's answer to the in-page sign-in means, read from the
+ * address the post ended on after the platform's own redirects: its sign-in
+ * page again is a wrong password, its challenge page is a second step, any
+ * other page is a visitor who is signed in.
+ *
+ * @param {string} finalUrl The address the post ended on.
+ * @param {string} loginAddress The platform's sign-in address (`<root>/login`).
+ * @return {'signed-in'|'wrong-password'|'second-step'} The outcome.
+ * @spec openspec/changes/portal-own-sign-in-page/specs/portal-nextcloud-account-login/spec.md#scenario-a-wrong-password-stays-on-the-portal-page
+ */
+export function loginOutcome(finalUrl, loginAddress) {
+	if (!finalUrl) {
+		return 'wrong-password'
+	}
+	const strip = (path) => path.replace(/^\/index\.php(?=\/|$)/, '').replace(/\/+$/, '')
+	let path
+	try {
+		path = strip(new URL(String(finalUrl || ''), 'https://portal.invalid').pathname)
+	} catch {
+		return 'wrong-password'
+	}
+	const login = strip(String(loginAddress || ''))
+	if (path === login) {
+		return 'wrong-password'
+	}
+	if (path.startsWith(`${login}/challenge`)) {
+		return 'second-step'
+	}
+	return 'signed-in'
+}
+
+/**
  * The request token a platform page carries in its `<head data-requesttoken>`.
  *
  * The platform's own sign-in page stores the token in the visitor's session
