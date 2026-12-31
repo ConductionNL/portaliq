@@ -41,10 +41,13 @@ export function loginOutcome(finalUrl, loginAddress) {
 	if (!finalUrl) {
 		return 'wrong-password'
 	}
-	const strip = (path) => path.replace(/^\/index\.php(?=\/|$)/, '').replace(/\/+$/, '')
+	const strip = (path) =>
+		path.replace(/^\/index\.php(?=\/|$)/, '').replace(/\/+$/, '')
 	let path
 	try {
-		path = strip(new URL(String(finalUrl || ''), 'https://portal.invalid').pathname)
+		path = strip(
+			new URL(String(finalUrl || ''), 'https://portal.invalid').pathname,
+		)
 	} catch {
 		return 'wrong-password'
 	}
@@ -134,15 +137,42 @@ export async function requestReset({ url, portal, email }, fetchImpl = fetch) {
  * address (`?resetUser=…&resetToken=…`). Both must be there, or the page shows
  * no new-password form.
  *
- * @param {string} search The page's query string.
+ * @param {string} hash The page's address fragment (`#resetUser=&resetToken=`).
  * @return {{userId: string, token: string}|null} The link's parts, or null.
  * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
  */
-export function resetLinkOf(search) {
-	const params = new URLSearchParams(String(search || ''))
+export function resetLinkOf(hash) {
+	// The mail carries the link in the address fragment, so it never reaches a server log or a referrer.
+	const params = new URLSearchParams(String(hash || '').replace(/^#/, ''))
 	const userId = (params.get('resetUser') || '').trim()
 	const token = (params.get('resetToken') || '').trim()
 	return userId !== '' && token !== '' ? { userId, token } : null
+}
+
+/**
+ * Read the mailed link from the page's address and take it out of the address bar.
+ *
+ * @param {{location: {hash: string, pathname: string, search: string}, history?: {replaceState: Function}}|undefined} win The window, or undefined outside a browser.
+ * @return {{userId: string, token: string}|null} The link's parts, or null.
+ * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+ */
+export function takeResetLink(win) {
+	if (!win || !win.location) {
+		return null
+	}
+	const link = resetLinkOf(win.location.hash)
+	if (link !== null) {
+		try {
+			win.history?.replaceState(
+				null,
+				'',
+				win.location.pathname + win.location.search,
+			)
+		} catch {
+			// The address keeps its fragment; the form still works.
+		}
+	}
+	return link
 }
 
 /**
@@ -154,7 +184,10 @@ export function resetLinkOf(search) {
  * @return {Promise<'done'|'invalid'|'refused'|'failed'>} How it ended.
  * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
  */
-export async function setNewPassword({ url, portal, userId, token, password }, fetchImpl = fetch) {
+export async function setNewPassword(
+	{ url, portal, userId, token, password },
+	fetchImpl = fetch,
+) {
 	try {
 		const body = JSON.stringify({ portal, userId, token, password })
 		const response = await fetchImpl(`${url}/set`, { ...JSON_POST, body })

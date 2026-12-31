@@ -25,9 +25,11 @@ A signed-out visitor who asks for the own area, by any route, MUST be shown the 
 #### Scenario: Forgotten password in the portal's look
 - GIVEN the card's "Wachtwoord vergeten" link
 - WHEN the resident uses it
-- THEN they ask for and set a new password on portal pages in the portal's house style; the mail they get links back to the portal host
+- THEN they ask for and set a new password on portal pages in the portal's house style; the mail they get links back to the portal host, with the token in the address fragment that the page removes on load
+- @e2e exclude the set step is covered by tests/Unit/Service/Identity/PasswordSetTest.php, tests/Unit/Service/Identity/PasswordSetupLinkTest.php and tests/password-set.spec.mjs (the fragment is read and taken out of the address bar); the mail needs a live mailer, so no browser test runs it
 
 #### Scenario: Staff keep the workplace login
 - GIVEN the workplace host cloud.zuiddrecht.nl
 - WHEN a member of staff signs in there
 - THEN they see the workplace login as today
+- @e2e exclude the workplace login is Nextcloud's own page and this change leaves it untouched; no new behaviour to test

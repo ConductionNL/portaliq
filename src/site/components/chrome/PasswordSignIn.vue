@@ -209,8 +209,8 @@ import {
 	requestReset,
 	requestTokenFromPage,
 	resetAddress,
-	resetLinkOf,
 	setNewPassword,
+	takeResetLink,
 } from '../../lib/passwordSignIn.js'
 
 let counter = 0
@@ -286,6 +286,11 @@ export default {
 		counter += 1
 		return {
 			id: `pq-password-signin-${counter}`,
+			// Read once, and taken out of the address bar, so the token does not stay in the page's address.
+			mailedLink: takeResetLink(
+				typeof window === 'undefined' ? undefined : window,
+			),
+
 			user: '',
 			token: '',
 			sending: false,
@@ -331,9 +336,7 @@ export default {
 		 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
 		 */
 		resetLink() {
-			return typeof window === 'undefined'
-				? null
-				: resetLinkOf(window.location.search)
+			return this.mailedLink
 		},
 
 		/** @return {string} What the new-password form says about a failed try. */

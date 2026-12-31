@@ -63,7 +63,7 @@ class PasswordSetupLink {
 	 *
 	 * @param IUser  $user       The account holder.
 	 * @param string $portalHost The portal's own host. When given, the link opens the portal's sign-in
-	 *                           card there (`/mijn?resetUser=&resetToken=`) instead of Nextcloud's form.
+	 *                           card there (`/mijn#resetUser=&resetToken=`) instead of Nextcloud's form.
 	 *
 	 * @return string The absolute link, or '' when the user has no address
 	 *                (Nextcloud's form ties the token to the address).
@@ -81,7 +81,7 @@ class PasswordSetupLink {
 		$token = $this->tokens->create(user: $user, subject: self::SUBJECT, passwordPrefix: $email);
 
 		if ($portalHost !== '') {
-			return 'https://'.$portalHost.RetiredBundleAddress::OWN_AREA.'?'.http_build_query(
+			return 'https://'.$portalHost.RetiredBundleAddress::OWN_AREA.'#'.http_build_query(
 				data: ['resetUser' => $user->getUID(), 'resetToken' => $token]
 			);
 		}

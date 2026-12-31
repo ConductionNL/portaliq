@@ -55,7 +55,7 @@ class PasswordSetupLinkTest extends TestCase {
 		$urls->expects($this->never())->method('linkToRouteAbsolute');
 
 		$this->assertSame(
-			'https://zuiddrecht.nl/mijn?resetUser=j.bos%40example.org&resetToken=tok-1',
+			'https://zuiddrecht.nl/mijn#resetUser=j.bos%40example.org&resetToken=tok-1',
 			(new PasswordSetupLink(tokens: $tokens, urls: $urls))->linkFor(user: $user, portalHost: 'zuiddrecht.nl')
 		);
 	}//end testWithAPortalHostTheLinkOpensThePortalsOwnSignInCard()

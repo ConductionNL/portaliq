@@ -48,7 +48,7 @@ class AccountInvitationTest extends TestCase {
 		]];
 
 		$links = $this->createMock(PasswordSetupLink::class);
-		$links->expects($this->once())->method('linkFor')->with($user, 'zuiddrecht.nl')->willReturn('https://zuiddrecht.nl/mijn?resetUser=j&resetToken=t');
+		$links->expects($this->once())->method('linkFor')->with($user, 'zuiddrecht.nl')->willReturn('https://zuiddrecht.nl/mijn#resetUser=j&resetToken=t');
 		$mailer = $this->createMock(PortalIdentityMailer::class);
 		$mailer->method('send')->willReturn(true);
 

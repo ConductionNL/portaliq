@@ -10,7 +10,11 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { resetLinkOf, setNewPassword } from '../src/site/lib/passwordSignIn.js'
+import {
+	resetLinkOf,
+	setNewPassword,
+	takeResetLink,
+} from '../src/site/lib/passwordSignIn.js'
 
 const ask = {
 	url: '/index.php/apps/portaliq/portal/api/identity/password-reset',
@@ -21,9 +25,12 @@ const ask = {
 }
 
 test('a link needs both the account and the token', () => {
-	assert.deepEqual(resetLinkOf('?resetUser=fenna&resetToken=tok'), { userId: 'fenna', token: 'tok' })
-	assert.equal(resetLinkOf('?resetUser=fenna'), null)
-	assert.equal(resetLinkOf('?resetToken=tok'), null)
+	assert.deepEqual(resetLinkOf('#resetUser=fenna&resetToken=tok'), {
+		userId: 'fenna',
+		token: 'tok',
+	})
+	assert.equal(resetLinkOf('#resetUser=fenna'), null)
+	assert.equal(resetLinkOf('#resetToken=tok'), null)
 	assert.equal(resetLinkOf(''), null)
 })
 
@@ -55,4 +62,29 @@ test('a bad link, a refused password and a failed request are told apart', async
 		}),
 		'failed',
 	)
+})
+
+test('the mailed link is read from the fragment and taken out of the address bar', () => {
+	const replaced = []
+	const win = {
+		location: {
+			hash: '#resetUser=fenna&resetToken=tok',
+			pathname: '/mijn',
+			search: '?a=1',
+		},
+		history: { replaceState: (...args) => replaced.push(args) },
+	}
+	assert.deepEqual(takeResetLink(win), { userId: 'fenna', token: 'tok' })
+	assert.deepEqual(replaced, [[null, '', '/mijn?a=1']])
+})
+
+test('a page opened without the link keeps its address', () => {
+	const replaced = []
+	const win = {
+		location: { hash: '', pathname: '/mijn', search: '' },
+		history: { replaceState: (...args) => replaced.push(args) },
+	}
+	assert.equal(takeResetLink(win), null)
+	assert.deepEqual(replaced, [])
+	assert.equal(takeResetLink(undefined), null)
 })
