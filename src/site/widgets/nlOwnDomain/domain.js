@@ -70,11 +70,11 @@ function secondOf(row, tr) {
  * The facts about where the workplace answers, as [key, label, value] rows.
  *
  * @param {object} row The visitor's own environment row.
- * @param {(key: string) => string} tr The translator.
- * @param {(value: unknown) => string} formatDay Draws a stored date as a day, or ''.
+ * @param {{tr: (key: string) => string, formatDay: (value: unknown) => string}} words The translator and the day writer.
  * @return {Array<Array<string>>} The rows.
  */
-function addressFacts(row, tr, formatDay) {
+function addressFacts(row, words) {
+	const { tr, formatDay } = words
 	const ends = formatDay(firstOf(row, FIELDS.certificateEnds))
 	return [
 		[
@@ -120,7 +120,7 @@ export function domainItems(row, tr, formatDay) {
 	if (!row || typeof row !== 'object') {
 		return []
 	}
-	return [...addressFacts(row, tr, formatDay), ...signInFacts(row, tr)]
+	return [...addressFacts(row, { tr, formatDay }), ...signInFacts(row, tr)]
 		.filter(([, , value]) => value !== '')
 		.map(([key, label, value]) => ({ key, label, value }))
 }
