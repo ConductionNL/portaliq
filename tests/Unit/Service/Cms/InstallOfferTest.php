@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use OCA\Portaliq\Service\Cms\InstallOffer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/install-offer-is-opt-in/specs/site-portal-parity/spec.md#scenario-a-portal-that-has-not-opted-in-never-offers-an-install
  */
+#[CoversClass(InstallOffer::class)]
 class InstallOfferTest extends TestCase {
 
 	/**

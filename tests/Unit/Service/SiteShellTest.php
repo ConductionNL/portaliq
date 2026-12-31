@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service;
 
+use OCA\Portaliq\Service\Cms\InstallOffer;
 use OCA\Portaliq\Service\Cms\SiteHead;
 use OCA\Portaliq\Service\Cms\SiteCreator;
 use OCA\Portaliq\Service\Cms\SiteIcon;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SiteShellTheme::class)]
 #[CoversClass(SiteShellRequest::class)]
 #[CoversClass(SiteDressing::class)]
+#[UsesClass(InstallOffer::class)]
 #[UsesClass(SiteAddressing::class)]
 #[UsesClass(SiteCreator::class)]
 #[UsesClass(PortalThemeParents::class)]
