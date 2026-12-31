@@ -54,6 +54,7 @@ export default {
 		"Your devices could not be loaded.": "Je apparaten konden niet worden geladen.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Onderhoudsvenster',
+		'Update planned': 'Update gepland',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, {from} tot {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -209,6 +210,18 @@ export default {
 		'{used} seats in use': '{used} plekken in gebruik',
 		'Only an administrator sees the team.':
 			'Alleen een beheerder ziet het team.',
+		'Sign in through your organisation':
+			'Inloggen via je organisatie',
+		'Your organisation signs in with portal accounts.':
+			'Je organisatie logt in met portaalaccounts.',
+		'Your organisation signs in through {provider} of {domain}.':
+			'Je organisatie logt in via {provider} van {domain}.',
+		'Your organisation signs in through {provider} of {domain} since {since}.':
+			'Je organisatie logt in via {provider} van {domain} sinds {since}.',
+		'Only an administrator sees how the organisation signs in.':
+			'Alleen een beheerder ziet hoe de organisatie inlogt.',
+		'Ask for a change':
+			'Vraag een wijziging aan',
 		'Make administrator': 'Maak beheerder',
 		'Make member': 'Maak lid',
 		// board conduction/PtTeam: the team table's heads and what each role may
@@ -439,6 +452,7 @@ export default {
 		"Your devices could not be loaded.": "Your devices could not be loaded.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Maintenance window',
+		'Update planned': 'Update planned',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, {from} to {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -592,6 +606,18 @@ export default {
 		'{used} seats in use': '{used} seats in use',
 		'Only an administrator sees the team.':
 			'Only an administrator sees the team.',
+		'Sign in through your organisation':
+			'Sign in through your organisation',
+		'Your organisation signs in with portal accounts.':
+			'Your organisation signs in with portal accounts.',
+		'Your organisation signs in through {provider} of {domain}.':
+			'Your organisation signs in through {provider} of {domain}.',
+		'Your organisation signs in through {provider} of {domain} since {since}.':
+			'Your organisation signs in through {provider} of {domain} since {since}.',
+		'Only an administrator sees how the organisation signs in.':
+			'Only an administrator sees how the organisation signs in.',
+		'Ask for a change':
+			'Ask for a change',
 		'Make administrator': 'Make administrator',
 		'Make member': 'Make member',
 		// board conduction/PtTeam: the team table's heads and what each role may
@@ -814,6 +840,7 @@ export default {
 		"Your devices could not be loaded.": "Vos appareils n'ont pas pu être chargés.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Fenêtre de maintenance',
+		'Update planned': 'Mise à jour planifiée',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, de {from} à {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -968,6 +995,18 @@ export default {
 		'{used} seats in use': '{used} places utilisées',
 		'Only an administrator sees the team.':
 			"Seul un administrateur voit l'équipe.",
+		'Sign in through your organisation':
+			'Se connecter via votre organisation',
+		'Your organisation signs in with portal accounts.':
+			'Votre organisation se connecte avec des comptes du portail.',
+		'Your organisation signs in through {provider} of {domain}.':
+			'Votre organisation se connecte via {provider} de {domain}.',
+		'Your organisation signs in through {provider} of {domain} since {since}.':
+			'Votre organisation se connecte via {provider} de {domain} depuis le {since}.',
+		'Only an administrator sees how the organisation signs in.':
+			"Seul un administrateur voit comment l'organisation se connecte.",
+		'Ask for a change':
+			'Demander une modification',
 		'Make administrator': 'Nommer administrateur',
 		'Make member': 'Nommer membre',
 		// board conduction/PtTeam: the team table's heads and what each role may
@@ -1196,6 +1235,7 @@ export default {
 		"Your devices could not be loaded.": "Ihre Geräte konnten nicht geladen werden.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Wartungsfenster',
+		'Update planned': 'Update geplant',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, {from} bis {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -1352,6 +1392,18 @@ export default {
 		'{used} seats in use': '{used} Plätze belegt',
 		'Only an administrator sees the team.':
 			'Nur ein Administrator sieht das Team.',
+		'Sign in through your organisation':
+			'Anmelden über Ihre Organisation',
+		'Your organisation signs in with portal accounts.':
+			'Ihre Organisation meldet sich mit Portalkonten an.',
+		'Your organisation signs in through {provider} of {domain}.':
+			'Ihre Organisation meldet sich über {provider} von {domain} an.',
+		'Your organisation signs in through {provider} of {domain} since {since}.':
+			'Ihre Organisation meldet sich seit {since} über {provider} von {domain} an.',
+		'Only an administrator sees how the organisation signs in.':
+			'Nur ein Administrator sieht, wie sich die Organisation anmeldet.',
+		'Ask for a change':
+			'Änderung anfragen',
 		'Make administrator': 'Zum Administrator machen',
 		'Make member': 'Zum Mitglied machen',
 		// board conduction/PtTeam: the team table's heads and what each role may

@@ -1,0 +1,3 @@
+- [x] Check inbound links: two `open-layout` actions, the designer, a unit spec and an e2e spec.
+- [x] `SharedBlockLayout`: removed, the layout is a Layout tab of `SharedBlockDetail`.
+- [x] Update the unit spec; adapt the e2e spec (not run in the sandbox).

@@ -192,6 +192,10 @@
             "description": "The Sign-in widget on a portal's page: per provider the login route, and the integriq broker settings (signin-integriq-broker-login T11)."
         },
         {
+            "name": "client-sign-in-settings",
+            "description": "How each client organisation of a portal's operator signs in."
+        },
+        {
             "name": "portal-theme",
             "description": "Lists the sets a portal can wear and saves the one chosen."
         },
@@ -960,6 +964,128 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/accounts/{subjectRef}/link": {
+            "post": {
+                "operationId": "portal-account-contact-link-link",
+                "summary": "Link a portal account to a contact",
+                "description": "Link a portal account to one contact and announce it. Needs a signed-in Nextcloud user who may perform the staff action portal.provision.",
+                "tags": [
+                    "portal-account-contact-link"
+                ],
+                "parameters": [
+                    {
+                        "name": "subjectRef",
+                        "in": "path",
+                        "required": true,
+                        "description": "The account.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "contactId": {
+                                        "type": "string",
+                                        "description": "The contact to link."
+                                    }
+                                },
+                                "required": [
+                                    "contactId"
+                                ],
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/Problem502"
+                    }
+                }
+            }
+        },
+        "/accounts/{subjectRef}/unlink": {
+            "post": {
+                "operationId": "portal-account-contact-link-unlink",
+                "summary": "Unlink a portal account from its contact",
+                "description": "Unlink a portal account from its contact. Needs a signed-in Nextcloud user who may perform the staff action portal.provision.",
+                "tags": [
+                    "portal-account-contact-link"
+                ],
+                "parameters": [
+                    {
+                        "name": "subjectRef",
+                        "in": "path",
+                        "required": true,
+                        "description": "The account.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/Problem502"
                     }
                 }
             }
@@ -5393,6 +5519,132 @@
                                         "description": "A new consumer secret, or ''."
                                     }
                                 },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/Problem502"
+                    }
+                }
+            }
+        },
+        "/portals/{slug}/client-signin": {
+            "get": {
+                "operationId": "client-sign-in-settings-index",
+                "summary": "Every client organisation's sign-in link of the portal's operator organisation",
+                "description": "Every client organisation's sign-in link of the portal's operator organisation: its identity provider, e-mail domain and since date, as the client's team page reads it. Needs an instance administrator or a member of one of the portal's own administrator groups; anyone else gets 404.",
+                "tags": [
+                    "client-sign-in-settings"
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "description": "The portal slug.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "client-sign-in-settings-update",
+                "summary": "Set one client organisation's sign-in link; an empty provider removes it",
+                "description": "Set one client organisation's sign-in link; an empty provider removes it. A field that is not valid is refused with 422 naming it (invalid_client, invalid_provider, invalid_domain or invalid_since) and nothing is written. Needs an instance administrator or a member of one of the portal's own administrator groups; anyone else gets 404.",
+                "tags": [
+                    "client-sign-in-settings"
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "description": "The portal slug.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "clientOrganisation": {
+                                        "type": "string",
+                                        "description": "The client organisation, as its accounts carry it."
+                                    },
+                                    "provider": {
+                                        "type": "string",
+                                        "description": "The identity provider, or '' to remove the link."
+                                    },
+                                    "domain": {
+                                        "type": "string",
+                                        "description": "The e-mail domain, or ''."
+                                    },
+                                    "since": {
+                                        "type": "string",
+                                        "description": "The date the link applies from (YYYY-MM-DD), or ''."
+                                    }
+                                },
+                                "required": [
+                                    "clientOrganisation"
+                                ],
                                 "additionalProperties": false
                             }
                         }

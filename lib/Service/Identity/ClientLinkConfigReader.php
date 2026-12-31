@@ -82,9 +82,61 @@ class ClientLinkConfigReader {
 			clientField: $required['clientField'],
 			clientSchema: ($this->name(value: ($link['clientSchema'] ?? null)) ?? ''),
 			nameField: ($this->name(value: ($link['nameField'] ?? null)) ?? 'name'),
-			sinceField: ($this->name(value: ($link['sinceField'] ?? null)) ?? '')
+			sinceField: ($this->name(value: ($link['sinceField'] ?? null)) ?? ''),
+			derivedClaims: $this->derivedClaims(declared: ($link['derivedClaims'] ?? null))
 		);
 	}//end config()
+
+	/**
+	 * The well-formed derived claims; an entry with a missing or malformed name,
+	 * or a claim the link itself writes, is left out.
+	 *
+	 * @param mixed $declared The declared `derivedClaims`.
+	 *
+	 * @return array<int, array{app: string, claim: string, register: string, schema: string, field: string}>
+	 *
+	 * @spec openspec/changes/client-link-derived-claims/specs/client-organisation-users/spec.md
+	 */
+	private function derivedClaims(mixed $declared): array {
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		$claims = [];
+		foreach ($declared as $entry) {
+			$claim = $this->derivedClaim(entry: $entry);
+			if ($claim !== null) {
+				$claims[] = $claim;
+			}
+		}
+
+		return $claims;
+	}//end derivedClaims()
+
+	/**
+	 * One derived claim, or null when it is malformed.
+	 *
+	 * @param mixed $entry The declared entry.
+	 *
+	 * @return array{app: string, claim: string, register: string, schema: string, field: string}|null
+	 */
+	private function derivedClaim(mixed $entry): ?array {
+		if (is_array($entry) === false) {
+			return null;
+		}
+
+		$claim = [];
+		foreach (['app', 'claim', 'register', 'schema', 'field'] as $key) {
+			$value = $this->name(value: ($entry[$key] ?? null));
+			if ($value === null) {
+				return null;
+			}
+
+			$claim[$key] = $value;
+		}
+
+		return $claim;
+	}//end derivedClaim()
 
 	/**
 	 * A well-formed name, or null.

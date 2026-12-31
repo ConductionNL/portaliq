@@ -102,13 +102,15 @@ test('mijn-conduction routes the environment row to the environment page and the
 		],
 	}
 	const laid = withBlockLayout(page, site.portal.blockLayout, 'pipelinq', 'nl')
-	const card = laid.blocks.find((block) => block.type === 'detail')
+	const card = laid.blocks.find(
+		(block) => block.type === 'detail' && block.label === 'Hoort bij',
+	)
 	assert.deepEqual(card.kindRoutes, {
 		environment: '/mijn/stackiq/clientEnvironments',
 		agreement: '/mijn/pipelinq/contracts',
 	})
-	assert.equal(card.fieldOrder.at(-1), 'relations')
-	assert.deepEqual(card.apartFields, ['relations'])
+	assert.equal(card.fieldOrder.at(-1), 'agreement')
+	assert.ok(card.only.includes('relations'))
 })
 
 test('the detail card draws the rows: a link where the kind has a route, else text', async () => {
