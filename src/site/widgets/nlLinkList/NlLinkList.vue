@@ -231,6 +231,7 @@
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 import { pageLocale } from '../../pages/inbox/translate.js'
 import { listLines } from '../nlList/lines.js'
+import { documentsReadOnce, readPapers } from '../nlOwnRecordList/records.js'
 import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import { linkFacts } from './facts.js'
 import { listFooter } from './footer.js'
@@ -361,7 +362,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} How the heading is drawn: 'heading' or 'eyebrow'.
-		 * @spec openspec/changes/documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
+		 * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
 		 */
 		headingShownAs() {
 			return headingLook(this.headingLook)
@@ -369,7 +370,7 @@ export default {
 
 		/**
 		 * @return {string} The SVG path of the icon before each link, or '' for none.
-		 * @spec openspec/changes/documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
+		 * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
 		 */
 		iconPath() {
 			return linkIconPath(this.linkIcon)
@@ -572,7 +573,7 @@ export default {
 		async loadCounts() {
 			// A later call (a sign-out, another visitor) wins over a read
 			// still under way, so a count never outlives its visitor.
-			const load = ++this.countLoad
+			const load = this.startCountLoad()
 			if (ownShell(this.mijn) === null) {
 				this.countStore = {}
 				return
@@ -588,19 +589,48 @@ export default {
 		},
 
 		/**
-		 * The rows of one counted collection, or null when it is not offered.
+		 * Start a new count load: the papers reader starts afresh and the
+		 * load number moves on, so an older load stops writing.
 		 *
-		 * @param {{app: string, collection: string}} source A counted collection.
-		 * @return {Promise<Array|null>} The rows, or null.
+		 * @return {number} The number of this load.
+		 * @spec openspec/changes/folder-paper-counts/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 */
+		startCountLoad() {
+			// A fresh papers reader per load, so a sign-out or a failed read is not kept.
+			this.paperApi = null
+			return ++this.countLoad
+		},
+
+		/**
+		 * The rows of one counted collection, or its papers when the source
+		 * names a group of them; null when it is not offered.
+		 *
+		 * @param {{app: string, collection: string, documents?: string}} source A counted collection.
+		 * @return {Promise<Array|null>} The rows or papers, or null.
 		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
 		 */
 		async readCount(source) {
-			const collection = ownCollection(
-				this.mijn,
-				source.app,
-				source.collection,
-			)
-			return collection ? ownRows(this.mijn, collection) : null
+			const collection = ownCollection(this.mijn, source.app, source.collection)
+			if (!collection) {
+				return null
+			}
+			const rows = await ownRows(this.mijn, collection)
+			return source.documents
+				? this.readPaperCount({ collection, rows, group: source.documents })
+				: rows
+		},
+
+		/**
+		 * The papers of one group on the given rows, read through the same
+		 * once-per-row reader the documents table uses.
+		 *
+		 * @param {{collection: object, rows: Array|null, group: string}} read The collection the papers hang on, its rows and the papers group.
+		 * @return {Promise<Array|null>} The papers, or null when they cannot be read.
+		 * @spec openspec/changes/folder-paper-counts/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 */
+		readPaperCount(read) {
+			this.paperApi = this.paperApi || documentsReadOnce(this.mijn?.api)
+			return readPapers({ ...read, api: this.paperApi })
 		},
 
 		/**
@@ -925,8 +955,18 @@ export default {
 	}
 
 	.nl-link-list--side .utrecht-link-list__link[aria-current='page'] {
+		position: relative;
 		border-radius: 0.375rem;
-		box-shadow: inset 0 -3px 0 var(--nldesign-color-primary, currentcolor);
+	}
+
+	/* The bar under the current tab stops where the corner curve starts. */
+	.nl-link-list--side .utrecht-link-list__link[aria-current='page']::after {
+		content: '';
+		position: absolute;
+		inset-block-end: 0;
+		inset-inline: 0.375rem;
+		border-block-end: 3px solid var(--nldesign-color-primary, currentcolor);
+		pointer-events: none;
 	}
 }
 

@@ -25,6 +25,7 @@ A `productFinder` block SHALL show one question at a time with its position, the
 #### Scenario: Living outside the centre
 - **WHEN** a resident answers Nee to "Woont u in de binnenstad?" and that answer rules out eight of twelve products
 - **THEN** the block reads "Nog 4 van de 12 producten passen bij uw antwoorden" and lists "Vallen af door uw antwoorden (8)" folded
+- @e2e exclude partly covered by tests/product-finder.spec.mjs 'the page shows the position, the count, the folded list and the promise to keep nothing' (node): the answer rules out the products and the count sentence reads 4 of 12
 
 #### Scenario: Changing an earlier answer
 - **WHEN** she picks the chip of question 1 and changes her answer
@@ -38,3 +39,4 @@ The product finder SHALL evaluate the answers in the browser and MUST NOT send o
 #### Scenario: No request with answers
 - **WHEN** a resident answers all five questions
 - **THEN** the browser has sent no request containing an answer
+- @e2e exclude covered by tests/product-finder.spec.mjs 'no request carries an answer, and nothing is stored' (node source check: the evaluation never touches the network and the client has no parameter for an answer)

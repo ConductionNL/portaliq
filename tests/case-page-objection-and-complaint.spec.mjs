@@ -12,6 +12,7 @@
 // @spec openspec/changes/archive/2026-11-24-case-page-objection-and-complaint/specs/citizen-case-objection-and-complaint/spec.md#requirement-the-case-page-offers-the-actions-the-server-lists-req-coc-002
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
 	caseActionsView,
@@ -106,4 +107,24 @@ test('a closed window shows the server sentence, any other refusal nothing', () 
 		'De termijn voor bezwaar is voorbij.',
 	)
 	assert.equal(closedRefusal({ status: 403, error: 'cross_ref_refused' }), '')
+})
+
+test('the receipt reads in Dutch as a resident reads it', () => {
+	const nl = JSON.parse(readFileSync(new URL('../src/shared/i18n/nl.json', import.meta.url), 'utf8'))
+	const dutch = (key, vars = {}) =>
+		(nl[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? '')
+	assert.deepEqual(receiptLines(dutch, { reference: 'K-2026-0311' }), [
+		'Wij hebben het ontvangen. Kenmerk K-2026-0311.',
+		'U vindt het als eigen zaak in Mijn zaken.',
+	])
+})
+
+test('the case action button stays offered beside the receipt', () => {
+	// The receipt replaces the form only; the button row is drawn from the
+	// server's list and nothing in the page hides it on `submitted`.
+	const page = readFileSync(new URL('../src/site/components/e/CitizenCase.vue', import.meta.url), 'utf8')
+	const template = page.slice(0, page.indexOf('<script'))
+	assert.match(template, /<button\s+v-if="entry\.open"/)
+	assert.match(template, /<CaseActionForm[\s\S]*?@cancel="openCaseAction = ''" \/>/)
+	assert.doesNotMatch(template, /<CaseActionForm[^>]*@submitted/)
 })

@@ -1,0 +1,5 @@
+{
+  "change": "own-widgets-keep-heading-when-empty",
+  "tracking_issue": 5266,
+  "feature_branch": "feature/5266/own-widgets-keep-heading-when-empty"
+}

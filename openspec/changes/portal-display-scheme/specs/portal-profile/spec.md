@@ -8,13 +8,16 @@ A signed-in person MUST be able to choose how the portal shows itself: "Volg mij
 - GIVEN a signed-in client on /account
 - WHEN they open Taal en weergave
 - THEN a Weergave choice shows "Volg mijn apparaat", "Licht" and "Donker", with the line "Licht, donker of volg je apparaat.", as board conduction/PtAccount draws it
+- @e2e exclude Node: the choice, its line and its nl, en, fr and de labels are checked by tests/display-scheme.spec.mjs; the render against PtAccount is a visual comparison, not a test
 
 #### Scenario: The choice holds everywhere
 - GIVEN a client who chose Donker
 - WHEN they sign in on another device
 - THEN the portal opens dark, as board conduction/PtAccountDark draws it
+- @e2e tests/e2e/identity-display-scheme.spec.ts "a resident who chose dark reads dark from another session"
 
 #### Scenario: Follow the device
 - GIVEN a client who chose Volg mijn apparaat
 - WHEN their device prefers a dark colour scheme
 - THEN the portal shows dark, and light otherwise
+- @e2e exclude Node: following the device sets no body attribute, so the thematiq set's prefers-color-scheme rule applies; checked by tests/display-scheme.spec.mjs

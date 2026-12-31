@@ -37,9 +37,9 @@ it with `{bsn}`.
 - **GIVEN** a signed-in resident
 - **WHEN** they call `GET /portal/api/identity/registered-details` with another person's BSN as a parameter
 - **THEN** the parameter is ignored and only their own record is returned
-- @e2e exclude covered by tests/Unit/Controller/PortalRegisteredDetailsControllerTest.php::testASuppliedIdentifierIsIgnoredAndOnlyTheBearersOwnRecordIsRead (phpunit)
 
 #### Scenario: An account without a BSN shows why nothing is there
+
 - **GIVEN** a resident whose broker supplied a pseudonym instead of a BSN
 - **WHEN** they open "My details"
 - **THEN** they read "Bij deze manier van inloggen kan het portaal geen geregistreerde gegevens tonen." (board MyAccountWithoutDigid), and no lookup is made
@@ -67,6 +67,7 @@ nothing about registered details, since there is no record to miss; a source
 that fails SHALL still say so.
 
 #### Scenario: The BRP source is down
+
 - **GIVEN** the OpenConnector source `brp-haalcentraal` is not reachable
 - **WHEN** a resident opens "My details"
 - **THEN** they read "Uw gegevens uit de basisregistratie kunnen nu niet worden getoond." (board MyDetails) and the log holds the cause without the BSN

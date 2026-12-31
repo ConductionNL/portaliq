@@ -66,6 +66,30 @@ class CaseMessageEntriesTest extends TestCase {
 		$this->assertSame('Jules Bakker', $out[0]['senderName']);
 	}//end testTheSendersOrganisationPassesThrough()
 
+	/**
+	 * A post names the files it came with; a post without files has no `files`
+	 * key, and anything that is not a name is dropped (board conduction/PtTicket).
+	 *
+	 * @return void
+	 */
+	public function testAPostNamesTheFilesItCameWith(): void {
+		$long = str_repeat('a', 250).'.png';
+		$out  = (new CaseMessageEntries())->entries(
+			[
+				['id' => 'a', 'body' => 'De index hangt.', 'receivedAt' => '2026-12-09T11:20:00Z', 'files' => ['schermafbeelding-indexeren.png', ' ', ['nested'], 7, $long]],
+				['id' => 'b', 'body' => 'Dank.', 'receivedAt' => '2026-12-09T12:05:00Z'],
+				['id' => 'c', 'body' => 'Twaalf.', 'receivedAt' => '2026-12-08T12:05:00Z', 'files' => array_map(static fn (int $i): string => "f$i.txt", range(1, 12))],
+				['id' => 'd', 'body' => 'Geen lijst.', 'receivedAt' => '2026-12-07T12:05:00Z', 'files' => 'los.txt'],
+			]
+		);
+
+		$this->assertArrayNotHasKey('files', $out[0]);
+		$this->assertSame(['schermafbeelding-indexeren.png', '7', mb_substr($long, 0, 200)], $out[1]['files']);
+		$this->assertCount(10, $out[2]['files']);
+		$this->assertSame('f10.txt', $out[2]['files'][9]);
+		$this->assertArrayNotHasKey('files', $out[3]);
+	}//end testAPostNamesTheFilesItCameWith()
+
 	public function testAnEntryThatSaysNothingOrIsNoMapIsDropped(): void {
 		$out = (new CaseMessageEntries())->entries(['text', null, ['id' => 'x', 'subject' => '', 'body' => ['nested']], ['id' => 7, 'body' => 'Alleen tekst']]);
 
