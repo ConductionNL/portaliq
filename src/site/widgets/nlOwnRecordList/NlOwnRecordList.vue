@@ -281,23 +281,21 @@
 									v-if="row.download"
 									class="utrecht-link nl-own-record-list__icon-action"
 									:title="tr('Download')"
+									:aria-label="tr('Download')"
 									:href="row.download"
 									download
 									data-testid="nl-own-record-list-download">
-									<ActionIcon
-										name="download"
-										:label="tr('Download')" />
+									<ActionIcon name="download" />
 								</a>
 								<a
 									v-else-if="row.paper"
 									class="utrecht-link nl-own-record-list__icon-action"
 									:title="tr('Download')"
+									:aria-label="tr('Download')"
 									href="#"
 									data-testid="nl-own-record-list-download"
 									@click.prevent="download(row)">
-									<ActionIcon
-										name="download"
-										:label="tr('Download')" />
+									<ActionIcon name="download" />
 								</a>
 								<a
 									v-if="row.ubl"
@@ -311,9 +309,10 @@
 									v-if="row.share"
 									class="utrecht-link nl-own-record-list__icon-action"
 									:title="tr('Share')"
+									:aria-label="tr('Share')"
 									:href="row.share"
 									data-testid="nl-own-record-list-share">
-									<ActionIcon name="share" :label="tr('Share')" />
+									<ActionIcon name="share" />
 								</a>
 							</span>
 						</td>

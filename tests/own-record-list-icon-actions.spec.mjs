@@ -24,36 +24,26 @@ const actions = source.slice(
 	),
 )
 
-test('download and share are icon buttons with an accessible name', () => {
-	for (const testId of [
-		'nl-own-record-list-download',
-		'nl-own-record-list-share',
-	]) {
-		const at = actions.indexOf(`data-testid="${testId}"`)
-		assert.ok(at > 0, `${testId} is drawn`)
-		const anchor = actions.slice(at, actions.indexOf('</a', at))
-		assert.match(
-			anchor,
-			/<ActionIcon\s+name="(download|share)"\s+:label="tr\('(Download|Share)'\)"/,
-		)
+const iconAnchors = actions
+	.slice(0, actions.indexOf('</td>'))
+	.split('<a')
+	.filter((anchor) => anchor.includes('nl-own-record-list__icon-action'))
+
+test('download, paper download and share are icon buttons', () => {
+	assert.equal(iconAnchors.length, 3)
+	for (const anchor of iconAnchors) {
+		assert.match(anchor, /<ActionIcon\s+name="(download|share)"\s*\/>/)
 	}
 })
 
-test('every icon action also carries a title', () => {
-	const count = (
-		actions
-			.slice(0, actions.indexOf('</td>'))
-			.match(/nl-own-record-list__icon-action/g) || []
-	).length
-	assert.equal(count, 3)
-	assert.equal(
-		(actions.slice(0, actions.indexOf('</td>')).match(/:title="tr\(/g) || [])
-			.length,
-		3,
-	)
+test('every icon action carries its accessible name and a title', () => {
+	for (const anchor of iconAnchors) {
+		assert.match(anchor, /:aria-label="tr\('(Download|Share)'\)"/)
+		assert.match(anchor, /:title="tr\('(Download|Share)'\)"/)
+	}
 })
 
-test('the icon is decorative and its label is visually hidden text', () => {
+test('the icon itself is decorative', () => {
 	const icon = readFileSync(
 		new URL(
 			'../src/site/widgets/nlOwnRecordList/ActionIcon.vue',
@@ -62,5 +52,4 @@ test('the icon is decorative and its label is visually hidden text', () => {
 		'utf8',
 	)
 	assert.match(icon, /<svg[^>]*aria-hidden="true"/)
-	assert.match(icon, /nl-own-record-list__sr/)
 })

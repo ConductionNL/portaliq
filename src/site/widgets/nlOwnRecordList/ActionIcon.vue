@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<span class="nl-own-record-list__icon-wrap">
+	<span class="nl-own-record-list__icon-wrap" aria-hidden="true">
 		<svg
 			class="nl-own-record-list__icon"
 			viewBox="0 0 24 24"
@@ -11,7 +11,6 @@ SPDX-License-Identifier: EUPL-1.2
 			focusable="false">
 			<path fill="currentColor" :d="path" />
 		</svg>
-		<span class="nl-own-record-list__sr">{{ label }}</span>
 	</span>
 </template>
 
@@ -22,8 +21,7 @@ const PATHS = {
 }
 
 /**
- * An icon for a row action: a decorative glyph plus a visually hidden text that
- * carries the action's accessible name.
+ * A decorative glyph for a row action; the link around it carries the accessible name.
  */
 export default {
 	name: 'ActionIcon',
@@ -31,11 +29,13 @@ export default {
 	props: {
 		/** The glyph: `download` or `share`. */
 		name: { type: String, default: 'download' },
-		/** The accessible name, already translated. */
-		label: { type: String, default: '' },
 	},
 
 	computed: {
+		/**
+		 * @return {string} The glyph's svg path.
+		 * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
+		 */
 		path() {
 			return PATHS[this.name] || PATHS.download
 		},
@@ -51,17 +51,5 @@ export default {
 .nl-own-record-list__icon {
 	width: 18px;
 	height: 18px;
-}
-
-.nl-own-record-list__sr {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	margin: -1px;
-	padding: 0;
-	border: 0;
-	clip-path: inset(50%);
-	white-space: nowrap;
 }
 </style>
