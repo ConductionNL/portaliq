@@ -43,8 +43,8 @@ test('without tracking or a form id the body carries empty touches and no action
 
 test('a filled honeypot travels as _hp, an empty one not at all', async () => {
 	const calls = stubSite('/apps/portaliq/api/content/site')
-	await submitLandingPageForm({ name: 'B' }, {}, 'form-b', 'http://spam.example')
-	await submitLandingPageForm({ name: 'B' }, {}, 'form-b', '')
+	await submitLandingPageForm({ name: 'B' }, { honeypot: 'http://spam.example' }, 'form-b')
+	await submitLandingPageForm({ name: 'B' }, { honeypot: '' }, 'form-b')
 	assert.equal(calls[0].body._hp, 'http://spam.example')
 	assert.equal('_hp' in calls[1].body, false)
 })

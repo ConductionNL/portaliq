@@ -95,12 +95,12 @@ class SignInWordsTest extends TestCase {
 
 		$this->assertSame(
 			['text' => 'x', 'linkLabel' => 'Kijk', 'linkHref' => '/demo-toegang'],
-			$words->withFollowableLink(texts: ['text' => 'x', 'linkLabel' => 'Kijk', 'linkHref' => '/demo-toegang'], labelKey: 'linkLabel', hrefKey: 'linkHref')
+			$words->withFollowableLink(texts: ['text' => 'x', 'linkLabel' => 'Kijk', 'linkHref' => '/demo-toegang'])
 		);
 		$this->assertSame(
 			['text' => 'x'],
-			$words->withFollowableLink(texts: ['text' => 'x', 'linkLabel' => 'Kijk', 'linkHref' => 'javascript:alert(1)'], labelKey: 'linkLabel', hrefKey: 'linkHref')
+			$words->withFollowableLink(texts: ['text' => 'x', 'linkLabel' => 'Kijk', 'linkHref' => 'javascript:alert(1)'])
 		);
-		$this->assertSame(['text' => 'x'], $words->withFollowableLink(texts: ['text' => 'x', 'linkHref' => '/a'], labelKey: 'linkLabel', hrefKey: 'linkHref'));
+		$this->assertSame(['text' => 'x'], $words->withFollowableLink(texts: ['text' => 'x', 'linkHref' => '/a']));
 	}//end testALinkStaysOnlyWithALabelAndAFollowableDestination()
 }//end class

@@ -31,6 +31,7 @@ use OCA\Portaliq\Kernel\Contracts\DestinationIntakeInterface;
 use OCA\Portaliq\Service\Identity\PortalAccountLookup;
 use OCA\Portaliq\Service\PortalSchemaReader;
 use OCA\Portaliq\Kernel\DestinationRefusal;
+use OCP\AppFramework\Http\JSONResponse;
 
 /**
  * Submits a bound form into its destination, or checks the binding.
@@ -62,6 +63,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 * @param SubmitFailureLog|null $failures Gives a failed submit its error code and log line.
 	 * @param PortalAccountLookup|null $accounts Finds the resident's account.
 	 * @param RemoteFormDestinations|null $remotes The administrator's allowed remote destinations.
+	 * @param EndpointFormSubmit|null $endpointForm Submits a form to an app endpoint, local or an allowed remote.
 	 */
 	public function __construct(
 		private readonly DestinationSubmit $submitter,
@@ -70,6 +72,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 		private readonly ?SubmitFailureLog $failures = null,
 		private readonly ?PortalAccountLookup $accounts = null,
 		private readonly ?RemoteFormDestinations $remotes = null,
+		private readonly ?EndpointFormSubmit $endpointForm = null,
 	) {
 	}//end __construct()
 
@@ -305,6 +308,48 @@ class DestinationIntake implements DestinationIntakeInterface {
 	}//end check()
 
 	/**
+	 * Submit a form whose destination is an app endpoint, on this instance or
+	 * an allowed remote; null when its destination is no endpoint.
+	 *
+	 * @param array<string, mixed> $action  The matched landing-page action.
+	 * @param array<string, mixed> $answers The whitelisted answers.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
+	 */
+	public function submitToEndpoint(array $action, array $answers): ?JSONResponse {
+		if ($this->endpointForm?->isEndpointDestination(action: $action) !== true) {
+			return null;
+		}
+
+		return $this->endpointForm->submit(action: $action, answers: $answers);
+	}//end submitToEndpoint()
+
+	/**
+	 * The finding of an endpoint destination that names a remote instance the
+	 * administrator did not allow; none for a local endpoint or an allowed one.
+	 *
+	 * @param array<string, mixed> $destination The endpoint destination.
+	 *
+	 * @return array<int, array{property: string, code: string, message: string}>
+	 *
+	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
+	 */
+	private function remoteFindings(array $destination): array {
+		if (array_key_exists('remote', $destination) === false) {
+			return [];
+		}
+
+		$finding = ($this->remotes?->finding(destination: $destination) ?? 'Remote form destinations are not available on this instance.');
+		if ($this->remotes !== null && $this->remotes->urlOf(destination: $destination) !== null) {
+			return [];
+		}
+
+		return $this->single(code: self::REMOTE_NOT_ALLOWED, message: $finding);
+	}//end remoteFindings()
+
+	/**
 	 * The findings of one destination of the binding: its own, or a rule's.
 	 *
 	 * @param array<string, mixed> $binding The binding, with the destination to check.
@@ -318,26 +363,12 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
 	 */
 	private function checkOne(array $binding, array $render): array {
-		if (is_array($binding['destination'] ?? null) === true && array_key_exists('remote', $binding['destination']) === true) {
-			// A remote endpoint validates its own input; here only the
-			// administrator's allowlist is checked (REQ-LFE-004).
-			$finding = 'Remote form destinations are not available on this instance.';
-			if ($this->remotes !== null) {
-				$finding = $this->remotes->finding(destination: $binding['destination']);
-			}
-
-			if ($finding === null) {
-				return [];
-			}
-
-			return $this->single(code: self::REMOTE_NOT_ALLOWED, message: $finding);
-		}
-
 		$destination = $this->mapping->destinationOf(binding: $binding);
 		if ($destination === null && (new LocalEndpoint())->endpointOf(destination: ($binding['destination'] ?? null)) !== null) {
-			// An app endpoint on this instance validates its own input; there
-			// is no schema here to check the answers against (REQ-LFE-003).
-			return [];
+			// An app endpoint validates its own input; there is no schema here
+			// to check the answers against (REQ-LFE-003). A remote one is only
+			// checked against the administrator's allowlist (REQ-LFE-004).
+			return $this->remoteFindings(destination: (array)$binding['destination']);
 		}
 
 		if ($destination === null) {

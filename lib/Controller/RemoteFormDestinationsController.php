@@ -58,6 +58,8 @@ class RemoteFormDestinationsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @auth admin-only the allowlist decides where visitor answers are posted, so only an instance administrator may read or change it
+	 *
 	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
 	 */
 	public function index(): JSONResponse {
@@ -69,6 +71,8 @@ class RemoteFormDestinationsController extends Controller {
 	 * https base address are refused with a 422 and nothing is stored.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @auth admin-only the allowlist decides where visitor answers are posted, so only an instance administrator may read or change it
 	 *
 	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
 	 */

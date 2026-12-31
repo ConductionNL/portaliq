@@ -923,9 +923,8 @@ export default {
 			try {
 				const created = await submitLandingPageForm(
 					this.values,
-					campaignOf(this.portal),
+					{ ...campaignOf(this.portal), honeypot: this.honeypot },
 					this.formId,
-					this.honeypot,
 				)
 				this.filesNotSent = await filesNotSentAfter(
 					answerFields(this.fields),

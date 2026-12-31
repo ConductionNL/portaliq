@@ -577,6 +577,8 @@ export default {
 		 * The notice's link (`notice.linkLabel` and `linkHref`), or null.
 		 *
 		 * @return {{label: string, href: string}|null}
+		 *
+		 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#scenario-the-visitor-asks-for-access
 		 */
 		noticeLink() {
 			return this.page.notice ? signInNoticeLink(this.page.notice) : null

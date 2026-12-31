@@ -20,11 +20,15 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Intake;
 
+use OCA\Portaliq\Kernel\Contracts\PortalActionForwarderInterface;
 use OCA\Portaliq\Service\Intake\DestinationIntake;
+use OCA\Portaliq\Service\Intake\EndpointFormSubmit;
+use OCA\Portaliq\Service\Intake\RemoteFormPost;
 use OCA\Portaliq\Service\Intake\DestinationMapping;
 use OCA\Portaliq\Service\Intake\DestinationSubmit;
 use OCA\Portaliq\Service\Intake\RemoteFormDestinations;
 use OCA\Portaliq\Service\PortalSchemaReader;
+use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
@@ -53,6 +57,30 @@ class DestinationIntakeRemoteTest extends TestCase {
 
 		$this->assertSame(DestinationIntake::REMOTE_NOT_ALLOWED, $findings[0]['code']);
 	}//end testWithoutTheAllowlistEveryRemoteIsAFinding()
+
+	public function testSubmitToEndpointPostsAnAllowedRemoteAndPassesOnAnythingElse(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('{"conduction":"https://cloud.conduction.nl"}');
+		$remotes  = new RemoteFormDestinations(appConfig: $config);
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn(201);
+		$post = $this->createMock(RemoteFormPost::class);
+		$post->expects($this->once())->method('post')->with('https://cloud.conduction.nl'.self::ENDPOINT)->willReturn($response);
+		$forwarder = $this->createMock(PortalActionForwarderInterface::class);
+		$forwarder->method('decodeBody')->willReturn(['id' => 'lead-1']);
+		$intake = new DestinationIntake(
+			submitter: $this->createMock(DestinationSubmit::class),
+			mapping: new DestinationMapping(),
+			schemas: $this->createMock(PortalSchemaReader::class),
+			remotes: $remotes,
+			endpointForm: new EndpointFormSubmit(forwarder: $forwarder, remotes: $remotes, remote: $post)
+		);
+
+		$answer = $intake->submitToEndpoint(action: ['destination' => ['remote' => 'conduction', 'endpoint' => self::ENDPOINT]], answers: []);
+		$this->assertSame(['object' => ['id' => 'lead-1']], $answer?->getData());
+		$this->assertNull($intake->submitToEndpoint(action: ['destination' => ['register' => 'r', 'schema' => 's']], answers: []));
+		$this->assertNull($this->intake(withRemotes: true)->submitToEndpoint(action: ['destination' => ['endpoint' => self::ENDPOINT]], answers: []));
+	}//end testSubmitToEndpointPostsAnAllowedRemoteAndPassesOnAnythingElse()
 
 	/**
 	 * An intake whose allowlist holds `conduction`, or none at all.

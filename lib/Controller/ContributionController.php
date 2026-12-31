@@ -245,7 +245,6 @@ class ContributionController extends Controller implements PortalProtected {
 	 *                                                   behind a mailed one-time link. Absent answers 404.
 	 * @param PortalPageGrids|null        $pageGrids     The published grids of the serving portal's Mijn pages, read server-side.
 	 * @param AppStoreLines|null          $appStoreLines Marks installed apps against the app store (client-environment-status).
-	 * @param EndpointFormSubmit|null     $endpointForm  Forwards an endpoint form, to this instance or an allowed remote (REQ-LFE-004).
 	 */
 	public function __construct(
 		IRequest $request,
@@ -292,7 +291,6 @@ class ContributionController extends Controller implements PortalProtected {
 		private readonly ?AccountExportInterface $accountExport = null,
 		private readonly ?PortalPageGrids $pageGrids = null,
 		private readonly ?AppStoreLines $appStoreLines = null,
-		private readonly ?EndpointFormSubmit $endpointForm = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -3059,19 +3057,11 @@ class ContributionController extends Controller implements PortalProtected {
 		// No session, no party: a client never names whose it is.
 		$data = (new SessionPartyField())->stamp(action: $action, subject: [], data: $data);
 
-		// A form that posts to an app endpoint on this instance is forwarded
-		// there; nothing is written here (REQ-LFE-001).
-		// A remote destination (REQ-LFE-004) needs the injected submit, which
-		// carries the administrator's allowlist; without it a remote is refused.
-		$endpointForm = ($this->endpointForm ?? new EndpointFormSubmit(forwarder: $this->forwarder, rateLimit: $this->rateLimit));
-		if ($endpointForm->isEndpointDestination(action: $action) === true) {
-			// A filled honeypot is a bot: it reads a success and nothing is
-			// sent (REQ-LFE-004, spam protection).
-			if (trim((string)$this->request->getParam(key: '_hp', default: '')) !== '') {
-				return new JSONResponse(['object' => []]);
-			}
-
-			return $endpointForm->submit(action: $action, answers: $whitelisted);
+		// A form that posts to an app endpoint, on this instance or an allowed
+		// remote, is forwarded there; nothing is written here (REQ-LFE-001).
+		$endpointAnswer = $this->endpointFormAnswer(action: $action, answers: $whitelisted);
+		if ($endpointAnswer !== null) {
+			return $endpointAnswer;
 		}
 
 		if (is_array($action['destination'] ?? null) === true) {
@@ -3080,6 +3070,33 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return $this->anonymousObject(register: $register, schema: $schema, data: $data);
 	}//end writeAnonymous()
+
+	/**
+	 * The answer of a form whose destination is an app endpoint, or null when
+	 * it is not one. A filled honeypot is a bot: it reads a success and
+	 * nothing is sent.
+	 *
+	 * @param array<string, mixed> $action  The matched landing-page action.
+	 * @param array<string, mixed> $answers The whitelisted answers.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
+	 */
+	private function endpointFormAnswer(array $action, array $answers): ?JSONResponse {
+		$localForm = new EndpointFormSubmit(forwarder: $this->forwarder, rateLimit: $this->rateLimit);
+		if ($localForm->isEndpointDestination(action: $action) === false) {
+			return null;
+		}
+
+		if (trim((string)$this->request->getParam(key: '_hp', default: '')) !== '') {
+			return new JSONResponse(['object' => []]);
+		}
+
+		// The intake carries the allowlist of remote destinations (REQ-LFE-004);
+		// without it only this instance's endpoints are reached.
+		return ($this->intake?->submitToEndpoint(action: $action, answers: $answers) ?? $localForm->submit(action: $action, answers: $answers));
+	}//end endpointFormAnswer()
 
 	/**
 	 * Write the anonymous body as an object and answer it.

@@ -87,17 +87,15 @@ final class SignInWords {
 	 * The texts without their link when the link has no label or a
 	 * destination a visitor cannot follow: a link shows whole or not at all.
 	 *
-	 * @param array<string, string> $texts    The kept texts.
-	 * @param string                $labelKey The key of the link's label.
-	 * @param string                $hrefKey  The key of the link's destination.
+	 * @param array<string, string> $texts The kept texts, the link under `linkLabel` and `linkHref`.
 	 *
 	 * @return array<string, string>
 	 *
 	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#scenario-the-visitor-asks-for-access
 	 */
-	public function withFollowableLink(array $texts, string $labelKey, string $hrefKey): array {
-		if (($texts[$labelKey] ?? '') === '' || $this->followable(href: ($texts[$hrefKey] ?? '')) === false) {
-			unset($texts[$labelKey], $texts[$hrefKey]);
+	public function withFollowableLink(array $texts): array {
+		if (($texts['linkLabel'] ?? '') === '' || $this->followable(href: ($texts['linkHref'] ?? '')) === false) {
+			unset($texts['linkLabel'], $texts['linkHref']);
 		}
 
 		return $texts;

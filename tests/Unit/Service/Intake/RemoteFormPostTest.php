@@ -43,7 +43,7 @@ class RemoteFormPostTest extends TestCase {
 			$this->callback(function (array $options): bool {
 				return $options['body'] === '{"name":"Sanne Één"}'
 					&& $options['headers']['Content-Type'] === 'application/json'
-					&& $options['headers']['Idempotency-Key'] === 'key-1'
+					&& preg_match('/^[0-9a-f-]{36}$/', $options['headers']['Idempotency-Key']) === 1
 					&& $options['timeout'] === RemoteFormPost::TIMEOUT
 					&& $options['http_errors'] === false
 					&& $options['allow_redirects'] === false;
@@ -52,7 +52,7 @@ class RemoteFormPostTest extends TestCase {
 
 		$post = new RemoteFormPost(clients: $this->clients(client: $client), logger: $this->createMock(LoggerInterface::class));
 
-		$this->assertSame($response, $post->post(url: self::URL, body: ['name' => 'Sanne Één'], key: 'key-1'));
+		$this->assertSame($response, $post->post(url: self::URL, body: ['name' => 'Sanne Één']));
 	}//end testItPostsJsonWithAnIdempotencyKeyAndATimeout()
 
 	public function testAPostThatDoesNotArriveIsNullAndLogged(): void {

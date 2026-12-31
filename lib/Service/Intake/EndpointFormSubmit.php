@@ -132,7 +132,7 @@ final class EndpointFormSubmit {
 	 */
 	private function submitRemote(array $action, array $answers): JSONResponse {
 		$destination = (array)$action['destination'];
-		$url = $this->remotes?->urlOf(destination: $destination);
+		$url         = $this->remotes?->urlOf(destination: $destination);
 		if ($url === null || $this->remote === null) {
 			$finding = ($this->remotes?->finding(destination: $destination) ?? 'Remote form destinations are not available.');
 			return new JSONResponse(['error' => 'destination_not_allowed', 'errors' => ['_form' => $finding]], Http::STATUS_UNPROCESSABLE_ENTITY);
@@ -144,23 +144,34 @@ final class EndpointFormSubmit {
 			$answer = $this->answer(response: $response);
 		}
 
-		if ($answer->getStatus() === Http::STATUS_SERVICE_UNAVAILABLE && $this->failures !== null) {
-			// The visitor keeps the answers and gets a code staff can find in
-			// the submit failure log (REQ-FGV-003).
-			$code = $this->failures->record(
-				binding: [
-					'portal' => (string)($action['portal'] ?? ''),
-					'route' => (string)($action['route'] ?? ''),
-					'title' => (string)($action['title'] ?? ''),
-				],
-				status: ($response?->getStatusCode() ?? 0),
-				message: 'remote form post to '.trim((string)$destination['remote']).' failed'
-			);
-			$answer->setData(['error' => 'try_again_later', 'code' => $code]);
+		return $this->withFailureCode(answer: $answer, action: $action, status: ($response?->getStatusCode() ?? 0));
+	}//end submitRemote()
+
+	/**
+	 * A "try again later" answer with the code of its entry in the submit
+	 * failure log (REQ-FGV-003); any other answer as it is.
+	 *
+	 * @param JSONResponse         $answer The visitor's answer.
+	 * @param array<string, mixed> $action The matched action, its destination remote.
+	 * @param int                  $status What the remote answered, 0 when nothing.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
+	 */
+	private function withFailureCode(JSONResponse $answer, array $action, int $status): JSONResponse {
+		if ($answer->getStatus() !== Http::STATUS_SERVICE_UNAVAILABLE || $this->failures === null) {
+			return $answer;
 		}
 
-		return $answer;
-	}//end submitRemote()
+		$code = $this->failures->record(
+			binding: ['portal' => (string)($action['portal'] ?? ''), 'route' => (string)($action['route'] ?? ''), 'title' => (string)($action['title'] ?? '')],
+			status: $status,
+			message: 'remote form post to '.trim((string)($action['destination']['remote'] ?? '')).' failed'
+		);
+
+		return $answer->setData(['error' => 'try_again_later', 'code' => $code]);
+	}//end withFailureCode()
 
 	/**
 	 * The forwarded body: the answers, the destination's `fixed` values over

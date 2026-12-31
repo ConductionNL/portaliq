@@ -65,28 +65,14 @@ class RemoteFormPost {
 	 *
 	 * @param string               $url  The allowed remote address.
 	 * @param array<string, mixed> $body The mapped answers.
-	 * @param string|null          $key  The Idempotency-Key, a fresh one when null.
 	 *
 	 * @return IResponse|null
 	 *
 	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
 	 */
-	public function post(string $url, array $body, ?string $key = null): ?IResponse {
+	public function post(string $url, array $body): ?IResponse {
 		try {
-			return $this->clients->newClient()->post(
-				$url,
-				[
-					'body' => (string)json_encode($body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-					'headers' => [
-						'Content-Type' => 'application/json',
-						'Accept' => 'application/json',
-						'Idempotency-Key' => ($key ?? self::newKey()),
-					],
-					'timeout' => self::TIMEOUT,
-					'http_errors' => false,
-					'allow_redirects' => false,
-				]
-			);
+			return $this->clients->newClient()->post($url, self::options(body: $body));
 		} catch (Throwable $failure) {
 			$this->logger->warning(
 				sprintf('[portaliq] remote form post to %s did not arrive: %s', $url, $failure->getMessage()),
@@ -95,6 +81,26 @@ class RemoteFormPost {
 			return null;
 		}
 	}//end post()
+
+	/**
+	 * The request options: a JSON body, a fresh Idempotency-Key, the timeout,
+	 * and neither redirects nor exceptions for an error status.
+	 *
+	 * @param array<string, mixed> $body The mapped answers.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
+	 */
+	public static function options(array $body): array {
+		return [
+			'body' => (string)json_encode($body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+			'headers' => ['Content-Type' => 'application/json', 'Accept' => 'application/json', 'Idempotency-Key' => self::newKey()],
+			'timeout' => self::TIMEOUT,
+			'http_errors' => false,
+			'allow_redirects' => false,
+		];
+	}//end options()
 
 	/**
 	 * A random version-4 UUID for the Idempotency-Key header.

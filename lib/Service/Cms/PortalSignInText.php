@@ -322,9 +322,7 @@ class PortalSignInText {
 	 */
 	private function withNotice(array $kept, array $page): array {
 		$notice = $this->words->withFollowableLink(
-			texts: $this->words->texts(source: ($page['notice'] ?? null), keys: ['title', 'text', 'linkLabel', 'linkHref']),
-			labelKey: 'linkLabel',
-			hrefKey: 'linkHref'
+			texts: $this->words->texts(source: ($page['notice'] ?? null), keys: ['title', 'text', 'linkLabel', 'linkHref'])
 		);
 
 		if (($notice['text'] ?? '') !== '') {

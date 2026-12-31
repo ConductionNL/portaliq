@@ -78,18 +78,14 @@ class RemoteFormDestinations {
 	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
 	 */
 	public function all(): array {
-		$raw     = $this->appConfig->getValueString(app: AppIdentity::APP_ID, key: self::KEY, default: '');
-		$decoded = json_decode($raw, true);
+		$decoded = json_decode($this->appConfig->getValueString(app: AppIdentity::APP_ID, key: self::KEY, default: ''), true);
 		if (is_array($decoded) === false) {
 			return [];
 		}
 
 		$allowed = [];
-		foreach ($decoded as $name => $base) {
-			$clean = $this->cleanBase(base: $base);
-			if (is_string($name) === true && trim($name) !== '' && $clean !== null) {
-				$allowed[trim($name)] = $clean;
-			}
+		foreach ($this->accepted(remotes: $decoded) as $name => $base) {
+			$allowed[trim((string)$name)] = $base;
 		}
 
 		return $allowed;
@@ -166,18 +162,13 @@ class RemoteFormDestinations {
 	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#scenario-a-destination-that-is-not-allowed-is-refused
 	 */
 	public function finding(mixed $destination): ?string {
-		if ($this->isRemote(destination: $destination) === false) {
-			return 'The form destination names no remote instance.';
+		$remote = $this->remoteName(destination: $destination);
+		if ($remote === '') {
+			return 'The form destination must name an allowed remote instance.';
 		}
 
-		$destination = (array)$destination;
-		$remote      = $destination['remote'];
-		if (is_string($remote) === false || trim($remote) === '') {
-			return 'The form destination\'s remote must be the name of an allowed remote instance.';
-		}
-
-		if (array_key_exists(trim($remote), $this->all()) === false) {
-			return sprintf('The remote "%s" is not on the administrator\'s list of allowed form destinations.', trim($remote));
+		if (array_key_exists($remote, $this->all()) === false) {
+			return sprintf('The remote "%s" is not on the administrator\'s list of allowed form destinations.', $remote);
 		}
 
 		if ((new LocalEndpoint())->endpointOf(destination: $destination) === null) {
@@ -186,6 +177,22 @@ class RemoteFormDestinations {
 
 		return null;
 	}//end finding()
+
+	/**
+	 * The remote a destination names, trimmed; '' when it names none.
+	 *
+	 * @param mixed $destination A form action's destination.
+	 *
+	 * @return string
+	 */
+	private function remoteName(mixed $destination): string {
+		$remote = '';
+		if ($this->isRemote(destination: $destination) === true && is_string(((array)$destination)['remote']) === true) {
+			$remote = trim(((array)$destination)['remote']);
+		}
+
+		return $remote;
+	}//end remoteName()
 
 	/**
 	 * A base address as https without path noise, or null when it is not one.
@@ -200,14 +207,9 @@ class RemoteFormDestinations {
 		}
 
 		$base  = rtrim(trim($base), '/');
-		$parts = parse_url($base);
-		if ($parts === false
-			|| ($parts['scheme'] ?? '') !== 'https'
-			|| ($parts['host'] ?? '') === ''
-			|| isset($parts['user']) === true
-			|| isset($parts['query']) === true
-			|| isset($parts['fragment']) === true
-		) {
+		$parts = (array)parse_url($base);
+		$plain = array_intersect_key($parts, ['user' => true, 'pass' => true, 'query' => true, 'fragment' => true]) === [];
+		if (($parts['scheme'] ?? '') !== 'https' || ($parts['host'] ?? '') === '' || $plain === false) {
 			return null;
 		}
 
