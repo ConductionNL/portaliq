@@ -51,6 +51,7 @@
                 },
                 "nextcloud": {
                     "title": "Met een account",
+                    "passkey": "Inloggen met passkey",
                     "text": "Voor wie publicaties volgt, dossiers bewaart of een vraag stelt. Geen DigiD nodig.",
                     "button": "Inloggen",
                     "form": "password",
@@ -82,6 +83,7 @@
                         },
                         "nextcloud": {
                             "title": "With an account",
+                            "passkey": "Log in with a passkey",
                             "text": "For anyone who follows publications, keeps files or asks a question. No DigiD needed.",
                             "button": "Log in",
                             "userLabel": "E-mail address",
