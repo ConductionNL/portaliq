@@ -139,4 +139,35 @@ class PortalBlockLayoutFootTest extends TestCase {
 		);
 		$this->assertSame(expected: 'invoiceDate', actual: $found[0]['foot']['yearField']);
 	}//end testAFootKeepsAWellFormedYearField()
+
+	/**
+	 * A foot keeps the words of its year download, per language, only with a year field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-the-year-in-one-download
+	 */
+	public function testAFootKeepsTheWordsOfItsYearDownloadOnlyWithAYearField(): void {
+		$foot  = new PortalBlockLayoutFoot();
+		$words = [
+			'sentence'  => 'x',
+			'yearField' => 'invoiceDate',
+			'download'  => 'Download alle facturen van {year}',
+			'downloads' => ['en' => 'Download all invoices of {year}'],
+		];
+		$this->assertSame(expected: ['foot' => $words], actual: $foot->forEntry(entry: ['foot' => $words]));
+
+		unset($words['yearField']);
+		$this->assertSame(expected: ['foot' => ['sentence' => 'x']], actual: $foot->forEntry(entry: ['foot' => $words]));
+
+		$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/mijn-commonground.json';
+		$layout = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['blockLayout'];
+		$found  = array_values(
+			array_filter(
+				(new PortalBlockLayout())->project(layout: $layout),
+				static fn (array $entry): bool => isset($entry['foot']['download']) === true
+			)
+		);
+		$this->assertSame(expected: 'Download alle facturen van {year}', actual: $found[0]['foot']['download']);
+	}//end testAFootKeepsTheWordsOfItsYearDownloadOnlyWithAYearField()
 }//end class

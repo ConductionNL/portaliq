@@ -9,7 +9,8 @@
  * `sentences`, and a field of the rows whose values add up to the total,
  * after a label (per language under `sumLabels`). A date field of the rows
  * under `yearField` fills `{year}` ("7 van 10 facturen in 2026", "Totaal
- * 2026"). Anything else is left out, never guessed.
+ * 2026"), and the words of a button that downloads the year's papers
+ * under `download` (per language under `downloads`). Anything else is left out, never guessed.
  *
  * @category Service
  * @package  OCA\Portaliq\Service\Cms
@@ -43,7 +44,7 @@ class PortalBlockLayoutFoot {
 	private const FIELD = '/^[A-Za-z][A-Za-z0-9_]*$/';
 
 	/**
-	 * The entry's `foot` as `{sentence?, sentences?, sumField?, sumLabel?, sumLabels?, yearField?}`,
+	 * The entry's `foot` as `{sentence?, sentences?, sumField?, sumLabel?, sumLabels?, yearField?, download?, downloads?}`,
 	 * or nothing without a sentence and without a sum field.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
@@ -64,7 +65,13 @@ class PortalBlockLayoutFoot {
 			return [];
 		}
 
-		return ['foot' => array_merge($out, $this->named(foot: $foot, key: 'yearField'))];
+		$year = $this->named(foot: $foot, key: 'yearField');
+		if ($year !== []) {
+			// The year download needs a year to name, so it is kept only with a year field.
+			$year = array_merge($year, $this->words(foot: $foot, text: 'download'));
+		}
+
+		return ['foot' => array_merge($out, $year)];
 	}//end forEntry()
 
 	/**
@@ -119,7 +126,7 @@ class PortalBlockLayoutFoot {
 	 * One wording of the foot: its text and its texts per language under the plural, or nothing without text.
 	 *
 	 * @param array<string, mixed> $foot The stored foot.
-	 * @param string               $text The key of the text: `sentence` or `sumLabel`.
+	 * @param string               $text The key of the text: `sentence`, `sumLabel` or `download`.
 	 *
 	 * @return array<string, mixed> `[$text => ..., $plural => ...]`, or empty.
 	 */

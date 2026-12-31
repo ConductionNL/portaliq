@@ -15,8 +15,8 @@
 - [ ] 7. Invoices with PDF and UBL, yearly total and zip, cost per month with a table alternative, billing address (REQ-CSP-007).
   - [x] 7a. The zip of a year's papers: `GET /portal/api/collections/{register}/{schema}/documents-year/{year}` packs the files of the subject's own rows of that year, for a collection whose `documents` declares `year: {dateField, mimeType?}` (pdf by default). A collection whose papers need an `opened` or `terms` check is never bundled.
   - [x] 7b. The download button under a table: a foot's `download` words (per language in `downloads`) with `{year}` offer the year's zip; Mijn Commonground's invoices page uses it.
-  - [ ] 7c. shillinq's `salesInvoices` declaring `documents.year` (ConductionNL/shillinq#4592, PR shillinq#4593), then a Playwright test of the download.
-  - [x] 7d. An open invoice draws its pay-by date in the warning tone: a source's `openStatuses` (Mijn Conduction: issued, overdue), node spec `tests/invoice-due-warning-tone.spec.mjs`.
+  - [x] 7c. shillinq's `salesInvoices` declaring `documents.year` (ConductionNL/shillinq#4592, merged in shillinq#4593), and the Playwright test of the download: `tests/e2e/mijn-invoices-year-in-one-download.spec.ts`.
+  - [x] 7d. An open invoice draws its pay-by date in the warning tone: a source's `openStatuses` (Mijn Conduction: issued, overdue), node spec `tests/invoice-due-warning-tone.spec.mjs` and the Playwright test `tests/e2e/mijn-open-invoice-due-with-files.spec.ts`.
   - [ ] 7e. PDF and UBL per invoice and the cost per month chart.
 - [x] 8. Document folders (REQ-CSP-008).
 - [ ] 9. Support hour budget (REQ-CSP-009), after Q4.
