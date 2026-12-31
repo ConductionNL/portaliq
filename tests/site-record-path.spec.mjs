@@ -14,6 +14,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+	recordIdOfSegment,
+	segmentOfEntry,
+} from '../src/site/lib/publicRecordsApi.js'
+import {
 	addressOfRecord,
 	pageRouteOf,
 	recordPathOf,
@@ -128,4 +132,27 @@ test('the page of a record path is the route without its segment', () => {
 	assert.equal(pageRouteOf('/bestuur/besluiten', 'other'), '/bestuur/besluiten')
 	// One segment is a page, never a record under home (App.vue parentRoute).
 	assert.equal(pageRouteOf('/one', 'one'), '/one')
+})
+
+test('an entry is named by its pathProperty, else by its id', () => {
+	const entry = { id: 'u-1', title: 'Besluit', slug: 'vaststelling-2027' }
+	assert.equal(segmentOfEntry(entry, 'slug'), 'vaststelling-2027')
+	assert.equal(segmentOfEntry(entry, ''), 'u-1')
+	assert.equal(segmentOfEntry({ id: 'u-2', title: 'Zonder' }, 'slug'), 'u-2')
+})
+
+test('a segment finds its record by pathProperty first, then as an id', () => {
+	const entries = [
+		{ id: 'u-1', slug: 'vaststelling-2027' },
+		{ id: 'u-2', slug: 'u-1' },
+	]
+	assert.equal(recordIdOfSegment(entries, 'vaststelling-2027', 'slug'), 'u-1')
+	assert.equal(recordIdOfSegment(entries, 'u-9', 'slug'), 'u-9')
+	// The slug is read first, also when another record's id has that value.
+	assert.equal(recordIdOfSegment(entries, 'u-1', 'slug'), 'u-2')
+	assert.equal(
+		recordIdOfSegment(entries, 'vaststelling-2027', ''),
+		'vaststelling-2027',
+	)
+	assert.equal(recordIdOfSegment(entries, '', 'slug'), '')
 })

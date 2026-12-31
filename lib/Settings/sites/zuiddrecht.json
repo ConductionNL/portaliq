@@ -1819,6 +1819,7 @@
                         "gridWidth": 12,
                         "gridHeight": 6,
                         "props": {
+                            "pathProperty": "slug",
                             "app": "stackiq",
                             "list": "softwareCatalogue",
                             "searchLabel": "Zoeken in de catalogus",
@@ -2056,6 +2057,7 @@
                         "gridWidth": 12,
                         "gridHeight": 6,
                         "props": {
+                            "pathProperty": "slug",
                             "app": "decidiq",
                             "list": "publicMeetings",
                             "searchLabel": "Zoek een vergadering",
@@ -2126,6 +2128,7 @@
                         "gridWidth": 12,
                         "gridHeight": 6,
                         "props": {
+                            "pathProperty": "slug",
                             "app": "decidiq",
                             "list": "memberVotingRecords",
                             "searchLabel": "Zoek een raadslid",
@@ -2398,6 +2401,7 @@
                         "gridWidth": 12,
                         "gridHeight": 6,
                         "props": {
+                            "pathProperty": "slug",
                             "app": "decidiq",
                             "list": "publicDecisions",
                             "searchLabel": "Zoek een besluit",

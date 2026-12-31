@@ -209,8 +209,10 @@ import {
 	recordFigures,
 	recordFilters,
 	recordIdFrom,
+	recordIdOfSegment,
 	recordTableCollection,
 	rowsPage,
+	segmentOfEntry,
 } from '../lib/publicRecordsApi.js'
 import {
 	addressOfRecord,
@@ -296,6 +298,8 @@ export default {
 		links: { type: Array, default: () => [] },
 		/** The record segment of a short record path (from the route), else read from `?record=`. */
 		recordParam: { type: String, default: '' },
+		/** The list key that names a record in its short path (`slug`); the record's id when empty or missing. */
+		pathProperty: { type: String, default: '' },
 		/** `{list(app, list), record(app, list, id)}` (test seam); the public routes otherwise. */
 		apiOverride: { type: Object, default: null },
 		/**
@@ -567,10 +571,12 @@ export default {
 
 				this.entries = entries
 				if (this.recordId) {
+					// A short path names the record by its `pathProperty`
+					// value or by its id (short-paths-for-pages-and-records D2).
 					this.record = await api.record(
 						this.app,
 						this.list,
-						this.recordId,
+						recordIdOfSegment(entries, this.recordId, this.pathProperty),
 					)
 					if (this.record === null) {
 						this.state = 'gone'
@@ -654,7 +660,7 @@ export default {
 			// host (siteAddress.js).
 			try {
 				return addressOfRecord(
-					String(entry.id),
+					segmentOfEntry(entry, this.pathProperty),
 					window.location.href,
 					runtimeConfig(),
 					this.recordParam,
