@@ -72,6 +72,13 @@ test('each source is read with the term, the limit and the portal', () => {
 	assert.equal(sourceUrl({ endpoint: '', term: 'afval' }), '')
 })
 
+test('Scenario: Only what the visitor may read: an endpoint on another origin is not read', () => {
+	assert.equal(sourceUrl({ endpoint: 'https://evil.example/search', term: 'afval' }), '')
+	assert.equal(sourceUrl({ endpoint: '//evil.example/search', term: 'afval' }), '')
+	assert.equal(sourceUrl({ endpoint: '/\\evil.example/search', term: 'afval' }), '')
+	assert.equal(sourceUrl({ endpoint: 'relative/search', term: 'afval' }), '')
+})
+
 test('Scenario: Results can be narrowed by kind, with the count per kind kept', () => {
 	const results = mergeResults(answers, options)
 

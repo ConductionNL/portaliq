@@ -35,14 +35,14 @@ export const DEFAULT_LIMIT = 20
  * The address of one source's read for a term.
  *
  * @param {{endpoint: string, term: string, portal?: string, limit?: number}} read The source's same-origin endpoint, the visitor's term, the portal shown and the row limit.
- * @return {string} The address, '' for a missing endpoint or an empty term.
+ * @return {string} The address, '' for a missing endpoint, an endpoint on another origin, or an empty term.
  * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-header-search-must-search-the-whole-site
  */
 export function sourceUrl(read) {
 	const { endpoint, term, portal, limit } = { limit: DEFAULT_LIMIT, ...read }
 	const base = trimmed(endpoint)
 	const words = trimmed(term)
-	if (base === '' || words === '') {
+	if (!sameOrigin(base) || words === '') {
 		return ''
 	}
 
@@ -52,6 +52,18 @@ export function sourceUrl(read) {
 	}
 
 	return `${base}${base.includes('?') ? '&' : '?'}${params.toString()}`
+}
+
+/**
+ * Whether an endpoint is a path on this origin. A placement can set the block's
+ * endpoints, and the block promises to read only the portal's own reads, so an
+ * absolute or protocol-relative address is not read at all.
+ *
+ * @param {string} endpoint The trimmed endpoint.
+ * @return {boolean}
+ */
+function sameOrigin(endpoint) {
+	return endpoint.startsWith('/') && !endpoint.startsWith('//') && !endpoint.includes('\\')
 }
 
 /**
