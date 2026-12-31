@@ -217,12 +217,8 @@ class SiteShell implements SiteShellInterface {
 	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-every-site-page-says-so-when-javascript-is-off-req-shj-001
 	 */
 	public function plainUrl(string $path = ''): string {
-		$route = trim($path, '/');
-		if ($route !== '') {
-			$route = '/' . $route;
-		}
-
-		if ($route === '') {
+		$route = '/' . trim($path, '/');
+		if ($route === '/') {
 			$route = trim((string)$this->request->getParam('route', ''));
 		}
 
