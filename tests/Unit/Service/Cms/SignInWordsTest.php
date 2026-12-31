@@ -84,4 +84,23 @@ class SignInWordsTest extends TestCase {
 		$this->assertSame([], $words->buttons(null, ['label']));
 		$this->assertSame([], $words->buttons('x', ['label']));
 	}//end testButtonsKeepOnlyThoseWithALabelAndOnlyAFollowableAddress()
+
+	/**
+	 * A link stays whole: with a label and a followable destination, or not at all.
+	 *
+	 * @return void
+	 */
+	public function testALinkStaysOnlyWithALabelAndAFollowableDestination(): void {
+		$words = new SignInWords();
+
+		$this->assertSame(
+			['text' => 'x', 'linkLabel' => 'Kijk', 'linkHref' => '/demo-toegang'],
+			$words->withFollowableLink(texts: ['text' => 'x', 'linkLabel' => 'Kijk', 'linkHref' => '/demo-toegang'], labelKey: 'linkLabel', hrefKey: 'linkHref')
+		);
+		$this->assertSame(
+			['text' => 'x'],
+			$words->withFollowableLink(texts: ['text' => 'x', 'linkLabel' => 'Kijk', 'linkHref' => 'javascript:alert(1)'], labelKey: 'linkLabel', hrefKey: 'linkHref')
+		);
+		$this->assertSame(['text' => 'x'], $words->withFollowableLink(texts: ['text' => 'x', 'linkHref' => '/a'], labelKey: 'linkLabel', hrefKey: 'linkHref'));
+	}//end testALinkStaysOnlyWithALabelAndAFollowableDestination()
 }//end class
