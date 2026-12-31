@@ -33,6 +33,7 @@ use OCA\Portaliq\BackgroundJob\PasswordResetRequestJob;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\RequestedPortalInterface;
+use OCA\Portaliq\Service\Identity\PasswordSet;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -56,12 +57,14 @@ class PasswordResetController extends Controller {
 	 * @param PortalResolverInterface  $portals         Resolves the portal being visited.
 	 * @param RequestedPortalInterface $requestedPortal Names the portal the request is for.
 	 * @param IJobList                 $jobs            Queues the lookup and the mail.
+	 * @param PasswordSet              $passwordSet     Checks the link's token and sets the password.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PortalResolverInterface $portals,
 		private readonly RequestedPortalInterface $requestedPortal,
 		private readonly IJobList $jobs,
+		private readonly PasswordSet $passwordSet,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -95,4 +98,40 @@ class PasswordResetController extends Controller {
 
 		return new JSONResponse(['sent' => true]);
 	}//end request()
+
+	/**
+	 * Set the new password from the mailed link. The link's account and token
+	 * come from the portal page that read them out of the address.
+	 *
+	 * @param string $userId   The account named in the link.
+	 * @param string $token    The token in the link.
+	 * @param string $password The new password.
+	 *
+	 * @return JSONResponse `{done: true}`; 404 when the portal offers no account way in;
+	 *                       400 `invalid_link` for a bad or used link;
+	 *                       422 `password_refused` when the platform's password rules refuse it.
+	 *
+	 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 10, period: 3600)]
+	#[UserRateLimit(limit: 10, period: 3600)]
+	public function set(string $userId = '', string $token = '', string $password = ''): JSONResponse {
+		$site = $this->portals->resolve(request: $this->request, portalSlug: $this->requestedPortal->slug(request: $this->request));
+		if ($site === null || PortalAuthConfig::fromPortal(portal: $site)->offers(mode: 'nextcloud') === false) {
+			return new JSONResponse(['error' => 'mode_not_offered'], Http::STATUS_NOT_FOUND);
+		}
+
+		$outcome = $this->passwordSet->apply(userId: $userId, token: $token, password: $password);
+		if ($outcome === PasswordSet::INVALID) {
+			return new JSONResponse(['error' => 'invalid_link'], Http::STATUS_BAD_REQUEST);
+		}
+
+		if ($outcome === PasswordSet::REFUSED) {
+			return new JSONResponse(['error' => 'password_refused'], Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+
+		return new JSONResponse(['done' => true]);
+	}//end set()
 }//end class

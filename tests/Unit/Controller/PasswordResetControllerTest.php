@@ -26,6 +26,7 @@ use OCA\Portaliq\BackgroundJob\PasswordResetRequestJob;
 use OCA\Portaliq\Controller\PasswordResetController;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\RequestedPortalInterface;
+use OCA\Portaliq\Service\Identity\PasswordSet;
 use OCP\AppFramework\Http;
 use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
@@ -48,11 +49,12 @@ class PasswordResetControllerTest extends TestCase {
 	/**
 	 * The controller over a resolved portal.
 	 *
-	 * @param array<string, mixed>|null $portal The portal the request resolves to.
+	 * @param array<string, mixed>|null $portal      The portal the request resolves to.
+	 * @param PasswordSet|null          $passwordSet The set-password step, a mock by default.
 	 *
 	 * @return PasswordResetController
 	 */
-	private function controller(?array $portal): PasswordResetController {
+	private function controller(?array $portal, ?PasswordSet $passwordSet = null): PasswordResetController {
 		$this->queued = [];
 		$portals      = $this->createMock(PortalResolverInterface::class);
 		$portals->method('resolve')->willReturn($portal);
@@ -63,7 +65,7 @@ class PasswordResetControllerTest extends TestCase {
 			$this->queued[] = [$job, $argument];
 		});
 
-		return new PasswordResetController(request: $this->createMock(IRequest::class), portals: $portals, requestedPortal: $requested, jobs: $jobs);
+		return new PasswordResetController(request: $this->createMock(IRequest::class), portals: $portals, requestedPortal: $requested, jobs: $jobs, passwordSet: ($passwordSet ?? $this->createMock(PasswordSet::class)));
 	}//end controller()
 
 	/**
@@ -108,4 +110,41 @@ class PasswordResetControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $answer->getStatus());
 		$this->assertSame([], $this->queued);
 	}//end testAPortalWithoutAccountsAnswersNotFound()
+
+	/**
+	 * The set step answers for each outcome of the password check.
+	 *
+	 * @return void
+	 */
+	public function testTheSetStepAnswersEachOutcome(): void {
+		$portal = ['slug' => 'mijn-conduction', 'authentication' => ['modes' => ['nextcloud']]];
+		$cases  = [
+			[PasswordSet::DONE, Http::STATUS_OK, ['done' => true]],
+			[PasswordSet::INVALID, Http::STATUS_BAD_REQUEST, ['error' => 'invalid_link']],
+			[PasswordSet::REFUSED, Http::STATUS_UNPROCESSABLE_ENTITY, ['error' => 'password_refused']],
+		];
+		foreach ($cases as [$outcome, $status, $body]) {
+			$set = $this->createMock(PasswordSet::class);
+			$set->expects($this->once())->method('apply')->with('fenna', 'tok', 'secret')->willReturn($outcome);
+
+			$answer = $this->controller(portal: $portal, passwordSet: $set)->set(userId: 'fenna', token: 'tok', password: 'secret');
+
+			$this->assertSame($status, $answer->getStatus());
+			$this->assertSame($body, $answer->getData());
+		}
+	}//end testTheSetStepAnswersEachOutcome()
+
+	/**
+	 * A portal without the account way in never reaches the password check.
+	 *
+	 * @return void
+	 */
+	public function testTheSetStepIsNotFoundOnAPortalWithoutAccounts(): void {
+		$set = $this->createMock(PasswordSet::class);
+		$set->expects($this->never())->method('apply');
+
+		$answer = $this->controller(portal: ['slug' => 'open', 'authentication' => ['modes' => ['public']]], passwordSet: $set)->set(userId: 'fenna', token: 'tok', password: 'secret');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $answer->getStatus());
+	}//end testTheSetStepIsNotFoundOnAPortalWithoutAccounts()
 }//end class
