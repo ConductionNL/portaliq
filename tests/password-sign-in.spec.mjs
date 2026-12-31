@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { loginOutcome, platformAddresses, requestTokenFromPage } from '../src/site/lib/passwordSignIn.js'
+import { blankCardState, loginOutcome, platformAddresses, requestTokenFromPage, setNewPassword } from '../src/site/lib/passwordSignIn.js'
 
 test('the sign-in, its token and the way back follow the account route', () => {
 	assert.deepEqual(
@@ -86,4 +86,25 @@ test('the Zuiddrecht card says what a wrong password is and speaks "u"', () => {
 	}
 	const source = readFileSync(new URL('../src/site/components/chrome/PasswordSignIn.vue', import.meta.url), 'utf8')
 	assert.ok(source.includes("this.failed = 'refused'"))
+})
+
+test('a fresh card starts empty and a set-password answer maps to its outcome', async () => {
+	const state = blankCardState()
+	assert.equal(state.user, '')
+	assert.equal(state.sending, false)
+	assert.equal(state.newPasswordState, '')
+
+	const ask = { url: '/r', portal: 'p', userId: 'u', token: 't', password: 'x' }
+	const answer = (status) => async () => ({ ok: status === 200, status })
+	assert.equal(await setNewPassword(ask, answer(200)), 'done')
+	assert.equal(await setNewPassword(ask, answer(422)), 'refused')
+	assert.equal(await setNewPassword(ask, answer(400)), 'invalid')
+	assert.equal(await setNewPassword(ask, answer(500)), 'failed')
+	assert.equal(await setNewPassword(ask, async () => { throw new Error('down') }), 'failed')
+})
+
+test('an unreadable or empty final address is a wrong password', () => {
+	assert.equal(loginOutcome('', '/login'), 'wrong-password')
+	assert.equal(loginOutcome('/index.php/login/challenge/totp', '/index.php/login'), 'second-step')
+	assert.equal(loginOutcome('/index.php/apps/portaliq/x', '/index.php/login'), 'signed-in')
 })

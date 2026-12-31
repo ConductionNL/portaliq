@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Identity;
 
 use OCP\HintException;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Security\VerificationToken\IVerificationToken;
 use OCP\Security\VerificationToken\InvalidTokenException;
@@ -89,6 +90,30 @@ class PasswordSet {
 			return self::INVALID;
 		}
 
+		if ($this->tokenIsGood(user: $user, token: $token) === false) {
+			return self::INVALID;
+		}
+
+		if ($this->passwordTaken(user: $user, password: $password) === false) {
+			return self::REFUSED;
+		}
+
+		$this->tokens->delete(token: $token, user: $user, subject: PasswordSetupLink::SUBJECT);
+
+		return self::DONE;
+	}//end apply()
+
+	/**
+	 * Whether the token was made for this account and is still good.
+	 *
+	 * @param IUser  $user  The account named in the link.
+	 * @param string $token The token in the link.
+	 *
+	 * @return bool True when the token checks out.
+	 *
+	 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+	 */
+	private function tokenIsGood(IUser $user, string $token): bool {
 		try {
 			// The same subject and address prefix PasswordSetupLink made it with.
 			$this->tokens->check(
@@ -99,21 +124,27 @@ class PasswordSet {
 				expiresWithLogin: true
 			);
 		} catch (InvalidTokenException) {
-			return self::INVALID;
+			return false;
 		}
 
+		return true;
+	}//end tokenIsGood()
+
+	/**
+	 * Whether Nextcloud accepted the new password.
+	 *
+	 * @param IUser  $user     The account.
+	 * @param string $password The new password.
+	 *
+	 * @return bool False when the password is refused.
+	 *
+	 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+	 */
+	private function passwordTaken(IUser $user, string $password): bool {
 		try {
-			$changed = $user->setPassword($password);
+			return $user->setPassword($password) !== false;
 		} catch (HintException) {
-			return self::REFUSED;
+			return false;
 		}
-
-		if ($changed === false) {
-			return self::REFUSED;
-		}
-
-		$this->tokens->delete(token: $token, user: $user, subject: PasswordSetupLink::SUBJECT);
-
-		return self::DONE;
-	}//end apply()
+	}//end passwordTaken()
 }//end class

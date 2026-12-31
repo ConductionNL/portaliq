@@ -38,27 +38,46 @@ export function platformAddresses(href) {
  * @spec openspec/changes/portal-own-sign-in-page/specs/portal-nextcloud-account-login/spec.md#scenario-a-wrong-password-stays-on-the-portal-page
  */
 export function loginOutcome(finalUrl, loginAddress) {
-	if (!finalUrl) {
+	const path = pathOf(finalUrl)
+	if (path === null) {
 		return 'wrong-password'
 	}
-	const strip = (path) =>
-		path.replace(/^\/index\.php(?=\/|$)/, '').replace(/\/+$/, '')
-	let path
-	try {
-		path = strip(
-			new URL(String(finalUrl || ''), 'https://portal.invalid').pathname,
-		)
-	} catch {
-		return 'wrong-password'
-	}
-	const login = strip(String(loginAddress || ''))
+	const login = withoutIndex(String(loginAddress || ''))
 	if (path === login) {
 		return 'wrong-password'
 	}
-	if (path.startsWith(`${login}/challenge`)) {
-		return 'second-step'
+	return path.startsWith(`${login}/challenge`) ? 'second-step' : 'signed-in'
+}
+
+/**
+ * A path without its `/index.php` prefix and trailing slashes.
+ *
+ * @param {string} path The path.
+ * @return {string} The bare path.
+ * @spec openspec/changes/portal-own-sign-in-page/specs/portal-nextcloud-account-login/spec.md#scenario-a-wrong-password-stays-on-the-portal-page
+ */
+function withoutIndex(path) {
+	return path.replace(/^\/index\.php(?=\/|$)/, '').replace(/\/+$/, '')
+}
+
+/**
+ * The bare path of an address, null when there is none or it is unreadable.
+ *
+ * @param {string} finalUrl The address.
+ * @return {string|null} The path.
+ * @spec openspec/changes/portal-own-sign-in-page/specs/portal-nextcloud-account-login/spec.md#scenario-a-wrong-password-stays-on-the-portal-page
+ */
+function pathOf(finalUrl) {
+	if (!finalUrl) {
+		return null
 	}
-	return 'signed-in'
+	try {
+		return withoutIndex(
+			new URL(String(finalUrl), 'https://portal.invalid').pathname,
+		)
+	} catch {
+		return null
+	}
 }
 
 /**
@@ -162,17 +181,28 @@ export function takeResetLink(win) {
 	}
 	const link = resetLinkOf(win.location.hash)
 	if (link !== null) {
-		try {
-			win.history?.replaceState(
-				null,
-				'',
-				win.location.pathname + win.location.search,
-			)
-		} catch {
-			// The address keeps its fragment; the form still works.
-		}
+		clearFragment(win)
 	}
 	return link
+}
+
+/**
+ * Take the fragment out of the address bar.
+ *
+ * @param {{location: {pathname: string, search: string}, history?: {replaceState: Function}}} win The window.
+ * @return {void}
+ * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+ */
+function clearFragment(win) {
+	try {
+		win.history?.replaceState(
+			null,
+			'',
+			win.location.pathname + win.location.search,
+		)
+	} catch {
+		// The address keeps its fragment; the form still works.
+	}
 }
 
 /**
@@ -191,14 +221,76 @@ export async function setNewPassword(
 	try {
 		const body = JSON.stringify({ portal, userId, token, password })
 		const response = await fetchImpl(`${url}/set`, { ...JSON_POST, body })
-		if (response.ok) {
-			return 'done'
-		}
-		if (response.status === 422) {
-			return 'refused'
-		}
-		return response.status === 400 ? 'invalid' : 'failed'
+		return outcomeOfStatus(response)
 	} catch {
 		return 'failed'
+	}
+}
+
+/**
+ * What a set-password answer means.
+ *
+ * @param {{ok: boolean, status: number}} response The answer.
+ * @return {'done'|'invalid'|'refused'|'failed'} How it ended.
+ * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+ */
+function outcomeOfStatus(response) {
+	if (response.ok) {
+		return 'done'
+	}
+	const byStatus = { 422: 'refused', 400: 'invalid' }
+	return byStatus[response.status] || 'failed'
+}
+
+/**
+ * Post the card's fields to the platform's sign-in and read how it ended.
+ *
+ * @param {{login: string}} addresses The platform's addresses (`platformAddresses`).
+ * @param {HTMLFormElement} form The card's form.
+ * @param {typeof fetch} fetchImpl The fetch to use.
+ * @return {Promise<{outcome: 'signed-in'|'wrong-password'|'second-step', finalUrl: string}>} The outcome and the address the post ended on.
+ * @spec openspec/changes/portal-own-sign-in-page/specs/portal-nextcloud-account-login/spec.md#scenario-a-wrong-password-stays-on-the-portal-page
+ */
+export async function postSignIn(addresses, form, fetchImpl = fetch) {
+	const body = new URLSearchParams(new FormData(form))
+	// The account route mints the session and its token travels in the
+	// address fragment, so it is opened by the browser after this post.
+	body.set('redirect_url', '')
+	try {
+		const response = await fetchImpl(addresses.login, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { Accept: 'text/html' },
+			body,
+		})
+		const outcome = response.ok
+			? loginOutcome(response.url, addresses.login)
+			: 'wrong-password'
+		return { outcome, finalUrl: response.url }
+	} catch {
+		return { outcome: 'wrong-password', finalUrl: '' }
+	}
+}
+
+/**
+ * The card's state before anything is typed.
+ *
+ * @return {object} The reset and new-password fields, all empty.
+ * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+ */
+export function blankCardState() {
+	return {
+		user: '',
+		token: '',
+		sending: false,
+		failed: false,
+		resetting: false,
+		resetEmail: '',
+		resetSending: false,
+		resetSent: false,
+		resetFailed: false,
+		newPassword: '',
+		newPasswordSending: false,
+		newPasswordState: '',
 	}
 }

@@ -204,8 +204,9 @@ import {
 	webauthnAddresses,
 } from '../../lib/passkeySignIn.js'
 import {
-	loginOutcome,
+	blankCardState,
 	platformAddresses,
+	postSignIn,
 	requestReset,
 	requestTokenFromPage,
 	resetAddress,
@@ -291,18 +292,7 @@ export default {
 				typeof window === 'undefined' ? undefined : window,
 			),
 
-			user: '',
-			token: '',
-			sending: false,
-			failed: false,
-			resetting: false,
-			resetEmail: '',
-			resetSending: false,
-			resetSent: false,
-			resetFailed: false,
-			newPassword: '',
-			newPasswordSending: false,
-			newPasswordState: '',
+			...blankCardState(),
 		}
 	},
 
@@ -542,26 +532,10 @@ export default {
 		 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-nextcloud-account-login/spec.md#scenario-a-wrong-password-stays-on-the-portal-page
 		 */
 		async signInInPage() {
-			const body = new URLSearchParams(new FormData(this.$refs.form))
-			// The account route mints the session and its token travels in the
-			// address fragment, so it is opened by the browser after this post.
-			body.set('redirect_url', '')
-			let outcome
-			let finalUrl = ''
-			try {
-				const response = await fetch(this.addresses.login, {
-					method: 'POST',
-					credentials: 'same-origin',
-					headers: { Accept: 'text/html' },
-					body,
-				})
-				finalUrl = response.url
-				outcome = response.ok
-					? loginOutcome(finalUrl, this.addresses.login)
-					: 'wrong-password'
-			} catch {
-				outcome = 'wrong-password'
-			}
+			const { outcome, finalUrl } = await postSignIn(
+				this.addresses,
+				this.$refs.form,
+			)
 			const back = this.redirectUrl || '/'
 			if (outcome === 'signed-in') {
 				window.location.assign(back)
