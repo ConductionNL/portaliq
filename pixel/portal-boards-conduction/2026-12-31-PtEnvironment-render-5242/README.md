@@ -20,3 +20,22 @@ Files: `board-1440.png` (board), `render-nl-1440.png`, `render-en-1440.png`, `re
 8. The header shows no counts on Tickets, Berichten and no Team item.
 
 Not yet fixed: points 1 to 8 need the real stackiq row shapes to separate site gaps from mock gaps.
+
+## The real row shapes (cb-7, 31 December 2026)
+
+Read from stackiq `main` (`lib/Portal/PortalContributionProvider.php` and `lib/Settings/register.d/`), so the next render can route rows of the right shape:
+
+- `clientEnvironments` (schema `clientEnvironment`): `nextcloudVersion`, `nextcloudEdition`, `hostingParty`, `hostingLocation` (a country code such as `NL`), `packageName`, `clientSince`, `storageUsedBytes`, `usersTotal`, `usersActive30d`, `usersActiveToday`, `supportTier`, and `apps[]` with `appId`, `name`, `installedVersion`, `state`, `plannedFor`, `usage`, `module`, `icon`, `color`.
+- `clientEnvironmentAvailability` (schema `availabilityDay`): one row per day with `environment`, `date`, `uptimePercent`, `downMinutes`, `incidents`, `basis`.
+- `clientEnvironmentBackups` (schema `backupRun`): `kind`, `text`, `startedAt`, `finishedAt`, `result`, `sizeBytes`.
+- `clientEnvironmentEvents` (schema `environmentEvent`): `type`, `label`, `occurredAt`, `tone`, `appId`, `fromVersion`, `toVersion`, `durationMinutes`.
+- `clientMaintenance` (schema `maintenanceWindow`): `release`, `changes`, `downtimeMinutes`, `runbookUrl`, `agreedAt`, `ticket`, `environment`.
+
+What that means for the eight differences:
+
+1. Tabs: the board's Apps, Koppelingen, Gebruikers and Logboek tabs all link to `#`; no such pages exist in the site. Adding them is new pages, not a site fix, so it belongs in its own story.
+2. Apps table: the site already configures the `planned` and `update` row actions and the widget draws `usage`; the empty Gebruik and Actie cells point at the routed rows (no `usage`, a `state` the widget did not map). The board's "Details" for a current app has no target page yet.
+3, 5, 6. Availability, maintenance, back-ups and changes: redo the render with rows of the shapes above before treating these as site gaps.
+4. Storage bars: `storageUsedBytes` exists but no quota field, so "612 GB van 1 TB" needs a quota on `clientEnvironment` (a stackiq story) before the site can draw it.
+7. Key facts: `nextcloudEdition` exists, so "31.0.4 Enterprise" needs a column that joins two fields, which the `pairs` column format cannot do yet. "Ede (NL)" has no field at all (`hostingLocation` holds only the country).
+8. Header counts and the Team item belong to the site chrome (PtChrome), not this page.
