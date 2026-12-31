@@ -50,3 +50,9 @@ test('the page block shows the form with the confirmation in u-form and a fallba
 	assert.match(block.props.errorLabel, /@/)
 	assert.deepEqual(block.props.fields.map((field) => field.id), form.fields.map((field) => field.id))
 })
+
+test('the home page links to the page', () => {
+	const home = site.pages.find((candidate) => candidate.route === '/')
+	const links = JSON.stringify(home.body.widgets)
+	assert.ok(links.includes('"href":"/demo-toegang"'), 'the home page links to /demo-toegang')
+})

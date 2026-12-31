@@ -826,6 +826,10 @@
                                         {
                                             "label": "Klacht over de gemeente",
                                             "href": "/klacht"
+                                        },
+                                        {
+                                            "label": "Toegang tot de demo aanvragen",
+                                            "href": "/demo-toegang"
                                         }
                                     ]
                                 }
