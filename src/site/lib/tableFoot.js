@@ -60,6 +60,81 @@ export function footDownload(foot, { all }) {
 }
 
 /**
+ * The cost per month a foot shows under its table (client-support-contract
+ * REQ-CSP-007, board commonground/PtInvoices "Kosten per maand"): for the year
+ * of the held rows' newest `yearField` value, every month from January up to
+ * the newest month with a row, each with the total of the sum field over its
+ * rows, as an amount and as a share of the largest month, so a chart and its
+ * table alternative draw the same numbers. A month without rows reads € 0,00.
+ * Null when the foot has no `monthsLabel`, or no row of that year has a number
+ * to add.
+ *
+ * @param {{monthsLabel?: string, sumField?: string, yearField?: string}|null} foot The block's foot (footIn).
+ * @param {{all: Array<object>, locale: string}} rows The rows the table holds and the page language.
+ * @return {{label: string, year: string, months: Array<{month: string, name: string, amount: number, total: string, share: number}>}|null} The months.
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+ */
+export function footMonths(foot, { all, locale }) {
+	if (
+		!(foot instanceof Object)
+		|| typeof foot.monthsLabel !== 'string'
+		|| foot.monthsLabel === ''
+		|| !foot.sumField
+	) {
+		return null
+	}
+	const held = listOf(all)
+	const year = yearOf(foot, held)
+	if (year === '') {
+		return null
+	}
+	const cents = new Map()
+	held.forEach((row) => {
+		const match = /^(\d{4})-(\d{2})/.exec(String(row?.[foot.yearField] ?? ''))
+		const value = row?.[foot.sumField]
+		if (match === null || match[1] !== year || !addable(value)) {
+			return
+		}
+		const month = Number(match[2])
+		cents.set(month, (cents.get(month) ?? 0) + Math.round(Number(value) * 100))
+	})
+	if (cents.size === 0) {
+		return null
+	}
+	const last = Math.max(...cents.keys())
+	const amounts = Array.from({ length: last }, (_, index) => (cents.get(index + 1) ?? 0) / 100)
+	const largest = Math.max(...amounts)
+	return {
+		label: foot.monthsLabel.split('{year}').join(year),
+		year,
+		months: amounts.map((amount, index) => ({
+			month: year + '-' + String(index + 1).padStart(2, '0'),
+			name: monthName(Number(year), index, locale),
+			amount,
+			total: euros(amount, locale),
+			share: largest > 0 ? amount / largest : 0,
+		})),
+	}
+}
+
+/**
+ * The name of a month in the page language, such as "januari".
+ *
+ * @param {number} year The year.
+ * @param {number} index The month, 0 for January.
+ * @param {string} locale The page language.
+ * @return {string} The name.
+ */
+function monthName(year, index, locale) {
+	try {
+		return new Intl.DateTimeFormat(locale || 'nl', { month: 'long', timeZone: 'UTC' })
+			.format(new Date(Date.UTC(year, index, 1)))
+	} catch {
+		return String(index + 1)
+	}
+}
+
+/**
  * The numbers a foot's words name: the rows shown, the rows held and their year.
  *
  * @param {{yearField?: string}} foot The block's foot.

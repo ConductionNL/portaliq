@@ -43,7 +43,8 @@ class PortalBlockLayoutFoot {
 	private const FIELD = '/^[A-Za-z][A-Za-z0-9_]*$/';
 
 	/**
-	 * The entry's `foot` as `{sentence?, sentences?, sumField?, sumLabel?, sumLabels?, yearField?, download?, downloads?}`,
+	 * The entry's `foot` as `{sentence?, sentences?, sumField?, sumLabel?, sumLabels?, yearField?, download?, downloads?,
+	 * monthsLabel?, monthsLabels?}`,
 	 * or nothing without a sentence and without a sum field.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
@@ -66,8 +67,36 @@ class PortalBlockLayoutFoot {
 
 		$year = $this->named(foot: $foot, key: 'yearField');
 
-		return ['foot' => array_merge($out, $year, $this->download(foot: $foot, year: $year))];
+		return [
+			'foot' => array_merge(
+				$out,
+				$year,
+				$this->download(foot: $foot, year: $year),
+				$this->months(foot: $foot, out: $out, year: $year)
+			),
+		];
 	}//end forEntry()
+
+	/**
+	 * The heading of the cost per month under the table and its texts per language, or
+	 * nothing without them, without a sum field to add up or without a year field to
+	 * place each row in its month.
+	 *
+	 * @param array<string, mixed>  $foot The stored foot.
+	 * @param array<string, mixed>  $out  The foot's words and sum so far.
+	 * @param array<string, string> $year The foot's year field, as `named()` gives it.
+	 *
+	 * @return array<string, mixed> `['monthsLabel' => ..., 'monthsLabels'? => ...]`, or empty.
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+	 */
+	private function months(array $foot, array $out, array $year): array {
+		if ($year === [] || isset($out['sumField']) === false) {
+			return [];
+		}
+
+		return $this->words(foot: $foot, text: 'monthsLabel');
+	}//end months()
 
 	/**
 	 * The words of the year download under the table and their texts per language,
@@ -140,7 +169,7 @@ class PortalBlockLayoutFoot {
 	 * One wording of the foot: its text and its texts per language under the plural, or nothing without text.
 	 *
 	 * @param array<string, mixed> $foot The stored foot.
-	 * @param string               $text The key of the text: `sentence`, `sumLabel` or `download`.
+	 * @param string               $text The key of the text: `sentence`, `sumLabel`, `download` or `monthsLabel`.
 	 *
 	 * @return array<string, mixed> `[$text => ..., $plural => ...]`, or empty.
 	 */

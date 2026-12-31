@@ -182,4 +182,44 @@ class PortalBlockLayoutFootTest extends TestCase {
 		$this->assertSame(expected: 'Download alle facturen van {year}', actual: $found[0]['foot']['download']);
 		$this->assertSame(expected: ['en' => 'Download all invoices of {year}'], actual: $found[0]['foot']['downloads']);
 	}//end testAFootKeepsItsYearDownloadBesideAYearField()
+
+	/**
+	 * A foot keeps the heading of its cost per month only beside a sum field and a
+	 * year field: without the one there is nothing to add up, without the other no
+	 * row has a month.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+	 */
+	public function testAFootKeepsItsCostPerMonthBesideASumAndAYearField(): void {
+		$foot   = new PortalBlockLayoutFoot();
+		$stored = [
+			'sentence'     => '{count} in {year}',
+			'sumField'     => 'netAmount',
+			'yearField'    => 'invoiceDate',
+			'monthsLabel'  => 'Kosten per maand in {year}',
+			'monthsLabels' => ['en' => 'Cost per month in {year}'],
+		];
+		$this->assertSame(expected: ['foot' => $stored], actual: $foot->forEntry(entry: ['foot' => $stored]));
+
+		$noSum = $stored;
+		unset($noSum['sumField']);
+		$this->assertSame(
+			expected: ['foot' => ['sentence' => '{count} in {year}', 'yearField' => 'invoiceDate']],
+			actual: $foot->forEntry(entry: ['foot' => $noSum]),
+		);
+
+		$noYear = $stored;
+		unset($noYear['yearField']);
+		$this->assertSame(
+			expected: ['foot' => ['sentence' => '{count} in {year}', 'sumField' => 'netAmount']],
+			actual: $foot->forEntry(entry: ['foot' => $noYear]),
+		);
+
+		$noWords = $stored;
+		$noWords['monthsLabel'] = '   ';
+		$this->assertArrayNotHasKey(key: 'monthsLabel', array: $foot->forEntry(entry: ['foot' => $noWords])['foot']);
+		$this->assertArrayNotHasKey(key: 'monthsLabels', array: $foot->forEntry(entry: ['foot' => $noWords])['foot']);
+	}//end testAFootKeepsItsCostPerMonthBesideASumAndAYearField()
 }//end class

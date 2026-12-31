@@ -1782,10 +1782,29 @@ export function footIn(raw, locale) {
 		return null
 	}
 	const sumLabel = sumField === '' ? '' : labelIn(raw, { locale, one: 'sumLabel' })
-	return withDownload(
-		withYearField({ sentence, sumLabel, sumField }, raw.yearField),
-		labelIn(raw, { locale, one: 'download' }),
+	return withMonths(
+		withDownload(
+			withYearField({ sentence, sumLabel, sumField }, raw.yearField),
+			labelIn(raw, { locale, one: 'download' }),
+		),
+		labelIn(raw, { locale, one: 'monthsLabel' }),
 	)
+}
+
+/**
+ * A foot with the heading of its cost per month (`monthsLabel`, per language
+ * in `monthsLabels`), when it has a sum field to add up and a year field to
+ * place each row in its month.
+ *
+ * @param {{sumField: string, yearField?: string}} foot The foot.
+ * @param {string} monthsLabel The heading's words, or ''.
+ * @return {object} The foot.
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+ */
+function withMonths(foot, monthsLabel) {
+	return monthsLabel === '' || !foot.yearField || !foot.sumField
+		? foot
+		: { ...foot, monthsLabel }
 }
 
 /**
