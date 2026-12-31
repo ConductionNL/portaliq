@@ -1204,6 +1204,8 @@ class SessionControllerTest extends TestCase {
 	 * REQ-SIS-005: a silent attempt the broker answers with a code lands in the
 	 * portal signed in, with the token in the fragment and no login screen.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/specs/portal-session-idle-and-sso/spec.md#scenario-coming-from-another-service-of-the-organisation
 	 */
 	public function testASilentAttemptTheBrokerAnswersLandsSignedIn(): void {
@@ -1242,9 +1244,9 @@ class SessionControllerTest extends TestCase {
 			urlGenerator: $urlGenerator
 		)->oidcCallback(state: 's', code: 'c');
 
-		$this->assertSame(Http::STATUS_FOUND, $response->getStatus());
-		$this->assertStringStartsWith('https://portal.example/portal#token=', $response->getRedirectURL());
-		$this->assertStringContainsString(rawurlencode('signed.bearer.jwt'), $response->getRedirectURL());
+		$this->assertSame(expected: Http::STATUS_FOUND, actual: $response->getStatus());
+		$this->assertStringStartsWith(prefix: 'https://portal.example/portal#token=', string: $response->getRedirectURL());
+		$this->assertStringContainsString(needle: rawurlencode('signed.bearer.jwt'), haystack: $response->getRedirectURL());
 
 	}//end testASilentAttemptTheBrokerAnswersLandsSignedIn()
 
