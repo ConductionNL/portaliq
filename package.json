@@ -302,6 +302,7 @@
     "check:publication-documents": "node --test tests/publication-documents.spec.mjs",
     "check:publication-detail": "node --test tests/publication-detail.spec.mjs",
     "check:document-page": "node --test tests/document-page.spec.mjs",
+    "check:site-same-origin-reads": "node --test tests/site-same-origin-reads.spec.mjs",
     "check:woo-entry-points": "node --test tests/woo-entry-points.spec.mjs",
     "check:attached-actions": "node --test tests/attached-actions.spec.mjs",
     "check:my-dossiers": "node --test tests/my-dossiers.spec.mjs",
