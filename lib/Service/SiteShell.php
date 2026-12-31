@@ -151,7 +151,7 @@ class SiteShell implements SiteShellInterface {
 			// Whether the serving portal is closed: see siteClosed().
 			...$this->siteTitleAndClosed(),
 			// Whether the portal opts in to the install offer (install-offer-is-opt-in).
-			'installOffer' => InstallOffer::isOn(portal: $this->servingPortal()),
+			'installOffer' => (new InstallOffer())->isOn(portal: $this->servingPortal()),
 			'signin' => $this->siteSignin(),
 			'portalNotices' => $this->sitePortalNotices(),
 			// How page addresses read on this host: at its root, or under

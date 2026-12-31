@@ -38,7 +38,7 @@ class InstallOffer {
 	 *
 	 * @spec openspec/changes/install-offer-is-opt-in/specs/site-portal-parity/spec.md#requirement-the-install-offer-is-opt-in
 	 */
-	public static function isOn(?array $portal): bool {
+	public function isOn(?array $portal): bool {
 		return (($portal['installOffer'] ?? false) === true);
 	}//end isOn()
 

@@ -36,11 +36,11 @@ class InstallOfferTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyALiteralTrueOptsIn(): void {
-		$this->assertTrue(InstallOffer::isOn(portal: ['installOffer' => true]));
-		$this->assertFalse(InstallOffer::isOn(portal: []));
-		$this->assertFalse(InstallOffer::isOn(portal: ['installOffer' => false]));
-		$this->assertFalse(InstallOffer::isOn(portal: ['installOffer' => 'yes']));
-		$this->assertFalse(InstallOffer::isOn(portal: null));
+		$this->assertTrue((new InstallOffer())->isOn(portal: ['installOffer' => true]));
+		$this->assertFalse((new InstallOffer())->isOn(portal: []));
+		$this->assertFalse((new InstallOffer())->isOn(portal: ['installOffer' => false]));
+		$this->assertFalse((new InstallOffer())->isOn(portal: ['installOffer' => 'yes']));
+		$this->assertFalse((new InstallOffer())->isOn(portal: null));
 	}//end testOnlyALiteralTrueOptsIn()
 
 }//end class
