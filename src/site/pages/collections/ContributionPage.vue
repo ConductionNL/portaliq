@@ -835,6 +835,13 @@
 								:offer="yearDownloadOf(item)"
 								:api="api"
 								:locale="lang" />
+							<!-- The cost per month of the year as bars with a table
+							     alternative (blockLayout `foot.monthsLabel`,
+							     client-support-contract REQ-CSP-007). -->
+							<MonthlyCosts
+								v-if="item.block.foot && monthsOf(item)"
+								:months="monthsOf(item)"
+								:locale="lang" />
 						</div>
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
@@ -1527,7 +1534,7 @@ import {
 	mineChoice,
 	rowsChosen,
 } from '../../lib/tableFilters.js'
-import { footDownload, footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
+import { footDownload, footLine, footMonths, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -1632,6 +1639,11 @@ export default {
 		// On demand: only a collection that opted in with `exportPdf` loads it.
 		PdfDownloadButton: defineAsyncComponent(
 			() => import('../../components/collections/PdfDownloadButton.vue'),
+		),
+
+		// On demand: only a table whose foot shows the cost per month loads it.
+		MonthlyCosts: defineAsyncComponent(
+			() => import('../../components/collections/MonthlyCosts.vue'),
 		),
 
 		// On demand: only a table whose foot offers a year download loads it.
@@ -3843,6 +3855,20 @@ export default {
 		 */
 		yearDownloadOf(item) {
 			return footDownload(item.block.foot, { all: this.tableRowsChosen(item) })
+		},
+
+		/**
+		 * The cost per month a table's foot shows, or null.
+		 *
+		 * @param {object} item The table block.
+		 * @return {{label: string, year: string, months: Array<object>}|null}
+		 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+		 */
+		monthsOf(item) {
+			return footMonths(item.block.foot, {
+				all: this.tableRowsChosen(item),
+				locale: this.lang,
+			})
 		},
 
 		/**

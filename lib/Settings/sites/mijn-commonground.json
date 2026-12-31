@@ -2562,6 +2562,10 @@
 					"download": "Download alle facturen van {year}",
 					"downloads": {
 						"en": "Download all invoices of {year}"
+					},
+					"monthsLabel": "Kosten per maand in {year}",
+					"monthsLabels": {
+						"en": "Cost per month in {year}"
 					}
 				}
 			},
