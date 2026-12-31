@@ -15,7 +15,7 @@
     {
       "id": 2,
       "title": "1. Ticket list with tabs, filters, export and the promise per row (REQ-CSP-001). Both client portals list pipelinq `organisationRequests` and `contracts`, scoped on the stamped `clientId`; tabs, export and the promise wa",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 3,
@@ -25,12 +25,12 @@
     {
       "id": 4,
       "title": "3. Clock as reported by pipelinq (REQ-CSP-003).",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 5,
       "title": "4. Service-level block for the month (REQ-CSP-004), after Q1.",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 6,
@@ -45,22 +45,22 @@
     {
       "id": 8,
       "title": "7. Invoices with PDF and UBL, yearly total and zip, cost per month with a table alternative, billing address (REQ-CSP-007).",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 9,
       "title": "8. Document folders (REQ-CSP-008).",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 10,
       "title": "9. Support hour budget (REQ-CSP-009), after Q4.",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 11,
       "title": "10. Contact people on the overview (REQ-CSP-010), after Q5.",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 12,
