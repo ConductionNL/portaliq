@@ -145,7 +145,7 @@ test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async 
 	)
 })
 
-test("a wrong password lands on the instance's own sign-in page, which says so", async ({
+test("a wrong password stays on the portal's sign-in page, which says so", async ({
 	browser,
 	request,
 }) => {
@@ -158,7 +158,8 @@ test("a wrong password lands on the instance's own sign-in page, which says so",
 
 	const context = await browser.newContext({ locale: 'nl-NL' })
 	const page = await context.newPage()
-	await page.goto(`${SITE}&route=${encodeURIComponent('/mijn')}`)
+	const entry = `${SITE}&route=${encodeURIComponent('/mijn')}`
+	await page.goto(entry)
 	const form = page.getByTestId('site-signin-password-form')
 	await expect(form).toBeVisible()
 	await page.getByTestId('site-signin-password-user').fill(ADMIN)
@@ -167,19 +168,41 @@ test("a wrong password lands on the instance's own sign-in page, which says so",
 		.fill(`${ADMIN_PASS}-not-this-one`)
 	await form.getByRole('button', { name: 'Inloggen' }).click()
 
-	// The platform's own sign-in page, with its own message, as before.
-	await page.waitForURL((url) => url.pathname.endsWith('/login'))
+	// The card names the refusal in its own words, on the portal page, and
+	// keeps the e-mail address; the browser never shows the platform's page.
+	await expect(form.getByRole('alert')).toBeVisible()
+	await expect(page.getByTestId('site-signin-password-user')).toHaveValue(ADMIN)
+	expect(new URL(page.url()).pathname).not.toMatch(/\/login$/)
 	await expect(
-		page.locator('.login-form, form[name="login"], #login form').first(),
-	).toBeVisible()
-	await expect(
-		page
-			.getByText(
-				/Verkeerde gebruikersnaam of wachtwoord|Wrong login or password/i,
-			)
-			.first(),
-	).toBeVisible()
-	await expect(page.getByTestId('site-signin-password-form')).toHaveCount(0)
+		page.getByText(/Verkeerde gebruikersnaam of wachtwoord|Wrong login or password/i),
+	).toHaveCount(0)
+
+	await context.close()
+})
+
+test('the portal never sends a signed-out visitor to the workplace login', async ({
+	browser,
+	request,
+}) => {
+	// @e2e portaliq-cms::every-way-in-opens-the-portals-own-sign-in-page
+	const start = await request.get(SITE)
+	test.skip(
+		!(await start.text()).includes('Mijn KVK'),
+		'The mijn-kvk example site is not installed.',
+	)
+
+	const context = await browser.newContext({ locale: 'nl-NL' })
+	const page = await context.newPage()
+	const loginVisits: string[] = []
+	page.on('framenavigated', (frame) => {
+		if (frame === page.mainFrame() && /\/login(\?|$)/.test(frame.url())) {
+			loginVisits.push(frame.url())
+		}
+	})
+	// The account route a signed-out browser used to be bounced from.
+	await page.goto('/index.php/apps/portaliq/portal/api/session/nextcloud?portal=mijn-kvk')
+	await expect(page.getByTestId('site-signin-password-form')).toBeVisible()
+	expect(loginVisits).toEqual([])
 
 	await context.close()
 })

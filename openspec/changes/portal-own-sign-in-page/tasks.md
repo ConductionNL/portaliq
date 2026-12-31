@@ -4,4 +4,4 @@
 - [x] Make sure the card's password form (`PasswordSignIn.vue`, `passwordSignIn.js`) signs in without showing Nextcloud's page, also when the account has a second step; decide in design.md what a second step shows. Done: the card posts with fetch and reads the outcome (`loginOutcome`); design.md decides the second step.
 - [ ] A portal reset-password flow (ask, mail, set) on portal pages, built on Nextcloud's lost-password backend, with the mail link on the portal host.
 - [ ] `lib/Settings/sites/zuiddrecht.json`: the header account link and the own-area guard point at the sign-in page; texts in "u" form.
-- [ ] Tests.
+- [x] Tests: node specs for the outcome reading, unit tests for the redirect, Playwright for the wrong password and the account route (written, not run here: no Nextcloud stack in this session).
