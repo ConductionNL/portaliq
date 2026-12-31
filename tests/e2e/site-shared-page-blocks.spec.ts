@@ -13,7 +13,7 @@
  * placement (`CmsSharedBlocks::expand()`), the cache is cleared by the block
  * write (`CmsCacheInvalidationListener` over `SharedBlockPortals`), the site
  * draws the placement (`SharedBlock.vue`, `data-testid="shared-block"`), and
- * the designer (`PageLayoutDesigner` on `/shared-blocks/:id/layout` and
+ * the designer (`PageLayoutDesigner`, the Layout tab of `/shared-blocks/:id` and
  * `/pages/:id/layout`) and the block's page (`SharedBlockDetail`, its Pagina's
  * tab over `GET /api/shared-blocks/{id}/pages`) are the admin's own screens.
  *
@@ -302,8 +302,12 @@ test.describe('site-shared-page-blocks', () => {
 		}
 
 		await signIn(page)
-		await openDesigner(page, `/shared-blocks/${blockId}/layout`)
-		await expect(page.getByTestId('designer-title')).toContainText(BLOCK_TITLE)
+		// The layout is the Layout tab of the block's page, embedded.
+		await page.goto(`${APP_BASE}/shared-blocks/${blockId}`)
+		await page.getByRole('tab', { name: 'Layout' }).click()
+		await expect(page.getByTestId('page-layout-editor')).toBeVisible({
+			timeout: 30_000,
+		})
 		// Configure through the kit editor's widget menu and the settings dialog.
 		await configureWidget(page, HOURS_WIDGET)
 		const configure = page.getByTestId('designer-configure-dialog')

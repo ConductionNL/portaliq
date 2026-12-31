@@ -108,7 +108,7 @@ class ClientTeamController extends Controller implements PortalProtected {
 		return new JSONResponse(
 			data: (new ClientTeamRules())->teamView(
 				team: $context['team'],
-				limit: $this->inviteMail->seatLimit(clientOrganisation: $organisation),
+				limit: $this->inviteMail->knownSeatLimit(clientOrganisation: $organisation, account: $this->accountOf(context: $context)),
 				invited: $this->roster->openInvitations(clientOrganisation: $organisation, organisation: $context['tenant']),
 				actorRef: (string)($context['actor']['subjectRef'] ?? '')
 			)
@@ -206,7 +206,7 @@ class ClientTeamController extends Controller implements PortalProtected {
 			email: $email,
 			role: $role,
 			seatsInUse: (count($context['team']) + $this->roster->openInvitations(clientOrganisation: $organisation, organisation: $tenant)),
-			seatLimit: $this->inviteMail->seatLimit(clientOrganisation: $organisation)
+			seatLimit: $this->seatLimitOf(context: $context)
 		);
 		if ($invited['result'] !== ClientTeamService::INVITED) {
 			return $this->answer(result: $invited['result']);
@@ -246,6 +246,28 @@ class ClientTeamController extends Controller implements PortalProtected {
 			'team' => $this->roster->team(clientOrganisation: $clientOrganisation, organisation: $tenant),
 		];
 	}//end context()
+
+	/**
+	 * The seats the acting account's client may fill.
+	 *
+	 * @param array<string, mixed> $context The request context from context().
+	 *
+	 * @return int
+	 */
+	private function seatLimitOf(array $context): int {
+		return $this->inviteMail->seatLimit(clientOrganisation: $context['clientOrganisation'], account: $this->accountOf(context: $context));
+	}//end seatLimitOf()
+
+	/**
+	 * The acting account's `subjectRef` and portal `organisation`, as the seat limit reads them.
+	 *
+	 * @param array<string, mixed> $context The request context from context().
+	 *
+	 * @return array<string, string>
+	 */
+	private function accountOf(array $context): array {
+		return ['subjectRef' => (string)($context['actor']['subjectRef'] ?? ''), 'organisation' => (string)$context['tenant']];
+	}//end accountOf()
 
 	/**
 	 * The response for an outcome.

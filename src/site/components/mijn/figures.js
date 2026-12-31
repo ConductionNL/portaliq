@@ -427,7 +427,7 @@ export function figureLinkOf(href) {
  *
  * @param {object|null} figure The declared figure.
  * @return {{shareAsValue?: true}} The option.
- * @spec openspec/changes/figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
+ * @spec openspec/changes/archive/2026-12-26-figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
  */
 function shareAsValueOf(figure) {
 	return figure?.shareAsValue === true && againstOf(figure?.against)
@@ -443,7 +443,7 @@ function shareAsValueOf(figure) {
  * @param {object} figure A figure from {@link figuresIn}.
  * @param {{value: string, known: boolean, amount: number|null, share: number|null, locale: string}} read Its own value, whether it is real, its number, its share and the page language.
  * @return {{value: string, state: string, stateTone: string}} The value, the state and its tone.
- * @spec openspec/changes/figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
+ * @spec openspec/changes/archive/2026-12-26-figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
  */
 function shownWithState(figure, { value, known, amount, share, locale }) {
 	const shown =
@@ -465,7 +465,7 @@ function shownWithState(figure, { value, known, amount, share, locale }) {
  * @param {number} share The share, 0 to 100 or more.
  * @param {string} locale The page language.
  * @return {string} The percentage.
- * @spec openspec/changes/figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
+ * @spec openspec/changes/archive/2026-12-26-figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
  */
 export function shareText(share, locale) {
 	const number = new Intl.NumberFormat(locale || 'nl', {
@@ -500,7 +500,7 @@ const MAX_COUNTS = 3
  *
  * @param {unknown} counts The declared counts.
  * @return {Array<{field: string, values: Array<string>, as: string}>} The counts.
- * @spec openspec/changes/figure-subset-counts/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
  */
 export function figureCountsOf(counts) {
 	return (Array.isArray(counts) ? counts : [])
@@ -537,7 +537,7 @@ function isWholeCount(count) {
  * @param {object} figure A figure from {@link figuresIn}.
  * @param {Array<object>|null} rows The rows of the figure's source.
  * @return {string} The note, or ''.
- * @spec openspec/changes/figure-subset-counts/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
  */
 export function figureCountedNoteOf(figure, rows) {
 	const template = isText(figure?.noteCounted) ? figure.noteCounted : ''
@@ -684,7 +684,7 @@ function ruleHolds(rule, numbers) {
  * @param {object} figure A figure from {@link figuresIn}.
  * @param {{known: boolean, amount: number|null, value: string}} shown Whether the value is real, its number and its text.
  * @return {{state: string, tone: string}} The state and its tone, possibly empty.
- * @spec openspec/changes/figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
+ * @spec openspec/changes/archive/2026-12-26-figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
  */
 export function figureStateFor(figure, { known, amount, value, share = null }) {
 	if (!known) {

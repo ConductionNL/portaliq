@@ -92,7 +92,7 @@ class PortalFigureMeasuredAgainstTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
+	 * @spec openspec/changes/archive/2026-12-26-figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
 	 */
 	public function testAFigureMayShowItsShareAsItsValue(): void {
 		$against = ['app' => 'shillinq', 'collection' => 'subscriptions', 'field' => 'storageBytes'];

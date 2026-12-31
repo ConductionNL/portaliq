@@ -11,7 +11,7 @@
 // Usage:
 //   node --test tests/usage-line-notes.spec.mjs
 //
-// @spec openspec/changes/usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
+// @spec openspec/changes/archive/2026-12-26-usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -228,4 +228,23 @@ test('mijn-commonground places the meters against the subscription, with the not
 	assert.equal(props.licencesField, 'contractedSeats')
 	assert.match(props.notes.users.note, /\{left\} licenties vrij/)
 	assert.ok(props.notes.storage.warning.startsWith('Bijna vol.'))
+})
+
+test('board conduction/PtEnvironment: the users note counts today\'s active users', () => {
+	const users = { warns: false, note: '{active} actief vandaag', notes: { en: '{active} active today' } }
+	const environment = { storageUsedBytes: 612e9, usersTotal: 212, usersActiveToday: 1410 }
+	const [storage, people] = usageLines(environment, { storage: null, licences: 250 }, tr, 'nl')
+
+	assert.equal(usageNote(people, { users }, 'nl'), '1.410 actief vandaag')
+	assert.equal(usageNote(usageLines(environment, { storage: null, licences: 250 }, tr, 'en')[1], { users }, 'en'), '1,410 active today')
+	assert.equal(usageNote(storage, { storage: { note: '{active} actief vandaag' } }, 'nl'), '', 'storage has no count of active users')
+})
+
+test('without a count of today\'s active users the note naming it is not drawn', () => {
+	const users = { note: '{active} actief vandaag' }
+	for (const usersActiveToday of [undefined, null, '', -3, 'many']) {
+		const [, people] = usageLines({ storageUsedBytes: 1, usersTotal: 212, usersActiveToday }, { storage: null, licences: null }, tr, 'nl')
+		assert.equal(usageNote(people, { users }, 'nl'), '', `usersActiveToday ${String(usersActiveToday)}`)
+		assert.equal(people.words.active, undefined)
+	}
 })

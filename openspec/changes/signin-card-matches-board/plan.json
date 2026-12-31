@@ -1,0 +1,31 @@
+{
+  "change": "signin-card-matches-board",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5739,
+  "feature_branch": "feature/5739/signin-card-matches-board",
+  "created": "2026-12-28",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. Account card options: the password form with the board's labels on Mijn Zuiddrecht.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. Inloggen met passkey and Een zaak volgen met het zaaknummer on the account card.",
+      "status": "todo"
+    },
+    {
+      "id": 3,
+      "title": "3. eHerkenning icon: the board's lock instead of the eH tile.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "4. A 1440 screenshot next to the board in the PR.",
+      "status": "todo"
+    }
+  ]
+}
