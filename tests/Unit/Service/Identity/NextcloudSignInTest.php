@@ -91,6 +91,7 @@ class NextcloudSignInTest extends TestCase {
 		$this->assertSame('/mijn', $this->signIn->signInPageRedirect()->getRedirectURL());
 		$this->assertSame('/mijn', $this->signIn->signInPageRedirect('https://evil.example/x')->getRedirectURL());
 		$this->assertSame('/mijn', $this->signIn->signInPageRedirect('//evil.example/x')->getRedirectURL());
+		$this->assertSame('/mijn', $this->signIn->signInPageRedirect('/\\evil.example/x')->getRedirectURL());
 	}//end testTheSignInPageRedirectCarriesNoForeignOrEmptyReturnAddress()
 
 	public function testAnUnknownPortalAndAPortalWithoutTheModeAnswerTheSame404(): void {

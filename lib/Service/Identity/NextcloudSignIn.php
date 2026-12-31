@@ -100,7 +100,7 @@ class NextcloudSignIn {
 	public function signInPageRedirect(string $returnTo=''): RedirectResponse {
 		$target = RetiredBundleAddress::OWN_AREA;
 		// Only a path on this host is carried along; anything else is dropped.
-		if ($returnTo !== '' && str_starts_with($returnTo, '/') === true && str_starts_with($returnTo, '//') === false) {
+		if ($returnTo !== '' && str_starts_with($returnTo, '/') === true && str_starts_with($returnTo, '//') === false && preg_match('/[\\\\\x00-\x1f]/', $returnTo) !== 1) {
 			$target .= '?returnTo='.rawurlencode($returnTo);
 		}
 
