@@ -362,7 +362,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} How the heading is drawn: 'heading' or 'eyebrow'.
-		 * @spec openspec/changes/documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
+		 * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
 		 */
 		headingShownAs() {
 			return headingLook(this.headingLook)
@@ -370,7 +370,7 @@ export default {
 
 		/**
 		 * @return {string} The SVG path of the icon before each link, or '' for none.
-		 * @spec openspec/changes/documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
+		 * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
 		 */
 		iconPath() {
 			return linkIconPath(this.linkIcon)
