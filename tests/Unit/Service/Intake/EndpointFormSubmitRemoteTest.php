@@ -24,6 +24,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalActionForwarderInterface;
 use OCA\Portaliq\Service\Intake\EndpointFormSubmit;
 use OCA\Portaliq\Service\Intake\RemoteFormDestinations;
 use OCA\Portaliq\Service\Intake\RemoteFormPost;
+use OCA\Portaliq\Service\Intake\SubmitFailureLog;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -103,6 +104,52 @@ class EndpointFormSubmitRemoteTest extends TestCase {
 
 		$this->assertSame(503, $result->getStatus());
 	}//end testARemoteServerErrorSaysTryAgainLater()
+
+	/**
+	 * A remote that does not answer, or answers a server error, is recorded in
+	 * the submit failure log and the visitor's answer carries its code.
+	 *
+	 * @return array<string, array{0: int|null, 1: int}>
+	 */
+	public static function failures(): array {
+		return ['timeout' => [null, 0], 'server error' => [500, 500]];
+	}//end failures()
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('failures')]
+	public function testAFailedRemotePostIsLoggedAndTheVisitorGetsItsCode(?int $remoteStatus, int $logged): void {
+		$response = null;
+		if ($remoteStatus !== null) {
+			$response = $this->createMock(IResponse::class);
+			$response->method('getStatusCode')->willReturn($remoteStatus);
+		}
+
+		$post = $this->createMock(RemoteFormPost::class);
+		$post->method('post')->willReturn($response);
+		$forwarder = $this->createMock(PortalActionForwarderInterface::class);
+		$forwarder->method('decodeBody')->willReturn([]);
+		$failures = $this->createMock(SubmitFailureLog::class);
+		$failures->expects($this->once())->method('record')->with(
+			['portal' => 'zuiddrecht', 'route' => 'demo-toegang', 'title' => 'Toegang tot de demo aanvragen'],
+			$logged,
+			'remote form post to conduction failed'
+		)->willReturn('OF-AB12');
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('{"conduction":"https://cloud.conduction.nl"}');
+		$submit = new EndpointFormSubmit(
+			forwarder: $forwarder,
+			remotes: new RemoteFormDestinations(appConfig: $config),
+			remote: $post,
+			failures: $failures
+		);
+
+		$result = $submit->submit(
+			action: ['destination' => self::DESTINATION, 'portal' => 'zuiddrecht', 'route' => 'demo-toegang', 'title' => 'Toegang tot de demo aanvragen'],
+			answers: ['name' => 'Sanne']
+		);
+
+		$this->assertSame(503, $result->getStatus());
+		$this->assertSame(['error' => 'try_again_later', 'code' => 'OF-AB12'], $result->getData());
+	}//end testAFailedRemotePostIsLoggedAndTheVisitorGetsItsCode()
 
 	/**
 	 * A submit with the allowlist `conduction` => https://cloud.conduction.nl.

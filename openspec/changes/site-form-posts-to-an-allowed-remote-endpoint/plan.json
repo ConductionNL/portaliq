@@ -15,7 +15,7 @@
     {
       "id": 2,
       "title": "2. Admin setting for the allowlist.",
-      "status": "in-progress"
+      "status": "done"
     },
     {
       "id": 3,
@@ -25,7 +25,7 @@
     {
       "id": 4,
       "title": "4. Tests.",
-      "status": "in-progress"
+      "status": "done"
     }
   ]
 }
