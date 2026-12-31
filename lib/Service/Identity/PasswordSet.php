@@ -60,6 +60,8 @@ class PasswordSet {
 	 *
 	 * @param IUserManager       $users  Finds the account.
 	 * @param IVerificationToken $tokens Checks and removes the token.
+	 *
+	 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
 	 */
 	public function __construct(
 		private readonly IUserManager $users,

@@ -60,6 +60,8 @@ class PasswordResetController extends Controller {
 	 * @param RequestedPortalInterface $requestedPortal Names the portal the request is for.
 	 * @param IJobList                 $jobs            Queues the lookup and the mail.
 	 * @param PasswordSet              $passwordSet     Checks the link's token and sets the password.
+	 *
+	 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
