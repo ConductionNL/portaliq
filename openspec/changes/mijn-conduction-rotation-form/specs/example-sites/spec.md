@@ -20,7 +20,7 @@ A portal's action form step MAY carry a `note` with a title, a text and at most 
 
 
 ### Requirement: A form step may list who will be told about the request
-A portal's action form step MAY carry a `recipients` block: a title, a role, and a line for those no longer listed, each in Dutch and, under `translations`, in other languages. The form draws it as a card that cannot be edited. The card names the signed-in organisation's approved portal contacts that hold the role, the signed-in user first, each with their display name and the role. The names come from the portal's own contact read, never from the action's form data, so the card shows only people the client may already see. A contact who has left the organisation is no longer approved, so the card does not name them, and the block's line says so. When no contact holds the role, the card says that nobody else will be told. The rotation form on both mijn portals uses the card for "Wie krijgt bericht" with the role `beheer`.
+A portal's action form step MAY carry a `recipients` block: a title, a role, and a line for those no longer listed, each in Dutch and, under `translations`, in other languages. The form draws it as a card that cannot be edited. The card names the contacts that hold the role, the signed-in user first. The names come from the record the form acts on, from the field the block names (`field`, by default `recipients`), as the app that owns the record answers it. The "Wie mag bekijken" aside on the same page reads keepiq's credential handovers the same way, so both name the same people. They never come from the form's own data. A contact who has left the organisation is no longer in that field, so the card does not name them, and the block's line says so. When no contact holds the role, the card says that nobody else will be told. The rotation form on both mijn portals uses the card for "Wie krijgt bericht" with the role `beheer`.
 
 #### Scenario: The rotation form names the people who will be told
 - **GIVEN** a client signed in to mijn-conduction whose organisation has two approved contacts with the role `beheer`, the client being one of them
@@ -32,7 +32,7 @@ A portal's action form step MAY carry a `recipients` block: a title, a role, and
 - **GIVEN** a contact with the role `beheer` whose link to the organisation was withdrawn
 - **WHEN** a client of that organisation opens "Vraag rotatie aan"
 - **THEN** the card does not name the withdrawn contact
-- @e2e exclude contact approval is decided by PortalContactService; pinned by a unit test of the recipients read
+- @e2e exclude who is listed is decided by keepiq; pinned by keepiq's handover recipients test and tests/action-form.spec.mjs
 
 #### Scenario: Nobody else holds the role
 - **GIVEN** a client who is the only approved contact of their organisation, without the role `beheer`
