@@ -139,39 +139,40 @@ final class EndpointFormSubmit {
 		}
 
 		$response = $this->remote->post(url: $url, body: $this->body(destination: $destination, answers: $answers));
-		$answer   = $this->tryAgainLater();
-		if ($response !== null) {
-			$answer = $this->answer(response: $response);
-		}
 
-		return $this->withFailureCode(answer: $answer, action: $action, status: ($response?->getStatusCode() ?? 0));
+		return $this->remoteAnswer(response: $response, action: $action);
 	}//end submitRemote()
 
 	/**
-	 * A "try again later" answer with the code of its entry in the submit
-	 * failure log (REQ-FGV-003); any other answer as it is.
+	 * The visitor's answer for what the remote answered. When nothing usable
+	 * came back, the "try again later" answer carries the code of its entry in
+	 * the submit failure log (REQ-FGV-003).
 	 *
-	 * @param JSONResponse         $answer The visitor's answer.
-	 * @param array<string, mixed> $action The matched action, its destination remote.
-	 * @param int                  $status What the remote answered, 0 when nothing.
+	 * @param IResponse|null       $response What the remote answered, null when nothing.
+	 * @param array<string, mixed> $action   The matched action, its destination remote.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
 	 */
-	private function withFailureCode(JSONResponse $answer, array $action, int $status): JSONResponse {
+	private function remoteAnswer(?IResponse $response, array $action): JSONResponse {
+		$answer = $this->tryAgainLater();
+		if ($response !== null) {
+			$answer = $this->answer(response: $response);
+		}
+
 		if ($answer->getStatus() !== Http::STATUS_SERVICE_UNAVAILABLE || $this->failures === null) {
 			return $answer;
 		}
 
 		$code = $this->failures->record(
 			binding: ['portal' => (string)($action['portal'] ?? ''), 'route' => (string)($action['route'] ?? ''), 'title' => (string)($action['title'] ?? '')],
-			status: $status,
+			status: ($response?->getStatusCode() ?? 0),
 			message: 'remote form post to '.trim((string)($action['destination']['remote'] ?? '')).' failed'
 		);
 
 		return $answer->setData(['error' => 'try_again_later', 'code' => $code]);
-	}//end withFailureCode()
+	}//end remoteAnswer()
 
 	/**
 	 * The forwarded body: the answers, the destination's `fixed` values over
