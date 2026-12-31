@@ -7816,6 +7816,118 @@
                 }
             }
         },
+        "/settings/remote-form-destinations": {
+            "get": {
+                "operationId": "remoteFormDestinations-index",
+                "summary": "The remote instances a site form may post to",
+                "description": "The administrator's allowlist of remote form destinations: name to https base address. A site form names a remote by its name; portaliq posts there server side. Needs a Nextcloud administrator.",
+                "tags": [
+                    "settings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "remotes": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string",
+                                                "format": "uri"
+                                            },
+                                            "description": "Remote name to https base address."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "remoteFormDestinations-update",
+                "summary": "Store the remote instances a site form may post to",
+                "description": "Replace the allowlist of remote form destinations. Every entry must be a name with a plain https base address; otherwise nothing is stored and the refused names are answered. Needs a Nextcloud administrator.",
+                "tags": [
+                    "settings"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "remotes"
+                                ],
+                                "properties": {
+                                    "remotes": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": "string",
+                                            "format": "uri"
+                                        },
+                                        "example": {
+                                            "conduction": "https://cloud.conduction.nl"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "remotes": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string",
+                                                "format": "uri"
+                                            },
+                                            "description": "Remote name to https base address."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
         "/setup/action/{actionId}": {
             "post": {
                 "operationId": "setup-run-action",
