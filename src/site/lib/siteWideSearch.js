@@ -25,6 +25,9 @@ export const KIND_LABELS = Object.freeze({
 	publication: 'Woo-publicatie',
 })
 
+/** Query keys that belong to the site address, not to a search. */
+const ADDRESS_KEYS = Object.freeze(['portal', 'lang', 'route'])
+
 /** How many rows one source is asked for. */
 export const DEFAULT_LIMIT = 20
 
@@ -279,6 +282,12 @@ export function movedWooSearch(route, search, { from, to }) {
 	}
 
 	const params = new URLSearchParams(String(search || '').replace(/^\?/, ''))
+	// The address's own keys (the portal, the language, the long address's
+	// route) say where the page is, not what to search: they never make a
+	// search a Woo search, and the host puts them back on the next address.
+	for (const key of ADDRESS_KEYS) {
+		params.delete(key)
+	}
 	const facetKeys = [...params.keys()].filter((key) => key !== '_search' && key !== 'q')
 	if (facetKeys.length === 0) {
 		return ''

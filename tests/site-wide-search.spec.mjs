@@ -105,4 +105,9 @@ test('Scenario: The Woo search is its own page: an old Woo search address with f
 	assert.equal(movedWooSearch('/zoeken', '?_search=afval', move), '')
 	assert.equal(movedWooSearch('/zoeken', '', move), '')
 	assert.equal(movedWooSearch('/nieuws', '?category=besluit', move), '')
+	// The address's own keys are not filters: a site search on the long
+	// address, or with a portal or language on it, stays a site search.
+	assert.equal(movedWooSearch('/zoeken', '?portal=zuiddrecht&route=%2Fzoeken&_search=afval', move), '')
+	assert.equal(movedWooSearch('/zoeken', '?lang=en&_search=afval', move), '')
+	assert.equal(movedWooSearch('/zoeken', '?portal=zuiddrecht&route=%2Fzoeken&category=besluit', move), '/woo-publicaties?category=besluit')
 })
