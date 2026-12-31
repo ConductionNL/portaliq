@@ -172,7 +172,7 @@ class CollectionLeadKeyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/overview-lead-average/specs/portal-contribution-contract/spec.md#requirement-a-lead-sentence-may-say-the-mean-time-between-two-moments
+	 * @spec openspec/changes/archive/2026-12-31-overview-lead-average/specs/portal-contribution-contract/spec.md#requirement-a-lead-sentence-may-say-the-mean-time-between-two-moments
 	 */
 	public function testAverageSentenceStays(): void {
 		$key     = new CollectionLeadKey();

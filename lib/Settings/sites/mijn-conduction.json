@@ -5046,7 +5046,7 @@
 							"cards": true,
 							"showScheme": true,
 							"heading": "Taal en weergave",
-							"intro": "In welke taal je het portaal leest.",
+							"intro": "Geldt voor jou, op elk apparaat. De taalknop in de kop wisselt alleen deze sessie.",
 							"descriptions": {
 								"nl": "Datums als 22 december 2026",
 								"en": "Dates as 22 December 2026"
@@ -5176,7 +5176,7 @@
 							"cards": true,
 							"showScheme": true,
 							"heading": "Language and display",
-							"intro": "The language you read the portal in.",
+							"intro": "Applies to you, on every device. The language button in the header only changes this session.",
 							"descriptions": {
 								"nl": "Dates as 22 december 2026",
 								"en": "Dates as 22 December 2026"

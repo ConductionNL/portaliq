@@ -5113,6 +5113,8 @@ export default {
 	align-items: baseline;
 	justify-content: space-between;
 	gap: 0.5rem;
+	padding-block-end: var(--nldesign-website-collection-table-head-padding-block-end, 0);
+	border-block-end: var(--nldesign-website-collection-table-head-border-block-end, 0);
 }
 
 .pq-contribution-page__table-head > :is(h2, h3, h4, h5) {

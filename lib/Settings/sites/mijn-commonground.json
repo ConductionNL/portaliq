@@ -514,6 +514,8 @@
 			"--nldesign-website-collection-table-border-color": "#e3e3e3",
 			"--nldesign-website-collection-table-border-radius": "12px",
 			"--nldesign-website-collection-table-padding-inline": "16px",
+			"--nldesign-website-collection-table-head-padding-block-end": "14px",
+			"--nldesign-website-collection-table-head-border-block-end": "1px solid #e3e3e3",
 			"--nldesign-website-table-font-size": "0.875rem",
 			"--utrecht-table-header-cell-font-size": "0.6875rem",
 			"--utrecht-table-header-cell-font-weight": "600",
@@ -1504,6 +1506,16 @@
 									"awaiting_customer"
 								],
 								"as": "waitingCount"
+							}
+						],
+						"stateRules": [
+							{
+								"from": 1,
+								"state": "{value} open",
+								"states": {
+									"en": "{value} open"
+								},
+								"tone": "info"
 							}
 						],
 						"source": {
