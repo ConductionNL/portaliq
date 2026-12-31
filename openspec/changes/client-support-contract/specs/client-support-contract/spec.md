@@ -88,7 +88,7 @@ melden"), commonground/PtFooter.
 - THEN no support block is drawn, and no placeholder text is shown
 
 #### Scenario: Report an outage
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude built across two apps, each part tested where it runs: the button opens the ticket as an outage (tests/block-note-preset.spec.mjs, BlockNotePresetTest), pipelinq's OutagePriorityCreatingListenerTest gives it P1 within the ceiling of the client's contract, and the outage line is drawn by tests/support-block.spec.mjs and PortalSupportTest
 - GIVEN Sanne's agreement lets her report a P1
 - WHEN she reports an outage
 - THEN a P1 ticket is opened for Noorderwaard, and she reads the outage line and the response promise
