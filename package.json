@@ -564,6 +564,7 @@
     "check:portal-objects-over": "node --test tests/portal-objects-over.spec.mjs",
     "check:ticket-reply-with-file": "node --test tests/ticket-reply-with-file.spec.mjs",
     "check:site-link": "node --test tests/site-link.spec.mjs"
+    "check:site-zuiddrecht-root-domains": "node --test tests/site-zuiddrecht-root-domains.spec.mjs",
   },
   "browserslist": [
     "extends @nextcloud/browserslist-config"

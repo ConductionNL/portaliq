@@ -18,7 +18,20 @@
                 "Your account has no access to this portal yet. Ask your contact at {organisation} for access.": "Uw account heeft nog geen toegang tot dit portaal. Vraag uw contactpersoon bij {organisation} om toegang."
             }
         },
-        "domains": [],
+        "domains": [
+            {
+                "hostname": "zuiddrecht.nl",
+                "servedAtRoot": true
+            },
+            {
+                "hostname": "www.zuiddrecht.nl",
+                "servedAtRoot": true
+            },
+            {
+                "hostname": "mijn.zuiddrecht.nl",
+                "servedAtRoot": true
+            }
+        ],
         "locales": [
             "nl",
             "en"
