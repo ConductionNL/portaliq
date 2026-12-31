@@ -20,13 +20,14 @@ const WHERE = {
 	blocks: [{ type: 'detail', collection: 'clientEnvironments' }],
 }
 
+// shaped like stackiq's clientEnvironments row
 const RECORD = {
-	domain: 'werkplek.noorderwaard.nl',
-	aliases: 'cloud.noorderwaard.nl',
-	certificateEnds: '2027-02-04',
+	host: 'werkplek.noorderwaard.nl',
+	otherHosts: ['cloud.noorderwaard.nl'],
+	certificateValidUntil: '2027-02-04',
 	identityProvider: 'Entra ID (OpenID Connect)',
 	groupSync: 'Groepen uit Entra ID, elk uur',
-	adminSecondStep: true,
+	secondFactorForAdmins: 'Verplicht',
 }
 
 const tr = (key) => key
@@ -79,10 +80,13 @@ test('the domain widget shows the six facts of the environment', () => {
 		],
 	)
 	assert.equal(items[0].value, 'werkplek.noorderwaard.nl')
+	assert.equal(items[1].value, 'cloud.noorderwaard.nl')
+	assert.equal(items[2].value, '2027-02-04')
+	assert.equal(items[5].value, 'Verplicht')
 })
 
 test('the domain widget leaves out a fact the environment does not have and invents none', () => {
-	const items = domainItems({ domain: 'werkplek.noorderwaard.nl' }, tr, day)
+	const items = domainItems({ host: 'werkplek.noorderwaard.nl' }, tr, day)
 	assert.deepEqual(
 		items.map((item) => item.key),
 		['domain'],

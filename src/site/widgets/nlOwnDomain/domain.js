@@ -44,14 +44,19 @@ export function domainItems(row, tr, formatDay) {
 	if (!row || typeof row !== 'object') {
 		return []
 	}
-	const secondText = secondStepText(row.adminSecondStep, tr)
+	// stackiq's environment row names these host, otherHosts,
+	// certificateValidUntil and secondFactorForAdmins; the older names stay
+	// readable.
+	const secondRaw = row.secondFactorForAdmins ?? row.adminSecondStep
+	const secondText =
+		secondStepText(secondRaw, tr) || factText(secondRaw)
 	const candidates = [
-		['domain', tr('Address of the workplace'), factText(row.domain)],
-		['aliases', tr('Other addresses'), factText(row.aliases)],
+		['domain', tr('Address of the workplace'), factText(row.host ?? row.domain)],
+		['aliases', tr('Other addresses'), factText(row.otherHosts ?? row.aliases)],
 		[
 			'certificateEnds',
 			tr('Certificate valid until'),
-			formatDay(row.certificateEnds),
+			formatDay(row.certificateValidUntil ?? row.certificateEnds),
 		],
 		[
 			'identityProvider',
