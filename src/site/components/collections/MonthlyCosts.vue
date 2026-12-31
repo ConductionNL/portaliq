@@ -94,10 +94,22 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The component's own words in the page language.
+		 *
+		 * @return {{asTable: string, month: string, amount: string}}
+		 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+		 */
 		words() {
 			return STRINGS[readsEnglish(this.locale) ? 'en' : 'nl']
 		},
 
+		/**
+		 * The id of the heading the section is labelled by.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+		 */
 		headingId() {
 			return 'pq-monthly-costs-' + this.months.year
 		},
@@ -110,6 +122,7 @@ export default {
 		 *
 		 * @param {{amount: number, share: number}} month The month.
 		 * @return {string} Such as "50%".
+		 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
 		 */
 		barHeight(month) {
 			if (month.amount <= 0) {
@@ -123,6 +136,7 @@ export default {
 		 *
 		 * @param {{name: string}} month The month.
 		 * @return {string} Such as "jan".
+		 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
 		 */
 		shortName(month) {
 			return String(month.name).slice(0, 3)
