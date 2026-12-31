@@ -826,6 +826,13 @@ export default {
 	padding-inline-end: 0;
 }
 
+/* A theme that pads cells on both sides made the table wider than the card it sits in (the
+   Acties column ran past the card's edge at 1440 px): the gap sits at the end of a column only. */
+.nl-own-record-list__table .utrecht-table__cell,
+.nl-own-record-list__table .utrecht-table__header-cell {
+	padding-inline-start: 0;
+}
+
 @container nl-own-record-list (max-width: 37.5rem) {
 	.nl-own-record-list__table,
 	.nl-own-record-list__table .utrecht-table__body,
