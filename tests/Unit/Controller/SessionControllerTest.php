@@ -1680,25 +1680,24 @@ class SessionControllerTest extends TestCase {
 	}//end controller()
 
 	/**
-	 * A visitor with no Nextcloud session is handed to Nextcloud's own login
-	 * form, and no portal session is minted.
+	 * A visitor with no Nextcloud session is handed to the portal's own sign-in
+	 * page, never the platform's login form, and no portal session is minted.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
+	 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-nextcloud-account-login/spec.md#requirement-a-signed-out-resident-always-reaches-the-portals-own-sign-in-page
 	 */
-	public function testNextcloudSignInSendsAnAnonymousVisitorToTheLoginForm(): void {
+	public function testNextcloudSignInSendsAnAnonymousVisitorToThePortalsOwnSignInPage(): void {
 		$session = $this->createMock(PortalSessionService::class);
 		$session->expects($this->never())->method('issueSession');
 		$urlGenerator = $this->createMock(IURLGenerator::class);
-		$urlGenerator->method('linkToRoute')->willReturn('/login?redirect_url=x');
+		$urlGenerator->expects($this->never())->method('linkToRoute');
 
-		$response = $this->controller(session: $session, urlGenerator: $urlGenerator)->nextcloud(portal: 'demo');
+		$response = $this->controller(session: $session, urlGenerator: $urlGenerator)->nextcloud(portal: 'demo', returnTo: '/mijn/berichten');
 
 		$this->assertInstanceOf(RedirectResponse::class, $response);
-		$this->assertSame(expected: '/login?redirect_url=x', actual: $response->getRedirectURL());
-
-	}//end testNextcloudSignInSendsAnAnonymousVisitorToTheLoginForm()
+		$this->assertSame(expected: '/mijn?returnTo=%2Fmijn%2Fberichten', actual: $response->getRedirectURL());
+	}//end testNextcloudSignInSendsAnAnonymousVisitorToThePortalsOwnSignInPage()
 
 	/**
 	 * A portal that does not declare the `nextcloud` mode cannot be entered

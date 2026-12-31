@@ -8,6 +8,7 @@ A signed-out visitor who asks for the own area, by any route, MUST be shown the 
 - GIVEN a signed-out visitor on zuiddrecht.nl
 - WHEN they press "Mijn Zuiddrecht" in the header, open a page of the own area, or press "Inloggen" anywhere on the site
 - THEN the portal's sign-in page opens on the portal host, in the Zuiddrecht theme, with the ways in the portal offers (DigiD, eHerkenning, "Met een account"), and the browser is never sent to `/login?redirect_url=/apps/portaliq/portal/api/session/nextcloud...`
+- @e2e exclude covered in part by tests/Unit/Service/Identity/NextcloudSignInTest.php::testASignedOutVisitorGoesToThePortalsOwnSignInPageNeverTheWorkplaceLogin and tests/Unit/Controller/SessionControllerTest.php::testNextcloudSignInSendsAnAnonymousVisitorToThePortalsOwnSignInPage (phpunit: the `session/nextcloud` route answers a signed-out browser with a 302 to the own area's sign-in page); the header and guard links are covered by the site specs, and the live check on the deployed build is still to do
 
 #### Scenario: An account signs in on the card
 - GIVEN a resident with a portal account (a Nextcloud account underneath)

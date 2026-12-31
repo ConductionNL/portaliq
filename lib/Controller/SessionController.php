@@ -809,7 +809,7 @@ class SessionController extends Controller {
 		$signIn = $this->nextcloudSignIn();
 		$uid = $signIn->uid();
 		if ($uid === '') {
-			return $signIn->loginRedirect(requestUri: $this->request->getRequestUri());
+			return $signIn->signInPageRedirect(returnTo: $returnTo);
 		}
 
 		$site = $signIn->portalOffering(site: $this->portalFor(slug: $portal));

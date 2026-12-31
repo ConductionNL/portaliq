@@ -31,6 +31,7 @@ use OCA\Portaliq\Auth\PortalAuthConfig;
 use OCA\Portaliq\Kernel\Contracts\NextcloudRegistrationDoorInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
+use OCA\Portaliq\Service\RetiredBundleAddress;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\RedirectResponse;
@@ -85,21 +86,26 @@ class NextcloudSignIn {
 	}//end uid()
 
 	/**
-	 * Not signed in to Nextcloud yet: hand the visitor to the platform's own
-	 * login form and come back. The password is Nextcloud's business, never ours.
+	 * Not signed in to Nextcloud yet: hand the visitor to the portal's own
+	 * sign-in page, on the portal host. The platform's staff login is never shown
+	 * to a resident; this route is only the return step after the card on the
+	 * sign-in page signed the visitor in.
 	 *
-	 * @param string $requestUri The address to come back to.
+	 * @param string $returnTo The portal address to come back to, or ''.
 	 *
 	 * @return RedirectResponse
 	 *
-	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-only-an-existing-active-portal-account-gets-a-session-req-ncl-003
+	 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-nextcloud-account-login/spec.md#requirement-a-signed-out-resident-always-reaches-the-portals-own-sign-in-page
 	 */
-	public function loginRedirect(string $requestUri): RedirectResponse {
-		return new RedirectResponse(
-			$this->urlGenerator->linkToRoute('core.login.showLoginForm', ['redirect_url' => $requestUri]),
-			Http::STATUS_FOUND
-		);
-	}//end loginRedirect()
+	public function signInPageRedirect(string $returnTo=''): RedirectResponse {
+		$target = RetiredBundleAddress::OWN_AREA;
+		// Only a path on this host is carried along; anything else is dropped.
+		if ($returnTo !== '' && str_starts_with($returnTo, '/') === true && str_starts_with($returnTo, '//') === false) {
+			$target .= '?returnTo='.rawurlencode($returnTo);
+		}
+
+		return new RedirectResponse($target, Http::STATUS_FOUND);
+	}//end signInPageRedirect()
 
 	/**
 	 * The resolved portal when it offers the `nextcloud` mode, else the 404.
