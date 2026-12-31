@@ -65,57 +65,35 @@ class PortalBlockLayoutFoot {
 			return [];
 		}
 
-		$year = $this->named(foot: $foot, key: 'yearField');
-
-		return [
-			'foot' => array_merge(
-				$out,
-				$year,
-				$this->download(foot: $foot, year: $year),
-				$this->months(foot: $foot, out: $out, year: $year)
-			),
-		];
+		return ['foot' => array_merge($out, $this->yearParts(foot: $foot, out: $out))];
 	}//end forEntry()
 
 	/**
-	 * The heading of the cost per month under the table and its texts per language, or
-	 * nothing without them, without a sum field to add up or without a year field to
-	 * place each row in its month.
+	 * The parts of a foot that need its year field: the field itself, the words of the
+	 * year download and, beside a sum field, the heading of the cost per month, each with
+	 * its texts per language; nothing without a well formed year field.
 	 *
-	 * @param array<string, mixed>  $foot The stored foot.
-	 * @param array<string, mixed>  $out  The foot's words and sum so far.
-	 * @param array<string, string> $year The foot's year field, as `named()` gives it.
+	 * @param array<string, mixed> $foot The stored foot.
+	 * @param array<string, mixed> $out  The foot's words and sum so far.
 	 *
-	 * @return array<string, mixed> `['monthsLabel' => ..., 'monthsLabels'? => ...]`, or empty.
-	 *
-	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
-	 */
-	private function months(array $foot, array $out, array $year): array {
-		if ($year === [] || isset($out['sumField']) === false) {
-			return [];
-		}
-
-		return $this->words(foot: $foot, text: 'monthsLabel');
-	}//end months()
-
-	/**
-	 * The words of the year download under the table and their texts per language,
-	 * or nothing without them or without a year field to name the year.
-	 *
-	 * @param array<string, mixed>  $foot The stored foot.
-	 * @param array<string, string> $year The foot's year field, as `named()` gives it.
-	 *
-	 * @return array<string, mixed> `['download' => ..., 'downloads'? => ...]`, or empty.
+	 * @return array<string, mixed> `['yearField' => ..., 'download'? ..., 'monthsLabel'? ...]`, or empty.
 	 *
 	 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-the-year-in-one-download
+	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
 	 */
-	private function download(array $foot, array $year): array {
+	private function yearParts(array $foot, array $out): array {
+		$year = $this->named(foot: $foot, key: 'yearField');
 		if ($year === []) {
 			return [];
 		}
 
-		return $this->words(foot: $foot, text: 'download');
-	}//end download()
+		$months = [];
+		if (isset($out['sumField']) === true) {
+			$months = $this->words(foot: $foot, text: 'monthsLabel');
+		}
+
+		return array_merge($year, $this->words(foot: $foot, text: 'download'), $months);
+	}//end yearParts()
 
 	/**
 	 * The foot's sum field and the words before its total, or nothing without a well formed sum field.

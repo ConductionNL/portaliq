@@ -80,15 +80,14 @@ export function footMonths(foot, { all, locale }) {
 	}
 	const held = listOf(all)
 	const year = yearOf(foot, held)
-	const cents = year === '' ? new Map() : centsPerMonth(foot, held, year)
-	if (cents.size === 0) {
-		return null
-	}
-	return {
-		label: foot.monthsLabel.split('{year}').join(year),
-		year,
-		months: monthsOf(cents, year, locale),
-	}
+	const cents = year === '' ? new Map() : centsPerMonth(foot, { rows: held, year })
+	return cents.size === 0
+		? null
+		: {
+			label: foot.monthsLabel.split('{year}').join(year),
+			year,
+			months: monthsOf(cents, { year, locale }),
+		}
 }
 
 /**
@@ -96,6 +95,7 @@ export function footMonths(foot, { all, locale }) {
  *
  * @param {unknown} foot The block's foot.
  * @return {boolean}
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
  */
 function asksForMonths(foot) {
 	return (
@@ -110,11 +110,11 @@ function asksForMonths(foot) {
  * The cents of the sum field per month (1 to 12) over the rows of one year.
  *
  * @param {{sumField: string, yearField: string}} foot The block's foot.
- * @param {Array<object>} rows The held rows.
- * @param {string} year The year, such as "2026".
+ * @param {{rows: Array<object>, year: string}} part The held rows and the year, such as "2026".
  * @return {Map<number, number>} The cents per month that has a row.
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
  */
-function centsPerMonth(foot, rows, year) {
+function centsPerMonth(foot, { rows, year }) {
 	const cents = new Map()
 	rows.forEach((row) => {
 		const match = /^(\d{4})-(\d{2})/.exec(String(row?.[foot.yearField] ?? ''))
@@ -132,11 +132,11 @@ function centsPerMonth(foot, rows, year) {
  * total and share of the largest month.
  *
  * @param {Map<number, number>} cents The cents per month.
- * @param {string} year The year.
- * @param {string} locale The page language.
+ * @param {{year: string, locale: string}} part The year and the page language.
  * @return {Array<{month: string, name: string, amount: number, total: string, share: number}>} The months.
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
  */
-function monthsOf(cents, year, locale) {
+function monthsOf(cents, { year, locale }) {
 	const amounts = Array.from(
 		{ length: Math.max(...cents.keys()) },
 		(_, index) => (cents.get(index + 1) ?? 0) / 100,
@@ -144,7 +144,7 @@ function monthsOf(cents, year, locale) {
 	const largest = Math.max(...amounts)
 	return amounts.map((amount, index) => ({
 		month: year + '-' + String(index + 1).padStart(2, '0'),
-		name: monthName(Number(year), index, locale),
+		name: monthName(new Date(Date.UTC(Number(year), index, 1)), locale),
 		amount,
 		total: euros(amount, locale),
 		share: largest > 0 ? amount / largest : 0,
@@ -154,17 +154,16 @@ function monthsOf(cents, year, locale) {
 /**
  * The name of a month in the page language, such as "januari".
  *
- * @param {number} year The year.
- * @param {number} index The month, 0 for January.
+ * @param {Date} date The first day of the month, in UTC.
  * @param {string} locale The page language.
  * @return {string} The name.
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
  */
-function monthName(year, index, locale) {
+function monthName(date, locale) {
 	try {
-		return new Intl.DateTimeFormat(locale || 'nl', { month: 'long', timeZone: 'UTC' })
-			.format(new Date(Date.UTC(year, index, 1)))
+		return new Intl.DateTimeFormat(locale || 'nl', { month: 'long', timeZone: 'UTC' }).format(date)
 	} catch {
-		return String(index + 1)
+		return String(date.getUTCMonth() + 1)
 	}
 }
 
