@@ -108,7 +108,7 @@ class ClientTeamController extends Controller implements PortalProtected {
 		return new JSONResponse(
 			data: (new ClientTeamRules())->teamView(
 				team: $context['team'],
-				limit: $this->seatLimitOf(context: $context),
+				limit: $this->inviteMail->knownSeatLimit(clientOrganisation: $organisation, account: $this->accountOf(context: $context)),
 				invited: $this->roster->openInvitations(clientOrganisation: $organisation, organisation: $context['tenant']),
 				actorRef: (string)($context['actor']['subjectRef'] ?? '')
 			)
@@ -255,9 +255,19 @@ class ClientTeamController extends Controller implements PortalProtected {
 	 * @return int
 	 */
 	private function seatLimitOf(array $context): int {
-		$account = ['subjectRef' => (string)($context['actor']['subjectRef'] ?? ''), 'organisation' => $context['tenant']];
-		return $this->inviteMail->seatLimit(clientOrganisation: $context['clientOrganisation'], account: $account);
+		return $this->inviteMail->seatLimit(clientOrganisation: $context['clientOrganisation'], account: $this->accountOf(context: $context));
 	}//end seatLimitOf()
+
+	/**
+	 * The acting account's `subjectRef` and portal `organisation`, as the seat limit reads them.
+	 *
+	 * @param array<string, mixed> $context The request context from context().
+	 *
+	 * @return array<string, string>
+	 */
+	private function accountOf(array $context): array {
+		return ['subjectRef' => (string)($context['actor']['subjectRef'] ?? ''), 'organisation' => (string)$context['tenant']];
+	}//end accountOf()
 
 	/**
 	 * The response for an outcome.
