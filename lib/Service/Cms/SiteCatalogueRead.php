@@ -104,18 +104,44 @@ class SiteCatalogueRead {
 		}
 
 		$answer = $this->reader->get(endpoint: $path, suffix: '', params: $this->allowed(query: $query));
+
+		return $this->classified(answer: $answer);
+	}//end read()
+
+	/**
+	 * The answer as the site reads it: 404 for an unknown or hidden subject, 410 for a withdrawn
+	 * publication with its notice, else the body or unavailable.
+	 *
+	 * @param array{status: int, body: mixed}|null $answer What the reader gave.
+	 *
+	 * @return array{status:int,body:mixed} The answer.
+	 *
+	 * @spec openspec/changes/woo-search-reads-same-origin/specs/portal-federated-search/spec.md#requirement-the-woo-search-reads-publications-from-the-sites-own-origin
+	 */
+	private function classified(?array $answer): array {
 		// An unknown or not public subject stays a 404, which the page reads as "not found", not as a failure.
 		if ($this->missing(answer: $answer) === true) {
 			return self::NOT_FOUND;
 		}
 
 		// A withdrawn publication answers 410 with its notice, which the detail page shows.
-		if ($answer !== null && $answer['status'] === 410 && is_array($answer['body']) === true) {
+		if ($this->withdrawn(answer: $answer) === true) {
 			return ['status' => 410, 'body' => $answer['body']];
 		}
 
 		return $this->answerOf(answer: $answer);
-	}//end read()
+	}//end classified()
+
+	/**
+	 * Whether opencatalogi answered 410 with a notice body.
+	 *
+	 * @param array{status: int, body: mixed}|null $answer What the reader gave.
+	 *
+	 * @return bool True for a 410 with an array body.
+	 */
+	private function withdrawn(?array $answer): bool {
+		return $answer !== null && $answer['status'] === 410 && is_array($answer['body']) === true;
+	}//end withdrawn()
 
 	/**
 	 * Whether opencatalogi answered that the subject is unknown or not public.
