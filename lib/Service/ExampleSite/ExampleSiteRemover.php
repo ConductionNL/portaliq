@@ -112,7 +112,16 @@ class ExampleSiteRemover implements ExampleSiteRemoverInterface {
 	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The report, and what is left recorded.
 	 */
 	private function removeRecordedRows(array $report, array $record, string $slug): array {
-		$left = ['portal' => $record['portal'], 'menu' => [], 'page' => [], 'media' => [], 'newsItem' => [], 'glossaryTerm' => [], 'form' => [], 'sharedBlock' => []];
+		$left = [
+			'portal'       => $record['portal'],
+			'menu'         => [],
+			'page'         => [],
+			'media'        => [],
+			'newsItem'     => [],
+			'glossaryTerm' => [],
+			'form'         => [],
+			'sharedBlock'  => [],
+		];
 		foreach (ExampleSiteRecord::SCHEMAS as $schema) {
 			$outcome = $this->removeRows(schema: $schema, slug: $slug, ids: $record[$schema]);
 			$report['deleted'][$schema] = $outcome['deleted'];
