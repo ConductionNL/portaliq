@@ -5,7 +5,7 @@
 // "Open tickets"): each row leads with its place in a badge in the row's
 // status tone, the one waiting on the client highlighted.
 //
-// @spec openspec/changes/list-row-numbers/specs/portal-contribution-contract/spec.md#requirement-a-list-may-number-its-rows
+// @spec openspec/changes/archive/2026-12-26-list-row-numbers/specs/portal-contribution-contract/spec.md#requirement-a-list-may-number-its-rows
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

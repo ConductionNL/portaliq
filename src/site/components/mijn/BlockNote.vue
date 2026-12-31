@@ -19,6 +19,7 @@
 			'pq-block-note--tint': note.tone === 'tint',
 			'pq-block-note--inverse': note.tone === 'inverse',
 			'pq-block-note--widget': note.display === 'widget',
+			'pq-block-note--cards': note.display === 'cards',
 		}"
 		data-testid="mijn-block-note">
 		<!-- In the side column the note is a section of its own, so its
@@ -296,6 +297,9 @@ export default {
 <style scoped>
 .pq-block-note {
 	display: grid;
+	/* A wide table inside scrolls in its own wrapper instead of stretching the
+	   column into its neighbour. */
+	grid-template-columns: minmax(0, 1fr);
 	gap: 0.375rem;
 	margin-block: calc(-1 * var(--utrecht-space-block-sm, 0.75rem))
 		var(--utrecht-space-block-lg, 1.5rem);
@@ -484,6 +488,36 @@ export default {
 	grid-template-columns: var(--nldesign-website-note-row-columns, 1fr);
 	align-items: baseline;
 	gap: 0.125rem 0.5rem;
+}
+
+/* Cards (display `cards`, board commonground/PtCredentials): the rows stand
+   side by side as cards across the column, and wrap under each other on a
+   narrow screen. A set may name the card's surface and padding. */
+.pq-block-note--cards {
+	/* Without the rule and its padding, the note's pull towards the block
+	   above would lay the cards over the end of that block. */
+	margin-block-start: 0;
+	border-block-start: 0;
+	padding-block-start: 0;
+}
+
+.pq-block-note--cards .pq-block-note__rows {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+	gap: var(--nldesign-website-note-cards-gap, 1rem);
+}
+
+.pq-block-note--cards .pq-block-note__rows li {
+	align-content: start;
+	gap: 0.375rem;
+	padding: var(--nldesign-website-note-card-padding, 1rem 1.25rem);
+	background: var(
+		--nldesign-website-note-card-background,
+		var(
+			--thematiq-website-surface-subtle,
+			color-mix(in srgb, currentColor 5%, transparent)
+		)
+	);
+	border-radius: var(--nldesign-website-note-card-border-radius, 0);
 }
 
 /* With two columns (board conduction/PtTickets "Je afspraken") the head and

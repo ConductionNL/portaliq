@@ -4108,6 +4108,11 @@
                   "widgetId": "portal-settings-oidc"
                 },
                 {
+                  "key": "client-signin",
+                  "title": "Client sign-in links",
+                  "widgetId": "portal-settings-client-signin"
+                },
+                {
                   "key": "registration",
                   "title": "Registration",
                   "widgetId": "portal-settings-registration"
@@ -4442,6 +4447,12 @@
             "id": "portal-settings-signin",
             "type": "PortalSignin",
             "title": "Sign in",
+            "content": {}
+          },
+          {
+            "id": "portal-settings-client-signin",
+            "type": "PortalClientSignin",
+            "title": "Client sign-in links",
             "content": {}
           },
           {
@@ -7632,15 +7643,6 @@
             }
           }
         ],
-        "actions": [
-          {
-            "id": "open-layout",
-            "label": "Layout",
-            "icon": "ViewDashboardOutline",
-            "type": "open-page",
-            "target": "SharedBlockLayout"
-          }
-        ],
         "sidebar": {
           "enabled": true,
           "showMetadata": true
@@ -7659,15 +7661,6 @@
           "enabled": true,
           "showMetadata": true
         },
-        "headerActions": [
-          {
-            "id": "open-layout",
-            "label": "Layout",
-            "icon": "ViewDashboardOutline",
-            "type": "open-page",
-            "target": "SharedBlockLayout"
-          }
-        ],
         "widgets": [
           {
             "id": "shared-block-data",
@@ -7708,6 +7701,12 @@
             }
           },
           {
+            "id": "shared-block-layout",
+            "type": "PageLayoutEditor",
+            "title": "Layout",
+            "content": {}
+          },
+          {
             "id": "shared-block-history",
             "type": "audit-trail",
             "title": "Historie",
@@ -7723,6 +7722,11 @@
                 {
                   "widgetId": "shared-block-data",
                   "label": "Overzicht"
+                },
+                {
+                  "id": "layout",
+                  "widgetId": "shared-block-layout",
+                  "label": "Layout"
                 },
                 {
                   "widgetId": "shared-block-pages",
@@ -7749,14 +7753,6 @@
         "tabsLabel": "Onderdelen van het blok",
         "_note": "The block's detail (site-shared-page-blocks REQ-SPB-005, T06). Pagina's lists the pages of the block's organisation whose published layout places it, from GET /api/shared-blocks/{id}/pages (page editors only), so an editor sees every page a change reaches before publishing it. A placement that is only in a page's draft is not listed."
       }
-    },
-    {
-      "id": "SharedBlockLayout",
-      "route": "/shared-blocks/:id/layout",
-      "type": "custom",
-      "title": "Shared block layout",
-      "component": "PageLayoutDesigner",
-      "_note": "The page designer on a shared block: it saves `draftWidgets` and publishes into `widgets` (src/editor/blockSaver.js)."
     },
     {
       "id": "AdminRights",

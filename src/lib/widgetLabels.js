@@ -80,6 +80,7 @@ const PUBLIC_LABELS = {
 	nlOwnBalance: 'Tegoed, zoals je strippenkaart',
 	nlOwnTiles: 'Overzichtstegels',
 	nlOwnTeam: 'Team van je organisatie',
+	nlOwnSignIn: 'Inloggen via je organisatie',
 	nlOwnPeople: 'Mensen bij je record',
 	nlOwnPapers: 'Papieren van je eigen gegevens',
 	nlOwnDomain: 'Domein en inloggen van je omgeving',

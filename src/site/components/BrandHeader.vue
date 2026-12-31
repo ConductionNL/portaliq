@@ -810,6 +810,7 @@ export default {
 				languageLabel: this.languageLabel,
 				organisations: this.switchOrganisations,
 				organisationLabel: this.organisationLabel,
+				compactMenu: this.headerTools.compactMenu === true,
 			}
 		},
 

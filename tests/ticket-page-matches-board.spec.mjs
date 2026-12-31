@@ -112,3 +112,96 @@ test('mijn-conduction sets the ticket page as the board draws it', () => {
 	)
 	assert.ok(head.menu.length > 0)
 })
+
+test('mijn-conduction draws a "Hoort bij" card from the ticket fields the portal projects', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const page = {
+		id: 'organisationRequests',
+		blocks: [{ type: 'detail', collection: 'clientRequests' }],
+	}
+	const laid = withBlockLayout(page, site.portal.blockLayout, 'pipelinq', 'en')
+	assert.equal(laid.blocks.length, 2)
+	const [details, belongs] = laid.blocks
+	assert.equal(details.label, 'Details')
+	for (const field of ['appName', 'agreement', 'relations']) {
+		assert.ok(details.omit.includes(field), `Details leaves out ${field}`)
+	}
+	assert.equal(belongs.label, 'Belongs to')
+	assert.equal(belongs.place, 'aside')
+	assert.deepEqual(belongs.only, ['appName', 'relations', 'agreement'])
+	assert.equal(belongs.quietWhenNoFacts, true)
+})
+
+test('an entry with again draws one more copy of the block, laid out by itself', () => {
+	const page = {
+		id: 'tickets',
+		blocks: [{ type: 'detail', collection: 'clientRequests' }],
+	}
+	const out = withBlockLayout(
+		page,
+		[
+			{ type: 'detail', collection: 'clientRequests', label: 'One' },
+			{
+				type: 'detail',
+				collection: 'clientRequests',
+				again: true,
+				label: 'Two',
+				only: ['appName', 'bad id'],
+				quietWhenNoFacts: true,
+			},
+		],
+		'pipelinq',
+		'nl',
+	)
+	assert.deepEqual(
+		out.blocks.map((block) => block.label),
+		['One', 'Two'],
+	)
+	assert.equal(out.blocks[0].only, undefined)
+	assert.deepEqual(out.blocks[1].only, ['appName'])
+	assert.equal(out.blocks[1].quietWhenNoFacts, true)
+	const off = withBlockLayout(
+		page,
+		[{ type: 'detail', collection: 'clientRequests', quietWhenNoFacts: 'yes' }],
+		'pipelinq',
+		'nl',
+	)
+	assert.equal(off.blocks[0].quietWhenNoFacts, undefined)
+})
+
+test('a card with no fact to say is left out, not drawn empty', async () => {
+	const { renderSfc } = await import('./support/render-sfc.mjs')
+	const collection = {
+		id: 'clientRequests',
+		detail: { layout: 'card', fields: ['title', 'appName'] },
+		columns: [{ field: 'title', label: 'Onderwerp', render: 'text' }],
+		fieldConfigs: { appName: { label: 'App' } },
+	}
+	const props = {
+		collection,
+		only: ['appName'],
+		label: 'Hoort bij',
+		quietWhenNoFacts: true,
+		t: (text) => text,
+		locale: 'nl-NL',
+	}
+	const empty = await renderSfc('src/site/components/collections/DetailCard.vue', {
+		...props,
+		row: { id: 't1', title: 'Een ticket' },
+	})
+	assert.doesNotMatch(empty, /Hoort bij/)
+	const filled = await renderSfc(
+		'src/site/components/collections/DetailCard.vue',
+		{
+			...props,
+			row: { id: 't1', title: 'Een ticket', appName: 'OpenCatalogi 2.4.0' },
+		},
+	)
+	assert.match(filled, /Hoort bij/)
+	assert.match(filled, /OpenCatalogi 2\.4\.0/)
+})

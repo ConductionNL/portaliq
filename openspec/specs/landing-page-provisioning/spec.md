@@ -90,6 +90,7 @@ An active landing-page form SHALL declare the contributing app's destination (fo
 - @e2e site-form-submission.spec.ts
 
 #### Scenario: A field not declared on the form is dropped, never persisted
+
 - GIVEN a form declaring fields `name` and `email` only
 - WHEN a visitor's body also includes `isAdmin: true`
 - THEN the created lead holds no `isAdmin`

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/figure-subset-counts/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Holds a figure's `counts` to a fixed shape.
  *
- * @spec openspec/changes/figure-subset-counts/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
  */
 class PortalFigureCounts {
 
@@ -59,7 +59,7 @@ class PortalFigureCounts {
 	 *
 	 * @return array<string, mixed> The counts.
 	 *
-	 * @spec openspec/changes/figure-subset-counts/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
 	 */
 	public function project(PortalOverviewFigures $figures, array $figure): array {
 		$given = ($figure['counts'] ?? null);

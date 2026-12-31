@@ -146,3 +146,12 @@ test('a dev login keeps and answers the minted bearer, or null', async () => {
 		assert.deepEqual(none.written, [])
 	}
 })
+
+test('a dev login scopes the session to the portal organisation it is given, and sends none without one', async () => {
+	const calls = answering(() => response(200, { token: 'dev' }))
+	const { api } = withStore('tok', { audience: 'client' })
+	assert.equal(await api.devLogin('client', 'default-organisation'), 'dev')
+	assert.equal(await api.devLogin('client'), 'dev')
+	assert.deepEqual(calls[0].body, { audience: 'client', organisation: 'default-organisation' })
+	assert.deepEqual(calls[1].body, { audience: 'client' }, 'without an organisation the server keeps its own default')
+})

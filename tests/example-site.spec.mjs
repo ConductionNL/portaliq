@@ -22,6 +22,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { resolveRelativeDates } from './support/relative-dates.mjs'
 
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
@@ -274,7 +275,9 @@ const { default: taskIcons } = await import(
 )
 
 /** The anchors a widget carries, for a fragment link on its page to jump to. */
-const WIDGET_ANCHORS = { nlOwnTeam: 'nl-own-team-invite' }
+const WIDGET_ANCHORS = {
+	nlOwnTeam: ['nl-own-team-invite', 'nl-own-team-roles-title'],
+}
 
 /**
  * Every address a declaration links to, with where it stands.
@@ -554,6 +557,15 @@ test('the Zuiddrecht site holds what the design shows', () => {
 	assert.equal(site.news.length, 4)
 })
 
+test('the news placeholders resolve to dates relative to today', () => {
+	assert.match(resolveRelativeDates('{{date:-3}}'), /^\d{4}-\d{2}-\d{2}$/)
+	assert.ok(
+		!Number.isNaN(Date.parse(resolveRelativeDates('{{datetime:-21 09:00}}'))),
+	)
+	assert.equal(resolveRelativeDates('Sinds {{date:-3}}'), 'Sinds {{date:-3}}')
+	assert.equal(resolveRelativeDates('{{datetime:-3}}'), '{{datetime:-3}}')
+})
+
 for (const { file, site } of sites) {
 	test(`${file}: every object fits the schema it is imported into`, () => {
 		const problems = []
@@ -576,12 +588,22 @@ for (const { file, site } of sites) {
 		)
 		site.news.forEach((item) =>
 			hold(
-				{ ...item, portal: site.portal.slug },
+				{ ...resolveRelativeDates(item), portal: site.portal.slug },
 				schemas.newsItem,
 				`news "${item.title}"`,
 				problems,
 			),
 		)
+		;(site.media || []).forEach((item, index) => {
+			const { file, ...stored } = item
+			assert.match(String(file), /^[A-Za-z0-9][A-Za-z0-9._-]*\.jpg$/)
+			hold(
+				{ ...stored, portal: site.portal.slug },
+				schemas.media,
+				`media[${index}]`,
+				problems,
+			)
+		})
 		for (const form of site.forms || []) {
 			hold(
 				{ ...form, portal: site.portal.slug },
@@ -748,7 +770,7 @@ for (const { file, site } of sites) {
 						&& page.body.widgets.some(
 							(w) =>
 								w.id === href.slice(1)
-								|| WIDGET_ANCHORS[w.widgetKey] === href.slice(1),
+								|| (WIDGET_ANCHORS[w.widgetKey] || []).includes(href.slice(1)),
 						)
 					),
 			)

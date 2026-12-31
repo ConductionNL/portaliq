@@ -67,7 +67,7 @@ function fakeFetch(answers) {
 	return fetcher
 }
 
-const BASE = '/index.php/apps/opencatalogi/api/federation/publications/p-1'
+const BASE = '/index.php/apps/portaliq/portal/api/site/publications/p-1'
 
 test('a document route names its publication and its document', () => {
 	assert.deepEqual(documentRouteOf('/document/p-1/4711'), {

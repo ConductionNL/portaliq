@@ -1,0 +1,2 @@
+- [x] Add the `labels` prop and `headingIn` to the own-record list
+- [x] Test the heading per language in tests/own-record-list.spec.mjs

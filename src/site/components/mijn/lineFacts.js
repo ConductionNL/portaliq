@@ -11,7 +11,7 @@
 // that is missing still leaves the whole line out. Plain functions, so node
 // tests them.
 //
-// @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+// @spec openspec/changes/archive/2026-12-26-greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
 import { sourceOf } from './figures.js'
 
 /** The most row facts one line declares. */
@@ -29,7 +29,7 @@ const NAME = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
  *
  * @param {unknown} declared The portal's `greetingLineFacts`.
  * @return {Object<string, {source: object, field: string, format: string}>} The facts.
- * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+ * @spec openspec/changes/archive/2026-12-26-greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
  */
 export function lineFactsIn(declared) {
 	const out = {}
@@ -81,7 +81,7 @@ function factIn(name, fact) {
  * @param {Object<string, object>} facts The facts from {@link lineFactsIn}.
  * @param {{rowsBySource: object, locale?: string, timeZone?: string}} context Rows per `app:collection`, the page language and the time zone.
  * @return {Object<string, string>} The values per name.
- * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+ * @spec openspec/changes/archive/2026-12-26-greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
  */
 export function lineFactValues(facts, context) {
 	const out = {}
@@ -166,7 +166,7 @@ function timeOf(value, { locale = 'nl', timeZone = undefined }) {
  * @param {string} line The line, its session facts already filled in.
  * @param {Object<string, string>} values The row facts' values, from {@link lineFactValues}.
  * @return {string} The line, '' when no part is left.
- * @spec openspec/changes/greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
+ * @spec openspec/changes/archive/2026-12-26-greeting-line-row-facts/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-line-may-say-facts-from-the-clients-rows
  */
 export function lineWithRowFacts(line, values) {
 	return String(line ?? '')
