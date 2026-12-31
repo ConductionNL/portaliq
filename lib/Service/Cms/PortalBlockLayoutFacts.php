@@ -71,7 +71,7 @@ class PortalBlockLayoutFacts {
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
-	 * @return array<string, mixed> The fieldOrder, joinFacts, kindRoutes, apartFields and omitActions.
+	 * @return array<string, mixed> The fieldOrder, joinFacts, kindRoutes, apartFields, omitActions and the copy flags.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
@@ -86,7 +86,11 @@ class PortalBlockLayoutFacts {
 			'fieldWords'  => (new PortalBlockLayoutFieldWords())->forWords(words: ($entry['fieldWords'] ?? null)),
 		];
 
-		return array_filter($out, static fn (array $kept): bool => $kept !== []);
+		// The copy flags (`again`, `quietWhenNoFacts`) of a second copy of the block.
+		return array_merge(
+			array_filter($out, static fn (array $kept): bool => $kept !== []),
+			(new PortalBlockLayoutCopyFlags())->forEntry(entry: $entry)
+		);
 	}//end forEntry()
 
 	/**

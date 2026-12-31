@@ -1475,12 +1475,14 @@ A new page SHALL start as a draft. Publishing SHALL be the only act that makes a
 - **GIVEN** the same draft page
 - **WHEN** the editor chooses Publish and then cancels the confirmation
 - **THEN** the page stays a draft and `/afval` answers as a route that does not exist
+- @e2e tests/e2e/page-public-on-purpose.spec.ts ('a draft page answers as absent, and cancelling Publish leaves it a draft')
 
 #### Scenario: An editor takes a public page back
 - **GIVEN** the published page `Afval en milieu`
 - **WHEN** the editor takes it back to draft
 - **THEN** `/afval` answers with the same status and body as a route that never existed
 - **AND** the page list shows it as a draft
+- @e2e tests/e2e/page-public-on-purpose.spec.ts ('taken back to draft, the route answers with the same status and body as one that never existed')
 
 ### Requirement: A pupil may answer an event for herself, with the number of seats
 
@@ -2489,6 +2491,7 @@ render as before.
 A `newsItem` MUST be served to the public website of a portal only when its status is `published`, its `public` flag is the boolean `true` and its `portal` equals that portal's slug. An item whose target names single children MUST NOT be served publicly, whatever its flag says. A public read MUST return only the id, title, a plain-text intro, the publication moment, the staff-written `audienceLabel` and an image; it MUST NOT return the target, the author, the read receipts or the translations. An image MUST be served only when it is a published item of the same portal's media library. The read MUST apply the portal's declared sign-in modes like every other content read, and MUST be publicly cacheable only for a caller without a bearer. Updating an item without naming `public` MUST leave its website choice unchanged.
 
 #### Scenario: A whole-school item on the website
+
 - GIVEN a published `newsItem` with `public: true`, `portal: "wilgenboom"` and `audienceLabel: "hele school"`
 - WHEN a visitor who is not signed in asks `/api/content/news?portal=wilgenboom`
 - THEN the item is in the list with its title, intro, date and "hele school"
@@ -3203,14 +3206,6 @@ A note on the subtle ground SHALL draw its outlined buttons at
 - WHEN a page shows a subtle note with a button
 - THEN the button is 44 px high, as before
 
-## Notes
-
-- The "A page may carry a hero image reference" and "A public page may embed
-  a lead-capture form widget" requirements were added by the
-  `contribution-landing-page-action` change (delta:
-  `openspec/changes/contribution-landing-page-action/specs/portaliq-cms/spec.md`);
-  same sync discipline until that change archives.
-
 ### Requirement: The header may carry a utility bar and one action (REQ-HUB-001)
 
 A `brandHeader` block MAY name `utilityLine` (text, or text per language), `action`
@@ -3321,7 +3316,9 @@ region's widgets whose `gridY` lies from `from` up to (not including) `to` as on
 from the left to the right edge of the window on the tone, with the widgets inside the page's
 container. The tone `primary-light` paints the set's `--nldesign-color-primary-light`; the tone
 `split` paints the window's left half on `--nldesign-website-band-split-start` and its right half
-on `--nldesign-website-band-split-end`, each falling back to `--nldesign-color-primary-light`.
+on `--nldesign-website-band-split-end`, each falling back to `--nldesign-color-primary-light`; the
+tone `surface` paints `--nldesign-website-band-surface`, falling back to the page's surface colour,
+and draws a rule of `--nldesign-website-band-surface-rule` under the band.
 A band whose `from` and `to` are not whole numbers with `0 <= from < to`, or whose tone is
 another value, SHALL paint nothing. Other regions SHALL NOT draw a page's bands. Without
 `bands`, a page SHALL render as before.
@@ -3337,6 +3334,13 @@ another value, SHALL paint nothing. Other regions SHALL NOT draw a page's bands.
 - **GIVEN** the start page of `mijn-commonground` with `bands: [{from: 0, to: 4, tone: split}]` and the portal tokens `--nldesign-website-band-split-start` yellow and `--nldesign-website-band-split-end` blue (board commonground/PtSignIn)
 - **WHEN** a visitor opens the start page
 - **THEN** the dark card stands on yellow reaching the left edge of the window and the sign-in card on blue reaching the right edge
+
+#### Scenario: The documents head on a white band
+- **GIVEN** the documents page of `mijn-conduction` with `bands: [{from: 0, to: 2, tone: surface}]` (board conduction/PtDocuments)
+- **WHEN** a signed-in client opens the page at 1440 px
+- **THEN** the eyebrow, heading and lead stand on a white band that reaches both edges of the window, with a rule under it
+- **AND** the folders and the document cards below row 2 stand on the page ground
+- @e2e exclude covered by tests/site-grid.spec.mjs 'a head band may stand on the surface tone' (node); the colours are the set's tokens, checked by the 1440 px render on the story
 
 #### Scenario: A band with a tone the site does not know
 - **GIVEN** `bands: [{from: 0, to: 2, tone: red}]`
@@ -3361,3 +3365,38 @@ A portal MAY name a `signedInHeaderVariant` (`double`, `single` or `emblem`). Wh
 - **WHEN** Sanne opens her tickets signed in
 - **THEN** the own-area menu stands in its own bar under the masthead, and a visitor still sees the one-row header
 - @e2e exclude asserted in `tests/site-shell-blocks.spec.mjs` and `PortalShellTest`; checked in the conduction demo on 20 Dec 2026
+
+### Requirement: A link list may draw its heading as an eyebrow, an icon before each link and a note under its links
+
+A link list (`nlLinkList`) MAY name a `headingLook`, a `linkIcon` and a `note`. With
+`headingLook: eyebrow` the site SHALL draw the heading as a small uppercase line over the list;
+any other value, or none, SHALL draw the heading as before. With `linkIcon: folder` the site SHALL
+draw a folder icon before each link, hidden from screen readers; an unknown name or none SHALL draw
+no icon. A `note` SHALL be drawn under the links after a rule, also on the page without
+JavaScript. Without these props a link list SHALL render as before.
+
+#### Scenario: The documents folders as board PtDocuments draws them
+- **GIVEN** the six mijn-conduction documents pages, whose folders list names `headingLook: eyebrow`, `linkIcon: folder` and the note "Mis je een document? Vraag het via een ticket, we zetten het hier neer." (in English "Missing a document? Ask for it with a ticket and we put it here.")
+- **WHEN** a signed-in client opens a documents page
+- **THEN** "Mappen" stands as an eyebrow over the folders, each folder has a folder icon, and the note stands under the folders after a rule (board conduction/PtDocuments)
+- @e2e exclude covered by tests/link-list-look.spec.mjs 'every mijn-conduction documents page draws its folders as the board does' (node); the look is checked by the 1440 px render on the story
+
+#### Scenario: An unknown look or icon falls back
+- **GIVEN** a link list with `headingLook: banner` and `linkIcon: rocket`
+- **WHEN** the site draws it
+- **THEN** the heading is drawn as a heading and no icon is drawn
+- @e2e exclude covered by tests/link-list-look.spec.mjs 'an unknown look draws the heading and an unknown icon draws none' (node)
+
+#### Scenario: The note on the page without JavaScript
+- **GIVEN** a link list with a note
+- **WHEN** the plain page draws it
+- **THEN** the note stands under the links
+- @e2e exclude covered by tests/Unit/Service/Cms/PlainTextBlocksTest.php::testLinksBlockKeepsTheNoteUnderTheLinks (phpunit)
+
+## Notes
+
+- The "A page may carry a hero image reference" and "A public page may embed
+  a lead-capture form widget" requirements were added by the
+  `contribution-landing-page-action` change (delta:
+  `openspec/changes/contribution-landing-page-action/specs/portaliq-cms/spec.md`);
+  same sync discipline until that change archives.

@@ -63,11 +63,11 @@ const ENVIRONMENTS = {
 	listable: true,
 	fields: [
 		'name',
-		'domain',
-		'aliases',
-		'certificateEnds',
+		'host',
+		'otherHosts',
 		'identityProvider',
 		'groupSync',
+		'secondFactorForAdmins',
 	],
 }
 
@@ -75,11 +75,11 @@ const ENVIRONMENTS = {
 const ENVIRONMENT = {
 	id: 'env-1',
 	name: 'Productie',
-	domain: 'werkplek.noorderwaard.nl',
-	aliases: ['werk.noorderwaard.nl'],
-	certificateEnds: '2027-03-01',
+	host: 'werkplek.noorderwaard.nl',
+	otherHosts: ['werk.noorderwaard.nl'],
 	identityProvider: 'Keycloak',
 	groupSync: 'Elk uur',
+	secondFactorForAdmins: 'Verplicht',
 }
 
 /** What this run created, as `schema/id`, deleted afterwards. */
@@ -129,11 +129,20 @@ test.beforeAll(async () => {
 							questionsRoute: '/mijn/pipelinq/organisationRequests',
 							preset: { category: 'Technisch' },
 							initial: { title: 'Instellingen wijzigen: ' },
-							prefill: {
+							attach: {
 								app: 'stackiq',
 								collection: 'clientEnvironments',
-								field: 'description',
-								text: 'Huidige instellingen:\nAdres: {domain}\nAndere adressen: {aliases}\nCertificaat geldig tot: {certificateEnds}\nInlogdienst: {identityProvider}\nGroepssynchronisatie: {groupSync}',
+								heading: 'Huidige instellingen',
+								fields: [
+									{ field: 'host', label: 'Adres van de werkplek' },
+									{ field: 'otherHosts', label: 'Ook bereikbaar op' },
+									{ field: 'identityProvider', label: 'Inlogdienst' },
+									{ field: 'groupSync', label: 'Groepen synchroniseren' },
+									{
+										field: 'secondFactorForAdmins',
+										label: 'Tweede stap voor beheerders',
+									},
+								],
 							},
 							wording: {
 								signIn: 'Log in om een wijziging aan te vragen.',
@@ -224,7 +233,7 @@ test.describe('the change request for the domain and sign-in settings', () => {
 		const form = page.getByTestId('schema-form')
 		await expect(form).toBeVisible()
 		const description = form.getByLabel('Wat wil je wijzigen?')
-		await expect(description).toHaveValue(/Adres: werkplek\.noorderwaard\.nl/)
+		await expect(description).toHaveValue(/Adres van de werkplek: werkplek\.noorderwaard\.nl/)
 		await description.fill(
 			`${await description.inputValue()}\n\nGraag een extra adres per 1 februari.`,
 		)
@@ -235,10 +244,10 @@ test.describe('the change request for the domain and sign-in settings', () => {
 		expect(sent[0]).toMatchObject({ category: 'Technisch' })
 		expect(String(sent[0].title)).toContain('Instellingen wijzigen')
 		const text = String(sent[0].description)
-		expect(text).toContain('Adres: werkplek.noorderwaard.nl')
-		expect(text).toContain('Andere adressen: werk.noorderwaard.nl')
-		expect(text).toContain('Certificaat geldig tot: 2027-03-01')
+		expect(text).toContain('Huidige instellingen')
+		expect(text).toContain('Adres van de werkplek: werkplek.noorderwaard.nl')
+		expect(text).toContain('Ook bereikbaar op: werk.noorderwaard.nl')
 		expect(text).toContain('Inlogdienst: Keycloak')
-		expect(text).toContain('Groepssynchronisatie: Elk uur')
+		expect(text).toContain('Groepen synchroniseren: Elk uur')
 	})
 })

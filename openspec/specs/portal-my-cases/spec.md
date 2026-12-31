@@ -16,6 +16,7 @@ every contribution collection declared as `kind: cases` that the person may
 read, each row naming the app and organisation it comes from.
 
 #### Scenario: Cases from two apps in one list
+
 - **GIVEN** a resident with one case in dossiq and one in pipelinq, both contributed as `kind: cases`
 - **WHEN** they open "My cases"
 - **THEN** both cases are in one list, newest first, each naming its source
@@ -33,6 +34,7 @@ show open and closed cases on separate tabs with their counts. A collection
 that declares no closed marker SHALL have all its cases shown as open.
 
 #### Scenario: A decided case moves to Closed
+
 - **GIVEN** a collection declaring `closedField: endDate` and a case with an end date
 - **WHEN** the resident opens "My cases"
 - **THEN** that case is on the "Afgerond" tab and not on "Open" (board MyCases)
@@ -42,6 +44,7 @@ that declares no closed marker SHALL have all its cases shown as open.
 A case the person may read because of a mandate SHALL show that mandate's label.
 
 #### Scenario: A mandated case carries its label
+
 - **GIVEN** a business user acting under the mandate "Bakkerij Jansen BV"
 - **WHEN** they open "My cases"
 - **THEN** each of the company's cases shows "Bakkerij Jansen BV"
@@ -57,16 +60,19 @@ mandate that reaches more cases than the portal lists SHALL be refused with a
 message, never shown as a partial list.
 
 #### Scenario: Switching to a mandate
+
 - **GIVEN** a resident who holds a mandate for their father
 - **WHEN** they choose their father's mandate under "Wissel naar"
 - **THEN** "My cases" lists the father's cases with the mandate's label, and opening one shows it under that mandate
 
 #### Scenario: A mandated case is read, not changed
+
 - **GIVEN** a business user who opened a company case under the mandate "Bakkerij Jansen BV"
 - **WHEN** the case screen shows it
 - **THEN** they read "You are viewing this case on behalf of Bakkerij Jansen BV. It cannot be changed here." and no change, document or withdrawal is offered
 
 #### Scenario: Too large to list
+
 - **GIVEN** a mandate whose party tree is larger than the portal's bound
 - **WHEN** the person chooses it
 - **THEN** they read "This organisation has too many cases to list here. Choose a narrower mandate." and no partial list
@@ -77,6 +83,7 @@ Choosing a case in the list SHALL open it on the page of the contribution it
 came from, with the case selected.
 
 #### Scenario: Opening a case from the list
+
 - **GIVEN** a dossiq case in "My cases"
 - **WHEN** the resident chooses it
 - **THEN** the portal opens dossiq's case screen for that case

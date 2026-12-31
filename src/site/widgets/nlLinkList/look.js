@@ -6,7 +6,7 @@
  * "Mappen": a small uppercase eyebrow over the list, a folder icon before each
  * folder and a note under the list after a rule). No Vue, so node tests it.
  *
- * @spec openspec/changes/documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
+ * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
  */
 
 /** The heading looks a list may ask for; the first is the default. */

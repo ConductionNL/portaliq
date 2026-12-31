@@ -136,8 +136,9 @@ test('Mijn Conduction heads /team with a button that jumps to the invite form', 
 })
 
 test('Mijn Conduction /team has a settings rail that jumps to each card', () => {
-	// Board conduction/PtTeam: the rail left of the people and organisation
-	// cards (Mensen, Organisatie), and a way to the own account page.
+	// Board conduction/PtTeam: the rail left of the cards (Mensen, Rollen,
+	// Organisatie, Inloggen via je organisatie), and a way to the own account
+	// page. Rollen jumps to the roles heading inside the team block.
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
 	for (const page of site.pages.filter((p) => p.route === '/team')) {
 		const widgets = page.body.widgets
@@ -146,7 +147,7 @@ test('Mijn Conduction /team has a settings rail that jumps to each card', () => 
 		)
 		assert.ok(rail, page.locale)
 		assert.equal(rail.gridX, 0)
-		const ids = new Set(widgets.map((w) => w.id))
+		const ids = new Set([...widgets.map((w) => w.id), 'nl-own-team-roles-title'])
 		const routes = new Set(site.pages.map((p) => p.route))
 		// A jump goes to a card on the page; the other settings page
 		// (board conduction/PtAccount, /account) is a route of the site.
@@ -157,7 +158,9 @@ test('Mijn Conduction /team has a settings rail that jumps to each card', () => 
 		for (const link of rail.props.links.filter((l) => !l.href.startsWith('#'))) {
 			assert.ok(routes.has(link.href), link.href)
 		}
-		assert.equal(jumps.length, 2)
+		assert.equal(jumps.length, 4)
+		assert.ok(jumps.some((link) => link.href === '#nl-own-team-roles-title'), page.locale)
+		assert.match(read('src/site/widgets/nlOwnTeam/NlOwnTeam.vue'), /id="nl-own-team-roles-title"/)
 		for (const w of widgets.filter((x) => x !== rail && x.gridY >= 2)) {
 			assert.ok(w.gridX >= rail.gridX + rail.gridWidth, w.id)
 		}

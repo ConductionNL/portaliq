@@ -153,6 +153,7 @@ icon it names SHALL be registered in `src/icons.js`.
 - WHEN it renders in the Nextcloud shell
 - THEN the widget's `integrationId` is present in the page's integration registry
 - AND the check MUST read the registry rather than the DOM, because an absent card and an uninstalled Nextcloud app look identical
+- @e2e exclude a registry read needs the Nextcloud shell; the node spec reads the manifest and the bundle instead: tests/leaf-integrations.spec.mjs 'every integration widget names an integration', 'every integration widget is placed in its page layout' and 'the bundle that renders a leaf installs the registry first' (node-test)
 
 #### Scenario: A schema carrying a new leaf is imported rather than skipped
 
