@@ -126,6 +126,7 @@
     "check:foot-total-said-once": "node --test tests/foot-total-said-once.spec.mjs",
     "check:foot-line-year": "node --test tests/foot-line-year.spec.mjs",
     "check:foot-year-download": "node --test tests/foot-year-download.spec.mjs",
+    "check:foot-cost-per-month": "node --test tests/foot-cost-per-month.spec.mjs",
     "check:table-amounts-right": "node --test tests/table-amounts-right.spec.mjs",
     "check:table-badge-fill": "node --test tests/table-badge-fill.spec.mjs",
     "check:table-font-size": "node --test tests/table-font-size.spec.mjs",

@@ -15,9 +15,10 @@
 - [ ] 7. Invoices with PDF and UBL, yearly total and zip, cost per month with a table alternative, billing address (REQ-CSP-007).
   - [x] 7a. The zip of a year's papers: `GET /portal/api/collections/{register}/{schema}/documents-year/{year}` packs the files of the subject's own rows of that year, for a collection whose `documents` declares `year: {dateField, mimeType?}` (pdf by default). A collection whose papers need an `opened` or `terms` check is never bundled.
   - [x] 7b. The download button under a table: a foot's `download` words (per language in `downloads`) with `{year}` offer the year's zip; Mijn Commonground's invoices page uses it.
-  - [ ] 7c. shillinq's `salesInvoices` declaring `documents.year` (ConductionNL/shillinq#4592, PR shillinq#4593), then a Playwright test of the download.
+  - [x] 7c. shillinq's `salesInvoices` declaring `documents.year` (ConductionNL/shillinq#4592, PR shillinq#4593), then a Playwright test of the download.
   - [x] 7d. An open invoice draws its pay-by date in the warning tone: a source's `openStatuses` (Mijn Conduction: issued, overdue), node spec `tests/invoice-due-warning-tone.spec.mjs`.
   - [ ] 7e. PDF and UBL per invoice and the cost per month chart.
+  - [ ] 7f. The cost per month: a foot's `monthsLabel` (per language in `monthsLabels`) beside its sum and year field, kept by `PortalBlockLayoutFoot` and `footIn`, added up per month by `footMonths` (node spec `tests/foot-cost-per-month.spec.mjs`, PortalBlockLayoutFootTest). `MonthlyCosts` draws it under the table as bars with a table alternative; Mijn Commonground's invoices page uses it (Playwright `tests/e2e/mijn-commonground-cost-per-month.spec.ts`).
 - [x] 8. Document folders (REQ-CSP-008).
 - [ ] 9. Support hour budget (REQ-CSP-009), after Q4.
   - [x] 9a. Q4 resolved: the bundle is shillinq's periodic hour `RetainerPool`, contributed as `mySupportHours` (design.md, ConductionNL/shillinq#4637). `nlOwnBalance` draws it as the board does: `display: used` gives "3 van 8 uur gebruikt", `lapseField` gives the day unused hours lapse (node tests in `tests/own-balance.spec.mjs`).
