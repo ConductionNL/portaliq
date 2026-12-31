@@ -143,6 +143,14 @@ export default {
 		},
 
 		/**
+		 * @return {{locale: string, currency: string}} How amounts are written as money.
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+		 */
+		moneyFormat() {
+			return { locale: this.language, currency: this.currency }
+		},
+
+		/**
 		 * @return {object|null} The sums per month, or null without a dated row.
 		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
 		 */
@@ -166,7 +174,7 @@ export default {
 			return this.sums.months.map((one) => ({
 				month: one.month,
 				name: monthName(one.month, this.language),
-				amount: moneyText(one.total, this.language, this.currency),
+				amount: moneyText(one.total, this.moneyFormat),
 				share:
 					max > 0 ? Math.round((Math.max(0, one.total) / max) * 100) : 0,
 			}))
@@ -186,7 +194,7 @@ export default {
 		 */
 		totalText() {
 			return this.sums
-				? moneyText(this.sums.total, this.language, this.currency)
+				? moneyText(this.sums.total, this.moneyFormat)
 				: ''
 		},
 

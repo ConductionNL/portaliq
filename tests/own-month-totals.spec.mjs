@@ -71,9 +71,15 @@ test('without dated rows or without the fields the widget has nothing to draw', 
 })
 
 test('the year is the latest one a row is dated in', () => {
-	assert.equal(shownYear(INVOICES, 'invoiceDate', null), 2026)
-	assert.equal(shownYear(INVOICES, 'invoiceDate', 'not a year'), 2026)
-	assert.equal(shownYear([], 'invoiceDate', null), null)
+	assert.equal(
+		shownYear(INVOICES, { dateField: 'invoiceDate', year: null }),
+		2026,
+	)
+	assert.equal(
+		shownYear(INVOICES, { dateField: 'invoiceDate', year: 'not a year' }),
+		2026,
+	)
+	assert.equal(shownYear([], { dateField: 'invoiceDate', year: null }), null)
 })
 
 test('an amount is a number, or a string with a dot or a comma', () => {
@@ -89,6 +95,6 @@ test('an amount is a number, or a string with a dot or a comma', () => {
 test('the table alternative names the month and the amount in the page language', () => {
 	assert.equal(monthName(3, 'nl'), 'mrt')
 	assert.equal(monthName(3, 'en'), 'Mar')
-	assert.match(moneyText(1815, 'nl'), /^€\s?1\.815,00$/)
-	assert.match(moneyText(1815, 'en'), /^€1,815\.00$/)
+	assert.match(moneyText(1815, { locale: 'nl' }), /^€\s?1\.815,00$/)
+	assert.match(moneyText(1815, { locale: 'en' }), /^€1,815\.00$/)
 })

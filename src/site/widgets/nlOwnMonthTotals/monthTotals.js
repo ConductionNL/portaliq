@@ -9,6 +9,16 @@
 import { dateLocale, toDate } from '../../components/mijn/dates.js'
 
 /**
+ * A finite number, or null.
+ *
+ * @param {number} number The number.
+ * @return {number|null} The number, or null when it is not finite.
+ */
+function finite(number) {
+	return Number.isFinite(number) ? number : null
+}
+
+/**
  * A number from a stored value: a number, or a string with a dot or a comma as its decimal mark.
  *
  * @param {unknown} value The stored value.
@@ -17,37 +27,91 @@ import { dateLocale, toDate } from '../../components/mijn/dates.js'
  */
 export function amountOf(value) {
 	if (typeof value === 'number') {
-		return Number.isFinite(value) ? value : null
+		return finite(value)
 	}
-	if (typeof value !== 'string' || value.trim() === '') {
-		return null
-	}
-	const number = Number(value.trim().replace(',', '.'))
-	return Number.isFinite(number) ? number : null
+	const text = typeof value === 'string' ? value.trim() : ''
+	return text === '' ? null : finite(Number(text.replace(',', '.')))
+}
+
+/**
+ * The rows that are objects, so a field can be read from each.
+ *
+ * @param {Array<object>|null} rows The visitor's own rows.
+ * @return {Array<object>} The rows.
+ */
+function ownRows(rows) {
+	return (rows || []).filter((row) => row && typeof row === 'object')
+}
+
+/**
+ * The latest year a row is dated in.
+ *
+ * @param {Array<object>} rows The visitor's own rows.
+ * @param {string} dateField The field with the row's date.
+ * @return {number|null} The year, or null without a dated row.
+ */
+function latestYear(rows, dateField) {
+	const years = ownRows(rows)
+		.map((row) => toDate(row[dateField]))
+		.filter(Boolean)
+		.map((date) => date.getFullYear())
+	return years.length > 0 ? Math.max(...years) : null
 }
 
 /**
  * The year the widget shows: the one asked for, else the latest year a row is dated in.
  *
  * @param {Array<object>} rows The visitor's own rows.
- * @param {string} dateField The field with the row's date.
- * @param {number|string|null} year The year the placement names, or none.
+ * @param {{dateField: string, year?: number|string|null}} view The placement's date field and year.
  * @return {number|null} The year, or null without a dated row.
  * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
  */
-export function shownYear(rows, dateField, year) {
-	const asked = Number(year)
-	if (Number.isInteger(asked) && asked > 0) {
-		return asked
-	}
-	let latest = null
-	for (const row of rows || []) {
-		const date = toDate(row?.[dateField])
-		if (date && (latest === null || date.getFullYear() > latest)) {
-			latest = date.getFullYear()
+export function shownYear(rows, view) {
+	const asked = Number(view.year)
+	return Number.isInteger(asked) && asked > 0
+		? asked
+		: latestYear(rows, view.dateField)
+}
+
+/**
+ * Whether a placement names both the date field and the amount field.
+ *
+ * @param {object|null} view The placement's fields.
+ * @return {boolean} True when both are named.
+ */
+function namesFields(view) {
+	return Boolean(view && view.dateField && view.valueField)
+}
+
+/**
+ * The month (0 to 11) a row counts in, or -1 when it is not dated in the year shown.
+ *
+ * @param {object} row One of the visitor's own rows.
+ * @param {{dateField: string, year: number}} view The placement's date field and the year shown.
+ * @return {number} The month index, or -1.
+ */
+function monthIndexOf(row, view) {
+	const date = toDate(row[view.dateField])
+	return date && date.getFullYear() === view.year ? date.getMonth() : -1
+}
+
+/**
+ * The raw sum of the amount field per month of the year shown.
+ *
+ * @param {Array<object>} rows The visitor's own rows.
+ * @param {{dateField: string, valueField: string, year: number}} view The placement's fields and the year shown.
+ * @return {Array<number>} Twelve sums.
+ */
+function sumsPerMonth(rows, view) {
+	const sums = new Array(12).fill(0)
+	for (const row of ownRows(rows)) {
+		const month = monthIndexOf(row, view)
+		const amount = amountOf(row[view.valueField])
+		if (month >= 0 && amount !== null) {
+			sums[month] += amount
 		}
 	}
-	return latest
+	return sums
 }
 
 /**
@@ -62,22 +126,11 @@ export function shownYear(rows, dateField, year) {
  * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
  */
 export function monthTotals(rows, view) {
-	if (!view?.dateField || !view?.valueField) {
-		return null
-	}
-	const year = shownYear(rows, view.dateField, view.year ?? null)
+	const year = namesFields(view) ? shownYear(rows, view) : null
 	if (year === null) {
 		return null
 	}
-	const sums = new Array(12).fill(0)
-	for (const row of rows || []) {
-		const date = toDate(row?.[view.dateField])
-		const amount = amountOf(row?.[view.valueField])
-		if (!date || amount === null || date.getFullYear() !== year) {
-			continue
-		}
-		sums[date.getMonth()] += amount
-	}
+	const sums = sumsPerMonth(rows, { ...view, year })
 	const months = sums.map((total, index) => ({
 		month: index + 1,
 		total: rounded(total),
@@ -118,14 +171,13 @@ export function monthName(month, locale) {
  * An amount as money in the page language (`€ 4.840,00`).
  *
  * @param {number} value The amount.
- * @param {string} locale The page language.
- * @param {string} currency The currency code, EUR by default.
+ * @param {{locale: string, currency?: string}} format The page language and the currency code, EUR by default.
  * @return {string} The amount.
  * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
  */
-export function moneyText(value, locale, currency = 'EUR') {
-	return new Intl.NumberFormat(dateLocale(locale), {
+export function moneyText(value, format) {
+	return new Intl.NumberFormat(dateLocale(format.locale), {
 		style: 'currency',
-		currency: currency || 'EUR',
+		currency: format.currency || 'EUR',
 	}).format(value)
 }
