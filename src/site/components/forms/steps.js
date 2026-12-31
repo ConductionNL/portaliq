@@ -67,6 +67,7 @@ function flowStep(step, titles) {
 		...(filledText(step.description) ? { description: step.description } : {}),
 		...(filledText(step.nextLabel) ? { nextLabel: step.nextLabel } : {}),
 		...stepNote(step.note),
+		...stepRecipients(step.recipients),
 		fields: step.fields.filter((field) => typeof field === 'string'),
 		review: false,
 		...(step.decides === true ? { decides: true } : {}),
@@ -130,6 +131,27 @@ function noteItems(items) {
  */
 function stepNote(note) {
 	return note && typeof note === 'object' ? wordsOfNote(note) : {}
+}
+
+/**
+ * A step's recipients block, `{recipients: {title, role, line?}}`, when it has
+ * a title and a role; else `{}`. The names are read from the record when the
+ * card is drawn (story portaliq#5234).
+ *
+ * @param {unknown} recipients The step's declared recipients block.
+ * @return {object} `{recipients}` or `{}`.
+ */
+function stepRecipients(recipients) {
+	if (!recipients || typeof recipients !== 'object') {
+		return {}
+	}
+	const title = trimmedText(recipients.title)
+	const role = trimmedText(recipients.role)
+	if (title === '' || role === '') {
+		return {}
+	}
+	const line = trimmedText(recipients.line)
+	return { recipients: { title, role, ...(line !== '' && { line }) } }
 }
 
 /**
