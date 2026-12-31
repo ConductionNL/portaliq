@@ -826,7 +826,7 @@ class PortalOverviewTest extends TestCase {
 	}//end testABlockKeepsItsEmptySentence()
 
 	/**
-	 * @spec openspec/changes/overview-lead-average/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-lead-its-table-with-its-own-sentence
+	 * @spec openspec/changes/archive/2026-12-31-overview-lead-average/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-lead-its-table-with-its-own-sentence
 	 */
 	public function testCollectionKeepsItsOwnWellFormedLead(): void {
 		$open    = ['where' => ['field' => 'status', 'values' => ['open']], 'many' => '{count} open,'];
