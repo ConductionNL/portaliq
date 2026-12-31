@@ -250,27 +250,34 @@ export default {
 		newPasswordLabel: { type: String, default: 'Nieuw wachtwoord' },
 		/** The new-password form's button. */
 		setPasswordButtonLabel: { type: String, default: 'Wachtwoord opslaan' },
+
 		/** What the page says once the new password is set. */
 		passwordSetLabel: {
 			type: String,
 			default: 'Je nieuwe wachtwoord is opgeslagen. Je kunt nu inloggen.',
 		},
+
 		/** What the page says when the mailed link is used up, expired or wrong. */
 		invalidLinkLabel: {
 			type: String,
-			default: 'Deze link werkt niet meer. Vraag een nieuwe link aan via "Wachtwoord vergeten".',
+			default:
+				'Deze link werkt niet meer. Vraag een nieuwe link aan via "Wachtwoord vergeten".',
 		},
+
 		/** What the page says when the platform's password rules refuse the new password. */
 		passwordRefusedLabel: {
 			type: String,
-			default: 'Dit wachtwoord is niet toegestaan. Kies een langer of moeilijker wachtwoord.',
+			default:
+				'Dit wachtwoord is niet toegestaan. Kies een langer of moeilijker wachtwoord.',
 		},
 
 		/** What the card says when the platform did not accept the e-mail address and password. */
 		wrongPasswordLabel: {
 			type: String,
-			default: 'Het e-mailadres of het wachtwoord klopt niet. Controleer beide en probeer het opnieuw.',
+			default:
+				'Het e-mailadres of het wachtwoord klopt niet. Controleer beide en probeer het opnieuw.',
 		},
+
 		/** The passkey button's text, from the card's `passkey`; empty when the card does not turn passkeys on. */
 		passkeyLabel: { type: String, default: '' },
 	},
@@ -324,7 +331,9 @@ export default {
 		 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
 		 */
 		resetLink() {
-			return typeof window === 'undefined' ? null : resetLinkOf(window.location.search)
+			return typeof window === 'undefined'
+				? null
+				: resetLinkOf(window.location.search)
 		},
 
 		/** @return {string} What the new-password form says about a failed try. */
@@ -332,7 +341,9 @@ export default {
 			if (this.newPasswordState === 'refused') {
 				return this.passwordRefusedLabel
 			}
-			return this.newPasswordState === 'invalid' ? this.invalidLinkLabel : this.failedLabel
+			return this.newPasswordState === 'invalid'
+				? this.invalidLinkLabel
+				: this.failedLabel
 		},
 
 		/**
@@ -532,7 +543,7 @@ export default {
 			// The account route mints the session and its token travels in the
 			// address fragment, so it is opened by the browser after this post.
 			body.set('redirect_url', '')
-			let outcome = 'wrong-password'
+			let outcome
 			let finalUrl = ''
 			try {
 				const response = await fetch(this.addresses.login, {
@@ -542,7 +553,9 @@ export default {
 					body,
 				})
 				finalUrl = response.url
-				outcome = loginOutcome(finalUrl, this.addresses.login)
+				outcome = response.ok
+					? loginOutcome(finalUrl, this.addresses.login)
+					: 'wrong-password'
 			} catch {
 				outcome = 'wrong-password'
 			}

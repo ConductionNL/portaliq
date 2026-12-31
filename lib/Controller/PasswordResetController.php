@@ -47,6 +47,8 @@ use OCP\IRequest;
 /**
  * Accepts a reset request and queues it.
  *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) -- portal lookup, queue, password set and the HTTP types.
+ *
  * @spec openspec/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
  */
 class PasswordResetController extends Controller {
