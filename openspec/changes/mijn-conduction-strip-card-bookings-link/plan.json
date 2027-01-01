@@ -1,0 +1,16 @@
+{
+  "change": "mijn-conduction-strip-card-bookings-link",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5223,
+  "feature_branch": "feature/5223/strip-card-bookings-link",
+  "created": "2027-01-01",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. mijn-conduction's Strippenkaart block on the overview names the link to all bookings.",
+      "status": "done"
+    }
+  ]
+}
