@@ -45,6 +45,7 @@ website" SHALL link to it.
 - **GIVEN** opencatalogi reports "Woo-verzoek indienen" as Verstoring
 - **WHEN** a visitor opens /status
 - **THEN** the table lists "Woo-verzoek indienen" with its explanation and "Verstoring"
+- @e2e exclude covered by tests/site-service-status.spec.mjs 'a visitor reads the service, its explanation and its state under the column names Dienst, Toelichting and Status' (node --test, run by check:specs)
 
 ### Requirement: An example site can ship a form with the page that shows it
 
