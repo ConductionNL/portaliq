@@ -10,7 +10,7 @@
 
 /**
  * The values a row field holds, as strings: a list field contributes each
- * entry, a text field its one value, and an object entry its `id` or `value`.
+ * entry, a text field its one value, and an object entry its `id`, `appId` or `value`.
  *
  * @param {Array<object>|null} rows The client's own rows.
  * @param {string} field The row field naming what is installed.
@@ -21,7 +21,7 @@ export function installedValues(rows, field) {
 	for (const row of Array.isArray(rows) ? rows : []) {
 		const raw = row && typeof row === 'object' ? row[field] : undefined
 		for (const entry of Array.isArray(raw) ? raw : [raw]) {
-			const value = entry && typeof entry === 'object' ? (entry.id ?? entry.value) : entry
+			const value = entry && typeof entry === 'object' ? (entry.id ?? entry.appId ?? entry.value) : entry
 			if (typeof value === 'string' && value.trim() !== '') {
 				found.add(value.trim().toLowerCase())
 			}
