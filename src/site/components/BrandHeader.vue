@@ -781,13 +781,6 @@ export default {
 		},
 
 		/**
-		 * What HeaderTools gets about the account and the search, the same in
-		 * the utility line and in a designed header without one.
-		 *
-		 * @return {object}
-		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
-		 */
-		/**
 		 * Whether the phone's open menu lists every menu's items under its title
 		 * instead of in a dropdown (headerTools.phoneMenuHoldsAccount, board
 		 * conduction/PtChromePhone).
@@ -806,6 +799,13 @@ export default {
 			)
 		},
 
+		/**
+		 * What HeaderTools gets about the account and the search, the same in
+		 * the utility line and in a designed header without one.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
 		headerToolsAccount() {
 			return {
 				searchBox: this.searchBox,

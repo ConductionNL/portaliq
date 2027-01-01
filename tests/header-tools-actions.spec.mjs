@@ -362,7 +362,6 @@ test('with phoneMenuHoldsAccount the open phone menu ends with the account part,
 	assert.match(part, /\.pq-header-tools--phone-account\s+\.pq-header-tools__account-menu \{\s+display: none;/)
 })
 
-
 test('the one phone menu is one column that grows with its items and fits the screen', () => {
 	const header = read('src/site/components/BrandHeader.vue')
 	const phone = header.slice(header.indexOf('@media (max-width: 767px)'))
