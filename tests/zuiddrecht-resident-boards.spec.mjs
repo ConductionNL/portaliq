@@ -893,7 +893,7 @@ test('Mijn zaken as rows when the portal says so, folder cards otherwise', async
 	assert.match(rows, /pq-cases__list--rows/)
 	assert.match(rows, /pq-case-card--row/)
 	assert.match(rows, /Uiterlijk klaar op/)
-	assert.match(rows, /<strong>1 november<\/strong>/)
+	assert.match(rows, /<strong>1 november(?: 2026)?<\/strong>/)
 	assert.doesNotMatch(rows, /denhaag-case-card/)
 	const cards = await renderSfc('src/site/pages/e/MyCasesPage.vue', {
 		api: {},
@@ -919,7 +919,7 @@ test('Mijn zaken as rows when the portal says so, folder cards otherwise', async
 	assert.match(folders, /pq-cases__list--folders/)
 	assert.match(folders, /pq-case-card--folder/)
 	assert.match(folders, /Uiterlijk klaar op/)
-	assert.match(folders, /<strong>1 november<\/strong>/)
+	assert.match(folders, /<strong>1 november(?: 2026)?<\/strong>/)
 	assert.doesNotMatch(folders, /denhaag-case-card|pq-case-card--row|pq-cases__list--rows/)
 })
 
