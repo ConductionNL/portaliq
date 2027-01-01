@@ -109,7 +109,7 @@ test.describe('staff conversations page (manifest chat page)', () => {
 		await page.waitForURL((url) => !url.pathname.includes('/login'))
 	})
 
-	// @e2e guardian-direct-messaging::a-teacher-opens-a-parents-thread-and-replies
+	// @e2e guardian-direct-messaging::a-teacher-sees-his-threads-with-their-unread-counts
 	test('A teacher sees his threads with their unread counts', async ({ page }) => {
 		await stubStaffChat(page, THREADS)
 		await page.goto('/apps/portaliq/conversations')

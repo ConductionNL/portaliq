@@ -335,7 +335,8 @@ class MessageStaffController extends Controller {
 	/**
 	 * One thread's messages in the shape the manifest chat page draws:
 	 * `{id, side, author, text, time}`, `us` for the staff member's own messages.
-	 * Participation is re-checked by the same read as `messages()`.
+	 * Participation is re-checked by the same read as `messages()`, and opening a thread
+	 * marks it read for the staff member.
 	 *
 	 * @param string $id The thread id.
 	 *
@@ -351,6 +352,8 @@ class MessageStaffController extends Controller {
 		if ($messages === null) {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
+
+		$this->messaging->markThreadRead(threadId: $id, subjectRef: $staffRef, isStaff: true);
 
 		$rows = [];
 		foreach ($messages as $index => $message) {

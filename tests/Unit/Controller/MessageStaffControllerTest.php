@@ -353,6 +353,8 @@ class MessageStaffControllerTest extends TestCase {
 			['senderRef' => 'staff-leerkracht-5a', 'body' => 'Dag', 'sentAt' => '2027-01-01T09:00:00Z'],
 		]);
 
+		$messaging->expects($this->once())->method('markThreadRead')->with('t1', 'staff-leerkracht-5a', true)->willReturn(true);
+
 		$response = $this->controller($messaging)->chatMessages('t1');
 
 		$this->assertSame(
@@ -367,6 +369,7 @@ class MessageStaffControllerTest extends TestCase {
 	public function testChatMessagesAnswers404ForAThreadOfSomeoneElse(): void {
 		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
 		$messaging->method('listMessages')->willReturn(null);
+		$messaging->expects($this->never())->method('markThreadRead');
 
 		$response = $this->controller($messaging)->chatMessages('foreign');
 
