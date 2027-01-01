@@ -20,14 +20,18 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Traffic;
 
+use Closure;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\TrafficReportDeliveryInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
 use OCP\L10N\IFactory;
 use OCP\Mail\IMailer;
+use OCP\Mail\IMessage;
 use OCP\Notification\IManager as INotificationManager;
+use OCP\Notification\INotification;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -93,44 +97,13 @@ class TrafficReportDelivery implements TrafficReportDeliveryInterface {
 	 * @spec openspec/specs/portal-traffic-reporting/spec.md#requirement-a-scheduled-report-must-be-sent-once-per-period
 	 */
 	public function sendReport(array $portal, array $report, array $period, array $current, array $previous): int {
-		$done = 0;
-		foreach ((array)$report['recipients'] as $recipient) {
-			$userId = $this->userId(recipient: (string)$recipient);
-			$l = $this->l10n->get(AppIdentity::APP_ID, $this->language(userId: $userId));
-			$subject = $this->mail->subject(l: $l, portal: $portal, report: $report, period: $period);
-			$sections = $this->mail->sections(l: $l, report: $report, period: $period, current: $current, previous: $previous);
-			$link = $this->trafficLink();
-			$linkText = $l->t('Open the Traffic page');
-			if ($userId !== '') {
-				$done += (int)$this->notify(
-					userId: $userId,
-					subject: self::SUBJECT_REPORT,
-					parameters: [
-						'name' => (string)$report['name'],
-						'portal' => (string)($portal['title'] ?? $portal['slug'] ?? ''),
-						'span' => $period['from'] . ' / ' . $period['to'],
-					],
-					objectId: (string)($portal['slug'] ?? '') . ':' . (string)$report['id'] . ':' . (string)$period['key']
-				);
-			}
+		$context = compact('portal', 'report', 'period', 'current', 'previous');
 
-			$address = $this->address(recipient: (string)$recipient, userId: $userId);
-			if ($address === '') {
-				continue;
-			}
-
-			$done += (int)$this->sendMail(
-				address: $address,
-				subject: $subject,
-				plain: $this->mail->plain(sections: $sections, link: $link, linkText: $linkText),
-				sections: $sections,
-				link: $link,
-				linkText: $linkText
-			);
-		}
-
-		return $done;
-	}
+		return $this->deliver(
+			recipients: (array)$report['recipients'],
+			compose: fn (IL10N $l): array => $this->reportMessage(l: $l, context: $context)
+		);
+	}//end sendReport()
 
 	/**
 	 * Deliver a fired alert to its recipients.
@@ -146,61 +119,88 @@ class TrafficReportDelivery implements TrafficReportDeliveryInterface {
 	 * @spec openspec/specs/portal-traffic-reporting/spec.md#requirement-an-alert-must-fire-once-per-period
 	 */
 	public function sendAlert(array $portal, array $alert, array $period, float $value, ?float $change): int {
+		$context = compact('portal', 'alert', 'period', 'value', 'change');
+
+		return $this->deliver(
+			recipients: (array)$alert['recipients'],
+			compose: fn (IL10N $l): array => $this->alertMessage(l: $l, context: $context)
+		);
+	}//end sendAlert()
+
+	/**
+	 * A report's message in one recipient's language.
+	 *
+	 * @param IL10N                $l       The recipient's language.
+	 * @param array<string, mixed> $context The portal, report, period, current and previous numbers.
+	 *
+	 * @return array<string, mixed> The composed message.
+	 */
+	private function reportMessage(IL10N $l, array $context): array {
+		['portal' => $portal, 'report' => $report, 'period' => $period] = $context;
+
+		return [
+			'notifySubject' => self::SUBJECT_REPORT,
+			'parameters' => [
+				'name' => (string)$report['name'],
+				'portal' => (string)($portal['title'] ?? $portal['slug'] ?? ''),
+				'span' => $period['from'] . ' / ' . $period['to'],
+			],
+			'objectId' => (string)($portal['slug'] ?? '') . ':' . (string)$report['id'] . ':' . (string)$period['key'],
+			'subject' => $this->mail->subject(l: $l, portal: $portal, report: $report, period: $period),
+			'sections' => $this->mail->sections(l: $l, report: $report, period: $period, current: $context['current'], previous: $context['previous']),
+			'linkText' => $l->t('Open the Traffic page'),
+		];
+	}//end reportMessage()
+
+	/**
+	 * An alert's message in one recipient's language.
+	 *
+	 * @param IL10N                $l       The recipient's language.
+	 * @param array<string, mixed> $context The portal, alert, period, value and change.
+	 *
+	 * @return array<string, mixed> The composed message.
+	 */
+	private function alertMessage(IL10N $l, array $context): array {
+		['portal' => $portal, 'alert' => $alert, 'period' => $period] = $context;
+		$portalName = (string)($portal['title'] ?? $portal['slug'] ?? '');
+		$line = $this->alertLine(l: $l, alert: $alert, value: $context['value'], change: $context['change']);
+		$subject = $l->t('Traffic alert: %1$s (%2$s)', [(string)$alert['name'], $portalName]);
+
+		return [
+			'notifySubject' => self::SUBJECT_ALERT,
+			'parameters' => ['name' => (string)$alert['name'], 'portal' => $portalName, 'line' => $line],
+			'objectId' => (string)($portal['slug'] ?? '') . ':' . (string)$alert['id'] . ':' . (string)$period['key'],
+			'subject' => $subject,
+			'sections' => [['heading' => $subject, 'lines' => [$line, $l->t('Period: %1$s to %2$s.', [(string)$period['from'], (string)$period['to']])]]],
+			'linkText' => $l->t('Open the Traffic page'),
+		];
+	}//end alertMessage()
+
+	/**
+	 * Hand one composed message to every recipient: a notification to a user, a mail to an address.
+	 *
+	 * @param array<mixed>                                  $recipients User ids and e-mail addresses.
+	 * @param Closure(IL10N): array<string, mixed>          $compose    The message, in the recipient's language.
+	 *
+	 * @return int How many deliveries succeeded (mails and notifications).
+	 */
+	private function deliver(array $recipients, Closure $compose): int {
 		$done = 0;
-		foreach ((array)$alert['recipients'] as $recipient) {
+		foreach ($recipients as $recipient) {
 			$userId = $this->userId(recipient: (string)$recipient);
-			$l = $this->l10n->get(AppIdentity::APP_ID, $this->language(userId: $userId));
-			$portalName = (string)($portal['title'] ?? $portal['slug'] ?? '');
-			$line = $this->alertLine(l: $l, alert: $alert, value: $value, change: $change);
-			$subject = $l->t('Traffic alert: %1$s (%2$s)', [(string)$alert['name'], $portalName]);
+			$message = $compose($this->l10n->get(AppIdentity::APP_ID, $this->language(userId: $userId)));
 			if ($userId !== '') {
-				$done += (int)$this->notify(
-					userId: $userId,
-					subject: self::SUBJECT_ALERT,
-					parameters: ['name' => (string)$alert['name'], 'portal' => $portalName, 'line' => $line],
-					objectId: (string)($portal['slug'] ?? '') . ':' . (string)$alert['id'] . ':' . (string)$period['key']
-				);
+				$done += (int)$this->notify(userId: $userId, message: $message);
 			}
 
 			$address = $this->address(recipient: (string)$recipient, userId: $userId);
-			if ($address === '') {
-				continue;
+			if ($address !== '') {
+				$done += (int)$this->sendMail(address: $address, message: $message);
 			}
-
-			$done += $this->mailAlert(l: $l, address: $address, subject: $subject, line: $line, period: $period);
 		}
 
 		return $done;
-	}
-
-	/**
-	 * Mail one alert with its period, HTML and plain.
-	 *
-	 * @param \OCP\IL10N           $l       The recipient's language.
-	 * @param string               $address The address.
-	 * @param string               $subject The subject, also the heading.
-	 * @param string               $line    What the alert says.
-	 * @param array<string, mixed> $period  The period.
-	 *
-	 * @return int 1 when sent, else 0.
-	 */
-	private function mailAlert(\OCP\IL10N $l, string $address, string $subject, string $line, array $period): int {
-		$link = $this->trafficLink();
-		$linkText = $l->t('Open the Traffic page');
-		$sections = [[
-			'heading' => $subject,
-			'lines' => [$line, $l->t('Period: %1$s to %2$s.', [(string)$period['from'], (string)$period['to']])],
-		]];
-
-		return (int)$this->sendMail(
-			address: $address,
-			subject: $subject,
-			plain: $this->mail->plain(sections: $sections, link: $link, linkText: $linkText),
-			sections: $sections,
-			link: $link,
-			linkText: $linkText
-		);
-	}
+	}//end deliver()
 
 	/**
 	 * What an alert says: the metric, its value, the threshold.
@@ -300,35 +300,14 @@ class TrafficReportDelivery implements TrafficReportDeliveryInterface {
 	/**
 	 * Send one mail, HTML and plain, never throwing.
 	 *
-	 * @param string                                             $address  The address.
-	 * @param string                                             $subject  The subject.
-	 * @param string                                             $plain    The plain body.
-	 * @param array<int, array{heading: string, lines: string[]}> $sections The sections, for the HTML template.
-	 * @param string                                             $link     The Traffic page.
-	 * @param string                                             $linkText The button text.
+	 * @param string               $address The address.
+	 * @param array<string, mixed> $message The composed message: subject, sections and linkText.
 	 *
 	 * @return bool True when sent.
 	 */
-	private function sendMail(string $address, string $subject, string $plain, array $sections, string $link, string $linkText): bool {
+	private function sendMail(string $address, array $message): bool {
 		try {
-			$template = $this->mailer->createEMailTemplate('portaliq.TrafficReport', []);
-			$template->setSubject($subject);
-			$template->addHeader();
-			foreach ($sections as $section) {
-				$template->addHeading($section['heading']);
-				$template->addBodyText(implode("\n", $section['lines']), implode("\n", $section['lines']));
-			}
-
-			$template->addBodyButton($linkText, $link);
-			$template->addFooter();
-
-			$message = $this->mailer->createMessage();
-			$message->setSubject($subject);
-			$message->setTo([$address]);
-			$message->setHtmlBody($template->renderHtml());
-			$message->setPlainBody($plain);
-			$failed = $this->mailer->send($message);
-			if ($failed !== []) {
+			if ($this->mailer->send($this->mailMessage(address: $address, message: $message)) !== []) {
 				$this->logger->warning('Portaliq: traffic report mail not delivered', ['address' => $address]);
 
 				return false;
@@ -340,28 +319,62 @@ class TrafficReportDelivery implements TrafficReportDeliveryInterface {
 
 			return false;
 		}
-	}
+	}//end sendMail()
+
+	/**
+	 * The mail to one address: HTML and plain bodies with the Traffic page button.
+	 *
+	 * @param string               $address The address.
+	 * @param array<string, mixed> $message The composed message: subject, sections and linkText.
+	 *
+	 * @return IMessage The mail, not yet sent.
+	 */
+	private function mailMessage(string $address, array $message): IMessage {
+		$link = $this->trafficLink();
+		$mail = $this->mailer->createMessage();
+		$mail->setSubject($message['subject']);
+		$mail->setTo([$address]);
+		$mail->setHtmlBody($this->html(message: $message, link: $link));
+		$mail->setPlainBody($this->mail->plain(sections: $message['sections'], link: $link, linkText: $message['linkText']));
+
+		return $mail;
+	}//end mailMessage()
+
+	/**
+	 * The HTML body of a mail: a heading and the lines of each section, then the button.
+	 *
+	 * @param array<string, mixed> $message The composed message: subject, sections and linkText.
+	 * @param string               $link    The Traffic page.
+	 *
+	 * @return string The rendered HTML.
+	 */
+	private function html(array $message, string $link): string {
+		$template = $this->mailer->createEMailTemplate('portaliq.TrafficReport', []);
+		$template->setSubject($message['subject']);
+		$template->addHeader();
+		foreach ($message['sections'] as $section) {
+			$template->addHeading($section['heading']);
+			$template->addBodyText(implode("\n", $section['lines']), implode("\n", $section['lines']));
+		}
+
+		$template->addBodyButton($message['linkText'], $link);
+		$template->addFooter();
+
+		return $template->renderHtml();
+	}//end html()
 
 	/**
 	 * Create one in-app notification, never throwing.
 	 *
-	 * @param string                $userId     The user.
-	 * @param string                $subject    The subject key.
-	 * @param array<string, string> $parameters The subject parameters the Notifier renders.
-	 * @param string                $objectId   What the notification is about (portal, definition, period).
+	 * @param string               $userId  The user.
+	 * @param array<string, mixed> $message The composed message: notifySubject, the parameters the
+	 *                                      Notifier renders, and the objectId it is about.
 	 *
 	 * @return bool True when created.
 	 */
-	private function notify(string $userId, string $subject, array $parameters, string $objectId): bool {
+	private function notify(string $userId, array $message): bool {
 		try {
-			$notification = $this->notifications->createNotification();
-			$notification->setApp(AppIdentity::APP_ID)
-				->setUser($userId)
-				->setDateTime($this->time->getDateTime())
-				->setObject('traffic', mb_substr($objectId, 0, 64))
-				->setSubject($subject, $parameters)
-				->setLink($this->trafficLink());
-			$this->notifications->notify($notification);
+			$this->notifications->notify($this->notification(userId: $userId, message: $message));
 
 			return true;
 		} catch (Throwable $e) {
@@ -369,5 +382,25 @@ class TrafficReportDelivery implements TrafficReportDeliveryInterface {
 
 			return false;
 		}
-	}
+	}//end notify()
+
+	/**
+	 * The in-app notification for one user, not yet handed to the manager.
+	 *
+	 * @param string               $userId  The user.
+	 * @param array<string, mixed> $message The composed message.
+	 *
+	 * @return INotification The notification.
+	 */
+	private function notification(string $userId, array $message): INotification {
+		$notification = $this->notifications->createNotification();
+		$notification->setApp(AppIdentity::APP_ID)
+			->setUser($userId)
+			->setDateTime($this->time->getDateTime())
+			->setObject('traffic', mb_substr($message['objectId'], 0, 64))
+			->setSubject($message['notifySubject'], $message['parameters'])
+			->setLink($this->trafficLink());
+
+		return $notification;
+	}//end notification()
 }

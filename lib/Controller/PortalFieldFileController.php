@@ -317,13 +317,10 @@ class PortalFieldFileController extends Controller implements PortalProtected {
 			return null;
 		}
 
+		$wanted = [$actionId, $register, $schema];
 		foreach (($this->registry->aggregateFor($subject)['contributions'] ?? []) as $contribution) {
 			foreach (($contribution['actions'] ?? []) as $action) {
-				if ((string)($action['id'] ?? '') === $actionId
-					&& in_array(($action['type'] ?? ''), ['create', 'update'], true) === true
-					&& ($action['register'] ?? '') === $register
-					&& ($action['schema'] ?? '') === $schema
-				) {
+				if (self::isWritingAction(action: $action, wanted: $wanted) === true) {
 					return ['action' => $action, 'app' => (string)($contribution['app'] ?? '')];
 				}
 			}
@@ -331,6 +328,21 @@ class PortalFieldFileController extends Controller implements PortalProtected {
 
 		return null;
 	}//end authorisedAction()
+
+	/**
+	 * Whether a declared action is the create or update action asked for: the
+	 * same id, register and schema.
+	 *
+	 * @param array<string, mixed>           $action The declared action.
+	 * @param array{string, string, string} $wanted The action id, register and schema asked for.
+	 *
+	 * @return bool
+	 */
+	private static function isWritingAction(array $action, array $wanted): bool {
+		$declared = [(string)($action['id'] ?? ''), ($action['register'] ?? ''), ($action['schema'] ?? '')];
+
+		return $declared === $wanted && in_array(($action['type'] ?? ''), ['create', 'update'], true) === true;
+	}//end isWritingAction()
 
 	/**
 	 * The scope field and value the action writes, or null when a declared

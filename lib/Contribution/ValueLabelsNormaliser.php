@@ -94,18 +94,12 @@ class ValueLabelsNormaliser {
 
 		$labels = [];
 		foreach ($value as $raw => $label) {
-			$key = (string) $raw;
-			if ($this->skips(key: $key, label: $label) === true) {
-				continue;
-			}
-
-			$labels[$key] = $label;
-			if (count($labels) === self::MAX_ENTRIES) {
-				break;
+			if ($this->skips(key: (string) $raw, label: $label) === false) {
+				$labels[(string) $raw] = $label;
 			}
 		}
 
-		return $labels;
+		return array_slice($labels, 0, self::MAX_ENTRIES, true);
 	}//end normalise()
 
 	/**
