@@ -1153,6 +1153,26 @@ export default {
  * take their own row under the logo instead.
  */
 /* The language switch sits on the masthead row, before the search. */
+/*
+ * A MENU OPENS OVER THE PAGE, AT ITS OWN WIDTH (board conduction/PtChrome:
+ * a 340 px flyout at z-index 5). The dropdown had no width, so it shrank to
+ * its 130 px menu item and wrapped every line, and the header had no level of
+ * its own, so the figures row below (z-index 1, later on the page) painted
+ * over the open menu. Measured on mijn-conduction at 1440 px.
+ */
+@media (min-width: 768px) {
+	.pq-site__header {
+		position: relative;
+		z-index: 5;
+	}
+
+	.pq-site__header :deep(.ac-c-navigation__dropdown) {
+		box-sizing: border-box;
+		inline-size: 340px;
+		max-inline-size: calc(100vw - 32px);
+	}
+}
+
 @media (min-width: 768px) {
 	.pq-site__header--designed .ac-header__right-section {
 		display: flex;
