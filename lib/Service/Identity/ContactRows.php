@@ -60,7 +60,7 @@ class ContactRows {
 		}
 
 		foreach ($this->rowsOf(owner: (string)($subject['subjectRef'] ?? ''), organisation: (string)($subject['organisation'] ?? '')) as $row) {
-			if ($this->idOf(row: $row) === $id && in_array((string)($row['state'] ?? ''), $states, true) === true) {
+			if ($this->idOf(row: $row) === $id && $this->inState(row: $row, states: $states) === true) {
 				return $row;
 			}
 		}
@@ -104,7 +104,25 @@ class ContactRows {
 	 * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t03
 	 */
 	public function accountByEmail(string $email, string $organisation): ?array {
-		$rows = $this->reader->readCollection(
+		foreach ($this->accountRows(email: $email, organisation: $organisation) as $row) {
+			if ($this->isActive(account: $row) === true && $this->emailOf(row: $row) === $email) {
+				return $row;
+			}
+		}
+
+		return null;
+	}//end accountByEmail()
+
+	/**
+	 * The portal accounts stored under an address in an organisation, at most five.
+	 *
+	 * @param string $email        The address, lower-cased.
+	 * @param string $organisation The organisation.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function accountRows(string $email, string $organisation): array {
+		return $this->reader->readCollection(
 			register: PortalContactService::REGISTER,
 			schema: 'portalAccount',
 			scopeField: 'email',
@@ -112,15 +130,41 @@ class ContactRows {
 			organisation: $organisation,
 			limit: 5
 		);
-		foreach ($rows as $row) {
-			$active = ((string)($row['status'] ?? '') === 'active' && (string)($row['subjectRef'] ?? '') !== '');
-			if ($active === true && strtolower((string)($row['email'] ?? '')) === $email) {
-				return $row;
-			}
-		}
+	}//end accountRows()
 
-		return null;
-	}//end accountByEmail()
+	/**
+	 * Whether a portal account is active and bound to a subject.
+	 *
+	 * @param array<string, mixed> $account The account row.
+	 *
+	 * @return bool
+	 */
+	private function isActive(array $account): bool {
+		return (string)($account['status'] ?? '') === 'active' && (string)($account['subjectRef'] ?? '') !== '';
+	}//end isActive()
+
+	/**
+	 * A row's address, lower-cased.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string
+	 */
+	private function emailOf(array $row): string {
+		return strtolower((string)($row['email'] ?? ''));
+	}//end emailOf()
+
+	/**
+	 * Whether a row's state is one of the given states.
+	 *
+	 * @param array<string, mixed> $row    The row.
+	 * @param array<int, string>   $states The states.
+	 *
+	 * @return bool
+	 */
+	private function inState(array $row, array $states): bool {
+		return in_array((string)($row['state'] ?? ''), $states, true);
+	}//end inState()
 
 	/**
 	 * The invitation a link's secret belongs to.
@@ -180,21 +224,29 @@ class ContactRows {
 	 */
 	public function alreadyOpenOrLinked(array $rows, string $email, ?array $account): bool {
 		foreach ($rows as $row) {
-			if (in_array((string)($row['state'] ?? ''), ['invited', 'requested', 'approved'], true) === false) {
+			if ($this->inState(row: $row, states: ['invited', 'requested', 'approved']) === false) {
 				continue;
 			}
 
-			if (strtolower((string)($row['email'] ?? '')) === $email) {
-				return true;
-			}
-
-			if ($account !== null && (string)($row['contactRef'] ?? '') === (string)$account['subjectRef']) {
+			if ($this->emailOf(row: $row) === $email || $this->linksAccount(row: $row, account: $account) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end alreadyOpenOrLinked()
+
+	/**
+	 * Whether a contact row points at the given account's subject.
+	 *
+	 * @param array<string, mixed>      $row     The contact row.
+	 * @param array<string, mixed>|null $account The account, or null when there is none.
+	 *
+	 * @return bool
+	 */
+	private function linksAccount(array $row, ?array $account): bool {
+		return $account !== null && (string)($row['contactRef'] ?? '') === (string)$account['subjectRef'];
+	}//end linksAccount()
 
 	/**
 	 * Whether an invitation's link has lapsed.
