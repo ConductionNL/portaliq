@@ -60,11 +60,12 @@ class PublicRecordReader implements PublicRecordReaderInterface {
 	private const TTL = 300;
 
 	/**
-	 * The keys a list entry keeps.
+	 * The keys a list entry keeps. `slug` names the record in its short path
+	 * (short-paths-for-pages-and-records REQ-SRH-006).
 	 *
 	 * @var string[]
 	 */
-	private const LIST_KEYS = ['id', 'title', 'subtitle', 'image'];
+	private const LIST_KEYS = ['id', 'title', 'subtitle', 'image', 'slug'];
 
 	/**
 	 * The distributed cache.

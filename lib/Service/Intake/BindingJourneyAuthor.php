@@ -186,7 +186,7 @@ class BindingJourneyAuthor implements BindingJourneyAuthorInterface {
 	 * @return object|null
 	 */
 	private function author(): ?object {
-		if (interface_exists($this->authorContract) === false && class_exists($this->authorContract) === false) {
+		if ($this->contractExists() === false) {
 			return null;
 		}
 
@@ -197,10 +197,30 @@ class BindingJourneyAuthor implements BindingJourneyAuthorInterface {
 			return null;
 		}
 
-		if (is_object($author) === true && method_exists($author, 'author') === true) {
-			return $author;
+		return $this->usableAuthor(candidate: $author);
+	}//end author()
+
+	/**
+	 * Whether buildiq's author contract is loaded, as an interface or a class.
+	 *
+	 * @return bool
+	 */
+	private function contractExists(): bool {
+		return interface_exists($this->authorContract) === true || class_exists($this->authorContract) === true;
+	}//end contractExists()
+
+	/**
+	 * The resolved service when it can author a journey, else null.
+	 *
+	 * @param mixed $candidate What the container answered.
+	 *
+	 * @return object|null
+	 */
+	private function usableAuthor(mixed $candidate): ?object {
+		if (is_object($candidate) === true && method_exists($candidate, 'author') === true) {
+			return $candidate;
 		}
 
 		return null;
-	}//end author()
+	}//end usableAuthor()
 }//end class

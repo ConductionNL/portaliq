@@ -241,6 +241,21 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	}//end testTheVisitorsLimitRunsBeforeAnyForward()
 
 	/**
+	 * A filled honeypot reads as a success and nothing is forwarded.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#scenario-spam-protection
+	 */
+	public function testAFilledHoneypotForwardsNothing(): void {
+		$response = $this->controller(writer: $this->writer(), status: 202, body: [], extra: ['_hp' => 'http://spam.example'])
+			->create('portaliq', 'landingPageSubmission');
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: [], actual: $this->forwards);
+	}//end testAFilledHoneypotForwardsNothing()
+
+	/**
 	 * The controller for an anonymous visitor, the action passed through the
 	 * real normaliser, the forward answering `$status` with `$body`.
 	 *
@@ -248,6 +263,7 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	 * @param int|null                      $status    The endpoint's status, null for no answer.
 	 * @param array<string, mixed>          $body      The endpoint's body.
 	 * @param PortalRateLimitInterface|null $rateLimit The visitor's limit.
+	 * @param array<string, mixed>          $extra     More request parameters.
 	 *
 	 * @return ContributionController
 	 */
@@ -255,9 +271,10 @@ class ContributionControllerEndpointFormTest extends TestCase {
 		PortalObjectWriter $writer,
 		?int $status,
 		array $body,
-		?PortalRateLimitInterface $rateLimit = null
+		?PortalRateLimitInterface $rateLimit = null,
+		array $extra = []
 	): ContributionController {
-		$params  = [
+		$params  = $extra + [
 			'actionId' => 'submit-org',
 			'name' => 'Gemeente Voorbeeld',
 			'registrationNumber' => '12345678',

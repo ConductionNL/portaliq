@@ -52,6 +52,12 @@ class CaseQuestions {
 	public const QUESTION_SCHEMA = 'aanvullingsverzoek';
 
 	/**
+	 * The arguments every question read shares: the question schema, at most
+	 * 200 rows, every field.
+	 */
+	private const READ_FIXED = ['schema' => self::QUESTION_SCHEMA, 'limit' => 200, 'fields' => null];
+
+	/**
 	 * The state a question is open in.
 	 */
 	public const OPEN = 'open';
@@ -209,41 +215,74 @@ class CaseQuestions {
 	 * @return list<array<string, mixed>>
 	 */
 	private function openRows(array $subject, string $app, array $collection, array $caseIds): array {
-		try {
-			$rows = $this->reader->readCollection(
-				register: (string)$collection['register'],
-				schema: self::QUESTION_SCHEMA,
-				scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-				subjectRef: (string)($subject['subjectRef'] ?? ''),
-				organisation: (string)($subject['organisation'] ?? ''),
-				limit: 200,
-				scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-				contributingApp: $app,
-				via: ($collection['via'] ?? null),
-				audience: (string)($subject['audience'] ?? ''),
-				fields: null,
-				filter: (array)($collection['filter'] ?? [])
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[CaseQuestions] questions could not be read, none shown',
-				['app' => $app, 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
+		$rows = $this->questionRows(subject: $subject, match: ['collection' => $collection, 'app' => $app]);
 
 		$open = [];
 		foreach ($this->branches->rows(subject: $subject, collection: $collection, rows: $rows) as $row) {
-			if (is_array($row) === true
-				&& ($row['state'] ?? null) === self::OPEN
-				&& in_array((string)($row['case'] ?? ''), $caseIds, true) === true
-			) {
+			if (self::isOpenFor(row: $row, caseIds: $caseIds) === true) {
 				$open[] = $row;
 			}
 		}
 
 		return $open;
 	}//end openRows()
+
+	/**
+	 * The subject's question rows of the collection, or none when they cannot be read.
+	 *
+	 * @param array<string, mixed>                                      $subject The subject.
+	 * @param array{collection: array<string, mixed>, app: string} $match   The collection and its contributing app.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function questionRows(array $subject, array $match): array {
+		try {
+			return $this->reader->readCollection(...self::readArguments(subject: $subject, match: $match));
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'[CaseQuestions] questions could not be read, none shown',
+				['app' => $match['app'], 'exception' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end questionRows()
+
+	/**
+	 * The named arguments that read the subject's question rows of the collection.
+	 *
+	 * @param array<string, mixed>                                 $subject The subject.
+	 * @param array{collection: array<string, mixed>, app: string} $match   The collection and its contributing app.
+	 *
+	 * @return array<string, mixed> The arguments, by parameter name.
+	 */
+	private static function readArguments(array $subject, array $match): array {
+		$collection = $match['collection'];
+		return self::READ_FIXED + [
+			'register'        => (string)$collection['register'],
+			'scopeField'      => (string)($collection['scopeField'] ?? 'subjectRef'),
+			'subjectRef'      => (string)($subject['subjectRef'] ?? ''),
+			'organisation'    => (string)($subject['organisation'] ?? ''),
+			'scopeClaim'      => (string)($collection['scopeClaim'] ?? ''),
+			'contributingApp' => $match['app'],
+			'via'             => ($collection['via'] ?? null),
+			'audience'        => (string)($subject['audience'] ?? ''),
+			'filter'          => (array)($collection['filter'] ?? []),
+		];
+	}//end readArguments()
+
+	/**
+	 * Whether a row is an open question of this case.
+	 *
+	 * @param mixed        $row     One row.
+	 * @param list<string> $caseIds The ids the case is known by.
+	 *
+	 * @return bool
+	 */
+	private static function isOpenFor(mixed $row, array $caseIds): bool {
+		return is_array($row) === true
+			&& ($row['state'] ?? null) === self::OPEN
+			&& in_array((string)($row['case'] ?? ''), $caseIds, true) === true;
+	}//end isOpenFor()
 
 	/**
 	 * One question as the case page shows it, or null when its action does not apply to the row.

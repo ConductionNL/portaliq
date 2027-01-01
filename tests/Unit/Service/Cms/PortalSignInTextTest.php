@@ -109,6 +109,26 @@ class PortalSignInTextTest extends TestCase {
 
 
 	/**
+	 * A notice keeps its link only with a label and a followable destination.
+	 *
+	 * @return void
+	 */
+	public function testANoticeKeepsAFollowableLink(): void {
+		$notice = fn (array $given): array => $this->text->project(['signInPage' => ['notice' => $given]])['signInPage']['notice'];
+
+		$this->assertSame(
+			['text' => 'Wilt u de demo zien?', 'linkLabel' => 'Toegang aanvragen', 'linkHref' => '/demo-toegang'],
+			$notice(['text' => 'Wilt u de demo zien?', 'linkLabel' => 'Toegang aanvragen', 'linkHref' => '/demo-toegang'])
+		);
+		$this->assertSame(
+			['text' => 'Wilt u de demo zien?'],
+			$notice(['text' => 'Wilt u de demo zien?', 'linkLabel' => 'Toegang aanvragen', 'linkHref' => 'javascript:alert(1)'])
+		);
+		$this->assertSame(['text' => 'Wilt u de demo zien?'], $notice(['text' => 'Wilt u de demo zien?', 'linkHref' => '/demo-toegang']));
+	}//end testANoticeKeepsAFollowableLink()
+
+
+	/**
 	 * The page keeps an eyebrow over its title as plain text; a blank one is dropped.
 	 *
 	 * @return void
@@ -513,6 +533,23 @@ class PortalSignInTextTest extends TestCase {
 			array: $this->text->project(['signInPage' => ['title' => 't', 'breadcrumb' => 'no']])['signInPage']
 		);
 	}//end testPasswordFormFieldsIconNoneAndNoBreadcrumbReachThePage()
+
+	/**
+	 * A sign-in page that says `chrome: true` keeps it; any other value is left out.
+	 *
+	 * @return void
+	 */
+	public function testChromeTrueReachesThePageAndOtherValuesDoNot(): void {
+		$this->assertTrue(
+			condition: $this->text->project(['signInPage' => ['title' => 't', 'chrome' => true]])['signInPage']['chrome']
+		);
+		foreach ([false, 'yes', 1, null] as $value) {
+			$this->assertArrayNotHasKey(
+				key: 'chrome',
+				array: $this->text->project(['signInPage' => ['title' => 't', 'chrome' => $value]])['signInPage']
+			);
+		}
+	}//end testChromeTrueReachesThePageAndOtherValuesDoNot()
 
 	/**
 	 * Each other language of the site gets the site's text with its own

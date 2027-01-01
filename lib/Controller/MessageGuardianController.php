@@ -129,23 +129,37 @@ class MessageGuardianController extends Controller implements PortalProtected {
 		string $contactId = '',
 	): JSONResponse {
 		$subject = $this->subject();
-		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
-		}
 
-		if ($contactId !== '' || $recordRef !== '') {
-			// The message is checked before any contact is looked up.
-			if ($this->fitsAMessage(title: $title, body: $body) === false) {
-				return new JSONResponse(['error' => 'invalid'], Http::STATUS_BAD_REQUEST);
-			}
-
-			$contact = $this->contactOf(subject: $subject, staffRef: $staffRef, recordRef: $recordRef, contactId: $contactId);
-
-			return $this->startConversation(subject: $subject, contact: $contact, title: $title, body: $body);
-		}
-
-		return $this->directThread(subject: $subject, staffRef: $staffRef);
+		return match (true) {
+			$subject === null => new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED),
+			$contactId === '' && $recordRef === '' => $this->directThread(subject: $subject, staffRef: $staffRef),
+			default => $this->recordConversation(subject: $subject, input: compact('staffRef', 'recordRef', 'title', 'body', 'contactId')),
+		};
 	}//end createThread()
+
+	/**
+	 * Start a conversation with one of the resident's own contacts, or with the contact the app
+	 * names for a record. The message is checked before any contact is looked up.
+	 *
+	 * @param array<string, mixed>                                                                      $subject The resolved subject.
+	 * @param array{staffRef: string, recordRef: string, title: string, body: string, contactId: string} $input   The request.
+	 *
+	 * @return JSONResponse `{id}` on success, 400 or 403 on refusal.
+	 */
+	private function recordConversation(array $subject, array $input): JSONResponse {
+		if ($this->fitsAMessage(title: $input['title'], body: $input['body']) === false) {
+			return new JSONResponse(['error' => 'invalid'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$contact = $this->contactOf(
+			subject: $subject,
+			staffRef: $input['staffRef'],
+			recordRef: $input['recordRef'],
+			contactId: $input['contactId']
+		);
+
+		return $this->startConversation(subject: $subject, contact: $contact, title: $input['title'], body: $input['body']);
+	}//end recordConversation()
 
 	/**
 	 * The contact a conversation starts with: one of the resident's own contact rows, else the
@@ -328,11 +342,13 @@ class MessageGuardianController extends Controller implements PortalProtected {
 			return $thread;
 		}
 
-		foreach ($thread['participantRefs'] as $ref) {
-			if ($ref !== $subjectRef && isset($names[$ref]) === true) {
-				$thread['staffName'] = $names[$ref];
-				$thread['staffRole'] = '';
-			}
+		$known = array_filter(
+			$thread['participantRefs'],
+			static fn (mixed $ref): bool => $ref !== $subjectRef && isset($names[$ref]) === true
+		);
+		if ($known !== []) {
+			$thread['staffName'] = $names[end($known)];
+			$thread['staffRole'] = '';
 		}
 
 		return $thread;

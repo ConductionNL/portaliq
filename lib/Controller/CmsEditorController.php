@@ -121,7 +121,7 @@ class CmsEditorController extends Controller {
 		}
 
 		$resolved = $this->resolver->resolve(request: $this->request, portalSlug: $portal);
-		if ($editor === false && ($resolved === null || $this->scope->mayAdministerSlug(slug: (string)($resolved['slug'] ?? '')) === false)) {
+		if ($this->mayEditResolved(editor: $editor, resolved: $resolved) === false) {
 			return $this->uncacheable(payload: ['canEdit' => false]);
 		}
 
@@ -131,16 +131,46 @@ class CmsEditorController extends Controller {
 			return $this->uncacheable(payload: $this->context(pageId: null));
 		}
 
+		return $this->routeContext(visit: ['editor' => $editor, 'portal' => (string)$resolved['slug']], route: $route);
+	}//end editingContext()
+
+	/**
+	 * Whether the visitor may edit the resolved portal: a page editor always,
+	 * otherwise only an administrator of exactly that portal.
+	 *
+	 * @param bool                      $editor   Whether the visitor is a page editor.
+	 * @param array<string, mixed>|null $resolved The portal serving this request, or null.
+	 *
+	 * @return bool
+	 */
+	private function mayEditResolved(bool $editor, ?array $resolved): bool {
+		if ($editor === true) {
+			return true;
+		}
+
+		return $resolved !== null && $this->scope?->mayAdministerSlug(slug: (string)($resolved['slug'] ?? '')) === true;
+	}//end mayEditResolved()
+
+	/**
+	 * The editing context of the route being viewed: a Mijn page's, or the
+	 * content page the route names.
+	 *
+	 * @param array{editor: bool, portal: string} $visit Whether the visitor is a page editor, and the serving portal's slug.
+	 * @param string|null                         $route The in-site route being viewed, leading slash optional.
+	 *
+	 * @return JSONResponse The uncacheable context.
+	 */
+	private function routeContext(array $visit, ?string $route): JSONResponse {
 		$normalised = '/'.ltrim((string)($route ?? ''), '/');
 		$mijn       = self::mijnPageOf(route: $normalised);
 		if ($mijn !== null) {
-			return $this->mijnContext(mijn: $mijn, visit: ['editor' => $editor, 'portal' => (string)$resolved['slug']]);
+			return $this->mijnContext(mijn: $mijn, visit: $visit);
 		}
 
-		$pageId = $this->reader->identify(portal: (string)$resolved['slug'], route: $normalised);
+		$pageId = $this->reader->identify(portal: $visit['portal'], route: $normalised);
 
 		return $this->uncacheable(payload: $this->context(pageId: $pageId));
-	}//end editingContext()
+	}//end routeContext()
 
 	/**
 	 * The editing context of a Mijn page: the page editor groups only, a portal

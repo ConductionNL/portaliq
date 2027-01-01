@@ -133,12 +133,10 @@ class TrafficReportService implements TrafficReportServiceInterface {
 	 */
 	private function report(array $portal, string $slug, array $report, DateTimeImmutable $now): bool {
 		$period = $this->periods->reportPeriod(cadence: (string)$report['cadence'], now: $now);
-		$key = self::REPORT_PREFIX . $slug . '_' . (string)$report['id'];
-		if ($this->appConfig->getValueString(AppIdentity::APP_ID, $key, '') === $period['key']) {
+		if ($this->claimPeriod(key: self::REPORT_PREFIX . $slug . '_' . (string)$report['id'], period: $period['key']) === false) {
 			return false;
 		}
 
-		$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $period['key']);
 		$current = $this->numbers->fold(records: $this->records(slug: $slug, from: $period['from'], to: $period['to']));
 		$previous = $this->numbers->fold(records: $this->records(slug: $slug, from: $period['previousFrom'], to: $period['previousTo']));
 		$delivered = $this->delivery->sendReport(portal: $portal, report: $report, period: $period, current: $current, previous: $previous);
@@ -146,6 +144,24 @@ class TrafficReportService implements TrafficReportServiceInterface {
 			'Portaliq: traffic report sent',
 			['portal' => $slug, 'report' => $report['id'], 'period' => $period['key'], 'deliveries' => $delivered]
 		);
+
+		return true;
+	}
+
+	/**
+	 * Record a period under a key, once: false when the key already holds it.
+	 *
+	 * @param string $key    The app config key.
+	 * @param string $period The period's key.
+	 *
+	 * @return bool True when the period is new and is now recorded.
+	 */
+	private function claimPeriod(string $key, string $period): bool {
+		if ($this->appConfig->getValueString(AppIdentity::APP_ID, $key, '') === $period) {
+			return false;
+		}
+
+		$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $period);
 
 		return true;
 	}

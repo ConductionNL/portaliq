@@ -15,6 +15,7 @@ import {
 	parseExcluded,
 	runChecks,
 	selectChecks,
+	unlistedTests,
 } from '../scripts/run-spec-checks.mjs'
 
 const runner = fileURLToPath(
@@ -56,6 +57,9 @@ test('every excluded name in the repo is a defined script', () => {
 		),
 	)
 	for (const name of excluded) {
+		if (name.startsWith('tests/')) {
+			continue
+		}
 		assert.ok(name in pkg.scripts, `${name} is excluded but not defined`)
 	}
 })
@@ -126,4 +130,43 @@ test('end to end: runs real npm scripts, names the failing one, exits non-zero',
 	} finally {
 		rmSync(root, { recursive: true, force: true })
 	}
+})
+
+test('a node test no check: script runs is named and fails check:specs', () => {
+	const root = mkdtempSync(join(tmpdir(), 'spec-unlisted-'))
+	try {
+		mkdirSync(join(root, 'scripts'))
+		mkdirSync(join(root, 'tests'))
+		writeFileSync(
+			join(root, 'package.json'),
+			JSON.stringify({
+				scripts: { 'check:a': 'node --test tests/a.spec.mjs' },
+			}),
+		)
+		for (const name of ['a', 'b', 'c']) {
+			writeFileSync(join(root, 'tests', `${name}.spec.mjs`), '')
+		}
+		writeFileSync(join(root, 'tests', 'helper.mjs'), '')
+		writeFileSync(
+			join(root, 'scripts', 'spec-checks-exclude.txt'),
+			'tests/c.spec.mjs   # fails today, story linked\n',
+		)
+
+		assert.deepEqual(unlistedTests(root), ['tests/b.spec.mjs'])
+
+		const run = spawnSync(process.execPath, [runner], {
+			env: { ...process.env, SPEC_CHECKS_ROOT: root },
+			encoding: 'utf8',
+		})
+		assert.equal(run.status, 1)
+		assert.match(run.stderr, /tests\/b\.spec\.mjs/)
+		assert.doesNotMatch(run.stderr, /tests\/c\.spec\.mjs/)
+	} finally {
+		rmSync(root, { recursive: true, force: true })
+	}
+})
+
+test('every node test in the repo is run by a check: script or excluded', () => {
+	const root = fileURLToPath(new URL('..', import.meta.url))
+	assert.deepEqual(unlistedTests(root), [])
 })

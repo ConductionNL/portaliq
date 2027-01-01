@@ -427,7 +427,25 @@ export function factText(value) {
  * @return {unknown} Its name, title or label, '' when it has none.
  */
 function nameOfObject(value) {
-	return value.name ?? value.title ?? value.label ?? ''
+	return value.name ?? value.title ?? value.label ?? addressOf(value)
+}
+
+/**
+ * A postal address object (`street`, `houseNumber`, `postcode`, `city`) as
+ * the line it is written on: "Lindelaan 14, 3312 AB Zuiddrecht".
+ *
+ * @param {object} value An object value.
+ * @return {string} The address line, '' when the object holds none.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+ */
+function addressOf(value) {
+	const part = (key) =>
+		typeof value[key] === 'string' || typeof value[key] === 'number'
+			? String(value[key]).trim()
+			: ''
+	const street = [part('street'), part('houseNumber')].filter(Boolean).join(' ')
+	const town = [part('postcode'), part('city')].filter(Boolean).join(' ')
+	return [street, town].filter(Boolean).join(', ')
 }
 
 /**

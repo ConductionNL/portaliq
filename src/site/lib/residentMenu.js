@@ -531,6 +531,8 @@ function namesIn(layout) {
 		for (const name of listOf(group?.items)) {
 			if (typeof name === 'string') {
 				names.add(name)
+			} else if (renamedItem(name)) {
+				names.add(renamedItem(name).item)
 			}
 		}
 	}
@@ -939,9 +941,10 @@ function plainItem(item) {
  * @return {Array<object>} The items.
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-per-record-page-with-all-its-rows
+ * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
  */
 function declaredItems(group, found) {
-	const { byName, placed, t, hrefFor } = found
+	const { t, hrefFor } = found
 	const items = []
 	for (const name of Array.isArray(group?.items) ? group.items : []) {
 		if (name === 'overview') {
@@ -958,13 +961,53 @@ function declaredItems(group, found) {
 			items.push(link)
 			continue
 		}
-		const fresh = (byName.get(String(name)) || []).filter(
-			(item) => !placed.has(item),
-		)
-		fresh.forEach((item) => placed.add(item))
-		items.push(...fresh.map(plainItem))
+		items.push(...placedItems(name, found))
 	}
 	return items
+}
+
+/**
+ * The items a declared name (or renamed item) places that are not placed
+ * yet, marked as placed, each under the menu name a renamed item gives.
+ *
+ * @param {unknown} declared The declared item: a name or `{item, name?, names?}`.
+ * @param {{byName: Map<string, Array<object>>, placed: Set<object>, locale?: string}} found The items by name, the items placed so far (changed in place) and the page language.
+ * @return {Array<object>} The items.
+ * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
+ */
+function placedItems(declared, { byName, placed, locale }) {
+	const renamed = renamedItem(declared, locale)
+	const fresh = (
+		byName.get(String(renamed ? renamed.item : declared)) || []
+	).filter((item) => !placed.has(item))
+	fresh.forEach((item) => placed.add(item))
+	const name = renamed?.name || ''
+	return fresh.map(plainItem).map((item) => (name ? { ...item, name } : item))
+}
+
+/**
+ * A layout item that places a section or contributed page under a name of
+ * its own in the menu only: `{item, name?, names?}`, where `item` is the
+ * name the layout would otherwise use (pipelinq:organisationRequests) and
+ * `names` holds the menu name per language. The page heading and the
+ * breadcrumb keep their names (residentMenu.labels sets those). Anything
+ * else is no renamed item.
+ *
+ * @param {unknown} declared The declared item.
+ * @param {string} [locale] The page language.
+ * @return {{item: string, name: string}|null} The item's name and its menu name ('' keeps the item's own), or null.
+ * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
+ */
+export function renamedItem(declared, locale = '') {
+	const item = typeof declared?.item === 'string' ? declared.item.trim() : ''
+	if (item === '') {
+		return null
+	}
+	// Spreading leaves {} for absent names, so titleIn can read any value.
+	return {
+		item,
+		name: titleIn({ ...declared.names }, locale) || trimmed(declared.name),
+	}
 }
 
 /**
@@ -1557,7 +1600,46 @@ function summarisedEntry(entry, describe) {
 		return entry
 	}
 	const summary = summaryOf(entry.items, describe)
-	return summary === '' ? entry : { ...entry, summary }
+	if (summary === '') {
+		return entry
+	}
+	const under = summarisedItemUnder(entry.items, describe)
+	return under === null
+		? { ...entry, summary }
+		: withLineUnder(entry, { under, summary })
+}
+
+/**
+ * A bar entry whose summarised item carries the counted line in place of its
+ * description (`placement: "item"`, board conduction/PtChrome: Mijn tickets).
+ *
+ * @param {object} entry The bar entry.
+ * @param {{under: object, summary: string}} line The item the line stands under, and the line.
+ * @return {object} The entry.
+ * @spec openspec/changes/mijn-conduction-counted-ticket-line/specs/site-resident-menu/spec.md#requirement-a-dropdown-summary-may-stand-under-its-own-item
+ */
+function withLineUnder(entry, { under, summary }) {
+	return {
+		...entry,
+		items: entry.items.map((item) =>
+			item === under ? { ...item, description: summary } : item,
+		),
+	}
+}
+
+/**
+ * The item a summary stands under instead of the foot of its dropdown: the
+ * summarised item of `summaryOf()` when its summary says `placement: "item"`,
+ * else null.
+ *
+ * @param {Array<object>} items The dropdown's items.
+ * @param {{summaries: object}} describe The summaries, counts, rows and page language.
+ * @return {object|null} The item, or null.
+ * @spec openspec/changes/mijn-conduction-counted-ticket-line/specs/site-resident-menu/spec.md#requirement-a-dropdown-summary-may-stand-under-its-own-item
+ */
+function summarisedItemUnder(items, describe) {
+	const item = items.find((one) => summarisedRows(one?.key, describe).length > 0)
+	return item && describe.summaries[item.key]?.placement === 'item' ? item : null
 }
 
 /**
@@ -1590,9 +1672,58 @@ export function summaryOf(items, describe) {
  */
 function summaryLine(key, describe) {
 	const { texts, counts } = describe.summaries[key]
-	const text = nameIn(texts, localeChain(describe.locale))
 	const rows = summarisedRows(key, describe)
-	return text === '' ? '' : filledSummary(text, { rows, counts })
+	const values = summaryValues(rows, counts)
+	const text = summaryWording(declaredSummaryText(texts, localeChain(describe.locale)), values)
+	return text === '' ? '' : filledSummary(text, values)
+}
+
+/**
+ * The counts a summary line can name: `count` is the counted rows, each named
+ * count the rows its `where` keeps.
+ *
+ * @param {Array<object>} rows The counted rows.
+ * @param {Record<string, object>|undefined} counts The named counts, each a `where`.
+ * @return {Record<string, number>} The count of each name.
+ */
+function summaryValues(rows, counts) {
+	const values = { count: rows.length }
+	for (const [name, where] of Object.entries(counts || {})) {
+		values[name] = rowsWhere(rows, where).length
+	}
+	return values
+}
+
+/**
+ * A summary's text as declared in the page language (page language, then its
+ * base): a plain string, or `{one, other, by}`.
+ *
+ * @param {object} texts The texts per language.
+ * @param {Array<string>} langs The page language and its base.
+ * @return {string|object} The declared text, or ''.
+ */
+function declaredSummaryText(texts, langs) {
+	if (!texts || typeof texts !== 'object') {
+		return ''
+	}
+	return texts[langs[0]] || texts[langs[1]] || ''
+}
+
+/**
+ * The wording of a declared summary text: a plain string as it is, or for
+ * `{one, other, by}` `one` when the count named by `by` (default `count`) is
+ * 1 and `other` otherwise.
+ *
+ * @param {string|object} text The declared text.
+ * @param {Record<string, number>} values The count of each name.
+ * @return {string} The text.
+ */
+function summaryWording(text, values) {
+	if (typeof text !== 'object') {
+		return String(text).trim()
+	}
+	const one = values[text.by || 'count'] === 1
+	return String((one ? text.one : text.other) || '').trim()
 }
 
 /**
@@ -1621,14 +1752,10 @@ function summarisedRows(key, describe) {
  * A summary's text with its counts filled in.
  *
  * @param {string} text The text.
- * @param {{rows: Array<object>, counts?: Record<string, object>}} counted The counted rows and the named counts, each a `where`.
+ * @param {Record<string, number>} values The count of each name.
  * @return {string} The line.
  */
-function filledSummary(text, { rows, counts }) {
-	const values = { count: rows.length }
-	for (const [name, where] of Object.entries(counts || {})) {
-		values[name] = rowsWhere(rows, where).length
-	}
+function filledSummary(text, values) {
 	return text.replace(/\{([A-Za-z]+)\}/g, (whole, name) =>
 		Object.hasOwn(values, name) ? String(values[name]) : whole,
 	)

@@ -1,0 +1,14 @@
+{
+  "change": "declarative-pages",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5868,
+  "feature_branch": "feature/5868/declarative-pages",
+  "created": "2027-01-01",
+  "tasks": [
+    { "id": 1, "title": "1. ArticleNew: declare the New article header action as open-modal on the registry modal article-create-modal, with navigateOn to ArticleDetail.", "status": "done" },
+    { "id": 2, "title": "2. Delete ArticleFormView, its registry entry, its spec and its manifest page; move tests/articles-pages.spec.mjs and the e2e step to the modal.", "status": "done" },
+    { "id": 3, "title": "3. Spec delta and tests.", "status": "done" }
+  ]
+}

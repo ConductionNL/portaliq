@@ -24,6 +24,9 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // to be declared locally — without it PUT /api/settings answers 405.
         ['name' => 'settings#update', 'url' => '/api/settings', 'verb' => 'PUT'],
         ['name' => 'settings#load',  'url' => '/api/settings/load', 'verb' => 'POST'],
+        // Which remote instances a site form may post to, server side (REQ-LFE-004). Admin-only.
+        ['name' => 'remoteFormDestinations#index', 'url' => '/api/settings/remote-form-destinations', 'verb' => 'GET'],
+        ['name' => 'remoteFormDestinations#update', 'url' => '/api/settings/remote-form-destinations', 'verb' => 'PUT'],
         // Which groups may do which action (operate-roles-for-content-and-actions). Admin-only.
         ['name' => 'actionSettings#index', 'url' => '/api/settings/actions', 'verb' => 'GET'],
         ['name' => 'actionSettings#update', 'url' => '/api/settings/actions', 'verb' => 'PUT'],

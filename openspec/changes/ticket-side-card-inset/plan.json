@@ -1,0 +1,17 @@
+{
+  "change": "ticket-side-card-inset",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5790,
+  "feature_branch": "feature/5790/ticket-side-card-inset",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "1.1 `insetField` in blockNotes.js keeps a plain px or rem inset on a note.", "status": "done"},
+    {"id": 2, "title": "1.2 BlockNote draws a side card with its own inset, else the set's.", "status": "done"},
+    {"id": 3, "title": "1.3 Register description of `inset`, version 0.290.0.", "status": "done"},
+    {"id": 4, "title": "1.4 mijn-conduction's three ticket side cards carry `inset: 24px`.", "status": "done"},
+    {"id": 5, "title": "1.5 Node spec tests/block-note-inset.spec.mjs.", "status": "done"},
+    {"id": 6, "title": "2.1 Measure board conduction-PtTickets again and post the row on portaliq#5790.", "status": "todo"}
+  ]
+}
