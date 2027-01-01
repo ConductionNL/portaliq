@@ -531,6 +531,8 @@ function namesIn(layout) {
 		for (const name of listOf(group?.items)) {
 			if (typeof name === 'string') {
 				names.add(name)
+			} else if (renamedItem(name)) {
+				names.add(renamedItem(name).item)
 			}
 		}
 	}

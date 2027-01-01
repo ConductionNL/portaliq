@@ -74,3 +74,21 @@ test('without pipelinq the renamed item is left out, as the contributed page is'
 test('the page heading and breadcrumb name stay Tickets', () => {
 	assert.deepEqual(site.portal.residentMenu.labels['pipelinq:organisationRequests'], { nl: 'Tickets', en: 'Tickets' })
 })
+
+test('a renamed item opts in a page that keeps out of the menu, as its plain name does', () => {
+	const hidden = {
+		...PIPELINQ,
+		pages: [{ ...PIPELINQ.pages[0], menu: false }],
+	}
+	const build = (item) => residentMenuGroups(buildNav([hidden], t, {}), {
+		t,
+		hrefFor: (route) => route,
+		layout: [{ title: 'Tickets', items: [item] }],
+		locale: 'nl',
+	})
+	const placed = (groups) => groups.flatMap((group) => group.items).filter((entry) => entry.key === 'pipelinq:organisationRequests')
+	assert.equal(placed(build('pipelinq:organisationRequests')).length, 1)
+	const renamed = placed(build({ item: 'pipelinq:organisationRequests', name: 'Mijn tickets' }))
+	assert.equal(renamed.length, 1)
+	assert.equal(renamed[0].name, 'Mijn tickets')
+})

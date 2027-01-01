@@ -177,8 +177,8 @@ class PortalResidentMenu {
 	}//end isLocale()
 
 	/**
-	 * The item names of one group, at most 20, and its plain links
-	 * (`linkItem`); anything else is left out. A theme's item is named by its navigation key,
+	 * The item names of one group, at most 20, its plain links (`linkItem`)
+	 * and its renamed items (`renamedItem`); anything else is left out. A theme's item is named by its navigation key,
 	 * `__theme__:<slug>` (board MyMenu draws "Thema’s" as its own group).
 	 *
 	 * @param mixed $items The authored items.
@@ -199,11 +199,57 @@ class PortalResidentMenu {
 			$link = $this->linkItem(item: $item);
 			if ($link !== null) {
 				$out[] = $link;
+				continue;
+			}
+
+			$renamed = $this->renamedItem(item: $item);
+			if ($renamed !== null) {
+				$out[] = $renamed;
 			}
 		}
 
 		return $out;
 	}//end items()
+
+	/**
+	 * A named item under a menu name of its own (`{item, name?, names?}`):
+	 * the section or contributed page it places, its menu name and that name
+	 * in the site's other languages. An item that is not a well-formed name
+	 * is no renamed item.
+	 *
+	 * @param mixed $item The authored item.
+	 *
+	 * @return array{item: string, name?: string, names?: array<string, string>}|null
+	 *
+	 * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
+	 */
+	private function renamedItem(mixed $item): ?array {
+		if (is_array($item) === false || isset($item['link']) === true) {
+			return null;
+		}
+
+		if (is_string($item['item'] ?? null) === false) {
+			return null;
+		}
+
+		$name = trim($item['item']);
+		if ($this->isName(item: $name) === false) {
+			return null;
+		}
+
+		$out   = ['item' => $name];
+		$label = $this->text(value: ($item['name'] ?? ''));
+		if ($label !== '') {
+			$out['name'] = $label;
+		}
+
+		$names = $this->titles(titles: ($item['names'] ?? null));
+		if ($names !== []) {
+			$out['names'] = $names;
+		}
+
+		return $out;
+	}//end renamedItem()
 
 	/**
 	 * A plain link in a group (`{name, names?, link}`): a name, its names in
