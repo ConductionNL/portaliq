@@ -73,7 +73,7 @@ export const metaOf = {
 		{
 			name: 'display',
 			kind: 'string',
-			label: 'Weergave: table, of open-cards (een kaart per open rij)',
+			label: 'Weergave: table, cards (een kaart per rij) of open-cards (een kaart per open rij)',
 		},
 		{ name: 'limit', kind: 'number', label: 'Aantal' },
 	],
