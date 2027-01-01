@@ -77,7 +77,9 @@
                 "title": "Inloggen op Mijn Zuiddrecht",
                 "intro": "Kies hoe u inlogt. Als inwoner gebruikt u DigiD. Namens een bedrijf gebruikt u eHerkenning. Zonder wettelijke identificatie kunt u een account gebruiken.",
                 "notice": {
-                    "text": "Geen DigiD? Bel 14 0999. Wij helpen u op een andere manier."
+                    "text": "Geen DigiD? Bel 14 0999. Wij helpen u op een andere manier.",
+                    "linkLabel": "Toegang tot de demo aanvragen",
+                    "linkHref": "/demo-toegang"
                 }
             },
             "translations": {
@@ -324,6 +326,49 @@
                 "fixed": {
                     "registrationStatus": "pending"
                 }
+            }
+        },
+        {
+            "externalReference": "demo-access",
+            "sourceApp": "pipelinq",
+            "pageRoute": "/demo-toegang",
+            "fields": [
+                {
+                    "id": "contactName",
+                    "label": "Naam",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "id": "contactEmail",
+                    "label": "E-mailadres",
+                    "type": "email",
+                    "required": true
+                },
+                {
+                    "id": "organisation",
+                    "label": "Organisatie",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "id": "role",
+                    "label": "Functie",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "id": "message",
+                    "label": "Waarom wilt u de demo zien?",
+                    "type": "textarea",
+                    "required": true
+                }
+            ],
+            "submitLabel": "Aanvraag versturen",
+            "status": "active",
+            "destination": {
+                "remote": "conduction",
+                "endpoint": "/index.php/apps/pipelinq/api/web-forms/demo-access/submit"
             }
         }
     ],
@@ -797,6 +842,10 @@
                                         {
                                             "label": "Klacht over de gemeente",
                                             "href": "/klacht"
+                                        },
+                                        {
+                                            "label": "Toegang tot de demo aanvragen",
+                                            "href": "/demo-toegang"
                                         }
                                     ]
                                 }
@@ -4881,6 +4930,76 @@
                         "props": {
                             "route": "/woo-verzoek-indienen",
                             "hideFormName": true
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "route": "/demo-toegang",
+            "title": "Toegang tot de demo aanvragen",
+            "summary": "Vraag toegang aan tot de demo van Mijn Zuiddrecht.",
+            "status": "published",
+            "locale": "nl",
+            "body": {
+                "type": "grid",
+                "widgets": [
+                    {
+                        "id": "zd-demo-toegang-01-nlparagraph",
+                        "widgetKey": "nlParagraph",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 8,
+                        "gridHeight": 1,
+                        "props": {
+                            "text": "Zuiddrecht is een voorbeeldgemeente. Wilt u zelf inloggen op Mijn Zuiddrecht? Vraag dan toegang aan. Wij nemen binnen twee werkdagen contact met u op."
+                        }
+                    },
+                    {
+                        "id": "zd-demo-toegang-02-form",
+                        "widgetKey": "form",
+                        "gridX": 0,
+                        "gridY": 1,
+                        "gridWidth": 8,
+                        "gridHeight": 6,
+                        "props": {
+                            "formKey": "demo-access",
+                            "title": "Toegang tot de demo aanvragen",
+                            "fields": [
+                                {
+                                    "id": "contactName",
+                                    "label": "Naam",
+                                    "type": "text",
+                                    "required": true
+                                },
+                                {
+                                    "id": "contactEmail",
+                                    "label": "E-mailadres",
+                                    "type": "email",
+                                    "required": true
+                                },
+                                {
+                                    "id": "organisation",
+                                    "label": "Organisatie",
+                                    "type": "text",
+                                    "required": true
+                                },
+                                {
+                                    "id": "role",
+                                    "label": "Functie",
+                                    "type": "text",
+                                    "required": true
+                                },
+                                {
+                                    "id": "message",
+                                    "label": "Waarom wilt u de demo zien?",
+                                    "type": "textarea",
+                                    "required": true
+                                }
+                            ],
+                            "submitLabel": "Aanvraag versturen",
+                            "successLabel": "Bedankt voor uw aanvraag. Wij nemen binnen twee werkdagen contact met u op.",
+                            "errorLabel": "Uw aanvraag kon niet worden verstuurd. Probeer het later opnieuw of mail naar info@conduction.nl."
                         }
                     }
                 ]

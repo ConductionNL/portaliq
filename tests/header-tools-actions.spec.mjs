@@ -320,11 +320,65 @@ test('with compactMenu the phone header puts an icon-only menu button on the log
 	assert.match(header, /compactMenu: this\.headerTools\.compactMenu === true,/)
 	assert.equal((header.match(/v-bind="\{ \.\.\.headerToolsAccount, \.\.\.headerToolsMenu \}"/g) || []).length, 2)
 	const tools = read('src/site/components/chrome/HeaderTools.vue')
-	assert.match(tools, /:class="\{ 'pq-header-tools--compact-menu': compactMenu \}"/)
+	assert.match(tools, /'pq-header-tools--compact-menu': compactMenu,/)
 	assert.match(tools, /<span class="pq-header-tools__menu-label">\{\{ menuLabel \}\}<\/span>/)
 	const css = read('css/site-theme.css')
 	const phone = css.slice(css.indexOf('THE COMPACT PHONE MENU'))
 	assert.ok(phone.length > 0 && css.indexOf('THE COMPACT PHONE MENU') > 0)
 	assert.match(phone, /'logo account menu'/)
 	assert.match(phone, /\.pq-header-tools--compact-menu\s+\.pq-header-tools__menu-label \{[\s\S]*?clip-path: inset\(50%\)/)
+})
+
+test('phoneMenuHoldsAccount only holds as true with the account menu, and mijn-conduction asks for it', () => {
+	assert.equal(headerToolsOf({ accountMenu: true, phoneMenuHoldsAccount: true }, {}).phoneMenuHoldsAccount, true)
+	assert.equal(headerToolsOf({ phoneMenuHoldsAccount: true }, {}).phoneMenuHoldsAccount, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true, phoneMenuHoldsAccount: 'yes' }, {}).phoneMenuHoldsAccount, undefined)
+	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	assert.equal(headerToolsOf(conduction.headerTools, {}).phoneMenuHoldsAccount, true)
+	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
+	assert.equal(headerToolsOf(commonground.headerTools, {}).phoneMenuHoldsAccount, undefined)
+})
+
+test('with phoneMenuHoldsAccount the open phone nav lists each menu\'s items under its title', () => {
+	const header = read('src/site/components/BrandHeader.vue')
+	assert.match(header, /this\.designed\s+&& this\.headerTools\.phoneMenuHoldsAccount === true\s+&& this\.showNavigation\s+&& this\.menus\.length > 0/)
+	assert.equal((header.match(/'pq-site__nav--lists-items': listsItemsOnPhone,/g) || []).length, 2)
+	const phone = header.slice(header.indexOf('@media (max-width: 767px)'))
+	assert.match(phone, /\.pq-site__nav--open\.pq-site__nav--lists-items\s+:deep\(\.ac-c-navigation__dropdown\) \{\s+display: block;\s+position: static;/)
+})
+
+test('with phoneMenuHoldsAccount the open phone menu ends with the account part, phones only', () => {
+	const header = read('src/site/components/BrandHeader.vue')
+	assert.match(header, /phoneMenuHoldsAccount: this\.listsItemsOnPhone,/)
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	assert.match(tools, /v-if="session && phoneMenuHoldsAccount && menuOpen"/)
+	assert.match(tools, /v-if="person\.email"/)
+	assert.match(tools, /data-testid="site-phone-account-signout"/)
+	const css = read('css/site-theme.css')
+	const part = css.slice(css.indexOf('THE ONE PHONE MENU'))
+	assert.ok(css.indexOf('THE ONE PHONE MENU') > 0)
+	assert.match(part, /^\.pq-header-tools__phone-account \{\s+display: none;/m)
+	assert.match(part, /'panel panel panel'/)
+	assert.match(part, /\.pq-header-tools--phone-account\s+\.pq-header-tools__account-menu \{\s+display: none;/)
+})
+
+test('the one phone menu is one column that grows with its items and fits the screen', () => {
+	const header = read('src/site/components/BrandHeader.vue')
+	const phone = header.slice(header.indexOf('@media (max-width: 767px)'))
+	assert.match(phone, /\.pq-site__nav--lists-items\s+:deep\(\.ac-c-navigation__ul\) \{\s+flex-direction: column;\s+flex-wrap: nowrap;\s+align-items: stretch;\s+max-block-size: none;/)
+	assert.match(phone, /\.pq-site__nav--lists-items\s+:deep\(\.ac-c-navigation__li\) \{[^}]*inline-size: 100%;[^}]*max-inline-size: 100%;/)
+})
+
+test('the phone account part shows the name and address the chip keeps for screen readers', () => {
+	const css = read('css/site-theme.css')
+	const part = css.slice(css.indexOf('THE ONE PHONE MENU'))
+	assert.match(part, /\.pq-header-tools__phone-account \.pq-header-tools__who \{[^}]*position: static;[^}]*clip-path: none;/)
+})
+
+test('the phone account part names its organisation list under a visible Organisatie label', () => {
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	const part = tools.slice(tools.indexOf('data-testid="site-phone-account"'))
+	assert.match(part, /<p\s+v-if="organisations\.length > 1"\s+id="pq-phone-account-organisations"[\s\S]*?\{\{ organisationLabel \}\}\s+<\/p>\s+<ul\s+v-if="organisations\.length > 1"\s+class="pq-header-tools__organisations"\s+aria-labelledby="pq-phone-account-organisations">/)
+	assert.match(part, /:aria-pressed="String\(organisation\.active === true\)"/)
+	assert.match(part, /@click="chooseOrganisation\(organisation\)"/)
 })

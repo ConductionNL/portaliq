@@ -1191,6 +1191,13 @@ export default {
 	);
 }
 
+/* A widget without a row to show draws nothing (nlOwnBalance, REQ-SNW-012):
+   its card goes too, so the column closes up instead of keeping an empty
+   frame (board conduction/PtHome). */
+.pq-mijn-home__declared--widget:empty {
+	display: none;
+}
+
 /* A widget that draws its own surface (board commonground/PtStart "Volgende
    update") fills the card, so the card itself stays bare. */
 .pq-mijn-home__overview-columns

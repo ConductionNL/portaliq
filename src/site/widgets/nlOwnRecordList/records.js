@@ -613,14 +613,33 @@ export function openRows(rows) {
 }
 
 /**
- * The displays a placement may choose: the table, or one card per open row.
+ * The displays a placement may choose: the table, one card per open row, or
+ * one card per row whatever its status.
  *
  * @param {unknown} value The authored `display`.
- * @return {'table'|'open-cards'} The display, the table when unknown.
+ * @return {'table'|'open-cards'|'cards'} The display, the table when unknown.
  * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
+ * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-its-latest-rows-as-cards-req-cdo-017
  */
 export function displayIn(value) {
-	return value === 'open-cards' ? 'open-cards' : 'table'
+	return value === 'open-cards' || value === 'cards' ? value : 'table'
+}
+
+/**
+ * The rows a card display shows: for `cards` every row, for `open-cards` only
+ * the open ones (board conduction/PtDocuments draws paid invoices as cards too).
+ *
+ * @param {Array<{open?: boolean}>} rows The rows `recordRows` made.
+ * @param {unknown} display The authored `display`.
+ * @return {Array<object>} The rows to draw as cards, in the order given.
+ * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-its-latest-rows-as-cards-req-cdo-017
+ */
+export function cardRowsFor(rows, display) {
+	if (displayIn(display) === 'cards') {
+		return Array.isArray(rows) ? rows : []
+	}
+
+	return openRows(rows)
 }
 
 /**

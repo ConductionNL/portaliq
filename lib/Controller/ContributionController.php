@@ -3057,11 +3057,11 @@ class ContributionController extends Controller implements PortalProtected {
 		// No session, no party: a client never names whose it is.
 		$data = (new SessionPartyField())->stamp(action: $action, subject: [], data: $data);
 
-		// A form that posts to an app endpoint on this instance is forwarded
-		// there; nothing is written here (REQ-LFE-001).
-		$endpointForm = new EndpointFormSubmit(forwarder: $this->forwarder, rateLimit: $this->rateLimit);
-		if ($endpointForm->isEndpointDestination(action: $action) === true) {
-			return $endpointForm->submit(action: $action, answers: $whitelisted);
+		// A form that posts to an app endpoint, on this instance or an allowed
+		// remote, is forwarded there; nothing is written here (REQ-LFE-001).
+		$endpointAnswer = $this->endpointFormAnswer(action: $action, answers: $whitelisted);
+		if ($endpointAnswer !== null) {
+			return $endpointAnswer;
 		}
 
 		if (is_array($action['destination'] ?? null) === true) {
@@ -3070,6 +3070,33 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return $this->anonymousObject(register: $register, schema: $schema, data: $data);
 	}//end writeAnonymous()
+
+	/**
+	 * The answer of a form whose destination is an app endpoint, or null when
+	 * it is not one. A filled honeypot is a bot: it reads a success and
+	 * nothing is sent.
+	 *
+	 * @param array<string, mixed> $action  The matched landing-page action.
+	 * @param array<string, mixed> $answers The whitelisted answers.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
+	 */
+	private function endpointFormAnswer(array $action, array $answers): ?JSONResponse {
+		$localForm = new EndpointFormSubmit(forwarder: $this->forwarder, rateLimit: $this->rateLimit);
+		if ($localForm->isEndpointDestination(action: $action) === false) {
+			return null;
+		}
+
+		if (trim((string)$this->request->getParam(key: '_hp', default: '')) !== '') {
+			return new JSONResponse(['object' => []]);
+		}
+
+		// The intake carries the allowlist of remote destinations (REQ-LFE-004);
+		// without it only this instance's endpoints are reached.
+		return ($this->intake?->submitToEndpoint(action: $action, answers: $answers) ?? $localForm->submit(action: $action, answers: $answers));
+	}//end endpointFormAnswer()
 
 	/**
 	 * Write the anonymous body as an object and answer it.
