@@ -40,7 +40,7 @@ class EventRsvpEligibilityTest extends TestCase {
 	 * @return EventRsvpEligibility
 	 */
 	private function eligibility(?array $event, bool $isOwnChild=false): EventRsvpEligibility {
-		$reader = $this->createMock(originalClassName: EventFeedReader::class);
+		$reader = $this->createStub(type: EventFeedReader::class);
 		$reader->method('readOwnEvent')->willReturn($event);
 		$reader->method('isOwnChild')->willReturn($isOwnChild);
 		return new EventRsvpEligibility(feedReader: $reader);
@@ -113,7 +113,7 @@ class EventRsvpEligibilityTest extends TestCase {
 	 */
 	#[DataProvider('refusedInputs')]
 	public function testBadInputIsRefusedWithoutReadingTheFeed(string $subjectRef, string $eventId, string $childRef, string $response): void {
-		$reader = $this->createMock(originalClassName: EventFeedReader::class);
+		$reader = $this->createMock(type: EventFeedReader::class);
 		$reader->expects(self::never())->method('readOwnEvent');
 		$check = new EventRsvpEligibility(feedReader: $reader);
 		$this->assertNull(actual: $check->answerableEvent($subjectRef, $eventId, $childRef, $response));

@@ -415,6 +415,58 @@ test('a dropdown carries the portal summary line of its counted item (PtChrome)'
 	)
 })
 
+test('a summary text with a singular and a plural form follows the count it names', () => {
+	const groups = [
+		{
+			key: 'g1',
+			title: 'Tickets',
+			items: [item('pipelinq:organisationRequests', 'Tickets', '/mijn/tickets')],
+		},
+	]
+	const describeWith = (statuses, texts) => ({
+		locale: 'nl',
+		badges: {
+			'pipelinq:organisationRequests': {
+				collection: 'clientRequests',
+				where: { status: ['open', 'awaiting_customer'] },
+			},
+		},
+		summaries: {
+			'pipelinq:organisationRequests': {
+				counts: { waiting: { status: ['awaiting_customer'] } },
+				texts,
+			},
+		},
+		recordRows: {
+			'pipelinq:clientRequests': statuses.map((status) => ({ status })),
+		},
+	})
+	const plural = {
+		nl: {
+			by: 'waiting',
+			one: '{count} open, waarvan {waiting} wacht op jou',
+			other: '{count} open, waarvan {waiting} wachten op jou',
+		},
+	}
+	assert.equal(
+		summaryOf(groups[0].items, describeWith(['open', 'open', 'awaiting_customer'], plural)),
+		'3 open, waarvan 1 wacht op jou',
+	)
+	assert.equal(
+		summaryOf(groups[0].items, describeWith(['open', 'awaiting_customer', 'awaiting_customer'], plural)),
+		'3 open, waarvan 2 wachten op jou',
+	)
+	// Without `by` the counted rows decide.
+	const byCount = { nl: { one: '{count} ticket', other: '{count} tickets' } }
+	assert.equal(summaryOf(groups[0].items, describeWith(['open'], byCount)), '1 ticket')
+	assert.equal(summaryOf(groups[0].items, describeWith(['open', 'open'], byCount)), '2 tickets')
+	// A plain string reads as before.
+	assert.equal(
+		summaryOf(groups[0].items, describeWith(['open'], { nl: '{count} open' })),
+		'1 open',
+	)
+})
+
 test('a summary with placement item stands under its own item, not at the foot (PtChrome)', () => {
 	const groups = [
 		{
@@ -461,7 +513,10 @@ test('the dropdown draws the summary line and mijn-conduction declares it', () =
 	const summary =
 		site.portal.residentMenu.summaries['pipelinq:organisationRequests']
 	assert.ok(site.portal.residentMenu.badges['pipelinq:organisationRequests'])
-	assert.match(summary.texts.nl, /\{count\}.*\{waiting\}/)
-	assert.match(summary.texts.en, /\{count\}.*\{waiting\}/)
+	assert.equal(summary.texts.nl.by, 'waiting')
+	assert.match(summary.texts.nl.one, /\{count\}.*waarvan \{waiting\} wacht op jou/)
+	assert.match(summary.texts.nl.other, /\{count\}.*waarvan \{waiting\} wachten op jou/)
+	assert.match(summary.texts.en.one, /\{count\}.*\{waiting\}/)
+	assert.match(summary.texts.en.other, /\{count\}.*\{waiting\}/)
 	assert.deepEqual(summary.counts.waiting, { status: ['awaiting_customer'] })
 })
