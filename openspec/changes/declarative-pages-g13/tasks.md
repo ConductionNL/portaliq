@@ -1,5 +1,5 @@
 ## Tasks
-- [ ] Bump `@conduction/nextcloud-vue` to a release that carries ConductionNL/nextcloud-vue#3825.
+- [x] Bump `@conduction/nextcloud-vue` to a release that carries ConductionNL/nextcloud-vue#3825.
 - [x] Adapter routes on `MessageStaffController` in the chat page's shapes, with unit tests (participation re-checked, 404 for a foreign thread).
 - [ ] `RecordConversations`: declare as `type: "chat"` with `threadsEndpoint`, `messagesEndpoint`, `threadSearch` and `recordsEndpoint`.
 - [ ] Library gap story: unread and waiting filters and a "Mark all as read" header action on the chat page.
