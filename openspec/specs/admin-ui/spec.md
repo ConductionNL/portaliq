@@ -43,6 +43,7 @@ that the app has a dedicated place to render its configuration form.
 - AND `SettingsSection::getName()` MUST return a localised display name (via `IL10N::t()`)
 - AND `SettingsSection::getPriority()` MUST return an integer controlling ordering (template uses `75`)
 - AND `SettingsSection::getIcon()` MUST return an image path produced by `IURLGenerator::imagePath()` (template uses `portaliq/app-dark.svg`)
+- @e2e exclude covered by `SettingsSectionTest::testIdIsTheAppId`, `testNameMatchesTheAppDisplayName`, `testIconIsTheAppDarkIconFromTheUrlGenerator` and `testPriorityIsAStableValueInTheSectionRange` in tests/Unit/Sections/SettingsSectionTest.php (phpunit)
 
 ### Requirement: Render the admin settings form (ISettings) (REQ-UI-002)
 
@@ -56,12 +57,14 @@ the admin UI can display it.
 - WHEN Nextcloud invokes `AdminSettings::getForm()`
 - THEN the system MUST return a `TemplateResponse` rendering the `settings/admin` template
 - AND the response parameters MUST include the current app version (fetched via `IAppManager::getAppVersion()`)
+- @e2e exclude covered by `AdminSettingsTest::testTheFormRendersTheAdminTemplateWithTheVersion` in tests/Unit/Settings/AdminSettingsTest.php (phpunit)
 
 #### Scenario: Section join key
 
 - WHEN Nextcloud resolves which section the form belongs to
 - THEN `AdminSettings::getSection()` MUST return the same string that `SettingsSection::getID()` returns
 - AND `AdminSettings::getPriority()` MUST return an integer controlling the form's position within the section
+- @e2e exclude covered by `AdminSettingsTest::testThePageSitsInPortaliqsSectionAtPriorityTen` in tests/Unit/Settings/AdminSettingsTest.php (phpunit)
 
 ### Requirement: The app menu must show a user only the pages their role may use
 
@@ -110,6 +113,7 @@ portaliq's register and every schema in it SHALL grant read, create, update and 
 - **GIVEN** a Nextcloud account that is not a resident, not an administrator, not in the staff group, not an editor and holds no action
 - **WHEN** it opens `/apps/portaliq/`
 - **THEN** it gets a 403 and no access flags
+- @e2e tests/e2e/admin-ui-staff-gating.spec.ts ("a signed-in account that is not staff is refused the app")
 
 #### Scenario: A resident is still sent to their portal
 - **GIVEN** a member of a portal's resident group
@@ -149,6 +153,7 @@ The portaliq admin page MUST be one `CnAdminSettingsShell` with the board look a
 - WHEN they open /settings/admin/portaliq#access
 - THEN the Sign-in and access tab MUST be open, with the portal auth edge, the e-mail link sign-in and the internal address
 - AND the sections of the other tabs MUST NOT be mounted
+- @e2e tests/e2e/admin-settings-tabs.spec.ts ("a fragment opens its tab, a click writes the fragment"); also tests/admin-settings-tabs.spec.mjs 'the shell draws four tabs, underline, lazy, the tab in the fragment, the version card on General' (node)
 
 #### Scenario: A link to a section opens its tab
 
@@ -156,6 +161,7 @@ The portaliq admin page MUST be one `CnAdminSettingsShell` with the board look a
 - WHEN the page loads
 - THEN the address MUST read /settings/admin/portaliq#visitors
 - AND the Visitors tab MUST be open and the page MUST scroll to the Visitor geography section
+- @e2e tests/e2e/admin-settings-tabs.spec.ts ("a link to a section opens its tab"); also tests/admin-settings-tabs.spec.mjs 'a link to a section opens its tab and scrolls to it once; a tab fragment stays as it is' (node)
 
 #### Scenario: The page can be delegated
 - GIVEN appinfo/info.xml
