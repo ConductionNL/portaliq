@@ -99,3 +99,17 @@ test('a body row reads its height from the set, natural height when unset', () =
 		/block-size: var\(--nldesign-website-table-row-block-size, auto\)/,
 	)
 })
+
+test('a table cell reads its head padding, line height, top padding and ground from the set', () => {
+	assert.match(table, /padding-block: var\(--nldesign-website-table-head-padding-block, revert-layer\)/)
+	assert.match(table, /line-height: var\(--nldesign-website-table-line-height, inherit\)/)
+	assert.match(table, /--nldesign-website-table-cell-padding-block-start,/)
+	assert.match(table, /background-color: var\(--nldesign-website-table-cell-background, revert-layer\)/)
+	const site = JSON.parse(
+		readFileSync(new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url), 'utf8'),
+	)
+	const text = JSON.stringify(site)
+	for (const token of ['head-padding-block', 'line-height', 'cell-padding-block-start', 'cell-background']) {
+		assert.ok(text.includes(`--nldesign-website-table-${token}`), token)
+	}
+})
