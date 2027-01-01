@@ -10,16 +10,14 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
+import { isOwnPostOf } from '../src/site/pages/inbox/inbox.js'
+
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
 // Scenario: the-client-s-own-reply-is-pale
 test("a post with direction inbound is marked as the client's own and drawn pale", () => {
 	const page = read('../src/site/pages/inbox/InboxPage.vue')
 	assert.match(page, /'pq-inbox-split__said--own': isOwnPost\(post\)/)
-	assert.match(
-		page,
-		/isOwnPost\(message\) \{\s*return message\?\.direction === 'inbound'/,
-	)
 	const css = read('../css/site-theme.css')
 	assert.match(
 		css,
@@ -33,9 +31,7 @@ test("a post with direction inbound is marked as the client's own and drawn pale
 
 // Scenario: without-a-direction-field-nothing-changes
 test("only a post whose direction is exactly inbound is the client's own", () => {
-	const page = read('../src/site/pages/inbox/InboxPage.vue')
-	const body = page.match(/isOwnPost\(message\) \{([^}]*)\}/)[1]
-	const isOwnPost = new Function('message', body)
+	const isOwnPost = isOwnPostOf
 	assert.equal(isOwnPost({ direction: 'inbound' }), true)
 	for (const message of [
 		{ direction: 'outbound' },

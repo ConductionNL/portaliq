@@ -466,6 +466,37 @@ export function attachmentsOf(message) {
 }
 
 /**
+ * The files a post in the open thread carries inside its bubble: an earlier
+ * post's attachments, none for the opened message, whose files stand in the
+ * block under the thread. Posts are told apart by id, so a re-fetched copy of
+ * the opened message is still recognised.
+ *
+ * @param {object} message A post.
+ * @param {object|null} chosen The opened message.
+ * @return {Array<object>} The post's files.
+ * @spec openspec/changes/inbox-post-files/tasks.md#t1
+ */
+export function postFilesOf(message, chosen) {
+	const id = rowId(message)
+	if (chosen && (message === chosen || (id !== null && id === rowId(chosen)))) {
+		return []
+	}
+	return attachmentsOf(message)
+}
+
+/**
+ * Whether a post in the open thread is the client's own: its app says the
+ * message came in from the client (`direction` is exactly `inbound`).
+ *
+ * @param {object} message A post.
+ * @return {boolean} True for the client's own post.
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-open-thread-draws-the-clients-own-posts-apart
+ */
+export function isOwnPostOf(message) {
+	return message?.direction === 'inbound'
+}
+
+/**
  * The PDF a submission receipt offers: portaliq's own receipt message, the
  * one carrying a reference, downloads its reference, moment and answers. Any
  * other message offers none.

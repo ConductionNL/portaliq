@@ -1036,12 +1036,14 @@ import {
 	listHead,
 	listPreview,
 	markedRead,
+	isOwnPostOf,
 	markedUnread,
 	messagesMatching,
 	messagesOnTab,
 	openBeside,
 	openingOf,
 	paragraphsOf,
+	postFilesOf,
 	postHeadOf,
 	receiptPdfOf,
 	recordRoute,
@@ -1841,7 +1843,7 @@ export default {
 		 * @spec openspec/changes/inbox-post-files/tasks.md#t1
 		 */
 		postFiles(message) {
-			return message === this.chosen ? [] : this.attachments(message)
+			return postFilesOf(message, this.chosen)
 		},
 
 		/**
@@ -1853,7 +1855,7 @@ export default {
 		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-open-thread-draws-the-clients-own-posts-apart
 		 */
 		isOwnPost(message) {
-			return message?.direction === 'inbound'
+			return isOwnPostOf(message)
 		},
 
 		/**
