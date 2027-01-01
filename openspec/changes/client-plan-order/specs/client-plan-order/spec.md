@@ -9,13 +9,13 @@ the monthly sum without VAT and the price per user. Prices MUST come from the pa
 A comparison table and questions MUST follow. Board: commonground/Plans.
 
 #### Scenario: The calculator sums the choice
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude the sum and the absent-catalogue text are pure rules, proven in tests/plan-calculator.spec.mjs; a browser test needs the shillinq catalogue on a stack
 - GIVEN the catalogue prices Gemeente at € 3 per user per month and extra storage at € 80 per month
 - WHEN a visitor picks Gemeente, 420 users and extra storage
 - THEN the calculator shows € 1.260,00 and € 80,00, a sum of € 1.340 per month without VAT and € 3,19 per user
 
 #### Scenario: The catalogue does not answer
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude the sum and the absent-catalogue text are pure rules, proven in tests/plan-calculator.spec.mjs; a browser test needs the shillinq catalogue on a stack
 - GIVEN the package catalogue cannot be read
 - WHEN a visitor opens the packages page
 - THEN the page says prices cannot be shown right now, and shows no price

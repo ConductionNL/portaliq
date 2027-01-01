@@ -198,6 +198,7 @@
     "check:inbox-form-action": "node --test tests/inbox-form-action.spec.mjs",
     "check:faq-list": "node --test tests/faq-list.spec.mjs",
     "check:shared-plans": "node --test tests/shared-plans.spec.mjs && npm run check:plan-templates-admin",
+    "check:plan-calculator": "node --test tests/plan-calculator.spec.mjs",
     "check:plan-templates-admin": "node --test tests/plan-templates-admin.spec.mjs",
     "check:report-pages": "node --test tests/report-pages.spec.mjs tests/report-case-types.spec.mjs",
     "check:site-qr-field": "node --test tests/site-qr-field.spec.mjs",
