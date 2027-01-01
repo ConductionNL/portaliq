@@ -3524,27 +3524,37 @@ class ContributionController extends Controller implements PortalProtected {
 		$aggregate = $this->registry->aggregateFor($subject);
 		foreach (($aggregate['contributions'] ?? []) as $contribution) {
 			foreach (($contribution['actions'] ?? []) as $action) {
-				if (($action['type'] ?? '') !== 'update'
-					|| ($action['register'] ?? '') !== $register
-					|| ($action['schema'] ?? '') !== $schema
-				) {
-					continue;
+				if ($this->isUpdateAction(action: $action, register: $register, schema: $schema, actionId: $actionId) === true) {
+					return ['action' => $action, 'app' => (string)($contribution['app'] ?? '')];
 				}
-
-				// When the caller names an action (`?action=`), match it exactly
-				// so a specific status transition (e.g. `closeExample` with its
-				// server-enforced `set`) is applied — not just the first update
-				// action for the schema. No `actionId` keeps the v1 behaviour.
-				if ($actionId !== '' && (string)($action['id'] ?? '') !== $actionId) {
-					continue;
-				}
-
-				return ['action' => $action, 'app' => (string)($contribution['app'] ?? '')];
 			}
 		}
 
 		return null;
 	}//end authorisedUpdateAction()
+
+	/**
+	 * Whether a contributed action is the update action asked for.
+	 *
+	 * When the caller names an action (`?action=`), it matches exactly, so a
+	 * specific status transition (e.g. `closeExample` with its server-enforced
+	 * `set`) is applied, not just the first update action for the schema. No
+	 * `actionId` keeps the v1 behaviour.
+	 *
+	 * @param array<string, mixed> $action   The contributed action.
+	 * @param string               $register The requested register.
+	 * @param string               $schema   The requested schema.
+	 * @param string               $actionId Optional action id to match exactly.
+	 *
+	 * @return bool
+	 */
+	private function isUpdateAction(array $action, string $register, string $schema, string $actionId): bool {
+		if (($action['type'] ?? '') !== 'update' || ($action['register'] ?? '') !== $register || ($action['schema'] ?? '') !== $schema) {
+			return false;
+		}
+
+		return $actionId === '' || (string)($action['id'] ?? '') === $actionId;
+	}//end isUpdateAction()
 
 	/**
 	 * Read the request body and keep only the whitelisted fields.
