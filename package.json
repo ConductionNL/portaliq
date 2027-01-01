@@ -416,6 +416,7 @@
     "check:language-nav": "node --test tests/language-nav.spec.mjs tests/menu-language-link.spec.mjs",
     "check:access-request-asker": "node --test tests/access-request-asker.spec.mjs",
     "check:action-form": "node --test tests/action-form.spec.mjs",
+    "check:installed-options": "node --test tests/installed-options.spec.mjs",
     "check:registered-details": "node --test tests/registered-details.spec.mjs",
     "check:branch-choice": "node --test tests/branch-choice.spec.mjs",
     "check:account-page": "node --test tests/account-page.spec.mjs",

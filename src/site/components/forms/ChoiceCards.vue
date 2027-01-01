@@ -13,7 +13,7 @@
 			:checked="isChecked(option)"
 			:required="required"
 			:invalid="invalid"
-			:disabled="disabled"
+			:disabled="disabled || option.disabled === true"
 			:aria-labelledby="`${id}-${index}-text`"
 			:value="String(option.value)"
 			:data-testid="`${id}-choice-${option.value}`"
@@ -64,7 +64,8 @@
 				<option
 					v-for="option in split.rest"
 					:key="String(option.value)"
-					:value="String(option.value)">
+					:value="String(option.value)"
+					:disabled="option.disabled === true">
 					{{ option.label }}
 				</option>
 			</select>
