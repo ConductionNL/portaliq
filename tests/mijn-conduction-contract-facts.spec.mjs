@@ -13,9 +13,17 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { authoredFacts, factItems } from '../src/site/widgets/nlOwnFacts/facts.js'
 
-const site = (name) => JSON.parse(
-	readFileSync(new URL(`../lib/Settings/sites/${name}.json`, import.meta.url), 'utf8'),
-)
+/**
+ * A site's settings file, parsed.
+ *
+ * @param {string} name The site's file name without `.json`.
+ * @return {object} The site.
+ */
+function site(name) {
+	return JSON.parse(
+		readFileSync(new URL(`../lib/Settings/sites/${name}.json`, import.meta.url), 'utf8'),
+	)
+}
 
 const plain = (text) => text.replace(/\s/gu, ' ')
 
