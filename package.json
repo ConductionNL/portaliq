@@ -86,6 +86,7 @@
     "check:documents-lede-beside": "node --test tests/documents-lede-beside.spec.mjs",
     "check:link-list-look": "node --test tests/link-list-look.spec.mjs",
     "check:documents-size-column": "node --test tests/documents-size-column.spec.mjs",
+    "check:documents-invoice-subline": "node --test tests/documents-invoice-subline.spec.mjs",
     "check:portal-client-signin": "node --test tests/portal-client-signin.spec.mjs",
     "check:invoice-due-and-description": "node --test tests/invoice-due-and-description.spec.mjs",
     "check:invoices-lead": "node --test tests/invoices-lead.spec.mjs",
