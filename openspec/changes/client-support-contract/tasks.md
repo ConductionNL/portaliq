@@ -2,7 +2,9 @@
 
 - [ ] 0. pipelinq change for priority, target, paused clock, followers and "mark as solved" on `clientRequests` (design.md Q1). shillinq check of contract facts and UBL (Q2).
   - [x] 0a. pipelinq half: on pipelinq's main as the archived changes `client-request-priority`, `client-request-followers`, `client-request-resolve`, `client-request-agreement`, `client-request-satisfaction` and `client-request-first-response`; the paused clock is the `awaiting_customer` status, and the month's service levels come from `client-service-levels` (pipelinq#5602).
-  - [ ] 0b. shillinq half: the contract facts and the UBL file per invoice (Q2), needed by tasks 6 and 7.
+  - [x] 0b. shillinq half: the contract facts and the UBL file per invoice (Q2), needed by tasks 6 and 7.
+    - [x] 0b.1 UBL file per invoice (shillinq `sales-invoice-ubl-file`) and the subscription's start, licences, purchase number, data location and net sum per period (shillinq `client-subscription-contract-facts`); see design.md Q2.
+    - [x] 0b.2 The unit price and extras: read from pipelinq's `clientContracts.lineItems`, not from shillinq (design.md Q2); shillinq#4612 only matters if shillinq becomes the source.
 - [x] 1. Ticket list with tabs, filters, export and the promise per row (REQ-CSP-001). Both client portals list pipelinq `organisationRequests` and `contracts`, scoped on the stamped `clientId`. Mijn Conduction's tickets page carries the four tabs with counts, search, the app, priority and "reported by me" filters, paging, export and the `agreement` promise column; Mijn Commonground follows its own board (commonground/PtTickets: three tabs and search). Node specs `tests/block-layout.spec.mjs` and `tests/tickets-table-paging-mine.spec.mjs`.
 - [ ] 2. Ticket page: conversation, timeline, details, reply with a file, mark as solved (REQ-CSP-002).
   - [x] 2a. Reply with a file of up to 50 MB: the form and its limit are pinned by `tests/ticket-reply-with-file.spec.mjs`.
