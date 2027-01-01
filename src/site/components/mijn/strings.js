@@ -54,6 +54,7 @@ export default {
 		"Your devices could not be loaded.": "Je apparaten konden niet worden geladen.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Onderhoudsvenster',
+		'Update planned': 'Update gepland',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, {from} tot {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -207,6 +208,7 @@ export default {
 		'Last active {date}': 'Laatst actief {date}',
 		'{used} of {limit} seats in use': '{used} van {limit} plekken in gebruik',
 		'{used} seats in use': '{used} plekken in gebruik',
+		'{used} seat in use': '{used} plek in gebruik',
 		'Only an administrator sees the team.':
 			'Alleen een beheerder ziet het team.',
 		'Sign in through your organisation':
@@ -264,6 +266,7 @@ export default {
 		You: 'U',
 		'The organisation': 'De organisatie',
 		Unread: 'Ongelezen',
+		Attachments: 'Bijlagen',
 		// calendar-timetable-display
 		'Choose a day': 'Kies een dag',
 		'Nothing on the timetable this day.':
@@ -446,6 +449,7 @@ export default {
 		"Your devices could not be loaded.": "Your devices could not be loaded.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Maintenance window',
+		'Update planned': 'Update planned',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, {from} to {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -597,6 +601,7 @@ export default {
 		'Last active {date}': 'Last active {date}',
 		'{used} of {limit} seats in use': '{used} of {limit} seats in use',
 		'{used} seats in use': '{used} seats in use',
+		'{used} seat in use': '{used} seat in use',
 		'Only an administrator sees the team.':
 			'Only an administrator sees the team.',
 		'Sign in through your organisation':
@@ -652,6 +657,7 @@ export default {
 		You: 'You',
 		'The organisation': 'The organisation',
 		Unread: 'Unread',
+		Attachments: 'Attachments',
 		// calendar-timetable-display
 		'Choose a day': 'Choose a day',
 		'Nothing on the timetable this day.': 'Nothing on the timetable this day.',
@@ -828,6 +834,7 @@ export default {
 		"Your devices could not be loaded.": "Vos appareils n'ont pas pu être chargés.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Fenêtre de maintenance',
+		'Update planned': 'Mise à jour planifiée',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, de {from} à {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -980,6 +987,7 @@ export default {
 		'Last active {date}': 'Dernière activité {date}',
 		'{used} of {limit} seats in use': '{used} places utilisées sur {limit}',
 		'{used} seats in use': '{used} places utilisées',
+		'{used} seat in use': '{used} place utilisée',
 		'Only an administrator sees the team.':
 			"Seul un administrateur voit l'équipe.",
 		'Sign in through your organisation':
@@ -1036,6 +1044,7 @@ export default {
 		You: 'Vous',
 		'The organisation': "L'organisation",
 		Unread: 'Non lu',
+		Attachments: 'Pièces jointes',
 		'Choose a day': 'Choisissez un jour',
 		'Nothing on the timetable this day.': "Rien à l'emploi du temps ce jour-là.",
 		'Break, {minutes} minutes': 'Pause, {minutes} minutes',
@@ -1217,6 +1226,7 @@ export default {
 		"Your devices could not be loaded.": "Ihre Geräte konnten nicht geladen werden.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Wartungsfenster',
+		'Update planned': 'Update geplant',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, {from} bis {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -1371,6 +1381,7 @@ export default {
 		'Last active {date}': 'Zuletzt aktiv {date}',
 		'{used} of {limit} seats in use': '{used} von {limit} Plätzen belegt',
 		'{used} seats in use': '{used} Plätze belegt',
+		'{used} seat in use': '{used} Platz belegt',
 		'Only an administrator sees the team.':
 			'Nur ein Administrator sieht das Team.',
 		'Sign in through your organisation':
@@ -1430,6 +1441,7 @@ export default {
 		You: 'Sie',
 		'The organisation': 'Die Organisation',
 		Unread: 'Ungelesen',
+		Attachments: 'Anhänge',
 		'Choose a day': 'Wählen Sie einen Tag',
 		'Nothing on the timetable this day.':
 			'An diesem Tag steht nichts im Stundenplan.',

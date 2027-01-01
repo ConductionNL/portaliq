@@ -1,0 +1,26 @@
+{
+  "change": "mijn-conduction-my-tickets-in-the-menu",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5223,
+  "feature_branch": "feature/5223/mijn-conduction-my-tickets-label",
+  "created": "2027-01-01",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. The menu layout reads {item, name, names} and places the item under its menu name.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. The portal schema accepts the form in residentMenu.groups.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3. mijn-conduction places pipelinq's client requests page as Mijn tickets / My tickets.",
+      "status": "done"
+    }
+  ]
+}

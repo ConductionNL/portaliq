@@ -126,7 +126,6 @@ final class PortalBlockLayoutTyped {
 			$this->headingLink(link: ($entry['link'] ?? null)),
 			$this->omitted(omit: ($entry['omit'] ?? null)),
 			$this->omitted(omit: ($entry['only'] ?? null), key: 'only'),
-			self::copyFlags(entry: $entry),
 			(new PortalBlockLayoutFacts())->forEntry(entry: $entry),
 			(new PortalBlockLayoutValueLabels())->forEntry(entry: $entry)
 		);
@@ -405,28 +404,6 @@ final class PortalBlockLayoutTyped {
 
 		return [$key => array_slice($names, 0, 20)];
 	}//end omitted()
-
-	/**
-	 * A detail block's copy flags, each kept only as true: `again` draws one
-	 * more copy of the block it matches, `quietWhenNoFacts` leaves a card
-	 * with no fact out (board conduction/PtTicket 'Hoort bij').
-	 *
-	 * @param array<string, mixed> $entry The entry as stored.
-	 *
-	 * @return array<string, bool> The kept flags.
-	 *
-	 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
-	 */
-	private static function copyFlags(array $entry): array {
-		$out = [];
-		foreach (['again', 'quietWhenNoFacts'] as $flag) {
-			if (($entry[$flag] ?? null) === true) {
-				$out[$flag] = true;
-			}
-		}
-
-		return $out;
-	}//end copyFlags()
 
 	/**
 	 * Whether a value is a field name that is not in the list yet.

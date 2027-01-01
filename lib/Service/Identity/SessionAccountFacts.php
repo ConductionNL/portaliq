@@ -209,4 +209,20 @@ class SessionAccountFacts {
 
 		return $facts;
 	}//end organisationFacts()
+
+	/**
+	 * The branch the session acts for and whether it is restricted to it (signin-eherkenning-branch).
+	 *
+	 * @param array<string, mixed> $subject The resolved session subject.
+	 *
+	 * @return array{branch: string, branchRestricted: bool} The two session fields.
+	 *
+	 * @spec openspec/changes/archive/2026-09-30-signin-eherkenning-branch/tasks.md#T02
+	 */
+	public function branch(array $subject): array {
+		return [
+			'branch'           => (string)($subject['branch'] ?? ''),
+			'branchRestricted' => (($subject['branchRestricted'] ?? false) === true),
+		];
+	}//end branch()
 }//end class

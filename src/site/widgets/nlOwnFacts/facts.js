@@ -644,7 +644,7 @@ function itemState(entry, fact) {
  * @param {{itemCount?: string, itemAmount?: string}} fact The fact.
  * @param {string} locale The page language.
  * @return {string} "420 × € 3,00 = € 1.260,00", "€ 80,00", "420" or ''.
- * @spec openspec/changes/fact-item-line-total/specs/portal-contribution-contract/spec.md#requirement-a-list-item-with-a-count-and-an-amount-states-its-total
+ * @spec openspec/changes/archive/2026-12-31-fact-item-line-total/specs/portal-contribution-contract/spec.md#requirement-a-list-item-with-a-count-and-an-amount-states-its-total
  */
 function itemValue(entry, fact, locale) {
 	const price = fact.itemAmount

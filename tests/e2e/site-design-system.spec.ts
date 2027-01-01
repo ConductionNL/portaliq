@@ -209,6 +209,22 @@ test.describe('site renderer — NL Design System adoption', () => {
 
 		// Out of flow, and announced.
 		await expect(dropdown).toHaveCSS('position', 'absolute')
+
+		// At its own width over the page (board conduction/PtChrome, 340 px at
+		// z-index 5): without one it shrank to its item and wrapped every line,
+		// and content later on the page painted over it.
+		const box = await dropdown.boundingBox()
+		expect(Math.round(box!.width)).toBeGreaterThanOrEqual(300)
+		const onTop = await page.evaluate(
+			({ x, y }) => {
+				const el = document.elementFromPoint(x, y)
+				return el
+					? el.closest('[data-testid="site-menu-dropdown"]') !== null
+					: false
+			},
+			{ x: box!.x + box!.width - 12, y: box!.y + box!.height - 6 },
+		)
+		expect(onTop).toBe(true)
 		await expect(parent.locator('a[aria-expanded]').first()).toHaveAttribute(
 			'aria-expanded',
 			'true',

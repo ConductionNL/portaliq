@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/overview-lead-average/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-lead-its-table-with-its-own-sentence
+ * @spec openspec/changes/archive/2026-12-31-overview-lead-average/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-lead-its-table-with-its-own-sentence
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Keeps a block's well-formed `lead` and `leads`, or nothing.
  *
- * @spec openspec/changes/overview-lead-average/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-lead-its-table-with-its-own-sentence
+ * @spec openspec/changes/archive/2026-12-31-overview-lead-average/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-lead-its-table-with-its-own-sentence
  */
 class BlockLead {
 	/**
@@ -40,7 +40,7 @@ class BlockLead {
 	 *
 	 * @return array<string, mixed> `lead` and `leads`, each only when valid.
 	 *
-	 * @spec openspec/changes/overview-lead-average/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-lead-its-table-with-its-own-sentence
+	 * @spec openspec/changes/archive/2026-12-31-overview-lead-average/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-lead-its-table-with-its-own-sentence
 	 * @spec openspec/changes/start-tickets-match-board/specs/portal-contribution-contract/spec.md#requirement-a-blocks-empty-lead-says-no-counted-line
 	 */
 	public function keys(array $block): array {

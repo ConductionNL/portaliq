@@ -50,7 +50,7 @@ class PortalBlockLayoutColumns {
 	/**
 	 * The renders a block's own column may ask for.
 	 */
-	private const RENDERS = ['text', 'date', 'month', 'currency', 'badge', 'number', 'open'];
+	private const RENDERS = ['text', 'date', 'longDate', 'month', 'currency', 'badge', 'number', 'open'];
 
 	/**
 	 * How a block's own column may stand out from the others (board

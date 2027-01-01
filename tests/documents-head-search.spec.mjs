@@ -6,7 +6,7 @@
 // further down the page. The field and the table are two placements, so the
 // field announces its query and the table listens under the same name.
 //
-// @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md
+// @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/client-documents-overview/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -92,10 +92,13 @@ test('the list hides its own field and filters when a search field elsewhere nar
 
 test('every mijn-conduction documents page puts the search on the right of its head band', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	// The invoices pages follow board conduction/PtInvoices, which draws no
+	// search: one year of invoices needs none.
 	const pages = site.pages.filter((page) =>
-		(page.body?.bands ?? []).some((band) => band.tone === 'surface'),
+		(page.body?.bands ?? []).some((band) => band.tone === 'surface')
+		&& page.route !== '/documenten/facturen',
 	)
-	assert.equal(pages.length, 6)
+	assert.equal(pages.length, 4)
 	for (const page of pages) {
 		const widgets = page.body.widgets
 		const field = widgets.find((widget) => widget.widgetKey === 'nlSearchField')
