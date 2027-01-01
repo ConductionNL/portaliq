@@ -45,6 +45,7 @@ website" SHALL link to it.
 - **GIVEN** opencatalogi reports "Woo-verzoek indienen" as Verstoring
 - **WHEN** a visitor opens /status
 - **THEN** the table lists "Woo-verzoek indienen" with its explanation and "Verstoring"
+- @e2e exclude covered by tests/site-service-status.spec.mjs 'a visitor reads the service, its explanation and its state under the column names Dienst, Toelichting and Status' (node --test, run by check:specs)
 
 ### Requirement: An example site can ship a form with the page that shows it
 
@@ -249,6 +250,7 @@ account on `mijn-zuidwaard`, an example-resident card, and the `nextcloud` way i
 - **GIVEN** the site and then the zuidwaard example set are installed, and `example_resident_demo_login` is `yes`
 - **WHEN** a visitor opens the sign-in page of `mijn-zuidwaard`
 - **THEN** it offers the card "Wilma Brands", and choosing it opens her signed-in overview
+- @e2e tests/e2e/sign-in-card-lists-the-ways-in.spec.ts ("without a session: the e-mail form, \"of\", then the demo card" and "signed in: the card shows one button to her own area"); also `ExampleResidentSignInTest::testTheUserIsTheInstalledResidentOfTheNamedPortal` in tests/Unit/Service/ExampleResident/ExampleResidentSignInTest.php (phpunit)
 
 ### Requirement: An example site may ship a page route in more than one locale
 
@@ -318,6 +320,7 @@ SHALL be fictional.
 - **THEN** she lands on her overview of Mijn KVK
 
 #### Scenario: The overview names the organisation
+@e2e exclude covered in part by tests/Unit/Settings/MijnKvkOverviewNamesOrganisationTest.php::testTheResidentMenuOpensWithTheOrganisationsName (phpunit): the shipped mijn-kvk portal opens its resident menu with "Je bent ingelogd voor" and its greeting and company card read the organisation's name; the rendered menu itself is not exercised here
 - **GIVEN** Fenna signed in with the account made for Bakkerij De Gouden Korst
 - **WHEN** her overview opens
 - **THEN** the resident menu opens with "Je bent ingelogd voor" and "Bakkerij De Gouden Korst"
@@ -573,9 +576,11 @@ record what it created so that removing the set removes the site.
 - GIVEN the example site is already installed
 - WHEN the set runs again (daily refresh)
 - THEN the hook creates nothing and records nothing
+- @e2e exclude covered by `ExampleSiteSeedHookTest::testApplyRecordsNothingWhenEverythingWasAlreadyThere` in tests/Unit/Service/ExampleSite/ExampleSiteSeedHookTest.php (phpunit)
 
 #### Scenario: An unknown site fails the hook, not the set
 
 - GIVEN a seed id that names no shipped example site
 - WHEN the hook applies
 - THEN it fails with "No example site" and OpenRegister reports the seed as failed
+- @e2e exclude covered by `ExampleSiteSeedHookTest::testApplyRefusesAnUnknownSite` in tests/Unit/Service/ExampleSite/ExampleSiteSeedHookTest.php (phpunit)

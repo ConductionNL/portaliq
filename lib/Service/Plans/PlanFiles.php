@@ -251,13 +251,12 @@ class PlanFiles implements PlanFilesInterface {
 			return null;
 		}
 
-		$earlier = $byId[$previousVersion];
-		foreach ($files as $file) {
-			if ($file['previousVersion'] === $previousVersion) {
-				return null;
-			}
+		// A file that already follows it means it is not the newest version.
+		if (in_array($previousVersion, array_column($files, 'previousVersion'), true) === true) {
+			return null;
 		}
 
+		$earlier = $byId[$previousVersion];
 		return ['series' => $earlier['series'], 'version' => ($earlier['version'] + 1), 'previousVersion' => $previousVersion];
 	}//end nextEntry()
 }//end class

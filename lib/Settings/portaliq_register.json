@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.288.0"
+        "version": "0.289.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.288.0",
+                "version": "0.289.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3033,7 +3033,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.168.0",
+                "version": "0.169.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -6852,7 +6852,25 @@
                                     "type": "object",
                                     "required": ["texts"],
                                     "properties": {
-                                        "texts": {"type": "object", "additionalProperties": {"type": "string"}},
+                                        "texts": {
+                                            "type": "object",
+                                            "description": "The line per language code: a plain string, or {one, other, by} for a line whose wording follows a count: one when the count named by (count by default, or a name under counts) is 1, other otherwise.",
+                                            "additionalProperties": {
+                                                "oneOf": [
+                                                    {"type": "string"},
+                                                    {
+                                                        "type": "object",
+                                                        "required": ["one", "other"],
+                                                        "properties": {
+                                                            "one": {"type": "string"},
+                                                            "other": {"type": "string"},
+                                                            "by": {"type": "string", "pattern": "^[A-Za-z]{1,40}$"}
+                                                        },
+                                                        "additionalProperties": false
+                                                    }
+                                                ]
+                                            }
+                                        },
                                         "placement": {
                                             "type": "string",
                                             "enum": [

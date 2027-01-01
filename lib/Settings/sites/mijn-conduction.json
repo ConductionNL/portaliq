@@ -1253,8 +1253,16 @@
 						}
 					},
 					"texts": {
-						"nl": "{count} open, {waiting} wachten op jou",
-						"en": "{count} open, {waiting} waiting for you"
+						"nl": {
+							"by": "waiting",
+							"one": "{count} open, waarvan {waiting} wacht op jou",
+							"other": "{count} open, waarvan {waiting} wachten op jou"
+						},
+						"en": {
+							"by": "waiting",
+							"one": "{count} open, {waiting} waiting for you",
+							"other": "{count} open, {waiting} waiting for you"
+						}
 					}
 				}
 			},
