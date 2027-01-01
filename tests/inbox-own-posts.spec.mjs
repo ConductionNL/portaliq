@@ -9,7 +9,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-
 import { isOwnPostOf } from '../src/site/pages/inbox/inbox.js'
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
