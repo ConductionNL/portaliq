@@ -37,10 +37,12 @@
 					{{ resolved.label || resolved.id }}
 				</h2>
 				<SchemaForm
+					:key="`${opening ? opening.n : 0}-${cleared}`"
 					:action="resolved"
 					:api="api"
 					:t="t"
 					:app="(contribution && contribution.app) || ''"
+					:preset="formPreset"
 					:send="isForm ? null : sendForward"
 					cancellable
 					:portalHelp="portalHelp"
