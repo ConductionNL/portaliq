@@ -351,7 +351,11 @@ class PublicIndexItems {
 	 * @return int|null
 	 */
 	private function wholeAmount(mixed $value): ?int {
-		$digits = (is_int($value) === true) ? (string) $value : $value;
+		$digits = $value;
+		if (is_int($value) === true) {
+			$digits = (string) $value;
+		}
+
 		if (is_string($digits) === true && preg_match('/^\d{1,9}$/', $digits) === 1) {
 			return (int) $digits;
 		}
