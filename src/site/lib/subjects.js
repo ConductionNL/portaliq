@@ -21,10 +21,10 @@ import { toBuckets } from './federatedSearch.js'
 
 /** The publications search the counts are read from. */
 export const SEARCH_ENDPOINT =
-	'/index.php/apps/opencatalogi/api/federation/publications'
+	'/index.php/apps/portaliq/portal/api/site/publications'
 
 /** The subjects routes. */
-export const SUBJECTS_ENDPOINT = '/index.php/apps/opencatalogi/api/themes'
+export const SUBJECTS_ENDPOINT = '/index.php/apps/portaliq/portal/api/site/subjects'
 
 /** What a count can be per, and the facet field behind it. */
 export const COUNT_FIELDS = {

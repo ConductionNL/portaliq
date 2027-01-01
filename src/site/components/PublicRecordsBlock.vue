@@ -209,12 +209,15 @@ import {
 	recordFigures,
 	recordFilters,
 	recordIdFrom,
+	recordIdOfSegment,
 	recordTableCollection,
 	rowsPage,
+	segmentOfEntry,
 } from '../lib/publicRecordsApi.js'
 import {
 	addressOfRecord,
 	addressOfRoute,
+	pageRouteOf,
 	routeOfLocation,
 } from '../lib/siteAddress.js'
 import { pageLocale } from '../pages/inbox/translate.js'
@@ -293,8 +296,10 @@ export default {
 		pageSize: { type: Number, default: 0 },
 		/** Links under the side card: `[{label, href}]`, `href` a site route or an http(s) address. */
 		links: { type: Array, default: () => [] },
-		/** The record id (test seam); read from `?record=` otherwise. */
+		/** The record segment of a short record path (from the route), else read from `?record=`. */
 		recordParam: { type: String, default: '' },
+		/** The list key that names a record in its short path (`slug`); the record's id when empty or missing. */
+		pathProperty: { type: String, default: '' },
 		/** `{list(app, list), record(app, list, id)}` (test seam); the public routes otherwise. */
 		apiOverride: { type: Object, default: null },
 		/**
@@ -514,8 +519,13 @@ export default {
 			try {
 				const href = window.location.href
 				const config = runtimeConfig()
+				// On a record path the record is the last segment: the list
+				// is the page above it (short-paths-for-pages-and-records).
 				return addressOfRoute(
-					routeOfLocation(new URL(href), config),
+					pageRouteOf(
+						routeOfLocation(new URL(href), config),
+						this.recordParam,
+					),
 					href,
 					config,
 				).toString()
@@ -561,10 +571,12 @@ export default {
 
 				this.entries = entries
 				if (this.recordId) {
+					// A short path names the record by its `pathProperty`
+					// value or by its id (short-paths-for-pages-and-records D2).
 					this.record = await api.record(
 						this.app,
 						this.list,
-						this.recordId,
+						recordIdOfSegment(entries, this.recordId, this.pathProperty),
 					)
 					if (this.record === null) {
 						this.state = 'gone'
@@ -648,9 +660,10 @@ export default {
 			// host (siteAddress.js).
 			try {
 				return addressOfRecord(
-					String(entry.id),
+					segmentOfEntry(entry, this.pathProperty),
 					window.location.href,
 					runtimeConfig(),
+					this.recordParam,
 				).toString()
 			} catch {
 				return `?record=${encodeURIComponent(entry.id)}`

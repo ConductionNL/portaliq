@@ -125,9 +125,9 @@ test('with next, the attached record is the first planned update still to come',
 	]
 	assert.equal(attachedRow(rows, { ...attachment, now }).title, 'Nextcloud 33.0.2')
 	assert.equal(
-		attachedRow([rows[0]], { ...attachment, now }).title,
-		'Nextcloud 32.0.4',
-		'none to come: the first record',
+		attachedRow([rows[0]], { ...attachment, now }),
+		null,
+		'none to come: no record, never a past update',
 	)
 	assert.equal(
 		attachedRow(rows, {

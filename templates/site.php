@@ -136,13 +136,17 @@ $htmlClass = ($closedGround === '' ? '' : 'pq-closed-boot pq-closed-boot--' . $c
     // THE WEB APP MANIFEST (site-reaches-portal-parity REQ-SRP-044), for the
     // portal named in the address, so an installed app opens on this site with
     // the same portal. Without a `?portal=` the manifest resolves the portal by
-    // host, the same way this page does.
-    $manifestParams = [];
-    if ((string)($portalConfig['portal'] ?? '') !== '') {
-        $manifestParams['portal'] = (string)$portalConfig['portal'];
-    }
-    ?>
+    // host, the same way this page does. Only a portal that opts in to the
+    // install offer links it (install-offer-is-opt-in): without the link the
+    // browser offers no install of its own either.
+    if (($portalConfig['installOffer'] ?? false) === true) {
+        $manifestParams = [];
+        if ((string)($portalConfig['portal'] ?? '') !== '') {
+            $manifestParams['portal'] = (string)$portalConfig['portal'];
+        }
+        ?>
     <link rel="manifest" href="<?php p($url->linkToRoute('portaliq.portalManifest.manifest', $manifestParams)); ?>">
+    <?php } ?>
 </head>
 <body>
     <!--

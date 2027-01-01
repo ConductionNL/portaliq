@@ -221,7 +221,7 @@ class InitializeDemoPortal implements IRepairStep {
 					// placement that pinned it would make every
 					// publication URL render the same publication.
 					'props' => [
-						'endpoint' => '/index.php/apps/opencatalogi/api/federation/publications',
+						'endpoint' => '/index.php/apps/portaliq/portal/api/site/publications',
 					],
 				],
 			],

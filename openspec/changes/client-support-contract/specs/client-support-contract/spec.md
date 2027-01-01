@@ -9,7 +9,7 @@ app, priority and "reported by me", paging and an export. A ticket waiting on th
 out. Board: conduction/PtTickets, commonground/PtTickets.
 
 #### Scenario: A ticket waits on the client
-@e2e exclude covered by the node spec tests/block-layout.spec.mjs; the render follows the conduction demo check
+@e2e client-support-contract::a-ticket-waits-on-the-client
 - GIVEN ticket T-2026-0871, priority P2, waits on Gemeente Zuiddrecht
 - WHEN Fatima opens the tickets page
 - THEN the ticket shows "Wacht op jou" in the warning tone, and the tab "Wacht op jou" counts 1
@@ -35,7 +35,7 @@ and "Antwoord").
 - THEN the reply and the file are added to the conversation, and the ticket no longer waits on her
 
 #### Scenario: The client closes their own ticket
-@e2e exclude covered by the node spec tests/record-head.spec.mjs here and pipelinq's PortalTicketResolutionTest, which sets the status
+@e2e client-support-contract::the-client-closes-their-own-ticket
 - GIVEN a ticket the handler answered
 - WHEN Fatima marks it as solved
 - THEN its status is solved and the timeline shows her step
@@ -89,7 +89,7 @@ melden"), commonground/PtFooter.
 - THEN no support block is drawn, and no placeholder text is shown
 
 #### Scenario: Report an outage
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude built across two apps, each part tested where it runs: the button opens the ticket as an outage (tests/block-note-preset.spec.mjs, BlockNotePresetTest), pipelinq's OutagePriorityCreatingListenerTest gives it P1 within the ceiling of the client's contract, and the outage line is drawn by tests/support-block.spec.mjs and PortalSupportTest
 - GIVEN Sanne's agreement lets her report a P1
 - WHEN she reports an outage
 - THEN a P1 ticket is opened for Noorderwaard, and she reads the outage line and the response promise
@@ -122,13 +122,13 @@ show the billing address with a way to change it. Board: commonground/PtInvoices
 conduction/PtDocuments ("Facturen", "PDF", "UBL").
 
 #### Scenario: An open invoice
-@e2e exclude covered by the node spec tests/invoice-due-warning-tone.spec.mjs; the render follows the conduction demo check
+@e2e client-support-contract::an-open-invoice
 - GIVEN invoice 2026-118 of € 4.840,00 is due on 20 December
 - WHEN Fatima opens her documents
 - THEN the invoice shows open with its due date in the warning tone, with PDF and UBL
 
 #### Scenario: The year in one download
-@e2e exclude the zip is built server-side, proven by tests/Unit/Service/CollectionYearBundleTest.php, tests/Unit/Service/DocumentYearArchiveTest.php and tests/Unit/Controller/PortalCollectionDocumentsControllerTest.php and tests/foot-year-download.spec.mjs; the Playwright test lands once shillinq declares the year (shillinq#4592)
+@e2e client-support-contract::the-year-in-one-download
 - GIVEN seven invoices in 2026
 - WHEN Sanne downloads all
 - THEN she gets one zip with the seven invoices, and the page shows the total for 2026

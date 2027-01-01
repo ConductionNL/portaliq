@@ -1,0 +1,14 @@
+{
+  "change": "passkey-sign-in-on-the-card",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5742,
+  "feature_branch": "feature/5742/passkey-sign-in-on-the-card",
+  "created": "2026-12-29",
+  "tasks": [
+    { "id": 1, "title": "1. Find how Nextcloud's passwordless WebAuthn login can be driven from the portal's own sign-in page.", "status": "done" },
+    { "id": 2, "title": "2. A passkey option on the account card and the button on PasswordSignIn.", "status": "done" },
+    { "id": 3, "title": "3. Turn it on for Mijn Zuiddrecht.", "status": "done" }
+  ]
+}

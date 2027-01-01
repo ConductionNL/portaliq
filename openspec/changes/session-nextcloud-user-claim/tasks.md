@@ -1,0 +1,3 @@
+- [x] `VerifiedSessionClaims` resolves `session.nextcloudUser` for a Nextcloud-provider session and nothing otherwise.
+- [x] Unit tests for a Nextcloud session, other providers and malformed subjects.
+- [x] Spec delta on `portal-contribution-contract` (the session-claim requirement).

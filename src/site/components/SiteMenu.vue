@@ -116,6 +116,14 @@
 							</span>
 						</a>
 					</li>
+					<!-- The portal's counted line under the dropdown (board
+					     conduction/PtChrome: "3 open, 1 waiting for you"). -->
+					<li
+						v-if="item.summary"
+						class="pq-menu__summary"
+						data-testid="site-menu-summary">
+						{{ item.summary }}
+					</li>
 				</ul>
 			</li>
 		</ul>
@@ -331,6 +339,14 @@ export default {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/* The counted line at the foot of a dropdown (PtChrome). */
+.pq-menu__summary {
+	border-block-start: 1px solid var(--color-border, #dcdcdc);
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	font-size: 0.875em;
+	padding: 0.5em 1em;
 }
 
 /* The one-line description under a dropdown item's name (PtChrome). */
