@@ -308,6 +308,51 @@ class PortalResidentMenuTest extends TestCase {
 	}//end testAPortalSummarisesADropdown()
 
 	/**
+	 * A summary text may give a singular and a plural form and the count that
+	 * decides; a text missing a form, or naming a bad count, is left out.
+	 *
+	 * @return void
+	 */
+	public function testASummaryTextMayHaveASingularAndAPluralForm(): void {
+		$project = (new PortalResidentMenu())->project(
+			portal: [
+				'residentMenu' => [
+					'summaries' => [
+						'pipelinq:organisationRequests' => [
+							'texts' => [
+								'nl'      => [
+									'by'    => 'waiting',
+									'one'   => ' {count} open, waarvan {waiting} wacht op jou ',
+									'other' => '{count} open, waarvan {waiting} wachten op jou',
+								],
+								'en'      => ['one' => '{count} ticket', 'other' => '{count} tickets'],
+								'de'      => ['one' => 'nur eine Form'],
+								'fr'      => ['by' => 'bad name', 'one' => 'un', 'other' => 'des'],
+								'english' => ['one' => 'a', 'other' => 'b'],
+							],
+						],
+					],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: [
+				'pipelinq:organisationRequests' => [
+					'texts' => [
+						'nl' => [
+							'one'   => '{count} open, waarvan {waiting} wacht op jou',
+							'other' => '{count} open, waarvan {waiting} wachten op jou',
+							'by'    => 'waiting',
+						],
+						'en' => ['one' => '{count} ticket', 'other' => '{count} tickets', 'by' => 'count'],
+					],
+				],
+			],
+			actual: $project['summaries']
+		);
+	}//end testASummaryTextMayHaveASingularAndAPluralForm()
+
+	/**
 	 * A portal's counts of contributed pages keep only `app:page` names with
 	 * a usable collection, a `where` of plain values and a plain label.
 	 *
