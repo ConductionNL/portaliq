@@ -1035,6 +1035,33 @@ class SessionControllerTest extends TestCase {
 	}//end testIndexNamesTheCompanyFromAClaim()
 
 	/**
+	 * mijn-conduction-one-phone-menu: the session serves the person's own email address, trimmed,
+	 * and an empty string when the account has none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mijn-conduction-one-phone-menu/specs/site-chrome/spec.md#requirement-a-portal-may-hold-the-account-menu-in-its-phone-menu
+	 */
+	public function testIndexServesThePersonsEmail(): void {
+		$session = $this->createMock(PortalSessionService::class);
+		$session->method('resolveFromBearer')->willReturn(self::SUBJECT);
+		$cases = [
+			'an address'  => [['email' => ' fatima@zuiddrecht.nl '], 'fatima@zuiddrecht.nl'],
+			'no address'  => [['displayName' => 'Linda'], ''],
+			'no account'  => [null, ''],
+		];
+		foreach ($cases as $label => [$account, $expected]) {
+			$accounts = $this->createMock(PortalAccountService::class);
+			$accounts->method('findBySubjectRef')->willReturn($account === null ? null : $account + ['subjectRef' => 's1']);
+
+			$data = $this->controller(session: $session, accounts: $accounts)->index()->getData();
+
+			$this->assertSame(expected: $expected, actual: $data['email'], message: $label);
+		}
+
+	}//end testIndexServesThePersonsEmail()
+
+	/**
 	 * greeting-line-names-the-account: the session serves the text and
 	 * number claims of the namespace that names the company, and nothing of
 	 * another namespace.

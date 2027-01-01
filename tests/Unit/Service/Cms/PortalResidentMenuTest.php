@@ -85,6 +85,37 @@ class PortalResidentMenuTest extends TestCase {
 	}//end testAGroupMayHoldAPlainLink()
 
 	/**
+	 * A group may place a named item under a menu name of its own, with that
+	 * name per language; an item that is not a name is left out, and a plain
+	 * link stays a link.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
+	 */
+	public function testAGroupMayRenameAPlacedItemInTheMenu(): void {
+		$project = (new PortalResidentMenu())->project(portal: ['residentMenu' => ['groups' => [
+			['title' => 'Tickets', 'items' => [
+				['item' => ' pipelinq:organisationRequests ', 'name' => ' Mijn tickets ', 'names' => ['en' => 'My tickets', 'bad tag' => 'x']],
+				['item' => 'inbox'],
+				['item' => ''],
+				['item' => 'not a name!'],
+				['item' => 3],
+				['name' => 'Ticket aanmaken', 'link' => '/ticket-aanmaken'],
+			]],
+		]]]);
+
+		$this->assertSame(
+			expected: ['groups' => [['title' => 'Tickets', 'items' => [
+				['item' => 'pipelinq:organisationRequests', 'name' => 'Mijn tickets', 'names' => ['en' => 'My tickets']],
+				['item' => 'inbox'],
+				['name' => 'Ticket aanmaken', 'link' => '/ticket-aanmaken'],
+			]]]],
+			actual: $project
+		);
+	}//end testAGroupMayRenameAPlacedItemInTheMenu()
+
+	/**
 	 * A group names itself in the site's other languages by language tag;
 	 * an untagged key or an empty title is left out, and a group without
 	 * any keeps no `titles`.
