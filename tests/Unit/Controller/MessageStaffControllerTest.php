@@ -279,4 +279,116 @@ class MessageStaffControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NO_CONTENT, $this->controller($messaging)->markRead('thread-1')->getStatus());
 	}//end testMarkReadAnswersNoContentWhenMarked()
+
+	public function testChatThreadsListsIdAndATitleWithTheResidentAndTheRecord(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->method('listThreads')->willReturn([
+			['id' => 't1', 'createdAt' => '2027-01-01T08:00:00Z', 'participantRefs' => ['staff-leerkracht-5a', 'ouder-1'], 'recordLabel' => 'Groep 5a'],
+			['id' => 't2', 'createdAt' => '2027-01-02T08:00:00Z', 'participantRefs' => ['staff-leerkracht-5a']],
+		]);
+		$accounts = $this->createMock(PortalAccountServiceInterface::class);
+		$accounts->method('findBySubjectRef')->willReturn(['displayName' => 'Fatima El-Amrani']);
+
+		$response = $this->controller($messaging, accounts: $accounts)->chatThreads();
+
+		$this->assertSame(
+			[['id' => 't2', 'title' => 't2', 'unread' => 0], ['id' => 't1', 'title' => 'Fatima El-Amrani - Groep 5a', 'unread' => 0]],
+			$response->getData()
+		);
+	}//end testChatThreadsListsIdAndATitleWithTheResidentAndTheRecord()
+
+	/**
+	 * Three threads: t1 has one unread resident message (waiting), t2 has a read
+	 * resident message followed by the staff member's reply, t3 has a read resident
+	 * message (waiting, nothing unread).
+	 */
+	private function threeThreadMessaging(): GuardianMessagingLeafInterface {
+		$staff = 'staff-leerkracht-5a';
+		$resident = static fn (string $at, array $readBy): array => ['senderRef' => 'ouder-1', 'sentAt' => $at, 'readBy' => $readBy];
+		$threads = [
+			't1' => [$resident('2027-01-01T09:00:00Z', [])],
+			't2' => [$resident('2027-01-01T09:00:00Z', [$staff]), ['senderRef' => $staff, 'sentAt' => '2027-01-01T10:00:00Z', 'readBy' => []]],
+			't3' => [$resident('2027-01-01T07:00:00Z', [$staff])],
+		];
+
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->method('listThreads')->willReturn(array_map(static fn (string $id): array => ['id' => $id, 'createdAt' => '2027-01-01T08:00:00Z'], array_keys($threads)));
+		$messaging->method('listMessages')->willReturnCallback(static fn (string $id): array => $threads[$id]);
+
+		return $messaging;
+	}//end threeThreadMessaging()
+
+	public function testChatThreadsCarryTheUnreadCountOfEachThread(): void {
+		$rows = $this->controller($this->threeThreadMessaging())->chatThreads()->getData();
+
+		$counts = array_column($rows, 'unread', 'id');
+		ksort($counts);
+
+		$this->assertSame(['t1' => 1, 't2' => 0, 't3' => 0], $counts);
+	}//end testChatThreadsCarryTheUnreadCountOfEachThread()
+
+	public function testChatThreadsUnreadFilterKeepsOnlyThreadsWithUnreadMessages(): void {
+		$rows = $this->controller($this->threeThreadMessaging())->chatThreads('unread')->getData();
+
+		$this->assertSame(['t1'], array_column($rows, 'id'));
+	}//end testChatThreadsUnreadFilterKeepsOnlyThreadsWithUnreadMessages()
+
+	public function testChatThreadsWaitingFilterKeepsThreadsWhoseNewestMessageIsNotTheStaffMembers(): void {
+		$rows = $this->controller($this->threeThreadMessaging())->chatThreads('waiting')->getData();
+
+		$this->assertEqualsCanonicalizing(['t1', 't3'], array_column($rows, 'id'));
+	}//end testChatThreadsWaitingFilterKeepsThreadsWhoseNewestMessageIsNotTheStaffMembers()
+
+	public function testChatMarkAllReadMarksOnlyThreadsWithUnreadMessages(): void {
+		$messaging = $this->threeThreadMessaging();
+		$messaging->expects($this->once())->method('markThreadRead')->with('t1', 'staff-leerkracht-5a', true)->willReturn(true);
+
+		$this->assertSame(Http::STATUS_NO_CONTENT, $this->controller($messaging)->chatMarkAllRead()->getStatus());
+	}//end testChatMarkAllReadMarksOnlyThreadsWithUnreadMessages()
+
+	public function testChatMessagesMarkOwnMessagesAsUsAndReshapeTheRest(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->expects($this->once())->method('listMessages')->with('t1', 'staff-leerkracht-5a', true)->willReturn([
+			['id' => 'm1', 'senderRef' => 'ouder-1', 'body' => 'Hallo', 'sentAt' => '2027-01-01T08:00:00Z'],
+			['senderRef' => 'staff-leerkracht-5a', 'body' => 'Dag', 'sentAt' => '2027-01-01T09:00:00Z'],
+		]);
+
+		$messaging->expects($this->once())->method('markThreadRead')->with('t1', 'staff-leerkracht-5a', true)->willReturn(true);
+
+		$response = $this->controller($messaging)->chatMessages('t1');
+
+		$this->assertSame(
+			[
+				['id' => 'm1', 'side' => 'them', 'author' => '', 'text' => 'Hallo', 'time' => '2027-01-01T08:00:00Z'],
+				['id' => '1', 'side' => 'us', 'author' => '', 'text' => 'Dag', 'time' => '2027-01-01T09:00:00Z'],
+			],
+			$response->getData()
+		);
+	}//end testChatMessagesMarkOwnMessagesAsUsAndReshapeTheRest()
+
+	public function testChatMessagesAnswers404ForAThreadOfSomeoneElse(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->method('listMessages')->willReturn(null);
+		$messaging->expects($this->never())->method('markThreadRead');
+
+		$response = $this->controller($messaging)->chatMessages('foreign');
+
+		$this->assertSame([Http::STATUS_NOT_FOUND, ['error' => 'not_found']], [$response->getStatus(), $response->getData()]);
+	}//end testChatMessagesAnswers404ForAThreadOfSomeoneElse()
+
+	public function testChatPostStoresTheMessageAsTheStaffMembersOwnReply(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->expects($this->once())->method('postMessage')
+			->with('t1', 'staff-leerkracht-5a', true, 'Tot morgen')
+			->willReturn(true);
+
+		$this->assertSame(Http::STATUS_NO_CONTENT, $this->controller($messaging)->chatPost('t1', 'Tot morgen')->getStatus());
+	}//end testChatPostStoresTheMessageAsTheStaffMembersOwnReply()
+
+	public function testChatPostAnswers404ForAThreadOfSomeoneElse(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->method('postMessage')->willReturn(false);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller($messaging)->chatPost('foreign', 'hi')->getStatus());
+	}//end testChatPostAnswers404ForAThreadOfSomeoneElse()
 }//end class
