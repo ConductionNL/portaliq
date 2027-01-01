@@ -1,0 +1,17 @@
+{
+  "change": "mijn-conduction-one-phone-menu",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5223,
+  "feature_branch": "feature/5223/mijn-conduction-one-phone-menu",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "1. headerTools.phoneMenuHoldsAccount in the portal schema, PortalShell and headerToolsOf, passed only as true.", "status": "todo"},
+    {"id": 2, "title": "2. The session's email address reaches the header's person, left out when absent.", "status": "todo"},
+    {"id": 3, "title": "3. With the flag on a phone, the open nav lists each menu's items under its title.", "status": "todo"},
+    {"id": 4, "title": "4. With the flag on a phone, the drawer ends with the account part and the account button is hidden.", "status": "todo"},
+    {"id": 5, "title": "5. mijn-conduction asks for it.", "status": "todo"},
+    {"id": 6, "title": "6. Compare the signed-in render at 390 px with board PtChromePhone; 1440 px unchanged.", "status": "todo"}
+  ]
+}
