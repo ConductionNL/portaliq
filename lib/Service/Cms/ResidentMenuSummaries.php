@@ -131,6 +131,21 @@ final class ResidentMenuSummaries {
 	}//end texts()
 
 	/**
+	 * A string value trimmed, or '' for anything else.
+	 *
+	 * @param mixed $value The declared value.
+	 *
+	 * @return string
+	 */
+	private function trimmed(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return trim($value);
+	}//end trimmed()
+
+	/**
 	 * One plural text in shape: both forms non-empty, and the name of the count
 	 * that decides (letters only, default `count`).
 	 *
@@ -139,9 +154,9 @@ final class ResidentMenuSummaries {
 	 * @return array<string, string>
 	 */
 	private function pluralText(array $text): array {
-		$one   = is_string($text['one'] ?? null) === true ? trim($text['one']) : '';
-		$other = is_string($text['other'] ?? null) === true ? trim($text['other']) : '';
-		$by    = is_string($text['by'] ?? null) === true ? $text['by'] : 'count';
+		$one   = $this->trimmed(value: ($text['one'] ?? null));
+		$other = $this->trimmed(value: ($text['other'] ?? null));
+		$by    = $this->trimmed(value: ($text['by'] ?? 'count'));
 		if ($one === '' || $other === '' || preg_match('/^[A-Za-z]{1,40}$/', $by) !== 1) {
 			return [];
 		}

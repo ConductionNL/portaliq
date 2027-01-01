@@ -2,7 +2,7 @@
 
 ### Requirement: A dropdown summary text may have a singular and a plural form
 
-A `residentMenu.summaries` text for a language MAY be `{one, other, by}` instead of a string. The line SHALL use `one` when the count named by `by` (`count` when `by` is absent) is 1 and `other` otherwise. A plain string text SHALL read as before. A plural text without both forms, or with a `by` that is not a count name, SHALL be left out.
+A `residentMenu.summaries` text for a language MAY be `{one, other, by}` instead of a string. The line SHALL use `one` when the count named by `by` (`count` when `by` is absent) is 1 and `other` otherwise. A plain string text SHALL read as before. A plural text without both forms, or with a `by` that is not shaped like a count name (letters only), SHALL be left out.
 
 #### Scenario: One ticket waits on the client
 @e2e exclude covered by tests/resident-menu-in-header.spec.mjs
