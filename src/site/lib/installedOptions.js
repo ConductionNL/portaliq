@@ -16,9 +16,21 @@
  * @return {string} The value, or an empty string.
  */
 function entryValue(entry) {
-	const isObject = entry !== null && typeof entry === 'object'
-	const value = isObject ? (entry.id ?? entry.appId ?? entry.value) : entry
+	const value = pickValue(entry)
 	return typeof value === 'string' ? value.trim().toLowerCase() : ''
+}
+
+/**
+ * The string an entry stands for: itself, or the `id`, `appId` or `value` of an object.
+ *
+ * @param {*} entry One entry of the field.
+ * @return {*} The raw value.
+ */
+function pickValue(entry) {
+	if (entry === null || typeof entry !== 'object') {
+		return entry
+	}
+	return entry.id ?? entry.appId ?? entry.value
 }
 
 /**
@@ -55,8 +67,11 @@ export function installedValues(rows, field) {
  * @return {Array<object>|null} The options.
  */
 function staticOptions(action, field) {
-	const provider = action && action.optionsProviders ? action.optionsProviders[field] : null
-	return provider && provider.type === 'static' && Array.isArray(provider.options) ? provider.options : null
+	const provider = action?.optionsProviders?.[field]
+	if (provider?.type !== 'static') {
+		return null
+	}
+	return Array.isArray(provider.options) ? provider.options : null
 }
 
 /**
