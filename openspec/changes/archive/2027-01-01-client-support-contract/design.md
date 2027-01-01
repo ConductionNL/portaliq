@@ -38,6 +38,16 @@
 - **Q2. Contract facts and UBL in shillinq.** Confirm the subscription carries licences, unit price,
   extras, term, start, purchase number and data location, and that each sales invoice offers its
   UBL file to the portal.
+  **Answered (1 Jan 2027), from shillinq's main:** mostly yes. The client `subscriptions` collection
+  (a `RecurringInvoiceProfile`, change `client-subscription-contract-facts`) carries the package
+  name, status, frequency, start, the licences (`contractedSeats`) and storage, and now also
+  `purchaseOrderNumber`, `dataLocation` and `perPeriodNetAmount` (the sum of one period without VAT).
+  Each invoice's UBL file reaches the portal through `invoiceDocuments` (change
+  `sales-invoice-ubl-file`; task 7e here uses it). The unit price and the extras are not on the
+  shillinq subscription (its `lines` also carry the revenue account and cost centre, so they are not
+  exposed; ConductionNL/shillinq#4612), but the contract block does not need them from there: pipelinq's
+  `clientContracts` carries them as `lineItems` (description, quantity, unit value), which Mijn
+  commonground.nu's "Je contract" already shows.
 - **Q3. A processing agreement to sign.** commonground/PtInvoices shows "versie 2027 klaar om te
   tekenen". Does that use `portal-document-signing` on a pipelinq contract document?
   **Decided (27 Dec 2026):** yes, the signature stays filinq's. The paper to sign is a filinq signing
