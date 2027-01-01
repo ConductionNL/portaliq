@@ -164,11 +164,10 @@ test.describe('Fatima closes her own ticket', () => {
 		await expect(resolve).toBeVisible()
 		await resolve.click()
 
-		// The step may ask to confirm; confirming sends the one action.
-		const confirm = page.getByRole('button', { name: /Zet op opgelost|Bevestig/ }).last()
-		if (await confirm.isVisible().catch(() => false)) {
-			await confirm.click()
-		}
+		// An endpoint row action always takes the plain confirm step
+		// (RowActionConfirm, REQ-SRP-026); its "Doorgaan" sends the one action.
+		await expect(posted).toHaveLength(0)
+		await page.getByRole('button', { name: 'Doorgaan' }).click()
 
 		await expect.poll(() => posted.length).toBe(1)
 		await expect(page.getByText('Je ticket staat op opgelost.')).toBeVisible()
