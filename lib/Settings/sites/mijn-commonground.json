@@ -3987,6 +3987,112 @@
 			}
 		},
 		{
+			"route": "/pakketten",
+			"title": "Pakketten",
+			"summary": "Wat je pakket per maand kost.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-plans-nl-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Reken uit wat je pakket kost",
+							"level": 1,
+							"eyebrow": "Pakketten"
+						}
+					},
+					{
+						"id": "cg-plans-nl-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Kies een pakket, het aantal gebruikers en opties. Je ziet direct wat het per maand kost, zonder btw.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-plans-nl-03",
+						"widgetKey": "nlPlanCalculator",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 5,
+						"props": {
+							"source": {
+								"app": "shillinq",
+								"kind": "plans"
+							},
+							"locale": "nl"
+						},
+						"requiresApp": "shillinq"
+					}
+				]
+			}
+		},
+		{
+			"route": "/pakketten",
+			"title": "Packages",
+			"summary": "What your package costs per month.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-plans-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Work out what your package costs",
+							"level": 1,
+							"eyebrow": "Packages"
+						}
+					},
+					{
+						"id": "cg-plans-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Pick a package, the number of users and options. You see at once what it costs per month, without VAT.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-plans-en-03",
+						"widgetKey": "nlPlanCalculator",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 5,
+						"props": {
+							"source": {
+								"app": "shillinq",
+								"kind": "plans"
+							},
+							"locale": "en"
+						},
+						"requiresApp": "shillinq"
+					}
+				]
+			}
+		},
+		{
 			"route": "/bestellen",
 			"title": "Bestellen of uitbreiden",
 			"summary": "Meer opslag, meer licenties, een app of een tweede omgeving.",

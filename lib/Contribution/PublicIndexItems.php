@@ -12,11 +12,13 @@
  *
  *     {id, type, kind, title, summary?, date?, endDate?, dateLabel?, meta?[],
  *      facets?{label: value}, category?, cells?{column: text}, slug?, note?,
- *      noteTone?, href?, badge?}
+ *      noteTone?, href?, badge?, cents?, yearlyCents?, unit?, features?[]}
  *
  * `type` is a machine key the page filters on (`course`, `programme`,
  * `event`); `kind` is the word a visitor reads ("Cursus"). `href` is a path
- * inside the site or an http(s) address, nothing else.
+ * inside the site or an http(s) address, nothing else. `cents` and
+ * `yearlyCents` are whole amounts (a price list), `unit` is `per-user` or
+ * `flat`, and `features` is a short list of lines.
  *
  * @category Contribution
  * @package  OCA\Portaliq\Contribution
@@ -137,6 +139,7 @@ class PublicIndexItems {
 		$item = $this->withText(item: $item, entry: $entry);
 		$item = $this->withDates(item: $item, entry: $entry);
 		$item = $this->withLists(item: $item, entry: $entry);
+		$item = $this->withPrice(item: $item, entry: $entry);
 
 		return $this->withLink(item: $item, entry: $entry);
 	}//end item()
@@ -297,6 +300,39 @@ class PublicIndexItems {
 
 		return $item;
 	}//end withLists()
+
+	/**
+	 * `cents`, `yearlyCents` (whole, non-negative), `unit` (`per-user` or
+	 * `flat`) and `features` (short lines), each only when it fits.
+	 *
+	 * @param array<string, mixed> $item  The item so far.
+	 * @param array<string, mixed> $entry The entry.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withPrice(array $item, array $entry): array {
+		foreach (['cents', 'yearlyCents'] as $key) {
+			$value = ($entry[$key] ?? null);
+			if (is_string($value) === true && preg_match('/^\d{1,9}$/', $value) === 1) {
+				$value = (int) $value;
+			}
+
+			if (is_int($value) === true && $value >= 0 && $value <= 999999999) {
+				$item[$key] = $value;
+			}
+		}
+
+		if (in_array(($entry['unit'] ?? null), ['per-user', 'flat'], true) === true) {
+			$item['unit'] = $entry['unit'];
+		}
+
+		$features = $this->clean->meta(declared: ($entry['features'] ?? []));
+		if ($features !== []) {
+			$item['features'] = $features;
+		}
+
+		return $item;
+	}//end withPrice()
 
 	/**
 	 * `href`: a path inside the site (one slash, no scheme) or an http(s)
