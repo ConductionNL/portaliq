@@ -524,27 +524,22 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function readCases(array $subject, array $collection, string $contributingApp): array {
-		$scopeField = (string)($collection['scopeField'] ?? 'subjectRef');
-		$scopeClaim = (string)($collection['scopeClaim'] ?? '');
-		$via = ($collection['via'] ?? null);
-		$subjectRef = (string)($subject['subjectRef'] ?? '');
-
 		// Fail closed, for the same reason PortalInboxReader does: a case list
 		// with nothing to scope it by is every subject's cases, not none.
-		if ($subjectRef === '' || ($scopeField === '' && $scopeClaim === '' && $via === null)) {
+		if ($this->isUnscoped(subject: $subject, collection: $collection) === true) {
 			return [];
 		}
 
 		$rows = $this->reader->readCollection(
 			register: (string)($collection['register'] ?? ''),
 			schema: (string)($collection['schema'] ?? ''),
-			scopeField: $scopeField,
-			subjectRef: $subjectRef,
+			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
+			subjectRef: (string)($subject['subjectRef'] ?? ''),
 			organisation: (string)($subject['organisation'] ?? ''),
 			limit: self::ROW_LIMIT,
-			scopeClaim: $scopeClaim,
+			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
 			contributingApp: $contributingApp,
-			via: $via,
+			via: ($collection['via'] ?? null),
 			audience: (string)($subject['audience'] ?? ''),
 			fields: ($collection['fields'] ?? null),
 			filter: (array)($collection['filter'] ?? [])
@@ -553,4 +548,20 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 		// Change signin-eherkenning-branch D2: a branch session sees its branch only.
 		return $this->branches->rows(subject: $subject, collection: $collection, rows: $rows);
 	}//end readCases()
+
+	/**
+	 * Whether nothing scopes the case list: no subject, or no field, claim or via.
+	 *
+	 * @param array<string, mixed> $subject    The resolved subject.
+	 * @param array<string, mixed> $collection The declared case collection.
+	 *
+	 * @return bool
+	 */
+	private function isUnscoped(array $subject, array $collection): bool {
+		$scopeField = (string)($collection['scopeField'] ?? 'subjectRef');
+		$scopeClaim = (string)($collection['scopeClaim'] ?? '');
+
+		return (string)($subject['subjectRef'] ?? '') === ''
+			|| ($scopeField === '' && $scopeClaim === '' && ($collection['via'] ?? null) === null);
+	}//end isUnscoped()
 }//end class
