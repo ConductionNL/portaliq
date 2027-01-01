@@ -513,6 +513,23 @@ class PortalSignInTextTest extends TestCase {
 	}//end testPasswordFormFieldsIconNoneAndNoBreadcrumbReachThePage()
 
 	/**
+	 * A sign-in page that says `chrome: true` keeps it; any other value is left out.
+	 *
+	 * @return void
+	 */
+	public function testChromeTrueReachesThePageAndOtherValuesDoNot(): void {
+		$this->assertTrue(
+			condition: $this->text->project(['signInPage' => ['title' => 't', 'chrome' => true]])['signInPage']['chrome']
+		);
+		foreach ([false, 'yes', 1, null] as $value) {
+			$this->assertArrayNotHasKey(
+				key: 'chrome',
+				array: $this->text->project(['signInPage' => ['title' => 't', 'chrome' => $value]])['signInPage']
+			);
+		}
+	}//end testChromeTrueReachesThePageAndOtherValuesDoNot()
+
+	/**
 	 * Each other language of the site gets the site's text with its own
 	 * written over it; a tag that is no language, or no block, is left out.
 	 *

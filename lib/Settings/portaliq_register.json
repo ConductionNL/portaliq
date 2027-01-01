@@ -7245,6 +7245,11 @@
                                         "type": "boolean",
                                         "description": "false: the sign-in page stands without a breadcrumb trail. Empty keeps the trail."
                                     },
+                                    "chrome": {
+                                        "title": "Site header and footer",
+                                        "type": "boolean",
+                                        "description": "true: a closed portal's sign-in keeps the site's header and footer around it. Empty lets the sign-in fill the page."
+                                    },
                                     "ground": {
                                         "title": "Ground",
                                         "type": "string",
