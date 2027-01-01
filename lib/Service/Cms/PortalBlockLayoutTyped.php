@@ -98,18 +98,18 @@ final class PortalBlockLayoutTyped {
 
 	/**
 	 * What a cases block takes: its open-only filter, kept only as a real
-	 * boolean; without one it reads as any other collection block.
+	 * boolean; without one it keeps nothing.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
-	 * @return array<string, mixed> The open filter, or the list options.
+	 * @return array<string, bool> The open filter, or empty.
 	 */
 	private function casesTyped(array $entry): array {
 		if (is_bool($entry['open'] ?? null) === true) {
 			return ['open' => $entry['open']];
 		}
 
-		return $this->ticketList(entry: $entry, type: 'cases');
+		return [];
 	}//end casesTyped()
 
 	/**
@@ -210,14 +210,25 @@ final class PortalBlockLayoutTyped {
 			return [];
 		}
 
-		// An action block's form in the portal's own steps and words (board conduction/PtRequest).
+		return self::actionForm(entry: $entry);
+	}//end ticketList()
+
+	/**
+	 * An action block's form in the portal's own steps and words (board
+	 * conduction/PtRequest), and whether it sits behind a button.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, mixed> The form, with behindButton only when kept.
+	 */
+	private static function actionForm(array $entry): array {
 		$form = (new PortalBlockLayoutForm())->forEntry(entry: $entry);
 		if (($entry['behindButton'] ?? null) === true) {
 			return array_merge(['behindButton' => true], $form);
 		}
 
 		return $form;
-	}//end ticketList()
+	}//end actionForm()
 
 	/**
 	 * A detail block's `opensRow`: the field and the values of the row it
