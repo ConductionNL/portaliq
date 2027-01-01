@@ -83,8 +83,7 @@ export function authoredSources(sources, locale = '') {
 			kind: kindIn(entry.kind),
 			documents: textIn(entry.documents),
 			...sourceFields(entry),
-			statuses: statusLabels(entry.statuses, language),
-			tones: statusTones(entry.statuses),
+			...statusFields(entry.statuses, language),
 			href: link ? link.href : '',
 			route: link ? link.route : '',
 		}
@@ -193,19 +192,26 @@ function statusLabels(statuses, language) {
  */
 function statusTones(statuses) {
 	const tones = {}
-	if (!statuses || typeof statuses !== 'object') {
-		return tones
-	}
-	for (const [value, label] of Object.entries(statuses)) {
-		if (
-			label
-			&& typeof label === 'object'
-			&& STATUS_TONES.includes(label.tone)
-		) {
+	for (const [value, label] of Object.entries(statuses || {})) {
+		if (STATUS_TONES.includes(label?.tone)) {
 			tones[value] = label.tone
 		}
 	}
 	return tones
+}
+
+/**
+ * A source's status labels and their tones.
+ *
+ * @param {unknown} statuses The authored `statuses`.
+ * @param {string} language The page language.
+ * @return {{statuses: object, tones: Object<string, string>}} Label and tone per status value.
+ */
+function statusFields(statuses, language) {
+	return {
+		statuses: statusLabels(statuses, language),
+		tones: statusTones(statuses),
+	}
 }
 
 /**
@@ -528,8 +534,23 @@ function rowLines(source, row, locale) {
 		open: isOpenRow(source, row),
 		date: termText(dateText(dateValueOf(source, row), locale), end),
 		...dueAndDescriptionOf(source, { row, locale }),
-		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
-		statusTone: source.tones?.[statusOf(source, row)] || '',
+		...statusLines(source, row, end),
+	}
+}
+
+/**
+ * The row's status word and its tone ('' when the source names none).
+ *
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @param {string} end The end date text.
+ * @return {{status: string, statusTone: string}} The status lines.
+ */
+function statusLines(source, row, end) {
+	const value = statusOf(source, row)
+	return {
+		status: statusWithEnd(source.statuses[value] || '', end),
+		statusTone: source.tones?.[value] || '',
 	}
 }
 
