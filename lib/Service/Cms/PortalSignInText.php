@@ -240,6 +240,10 @@ class PortalSignInText {
 			$kept['breadcrumb'] = false;
 		}
 
+		// `chrome: true`: a closed portal's sign-in keeps the site's header
+		// and footer instead of filling the page (board commonground/PtSignIn).
+		$kept = [...$kept, ...array_filter(array: ['chrome' => (($page['chrome'] ?? null) === true)])];
+
 		if ($this->words->text(value: ($page['ground'] ?? '')) === 'primary-light') {
 			$kept['ground'] = 'primary-light';
 		}
@@ -312,7 +316,8 @@ class PortalSignInText {
 	}//end withBlocks()
 
 	/**
-	 * The parts with the notice under the cards, when it has a text.
+	 * The parts with the notice under the cards, when it has a text, with its
+	 * link when that has a label and a followable destination.
 	 *
 	 * @param array<string, mixed>    $kept The parts so far.
 	 * @param array<array-key, mixed> $page The authored block.
@@ -320,7 +325,10 @@ class PortalSignInText {
 	 * @return array<string, mixed>
 	 */
 	private function withNotice(array $kept, array $page): array {
-		$notice = $this->words->texts(source: ($page['notice'] ?? null), keys: ['title', 'text']);
+		$notice = $this->words->withFollowableLink(
+			texts: $this->words->texts(source: ($page['notice'] ?? null), keys: ['title', 'text', 'linkLabel', 'linkHref'])
+		);
+
 		if (($notice['text'] ?? '') !== '') {
 			$kept['notice'] = $notice;
 		}
