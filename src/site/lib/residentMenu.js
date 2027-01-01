@@ -939,6 +939,7 @@ function plainItem(item) {
  * @return {Array<object>} The items.
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-per-record-page-with-all-its-rows
+ * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
  */
 function declaredItems(group, found) {
 	const { byName, placed, t, hrefFor } = found
@@ -958,13 +959,50 @@ function declaredItems(group, found) {
 			items.push(link)
 			continue
 		}
-		const fresh = (byName.get(String(name)) || []).filter(
-			(item) => !placed.has(item),
-		)
+		const renamed = renamedItem(name, found.locale)
+		const fresh = (
+			byName.get(String(renamed ? renamed.item : name)) || []
+		).filter((item) => !placed.has(item))
 		fresh.forEach((item) => placed.add(item))
-		items.push(...fresh.map(plainItem))
+		items.push(
+			...fresh
+				.map(plainItem)
+				.map((item) =>
+					renamed?.name ? { ...item, name: renamed.name } : item,
+				),
+		)
 	}
 	return items
+}
+
+/**
+ * A layout item that places a section or contributed page under a name of
+ * its own in the menu only: `{item, name?, names?}`, where `item` is the
+ * name the layout would otherwise use (pipelinq:organisationRequests) and
+ * `names` holds the menu name per language. The page heading and the
+ * breadcrumb keep their names (residentMenu.labels sets those). Anything
+ * else is no renamed item.
+ *
+ * @param {unknown} declared The declared item.
+ * @param {string} [locale] The page language.
+ * @return {{item: string, name: string}|null} The item's name and its menu name ('' keeps the item's own), or null.
+ * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
+ */
+export function renamedItem(declared, locale = '') {
+	if (
+		!declared
+		|| typeof declared !== 'object'
+		|| typeof declared.item !== 'string'
+		|| declared.item.trim() === ''
+	) {
+		return null
+	}
+	const names =
+		declared.names && typeof declared.names === 'object' ? declared.names : {}
+	return {
+		item: declared.item.trim(),
+		name: titleIn(names, locale) || trimmed(declared.name),
+	}
 }
 
 /**

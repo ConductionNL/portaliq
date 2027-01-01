@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.284.0"
+        "version": "0.286.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.284.0",
+                "version": "0.286.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3033,7 +3033,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.164.0",
+                "version": "0.166.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -6727,7 +6727,7 @@
                                         "items": {
                                             "title": "Group items",
                                             "type": "array",
-                                            "description": "The items in this group, in order: each a name (a section of the own area or a contributed page as app:page) or a plain link to a page of the site as {name, names, link}.",
+                                            "description": "The items in this group, in order: each a name (a section of the own area or a contributed page as app:page), a plain link to a page of the site as {name, names, link}, or a named item under a menu name of its own as {item, name, names}; that name is the menu's only, the page heading and the breadcrumb keep theirs.",
                                             "items": {
                                                 "oneOf": [
                                                     {
@@ -6756,6 +6756,30 @@
                                                             "name",
                                                             "link"
                                                         ]
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "item": {
+                                                                "type": "string",
+                                                                "description": "The section or contributed page this entry places, as a plain name would, such as pipelinq:organisationRequests."
+                                                            },
+                                                            "name": {
+                                                                "type": "string",
+                                                                "description": "Its name in the menu in the site's language, such as Mijn tickets. Empty keeps the item's own name."
+                                                            },
+                                                            "names": {
+                                                                "type": "object",
+                                                                "description": "Its name in the menu in another language of the site, by language code.",
+                                                                "additionalProperties": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "item"
+                                                        ],
+                                                        "additionalProperties": false
                                                     }
                                                 ]
                                             }
