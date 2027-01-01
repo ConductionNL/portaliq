@@ -534,7 +534,7 @@ function rowLines(source, row, locale) {
 		open: isOpenRow(source, row),
 		date: termText(dateText(dateValueOf(source, row), locale), end),
 		...dueAndDescriptionOf(source, { row, locale }),
-		...statusLines(source, row, end),
+		...statusLines(source, { row, end }),
 	}
 }
 
@@ -542,11 +542,10 @@ function rowLines(source, row, locale) {
  * The row's status word and its tone ('' when the source names none).
  *
  * @param {object} source The source.
- * @param {object} row The stored row.
- * @param {string} end The end date text.
+ * @param {{row: object, end: string}} reading The stored row and the end date text.
  * @return {{status: string, statusTone: string}} The status lines.
  */
-function statusLines(source, row, end) {
+function statusLines(source, { row, end }) {
 	const value = statusOf(source, row)
 	return {
 		status: statusWithEnd(source.statuses[value] || '', end),
