@@ -55,6 +55,9 @@ function textInLanguage(entry, key, plural, language) {
 	return textIn(entry?.[plural]?.[language]) || textIn(entry?.[key])
 }
 
+/** The tones a status may be drawn in, after the portal's badge tones. */
+const STATUS_TONES = ['success', 'warning', 'error']
+
 /**
  * The sources a placement names, kept to what can be read and drawn: each
  * needs an app, a collection and a title field. Labels are resolved to the
@@ -80,7 +83,7 @@ export function authoredSources(sources, locale = '') {
 			kind: kindIn(entry.kind),
 			documents: textIn(entry.documents),
 			...sourceFields(entry),
-			statuses: statusLabels(entry.statuses, language),
+			...sourceStates(entry, language),
 			href: link ? link.href : '',
 			route: link ? link.route : '',
 		}
@@ -102,6 +105,20 @@ const SOURCE_FIELDS = [
 	'description',
 	'status',
 ]
+
+/**
+ * A source's status words and the tone of each.
+ *
+ * @param {object} entry One authored source.
+ * @param {string} language The page language.
+ * @return {{statuses: Object<string, string>, tones: Object<string, string>}} The states.
+ */
+function sourceStates(entry, language) {
+	return {
+		statuses: statusLabels(entry.statuses, language),
+		tones: statusTones(entry.statuses),
+	}
+}
 
 /**
  * The row fields an authored source names, each '' when it names none.
@@ -176,6 +193,45 @@ function statusLabels(statuses, language) {
 		}
 	}
 	return labels
+}
+
+/**
+ * The tone each status value is drawn in, as board conduction/PtDocuments
+ * marks an open invoice in the warning tone. A status without a known tone
+ * is left out and draws plain.
+ *
+ * @param {unknown} statuses The authored `statuses`, value to label.
+ * @return {Object<string, string>} Status value to `success`, `warning` or `error`.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+ */
+export function statusTones(statuses) {
+	const tones = {}
+	for (const [value, label] of entriesOf(statuses)) {
+		const tone = toneOf(label)
+		if (tone !== '') {
+			tones[value] = tone
+		}
+	}
+	return tones
+}
+
+/**
+ * @param {unknown} value An authored map.
+ * @return {Array<Array>} Its entries, none when it is not a plain object.
+ */
+function entriesOf(value) {
+	return value && typeof value === 'object' && !Array.isArray(value)
+		? Object.entries(value)
+		: []
+}
+
+/**
+ * @param {unknown} label One authored status label.
+ * @return {string} Its tone when the portal knows it, '' otherwise.
+ */
+function toneOf(label) {
+	const tone = label && typeof label === 'object' ? textIn(label.tone) : ''
+	return STATUS_TONES.includes(tone) ? tone : ''
 }
 
 /**
@@ -483,7 +539,7 @@ export function papersOf(answers, group) {
  * @param {object} source The source the row came from.
  * @param {object} row The stored row.
  * @param {string} locale The page language, for the amount.
- * @return {{meta: string, kind: string, folder: string, amount: string, size: string, date: string, due: string, description: string, status: string}} The lines.
+ * @return {{meta: string, kind: string, folder: string, amount: string, size: string, date: string, due: string, description: string, status: string, tone: string}} The lines.
  * @spec openspec/changes/invoice-due-and-description/specs/client-documents-overview/spec.md#requirement-a-document-row-may-show-a-pay-by-date-and-a-description-req-cdo-012
  */
 function rowLines(source, row, locale) {
@@ -498,8 +554,28 @@ function rowLines(source, row, locale) {
 		open: isOpenRow(source, row),
 		date: termText(dateText(dateValueOf(source, row), locale), end),
 		...dueAndDescriptionOf(source, { row, locale }),
-		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
+		...statusLine(source, { row, end }),
 	}
+}
+
+/**
+ * The row's status in words, with its end date, and its tone (board
+ * conduction/PtDocuments: an open invoice in the warning tone).
+ *
+ * @param {object} source The source the row came from.
+ * @param {{row: object, end: string}} line The stored row and its end date in words.
+ * @return {{status: string, tone: string}} The status line.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-finds-every-invoice-and-what-it-costs-per-month-req-csp-007
+ */
+function statusLine(source, line) {
+	const status = statusOf(source, line.row)
+	const label = source.statuses[status] || ''
+	return label === ''
+		? { status: '', tone: '' }
+		: {
+				status: statusWithEnd(label, line.end),
+				tone: source.tones?.[status] || '',
+			}
 }
 
 /**

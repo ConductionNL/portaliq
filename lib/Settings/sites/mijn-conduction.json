@@ -5622,13 +5622,15 @@
 											"label": "Open",
 											"labels": {
 												"en": "Open"
-											}
+											},
+											"tone": "warning"
 										},
 										"overdue": {
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
-											}
+											},
+											"tone": "error"
 										},
 										"paid": {
 											"label": "Betaald",
@@ -5785,19 +5787,22 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
 											"label": "Open",
 											"labels": {
 												"en": "Open"
-											}
+											},
+											"tone": "warning"
 										},
 										"overdue": {
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
-											}
+											},
+											"tone": "error"
 										},
 										"paid": {
 											"label": "Betaald",
@@ -6015,13 +6020,15 @@
 											"label": "Open",
 											"labels": {
 												"en": "Open"
-											}
+											},
+											"tone": "warning"
 										},
 										"overdue": {
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
-											}
+											},
+											"tone": "error"
 										},
 										"paid": {
 											"label": "Betaald",
@@ -6169,19 +6176,22 @@
 										"en": "Invoice"
 									},
 									"date": "invoiceDate",
+									"due": "dueDate",
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
 											"label": "Open",
 											"labels": {
 												"en": "Open"
-											}
+											},
+											"tone": "warning"
 										},
 										"overdue": {
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
-											}
+											},
+											"tone": "error"
 										},
 										"paid": {
 											"label": "Betaald",
@@ -6713,13 +6723,15 @@
 											"label": "Open",
 											"labels": {
 												"en": "Open"
-											}
+											},
+											"tone": "warning"
 										},
 										"overdue": {
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
-											}
+											},
+											"tone": "error"
 										},
 										"paid": {
 											"label": "Betaald",
@@ -6769,6 +6781,10 @@
 								{
 									"field": "invoiceEmail",
 									"label": "Naar"
+								},
+								{
+									"field": "address",
+									"label": "Factuuradres"
 								},
 								{
 									"field": "purchaseOrderNumber",
@@ -7474,13 +7490,15 @@
 											"label": "Open",
 											"labels": {
 												"en": "Open"
-											}
+											},
+											"tone": "warning"
 										},
 										"overdue": {
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
-											}
+											},
+											"tone": "error"
 										},
 										"paid": {
 											"label": "Betaald",
@@ -7530,6 +7548,10 @@
 								{
 									"field": "invoiceEmail",
 									"label": "Sent to"
+								},
+								{
+									"field": "address",
+									"label": "Billing address"
 								},
 								{
 									"field": "purchaseOrderNumber",
