@@ -56,28 +56,41 @@ final class ActionChoice {
 		}
 
 		foreach ($aggregate['contributions'] as $index => $contribution) {
-			if (is_array($contribution) === true && is_array($contribution['pages'] ?? null) === true) {
-				$aggregate['contributions'][$index]['pages'] = $this->withoutStartPages(
-					pages: $contribution['pages'],
+			if (is_array($contribution) === true) {
+				$aggregate['contributions'][$index] = $this->arrangedContribution(
+					contribution: $contribution,
 					hiddenIds: $this->idsOf(names: $names, app: (string)($contribution['app'] ?? ''))
 				);
 			}
-
-			if (is_array($contribution) === false || is_array($contribution['actions'] ?? null) === false) {
-				continue;
-			}
-
-			$app  = (string)($contribution['app'] ?? '');
-			$kept = array_filter(
-				$contribution['actions'],
-				fn (mixed $action): bool => is_array($action) === false
-					|| isset($names[$this->keyOf(app: $app, pageId: (string)($action['id'] ?? ''))]) === false
-			);
-			$aggregate['contributions'][$index]['actions'] = array_values($kept);
 		}
 
 		return $aggregate;
 	}//end arrange()
+
+	/**
+	 * One contribution without the pages and actions the portal leaves out.
+	 *
+	 * @param array<string, mixed> $contribution The contribution.
+	 * @param array<string, true>  $hiddenIds    The contributing app's hidden action ids, as keys.
+	 *
+	 * @return array<string, mixed> The contribution.
+	 */
+	private function arrangedContribution(array $contribution, array $hiddenIds): array {
+		if (is_array($contribution['pages'] ?? null) === true) {
+			$contribution['pages'] = $this->withoutStartPages(pages: $contribution['pages'], hiddenIds: $hiddenIds);
+		}
+
+		if (is_array($contribution['actions'] ?? null) === true) {
+			$kept = array_filter(
+				$contribution['actions'],
+				static fn (mixed $action): bool => is_array($action) === false
+					|| isset($hiddenIds[(string)($action['id'] ?? '')]) === false
+			);
+			$contribution['actions'] = array_values($kept);
+		}
+
+		return $contribution;
+	}//end arrangedContribution()
 
 	/**
 	 * The pages without those whose blocks are all actions the portal leaves
@@ -161,16 +174,4 @@ final class ActionChoice {
 
 		return $names;
 	}//end names()
-
-	/**
-	 * The key the page choice uses for one page, as PageChoice::keyOf() builds it.
-	 *
-	 * @param string $app    The contributing app.
-	 * @param string $pageId The page's id.
-	 *
-	 * @return string `<app>:<pageId>`.
-	 */
-	private function keyOf(string $app, string $pageId): string {
-		return $app . ':' . $pageId;
-	}//end keyOf()
 }//end class
