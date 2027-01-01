@@ -23,32 +23,67 @@
 export function catalogueOf(items) {
 	const catalogue = { plans: {}, options: {} }
 	for (const item of Array.isArray(items) ? items : []) {
-		// The catalogue kind passes cents, yearlyCents, unit and kind at the top of an item; a row's cells still work.
-		const cells = { ...(item?.cells || {}) }
-		for (const key of ['id', 'kind', 'label', 'cents', 'yearlyCents', 'unit']) {
-			if (cells[key] === undefined && item?.[key] !== undefined) {
-				cells[key] = item[key]
-			}
-		}
-		if (cells.label === undefined && item?.title !== undefined) {
-			cells.label = item.title
-		}
-		const id = String(cells.id ?? '').trim()
-		const cents = Number(cells.cents)
-		const yearly = cells.yearlyCents === undefined || cells.yearlyCents === null || cells.yearlyCents === '' ? NaN : Number(cells.yearlyCents)
-		const kind = cells.kind === 'option' ? 'options' : cells.kind === 'plan' ? 'plans' : ''
-		if (id === '' || kind === '' || !Number.isInteger(cents) || cents < 0) {
-			continue
-		}
-		catalogue[kind][id] = { id, label: String(cells.label ?? id), cents }
-		if (cells.unit === 'flat') {
-			catalogue[kind][id].flat = true
-		}
-		if (Number.isInteger(yearly) && yearly >= 0) {
-			catalogue[kind][id].yearlyCents = yearly
+		const row = rowOf(item)
+		if (row !== null) {
+			catalogue[row.kind][row.id] = row.entry
 		}
 	}
 	return catalogue
+}
+
+/**
+ * The cells of an item: its own cells, completed from the fields at the top
+ * of the item (the catalogue kind passes them there).
+ *
+ * @param {object} item The public index item.
+ * @return {Record<string, *>} The cells.
+ */
+function cellsOf(item) {
+	const cells = { ...(item?.cells || {}) }
+	for (const key of ['id', 'kind', 'label', 'cents', 'yearlyCents', 'unit']) {
+		cells[key] = cells[key] ?? item?.[key]
+	}
+	cells.label = cells.label ?? item?.title
+	return cells
+}
+
+/**
+ * A whole non-negative amount, or null.
+ *
+ * @param {*} value The declared amount.
+ * @return {number|null} The amount in cents.
+ */
+function wholeCents(value) {
+	if (value === undefined || value === null || value === '') {
+		return null
+	}
+	const cents = Number(value)
+	return Number.isInteger(cents) && cents >= 0 ? cents : null
+}
+
+/**
+ * One item as a catalogue row, or null when it has no id, kind or whole price.
+ *
+ * @param {object} item The public index item.
+ * @return {{kind: string, id: string, entry: object}|null} The row.
+ */
+function rowOf(item) {
+	const cells = cellsOf(item)
+	const id = String(cells.id ?? '').trim()
+	const cents = wholeCents(cells.cents)
+	const kind = { option: 'options', plan: 'plans' }[cells.kind]
+	if (id === '' || kind === undefined || cents === null) {
+		return null
+	}
+	const entry = { id, label: String(cells.label ?? id), cents }
+	const yearly = wholeCents(cells.yearlyCents)
+	if (yearly !== null) {
+		entry.yearlyCents = yearly
+	}
+	if (cells.unit === 'flat') {
+		entry.flat = true
+	}
+	return { kind, id, entry }
 }
 
 /**
@@ -99,6 +134,26 @@ function priceFor(row, term) {
 export function quoteOf(catalogue, choice) {
 	const users = Math.trunc(Number(choice?.users))
 	const term = choice?.term === 'year' ? 'year' : 'month'
+	const lines = linesOf(catalogue, choice, users, term)
+	if (lines === null) {
+		return null
+	}
+	const totalCents = lines.reduce((sum, line) => sum + line.cents, 0)
+	const quote = { lines, term, totalCents, perUserCents: Math.round(totalCents / users) }
+	quote[term === 'year' ? 'yearlyCents' : 'monthlyCents'] = totalCents
+	return quote
+}
+
+/**
+ * The priced lines of a choice, or null when any of them has no price.
+ *
+ * @param {{plans: object, options: object}} catalogue The catalogue.
+ * @param {{plan: string, options: Array<string>}} choice The choice.
+ * @param {number} users The number of users.
+ * @param {string} term `month` or `year`.
+ * @return {Array<{id: string, label: string, cents: number}>|null} The lines.
+ */
+function linesOf(catalogue, choice, users, term) {
 	const plan = catalogue?.plans?.[String(choice?.plan ?? '')]
 	const planCents = plan ? priceFor(plan, term) : null
 	if (planCents === null || !(users >= 1)) {
@@ -113,10 +168,7 @@ export function quoteOf(catalogue, choice) {
 		}
 		lines.push({ id: option.id, label: option.label, cents })
 	}
-	const totalCents = lines.reduce((sum, line) => sum + line.cents, 0)
-	const quote = { lines, term, totalCents, perUserCents: Math.round(totalCents / users) }
-	quote[term === 'year' ? 'yearlyCents' : 'monthlyCents'] = totalCents
-	return quote
+	return lines
 }
 
 /**

@@ -312,18 +312,15 @@ class PublicIndexItems {
 	 */
 	private function withPrice(array $item, array $entry): array {
 		foreach (['cents', 'yearlyCents'] as $key) {
-			$value = ($entry[$key] ?? null);
-			if (is_string($value) === true && preg_match('/^\d{1,9}$/', $value) === 1) {
-				$value = (int) $value;
-			}
-
-			if (is_int($value) === true && $value >= 0 && $value <= 999999999) {
-				$item[$key] = $value;
+			$amount = $this->wholeAmount(value: ($entry[$key] ?? null));
+			if ($amount !== null) {
+				$item[$key] = $amount;
 			}
 		}
 
-		if (in_array(($entry['unit'] ?? null), ['per-user', 'flat'], true) === true) {
-			$item['unit'] = $entry['unit'];
+		$unit = ($entry['unit'] ?? null);
+		if (in_array($unit, ['per-user', 'flat'], true) === true) {
+			$item['unit'] = $unit;
 		}
 
 		$features = $this->clean->meta(declared: ($entry['features'] ?? []));
@@ -333,6 +330,25 @@ class PublicIndexItems {
 
 		return $item;
 	}//end withPrice()
+
+	/**
+	 * A whole, non-negative amount (an integer or its digits), or null.
+	 *
+	 * @param mixed $value The declared amount.
+	 *
+	 * @return int|null
+	 */
+	private function wholeAmount(mixed $value): ?int {
+		if (is_string($value) === true && preg_match('/^\d{1,9}$/', $value) === 1) {
+			$value = (int) $value;
+		}
+
+		if (is_int($value) === true && $value >= 0 && $value <= 999999999) {
+			return $value;
+		}
+
+		return null;
+	}//end wholeAmount()
 
 	/**
 	 * `href`: a path inside the site (one slash, no scheme) or an http(s)
