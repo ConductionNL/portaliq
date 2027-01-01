@@ -572,7 +572,7 @@ export default {
 		/**
 		 * @return {boolean} Whether the placement shows cards instead of the table.
 		 * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
-		 * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-its-latest-rows-as-cards-req-cdo-016
+		 * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-its-latest-rows-as-cards-req-cdo-017
 		 */
 		cards() {
 			return displayIn(this.display) !== 'table'
@@ -581,7 +581,7 @@ export default {
 		/**
 		 * @return {Array<object>} The rows a card display shows, newest first, within the limit.
 		 * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
-		 * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-its-latest-rows-as-cards-req-cdo-016
+		 * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-its-latest-rows-as-cards-req-cdo-017
 		 */
 		cardRows() {
 			return cardRowsFor(this.allRows, this.display).slice(0, rowLimit(this.limit))

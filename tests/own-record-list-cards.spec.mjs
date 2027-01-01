@@ -4,7 +4,7 @@
  *
  * The `cards` display of the own-record list: one card per row whatever its
  * status, as board conduction/PtDocuments draws 'Facturen' (invoice-cards-any-state,
- * REQ-CDO-016).
+ * REQ-CDO-017).
  *
  * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md
  */

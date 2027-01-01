@@ -1,6 +1,6 @@
 ## ADDED Requirements
 
-### Requirement: A placement may show its latest rows as cards (REQ-CDO-016)
+### Requirement: A placement may show its latest rows as cards (REQ-CDO-017)
 
 A documents list whose `display` is `cards` SHALL show one card per row, whatever its status,
 newest first and within its `limit`, instead of the table. Each card SHALL show what an open card

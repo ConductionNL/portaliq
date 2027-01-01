@@ -588,7 +588,7 @@ export function openRows(rows) {
  * @param {unknown} value The authored `display`.
  * @return {'table'|'open-cards'|'cards'} The display, the table when unknown.
  * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
- * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-its-latest-rows-as-cards-req-cdo-016
+ * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-its-latest-rows-as-cards-req-cdo-017
  */
 export function displayIn(value) {
 	return value === 'open-cards' || value === 'cards' ? value : 'table'
@@ -601,7 +601,7 @@ export function displayIn(value) {
  * @param {Array<{open?: boolean}>} rows The rows `recordRows` made.
  * @param {unknown} display The authored `display`.
  * @return {Array<object>} The rows to draw as cards, in the order given.
- * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-its-latest-rows-as-cards-req-cdo-016
+ * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-its-latest-rows-as-cards-req-cdo-017
  */
 export function cardRowsFor(rows, display) {
 	if (displayIn(display) === 'cards') {
