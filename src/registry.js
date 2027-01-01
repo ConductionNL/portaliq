@@ -526,6 +526,12 @@ export default {
 		kind: 'modal',
 		component: ArticleEditModal,
 		navigateOn: { event: 'saved', route: 'ArticleDetail', params: { id: '@payload.id' } },
+		propsSchema: {
+			type: 'object',
+			properties: {
+				article: { type: ['object', 'null'] },
+			},
+		},
 	},
 
 	// -------------------------------------------------------------------------
