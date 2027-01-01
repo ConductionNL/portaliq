@@ -796,7 +796,14 @@ export default {
 		 * @spec openspec/changes/mijn-conduction-one-phone-menu/specs/site-chrome/spec.md#requirement-a-portal-may-hold-the-account-menu-in-its-phone-menu
 		 */
 		listsItemsOnPhone() {
-			return this.designed && this.headerTools.phoneMenuHoldsAccount === true
+			// Without a menu button the account part could not be opened, so
+			// the account button stays (no way to sign out otherwise).
+			return (
+				this.designed
+				&& this.headerTools.phoneMenuHoldsAccount === true
+				&& this.showNavigation
+				&& this.menus.length > 0
+			)
 		},
 
 		headerToolsAccount() {
