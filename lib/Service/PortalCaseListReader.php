@@ -529,7 +529,7 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 			return [];
 		}
 
-		$rows = $this->readScoped(subject: $run->subject, collection: $source->collection, contributingApp: $source->appId);
+		$rows = $this->readScoped(run: $run, source: $source);
 
 		// Change signin-eherkenning-branch D2: a branch session sees its branch only.
 		return $this->branches->rows(subject: $run->subject, collection: $source->collection, rows: $rows);
@@ -538,26 +538,38 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 	/**
 	 * The rows of the case collection, scoped to the subject.
 	 *
-	 * @param array<string, mixed> $subject         The resolved subject.
-	 * @param array<string, mixed> $collection      The declared case collection.
-	 * @param string               $contributingApp The owning app, the claim's namespace.
+	 * @param CaseListRun    $run    The case list read, carrying the resolved subject.
+	 * @param CaseListSource $source The contributing app and its declared case collection.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function readScoped(array $subject, array $collection, string $contributingApp): array {
+	private function readScoped(CaseListRun $run, CaseListSource $source): array {
 		return $this->reader->readCollection(
-			register: (string)($collection['register'] ?? ''),
-			schema: (string)($collection['schema'] ?? ''),
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
+			...$this->collectionArguments(collection: $source->collection),
+			subjectRef: (string)($run->subject['subjectRef'] ?? ''),
+			organisation: (string)($run->subject['organisation'] ?? ''),
 			limit: self::ROW_LIMIT,
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $contributingApp,
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null),
-			filter: (array)($collection['filter'] ?? [])
+			contributingApp: $source->appId,
+			audience: (string)($run->subject['audience'] ?? '')
 		);
 	}//end readScoped()
+
+	/**
+	 * The read arguments a declared case collection names, with their defaults.
+	 *
+	 * @param array<string, mixed> $collection The declared case collection.
+	 *
+	 * @return array{register: string, schema: string, scopeField: string, scopeClaim: string, via: mixed, fields: mixed, filter: array}
+	 */
+	private function collectionArguments(array $collection): array {
+		return [
+			'register' => (string)($collection['register'] ?? ''),
+			'schema' => (string)($collection['schema'] ?? ''),
+			'scopeField' => (string)($collection['scopeField'] ?? 'subjectRef'),
+			'scopeClaim' => (string)($collection['scopeClaim'] ?? ''),
+			'via' => ($collection['via'] ?? null),
+			'fields' => ($collection['fields'] ?? null),
+			'filter' => (array)($collection['filter'] ?? []),
+		];
+	}//end collectionArguments()
 }//end class
