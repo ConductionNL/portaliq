@@ -146,15 +146,11 @@ class CitizenWritableSetResolver implements CitizenWritableSetResolverInterface 
 		// state instead (`ended`).
 		$reason = $this->l10n->t('This case is not open for changes from the portal.');
 		$closed = ['open' => false, 'reason' => $reason];
-		$fields = [];
-		foreach (array_keys((array)($set['fields'] ?? [])) as $field) {
-			$fields[$field] = ['writable' => false, 'reason' => $reason];
-		}
 
 		return array_merge(
 			$set,
 			[
-				'fields' => (new CaseFieldDisplayHints())->apply(fields: $fields, hints: $hints),
+				'fields' => (new CaseFieldDisplayHints())->apply(fields: $this->closedFields(set: $set, reason: $reason), hints: $hints),
 				'writable' => [],
 				'window' => $closed,
 				'documents' => $closed,
@@ -162,6 +158,23 @@ class CitizenWritableSetResolver implements CitizenWritableSetResolverInterface 
 			]
 		);
 	}//end endedSet()
+
+	/**
+	 * Every field of the set, not writable, with the given reason.
+	 *
+	 * @param array<string, mixed> $set    The set as the case type declares it.
+	 * @param string               $reason The sentence a refused write answers with.
+	 *
+	 * @return array<string, array{writable: false, reason: string}>
+	 */
+	private function closedFields(array $set, string $reason): array {
+		$fields = [];
+		foreach (array_keys((array)($set['fields'] ?? [])) as $field) {
+			$fields[$field] = ['writable' => false, 'reason' => $reason];
+		}
+
+		return $fields;
+	}//end closedFields()
 
 	/**
 	 * The writable set as the case type declares it for the case's status.

@@ -530,7 +530,20 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 			return [];
 		}
 
-		$rows = $this->readScoped(subject: $subject, collection: $collection, contributingApp: $contributingApp);
+		$rows = $this->reader->readCollection(
+			register: (string)($collection['register'] ?? ''),
+			schema: (string)($collection['schema'] ?? ''),
+			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
+			subjectRef: (string)($subject['subjectRef'] ?? ''),
+			organisation: (string)($subject['organisation'] ?? ''),
+			limit: self::ROW_LIMIT,
+			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
+			contributingApp: $contributingApp,
+			via: ($collection['via'] ?? null),
+			audience: (string)($subject['audience'] ?? ''),
+			fields: ($collection['fields'] ?? null),
+			filter: (array)($collection['filter'] ?? [])
+		);
 
 		// Change signin-eherkenning-branch D2: a branch session sees its branch only.
 		return $this->branches->rows(subject: $subject, collection: $collection, rows: $rows);
@@ -551,30 +564,4 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 		return (string)($subject['subjectRef'] ?? '') === ''
 			|| ($scopeField === '' && $scopeClaim === '' && ($collection['via'] ?? null) === null);
 	}//end isUnscoped()
-
-	/**
-	 * The rows of the case collection, scoped to the subject.
-	 *
-	 * @param array<string, mixed> $subject         The resolved subject.
-	 * @param array<string, mixed> $collection      The declared case collection.
-	 * @param string               $contributingApp The owning app, the claim's namespace.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function readScoped(array $subject, array $collection, string $contributingApp): array {
-		return $this->reader->readCollection(
-			register: (string)($collection['register'] ?? ''),
-			schema: (string)($collection['schema'] ?? ''),
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			limit: self::ROW_LIMIT,
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $contributingApp,
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null),
-			filter: (array)($collection['filter'] ?? [])
-		);
-	}//end readScoped()
 }//end class

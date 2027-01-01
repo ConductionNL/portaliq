@@ -3524,7 +3524,7 @@ class ContributionController extends Controller implements PortalProtected {
 		$aggregate = $this->registry->aggregateFor($subject);
 		foreach (($aggregate['contributions'] ?? []) as $contribution) {
 			foreach (($contribution['actions'] ?? []) as $action) {
-				if ($this->isUpdateAction(action: $action, register: $register, schema: $schema, actionId: $actionId) === true) {
+				if ($this->isUpdateAction(action: $action, wanted: ['register' => $register, 'schema' => $schema, 'id' => $actionId]) === true) {
 					return ['action' => $action, 'app' => (string)($contribution['app'] ?? '')];
 				}
 			}
@@ -3541,19 +3541,21 @@ class ContributionController extends Controller implements PortalProtected {
 	 * `set`) is applied, not just the first update action for the schema. No
 	 * `actionId` keeps the v1 behaviour.
 	 *
-	 * @param array<string, mixed> $action   The contributed action.
-	 * @param string               $register The requested register.
-	 * @param string               $schema   The requested schema.
-	 * @param string               $actionId Optional action id to match exactly.
+	 * @param array<string, mixed>                              $action The contributed action.
+	 * @param array{register: string, schema: string, id: string} $wanted The requested register and schema,
+	 *                                                                    and an optional action id to match exactly.
 	 *
 	 * @return bool
 	 */
-	private function isUpdateAction(array $action, string $register, string $schema, string $actionId): bool {
-		if (($action['type'] ?? '') !== 'update' || ($action['register'] ?? '') !== $register || ($action['schema'] ?? '') !== $schema) {
+	private function isUpdateAction(array $action, array $wanted): bool {
+		if (($action['type'] ?? '') !== 'update'
+			|| ($action['register'] ?? '') !== $wanted['register']
+			|| ($action['schema'] ?? '') !== $wanted['schema']
+		) {
 			return false;
 		}
 
-		return $actionId === '' || (string)($action['id'] ?? '') === $actionId;
+		return $wanted['id'] === '' || (string)($action['id'] ?? '') === $wanted['id'];
 	}//end isUpdateAction()
 
 	/**
