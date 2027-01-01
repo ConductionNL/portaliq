@@ -72,6 +72,22 @@ final class RowSentenceTest extends TestCase {
 	}//end testAPlaceMustNameAProjectedField()
 
 	/**
+	 * A `:time` place names a field like any place, so it must be a projected one.
+	 *
+	 * @return void
+	 */
+	public function testATimePlaceMustNameAProjectedField(): void {
+		$sentence   = new RowSentence();
+		$collection = ['fields' => ['revealedByName', 'revealedAt']];
+		$this->assertSame(expected: '{revealedAt:time}', actual: $sentence->kept(declared: '{revealedAt:time}', collection: $collection));
+		$this->assertSame(
+			expected: '{revealedByName} · {revealedAt:time}',
+			actual: $sentence->kept(declared: '{revealedByName} · {revealedAt:time}', collection: $collection)
+		);
+		$this->assertNull(actual: $sentence->kept(declared: '{revealedByName} · {sentAt:time}', collection: $collection));
+	}//end testATimePlaceMustNameAProjectedField()
+
+	/**
 	 * Braces that form no valid place are not kept.
 	 *
 	 * @return void

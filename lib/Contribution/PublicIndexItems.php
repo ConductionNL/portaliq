@@ -12,11 +12,13 @@
  *
  *     {id, type, kind, title, summary?, date?, endDate?, dateLabel?, meta?[],
  *      facets?{label: value}, category?, cells?{column: text}, slug?, note?,
- *      noteTone?, href?, badge?}
+ *      noteTone?, href?, badge?, cents?, yearlyCents?, unit?, features?[]}
  *
  * `type` is a machine key the page filters on (`course`, `programme`,
  * `event`); `kind` is the word a visitor reads ("Cursus"). `href` is a path
- * inside the site or an http(s) address, nothing else.
+ * inside the site or an http(s) address, nothing else. `cents` and
+ * `yearlyCents` are whole amounts (a price list), `unit` is `per-user` or
+ * `flat`, and `features` is a short list of lines.
  *
  * @category Contribution
  * @package  OCA\Portaliq\Contribution
@@ -137,6 +139,7 @@ class PublicIndexItems {
 		$item = $this->withText(item: $item, entry: $entry);
 		$item = $this->withDates(item: $item, entry: $entry);
 		$item = $this->withLists(item: $item, entry: $entry);
+		$item = $this->withPrice(item: $item, entry: $entry);
 
 		return $this->withLink(item: $item, entry: $entry);
 	}//end item()
@@ -297,6 +300,68 @@ class PublicIndexItems {
 
 		return $item;
 	}//end withLists()
+
+	/**
+	 * `cents`, `yearlyCents` (whole, non-negative), `unit` (`per-user` or
+	 * `flat`) and `features` (short lines), each only when it fits.
+	 *
+	 * @param array<string, mixed> $item  The item so far.
+	 * @param array<string, mixed> $entry The entry.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withPrice(array $item, array $entry): array {
+		foreach (['cents', 'yearlyCents'] as $key) {
+			$amount = $this->wholeAmount(value: ($entry[$key] ?? null));
+			if ($amount !== null) {
+				$item[$key] = $amount;
+			}
+		}
+
+		return $this->withUnit(item: $item, entry: $entry);
+	}//end withPrice()
+
+	/**
+	 * `unit` (`per-user` or `flat`) and `features` (short lines), each only when it fits.
+	 *
+	 * @param array<string, mixed> $item  The item so far.
+	 * @param array<string, mixed> $entry The entry.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withUnit(array $item, array $entry): array {
+		$unit = ($entry['unit'] ?? null);
+		if (in_array($unit, ['per-user', 'flat'], true) === true) {
+			$item['unit'] = $unit;
+		}
+
+		$features = $this->clean->meta(declared: ($entry['features'] ?? []));
+		if ($features !== []) {
+			$item['features'] = $features;
+		}
+
+		return $item;
+	}//end withUnit()
+
+	/**
+	 * A whole, non-negative amount (an integer or its digits), or null.
+	 *
+	 * @param mixed $value The declared amount.
+	 *
+	 * @return int|null
+	 */
+	private function wholeAmount(mixed $value): ?int {
+		$digits = $value;
+		if (is_int($value) === true) {
+			$digits = (string) $value;
+		}
+
+		if (is_string($digits) === true && preg_match('/^\d{1,9}$/', $digits) === 1) {
+			return (int) $digits;
+		}
+
+		return null;
+	}//end wholeAmount()
 
 	/**
 	 * `href`: a path inside the site (one slash, no scheme) or an http(s)
