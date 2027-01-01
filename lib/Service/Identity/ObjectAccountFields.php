@@ -104,23 +104,43 @@ class ObjectAccountFields {
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 */
 	public function claims(array $ask, array $object, string $name): array {
-		$claims = [
-			'organisationName' => $name,
-			'objectRegister'   => $this->text(ask: $ask, key: 'register'),
-			'objectSchema'     => $this->text(ask: $ask, key: 'schema'),
-			'objectId'         => (string)($object['id'] ?? $object['uuid'] ?? $this->text(ask: $ask, key: 'objectId')),
-		];
+		$claims = ['organisationName' => $name] + $this->objectClaims(ask: $ask, object: $object);
 
-		$mapped = $ask['claimFields'] ?? [];
+		return array_replace($claims, $this->mappedClaims(mapped: ($ask['claimFields'] ?? []), object: $object));
+	}//end claims()
+
+	/**
+	 * The claims every account carries: the object's register, schema and id.
+	 *
+	 * @param array<string, mixed> $ask    The account-creation ask.
+	 * @param array<string, mixed> $object The object.
+	 *
+	 * @return array<string, string>
+	 */
+	private function objectClaims(array $ask, array $object): array {
+		return [
+			'objectRegister' => $this->text(ask: $ask, key: 'register'),
+			'objectSchema'   => $this->text(ask: $ask, key: 'schema'),
+			'objectId'       => (string)($object['id'] ?? $object['uuid'] ?? $this->text(ask: $ask, key: 'objectId')),
+		];
+	}//end objectClaims()
+
+	/**
+	 * The ask's `claimFields` read from the object: a claim per named entry whose value is not empty.
+	 *
+	 * @param mixed                $mapped The declared claim fields, by claim name.
+	 * @param array<string, mixed> $object The object.
+	 *
+	 * @return array<string, string>
+	 */
+	private function mappedClaims(mixed $mapped, array $object): array {
 		if (is_array($mapped) === false) {
-			return $claims;
+			return [];
 		}
 
-		foreach ($mapped as $claimName => $field) {
-			if (is_string($claimName) === false || $claimName === '') {
-				continue;
-			}
-
+		$named  = array_filter($mapped, static fn (mixed $claimName): bool => is_string($claimName) === true && $claimName !== '', ARRAY_FILTER_USE_KEY);
+		$claims = [];
+		foreach ($named as $claimName => $field) {
 			$value = $this->claimValue(object: $object, field: $field);
 			if ($value !== '') {
 				$claims[$claimName] = $value;
@@ -128,7 +148,7 @@ class ObjectAccountFields {
 		}
 
 		return $claims;
-	}//end claims()
+	}//end mappedClaims()
 
 	/**
 	 * One claim's text, from the way the caller names its field.
@@ -151,7 +171,7 @@ class ObjectAccountFields {
 			return $this->listFieldValue(object: $object, field: $field);
 		}
 
-		if (is_string($field) === false || trim($field) === '') {
+		if ($this->isPath(field: $field) === false) {
 			return '';
 		}
 
@@ -165,6 +185,19 @@ class ObjectAccountFields {
 
 		return $this->path->scalarText(value: $this->path->readPath(object: $object, path: $field));
 	}//end claimValue()
+
+	/**
+	 * Whether a declared claim field is a non-blank path or template string.
+	 *
+	 * @param mixed $field The declared field.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true string $field
+	 */
+	private function isPath(mixed $field): bool {
+		return is_string($field) === true && trim($field) !== '';
+	}//end isPath()
 
 	/**
 	 * A `{ path, where?, join? }` field: every item of the list at `path` whose
@@ -220,23 +253,29 @@ class ObjectAccountFields {
 		$text   = (string)preg_replace_callback(
 			'/\{([A-Za-z0-9_.*]+)\}/',
 			function (array $match) use ($object, &$filled): string {
-				$value = $this->claimValue(object: $object, field: $match[1]);
-				if ($value !== '') {
-					$filled = true;
-				}
+				$value  = $this->claimValue(object: $object, field: $match[1]);
+				$filled = $filled || $value !== '';
 
 				return $value;
 			},
 			$template
 		);
-		if ($filled === false) {
-			return '';
-		}
 
+		return $filled === true ? $this->tidy(text: $text) : '';
+	}//end templateText()
+
+	/**
+	 * A filled template without the gaps its empty placeholders left: single spaces, no empty list items.
+	 *
+	 * @param string $text The filled template.
+	 *
+	 * @return string
+	 */
+	private function tidy(string $text): string {
 		$text = (string)preg_replace('/\s+/', ' ', $text);
 		$text = (string)preg_replace('/\s*,(\s*,)+/', ',', $text);
 		return trim($text, " ,\t\n");
-	}//end templateText()
+	}//end tidy()
 
 	/**
 	 * A trimmed string value of the ask.
