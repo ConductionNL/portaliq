@@ -292,10 +292,62 @@ class MessageStaffControllerTest extends TestCase {
 		$response = $this->controller($messaging, accounts: $accounts)->chatThreads();
 
 		$this->assertSame(
-			[['id' => 't2', 'title' => 't2'], ['id' => 't1', 'title' => 'Fatima El-Amrani - Groep 5a']],
+			[['id' => 't2', 'title' => 't2', 'unread' => 0], ['id' => 't1', 'title' => 'Fatima El-Amrani - Groep 5a', 'unread' => 0]],
 			$response->getData()
 		);
 	}//end testChatThreadsListsIdAndATitleWithTheResidentAndTheRecord()
+
+	/**
+	 * Three threads: t1 has one unread resident message (waiting), t2 has a read
+	 * resident message followed by the staff member's reply, t3 has a read resident
+	 * message (waiting, nothing unread).
+	 */
+	private function threeThreadMessaging(): GuardianMessagingLeafInterface {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->method('listThreads')->willReturn([
+			['id' => 't1', 'createdAt' => '2027-01-01T08:00:00Z'],
+			['id' => 't2', 'createdAt' => '2027-01-01T08:00:00Z'],
+			['id' => 't3', 'createdAt' => '2027-01-01T08:00:00Z'],
+		]);
+		$messaging->method('listMessages')->willReturnMap([
+			['t1', 'staff-leerkracht-5a', true, [['senderRef' => 'ouder-1', 'sentAt' => '2027-01-01T09:00:00Z', 'readBy' => []]]],
+			['t2', 'staff-leerkracht-5a', true, [
+				['senderRef' => 'ouder-1', 'sentAt' => '2027-01-01T09:00:00Z', 'readBy' => ['staff-leerkracht-5a']],
+				['senderRef' => 'staff-leerkracht-5a', 'sentAt' => '2027-01-01T10:00:00Z', 'readBy' => []],
+			]],
+			['t3', 'staff-leerkracht-5a', true, [['senderRef' => 'ouder-2', 'sentAt' => '2027-01-01T07:00:00Z', 'readBy' => ['staff-leerkracht-5a']]]],
+		]);
+
+		return $messaging;
+	}//end threeThreadMessaging()
+
+	public function testChatThreadsCarryTheUnreadCountOfEachThread(): void {
+		$rows = $this->controller($this->threeThreadMessaging())->chatThreads()->getData();
+
+		$counts = array_column($rows, 'unread', 'id');
+		ksort($counts);
+
+		$this->assertSame(['t1' => 1, 't2' => 0, 't3' => 0], $counts);
+	}//end testChatThreadsCarryTheUnreadCountOfEachThread()
+
+	public function testChatThreadsUnreadFilterKeepsOnlyThreadsWithUnreadMessages(): void {
+		$rows = $this->controller($this->threeThreadMessaging())->chatThreads('unread')->getData();
+
+		$this->assertSame(['t1'], array_column($rows, 'id'));
+	}//end testChatThreadsUnreadFilterKeepsOnlyThreadsWithUnreadMessages()
+
+	public function testChatThreadsWaitingFilterKeepsThreadsWhoseNewestMessageIsNotTheStaffMembers(): void {
+		$rows = $this->controller($this->threeThreadMessaging())->chatThreads('waiting')->getData();
+
+		$this->assertEqualsCanonicalizing(['t1', 't3'], array_column($rows, 'id'));
+	}//end testChatThreadsWaitingFilterKeepsThreadsWhoseNewestMessageIsNotTheStaffMembers()
+
+	public function testChatMarkAllReadMarksOnlyThreadsWithUnreadMessages(): void {
+		$messaging = $this->threeThreadMessaging();
+		$messaging->expects($this->once())->method('markThreadRead')->with('t1', 'staff-leerkracht-5a', true)->willReturn(true);
+
+		$this->assertSame(Http::STATUS_NO_CONTENT, $this->controller($messaging)->chatMarkAllRead()->getStatus());
+	}//end testChatMarkAllReadMarksOnlyThreadsWithUnreadMessages()
 
 	public function testChatMessagesMarkOwnMessagesAsUsAndReshapeTheRest(): void {
 		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);

@@ -13,7 +13,17 @@
 
 import { ref } from 'vue'
 import { staffMessaging } from '../../shared/portalApi.js'
-import { unreadThreadCount } from './conversations.js'
+
+/**
+ * The number of threads with unread messages: the menu entry's counter.
+ *
+ * @param {Array<object>} threads The threads with their `summary`.
+ * @return {number}
+ * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-conversations-page-shows-the-staff-members-record-threads-and-lets-them-reply
+ */
+export function unreadThreadCount(threads) {
+	return (threads || []).filter((thread) => Math.max(0, Number(thread?.summary?.unread) || 0) > 0).length
+}
 
 /** The manifest menu entry that carries the counter. */
 export const CONVERSATIONS_MENU_ID = 'ConversationsMenu'

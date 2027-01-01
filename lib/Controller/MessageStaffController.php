@@ -232,29 +232,63 @@ class MessageStaffController extends Controller {
 	}//end markRead()
 
 	/**
-	 * The staff threads in the shape the manifest chat page lists: `{id, title}`
-	 * with the resident and the record in the title, newest message first.
+	 * The staff threads in the shape the manifest chat page lists: `{id, title, unread}`
+	 * with the resident and the record in the title, newest message first. `?filter=unread`
+	 * keeps the threads with unread messages, `?filter=waiting` those whose newest message
+	 * is not the staff member's.
+	 *
+	 * @param string $filter Empty, `unread` or `waiting`.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-thread-list-names-the-resident-the-record-and-what-is-unread
 	 */
 	#[NoAdminRequired]
-	public function chatThreads(): JSONResponse {
+	public function chatThreads(string $filter = ''): JSONResponse {
 		$listed = $this->threads()->getData();
 		$rows   = [];
 		foreach ((array)$listed as $thread) {
+			$summary = (array)($thread['summary'] ?? []);
+			$unread  = max(0, (int)($summary['unread'] ?? 0));
+			if ($filter === 'unread' && $unread === 0) {
+				continue;
+			}
+
+			if ($filter === 'waiting' && (empty($summary['lastSentAt']) === true || empty($summary['lastFromMe']) === false)) {
+				continue;
+			}
+
 			$title = trim(implode(' - ', array_filter([(string)($thread['residentName'] ?? ''), (string)($thread['recordLabel'] ?? '')])));
 			$threadId = (string)($thread['id'] ?? '');
 			if ($title === '') {
 				$title = $threadId;
 			}
 
-			$rows[] = ['id' => $threadId, 'title' => $title];
+			$rows[] = ['id' => $threadId, 'title' => $title, 'unread' => $unread];
 		}
 
 		return new JSONResponse($rows);
 	}//end chatThreads()
+
+	/**
+	 * Mark every thread of the staff member read: the chat page's Mark all as read action.
+	 *
+	 * @return JSONResponse 204 once every thread with unread messages is marked.
+	 *
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-a-message-tracks-who-has-read-it
+	 */
+	#[NoAdminRequired]
+	public function chatMarkAllRead(): JSONResponse {
+		$this->requireAuthenticatedStaff();
+		$staffRef = $this->staffRef();
+		foreach ((array)$this->threads()->getData() as $thread) {
+			if ((int)($thread['summary']['unread'] ?? 0) > 0) {
+				$this->messaging->markThreadRead(threadId: (string)($thread['id'] ?? ''), subjectRef: $staffRef, isStaff: true);
+			}
+		}
+
+		return new JSONResponse([], Http::STATUS_NO_CONTENT);
+	}//end chatMarkAllRead()
 
 	/**
 	 * One thread's messages in the shape the manifest chat page draws:

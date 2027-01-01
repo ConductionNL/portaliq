@@ -33,8 +33,10 @@ test('the page is a chat page at /conversations over the staff chat endpoints', 
 	assert.equal(page.config.threadsEndpoint, '/apps/portaliq/api/staff/messages/chat/threads')
 	assert.equal(page.config.messagesEndpoint, '/apps/portaliq/api/staff/messages/chat/threads/{thread}/messages')
 	assert.equal(page.config.threadSearch, true)
+	assert.deepEqual(page.config.threadFilters.map((filter) => filter.id), ['unread', 'waiting'])
+	assert.equal(page.config.markAllReadEndpoint, '/apps/portaliq/api/staff/messages/chat/threads/read')
 	assert.ok(page.config._note, 'the page says where its data comes from')
-	assert.match(registry, /RecordConversationsView: \{\s*kind: 'page',\s*component: RecordConversationsView,/, 'the view stays registered until the filters move to the chat page')
+	assert.doesNotMatch(registry, /RecordConversationsView/, 'the hand-written view is gone: the chat page carries the filters')
 })
 
 test('the menu entry sits under "My Zuiddrecht" after Accounts, for every staff member, with a counter', () => {

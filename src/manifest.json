@@ -7096,7 +7096,12 @@
         "threadsEndpoint": "/apps/portaliq/api/staff/messages/chat/threads",
         "messagesEndpoint": "/apps/portaliq/api/staff/messages/chat/threads/{thread}/messages",
         "threadSearch": true,
-        "_note": "The staff member's conversations with residents about their records (board portaliq/PtRecordConversations): the thread list with a search next to the opened thread and its reply box. The rows come from portaliq's staff messaging endpoints, which count unread messages per staff member and check participation on every read, so no index or detail page over an OpenRegister schema can show them. The unread and waiting filters and Mark all as read wait for the library's chat page; RecordConversationsView stays registered until then."
+        "threadFilters": [
+          { "id": "unread", "label": "Unread" },
+          { "id": "waiting", "label": "Waiting for your reply" }
+        ],
+        "markAllReadEndpoint": "/apps/portaliq/api/staff/messages/chat/threads/read",
+        "_note": "The staff member's conversations with residents about their records (board portaliq/PtRecordConversations): the thread list with a search, the unread and waiting filters and Mark all as read, next to the opened thread and its reply box. The rows come from portaliq's staff messaging endpoints, which count unread messages per staff member and check participation on every read, so no index or detail page over an OpenRegister schema can show them."
       }
     },
     {
