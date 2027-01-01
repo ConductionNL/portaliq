@@ -53,9 +53,9 @@ const ArticleUsageSection = lazyComponent(
 	() => import('./components/articles/ArticleUsageSection.vue'),
 	'ArticleUsageSection',
 )
-const ArticleFormView = lazyComponent(
-	() => import('./views/articles/ArticleFormView.vue'),
-	'ArticleFormView',
+const ArticleEditModal = lazyComponent(
+	() => import('./modals/ArticleEditModal.vue'),
+	'ArticleEditModal',
 )
 const RecordConversationsView = lazyComponent(
 	() => import('./views/conversations/RecordConversationsView.vue'),
@@ -516,6 +516,24 @@ export default {
 		},
 	},
 
+	/**
+	 * New article (marketing-articles-from-pipelinq): the one article editor in
+	 * create mode, opened by the Articles page's New article header action. Its
+	 * markdown editor and Files picker are modal-only and the create goes
+	 * through ArticleController; on save the reader lands on the new article.
+	 */
+	'article-create-modal': {
+		kind: 'modal',
+		component: ArticleEditModal,
+		navigateOn: { event: 'saved', route: 'ArticleDetail', params: { id: '@payload.id' } },
+		propsSchema: {
+			type: 'object',
+			properties: {
+				article: { type: ['object', 'null'] },
+			},
+		},
+	},
+
 	// -------------------------------------------------------------------------
 	// kind: "page" — full-page custom components (escape hatch; keep near-zero)
 	//
@@ -535,16 +553,6 @@ export default {
 	PageLayoutDesigner: {
 		kind: 'page',
 		component: PageLayoutDesigner,
-	},
-
-	/**
-	 * New article (marketing-articles-from-pipelinq): mounts ArticleEditModal,
-	 * whose markdown editor and Files picker a declarative dialog cannot host,
-	 * and whose create goes through ArticleController.
-	 */
-	ArticleFormView: {
-		kind: 'page',
-		component: ArticleFormView,
 	},
 
 	/**
