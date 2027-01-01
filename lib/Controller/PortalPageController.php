@@ -73,6 +73,12 @@ class PortalPageController extends Controller {
 	private const STATUS_FOUND = 302;
 
 	/**
+	 * HTTP 301 Moved Permanently: what an old `?route=` address answers on a
+	 * host that serves the site at its root (REQ-SRH-007).
+	 */
+	private const STATUS_MOVED_PERMANENTLY = 301;
+
+	/**
 	 * HTTP 404 Not Found: what a site path answers on a host that serves no
 	 * portal (site-at-the-root-of-a-portal-host REQ-SRH-003).
 	 */
@@ -196,16 +202,26 @@ class PortalPageController extends Controller {
 	 * Served alongside `/portal` while parity is measured — a comparison
 	 * against a portal that has already been deleted is not a comparison.
 	 *
-	 * @return TemplateResponse The site shell, 410 for a withdrawn publication's page.
+	 * @return TemplateResponse|RedirectResponse The site shell, 410 for a withdrawn publication's page, or 301 to the short path on a root host.
 	 *
 	 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
+	 * @spec openspec/changes/short-paths-for-pages-and-records/specs/portal-settings/spec.md#requirement-old-addresses-must-redirect-to-the-short-path-on-a-root-host-req-srh-007
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[NoAdminRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
-	public function site(): TemplateResponse {
+	public function site(): TemplateResponse|RedirectResponse {
+		// On a host that serves the site at its root, an old `?route=` or
+		// `?record=` address moves to its short path for good (REQ-SRH-007).
+		$short = $this->shell->shortAddress();
+		if ($short !== null) {
+			$moved = new RedirectResponse($short);
+			$moved->setStatus(self::STATUS_MOVED_PERMANENTLY);
+			return $moved;
+		}
+
 		$response = $this->shellResponse(path: '');
 
 		// A portal served by `?portal=` names its page in `?route=`, and that

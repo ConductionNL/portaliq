@@ -148,6 +148,7 @@ test('a link reads its text in the page language, else its label, else its addre
 // REQ-CDO-007, board conduction/PtDocuments "Mappen": a folder counts its documents.
 const CONTRACTS = { app: 'pipelinq', collection: 'clientContracts' }
 const INVOICES = { app: 'shillinq', collection: 'salesInvoices' }
+const SIGNING = { app: 'filinq', collection: 'signerSigningRequests' }
 
 test('a link counts one collection, a list of them, or nothing', () => {
 	assert.deepEqual(linkCountSources({ count: CONTRACTS }), [CONTRACTS])
@@ -242,12 +243,13 @@ test("mijn-conduction's Mappen cards count contracts, invoices, papers and all o
 			const papers = (group) => ({ ...CONTRACTS, documents: group })
 			assert.deepEqual(byHref['/documenten'], [
 				CONTRACTS,
+				SIGNING,
 				INVOICES,
 				papers('SLA'),
 				papers('Privacy'),
 				papers('Rapportages'),
 			])
-			assert.deepEqual(byHref['/documenten/contracten'], [CONTRACTS])
+			assert.deepEqual(byHref['/documenten/contracten'], [CONTRACTS, SIGNING])
 			assert.deepEqual(byHref['/documenten/facturen'], [INVOICES])
 			for (const group of ['SLA', 'Privacy', 'Rapportages']) {
 				assert.deepEqual(

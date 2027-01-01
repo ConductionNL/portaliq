@@ -323,7 +323,16 @@
 				:disabled="submitting"
 				data-testid="schema-form-cancel"
 				@click="$emit('cancel')">
-				{{ translate('Cancel') }}
+				{{ cancelLabel !== '' ? cancelLabel : translate('Cancel') }}
+			</button>
+			<button
+				v-if="canSaveDraft"
+				type="button"
+				class="utrecht-button utrecht-button--subtle"
+				:disabled="submitting"
+				data-testid="schema-form-save-draft"
+				@click="askingToSave = true">
+				{{ draftLabel }}
 			</button>
 			<button
 				v-if="hasSteps && !onReview"
@@ -359,15 +368,6 @@
 				data-testid="schema-form-skip-follow-up"
 				@click="saveOnly">
 				{{ followUp.skipLabel }}
-			</button>
-			<button
-				v-if="canSaveDraft"
-				type="button"
-				class="utrecht-button utrecht-button--subtle"
-				:disabled="submitting"
-				data-testid="schema-form-save-draft"
-				@click="askingToSave = true">
-				{{ draftLabel }}
 			</button>
 			<button
 				v-if="pending !== null"
@@ -571,6 +571,8 @@ export default {
 		 * emits `cancel` and its host decides where that leads.
 		 */
 		cancellable: { type: Boolean, default: false },
+		/** The cancel button's own words; empty reads the shared "Cancel". */
+		cancelLabel: { type: String, default: '' },
 		/**
 		 * Show the steps as the stepper alone: no "Stap 1 van 3" line and the
 		 * step heading for screen readers only, where it still takes focus at
