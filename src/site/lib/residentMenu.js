@@ -1557,7 +1557,36 @@ function summarisedEntry(entry, describe) {
 		return entry
 	}
 	const summary = summaryOf(entry.items, describe)
-	return summary === '' ? entry : { ...entry, summary }
+	if (summary === '') {
+		return entry
+	}
+	const under = summarisedItemUnder(entry.items, describe)
+	if (under === null) {
+		return { ...entry, summary }
+	}
+	// The line stands under its own item, in place of its description
+	// (`placement: "item"`, board conduction/PtChrome: Mijn tickets).
+	return {
+		...entry,
+		items: entry.items.map((item) =>
+			item === under ? { ...item, description: summary } : item,
+		),
+	}
+}
+
+/**
+ * The item a summary stands under instead of the foot of its dropdown: the
+ * summarised item of `summaryOf()` when its summary says `placement: "item"`,
+ * else null.
+ *
+ * @param {Array<object>} items The dropdown's items.
+ * @param {{summaries: object}} describe The summaries, counts, rows and page language.
+ * @return {object|null} The item, or null.
+ * @spec openspec/changes/mijn-conduction-counted-ticket-line/specs/site-resident-menu/spec.md#requirement-a-dropdown-summary-may-stand-under-its-own-item
+ */
+function summarisedItemUnder(items, describe) {
+	const item = items.find((one) => summarisedRows(one?.key, describe).length > 0)
+	return item && describe.summaries[item.key]?.placement === 'item' ? item : null
 }
 
 /**
