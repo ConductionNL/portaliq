@@ -362,3 +362,16 @@ test('with phoneMenuHoldsAccount the open phone menu ends with the account part,
 	assert.match(part, /\.pq-header-tools--phone-account\s+\.pq-header-tools__account-menu \{\s+display: none;/)
 })
 
+
+test('the one phone menu is one column that grows with its items and fits the screen', () => {
+	const header = read('src/site/components/BrandHeader.vue')
+	const phone = header.slice(header.indexOf('@media (max-width: 767px)'))
+	assert.match(phone, /\.pq-site__nav--lists-items\s+:deep\(\.ac-c-navigation__ul\) \{\s+flex-direction: column;\s+flex-wrap: nowrap;\s+align-items: stretch;\s+max-block-size: none;/)
+	assert.match(phone, /\.pq-site__nav--lists-items\s+:deep\(\.ac-c-navigation__li\) \{[^}]*inline-size: 100%;[^}]*max-inline-size: 100%;/)
+})
+
+test('the phone account part shows the name and address the chip keeps for screen readers', () => {
+	const css = read('css/site-theme.css')
+	const part = css.slice(css.indexOf('THE ONE PHONE MENU'))
+	assert.match(part, /\.pq-header-tools__phone-account \.pq-header-tools__who \{[^}]*position: static;[^}]*clip-path: none;/)
+})

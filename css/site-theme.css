@@ -9248,6 +9248,20 @@ button.pq-password-signin__lost {
 		margin: 8px 0;
 	}
 
+	/* The name and address show here: the account chip's rule above keeps
+	   them for screen readers only on a phone. */
+	.pq-site .pq-site__header--designed .pq-header-tools__phone-account .pq-header-tools__who {
+		position: static;
+		display: flex;
+		flex-direction: column;
+		inline-size: auto;
+		block-size: auto;
+		overflow: visible;
+		clip-path: none;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+
 	.pq-header-tools__phone-entries :is(a, button) {
 		display: block;
 		inline-size: 100%;

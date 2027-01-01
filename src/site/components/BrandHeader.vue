@@ -367,9 +367,9 @@
 			:id="designed ? 'pq-site-navigation' : undefined"
 			class="ac-header__navigation-secondary"
 			:class="{
-					'pq-site__nav--open': designed && menuOpen,
-					'pq-site__nav--lists-items': listsItemsOnPhone,
-				}">
+				'pq-site__nav--open': designed && menuOpen,
+				'pq-site__nav--lists-items': listsItemsOnPhone,
+			}">
 			<div class="container">
 				<div class="ac-c-navigation__container">
 					<SiteMenu
@@ -1225,7 +1225,28 @@ export default {
 		display: block;
 		position: static;
 		box-shadow: none;
+		box-sizing: border-box;
+		inline-size: auto;
+		min-inline-size: 0;
 		padding-inline-start: 16px;
+	}
+	/* The titles stand in one column that fits the screen, not two. */
+	.pq-site__header--designed
+		.pq-site__header-nav.pq-site__nav--open.pq-site__nav--lists-items
+		:deep(.ac-c-navigation__ul) {
+		flex-direction: column;
+		flex-wrap: nowrap;
+		align-items: stretch;
+		max-block-size: none;
+	}
+	.pq-site__header--designed
+		.pq-site__header-nav.pq-site__nav--open.pq-site__nav--lists-items
+		:deep(.ac-c-navigation__li) {
+		box-sizing: border-box;
+		flex: 0 0 auto;
+		inline-size: 100%;
+		max-inline-size: 100%;
+		min-inline-size: 0;
 	}
 	.pq-site__header-action {
 		flex: 0 0 auto;
