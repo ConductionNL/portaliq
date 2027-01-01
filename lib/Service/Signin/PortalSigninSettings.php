@@ -177,7 +177,11 @@ class PortalSigninSettings implements PortalSigninSettingsInterface {
 	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
 	 */
 	private function writeSettings(array $portal, array $presentation, array $overrides, string $secret): array {
-		if ($this->orgConfig->writePresentation(organisationUuid: $presentation['uuid'], overrides: $overrides) === false) {
+		// Nextcloud's app config answers false for a value it already holds,
+		// so an unchanged override is not written and is not a failure.
+		if ($overrides !== $presentation['overrides']
+			&& $this->orgConfig->writePresentation(organisationUuid: $presentation['uuid'], overrides: $overrides) === false
+		) {
 			return ['error' => 'save_failed'];
 		}
 

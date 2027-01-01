@@ -297,6 +297,9 @@ export default {
 <style scoped>
 .pq-block-note {
 	display: grid;
+	/* A wide table inside scrolls in its own wrapper instead of stretching the
+	   column into its neighbour. */
+	grid-template-columns: minmax(0, 1fr);
 	gap: 0.375rem;
 	margin-block: calc(-1 * var(--utrecht-space-block-sm, 0.75rem))
 		var(--utrecht-space-block-lg, 1.5rem);

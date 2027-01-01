@@ -100,6 +100,7 @@ class PortalOverviewStatusLineTest extends TestCase {
 
 	/**
 	 * @spec openspec/changes/archive/2026-12-26-greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#scenario-a-heading-state-without-a-rule-is-left-out
 	 */
 	public function testAHeadingStateWithoutARuleIsLeftOut(): void {
 		$out = (new PortalOverviewStatusLine())->project(

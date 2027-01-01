@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 //
-// Articles under Website, after News: an index, a new-article page and an
-// article page, every write through ArticleController
+// Articles under Website, after News: an index that opens the article editor
+// in a modal, and an article page, every write through ArticleController
 // (marketing-articles-from-pipelinq).
 //
 // @spec openspec/changes/archive/2026-11-24-marketing-articles-from-pipelinq/specs/marketing-articles/spec.md#requirement-a-marketer-writes-and-reads-an-article-in-portaliq
@@ -35,18 +35,23 @@ test('the index lists articles with title and status, and never opens the object
 	assert.equal(index.config.showAdd, false)
 	assert.equal(index.config.showEditAction, false)
 	assert.deepEqual(index.config.viewSwitch, ['table', 'cards'])
-	// "New article" is the primary button beside the title (board PtArticles). A header
-	// button follows only an href action, so the action links to the new-article page.
-	assert.deepEqual(index.config.headerActions[0], { id: 'new-article', label: 'New article', icon: 'Plus', href: '/apps/portaliq/articles/new' })
+	// "New article" is the primary button beside the title (board PtArticles). It runs the
+	// open-modal header action of the same id, which opens the article editor in create mode.
+	assert.deepEqual(index.config.headerActions[0], { id: 'new-article', label: 'New article', icon: 'Plus', type: 'open-modal', target: 'article-create-modal' })
 	assert.deepEqual(index.config.headerButtons, [
 		{ action: 'export', label: 'Download' },
 		{ action: 'new-article', variant: 'primary', label: 'New article', icon: 'Plus' },
 	])
 })
 
-test('the new and detail pages mount the registered article components', () => {
-	assert.equal(page('ArticleNew').component, 'ArticleFormView')
-	assert.equal(page('ArticleNew').route, '/articles/new')
+test('New article is a registry modal that opens the new article on save, not a custom page', () => {
+	assert.equal(manifest.pages.some((p) => p.id === 'ArticleNew' || p.route === '/articles/new'), false)
+	assert.doesNotMatch(registry, /ArticleFormView/)
+	assert.match(registry, /'article-create-modal': \{\n\t\tkind: 'modal',\n\t\tcomponent: ArticleEditModal,\n\t\tnavigateOn: \{ event: 'saved', route: 'ArticleDetail', params: \{ id: '@payload\.id' \} \},/)
+	assert.ok(manifest.pages.some((p) => p.id === 'ArticleDetail' && p.route === '/articles/:id'), 'the saved article has a page to open')
+})
+
+test('the detail page mounts the registered article components', () => {
 	const detail = page('ArticleDetail')
 	assert.equal(detail.route, '/articles/:id')
 	const types = detail.config.widgets.map((w) => w.type)
@@ -57,7 +62,6 @@ test('the new and detail pages mount the registered article components', () => {
 	for (const name of ['ArticleContentSection', 'ArticleUsageSection']) {
 		assert.match(registry, new RegExp(`\\n\\t${name}: \\{\\n\\t\\tkind: 'widget',\\n\\t\\tcomponent: ${name},`))
 	}
-	assert.match(registry, /\n\tArticleFormView: \{\n\t\tkind: 'page',\n\t\tcomponent: ArticleFormView,/)
 })
 
 test('usages are grouped by the app that reported them, portaliq first', () => {

@@ -261,7 +261,11 @@ class ObjectAccountFields {
 			$template
 		);
 
-		return $filled === true ? $this->tidy(text: $text) : '';
+		if ($filled === false) {
+			return '';
+		}
+
+		return $this->tidy(text: $text);
 	}//end templateText()
 
 	/**

@@ -60,6 +60,114 @@ export function footDownload(foot, { all }) {
 }
 
 /**
+ * The cost per month a foot shows under its table (client-support-contract
+ * REQ-CSP-007, board commonground/PtInvoices "Kosten per maand"): for the year
+ * of the held rows' newest `yearField` value, every month from January up to
+ * the newest month with a row, each with the total of the sum field over its
+ * rows, as an amount and as a share of the largest month, so a chart and its
+ * table alternative draw the same numbers. A month without rows reads € 0,00.
+ * Null when the foot has no `monthsLabel`, or no row of that year has a number
+ * to add.
+ *
+ * @param {{monthsLabel?: string, sumField?: string, yearField?: string}|null} foot The block's foot (footIn).
+ * @param {{all: Array<object>, locale: string}} rows The rows the table holds and the page language.
+ * @return {{label: string, year: string, months: Array<{month: string, name: string, amount: number, total: string, share: number}>}|null} The months.
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+ */
+export function footMonths(foot, { all, locale }) {
+	if (!asksForMonths(foot)) {
+		return null
+	}
+	const held = listOf(all)
+	const year = yearOf(foot, held)
+	const cents = year === '' ? new Map() : centsPerMonth(foot, { rows: held, year })
+	return cents.size === 0
+		? null
+		: {
+			label: foot.monthsLabel.split('{year}').join(year),
+			year,
+			months: monthsOf(cents, { year, locale }),
+		}
+}
+
+/**
+ * Whether a foot asks for the cost per month: it has the heading and a sum field.
+ *
+ * @param {unknown} foot The block's foot.
+ * @return {boolean}
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+ */
+function asksForMonths(foot) {
+	return (
+		foot instanceof Object
+		&& typeof foot.monthsLabel === 'string'
+		&& foot.monthsLabel !== ''
+		&& Boolean(foot.sumField)
+	)
+}
+
+/**
+ * The cents of the sum field per month (1 to 12) over the rows of one year.
+ *
+ * @param {{sumField: string, yearField: string}} foot The block's foot.
+ * @param {{rows: Array<object>, year: string}} part The held rows and the year, such as "2026".
+ * @return {Map<number, number>} The cents per month that has a row.
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+ */
+function centsPerMonth(foot, { rows, year }) {
+	const cents = new Map()
+	rows.forEach((row) => {
+		const match = /^(\d{4})-(\d{2})/.exec(String(row?.[foot.yearField] ?? ''))
+		const value = row?.[foot.sumField]
+		if (match !== null && match[1] === year && addable(value)) {
+			const month = Number(match[2])
+			cents.set(month, (cents.get(month) ?? 0) + Math.round(Number(value) * 100))
+		}
+	})
+	return cents
+}
+
+/**
+ * Every month from January to the newest one with cents, with its amount,
+ * total and share of the largest month.
+ *
+ * @param {Map<number, number>} cents The cents per month.
+ * @param {{year: string, locale: string}} part The year and the page language.
+ * @return {Array<{month: string, name: string, amount: number, total: string, share: number}>} The months.
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+ */
+function monthsOf(cents, { year, locale }) {
+	const amounts = Array.from(
+		{ length: Math.max(...cents.keys()) },
+		(_, index) => (cents.get(index + 1) ?? 0) / 100,
+	)
+	const largest = Math.max(...amounts)
+	return amounts.map((amount, index) => ({
+		month: year + '-' + String(index + 1).padStart(2, '0'),
+		name: monthName(new Date(Date.UTC(Number(year), index, 1)), locale),
+		amount,
+		total: euros(amount, locale),
+		share: largest > 0 ? amount / largest : 0,
+	}))
+}
+
+/**
+ * The name of a month in the page language, such as "januari".
+ *
+ * @param {Date} date The first day of the month, in UTC.
+ * @param {string} locale The page language.
+ * @return {string} The name.
+ * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-show-the-cost-per-month
+ */
+function monthName(date, locale) {
+	try {
+		return new Intl.DateTimeFormat(locale || 'nl', { month: 'long', timeZone: 'UTC' }).format(date)
+	} catch {
+		return String(date.getUTCMonth() + 1)
+	}
+}
+
+/**
  * The numbers a foot's words name: the rows shown, the rows held and their year.
  *
  * @param {{yearField?: string}} foot The block's foot.

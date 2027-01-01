@@ -417,4 +417,22 @@ class InboxMessageFieldsTest extends TestCase {
 		$plain = $fields->apply(row: ['id' => 'm2', 'direction' => 'inbound'], collection: ['kind' => 'inbox']);
 		$this->assertSame(expected: ['id' => 'm2', 'direction' => 'inbound'], actual: $plain);
 	}//end testADirectionFieldServesWhoWroteTheMessage()
+
+	/**
+	 * An inbox collection without `directionField` serves no row with a
+	 * `direction` key, whatever the row itself carries under other names.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#scenario-without-a-direction-field-nothing-changes
+	 *
+	 * @return void
+	 */
+	public function testWithoutADirectionFieldNoRowGainsADirectionKey(): void {
+		$fields = new InboxMessageFields();
+		$inbox  = $fields->normalise(collection: ['kind' => 'inbox']);
+		$this->assertArrayNotHasKey(key: 'directionField', array: $inbox);
+
+		$served = $fields->apply(row: ['id' => 'm3', 'subject' => 'Hello', 'who' => 'inbound'], collection: $inbox);
+		$this->assertArrayNotHasKey(key: 'direction', array: $served);
+		$this->assertSame(expected: 'Hello', actual: $served['subject']);
+	}//end testWithoutADirectionFieldNoRowGainsADirectionKey()
 }//end class

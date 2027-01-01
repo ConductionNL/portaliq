@@ -1,0 +1,14 @@
+{
+  "change": "mijn-conduction-counted-ticket-line",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5223,
+  "feature_branch": "feature/5223/mijn-conduction-counted-ticket-line",
+  "created": "2027-01-01",
+  "tasks": [
+    { "id": 1, "title": "1. withSummaries puts a placement item summary under its item.", "status": "done" },
+    { "id": 2, "title": "2. The portal schema accepts placement.", "status": "done" },
+    { "id": 3, "title": "3. mijn-conduction places its ticket summary under the item.", "status": "done" }
+  ]
+}

@@ -34,6 +34,7 @@ use OCA\Portaliq\Service\Publication\PublicPublicationRead;
 use OCA\Portaliq\Service\Publication\WithdrawnPublication;
 use OCA\Portaliq\Tests\Unit\Service\Publication\PublicationReportFixture;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\RedirectResponse;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
@@ -193,8 +194,11 @@ class PortalPageControllerHostRootTest extends TestCase {
 		$read      = new PublicPublicationRead(loopback: $fixture->loopback(), logger: new NullLogger());
 		$on        = ['showWithheldNotices' => true];
 
+		// The long address, where `?route=` is the link the site writes. On a
+		// root host the same link moves to its short path first (REQ-SRH-007).
 		$site = fn (string $route, array $portal): int => $this->controller(
-			host: 'www.gemeente.example',
+			host: 'cloud.example',
+			portalParam: 'gemeente',
 			withdrawnRead: $read,
 			gemeente: $portal,
 			routeParam: $route
@@ -205,6 +209,33 @@ class PortalPageControllerHostRootTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_OK, actual: $site('/publicatie/pub-gone', []), message: 'notices off');
 		$this->assertSame(expected: Http::STATUS_OK, actual: $site('', $on), message: 'no route: the home page');
 	}//end testATombstoneAddressedByItsRouteParameterAnswers410()
+
+
+	/**
+	 * On a host that serves the site at its root, an old `?route=` address
+	 * answers 301 to its short path; the bare address and the long address on
+	 * another host are served as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/short-paths-for-pages-and-records/specs/portal-settings/spec.md#requirement-old-addresses-must-redirect-to-the-short-path-on-a-root-host-req-srh-007
+	 */
+	public function testAnOldRouteAddressOnARootHostMovesToItsShortPath(): void {
+		$moved = $this->controller(host: 'www.gemeente.example', portalParam: 'gemeente', routeParam: '/bestuur/besluiten')->site();
+		$this->assertInstanceOf(RedirectResponse::class, $moved);
+		$this->assertSame(Http::STATUS_MOVED_PERMANENTLY, $moved->getStatus());
+		$this->assertSame('/bestuur/besluiten', $moved->getRedirectURL());
+
+		$bare = $this->controller(host: 'www.gemeente.example')->site();
+		$this->assertSame(Http::STATUS_OK, $bare->getStatus());
+
+		$long = $this->controller(host: 'cloud.example', portalParam: 'gemeente', routeParam: '/bestuur/besluiten')->site();
+		$this->assertNotInstanceOf(RedirectResponse::class, $long);
+		$this->assertSame(Http::STATUS_OK, $long->getStatus());
+
+		$unverified = $this->controller(host: 'claimed.example', routeParam: '/bestuur/besluiten')->site();
+		$this->assertNotInstanceOf(RedirectResponse::class, $unverified);
+	}//end testAnOldRouteAddressOnARootHostMovesToItsShortPath()
 
 
 	/**

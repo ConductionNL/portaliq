@@ -619,7 +619,7 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 		// `scopeClaim` counts too: it resolves a server-side claim and returns []
 		// when the claim is absent.
 		if ($this->isScoped(collection: $collection) === false || $subjectRef === '') {
-			$this->refuseUnscoped(collection: $collection, contributingApp: $contributingApp, hasSubject: ($subjectRef !== ''));
+			$this->refuseUnscoped(collection: $collection, context: ['app' => $contributingApp, 'hasSubject' => ($subjectRef !== '')]);
 			return [];
 		}
 
@@ -655,21 +655,20 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 	/**
 	 * Log that an unscoped inbox read is refused.
 	 *
-	 * @param array<string, mixed> $collection      The declared inbox collection.
-	 * @param string               $contributingApp The owning app.
-	 * @param bool                 $hasSubject      Whether the subject names a reference.
+	 * @param array<string, mixed>                  $collection The declared inbox collection.
+	 * @param array{app: string, hasSubject: bool} $context    The owning app, and whether the subject names a reference.
 	 *
 	 * @return void
 	 */
-	private function refuseUnscoped(array $collection, string $contributingApp, bool $hasSubject): void {
+	private function refuseUnscoped(array $collection, array $context): void {
 		$this->logger?->warning(
 			'Portaliq: refusing an unscoped inbox read — the collection declares no scopeField, scopeClaim or via',
 			[
-				'app' => $contributingApp,
+				'app' => $context['app'],
 				'collection' => (string)($collection['id'] ?? ''),
 				'register' => (string)($collection['register'] ?? ''),
 				'schema' => (string)($collection['schema'] ?? ''),
-				'hasSubject' => $hasSubject,
+				'hasSubject' => $context['hasSubject'],
 			]
 		);
 	}//end refuseUnscoped()

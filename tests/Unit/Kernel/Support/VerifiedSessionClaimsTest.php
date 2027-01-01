@@ -72,4 +72,36 @@ class VerifiedSessionClaimsTest extends TestCase {
 		$this->assertFalse(condition: $claims->names(scopeClaim: 'kvk'));
 		$this->assertFalse(condition: $claims->names(scopeClaim: 'shillinq.session'));
 	}//end testOnlyTheSessionPrefixNamesASessionClaim()
+
+	/**
+	 * A session signed in with the resident's own Nextcloud account names that user; no other session does.
+	 *
+	 * @return void
+	 */
+	public function testOnlyANextcloudSessionNamesItsNextcloudUser(): void {
+		$claims = new VerifiedSessionClaims();
+		$claims->remember(subject: ['subjectRef' => 'janneke', 'provider' => 'nextcloud']);
+		$claims->remember(subject: ['subjectRef' => 'digid-123', 'provider' => 'digid']);
+		$claims->remember(subject: ['subjectRef' => 'mark']);
+
+		$this->assertSame(expected: 'janneke', actual: $claims->valueFor(scopeClaim: 'session.nextcloudUser', subjectRef: 'janneke'));
+		$this->assertNull(actual: $claims->valueFor(scopeClaim: 'session.nextcloudUser', subjectRef: 'digid-123'));
+		$this->assertNull(actual: $claims->valueFor(scopeClaim: 'session.nextcloudUser', subjectRef: 'mark'));
+		$this->assertNull(actual: $claims->valueFor(scopeClaim: 'session.kvk', subjectRef: 'janneke'));
+	}//end testOnlyANextcloudSessionNamesItsNextcloudUser()
+
+	/**
+	 * A resolved subject answers its Nextcloud user directly, and a provider that is not a string answers nothing.
+	 *
+	 * @return void
+	 */
+	public function testAResolvedSubjectAnswersItsNextcloudUser(): void {
+		$claims = new VerifiedSessionClaims();
+
+		$signedIn = ['subjectRef' => 'janneke', 'provider' => 'nextcloud'];
+		$this->assertSame(expected: 'janneke', actual: $claims->valueOf(scopeClaim: 'session.nextcloudUser', subject: $signedIn));
+		$this->assertNull(actual: $claims->valueOf(scopeClaim: 'session.nextcloudUser', subject: ['subjectRef' => 'janneke', 'provider' => ['nextcloud']]));
+		$this->assertNull(actual: $claims->valueOf(scopeClaim: 'session.nextcloudUser', subject: ['provider' => 'nextcloud']));
+		$this->assertNull(actual: $claims->valueOf(scopeClaim: 'session.nextcloudUser', subject: ['subjectRef' => 42, 'provider' => 'nextcloud']));
+	}//end testAResolvedSubjectAnswersItsNextcloudUser()
 }//end class

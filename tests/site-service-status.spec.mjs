@@ -35,3 +35,13 @@ test('the footer links to it', () => {
 	const about = site.menus.find((m) => m.title === 'Over deze website')
 	assert.ok(about.items.some((item) => item.link === '/status'))
 })
+
+test('a visitor reads the service, its explanation and its state under the column names Dienst, Toelichting and Status', () => {
+	const table = page.body.widgets.find((w) => w.widgetKey === 'nlPublicTable')
+	assert.deepEqual(table.props.columns, [
+		{ key: 'service', label: 'Dienst' },
+		{ key: 'message', label: 'Toelichting' },
+		{ key: 'state', label: 'Status' },
+	])
+	assert.notEqual(page.status, 'draft', 'a visitor can open the page only when it is published')
+})
