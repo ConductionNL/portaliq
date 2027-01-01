@@ -101,6 +101,7 @@ class PlainWidgetLabels {
 		'nlOwnBackups'       => 'Back-ups van je omgeving',
 		'nlOwnHandovers'     => 'Toegangsgegevens die voor je klaarstaan',
 		'nlOwnUsage'         => 'Opslag en gebruikers van je omgeving',
+		'nlOwnMonthBars'     => 'Bedrag per maand van je eigen gegevens',
 		'nlOwnPrepaidHours'  => 'Je strippenkaarten',
 		'nlOwnBalance'       => 'Tegoed, zoals je strippenkaart',
 		'nlOwnTiles'         => 'Overzichtstegels',

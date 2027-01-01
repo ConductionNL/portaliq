@@ -172,6 +172,8 @@
 	"Your open credential handovers": "Ihre bereitliegenden Zugangsdaten",
 	"The keys and passwords handed to you that still wait for you, with how many are ready to view. Never shows a secret value.": "Die Schlüssel und Passwörter, die für Sie bereitliegen, mit der Anzahl, die angesehen werden kann. Zeigt nie einen geheimen Wert.",
 	"Storage and users of your environment": "Speicher und Benutzer Ihrer Umgebung",
+	"Sum per month of your own records": "Summe pro Monat Ihrer eigenen Datensätze",
+	"The sum of one field of your own records per month of one year, as bars with the amount under each bar.": "Die Summe eines Feldes Ihrer eigenen Datensätze pro Monat eines Jahres, als Balken mit dem Betrag unter jedem Balken.",
 	"Storage and users in use in your own environment, against what your contract holds.": "Belegter Speicher und Benutzer in Ihrer eigenen Umgebung, verglichen mit Ihrem Vertrag.",
 	"Your prepaid hours": "Ihre vorausbezahlten Stunden",
 	"Each prepaid hour bundle of your organisation as a card: hours left of the hours bought, a bar of what is used and the term.": "Jedes vorausbezahlte Stundenkontingent Ihrer Organisation als Karte: verbleibende von den gekauften Stunden, ein Balken des Verbrauchs und die Laufzeit.",
