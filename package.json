@@ -131,6 +131,7 @@
     "check:aside-note-counts": "node --test tests/aside-note-counts.spec.mjs",
     "check:service-levels-block": "node --test tests/service-levels-block.spec.mjs",
     "check:commonground-environment-tabs": "node --test tests/commonground-environment-tabs.spec.mjs",
+    "check:commonground-environment-handover-note": "node --test tests/commonground-environment-handover-note.spec.mjs",
     "check:tabs-counted-line": "node --test tests/tabs-counted-line.spec.mjs",
     "check:tab-own-field": "node --test tests/tab-own-field.spec.mjs",
     "check:table-foot-line": "node --test tests/table-foot-line.spec.mjs",
