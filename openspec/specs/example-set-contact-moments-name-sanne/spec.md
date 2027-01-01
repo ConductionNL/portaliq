@@ -12,5 +12,5 @@ The contact moments on `woo-fietspad` SHALL name Sanne de Vries's BRP person as 
 #### Scenario: Sanne's history
 - **GIVEN** the set is installed
 - **WHEN** a handler opens Sanne de Vries as a contact
-- **THEN** her four contact moments about the Lindelaan request SHALL be listed
+- **THEN** her five contact moments about the Lindelaan request SHALL be listed
 - @e2e exclude covered by tests/Unit/Settings/ZuiddrechtContactMomentsNameSanneTest.php (PHPUnit over the set file; the listing itself is dossiq's contact view)
