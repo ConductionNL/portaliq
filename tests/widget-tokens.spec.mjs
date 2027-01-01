@@ -236,6 +236,9 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// board conduction/PtTeam: the notice switches; Utrecht ships no
 		// switch CSS. Layout and tokens only.
 		'nlOwnNotices',
+		// board commonground/PtInvoices: the month bars; NL Design System ships
+		// no chart CSS. Layout and theme tokens only.
+		'nlOwnMonthBars',
 		// board conduction/PtAccount: the sign-in protection card, rows of a
 		// label, a value and a link; layout and tokens only.
 		'nlOwnSecurity',
