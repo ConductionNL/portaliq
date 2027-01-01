@@ -221,7 +221,10 @@
 				v-if="single && showNavigation"
 				:id="designed ? 'pq-site-navigation' : undefined"
 				class="ac-c-navigation__container pq-site__header-nav"
-				:class="{ 'pq-site__nav--open': designed && menuOpen }"
+				:class="{
+					'pq-site__nav--open': designed && menuOpen,
+					'pq-site__nav--lists-items': listsItemsOnPhone,
+				}"
 				data-testid="site-header-nav">
 				<SiteMenu
 					v-for="menu in menus"
@@ -363,7 +366,10 @@
 			v-if="!single && showNavigation && (!emblem || session)"
 			:id="designed ? 'pq-site-navigation' : undefined"
 			class="ac-header__navigation-secondary"
-			:class="{ 'pq-site__nav--open': designed && menuOpen }">
+			:class="{
+				'pq-site__nav--open': designed && menuOpen,
+				'pq-site__nav--lists-items': listsItemsOnPhone,
+			}">
 			<div class="container">
 				<div class="ac-c-navigation__container">
 					<SiteMenu
@@ -775,6 +781,25 @@ export default {
 		},
 
 		/**
+		 * Whether the phone's open menu lists every menu's items under its title
+		 * instead of in a dropdown (headerTools.phoneMenuHoldsAccount, board
+		 * conduction/PtChromePhone).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/mijn-conduction-one-phone-menu/specs/site-chrome/spec.md#requirement-a-portal-may-hold-the-account-menu-in-its-phone-menu
+		 */
+		listsItemsOnPhone() {
+			// Without a menu button the account part could not be opened, so
+			// the account button stays (no way to sign out otherwise).
+			return (
+				this.designed
+				&& this.headerTools.phoneMenuHoldsAccount === true
+				&& this.showNavigation
+				&& this.menus.length > 0
+			)
+		},
+
+		/**
 		 * What HeaderTools gets about the account and the search, the same in
 		 * the utility line and in a designed header without one.
 		 *
@@ -811,6 +836,7 @@ export default {
 				organisations: this.switchOrganisations,
 				organisationLabel: this.organisationLabel,
 				compactMenu: this.headerTools.compactMenu === true,
+				phoneMenuHoldsAccount: this.listsItemsOnPhone,
 			}
 		},
 
@@ -1127,6 +1153,26 @@ export default {
  * take their own row under the logo instead.
  */
 /* The language switch sits on the masthead row, before the search. */
+/*
+ * A MENU OPENS OVER THE PAGE, AT ITS OWN WIDTH (board conduction/PtChrome:
+ * a 340 px flyout at z-index 5). The dropdown had no width, so it shrank to
+ * its 130 px menu item and wrapped every line, and the header had no level of
+ * its own, so the figures row below (z-index 1, later on the page) painted
+ * over the open menu. Measured on mijn-conduction at 1440 px.
+ */
+@media (min-width: 768px) {
+	.pq-site__header {
+		position: relative;
+		z-index: 5;
+	}
+
+	.pq-site__header :deep(.ac-c-navigation__dropdown) {
+		box-sizing: border-box;
+		inline-size: 340px;
+		max-inline-size: calc(100vw - 32px);
+	}
+}
+
 @media (min-width: 768px) {
 	.pq-site__header--designed .ac-header__right-section {
 		display: flex;
@@ -1197,6 +1243,37 @@ export default {
 		:deep(.ac-c-navigation__ul) {
 		flex-direction: column;
 		align-items: stretch;
+	}
+	/* One phone menu (board conduction/PtChromePhone): each menu's items
+	   stand under its title in the flow, not in a dropdown beside it. */
+	.pq-site__header--designed
+		.pq-site__header-nav.pq-site__nav--open.pq-site__nav--lists-items
+		:deep(.ac-c-navigation__dropdown) {
+		display: block;
+		position: static;
+		box-shadow: none;
+		box-sizing: border-box;
+		inline-size: auto;
+		min-inline-size: 0;
+		padding-inline-start: 16px;
+	}
+	/* The titles stand in one column that fits the screen, not two. */
+	.pq-site__header--designed
+		.pq-site__header-nav.pq-site__nav--open.pq-site__nav--lists-items
+		:deep(.ac-c-navigation__ul) {
+		flex-direction: column;
+		flex-wrap: nowrap;
+		align-items: stretch;
+		max-block-size: none;
+	}
+	.pq-site__header--designed
+		.pq-site__header-nav.pq-site__nav--open.pq-site__nav--lists-items
+		:deep(.ac-c-navigation__li) {
+		box-sizing: border-box;
+		flex: 0 0 auto;
+		inline-size: 100%;
+		max-inline-size: 100%;
+		min-inline-size: 0;
 	}
 	.pq-site__header-action {
 		flex: 0 0 auto;

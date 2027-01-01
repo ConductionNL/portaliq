@@ -3057,11 +3057,11 @@ class ContributionController extends Controller implements PortalProtected {
 		// No session, no party: a client never names whose it is.
 		$data = (new SessionPartyField())->stamp(action: $action, subject: [], data: $data);
 
-		// A form that posts to an app endpoint on this instance is forwarded
-		// there; nothing is written here (REQ-LFE-001).
-		$endpointForm = new EndpointFormSubmit(forwarder: $this->forwarder, rateLimit: $this->rateLimit);
-		if ($endpointForm->isEndpointDestination(action: $action) === true) {
-			return $endpointForm->submit(action: $action, answers: $whitelisted);
+		// A form that posts to an app endpoint, on this instance or an allowed
+		// remote, is forwarded there; nothing is written here (REQ-LFE-001).
+		$endpointAnswer = $this->endpointFormAnswer(action: $action, answers: $whitelisted);
+		if ($endpointAnswer !== null) {
+			return $endpointAnswer;
 		}
 
 		if (is_array($action['destination'] ?? null) === true) {
@@ -3070,6 +3070,33 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return $this->anonymousObject(register: $register, schema: $schema, data: $data);
 	}//end writeAnonymous()
+
+	/**
+	 * The answer of a form whose destination is an app endpoint, or null when
+	 * it is not one. A filled honeypot is a bot: it reads a success and
+	 * nothing is sent.
+	 *
+	 * @param array<string, mixed> $action  The matched landing-page action.
+	 * @param array<string, mixed> $answers The whitelisted answers.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
+	 */
+	private function endpointFormAnswer(array $action, array $answers): ?JSONResponse {
+		$localForm = new EndpointFormSubmit(forwarder: $this->forwarder, rateLimit: $this->rateLimit);
+		if ($localForm->isEndpointDestination(action: $action) === false) {
+			return null;
+		}
+
+		if (trim((string)$this->request->getParam(key: '_hp', default: '')) !== '') {
+			return new JSONResponse(['object' => []]);
+		}
+
+		// The intake carries the allowlist of remote destinations (REQ-LFE-004);
+		// without it only this instance's endpoints are reached.
+		return ($this->intake?->submitToEndpoint(action: $action, answers: $answers) ?? $localForm->submit(action: $action, answers: $answers));
+	}//end endpointFormAnswer()
 
 	/**
 	 * Write the anonymous body as an object and answer it.
@@ -3524,27 +3551,39 @@ class ContributionController extends Controller implements PortalProtected {
 		$aggregate = $this->registry->aggregateFor($subject);
 		foreach (($aggregate['contributions'] ?? []) as $contribution) {
 			foreach (($contribution['actions'] ?? []) as $action) {
-				if (($action['type'] ?? '') !== 'update'
-					|| ($action['register'] ?? '') !== $register
-					|| ($action['schema'] ?? '') !== $schema
-				) {
-					continue;
+				if ($this->isUpdateAction(action: $action, wanted: ['register' => $register, 'schema' => $schema, 'id' => $actionId]) === true) {
+					return ['action' => $action, 'app' => (string)($contribution['app'] ?? '')];
 				}
-
-				// When the caller names an action (`?action=`), match it exactly
-				// so a specific status transition (e.g. `closeExample` with its
-				// server-enforced `set`) is applied — not just the first update
-				// action for the schema. No `actionId` keeps the v1 behaviour.
-				if ($actionId !== '' && (string)($action['id'] ?? '') !== $actionId) {
-					continue;
-				}
-
-				return ['action' => $action, 'app' => (string)($contribution['app'] ?? '')];
 			}
 		}
 
 		return null;
 	}//end authorisedUpdateAction()
+
+	/**
+	 * Whether a contributed action is the update action asked for.
+	 *
+	 * When the caller names an action (`?action=`), it matches exactly, so a
+	 * specific status transition (e.g. `closeExample` with its server-enforced
+	 * `set`) is applied, not just the first update action for the schema. No
+	 * `actionId` keeps the v1 behaviour.
+	 *
+	 * @param array<string, mixed>                              $action The contributed action.
+	 * @param array{register: string, schema: string, id: string} $wanted The requested register and schema,
+	 *                                                                    and an optional action id to match exactly.
+	 *
+	 * @return bool
+	 */
+	private function isUpdateAction(array $action, array $wanted): bool {
+		if (($action['type'] ?? '') !== 'update'
+			|| ($action['register'] ?? '') !== $wanted['register']
+			|| ($action['schema'] ?? '') !== $wanted['schema']
+		) {
+			return false;
+		}
+
+		return $wanted['id'] === '' || (string)($action['id'] ?? '') === $wanted['id'];
+	}//end isUpdateAction()
 
 	/**
 	 * Read the request body and keep only the whitelisted fields.
@@ -4335,18 +4374,12 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @return array{app: string, collection: string, title: string, rows: array}|null
 	 */
 	private function exportPart(array $subject, string $app, mixed $collection): ?array {
-		if (is_array($collection) === false || ($collection['anonymous'] ?? false) === true) {
+		$target = self::exportTarget(subject: $subject, collection: $collection);
+		if ($target === null) {
 			return null;
 		}
 
-		$register = (string)($collection['register'] ?? '');
-		$schema   = (string)($collection['schema'] ?? '');
-		if ($register === '' || $schema === ''
-			|| (new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($collection['minTrust'] ?? null)) === false
-		) {
-			return null;
-		}
-
+		[$register, $schema] = $target;
 		return [
 			'app'        => $app,
 			'collection' => (string)($collection['id'] ?? $schema),
@@ -4354,6 +4387,33 @@ class ContributionController extends Controller implements PortalProtected {
 			'rows'       => $this->screenRows(subject: $subject, match: ['collection' => $collection, 'app' => $app], register: $register, schema: $schema),
 		];
 	}//end exportPart()
+
+	/**
+	 * The register and schema of a collection the subject may take in the
+	 * export, or null: an anonymous collection, one without a register or
+	 * schema, or one above the session's trust is left out.
+	 *
+	 * @param array<string, mixed> $subject    The resolved subject.
+	 * @param mixed                $collection The declared collection.
+	 *
+	 * @return array{string, string}|null The register and the schema.
+	 */
+	private static function exportTarget(array $subject, mixed $collection): ?array {
+		if (is_array($collection) === false || ($collection['anonymous'] ?? false) === true) {
+			return null;
+		}
+
+		$target = [(string)($collection['register'] ?? ''), (string)($collection['schema'] ?? '')];
+		if (in_array('', $target, true) === true) {
+			return null;
+		}
+
+		if ((new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($collection['minTrust'] ?? null)) === false) {
+			return null;
+		}
+
+		return $target;
+	}//end exportTarget()
 
 	/**
 	 * The zip behind a mailed link, once, to a session of the resident who

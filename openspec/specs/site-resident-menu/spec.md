@@ -321,3 +321,68 @@ the key, or with any other value, the pages the groups do not place SHALL follow
 - **WHEN** an app contributes a page its groups do not name
 - **THEN** that page follows the declared groups in a group of its own
 - @e2e exclude covered by tests/mijn-conduction-menu-stackiq.spec.mjs 'onlyDeclared leaves an unplaced app out of the menu' (node: without onlyDeclared the unplaced app's page stands in a group of its own)
+
+### Requirement: A dropdown of the resident menu may close with a counted line
+A portal's `residentMenu` MAY declare `summaries`, keyed by the name (`app:page`) of an item that has a count under `residentMenu.badges`, each with `texts` (a text per language code) and optional `counts` (named counts, each a `where` over the item's counted rows). The portal SHALL keep only keys that name an item, at most 10 of them, texts under language codes, and at most 5 named counts; the name `count` is reserved for the item's own counted rows. While the menu stands in the header bar, a dropdown SHALL end with the line of its first summarised item that has counted rows, in the page language, with `{count}` and each named count filled from the rows the badge counts. A dropdown with no summarised item with counted rows SHALL draw no line.
+
+#### Scenario: the Tickets flyout closes with its count
+- **GIVEN** mijn-conduction summarising `pipelinq:organisationRequests` as "{count} open, {waiting} wachten op jou", with waiting the rows in status `awaiting_customer`
+- **WHEN** a signed-in client reading Dutch with three open tickets, one awaiting the customer, opens the Tickets dropdown in the header bar
+- **THEN** the dropdown ends with the line "3 open, 1 wachten op jou"
+- @e2e exclude covered by tests/resident-menu-in-header.spec.mjs 'a dropdown carries the portal summary line of its counted item (PtChrome)' and 'the dropdown draws the summary line and mijn-conduction declares it' (node, check:site-resident-menu)
+
+#### Scenario: nothing counted, no line
+- **GIVEN** the same summary
+- **WHEN** the client has no counted tickets
+- **THEN** the Tickets dropdown draws no counted line
+- @e2e exclude covered by tests/resident-menu-in-header.spec.mjs 'a dropdown carries the portal summary line of its counted item (PtChrome)' (node: no counted rows, another language or no summaries give no line)
+
+#### Scenario: a summary of something that is not an item is dropped
+- **GIVEN** `summaries` with a key that is not an `app:page` name, or a named count called `count`
+- **WHEN** the portal projects its resident menu
+- **THEN** that key or that named count is not in the projected summaries
+- @e2e exclude covered by tests/Unit/Service/Cms/PortalResidentMenuTest.php testAPortalSummarisesADropdown (PHPUnit: a key that names no item and a named count called count are left out)
+
+### Requirement: A portal's layout may name a placed item in the menu only
+
+A group item of `residentMenu.groups` MAY be an object `{item, name, names}`. The site MUST place the section or contributed page that `item` names exactly as it places a plain name: in the same group and position, with the same key, link, count and description, and left out when the plain name would be left out. In the menu the item MUST read `names` in the page language, else `name`, else its own name. The page heading and the breadcrumb MUST keep the names they have without the entry. Any other object, or an `item` that is not a non-empty text, MUST NOT be read as such an entry.
+
+#### Scenario: mijn-conduction's Tickets dropdown
+- **GIVEN** mijn-conduction places `{item: "pipelinq:organisationRequests", name: "Mijn tickets", names: {en: "My tickets"}}` first in its Tickets group, as board conduction/PtChrome draws it
+- **WHEN** a signed-in client whose portal has pipelinq's client requests page opens the Tickets dropdown in Dutch and in English
+- **THEN** the first item reads "Mijn tickets" and "My tickets" and leads to the client requests page, and that page's heading and breadcrumb still read "Tickets"
+- @e2e exclude covered by tests/resident-menu-renamed-items.spec.mjs 'mijn-conduction lists its tickets as Mijn tickets first under Tickets, in Dutch and English' and 'the page heading and breadcrumb name stay Tickets' (node)
+
+#### Scenario: The page is not there
+- **GIVEN** the same layout on a portal without pipelinq
+- **WHEN** the menu is built
+- **THEN** the Tickets group holds no entry for it and starts with Ticket aanmaken
+- @e2e exclude covered by tests/resident-menu-renamed-items.spec.mjs 'without pipelinq the renamed item is left out, as the contributed page is' (node)
+
+#### Scenario: Not such an entry
+- **GIVEN** a group item that is text, a plain link `{name, link}`, an empty object or `{item: ""}`
+- **WHEN** the menu is built
+- **THEN** it is not read as a renamed item
+- @e2e exclude covered by tests/resident-menu-renamed-items.spec.mjs 'anything else is no renamed item' (node) and tests/Unit/Service/Cms/RenamedMenuItemTest.php::testAnythingElseIsNoRenamedItem (phpunit)
+
+### Requirement: A dropdown summary may stand under its own item
+
+A `residentMenu.summaries` entry MAY declare `placement`, `foot` or `item`; without it the placement MUST be `foot`. With `foot` the counted line MUST stand at the foot of the dropdown, as before. With `item` the line MUST stand under the summarised item in place of that item's description, and the dropdown MUST NOT draw it at its foot. When nothing is counted there MUST be no line, and the item MUST keep its own description.
+
+#### Scenario: mijn-conduction counts its tickets under Mijn tickets
+- **GIVEN** mijn-conduction's ticket summary says `placement: "item"`, as board conduction/PtChrome draws it
+- **WHEN** a signed-in client with 2 open tickets and 1 waiting on them opens the Tickets dropdown
+- **THEN** the line "3 open, 1 wachten op jou" stands under the ticket item in place of its description, and the dropdown has no line at its foot
+- @e2e exclude covered by tests/resident-menu-in-header.spec.mjs 'a summary with placement item stands under its own item, not at the foot (PtChrome)' (node)
+
+#### Scenario: Nothing counted
+- **GIVEN** the same summary and no counted rows
+- **WHEN** the dropdown is opened
+- **THEN** the item shows its own description and there is no counted line
+- @e2e exclude covered by tests/resident-menu-in-header.spec.mjs 'a summary with placement item stands under its own item, not at the foot (PtChrome)' (node: no counted rows keep the item's own description)
+
+#### Scenario: A summary without placement
+- **GIVEN** a summary with no `placement`
+- **WHEN** its dropdown has counted rows
+- **THEN** the line stands at the foot of the dropdown, as before
+- @e2e exclude covered by tests/resident-menu-in-header.spec.mjs 'a dropdown carries the portal summary line of its counted item (PtChrome)' (node: a summary without placement closes the dropdown)

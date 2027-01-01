@@ -38,6 +38,7 @@ const LISTS = {
 	sharedBlocks: 'sharedBlock',
 	menus: 'menu',
 	pages: 'page',
+	media: 'media',
 	news: 'newsItem',
 	glossary: 'glossaryTerm',
 }
@@ -101,6 +102,11 @@ function owned(schema, object, portal) {
 			status: 'published',
 			...object,
 		}
+	}
+	if (schema === 'media') {
+		// The file is attached after the item exists, it is no property of the item.
+		const { file, ...stored } = object
+		return { portal: portal.slug, ...stored }
 	}
 	return { portal: portal.slug, ...object }
 }

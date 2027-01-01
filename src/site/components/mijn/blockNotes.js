@@ -557,6 +557,7 @@ function logField(note) {
 const DISPLAY_FIELDS = [
 	displayField,
 	toneField,
+	insetField,
 	iconField,
 	countFields,
 	atField,
@@ -597,6 +598,24 @@ function displayField(note) {
  */
 function addDisplayFields(shaped, note) {
 	Object.assign(shaped, picked(DISPLAY_FIELDS, note))
+}
+
+/** An inset the portal may give one side card: a length in px or rem, nothing else. */
+const NOTE_INSET = /^(?:\d{1,3}(?:\.\d{1,2})?(?:px|rem)\s*){1,4}$/
+
+/**
+ * A side card's own inner spacing when it names a plain length (board
+ * conduction/PtTickets: the three cards beside the tickets list draw 24 px
+ * where the site's other side cards draw 20 px). Anything that is not one to
+ * four px or rem lengths is left out, so the card keeps the set's inset.
+ *
+ * @param {object} note The note.
+ * @return {{inset: string}|null} The field.
+ * @spec openspec/changes/ticket-side-card-inset/specs/portal-contribution-contract/spec.md#requirement-a-side-note-may-carry-its-own-inset
+ */
+export function insetField(note) {
+	const inset = typeof note?.inset === 'string' ? note.inset.trim() : ''
+	return NOTE_INSET.test(inset) ? { inset } : null
 }
 
 /**

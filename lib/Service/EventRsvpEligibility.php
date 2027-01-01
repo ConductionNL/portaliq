@@ -68,13 +68,12 @@ class EventRsvpEligibility {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-event-is-authored-per-school-group-or-child-with-guardian-rsvp
 	 */
 	public function answerableEvent(string $subjectRef, string $eventId, string $childRef, string $response): ?array {
-		$named = ($subjectRef !== '' && $eventId !== '' && $childRef !== '');
-		if ($named === false || in_array($response, self::ALLOWED_RESPONSES, true) === false) {
+		if (self::isNamedAnswer(response: $response, names: [$subjectRef, $eventId, $childRef]) === false) {
 			return null;
 		}
 
-		$event = $this->feedReader->readOwnEvent(subjectRef: $subjectRef, id: $eventId);
-		if ($event === null || ($event['rsvpEnabled'] ?? false) !== true) {
+		$event = $this->rsvpEvent(subjectRef: $subjectRef, eventId: $eventId);
+		if ($event === null) {
 			return null;
 		}
 
@@ -84,6 +83,35 @@ class EventRsvpEligibility {
 
 		return null;
 	}//end answerableEvent()
+
+	/**
+	 * Whether the response is a known one and every name is filled in.
+	 *
+	 * @param string             $response The response.
+	 * @param array<int, string> $names    The person, event and child named in the request.
+	 *
+	 * @return bool
+	 */
+	private static function isNamedAnswer(string $response, array $names): bool {
+		return in_array($response, self::ALLOWED_RESPONSES, true) === true && in_array('', $names, true) === false;
+	}//end isNamedAnswer()
+
+	/**
+	 * The person's own event with RSVP on, or null.
+	 *
+	 * @param string $subjectRef The answering person's own subjectRef.
+	 * @param string $eventId    The event id.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function rsvpEvent(string $subjectRef, string $eventId): ?array {
+		$event = $this->feedReader->readOwnEvent(subjectRef: $subjectRef, id: $eventId);
+		if ($event === null || ($event['rsvpEnabled'] ?? false) !== true) {
+			return null;
+		}
+
+		return $event;
+	}//end rsvpEvent()
 
 	/**
 	 * Whether the person may answer for the child: the child themselves when

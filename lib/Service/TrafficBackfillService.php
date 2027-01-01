@@ -181,11 +181,8 @@ class TrafficBackfillService implements TrafficBackfillServiceInterface {
 		for ($back = (int)$config['retentionDays']; $back >= 0; $back--) {
 			$date = $now->modify('-' . $back . ' days')->format('Y-m-d');
 			$records = $this->aggregation->dayRecords(slug: $slug, date: $date, config: $config, now: $now);
-			if ($records === null) {
-				continue;
-			}
-
-			if ($this->guard->lostEvents(record: $records[''], stored: $this->store->findDaily(portal: $slug, date: $date)) === true) {
+			// A day with no records, or one whose rebuild would drop stored events, keeps what is stored.
+			if ($records === null || $this->guard->lostEvents(record: $records[''], stored: $this->store->findDaily(portal: $slug, date: $date)) === true) {
 				continue;
 			}
 

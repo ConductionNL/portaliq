@@ -21,6 +21,7 @@ beside the snippet.
 - **WHEN** the admin opens the page in the CMS admin
 - **THEN** the snippet is shown with that origin named beside it
 - e2e: `tests/e2e/embedded-intake-form.spec.ts`
+- @e2e exclude covered by tests/Unit/Controller/FormBindingAdminControllerTest.php::testABindingWithAllowedOriginsGetsAnEmbedSnippet (the snippet and its origins), tests/Unit/Service/Intake/PortalEmbedSnippetDescriptionTest.php::testOneOriginReadsAsASentence (the origin named beside it) (phpunit) and tests/form-binding-embed.spec.mjs 'posts the binding without bookkeeping keys and opens the dialog' (node); the e2e file has no test that opens the admin dialog
 
 #### Scenario: A form with no allowed origins serves nobody
 - **GIVEN** a portal form with an empty `allowedOrigins`

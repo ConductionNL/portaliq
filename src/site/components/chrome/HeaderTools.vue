@@ -15,7 +15,10 @@
 	-->
 	<div
 		class="pq-header-tools"
-		:class="{ 'pq-header-tools--compact-menu': compactMenu }"
+		:class="{
+			'pq-header-tools--compact-menu': compactMenu,
+			'pq-header-tools--phone-account': session && phoneMenuHoldsAccount,
+		}"
 		data-testid="site-header-tools">
 		<form
 			v-if="searchBox.enabled"
@@ -342,6 +345,84 @@
 			{{ signIn || accountLabel }}
 		</a>
 
+		<!-- The account part of the one phone menu, under the nav while the
+		     menu is open (headerTools.phoneMenuHoldsAccount, board
+		     conduction/PtChromePhone): the person with their address, their
+		     organisations, then the account menu's entries. Phones only. -->
+		<div
+			v-if="session && phoneMenuHoldsAccount && menuOpen"
+			class="pq-header-tools__phone-account"
+			data-testid="site-phone-account">
+			<p v-if="person" class="pq-header-tools__phone-person">
+				<span class="pq-header-tools__initials" aria-hidden="true">{{
+					person.initials
+				}}</span>
+				<span class="pq-header-tools__who">
+					<span class="pq-header-tools__name">{{ person.name }}</span>
+					<span
+						v-if="person.email"
+						class="pq-header-tools__subline"
+						data-testid="site-phone-account-email"
+						>{{ person.email }}</span
+					>
+				</span>
+			</p>
+			<p
+				v-if="organisations.length > 1"
+				id="pq-phone-account-organisations"
+				class="pq-header-tools__phone-label"
+				data-testid="site-phone-account-organisations-label">
+				{{ organisationLabel }}
+			</p>
+			<ul
+				v-if="organisations.length > 1"
+				class="pq-header-tools__organisations"
+				aria-labelledby="pq-phone-account-organisations">
+				<li
+					v-for="organisation in organisations"
+					:key="'phone-' + organisation.clientId"
+					data-testid="site-phone-account-organisation">
+					<button
+						type="button"
+						class="pq-header-tools__organisation"
+						:aria-pressed="String(organisation.active === true)"
+						@click="chooseOrganisation(organisation)">
+						<span
+							class="pq-header-tools__organisation-initials"
+							aria-hidden="true"
+							>{{ initialsOf(organisation.organisationName) }}</span
+						>
+						<span class="pq-header-tools__organisation-name">{{
+							organisation.organisationName
+						}}</span>
+					</button>
+				</li>
+			</ul>
+			<ul class="pq-header-tools__phone-entries">
+				<li
+					v-for="entry in leadingEntries"
+					:key="'phone-' + entry.key"
+					data-testid="site-phone-account-entry">
+					<a :href="entry.href" @click.prevent="openEntry(entry)">{{
+						entry.label
+					}}</a>
+				</li>
+				<li v-if="accountLink && !accountEntryFirst">
+					<a :href="ownEntryHref" @click.prevent="openAccountLink">{{
+						accountLink.label
+					}}</a>
+				</li>
+				<li>
+					<button
+						type="button"
+						data-testid="site-phone-account-signout"
+						@click="signOut">
+						{{ signOutLabel }}
+					</button>
+				</li>
+			</ul>
+		</div>
+
 		<button
 			v-if="hasMenu"
 			type="button"
@@ -411,6 +492,8 @@ export default {
 		menuLabel: { type: String, default: 'Menu' },
 		/** Whether the phone's menu button is an icon on the logo row (headerTools.compactMenu, board conduction/PtHomePhone). */
 		compactMenu: { type: Boolean, default: false },
+		/** Whether the open phone menu holds the account part and the account button is hidden on a phone (headerTools.phoneMenuHoldsAccount, board conduction/PtChromePhone). */
+		phoneMenuHoldsAccount: { type: Boolean, default: false },
 		/** `[{kind, route, label, count}]` from headerToolsOf(): the bell and help buttons. */
 		actions: { type: Array, default: () => [] },
 		/** Whether the chip opens a menu holding the own area and signing out. */

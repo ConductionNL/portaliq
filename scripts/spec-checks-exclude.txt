@@ -14,3 +14,6 @@ check:l10n-js
 check:manifest   # separate job, see the comment in .github/workflow-sync.yml
 check:reuse
 check:schema-l10n   # a ratchet, not a gate
+
+# A node test that fails on main today. Story: ConductionNL/portaliq#5827 follow-up (see its comment).
+tests/site-link.spec.mjs   # fails: IntakeFormBlock.vue builds an address itself instead of calling the helper

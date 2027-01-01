@@ -1036,6 +1036,23 @@ export default {
 	block-size: var(--nldesign-website-table-row-block-size, auto);
 }
 
+/* A set draws the cell metrics of its board (conduction/PtTickets: 18px text
+   lines, 14px above a body cell, a 10px head, a tinted body cell); each is
+   unset by default, so other sets keep the library look. */
+.pq-collection-table .utrecht-table__header-cell {
+	padding-block: var(--nldesign-website-table-head-padding-block, revert-layer);
+	line-height: var(--nldesign-website-table-line-height, inherit);
+}
+
+.pq-collection-table .utrecht-table__body .utrecht-table__cell {
+	padding-block-start: var(
+		--nldesign-website-table-cell-padding-block-start,
+		revert-layer
+	);
+	line-height: var(--nldesign-website-table-line-height, inherit);
+	background-color: var(--nldesign-website-table-cell-background, revert-layer);
+}
+
 /* A cell holding a list reads one value per line (cells.js joins with a
    line break; array-cells-one-line-per-item). */
 .pq-collection-table .utrecht-table__cell {

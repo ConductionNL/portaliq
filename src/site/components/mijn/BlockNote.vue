@@ -21,6 +21,7 @@
 			'pq-block-note--widget': note.display === 'widget',
 			'pq-block-note--cards': note.display === 'cards',
 		}"
+		:style="note.inset ? { '--pq-block-note-inset': note.inset } : null"
 		data-testid="mijn-block-note">
 		<!-- In the side column the note is a section of its own, so its
 		     title is a heading there (a-portal-lays-out-contributed-blocks). -->
@@ -677,7 +678,12 @@ export default {
 	/* A set may close the card up (board commonground/PtTickets: the three
 	   cards under the ticket box). */
 	gap: var(--nldesign-website-note-aside-gap, 0.75rem);
-	padding: var(--nldesign-website-note-aside-padding, 1.5rem);
+	/* A card may carry its own inset (board conduction/PtTickets: 24 px beside
+	   the tickets list); without one it reads the set's. */
+	padding: var(
+		--pq-block-note-inset,
+		var(--nldesign-website-note-aside-padding, 1.5rem)
+	);
 	border: var(--nldesign-website-note-aside-border-width, 0) solid
 		var(
 			--nldesign-website-account-panel-border-color,
