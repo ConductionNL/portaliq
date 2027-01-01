@@ -81,7 +81,7 @@ class PasswordSetupLink {
 		$token = $this->tokens->create(user: $user, subject: self::SUBJECT, passwordPrefix: $email);
 
 		if ($portalHost !== '') {
-			return $this->portalLink(portalHost: $portalHost, user: $user, token: $token);
+			return $this->portalLink(portalHost: $portalHost, fragment: ['resetUser' => $user->getUID(), 'resetToken' => $token]);
 		}
 
 		return $this->urls->linkToRouteAbsolute(
@@ -94,16 +94,13 @@ class PasswordSetupLink {
 	 * The link that opens the portal's own sign-in card.
 	 *
 	 * @param string $portalHost The portal's host.
-	 * @param IUser  $user       The account holder.
-	 * @param string $token      The reset token.
+	 * @param array  $fragment   The account and reset token the page reads from the address.
 	 *
 	 * @return string The absolute link.
 	 *
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
 	 */
-	private function portalLink(string $portalHost, IUser $user, string $token): string {
-		return 'https://'.$portalHost.RetiredBundleAddress::OWN_AREA.'#'.http_build_query(
-			data: ['resetUser' => $user->getUID(), 'resetToken' => $token]
-		);
+	private function portalLink(string $portalHost, array $fragment): string {
+		return 'https://'.$portalHost.RetiredBundleAddress::OWN_AREA.'#'.http_build_query(data: $fragment);
 	}//end portalLink()
 }//end class

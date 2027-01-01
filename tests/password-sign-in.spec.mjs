@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { blankCardState, loginOutcome, platformAddresses, requestTokenFromPage, setNewPassword } from '../src/site/lib/passwordSignIn.js'
+import { addressAfterSignIn, blankCardState, loginOutcome, platformAddresses, postSignIn, requestTokenFromPage, setNewPassword } from '../src/site/lib/passwordSignIn.js'
 
 test('the sign-in, its token and the way back follow the account route', () => {
 	assert.deepEqual(
@@ -107,4 +107,21 @@ test('an unreadable or empty final address is a wrong password', () => {
 	assert.equal(loginOutcome('', '/login'), 'wrong-password')
 	assert.equal(loginOutcome('/index.php/login/challenge/totp', '/index.php/login'), 'second-step')
 	assert.equal(loginOutcome('/index.php/apps/portaliq/x', '/index.php/login'), 'signed-in')
+})
+
+test('where the browser goes after the post follows the outcome', () => {
+	assert.equal(addressAfterSignIn({ outcome: 'signed-in', finalUrl: '/' }, '/mijn'), '/mijn')
+	assert.equal(addressAfterSignIn({ outcome: 'wrong-password', finalUrl: '' }, '/mijn'), null)
+	const next = addressAfterSignIn({ outcome: 'second-step', finalUrl: 'https://cloud.example/index.php/login/challenge/totp?user=u' }, '/mijn')
+	assert.equal(next, '/index.php/login/challenge/totp?user=u&redirect_url=%2Fmijn')
+})
+
+test('the post reads its outcome from the address it ended on and survives a network error', async () => {
+	globalThis.FormData = class { constructor() { this.entries = [['user', 'fenna']] } [Symbol.iterator]() { return this.entries[Symbol.iterator]() } }
+	const target = { login: '/index.php/login', form: {} }
+	const ended = (url, ok = true) => async () => ({ ok, url })
+	assert.deepEqual(await postSignIn(target, ended('/index.php/apps/portaliq/x')), { outcome: 'signed-in', finalUrl: '/index.php/apps/portaliq/x' })
+	assert.equal((await postSignIn(target, ended('/index.php/login/challenge/totp'))).outcome, 'second-step')
+	assert.equal((await postSignIn(target, ended('/index.php/login', false))).outcome, 'wrong-password')
+	assert.deepEqual(await postSignIn(target, async () => { throw new Error('down') }), { outcome: 'wrong-password', finalUrl: '' })
 })

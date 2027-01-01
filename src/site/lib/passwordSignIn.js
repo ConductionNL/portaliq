@@ -243,33 +243,57 @@ function outcomeOfStatus(response) {
 }
 
 /**
- * Post the card's fields to the platform's sign-in and read how it ended.
+ * The request that posts the card's fields to the platform's sign-in.
  *
- * @param {{login: string}} addresses The platform's addresses (`platformAddresses`).
  * @param {HTMLFormElement} form The card's form.
- * @param {typeof fetch} fetchImpl The fetch to use.
- * @return {Promise<{outcome: 'signed-in'|'wrong-password'|'second-step', finalUrl: string}>} The outcome and the address the post ended on.
+ * @return {object} The fetch options.
  * @spec openspec/changes/portal-own-sign-in-page/specs/portal-nextcloud-account-login/spec.md#scenario-a-wrong-password-stays-on-the-portal-page
  */
-export async function postSignIn(addresses, form, fetchImpl = fetch) {
+function signInRequest(form) {
 	const body = new URLSearchParams(new FormData(form))
 	// The account route mints the session and its token travels in the
 	// address fragment, so it is opened by the browser after this post.
 	body.set('redirect_url', '')
+	return { method: 'POST', credentials: 'same-origin', headers: { Accept: 'text/html' }, body }
+}
+
+/**
+ * Post the card's fields to the platform's sign-in and read how it ended.
+ *
+ * @param {{login: string, form: HTMLFormElement}} target The platform's sign-in address and the card's form.
+ * @param {typeof fetch} fetchImpl The fetch to use.
+ * @return {Promise<{outcome: 'signed-in'|'wrong-password'|'second-step', finalUrl: string}>} The outcome and the address the post ended on.
+ * @spec openspec/changes/portal-own-sign-in-page/specs/portal-nextcloud-account-login/spec.md#scenario-a-wrong-password-stays-on-the-portal-page
+ */
+export async function postSignIn(target, fetchImpl = fetch) {
 	try {
-		const response = await fetchImpl(addresses.login, {
-			method: 'POST',
-			credentials: 'same-origin',
-			headers: { Accept: 'text/html' },
-			body,
-		})
-		const outcome = response.ok
-			? loginOutcome(response.url, addresses.login)
-			: 'wrong-password'
+		const response = await fetchImpl(target.login, signInRequest(target.form))
+		const outcome = response.ok ? loginOutcome(response.url, target.login) : 'wrong-password'
 		return { outcome, finalUrl: response.url }
 	} catch {
 		return { outcome: 'wrong-password', finalUrl: '' }
 	}
+}
+
+/**
+ * Where the browser goes after the sign-in post, or null to stay on the card.
+ *
+ * @param {{outcome: string, finalUrl: string}} result What `postSignIn` returned.
+ * @param {string} back Where the visitor was going.
+ * @return {string|null} The address to open, or null after a wrong password.
+ * @spec openspec/changes/portal-own-sign-in-page/specs/portal-nextcloud-account-login/spec.md#scenario-a-wrong-password-stays-on-the-portal-page
+ */
+export function addressAfterSignIn(result, back) {
+	if (result.outcome === 'signed-in') {
+		return back
+	}
+	if (result.outcome !== 'second-step') {
+		return null
+	}
+	// Only the path and query are used, so the base never shows.
+	const challenge = new URL(result.finalUrl, 'https://portal.invalid')
+	challenge.searchParams.set('redirect_url', back)
+	return challenge.pathname + challenge.search
 }
 
 /**
@@ -284,13 +308,27 @@ export function blankCardState() {
 		token: '',
 		sending: false,
 		failed: false,
-		resetting: false,
-		resetEmail: '',
-		resetSending: false,
-		resetSent: false,
-		resetFailed: false,
-		newPassword: '',
-		newPasswordSending: false,
-		newPasswordState: '',
+		...blankResetState(),
+		...blankNewPasswordState(),
 	}
+}
+
+/**
+ * The "forgotten?" fields before anything is typed.
+ *
+ * @return {object} The reset fields, all empty.
+ * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+ */
+function blankResetState() {
+	return { resetting: false, resetEmail: '', resetSending: false, resetSent: false, resetFailed: false }
+}
+
+/**
+ * The new-password fields before anything is typed.
+ *
+ * @return {object} The new-password fields, all empty.
+ * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+ */
+function blankNewPasswordState() {
+	return { newPassword: '', newPasswordSending: false, newPasswordState: '' }
 }

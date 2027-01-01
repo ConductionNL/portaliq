@@ -34,6 +34,7 @@ use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\RequestedPortalInterface;
 use OCA\Portaliq\Service\Identity\PasswordSet;
+use OCA\Portaliq\Service\Identity\PasswordSetAttempt;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -107,9 +108,7 @@ class PasswordResetController extends Controller {
 	 * Set the new password from the mailed link. The link's account and token
 	 * come from the portal page that read them out of the address.
 	 *
-	 * @param string $userId   The account named in the link.
-	 * @param string $token    The token in the link.
-	 * @param string $password The new password.
+	 * Reads `userId`, `token` and `password` from the request body.
 	 *
 	 * @return JSONResponse `{done: true}`; 404 when the portal offers no account way in;
 	 *                       400 `invalid_link` for a bad or used link;
@@ -121,13 +120,18 @@ class PasswordResetController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 3600)]
 	#[UserRateLimit(limit: 10, period: 3600)]
-	public function set(string $userId = '', string $token = '', string $password = ''): JSONResponse {
+	public function set(): JSONResponse {
 		$site = $this->portals->resolve(request: $this->request, portalSlug: $this->requestedPortal->slug(request: $this->request));
 		if ($site === null || PortalAuthConfig::fromPortal(portal: $site)->offers(mode: 'nextcloud') === false) {
 			return new JSONResponse(['error' => 'mode_not_offered'], Http::STATUS_NOT_FOUND);
 		}
 
-		$outcome = $this->passwordSet->apply(userId: $userId, token: $token, password: $password);
+		$attempt = new PasswordSetAttempt(
+			userId: (string)$this->request->getParam('userId', ''),
+			token: (string)$this->request->getParam('token', ''),
+			password: (string)$this->request->getParam('password', '')
+		);
+		$outcome = $this->passwordSet->apply(attempt: $attempt);
 		if ($outcome === PasswordSet::INVALID) {
 			return new JSONResponse(['error' => 'invalid_link'], Http::STATUS_BAD_REQUEST);
 		}

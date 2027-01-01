@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Identity;
 
 use OCA\Portaliq\Service\Identity\PasswordSet;
+use OCA\Portaliq\Service\Identity\PasswordSetAttempt;
 use OCP\HintException;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -76,7 +77,7 @@ class PasswordSetTest extends TestCase {
 		$tokens->expects($this->once())->method('check')->with('tok', $user, 'lostpassword', 'fenna@example.org', true);
 		$tokens->expects($this->once())->method('delete')->with('tok', $user, 'lostpassword');
 
-		$this->assertSame(PasswordSet::DONE, $this->service(user: $user, tokens: $tokens)->apply(userId: 'fenna', token: 'tok', password: 'new-secret'));
+		$this->assertSame(PasswordSet::DONE, $this->service(user: $user, tokens: $tokens)->apply(attempt: new PasswordSetAttempt(userId: 'fenna', token: 'tok', password: 'new-secret')));
 	}//end testAGoodLinkSetsThePasswordAndUsesTheTokenUp()
 
 	/**
@@ -88,9 +89,9 @@ class PasswordSetTest extends TestCase {
 		$tokens = $this->createMock(IVerificationToken::class);
 		$tokens->expects($this->never())->method('check');
 
-		$this->assertSame(PasswordSet::INVALID, $this->service(user: null, tokens: $tokens)->apply(userId: 'nobody', token: 'tok', password: 'x'));
-		$this->assertSame(PasswordSet::INVALID, $this->service(user: $this->user(), tokens: $tokens)->apply(userId: 'fenna', token: '', password: 'x'));
-		$this->assertSame(PasswordSet::INVALID, $this->service(user: $this->user(), tokens: $tokens)->apply(userId: 'fenna', token: 'tok', password: ''));
+		$this->assertSame(PasswordSet::INVALID, $this->service(user: null, tokens: $tokens)->apply(attempt: new PasswordSetAttempt(userId: 'nobody', token: 'tok', password: 'x')));
+		$this->assertSame(PasswordSet::INVALID, $this->service(user: $this->user(), tokens: $tokens)->apply(attempt: new PasswordSetAttempt(userId: 'fenna', token: '', password: 'x')));
+		$this->assertSame(PasswordSet::INVALID, $this->service(user: $this->user(), tokens: $tokens)->apply(attempt: new PasswordSetAttempt(userId: 'fenna', token: 'tok', password: '')));
 	}//end testAnUnknownAccountOrEmptyInputIsInvalid()
 
 	/**
@@ -105,7 +106,7 @@ class PasswordSetTest extends TestCase {
 		$tokens->method('check')->willThrowException(new InvalidTokenException(InvalidTokenException::TOKEN_EXPIRED));
 		$tokens->expects($this->never())->method('delete');
 
-		$this->assertSame(PasswordSet::INVALID, $this->service(user: $user, tokens: $tokens)->apply(userId: 'fenna', token: 'old', password: 'new-secret'));
+		$this->assertSame(PasswordSet::INVALID, $this->service(user: $user, tokens: $tokens)->apply(attempt: new PasswordSetAttempt(userId: 'fenna', token: 'old', password: 'new-secret')));
 	}//end testARejectedTokenIsInvalidAndSetsNothing()
 
 	/**
@@ -119,10 +120,10 @@ class PasswordSetTest extends TestCase {
 		$tokens = $this->createMock(IVerificationToken::class);
 		$tokens->expects($this->never())->method('delete');
 
-		$this->assertSame(PasswordSet::REFUSED, $this->service(user: $user, tokens: $tokens)->apply(userId: 'fenna', token: 'tok', password: '1'));
+		$this->assertSame(PasswordSet::REFUSED, $this->service(user: $user, tokens: $tokens)->apply(attempt: new PasswordSetAttempt(userId: 'fenna', token: 'tok', password: '1')));
 
 		$other = $this->user();
 		$other->method('setPassword')->willReturn(false);
-		$this->assertSame(PasswordSet::REFUSED, $this->service(user: $other, tokens: $tokens)->apply(userId: 'fenna', token: 'tok', password: '1'));
+		$this->assertSame(PasswordSet::REFUSED, $this->service(user: $other, tokens: $tokens)->apply(attempt: new PasswordSetAttempt(userId: 'fenna', token: 'tok', password: '1')));
 	}//end testARefusedPasswordKeepsTheToken()
 }//end class

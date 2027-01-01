@@ -76,29 +76,23 @@ class PasswordSet {
 	 * A refused password leaves the token alone, so the person can try again
 	 * with the same link; a set password uses it up.
 	 *
-	 * @param string $userId   The account named in the link.
-	 * @param string $token    The token in the link.
-	 * @param string $password The new password.
+	 * @param PasswordSetAttempt $attempt What the person sent from the portal page.
 	 *
 	 * @return string One of INVALID, REFUSED or DONE.
 	 *
 	 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
 	 */
-	public function apply(string $userId, string $token, string $password): string {
-		$user = $this->users->get($userId);
-		if ($user === null || $token === '' || $password === '') {
+	public function apply(PasswordSetAttempt $attempt): string {
+		$user = $this->users->get($attempt->userId);
+		if ($user === null || $attempt->isComplete() === false || $this->tokenIsGood(user: $user, token: $attempt->token) === false) {
 			return self::INVALID;
 		}
 
-		if ($this->tokenIsGood(user: $user, token: $token) === false) {
-			return self::INVALID;
-		}
-
-		if ($this->passwordTaken(user: $user, password: $password) === false) {
+		if ($this->passwordTaken(user: $user, password: $attempt->password) === false) {
 			return self::REFUSED;
 		}
 
-		$this->tokens->delete(token: $token, user: $user, subject: PasswordSetupLink::SUBJECT);
+		$this->tokens->delete(token: $attempt->token, user: $user, subject: PasswordSetupLink::SUBJECT);
 
 		return self::DONE;
 	}//end apply()

@@ -204,6 +204,7 @@ import {
 	webauthnAddresses,
 } from '../../lib/passkeySignIn.js'
 import {
+	addressAfterSignIn,
 	blankCardState,
 	platformAddresses,
 	postSignIn,
@@ -532,23 +533,14 @@ export default {
 		 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-nextcloud-account-login/spec.md#scenario-a-wrong-password-stays-on-the-portal-page
 		 */
 		async signInInPage() {
-			const { outcome, finalUrl } = await postSignIn(
-				this.addresses,
-				this.$refs.form,
-			)
-			const back = this.redirectUrl || '/'
-			if (outcome === 'signed-in') {
-				window.location.assign(back)
+			const result = await postSignIn({ login: this.addresses.login, form: this.$refs.form })
+			const next = addressAfterSignIn(result, this.redirectUrl || '/')
+			if (next === null) {
+				this.sending = false
+				this.failed = 'refused'
 				return
 			}
-			if (outcome === 'second-step') {
-				const challenge = new URL(finalUrl, window.location.origin)
-				challenge.searchParams.set('redirect_url', back)
-				window.location.assign(challenge.pathname + challenge.search)
-				return
-			}
-			this.sending = false
-			this.failed = 'refused'
+			window.location.assign(next)
 		},
 	},
 }
