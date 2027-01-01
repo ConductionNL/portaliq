@@ -266,21 +266,51 @@ class MessageStaffController extends Controller {
 	 */
 	private static function chatRow(array $thread, string $filter): ?array {
 		$summary = (array)($thread['summary'] ?? []);
-		$unread  = max(0, (int)($summary['unread'] ?? 0));
-		$waiting = (empty($summary['lastSentAt']) === false && empty($summary['lastFromMe']) === true);
-		if (($filter === 'unread' && $unread === 0) || ($filter === 'waiting' && $waiting === false)) {
+		if (self::passesChatFilter(summary: $summary, filter: $filter) === false) {
 			return null;
 		}
 
-		$id    = (string)($thread['id'] ?? '');
-		$title = trim(implode(' - ', array_filter([(string)($thread['residentName'] ?? ''), (string)($thread['recordLabel'] ?? '')])));
+		$id = (string)($thread['id'] ?? '');
 
-		if ($title === '') {
-			$title = $id;
+		return ['id' => $id, 'title' => self::chatTitle(thread: $thread, fallback: $id), 'unread' => max(0, (int)($summary['unread'] ?? 0))];
+	}//end chatRow()
+
+	/**
+	 * Whether a thread's summary passes the `unread` or `waiting` filter; any other filter passes everything.
+	 *
+	 * @param array<string, mixed> $summary The thread summary.
+	 * @param string               $filter  Empty, `unread` or `waiting`.
+	 *
+	 * @return bool
+	 */
+	private static function passesChatFilter(array $summary, string $filter): bool {
+		if ($filter === 'unread') {
+			return (int)($summary['unread'] ?? 0) > 0;
 		}
 
-		return ['id' => $id, 'title' => $title, 'unread' => $unread];
-	}//end chatRow()
+		if ($filter === 'waiting') {
+			return empty($summary['lastSentAt']) === false && empty($summary['lastFromMe']) === true;
+		}
+
+		return true;
+	}//end passesChatFilter()
+
+	/**
+	 * The chat row title: the resident and the record, else the fallback.
+	 *
+	 * @param array<string, mixed> $thread   The thread.
+	 * @param string               $fallback The title when the thread names neither.
+	 *
+	 * @return string
+	 */
+	private static function chatTitle(array $thread, string $fallback): string {
+		$title = trim(implode(' - ', array_filter([(string)($thread['residentName'] ?? ''), (string)($thread['recordLabel'] ?? '')])));
+		if ($title === '') {
+			return $fallback;
+		}
+
+		return $title;
+	}//end chatTitle()
 
 	/**
 	 * Mark every thread of the staff member read: the chat page's Mark all as read action.
@@ -324,22 +354,34 @@ class MessageStaffController extends Controller {
 
 		$rows = [];
 		foreach ($messages as $index => $message) {
-			$side = 'them';
-			if ((string)($message['senderRef'] ?? '') === $staffRef) {
-				$side = 'us';
-			}
-
-			$rows[] = [
-				'id'     => (string)($message['id'] ?? $index),
-				'side'   => $side,
-				'author' => '',
-				'text'   => (string)($message['body'] ?? ''),
-				'time'   => (string)($message['sentAt'] ?? ''),
-			];
+			$rows[] = self::chatMessageRow(message: ($message + ['id' => $index]), staffRef: $staffRef);
 		}
 
 		return new JSONResponse($rows);
 	}//end chatMessages()
+
+	/**
+	 * One message in the chat page's shape: `us` when the staff member sent it.
+	 *
+	 * @param array<string, mixed> $message  The stored message, with its position as the id when it has none.
+	 * @param string               $staffRef The staff member's own subjectRef.
+	 *
+	 * @return array{id: string, side: string, author: string, text: string, time: string}
+	 */
+	private static function chatMessageRow(array $message, string $staffRef): array {
+		$side = 'them';
+		if ((string)($message['senderRef'] ?? '') === $staffRef) {
+			$side = 'us';
+		}
+
+		return [
+			'id'     => (string)($message['id'] ?? ''),
+			'side'   => $side,
+			'author' => '',
+			'text'   => (string)($message['body'] ?? ''),
+			'time'   => (string)($message['sentAt'] ?? ''),
+		];
+	}//end chatMessageRow()
 
 	/**
 	 * Post a reply from the manifest chat page, which sends the text as `message`.
