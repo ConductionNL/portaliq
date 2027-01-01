@@ -9,6 +9,31 @@
 // @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-client-asks-for-an-app-an-extra-environment-or-more-room-req-cpo-007
 
 /**
+ * One entry of a list field as a trimmed lower-case string: an object entry
+ * contributes its `id`, `appId` or `value`. Empty when there is none.
+ *
+ * @param {*} entry One entry of the field.
+ * @return {string} The value, or an empty string.
+ */
+function entryValue(entry) {
+	const isObject = entry !== null && typeof entry === 'object'
+	const value = isObject ? (entry.id ?? entry.appId ?? entry.value) : entry
+	return typeof value === 'string' ? value.trim().toLowerCase() : ''
+}
+
+/**
+ * The entries one row holds in a field: the items of a list, or the one value.
+ *
+ * @param {object|null} row One of the client's rows.
+ * @param {string} field The row field naming what is installed.
+ * @return {Array<*>} The entries.
+ */
+function entriesOf(row, field) {
+	const raw = row !== null && typeof row === 'object' ? row[field] : undefined
+	return Array.isArray(raw) ? raw : [raw]
+}
+
+/**
  * The values a row field holds, as strings: a list field contributes each
  * entry, a text field its one value, and an object entry its `id`, `appId` or `value`.
  *
@@ -17,17 +42,21 @@
  * @return {Set<string>} The installed values.
  */
 export function installedValues(rows, field) {
-	const found = new Set()
-	for (const row of Array.isArray(rows) ? rows : []) {
-		const raw = row && typeof row === 'object' ? row[field] : undefined
-		for (const entry of Array.isArray(raw) ? raw : [raw]) {
-			const value = entry && typeof entry === 'object' ? (entry.id ?? entry.appId ?? entry.value) : entry
-			if (typeof value === 'string' && value.trim() !== '') {
-				found.add(value.trim().toLowerCase())
-			}
-		}
-	}
-	return found
+	const list = Array.isArray(rows) ? rows : []
+	const values = list.flatMap((row) => entriesOf(row, field)).map(entryValue)
+	return new Set(values.filter((value) => value !== ''))
+}
+
+/**
+ * The static options of one form field, or null when it has none.
+ *
+ * @param {object|null} action The contribution's action.
+ * @param {string} field The form field.
+ * @return {Array<object>|null} The options.
+ */
+function staticOptions(action, field) {
+	const provider = action && action.optionsProviders ? action.optionsProviders[field] : null
+	return provider && provider.type === 'static' && Array.isArray(provider.options) ? provider.options : null
 }
 
 /**
@@ -41,12 +70,13 @@ export function installedValues(rows, field) {
  */
 export function withInstalledDisabled(action, source) {
 	const { field, installed } = source
-	const provider = action && action.optionsProviders ? action.optionsProviders[field] : null
-	if (!provider || provider.type !== 'static' || !Array.isArray(provider.options) || installed.size === 0) {
+	const options = staticOptions(action, field)
+	if (options === null || installed.size === 0) {
 		return action
 	}
-	const options = provider.options.map((option) =>
+	const marked = options.map((option) =>
 		installed.has(String(option && option.value).toLowerCase()) ? { ...option, disabled: true } : option,
 	)
-	return { ...action, optionsProviders: { ...action.optionsProviders, [field]: { ...provider, options } } }
+	const provider = action.optionsProviders[field]
+	return { ...action, optionsProviders: { ...action.optionsProviders, [field]: { ...provider, options: marked } } }
 }
