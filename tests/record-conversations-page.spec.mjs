@@ -36,7 +36,7 @@ test('the page is a chat page at /conversations over the staff chat endpoints', 
 	assert.deepEqual(page.config.threadFilters.map((filter) => filter.id), ['unread', 'waiting'])
 	assert.equal(page.config.markAllReadEndpoint, '/apps/portaliq/api/staff/messages/chat/threads/read')
 	assert.ok(page.config._note, 'the page says where its data comes from')
-	assert.match(registry, /RecordConversationsView: \{\s*kind: 'page',\s*component: RecordConversationsView,/, 'the old view stays registered until the next change removes it')
+	assert.doesNotMatch(registry, /RecordConversationsView/, 'the chat page replaces the old view, so it is no longer registered')
 })
 
 test('the menu entry sits under "My Zuiddrecht" after Accounts, for every staff member, with a counter', () => {
