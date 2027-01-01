@@ -1,0 +1,6 @@
+# Tasks
+
+- [x] 1. Drop the folder rail and search field from the invoices pages (nl, en)
+- [x] 2. Place the table and total left, Betaalafspraken and the question card right
+- [x] 3. Make the question note a card so its button shows
+- [x] 4. Update the documents-page specs that expected a rail and search on every documents page

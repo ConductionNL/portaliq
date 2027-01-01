@@ -32,7 +32,6 @@ Board: conduction/PtTickets ("De maand tegen de afspraken").
 - THEN the block is kept, and on a collection that does not declare it the block is dropped
 
 #### Scenario: The tickets page shows the organisation's month
-@e2e exclude covered by ListBlockNormaliserTest and tests/service-levels-block.spec.mjs; the tickets page's e2e test lands with pipelinq's placement of the block
 - GIVEN pipelinq's tickets page, whose record is `clientRequests`, with a block `{type: serviceLevels, collection: clientOrganisation, eachRecord: true}`
 - WHEN Fatima opens the tickets page
 - THEN the block is kept, the page loads `clientOrganisation`, and the block reads the service levels of her organisation's row
@@ -78,3 +77,24 @@ empty month.
 - GIVEN the provider cannot answer
 - WHEN the service levels are asked for
 - THEN the answer is a 502 `service_levels_unavailable`, not an empty month
+
+### Requirement: A foot line may show the cost per month
+
+A collection table's foot MAY declare `monthsLabel` (per language in `monthsLabels`), a heading in
+which `{year}` names the year of the rows. The foot MUST keep it only beside a well formed `sumField`
+and `yearField`. The table MUST then show, under its rows, the total of the sum field per month of
+that year, from January up to the newest month with a row, a month without rows as € 0,00, as a bar
+chart and as a table with the same months and amounts, so the chart is never the only way to read
+them. Rows of another year and values that are not a number MUST NOT count. Without rows of the year
+that have a number to add, nothing is shown. Board: commonground/PtInvoices ("Kosten per maand").
+
+#### Scenario: The cost per month of the year
+- GIVEN invoices of € 1.340,00 in January and € 2.680,00 in April 2026, and one of December 2025
+- WHEN Sanne opens her invoices
+- THEN she reads "Kosten per maand in 2026" with January € 1.340,00, February and March € 0,00 and April € 2.680,00, as bars and as a table
+
+#### Scenario: A foot without a sum field shows no months
+@e2e exclude covered by the node spec tests/foot-cost-per-month.spec.mjs and PortalBlockLayoutFootTest
+- GIVEN a foot with `monthsLabel` and a year field but no sum field
+- WHEN the layout is read
+- THEN the foot keeps no `monthsLabel`, and no months are shown

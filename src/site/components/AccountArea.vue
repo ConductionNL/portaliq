@@ -64,6 +64,8 @@
 					:introLabel="t('Log in to view your information.')"
 					:lostPasswordLabel="t('Forgot your password?')"
 					:registerLabel="t('Create an account')"
+					:followCaseHref="ways.reference ? '#pq-way-in-reference' : ''"
+					:followCaseLabel="(waysT || t)('Follow a case with its case number')"
 					:noWayLabel="
 						t('No login method is configured for this organisation yet.')
 					" />
@@ -922,7 +924,7 @@ export default {
 				return
 			}
 			if (button.action) {
-				this.openHeadAction(button.action)
+				this.openHeadAction(button.action, button)
 				return
 			}
 			if (button.route) {
@@ -936,13 +938,14 @@ export default {
 		 * "Ticket aanmaken" opens the "Nieuw ticket" form).
 		 *
 		 * @param {string} action The call to action.
+		 * @param {object|null} button The button pressed, whose `fromRow` may name the row an action opens on.
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
-		openHeadAction(action) {
+		openHeadAction(action, button = null) {
 			const page = this.$refs.page
 			if (page && typeof page.openFromAction === 'function') {
-				page.openFromAction(action)
+				page.openFromAction(action, null, button)
 			}
 		},
 

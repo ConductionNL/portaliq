@@ -79,7 +79,7 @@ test('an unknown subject renders not found', async () => {
 test('the subject is read without the viewer\'s session and the slug comes from the route', async () => {
 	const asked = []
 	await fetchSubject('parkeren', { fetchImpl: answer(200, CONTRACT.one, asked) })
-	assert.equal(asked[0].url, '/index.php/apps/opencatalogi/api/themes/parkeren')
+	assert.equal(asked[0].url, '/index.php/apps/portaliq/portal/api/site/subjects/parkeren')
 	assert.equal(asked[0].init.credentials, 'omit')
 	const component = await loadSfc(LANDING)
 	assert.equal(component.methods.slug.call({ routeParam: 'parkeren' }), 'parkeren')

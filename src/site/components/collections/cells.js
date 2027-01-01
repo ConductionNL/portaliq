@@ -535,6 +535,27 @@ export function monthOf(value, locale) {
 }
 
 /**
+ * A date with its month written out ("14 maart 2024", board
+ * conduction/PtEnvironment 'Klant sinds'), or the value itself when it is no date.
+ *
+ * @param {string|number} value The value.
+ * @param {string} locale The language.
+ * @return {string}
+ * @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-pairs-block-may-pick-its-own-facts
+ */
+export function longDateOf(value, locale) {
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	try {
+		return date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
+	} catch {
+		return String(value)
+	}
+}
+
+/**
  * A value written for a person. An identifier alone reads as nothing, a date
  * as a date, a list as its readable items, and a nested object as its name or
  * else its readable parts.
@@ -912,6 +933,7 @@ const RENDERED = {
 	boolean: (value, { t }) => (value ? t('Yes') : t('No')),
 	date: (value, { locale }) => formatMoment(value, false, locale),
 	month: (value, { locale }) => monthOf(value, locale),
+	longDate: (value, { locale }) => longDateOf(value, locale),
 	datetime: (value, { locale }) => formatMoment(value, true, locale),
 	moment: (value, { locale }) => wordedMoment(value, { locale }),
 	'nl-licence-plate': (value) => plateWithDashes(String(value)),

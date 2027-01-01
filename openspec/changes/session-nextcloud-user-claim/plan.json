@@ -1,0 +1,5 @@
+{
+	"change": "session-nextcloud-user-claim",
+	"tracking_issue": 6079,
+	"feature_branch": "feature/6079/session-nextcloud-user-claim"
+}

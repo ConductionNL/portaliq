@@ -9,7 +9,7 @@ app, priority and "reported by me", paging and an export. A ticket waiting on th
 out. Board: conduction/PtTickets, commonground/PtTickets.
 
 #### Scenario: A ticket waits on the client
-@e2e exclude covered by the node spec tests/block-layout.spec.mjs; the render follows the conduction demo check
+@e2e client-support-contract::a-ticket-waits-on-the-client
 - GIVEN ticket T-2026-0871, priority P2, waits on Gemeente Zuiddrecht
 - WHEN Fatima opens the tickets page
 - THEN the ticket shows "Wacht op jou" in the warning tone, and the tab "Wacht op jou" counts 1
@@ -29,7 +29,7 @@ to 50 MB, and mark the ticket as solved. Board: conduction/PtTicket, commongroun
 and "Antwoord").
 
 #### Scenario: Reply with a log file
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by the node spec tests/ticket-reply-with-file.spec.mjs (the reply form and its 50 MB file field); the upload itself is the object store's, tested with the form's file field in tests/e2e/action-file-field-picker-and-uploads.spec.ts
 - GIVEN ticket T-2026-0871 waits on Fatima
 - WHEN she replies with a zip file of 12 MB
 - THEN the reply and the file are added to the conversation, and the ticket no longer waits on her
@@ -63,7 +63,6 @@ conduction/PtTickets ("Je afspraken", "Deze maand"), commonground/PtTickets ("Re
 maand").
 
 #### Scenario: The month against the targets
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN a first-response target under 4 hours and an average of 1 hour 40 this month
 - WHEN Fatima opens the tickets page
 - THEN she reads the target, the average and how far within the target it is
@@ -89,7 +88,7 @@ melden"), commonground/PtFooter.
 - THEN no support block is drawn, and no placeholder text is shown
 
 #### Scenario: Report an outage
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude built across two apps, each part tested where it runs: the button opens the ticket as an outage (tests/block-note-preset.spec.mjs, BlockNotePresetTest), pipelinq's OutagePriorityCreatingListenerTest gives it P1 within the ceiling of the client's contract, and the outage line is drawn by tests/support-block.spec.mjs and PortalSupportTest
 - GIVEN Sanne's agreement lets her report a P1
 - WHEN she reports an outage
 - THEN a P1 ticket is opened for Noorderwaard, and she reads the outage line and the response promise
@@ -109,7 +108,6 @@ it. Board: commonground/PtInvoices ("Je contract", "Documenten"), conduction/PtD
 Contracten, SLA, Privacy), conduction/PtTeam (contract facts), conduction/PtHomeMkb ("Je contract").
 
 #### Scenario: A new processing agreement to sign
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the processing agreement 2027 is ready to sign
 - WHEN Sanne opens the contract block
 - THEN the document is marked new and offers to sign it
@@ -123,13 +121,13 @@ show the billing address with a way to change it. Board: commonground/PtInvoices
 conduction/PtDocuments ("Facturen", "PDF", "UBL").
 
 #### Scenario: An open invoice
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e client-support-contract::an-open-invoice
 - GIVEN invoice 2026-118 of € 4.840,00 is due on 20 December
 - WHEN Fatima opens her documents
 - THEN the invoice shows open with its due date in the warning tone, with PDF and UBL
 
 #### Scenario: The year in one download
-@e2e exclude the zip is built server-side, proven by tests/Unit/Service/CollectionYearBundleTest.php, tests/Unit/Service/DocumentYearArchiveTest.php and tests/Unit/Controller/PortalCollectionDocumentsControllerTest.php and tests/foot-year-download.spec.mjs; the Playwright test lands once shillinq declares the year (shillinq#4592)
+@e2e client-support-contract::the-year-in-one-download
 - GIVEN seven invoices in 2026
 - WHEN Sanne downloads all
 - THEN she gets one zip with the seven invoices, and the page shows the total for 2026

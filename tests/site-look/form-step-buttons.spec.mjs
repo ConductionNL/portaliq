@@ -130,3 +130,14 @@ test('"Volgende stap" carries a chevron forward and stands at the end of a ruled
 		/\.pq-schema-form__buttons--steps \.pq-schema-form__forward \{[^}]*margin-inline-start: auto/,
 	)
 })
+
+test('"Bewaar als concept" stands before the button that moves the form on', () => {
+	const source = readFileSync(new URL(`../../${FORM}`, import.meta.url), 'utf8')
+	const template = source.slice(0, source.indexOf('<script'))
+	const draft = template.indexOf('data-testid="schema-form-save-draft"')
+	const next = template.indexOf('data-testid="schema-form-next"')
+	const submit = template.indexOf('data-testid="schema-form-submit"')
+	assert.ok(draft > 0 && next > 0 && submit > 0, 'the three buttons are in the template')
+	assert.ok(draft < next, 'the draft button comes before "Volgende stap"')
+	assert.ok(draft < submit, 'the draft button comes before the submit button')
+})

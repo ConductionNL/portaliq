@@ -100,6 +100,8 @@ relations to other glossary terms, scoped to a website.
   not a string reference
 - @e2e exclude covered by CmsContentModelTest::testATermRelatesToAnotherTermByItsIdentifierNotByItsName (phpunit)
 
+Test: `tests/Unit/Settings/CmsContentModelTest.php::testAGlossaryTermsRelationsReferenceGlossaryTerms`
+
 #### Scenario: A term on another website is not a valid relation target
 
 - **GIVEN** two glossary terms on different websites

@@ -46,6 +46,18 @@ class PortalTokenCssTest extends TestCase {
 		$this->assertSame(expected: ':root{--thematiq-hero-background-color:#ffffff}', actual: $css);
 	}//end testTheThemeLayersOwnKnobsMayBeSet()
 
+	/**
+	 * A portal may set the NL Design System components' own tokens, such as
+	 * the shape of a data badge.
+	 *
+	 * @return void
+	 */
+	public function testTheComponentTokensMayBeSet(): void {
+		$css = (new PortalTokenCss())->css(tokens: ['--nl-data-badge-border-radius' => '12px', '--nl' => 'red']);
+
+		$this->assertSame(expected: ':root{--nl-data-badge-border-radius:12px}', actual: $css);
+	}//end testTheComponentTokensMayBeSet()
+
 	public function testAnUnknownFamilyIsDropped(): void {
 		$this->assertSame('', (new PortalTokenCss())->css(['--evil-background' => 'red', 'color' => 'red', '--nldesign' => 'red']));
 	}//end testAnUnknownFamilyIsDropped()
@@ -118,4 +130,21 @@ class PortalTokenCssTest extends TestCase {
 		$this->assertSame('', $c->css(tokens: []));
 		$this->assertSame('', $c->css(tokens: ['--other-x' => 'red']));
 	}//end testEveryTokenIsAsRecorded()
+
+	public function testDarkTokensApplyWhenTheBodyIsDarkOrTheDeviceIs(): void {
+		$css = (new PortalTokenCss())->darkCss(tokens: ['--nldesign-color-page-background' => '#0a172f', '--evil-x' => 'red']);
+		$this->assertSame(
+			'body[data-theme-dark]{--nldesign-color-page-background:#0a172f}'
+			. '@media (prefers-color-scheme: dark){body:not([data-theme-light]):not([data-theme-dark]){--nldesign-color-page-background:#0a172f}}',
+			$css
+		);
+	}//end testDarkTokensApplyWhenTheBodyIsDarkOrTheDeviceIs()
+
+	public function testDarkTokensKeepTheSameRules(): void {
+		$c = new PortalTokenCss();
+		$this->assertSame('', $c->darkCss(tokens: null));
+		$this->assertSame('', $c->darkCss(tokens: []));
+		$this->assertSame('', $c->darkCss(tokens: ['--c-x' => 'red}body{color:red']));
+		$this->assertSame('', $c->darkCss(tokens: ['--c-x' => 'url(x)']));
+	}//end testDarkTokensKeepTheSameRules()
 }//end class

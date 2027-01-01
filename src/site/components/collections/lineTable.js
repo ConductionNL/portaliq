@@ -13,6 +13,10 @@
 // (neutral, success, warning, error, info). A boolean reads by 'true'/'false'.
 // A column may name its word for a line without a value in `emptyText` (board
 // conduction/PtEnvironment: 'geen' under Beschikbaar when no newer release is out).
+// A column may read as a link (board conduction/PtEnvironment: 'Details' under
+// Actie): `render: 'link'` with `href`, the address with `{value}` standing for
+// the line's value, and `text`, the word the link reads. A line without a value
+// draws no link. Only an https address or a path on the portal's own host links.
 //
 // Imports plain modules only, so tests/site-line-table.spec.mjs runs it as node.
 //
@@ -21,7 +25,7 @@
 import { fieldConfigOf, formatCell } from './cells.js'
 
 /** The render kinds a line cell or a total may ask for. */
-const RENDERS = new Set(['text', 'number', 'currency', 'date', 'chip'])
+const RENDERS = new Set(['text', 'number', 'currency', 'date', 'chip', 'link'])
 
 /** The tones a chip cell may take; the data badge's states. */
 const TONES = new Set(['neutral', 'success', 'warning', 'error', 'info'])
@@ -96,7 +100,11 @@ function chipTone(value, tones) {
  */
 function lineCell(context) {
 	const plain = plainLineCell(context)
-	return (line, column) => emptyWord(line[column.field], column) || plain(line, column)
+	return (line, column) =>
+		emptyWord(line[column.field], column)
+		|| (column.render === 'link'
+			? linkWord(line[column.field], column)
+			: plain(line, column))
 }
 
 /**
@@ -140,13 +148,68 @@ function isEmpty(value) {
 	return value === undefined || value === null || value === ''
 }
 
+/** An https address, or a path on the portal's own host. */
+const SAFE_HREF = /^(https:\/\/[^/\s]+|\/(?!\/))\S*$/
+
 /**
- * The texts of the lines, one row per line, and the tone of every chip cell
- * ('' for a cell that is no chip).
+ * The address a link column gives a line: its `href` with `{value}` replaced
+ * by the line's value, or '' when the line holds no plain value, or the
+ * column no safe address.
+ *
+ * @param {unknown} value The line's value.
+ * @param {{render: string, href?: string}} column The column.
+ * @return {string}
+ */
+export function linkHref(value, column) {
+	const template = linkTemplate(column)
+	const text = plainText(value)
+	return template === '' || text === ''
+		? ''
+		: template.split('{value}').join(encodeURIComponent(text))
+}
+
+/**
+ * A link column's address template when it is safe and holds `{value}`, else ''.
+ *
+ * @param {{render: string, href?: string}} column The column.
+ * @return {string}
+ */
+function linkTemplate(column) {
+	const href = column.render === 'link' ? column.href : undefined
+	return typeof href === 'string' && SAFE_HREF.test(href) && href.includes('{value}')
+		? href
+		: ''
+}
+
+/**
+ * A text or number value as its text, '' for anything else.
+ *
+ * @param {unknown} value The value.
+ * @return {string}
+ */
+function plainText(value) {
+	return ['string', 'number'].includes(typeof value) ? String(value) : ''
+}
+
+/**
+ * The word a link cell reads: the column's `text` when the line links, else ''.
+ *
+ * @param {unknown} value The line's value.
+ * @param {{text?: string}} column The column.
+ * @return {string}
+ */
+function linkWord(value, column) {
+	return linkHref(value, column) === '' ? '' : column.text
+}
+
+/**
+ * The texts of the lines, one row per line, the tone of every chip cell
+ * ('' for a cell that is no chip) and the address of every link cell ('' for
+ * a cell that does not link).
  *
  * @param {Array<object>} lines The lines.
  * @param {{columns: Array<object>, context: object}} table The columns and how to write them.
- * @return {{rows: Array<Array<string>>, tones: Array<Array<string>>}}
+ * @return {{rows: Array<Array<string>>, tones: Array<Array<string>>, links: Array<Array<string>>}}
  */
 function lineGrid(lines, { columns, context }) {
 	const cell = lineCell(context)
@@ -159,6 +222,9 @@ function lineGrid(lines, { columns, context }) {
 					: '',
 			),
 		),
+		links: lines.map((line) =>
+			columns.map((column) => linkHref(line[column.field], column)),
+		),
 	}
 }
 
@@ -170,6 +236,22 @@ function lineGrid(lines, { columns, context }) {
  */
 function plainMap(map) {
 	return map && typeof map === 'object' && !Array.isArray(map) ? map : undefined
+}
+
+/**
+ * A link column's address and word; nothing for another column, or for a
+ * link column without a word.
+ *
+ * @param {object} column The declared column.
+ * @return {{href?: string, text?: string}}
+ */
+function linkParts(column) {
+	return renderOf(column.render) === 'link'
+		&& typeof column.href === 'string'
+		&& typeof column.text === 'string'
+		&& column.text.trim() !== ''
+		? { href: column.href, text: column.text }
+		: {}
 }
 
 /**
@@ -191,6 +273,7 @@ function columnsOf(config) {
 			...(renderOf(c.render) === 'chip'
 				? { valueLabels: plainMap(c.valueLabels), tones: plainMap(c.tones) }
 				: {}),
+			...linkParts(c),
 		}))
 }
 
@@ -240,9 +323,10 @@ function totalsOf(declared, { row, context }) {
  * @param {object} row The record.
  * @param {{locale: string, t: (key: string) => string}} context How to write it.
  * `tones` holds, per row and column, the tone of a chip cell ('' for a cell
- * that is no chip).
+ * that is no chip); `links` the address of every link cell ('' for a cell
+ * that does not link).
  *
- * @return {{field: string, label: string, columns: Array<object>, rows: Array<Array<string>>, tones: Array<Array<string>>, totals: Array<{label: string, text: string, emphasis: boolean}>}|null}
+ * @return {{field: string, label: string, columns: Array<object>, rows: Array<Array<string>>, tones: Array<Array<string>>, links: Array<Array<string>>, totals: Array<{label: string, text: string, emphasis: boolean}>}|null}
  */
 export function lineTable(collection, field, row, context) {
 	const config = fieldConfigOf(collection, field)
@@ -256,8 +340,7 @@ export function lineTable(collection, field, row, context) {
 		field,
 		label: typeof config.label === 'string' ? config.label : '',
 		columns,
-		rows: grid.rows,
-		tones: grid.tones,
+		...grid,
 		totals: totalsOf(config.totals, { row, context }),
 	}
 }

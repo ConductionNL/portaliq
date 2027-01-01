@@ -87,7 +87,7 @@
 			"schema": "portalNotice",
 			"data": {
 				"portal": "zuiddrecht",
-				"message": "Het Stadskantoor is maandag 12 oktober vanaf 12:00 uur gesloten.",
+				"message": "Het Stadskantoor is maandag vanaf 12:00 uur gesloten.",
 				"level": "info",
 				"surfaces": [
 					"site"

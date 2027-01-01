@@ -147,6 +147,24 @@ test('the detail card draws a chip cell as a data badge, left-aligned', async ()
 	assert.doesNotMatch(html, /pq-detail__num[^>]*>\s*<[^>]*Actief/)
 })
 
+// Board commonground/PtEnvironment at 390 px: the apps table is wider than a
+// phone, so it scrolls in its own focusable box instead of widening the page.
+test('the lines table sits in its own labelled scroll box', async () => {
+	const html = await renderSfc('src/site/components/collections/DetailCard.vue', {
+		collection: { ...environment, fieldConfigs: { apps: { ...environment.fieldConfigs.apps, label: 'Apps' } } },
+		row: environmentRow,
+	})
+	const box = html.match(/<div[^>]*data-testid="detail-card-lines-scroll"[^>]*>/)
+	assert.ok(box, 'the table has a scroll box')
+	assert.match(box[0], /tabindex="0"/)
+	assert.match(box[0], /role="region"/)
+	assert.match(box[0], /aria-label="Apps"/)
+	assert.ok(
+		html.indexOf('data-testid="detail-card-lines-scroll"') < html.indexOf('pq-detail__lines-table'),
+		'the table is inside the box',
+	)
+})
+
 test('a column reads its emptyText for a line without a value, the value otherwise', () => {
 	const apps = {
 		id: 'clientEnvironments',
@@ -183,4 +201,83 @@ test('a column reads its emptyText for a line without a value, the value otherwi
 		table.rows.map((cells) => cells[2]),
 		['61 sjablonen', '', ''],
 	)
+})
+
+// Board conduction/PtEnvironment, 'Apps': each app ends on a 'Details' link
+// under Actie. A link column builds its address from `href` with the line's
+// value for `{value}`; a line without a value, or an unsafe address, links
+// nowhere.
+const linked = {
+	id: 'clientEnvironments',
+	detail: { layout: 'card', fields: ['apps'] },
+	fieldConfigs: {
+		apps: {
+			format: 'lines',
+			columns: [
+				{ field: 'name', label: 'App' },
+				{
+					field: 'appId',
+					label: 'Actie',
+					render: 'link',
+					href: 'https://apps.nextcloud.com/apps/{value}',
+					text: 'Details',
+				},
+				{
+					field: 'name',
+					label: 'Unsafe',
+					render: 'link',
+					href: 'javascript:alert({value})',
+					text: 'x',
+				},
+			],
+		},
+	},
+}
+const linkedRow = {
+	id: 'e1',
+	apps: [
+		{ name: 'Filinq', appId: 'filinq' },
+		{ name: 'Odd', appId: 'a b/c' },
+		{ name: 'Nameless' },
+	],
+}
+
+test('a link column reads its word and builds its address from the line', () => {
+	const table = lineTable(linked, 'apps', linkedRow, nl)
+	assert.equal(table.columns[1].render, 'link')
+	assert.deepEqual(
+		table.rows.map((cells) => cells[1]),
+		['Details', 'Details', ''],
+	)
+	assert.deepEqual(
+		table.links.map((cells) => cells[1]),
+		[
+			'https://apps.nextcloud.com/apps/filinq',
+			'https://apps.nextcloud.com/apps/a%20b%2Fc',
+			'',
+		],
+	)
+	// An address with another scheme never links, and draws no word.
+	assert.deepEqual(
+		table.links.map((cells) => cells[2]),
+		['', '', ''],
+	)
+	assert.deepEqual(
+		table.rows.map((cells) => cells[2]),
+		['', '', ''],
+	)
+	assert.deepEqual(table.links[0][0], '')
+})
+
+test('the detail card draws a link cell as a link', async () => {
+	const html = await renderSfc('src/site/components/collections/DetailCard.vue', {
+		collection: linked,
+		row: linkedRow,
+	})
+	assert.equal(
+		(html.match(/data-testid="detail-card-line-link"/g) || []).length,
+		2,
+	)
+	assert.match(html, /href="https:\/\/apps\.nextcloud\.com\/apps\/filinq"/)
+	assert.doesNotMatch(html, /javascript:/)
 })
