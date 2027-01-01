@@ -165,9 +165,9 @@ test.describe('Fatima closes her own ticket', () => {
 		await resolve.click()
 
 		// An endpoint row action always takes the plain confirm step
-		// (RowActionConfirm, REQ-SRP-026); its "Doorgaan" sends the one action.
+		// (RowActionConfirm, REQ-SRP-026); its "Verder" (Continue) sends the one action.
 		await expect(posted).toHaveLength(0)
-		await page.getByRole('button', { name: 'Doorgaan' }).click()
+		await page.getByRole('button', { name: 'Verder' }).click()
 
 		await expect.poll(() => posted.length).toBe(1)
 		await expect(page.getByText('Je ticket staat op opgelost.')).toBeVisible()
