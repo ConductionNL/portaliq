@@ -852,6 +852,7 @@ export default {
 				hasMenu: this.showNavigation && this.menus.length > 0,
 				menuOpen: this.menuOpen,
 				menuLabel: this.menuLabel,
+				phoneMenuHoldsAccount: this.listsItemsOnPhone,
 			}
 		},
 

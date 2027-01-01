@@ -320,7 +320,7 @@ test('with compactMenu the phone header puts an icon-only menu button on the log
 	assert.match(header, /compactMenu: this\.headerTools\.compactMenu === true,/)
 	assert.equal((header.match(/v-bind="\{ \.\.\.headerToolsAccount, \.\.\.headerToolsMenu \}"/g) || []).length, 2)
 	const tools = read('src/site/components/chrome/HeaderTools.vue')
-	assert.match(tools, /:class="\{ 'pq-header-tools--compact-menu': compactMenu \}"/)
+	assert.match(tools, /'pq-header-tools--compact-menu': compactMenu,/)
 	assert.match(tools, /<span class="pq-header-tools__menu-label">\{\{ menuLabel \}\}<\/span>/)
 	const css = read('css/site-theme.css')
 	const phone = css.slice(css.indexOf('THE COMPACT PHONE MENU'))
@@ -346,3 +346,19 @@ test('with phoneMenuHoldsAccount the open phone nav lists each menu\'s items und
 	const phone = header.slice(header.indexOf('@media (max-width: 767px)'))
 	assert.match(phone, /\.pq-site__nav--open\.pq-site__nav--lists-items\s+:deep\(\.ac-c-navigation__dropdown\) \{\s+display: block;\s+position: static;/)
 })
+
+test('with phoneMenuHoldsAccount the open phone menu ends with the account part, phones only', () => {
+	const header = read('src/site/components/BrandHeader.vue')
+	assert.match(header, /phoneMenuHoldsAccount: this\.listsItemsOnPhone,/)
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	assert.match(tools, /v-if="session && phoneMenuHoldsAccount && menuOpen"/)
+	assert.match(tools, /v-if="person\.email"/)
+	assert.match(tools, /data-testid="site-phone-account-signout"/)
+	const css = read('css/site-theme.css')
+	const part = css.slice(css.indexOf('THE ONE PHONE MENU'))
+	assert.ok(css.indexOf('THE ONE PHONE MENU') > 0)
+	assert.match(part, /^\.pq-header-tools__phone-account \{\s+display: none;/m)
+	assert.match(part, /'panel panel panel'/)
+	assert.match(part, /\.pq-header-tools--phone-account\s+\.pq-header-tools__account-menu \{\s+display: none;/)
+})
+
