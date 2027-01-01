@@ -1035,6 +1035,33 @@ class SessionControllerTest extends TestCase {
 	}//end testIndexNamesTheCompanyFromAClaim()
 
 	/**
+	 * mijn-conduction-one-phone-menu: the session serves the person's own email address, trimmed,
+	 * and an empty string when the account has none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mijn-conduction-one-phone-menu/specs/site-chrome/spec.md#requirement-a-portal-may-hold-the-account-menu-in-its-phone-menu
+	 */
+	public function testIndexServesThePersonsEmail(): void {
+		$session = $this->createMock(PortalSessionService::class);
+		$session->method('resolveFromBearer')->willReturn(self::SUBJECT);
+		$cases = [
+			'an address'  => [['email' => ' fatima@zuiddrecht.nl '], 'fatima@zuiddrecht.nl'],
+			'no address'  => [['displayName' => 'Linda'], ''],
+			'no account'  => [null, ''],
+		];
+		foreach ($cases as $label => [$account, $expected]) {
+			$accounts = $this->createMock(PortalAccountService::class);
+			$accounts->method('findBySubjectRef')->willReturn($account === null ? null : $account + ['subjectRef' => 's1']);
+
+			$data = $this->controller(session: $session, accounts: $accounts)->index()->getData();
+
+			$this->assertSame(expected: $expected, actual: $data['email'], message: $label);
+		}
+
+	}//end testIndexServesThePersonsEmail()
+
+	/**
 	 * greeting-line-names-the-account: the session serves the text and
 	 * number claims of the namespace that names the company, and nothing of
 	 * another namespace.
@@ -1199,6 +1226,56 @@ class SessionControllerTest extends TestCase {
 		$this->assertArrayNotHasKey('token', $query);
 
 	}//end testOidcCallbackMintsASessionAndRedirectsWithTheBearerInTheFragment()
+
+	/**
+	 * REQ-SIS-005: a silent attempt the broker answers with a code lands in the
+	 * portal signed in, with the token in the fragment and no login screen.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-session-idle-and-sso/spec.md#scenario-coming-from-another-service-of-the-organisation
+	 */
+	public function testASilentAttemptTheBrokerAnswersLandsSignedIn(): void {
+		$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
+		$orgConfig->method('isLoginProviderAllowed')->willReturn(true);
+		$orgConfig->method('resolveOidcConfig')->willReturn($this->oidcConfigFixture());
+
+		$oidc = $this->createMock(OidcClientService::class);
+		$oidc->method('discover')->willReturn($this->discoveryFixture());
+		$oidc->method('exchangeCode')->willReturn(['id_token' => 'x.y.z']);
+		$oidc->method('verifyIdToken')->willReturn(['sub' => 'broker-subject-abc', 'acr' => 'high-loa']);
+
+		$claimMapper = $this->createMock(OidcClaimMapperService::class);
+		$claimMapper->method('mapClaims')->willReturn(['identityType' => 'digid', 'identityRef' => 'bsn-1', 'subjectRef' => null, 'audience' => 'client']);
+		$claimMapper->method('mapLoaToTrust')->willReturn('high');
+
+		$stateStore = $this->createMock(OidcStateStoreService::class);
+		$stateStore->expects($this->once())->method('consume')->with('s')->willReturn(['silent' => true] + $this->pendingFixture());
+
+		$accounts = $this->createMock(PortalAccountService::class);
+		$accounts->method('findOrCreate')->willReturn(['subjectRef' => 'resident-subject', 'isNew' => false]);
+
+		$session = $this->createMock(PortalSessionService::class);
+		$session->expects($this->once())->method('issueSession')->willReturn(['token' => 'signed.bearer.jwt', 'jti' => 'jti-1']);
+
+		$urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(fn (string $url) => 'https://portal.example' . $url);
+
+		$response = $this->controller(
+			session: $session,
+			orgConfig: $orgConfig,
+			oidc: $oidc,
+			claimMapper: $claimMapper,
+			stateStore: $stateStore,
+			accounts: $accounts,
+			urlGenerator: $urlGenerator
+		)->oidcCallback(state: 's', code: 'c');
+
+		$this->assertSame(expected: Http::STATUS_FOUND, actual: $response->getStatus());
+		$this->assertStringStartsWith(prefix: 'https://portal.example/portal#token=', string: $response->getRedirectURL());
+		$this->assertStringContainsString(needle: rawurlencode('signed.bearer.jwt'), haystack: $response->getRedirectURL());
+
+	}//end testASilentAttemptTheBrokerAnswersLandsSignedIn()
 
 	/**
 	 * A state row written for the OIDC route but carrying no PKCE verifier is

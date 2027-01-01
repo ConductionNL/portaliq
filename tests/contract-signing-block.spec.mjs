@@ -105,3 +105,26 @@ test("only filinq's rows for the signed-in signer are read: no other collection"
 		'nothing the store does not hold is listed',
 	)
 })
+
+// Mijn Conduction shows the same papers to sign in its overview's side column,
+// right under "Je contract" (board conduction/PtHomeMkb).
+const conduction = JSON.parse(
+	readFileSync(
+		new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+		'utf8',
+	),
+)
+
+test('Mijn Conduction lists the papers to sign right under "Je contract"', () => {
+	const aside = conduction.portal.overview.filter((section) => section.place === 'aside')
+	const contractAt = aside.findIndex((section) => section.widget?.props?.label === 'Je contract')
+	assert.ok(contractAt >= 0, 'the "Je contract" block exists')
+	const next = aside[contractAt + 1]
+	assert.equal(next?.widget?.widgetKey, 'nlOwnRecordList')
+	assert.deepEqual(next.widget.props, signingList.props, 'the same list as mijn-commonground')
+
+	const rows = recordRows(authoredSources(next.widget.props.sources, 'nl'), STORE, 'nl')
+	const pending = rows.find((row) => row.title === 'Verwerkersovereenkomst 2027')
+	assert.match(pending.status, /^Nieuw, teken voor .*2027$/)
+	assert.equal(pending.route, '/mijn/filinq/signerSigningRequests')
+})

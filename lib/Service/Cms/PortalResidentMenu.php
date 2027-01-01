@@ -48,7 +48,7 @@ class PortalResidentMenu {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, descriptions?, badges?,
+	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, descriptions?, badges?, summaries?,
 	 *                              onlyDeclared?, inHeader?, actingForInHeader?}`.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
@@ -73,7 +73,7 @@ class PortalResidentMenu {
 				'leaveOut'  => $this->leaveOut(declared: ($menu['leaveOut'] ?? [])),
 				// A contributed page under the portal's own name, per language.
 				'labels'    => $this->labels(declared: ($menu['labels'] ?? null)),
-				// Item descriptions (PtChrome) and counts beside contributed pages.
+				// Item descriptions and counts, and the counted line under a dropdown (PtChrome).
 				...$this->itemExtras(menu: $menu),
 			],
 			static fn ($part): bool => $part !== '' && $part !== []
@@ -177,8 +177,8 @@ class PortalResidentMenu {
 	}//end isLocale()
 
 	/**
-	 * The item names of one group, at most 20, and its plain links
-	 * (`linkItem`); anything else is left out. A theme's item is named by its navigation key,
+	 * The item names of one group, at most 20, its plain links (`linkItem`)
+	 * and its renamed items (`renamedItem`); anything else is left out. A theme's item is named by its navigation key,
 	 * `__theme__:<slug>` (board MyMenu draws "Thema’s" as its own group).
 	 *
 	 * @param mixed $items The authored items.
@@ -191,19 +191,48 @@ class PortalResidentMenu {
 	private function items(mixed $items): array {
 		$out = [];
 		foreach (array_slice((array)$items, 0, 20) as $item) {
-			if ($this->isName(item: $item) === true) {
-				$out[] = $item;
-				continue;
-			}
-
-			$link = $this->linkItem(item: $item);
-			if ($link !== null) {
-				$out[] = $link;
+			$read = $this->itemOf(item: $item);
+			if ($read !== null) {
+				$out[] = $read;
 			}
 		}
 
 		return $out;
 	}//end items()
+
+	/**
+	 * One authored group item as the menu keeps it: an item name as it is,
+	 * a plain link, or a renamed item; null for anything else.
+	 *
+	 * @param mixed $item The authored item.
+	 *
+	 * @return string|array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
+	 */
+	private function itemOf(mixed $item): string|array|null {
+		if ($this->isName(item: $item) === true) {
+			return $item;
+		}
+
+		return ($this->linkItem(item: $item) ?? $this->renamedItems()->from(item: $item));
+	}//end itemOf()
+
+	/**
+	 * The reader of a renamed group item (`{item, name?, names?}`), with this
+	 * menu's rules for a name, a text and the names per language.
+	 *
+	 * @return RenamedMenuItem
+	 *
+	 * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
+	 */
+	private function renamedItems(): RenamedMenuItem {
+		return new RenamedMenuItem(
+			isName: $this->isName(...),
+			text: $this->text(...),
+			titles: $this->titles(...),
+		);
+	}//end renamedItems()
 
 	/**
 	 * A plain link in a group (`{name, names?, link}`): a name, its names in
@@ -339,17 +368,18 @@ class PortalResidentMenu {
 
 	/**
 	 * What a portal adds to the menu's items: a one-line description under a
-	 * dropdown item (board conduction/PtChrome) and a count beside a
-	 * contributed page whose app declares none.
+	 * dropdown item, a count beside a contributed page whose app declares
+	 * none, and the counted line under a dropdown (board conduction/PtChrome).
 	 *
 	 * @param array<array-key, mixed> $menu The portal's `residentMenu`.
 	 *
-	 * @return array{descriptions: array<string, mixed>, badges: array<string, mixed>}
+	 * @return array{descriptions: array<string, mixed>, badges: array<string, mixed>, summaries: array<string, mixed>}
 	 */
 	private function itemExtras(array $menu): array {
 		return [
 			'descriptions' => (new ResidentMenuDescriptions())->project(declared: ($menu['descriptions'] ?? null)),
 			'badges'       => (new ResidentMenuBadges())->project(declared: ($menu['badges'] ?? null)),
+			'summaries'    => (new ResidentMenuSummaries())->project(declared: ($menu['summaries'] ?? null)),
 		];
 	}//end itemExtras()
 }//end class

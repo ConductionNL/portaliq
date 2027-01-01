@@ -16,6 +16,7 @@ import {
 	countedLede,
 	emptyState,
 	hasAmounts,
+	headingIn,
 	kindIn,
 	recordCount,
 	recordRows,
@@ -654,7 +655,14 @@ test('every documents source of mijn-conduction names its file type (REQ-CDO-009
 		),
 	)
 	const kinds = JSON.stringify(site).match(/"kind":"PDF"/g) || []
-	// 22 sources on main, plus filinq's papers to sign in four lists
-	// (client-support-contract REQ-CSP-006).
-	assert.equal(kinds.length, 26)
+	// 22 sources on main, plus filinq's papers to sign in four lists and in the
+	// overview's "Te tekenen" list (client-support-contract REQ-CSP-006).
+	assert.equal(kinds.length, 27)
+})
+
+test('the heading follows the page language and falls back to the Dutch label', () => {
+	assert.equal(headingIn({ label: 'Te tekenen', labels: { en: 'To sign' } }, 'en'), 'To sign')
+	assert.equal(headingIn({ label: 'Te tekenen', labels: { en: 'To sign' } }, 'nl'), 'Te tekenen')
+	assert.equal(headingIn({ label: 'Te tekenen', labels: null }, 'en'), 'Te tekenen')
+	assert.equal(headingIn({ label: 'Te tekenen', labels: { en: '' } }, 'en'), 'Te tekenen')
 })

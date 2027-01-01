@@ -144,11 +144,11 @@ A valid submission SHALL create the case in the same request. The confirmation S
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts` (a missing answer is a field error)
 
 #### Scenario: A destination that is down refuses, it does not queue
+
 - **GIVEN** the destination app is unavailable
 - **WHEN** a citizen submits
 - **THEN** the page says the request was not sent and to try again later, and keeps the answers in the form
 - **AND** nothing is stored in portaliq
-- @e2e exclude covered by DestinationSubmitEdgeTest::testASubmitServiceThatAnswersNoListIsTryAgainLater (phpunit) and tests/intake-send-failed.spec.mjs 'site: a failed send keeps the answers and its code, and the retry sends the same key' (node)
 
 ### Requirement: The citizen's entry point is composed content, listing the published catalogue (REQ-PIFO-006)
 

@@ -4,7 +4,8 @@
  * Portaliq Verified Session Claims
  *
  * The claims of the portal sessions admitted in this request, kept for the
- * readers that scope a collection by a session claim (`session.kvk`). Only
+ * readers that scope a collection or an action by a session claim
+ * (`session.kvk`, `session.nextcloudUser`). Only
  * the bearer resolver records a subject, after it validated and admitted the
  * session; a subject reference it never admitted answers nothing.
  *
@@ -44,11 +45,18 @@ final class VerifiedSessionClaims {
 	public const PREFIX = 'session.';
 
 	/**
-	 * The admitted sessions' KVK numbers, per subject reference.
+	 * The provider of a session signed in with the resident's own Nextcloud account.
 	 *
-	 * @var array<string, string>
+	 * @var string
 	 */
-	private static array $kvk = [];
+	private const NEXTCLOUD_PROVIDER = 'nextcloud';
+
+	/**
+	 * The admitted sessions' claims (KVK number, provider), per subject reference.
+	 *
+	 * @var array<string, array{subjectRef: string, kvk: string, provider: string}>
+	 */
+	private static array $sessions = [];
 
 	/**
 	 * Record an admitted session's subject.
@@ -65,7 +73,11 @@ final class VerifiedSessionClaims {
 			return;
 		}
 
-		self::$kvk[$subjectRef] = $this->kvkOf(subject: $subject);
+		self::$sessions[$subjectRef] = [
+			'subjectRef' => $subjectRef,
+			'kvk' => $this->kvkOf(subject: $subject),
+			'provider' => (string)($subject['provider'] ?? ''),
+		];
 	}//end remember()
 
 	/**
@@ -76,7 +88,7 @@ final class VerifiedSessionClaims {
 	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#1
 	 */
 	public function forget(): void {
-		self::$kvk = [];
+		self::$sessions = [];
 	}//end forget()
 
 	/**
@@ -105,15 +117,20 @@ final class VerifiedSessionClaims {
 	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#2
 	 */
 	public function valueFor(string $scopeClaim, string $subjectRef): ?string {
-		if ($subjectRef === '' || isset(self::$kvk[$subjectRef]) === false) {
+		if ($subjectRef === '' || isset(self::$sessions[$subjectRef]) === false) {
 			return null;
 		}
 
-		return $this->valueOf(scopeClaim: $scopeClaim, subject: ['kvk' => self::$kvk[$subjectRef]]);
+		return $this->valueOf(scopeClaim: $scopeClaim, subject: self::$sessions[$subjectRef]);
 	}//end valueFor()
 
 	/**
 	 * A session claim's value from a resolved subject, or null.
+	 *
+	 * `session.kvk` is the session's eight-digit KVK number. `session.nextcloudUser`
+	 * is the Nextcloud user id of a session signed in with the resident's own
+	 * Nextcloud account, so an app can check that the signed-in resident is a
+	 * given Nextcloud user; any other session has none.
 	 *
 	 * @param string               $scopeClaim The declared scope claim (`session.<name>`).
 	 * @param array<string, mixed> $subject    The subject resolved from the verified bearer.
@@ -123,17 +140,34 @@ final class VerifiedSessionClaims {
 	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#2
 	 */
 	public function valueOf(string $scopeClaim, array $subject): ?string {
-		if ($scopeClaim !== self::PREFIX . 'kvk') {
+		$value = match ($scopeClaim) {
+			self::PREFIX . 'kvk' => $this->kvkOf(subject: $subject),
+			self::PREFIX . 'nextcloudUser' => $this->nextcloudUserOf(subject: $subject),
+			default => '',
+		};
+
+		if ($value === '') {
 			return null;
 		}
 
-		$kvk = $this->kvkOf(subject: $subject);
-		if ($kvk === '') {
-			return null;
-		}
-
-		return $kvk;
+		return $value;
 	}//end valueOf()
+
+	/**
+	 * The Nextcloud user id of a session signed in with the resident's own Nextcloud account, else ''.
+	 *
+	 * @param array<string, mixed> $subject The subject.
+	 *
+	 * @return string
+	 */
+	private function nextcloudUserOf(array $subject): string {
+		$subjectRef = ($subject['subjectRef'] ?? '');
+		if (($subject['provider'] ?? '') !== self::NEXTCLOUD_PROVIDER || is_string($subjectRef) === false) {
+			return '';
+		}
+
+		return $subjectRef;
+	}//end nextcloudUserOf()
 
 	/**
 	 * The subject's KVK number when it is eight digits, else ''.

@@ -445,7 +445,7 @@ class PortalMandateAdminService implements PortalMandateAdminServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
 	 */
 	public function revoke(string $party, string $organisation, string $id, string $actor, ?DateTimeImmutable $now = null): string {
-		$row = $this->givenBy(party: $party, organisation: $organisation, id: $id);
+		$row = $this->givenBy(row: $this->store->mandate(id: $id, organisation: $organisation), party: $party);
 		if ($row === null) {
 			return self::NOT_FOUND;
 		}
@@ -520,7 +520,7 @@ class PortalMandateAdminService implements PortalMandateAdminServiceInterface {
 	 */
 	public function setExpiry(string $party, string $organisation, string $id, string $day, ?DateTimeImmutable $now = null): string {
 		$moment = ($now ?? new DateTimeImmutable());
-		$row    = $this->givenBy(party: $party, organisation: $organisation, id: $id);
+		$row    = $this->givenBy(row: $this->store->mandate(id: $id, organisation: $organisation), party: $party);
 		if ($row === null) {
 			return self::NOT_FOUND;
 		}
@@ -567,16 +567,14 @@ class PortalMandateAdminService implements PortalMandateAdminServiceInterface {
 	}//end holderOf()
 
 	/**
-	 * A mandate of the tenant given on the party's behalf, or null.
+	 * The mandate when it was given on the party's behalf, or null.
 	 *
-	 * @param string $party        The session's party.
-	 * @param string $organisation The tenant.
-	 * @param string $id           The mandate.
+	 * @param array<string, mixed>|null $row   The tenant's mandate as read, or null.
+	 * @param string                    $party The session's party.
 	 *
 	 * @return array<string, mixed>|null The mandate; null when it does not exist or another party gave it.
 	 */
-	private function givenBy(string $party, string $organisation, string $id): ?array {
-		$row = $this->store->mandate(id: $id, organisation: $organisation);
+	private function givenBy(?array $row, string $party): ?array {
 		if ($row === null || $this->parties->typed(value: (string)($row['onBehalfOf'] ?? '')) !== $party) {
 			return null;
 		}

@@ -13,7 +13,7 @@
 		:mijn="mijn"
 		:actions="actions"
 		@navigate="$emit('navigate', $event)"
-		@action="$emit('action', $event)">
+		@action="(action, preset) => $emit('action', action, preset)">
 		<GridFreeWidget
 			v-for="widget in note.widgets || []"
 			:key="widget.id"

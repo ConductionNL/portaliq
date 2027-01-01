@@ -8,4 +8,4 @@
 - [x] 2.3 pipelinq: the receiver checks the client owner again, records the signature or the refusal, with unit tests for every refusal.
 - [x] 3.0 portaliq: a `detailAction` card may offer a second action (REQ-CSA-003), for "Liever niet tekenen? Weiger met deze reden".
 - [x] 3.1 portaliq: the "Ondertekenen" block on the Mijn Conduction contract page, Dutch and English, with the organisation line (the card comes from pipelinq's `detailAction` under the "Het contract" block; `tests/mijn-conduction-contract-sign-block.spec.mjs` pins the page blocks).
-- [ ] 3.2 Render the page signed in at 1440 and 390 and compare it with the boards.
+- [x] 3.2 Render the page signed in at 1440 and 390 and compare it with the boards (pixel/portal-boards-conduction/2026-12-30-PtContractSign; the differences found are listed there).

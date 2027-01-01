@@ -156,6 +156,32 @@
 					}
 				}
 			},
+			"stackiq:environment": {
+				"tabs": [
+					{
+						"route": "/mijn/stackiq/clientEnvironments",
+						"currentOn": "stackiq:environment",
+						"label": "Apps",
+						"labels": {
+							"en": "Apps"
+						}
+					},
+					{
+						"route": "/mijn/stackiq/clientMaintenance",
+						"label": "Updates",
+						"labels": {
+							"en": "Updates"
+						}
+					},
+					{
+						"route": "/mijn/keepiq/credentialHandovers",
+						"label": "Toegangsgegevens",
+						"labels": {
+							"en": "Access details"
+						}
+					}
+				]
+			},
 			"stackiq:clientEnvironments": {
 				"eyebrow": "Omgeving en apps",
 				"lede": "Dit staat aan in je omgeving. Wil je een app aan- of uitzetten? Vraag het aan met een ticket.",
@@ -430,11 +456,19 @@
 			"--nldesign-website-signin-ground": "#143462",
 			"--nldesign-website-signin-panel-background": "#143462",
 			"--nldesign-website-signin-panel-color": "#ffffff",
-			"--nldesign-website-signin-panel-width": "568px",
-			"--nldesign-website-signin-panel-margin": "24px",
+			"--nldesign-website-signin-ground-image": "linear-gradient(to right, #f6ad00 50%, #00a1e5 50%)",
+			"--nldesign-website-signin-columns": "minmax(0, 1fr) 440px",
+			"--nldesign-website-signin-gap": "32px",
+			"--nldesign-website-signin-padding-block": "56px",
+			"--nldesign-website-signin-padding-inline": "max(24px, calc((100vw - 1040px) / 2))",
+			"--nldesign-website-signin-margin-inline": "calc(50% - 50vw)",
+			"--nldesign-website-signin-panel-stripe-height": "0",
+			"--nldesign-website-signin-panel-padding": "48px",
 			"--nldesign-website-signin-panel-radius": "24px",
 			"--nldesign-website-signin-panel-title-size": "36px",
 			"--nldesign-website-signin-card-radius": "24px",
+			"--nldesign-website-signin-card-inline-size": "100%",
+			"--nldesign-website-signin-card-title-size": "26px",
 			"--nldesign-website-signin-card-border-width": "0",
 			"--nldesign-color-header-text": "#262d30",
 			"--nldesign-color-page-background": "#f5f7fa",
@@ -488,6 +522,8 @@
 			"--nldesign-website-collection-table-border-color": "#e3e3e3",
 			"--nldesign-website-collection-table-border-radius": "12px",
 			"--nldesign-website-collection-table-padding-inline": "16px",
+			"--nldesign-website-collection-table-head-padding-block-end": "14px",
+			"--nldesign-website-collection-table-head-border-block-end": "1px solid #e3e3e3",
 			"--nldesign-website-table-font-size": "0.875rem",
 			"--utrecht-table-header-cell-font-size": "0.6875rem",
 			"--utrecht-table-header-cell-font-weight": "600",
@@ -844,6 +880,7 @@
 				"title": "Inloggen op Mijn commonground.nu",
 				"intro": "Voor gebruikers van DAWO.",
 				"layout": "split",
+				"chrome": true,
 				"panel": {
 					"tone": "primary",
 					"logo": "inverse",
@@ -943,6 +980,16 @@
 			"emailField": "email",
 			"clientField": "client",
 			"clientSchema": "client"
+,
+			"derivedClaims": [
+				{
+					"app": "shillinq",
+					"claim": "customerMasterId",
+					"register": "shillinq",
+					"schema": "CustomerMaster",
+					"field": "externalReference"
+				}
+			]
 		},
 		"hiddenFields": {
 			"stackiq:clientEnvironments": [
@@ -982,6 +1029,13 @@
 								"en": "Restore a file or folder"
 							},
 							"link": "/terugzetten"
+						},
+						{
+							"name": "Toegangsgegeven vervangen",
+							"names": {
+								"en": "Replace an access detail"
+							},
+							"link": "/toegangsgegevens/roteren"
 						},
 						{
 							"name": "Onderhoud verplaatsen",
@@ -1461,6 +1515,16 @@
 									"awaiting_customer"
 								],
 								"as": "waitingCount"
+							}
+						],
+						"stateRules": [
+							{
+								"from": 1,
+								"state": "{value} open",
+								"states": {
+									"en": "{value} open"
+								},
+								"tone": "info"
 							}
 						],
 						"source": {
@@ -2519,6 +2583,10 @@
 					"download": "Download alle facturen van {year}",
 					"downloads": {
 						"en": "Download all invoices of {year}"
+					},
+					"monthsLabel": "Kosten per maand in {year}",
+					"monthsLabels": {
+						"en": "Cost per month in {year}"
 					}
 				}
 			},
@@ -2755,6 +2823,35 @@
 				}
 			},
 			{
+				"app": "shillinq",
+				"collection": "salesInvoices",
+				"type": "collection",
+				"place": "foot",
+				"title": "Verbruik en kosten per maand",
+				"text": "Wat je elke maand gefactureerd krijgt, zodat je ziet wanneer je pakket groeide.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnMonthBars",
+						"props": {
+							"app": "shillinq",
+							"collection": "salesInvoices",
+							"dateField": "invoiceDate",
+							"sumField": "netAmount",
+							"caption": "zonder btw",
+							"captions": {
+								"en": "excl. VAT"
+							}
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Usage and costs per month",
+						"text": "What you are invoiced each month, so you see when your package grew."
+					}
+				}
+			},
+			{
 				"app": "pipelinq",
 				"collection": "clientRequests",
 				"type": "collection",
@@ -2830,6 +2927,32 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
+				"display": "widget",
+				"widget": [
+					{
+						"widgetKey": "nlOwnMaintenance",
+						"props": {
+							"label": "Update planned",
+							"app": "stackiq",
+							"collection": "clientMaintenance",
+							"display": "card",
+							"actions": [
+								{
+									"label": "Verplaatsen",
+									"labels": {
+										"en": "Move"
+									},
+									"href": "/onderhoud-verplaatsen"
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
 				"display": "rows",
 				"fromRecord": true,
 				"title": "Domein en inloggen",
@@ -2845,15 +2968,25 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
-				"title": "Toegangsgegevens",
 				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnHandovers",
+						"props": {
+							"label": "Access details",
+							"headingLevel": 3,
+							"app": "keepiq",
+							"collection": "credentialHandovers",
+							"limit": 3
+						}
+					}
+				],
 				"link": {
 					"label": "Bekijk je toegangsgegevens",
 					"route": "/mijn/keepiq/credentialHandovers"
 				},
 				"translations": {
 					"en": {
-						"title": "Access details",
 						"text": "You only get keys and passwords here, never by mail or chat.",
 						"label": "View your access details"
 					}
@@ -4278,6 +4411,350 @@
 								"sent": "Your request is a ticket now. We tell you in that ticket when it is back.",
 								"questions": "Go to your tickets"
 							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/toegangsgegevens/roteren",
+			"title": "Een toegangsgegeven vervangen",
+			"summary": "Vraag aan dat een wachtwoord of sleutel wordt vervangen.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-rotate-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Een toegangsgegeven vervangen",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-rotate-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Is een wachtwoord of sleutel kwijt of gelekt? Vraag hier aan dat we hem vervangen. De oude waarde werkt daarna niet meer.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-rotate-03",
+						"widgetKey": "nlNote",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"tone": "warning",
+							"text": "Typ in de toelichting nooit het wachtwoord of de sleutel zelf."
+						}
+					},
+					{
+						"id": "cg-rotate-04",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "keepiq",
+							"action": "requestCredentialRotation",
+							"intro": "Welk toegangsgegeven wil je vervangen?",
+							"form": {
+								"fields": {
+									"itemId": {
+										"label": "Welk toegangsgegeven?"
+									},
+									"reason": {
+										"label": "Waarom wil je het vervangen?"
+									},
+									"urgency": {
+										"label": "Hoe snel?"
+									},
+									"note": {
+										"label": "Toelichting",
+										"help": "Typ hier nooit het wachtwoord of de sleutel zelf."
+									},
+									"notify": {
+										"label": "Wie krijgt bericht",
+										"help": "Alleen de beheerders van je organisatie."
+									}
+								}
+							},
+							"questionsRoute": "/mijn/keepiq/credentialHandovers",
+							"wording": {
+								"signIn": "Log in om een vervanging aan te vragen.",
+								"missing": "Je kunt nu geen vervanging aanvragen vanuit het portaal. Mail support@commonground.nu, dan regelen we het.",
+								"sent": "Je aanvraag is verstuurd. De beheerders van je organisatie krijgen bericht.",
+								"questions": "Naar je toegangsgegevens"
+							},
+							"fromQuery": {
+								"item": "itemId"
+							}
+						}
+					},
+					{
+						"id": "cg-rotate-05",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 9,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wat er daarna gebeurt",
+							"level": 2
+						}
+					},
+					{
+						"id": "cg-rotate-06",
+						"widgetKey": "nlSteps",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"display": "bars",
+							"steps": [
+								{
+									"label": "Aanvraag",
+									"state": "current",
+									"text": "Je geeft door welk toegangsgegeven en waarom."
+								},
+								{
+									"label": "Vervangen",
+									"state": "upcoming",
+									"text": "Het platformteam maakt een nieuwe waarde aan."
+								},
+								{
+									"label": "Doorgeven",
+									"state": "upcoming",
+									"text": "Je krijgt de nieuwe waarde via de veilige overdracht."
+								},
+								{
+									"label": "Afronden",
+									"state": "upcoming",
+									"text": "De oude waarde stopt met werken."
+								}
+							]
+						}
+					},
+					{
+						"id": "cg-rotate-07",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Het oude wachtwoord blijft werken tot je de nieuwe waarde hebt ontvangen, tenzij je kiest voor vandaag."
+						}
+					},
+					{
+						"id": "cg-rotate-08",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 12,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Is er nu misbruik? Maak meteen een ticket, dan pakken we het direct op."
+						}
+					},
+					{
+						"id": "cg-rotate-09",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 13,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Maak een ticket",
+							"href": "/mijn/pipelinq/organisationRequests",
+							"kind": "primary"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/toegangsgegevens/roteren",
+			"title": "Replace an access detail",
+			"summary": "Ask for a password or key to be replaced.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-rotate-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Replace an access detail",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-rotate-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Is a password or key lost or leaked? Ask here for it to be replaced. The old value stops working after that.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-rotate-03",
+						"widgetKey": "nlNote",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"tone": "warning",
+							"text": "Never type the password or key itself in the note."
+						}
+					},
+					{
+						"id": "cg-rotate-04",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "keepiq",
+							"action": "requestCredentialRotation",
+							"intro": "Which access detail do you want to replace?",
+							"form": {
+								"fields": {
+									"itemId": {
+										"label": "Which access detail?"
+									},
+									"reason": {
+										"label": "Why do you want it replaced?"
+									},
+									"urgency": {
+										"label": "How soon?"
+									},
+									"note": {
+										"label": "Note",
+										"help": "Never type the password or key itself here."
+									},
+									"notify": {
+										"label": "Who is told",
+										"help": "Only the administrators of your organisation."
+									}
+								}
+							},
+							"questionsRoute": "/mijn/keepiq/credentialHandovers",
+							"wording": {
+								"signIn": "Log in to ask for a replacement.",
+								"missing": "You cannot ask for a replacement from the portal right now. Mail support@commonground.nu and we sort it out.",
+								"sent": "Your request is sent. The administrators of your organisation are told.",
+								"questions": "Go to your access details"
+							},
+							"fromQuery": {
+								"item": "itemId"
+							}
+						}
+					},
+					{
+						"id": "cg-rotate-05",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 9,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "What happens next",
+							"level": 2
+						}
+					},
+					{
+						"id": "cg-rotate-06",
+						"widgetKey": "nlSteps",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"display": "bars",
+							"steps": [
+								{
+									"label": "Request",
+									"state": "current",
+									"text": "You say which access detail and why."
+								},
+								{
+									"label": "Replace",
+									"state": "upcoming",
+									"text": "The platform team creates a new value."
+								},
+								{
+									"label": "Hand over",
+									"state": "upcoming",
+									"text": "You get the new value through the secure handover."
+								},
+								{
+									"label": "Finish",
+									"state": "upcoming",
+									"text": "The old value stops working."
+								}
+							]
+						}
+					},
+					{
+						"id": "cg-rotate-07",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "The old password keeps working until you have received the new value, unless you choose today."
+						}
+					},
+					{
+						"id": "cg-rotate-08",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 12,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Is it being misused right now? Open a ticket at once and we pick it up straight away."
+						}
+					},
+					{
+						"id": "cg-rotate-09",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 13,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Open a ticket",
+							"href": "/mijn/pipelinq/organisationRequests",
+							"kind": "primary"
 						}
 					}
 				]

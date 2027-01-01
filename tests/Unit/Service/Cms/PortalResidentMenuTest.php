@@ -85,6 +85,37 @@ class PortalResidentMenuTest extends TestCase {
 	}//end testAGroupMayHoldAPlainLink()
 
 	/**
+	 * A group may place a named item under a menu name of its own, with that
+	 * name per language; an item that is not a name is left out, and a plain
+	 * link stays a link.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
+	 */
+	public function testAGroupMayRenameAPlacedItemInTheMenu(): void {
+		$project = (new PortalResidentMenu())->project(portal: ['residentMenu' => ['groups' => [
+			['title' => 'Tickets', 'items' => [
+				['item' => ' pipelinq:organisationRequests ', 'name' => ' Mijn tickets ', 'names' => ['en' => 'My tickets', 'bad tag' => 'x']],
+				['item' => 'inbox'],
+				['item' => ''],
+				['item' => 'not a name!'],
+				['item' => 3],
+				['name' => 'Ticket aanmaken', 'link' => '/ticket-aanmaken'],
+			]],
+		]]]);
+
+		$this->assertSame(
+			expected: ['groups' => [['title' => 'Tickets', 'items' => [
+				['item' => 'pipelinq:organisationRequests', 'name' => 'Mijn tickets', 'names' => ['en' => 'My tickets']],
+				['item' => 'inbox'],
+				['name' => 'Ticket aanmaken', 'link' => '/ticket-aanmaken'],
+			]]]],
+			actual: $project
+		);
+	}//end testAGroupMayRenameAPlacedItemInTheMenu()
+
+	/**
 	 * A group names itself in the site's other languages by language tag;
 	 * an untagged key or an empty title is left out, and a group without
 	 * any keeps no `titles`.
@@ -234,6 +265,47 @@ class PortalResidentMenuTest extends TestCase {
 		);
 		$this->assertArrayNotHasKey(key: 'descriptions', array: (new PortalResidentMenu())->project(portal: ['residentMenu' => ['descriptions' => 'x']]));
 	}//end testAPortalDescribesADropdownItem()
+
+	/**
+	 * A portal's dropdown summaries keep only `app:page` names with a text per
+	 * language and named counts of plain values (board conduction/PtChrome).
+	 *
+	 * @return void
+	 */
+	public function testAPortalSummarisesADropdown(): void {
+		$project = (new PortalResidentMenu())->project(
+			portal: [
+				'residentMenu' => [
+					'summaries' => [
+						'pipelinq:organisationRequests' => [
+							'texts'  => ['nl' => ' {count} open, {waiting} wachten op jou ', 'english' => 'Bad'],
+							'counts' => [
+								'waiting'  => ['status' => ['awaiting_customer', ['nested']]],
+								'count'    => ['status' => ['open']],
+								'bad name' => ['status' => ['open']],
+								'empty'    => ['status' => []],
+							],
+						],
+						'pipelinq:contracts'            => ['texts' => ['nl' => '{count} te tekenen']],
+						'/aanvragen'                    => ['texts' => ['nl' => 'Geen item']],
+						'pipelinq:noText'               => ['counts' => ['waiting' => ['status' => ['x']]]],
+						'pipelinq:notAMap'              => 'x',
+					],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: [
+				'pipelinq:organisationRequests' => [
+					'texts'  => ['nl' => '{count} open, {waiting} wachten op jou'],
+					'counts' => ['waiting' => ['status' => ['awaiting_customer']]],
+				],
+				'pipelinq:contracts'            => ['texts' => ['nl' => '{count} te tekenen']],
+			],
+			actual: $project['summaries']
+		);
+		$this->assertArrayNotHasKey(key: 'summaries', array: (new PortalResidentMenu())->project(portal: ['residentMenu' => ['summaries' => 'x']]));
+	}//end testAPortalSummarisesADropdown()
 
 	/**
 	 * A portal's counts of contributed pages keep only `app:page` names with

@@ -92,23 +92,49 @@ test('the limit caps the lines', () => {
 	)
 })
 
-test('mijn-conduction draws the card heading in the list, so the count sits beside it', () => {
+for (const site of ['mijn-conduction', 'mijn-commonground']) {
+	test(`${site} draws the card heading in the list, so the count sits beside it`, () => {
+		const notes = JSON.parse(
+			readFileSync(
+				new URL(`../lib/Settings/sites/${site}.json`, import.meta.url),
+				'utf8',
+			),
+		).portal.blockNotes
+		const card = notes.find((note) =>
+			[note.widget]
+				.flat()
+				.some((widget) => widget?.widgetKey === 'nlOwnHandovers'),
+		)
+		const [list] = [card.widget].flat()
+		assert.equal(card.title, undefined)
+		assert.equal(card.translations.en.title, undefined)
+		assert.equal(list.props.label, 'Access details')
+		assert.equal(list.props.headingLevel, 3)
+		assert.equal(list.props.collection, 'credentialHandovers')
+		assert.equal(card.link.route, '/mijn/keepiq/credentialHandovers')
+	})
+}
+
+test('mijn-commonground puts the planned update above the access-details card', () => {
 	const notes = JSON.parse(
 		readFileSync(
-			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url),
 			'utf8',
 		),
 	).portal.blockNotes
-	const card = notes.find((note) =>
-		[note.widget]
-			.flat()
-			.some((widget) => widget?.widgetKey === 'nlOwnHandovers'),
+	const keys = (note) => [note.widget].flat().map((widget) => widget?.widgetKey)
+	// A note that only lists the maintenance rows (no card label) can stand
+	// earlier on the page; the planned-update card is the labelled one.
+	const maintenance = notes.findIndex(
+		(note) =>
+			keys(note).includes('nlOwnMaintenance') &&
+			[note.widget].flat().some((widget) => widget?.props?.label),
 	)
-	const [list] = [card.widget].flat()
-	assert.equal(card.title, undefined)
-	assert.equal(card.translations.en.title, undefined)
-	assert.equal(list.props.label, 'Access details')
-	assert.equal(list.props.headingLevel, 3)
-	assert.equal(list.props.collection, 'credentialHandovers')
-	assert.equal(card.link.route, '/mijn/keepiq/credentialHandovers')
+	const handovers = notes.findIndex((note) =>
+		keys(note).includes('nlOwnHandovers'),
+	)
+	assert.ok(maintenance >= 0 && maintenance < handovers)
+	const [card] = [notes[maintenance].widget].flat()
+	assert.equal(card.props.label, 'Update planned')
+	assert.equal(card.props.collection, 'clientMaintenance')
 })

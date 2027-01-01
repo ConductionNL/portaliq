@@ -53,9 +53,9 @@ const ArticleUsageSection = lazyComponent(
 	() => import('./components/articles/ArticleUsageSection.vue'),
 	'ArticleUsageSection',
 )
-const ArticleFormView = lazyComponent(
-	() => import('./views/articles/ArticleFormView.vue'),
-	'ArticleFormView',
+const ArticleEditModal = lazyComponent(
+	() => import('./modals/ArticleEditModal.vue'),
+	'ArticleEditModal',
 )
 const RecordConversationsView = lazyComponent(
 	() => import('./views/conversations/RecordConversationsView.vue'),
@@ -104,6 +104,10 @@ const PortalRegistration = lazyComponent(
 const PortalSearchRanking = lazyComponent(
 	() => import('./widgets/PortalSearchRanking.vue'),
 	'PortalSearchRanking',
+)
+const PortalClientSignin = lazyComponent(
+	() => import('./widgets/PortalClientSignin.vue'),
+	'PortalClientSignin',
 )
 const PortalSignin = lazyComponent(
 	() => import('./widgets/PortalSignin.vue'),
@@ -386,6 +390,17 @@ export default {
 		propsSchema: null,
 		_note: 'A summary card on the portal page: content.kind is domain, theme, status or editors. Reads the portal the page shows.',
 	},
+	// @custom-widget-ratchet exclude a list of per-client sign-in links in the operator organisation's override, each set or removed through an admin controller that validates the client key, domain and date, which no built-in widget writes
+	PortalClientSignin: {
+		kind: 'widget',
+		component: PortalClientSignin,
+		defaultSize: { w: 12, h: 6 },
+		minSize: { w: 6, h: 4 },
+		maxSize: { w: 12, h: 12 },
+		allowedSlots: ['body'],
+		propsSchema: null,
+		_note: "How each client organisation of the portal's operator signs in: its identity provider, e-mail domain and since when, as the client's team page reads it (portaliq#5772). Custom because each link is stored in the operator organisation's override through an admin controller.",
+	},
 	// @custom-widget-ratchet exclude per provider a route choice, the broker settings and a write-only secret, saved through an admin controller that refuses a broker route whose settings are incomplete, which no built-in widget does
 	PortalSignin: {
 		kind: 'widget',
@@ -501,6 +516,24 @@ export default {
 		},
 	},
 
+	/**
+	 * New article (marketing-articles-from-pipelinq): the one article editor in
+	 * create mode, opened by the Articles page's New article header action. Its
+	 * markdown editor and Files picker are modal-only and the create goes
+	 * through ArticleController; on save the reader lands on the new article.
+	 */
+	'article-create-modal': {
+		kind: 'modal',
+		component: ArticleEditModal,
+		navigateOn: { event: 'saved', route: 'ArticleDetail', params: { id: '@payload.id' } },
+		propsSchema: {
+			type: 'object',
+			properties: {
+				article: { type: ['object', 'null'] },
+			},
+		},
+	},
+
 	// -------------------------------------------------------------------------
 	// kind: "page" — full-page custom components (escape hatch; keep near-zero)
 	//
@@ -520,16 +553,6 @@ export default {
 	PageLayoutDesigner: {
 		kind: 'page',
 		component: PageLayoutDesigner,
-	},
-
-	/**
-	 * New article (marketing-articles-from-pipelinq): mounts ArticleEditModal,
-	 * whose markdown editor and Files picker a declarative dialog cannot host,
-	 * and whose create goes through ArticleController.
-	 */
-	ArticleFormView: {
-		kind: 'page',
-		component: ArticleFormView,
 	},
 
 	/**
