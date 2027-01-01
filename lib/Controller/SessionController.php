@@ -243,10 +243,11 @@ class SessionController extends Controller {
 				'organisation' => $subject['organisation'],
 				'trust' => $subject['trust'],
 				// Change signin-eherkenning-branch: the header shows the branch in effect.
-				'branch' => (string)($subject['branch'] ?? ''),
-				'branchRestricted' => (($subject['branchRestricted'] ?? false) === true),
+				...$facts->branch(subject: $subject),
 				// Change identity-profile-page T06: ask for an e-mail address when none is in use.
 				'contactPrompt' => $this->contactAddressValues->needsContactPrompt(account: $account),
+				// Change mijn-conduction-one-phone-menu: the person's own address under their name in the phone menu (board conduction/PtChromePhone).
+				'email' => trim((string)($account['email'] ?? '')),
 				// Change the-account-names-the-audience-and-the-company: the company the person acts for.
 				'organisationName' => $facts->organisationName(account: $account),
 				// Change greeting-line-names-the-account: what the company's claims say, for a line the portal words.

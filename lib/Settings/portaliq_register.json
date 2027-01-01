@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.284.0"
+        "version": "0.287.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.284.0",
+                "version": "0.287.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3033,7 +3033,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.164.0",
+                "version": "0.167.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3900,6 +3900,7 @@
                             "organisationSwitch": { "type": "boolean", "default": false, "title": "Organisation switch in the account menu", "description": "With the account menu on: a person who is a contact at more than one client finds their organisations at the top of the account menu, the active one checked, and switches the one they read (board conduction/PtChrome). With one organisation nothing is drawn." },
                             "languageMenu": { "type": "boolean", "default": false, "title": "Languages as one button", "description": "The header draws the portal's languages as one button with a globe and the current language's code beside the bell, which opens the language list; no row of language links (board conduction/PtChrome). Unset, the header keeps its language links." },
                             "compactMenu": { "type": "boolean", "default": false, "title": "Menu as an icon on a phone", "description": "On a phone the menu button is a 44px icon on the logo row, beside the languages and the bell, instead of a Menu bar across the width under the logo (board conduction/PtHomePhone). Wider screens are unchanged." },
+                            "phoneMenuHoldsAccount": { "type": "boolean", "default": false, "title": "Account in the phone menu", "description": "With the account menu on: on a phone the menu button opens one menu with the nav, each menu's items under its title, then the signed-in person with their email address, their organisations and the account menu's entries, and the separate account button is hidden (board conduction/PtChromePhone). Wider screens are unchanged."},
                             "languagesInMenu": { "type": "boolean", "default": false, "title": "Languages in the account menu", "description": "With the account menu on: a signed-in person finds the other languages in the account menu and the header draws no language switch (board conduction/PtHeader). Signed out the switch stays in the header." },
                             "notifications": { "type": "string" , "title": "Notifications", "description": "Notifications for the header tools of the portal."},
                             "help": { "type": "string" , "title": "Help text", "description": "Help text for the header tools of the portal."},
@@ -6822,12 +6823,21 @@
                             "summaries": {
                                 "title": "Dropdown summaries",
                                 "type": "object",
-                                "description": "A counted line at the foot of a menu dropdown, by the counted item it summarises (app:page, with a count under badges): a text per language code (texts) where {count} is the item's counted rows and each named count (counts) is the rows its field values keep. The first summarised item in a dropdown with counted rows draws the line; without counted rows there is no line.",
+                                "description": "A counted line at the foot of a menu dropdown, by the counted item it summarises (app:page, with a count under badges): a text per language code (texts) where {count} is the item's counted rows and each named count (counts) is the rows its field values keep. The first summarised item in a dropdown with counted rows draws the line, at the foot or under that item (placement); without counted rows there is no line.",
                                 "additionalProperties": {
                                     "type": "object",
                                     "required": ["texts"],
                                     "properties": {
                                         "texts": {"type": "object", "additionalProperties": {"type": "string"}},
+                                        "placement": {
+                                            "type": "string",
+                                            "enum": [
+                                                "foot",
+                                                "item"
+                                            ],
+                                            "default": "foot",
+                                            "description": "Where the line stands: at the foot of the dropdown (foot), or under the summarised item in place of its description (item), as board conduction/PtChrome draws Mijn tickets."
+                                        },
                                         "counts": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}}
                                     },
                                     "additionalProperties": false
