@@ -354,6 +354,7 @@ import { listenForSearch } from '../../lib/widgetSearch.js'
 import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import {
 	authoredSources,
+	cardRowsFor,
 	countedLede,
 	displayIn,
 	documentsReadOnce,
@@ -366,7 +367,6 @@ import {
 	hasDueDates,
 	hasSizes,
 	headingIn,
-	openRows,
 	readCardFiles,
 	readPapers,
 	recordCount,
@@ -486,7 +486,7 @@ export default {
 		card: { type: Boolean, default: false },
 		/** Whether the lede stands on the right of the heading, on its line (board conduction/PtDocuments 'Facturen' and the count of 'Alle documenten'). */
 		ledeBeside: { type: Boolean, default: false },
-		/** `table` (the default) or `open-cards`: one card per row whose status a source names in `openStatuses`, with its number, status, amount, description, pay-by date and its `download` (PDF) and `ubl` files (board conduction/PtDocuments 'Facturen'). */
+		/** `table` (the default), `cards`: one card per row whatever its status, or `open-cards`: one card per row whose status a source names in `openStatuses`; with its number, status, amount, description, pay-by date and its `download` (PDF) and `ubl` files (board conduction/PtDocuments 'Facturen'). */
 		display: { type: String, default: 'table' },
 		/** How many rows, at most. */
 		limit: { type: [Number, String], default: 50 },
@@ -570,19 +570,21 @@ export default {
 		},
 
 		/**
-		 * @return {boolean} Whether the placement shows one card per open row instead of the table.
+		 * @return {boolean} Whether the placement shows cards instead of the table.
 		 * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
+		 * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-its-latest-rows-as-cards-req-cdo-016
 		 */
 		cards() {
-			return displayIn(this.display) === 'open-cards'
+			return displayIn(this.display) !== 'table'
 		},
 
 		/**
-		 * @return {Array<object>} The open rows a card display shows, newest first, within the limit.
+		 * @return {Array<object>} The rows a card display shows, newest first, within the limit.
 		 * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
+		 * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-its-latest-rows-as-cards-req-cdo-016
 		 */
 		cardRows() {
-			return openRows(this.allRows).slice(0, rowLimit(this.limit))
+			return cardRowsFor(this.allRows, this.display).slice(0, rowLimit(this.limit))
 		},
 
 		/**
