@@ -32,6 +32,7 @@
     "check:account-language-card": "node --test tests/account-language-card.spec.mjs",
     "check:team-cards": "node --test tests/team-cards.spec.mjs",
     "check:mijn-account-language-lines": "node --test tests/mijn-account-language-lines.spec.mjs",
+    "check:row-sub-line-time": "node --test tests/row-sub-line-time.spec.mjs",
     "check:start-board-tiles-and-pills": "node --test tests/start-board-tiles-and-pills.spec.mjs",
     "check:usage-line-notes": "node --test tests/usage-line-notes.spec.mjs",
     "check:usage-line-columns": "node --test tests/usage-line-columns.spec.mjs",
