@@ -67,7 +67,7 @@ class PortalShell {
 	/**
 	 * Header switches that only hold with the account menu itself.
 	 */
-	private const HEADER_MENU_FLAGS = ['languagesInMenu', 'accountEntryFirst', 'organisationSwitch'];
+	private const HEADER_MENU_FLAGS = ['languagesInMenu', 'accountEntryFirst', 'organisationSwitch', 'phoneMenuHoldsAccount'];
 
 	/**
 	 * The header shapes a portal may choose. The first is the default.
@@ -627,6 +627,7 @@ class PortalShell {
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-offer-its-languages-as-one-button-beside-the-bell
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
 	 * @spec openspec/changes/mijn-conduction-compact-phone-menu/specs/site-chrome/spec.md#requirement-a-portal-may-draw-the-phone-menu-as-an-icon-on-the-logo-row
+	 * @spec openspec/changes/mijn-conduction-one-phone-menu/specs/site-chrome/spec.md#requirement-a-portal-may-hold-the-account-menu-in-its-phone-menu
 	 */
 	private static function headerFlags(array $tools): array {
 		$flags = self::HEADER_FLAGS;
