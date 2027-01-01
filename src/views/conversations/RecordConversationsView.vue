@@ -363,7 +363,7 @@ export default {
 		 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-conversations-page-shows-the-staff-members-record-threads-and-lets-them-reply
 		 */
 		tr(key, vars = {}) {
-			return t('portaliq', key, vars, undefined, { escape: false })
+			return t('portaliq', key, vars, { escape: false })
 		},
 
 		/**
