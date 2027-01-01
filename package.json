@@ -244,6 +244,7 @@
     "check:not-found-page": "node --test tests/not-found-page.spec.mjs",
     "check:not-found-without-breadcrumb": "node --test tests/not-found-without-breadcrumb.spec.mjs",
     "check:contact-form": "node --test tests/contact-form.spec.mjs",
+    "check:demo-access-page": "node --test tests/demo-access-page.spec.mjs",
     "check:date-times-to-the-minute": "node --test tests/date-times-to-the-minute.spec.mjs",
     "check:dutch-formats": "node --test tests/dutch-formats.spec.mjs",
     "check:sign-in-eyebrow": "node --test tests/sign-in-eyebrow.spec.mjs",
