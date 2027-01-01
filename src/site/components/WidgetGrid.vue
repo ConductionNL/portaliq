@@ -308,6 +308,11 @@ const HOST_PROPS = {
 		signedInName: vm.signedIn === true ? String(vm.signedInName || '') : '',
 	}),
 
+	// A records list opens the record its short path names
+	// (`/bestuur/besluiten/<id>`), after the authored props
+	// (short-paths-for-pages-and-records REQ-SRH-006).
+	publicRecords: (vm, props) => ({ ...props, recordParam: vm.routeParam }),
+
 	// The subject page takes its subject from the route, after the authored
 	// props (home-and-theme-landing-pages REQ-HTL-002).
 	nlSubjectLanding: (vm, props) => ({ ...props, routeParam: vm.routeParam }),

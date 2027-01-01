@@ -279,20 +279,24 @@
 							<span class="nl-own-record-list__actions">
 								<a
 									v-if="row.download"
-									class="utrecht-link"
+									class="utrecht-link nl-own-record-list__icon-action"
+									:title="tr('Download')"
+									:aria-label="tr('Download')"
 									:href="row.download"
 									download
-									data-testid="nl-own-record-list-download"
-									>{{ tr('Download') }}</a
-								>
+									data-testid="nl-own-record-list-download">
+									<ActionIcon name="download" />
+								</a>
 								<a
 									v-else-if="row.paper"
-									class="utrecht-link"
+									class="utrecht-link nl-own-record-list__icon-action"
+									:title="tr('Download')"
+									:aria-label="tr('Download')"
 									href="#"
 									data-testid="nl-own-record-list-download"
-									@click.prevent="download(row)"
-									>{{ tr('Download') }}</a
-								>
+									@click.prevent="download(row)">
+									<ActionIcon name="download" />
+								</a>
 								<a
 									v-if="row.ubl"
 									class="utrecht-link"
@@ -303,11 +307,13 @@
 								>
 								<a
 									v-if="row.share"
-									class="utrecht-link"
+									class="utrecht-link nl-own-record-list__icon-action"
+									:title="tr('Share')"
+									:aria-label="tr('Share')"
 									:href="row.share"
-									data-testid="nl-own-record-list-share"
-									>{{ tr('Share') }}</a
-								>
+									data-testid="nl-own-record-list-share">
+									<ActionIcon name="share" />
+								</a>
 							</span>
 						</td>
 					</tr>
@@ -341,6 +347,7 @@
 
 <script>
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
+import ActionIcon from './ActionIcon.vue'
 import { staysInSite } from '../../components/mijn/links.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import { listenForSearch } from '../../lib/widgetSearch.js'
@@ -456,7 +463,7 @@ async function openCardFiles(list) {
 export default {
 	name: 'NlOwnRecordList',
 
-	components: { SignInPrompt },
+	components: { ActionIcon, SignInPrompt },
 
 	props: {
 		/** The heading. */
@@ -526,7 +533,10 @@ export default {
 		 * @spec openspec/changes/own-record-list-heading-language/specs/client-documents-overview/spec.md#requirement-the-own-record-list-heading-follows-the-page-language
 		 */
 		heading() {
-			return headingIn({ label: this.label, labels: this.labels }, this.pageLocale)
+			return headingIn(
+				{ label: this.label, labels: this.labels },
+				this.pageLocale,
+			)
 		},
 
 		/**
@@ -766,6 +776,23 @@ export default {
 </script>
 
 <style scoped>
+.nl-own-record-list__actions {
+	display: inline-flex;
+	gap: var(--utrecht-space-inline-sm, 8px);
+	align-items: center;
+}
+
+.nl-own-record-list__icon-action {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border: 1px solid var(--utrecht-form-control-border-color, currentColor);
+	border-radius: var(--utrecht-button-border-radius, 6px);
+	text-decoration: none;
+}
+
 /* Board conduction/PtDocuments 'Facturen': each open invoice on its own white card. */
 .nl-own-record-list__cards {
 	display: grid;
@@ -815,15 +842,23 @@ export default {
    ('GrootteStatus'); a theme's own table padding wins through the same tokens. */
 .nl-own-record-list__table .utrecht-table__cell,
 .nl-own-record-list__table .utrecht-table__header-cell {
-	padding-inline-end: var(--utrecht-table-cell-padding-inline-end, 1rem);
+	padding-inline-start: var(--utrecht-table-cell-padding-inline-start, 0.5rem);
+	padding-inline-end: var(--utrecht-table-cell-padding-inline-end, 0.5rem);
 }
 
 .nl-own-record-list__table .utrecht-table__header-cell {
-	padding-inline-end: var(--utrecht-table-header-cell-padding-inline-end, 1rem);
+	padding-inline-end: var(--utrecht-table-header-cell-padding-inline-end, 0.5rem);
 }
 
 .nl-own-record-list__table .utrecht-table__row > :last-child {
 	padding-inline-end: 0;
+}
+
+/* A theme that pads cells on both sides made the table wider than the card it sits in (the
+   Acties column ran past the card's edge at 1440 px): the gap sits at the end of a column only. */
+.nl-own-record-list__table .utrecht-table__cell,
+.nl-own-record-list__table .utrecht-table__header-cell {
+	padding-inline-start: 0;
 }
 
 @container nl-own-record-list (max-width: 37.5rem) {
