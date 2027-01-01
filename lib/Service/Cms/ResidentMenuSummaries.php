@@ -111,39 +111,31 @@ final class ResidentMenuSummaries {
 			return [];
 		}
 
-		$plain  = [];
-		$plural = [];
-		foreach ($declared as $locale => $text) {
-			if (is_array($text) === false) {
-				$plain[$locale] = $text;
-				continue;
-			}
+		$plain  = array_filter($declared, static fn (mixed $text): bool => is_array($text) === false);
+		$plural = array_filter($declared, static fn (mixed $text): bool => is_array($text) === true);
+		$kept   = (new ResidentMenuDescriptions())->project(declared: ['summary' => $plain])['summary'] ?? [];
 
-			$form = $this->pluralText(text: $text);
-			if ($form !== [] && is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1) {
-				$plural[$locale] = $form;
-			}
-		}
-
-		$kept = (new ResidentMenuDescriptions())->project(declared: ['summary' => $plain])['summary'] ?? [];
-
-		return $kept + $plural;
+		return $kept + $this->pluralTexts(declared: $plural);
 	}//end texts()
 
 	/**
-	 * A string value trimmed, or '' for anything else.
+	 * The plural texts per language code (`nl`, `en-GB`) that are in shape.
 	 *
-	 * @param mixed $value The declared value.
+	 * @param array<mixed> $declared The declared `{one, other, by}` texts.
 	 *
-	 * @return string
+	 * @return array<string, array<string, string>>
 	 */
-	private function trimmed(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
+	private function pluralTexts(array $declared): array {
+		$out = [];
+		foreach ($declared as $locale => $text) {
+			$form = $this->pluralText(text: $text);
+			if ($form !== [] && is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1) {
+				$out[$locale] = $form;
+			}
 		}
 
-		return trim($value);
-	}//end trimmed()
+		return $out;
+	}//end pluralTexts()
 
 	/**
 	 * One plural text in shape: both forms non-empty, and the name of the count
@@ -154,9 +146,10 @@ final class ResidentMenuSummaries {
 	 * @return array<string, string>
 	 */
 	private function pluralText(array $text): array {
-		$one   = $this->trimmed(value: ($text['one'] ?? null));
-		$other = $this->trimmed(value: ($text['other'] ?? null));
-		$by    = $this->trimmed(value: ($text['by'] ?? 'count'));
+		$words = array_filter($text, 'is_string');
+		$one   = trim($words['one'] ?? '');
+		$other = trim($words['other'] ?? '');
+		$by    = trim($words['by'] ?? 'count');
 		if ($one === '' || $other === '' || preg_match('/^[A-Za-z]{1,40}$/', $by) !== 1) {
 			return [];
 		}
