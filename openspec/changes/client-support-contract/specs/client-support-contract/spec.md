@@ -76,13 +76,11 @@ bereikbaar"), conduction/PtTickets ("Storing? Bel direct."), commonground/PtTick
 melden"), commonground/PtFooter.
 
 #### Scenario: The support hours come from the site
-@e2e exclude covered by the node spec tests/support-block.spec.mjs and PortalSupportTest
 - GIVEN a client portal site whose configuration names support hours "ma-vr 08:30-17:00" and an outage line
 - WHEN a signed-in client opens any page of the signed-in area
 - THEN the page shows those support hours and the outage line, taken from the site configuration, with no hours or number written in code
 
 #### Scenario: Without configuration nothing is shown
-@e2e exclude covered by the node spec tests/support-block.spec.mjs and PortalSupportTest
 - GIVEN a site that configures no support hours and no outage line
 - WHEN a signed-in client opens a page
 - THEN no support block is drawn, and no placeholder text is shown
