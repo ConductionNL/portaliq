@@ -39,7 +39,6 @@ it with `{bsn}`.
 - **THEN** the parameter is ignored and only their own record is returned
 
 #### Scenario: An account without a BSN shows why nothing is there
-@e2e exclude covered by tests/Unit/Service/Identity/PortalRegisteredDetailsServiceTest.php::testAPseudonymIsNotLookedUpAndSaysWhy (phpunit): no container lookup is made and the answer says no_registration_identifier
 
 - **GIVEN** a resident whose broker supplied a pseudonym instead of a BSN
 - **WHEN** they open "My details"
@@ -68,7 +67,6 @@ nothing about registered details, since there is no record to miss; a source
 that fails SHALL still say so.
 
 #### Scenario: The BRP source is down
-@e2e exclude covered by tests/Unit/Service/Identity/PortalRegisteredDetailsServiceTest.php::testAnUnavailableSourceSaysSoAndTheLogNeverHoldsTheBsn (phpunit): the answer says source_unavailable and the log holds the cause without the BSN
 
 - **GIVEN** the OpenConnector source `brp-haalcentraal` is not reachable
 - **WHEN** a resident opens "My details"

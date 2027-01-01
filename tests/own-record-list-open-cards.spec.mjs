@@ -111,13 +111,14 @@ test('a UBL file alone counts as an action for the table', () => {
 	assert.equal(hasActions([{ download: '', share: '', ubl: '' }]), false)
 })
 
-test('the display is the table unless the placement asks for open cards', () => {
+test('the display is the table unless the placement asks for cards', () => {
 	assert.equal(displayIn('open-cards'), 'open-cards')
-	assert.equal(displayIn('cards'), 'table')
+	assert.equal(displayIn('cards'), 'cards')
+	assert.equal(displayIn('grid'), 'table')
 	assert.equal(displayIn(undefined), 'table')
 })
 
-test('the documents page shows its invoices as open cards in both languages', () => {
+test('the documents page shows its latest invoices as cards in both languages', () => {
 	const site = JSON.parse(
 		readFileSync(
 			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
@@ -137,7 +138,7 @@ test('the documents page shows its invoices as open cards in both languages', ()
 	})
 	assert.equal(found.length, 2)
 	for (const placement of found) {
-		assert.equal(placement.props.display, 'open-cards')
+		assert.equal(placement.props.display, 'cards')
 		const [source] = placement.props.sources
 		assert.deepEqual(source.openStatuses, ['issued', 'overdue'])
 		assert.equal(source.due, 'dueDate')
@@ -225,4 +226,40 @@ test('a client whose invoices are all paid reads the empty sentence and sees no 
 	assert.doesNotMatch(html, /<table/)
 	assert.match(html, /data-testid="nl-own-record-list-no-open"/)
 	assert.match(html, /Je hebt geen openstaande facturen\./)
+})
+
+test('with display cards the widget draws a card per invoice, the paid one included', async () => {
+	const { loadSfc, renderComponent } = await import('./support/render-sfc.mjs')
+	const component = await loadSfc(
+		'src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue',
+	)
+	const loaded = {
+		...component,
+		data() {
+			return { ...component.data.call(this), store: STORE }
+		},
+		mounted() {},
+	}
+	const html = await renderComponent(loaded, {
+		label: 'Facturen',
+		display: 'cards',
+		limit: 3,
+		sources: [INVOICES],
+		mijn: {
+			locale: 'nl',
+			api: {
+				async fetchCollection() {
+					return null
+				},
+			},
+			contributions: [{ app: 'shillinq', collections: [{ id: 'salesInvoices' }] }],
+		},
+	})
+	assert.doesNotMatch(html, /<table/)
+	assert.equal(
+		html.match(/data-testid="nl-own-record-list-card"/g).length,
+		Math.min(3, STORE['shillinq:salesInvoices'].length),
+	)
+	assert.match(html, /Factuur CD-001/, 'a paid invoice gets a card too')
+	assert.match(html, /Betaald/)
 })

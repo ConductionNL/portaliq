@@ -92,7 +92,7 @@ class PortalHouseStyleTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSwitchMakesEveryPortalFollow(): void {
-		$own = ['slug' => 'mijn-kvk', 'theme' => 'kvk', 'logo' => '/kvk.svg', 'favicon' => '/kvk.ico', 'tokens' => ['x' => 'y'], 'title' => 'Mijn KVK'];
+		$own = ['slug' => 'mijn-kvk', 'theme' => 'kvk', 'logo' => '/kvk.svg', 'favicon' => '/kvk.ico', 'tokens' => ['x' => 'y'], 'tokensDark' => ['x' => 'z'], 'title' => 'Mijn KVK'];
 
 		$portal = $this->houseStyle(active: 'rijkshuisstijl', follow: '1')->applyTo(portal: $own);
 
@@ -100,6 +100,7 @@ class PortalHouseStyleTest extends TestCase {
 		self::assertArrayNotHasKey('logo', $portal);
 		self::assertArrayNotHasKey('favicon', $portal);
 		self::assertArrayNotHasKey('tokens', $portal);
+		self::assertArrayNotHasKey('tokensDark', $portal);
 		self::assertSame('Mijn KVK', $portal['title']);
 	}//end testTheSwitchMakesEveryPortalFollow()
 

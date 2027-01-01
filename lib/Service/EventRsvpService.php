@@ -141,25 +141,55 @@ class EventRsvpService implements EventRsvpServiceInterface {
 			return self::REASON_NOT_FOUND;
 		}
 
-		$asked = (new EventSeatRules())->seatsToRecord(event: $event, response: $response, seats: $seats);
+		$ask = ['subjectRef' => $subjectRef, 'eventId' => $eventId, 'childRef' => $childRef, 'response' => $response, 'seats' => $seats];
+		return $this->record(objectService: $objectService, ask: ['event' => $event] + $ask);
+	}//end attempt()
+
+	/**
+	 * Record an answer to an event that is open: its seats, whether they fit,
+	 * and the answer itself, replacing an earlier one.
+	 *
+	 * @param object               $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed> $ask           The `event`, and the subjectRef, eventId, childRef, response and seats asked.
+	 *
+	 * @return string|null Null when recorded, else one of the REASON_ constants.
+	 */
+	private function record(object $objectService, array $ask): ?string {
+		$asked = (new EventSeatRules())->seatsToRecord(event: $ask['event'], response: $ask['response'], seats: $ask['seats']);
 		if ($asked === false) {
 			return self::REASON_SEATS;
 		}
 
-		$existing = $this->findExistingRsvp(objectService: $objectService, eventId: $eventId, childRef: $childRef);
-		$wanted = ['eventId' => $eventId, 'response' => $response, 'asked' => $asked];
-		if ($this->isFull(objectService: $objectService, request: ['event' => $event, 'answer' => $wanted, 'existing' => $existing]) === true) {
+		$existing = $this->findExistingRsvp(objectService: $objectService, eventId: $ask['eventId'], childRef: $ask['childRef']);
+		$wanted   = ['eventId' => $ask['eventId'], 'response' => $ask['response'], 'asked' => $asked];
+		if ($this->isFull(objectService: $objectService, request: ['event' => $ask['event'], 'answer' => $wanted, 'existing' => $existing]) === true) {
 			return self::REASON_FULL;
 		}
 
-		$answer = ['subjectRef' => $subjectRef, 'eventId' => $eventId, 'childRef' => $childRef, 'response' => $response, 'seats' => $asked];
-		$saved  = $this->saveAnswer(objectService: $objectService, existing: $existing, answer: $answer);
-		if ($saved === false) {
+		if ($this->saveAnswer(objectService: $objectService, existing: $existing, answer: self::answerOf(ask: $ask, seats: $asked)) === false) {
 			return self::REASON_NOT_FOUND;
 		}
 
 		return null;
-	}//end attempt()
+	}//end record()
+
+	/**
+	 * The answer as it is stored.
+	 *
+	 * @param array<string, mixed> $ask   The subjectRef, eventId, childRef and response asked.
+	 * @param mixed                $seats The seats to record.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function answerOf(array $ask, mixed $seats): array {
+		return [
+			'subjectRef' => $ask['subjectRef'],
+			'eventId'    => $ask['eventId'],
+			'childRef'   => $ask['childRef'],
+			'response'   => $ask['response'],
+			'seats'      => $seats,
+		];
+	}//end answerOf()
 
 	/**
 	 * Whether a `yes` answer would overfill the event (any other answer never does).

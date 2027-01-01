@@ -98,4 +98,63 @@ class SiteCatalogueControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['slug' => 'parkeren'], $response->getData());
 	}//end testSubjectAsksTheThemesRouteWithItsSlug()
+
+	/**
+	 * The publication route asks for the publication under the aggregated endpoint and answers its body.
+	 *
+	 * @return void
+	 */
+	public function testPublicationAnswersOnePublication(): void {
+		[$controller, $read] = $this->controller(answer: ['status' => 200, 'body' => ['title' => 'Besluit']], params: []);
+		$read->expects($this->once())->method('read')->with(SiteCatalogueRead::PUBLICATIONS . '/abc', []);
+
+		$response = $controller->publication(id: 'abc');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['title' => 'Besluit'], $response->getData());
+	}//end testPublicationAnswersOnePublication()
+
+	/**
+	 * A withdrawn publication answers 410 with its notice, an unknown one 404.
+	 *
+	 * @return void
+	 */
+	public function testPublicationAnswersGoneWithItsNoticeAndNotFound(): void {
+		[$gone] = $this->controller(answer: ['status' => 410, 'body' => ['withdrawn' => true]], params: []);
+		[$missing] = $this->controller(answer: ['status' => 404, 'body' => null], params: []);
+
+		$this->assertSame(Http::STATUS_GONE, $gone->publication(id: 'abc')->getStatus());
+		$this->assertSame(['withdrawn' => true], $gone->publication(id: 'abc')->getData());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $missing->publication(id: 'abc')->getStatus());
+	}//end testPublicationAnswersGoneWithItsNoticeAndNotFound()
+
+	/**
+	 * The attachments route asks for the publication's attachments and answers their body.
+	 *
+	 * @return void
+	 */
+	public function testAttachmentsAnswersThePublicationsDocuments(): void {
+		[$controller, $read] = $this->controller(answer: ['status' => 200, 'body' => ['results' => [['title' => 'Bijlage']]]], params: []);
+		$read->expects($this->once())->method('read')->with(SiteCatalogueRead::PUBLICATIONS . '/abc/attachments', []);
+
+		$response = $controller->attachments(id: 'abc');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('Bijlage', $response->getData()['results'][0]['title']);
+	}//end testAttachmentsAnswersThePublicationsDocuments()
+
+	/**
+	 * The id or slug in the path is not passed on as a filter too; the rest of the query is.
+	 *
+	 * @return void
+	 */
+	public function testTheRouteParameterIsNotPassedOnAsAFilter(): void {
+		[$attachments, $read] = $this->controller(answer: ['status' => 200, 'body' => ['results' => []]], params: ['id' => 'abc', '_limit' => '5']);
+		$read->expects($this->once())->method('read')->with(SiteCatalogueRead::PUBLICATIONS . '/abc/attachments', ['_limit' => '5']);
+		$attachments->attachments(id: 'abc');
+
+		[$subject, $themes] = $this->controller(answer: ['status' => 200, 'body' => ['slug' => 'parkeren']], params: ['slug' => 'parkeren']);
+		$themes->expects($this->once())->method('read')->with(SiteCatalogueRead::THEMES . '/parkeren', []);
+		$subject->subject(slug: 'parkeren');
+	}//end testTheRouteParameterIsNotPassedOnAsAFilter()
 }//end class

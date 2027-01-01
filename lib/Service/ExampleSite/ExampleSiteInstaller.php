@@ -51,6 +51,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		'sharedBlocks' => 'sharedBlock',
 		'menus'        => 'menu',
 		'pages'        => 'page',
+		'media'        => 'media',
 		'news'         => 'newsItem',
 		'glossary'     => 'glossaryTerm',
 	];
@@ -79,6 +80,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 * @param PortalThemeResolver $themes Says whether the theme app offers the site's set.
 	 * @param PortalNameSetting   $name   Names the portal for other apps.
 	 * @param ExampleSitePortalBinding|null $binding Binds the portal to this instance; null installs it as declared.
+	 * @param ExampleSiteMedia|null         $media   Attaches the shipped image files; null attaches none.
 	 *
 	 * @return void
 	 *
@@ -92,6 +94,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		private readonly PortalThemeResolver $themes,
 		private readonly PortalNameSetting $name,
 		private readonly ?ExampleSitePortalBinding $binding=null,
+		private readonly ?ExampleSiteMedia $media=null,
 	) {
 		$fingerprint          = new ExampleSiteFingerprint();
 		$this->reloader       = new ExampleSiteReloader(store: $store, fingerprint: $fingerprint);
@@ -124,9 +127,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		// The organisation and the logo address only this instance can name
 		// (example-site-binds-its-organisation-and-logo), before anything is
 		// written, so shared blocks and the proof see the bound portal too.
-		if ($this->binding !== null) {
-			$site = $this->binding->bound(site: $site);
-		}
+		$site = $this->bound(site: $site);
 
 		$run = $this->reloader->begin(run: new ExampleSiteInstallRun(site: $site, record: $this->record->read(site: $report['site'])), mode: $mode);
 
@@ -137,12 +138,29 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 			$report['types'][$schema] = $this->installList(list: $list, run: $run);
 			// The forms exist now, so a page's form block can carry the id of the form it names.
 			$this->withInstalledForms(schema: $schema, run: $run);
+			// The media items exist now: their files go on, and the news names them.
+			$this->withInstalledMedia(schema: $schema, run: $run);
 		}
 
 		$this->record->write(site: $report['site'], record: $run->record);
 
 		return $this->proven(report: $this->reloader->reported(report: $report, run: $run), run: $run);
 	}//end install()
+
+	/**
+	 * The declaration bound to this instance, or as declared when nothing binds it.
+	 *
+	 * @param array<string, mixed> $site The declaration.
+	 *
+	 * @return array<string, mixed> The declaration to install.
+	 */
+	private function bound(array $site): array {
+		if ($this->binding === null) {
+			return $site;
+		}
+
+		return $this->binding->bound(site: $site);
+	}//end bound()
 
 	/**
 	 * The report before anything is written.
@@ -251,6 +269,11 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 			return $object + ['organisation' => (string)($run->site['portal']['organisation'] ?? ''), 'status' => 'published'];
 		}
 
+		if ($schema === 'media') {
+			// The file is attached after the item exists, it is no property of the item.
+			unset($object['file']);
+		}
+
 		return $object + ['portal' => $run->slug];
 	}//end owned()
 
@@ -285,6 +308,31 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 			);
 		}
 	}//end withInstalledForms()
+
+	/**
+	 * Attach the declared files to the media items this run created, then point
+	 * the news items at them: a news item's `photoRefs` of `media:<title>` become
+	 * `media:<id>`, the only form the news reader accepts.
+	 *
+	 * @param string                $schema The list just installed.
+	 * @param ExampleSiteInstallRun $run    The run; its declaration is updated.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-media/specs/example-site/spec.md#requirement-the-example-site-shows-a-rights-free-photo-with-each-news-item
+	 */
+	private function withInstalledMedia(string $schema, ExampleSiteInstallRun $run): void {
+		if ($schema !== 'media') {
+			return;
+		}
+
+		$ids = [];
+		foreach ($this->rows->keyed(schema: 'media', slug: $run->slug) as $title => $row) {
+			$ids[(string)$title] = $this->store->idOf(row: $row);
+		}
+
+		$run->site = ($this->media ?? new ExampleSiteMedia())->placed(site: $run->site, installed: ['ids' => $ids, 'created' => $run->created['media']]);
+	}//end withInstalledMedia()
 
 	/**
 	 * The pages with each placement of a widget's key written as the

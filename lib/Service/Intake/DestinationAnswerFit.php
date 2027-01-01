@@ -35,6 +35,17 @@ namespace OCA\Portaliq\Service\Intake;
  * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-destination-may-keep-the-answers-it-has-no-place-for-as-one-summary-req-das-001
  */
 final class DestinationAnswerFit {
+
+	/**
+	 * A destination property that holds one file.
+	 */
+	private const FILE_SINGLE = 'single';
+
+	/**
+	 * A destination property that holds a list of files.
+	 */
+	private const FILE_LIST = 'list';
+
 	/**
 	 * The binding key naming the property that holds the summary.
 	 */
@@ -158,25 +169,59 @@ final class DestinationAnswerFit {
 			return [$field, $answers];
 		}
 
-		$toList = (($property['type'] ?? '') === 'array' && (($property['items']['type'] ?? '') === 'file'));
-		if ($toList === true) {
+		$shape = self::fileShape(property: $property);
+		if ($shape === self::FILE_LIST) {
 			// The field produces a list of files, also for the publish check, which sends no answers.
 			$field['type'] = 'files';
 		}
 
-		if (is_array($answers[$name] ?? null) === false || ($toList === false && ($property['type'] ?? '') !== 'file')) {
+		if (is_array($answers[$name] ?? null) === false || $shape === null) {
 			return [$field, $answers];
 		}
 
-		$data = $this->fileData(files: $answers[$name]);
-
-		$answers[$name] = $data;
-		if ($toList === false) {
-			$answers[$name] = ($data[0] ?? null);
-		}
+		$answers[$name] = $this->fileValue(files: $answers[$name], shape: $shape);
 
 		return [$field, $answers];
 	}//end withFileData()
+
+	/**
+	 * How a destination property holds files: one file, a list of files, or
+	 * none (null) when it is no file property.
+	 *
+	 * @param array<string, mixed> $property The destination property.
+	 *
+	 * @return string|null FILE_SINGLE, FILE_LIST or null.
+	 */
+	private static function fileShape(array $property): ?string {
+		$type = ($property['type'] ?? '');
+		if ($type === 'file') {
+			return self::FILE_SINGLE;
+		}
+
+		if ($type === 'array' && ($property['items']['type'] ?? '') === 'file') {
+			return self::FILE_LIST;
+		}
+
+		return null;
+	}//end fileShape()
+
+	/**
+	 * The stored value of a file answer: every data address for a list, the
+	 * first (or null) for a single file.
+	 *
+	 * @param array<mixed> $files The file answer.
+	 * @param string       $shape FILE_SINGLE or FILE_LIST.
+	 *
+	 * @return mixed
+	 */
+	private function fileValue(array $files, string $shape): mixed {
+		$data = $this->fileData(files: $files);
+		if ($shape === self::FILE_LIST) {
+			return $data;
+		}
+
+		return ($data[0] ?? null);
+	}//end fileValue()
 
 	/**
 	 * The data addresses of the uploaded files, skipping entries without one.

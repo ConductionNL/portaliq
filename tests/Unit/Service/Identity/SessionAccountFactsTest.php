@@ -71,4 +71,22 @@ class SessionAccountFactsTest extends TestCase {
 		$this->assertSame('Sanne 2', $facts->displayName(account: ['displayName' => 'Sanne 2'], subjectRef: 'acct-1'), 'digits among letters stay');
 
 	}//end testARealNameIsServed()
+
+	/**
+	 * The branch fields: the branch as text and the restriction only when it is true.
+	 *
+	 * @return void
+	 */
+	public function testTheBranchFieldsOfASession(): void {
+		$facts = new SessionAccountFacts();
+
+		$none = ['branch' => '', 'branchRestricted' => false];
+
+		$this->assertSame(
+			expected: ['branch' => 'Utrecht', 'branchRestricted' => true],
+			actual: $facts->branch(subject: ['branch' => 'Utrecht', 'branchRestricted' => true])
+		);
+		$this->assertSame(expected: $none, actual: $facts->branch(subject: []));
+		$this->assertSame(expected: $none, actual: $facts->branch(subject: ['branchRestricted' => 'yes']), message: 'only true restricts');
+	}//end testTheBranchFieldsOfASession()
 }//end class

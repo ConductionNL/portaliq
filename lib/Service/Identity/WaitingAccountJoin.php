@@ -246,18 +246,49 @@ class WaitingAccountJoin {
 	 * @spec openspec/specs/portal-identity-space/spec.md
 	 */
 	public function isJoinable(array $account, array $waiting): bool {
-		$organisation = (string)($waiting['organisation'] ?? '');
-		$audience     = (string)($waiting['audience'] ?? '');
-
-		return ($waiting['status'] ?? '') === PortalAccountLookup::STATUS_PENDING
-			&& (string)($waiting['identityRef'] ?? '') === ''
-			&& (string)($waiting['subjectRef'] ?? '') !== (string)($account['subjectRef'] ?? '')
-			&& $organisation !== ''
-			&& $organisation === (string)($account['organisation'] ?? '')
-			&& $audience !== ''
-			&& $audience === (string)($account['audience'] ?? '')
+		return self::isUnboundPending(waiting: $waiting)
+			&& self::sharesOrganisationAndAudience(account: $account, waiting: $waiting)
 			&& $this->claimsConflict(account: $account, waiting: $waiting) === false;
 	}//end isJoinable()
+
+	/**
+	 * Whether the waiting account is pending and has no identity reference of its own.
+	 *
+	 * @param array<string, mixed> $waiting The account that would be withdrawn.
+	 *
+	 * @return bool
+	 */
+	private static function isUnboundPending(array $waiting): bool {
+		return ($waiting['status'] ?? '') === PortalAccountLookup::STATUS_PENDING
+			&& (string)($waiting['identityRef'] ?? '') === '';
+	}//end isUnboundPending()
+
+	/**
+	 * Whether the two are different accounts of the same organisation and the
+	 * same audience, neither of them empty.
+	 *
+	 * @param array<string, mixed> $account The account that would receive the claims.
+	 * @param array<string, mixed> $waiting The account that would be withdrawn.
+	 *
+	 * @return bool
+	 */
+	private static function sharesOrganisationAndAudience(array $account, array $waiting): bool {
+		return (string)($waiting['subjectRef'] ?? '') !== (string)($account['subjectRef'] ?? '')
+			&& self::isSameSet(value: (string)($waiting['organisation'] ?? ''), other: (string)($account['organisation'] ?? ''))
+			&& self::isSameSet(value: (string)($waiting['audience'] ?? ''), other: (string)($account['audience'] ?? ''));
+	}//end sharesOrganisationAndAudience()
+
+	/**
+	 * Whether a value is set and equal to the other.
+	 *
+	 * @param string $value The waiting account's value.
+	 * @param string $other The receiving account's value.
+	 *
+	 * @return bool
+	 */
+	private static function isSameSet(string $value, string $other): bool {
+		return $value !== '' && $value === $other;
+	}//end isSameSet()
 
 	/**
 	 * Whether an account of another audience may still take over a waiting

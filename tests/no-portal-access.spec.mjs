@@ -55,10 +55,11 @@ test('the notices come back as the site data keys, each read once', () => {
 	}
 })
 
-test('the site shows the no-access sentence in the sign-in header, naming the portal', () => {
+test('the site shows the no-access sentence as an alert above the content, naming the portal', () => {
 	const app = readFileSync(join(ROOT, 'src', 'site', 'App.vue'), 'utf8')
 	assert.match(app, /\.\.\.takeSigninNotices\(\)/)
-	assert.match(app, /:signinFailedMessage="signinMessage"/)
+	assert.doesNotMatch(app, /:signinFailedMessage="signinMessage"/, 'nothing of it is in the header')
+	assert.match(app, /<main id="pq-main"[\s\S]*?v-if="signinMessage"[\s\S]*?utrecht-alert utrecht-alert--warning[\s\S]*?role="alert"[\s\S]*?\{\{ signinMessage \}\}/)
 	assert.match(app, /return this\.signinFailed\s*\?\s*this\.signinFailedMessage\s*:\s*this\.signinNoAccessMessage/)
 	assert.ok(app.includes(`'${KEY}'`))
 	assert.match(app, /organisation: String\(this\.site\?\.title \|\| ''\)/)
@@ -71,4 +72,18 @@ test('the sentence reads in every site language, in the Conduction voice', () =>
 		const catalogue = JSON.parse(readFileSync(join(ROOT, 'src', 'shared', 'i18n', `${locale}.json`), 'utf8'))
 		assert.match(catalogue[KEY], /\{organisation\}/, locale)
 	}
+})
+
+test('the zuiddrecht site words the no-access alert with u, a je-portal keeps je', async () => {
+	const { withPortalTexts } = await import('../src/site/lib/portalTexts.js')
+	const nlWords = JSON.parse(readFileSync(join(ROOT, 'src', 'shared', 'i18n', 'nl.json'), 'utf8'))
+	const t = (key, vars = {}) => Object.entries(vars).reduce((text, [name, value]) => text.split(`{${name}}`).join(value), nlWords[key] || key)
+	const siteFile = (slug) => JSON.parse(readFileSync(join(ROOT, 'lib', 'Settings', 'sites', `${slug}.json`), 'utf8')).portal
+	const zuiddrecht = withPortalTexts(t, siteFile('zuiddrecht').texts, 'nl')
+	assert.equal(
+		zuiddrecht(KEY, { organisation: 'Gemeente Zuiddrecht' }),
+		'Uw account heeft nog geen toegang tot dit portaal. Vraag uw contactpersoon bij Gemeente Zuiddrecht om toegang.',
+	)
+	const other = withPortalTexts(t, siteFile('mijn-conduction').texts, 'nl')
+	assert.match(other(KEY, { organisation: 'Conduction' }), /^Je account heeft/)
 })

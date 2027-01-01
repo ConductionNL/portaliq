@@ -143,7 +143,7 @@ test('the side note takes the card radius and title size, by tokens only', () =>
 	)
 	assert.match(
 		note.slice(at, note.indexOf('}', at)),
-		/padding: var\(--nldesign-website-note-aside-padding, 1\.5rem\);/,
+		/padding: var\(\s*--pq-block-note-inset,\s*var\(--nldesign-website-note-aside-padding, 1\.5rem\)\s*\);/,
 	)
 	const t = note.indexOf(
 		'.pq-block-note--aside .pq-block-note__title.utrecht-heading-3 {',

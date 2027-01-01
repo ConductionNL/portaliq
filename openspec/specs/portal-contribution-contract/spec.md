@@ -1222,10 +1222,10 @@ A contribution page MAY declare `record` with a `collection` id and optional `ti
 - THEN she sees a heading "Vera Hulstkamp", a button back to her children, and Vera's blocks
 
 #### Scenario: A record page whose collection is unknown keeps its blocks but loses `record`
+
 - GIVEN a page declaring `record: {collection: 'unknown'}`
 - WHEN the manifest is normalised
 - THEN the page has no `record` key
-- @e2e exclude covered by RecordPageNormaliserTest::testARecordIsKeptOnlyWhenItsCollectionResolves (phpunit)
 
 ### Requirement: A block on a record page MAY narrow its rows to the open record
 
@@ -1404,10 +1404,10 @@ A `kpi` card's `unit`, and the `label` of each of its `details`, MUST be either 
 - THEN it says "dagen"
 
 #### Scenario: Half a pair is dropped
+
 - GIVEN a card with `unit: {one: "dag"}`
 - WHEN the contribution is normalised
 - THEN the card keeps no unit
-- @e2e exclude covered by RecordPageNormaliserTest::testAKpiUnitMayNameItsSingularAndPlural (phpunit)
 
 ### Requirement: A collection MUST be able to declare an item list read from its app (REQ-MYD-001)
 
@@ -1690,10 +1690,10 @@ The page resolver MUST keep these page keys and drop malformed ones: `group` (a 
 - THEN "Afwezigheid" appears under "Vera" and under "Sami", each linking to that child's record
 
 #### Scenario: A perRecord on another collection is dropped
+
 - GIVEN a page with `record: { collection: parentChildren }` and `perRecord: parentGrades`
 - WHEN the contribution is normalised
 - THEN the page has no `perRecord`
-- @e2e exclude covered by PageMenuKeysTest::testPerRecordNeedsItsRecordCollection (phpunit)
 
 ### Requirement: A contributed page MAY use the tasks, inbox, cases, steps, documents and timeline blocks (REQ-SMO-021)
 
@@ -2078,10 +2078,10 @@ A contribution collection MAY declare `intro`, a plain text shown above the coll
 - @e2e tests/e2e/my-cases-collection-intros.spec.ts ('a blank intro is dropped and markup reads as typed')
 
 #### Scenario: An empty or non-text intro is dropped
+
 - GIVEN a collection declares `intro: '  '` or `intro: 42`
 - WHEN the manifest is normalised
 - THEN `intro` is dropped
-- @e2e exclude covered by CollectionIntroKeyTest::testBlankIntroIsRemoved and ::testNonTextIntroIsRemoved (phpunit)
 
 ### Requirement: A create action may say where each answer lands
 
@@ -5734,76 +5734,6 @@ A layout entry with `again: true` SHALL draw one more copy of the block it match
 - **WHEN** the page opens
 - **THEN** the "Hoort bij" card is left out, not drawn empty
 
-## Non-Functional Requirements
-
-- **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
-  resolution adds at most one portalAccount lookup per collection read; `via`
-  adds exactly one join query (row-capped) before the outer read in BOTH match
-  directions (the reverse `match` is an in-memory per-row set membership, no
-  extra query). Manifest aggregation stays a single pass over installed apps.
-- **Accessibility:** no portaliq UI change in this slice; the SPA renders the
-  (already filtered) manifest exactly as before.
-- **Internationalization:** no new user-facing strings on the portaliq side
-  (error payloads are machine-readable keys); any future UI strings MUST ship
-  Dutch and English (ADR-007).
-- **Security (ADR-005):** every new path fails closed — unknown trust → `low`,
-  unresolvable claim → empty, invalid `via` → empty, unauthorised action →
-  403, assertion-as-bearer → 401; subject identity is only ever derived
-  server-side from the validated session.
-
-## Acceptance Criteria
-
-- [ ] A provider exposing `getAudiences()` is consulted for each listed audience; `getAudience()`-only providers behave exactly as v1
-- [ ] Below-`minTrust` entries are absent from the manifest AND rejected 403 on direct read/create/action calls
-- [ ] `scopeClaim` collections scope by the server-resolved claim; absent claim → 200 with zero rows; client-supplied `claims` never reaches a write
-- [ ] `via` collections return only per-row-verified targets referenced by the subject's verified join rows; invalid/nested `via` → zero rows
-- [ ] `via.match: 'scopeField'` (reverse) returns only outer rows whose own `scopeField` value (scalar or any array element, strict) is in the verified set; forward `match: 'id'`/absent is byte-for-byte unchanged; empty set / absent-null `scopeField` / malformed `match` → zero rows
-- [ ] `POST /portal/api/actions/{appId}/{actionId}` authorises against the subject's own manifest, forwards with a ≈60s `X-Portal-Subject` assertion, relays the response
-- [ ] An assertion presented as a session bearer is rejected 401
-- [ ] Existing supplier-portal unit suite stays green (v1 manifests unchanged in behaviour)
-- [ ] Rows of a `fields`-declaring collection contain only declared properties plus identifiers, on both direct and `via` read paths; absent `fields` → full rows; malformed `fields` → identifiers-only
-- [ ] The assertion wire-format pin test asserts header alg and every claim explicitly
-
-## Notes
-
-- Canonical contract text: ADR-046 amendment 2026-07-06
-  (`hydra/openspec/architecture/adr-046-portaliq-external-portal.md`, A2–A6).
-  This spec is portaliq's enforcement view; per-app provider behaviour lands
-  in each contributor's own `portal-contribution` change.
-- OCP surfaces used: `OCP\App\IAppManager` + `Psr\Container\ContainerInterface`
-  (provider discovery, unchanged), `OCP\Http\Client\IClientService` (A6
-  forward), `OCP\Security\ISecureRandom` (assertion `jti`), `OCP\IConfig`
-  (signing-secret sourcing, unchanged).
-- Schema.org: no new entity is introduced — `claims` is a property on the
-  existing `portalAccount` (which intentionally carries no `x-schema-org`
-  marker: it is an auth-edge linking record, not a public entity; markers are
-  schema-level only per the fleet convention).
-- Receiving-app assertion verification (A6 consumer side) is out of scope
-  here by design — tracked per app in the ADR-046 rollout waves.
-- This spec was created by the `contract-v2` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`);
-  keep both in sync until the change archives.
-- The "Read-side field projection" and "Frozen assertion wire format"
-  requirements were added by the `field-projection` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`);
-  same sync discipline until that change archives.
-- The reverse `via.match` direction was added to "One-hop via join scoping" by
-  the `reverse-scope-join` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`,
-  tracking Conduction/portaliq#14); same sync discipline until it archives.
-- The "Manifest UI configuration is presentation-only", "Scoped option
-  providers", "Page composition with resolvable, same-contribution blocks", and
-  "v2 manifests are unchanged by normalisation" requirements were added by the
-  `contribution-manifest-v3` change (delta:
-  `openspec/changes/archive/2026-09-29-contribution-manifest-v3/specs/portal-contribution-contract/spec.md`);
-  enforced by `PortalManifestNormaliser` and frozen in hydra ADR-063; same sync
-  discipline until it archives.
-- The "Scoped single-object read" and "Scoped verified update" requirements
-  were added by the `portal-scoped-crud` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`,
-  ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
-  it archives.
-
 ### Requirement: a record head may write a field as a moment
 
 A record head MAY name `moments`, a list of up to four record fields. Where its meta line or intro
@@ -5948,7 +5878,6 @@ planned window it SHALL keep the calm line. Board commonground/PtStart
 - THEN that button does not show
 - @e2e exclude covered by tests/own-maintenance.spec.mjs 'the card links keep their words in the page language and only a safe address' (node)
 
-
 ### Requirement: A portal may walk an action's form in its own steps and words
 
 A `blockLayout` entry on an `action` block MAY carry `form` with steps and field
@@ -6014,8 +5943,6 @@ SHALL leave its sentence out; when none is left the portal SHALL write no line.
 - **GIVEN** the same tabs
 - **WHEN** the page has loaded one open ticket and none awaiting the client
 - **THEN** the line reads "1 open."
-
-
 
 ### Requirement: A portal may place notes in a row under the page
 
@@ -6099,8 +6026,6 @@ A block note MAY declare `chip` with `app`, `collection` and `field`, each a pla
 - THEN the note carries no chip
 
 @e2e exclude covered by PortalBlockNotesTest::testAChipKeepsOnlyPlainNames (phpunit) and tests/note-chip.spec.mjs (node): the server's sanitiser is not visible in a browser.
-
-
 
 ### Requirement: A side-column note may draw a live widget
 
@@ -6309,6 +6234,7 @@ portaliq's own words otherwise.
 - **THEN** the button reads "Opslaan en later verdergaan"
 
 @e2e exclude covered by `node --test tests/site-form-drafts.spec.mjs`
+
 ### Requirement: A page that owns its heading draws the portal's page head while it lists
 
 When a contributed page owns its heading (its record's name is the h1, `record.heading: record`),
@@ -6351,3 +6277,229 @@ have no badge.
 - **GIVEN** the same list without `numbered`
 - **WHEN** it shows its rows
 - **THEN** no row has a number badge
+
+### Requirement: A list item with a count and an amount states its total
+
+When a list fact of the own-facts widget draws an item whose `itemCount` is
+not 1 and whose `itemAmount` is a number, the portal SHALL write its value as
+the count, " × ", the amount in euros and " = " the count times the amount in
+euros, rounded to whole cents, all in the page language. An item with a count
+of 1 SHALL keep the amount alone, and an item without an amount the count
+alone.
+
+#### Scenario: The licences line of a contract
+
+- **GIVEN** a contract line Licenties with 420 at € 3,00
+- **WHEN** the "Je contract" card is drawn on a Dutch page and on an English page
+- **THEN** it reads "420 × € 3,00 = € 1.260,00" and "420 × €3.00 = €1,260.00"
+
+#### Scenario: A total in whole cents
+
+- **GIVEN** a line with 3 at € 0,10
+- **WHEN** the card is drawn on a Dutch page
+- **THEN** it reads "3 × € 0,10 = € 0,30"
+
+#### Scenario: A line of one
+
+- **GIVEN** a line 2 TB extra opslag with 1 at € 80,00
+- **WHEN** the card is drawn
+- **THEN** it reads "€ 80,00", without a count or a total
+
+### Requirement: A lead sentence may say the mean time between two moments
+
+A lead entry MAY instead declare `average`, an object with a `from` and a `to` field, an optional `since` of a `field` and the period `month`, and a `text` of at most 1000 characters whose only place is `{average}`, with an optional `where` as any lead's. The normaliser MUST keep it only when `from`, `to` and the `since` field are fields the collection projects (any field, when it projects none), the period is `month` and the text holds `{average}` and no other place, and MUST drop it otherwise. The site MUST show the text with `{average}` as the mean time from `from` to `to` over the matching rows (with `since`, only the rows whose `since` field falls in the current month), written as a side-column note writes a duration ("1u 40" in Dutch, "1h 40" otherwise), and MUST show nothing for that entry when no such row holds both moments.
+
+#### Scenario: Mijn Conduction says this month's reply time
+- GIVEN a lead list ending with an average sentence from `occurredAt` to `firstResponseAt` since `occurredAt` this month, "Reactietijd deze maand: {average}."
+- WHEN this month two tickets were first answered after one hour and after two hours and twenty minutes, and a ticket of last month took two days
+- THEN the sentence reads "Reactietijd deze maand: 1u 40."
+
+#### Scenario: No answered ticket this month
+- GIVEN the same average sentence
+- WHEN no ticket of this month has been answered yet
+- THEN the sentence is left out and the other sentences of the lead stand
+
+#### Scenario: A malformed average sentence is dropped
+- GIVEN an average sentence whose text names another place, whose `to` is not projected, or whose `since` names a period other than `month`
+- WHEN the contribution is normalised
+- THEN that sentence is dropped
+
+### Requirement: A list block may word its status chips per language
+
+A `collection` block drawn as a list MAY declare `rows.statusLabels`, a word per stored status value, and the same map per language under `rows.translations.<lang>.statusLabels`. The portal MUST keep those words (a non-empty text of at most 60 characters under a well-formed status key) and MUST show the chip in the word of the page language, else the block's own word, else the collection's.
+
+#### Scenario: The English start page
+- GIVEN mijn-commonground's "Open tickets" block declares `rows.translations.en.statusLabels` with `awaiting_customer: "Waiting for your reply"`
+- AND Gemeente Noorderwaard has a ticket waiting for its answer
+- WHEN Sanne de Vries opens the start page in English
+- THEN that ticket's chip reads "Waiting for your reply", and in Dutch it keeps "Wacht op je reactie"
+- @e2e exclude covered by tests/Unit/Service/Cms/PortalBlockLayoutRowsTest.php testKeepsStatusLabelsPerLanguage (PHPUnit); the signed-in render follows in the progress comments of portaliq#5266
+
+## Non-Functional Requirements
+
+- **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
+  resolution adds at most one portalAccount lookup per collection read; `via`
+  adds exactly one join query (row-capped) before the outer read in BOTH match
+  directions (the reverse `match` is an in-memory per-row set membership, no
+  extra query). Manifest aggregation stays a single pass over installed apps.
+- **Accessibility:** no portaliq UI change in this slice; the SPA renders the
+  (already filtered) manifest exactly as before.
+- **Internationalization:** no new user-facing strings on the portaliq side
+  (error payloads are machine-readable keys); any future UI strings MUST ship
+  Dutch and English (ADR-007).
+- **Security (ADR-005):** every new path fails closed — unknown trust → `low`,
+  unresolvable claim → empty, invalid `via` → empty, unauthorised action →
+  403, assertion-as-bearer → 401; subject identity is only ever derived
+  server-side from the validated session.
+
+## Acceptance Criteria
+
+- [ ] A provider exposing `getAudiences()` is consulted for each listed audience; `getAudience()`-only providers behave exactly as v1
+- [ ] Below-`minTrust` entries are absent from the manifest AND rejected 403 on direct read/create/action calls
+- [ ] `scopeClaim` collections scope by the server-resolved claim; absent claim → 200 with zero rows; client-supplied `claims` never reaches a write
+- [ ] `via` collections return only per-row-verified targets referenced by the subject's verified join rows; invalid/nested `via` → zero rows
+- [ ] `via.match: 'scopeField'` (reverse) returns only outer rows whose own `scopeField` value (scalar or any array element, strict) is in the verified set; forward `match: 'id'`/absent is byte-for-byte unchanged; empty set / absent-null `scopeField` / malformed `match` → zero rows
+- [ ] `POST /portal/api/actions/{appId}/{actionId}` authorises against the subject's own manifest, forwards with a ≈60s `X-Portal-Subject` assertion, relays the response
+- [ ] An assertion presented as a session bearer is rejected 401
+- [ ] Existing supplier-portal unit suite stays green (v1 manifests unchanged in behaviour)
+- [ ] Rows of a `fields`-declaring collection contain only declared properties plus identifiers, on both direct and `via` read paths; absent `fields` → full rows; malformed `fields` → identifiers-only
+- [ ] The assertion wire-format pin test asserts header alg and every claim explicitly
+
+## Notes
+
+- Canonical contract text: ADR-046 amendment 2026-07-06
+  (`hydra/openspec/architecture/adr-046-portaliq-external-portal.md`, A2–A6).
+  This spec is portaliq's enforcement view; per-app provider behaviour lands
+  in each contributor's own `portal-contribution` change.
+- OCP surfaces used: `OCP\App\IAppManager` + `Psr\Container\ContainerInterface`
+  (provider discovery, unchanged), `OCP\Http\Client\IClientService` (A6
+  forward), `OCP\Security\ISecureRandom` (assertion `jti`), `OCP\IConfig`
+  (signing-secret sourcing, unchanged).
+- Schema.org: no new entity is introduced — `claims` is a property on the
+  existing `portalAccount` (which intentionally carries no `x-schema-org`
+  marker: it is an auth-edge linking record, not a public entity; markers are
+  schema-level only per the fleet convention).
+- Receiving-app assertion verification (A6 consumer side) is out of scope
+  here by design — tracked per app in the ADR-046 rollout waves.
+- This spec was created by the `contract-v2` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`);
+  keep both in sync until the change archives.
+- The "Read-side field projection" and "Frozen assertion wire format"
+  requirements were added by the `field-projection` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`);
+  same sync discipline until that change archives.
+- The reverse `via.match` direction was added to "One-hop via join scoping" by
+  the `reverse-scope-join` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`,
+  tracking Conduction/portaliq#14); same sync discipline until it archives.
+- The "Manifest UI configuration is presentation-only", "Scoped option
+  providers", "Page composition with resolvable, same-contribution blocks", and
+  "v2 manifests are unchanged by normalisation" requirements were added by the
+  `contribution-manifest-v3` change (delta:
+  `openspec/changes/archive/2026-09-29-contribution-manifest-v3/specs/portal-contribution-contract/spec.md`);
+  enforced by `PortalManifestNormaliser` and frozen in hydra ADR-063; same sync
+  discipline until it archives.
+- The "Scoped single-object read" and "Scoped verified update" requirements
+  were added by the `portal-scoped-crud` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`,
+  ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
+  it archives.
+
+### Requirement: A collection may declare the service levels of one record
+
+A collection MAY declare `serviceLevels: {label, provider}`: the provider method of its app that
+answers how the operator did this month against the service levels of the agreement the record is
+about (pipelinq's `clientOrganisation`, whose record is the client organisation itself). The
+declaration MUST be held to exactly `label` and `provider`, and a declaration whose provider is not
+a name portaliq may call MUST be dropped, as for `timeline` and `appointments`. A page MAY place a
+`serviceLevels` block on such a collection; a block on a collection without the declaration MUST be
+dropped. A `serviceLevels` block MAY declare `eachRecord: true`: it then reads every row of its own
+collection, one block per row, and stays on a page whose record is another collection. A client reads
+only its own organisation, so the tickets page shows that organisation's month without opening it.
+Board: conduction/PtTickets ("De maand tegen de afspraken").
+
+#### Scenario: The declaration is kept
+@e2e exclude covered by ServiceLevelsProviderMethodTest
+- GIVEN pipelinq's `clientOrganisation` declares `serviceLevels` with label "De maand tegen de afspraken" and provider `clientServiceLevels`
+- WHEN portaliq reads the contribution
+- THEN the collection keeps exactly that label and provider
+
+#### Scenario: A malformed declaration is dropped
+@e2e exclude covered by ServiceLevelsProviderMethodTest
+- GIVEN a collection whose `serviceLevels` names the provider `__construct`, or is not an object
+- WHEN portaliq reads the contribution
+- THEN the collection has no `serviceLevels`, and no provider is ever called by that name
+
+#### Scenario: A page shows the month against the targets
+@e2e exclude covered by ListBlockNormaliserTest; the tickets page's e2e test lands with the block's frontend
+- GIVEN a page block `{type: serviceLevels, collection: clientOrganisation}`
+- WHEN the collection declares `serviceLevels`
+- THEN the block is kept, and on a collection that does not declare it the block is dropped
+
+#### Scenario: The tickets page shows the organisation's month
+- GIVEN pipelinq's tickets page, whose record is `clientRequests`, with a block `{type: serviceLevels, collection: clientOrganisation, eachRecord: true}`
+- WHEN Fatima opens the tickets page
+- THEN the block is kept, the page loads `clientOrganisation`, and the block reads the service levels of her organisation's row
+
+### Requirement: One record's service levels are served to its organisation
+
+`GET /portal/api/collections/{register}/{schema}/{id}/service-levels` MUST prove, through the same
+scoped read as a timeline, that the record is one the signed-in subject may read before the
+contributing app is asked. It MUST answer `{label, serviceLevels}`, each row held to
+`{kind, label, month, target, average, measured, margin}`: `month` as `YYYY-MM`, `target`, `average`
+and `margin` as ISO 8601 durations (`PT4H`, `PT1H40M`, `PT72H`), a margin over the target with a
+leading minus (`-PT2H`), `average` and `margin` null when nothing was measured this month, and
+`measured` the number of tickets measured. A row without a kind, a month or a sound target MUST be
+dropped, and at most 10 rows come through. Figures that could not be read MUST be a 502, never an
+empty month.
+
+#### Scenario: The month against the targets is served
+@e2e exclude covered by PortalServiceLevelsControllerTest and ServiceLevelsProviderMethodTest
+- GIVEN Gemeente Zuiddrecht has a first-response target of `PT4H` and an average of `PT1H40M` this month
+- WHEN Fatima, signed in for Zuiddrecht, asks for the service levels of her organisation
+- THEN she gets the row with target `PT4H`, average `PT1H40M` and margin `PT2H20M`, and no field the row does not name
+
+#### Scenario: A month with nothing measured
+@e2e exclude covered by ServiceLevelsProviderMethodTest
+- GIVEN no ticket of the organisation was measured this month
+- WHEN the service levels are served
+- THEN each row keeps its target, with `average` and `margin` null and `measured` 0
+
+#### Scenario: A malformed row is dropped
+@e2e exclude covered by ServiceLevelsProviderMethodTest
+- GIVEN the provider answers a row without a kind, a month `2026-13`, or a target `-PT4H`
+- WHEN the service levels are served
+- THEN that row is left out, and an average or margin that is not a duration is null
+
+#### Scenario: Another organisation's figures are not served
+@e2e exclude covered by PortalServiceLevelsControllerTest
+- GIVEN Fatima is signed in for Gemeente Zuiddrecht
+- WHEN she asks for the service levels of Gemeente Noorderwaard, or asks without a session
+- THEN the answer is a 404 (or a 401 without a session), and pipelinq's provider is never asked
+
+#### Scenario: Figures that could not be read
+@e2e exclude covered by PortalServiceLevelsControllerTest
+- GIVEN the provider cannot answer
+- WHEN the service levels are asked for
+- THEN the answer is a 502 `service_levels_unavailable`, not an empty month
+
+### Requirement: A foot line may show the cost per month
+
+A collection table's foot MAY declare `monthsLabel` (per language in `monthsLabels`), a heading in
+which `{year}` names the year of the rows. The foot MUST keep it only beside a well formed `sumField`
+and `yearField`. The table MUST then show, under its rows, the total of the sum field per month of
+that year, from January up to the newest month with a row, a month without rows as € 0,00, as a bar
+chart and as a table with the same months and amounts, so the chart is never the only way to read
+them. Rows of another year and values that are not a number MUST NOT count. Without rows of the year
+that have a number to add, nothing is shown. Board: commonground/PtInvoices ("Kosten per maand").
+
+#### Scenario: The cost per month of the year
+- GIVEN invoices of € 1.340,00 in January and € 2.680,00 in April 2026, and one of December 2025
+- WHEN Sanne opens her invoices
+- THEN she reads "Kosten per maand in 2026" with January € 1.340,00, February and March € 0,00 and April € 2.680,00, as bars and as a table
+
+#### Scenario: A foot without a sum field shows no months
+@e2e exclude covered by the node spec tests/foot-cost-per-month.spec.mjs and PortalBlockLayoutFootTest
+- GIVEN a foot with `monthsLabel` and a year field but no sum field
+- WHEN the layout is read
+- THEN the foot keeps no `monthsLabel`, and no months are shown

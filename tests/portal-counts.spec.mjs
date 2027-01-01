@@ -143,6 +143,8 @@ test('the Zuiddrecht Home holds the counts inside "Openbare informatie"', () => 
 	assert.equal(counts.props.heading, 'Openbare informatie')
 	assert.equal(counts.props.display, 'card')
 	assert.equal(counts.props.limit, 4)
-	assert.equal(counts.props.linkHref, '/zoeken')
+	// The counts lead to the Woo search, which has its own page (site-wide-search).
+	assert.equal(counts.props.linkHref, '/woo-publicaties')
+	assert.equal(counts.props.searchRoute, '/woo-publicaties')
 	assert.equal(home.body.widgets.some((w) => w.props?.heading === 'Openbare informatie' && w.widgetKey !== 'nlPortalCounts'), false, 'one card, not a link card above the counts')
 })

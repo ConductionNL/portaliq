@@ -36,6 +36,8 @@ const sections = new Set(
 const menuPages = new Set(
 	site.portal.residentMenu.groups
 		.flatMap((group) => group.items)
+		// A renamed entry ({item, name, names}) places its item as a plain name does.
+		.map((item) => (typeof item?.item === 'string' ? item.item : item))
 		.filter((item) => typeof item === 'string' && item.includes(':'))
 		.map((item) => `${ACCOUNT_ROUTE}/${item.replace(':', '/')}`),
 )
@@ -235,4 +237,17 @@ test('the account page (PtAccount) exists in Dutch and English and links to Team
 			)
 		}
 	}
+})
+
+test('the strip card on the overview links to all bookings, as board conduction/PtHome draws it', () => {
+	const card = site.portal.overview.find(
+		(block) => block.widget?.props?.collection === 'myStripCards',
+	)
+	assert.deepEqual(card.widget.props.link, {
+		label: 'Bekijk alle boekingen',
+		labels: { en: 'See all bookings' },
+		href: '/documenten/strippenkaarten',
+	})
+	const routes = site.pages.map((page) => page.route)
+	assert.ok(routes.includes(card.widget.props.link.href))
 })
