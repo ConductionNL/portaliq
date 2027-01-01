@@ -212,7 +212,7 @@ test('the site stylesheet draws the plain search: joined form, filters left, bor
 
 test('the Zuiddrecht declaration places the two Woo pages as the boards draw them', () => {
 	const site = JSON.parse(read('lib/Settings/sites/zuiddrecht.json'))
-	const zoeken = site.pages.find((page) => page.route === '/zoeken').body.widgets
+	const zoeken = site.pages.find((page) => page.route === '/woo-publicaties').body.widgets
 	const search = zoeken.find(
 		(widget) => widget.widgetKey === 'federatedSearch',
 	).props

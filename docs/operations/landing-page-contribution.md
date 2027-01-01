@@ -83,6 +83,29 @@ submission itself and sends no event of its own any more (the earlier
 `landingPageSubmission` schema). A form whose request named no destination
 is not submittable: Portaliq logs it and the page shows no form to send.
 
+## Post a form to another instance
+
+A site form can send its answers to an endpoint on another Nextcloud instance, for example a pipelinq web form on your own instance. The browser never calls that instance: Portaliq posts for the visitor, server side, with an `Idempotency-Key` header and a timeout of eight seconds.
+
+The site definition names the other instance only by a short name:
+
+```json
+"destination": {
+    "remote": "conduction",
+    "endpoint": "/index.php/apps/pipelinq/api/web-forms/demo-access/submit"
+}
+```
+
+The administrator decides which names exist and where they point. Set the list in Portaliq's app config, as name to https base address:
+
+```bash
+php occ config:app:set portaliq remoteFormDestinations --value '{"conduction":"https://cloud.conduction.nl"}'
+```
+
+An administrator can also read and change the list through `GET` and `PUT /apps/portaliq/api/settings/remote-form-destinations` with the body `{"remotes": {"conduction": "https://cloud.conduction.nl"}}`. Only plain https addresses are accepted.
+
+A form that names a remote not on the list gets a finding when the site is installed, and a submit is refused without posting anything. When the other instance is down, the visitor reads that the request could not be sent, keeps what they typed, and the failure is recorded in the submit failure log.
+
 ## What Portaliq does not do here
 
 Portaliq renders the page and collects the submission. It does not create a

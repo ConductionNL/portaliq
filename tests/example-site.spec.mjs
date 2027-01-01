@@ -207,6 +207,7 @@ const publicMap = widgetGrid.slice(
 const blockComponents = {
 	hero: 'src/site/components/HeroBlock.vue',
 	federatedSearch: 'src/site/components/FederatedSearchBlock.vue',
+	nlSiteSearch: 'src/site/components/SiteSearchBlock.vue',
 	publicationDetail: 'src/site/components/PublicationDetailBlock.vue',
 	contactForm: 'src/site/components/ContactForm.vue',
 	publicRecords: 'src/site/components/PublicRecordsBlock.vue',
@@ -553,7 +554,7 @@ test('the Zuiddrecht site holds what the design shows', () => {
 	)
 	// Counts the installer's own test and the documentation name.
 	assert.equal(site.menus.length, 3)
-	assert.equal(site.pages.length, 58)
+	assert.equal(site.pages.length, 60)
 	assert.equal(site.news.length, 4)
 })
 
@@ -629,8 +630,14 @@ for (const { file, site } of sites) {
 			site.portal.authentication.modes.includes('public'),
 			'without `public` the content API serves a visitor nothing',
 		)
-		// An install hook has no business claiming a hostname.
-		assert.deepEqual(site.portal.domains, [])
+		// An install hook has no business claiming a hostname: a domain it
+		// names stays unverified, and an unverified domain selects no portal
+		// until the instance's own DNS proof verifies it
+		// (short-paths-for-pages-and-records, zuiddrecht.nl).
+		assert.deepEqual(
+			(site.portal.domains || []).filter((domain) => domain.verified === true),
+			[],
+		)
 		assert.ok(
 			site.news.every(
 				(item) => item.public === true && item.status === 'published',

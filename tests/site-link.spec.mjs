@@ -62,7 +62,8 @@ test('the five users call the helpers instead of building the address themselves
 	}
 	for (const [file, helper] of Object.entries(uses)) {
 		const source = readFileSync(new URL('../' + file, import.meta.url), 'utf8')
-		assert.match(source, new RegExp(`\\b${helper}\\(`), file)
+		// A call, or the helper handed on as a callback (IntakeFormBlock passes it to stepButtonWords).
+		assert.match(source, new RegExp(`\\b${helper}\\s*[(,]`), file)
 		assert.doesNotMatch(source, /addressOfRoute\(\s*route,/, file)
 	}
 })

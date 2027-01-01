@@ -156,6 +156,74 @@ class SiteAddressing {
 	}//end canonical()
 
 	/**
+	 * The short address an old long address of this request moves to, or null.
+	 *
+	 * Only on a verified domain that declares `servedAtRoot`, and only for an
+	 * address that names its page in `?route=` or a record in `?record=`: the
+	 * page becomes the path (`/bestuur/besluiten`), the record its last segment
+	 * (`/bestuur/besluiten/<id>`), and of the query only `lang` stays. A record
+	 * travels as its id, which the site also finds a record by (D2). A route or
+	 * record longer than a route may be, a record with no page to sit under,
+	 * and every other host keep the address they came on (null).
+	 *
+	 * The answer is a path on the same host: every segment is encoded, and
+	 * empty segments are dropped, so `//other.example` cannot make it leave.
+	 *
+	 * @param IRequest $request    The request.
+	 * @param string   $portalSlug The portal the request names, or ''.
+	 *
+	 * @return string|null The short address, or null to serve the request as it came.
+	 *
+	 * @spec openspec/changes/short-paths-for-pages-and-records/specs/portal-settings/spec.md#requirement-old-addresses-must-redirect-to-the-short-path-on-a-root-host-req-srh-007
+	 */
+	public function shortAddress(IRequest $request, string $portalSlug): ?string {
+		$named  = $this->stringParam(request: $request, name: 'route');
+		$record = $this->stringParam(request: $request, name: 'record');
+		if (($named === '' && $record === '') || strlen($named) > self::ROUTE_MAX || strlen($record) > self::ROUTE_MAX) {
+			return null;
+		}
+
+		if ($this->forRequest(request: $request, portalSlug: $portalSlug)['root'] !== true) {
+			return null;
+		}
+
+		$route    = $this->route(request: $request, portalSlug: $portalSlug);
+		$segments = array_values(array_filter(explode('/', $route), static fn (string $part): bool => $part !== ''));
+		if ($record !== '') {
+			if ($segments === []) {
+				return null;
+			}
+
+			$segments[] = $record;
+		}
+
+		$address = '/' . implode('/', array_map('rawurlencode', $segments));
+		$lang    = $this->stringParam(request: $request, name: 'lang');
+		if ($lang !== '' && strlen($lang) <= self::ROUTE_MAX) {
+			$address .= '?' . http_build_query(['lang' => $lang]);
+		}
+
+		return $address;
+	}//end shortAddress()
+
+	/**
+	 * A query parameter as a trimmed string; '' when absent or not a string.
+	 *
+	 * @param IRequest $request The request.
+	 * @param string   $name    The parameter.
+	 *
+	 * @return string
+	 */
+	private function stringParam(IRequest $request, string $name): string {
+		$value = $request->getParam($name, '');
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return trim($value);
+	}//end stringParam()
+
+	/**
 	 * Where the bare address of this request's host should lead, or null.
 	 *
 	 * Only a host that is a verified domain of a published portal has an

@@ -217,12 +217,8 @@ class SiteShell implements SiteShellInterface {
 	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-every-site-page-says-so-when-javascript-is-off-req-shj-001
 	 */
 	public function plainUrl(string $path = ''): string {
-		$route = trim($path, '/');
-		if ($route !== '') {
-			$route = '/' . $route;
-		}
-
-		if ($route === '') {
+		$route = '/' . trim($path, '/');
+		if ($route === '/') {
 			$route = trim((string)$this->request->getParam('route', ''));
 		}
 
@@ -300,6 +296,18 @@ class SiteShell implements SiteShellInterface {
 
 		return trim((string)$value);
 	}//end stringParam()
+
+	/**
+	 * The short address an old `?route=` or `?record=` address of this request
+	 * moves to, on a host that serves the site at its root; null elsewhere.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/short-paths-for-pages-and-records/specs/portal-settings/spec.md#requirement-old-addresses-must-redirect-to-the-short-path-on-a-root-host-req-srh-007
+	 */
+	public function shortAddress(): ?string {
+		return $this->site()->shortAddress();
+	}//end shortAddress()
 
 	/**
 	 * Whether this request resolves to a portal at all: by the slug it names

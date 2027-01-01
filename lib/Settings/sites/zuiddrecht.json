@@ -18,7 +18,20 @@
                 "Your account has no access to this portal yet. Ask your contact at {organisation} for access.": "Uw account heeft nog geen toegang tot dit portaal. Vraag uw contactpersoon bij {organisation} om toegang."
             }
         },
-        "domains": [],
+        "domains": [
+            {
+                "hostname": "zuiddrecht.nl",
+                "servedAtRoot": true
+            },
+            {
+                "hostname": "www.zuiddrecht.nl",
+                "servedAtRoot": true
+            },
+            {
+                "hostname": "mijn.zuiddrecht.nl",
+                "servedAtRoot": true
+            }
+        ],
         "locales": [
             "nl",
             "en"
@@ -51,6 +64,7 @@
                 },
                 "nextcloud": {
                     "title": "Met een account",
+                    "passkey": "Inloggen met passkey",
                     "text": "Voor wie publicaties volgt, dossiers bewaart of een vraag stelt. Geen DigiD nodig.",
                     "button": "Inloggen",
                     "form": "password",
@@ -63,7 +77,9 @@
                 "title": "Inloggen op Mijn Zuiddrecht",
                 "intro": "Kies hoe u inlogt. Als inwoner gebruikt u DigiD. Namens een bedrijf gebruikt u eHerkenning. Zonder wettelijke identificatie kunt u een account gebruiken.",
                 "notice": {
-                    "text": "Geen DigiD? Bel 14 0999. Wij helpen u op een andere manier."
+                    "text": "Geen DigiD? Bel 14 0999. Wij helpen u op een andere manier.",
+                    "linkLabel": "Toegang tot de demo aanvragen",
+                    "linkHref": "/demo-toegang"
                 }
             },
             "translations": {
@@ -82,6 +98,7 @@
                         },
                         "nextcloud": {
                             "title": "With an account",
+                            "passkey": "Log in with a passkey",
                             "text": "For anyone who follows publications, keeps files or asks a question. No DigiD needed.",
                             "button": "Log in",
                             "userLabel": "E-mail address",
@@ -310,6 +327,49 @@
                     "registrationStatus": "pending"
                 }
             }
+        },
+        {
+            "externalReference": "demo-access",
+            "sourceApp": "pipelinq",
+            "pageRoute": "/demo-toegang",
+            "fields": [
+                {
+                    "id": "contactName",
+                    "label": "Naam",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "id": "contactEmail",
+                    "label": "E-mailadres",
+                    "type": "email",
+                    "required": true
+                },
+                {
+                    "id": "organisation",
+                    "label": "Organisatie",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "id": "role",
+                    "label": "Functie",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "id": "message",
+                    "label": "Waarom wilt u de demo zien?",
+                    "type": "textarea",
+                    "required": true
+                }
+            ],
+            "submitLabel": "Aanvraag versturen",
+            "status": "active",
+            "destination": {
+                "remote": "conduction",
+                "endpoint": "/index.php/apps/pipelinq/api/web-forms/demo-access/submit"
+            }
         }
     ],
     "sharedBlocks": [
@@ -373,7 +433,7 @@
                 {
                     "order": 6,
                     "name": "Woo-publicaties",
-                    "link": "/zoeken"
+                    "link": "/woo-publicaties"
                 },
                 {
                     "order": 7,
@@ -399,7 +459,7 @@
                 {
                     "order": 3,
                     "name": "Woo-publicaties",
-                    "link": "/zoeken"
+                    "link": "/woo-publicaties"
                 },
                 {
                     "order": 4,
@@ -580,7 +640,7 @@
                                 },
                                 {
                                     "label": "Woo-publicaties",
-                                    "href": "/zoeken",
+                                    "href": "/woo-publicaties",
                                     "icon": "bookLines",
                                     "iconPath": "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"
                                 },
@@ -688,12 +748,12 @@
                             "heading": "Openbare informatie",
                             "intro": "Besluiten, rapporten en antwoorden op Woo-verzoeken.",
                             "by": "category",
-                            "searchRoute": "/zoeken",
+                            "searchRoute": "/woo-publicaties",
                             "display": "card",
                             "limit": 4,
                             "note": "De aantallen zijn live, en tellen wat een bezoeker zonder inloggen kan zien.",
                             "linkLabel": "Zoeken in Woo-publicaties",
-                            "linkHref": "/zoeken"
+                            "linkHref": "/woo-publicaties"
                         },
                         "requiresApp": "opencatalogi"
                     },
@@ -782,6 +842,10 @@
                                         {
                                             "label": "Klacht over de gemeente",
                                             "href": "/klacht"
+                                        },
+                                        {
+                                            "label": "Toegang tot de demo aanvragen",
+                                            "href": "/demo-toegang"
                                         }
                                     ]
                                 }
@@ -1804,6 +1868,7 @@
                         "gridWidth": 12,
                         "gridHeight": 6,
                         "props": {
+                            "pathProperty": "slug",
                             "app": "stackiq",
                             "list": "softwareCatalogue",
                             "searchLabel": "Zoeken in de catalogus",
@@ -2041,6 +2106,7 @@
                         "gridWidth": 12,
                         "gridHeight": 6,
                         "props": {
+                            "pathProperty": "slug",
                             "app": "decidiq",
                             "list": "publicMeetings",
                             "searchLabel": "Zoek een vergadering",
@@ -2070,7 +2136,7 @@
                                 },
                                 {
                                     "label": "Zoeken in Woo-publicaties",
-                                    "href": "/zoeken"
+                                    "href": "/woo-publicaties"
                                 },
                                 {
                                     "label": "Inspreken bij de raad",
@@ -2111,6 +2177,7 @@
                         "gridWidth": 12,
                         "gridHeight": 6,
                         "props": {
+                            "pathProperty": "slug",
                             "app": "decidiq",
                             "list": "memberVotingRecords",
                             "searchLabel": "Zoek een raadslid",
@@ -2346,7 +2413,7 @@
                                 },
                                 {
                                     "label": "Zoeken in Woo-publicaties",
-                                    "href": "/zoeken"
+                                    "href": "/woo-publicaties"
                                 }
                             ]
                         }
@@ -2383,6 +2450,7 @@
                         "gridWidth": 12,
                         "gridHeight": 6,
                         "props": {
+                            "pathProperty": "slug",
                             "app": "decidiq",
                             "list": "publicDecisions",
                             "searchLabel": "Zoek een besluit",
@@ -2409,7 +2477,7 @@
                                 },
                                 {
                                     "label": "Zoeken in Woo-publicaties",
-                                    "href": "/zoeken"
+                                    "href": "/woo-publicaties"
                                 }
                             ]
                         }
@@ -2449,7 +2517,7 @@
                             "links": [
                                 {
                                     "label": "Zoeken in Woo-publicaties",
-                                    "href": "/zoeken"
+                                    "href": "/woo-publicaties"
                                 }
                             ]
                         }
@@ -3030,7 +3098,7 @@
                                 },
                                 {
                                     "label": "Woo-publicaties",
-                                    "href": "/zoeken"
+                                    "href": "/woo-publicaties"
                                 },
                                 {
                                     "label": "Woo-verzoek indienen",
@@ -3621,6 +3689,42 @@
         },
         {
             "route": "/zoeken",
+            "title": "Zoeken op de website",
+            "summary": "Zoek in pagina's, nieuws, onderwerpen, producten en Woo-publicaties.",
+            "status": "published",
+            "locale": "nl",
+            "body": {
+                "type": "grid",
+                "widgets": [
+                    {
+                        "id": "zd-sitezoeken-01-nlsitesearch",
+                        "widgetKey": "nlSiteSearch",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 12,
+                        "gridHeight": 8,
+                        "props": {
+                            "productRoutes": [
+                                "/afval/container",
+                                "/parkeren/bezoekersvergunning",
+                                "/parkeren/parkeervergunning-bewoners",
+                                "/parkeren/laadpaal-aanvragen",
+                                "/uittreksel",
+                                "/verhuizing-doorgeven",
+                                "/buurtfeest-aanvragen"
+                            ],
+                            "subjectRoute": "/onderwerp",
+                            "detailRoute": "/publicatie",
+                            "searchRoute": "/zoeken",
+                            "wooRoute": "/woo-publicaties",
+                            "contactRoute": "/contact"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "route": "/woo-publicaties",
             "title": "Zoeken in Woo-publicaties",
             "summary": "Zoek in besluiten, rapporten en antwoorden op Woo-verzoeken.",
             "status": "published",
@@ -3683,6 +3787,7 @@
                         "gridHeight": 8,
                         "props": {
                             "endpoint": "/index.php/apps/portaliq/portal/api/site/publications",
+                            "searchLink": "/woo-publicaties",
                             "variant": "cards",
                             "part": "article"
                         }
@@ -4825,6 +4930,76 @@
                         "props": {
                             "route": "/woo-verzoek-indienen",
                             "hideFormName": true
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "route": "/demo-toegang",
+            "title": "Toegang tot de demo aanvragen",
+            "summary": "Vraag toegang aan tot de demo van Mijn Zuiddrecht.",
+            "status": "published",
+            "locale": "nl",
+            "body": {
+                "type": "grid",
+                "widgets": [
+                    {
+                        "id": "zd-demo-toegang-01-nlparagraph",
+                        "widgetKey": "nlParagraph",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 8,
+                        "gridHeight": 1,
+                        "props": {
+                            "text": "Zuiddrecht is een voorbeeldgemeente. Wilt u zelf inloggen op Mijn Zuiddrecht? Vraag dan toegang aan. Wij nemen binnen twee werkdagen contact met u op."
+                        }
+                    },
+                    {
+                        "id": "zd-demo-toegang-02-form",
+                        "widgetKey": "form",
+                        "gridX": 0,
+                        "gridY": 1,
+                        "gridWidth": 8,
+                        "gridHeight": 6,
+                        "props": {
+                            "formKey": "demo-access",
+                            "title": "Toegang tot de demo aanvragen",
+                            "fields": [
+                                {
+                                    "id": "contactName",
+                                    "label": "Naam",
+                                    "type": "text",
+                                    "required": true
+                                },
+                                {
+                                    "id": "contactEmail",
+                                    "label": "E-mailadres",
+                                    "type": "email",
+                                    "required": true
+                                },
+                                {
+                                    "id": "organisation",
+                                    "label": "Organisatie",
+                                    "type": "text",
+                                    "required": true
+                                },
+                                {
+                                    "id": "role",
+                                    "label": "Functie",
+                                    "type": "text",
+                                    "required": true
+                                },
+                                {
+                                    "id": "message",
+                                    "label": "Waarom wilt u de demo zien?",
+                                    "type": "textarea",
+                                    "required": true
+                                }
+                            ],
+                            "submitLabel": "Aanvraag versturen",
+                            "successLabel": "Bedankt voor uw aanvraag. Wij nemen binnen twee werkdagen contact met u op.",
+                            "errorLabel": "Uw aanvraag kon niet worden verstuurd. Probeer het later opnieuw of mail naar info@conduction.nl."
                         }
                     }
                 ]

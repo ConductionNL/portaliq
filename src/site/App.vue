@@ -1322,7 +1322,8 @@ export default {
 		 * the screen where the signed-in area shows its way in, with no one-off
 		 * screen (a guest link, a mailed way in, the sent-link page) or the
 		 * editor in its place. The header, hero and footer regions then stay
-		 * out, as boards conduction/PtSignIn and commonground/PtSignIn draw it.
+		 * out, as board conduction/PtSignIn draws it. A sign-in page that says
+		 * `chrome: true` keeps them (board commonground/PtSignIn).
 		 *
 		 * @return {boolean} True when the sign-in fills the page.
 		 *
@@ -1333,6 +1334,7 @@ export default {
 				this.site.closed === true
 				&& this.signedOutOnSignIn
 				&& !this.signInReplaced
+				&& this.site?.authentication?.signInPage?.chrome !== true
 			)
 		},
 
