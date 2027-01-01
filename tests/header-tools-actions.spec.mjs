@@ -329,10 +329,14 @@ test('with compactMenu the phone header puts an icon-only menu button on the log
 	assert.match(phone, /\.pq-header-tools--compact-menu\s+\.pq-header-tools__menu-label \{[\s\S]*?clip-path: inset\(50%\)/)
 })
 
-test('phoneMenuHoldsAccount only holds as true with the account menu', () => {
+test('phoneMenuHoldsAccount only holds as true with the account menu, and mijn-conduction asks for it', () => {
 	assert.equal(headerToolsOf({ accountMenu: true, phoneMenuHoldsAccount: true }, {}).phoneMenuHoldsAccount, true)
 	assert.equal(headerToolsOf({ phoneMenuHoldsAccount: true }, {}).phoneMenuHoldsAccount, undefined)
 	assert.equal(headerToolsOf({ accountMenu: true, phoneMenuHoldsAccount: 'yes' }, {}).phoneMenuHoldsAccount, undefined)
+	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	assert.equal(headerToolsOf(conduction.headerTools, {}).phoneMenuHoldsAccount, true)
+	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
+	assert.equal(headerToolsOf(commonground.headerTools, {}).phoneMenuHoldsAccount, undefined)
 })
 
 test('with phoneMenuHoldsAccount the open phone nav lists each menu\'s items under its title', () => {

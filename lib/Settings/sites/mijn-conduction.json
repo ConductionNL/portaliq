@@ -321,6 +321,7 @@
 		"headerTools": {
 			"accountMenu": true,
 			"compactMenu": true,
+			"phoneMenuHoldsAccount": true,
 			"accountEntryFirst": true,
 			"accountEntryRoute": "/account",
 			"languageMenu": true,
