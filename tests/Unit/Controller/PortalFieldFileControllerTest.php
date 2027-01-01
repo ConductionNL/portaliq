@@ -204,7 +204,14 @@ class PortalFieldFileControllerTest extends TestCase {
 	public function testUndeclaredFieldIs403BeforeAnyRead(): void {
 		$lowTrust = $this->action();
 		$lowTrust['minTrust'] = 'substantial';
+		$otherRegister = $this->action();
+		$otherRegister['register'] = 'dossiq';
+		$otherSchema = $this->action();
+		$otherSchema['schema'] = 'assignment';
 		$cases = [
+			'a delete action of the same id' => [[$this->action(type: 'delete')], 'createSubmission', 'attachmentRefs'],
+			'the same id on another register' => [[$otherRegister], 'createSubmission', 'attachmentRefs'],
+			'the same id on another schema' => [[$otherSchema], 'createSubmission', 'attachmentRefs'],
 			'undeclared field' => [[$this->action()], 'createSubmission', 'assignmentId'],
 			'unwhitelisted field' => [[$this->action()], 'createSubmission', 'learnerRef'],
 			'no action named' => [[$this->action()], '', 'attachmentRefs'],
