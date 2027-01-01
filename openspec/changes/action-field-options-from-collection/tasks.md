@@ -7,3 +7,4 @@
 - [x] 1.5 PHPUnit for 1.1 to 1.3 (`OptionsFromDeclarationTest`, `OptionsFromResolverTest`, `ActionFieldOptionsTest`), node spec for 1.4 (`tests/action-field-options.spec.mjs`).
 - [x] 2.1 pipelinq: `environment` and `affectedApp` declare `optionsFrom` (pipelinq change `portal-request-types` task 2.2).
 - [ ] 2.2 Render check signed in on mijn-conduction /aanvragen.
+  (31 Dec 2026, local stack: not rendered; the options come from stackiq's `clientEnvironments`, and stackiq is not installed on this stack.)

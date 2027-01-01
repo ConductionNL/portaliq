@@ -203,7 +203,7 @@ class PortalBlockLayoutRows {
 	 *
 	 * @return array<string, string> The words, by status.
 	 *
-	 * @spec openspec/changes/list-status-words-per-language/specs/portal-contribution-contract/spec.md#requirement-a-list-block-may-word-its-status-chips-per-language
+	 * @spec openspec/changes/archive/2026-12-31-list-status-words-per-language/specs/portal-contribution-contract/spec.md#requirement-a-list-block-may-word-its-status-chips-per-language
 	 */
 	private function statusLabels(array $words): array {
 		return $this->byStatus(

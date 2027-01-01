@@ -715,10 +715,12 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.281.0 (portal 0.161.0): `residentMenu.summaries`, the counted line that closes a menu dropdown (board conduction/PtChrome); moved past main's 0.280.0 (portal 0.160.0) at merge time. Additive.
 		// 0.285.0 (portal 0.165.0): `headerTools.phoneMenuHoldsAccount`, one phone menu with the nav items and the account part (mijn-conduction-one-phone-menu, board conduction/PtChromePhone). Additive; unset, the phone keeps its two buttons.
 		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['headerTools']['properties']['phoneMenuHoldsAccount']['default']);
-		// 0.286.0 (portal 0.166.0): a `residentMenu.groups` item may be `{item, name, names}`, a named item under a menu name of its own (mijn-conduction-my-tickets-in-the-menu, board conduction/PtChrome: Mijn tickets). Additive; past the 0.285.0 of the one-phone-menu PR.
+		// 0.287.0 (portal 0.167.0): `residentMenu.summaries.*.placement`, the counted line under its own item instead of the dropdown's foot (mijn-conduction-counted-ticket-line, board conduction/PtChrome). Additive, default foot; past the 0.285.0 and 0.286.0 of the two open mijn-conduction PRs.
+		$this->assertSame(expected: ['foot', 'item'], actual: self::$register['components']['schemas']['portal']['properties']['residentMenu']['properties']['summaries']['additionalProperties']['properties']['placement']['enum']);
+		// 0.288.0 (portal 0.168.0): a `residentMenu.groups` item may be `{item, name, names}`, a named item under a menu name of its own (mijn-conduction-my-tickets-in-the-menu, board conduction/PtChrome: Mijn tickets). Additive; moved past main's 0.287.0 (portal 0.167.0) at merge time.
 		$this->assertSame(expected: ['item'], actual: self::$register['components']['schemas']['portal']['properties']['residentMenu']['properties']['groups']['items']['properties']['items']['items']['oneOf'][2]['required']);
 		// 0.284.0 (portal 0.164.0): the `clientLink` description names the several-clients rule, the chosen client else the first by client id (client-organisation-switch task 2.2). Description only; moved past main's 0.283.0 at merge time.
-		$this->assertSame(expected: '0.166.0', actual: self::$register['components']['schemas']['portal']['version']);
+		$this->assertSame(expected: '0.168.0', actual: self::$register['components']['schemas']['portal']['version']);
 		$this->assertStringContainsString(needle: 'PUT /portal/api/organisations/active', haystack: self::$register['components']['schemas']['portal']['properties']['clientLink']['description']);
 		// 0.283.0 (portal 0.163.0): `tokensDark`, the token overrides a portal sets when the page shows dark (portal-display-scheme-dark-tokens); moved past main's 0.282.0 (portal 0.162.0, `installOffer`) at merge time. Additive.
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['tokensDark']['type']);
@@ -800,8 +802,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertContains(needle: 'unread', haystack: self::$register['components']['schemas']['portal']['properties']['greetingCounts']['items']['properties']['count']['enum']);
 		// 0.278.0 (portal 0.158.0): `clientLink.derivedClaims`, claims the client link writes in other apps' namespaces (client-link-derived-claims). Additive.
 		$this->assertSame(expected: ['app', 'claim', 'register', 'schema', 'field'], actual: self::$register['components']['schemas']['portal']['properties']['clientLink']['properties']['derivedClaims']['items']['required']);
-		$this->assertSame(expected: '0.286.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.286.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		$this->assertSame(expected: '0.288.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.288.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 160, actual: self::$register['components']['schemas']['page']['properties']['body']['properties']['columnGap']['maximum']);
 		$this->assertSame(expected: 'slug', actual: self::$register['components']['schemas']['page']['properties']['portal']['x-options-from']['valueField']);
 		$this->assertSame(expected: '0.3.0', actual: self::$register['components']['schemas']['messageThread']['version']);
@@ -868,8 +870,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.147.0 (portal 0.44.0): `organisationCard`, the signed-in company's facts on the overview (example-site-mijn-kvk T03). Additive.
 		// 0.148.0 (portal 0.45.0): `greetingLines` and `residentMenu.cardLabels`, the greeting line and the menu card label per language (greeting-line-in-the-page-language). Additive.
 		// 0.149.0 (portalMessage 0.9.0): `senderRole`, who sent the message as the resident reads it (the inbox block's line names it). Additive.
-		$this->assertSame(expected: '0.286.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.286.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		$this->assertSame(expected: '0.288.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.288.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['messageTo']['type']);
 		$this->assertContains(needle: 'yivi', haystack: self::$register['components']['schemas']['portalAccount']['properties']['identityType']['enum']);
 		$this->assertSame(expected: 'date-time', actual: self::$register['components']['schemas']['guardianMessage']['properties']['readAt']['format']);
@@ -958,7 +960,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(['admin'], self::$register['components']['schemas']['portalTrafficRecording']['authorization']['read']);
 		$this->assertContains('portalTrafficRecording', self::$register['components']['registers']['portaliq']['schemas']);
 		$this->assertSame(expected: '0.13.0', actual: self::$register['components']['schemas']['page']['version']);
-		$this->assertSame(expected: '0.166.0', actual: self::$register['components']['schemas']['portal']['version']);
+		$this->assertSame(expected: '0.168.0', actual: self::$register['components']['schemas']['portal']['version']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['greetingLines']['additionalProperties']['type']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['residentMenu']['properties']['cardLabels']['additionalProperties']['type']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['texts']['additionalProperties']['additionalProperties']['type']);
