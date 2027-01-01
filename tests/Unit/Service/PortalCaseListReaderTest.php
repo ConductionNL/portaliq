@@ -125,6 +125,37 @@ class PortalCaseListReaderTest extends TestCase {
 
 	}//end testTheClaimScopingIsPassedToTheReader()
 
+	/**
+	 * Every read argument reaches the reader, the scope field falling back to subjectRef.
+	 *
+	 * @return void
+	 */
+	public function testEveryCollectionAndSubjectArgumentReachesTheReader(): void {
+		$seen = [];
+		$reader = $this->getMockBuilder(PortalObjectReader::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['readCollection'])
+			->getMock();
+		$reader->method('readCollection')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation = '', int $limit = 200, string $scopeClaim = '', string $contributingApp = '', mixed $via = null, string $audience = '', mixed $fields = null, array $filter = []) use (&$seen): array {
+				$seen = func_get_args();
+				return [];
+			}
+		);
+		$collection = $this->casesCollection();
+		unset($collection['scopeField']);
+		$collection['via'] = ['schema' => 'machtiging'];
+		$collection['fields'] = ['reference'];
+		$collection['filter'] = ['status' => 'open'];
+
+		(new PortalCaseListReader($reader))->listCases(subject: $this->subject(), aggregate: $this->aggregate(collection: $collection));
+
+		$this->assertSame(
+			['dossiq', 'zaak', 'subjectRef', 'subject-1', 'gemeente-x', 200, 'linkedRequesterId', 'dossiq', ['schema' => 'machtiging'], 'client', ['reference'], ['status' => 'open']],
+			$seen
+		);
+	}//end testEveryCollectionAndSubjectArgumentReachesTheReader()
+
 	public function testACollectionOfAnotherKindIsNotRead(): void {
 		$reader = $this->readerReturning([['reference' => 'MSG-1']]);
 		$collection = $this->casesCollection();

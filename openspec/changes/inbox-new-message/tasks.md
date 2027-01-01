@@ -4,6 +4,7 @@
 
 - [x] 1.1 compose.js `endpointActionOf`, `missingField` (tests/inbox-new-message.spec.mjs); InboxPage `openFromAction`, `sendCompose` and the form.
 - [x] 1.2 mijn-conduction `pageHeads.inbox.actions` "Nieuw bericht" (sendMessage).
+- [x] 1.3 compose.js `fieldInvalid`; the form marks an empty field `aria-invalid` and describes it by the error line after a failed send, focuses the subject on open, and closes when a message opens (portaliq#5225).
 
 ## 2. Verification
 
