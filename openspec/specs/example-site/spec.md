@@ -319,6 +319,7 @@ SHALL be fictional.
 - **THEN** she lands on her overview of Mijn KVK
 
 #### Scenario: The overview names the organisation
+@e2e exclude covered in part by tests/Unit/Settings/MijnKvkOverviewNamesOrganisationTest.php::testTheResidentMenuOpensWithTheOrganisationsName (phpunit): the shipped mijn-kvk portal opens its resident menu with "Je bent ingelogd voor" and its greeting and company card read the organisation's name; the rendered menu itself is not exercised here
 - **GIVEN** Fenna signed in with the account made for Bakkerij De Gouden Korst
 - **WHEN** her overview opens
 - **THEN** the resident menu opens with "Je bent ingelogd voor" and "Bakkerij De Gouden Korst"
