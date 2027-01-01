@@ -456,11 +456,19 @@
 			"--nldesign-website-signin-ground": "#143462",
 			"--nldesign-website-signin-panel-background": "#143462",
 			"--nldesign-website-signin-panel-color": "#ffffff",
-			"--nldesign-website-signin-panel-width": "568px",
-			"--nldesign-website-signin-panel-margin": "24px",
+			"--nldesign-website-signin-ground-image": "linear-gradient(to right, #f6ad00 50%, #00a1e5 50%)",
+			"--nldesign-website-signin-columns": "minmax(0, 1fr) 440px",
+			"--nldesign-website-signin-gap": "32px",
+			"--nldesign-website-signin-padding-block": "56px",
+			"--nldesign-website-signin-padding-inline": "max(24px, calc((100vw - 1040px) / 2))",
+			"--nldesign-website-signin-margin-inline": "calc(50% - 50vw)",
+			"--nldesign-website-signin-panel-stripe-height": "0",
+			"--nldesign-website-signin-panel-padding": "48px",
 			"--nldesign-website-signin-panel-radius": "24px",
 			"--nldesign-website-signin-panel-title-size": "36px",
 			"--nldesign-website-signin-card-radius": "24px",
+			"--nldesign-website-signin-card-inline-size": "100%",
+			"--nldesign-website-signin-card-title-size": "26px",
 			"--nldesign-website-signin-card-border-width": "0",
 			"--nldesign-color-header-text": "#262d30",
 			"--nldesign-color-page-background": "#f5f7fa",
@@ -514,6 +522,8 @@
 			"--nldesign-website-collection-table-border-color": "#e3e3e3",
 			"--nldesign-website-collection-table-border-radius": "12px",
 			"--nldesign-website-collection-table-padding-inline": "16px",
+			"--nldesign-website-collection-table-head-padding-block-end": "14px",
+			"--nldesign-website-collection-table-head-border-block-end": "1px solid #e3e3e3",
 			"--nldesign-website-table-font-size": "0.875rem",
 			"--utrecht-table-header-cell-font-size": "0.6875rem",
 			"--utrecht-table-header-cell-font-weight": "600",
@@ -870,6 +880,7 @@
 				"title": "Inloggen op Mijn commonground.nu",
 				"intro": "Voor gebruikers van DAWO.",
 				"layout": "split",
+				"chrome": true,
 				"panel": {
 					"tone": "primary",
 					"logo": "inverse",
@@ -1504,6 +1515,16 @@
 									"awaiting_customer"
 								],
 								"as": "waitingCount"
+							}
+						],
+						"stateRules": [
+							{
+								"from": 1,
+								"state": "{value} open",
+								"states": {
+									"en": "{value} open"
+								},
+								"tone": "info"
 							}
 						],
 						"source": {
@@ -2562,6 +2583,10 @@
 					"download": "Download alle facturen van {year}",
 					"downloads": {
 						"en": "Download all invoices of {year}"
+					},
+					"monthsLabel": "Kosten per maand in {year}",
+					"monthsLabels": {
+						"en": "Cost per month in {year}"
 					}
 				}
 			},
@@ -2794,6 +2819,35 @@
 					"en": {
 						"title": "Billing address",
 						"text": "This is where we send your invoices."
+					}
+				}
+			},
+			{
+				"app": "shillinq",
+				"collection": "salesInvoices",
+				"type": "collection",
+				"place": "foot",
+				"title": "Verbruik en kosten per maand",
+				"text": "Wat je elke maand gefactureerd krijgt, zodat je ziet wanneer je pakket groeide.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnMonthBars",
+						"props": {
+							"app": "shillinq",
+							"collection": "salesInvoices",
+							"dateField": "invoiceDate",
+							"sumField": "netAmount",
+							"caption": "zonder btw",
+							"captions": {
+								"en": "excl. VAT"
+							}
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Usage and costs per month",
+						"text": "What you are invoiced each month, so you see when your package grew."
 					}
 				}
 			},

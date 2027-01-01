@@ -60,7 +60,7 @@ export default {
 		 * Tell the list what the visitor typed.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
+		 * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/client-documents-overview/spec.md#requirement-a-search-field-elsewhere-on-the-page-may-narrow-the-table-req-cdo-013
 		 */
 		announce() {
 			announceSearch({ widget: this.target, query: this.query })

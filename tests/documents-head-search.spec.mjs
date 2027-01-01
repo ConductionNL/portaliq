@@ -6,7 +6,7 @@
 // further down the page. The field and the table are two placements, so the
 // field announces its query and the table listens under the same name.
 //
-// @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md
+// @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/client-documents-overview/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/overview-lead-average/specs/portal-contribution-contract/spec.md#requirement-a-lead-sentence-may-say-the-mean-time-between-two-moments
+ * @spec openspec/changes/archive/2026-12-31-overview-lead-average/specs/portal-contribution-contract/spec.md#requirement-a-lead-sentence-may-say-the-mean-time-between-two-moments
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Keeps a well-formed average lead sentence, or nothing.
  *
- * @spec openspec/changes/overview-lead-average/specs/portal-contribution-contract/spec.md#requirement-a-lead-sentence-may-say-the-mean-time-between-two-moments
+ * @spec openspec/changes/archive/2026-12-31-overview-lead-average/specs/portal-contribution-contract/spec.md#requirement-a-lead-sentence-may-say-the-mean-time-between-two-moments
  */
 class CollectionLeadAverage {
 	/**
@@ -54,7 +54,7 @@ class CollectionLeadAverage {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/overview-lead-average/specs/portal-contribution-contract/spec.md#requirement-a-lead-sentence-may-say-the-mean-time-between-two-moments
+	 * @spec openspec/changes/archive/2026-12-31-overview-lead-average/specs/portal-contribution-contract/spec.md#requirement-a-lead-sentence-may-say-the-mean-time-between-two-moments
 	 */
 	public function sentence(array $declared, mixed $projected): array {
 		$average = $this->moments(average: ($declared['average'] ?? null), projected: $projected);

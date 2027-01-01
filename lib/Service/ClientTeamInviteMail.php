@@ -78,7 +78,7 @@ class ClientTeamInviteMail {
 	 * The seats the client's subscription allows: `contractedSeats` of its active
 	 * subscriptions, else the app setting `clientSeatLimit` (per client organisation
 	 * as `clientSeatLimit.<organisation>` first) while a subscription names none.
-	 * 0 means none: nobody can be invited.
+	 * 0 means none: nobody can be invited, also when nothing names a limit.
 	 *
 	 * @param string $clientOrganisation The client organisation.
 	 * @param array<string, string> $account The signed-in account's `subjectRef` and portal `organisation`; empty reads only the setting.
@@ -88,6 +88,21 @@ class ClientTeamInviteMail {
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
 	 */
 	public function seatLimit(string $clientOrganisation, array $account = []): int {
+		return ($this->knownSeatLimit(clientOrganisation: $clientOrganisation, account: $account) ?? 0);
+	}//end seatLimit()
+
+	/**
+	 * The seat limit a subscription or a setting names, or null when none names one.
+	 * The team page shows the seats in use without a limit then, instead of "of 0".
+	 *
+	 * @param string $clientOrganisation The client organisation.
+	 * @param array<string, string> $account The signed-in account's `subjectRef` and portal `organisation`; empty reads only the setting.
+	 *
+	 * @return int|null
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
+	 */
+	public function knownSeatLimit(string $clientOrganisation, array $account = []): ?int {
 		$contracted = $this->seats->contractedSeats(subjectRef: (string)($account['subjectRef'] ?? ''), tenant: (string)($account['organisation'] ?? ''));
 		if ($contracted !== null) {
 			return $contracted;
@@ -98,6 +113,11 @@ class ClientTeamInviteMail {
 			return $own;
 		}
 
-		return $this->config->getValueInt(AppIdentity::APP_ID, 'clientSeatLimit', 0);
-	}//end seatLimit()
+		$shared = $this->config->getValueInt(AppIdentity::APP_ID, 'clientSeatLimit', -1);
+		if ($shared >= 0) {
+			return $shared;
+		}
+
+		return null;
+	}//end knownSeatLimit()
 }//end class

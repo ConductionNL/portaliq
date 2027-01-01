@@ -5,7 +5,7 @@
 // right of its heading, and 'Alle documenten' its count line. A documents
 // list says so with `ledeBeside`; without it the lede stays under the heading.
 //
-// @spec openspec/changes/documents-head-band/specs/client-documents-overview/spec.md
+// @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/client-documents-overview/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

@@ -480,7 +480,8 @@ test('the Zuiddrecht declaration follows the boards and keeps every route', () =
 		columns.map((column) => column.title),
 		['Gemeenteraad', 'College', 'Organisatie'],
 	)
-	assert.equal(columns.flatMap((column) => column.links).length, 9)
+	// Nine from the board, plus the demo access page under Organisatie (portaliq#6049).
+	assert.equal(columns.flatMap((column) => column.links).length, 10)
 
 	const content = afval.body.widgets
 	assert.equal(

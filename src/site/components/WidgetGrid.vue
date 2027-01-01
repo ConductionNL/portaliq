@@ -146,6 +146,14 @@ const FederatedSearchBlock = defineAsyncComponent(
 )
 
 /**
+ * The site-wide search, loaded on demand like the federated search: only the
+ * search page carries it (site-wide-search).
+ */
+const SiteSearchBlock = defineAsyncComponent(
+	() => import('./SiteSearchBlock.vue'),
+)
+
+/**
  * Loaded on demand as well. A landing page's form is reachable only from the
  * page that carries it, and the block brings its submission client along;
  * the visitor who reads any other page paid for both, and the public
@@ -300,6 +308,11 @@ const HOST_PROPS = {
 		signedInName: vm.signedIn === true ? String(vm.signedInName || '') : '',
 	}),
 
+	// A records list opens the record its short path names
+	// (`/bestuur/besluiten/<id>`), after the authored props
+	// (short-paths-for-pages-and-records REQ-SRH-006).
+	publicRecords: (vm, props) => ({ ...props, recordParam: vm.routeParam }),
+
 	// The subject page takes its subject from the route, after the authored
 	// props (home-and-theme-landing-pages REQ-HTL-002).
 	nlSubjectLanding: (vm, props) => ({ ...props, routeParam: vm.routeParam }),
@@ -333,6 +346,9 @@ const HOST_PROPS = {
 	}),
 	intakeCatalogue: withPortal,
 	intakeStatus: withPortal,
+	// The site search reads the content search of the portal shown
+	// (site-wide-search).
+	nlSiteSearch: withPortal,
 
 	// SAME RULE, SIXTH SUBJECT. The languages on offer are the PORTAL's; see
 	// languageNavProps().
@@ -544,6 +560,9 @@ const PUBLIC_WIDGETS = {
 	// shared catalog pointed at an arbitrary endpoint would make that
 	// guarantee a property of page configuration instead of code.
 	federatedSearch: FederatedSearchBlock,
+	// Owned here for the same reason: it only calls this app's own public
+	// reads and applies no visibility rule of its own (site-wide-search).
+	nlSiteSearch: SiteSearchBlock,
 	// Owned here for the same reason: it reads OpenCatalogi's public endpoint
 	// and applies no visibility rule of its own.
 	publicationDetail: PublicationDetailBlock,

@@ -55,7 +55,8 @@ test('on a host that serves the site at its root a record link is short', () => 
 			'https://zuiddrecht.example/bestuur/besluiten?x=1',
 			AT_ROOT,
 		).toString(),
-		'https://zuiddrecht.example/bestuur/besluiten?record=7',
+		// The record is the last path segment (short-paths-for-pages-and-records REQ-SRH-006).
+		'https://zuiddrecht.example/bestuur/besluiten/7',
 	)
 })
 

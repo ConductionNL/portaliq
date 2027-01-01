@@ -31,14 +31,12 @@ The portal detail page SHALL show page views, sessions, visitors and engaged ses
 - WHEN an admin opens its detail page
 - THEN every card reads "Not measured"
 - AND no summary request is made
-- @e2e exclude covered by tests/portal-traffic-kpi-card.spec.mjs 'an unmeasured portal reads "Not measured" and gets no endpoint to ask' (node)
 
 #### Scenario: A card opens the Traffic page on this portal
 
 - GIVEN the portal detail page of portal `open-tilburg`
 - WHEN the admin clicks a card
 - THEN the Traffic page opens with `open-tilburg` selected
-- @e2e exclude covered by tests/portal-traffic-kpi-card.spec.mjs 'every card opens the Traffic page with its own portal selected' (node)
 
 ### Requirement: The Traffic page MUST show its four headline numbers as KPI cards
 
@@ -55,7 +53,6 @@ The Traffic page SHALL show page views, sessions, visitors and engaged sessions 
 - GIVEN portals `open-tilburg` and `open-breda`, both measured
 - WHEN the reader opens `/traffic?portal=open-breda`
 - THEN `open-breda` is selected
-- @e2e exclude covered by tests/portal-traffic-kpi-card.spec.mjs 'the Traffic page selects the portal named in ?portal=, and keeps its own otherwise' (node)
 
 ### Requirement: The summary endpoint MUST return a portal's four totals for a period
 
@@ -66,13 +63,11 @@ The Traffic page SHALL show page views, sessions, visitors and engaged sessions 
 - GIVEN a portal day with an "all visits" record of 10 page views and a segment record of 4
 - WHEN the summary is requested for that portal
 - THEN `pageViews` is 10
-- @e2e exclude covered by TrafficReportControllerTest::testTheSummaryFoldsTheLastThirtyDaysByDefault (phpunit): the summary asks the store for the all-visits records only
 
 #### Scenario: A bad period is refused
 
 - WHEN the summary is requested with `days=12`
 - THEN the response is 400 with `invalid-period`
-- @e2e exclude covered by TrafficReportControllerTest::testABadSummaryRequestIsRefusedWithAReason (phpunit)
 
 ### Requirement: The Traffic page MUST show what was measured, and say when it was not
 
@@ -83,14 +78,12 @@ The Traffic page SHALL show a measured portal's figures, and SHALL say so when a
 - **WHEN** a portal has no measurement enabled
 - **THEN** the Traffic page says so for that portal
 - **AND** it does NOT render an empty chart
-- @e2e exclude covered by tests/portal-traffic-kpi-card.spec.mjs 'the Traffic page says "not measured" and "no traffic recorded yet" apart, and draws the numbers otherwise' (node)
 
 #### Scenario: A measured portal without figures is not the same as an unmeasured one
 
 - **WHEN** a portal measures traffic but the aggregation job has written no daily record for the range
 - **THEN** the Traffic page says no traffic was recorded yet, in different words and a different element than "not measured"
 - **AND** neither state renders a chart
-- @e2e exclude covered by tests/portal-traffic-kpi-card.spec.mjs 'the Traffic page says "not measured" and "no traffic recorded yet" apart, and draws the numbers otherwise' (node)
 
 #### Scenario: The page shows the numbers for a measured portal
 
