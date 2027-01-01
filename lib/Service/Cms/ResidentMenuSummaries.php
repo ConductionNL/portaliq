@@ -51,7 +51,7 @@ final class ResidentMenuSummaries {
 	 *
 	 * @param mixed $declared The portal's `summaries`.
 	 *
-	 * @return array<string, array{texts: array<string, string>, counts?: array<string, array<string, array<int, string>>>}>
+	 * @return array<string, array{texts: array<string, array<string, string>|string>, counts?: array<string, array<string, array<int, string>>>}>
 	 *
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
 	 */
@@ -78,23 +78,76 @@ final class ResidentMenuSummaries {
 	 * @param int|string $name    The item's key.
 	 * @param mixed      $summary The declared summary.
 	 *
-	 * @return array{texts?: array<string, string>, counts?: array<string, array<string, array<int, string>>>}
+	 * @return array{texts?: array<string, array<string, string>|string>, counts?: array<string, array<string, array<int, string>>>}
 	 */
 	private function summary(int|string $name, mixed $summary): array {
 		if (is_string($name) === false || preg_match(self::ITEM_NAME, $name) !== 1 || is_array($summary) === false) {
 			return [];
 		}
 
-		$texts = (new ResidentMenuDescriptions())->project(declared: [$name => ($summary['texts'] ?? null)]);
+		$texts = $this->texts(declared: ($summary['texts'] ?? null));
 		if ($texts === []) {
 			return [];
 		}
 
 		return array_filter(
-			['texts' => $texts[$name], 'counts' => $this->counts(declared: ($summary['counts'] ?? null))],
+			['texts' => $texts, 'counts' => $this->counts(declared: ($summary['counts'] ?? null))],
 			static fn (array $part): bool => $part !== []
 		);
 	}//end summary()
+
+	/**
+	 * The texts per language: a plain string, or `{one, other, by}` for a line
+	 * whose wording follows a count (`one` when the count named by `by`,
+	 * `count` by default, is 1, `other` otherwise). A plural text without both
+	 * forms is left out.
+	 *
+	 * @param mixed $declared The summary's `texts`.
+	 *
+	 * @return array<string, array<string, string>|string>
+	 */
+	private function texts(mixed $declared): array {
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		$plain  = [];
+		$plural = [];
+		foreach ($declared as $locale => $text) {
+			if (is_array($text) === false) {
+				$plain[$locale] = $text;
+				continue;
+			}
+
+			$form = $this->pluralText(text: $text);
+			if ($form !== [] && is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1) {
+				$plural[$locale] = $form;
+			}
+		}
+
+		$kept = (new ResidentMenuDescriptions())->project(declared: ['summary' => $plain])['summary'] ?? [];
+
+		return $kept + $plural;
+	}//end texts()
+
+	/**
+	 * One plural text in shape: both forms non-empty, and the name of the count
+	 * that decides (letters only, default `count`).
+	 *
+	 * @param array<mixed> $text The declared `{one, other, by}`.
+	 *
+	 * @return array<string, string>
+	 */
+	private function pluralText(array $text): array {
+		$one   = is_string($text['one'] ?? null) === true ? trim($text['one']) : '';
+		$other = is_string($text['other'] ?? null) === true ? trim($text['other']) : '';
+		$by    = is_string($text['by'] ?? null) === true ? $text['by'] : 'count';
+		if ($one === '' || $other === '' || preg_match('/^[A-Za-z]{1,40}$/', $by) !== 1) {
+			return [];
+		}
+
+		return ['one' => $one, 'other' => $other, 'by' => $by];
+	}//end pluralText()
 
 	/**
 	 * The named counts: a name of letters to a `where` over the counted rows;

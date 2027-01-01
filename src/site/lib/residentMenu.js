@@ -1672,9 +1672,48 @@ export function summaryOf(items, describe) {
  */
 function summaryLine(key, describe) {
 	const { texts, counts } = describe.summaries[key]
-	const text = nameIn(texts, localeChain(describe.locale))
 	const rows = summarisedRows(key, describe)
-	return text === '' ? '' : filledSummary(text, { rows, counts })
+	const values = summaryValues(rows, counts)
+	const text = summaryText(texts, localeChain(describe.locale), values)
+	return text === '' ? '' : filledSummary(text, values)
+}
+
+/**
+ * The counts a summary line can name: `count` is the counted rows, each named
+ * count the rows its `where` keeps.
+ *
+ * @param {Array<object>} rows The counted rows.
+ * @param {Record<string, object>|undefined} counts The named counts, each a `where`.
+ * @return {Record<string, number>} The count of each name.
+ */
+function summaryValues(rows, counts) {
+	const values = { count: rows.length }
+	for (const [name, where] of Object.entries(counts || {})) {
+		values[name] = rowsWhere(rows, where).length
+	}
+	return values
+}
+
+/**
+ * A summary's text in the page language. A text is a plain string, or
+ * `{one, other, by}`: `one` when the count named by `by` (default `count`)
+ * is 1, `other` otherwise.
+ *
+ * @param {object} texts The texts per language.
+ * @param {Array<string>} langs The page language and its base.
+ * @param {Record<string, number>} values The count of each name.
+ * @return {string} The text, or ''.
+ */
+function summaryText(texts, langs, values) {
+	if (!texts || typeof texts !== 'object') {
+		return ''
+	}
+	const text = texts[langs[0]] || texts[langs[1]]
+	if (text && typeof text === 'object') {
+		const by = typeof text.by === 'string' ? text.by : 'count'
+		return String((values[by] === 1 ? text.one : text.other) || '').trim()
+	}
+	return String(text || '').trim()
 }
 
 /**
@@ -1703,14 +1742,10 @@ function summarisedRows(key, describe) {
  * A summary's text with its counts filled in.
  *
  * @param {string} text The text.
- * @param {{rows: Array<object>, counts?: Record<string, object>}} counted The counted rows and the named counts, each a `where`.
+ * @param {Record<string, number>} values The count of each name.
  * @return {string} The line.
  */
-function filledSummary(text, { rows, counts }) {
-	const values = { count: rows.length }
-	for (const [name, where] of Object.entries(counts || {})) {
-		values[name] = rowsWhere(rows, where).length
-	}
+function filledSummary(text, values) {
 	return text.replace(/\{([A-Za-z]+)\}/g, (whole, name) =>
 		Object.hasOwn(values, name) ? String(values[name]) : whole,
 	)
