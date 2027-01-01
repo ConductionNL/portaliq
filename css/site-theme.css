@@ -9241,6 +9241,11 @@ button.pq-password-signin__lost {
 		list-style: none;
 	}
 
+	.pq-header-tools__phone-label {
+		margin: 12px 0 4px;
+		font-weight: 600;
+	}
+
 	.pq-header-tools__phone-person {
 		display: flex;
 		align-items: center;

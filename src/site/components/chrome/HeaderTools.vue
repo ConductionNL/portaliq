@@ -367,10 +367,17 @@
 					>
 				</span>
 			</p>
+			<p
+				v-if="organisations.length > 1"
+				id="pq-phone-account-organisations"
+				class="pq-header-tools__phone-label"
+				data-testid="site-phone-account-organisations-label">
+				{{ organisationLabel }}
+			</p>
 			<ul
 				v-if="organisations.length > 1"
 				class="pq-header-tools__organisations"
-				:aria-label="organisationLabel">
+				aria-labelledby="pq-phone-account-organisations">
 				<li
 					v-for="organisation in organisations"
 					:key="'phone-' + organisation.clientId"

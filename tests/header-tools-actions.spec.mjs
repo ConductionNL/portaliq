@@ -374,3 +374,11 @@ test('the phone account part shows the name and address the chip keeps for scree
 	const part = css.slice(css.indexOf('THE ONE PHONE MENU'))
 	assert.match(part, /\.pq-header-tools__phone-account \.pq-header-tools__who \{[^}]*position: static;[^}]*clip-path: none;/)
 })
+
+test('the phone account part names its organisation list under a visible Organisatie label', () => {
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	const part = tools.slice(tools.indexOf('data-testid="site-phone-account"'))
+	assert.match(part, /<p\s+v-if="organisations\.length > 1"\s+id="pq-phone-account-organisations"[\s\S]*?\{\{ organisationLabel \}\}\s+<\/p>\s+<ul\s+v-if="organisations\.length > 1"\s+class="pq-header-tools__organisations"\s+aria-labelledby="pq-phone-account-organisations">/)
+	assert.match(part, /:aria-pressed="String\(organisation\.active === true\)"/)
+	assert.match(part, /@click="chooseOrganisation\(organisation\)"/)
+})
