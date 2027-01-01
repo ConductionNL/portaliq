@@ -620,6 +620,7 @@
     "check:ticket-page-matches-board": "node --test tests/ticket-page-matches-board.spec.mjs",
     "check:traffic-history-change": "node --test tests/traffic-history-change.spec.mjs",
     "check:portal-objects": "node --test tests/portal-objects.spec.mjs",
+    "check:inbox-empty-team-note": "node --test tests/inbox-empty-team-note.spec.mjs",
     "check:draft-rows": "node --test tests/draft-rows.spec.mjs",
     "check:notification-settings-save": "node --test tests/notification-settings-save.spec.mjs",
     "check:portal-objects-over": "node --test tests/portal-objects-over.spec.mjs",
