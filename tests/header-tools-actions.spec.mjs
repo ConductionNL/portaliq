@@ -334,3 +334,11 @@ test('phoneMenuHoldsAccount only holds as true with the account menu', () => {
 	assert.equal(headerToolsOf({ phoneMenuHoldsAccount: true }, {}).phoneMenuHoldsAccount, undefined)
 	assert.equal(headerToolsOf({ accountMenu: true, phoneMenuHoldsAccount: 'yes' }, {}).phoneMenuHoldsAccount, undefined)
 })
+
+test('with phoneMenuHoldsAccount the open phone nav lists each menu\'s items under its title', () => {
+	const header = read('src/site/components/BrandHeader.vue')
+	assert.match(header, /return this\.designed && this\.headerTools\.phoneMenuHoldsAccount === true/)
+	assert.equal((header.match(/'pq-site__nav--lists-items': listsItemsOnPhone,/g) || []).length, 2)
+	const phone = header.slice(header.indexOf('@media (max-width: 767px)'))
+	assert.match(phone, /\.pq-site__nav--open\.pq-site__nav--lists-items\s+:deep\(\.ac-c-navigation__dropdown\) \{\s+display: block;\s+position: static;/)
+})

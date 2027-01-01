@@ -221,7 +221,10 @@
 				v-if="single && showNavigation"
 				:id="designed ? 'pq-site-navigation' : undefined"
 				class="ac-c-navigation__container pq-site__header-nav"
-				:class="{ 'pq-site__nav--open': designed && menuOpen }"
+				:class="{
+					'pq-site__nav--open': designed && menuOpen,
+					'pq-site__nav--lists-items': listsItemsOnPhone,
+				}"
 				data-testid="site-header-nav">
 				<SiteMenu
 					v-for="menu in menus"
@@ -363,7 +366,10 @@
 			v-if="!single && showNavigation && (!emblem || session)"
 			:id="designed ? 'pq-site-navigation' : undefined"
 			class="ac-header__navigation-secondary"
-			:class="{ 'pq-site__nav--open': designed && menuOpen }">
+			:class="{
+					'pq-site__nav--open': designed && menuOpen,
+					'pq-site__nav--lists-items': listsItemsOnPhone,
+				}">
 			<div class="container">
 				<div class="ac-c-navigation__container">
 					<SiteMenu
@@ -781,6 +787,18 @@ export default {
 		 * @return {object}
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
 		 */
+		/**
+		 * Whether the phone's open menu lists every menu's items under its title
+		 * instead of in a dropdown (headerTools.phoneMenuHoldsAccount, board
+		 * conduction/PtChromePhone).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/mijn-conduction-one-phone-menu/specs/site-chrome/spec.md#requirement-a-portal-may-hold-the-account-menu-in-its-phone-menu
+		 */
+		listsItemsOnPhone() {
+			return this.designed && this.headerTools.phoneMenuHoldsAccount === true
+		},
+
 		headerToolsAccount() {
 			return {
 				searchBox: this.searchBox,
@@ -1197,6 +1215,16 @@ export default {
 		:deep(.ac-c-navigation__ul) {
 		flex-direction: column;
 		align-items: stretch;
+	}
+	/* One phone menu (board conduction/PtChromePhone): each menu's items
+	   stand under its title in the flow, not in a dropdown beside it. */
+	.pq-site__header--designed
+		.pq-site__header-nav.pq-site__nav--open.pq-site__nav--lists-items
+		:deep(.ac-c-navigation__dropdown) {
+		display: block;
+		position: static;
+		box-shadow: none;
+		padding-inline-start: 16px;
 	}
 	.pq-site__header-action {
 		flex: 0 0 auto;
