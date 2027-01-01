@@ -318,6 +318,18 @@ class PublicIndexItems {
 			}
 		}
 
+		return $this->withUnit(item: $item, entry: $entry);
+	}//end withPrice()
+
+	/**
+	 * `unit` (`per-user` or `flat`) and `features` (short lines), each only when it fits.
+	 *
+	 * @param array<string, mixed> $item  The item so far.
+	 * @param array<string, mixed> $entry The entry.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withUnit(array $item, array $entry): array {
 		$unit = ($entry['unit'] ?? null);
 		if (in_array($unit, ['per-user', 'flat'], true) === true) {
 			$item['unit'] = $unit;
@@ -329,7 +341,7 @@ class PublicIndexItems {
 		}
 
 		return $item;
-	}//end withPrice()
+	}//end withUnit()
 
 	/**
 	 * A whole, non-negative amount (an integer or its digits), or null.
@@ -339,12 +351,9 @@ class PublicIndexItems {
 	 * @return int|null
 	 */
 	private function wholeAmount(mixed $value): ?int {
-		if (is_string($value) === true && preg_match('/^\d{1,9}$/', $value) === 1) {
-			$value = (int) $value;
-		}
-
-		if (is_int($value) === true && $value >= 0 && $value <= 999999999) {
-			return $value;
+		$digits = (is_int($value) === true) ? (string) $value : $value;
+		if (is_string($digits) === true && preg_match('/^\d{1,9}$/', $digits) === 1) {
+			return (int) $digits;
 		}
 
 		return null;

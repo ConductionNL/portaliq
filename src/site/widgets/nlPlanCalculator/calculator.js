@@ -54,10 +54,7 @@ function cellsOf(item) {
  * @return {number|null} The amount in cents.
  */
 function wholeCents(value) {
-	if (value === undefined || value === null || value === '') {
-		return null
-	}
-	const cents = Number(value)
+	const cents = [undefined, null, ''].includes(value) ? NaN : Number(value)
 	return Number.isInteger(cents) && cents >= 0 ? cents : null
 }
 
@@ -70,20 +67,26 @@ function wholeCents(value) {
 function rowOf(item) {
 	const cells = cellsOf(item)
 	const id = String(cells.id ?? '').trim()
-	const cents = wholeCents(cells.cents)
 	const kind = { option: 'options', plan: 'plans' }[cells.kind]
-	if (id === '' || kind === undefined || cents === null) {
+	const entry = entryOf(id, cells)
+	return id === '' || kind === undefined || entry === null ? null : { kind, id, entry }
+}
+
+/**
+ * The catalogue entry of a row's cells, or null when it has no whole price.
+ *
+ * @param {string} id The row id.
+ * @param {Record<string, *>} cells The cells.
+ * @return {object|null} The entry.
+ */
+function entryOf(id, cells) {
+	const cents = wholeCents(cells.cents)
+	if (cents === null) {
 		return null
 	}
-	const entry = { id, label: String(cells.label ?? id), cents }
 	const yearly = wholeCents(cells.yearlyCents)
-	if (yearly !== null) {
-		entry.yearlyCents = yearly
-	}
-	if (cells.unit === 'flat') {
-		entry.flat = true
-	}
-	return { kind, id, entry }
+	const entry = { id, label: String(cells.label ?? id), cents }
+	return { ...entry, ...(yearly === null ? {} : { yearlyCents: yearly }), ...(cells.unit === 'flat' ? { flat: true } : {}) }
 }
 
 /**
@@ -132,9 +135,9 @@ function priceFor(row, term) {
  * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-visitor-compares-the-packages-and-works-out-a-price-req-cpo-001
  */
 export function quoteOf(catalogue, choice) {
-	const users = Math.trunc(Number(choice?.users))
-	const term = choice?.term === 'year' ? 'year' : 'month'
-	const lines = linesOf(catalogue, choice, users, term)
+	const users = Math.trunc(Number(choice.users))
+	const term = choice.term === 'year' ? 'year' : 'month'
+	const lines = linesOf(catalogue, { ...choice, users, term })
 	if (lines === null) {
 		return null
 	}
@@ -148,27 +151,54 @@ export function quoteOf(catalogue, choice) {
  * The priced lines of a choice, or null when any of them has no price.
  *
  * @param {{plans: object, options: object}} catalogue The catalogue.
- * @param {{plan: string, options: Array<string>}} choice The choice.
- * @param {number} users The number of users.
- * @param {string} term `month` or `year`.
+ * @param {{plan: string, options: Array<string>, users: number, term: string}} choice The choice.
  * @return {Array<{id: string, label: string, cents: number}>|null} The lines.
  */
-function linesOf(catalogue, choice, users, term) {
-	const plan = catalogue?.plans?.[String(choice?.plan ?? '')]
-	const planCents = plan ? priceFor(plan, term) : null
-	if (planCents === null || !(users >= 1)) {
+function linesOf(catalogue, choice) {
+	const head = planLine(catalogue, choice)
+	const rest = head === null ? null : optionLines(catalogue, choice)
+	return rest === null ? null : [head, ...rest]
+}
+
+/**
+ * The line of the chosen package, or null when it has no price or there are no users.
+ *
+ * @param {{plans: object}} catalogue The catalogue.
+ * @param {{plan: string, users: number, term: string}} choice The choice.
+ * @return {{id: string, label: string, cents: number}|null} The line.
+ */
+function planLine(catalogue, choice) {
+	const plan = catalogue.plans[String(choice.plan)]
+	const cents = plan ? priceFor(plan, choice.term) : null
+	if (cents === null || !(choice.users >= 1)) {
 		return null
 	}
-	const lines = [{ id: plan.id, label: plan.label, cents: plan.flat === true ? planCents : planCents * users }]
-	for (const id of Array.isArray(choice.options) ? choice.options : []) {
-		const option = catalogue.options?.[String(id)]
-		const cents = option ? priceFor(option, term) : null
-		if (cents === null) {
-			return null
-		}
-		lines.push({ id: option.id, label: option.label, cents })
-	}
-	return lines
+	return { id: plan.id, label: plan.label, cents: plan.flat === true ? cents : cents * choice.users }
+}
+
+/**
+ * The lines of the chosen options, or null when one of them has no price.
+ *
+ * @param {{options: object}} catalogue The catalogue.
+ * @param {{options: Array<string>, term: string}} choice The choice.
+ * @return {Array<{id: string, label: string, cents: number}>|null} The lines.
+ */
+function optionLines(catalogue, choice) {
+	const ids = Array.isArray(choice.options) ? choice.options : []
+	const lines = ids.map((id) => optionLine(catalogue.options[String(id)], choice.term))
+	return lines.includes(null) ? null : lines
+}
+
+/**
+ * The line of one option, or null when it is unknown or has no price for the term.
+ *
+ * @param {object|undefined} option The catalogue row.
+ * @param {string} term `month` or `year`.
+ * @return {{id: string, label: string, cents: number}|null} The line.
+ */
+function optionLine(option, term) {
+	const cents = option ? priceFor(option, term) : null
+	return cents === null ? null : { id: option.id, label: option.label, cents }
 }
 
 /**
