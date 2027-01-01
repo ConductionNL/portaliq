@@ -191,25 +191,32 @@ class PortalResidentMenu {
 	private function items(mixed $items): array {
 		$out = [];
 		foreach (array_slice((array)$items, 0, 20) as $item) {
-			if ($this->isName(item: $item) === true) {
-				$out[] = $item;
-				continue;
-			}
-
-			$link = $this->linkItem(item: $item);
-			if ($link !== null) {
-				$out[] = $link;
-				continue;
-			}
-
-			$renamed = $this->renamedItems()->from(item: $item);
-			if ($renamed !== null) {
-				$out[] = $renamed;
+			$read = $this->itemOf(item: $item);
+			if ($read !== null) {
+				$out[] = $read;
 			}
 		}
 
 		return $out;
 	}//end items()
+
+	/**
+	 * One authored group item as the menu keeps it: an item name as it is,
+	 * a plain link, or a renamed item; null for anything else.
+	 *
+	 * @param mixed $item The authored item.
+	 *
+	 * @return string|array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
+	 */
+	private function itemOf(mixed $item): string|array|null {
+		if ($this->isName(item: $item) === true) {
+			return $item;
+		}
+
+		return ($this->linkItem(item: $item) ?? $this->renamedItems()->from(item: $item));
+	}//end itemOf()
 
 	/**
 	 * The reader of a renamed group item (`{item, name?, names?}`), with this
