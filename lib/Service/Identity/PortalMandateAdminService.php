@@ -445,8 +445,8 @@ class PortalMandateAdminService implements PortalMandateAdminServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
 	 */
 	public function revoke(string $party, string $organisation, string $id, string $actor, ?DateTimeImmutable $now = null): string {
-		$row = $this->store->mandate(id: $id, organisation: $organisation);
-		if ($row === null || $this->parties->typed(value: (string)($row['onBehalfOf'] ?? '')) !== $party) {
+		$row = $this->givenBy(party: $party, organisation: $organisation, id: $id);
+		if ($row === null) {
 			return self::NOT_FOUND;
 		}
 
@@ -520,12 +520,12 @@ class PortalMandateAdminService implements PortalMandateAdminServiceInterface {
 	 */
 	public function setExpiry(string $party, string $organisation, string $id, string $day, ?DateTimeImmutable $now = null): string {
 		$moment = ($now ?? new DateTimeImmutable());
-		$row    = $this->store->mandate(id: $id, organisation: $organisation);
-		if ($row === null || $this->parties->typed(value: (string)($row['onBehalfOf'] ?? '')) !== $party) {
+		$row    = $this->givenBy(party: $party, organisation: $organisation, id: $id);
+		if ($row === null) {
 			return self::NOT_FOUND;
 		}
 
-		if (($row['status'] ?? 'active') !== 'active' || $this->days->expired(value: (string)($row['expiresAt'] ?? ''), now: $moment) === true) {
+		if ($this->hasEnded(row: $row, now: $moment) === true) {
 			return self::GONE;
 		}
 
@@ -565,6 +565,40 @@ class PortalMandateAdminService implements PortalMandateAdminServiceInterface {
 	public function holderOf(array $row): string {
 		return $this->parties->holderOf(row: $row);
 	}//end holderOf()
+
+	/**
+	 * A mandate of the tenant given on the party's behalf, or null.
+	 *
+	 * @param string $party        The session's party.
+	 * @param string $organisation The tenant.
+	 * @param string $id           The mandate.
+	 *
+	 * @return array<string, mixed>|null The mandate; null when it does not exist or another party gave it.
+	 */
+	private function givenBy(string $party, string $organisation, string $id): ?array {
+		$row = $this->store->mandate(id: $id, organisation: $organisation);
+		if ($row === null || $this->parties->typed(value: (string)($row['onBehalfOf'] ?? '')) !== $party) {
+			return null;
+		}
+
+		return $row;
+	}//end givenBy()
+
+	/**
+	 * Whether a mandate is no longer active: revoked, or past its end date.
+	 *
+	 * @param array<string, mixed> $row The mandate.
+	 * @param DateTimeImmutable    $now The moment.
+	 *
+	 * @return boolean
+	 */
+	private function hasEnded(array $row, DateTimeImmutable $now): bool {
+		if (($row['status'] ?? 'active') !== 'active') {
+			return true;
+		}
+
+		return $this->days->expired(value: (string)($row['expiresAt'] ?? ''), now: $now);
+	}//end hasEnded()
 
 	/**
 	 * Mark a mandate revoked, once; final.
