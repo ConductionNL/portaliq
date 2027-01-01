@@ -110,28 +110,64 @@ final class ActionChoice {
 
 		$kept = array_filter(
 			$pages,
-			static function (mixed $page) use ($hiddenIds): bool {
-				if (is_array($page) === false || is_array($page['blocks'] ?? null) === false || $page['blocks'] === []) {
-					return true;
-				}
-
-				$blocks = $page['blocks'];
-
-				foreach ($blocks as $block) {
-					$isHiddenAction = is_array($block) === true
-						&& ($block['type'] ?? null) === 'action'
-						&& isset($hiddenIds[(string)($block['action'] ?? '')]) === true;
-					if ($isHiddenAction === false) {
-						return true;
-					}
-				}
-
-				return false;
-			}
+			static fn (mixed $page): bool => self::onlyStartsHidden(page: $page, hiddenIds: $hiddenIds) === false
 		);
 
 		return array_values($kept);
 	}//end withoutStartPages()
+
+	/**
+	 * Whether a page's blocks are all actions the portal leaves out. A page
+	 * with any other block, or with no block, does not.
+	 *
+	 * @param mixed               $page      One page of the contribution.
+	 * @param array<string, true> $hiddenIds The contributing app's hidden action ids, as keys.
+	 *
+	 * @return bool
+	 */
+	private static function onlyStartsHidden(mixed $page, array $hiddenIds): bool {
+		$blocks = self::blocksOf(page: $page);
+		if ($blocks === []) {
+			return false;
+		}
+
+		foreach ($blocks as $block) {
+			if (self::isHiddenAction(block: $block, hiddenIds: $hiddenIds) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end onlyStartsHidden()
+
+	/**
+	 * A page's blocks, or none when the page or its blocks are not a list.
+	 *
+	 * @param mixed $page One page of the contribution.
+	 *
+	 * @return array<int|string, mixed> The blocks.
+	 */
+	private static function blocksOf(mixed $page): array {
+		if (is_array($page) === false || is_array($page['blocks'] ?? null) === false) {
+			return [];
+		}
+
+		return $page['blocks'];
+	}//end blocksOf()
+
+	/**
+	 * Whether one block is an action the portal leaves out.
+	 *
+	 * @param mixed               $block     One block of a page.
+	 * @param array<string, true> $hiddenIds The contributing app's hidden action ids, as keys.
+	 *
+	 * @return bool
+	 */
+	private static function isHiddenAction(mixed $block, array $hiddenIds): bool {
+		return is_array($block) === true
+			&& ($block['type'] ?? null) === 'action'
+			&& isset($hiddenIds[(string)($block['action'] ?? '')]) === true;
+	}//end isHiddenAction()
 
 	/**
 	 * The action ids one app's entries name.
