@@ -550,6 +550,15 @@ test('a status may name its tone, drawn as a coloured mark beside the word; an u
 	const text = JSON.stringify(site)
 	assert.ok(text.includes('"paid":{"tone":"success","label":"Betaald"'))
 	assert.ok(text.includes('"issued":{"tone":"warning","label":"Open"'))
+	const widget = readFileSync(
+		new URL('../src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue', import.meta.url),
+		'utf8',
+	)
+	const card = widget.slice(widget.indexOf('nl-own-record-list__card-status'))
+	assert.ok(
+		card.slice(0, 400).includes(':state="row.statusTone"'),
+		'the card layout draws the tone badge too',
+	)
 })
 
 test('on a phone each row reads as a card with its column names (board conduction/PtDocumentsPhone)', () => {

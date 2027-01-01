@@ -75,7 +75,11 @@
 							v-if="row.status"
 							class="nl-own-record-list__card-status"
 							data-testid="nl-own-record-list-card-status"
-							>{{ row.status }}</span
+							><DataBadge
+								v-if="row.statusTone"
+								:text="row.status"
+								:state="row.statusTone" />
+							<template v-else>{{ row.status }}</template></span
 						>
 						<span
 							v-if="row.amount"
