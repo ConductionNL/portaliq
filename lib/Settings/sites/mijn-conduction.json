@@ -321,6 +321,7 @@
 		"headerTools": {
 			"accountMenu": true,
 			"compactMenu": true,
+			"phoneMenuHoldsAccount": true,
 			"accountEntryFirst": true,
 			"accountEntryRoute": "/account",
 			"languageMenu": true,
@@ -1097,7 +1098,13 @@
 						"en": "Tickets"
 					},
 					"items": [
-						"pipelinq:organisationRequests",
+						{
+							"item": "pipelinq:organisationRequests",
+							"name": "Mijn tickets",
+							"names": {
+								"en": "My tickets"
+							}
+						},
 						{
 							"name": "Ticket aanmaken",
 							"names": {
@@ -1235,6 +1242,7 @@
 			},
 			"summaries": {
 				"pipelinq:organisationRequests": {
+					"placement": "item",
 					"counts": {
 						"waiting": {
 							"status": ["awaiting_customer"]

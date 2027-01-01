@@ -9198,6 +9198,90 @@ button.pq-password-signin__lost {
 }
 
 /*
+ * THE ONE PHONE MENU (headerTools.phoneMenuHoldsAccount, board
+ * conduction/PtChromePhone): on a phone the open menu ends with the account
+ * part (the person with their address, their organisations, the account
+ * menu's entries) in a row of its own under the nav, and the account button
+ * on the logo row is hidden. Wider screens never draw the part.
+ */
+.pq-header-tools__phone-account {
+	display: none;
+}
+
+@media (max-width: 767px) {
+	.pq-site
+		.pq-site__header.pq-site__header--designed
+		.ac-header__navigation-main:has(.pq-header-tools--phone-account) {
+		grid-template-areas:
+			'logo account menu'
+			'acting acting acting'
+			'nav nav nav'
+			'panel panel panel'
+			'form form form';
+		grid-template-rows: minmax(64px, auto) auto auto auto auto;
+	}
+
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools--phone-account
+		.pq-header-tools__account-menu {
+		display: none;
+	}
+
+	.pq-site .pq-site__header--designed .pq-header-tools__phone-account {
+		display: block;
+		grid-area: panel;
+		padding: 8px 16px 16px;
+		border-block-start: 1px solid var(--color-border, currentColor);
+	}
+
+	.pq-header-tools__phone-account ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.pq-header-tools__phone-label {
+		margin: 12px 0 4px;
+		font-weight: 600;
+	}
+
+	.pq-header-tools__phone-person {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin: 8px 0;
+	}
+
+	/* The name and address show here: the account chip's rule above keeps
+	   them for screen readers only on a phone. */
+	.pq-site .pq-site__header--designed .pq-header-tools__phone-account .pq-header-tools__who {
+		position: static;
+		display: flex;
+		flex-direction: column;
+		inline-size: auto;
+		block-size: auto;
+		overflow: visible;
+		clip-path: none;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+
+	.pq-header-tools__phone-entries :is(a, button) {
+		display: block;
+		inline-size: 100%;
+		min-block-size: 44px;
+		padding: 10px 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: start;
+		text-decoration: none;
+	}
+}
+
+/*
  * record-head-band (board conduction/PtTicket): the trail and the record
  * head stand on one band across the full width, with a rule under it.
  *

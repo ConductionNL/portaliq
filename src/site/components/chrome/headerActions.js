@@ -100,12 +100,7 @@ function optionalToolsOf(config, ctx) {
 		...(menuItems.length > 0 ? { menuItems } : {}),
 		...(signIn !== '' ? { signIn } : {}),
 		...organisationOf(config, ctx),
-		...(config.accountMenu === true && config.languagesInMenu === true
-			? { languagesInMenu: true }
-			: {}),
-		...(config.accountMenu === true && config.accountEntryFirst === true
-			? { accountEntryFirst: true }
-			: {}),
+		...accountMenuFlagsOf(config),
 		...(config.accountMenu === true
 		&& typeof config.accountEntryRoute === 'string'
 		&& /^\/(?!\/)/.test(config.accountEntryRoute)
@@ -113,10 +108,39 @@ function optionalToolsOf(config, ctx) {
 			: {}),
 		...(config.languageMenu === true ? { languageMenu: true } : {}),
 		...(config.compactMenu === true ? { compactMenu: true } : {}),
-		...(config.accountMenu === true && config.organisationSwitch === true
-			? { organisationSwitch: true }
-			: {}),
 	}
+}
+
+/**
+ * The headerTools flags that hold only with the account menu.
+ *
+ * @type {Array<string>}
+ */
+const ACCOUNT_MENU_FLAGS = [
+	'languagesInMenu',
+	'accountEntryFirst',
+	'organisationSwitch',
+	'phoneMenuHoldsAccount',
+]
+
+/**
+ * The flags that hold only with the account menu (languagesInMenu,
+ * accountEntryFirst, organisationSwitch, phoneMenuHoldsAccount), each
+ * passed only as true.
+ *
+ * @param {object} config The portal's headerTools.
+ * @return {object} The flags that are on.
+ */
+function accountMenuFlagsOf(config) {
+	if (config.accountMenu !== true) {
+		return {}
+	}
+	return Object.fromEntries(
+		ACCOUNT_MENU_FLAGS.filter((flag) => config[flag] === true).map((flag) => [
+			flag,
+			true,
+		]),
+	)
 }
 
 /**
