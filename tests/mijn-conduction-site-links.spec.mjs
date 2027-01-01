@@ -238,3 +238,16 @@ test('the account page (PtAccount) exists in Dutch and English and links to Team
 		}
 	}
 })
+
+test('the strip card on the overview links to all bookings, as board conduction/PtHome draws it', () => {
+	const card = site.portal.overview.find(
+		(block) => block.widget?.props?.collection === 'myStripCards',
+	)
+	assert.deepEqual(card.widget.props.link, {
+		label: 'Bekijk alle boekingen',
+		labels: { en: 'See all bookings' },
+		href: '/documenten/strippenkaarten',
+	})
+	const routes = site.pages.map((page) => page.route)
+	assert.ok(routes.includes(card.widget.props.link.href))
+})
