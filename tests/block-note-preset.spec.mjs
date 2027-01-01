@@ -105,3 +105,12 @@ test('the side-column note list passes the preset on, not only the action', () =
 	assert.match(list, /@action="\(action, preset\) => \$emit\('action', action, preset\)"/)
 	assert.doesNotMatch(list, /@action="\$emit\('action', \$event\)"/)
 })
+
+test('an action block hands the preset to its form, also for a form behind a button', () => {
+	const block = read('src/site/components/c/ActionBlock.vue')
+	const forms = block.match(/<SchemaForm[\s\S]*?\/>/g) || []
+	assert.ok(forms.length >= 2, 'both forms of the action block')
+	for (const form of forms) {
+		assert.match(form, /:preset="formPreset"/)
+	}
+})

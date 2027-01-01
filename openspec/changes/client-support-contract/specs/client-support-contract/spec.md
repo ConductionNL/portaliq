@@ -94,7 +94,6 @@ melden"), commonground/PtFooter.
 - THEN a P1 ticket is opened for Noorderwaard, and she reads the outage line and the response promise
 
 #### Scenario: The outage button opens the request as an outage
-@e2e exclude covered by the node spec tests/block-note-preset.spec.mjs and BlockNotePresetTest; the P1 itself is set by pipelinq
 - GIVEN the side-column note "Storing? Bel direct." on the tickets page, whose button "Meld een storing" opens the new ticket with the preset `requestType: storing`
 - WHEN Sanne presses "Meld een storing"
 - THEN the new-ticket form opens with the type Storing filled in, and the portal sends no field the form does not ask
