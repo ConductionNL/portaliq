@@ -328,3 +328,9 @@ test('with compactMenu the phone header puts an icon-only menu button on the log
 	assert.match(phone, /'logo account menu'/)
 	assert.match(phone, /\.pq-header-tools--compact-menu\s+\.pq-header-tools__menu-label \{[\s\S]*?clip-path: inset\(50%\)/)
 })
+
+test('phoneMenuHoldsAccount only holds as true with the account menu', () => {
+	assert.equal(headerToolsOf({ accountMenu: true, phoneMenuHoldsAccount: true }, {}).phoneMenuHoldsAccount, true)
+	assert.equal(headerToolsOf({ phoneMenuHoldsAccount: true }, {}).phoneMenuHoldsAccount, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true, phoneMenuHoldsAccount: 'yes' }, {}).phoneMenuHoldsAccount, undefined)
+})

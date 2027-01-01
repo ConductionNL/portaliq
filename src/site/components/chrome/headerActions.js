@@ -116,6 +116,9 @@ function optionalToolsOf(config, ctx) {
 		...(config.accountMenu === true && config.organisationSwitch === true
 			? { organisationSwitch: true }
 			: {}),
+		...(config.accountMenu === true && config.phoneMenuHoldsAccount === true
+			? { phoneMenuHoldsAccount: true }
+			: {}),
 	}
 }
 
