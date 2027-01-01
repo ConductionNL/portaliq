@@ -551,16 +551,6 @@ export default {
 		component: PageLayoutDesigner,
 	},
 
-	/**
-	 * New article (marketing-articles-from-pipelinq): mounts ArticleEditModal,
-	 * whose markdown editor and Files picker a declarative dialog cannot host,
-	 * and whose create goes through ArticleController.
-	 */
-	ArticleFormView: {
-		kind: 'page',
-		component: ArticleFormView,
-	},
-
 	// -------------------------------------------------------------------------
 	// kind: "form-field" — custom property editors
 	// -------------------------------------------------------------------------
