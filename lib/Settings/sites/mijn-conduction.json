@@ -5749,6 +5749,7 @@
 									},
 									"kind": "PDF",
 									"title": "invoiceNumber",
+									"meta": "invoiceNote",
 									"prefix": "Factuur",
 									"prefixes": {
 										"en": "Invoice"
@@ -6132,6 +6133,7 @@
 									},
 									"kind": "PDF",
 									"title": "invoiceNumber",
+									"meta": "invoiceNote",
 									"prefix": "Factuur",
 									"prefixes": {
 										"en": "Invoice"
