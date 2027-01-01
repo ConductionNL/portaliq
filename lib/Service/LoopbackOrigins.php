@@ -130,17 +130,32 @@ class LoopbackOrigins {
 	 * @return string
 	 */
 	private function serverAddressOrigin(?int $port): string {
-		$address = trim((string)($this->serverValue(key: 'SERVER_ADDR')));
-		if ($port === null || $address === '' || filter_var($address, FILTER_VALIDATE_IP) === false) {
+		$address = $this->serverAddress();
+		if ($port === null || $address === '') {
 			return '';
-		}
-
-		if (str_contains($address, ':') === true) {
-			$address = '[' . $address . ']';
 		}
 
 		return $this->localScheme() . '://' . $address . ':' . $port;
 	}//end serverAddressOrigin()
+
+	/**
+	 * The IP address the web server took this request on, in URL form (an
+	 * IPv6 address in brackets), or '' when there is no valid one.
+	 *
+	 * @return string
+	 */
+	private function serverAddress(): string {
+		$address = trim((string)($this->serverValue(key: 'SERVER_ADDR')));
+		if ($address === '' || filter_var($address, FILTER_VALIDATE_IP) === false) {
+			return '';
+		}
+
+		if (str_contains($address, ':') === true) {
+			return '[' . $address . ']';
+		}
+
+		return $address;
+	}//end serverAddress()
 
 	/**
 	 * The port the web server took this request on, or null without one.
@@ -223,11 +238,21 @@ class LoopbackOrigins {
 			return '';
 		}
 
-		$port = '';
+		return $scheme . '://' . $host . $this->portSuffix(parts: $parts);
+	}//end origin()
+
+	/**
+	 * The `:port` part of a parsed URL, or '' when it names no port.
+	 *
+	 * @param array<string, int|string> $parts The parts parse_url returned.
+	 *
+	 * @return string
+	 */
+	private function portSuffix(array $parts): string {
 		if (isset($parts['port']) === true) {
-			$port = ':' . $parts['port'];
+			return ':' . $parts['port'];
 		}
 
-		return $scheme . '://' . $host . $port;
-	}//end origin()
+		return '';
+	}//end portSuffix()
 }//end class
