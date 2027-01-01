@@ -9,6 +9,7 @@
 //   node --test tests/installed-options.spec.mjs
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { installedValues, withInstalledDisabled } from '../src/site/lib/installedOptions.js'
 
@@ -48,4 +49,29 @@ test('nothing installed or no static options leaves the action as it is', () => 
 	assert.equal(withInstalledDisabled(action, { field: 'app', installed: new Set() }), action)
 	assert.equal(withInstalledDisabled(action, { field: 'other', installed: new Set(['dossiq']) }), action)
 	assert.equal(withInstalledDisabled(null, { field: 'app', installed: new Set(['a']) }), null)
+})
+
+test('an environment row the way stackiq serves it (apps with an appId) marks its apps installed', () => {
+	const environment = { apps: [{ appId: 'Dossiq', name: 'Dossiq', installedVersion: '1.0.0', enabled: true }] }
+	assert.deepEqual([...installedValues([environment], 'apps')], ['dossiq'])
+})
+
+test('the commonground order form reads the apps of the client\'s own environments', () => {
+	const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url), 'utf8'))
+	const forms = []
+	const walk = (node) => {
+		if (Array.isArray(node)) {
+			node.forEach(walk)
+		} else if (node && typeof node === 'object') {
+			if (node.widgetKey === 'contactForm' && node.props && node.props.installed) {
+				forms.push(node.props)
+			}
+			Object.values(node).forEach(walk)
+		}
+	}
+	walk(site)
+	assert.equal(forms.length, 1, 'one contact form carries the installed setting')
+	assert.deepEqual(forms[0].installed, { app: 'stackiq', collection: 'clientEnvironments', field: 'apps', option: 'appToInstall' })
+	assert.equal(forms[0].app, 'pipelinq')
+	assert.equal(forms[0].action, 'createRequest')
 })
