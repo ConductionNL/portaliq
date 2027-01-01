@@ -92,6 +92,12 @@ test('an open portal, a session or a public page keep the chrome', () => {
 		{ wayInLink: true },
 		{ linkSentShown: true },
 		{ editMode: true },
+		{
+			site: {
+				closed: true,
+				authentication: { signInPage: { chrome: true } },
+			},
+		},
 	]) {
 		assert.equal(
 			fullPageSignIn.call({ ...signedOutClosed, ...change }),

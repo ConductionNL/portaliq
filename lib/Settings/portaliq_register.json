@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.281.0"
+        "version": "0.284.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.281.0",
+                "version": "0.284.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3033,7 +3033,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.161.0",
+                "version": "0.164.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4065,6 +4065,12 @@
                         "title": "Closed portal",
                         "type": "boolean",
                         "description": "Whether the portal is closed to visitors who are not signed in: they only get its sign-in, the accessibility statement and the pages its footer menus link to. The start opens the sign-in, the header menu is left out, and the content API refuses every other page. For a client portal with nothing to show the public. Off keeps the portal open.",
+                        "default": false
+                    },
+                    "installOffer": {
+                        "title": "Offer to install the portal",
+                        "type": "boolean",
+                        "description": "Whether the site offers to install the portal as an app on the visitor's device: its own install control, and the web app manifest linked from the page head. Off, the default, offers nothing, so a first visit starts with the page the visitor came for. Turn it on for a portal that is meant to be installed.",
                         "default": false
                     },
                     "startsInOwnArea": {
@@ -6925,7 +6931,7 @@
                     "clientLink": {
                         "title": "Client link",
                         "type": "object",
-                        "description": "Where the operator keeps the contact persons of its clients. At a `nextcloud` sign-in the account is linked to the one contact whose address is the account's verified e-mail, and `contactId`, `clientId`, `clientOrganisation`, `organisationName` and `clientSince` are written in the claim namespace `app`. No single match removes them (client-organisation-users; keepiq REQ-COS-007).",
+                        "description": "Where the operator keeps the contact persons of its clients. At a `nextcloud` sign-in the account is linked to the one contact whose address is the account's verified e-mail, and `contactId`, `clientId`, `clientOrganisation`, `organisationName` and `clientSince` are written in the claim namespace `app`. No single match removes them (client-organisation-users; keepiq REQ-COS-007). When the verified address belongs to contacts at several clients, the person is linked through the client they chose (`PUT /portal/api/organisations/active`), else through the first by client id (client-organisation-switch).",
                         "properties": {
                             "app": {"type": "string", "description": "The claim namespace, the app that owns the contacts.", "title": "App"},
                             "register": {"type": "string", "description": "The register of contacts and clients.", "title": "Register"},
@@ -7231,6 +7237,16 @@
                                                 "title": "Text",
                                                 "type": "string",
                                                 "description": "The text of the box."
+                                            },
+                                            "linkLabel": {
+                                                "title": "Link label",
+                                                "type": "string",
+                                                "description": "The words of a link under the text. Shown only with a link address."
+                                            },
+                                            "linkHref": {
+                                                "title": "Link address",
+                                                "type": "string",
+                                                "description": "Where the link goes: a page of the site (starting with /), or a web, mail or phone address."
                                             }
                                         }
                                     },
@@ -7238,6 +7254,11 @@
                                         "title": "Breadcrumb",
                                         "type": "boolean",
                                         "description": "false: the sign-in page stands without a breadcrumb trail. Empty keeps the trail."
+                                    },
+                                    "chrome": {
+                                        "title": "Site header and footer",
+                                        "type": "boolean",
+                                        "description": "true: a closed portal's sign-in keeps the site's header and footer around it. Empty lets the sign-in fill the page."
                                     },
                                     "ground": {
                                         "title": "Ground",
@@ -8313,6 +8334,17 @@
                         },
                         "example": {
                             "--nldesign-website-nav-text-color": "#f36c21"
+                        }
+                    },
+                    "tokensDark": {
+                        "title": "Dark token overrides",
+                        "type": "object",
+                        "description": "Design tokens this portal sets when the page shows dark: when the person chose Donker, or follows a device that prefers dark. The same names and values as Token overrides are allowed.",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "example": {
+                            "--nldesign-color-page-background": "#0a172f"
                         }
                     },
                     "assistant": {
@@ -9507,7 +9539,7 @@
             "media": {
                 "slug": "media",
                 "icon": "FolderOutline",
-                "version": "0.2.0",
+                "version": "0.3.0",
                 "title": "Media item",
                 "authorization": {
                     "read": [
@@ -9548,6 +9580,13 @@
                         "maxLength": 250,
                         "description": "What the image shows, read aloud to someone who cannot see it. Required for an image.",
                         "example": "Het stadhuis aan de Markt"
+                    },
+                    "description": {
+                        "title": "Description",
+                        "type": "string",
+                        "maxLength": 1000,
+                        "description": "Where the item comes from: for a photo the source page, the author and the licence. Editors read it; it is never shown to the public.",
+                        "example": "Foto: Havang(nl), CC0."
                     },
                     "kind": {
                         "title": "Kind",
@@ -10964,7 +11003,7 @@
                     "destination": {
                         "title": "Destination",
                         "type": "object",
-                        "description": "The object a submit of this form creates, in the same request, or the app endpoint on this instance it is posted to.",
+                        "description": "The object a submit of this form creates, in the same request, or the app endpoint it is posted to, on this instance or on an allowed remote instance.",
                         "properties": {
                             "endpoint": {
                                 "type": "string",
@@ -10977,6 +11016,12 @@
                                 "title": "Body key",
                                 "example": "organisation",
                                 "description": "The key the answers are wrapped under in the body posted to the endpoint."
+                            },
+                            "remote": {
+                                "type": "string",
+                                "title": "Remote instance",
+                                "example": "conduction",
+                                "description": "The name of another instance the endpoint lives on, as the administrator allowed it in portaliq's settings. Portaliq posts there server side; a name that is not allowed is refused."
                             },
                             "register": {
                                 "type": "string",

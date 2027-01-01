@@ -1903,7 +1903,10 @@ body:has(.pq-site) {
 	position: absolute;
 	inset-inline: 0;
 	inset-block-start: 0;
-	block-size: var(--cn-brand-stripe-height, 0);
+	block-size: var(
+		--nldesign-website-signin-panel-stripe-height,
+		var(--cn-brand-stripe-height, 0)
+	);
 	background-image: var(--cn-brand-stripe-image-inverse, none);
 	background-repeat: repeat-x;
 	background-size: auto 100%;
@@ -1985,16 +1988,21 @@ body:has(.pq-site) {
  * set's accent instead of its primary colour.
  */
 .pq-signin--split {
-	grid-template-columns:
+	grid-template-columns: var(
+		--nldesign-website-signin-columns,
 		var(--nldesign-website-signin-panel-width, minmax(0, 1fr))
-		minmax(0, 1fr);
-	gap: 0;
+			minmax(0, 1fr)
+	);
+	gap: var(--nldesign-website-signin-gap, 0);
 	align-items: stretch;
-	padding-block: 0;
+	padding-block: var(--nldesign-website-signin-padding-block, 0);
+	padding-inline: var(--nldesign-website-signin-padding-inline, 0);
+	margin-inline: var(--nldesign-website-signin-margin-inline, 0);
 	background-color: var(
 		--nldesign-website-signin-ground,
 		var(--nldesign-color-background-subtle, Canvas)
 	);
+	background-image: var(--nldesign-website-signin-ground-image, none);
 }
 
 .pq-signin--split .pq-signin__panel {
@@ -2002,7 +2010,7 @@ body:has(.pq-site) {
 	flex-direction: column;
 	gap: 20px;
 	order: -1;
-	padding: 56px 72px;
+	padding: var(--nldesign-website-signin-panel-padding, 56px 72px);
 	margin: var(--nldesign-website-signin-panel-margin, 0);
 	border-radius: var(--nldesign-website-signin-panel-radius, 0);
 	background-color: var(
@@ -2160,7 +2168,10 @@ body:has(.pq-site) {
 	align-self: center;
 	justify-self: center;
 	box-sizing: border-box;
-	inline-size: min(440px, calc(100% - 64px));
+	inline-size: var(
+		--nldesign-website-signin-card-inline-size,
+		min(440px, calc(100% - 64px))
+	);
 	margin-block: 56px;
 	padding: 40px;
 	border: var(--nldesign-website-signin-card-border-width, 1px) solid
@@ -2170,7 +2181,7 @@ body:has(.pq-site) {
 }
 
 .pq-signin--split .pq-signin__title.utrecht-heading-1 {
-	font-size: 1.75rem;
+	font-size: var(--nldesign-website-signin-card-title-size, 1.75rem);
 }
 
 .pq-signin--split .pq-signin__card {
@@ -6230,6 +6241,14 @@ body:has(.pq-plain__header) .pq-site__skip {
 	font: inherit;
 	font-weight: 500;
 	cursor: pointer;
+}
+
+/* The passkey button beside the account's own: outlined, so the password
+ * form's button stays the card's one primary action
+ * (passkey-sign-in-on-the-card). */
+.pq-password-signin__button--passkey {
+	background-color: transparent;
+	color: var(--nldesign-color-action, var(--nldesign-color-primary, CanvasText));
 }
 
 .pq-password-signin__lost {

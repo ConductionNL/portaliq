@@ -76,8 +76,12 @@ test('mijn-commonground asks the same question, with a line under each reason', 
 	const reasons = drawn.optionsProviders.reason.options
 	assert.deepEqual(reasons.map((option) => option.value), ACTION.optionsProviders.reason.options.map((option) => option.value))
 	assert.ok(reasons.every((option) => option.description), 'every reason has its line')
-	const head = ground.portal.pageHeads['keepiq:credentialHandovers'].actions
-	assert.equal(head[0].action, 'rotateCredential')
+	// The head's rotation button opens the requests page (board PtCredentials,
+	// see commonground-credentials-head-buttons.spec.mjs); the form itself sits
+	// on the access details page behind its own button.
+	assert.equal(twin.page, 'credentialHandovers')
+	assert.equal(twin.behindButton, true)
+	assert.equal(twin.label, 'Vraag rotatie aan')
 })
 
 test('the step carries "Wat er daarna gebeurt" as a note of four lines, in both languages', () => {

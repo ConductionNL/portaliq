@@ -6976,7 +6976,7 @@
       "config": {
         "register": "portaliq",
         "schema": "article",
-        "_note": "Marketing articles, moved here from pipelinq (marketing-articles-from-pipelinq): reusable public text that a page, a mailing and a post each render their own way. Opens as a table; the cards view shows hero image, title, summary and status. Every write goes through ArticleController (author stamp, slug, first-publish moment, the agent mark a client cannot set), so the object form is off: New article opens ArticleNew, a row opens ArticleDetail.",
+        "_note": "Marketing articles, moved here from pipelinq (marketing-articles-from-pipelinq): reusable public text that a page, a mailing and a post each render their own way. Opens as a table; the cards view shows hero image, title, summary and status. Every write goes through ArticleController (author stamp, slug, first-publish moment, the agent mark a client cannot set), so the object form is off: New article opens the article editor (registry modal article-create-modal), which sends the reader to the new article on save, and a row opens ArticleDetail.",
         "showAdd": false,
         "showFormDialog": false,
         "showEditAction": false,
@@ -7035,10 +7035,11 @@
             "id": "new-article",
             "label": "New article",
             "icon": "Plus",
-            "href": "/apps/portaliq/articles/new"
+            "type": "open-modal",
+            "target": "article-create-modal"
           }
         ],
-        "_headerButtonsNote": "Board PtArticles draws Downloaden and the primary Nieuw artikel beside the title; headerActions alone put New article inside the Actions menu, and a header button follows only an href action, not a router navigate (live check 25 Nov 2026).",
+        "_headerButtonsNote": "Board PtArticles draws Downloaden and the primary Nieuw artikel beside the title; a header button runs the header action with its id, here the open-modal action that opens the article editor in create mode.",
         "headerButtons": [{"action": "export", "label": "Download"}, {"action": "new-article", "variant": "primary", "label": "New article", "icon": "Plus"}],
         "quickFilters": [
           {
@@ -7073,18 +7074,6 @@
           "table",
           "cards"
         ]
-      }
-    },
-    {
-      "id": "ArticleNew",
-      "route": "/articles/new",
-      "type": "custom",
-      "title": "New article",
-      "component": "ArticleFormView",
-      "_note": "Mounts ArticleEditModal in create mode (marketing-articles-from-pipelinq): the markdown editor and the Files hero-image picker live in that one modal, and the create goes through ArticleController, which a declarative create dialog cannot do.",
-      "config": {
-        "register": "portaliq",
-        "schema": "article"
       }
     },
     {

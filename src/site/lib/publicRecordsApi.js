@@ -112,6 +112,46 @@ export function recordIdFrom(search) {
 }
 
 /**
+ * The path segment of a list entry: the value of the page's `pathProperty`
+ * when the entry has one, else its id (short-paths-for-pages-and-records D2).
+ *
+ * @param {object} entry A list entry.
+ * @param {string} pathProperty The property that names a record in its path, or ''.
+ * @return {string} The segment.
+ * @spec openspec/changes/short-paths-for-pages-and-records/specs/portal-settings/spec.md#requirement-a-record-must-open-on-a-path-of-its-page-req-srh-006
+ */
+export function segmentOfEntry(entry, pathProperty) {
+	const named = pathProperty && entry ? entry[pathProperty] : ''
+	if (typeof named === 'string' && named !== '') {
+		return named
+	}
+
+	return String((entry && entry.id) ?? '')
+}
+
+/**
+ * The record id a path segment names: the entry whose `pathProperty` value is
+ * the segment, else the segment itself read as an id, so an id link keeps
+ * working after a slug is added.
+ *
+ * @param {Array<object>} entries The list.
+ * @param {string} segment The segment.
+ * @param {string} pathProperty The property that names a record in its path, or ''.
+ * @return {string} The id.
+ * @spec openspec/changes/short-paths-for-pages-and-records/specs/portal-settings/spec.md#requirement-a-record-must-open-on-a-path-of-its-page-req-srh-006
+ */
+export function recordIdOfSegment(entries, segment, pathProperty) {
+	if (!pathProperty || !segment) {
+		return segment || ''
+	}
+	const found = (entries || []).find(
+		(entry) => entry && entry[pathProperty] === segment,
+	)
+
+	return found ? String(found.id) : segment
+}
+
+/**
  * A record's summary as the shared figure cards read it: one row holding
  * every card's value and detail, and per card the fields it reads. The
  * provider's detail is already a sentence ("aan 86 stemmingen"), so it is a

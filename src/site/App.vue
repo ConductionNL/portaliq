@@ -1322,7 +1322,8 @@ export default {
 		 * the screen where the signed-in area shows its way in, with no one-off
 		 * screen (a guest link, a mailed way in, the sent-link page) or the
 		 * editor in its place. The header, hero and footer regions then stay
-		 * out, as boards conduction/PtSignIn and commonground/PtSignIn draw it.
+		 * out, as board conduction/PtSignIn draws it. A sign-in page that says
+		 * `chrome: true` keeps them (board commonground/PtSignIn).
 		 *
 		 * @return {boolean} True when the sign-in fills the page.
 		 *
@@ -1333,6 +1334,7 @@ export default {
 				this.site.closed === true
 				&& this.signedOutOnSignIn
 				&& !this.signInReplaced
+				&& this.site?.authentication?.signInPage?.chrome !== true
 			)
 		},
 
@@ -2719,13 +2721,17 @@ export default {
 	},
 
 	/**
-	 * Keep the browser's install offer from the start: the banner that shows
-	 * it loads only once there is one (public-bundle-budget).
+	 * Keep the browser's install offer from the start, when the portal opts in
+	 * to one: the banner that shows it loads only once there is one
+	 * (public-bundle-budget).
 	 *
 	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-install-offer-must-be-dismissible-req-srp-046
 	 */
 	created() {
-		window.addEventListener('beforeinstallprompt', this.onInstallOffer)
+		// Only a portal that opts in keeps the browser's offer (install-offer-is-opt-in).
+		if (runtimeConfig().installOffer === true) {
+			window.addEventListener('beforeinstallprompt', this.onInstallOffer)
+		}
 	},
 
 	/**
