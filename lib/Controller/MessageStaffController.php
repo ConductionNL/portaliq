@@ -232,6 +232,85 @@ class MessageStaffController extends Controller {
 	}//end markRead()
 
 	/**
+	 * The staff threads in the shape the manifest chat page lists: `{id, title}`
+	 * with the resident and the record in the title, newest message first.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-thread-list-names-the-resident-the-record-and-what-is-unread
+	 */
+	#[NoAdminRequired]
+	public function chatThreads(): JSONResponse {
+		$listed = $this->threads()->getData();
+		$rows   = [];
+		foreach ((array)$listed as $thread) {
+			$title = trim(implode(' - ', array_filter([(string)($thread['residentName'] ?? ''), (string)($thread['recordLabel'] ?? '')])));
+			$threadId = (string)($thread['id'] ?? '');
+			if ($title === '') {
+				$title = $threadId;
+			}
+
+			$rows[] = ['id' => $threadId, 'title' => $title];
+		}
+
+		return new JSONResponse($rows);
+	}//end chatThreads()
+
+	/**
+	 * One thread's messages in the shape the manifest chat page draws:
+	 * `{id, side, author, text, time}`, `us` for the staff member's own messages.
+	 * Participation is re-checked by the same read as `messages()`.
+	 *
+	 * @param string $id The thread id.
+	 *
+	 * @return JSONResponse The messages, or 404.
+	 *
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-every-readpostmark-read-re-verifies-participation-server-side
+	 */
+	#[NoAdminRequired]
+	public function chatMessages(string $id): JSONResponse {
+		$this->requireAuthenticatedStaff();
+		$staffRef = $this->staffRef();
+		$messages = $this->messaging->listMessages(threadId: $id, subjectRef: $staffRef, isStaff: true);
+		if ($messages === null) {
+			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$rows = [];
+		foreach ($messages as $index => $message) {
+			$side = 'them';
+			if ((string)($message['senderRef'] ?? '') === $staffRef) {
+				$side = 'us';
+			}
+
+			$rows[] = [
+				'id'     => (string)($message['id'] ?? $index),
+				'side'   => $side,
+				'author' => '',
+				'text'   => (string)($message['body'] ?? ''),
+				'time'   => (string)($message['sentAt'] ?? ''),
+			];
+		}
+
+		return new JSONResponse($rows);
+	}//end chatMessages()
+
+	/**
+	 * Post a reply from the manifest chat page, which sends the text as `message`.
+	 *
+	 * @param string $id      The thread id.
+	 * @param string $message The message text.
+	 *
+	 * @return JSONResponse 204 on success, 404 otherwise.
+	 *
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-every-readpostmark-read-re-verifies-participation-server-side
+	 */
+	#[NoAdminRequired]
+	public function chatPost(string $id, string $message): JSONResponse {
+		return $this->post(id: $id, body: $message);
+	}//end chatPost()
+
+	/**
 	 * The staff authorization guard every `#[NoAdminRequired]` method calls
 	 * FIRST, before any read or write (see `NewsController`'s identical
 	 * guard for the full rationale).

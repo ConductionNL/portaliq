@@ -258,6 +258,10 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'messageStaff#messages', 'url' => '/api/staff/messages/threads/{id}/messages', 'verb' => 'GET'],
         ['name' => 'messageStaff#post', 'url' => '/api/staff/messages/threads/{id}/messages', 'verb' => 'POST'],
         ['name' => 'messageStaff#markRead', 'url' => '/api/staff/messages/threads/{id}/read', 'verb' => 'POST'],
+        // The same staff threads in the shapes the manifest chat page reads and posts.
+        ['name' => 'messageStaff#chatThreads', 'url' => '/api/staff/messages/chat/threads', 'verb' => 'GET'],
+        ['name' => 'messageStaff#chatMessages', 'url' => '/api/staff/messages/chat/threads/{id}/messages', 'verb' => 'GET'],
+        ['name' => 'messageStaff#chatPost', 'url' => '/api/staff/messages/chat/threads/{id}/messages', 'verb' => 'POST'],
         // teacher-inbox-per-group: the per-group inbox VIEW over the routes above.
         ['name' => 'messageStaff#inbox', 'url' => '/api/staff/messages/inbox', 'verb' => 'GET'],
         // Push notifications and quiet hours (push-notifications-quiet-hours,
