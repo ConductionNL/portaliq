@@ -1099,9 +1099,9 @@
 					"items": [
 						"pipelinq:organisationRequests",
 						{
-							"name": "Nieuw ticket",
+							"name": "Ticket aanmaken",
 							"names": {
-								"en": "New ticket"
+								"en": "Create a ticket"
 							},
 							"link": "/tickets/nieuw"
 						},
@@ -1194,9 +1194,13 @@
 					"nl": "Je meldingen, vragen en wensen volgen",
 					"en": "Follow your reports, questions and wishes"
 				},
+				"/tickets/nieuw": {
+					"nl": "Bug, storing of vraag",
+					"en": "Bug, outage or question"
+				},
 				"/aanvragen": {
-					"nl": "Een nieuwe app of omgeving bij ons aanvragen",
-					"en": "Ask us for a new app or environment"
+					"nl": "In drie stappen, je consultant pakt het op",
+					"en": "In three steps, your consultant picks it up"
 				}
 			},
 			"labels": {
