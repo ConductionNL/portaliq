@@ -108,6 +108,7 @@ Contracten, SLA, Privacy), conduction/PtTeam (contract facts), conduction/PtHome
 - GIVEN the processing agreement 2027 is ready to sign
 - WHEN Sanne opens the contract block
 - THEN the document is marked new and offers to sign it
+@e2e client-support-contract::a-new-processing-agreement-to-sign
 
 ### Requirement: The client finds every invoice and what it costs per month (REQ-CSP-007)
 
