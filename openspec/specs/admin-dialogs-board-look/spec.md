@@ -14,11 +14,13 @@ Every dialog in `src/dialogs` SHALL render nextcloud-vue's `CnDialog` and SHALL 
 - **GIVEN** the portaliq manifest declares `look: "board"`
 - **WHEN** staff open "Iemand uitnodigen" on the invitations page
 - **THEN** the dialog is 640px wide with the board header and its close button
+- @e2e tests/e2e/admin-dialogs-board-look.spec.ts ("the invite dialog is the 640px board dialog under the Invitations context line"); also tests/admin-dialogs-board-look.spec.mjs 'every dialog renders CnDialog and passes its look prop on' (node)
 
 #### Scenario: The media picker is the wide dialog
 
 - **WHEN** an editor opens Media in the page layout designer
 - **THEN** the dialog takes the `wizard` width, 720px
+- @e2e tests/e2e/admin-dialogs-board-look.spec.ts ("the media picker is the wide dialog and names the page"); also tests/admin-dialogs-board-look.spec.mjs 'the media picker is the wide dialog, the others keep the form width' (node)
 
 ### Requirement: A spawned dialog takes the app's look
 
@@ -29,6 +31,7 @@ A dialog opened with `spawnDialog` SHALL be opened through `spawnLookDialog`, wh
 - **GIVEN** the portaliq manifest declares `look: "board"`
 - **WHEN** staff press "Account uitgeven"
 - **THEN** the dialog opens with `look` set to `board`
+- @e2e tests/e2e/admin-dialogs-board-look.spec.ts ("issuing an account opens the dialog in the board look"); also tests/admin-dialogs-board-look.spec.mjs 'spawnLookDialog hands the manifest look over, and an explicit look wins' (node)
 
 ### Requirement: An admin dialog names where it was opened
 
@@ -38,12 +41,14 @@ In the board look a dialog SHALL carry the boards' context line above its title:
 
 - **WHEN** staff open "Iemand uitnodigen"
 - **THEN** "Uitnodigingen" stands above the title
+- @e2e tests/e2e/admin-dialogs-board-look.spec.ts ("the invite dialog is the 640px board dialog under the Invitations context line"); also tests/admin-dialogs-board-look.spec.mjs 'the invite, issue and media dialogs carry the boards\' context line' (node)
 
 #### Scenario: The media picker names the page
 
 - **GIVEN** the page "Afval scheiden en ophalen" is open in the layout designer
 - **WHEN** the editor opens Media
 - **THEN** "Afval scheiden en ophalen, media kiezen" stands above the title
+- @e2e tests/e2e/admin-dialogs-board-look.spec.ts ("the media picker is the wide dialog and names the page"); also tests/admin-dialogs-board-look.spec.mjs 'the invite, issue and media dialogs carry the boards\' context line' (node)
 
 ### Requirement: The media picker draws the library as cards
 
@@ -55,9 +60,11 @@ The media picker SHALL draw the portal's published library items as a grid of ca
 - **WHEN** the editor opens Media and presses the card of the first image
 - **THEN** three cards show, the first selected, each with its file name and alt text
 - **AND** the action bar offers "Use as hero image", "Use as share image" and "Copy for a text" for the selected image
+- @e2e tests/e2e/admin-dialogs-board-look.spec.ts ("the editor picks a hero image from the cards; a file offers only the text reference"); also tests/admin-dialogs-board-look.spec.mjs 'the media picker draws the library as selectable cards with one action bar' (node)
 
 #### Scenario: A file offers only the text reference
 
 - **WHEN** the editor selects the card of a file
 - **THEN** the action bar offers only "Copy for a text"
 - **AND** after copying, "Copied. Paste it into a text widget." is announced
+- @e2e tests/e2e/admin-dialogs-board-look.spec.ts ("the editor picks a hero image from the cards; a file offers only the text reference"); also tests/admin-dialogs-board-look.spec.mjs 'the media picker draws the library as selectable cards with one action bar' (node)
