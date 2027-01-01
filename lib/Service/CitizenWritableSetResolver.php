@@ -126,6 +126,18 @@ class CitizenWritableSetResolver implements CitizenWritableSetResolverInterface 
 			return array_merge($set, ['ended' => false]);
 		}
 
+		return $this->endedSet(set: $set, hints: $hints);
+	}//end resolve()
+
+	/**
+	 * The set of a case that has ended: nothing writable, every window closed with one neutral sentence.
+	 *
+	 * @param array<string, mixed> $set   The set as the case type declares it.
+	 * @param mixed                $hints The action's field display hints.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function endedSet(array $set, mixed $hints): array {
 		// A withdrawn or closed case takes nothing more from the portal, and
 		// the case type's sentences for a window that has closed ("is al in
 		// behandeling, stuur ons een bericht") invite a resident to add to a
@@ -149,7 +161,7 @@ class CitizenWritableSetResolver implements CitizenWritableSetResolverInterface 
 				'ended' => true,
 			]
 		);
-	}//end resolve()
+	}//end endedSet()
 
 	/**
 	 * The writable set as the case type declares it for the case's status.
