@@ -85,44 +85,75 @@ final class PortalBlockLayoutTyped {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
 	public function forEntry(array $entry, string $type): array {
-		if ($type === 'cases' && is_bool($entry['open'] ?? null) === true) {
+		return match ($type) {
+			'cases'  => $this->casesTyped(entry: $entry),
+			'tasks'  => $this->tasksTyped(entry: $entry),
+			// A steps block that draws only the steps reached so far, with a count
+			// line beside its heading (board kvk/PtStatus '5 van 5 stappen klaar').
+			'steps'  => $this->stepsReached(entry: $entry),
+			'detail' => $this->detailTyped(entry: $entry),
+			default  => $this->buttonOffOrList(entry: $entry, type: $type),
+		};
+	}//end forEntry()
+
+	/**
+	 * What a cases block takes: its open-only filter, kept only as a real
+	 * boolean; without one it reads as any other collection block.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, mixed> The open filter, or the list options.
+	 */
+	private function casesTyped(array $entry): array {
+		if (is_bool($entry['open'] ?? null) === true) {
 			return ['open' => $entry['open']];
 		}
 
-		if ($type === 'tasks') {
-			return $this->tasksTyped(entry: $entry);
-		}
+		return $this->ticketList(entry: $entry, type: 'cases');
+	}//end casesTyped()
 
-		// A documents block without its add button (board kvk/PtStatus), a
-		// case block without its withdraw button (board rijkshuisstijl/PtCase
-		// words the right to withdraw inside Uw rechten).
+	/**
+	 * What a detail block takes: the row it opens, its heading link, the
+	 * fields it leaves out or keeps, its copy flags, facts and value labels.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, mixed> The detail options, each only when kept.
+	 */
+	private function detailTyped(array $entry): array {
+		return array_merge(
+			$this->opensRow(when: ($entry['opensRow'] ?? null)),
+			$this->headingLink(link: ($entry['link'] ?? null)),
+			$this->omitted(omit: ($entry['omit'] ?? null)),
+			$this->omitted(omit: ($entry['only'] ?? null), key: 'only'),
+			self::copyFlags(entry: $entry),
+			(new PortalBlockLayoutFacts())->forEntry(entry: $entry),
+			(new PortalBlockLayoutValueLabels())->forEntry(entry: $entry)
+		);
+	}//end detailTyped()
+
+	/**
+	 * A block with a button it may go without, else a collection block.
+	 *
+	 * A documents block without its add button (board kvk/PtStatus), a case
+	 * block without its withdraw button (board rijkshuisstijl/PtCase words the
+	 * right to withdraw inside Uw rechten). Any other block is a collection
+	 * table drawn as a list: how its rows read (board zuidwaard/PtInvoices),
+	 * and the tabs over it; an action block's form behind its button.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 * @param string               $type  The block type.
+	 *
+	 * @return array<string, mixed> The button switched off, or the list options.
+	 */
+	private function buttonOffOrList(array $entry, string $type): array {
 		$button = (self::BUTTONS_OFF[$type] ?? null);
 		if ($button !== null && ($entry[$button] ?? null) === false) {
 			return [$button => false];
 		}
 
-		// A steps block that draws only the steps reached so far, with a count
-		// line beside its heading (board kvk/PtStatus '5 van 5 stappen klaar').
-		if ($type === 'steps') {
-			return $this->stepsReached(entry: $entry);
-		}
-
-		if ($type === 'detail') {
-			return array_merge(
-				$this->opensRow(when: ($entry['opensRow'] ?? null)),
-				$this->headingLink(link: ($entry['link'] ?? null)),
-				$this->omitted(omit: ($entry['omit'] ?? null)),
-				$this->omitted(omit: ($entry['only'] ?? null), key: 'only'),
-				self::copyFlags(entry: $entry),
-				(new PortalBlockLayoutFacts())->forEntry(entry: $entry),
-				(new PortalBlockLayoutValueLabels())->forEntry(entry: $entry)
-			);
-		}
-
-		// A collection table drawn as a list: how its rows read (board zuidwaard/PtInvoices),
-		// and the tabs over it; an action block's form behind its button.
 		return $this->ticketList(entry: $entry, type: $type);
-	}//end forEntry()
+	}//end buttonOffOrList()
 
 	/**
 	 * What a tasks block takes: the unfinished forms too (`drafts`, kept only
