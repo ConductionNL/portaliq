@@ -312,7 +312,7 @@
 						"app": "pipelinq",
 						"collection": "clientOrganisation",
 						"field": "portalTeam",
-						"note": "Je team leest je bericht op werkdagen tussen 8:30 en 17:30.",
+						"note": "Je bericht komt bij je vaste team. Je krijgt antwoord binnen een werkdag.",
 						"empty": "Je team staat hier zodra we het voor je hebben samengesteld."
 					}
 				}
@@ -665,6 +665,7 @@
 				"Alle tickets": "All tickets",
 				"Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.": "Support reachable on working days from 8:30 to 17:30. Incidents 24/7.",
 				"Je team staat hier zodra we het voor je hebben samengesteld.": "Your team shows here as soon as we have put it together for you.",
+				"Je bericht komt bij je vaste team. Je krijgt antwoord binnen een werkdag.": "Your message goes to your regular team. You get an answer within one working day.",
 				"Ook bereikbaar op": "Also reachable at",
 				"Testomgeving": "Test environment",
 				"Nextcloud-editie": "Nextcloud edition",
