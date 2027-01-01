@@ -63,7 +63,7 @@ conduction/PtTickets ("Je afspraken", "Deze maand"), commonground/PtTickets ("Re
 maand").
 
 #### Scenario: The month against the targets
-@e2e exclude covered by the node spec tests/service-levels-block.spec.mjs, which draws the month against the targets, and PortalServiceLevelsControllerTest, which computes it
+@e2e client-support-contract::the-month-against-the-targets
 - GIVEN a first-response target under 4 hours and an average of 1 hour 40 this month
 - WHEN Fatima opens the tickets page
 - THEN she reads the target, the average and how far within the target it is
@@ -77,11 +77,13 @@ bereikbaar"), conduction/PtTickets ("Storing? Bel direct."), commonground/PtTick
 melden"), commonground/PtFooter.
 
 #### Scenario: The support hours come from the site
+@e2e client-support-contract::the-support-hours-come-from-the-site
 - GIVEN a client portal site whose configuration names support hours "ma-vr 08:30-17:00" and an outage line
 - WHEN a signed-in client opens any page of the signed-in area
 - THEN the page shows those support hours and the outage line, taken from the site configuration, with no hours or number written in code
 
 #### Scenario: Without configuration nothing is shown
+@e2e client-support-contract::without-configuration-nothing-is-shown
 - GIVEN a site that configures no support hours and no outage line
 - WHEN a signed-in client opens a page
 - THEN no support block is drawn, and no placeholder text is shown
@@ -93,6 +95,7 @@ melden"), commonground/PtFooter.
 - THEN a P1 ticket is opened for Noorderwaard, and she reads the outage line and the response promise
 
 #### Scenario: The outage button opens the request as an outage
+@e2e client-support-contract::the-outage-button-opens-the-request-as-an-outage
 - GIVEN the side-column note "Storing? Bel direct." on the tickets page, whose button "Meld een storing" opens the new ticket with the preset `requestType: storing`
 - WHEN Sanne presses "Meld een storing"
 - THEN the new-ticket form opens with the type Storing filled in, and the portal sends no field the form does not ask
@@ -106,10 +109,10 @@ it. Board: commonground/PtInvoices ("Je contract", "Documenten"), conduction/PtD
 Contracten, SLA, Privacy), conduction/PtTeam (contract facts), conduction/PtHomeMkb ("Je contract").
 
 #### Scenario: A new processing agreement to sign
-@e2e client-support-contract::a-new-processing-agreement-to-sign
 - GIVEN the processing agreement 2027 is ready to sign
 - WHEN Sanne opens the contract block
 - THEN the document is marked new and offers to sign it
+@e2e client-support-contract::a-new-processing-agreement-to-sign
 
 ### Requirement: The client finds every invoice and what it costs per month (REQ-CSP-007)
 

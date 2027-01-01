@@ -1099,9 +1099,9 @@
 					"items": [
 						"pipelinq:organisationRequests",
 						{
-							"name": "Nieuw ticket",
+							"name": "Ticket aanmaken",
 							"names": {
-								"en": "New ticket"
+								"en": "Create a ticket"
 							},
 							"link": "/tickets/nieuw"
 						},
@@ -1194,9 +1194,13 @@
 					"nl": "Je meldingen, vragen en wensen volgen",
 					"en": "Follow your reports, questions and wishes"
 				},
+				"/tickets/nieuw": {
+					"nl": "Bug, storing of vraag",
+					"en": "Bug, outage or question"
+				},
 				"/aanvragen": {
-					"nl": "Een nieuwe app of omgeving bij ons aanvragen",
-					"en": "Ask us for a new app or environment"
+					"nl": "In drie stappen, je consultant pakt het op",
+					"en": "In three steps, your consultant picks it up"
 				}
 			},
 			"labels": {
@@ -1931,6 +1935,160 @@
 				"display": "senders",
 				"place": "aside",
 				"limit": 3
+			},
+			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnFacts",
+					"props": {
+						"label": "Je contract",
+						"labels": {
+							"en": "Your contract"
+						},
+						"app": "pipelinq",
+						"collection": "clientContracts",
+						"fields": [
+							{
+								"field": "title",
+								"label": "Pakket",
+								"labels": {
+									"en": "Package"
+								}
+							},
+							{
+								"field": "lineItems",
+								"itemLabel": "description",
+								"itemCount": "quantity",
+								"itemAmount": "unitValue"
+							},
+							{
+								"field": "valuePerInterval",
+								"label": "Per maand",
+								"labels": {
+									"en": "Per month"
+								},
+								"render": "currency",
+								"suffix": "zonder btw",
+								"suffixes": {
+									"en": "excl. VAT"
+								}
+							},
+							{
+								"field": "billingInterval",
+								"label": "Looptijd",
+								"labels": {
+									"en": "Term"
+								},
+								"valueLabels": {
+									"monthly": "per maand, opzegbaar per maand",
+									"quarterly": "per kwartaal",
+									"annual": "per jaar"
+								},
+								"valueLabelsByLanguage": {
+									"en": {
+										"monthly": "monthly, cancel any month",
+										"quarterly": "per quarter",
+										"annual": "per year"
+									}
+								}
+							},
+							{
+								"field": "startDate",
+								"label": "Sinds",
+								"labels": {
+									"en": "Since"
+								},
+								"render": "date"
+							},
+							{
+								"field": "purchaseOrderNumber",
+								"label": "Inkoopnummer",
+								"labels": {
+									"en": "Purchase order"
+								}
+							},
+							{
+								"field": "hostingLocation",
+								"label": "Data",
+								"labels": {
+									"en": "Data"
+								},
+								"from": {
+									"app": "stackiq",
+									"collection": "clientEnvironments"
+								},
+								"valueLabels": {
+									"NL": "Nederland",
+									"DE": "Duitsland",
+									"EU": "Europese Unie"
+								},
+								"valueLabelsByLanguage": {
+									"en": {
+										"NL": "the Netherlands",
+										"DE": "Germany",
+										"EU": "European Union"
+									}
+								}
+							}
+						],
+						"link": {
+							"label": "Bekijken",
+							"labels": {
+								"en": "View"
+							},
+							"href": "/mijn/pipelinq/contracts"
+						}
+					}
+				}
+			},
+			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnRecordList",
+					"props": {
+						"label": "Te tekenen",
+						"labels": {
+							"en": "To sign"
+						},
+						"sources": [
+							{
+								"app": "filinq",
+								"collection": "signerSigningRequests",
+								"folder": "Contracten",
+								"folders": {
+									"en": "Contracts"
+								},
+								"kind": "PDF",
+								"title": "documentName",
+								"until": "deadline",
+								"status": "status",
+								"statuses": {
+									"PENDING": {
+										"label": "Nieuw, teken voor {until}",
+										"labels": {
+											"en": "New, sign before {until}"
+										}
+									},
+									"IN_PROGRESS": {
+										"label": "Wordt getekend",
+										"labels": {
+											"en": "Being signed"
+										}
+									},
+									"COMPLETED": {
+										"label": "Getekend",
+										"labels": {
+											"en": "Signed"
+										}
+									}
+								},
+								"href": "/mijn/filinq/signerSigningRequests"
+							}
+						]
+					}
+				}
 			},
 			{
 				"type": "widget",
@@ -5406,7 +5564,7 @@
 						"props": {
 							"card": true,
 							"ledeBeside": true,
-							"display": "open-cards",
+							"display": "cards",
 							"label": "Facturen",
 							"lede": "Op factuur, geen automatische incasso.",
 							"limit": 3,
@@ -5453,7 +5611,7 @@
 									"amount": "grossAmount"
 								}
 							],
-							"empty": "Je hebt geen openstaande facturen."
+							"empty": "Je hebt nog geen facturen."
 						}
 					},
 					{
@@ -5617,8 +5775,7 @@
 											}
 										}
 									},
-									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"href": "/mijn/shillinq/salesInvoices"
 								}
 							],
 							"empty": "Hier staan je contracten en facturen zodra we er een voor je klaarzetten.",
@@ -5799,7 +5956,7 @@
 						"props": {
 							"card": true,
 							"ledeBeside": true,
-							"display": "open-cards",
+							"display": "cards",
 							"label": "Invoices",
 							"lede": "By invoice, no direct debit.",
 							"limit": 3,
@@ -5846,7 +6003,7 @@
 									"amount": "grossAmount"
 								}
 							],
-							"empty": "You have no open invoices."
+							"empty": "You have no invoices yet."
 						}
 					},
 					{
@@ -6001,8 +6158,7 @@
 											}
 										}
 									},
-									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"href": "/mijn/shillinq/salesInvoices"
 								}
 							],
 							"empty": "Your contracts and invoices show up here as soon as we put one ready for you.",
