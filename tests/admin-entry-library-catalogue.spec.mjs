@@ -31,3 +31,15 @@ for (const entry of ['main.js', 'settings.js']) {
 		assert.match(source, /whenLibraryTranslated\(libraryTranslationsReady,/)
 	})
 }
+
+// @nextcloud/l10n 4 removed the callback argument of loadTranslations(); a
+// call that still passes one never runs it, so the page would not mount.
+for (const entry of ['main.js', 'settings.js']) {
+	test(`src/${entry} does not pass a callback to loadTranslations`, () => {
+		const source = readFileSync(
+			new URL(`../src/${entry}`, import.meta.url),
+			'utf8',
+		)
+		assert.doesNotMatch(source, /loadTranslations\(\s*'portaliq'\s*,/)
+	})
+}
