@@ -74,18 +74,13 @@ const CREATE_REQUEST = {
 	submitLabel: 'Ticket indienen',
 }
 
-/** The tickets page: the list, and the new-ticket form behind its button. */
+/** The tickets page as pipelinq declares it (PortalOrganisationPages): the intake action, then the list. */
 const TICKETS_PAGE = {
 	id: 'organisationRequests',
 	label: 'Tickets',
 	blocks: [
+		{ type: 'action', action: 'createRequest' },
 		{ type: 'collection', collection: 'clientRequests' },
-		{
-			type: 'action',
-			action: 'createRequest',
-			behindButton: true,
-			label: 'Nieuw ticket',
-		},
 	],
 }
 
