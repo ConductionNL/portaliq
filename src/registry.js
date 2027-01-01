@@ -57,10 +57,6 @@ const ArticleEditModal = lazyComponent(
 	() => import('./modals/ArticleEditModal.vue'),
 	'ArticleEditModal',
 )
-const RecordConversationsView = lazyComponent(
-	() => import('./views/conversations/RecordConversationsView.vue'),
-	'RecordConversationsView',
-)
 const PageLayoutDesigner = lazyComponent(
 	() => import('./views/PageLayoutDesigner.vue'),
 	'PageLayoutDesigner',
@@ -553,16 +549,6 @@ export default {
 	PageLayoutDesigner: {
 		kind: 'page',
 		component: PageLayoutDesigner,
-	},
-
-	/**
-	 * The staff member's conversations with residents about their records
-	 * (staff-screen-for-record-messages): the threads come from portaliq's
-	 * staff messaging endpoints, not from an OpenRegister list.
-	 */
-	RecordConversationsView: {
-		kind: 'page',
-		component: RecordConversationsView,
 	},
 
 	// -------------------------------------------------------------------------

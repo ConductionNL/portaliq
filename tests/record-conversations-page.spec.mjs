@@ -6,7 +6,7 @@
 // conversations page and its menu entry as the board
 // portaliq/PtRecordConversations draws them: "Conversations" under the
 // "My Zuiddrecht" caption, right after Accounts, with a counter, and the
-// custom page that the registry resolves.
+// chat page over the staff messaging endpoints.
 //
 // Usage:
 //   node --test tests/record-conversations-page.spec.mjs
@@ -23,15 +23,20 @@ const registry = readFileSync(new URL('src/registry.js', root), 'utf8')
 const icons = readFileSync(new URL('src/icons.js', root), 'utf8')
 const nl = JSON.parse(readFileSync(new URL('l10n/source/nl.json', root), 'utf8')).translations
 
-test('the page is a custom page at /conversations, resolved by the registry', () => {
+test('the page is a chat page at /conversations over the staff chat endpoints', () => {
 	const page = manifest.pages.find((p) => p.id === 'RecordConversations')
 	assert.ok(page, 'the page is declared')
 	assert.deepEqual(
-		[page.type, page.route, page.title, page.component],
-		['custom', '/conversations', 'Conversations', 'RecordConversationsView'],
+		[page.type, page.route, page.title],
+		['chat', '/conversations', 'Conversations'],
 	)
-	assert.ok(page._note, 'a custom page says why no built-in page type fits')
-	assert.match(registry, /RecordConversationsView: \{\s*kind: 'page',\s*component: RecordConversationsView,/)
+	assert.equal(page.config.threadsEndpoint, '/apps/portaliq/api/staff/messages/chat/threads')
+	assert.equal(page.config.messagesEndpoint, '/apps/portaliq/api/staff/messages/chat/threads/{thread}/messages')
+	assert.equal(page.config.threadSearch, true)
+	assert.deepEqual(page.config.threadFilters.map((filter) => filter.id), ['unread', 'waiting'])
+	assert.equal(page.config.markAllReadEndpoint, '/apps/portaliq/api/staff/messages/chat/threads/read')
+	assert.ok(page.config._note, 'the page says where its data comes from')
+	assert.doesNotMatch(registry, /RecordConversationsView/, 'the hand-written view is gone: the chat page carries the filters')
 })
 
 test('the menu entry sits under "My Zuiddrecht" after Accounts, for every staff member, with a counter', () => {

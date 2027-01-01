@@ -232,6 +232,172 @@ class MessageStaffController extends Controller {
 	}//end markRead()
 
 	/**
+	 * The staff threads in the shape the manifest chat page lists: `{id, title, unread}`
+	 * with the resident and the record in the title, newest message first. `?filter=unread`
+	 * keeps the threads with unread messages, `?filter=waiting` those whose newest message
+	 * is not the staff member's.
+	 *
+	 * @param string $filter Empty, `unread` or `waiting`.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-thread-list-names-the-resident-the-record-and-what-is-unread
+	 */
+	#[NoAdminRequired]
+	public function chatThreads(string $filter=''): JSONResponse {
+		$rows = [];
+		foreach ((array)$this->threads()->getData() as $thread) {
+			$row = self::chatRow(thread: $thread, filter: $filter);
+			if ($row !== null) {
+				$rows[] = $row;
+			}
+		}
+
+		return new JSONResponse($rows);
+	}//end chatThreads()
+
+	/**
+	 * One staff thread as a chat list row, or null when the filter leaves it out.
+	 *
+	 * @param array<string, mixed> $thread The thread with its resident name and summary.
+	 * @param string               $filter Empty, `unread` or `waiting`.
+	 *
+	 * @return array{id: string, title: string, unread: int}|null
+	 */
+	private static function chatRow(array $thread, string $filter): ?array {
+		$summary = (array)($thread['summary'] ?? []);
+		if (self::chatFilterKeeps(summary: $summary, filter: $filter) === false) {
+			return null;
+		}
+
+		$id    = (string)($thread['id'] ?? '');
+		$title = self::chatTitle(thread: $thread);
+		if ($title === '') {
+			$title = $id;
+		}
+
+		return ['id' => $id, 'title' => $title, 'unread' => max(0, (int)($summary['unread'] ?? 0))];
+	}//end chatRow()
+
+	/**
+	 * Whether the chat list filter keeps a thread with this summary.
+	 *
+	 * @param array<string, mixed> $summary The thread summary.
+	 * @param string               $filter  Empty, `unread` or `waiting`.
+	 *
+	 * @return bool True when the thread stays in the list.
+	 */
+	private static function chatFilterKeeps(array $summary, string $filter): bool {
+		if ($filter === 'unread') {
+			return max(0, (int)($summary['unread'] ?? 0)) > 0;
+		}
+
+		if ($filter === 'waiting') {
+			return (empty($summary['lastSentAt']) === false && empty($summary['lastFromMe']) === true);
+		}
+
+		return true;
+	}//end chatFilterKeeps()
+
+	/**
+	 * The chat row title: resident name and record label, empty when neither is known.
+	 *
+	 * @param array<string, mixed> $thread The thread with its resident name and record label.
+	 *
+	 * @return string The title.
+	 */
+	private static function chatTitle(array $thread): string {
+		return trim(implode(' - ', array_filter([(string)($thread['residentName'] ?? ''), (string)($thread['recordLabel'] ?? '')])));
+	}//end chatTitle()
+
+	/**
+	 * Mark every thread of the staff member read: the chat page's Mark all as read action.
+	 *
+	 * @return JSONResponse 204 once every thread with unread messages is marked.
+	 *
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-a-message-tracks-who-has-read-it
+	 */
+	#[NoAdminRequired]
+	public function chatMarkAllRead(): JSONResponse {
+		$this->requireAuthenticatedStaff();
+		$staffRef = $this->staffRef();
+		foreach ((array)$this->threads()->getData() as $thread) {
+			if ((int)($thread['summary']['unread'] ?? 0) > 0) {
+				$this->messaging->markThreadRead(threadId: (string)($thread['id'] ?? ''), subjectRef: $staffRef, isStaff: true);
+			}
+		}
+
+		return new JSONResponse([], Http::STATUS_NO_CONTENT);
+	}//end chatMarkAllRead()
+
+	/**
+	 * One thread's messages in the shape the manifest chat page draws:
+	 * `{id, side, author, text, time}`, `us` for the staff member's own messages.
+	 * Participation is re-checked by the same read as `messages()`.
+	 *
+	 * @param string $id The thread id.
+	 *
+	 * @return JSONResponse The messages, or 404.
+	 *
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-every-readpostmark-read-re-verifies-participation-server-side
+	 */
+	#[NoAdminRequired]
+	public function chatMessages(string $id): JSONResponse {
+		$this->requireAuthenticatedStaff();
+		$staffRef = $this->staffRef();
+		$messages = $this->messaging->listMessages(threadId: $id, subjectRef: $staffRef, isStaff: true);
+		if ($messages === null) {
+			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$rows = [];
+		foreach ($messages as $index => $message) {
+			$message['id'] = ($message['id'] ?? $index);
+			$rows[]        = self::chatMessageRow(message: $message, staffRef: $staffRef);
+		}
+
+		return new JSONResponse($rows);
+	}//end chatMessages()
+
+	/**
+	 * One message in the shape the manifest chat page draws.
+	 *
+	 * @param array<string, mixed> $message  The message, with an id.
+	 * @param string               $staffRef The staff member's subject reference.
+	 *
+	 * @return array{id: string, side: string, author: string, text: string, time: string}
+	 */
+	private static function chatMessageRow(array $message, string $staffRef): array {
+		$side = 'them';
+		if ((string)($message['senderRef'] ?? '') === $staffRef) {
+			$side = 'us';
+		}
+
+		return [
+			'id'     => (string)$message['id'],
+			'side'   => $side,
+			'author' => '',
+			'text'   => (string)($message['body'] ?? ''),
+			'time'   => (string)($message['sentAt'] ?? ''),
+		];
+	}//end chatMessageRow()
+
+	/**
+	 * Post a reply from the manifest chat page, which sends the text as `message`.
+	 *
+	 * @param string $id      The thread id.
+	 * @param string $message The message text.
+	 *
+	 * @return JSONResponse 204 on success, 404 otherwise.
+	 *
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-every-readpostmark-read-re-verifies-participation-server-side
+	 */
+	#[NoAdminRequired]
+	public function chatPost(string $id, string $message): JSONResponse {
+		return $this->post(id: $id, body: $message);
+	}//end chatPost()
+
+	/**
 	 * The staff authorization guard every `#[NoAdminRequired]` method calls
 	 * FIRST, before any read or write (see `NewsController`'s identical
 	 * guard for the full rationale).
