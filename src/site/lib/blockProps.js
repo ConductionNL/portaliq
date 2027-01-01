@@ -182,6 +182,20 @@ function trimmedText(value) {
 }
 
 /**
+ * The sign-in page notice's link (`signInPage.notice.linkLabel` and
+ * `linkHref`), or null when it has no label or no followable destination.
+ *
+ * @param {object} notice The authored notice.
+ * @return {{label: string, href: string}|null} The link.
+ *
+ * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#scenario-the-visitor-asks-for-access
+ */
+export function signInNoticeLink(notice) {
+	const { linkLabel, linkHref } = noticeLink(notice || {})
+	return linkLabel === '' ? null : { label: linkLabel, href: linkHref }
+}
+
+/**
  * The notice's link, kept only with a label and a followable destination.
  *
  * @param {object} notice The authored notice.

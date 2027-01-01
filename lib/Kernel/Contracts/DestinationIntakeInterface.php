@@ -54,6 +54,19 @@ interface DestinationIntakeInterface {
 	public function check(array $binding, array $render): array;
 
 	/**
+	 * Submit a form whose destination is an app endpoint, on this instance or
+	 * an allowed remote; null when its destination is no endpoint.
+	 *
+	 * @param array<string, mixed> $action  The matched landing-page action.
+	 * @param array<string, mixed> $answers The whitelisted answers.
+	 *
+	 * @return \OCP\AppFramework\Http\JSONResponse|null The visitor's answer.
+	 *
+	 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-site-form-may-post-to-an-allowed-remote-endpoint-req-lfe-004
+	 */
+	public function submitToEndpoint(array $action, array $answers): ?\OCP\AppFramework\Http\JSONResponse;
+
+	/**
 	 * Submit the answers of a bound form into its destination.
 	 *
 	 * @param array<string, mixed> $binding        The binding.
