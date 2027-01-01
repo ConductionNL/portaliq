@@ -64,7 +64,13 @@ export const metaOf = {
 		{
 			name: 'notes',
 			kind: 'json',
-			label: 'Noot onder een regel (storage, users: note, notes, warning, warnings)',
+			label:
+				'Noot onder een regel (storage, users: note, notes, warning, warnings, figure, figures)',
+		},
+		{
+			name: 'display',
+			kind: 'string',
+			label: 'Weergave: list of columns',
 		},
 	],
 	defaultSize: { gridWidth: 6, gridHeight: 3 },

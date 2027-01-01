@@ -14,9 +14,9 @@ export const DOCUMENT_ROUTE = '/document'
 /** The publication page's route, which the back link follows. */
 export const PUBLICATION_ROUTE = '/publicatie'
 
-/** The federation read of one publication, public on opencatalogi. */
+/** The site's own read of one publication, a public read of opencatalogi's federation endpoint. */
 export const PUBLICATION_ENDPOINT =
-	'/index.php/apps/opencatalogi/api/federation/publications'
+	'/index.php/apps/portaliq/portal/api/site/publications'
 
 /**
  * One id of a route, decoded and trimmed; '' when it does not decode.

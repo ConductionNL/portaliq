@@ -116,7 +116,7 @@ export function roleSummary(lines, tr) {
 /**
  * @param {object|null} team The reader's answer.
  * @param {(key: string, vars?: object) => string} tr The translator.
- * @return {string} "3 of 5 seats in use", or "3 seats in use" when the limit is unknown, or ''.
+ * @return {string} "3 of 5 seats in use", or "3 seats in use" ("1 seat in use") when the limit is unknown, or ''.
  */
 export function seatsText(team, tr) {
 	const inUse = Number(team?.seats?.inUse)
@@ -126,7 +126,7 @@ export function seatsText(team, tr) {
 	const limit = team.seats.limit
 	return Number.isFinite(limit)
 		? tr('{used} of {limit} seats in use', { used: inUse, limit })
-		: tr('{used} seats in use', { used: inUse })
+		: tr(inUse === 1 ? '{used} seat in use' : '{used} seats in use', { used: inUse })
 }
 
 /**

@@ -168,6 +168,7 @@ for (const [site, keys] of [
 		[
 			'shillinq:salesInvoices',
 			'pipelinq:organisationRequests',
+			'stackiq:environment',
 			'stackiq:clientEnvironments',
 			'stackiq:clientMaintenance',
 			'keepiq:credentialHandovers',
@@ -937,6 +938,20 @@ test('Mijn Commonground counts the open handovers on the Toegangsgegevens tab of
 		assert.equal(
 			pageHeadFor(site.portal.pageHeads, { key }, 'en').tabs[2].label,
 			'Access details',
+			key,
+		)
+		// Two sent handovers and an expired one put 2 on the tab.
+		const numbered = countedTabs(head.tabs, {
+			head,
+			rows: head.rows.map((row) =>
+				row.app === 'keepiq'
+					? [{ status: 'sent' }, { status: 'sent' }, { status: 'expired' }]
+					: [],
+			),
+		})
+		assert.equal(
+			numbered.find((one) => one.route === '/mijn/keepiq/credentialHandovers').number,
+			'2',
 			key,
 		)
 	}

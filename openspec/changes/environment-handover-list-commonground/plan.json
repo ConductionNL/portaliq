@@ -1,0 +1,14 @@
+{
+  "change": "environment-handover-list-commonground",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5269,
+  "feature_branch": "feature/5269/record-page-head-tabs",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "Place nlOwnHandovers in the access-details card of mijn-commonground", "status": "done"},
+    {"id": 2, "title": "Node spec for both sites", "status": "done"},
+    {"id": 3, "title": "Render check at 1440 and 390 px", "status": "pending"}
+  ]
+}

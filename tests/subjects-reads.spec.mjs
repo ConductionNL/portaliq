@@ -70,7 +70,7 @@ test('the featured read: the request, every status and a failure', async () => {
 	const result = await fetchFeatured({ count: 1, fetchImpl: ok.fetch })
 	assert.deepEqual(result.state, 'ok')
 	assert.deepEqual(result.subjects.map((s) => s.slug), ['a'])
-	assert.deepEqual(ok.calls[0], ['https://site.example/index.php/apps/opencatalogi/api/themes?featured=true', { headers: { Accept: 'application/json' }, credentials: 'omit' }])
+	assert.deepEqual(ok.calls[0], ['https://site.example/index.php/apps/portaliq/portal/api/site/subjects?featured=true', { headers: { Accept: 'application/json' }, credentials: 'omit' }])
 	assert.deepEqual(await fetchFeatured({ fetchImpl: answering(404, {}).fetch }), { state: 'absent', subjects: [] })
 	assert.deepEqual(await fetchFeatured({ fetchImpl: answering(403, {}).fetch }), { state: 'failed', subjects: [] })
 	assert.deepEqual(await fetchFeatured({ fetchImpl: throwing }), { state: 'failed', subjects: [] })
@@ -102,7 +102,7 @@ test('the count read: the request, every status and a failure', async () => {
 	globalThis.window = { location: { origin: 'https://site.example' } }
 	const ok = answering(200, { facets: {} })
 	assert.deepEqual(await fetchCounts('year', { fetchImpl: ok.fetch }), { state: 'ok', counts: [] })
-	assert.equal(ok.calls[0][0], 'https://site.example/index.php/apps/opencatalogi/api/federation/publications?_limit=0&_facets%5BpublicationDate%5D%5Btype%5D=date_histogram&_facets%5BpublicationDate%5D%5Binterval%5D=year')
+	assert.equal(ok.calls[0][0], 'https://site.example/index.php/apps/portaliq/portal/api/site/publications?_limit=0&_facets%5BpublicationDate%5D%5Btype%5D=date_histogram&_facets%5BpublicationDate%5D%5Binterval%5D=year')
 	assert.deepEqual(ok.calls[0][1], { headers: { Accept: 'application/json' }, credentials: 'omit' })
 	assert.deepEqual(await fetchCounts('subject', { fetchImpl: answering(404, {}).fetch }), { state: 'absent', counts: [] })
 	assert.deepEqual(await fetchCounts('subject', { fetchImpl: answering(502, {}).fetch }), { state: 'failed', counts: [] })

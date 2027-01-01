@@ -41,6 +41,7 @@ export const metaOf = {
 	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Kop' },
+		{ name: 'labels', kind: 'json', label: 'Kop per taal (en)' },
 		{
 			name: 'lede',
 			kind: 'string',
@@ -55,7 +56,7 @@ export const metaOf = {
 		{
 			name: 'sources',
 			kind: 'json',
-			label: 'Bronnen (app, collection, folder, kind, title, meta, amount, date, until, due, description, status, statuses, openStatuses, href, download, ubl, share, documents)',
+			label: 'Bronnen (app, collection, folder, kind, title, meta, amount, date, until, due, description, status, statuses (label, labels, tone), openStatuses, href, download, ubl, share, documents)',
 		},
 		{ name: 'search', kind: 'boolean', label: 'Zoekveld boven de tabel' },
 		{
@@ -72,7 +73,7 @@ export const metaOf = {
 		{
 			name: 'display',
 			kind: 'string',
-			label: 'Weergave: table, of open-cards (een kaart per open rij)',
+			label: 'Weergave: table, cards (een kaart per rij) of open-cards (een kaart per open rij)',
 		},
 		{ name: 'limit', kind: 'number', label: 'Aantal' },
 	],

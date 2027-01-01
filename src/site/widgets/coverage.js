@@ -1042,6 +1042,11 @@ export const SITE_COMPOSITIONS = [
 		why: "Storage and users in use in the signed-in visitor's own environment against the contract, above 90% an 'Almost full' data badge whose text says it and a link to extend (client-environment-status task 2, REQ-CES-006).",
 	},
 	{
+		key: 'nlOwnMonthBars',
+		composes: ['Table'],
+		why: "The sum of one field of the signed-in visitor's own rows per month of one year as bars, each month a list item that says the month and the amount (board commonground/PtInvoices 'Verbruik en kosten per maand', own-month-bars).",
+	},
+	{
 		key: 'nlOwnPrepaidHours',
 		composes: ['Data Badge'],
 		why: "Each prepaid hour bundle (strip card) of the signed-in visitor's own organisation as a card: hours left of the hours bought, a bar of what is used, the term and a state in a data badge whose text says it (board conduction/PtStripCards, client-documents-overview REQ-CDO-014).",
@@ -1166,6 +1171,11 @@ export const SITE_COMPOSITIONS = [
 		key: 'nlPublicTable',
 		composes: ['Table'],
 		why: 'One kind of an app\'s public index as a table ("Toetsrooster 4 havo").',
+	},
+	{
+		key: 'nlPlanCalculator',
+		composes: ['Form Field', 'Data Badge'],
+		why: 'The packages page calculator: package, users and options in, lines, monthly sum and price per user out, every price read from the package catalogue (client-plan-order task 1, REQ-CPO-001).',
 	},
 	{
 		key: 'nlPublicDetail',

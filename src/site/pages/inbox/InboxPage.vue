@@ -34,6 +34,8 @@
 				type="text"
 				maxlength="255"
 				required
+				:aria-invalid="composeInvalid('subject')"
+				:aria-describedby="composeDescribedBy()"
 				data-testid="inbox-compose-subject" />
 			<label class="utrecht-form-label" for="pq-inbox-compose-text">{{
 				tr('Your message')
@@ -45,9 +47,12 @@
 				rows="5"
 				maxlength="5000"
 				required
+				:aria-invalid="composeInvalid('text')"
+				:aria-describedby="composeDescribedBy()"
 				data-testid="inbox-compose-text" />
 			<p
 				v-if="compose.error"
+				id="pq-inbox-compose-error"
 				class="utrecht-paragraph pq-inbox-compose__error"
 				role="alert"
 				data-testid="inbox-compose-error">
@@ -1005,6 +1010,7 @@ import { takePlainClick } from '../../lib/plainClick.js'
 import {
 	composeDraft,
 	endpointActionOf,
+	fieldInvalid,
 	forwardDraft,
 	missingField,
 } from './compose.js'
@@ -1025,6 +1031,7 @@ import {
 	formatMessageMoment,
 	hasReadiness,
 	inboxTabs,
+	isOwnPostOf,
 	keepRecordToOpen,
 	keepTaskToOpen,
 	listHead,
@@ -1036,6 +1043,7 @@ import {
 	openBeside,
 	openingOf,
 	paragraphsOf,
+	postFilesOf,
 	postHeadOf,
 	receiptPdfOf,
 	recordRoute,
@@ -1546,8 +1554,13 @@ export default {
 		 *
 		 * @param {object|null} opened The message the route opens.
 		 * @return {void}
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
 		 */
 		opened(opened) {
+			// One task at a time: opening a message closes a new message.
+			if (opened) {
+				this.compose = null
+			}
 			if (!opened && this.loading) {
 				this.load()
 			}
@@ -1578,6 +1591,26 @@ export default {
 			}
 			this.notice = ''
 			this.compose = composeDraft(found)
+			this.$nextTick(() => {
+				document.getElementById('pq-inbox-compose-subject')?.focus()
+			})
+		},
+
+		/**
+		 * @param {string} field `subject` or `text`.
+		 * @return {string|null} `true` when the last send failed and this field is empty, else null (no attribute).
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		composeInvalid(field) {
+			return fieldInvalid(this.compose, field) ? 'true' : null
+		},
+
+		/**
+		 * @return {string|null} The id of the error line while it shows, else null (no attribute).
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		composeDescribedBy() {
+			return this.compose?.error ? 'pq-inbox-compose-error' : null
 		},
 
 		/**
@@ -1810,7 +1843,7 @@ export default {
 		 * @spec openspec/changes/inbox-post-files/tasks.md#t1
 		 */
 		postFiles(message) {
-			return message === this.chosen ? [] : this.attachments(message)
+			return postFilesOf(message, this.chosen)
 		},
 
 		/**
@@ -1822,7 +1855,7 @@ export default {
 		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-open-thread-draws-the-clients-own-posts-apart
 		 */
 		isOwnPost(message) {
-			return message?.direction === 'inbound'
+			return isOwnPostOf(message)
 		},
 
 		/**

@@ -168,6 +168,27 @@ test('the table reads its cells through the column, also in the export', () => {
 	)
 })
 
+test('the invoice of 8 December reads its number, month, lines and net amount', () => {
+	const row = {
+		invoiceNumber: 'F-2026-118',
+		invoiceDate: '2026-12-08',
+		invoiceLines: [{ itemName: '420 licenties Gemeente' }, { itemName: '2 TB extra opslag' }],
+		netAmount: 1340,
+	}
+	const columns = [
+		{ field: 'invoiceNumber' },
+		{ field: 'invoiceDate', label: 'Periode', render: 'month' },
+		{ field: 'invoiceLines', label: 'Omschrijving', itemField: 'itemName' },
+		{ field: 'netAmount', label: 'Bedrag (zonder btw)', render: 'currency' },
+	]
+	const options = { locale: 'nl', t: (k) => k }
+	const cells = columns.map((c) => formatCell(columnValue(row, c), c.render ?? 'text', options))
+	assert.equal(cells[0], 'F-2026-118')
+	assert.equal(cells[1], 'december 2026')
+	assert.equal(cells[2], '420 licenties Gemeente, 2 TB extra opslag')
+	assert.match(cells[3].replace(/\u00a0/g, ' '), /^€ 1\.340,00$/)
+})
+
 test('mijn-commonground draws its invoices as on board commonground/PtInvoices', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
 	const table = site.portal.blockLayout.find(

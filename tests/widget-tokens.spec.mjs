@@ -230,15 +230,23 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		'nlCatalogue',
 		// public-detail-page-for-a-provider-item: date cards and a facts grid.
 		'nlPublicDetail',
+		// client-plan-order task 1 (REQ-CPO-001): the calculator's form grid; layout only.
+		'nlPlanCalculator',
 		// public-faq-and-product-finder: the FAQ's group spacing and the
 		// finder's chips, layout and result panel; layout and tokens only.
 		'nlFaqList',
 		// board conduction/PtTeam: the notice switches; Utrecht ships no
 		// switch CSS. Layout and tokens only.
 		'nlOwnNotices',
+		// board commonground/PtInvoices: the month bars; NL Design System ships
+		// no chart CSS. Layout and theme tokens only.
+		'nlOwnMonthBars',
 		// board conduction/PtAccount: the sign-in protection card, rows of a
 		// label, a value and a link; layout and tokens only.
 		'nlOwnSecurity',
+		// board conduction/PtAccount: the language and display choice drawn as a
+		// card; layout and tokens only.
+		'nlLanguageNav',
 		// board conduction/PtTeam: the own account card, a composition of a
 		// hexagon avatar, a heading and a read-only field; layout and tokens only.
 		'nlOwnAccount',

@@ -78,7 +78,7 @@ test('Mijn Zuidwaard places the maintenance contract under the installations, nl
 
 test('the page draws the note under a collection block or a detail card', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	assert.match(page, /<BlockNote\s+v-if="\s*\(\s*item.kind\s*===\s*'table'\s*\|\|\s*item.kind\s*===\s*'detail',?\s*\)\s*&&\s*blockNote(?:Of|Under)\(\s*item,?\s*\)\s*"/)
+	assert.match(page, /<BlockNote\s+v-if="\s*\(\s*item.kind\s*===\s*'table'\s*\|\|\s*item.kind\s*===\s*'detail'(?:\s*\|\|\s*item.kind\s*===\s*'recordNotes')?,?\s*\)\s*&&\s*blockNote(?:Of|Under)\(\s*item,?\s*\)\s*"/)
 	assert.match(page, /this\.portal\?\.blockNotes/)
 	const shell = read('lib/Service/Cms/PortalOverviewShell.php')
 	assert.match(shell, /'blockNotes'\s+=> \(new PortalBlockNotes\(\)\)->project/)

@@ -276,6 +276,17 @@ class SiteShellRequest {
 	}//end route()
 
 	/**
+	 * The short address this request's old long address moves to, or null.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/short-paths-for-pages-and-records/specs/portal-settings/spec.md#requirement-old-addresses-must-redirect-to-the-short-path-on-a-root-host-req-srh-007
+	 */
+	public function shortAddress(): ?string {
+		return $this->addressing->shortAddress(request: $this->request, portalSlug: $this->slug());
+	}//end shortAddress()
+
+	/**
 	 * The canonical address of a route, for the portal this request names.
 	 *
 	 * @param string $route The route.

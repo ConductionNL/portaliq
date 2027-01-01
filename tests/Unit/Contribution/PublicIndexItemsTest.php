@@ -62,4 +62,30 @@ class PublicIndexItemsTest extends TestCase {
 			$items->items(appId: 'app', entries: ['k1' => ['id' => 'z', 'type' => 't', 'kind' => 'K', 'title' => 'T']])
 		);
 	}//end testTheAnswerIsCutAtTheMostItems()
+
+	/**
+	 * A price list entry keeps its whole amounts, unit and features, and drops what does not fit.
+	 *
+	 * @return void
+	 */
+	public function testAPriceListEntryKeepsItsAmountsUnitAndFeatures(): void {
+		$entries = [
+			['id' => 'p', 'type' => 'plan', 'kind' => 'Pakket', 'title' => 'Gemeente', 'cents' => 300, 'yearlyCents' => '3240', 'unit' => 'per-user', 'features' => ['Support', 'Backups']],
+			['id' => 'o', 'type' => 'plan', 'kind' => 'Optie', 'title' => 'Opslag', 'cents' => -5, 'yearlyCents' => 'n/a', 'unit' => 'weekly', 'features' => 5],
+			['id' => 'q', 'type' => 'plan', 'kind' => 'Optie', 'title' => 'Vast', 'cents' => 8000, 'unit' => 'flat', 'features' => []],
+			['id' => 'r', 'type' => 'plan', 'kind' => 'Optie', 'title' => 'Fractie', 'cents' => 1.5],
+		];
+
+		$kept = (new PublicIndexItems())->items(appId: 'shillinq', entries: $entries);
+
+		$this->assertSame(300, $kept[0]['cents']);
+		$this->assertSame(3240, $kept[0]['yearlyCents']);
+		$this->assertSame('per-user', $kept[0]['unit']);
+		$this->assertSame(['Support', 'Backups'], $kept[0]['features']);
+		$this->assertSame(['id', 'type', 'kind', 'title', 'features'], array_keys($kept[1]));
+		$this->assertSame(8000, $kept[2]['cents']);
+		$this->assertSame('flat', $kept[2]['unit']);
+		$this->assertArrayNotHasKey('features', $kept[2]);
+		$this->assertArrayNotHasKey('cents', $kept[3]);
+	}//end testAPriceListEntryKeepsItsAmountsUnitAndFeatures()
 }//end class
