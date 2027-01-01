@@ -275,7 +275,11 @@ class MessageStaffController extends Controller {
 		$id    = (string)($thread['id'] ?? '');
 		$title = trim(implode(' - ', array_filter([(string)($thread['residentName'] ?? ''), (string)($thread['recordLabel'] ?? '')])));
 
-		return ['id' => $id, 'title' => ($title === '') ? $id : $title, 'unread' => $unread];
+		if ($title === '') {
+			$title = $id;
+		}
+
+		return ['id' => $id, 'title' => $title, 'unread' => $unread];
 	}//end chatRow()
 
 	/**
