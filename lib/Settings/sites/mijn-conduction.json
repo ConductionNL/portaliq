@@ -3031,6 +3031,7 @@
 				"place": "aside",
 				"display": "rows",
 				"title": "Je afspraken",
+				"inset": "24px",
 				"chip": {
 					"app": "stackiq",
 					"collection": "clientEnvironments",
@@ -3145,6 +3146,7 @@
 				"place": "aside",
 				"display": "terms",
 				"title": "Deze maand",
+				"inset": "24px",
 				"text": "Gemeld | {reported}\nOpgelost | {resolved}\nReactietijd | {replyTime}\nTevredenheid | {satisfaction}",
 				"counts": {
 					"reported": {
@@ -3199,6 +3201,7 @@
 				"type": "collection",
 				"place": "aside",
 				"title": "Storing? Bel direct.",
+				"inset": "24px",
 				"text": "Buiten kantoortijd bereik je de storingsdienst via 085 303 6840. Een P1 pakken we binnen een uur op.",
 				"link": {
 					"label": "Meld een storing"
