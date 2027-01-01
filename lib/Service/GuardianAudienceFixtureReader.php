@@ -62,16 +62,6 @@ class GuardianAudienceFixtureReader implements GuardianAudienceFixtureReaderInte
 	private const SCHEMA = 'guardianAudienceFixture';
 
 	/**
-	 * The one photo-consent PURPOSE this change models (Parnassys's own
-	 * vocabulary lists "schoolgids, website, nieuwsbrief, social media,
-	 * Parro" as separate purposes — findings 2.8). News items and
-	 * newsletters both fall under in-app communication, so this change
-	 * models that single purpose; the others are out of scope until the
-	 * real learniq contribution ships full per-purpose data.
-	 */
-	public const PURPOSE_NEWS = 'news';
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container For resolving OpenRegister services.

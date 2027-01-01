@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
+use OCA\Portaliq\Kernel\Contracts\GuardianAudienceFixtureReaderInterface;
+
 /**
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-photos-in-a-news-item-are-gated-by-the-target-childs-photo-consent
  */
@@ -36,10 +38,10 @@ class NewsPhotoConsentGate {
 	/**
 	 * Constructor.
 	 *
-	 * @param GuardianAudienceFixtureReader $audienceReader Per-child consent lookup.
+	 * @param GuardianAudienceFixtureReaderInterface $audienceReader Per-child consent lookup.
 	 */
 	public function __construct(
-		private readonly GuardianAudienceFixtureReader $audienceReader,
+		private readonly GuardianAudienceFixtureReaderInterface $audienceReader,
 	) {
 	}//end __construct()
 
@@ -89,7 +91,7 @@ class NewsPhotoConsentGate {
 				continue;
 			}
 
-			if ($this->audienceReader->childPhotoConsentGranted(childRef: $childRef, purpose: GuardianAudienceFixtureReader::PURPOSE_NEWS) === false) {
+			if ($this->audienceReader->childPhotoConsentGranted(childRef: $childRef, purpose: GuardianAudienceFixtureReaderInterface::PURPOSE_NEWS) === false) {
 				return true;
 			}
 		}

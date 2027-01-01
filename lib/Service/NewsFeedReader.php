@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
+use OCA\Portaliq\Kernel\Contracts\GuardianAudienceFixtureReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\NewsFeedReaderInterface;
 use OCA\Portaliq\Service\Messaging\GuardianMessageTranslator;
 use Psr\Container\ContainerInterface;
@@ -41,7 +42,7 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) -- NewsAudienceMatcher::matches() is
  * deliberately the ONE stateless match predicate every caller shares (see
- * GuardianAudienceFixtureReader::guardiansMatching()), so the preflight count
+ * GuardianAudienceFixtureReaderInterface::guardiansMatching()), so the preflight count
  * and this read path can never disagree.
  */
 class NewsFeedReader implements NewsFeedReaderInterface {
@@ -58,7 +59,7 @@ class NewsFeedReader implements NewsFeedReaderInterface {
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container For resolving OpenRegister services.
-	 * @param GuardianAudienceFixtureReader $audienceReader Resolves the guardian's own audience.
+	 * @param GuardianAudienceFixtureReaderInterface $audienceReader Resolves the guardian's own audience.
 	 * @param NewsPhotoConsentGate $photoGate Redacts photos per the consent gate.
 	 * @param LoggerInterface $logger The logger.
 	 * @param GuardianMessageTranslator|null $translator Shows a news body in the reader's
@@ -68,7 +69,7 @@ class NewsFeedReader implements NewsFeedReaderInterface {
 	 */
 	public function __construct(
 		ContainerInterface $container,
-		private readonly GuardianAudienceFixtureReader $audienceReader,
+		private readonly GuardianAudienceFixtureReaderInterface $audienceReader,
 		private readonly NewsPhotoConsentGate $photoGate,
 		LoggerInterface $logger,
 		private readonly ?GuardianMessageTranslator $translator = null,
