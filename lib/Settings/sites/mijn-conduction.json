@@ -1900,6 +1900,13 @@
 						"unit": "uur",
 						"units": {
 							"en": "hours"
+						},
+						"link": {
+							"label": "Bekijk alle boekingen",
+							"labels": {
+								"en": "See all bookings"
+							},
+							"href": "/documenten/strippenkaarten"
 						}
 					}
 				}
