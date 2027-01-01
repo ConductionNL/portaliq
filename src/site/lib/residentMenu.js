@@ -1561,11 +1561,21 @@ function summarisedEntry(entry, describe) {
 		return entry
 	}
 	const under = summarisedItemUnder(entry.items, describe)
-	if (under === null) {
-		return { ...entry, summary }
-	}
-	// The line stands under its own item, in place of its description
-	// (`placement: "item"`, board conduction/PtChrome: Mijn tickets).
+	return under === null
+		? { ...entry, summary }
+		: withLineUnder(entry, { under, summary })
+}
+
+/**
+ * A bar entry whose summarised item carries the counted line in place of its
+ * description (`placement: "item"`, board conduction/PtChrome: Mijn tickets).
+ *
+ * @param {object} entry The bar entry.
+ * @param {{under: object, summary: string}} line The item the line stands under, and the line.
+ * @return {object} The entry.
+ * @spec openspec/changes/mijn-conduction-counted-ticket-line/specs/site-resident-menu/spec.md#requirement-a-dropdown-summary-may-stand-under-its-own-item
+ */
+function withLineUnder(entry, { under, summary }) {
 	return {
 		...entry,
 		items: entry.items.map((item) =>
