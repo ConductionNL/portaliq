@@ -36,6 +36,8 @@ const sections = new Set(
 const menuPages = new Set(
 	site.portal.residentMenu.groups
 		.flatMap((group) => group.items)
+		// A renamed entry ({item, name, names}) places its item as a plain name does.
+		.map((item) => (typeof item?.item === 'string' ? item.item : item))
 		.filter((item) => typeof item === 'string' && item.includes(':'))
 		.map((item) => `${ACCOUNT_ROUTE}/${item.replace(':', '/')}`),
 )

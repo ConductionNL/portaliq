@@ -531,6 +531,8 @@ function namesIn(layout) {
 		for (const name of listOf(group?.items)) {
 			if (typeof name === 'string') {
 				names.add(name)
+			} else if (renamedItem(name)) {
+				names.add(renamedItem(name).item)
 			}
 		}
 	}
@@ -939,9 +941,10 @@ function plainItem(item) {
  * @return {Array<object>} The items.
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-per-record-page-with-all-its-rows
+ * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
  */
 function declaredItems(group, found) {
-	const { byName, placed, t, hrefFor } = found
+	const { t, hrefFor } = found
 	const items = []
 	for (const name of Array.isArray(group?.items) ? group.items : []) {
 		if (name === 'overview') {
@@ -958,13 +961,53 @@ function declaredItems(group, found) {
 			items.push(link)
 			continue
 		}
-		const fresh = (byName.get(String(name)) || []).filter(
-			(item) => !placed.has(item),
-		)
-		fresh.forEach((item) => placed.add(item))
-		items.push(...fresh.map(plainItem))
+		items.push(...placedItems(name, found))
 	}
 	return items
+}
+
+/**
+ * The items a declared name (or renamed item) places that are not placed
+ * yet, marked as placed, each under the menu name a renamed item gives.
+ *
+ * @param {unknown} declared The declared item: a name or `{item, name?, names?}`.
+ * @param {{byName: Map<string, Array<object>>, placed: Set<object>, locale?: string}} found The items by name, the items placed so far (changed in place) and the page language.
+ * @return {Array<object>} The items.
+ * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
+ */
+function placedItems(declared, { byName, placed, locale }) {
+	const renamed = renamedItem(declared, locale)
+	const fresh = (
+		byName.get(String(renamed ? renamed.item : declared)) || []
+	).filter((item) => !placed.has(item))
+	fresh.forEach((item) => placed.add(item))
+	const name = renamed?.name || ''
+	return fresh.map(plainItem).map((item) => (name ? { ...item, name } : item))
+}
+
+/**
+ * A layout item that places a section or contributed page under a name of
+ * its own in the menu only: `{item, name?, names?}`, where `item` is the
+ * name the layout would otherwise use (pipelinq:organisationRequests) and
+ * `names` holds the menu name per language. The page heading and the
+ * breadcrumb keep their names (residentMenu.labels sets those). Anything
+ * else is no renamed item.
+ *
+ * @param {unknown} declared The declared item.
+ * @param {string} [locale] The page language.
+ * @return {{item: string, name: string}|null} The item's name and its menu name ('' keeps the item's own), or null.
+ * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
+ */
+export function renamedItem(declared, locale = '') {
+	const item = typeof declared?.item === 'string' ? declared.item.trim() : ''
+	if (item === '') {
+		return null
+	}
+	// Spreading leaves {} for absent names, so titleIn can read any value.
+	return {
+		item,
+		name: titleIn({ ...declared.names }, locale) || trimmed(declared.name),
+	}
 }
 
 /**
