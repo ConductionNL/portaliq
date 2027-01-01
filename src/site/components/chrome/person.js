@@ -27,11 +27,14 @@ function isShownName(name, session) {
 /**
  * The signed-in person as the header chip shows them: the name, its
  * initials, and a second line (the organisation they act for) when the
- * session carries one. Null when there is no name to show.
+ * session carries one. Null when there is no name to show. The email address
+ * comes along only when the session carries one (the phone menu shows it,
+ * board conduction/PtChromePhone).
  *
  * @param {object|null} session The portal session.
- * @return {{name: string, initials: string, subline: string}|null} The person.
+ * @return {{name: string, initials: string, subline: string, email?: string}|null} The person.
  *
+ * @spec openspec/changes/mijn-conduction-one-phone-menu/specs/site-chrome/spec.md#requirement-a-portal-may-hold-the-account-menu-in-its-phone-menu
  * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
  */
 export function personOf(session) {
@@ -39,9 +42,11 @@ export function personOf(session) {
 	if (!isShownName(name, session)) {
 		return null
 	}
+	const email = String(session.email || '').trim()
 	return {
 		name,
 		initials: initialsOf(name),
 		subline: String(session.organisationName || ''),
+		...(email !== '' ? { email } : {}),
 	}
 }

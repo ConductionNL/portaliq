@@ -46,3 +46,9 @@ test('an action\'s input fields leave out the stamped, set and hidden fields', (
 		assert.deepEqual(inputFields(none), [])
 	}
 })
+
+test('the person carries the session email only when there is one', () => {
+	assert.equal(personOf({ displayName: 'Fatima el Idrissi', email: ' fatima@zuiddrecht.nl ' }).email, 'fatima@zuiddrecht.nl')
+	assert.equal('email' in personOf({ displayName: 'Fatima el Idrissi' }), false)
+	assert.equal('email' in personOf({ displayName: 'Fatima el Idrissi', email: '  ' }), false)
+})
