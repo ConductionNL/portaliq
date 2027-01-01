@@ -43,10 +43,11 @@
   name, status, frequency, start, the licences (`contractedSeats`) and storage, and now also
   `purchaseOrderNumber`, `dataLocation` and `perPeriodNetAmount` (the sum of one period without VAT).
   Each invoice's UBL file reaches the portal through `invoiceDocuments` (change
-  `sales-invoice-ubl-file`; task 7e here uses it). Still open: the unit price and the extras. They sit
-  on the profile's `lines`, which also carry the revenue account and cost centre, so shillinq does not
-  expose them; showing only description, quantity and unit price needs a derived field in shillinq or a
-  nested field projection in portaliq (ConductionNL/shillinq#4612).
+  `sales-invoice-ubl-file`; task 7e here uses it). The unit price and the extras are not on the
+  shillinq subscription (its `lines` also carry the revenue account and cost centre, so they are not
+  exposed; ConductionNL/shillinq#4612), but the contract block does not need them from there: pipelinq's
+  `clientContracts` carries them as `lineItems` (description, quantity, unit value), which Mijn
+  commonground.nu's "Je contract" already shows.
 - **Q3. A processing agreement to sign.** commonground/PtInvoices shows "versie 2027 klaar om te
   tekenen". Does that use `portal-document-signing` on a pipelinq contract document?
   **Decided (27 Dec 2026):** yes, the signature stays filinq's. The paper to sign is a filinq signing
