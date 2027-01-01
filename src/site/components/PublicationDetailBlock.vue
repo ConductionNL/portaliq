@@ -351,6 +351,15 @@
 				:portal="portal"
 				:publication="subjectId"
 				:documents="documentNames" />
+
+			<!-- Opened from the site search: back to the Woo search with the
+			     same term (site-wide-search). -->
+			<p v-if="wooSearchHref !== ''" class="utrecht-paragraph">
+				<a
+					class="utrecht-link"
+					data-testid="publication-woo-search-link"
+					:href="wooSearchHref">{{ searchLinkLabel }}</a>
+			</p>
 		</article>
 	</section>
 </template>
@@ -380,6 +389,7 @@ import {
 } from '../lib/publicationDetail.js'
 import { asksToSignIn, readForSignedInReader } from '../lib/signedInPublication.js'
 import { addressOfRoute } from '../lib/siteAddress.js'
+import { wooSearchLink } from '../lib/siteWideSearch.js'
 
 import '@utrecht/button-link-css/dist/index.css'
 
@@ -484,7 +494,7 @@ export default {
 		 */
 		endpoint: {
 			type: String,
-			default: '/index.php/apps/opencatalogi/api/federation/publications',
+			default: '/index.php/apps/portaliq/portal/api/site/publications',
 		},
 
 		/**
@@ -518,6 +528,23 @@ export default {
 			type: String,
 			default: '',
 			validator: (value) => ['', 'article', 'details'].includes(value),
+		},
+
+		/**
+		 * The Woo search page's route. When set and the address carries a
+		 * term, the page links to that search with the same term.
+		 *
+		 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-a-woo-publication-in-the-site-search-opens-its-publication-page
+		 */
+		searchLink: {
+			type: String,
+			default: '',
+		},
+
+		/** The words of the link to the Woo search. */
+		searchLinkLabel: {
+			type: String,
+			default: 'Zoek in alle Woo-publicaties',
 		},
 
 		/**
@@ -571,6 +598,24 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The link to the Woo search with the term the visitor came with, or ''.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-a-woo-publication-in-the-site-search-opens-its-publication-page
+		 */
+		wooSearchHref() {
+			if (this.searchLink === '' || typeof window === 'undefined') {
+				return ''
+			}
+			const term = new URLSearchParams(window.location.search).get('_search') || ''
+			if (term.trim() === '') {
+				return ''
+			}
+
+			return addressOfRoute(wooSearchLink(this.searchLink, term), window.location.href, runtimeConfig()).toString()
+		},
+
 		/**
 		 * @return {string} The page's language.
 		 *

@@ -37,6 +37,7 @@ menu instead of the website's pages, never both.
 - **WHEN** they open a public page of the site
 - **THEN** the blue bar shows the website's pages and none of the resident's items
 - **AND** the page shows no resident menu and keeps its full width
+- @e2e exclude covered by tests/site-resident-menu.spec.mjs 'the blue bar holds the website menus only, never the resident items' and 'the menu shows signed in on a /mijn page only; a public page and a signed-out visitor get none' (node)
 
 ### Requirement: The resident's own items must sit in a menu beside the content (REQ-SRM-002)
 
@@ -61,6 +62,7 @@ count, read out in words.
 - **THEN** the menu beside the content shows the groups in that order
 - **AND** "Mijn verzoeken" is marked as the current page
 - **AND** dossiq's "Mijn afspraken" reads "Mijn afspraken (Dossiq)" beside the portal's own "Mijn afspraken"
+- @e2e exclude covered by tests/site-resident-menu.spec.mjs 'the resident items go into groups: the own area, cases and requests, one per app, then details', 'the menu is a named landmark with labelled groups and marks the current item' and 'two items of one name in a shared group are told apart by their app' (node)
 
 #### Scenario: A visitor who is not signed in
 
@@ -255,6 +257,7 @@ A portal's `residentMenu` MAY declare `labels`: per item name of a contributed p
 - GIVEN mijn-zuidwaard's `residentMenu.labels` names `shillinq:salesInvoices` `{nl: Facturen, en: Invoices}`, and shillinq calls the page "Mijn rekeningen"
 - WHEN Wilma Brands opens her invoices
 - THEN the menu item, the page heading and the breadcrumb read "Facturen" (English: "Invoices"), as on board zuidwaard/PtInvoices
+- @e2e exclude covered in part by tests/Unit/Service/Cms/PortalResidentMenuTest.php::testAPortalNamesAContributedPageItsOwnWay (phpunit: the portal's label for `shillinq:salesInvoices` reaches the site as Facturen and Invoices, and a malformed one is dropped); no test reads the menu item, the page heading and the breadcrumb on the rendered page
 
 ### Requirement: A portal may name a page that keeps out of the menu
 
@@ -311,8 +314,31 @@ the key, or with any other value, the pages the groups do not place SHALL follow
 - **GIVEN** mijn-conduction with `residentMenu.onlyDeclared: true` and an app that contributes a page its groups do not name
 - **WHEN** a signed-in client opens the own area
 - **THEN** no menu group reads the app's own name
+- @e2e exclude covered by tests/mijn-conduction-menu-stackiq.spec.mjs 'onlyDeclared leaves an unplaced app out of the menu' (node: with onlyDeclared no group reads the unplaced app's name)
 
 #### Scenario: other portals keep the rest of the pages
 - **GIVEN** a portal without `onlyDeclared`
 - **WHEN** an app contributes a page its groups do not name
 - **THEN** that page follows the declared groups in a group of its own
+- @e2e exclude covered by tests/mijn-conduction-menu-stackiq.spec.mjs 'onlyDeclared leaves an unplaced app out of the menu' (node: without onlyDeclared the unplaced app's page stands in a group of its own)
+
+### Requirement: A dropdown of the resident menu may close with a counted line
+A portal's `residentMenu` MAY declare `summaries`, keyed by the name (`app:page`) of an item that has a count under `residentMenu.badges`, each with `texts` (a text per language code) and optional `counts` (named counts, each a `where` over the item's counted rows). The portal SHALL keep only keys that name an item, at most 10 of them, texts under language codes, and at most 5 named counts; the name `count` is reserved for the item's own counted rows. While the menu stands in the header bar, a dropdown SHALL end with the line of its first summarised item that has counted rows, in the page language, with `{count}` and each named count filled from the rows the badge counts. A dropdown with no summarised item with counted rows SHALL draw no line.
+
+#### Scenario: the Tickets flyout closes with its count
+- **GIVEN** mijn-conduction summarising `pipelinq:organisationRequests` as "{count} open, {waiting} wachten op jou", with waiting the rows in status `awaiting_customer`
+- **WHEN** a signed-in client reading Dutch with three open tickets, one awaiting the customer, opens the Tickets dropdown in the header bar
+- **THEN** the dropdown ends with the line "3 open, 1 wachten op jou"
+- @e2e exclude covered by tests/resident-menu-in-header.spec.mjs 'a dropdown carries the portal summary line of its counted item (PtChrome)' and 'the dropdown draws the summary line and mijn-conduction declares it' (node, check:site-resident-menu)
+
+#### Scenario: nothing counted, no line
+- **GIVEN** the same summary
+- **WHEN** the client has no counted tickets
+- **THEN** the Tickets dropdown draws no counted line
+- @e2e exclude covered by tests/resident-menu-in-header.spec.mjs 'a dropdown carries the portal summary line of its counted item (PtChrome)' (node: no counted rows, another language or no summaries give no line)
+
+#### Scenario: a summary of something that is not an item is dropped
+- **GIVEN** `summaries` with a key that is not an `app:page` name, or a named count called `count`
+- **WHEN** the portal projects its resident menu
+- **THEN** that key or that named count is not in the projected summaries
+- @e2e exclude covered by tests/Unit/Service/Cms/PortalResidentMenuTest.php testAPortalSummarisesADropdown (PHPUnit: a key that names no item and a named count called count are left out)

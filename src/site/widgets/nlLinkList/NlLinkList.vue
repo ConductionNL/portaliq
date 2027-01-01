@@ -31,7 +31,10 @@
 			v-if="heading"
 			:id="headingId"
 			class="utrecht-heading-3"
-			:class="{ 'nl-link-list__hidden': headingHidden }">
+			:class="{
+				'nl-link-list__eyebrow': headingShownAs === 'eyebrow',
+				'nl-link-list__hidden': headingHidden,
+			}">
 			{{ heading }}
 		</h2>
 		<p v-if="intro" class="utrecht-paragraph nl-link-list__intro">
@@ -150,6 +153,14 @@
 						:href="link.href"
 						:aria-current="link.current ? 'page' : undefined"
 						@click="open($event, link)"
+						><svg
+							v-if="iconPath"
+							class="nl-link-list__icon"
+							data-testid="nl-link-list-icon"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							focusable="false">
+							<path :d="iconPath" fill="currentColor" /></svg
 						>{{ link.label
 						}}<svg
 							v-if="isTile"
@@ -183,6 +194,14 @@
 					</ul>
 				</li>
 			</ul>
+			<!-- A note under the links, after a rule (board conduction/PtDocuments:
+			     "Mis je een document?" under the folders). -->
+			<p
+				v-if="note"
+				class="utrecht-paragraph nl-link-list__note"
+				data-testid="nl-link-list-note">
+				{{ note }}
+			</p>
 			<!-- Under the links: a caption, a line that may name the signed-in
 			     organisation and one link (board conduction/PtAccount: "Je
 			     organisatie", the name, "Naar Team"). -->
@@ -212,10 +231,12 @@
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 import { pageLocale } from '../../pages/inbox/translate.js'
 import { listLines } from '../nlList/lines.js'
+import { documentsReadOnce, readPapers } from '../nlOwnRecordList/records.js'
 import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import { linkFacts } from './facts.js'
 import { listFooter } from './footer.js'
 import { gridColumns, groupsInView, linkTopics, topicList } from './linkIndex.js'
+import { headingLook, linkIconPath } from './look.js'
 import {
 	countKey,
 	currentLinkIndex,
@@ -266,6 +287,12 @@ export default {
 		display: { type: String, default: 'plain' },
 		/** A line under the heading, before the links. */
 		intro: { type: String, default: '' },
+		/** 'eyebrow' draws the heading as a small uppercase line over the list (board conduction/PtDocuments, "Mappen"); 'heading', the default, as a heading. */
+		headingLook: { type: String, default: 'heading' },
+		/** An icon before each link, such as 'folder'; none when absent or unknown. */
+		linkIcon: { type: String, default: '' },
+		/** A line under the links, after a rule, such as "Mis je een document? Vraag het via een ticket.". */
+		note: { type: String, default: '' },
 		/**
 		 * Lines that are no links, between the intro and the links, each
 		 * marked by a small square in the primary colour (board
@@ -333,6 +360,22 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {string} How the heading is drawn: 'heading' or 'eyebrow'.
+		 * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
+		 */
+		headingShownAs() {
+			return headingLook(this.headingLook)
+		},
+
+		/**
+		 * @return {string} The SVG path of the icon before each link, or '' for none.
+		 * @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
+		 */
+		iconPath() {
+			return linkIconPath(this.linkIcon)
+		},
+
 		/**
 		 * @return {object|null} The footer with its words in the page language, or null.
 		 * @spec openspec/changes/link-list-footer/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-a-footer-under-its-links
@@ -530,7 +573,7 @@ export default {
 		async loadCounts() {
 			// A later call (a sign-out, another visitor) wins over a read
 			// still under way, so a count never outlives its visitor.
-			const load = ++this.countLoad
+			const load = this.startCountLoad()
 			if (ownShell(this.mijn) === null) {
 				this.countStore = {}
 				return
@@ -546,19 +589,48 @@ export default {
 		},
 
 		/**
-		 * The rows of one counted collection, or null when it is not offered.
+		 * Start a new count load: the papers reader starts afresh and the
+		 * load number moves on, so an older load stops writing.
 		 *
-		 * @param {{app: string, collection: string}} source A counted collection.
-		 * @return {Promise<Array|null>} The rows, or null.
+		 * @return {number} The number of this load.
+		 * @spec openspec/changes/folder-paper-counts/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 */
+		startCountLoad() {
+			// A fresh papers reader per load, so a sign-out or a failed read is not kept.
+			this.paperApi = null
+			return ++this.countLoad
+		},
+
+		/**
+		 * The rows of one counted collection, or its papers when the source
+		 * names a group of them; null when it is not offered.
+		 *
+		 * @param {{app: string, collection: string, documents?: string}} source A counted collection.
+		 * @return {Promise<Array|null>} The rows or papers, or null.
 		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
 		 */
 		async readCount(source) {
-			const collection = ownCollection(
-				this.mijn,
-				source.app,
-				source.collection,
-			)
-			return collection ? ownRows(this.mijn, collection) : null
+			const collection = ownCollection(this.mijn, source.app, source.collection)
+			if (!collection) {
+				return null
+			}
+			const rows = await ownRows(this.mijn, collection)
+			return source.documents
+				? this.readPaperCount({ collection, rows, group: source.documents })
+				: rows
+		},
+
+		/**
+		 * The papers of one group on the given rows, read through the same
+		 * once-per-row reader the documents table uses.
+		 *
+		 * @param {{collection: object, rows: Array|null, group: string}} read The collection the papers hang on, its rows and the papers group.
+		 * @return {Promise<Array|null>} The papers, or null when they cannot be read.
+		 * @spec openspec/changes/folder-paper-counts/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 */
+		readPaperCount(read) {
+			this.paperApi = this.paperApi || documentsReadOnce(this.mijn?.api)
+			return readPapers({ ...read, api: this.paperApi })
 		},
 
 		/**
@@ -788,6 +860,39 @@ export default {
 	font-weight: 700;
 }
 
+/* A heading drawn as an eyebrow (board conduction/PtDocuments, "Mappen"). */
+.nl-link-list__eyebrow {
+	margin: 0;
+	padding: 0.25rem 0.75rem 0.625rem;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--nldesign-color-text-secondary, inherit);
+}
+
+/* The icon before each link (linkIcon), in the link's own colour. */
+.nl-link-list__icon {
+	flex: none;
+	inline-size: 20px;
+	block-size: 20px;
+	margin-inline-end: 0.625rem;
+}
+
+/* A note under the links, set off by a rule (board conduction/PtDocuments). */
+.nl-link-list__note {
+	margin: 0.875rem 0.75rem 0;
+	padding-block-start: 0.875rem;
+	border-block-start: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border, currentcolor)
+		);
+	font-size: 0.8125rem;
+	line-height: 1.5;
+	color: var(--nldesign-color-text-secondary, inherit);
+}
+
 /* The part under the links (board conduction/PtAccount: "Je organisatie",
    the name, "Naar Team"), set off by a rule. */
 .nl-link-list__footer {
@@ -850,8 +955,18 @@ export default {
 	}
 
 	.nl-link-list--side .utrecht-link-list__link[aria-current='page'] {
+		position: relative;
 		border-radius: 0.375rem;
-		box-shadow: inset 0 -3px 0 var(--nldesign-color-primary, currentcolor);
+	}
+
+	/* The bar under the current tab stops where the corner curve starts. */
+	.nl-link-list--side .utrecht-link-list__link[aria-current='page']::after {
+		content: '';
+		position: absolute;
+		inset-block-end: 0;
+		inset-inline: 0.375rem;
+		border-block-end: 3px solid var(--nldesign-color-primary, currentcolor);
+		pointer-events: none;
 	}
 }
 

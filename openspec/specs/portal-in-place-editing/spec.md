@@ -100,16 +100,19 @@ OpenRegister refuses a menu write by anyone else.
 #### Scenario: The editor groups reach the menu schema
 - **GIVEN** the editor groups `redactie`
 - **WHEN** they are applied
-- **THEN** the `menu` schema's create, update and delete rules name `redactie`, and its read rules are unchanged
+- **THEN** the `menu` schema's create, update and delete rules name `redactie`
+- **AND** its read rules keep the public rule on published items and the staff group, and gain `redactie`, so an editor can read what they may write
+- @e2e exclude covered by tests/Unit/Service/PageEditorServiceTest.php testTheEditorGroupsAlsoWriteTheMenu (phpunit)
 
 ### Requirement: The editor names a block by its widget's name
 
-The page editor MUST name a placed block by its widget's name, the same name the widget picker shows: the registry entry's `displayName` ("Tekst (markdown)"), else its key written as words. This holds for the block's bar on the page, its accessible name and the title of its configuration dialog. The raw key ("markdown") MUST NOT be shown where a name exists.
+The page editor MUST name a placed block by its widget's name, the same name the widget picker shows: the public label the portal gives it ("Tekst" for `markdown`), else the registry entry's `displayName`, else its key written as words. This holds for the block's bar on the page, its accessible name and the title of its configuration dialog. The raw key ("markdown") MUST NOT be shown where a name exists.
 
 #### Scenario: A text block on the page
 - **GIVEN** an editor places a `markdown` block
 - **WHEN** the page is in edit mode and the editor chooses Configure on it
-- **THEN** the block's bar reads "Tekst (markdown)" and the dialog's title names "Tekst (markdown)"
+- **THEN** the block's bar reads "Tekst" and the dialog's title reads "Widget settings: Tekst"
+- @e2e exclude covered by tests/page-editor.spec.mjs 'a widget reads by its name: the public label, the registry name, else the key in words', 'a widget’s public label outranks its registry name, in the bar and in the dialog title' and 'the editor shows the widget name, never the raw key, in the cell bar, the item name and the inspector' (node)
 
 ### Requirement: The editor's notices must read at AA contrast
 
@@ -203,6 +206,7 @@ Outside edit mode the square SHALL offer, in this order (board `portaliq/PtSiteP
 - @e2e exclude covered by tests/buildiq-square.spec.mjs 'outside edit mode: edit, add (disabled), pages, menu, beheeromgeving, in that order' (node)
 
 #### Scenario: Concept opslaan saves a draft
+
 - **GIVEN** the edit mode on `/over-ons` with one widget added
 - **WHEN** the editor chooses "Concept opslaan" in the buildiq square
 - **THEN** the page's `draftBody` holds the new widget and the public page is unchanged
@@ -227,7 +231,7 @@ A site address carrying `cn_edit=1` SHALL open that page's edit mode once, after
 - **GIVEN** a visitor on the portal's own domain, where the editing context answers `canEdit: false`
 - **WHEN** they open an address with `cn_edit=1`
 - **THEN** the page renders as for any visitor and no editing control is present
-- @e2e exclude covered by tests/buildiq-square.spec.mjs 'the shell opens edit mode from the address only once the context said yes' and 'a visitor who may not edit gets no square at all' (node)
+- @e2e exclude covered by tests/editing-context-golden.spec.mjs 'every refusal and every failure is null' (a `canEdit: false` answer gives no context) and tests/buildiq-square.spec.mjs 'the shell opens edit mode from the address only once the context said yes' (a refusal returns before the address is read) (node)
 
 ### Requirement: The portal edit bar MUST be launchpad's edit bar without its dashboard controls (REQ-PGW-006)
 
@@ -238,8 +242,10 @@ In edit mode the portal SHALL show one edit bar across the top of the page (boar
 - **WHEN** they look at the edit bar
 - **THEN** it reads "Je bewerkt Werk in uitvoering" and "Concept · 2 wijzigingen"
 - **AND** it offers Ongedaan maken, Opnieuw, Widget toevoegen, Concept opslaan, Weggooien and Publiceren, and neither Kolommen nor Dashboardinstellingen
+- @e2e exclude covered by tests/site-edit-mode.spec.mjs 'the edit bar reads in Dutch as the board draws it: the title, the draft state and the six actions (REQ-PGW-006)' and 'the edit bar offers the six actions of REQ-PGW-006 and no dashboard controls' (node; they read the bar's source and the Dutch catalogue, no browser renders it)
 
 #### Scenario: Weggooien keeps the published page
 - **GIVEN** a page with a saved draft
 - **WHEN** the editor chooses Weggooien and confirms
 - **THEN** the draft is gone and visitors still see the published version
+- @e2e exclude covered by tests/page-editor.spec.mjs 'discarding a draft of a markdown page leaves its body as it was' and tests/page-editor-regions.spec.mjs 'discarding a draft keeps the published regions as they were' and tests/page-editor-draft-and-discard.spec.mjs 'Weggooien removes the draft and keeps the published body' (node); the confirmation before it runs is asserted in tests/site-edit-mode.spec.mjs 'the edit bar offers the six actions of REQ-PGW-006 and no dashboard controls'

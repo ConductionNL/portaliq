@@ -240,21 +240,50 @@ export function addressOfRoute(route, href, config) {
 }
 
 /**
- * A shareable address for one record shown on the page it is listed on
- * (`?record=<id>`): the page's route, the portal and the language stay, so
- * the link opens the same portal on a host that serves several.
+ * A shareable address for one record shown on the page it is listed on: the
+ * page's route, the portal and the language stay, so the link opens the same
+ * portal on a host that serves several. On a host that serves the site at its
+ * root the record is the last segment of the path (`/bestuur/besluiten/<id>`);
+ * elsewhere, and under the home page, it is `?record=<id>`.
  *
  * @param {string} id The record id.
  * @param {string} href The address in the address bar.
  * @param {object} config The runtime config.
+ * @param {string} [segment] The record segment the address bar already holds, or ''.
  * @return {URL} The address.
  * @spec openspec/specs/site-navigation/spec.md#requirement-a-link-to-a-record-or-a-search-result-keeps-the-portal-and-the-route-req-rsl-001
+ * @spec openspec/changes/short-paths-for-pages-and-records/specs/portal-settings/spec.md#requirement-a-record-must-open-on-a-path-of-its-page-req-srh-006
  */
-export function addressOfRecord(id, href, config) {
-	const url = addressOfRoute(routeOfLocation(new URL(href), config), href, config)
+export function addressOfRecord(id, href, config, segment = '') {
+	const route = pageRouteOf(routeOfLocation(new URL(href), config), segment)
+	const url = addressOfRoute(route, href, config)
+	if (addressingOf(config, url.pathname).root && route !== '/') {
+		url.pathname = `${pathOfRoute(route)}/${encodeURIComponent(String(id))}`
+		return url
+	}
 	url.searchParams.set('record', id)
 
 	return url
+}
+
+/**
+ * The route of the page a record path sits under: the route without the
+ * record segment at its end (`/bestuur/besluiten/abc`, segment `abc` →
+ * `/bestuur/besluiten`). A route that does not end in the segment stays.
+ *
+ * @param {string} route The route read from the address.
+ * @param {string} segment The record segment, or ''.
+ * @return {string} The page's route.
+ * @spec openspec/changes/short-paths-for-pages-and-records/specs/portal-settings/spec.md#requirement-a-record-must-open-on-a-path-of-its-page-req-srh-006
+ */
+export function pageRouteOf(route, segment) {
+	const text = String(route || '/')
+	const tail = `/${String(segment || '')}`
+	if (tail === '/' || !text.endsWith(tail) || text === tail) {
+		return text
+	}
+
+	return text.slice(0, -tail.length)
 }
 
 /**
@@ -299,4 +328,43 @@ export function splitRoute(link) {
 		path: text.slice(0, at) || '/',
 		query: new URLSearchParams(text.slice(at + 1)),
 	}
+}
+
+/**
+ * A short path split into the page it names and the record segment after it
+ * (`/bestuur/besluiten/vaststelling-2027` → page `/bestuur/besluiten`,
+ * segment `vaststelling-2027`). A path that is itself a page has no segment.
+ * Only the last path segment can name a record, and only under a page that
+ * exists, so a mistyped page never reads as a record of its parent's parent.
+ *
+ * @param {string} path The route read from the address, with a leading slash.
+ * @param {string[]} pageRoutes The routes of the site's pages.
+ * @return {{route: string, segment: string}} The page route and the segment, or '' for none.
+ * @spec openspec/changes/short-paths-for-pages-and-records/specs/portal-settings/spec.md#requirement-a-record-must-open-on-a-path-of-its-page-req-srh-006
+ */
+export function recordPathOf(path, pageRoutes) {
+	const routes = new Set(
+		(pageRoutes || []).map(
+			(route) => '/' + String(route).replace(/^\/+|\/+$/g, ''),
+		),
+	)
+	const clean = '/' + String(path || '').replace(/^\/+|\/+$/g, '')
+	if (routes.has(clean) || clean === '/') {
+		return { route: clean, segment: '' }
+	}
+
+	const cut = clean.lastIndexOf('/')
+	const parent = cut > 0 ? clean.slice(0, cut) : ''
+	if (parent !== '' && routes.has(parent)) {
+		let segment = clean.slice(cut + 1)
+		try {
+			segment = decodeURIComponent(segment)
+		} catch {
+			// A malformed escape stays as written: it finds no record.
+		}
+
+		return { route: parent, segment }
+	}
+
+	return { route: clean, segment: '' }
 }

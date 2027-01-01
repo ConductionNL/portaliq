@@ -72,7 +72,8 @@
 				v-if="open || alwaysOpen"
 				:id="`pq-action-form-${resolved.id}`"
 				ref="form"
-				class="pq-action-block__form">
+				class="pq-action-block__form"
+				:class="{ 'pq-action-block__form--open': alwaysOpen }">
 				<!-- A form that is always open (a reply form under a
 				     conversation) is named by its own field, without a heading
 				     or a cancel button of its own (board conduction/PtTicket). -->
@@ -495,3 +496,68 @@ export default {
 	},
 }
 </script>
+
+<style scoped>
+/* A form that is always open (the reply under a conversation, board
+   conduction/PtTicket 'Je antwoord') stands in a card with the detail card's
+   tokens, its text field padded, its buttons at the end of the line. Unset
+   tokens draw it flat, as before. */
+.pq-action-block__form--open {
+	padding: var(--nldesign-website-detail-card-padding, 0);
+	border: var(--nldesign-website-detail-card-border-width, 0) solid
+		var(--nldesign-website-detail-card-border-color, transparent);
+	border-radius: var(--nldesign-website-detail-card-border-radius, 0);
+	background: var(--nldesign-website-detail-card-background, transparent);
+}
+
+.pq-action-block__form--open :deep(.utrecht-textarea) {
+	padding: var(--nldesign-website-reply-field-padding, 0.5rem);
+	inline-size: 100%;
+	box-sizing: border-box;
+}
+
+/* The file line and the send button share the last row: the file field
+   on the left, the buttons at the end (board conduction/PtTicket). Every
+   other child of the form keeps the full width. */
+.pq-action-block__form--open :deep(.pq-schema-form) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: var(--utrecht-space-inline-md, 1rem);
+	align-items: center;
+}
+
+.pq-action-block__form--open :deep(.pq-schema-form > *) {
+	grid-column: 1 / -1;
+}
+
+.pq-action-block__form--open
+	:deep(.pq-schema-form > .pq-field:has(input[type='file'])) {
+	grid-column: 1;
+}
+
+.pq-action-block__form--open :deep(.pq-schema-form > .pq-schema-form__buttons) {
+	grid-column: 2;
+	justify-content: flex-end;
+	margin-block-start: 0;
+}
+
+/* On a phone (390 px) the file line and the send button stack, the button
+   under the file field at the end of the line, as the board draws it. */
+@media (max-width: 600px) {
+	.pq-action-block__form--open :deep(.pq-schema-form) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.pq-action-block__form--open
+		:deep(.pq-schema-form > .pq-field:has(input[type='file'])),
+	.pq-action-block__form--open
+		:deep(.pq-schema-form > .pq-schema-form__buttons) {
+		grid-column: 1;
+	}
+
+	.pq-action-block__form--open
+		:deep(.pq-schema-form > .pq-schema-form__buttons) {
+		margin-block-start: var(--utrecht-space-block-md, 1rem);
+	}
+}
+</style>

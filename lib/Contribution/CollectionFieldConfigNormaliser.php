@@ -61,7 +61,7 @@ class CollectionFieldConfigNormaliser {
 	/**
 	 * The render kinds a line column or a total may ask for.
 	 */
-	private const LINE_RENDERS = ['text', 'number', 'currency', 'date', 'chip'];
+	private const LINE_RENDERS = ['text', 'number', 'currency', 'date', 'chip', 'link'];
 
 	/**
 	 * The tones a `chip` column may give a value: the data badge's states.
@@ -306,7 +306,7 @@ class CollectionFieldConfigNormaliser {
 
 	/**
 	 * One entry of a line field's `columns` or `totals`, a column with its
-	 * empty word.
+	 * empty word and, for a link column, its address and word.
 	 *
 	 * @param array<mixed> $item         The declared entry.
 	 * @param bool         $withEmphasis Whether the entry may carry `emphasis` (a total, not a column).
@@ -316,10 +316,11 @@ class CollectionFieldConfigNormaliser {
 	private function decoratedEntry(array $item, bool $withEmphasis): ?array {
 		$line = $this->lineEntry(item: $item, withEmphasis: $withEmphasis);
 		if ($line === null || $withEmphasis === true) {
-			return $line;
+			return (new ColumnLinkNormaliser())->forTotal(entry: $line);
 		}
 
-		return (new ColumnEmptyTextNormaliser())->apply(entry: $line, source: $item);
+		$line = (new ColumnEmptyTextNormaliser())->apply(entry: $line, source: $item);
+		return (new ColumnLinkNormaliser())->apply(entry: $line, source: $item);
 	}//end decoratedEntry()
 
 	/**

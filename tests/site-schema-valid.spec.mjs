@@ -25,6 +25,7 @@ import addFormats from 'ajv-formats'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { resolveRelativeDates } from './support/relative-dates.mjs'
 
 const root = new URL('../', import.meta.url)
 const read = (path) => JSON.parse(readFileSync(new URL(path, root), 'utf8'))
@@ -37,6 +38,7 @@ const LISTS = {
 	sharedBlocks: 'sharedBlock',
 	menus: 'menu',
 	pages: 'page',
+	media: 'media',
 	news: 'newsItem',
 	glossary: 'glossaryTerm',
 }
@@ -54,9 +56,35 @@ const validators = {}
 function validatorOf(name) {
 	if (validators[name] === undefined) {
 		const { $id, ...schema } = schemas[name]
-		validators[name] = ajv.compile(schema)
+		validators[name] = ajv.compile(withoutRelationRefs(schema))
 	}
 	return validators[name]
+}
+
+/**
+ * The schema without OpenRegister's relation markers. In the register's
+ * relation dialect (ADR-062) `$ref` names another schema by its slug, such as
+ * `$ref: glossaryTerm` on a uuid string; OpenRegister resolves that relation
+ * itself, and ajv cannot. The uuid string keeps its type and format check.
+ *
+ * @param {*} node A schema or part of one.
+ * @return {*} A copy without slug-valued `$ref`s.
+ */
+function withoutRelationRefs(node) {
+	if (Array.isArray(node)) {
+		return node.map(withoutRelationRefs)
+	}
+	if (node === null || typeof node !== 'object') {
+		return node
+	}
+	const copy = {}
+	for (const [key, value] of Object.entries(node)) {
+		if (key === '$ref' && typeof value === 'string' && /^[A-Za-z][\w-]*$/.test(value)) {
+			continue
+		}
+		copy[key] = withoutRelationRefs(value)
+	}
+	return copy
 }
 
 /**
@@ -74,6 +102,11 @@ function owned(schema, object, portal) {
 			status: 'published',
 			...object,
 		}
+	}
+	if (schema === 'media') {
+		// The file is attached after the item exists, it is no property of the item.
+		const { file, ...stored } = object
+		return { portal: portal.slug, ...stored }
 	}
 	return { portal: portal.slug, ...object }
 }
@@ -105,7 +138,12 @@ for (const file of sites) {
 			assert.ok(schemas[schema], `the register has a ${schema} schema`)
 			const validate = validatorOf(schema)
 			site[list].forEach((object, index) => {
-				const written = owned(schema, object, site.portal)
+				// The catalogue resolves the news's relative-date placeholders before install.
+				const written = owned(
+					schema,
+					list === 'news' ? resolveRelativeDates(object) : object,
+					site.portal,
+				)
 				assert.ok(
 					validate(written),
 					`${list}[${index}]: ${JSON.stringify(validate.errors?.slice(0, 5))}`,

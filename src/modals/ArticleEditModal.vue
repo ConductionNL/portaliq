@@ -146,8 +146,6 @@ import {
 import FolderImage from 'vue-material-design-icons/FolderImage.vue'
 import { createArticle, updateArticle } from '../lib/articlesApi.js'
 
-import '@nextcloud/dialogs/style.css'
-
 const LANGUAGE_OPTIONS = [
 	{ value: 'nl', label: 'Nederlands' },
 	{ value: 'en', label: 'English' },

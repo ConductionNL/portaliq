@@ -44,7 +44,7 @@ export function filtersIn(raw, locale) {
 /**
  * @param {unknown} filter One filter as declared.
  * @param {string} lang The page language.
- * @return {{field: string, label: string, mine?: boolean}|null} The filter, or null; `mine` for a chip that keeps the rows holding the signed-in person's name.
+ * @return {{field: string, label: string, mine?: boolean, pressed?: boolean}|null} The filter, or null; `mine` for a chip that keeps the rows holding the signed-in person's name, `pressed` for one that starts pressed.
  */
 function filterIn(filter, lang) {
 	const field = String(filter?.field ?? '').trim()
@@ -52,7 +52,18 @@ function filterIn(filter, lang) {
 	if (!FIELD.test(field) || label === '') {
 		return null
 	}
-	return filter?.mine === true ? { field, label, mine: true } : { field, label }
+	return { field, label, ...mineParts(filter) }
+}
+
+/**
+ * @param {unknown} filter One filter as declared.
+ * @return {{mine?: boolean, pressed?: boolean}} Its chip flags: nothing for a plain filter, `pressed` only on a `mine` chip.
+ */
+function mineParts(filter) {
+	if (filter?.mine !== true) {
+		return {}
+	}
+	return filter?.pressed === true ? { mine: true, pressed: true } : { mine: true }
 }
 
 /**
@@ -151,6 +162,34 @@ function valueOf(row, field) {
 	return ['string', 'number', 'boolean'].includes(typeof value)
 		? String(value)
 		: ''
+}
+
+/**
+ * The chosen values with the `pressed` `mine` chips filled in: a chip that
+ * starts pressed keeps the signed-in person's rows until its field has been
+ * chosen ('' once released), so releasing it sticks.
+ *
+ * @param {{filters?: Array<object>, chosen?: object, session?: object|null}} input The table's filters, what the visitor chose by field, and the session.
+ * @return {object} The chosen values to filter by.
+ * @spec openspec/changes/portal-tickets-list-set-tokens/specs/portal-contribution-contract/spec.md#requirement-a-mine-chip-may-start-pressed
+ */
+export function chosenWithPressed({ filters, chosen, session }) {
+	const out = { ...(chosen || {}) }
+	for (const filter of Array.isArray(filters) ? filters : []) {
+		if (startsPressed(filter, out)) {
+			out[filter.field] = mineChoice(false, session)
+		}
+	}
+	return out
+}
+
+/**
+ * @param {object} filter One filter.
+ * @param {object} chosen The values chosen so far, by field.
+ * @return {boolean} Whether it is a pressed `mine` chip nobody has chosen yet.
+ */
+function startsPressed(filter, chosen) {
+	return filter?.mine === true && filter?.pressed === true && !(filter.field in chosen)
 }
 
 /**

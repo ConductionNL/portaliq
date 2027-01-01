@@ -105,13 +105,11 @@ the runbook link when there is one. Agreeing or asking to move it MUST go throug
 conduction/PtEnvironment, commonground/PtStart, commonground/PtEnvironment.
 
 #### Scenario: The client asks to move an update
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the update to Nextcloud 33.0.2 is planned for Saturday 20 December, 02.00
 - WHEN Sanne chooses to move it and gives a reason
 - THEN a ticket is opened for her organisation that names the update and her reason, and the window keeps its date until the operator changes it
 
 #### Scenario: The client agrees to an update
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the update is planned and waits for agreement
 - WHEN Sanne agrees
 - THEN her agreement is recorded on the ticket of that update, with her name and the time
@@ -124,7 +122,6 @@ ticket. Board: conduction/PtEnvironment ("Back-ups"), commonground/PtEnvironment
 "Een bestand of map terugzetten").
 
 #### Scenario: A restore becomes a ticket
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the last back-up ran last night at 02.14
 - WHEN Sanne asks to restore a folder and names it
 - THEN a ticket is opened for her organisation naming the folder and the back-up she chose
@@ -145,11 +142,11 @@ label, a date and a tone that marks an incident apart from a change. Board: cond
 
 The portal MUST show the address of the workplace, other addresses it answers on, when its
 certificate ends, the identity provider, how groups are synchronised and whether administrators need
-a second step. A change MUST be asked through a ticket. Board: commonground/PtEnvironment (tab
-"Domein en inloggen", "Instellingen wijzigen").
+a second step. A change MUST be asked through a ticket, and that ticket MUST carry the settings as they
+are when it is asked, read from the visitor's own environment record only. Board:
+commonground/PtEnvironment (tab "Domein en inloggen", "Instellingen wijzigen").
 
 #### Scenario: The client asks for a settings change
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the workplace answers on `werkplek.noorderwaard.nl`
 - WHEN Sanne asks to change the sign-in settings
 - THEN a ticket is opened for her organisation with the current settings attached
@@ -171,10 +168,14 @@ For an organisation whose Nextcloud is not run by the operator, the portal MUST 
 facts, health, back-ups or maintenance. It MUST show the operator's apps the client uses with the
 newest version in the app store and a link to the release notes, and say that the client updates
 in their own app store. Board: conduction/PtHomeMkb ("eigen beheer", "Open de app store",
-"Pipelinq 1.6 staat klaar in de app store").
+"Pipelinq 1.6 staat klaar in de app store"). Which blocks a self-hosted client sees is site
+configuration: an overview block MAY declare `shownWhen` (an app, a collection of the visitor's own
+rows and a `{field, in}` condition), and the site MUST draw it only when one of those rows meets the
+condition. mijn-conduction gates its maintenance block on the environment's `kind` being `platform`
+or `instance`. While the rows are read the block waits; when they cannot be read the block shows as
+before. A client without stackiq installed sends no apps, so the portal shows no update block.
 
 #### Scenario: A self-hosted client sees an update waiting
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN Veldhuis Engineering hosts its own Nextcloud and uses Pipelinq
 - WHEN Bram opens the overview after Pipelinq 1.6 is released
 - THEN he sees that 1.6 is ready in the app store with a link to its release notes, and no hosting or back-up block
@@ -184,11 +185,12 @@ in their own app store. Board: conduction/PtHomeMkb ("eigen beheer", "Open de ap
 The overview MUST show a row of tiles: environment, tickets, invoices and the next update on
 mijn.conduction.nl; availability, users, storage, apps and tickets on mijn.commonground.nu. Each tile
 MUST carry a state label, a number, a short note and a link to its page, and MUST read its number
-from the capability that owns it. Which tiles a portal shows and in which order is site
+from the capability that owns it. A tile whose source does not answer MUST say so ("Nu niet beschikbaar")
+in place of its empty value when the site configures that text; the label of a tile links to its page when
+the site configures a link. Which tiles a portal shows and in which order is site
 configuration. Board: conduction/PtHome, conduction/PtHomeMkb, commonground/PtStart.
 
 #### Scenario: Two portals, two rows of tiles, one code path
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN the sites `mijn-conduction` and `mijn-commonground` each configure their tiles
 - WHEN a client opens the overview on each host
 - THEN each shows its own tiles in its own order, and a tile whose source does not answer says so

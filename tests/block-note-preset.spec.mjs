@@ -78,7 +78,7 @@ test('the note button hands its preset to the page, which opens the form with it
 	const block = read('src/site/components/mijn/BlockNote.vue')
 	assert.match(block, /\$emit\('action', note\.action, note\.preset \|\| null\)/)
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	assert.match(page, /openFromAction\(action, preset = null\)/)
+	assert.match(page, /openFromAction\(action, preset = null(, headButton = null)?\)/)
 	assert.match(page, /\.\.\.\(preset \? \{ preset \} : \{\}\)/)
 })
 

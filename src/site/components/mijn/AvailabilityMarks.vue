@@ -130,6 +130,15 @@ export default {
 	margin: 0;
 }
 
+/* The card comes from the theme (board conduction/PtEnvironment); unthemed it stays plain. */
+.pq-availability--card {
+	padding: var(--nldesign-website-collection-card-padding, 0);
+	border: var(--nldesign-website-collection-card-border-width, 0) solid
+		var(--nldesign-website-collection-card-border-color, transparent);
+	border-radius: var(--nldesign-website-collection-card-border-radius, 0);
+	background: var(--nldesign-website-collection-card-background, transparent);
+}
+
 .pq-availability__range {
 	display: flex;
 	justify-content: space-between;
