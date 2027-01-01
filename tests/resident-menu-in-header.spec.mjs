@@ -415,6 +415,43 @@ test('a dropdown carries the portal summary line of its counted item (PtChrome)'
 	)
 })
 
+test('a summary with placement item stands under its own item, not at the foot (PtChrome)', () => {
+	const groups = [
+		{
+			key: 'g1',
+			title: 'Tickets',
+			items: [
+				item('pipelinq:organisationRequests', 'Mijn tickets', '/mijn/tickets'),
+				item('/aanvragen', 'Aanvragen', '/aanvragen'),
+			],
+		},
+	]
+	const describe = {
+		locale: 'nl',
+		badges: { 'pipelinq:organisationRequests': { collection: 'clientRequests', where: { status: ['open', 'awaiting_customer'] } } },
+		summaries: {
+			'pipelinq:organisationRequests': {
+				placement: 'item',
+				counts: { waiting: { status: ['awaiting_customer'] } },
+				texts: { nl: '{count} open, waarvan {waiting} wacht op jou' },
+			},
+		},
+		recordRows: { 'pipelinq:clientRequests': [{ status: 'open' }, { status: 'open' }, { status: 'awaiting_customer' }] },
+	}
+	const described = withDescriptions(residentBarMenu(groups, 'Mijn omgeving'), {
+		locale: 'nl',
+		descriptions: { 'pipelinq:organisationRequests': { nl: 'Je meldingen volgen' } },
+	})
+	const [tickets] = withSummaries(described, describe).items
+	assert.equal(Object.hasOwn(tickets, 'summary'), false, 'no line at the foot')
+	const first = tickets.items.find((one) => one.key === 'pipelinq:organisationRequests')
+	assert.equal(first.description, '3 open, waarvan 1 wacht op jou')
+	assert.equal(tickets.items.find((one) => one.key === '/aanvragen').description, undefined)
+	// Nothing counted: the item keeps its own description.
+	const [quiet] = withSummaries(described, { ...describe, recordRows: {} }).items
+	assert.equal(quiet.items.find((one) => one.key === 'pipelinq:organisationRequests').description, 'Je meldingen volgen')
+})
+
 test('the dropdown draws the summary line and mijn-conduction declares it', () => {
 	const vue = read('src', 'site', 'components', 'SiteMenu.vue')
 	assert.match(vue, /v-if="item\.summary"[\s\S]*data-testid="site-menu-summary"/)

@@ -1236,6 +1236,7 @@
 			},
 			"summaries": {
 				"pipelinq:organisationRequests": {
+					"placement": "item",
 					"counts": {
 						"waiting": {
 							"status": ["awaiting_customer"]
