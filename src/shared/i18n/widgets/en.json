@@ -172,6 +172,8 @@
 	"Your open credential handovers": "Your open credential handovers",
 	"The keys and passwords handed to you that still wait for you, with how many are ready to view. Never shows a secret value.": "The keys and passwords handed to you that still wait for you, with how many are ready to view. Never shows a secret value.",
 	"Storage and users of your environment": "Storage and users of your environment",
+	"Sum per month of your own records": "Sum per month of your own records",
+	"The sum of one field of your own records per month of one year, as bars with the amount under each bar.": "The sum of one field of your own records per month of one year, as bars with the amount under each bar.",
 	"Storage and users in use in your own environment, against what your contract holds.": "Storage and users in use in your own environment, against what your contract holds.",
 	"Your prepaid hours": "Your prepaid hours",
 	"Each prepaid hour bundle of your organisation as a card: hours left of the hours bought, a bar of what is used and the term.": "Each prepaid hour bundle of your organisation as a card: hours left of the hours bought, a bar of what is used and the term.",

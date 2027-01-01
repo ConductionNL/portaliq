@@ -68,16 +68,21 @@ function submissionUrl(formId) {
  * the form could not be sent by anyone who arrived without a campaign link.
  *
  * @param {object} values The visitor's field values.
- * @param {object} tracking `{utmFirstTouch, utmLastTouch, referrer}`.
+ * @param {object} tracking `{utmFirstTouch, utmLastTouch, referrer, honeypot}`; the honeypot is sent only when a bot filled it.
  * @return {object} The body.
  */
 function submissionBody(values, tracking) {
-	return {
+	const body = {
 		...values,
 		utmFirstTouch: compactTouch(tracking.utmFirstTouch),
 		utmLastTouch: compactTouch(tracking.utmLastTouch),
 		referrer: tracking.referrer || '',
 	}
+	// Only a bot fills the honeypot; a person's submit never carries it.
+	if (String(tracking.honeypot || '') !== '') {
+		body._hp = String(tracking.honeypot)
+	}
+	return body
 }
 
 /**
