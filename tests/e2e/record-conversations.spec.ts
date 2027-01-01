@@ -43,6 +43,28 @@ const THREADS: Json[] = [
 const WAITING = ['t-vera', 't-sem']
 
 /**
+ * The threads the list endpoint answers for a filter, with the read state.
+ *
+ * @param threads the board's threads
+ * @param filter the `?filter=` value, or null
+ * @param allRead whether Mark all as read was called
+ * @return the rows
+ */
+function listThreads(threads: Json[], filter: string | null, allRead: boolean): Json[] {
+	const rows = threads.map((thread) => ({
+		...thread,
+		unread: allRead ? 0 : thread.unread,
+	}))
+	if (filter === 'unread') {
+		return rows.filter((thread) => thread.unread > 0)
+	}
+	if (filter === 'waiting') {
+		return rows.filter((thread) => WAITING.includes(thread.id))
+	}
+	return rows
+}
+
+/**
  * Stub the staff chat endpoints and record what the page calls.
  *
  * @param page the page
@@ -55,29 +77,18 @@ async function stubStaffChat(page: Page, threads: Json[]): Promise<string[]> {
 	await page.route(
 		'**/apps/portaliq/api/staff/messages/chat/**',
 		async (route: Route) => {
-			const request = route.request()
-			const url = new URL(request.url())
+			const url = new URL(route.request().url())
 			const path = url.pathname.replace(/^.*\/api\/staff\/messages\/chat/, '')
-			calls.push(`${request.method()} ${path}${url.search}`)
-			if (request.method() === 'POST' && path === '/threads/read') {
+			const method = route.request().method()
+			calls.push(`${method} ${path}${url.search}`)
+			if (method === 'POST' && path === '/threads/read') {
 				allRead = true
 				return route.fulfill({ status: 204, body: '' })
 			}
-			if (request.method() === 'GET' && path === '/threads') {
-				const filter = url.searchParams.get('filter')
-				let rows = threads.map((thread) => ({
-					...thread,
-					unread: allRead ? 0 : thread.unread,
-				}))
-				if (filter === 'unread') {
-					rows = rows.filter((thread) => thread.unread > 0)
-				}
-				if (filter === 'waiting') {
-					rows = rows.filter((thread) => WAITING.includes(thread.id))
-				}
-				return route.fulfill({ json: rows })
-			}
-			return route.fulfill({ json: [] })
+			const list = path === '/threads' && method === 'GET'
+			return route.fulfill({
+				json: list ? listThreads(threads, url.searchParams.get('filter'), allRead) : [],
+			})
 		},
 	)
 	return calls

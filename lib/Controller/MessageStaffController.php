@@ -244,31 +244,39 @@ class MessageStaffController extends Controller {
 	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-thread-list-names-the-resident-the-record-and-what-is-unread
 	 */
 	#[NoAdminRequired]
-	public function chatThreads(string $filter = ''): JSONResponse {
-		$listed = $this->threads()->getData();
-		$rows   = [];
-		foreach ((array)$listed as $thread) {
-			$summary = (array)($thread['summary'] ?? []);
-			$unread  = max(0, (int)($summary['unread'] ?? 0));
-			if ($filter === 'unread' && $unread === 0) {
-				continue;
+	public function chatThreads(string $filter=''): JSONResponse {
+		$rows = [];
+		foreach ((array)$this->threads()->getData() as $thread) {
+			$row = self::chatRow(thread: $thread, filter: $filter);
+			if ($row !== null) {
+				$rows[] = $row;
 			}
-
-			if ($filter === 'waiting' && (empty($summary['lastSentAt']) === true || empty($summary['lastFromMe']) === false)) {
-				continue;
-			}
-
-			$title = trim(implode(' - ', array_filter([(string)($thread['residentName'] ?? ''), (string)($thread['recordLabel'] ?? '')])));
-			$threadId = (string)($thread['id'] ?? '');
-			if ($title === '') {
-				$title = $threadId;
-			}
-
-			$rows[] = ['id' => $threadId, 'title' => $title, 'unread' => $unread];
 		}
 
 		return new JSONResponse($rows);
 	}//end chatThreads()
+
+	/**
+	 * One staff thread as a chat list row, or null when the filter leaves it out.
+	 *
+	 * @param array<string, mixed> $thread The thread with its resident name and summary.
+	 * @param string               $filter Empty, `unread` or `waiting`.
+	 *
+	 * @return array{id: string, title: string, unread: int}|null
+	 */
+	private static function chatRow(array $thread, string $filter): ?array {
+		$summary = (array)($thread['summary'] ?? []);
+		$unread  = max(0, (int)($summary['unread'] ?? 0));
+		$waiting = (empty($summary['lastSentAt']) === false && empty($summary['lastFromMe']) === true);
+		if (($filter === 'unread' && $unread === 0) || ($filter === 'waiting' && $waiting === false)) {
+			return null;
+		}
+
+		$id    = (string)($thread['id'] ?? '');
+		$title = trim(implode(' - ', array_filter([(string)($thread['residentName'] ?? ''), (string)($thread['recordLabel'] ?? '')])));
+
+		return ['id' => $id, 'title' => ($title === '') ? $id : $title, 'unread' => $unread];
+	}//end chatRow()
 
 	/**
 	 * Mark every thread of the staff member read: the chat page's Mark all as read action.

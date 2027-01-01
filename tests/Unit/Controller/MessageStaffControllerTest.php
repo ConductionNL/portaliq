@@ -303,20 +303,17 @@ class MessageStaffControllerTest extends TestCase {
 	 * message (waiting, nothing unread).
 	 */
 	private function threeThreadMessaging(): GuardianMessagingLeafInterface {
+		$staff = 'staff-leerkracht-5a';
+		$resident = static fn (string $at, array $readBy): array => ['senderRef' => 'ouder-1', 'sentAt' => $at, 'readBy' => $readBy];
+		$threads = [
+			't1' => [$resident('2027-01-01T09:00:00Z', [])],
+			't2' => [$resident('2027-01-01T09:00:00Z', [$staff]), ['senderRef' => $staff, 'sentAt' => '2027-01-01T10:00:00Z', 'readBy' => []]],
+			't3' => [$resident('2027-01-01T07:00:00Z', [$staff])],
+		];
+
 		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
-		$messaging->method('listThreads')->willReturn([
-			['id' => 't1', 'createdAt' => '2027-01-01T08:00:00Z'],
-			['id' => 't2', 'createdAt' => '2027-01-01T08:00:00Z'],
-			['id' => 't3', 'createdAt' => '2027-01-01T08:00:00Z'],
-		]);
-		$messaging->method('listMessages')->willReturnMap([
-			['t1', 'staff-leerkracht-5a', true, [['senderRef' => 'ouder-1', 'sentAt' => '2027-01-01T09:00:00Z', 'readBy' => []]]],
-			['t2', 'staff-leerkracht-5a', true, [
-				['senderRef' => 'ouder-1', 'sentAt' => '2027-01-01T09:00:00Z', 'readBy' => ['staff-leerkracht-5a']],
-				['senderRef' => 'staff-leerkracht-5a', 'sentAt' => '2027-01-01T10:00:00Z', 'readBy' => []],
-			]],
-			['t3', 'staff-leerkracht-5a', true, [['senderRef' => 'ouder-2', 'sentAt' => '2027-01-01T07:00:00Z', 'readBy' => ['staff-leerkracht-5a']]]],
-		]);
+		$messaging->method('listThreads')->willReturn(array_map(static fn (string $id): array => ['id' => $id, 'createdAt' => '2027-01-01T08:00:00Z'], array_keys($threads)));
+		$messaging->method('listMessages')->willReturnCallback(static fn (string $id): array => $threads[$id]);
 
 		return $messaging;
 	}//end threeThreadMessaging()
