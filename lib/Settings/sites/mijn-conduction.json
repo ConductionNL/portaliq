@@ -321,6 +321,7 @@
 		"headerTools": {
 			"accountMenu": true,
 			"compactMenu": true,
+			"phoneMenuHoldsAccount": true,
 			"accountEntryFirst": true,
 			"accountEntryRoute": "/account",
 			"languageMenu": true,
@@ -1097,7 +1098,13 @@
 						"en": "Tickets"
 					},
 					"items": [
-						"pipelinq:organisationRequests",
+						{
+							"item": "pipelinq:organisationRequests",
+							"name": "Mijn tickets",
+							"names": {
+								"en": "My tickets"
+							}
+						},
 						{
 							"name": "Ticket aanmaken",
 							"names": {
@@ -1235,6 +1242,7 @@
 			},
 			"summaries": {
 				"pipelinq:organisationRequests": {
+					"placement": "item",
 					"counts": {
 						"waiting": {
 							"status": ["awaiting_customer"]
@@ -1892,6 +1900,13 @@
 						"unit": "uur",
 						"units": {
 							"en": "hours"
+						},
+						"link": {
+							"label": "Bekijk alle boekingen",
+							"labels": {
+								"en": "See all bookings"
+							},
+							"href": "/documenten/strippenkaarten"
 						}
 					}
 				}
@@ -2039,6 +2054,54 @@
 							},
 							"href": "/mijn/pipelinq/contracts"
 						}
+					}
+				}
+			},
+			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnRecordList",
+					"props": {
+						"label": "Te tekenen",
+						"labels": {
+							"en": "To sign"
+						},
+						"sources": [
+							{
+								"app": "filinq",
+								"collection": "signerSigningRequests",
+								"folder": "Contracten",
+								"folders": {
+									"en": "Contracts"
+								},
+								"kind": "PDF",
+								"title": "documentName",
+								"until": "deadline",
+								"status": "status",
+								"statuses": {
+									"PENDING": {
+										"label": "Nieuw, teken voor {until}",
+										"labels": {
+											"en": "New, sign before {until}"
+										}
+									},
+									"IN_PROGRESS": {
+										"label": "Wordt getekend",
+										"labels": {
+											"en": "Being signed"
+										}
+									},
+									"COMPLETED": {
+										"label": "Getekend",
+										"labels": {
+											"en": "Signed"
+										}
+									}
+								},
+								"href": "/mijn/filinq/signerSigningRequests"
+							}
+						]
 					}
 				}
 			},
@@ -5516,7 +5579,7 @@
 						"props": {
 							"card": true,
 							"ledeBeside": true,
-							"display": "open-cards",
+							"display": "cards",
 							"label": "Facturen",
 							"lede": "Op factuur, geen automatische incasso.",
 							"limit": 3,
@@ -5563,7 +5626,7 @@
 									"amount": "grossAmount"
 								}
 							],
-							"empty": "Je hebt geen openstaande facturen."
+							"empty": "Je hebt nog geen facturen."
 						}
 					},
 					{
@@ -5701,6 +5764,7 @@
 									},
 									"kind": "PDF",
 									"title": "invoiceNumber",
+									"meta": "invoiceNote",
 									"prefix": "Factuur",
 									"prefixes": {
 										"en": "Invoice"
@@ -5727,8 +5791,7 @@
 											}
 										}
 									},
-									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"href": "/mijn/shillinq/salesInvoices"
 								}
 							],
 							"empty": "Hier staan je contracten en facturen zodra we er een voor je klaarzetten.",
@@ -5909,7 +5972,7 @@
 						"props": {
 							"card": true,
 							"ledeBeside": true,
-							"display": "open-cards",
+							"display": "cards",
 							"label": "Invoices",
 							"lede": "By invoice, no direct debit.",
 							"limit": 3,
@@ -5956,7 +6019,7 @@
 									"amount": "grossAmount"
 								}
 							],
-							"empty": "You have no open invoices."
+							"empty": "You have no invoices yet."
 						}
 					},
 					{
@@ -6085,6 +6148,7 @@
 									},
 									"kind": "PDF",
 									"title": "invoiceNumber",
+									"meta": "invoiceNote",
 									"prefix": "Factuur",
 									"prefixes": {
 										"en": "Invoice"
@@ -6111,8 +6175,7 @@
 											}
 										}
 									},
-									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"href": "/mijn/shillinq/salesInvoices"
 								}
 							],
 							"empty": "Your contracts and invoices show up here as soon as we put one ready for you.",

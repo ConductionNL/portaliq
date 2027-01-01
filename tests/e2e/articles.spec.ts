@@ -433,7 +433,7 @@ test.describe('marketing-articles: the screens', () => {
 
 		await signInAsEditor(page)
 		await openArticlesFromMenu(page)
-		// Board PtArticles: "Nieuw artikel" beside the title. It goes to another page, so it is a link styled as the primary button.
+		// Board PtArticles: "Nieuw artikel" beside the title. It opens the article editor over the list.
 		const newArticle = /^\s*(New article|Nieuw artikel)\s*$/
 		await page
 			.getByRole('link', { name: newArticle })
@@ -441,11 +441,10 @@ test.describe('marketing-articles: the screens', () => {
 			.first()
 			.click()
 
-		// The manifest page ArticleNew mounts ArticleFormView, which opens the
-		// one article editor (ArticleEditModal) in create mode.
-		await test.step('ArticleFormView: /articles/new opens the article editor in create mode', async () => {
-			await expect(page).toHaveURL(/\/articles\/new$/)
-			await expect(page.locator('.article-form-view')).toBeAttached()
+		// The registry modal article-create-modal is the one article editor
+		// (ArticleEditModal) in create mode; on save it opens the new article.
+		await test.step('article-create-modal: New article opens the article editor in create mode', async () => {
+			await expect(page).toHaveURL(/\/articles$/)
 			const dialog = page.getByRole('dialog')
 			await expect(dialog.getByLabel(/^(Title|Titel)\*?$/)).toHaveValue('')
 			await dialog.getByLabel(/^(Title|Titel)\*?$/).fill(title)
@@ -456,7 +455,7 @@ test.describe('marketing-articles: the screens', () => {
 		})
 
 		// Created: the article page opens, with its lifecycle moves.
-		await expect(page).toHaveURL(/\/articles\/(?!new)[^/]+$/, {
+		await expect(page).toHaveURL(/\/articles\/[^/]+$/, {
 			timeout: 30_000,
 		})
 		const id = new URL(page.url()).pathname.split('/').pop() as string
