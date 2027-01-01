@@ -161,7 +161,7 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 	private function ownRowsOfCollection(CaseListRun $run, CaseListSource $source): array {
 		$read = (new UniqueCaseRows())->merged(
 			lists: [
-				$this->readCases(subject: $run->subject, collection: $source->collection, contributingApp: $source->appId),
+				$this->readCases(run: $run, source: $source),
 				$this->companyCases(subject: $run->subject, source: $source),
 			]
 		);
@@ -517,51 +517,34 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 	 * Read one case collection, subject-scoped, or nothing when it cannot be
 	 * scoped at all.
 	 *
-	 * @param array<string, mixed> $subject The resolved subject.
-	 * @param array<string, mixed> $collection The declared case collection.
-	 * @param string $contributingApp The owning app, the claim's namespace.
+	 * @param CaseListRun    $run    The listing.
+	 * @param CaseListSource $source The case collection and its app, the claim's namespace.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function readCases(array $subject, array $collection, string $contributingApp): array {
+	private function readCases(CaseListRun $run, CaseListSource $source): array {
 		// Fail closed, for the same reason PortalInboxReader does: a case list
 		// with nothing to scope it by is every subject's cases, not none.
-		if ($this->isUnscoped(subject: $subject, collection: $collection) === true) {
+		if ($source->isUnscopedFor(subject: $run->subject) === true) {
 			return [];
 		}
 
 		$rows = $this->reader->readCollection(
-			register: (string)($collection['register'] ?? ''),
-			schema: (string)($collection['schema'] ?? ''),
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
+			register: (string)($source->collection['register'] ?? ''),
+			schema: (string)($source->collection['schema'] ?? ''),
+			scopeField: (string)($source->collection['scopeField'] ?? 'subjectRef'),
+			subjectRef: (string)($run->subject['subjectRef'] ?? ''),
+			organisation: (string)($run->subject['organisation'] ?? ''),
 			limit: self::ROW_LIMIT,
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $contributingApp,
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null),
-			filter: (array)($collection['filter'] ?? [])
+			scopeClaim: (string)($source->collection['scopeClaim'] ?? ''),
+			contributingApp: $source->appId,
+			via: ($source->collection['via'] ?? null),
+			audience: (string)($run->subject['audience'] ?? ''),
+			fields: ($source->collection['fields'] ?? null),
+			filter: (array)($source->collection['filter'] ?? [])
 		);
 
 		// Change signin-eherkenning-branch D2: a branch session sees its branch only.
-		return $this->branches->rows(subject: $subject, collection: $collection, rows: $rows);
+		return $this->branches->rows(subject: $run->subject, collection: $source->collection, rows: $rows);
 	}//end readCases()
-
-	/**
-	 * Whether nothing scopes the case list: no subject, or no field, claim or via.
-	 *
-	 * @param array<string, mixed> $subject    The resolved subject.
-	 * @param array<string, mixed> $collection The declared case collection.
-	 *
-	 * @return bool
-	 */
-	private function isUnscoped(array $subject, array $collection): bool {
-		$scopeField = (string)($collection['scopeField'] ?? 'subjectRef');
-		$scopeClaim = (string)($collection['scopeClaim'] ?? '');
-
-		return (string)($subject['subjectRef'] ?? '') === ''
-			|| ($scopeField === '' && $scopeClaim === '' && ($collection['via'] ?? null) === null);
-	}//end isUnscoped()
 }//end class

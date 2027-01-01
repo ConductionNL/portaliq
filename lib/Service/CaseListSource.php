@@ -123,4 +123,23 @@ final class CaseListSource {
 
 		return in_array($caseType, $declared, true);
 	}//end reachableThroughAParent()
+
+	/**
+	 * Whether nothing scopes this collection for the subject: no subject
+	 * reference, or no field, claim or via. An unscoped read would list every
+	 * subject's cases, so the reader reads nothing instead.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md
+	 */
+	public function isUnscopedFor(array $subject): bool {
+		$scopeField = (string)($this->collection['scopeField'] ?? 'subjectRef');
+		$scopeClaim = (string)($this->collection['scopeClaim'] ?? '');
+
+		return (string)($subject['subjectRef'] ?? '') === ''
+			|| ($scopeField === '' && $scopeClaim === '' && ($this->collection['via'] ?? null) === null);
+	}//end isUnscopedFor()
 }//end class
