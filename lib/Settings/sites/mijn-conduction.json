@@ -1098,7 +1098,13 @@
 						"en": "Tickets"
 					},
 					"items": [
-						"pipelinq:organisationRequests",
+						{
+							"item": "pipelinq:organisationRequests",
+							"name": "Mijn tickets",
+							"names": {
+								"en": "My tickets"
+							}
+						},
 						{
 							"name": "Ticket aanmaken",
 							"names": {
