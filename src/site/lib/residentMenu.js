@@ -944,7 +944,7 @@ function plainItem(item) {
  * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
  */
 function declaredItems(group, found) {
-	const { byName, placed, t, hrefFor } = found
+	const { t, hrefFor } = found
 	const items = []
 	for (const name of Array.isArray(group?.items) ? group.items : []) {
 		if (name === 'overview') {
@@ -961,20 +961,28 @@ function declaredItems(group, found) {
 			items.push(link)
 			continue
 		}
-		const renamed = renamedItem(name, found.locale)
-		const fresh = (
-			byName.get(String(renamed ? renamed.item : name)) || []
-		).filter((item) => !placed.has(item))
-		fresh.forEach((item) => placed.add(item))
-		items.push(
-			...fresh
-				.map(plainItem)
-				.map((item) =>
-					renamed?.name ? { ...item, name: renamed.name } : item,
-				),
-		)
+		items.push(...placedItems(name, found))
 	}
 	return items
+}
+
+/**
+ * The items a declared name (or renamed item) places that are not placed
+ * yet, marked as placed, each under the menu name a renamed item gives.
+ *
+ * @param {unknown} declared The declared item: a name or `{item, name?, names?}`.
+ * @param {{byName: Map<string, Array<object>>, placed: Set<object>, locale?: string}} found The items by name, the items placed so far (changed in place) and the page language.
+ * @return {Array<object>} The items.
+ * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
+ */
+function placedItems(declared, { byName, placed, locale }) {
+	const renamed = renamedItem(declared, locale)
+	const fresh = (
+		byName.get(String(renamed ? renamed.item : declared)) || []
+	).filter((item) => !placed.has(item))
+	fresh.forEach((item) => placed.add(item))
+	const name = renamed?.name || ''
+	return fresh.map(plainItem).map((item) => (name ? { ...item, name } : item))
 }
 
 /**
@@ -991,19 +999,14 @@ function declaredItems(group, found) {
  * @spec openspec/changes/mijn-conduction-my-tickets-in-the-menu/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-name-a-placed-item-in-the-menu-only
  */
 export function renamedItem(declared, locale = '') {
-	if (
-		!declared
-		|| typeof declared !== 'object'
-		|| typeof declared.item !== 'string'
-		|| declared.item.trim() === ''
-	) {
+	const item = typeof declared?.item === 'string' ? declared.item.trim() : ''
+	if (item === '') {
 		return null
 	}
-	const names =
-		declared.names && typeof declared.names === 'object' ? declared.names : {}
+	// Spreading leaves {} for absent names, so titleIn can read any value.
 	return {
-		item: declared.item.trim(),
-		name: titleIn(names, locale) || trimmed(declared.name),
+		item,
+		name: titleIn({ ...declared.names }, locale) || trimmed(declared.name),
 	}
 }
 
