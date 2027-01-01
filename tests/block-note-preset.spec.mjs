@@ -78,7 +78,7 @@ test('the note button hands its preset to the page, which opens the form with it
 	const block = read('src/site/components/mijn/BlockNote.vue')
 	assert.match(block, /\$emit\('action', note\.action, note\.preset \|\| null\)/)
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	assert.match(page, /openFromAction\(action, preset = null\)/)
+	assert.match(page, /openFromAction\(action, preset = null(, headButton = null)?\)/)
 	assert.match(page, /\.\.\.\(preset \? \{ preset \} : \{\}\)/)
 })
 
@@ -98,4 +98,19 @@ test("Mijn Conduction's outage note opens the request as an outage", () => {
 	walk(site)
 	assert.equal(notes.length, 1)
 	assert.deepEqual(notes[0].preset, { requestType: 'storing' })
+})
+
+test('the side-column note list passes the preset on, not only the action', () => {
+	const list = read('src/site/pages/collections/AsideNoteList.vue')
+	assert.match(list, /@action="\(action, preset\) => \$emit\('action', action, preset\)"/)
+	assert.doesNotMatch(list, /@action="\$emit\('action', \$event\)"/)
+})
+
+test('an action block hands the preset to its form, also for a form behind a button', () => {
+	const block = read('src/site/components/c/ActionBlock.vue')
+	const forms = block.match(/<SchemaForm[\s\S]*?\/>/g) || []
+	assert.ok(forms.length >= 2, 'both forms of the action block')
+	for (const form of forms) {
+		assert.match(form, /:preset="formPreset"/)
+	}
 })

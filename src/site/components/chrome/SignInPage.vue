@@ -117,6 +117,7 @@
 						"
 						:resetButtonLabel="way.card.resetButtonLabel || undefined"
 						:resetSentLabel="way.card.resetSentLabel || undefined"
+						:passkeyLabel="way.card.passkey || ''"
 						:failedLabel="failedLabel" />
 					<!-- The e-mail link is a form on its card (sign-in-with-an-email-link). -->
 					<EmailLinkForm
@@ -154,6 +155,19 @@
 							:href="way.registerUrl"
 							data-testid="site-signin-register">
 							{{ registerLabel }}
+						</a>
+					</p>
+					<!-- The case-number way in, rendered under the cards when the
+					     portal offers it, linked from the account card as on board
+					     portaliq/SignIn (signin-card-matches-board). -->
+					<p
+						v-if="followCaseHref && way.mode === 'nextcloud'"
+						class="pq-signin__hint">
+						<a
+							class="utrecht-link"
+							:href="followCaseHref"
+							data-testid="site-signin-follow-case">
+							{{ followCaseLabel }}
 						</a>
 					</p>
 					<p v-if="way.card && way.card.hint" class="pq-signin__hint">
@@ -232,6 +246,12 @@
 						{{ page.notice.title }}
 					</p>
 					<p>{{ page.notice.text }}</p>
+					<p v-if="noticeLink">
+						<a
+							class="utrecht-link"
+							:href="noticeLink.href"
+							data-testid="site-signin-notice-link">{{ noticeLink.label }}</a>
+					</p>
 				</div>
 			</div>
 
@@ -451,6 +471,7 @@
 <script>
 import { defineAsyncComponent } from 'vue'
 import PathGlyph from '../PathGlyph.vue'
+import { signInNoticeLink } from '../../lib/blockProps.js'
 import icons from '../../lib/menuIcons.js'
 import { NARROW, waveOptions } from '../../lib/signInWave.js'
 
@@ -510,6 +531,16 @@ export default {
 		lostPasswordLabel: { type: String, default: 'Wachtwoord vergeten' },
 		/** The link to Nextcloud's own registration (REQ-NCL-005). */
 		registerLabel: { type: String, default: 'Account aanmaken' },
+		/**
+		 * Where the case-number way in sits on this page; empty when the portal offers none.
+		 */
+		followCaseHref: { type: String, default: '' },
+		/** The label of the case-number link on the account card. */
+		followCaseLabel: {
+			type: String,
+			default: 'Een zaak volgen met het zaaknummer',
+		},
+
 		noWayLabel: {
 			type: String,
 			default: 'Er is nog geen manier van inloggen ingesteld.',
@@ -542,6 +573,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The notice's link (`notice.linkLabel` and `linkHref`), or null.
+		 *
+		 * @return {{label: string, href: string}|null}
+		 *
+		 * @spec openspec/changes/site-form-posts-to-an-allowed-remote-endpoint/specs/landing-page-provisioning/spec.md#scenario-the-visitor-asks-for-access
+		 */
+		noticeLink() {
+			return this.page.notice ? signInNoticeLink(this.page.notice) : null
+		},
+
 		/**
 		 * Whether the split panel carries the beating hex grid (board
 		 * conduction/SignInAnimated): only when the portal writes
@@ -869,11 +911,18 @@ export default {
 		/**
 		 * The mark a government way in carries as text: DigiD and eHerkenning
 		 * are known by their name on a dark tile, as their own sites show it.
+		 * A card that names an icon draws that icon instead, as the board of
+		 * Mijn Zuiddrecht draws a lock on its eHerkenning card
+		 * (signin-card-matches-board).
 		 *
 		 * @param {object} way The route.
 		 * @return {string} The text, or '' to draw an icon.
+		 * @spec openspec/changes/signin-card-matches-board/specs/portal-sign-in-in-page/spec.md#scenario-the-eherkenning-card-carries-the-boards-icon
 		 */
 		markText(way) {
+			if (icons[way.card && way.card.icon]) {
+				return ''
+			}
 			return (
 				{ digid: 'DigiD', eherkenning: 'eH', eidas: 'eIDAS' }[way.mode] || ''
 			)

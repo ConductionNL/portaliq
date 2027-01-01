@@ -83,7 +83,6 @@
 				:accountLink="ownAreaLink"
 				:signInRoutes="signInRoutes"
 				:registerRoute="registerRoute"
-				:signinFailedMessage="signinMessage"
 				:registerLabel="t('Register')"
 				:signOutLabel="t('Sign out')"
 				:headerTools="headerTools"
@@ -229,6 +228,25 @@
 				`section` bringing its own `.container` — so each region below
 				takes one, and `WidgetGrid` decides per block whether to.
 			-->
+			<!--
+				AN ACCOUNT MESSAGE IS A NOTICE ABOVE THE CONTENT, NOT A LINE IN
+				THE HEADER (account-messages-as-alert). The failed sign-in and
+				the no-access sentence share one NL Design System alert, under
+				the header, so the header keeps its place and size.
+			-->
+			<div
+				v-if="signinMessage"
+				class="container pq-site__account-message"
+				data-testid="site-account-message">
+				<div
+					class="utrecht-alert utrecht-alert--warning pq-site__account-alert"
+					role="alert"
+					data-testid="site-signin-failed">
+					<p class="utrecht-paragraph">
+						{{ signinMessage }}
+					</p>
+				</div>
+			</div>
 			<div>
 				<!-- THE HERO REGION: the page's own hero band, else the
 				     portal's, unless the page clears it (REQ-PTB-009). -->
@@ -1103,6 +1121,9 @@ export default {
 			siteOrganisationType: () => this.site?.organisationTypeLabel || '',
 			// How often an open case page reads the case again; 0 reads it once.
 			siteCaseRefreshSeconds: () => Number(this.site?.caseRefreshSeconds) || 0,
+			// How the portal's forms are laid out when a form block names no
+			// presentation of its own (PtForm formPresentation).
+			siteFormPresentation: () => String(this.site?.formPresentation || ''),
 			// The own area's name and the contact page's route, for the
 			// actions of a form that is not available (FormNotAvailable).
 			siteAccountLabel: () =>
@@ -1301,7 +1322,8 @@ export default {
 		 * the screen where the signed-in area shows its way in, with no one-off
 		 * screen (a guest link, a mailed way in, the sent-link page) or the
 		 * editor in its place. The header, hero and footer regions then stay
-		 * out, as boards conduction/PtSignIn and commonground/PtSignIn draw it.
+		 * out, as board conduction/PtSignIn draws it. A sign-in page that says
+		 * `chrome: true` keeps them (board commonground/PtSignIn).
 		 *
 		 * @return {boolean} True when the sign-in fills the page.
 		 *
@@ -1312,6 +1334,7 @@ export default {
 				this.site.closed === true
 				&& this.signedOutOnSignIn
 				&& !this.signInReplaced
+				&& this.site?.authentication?.signInPage?.chrome !== true
 			)
 		},
 
@@ -1965,6 +1988,27 @@ export default {
 		},
 
 		/**
+		 * What the bar's dropdowns read for their counted lines: the portal's
+		 * summaries, the counts and rows those read, and the page language
+		 * (board conduction/PtChrome).
+		 *
+		 * @return {object} `{title, descriptions, summaries, badges, recordRows, locale}`.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		barMenuNamed() {
+			const menu = this.site?.residentMenu || {}
+			return {
+				title: this.accountLabel || this.t('My area'),
+				descriptions: menu.descriptions,
+				summaries: menu.summaries,
+				badges: menu.badges,
+				recordRows: this.recordRows,
+				locale: this.locale,
+			}
+		},
+
+		/**
 		 * The resident menu as one bar menu for the header, null unless the
 		 * portal draws it there (board rijkshuisstijl/PtHeader).
 		 *
@@ -1977,6 +2021,20 @@ export default {
 			if (!lib) {
 				return null
 			}
+			return lib.withSummaries(this.describedBarMenu, this.barMenuNamed)
+		},
+
+		/**
+		 * The bar menu with the portal's item descriptions, before the counted
+		 * lines go under its dropdowns; read only through ownBarMenu, which
+		 * checks the menu is drawn in the header.
+		 *
+		 * @return {object|null} `{title, items}`.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		describedBarMenu() {
+			const lib = this.residentMenuLib
 			return lib.withDescriptions(
 				lib.residentBarMenu(
 					lib.residentMenuGroups(this.nav, this.residentMenuSource),
@@ -2663,13 +2721,17 @@ export default {
 	},
 
 	/**
-	 * Keep the browser's install offer from the start: the banner that shows
-	 * it loads only once there is one (public-bundle-budget).
+	 * Keep the browser's install offer from the start, when the portal opts in
+	 * to one: the banner that shows it loads only once there is one
+	 * (public-bundle-budget).
 	 *
 	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-install-offer-must-be-dismissible-req-srp-046
 	 */
 	created() {
-		window.addEventListener('beforeinstallprompt', this.onInstallOffer)
+		// Only a portal that opts in keeps the browser's offer (install-offer-is-opt-in).
+		if (runtimeConfig().installOffer === true) {
+			window.addEventListener('beforeinstallprompt', this.onInstallOffer)
+		}
 	},
 
 	/**
@@ -3568,6 +3630,7 @@ export default {
 			}
 			const minted = await api.devLogin(
 				this.signinConfig.audience || undefined,
+				this.signinConfig.signinOrganisation || undefined,
 			)
 			if (!minted) {
 				this.devError = this.t('Dev-login is disabled on this environment.')
@@ -4774,6 +4837,33 @@ body.layout-base .pq-site {
 </style>
 
 <style scoped>
+/*
+ * The account message above the content. Alert tokens only, so a portal
+ * that themes its alerts themes this one; it wraps inside the column.
+ */
+.pq-site__account-message {
+	padding-block-start: var(--utrecht-space-block-md, 16px);
+}
+
+.pq-site__account-alert {
+	box-sizing: border-box;
+	max-inline-size: 100%;
+	overflow-wrap: anywhere;
+	padding: var(--utrecht-alert-padding-block, 12px)
+		var(--utrecht-alert-padding-inline, 16px);
+	border: var(--utrecht-alert-border-width, 1px) solid
+		var(--utrecht-alert-warning-border-color, var(--utrecht-color-orange-30));
+	background-color: var(
+		--utrecht-alert-warning-background-color,
+		var(--utrecht-document-background-color)
+	);
+	color: var(--utrecht-alert-warning-color, var(--utrecht-document-color));
+}
+
+.pq-site__account-alert .utrecht-paragraph {
+	margin: 0;
+}
+
 .pq-site-hero {
 	display: block;
 	max-width: 100%;

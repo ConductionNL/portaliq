@@ -1,0 +1,15 @@
+{
+  "change": "menu-dropdown-summary",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5223,
+  "feature_branch": "feature/5223/menu-flyout-counter",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "T01 ResidentMenuSummaries keeps the declared map in shape; PortalResidentMenu projects it; register schema documents it.", "status": "done"},
+    {"id": 2, "title": "T02 summaryOf builds the line from the badge's rows; SiteMenu draws it.", "status": "done"},
+    {"id": 3, "title": "T03 mijn-conduction summarises its Tickets dropdown in nl and en.", "status": "done"},
+    {"id": 4, "title": "T04 Render the signed-in header menu at 1440 and 390 after the release.", "status": "pending"}
+  ]
+}

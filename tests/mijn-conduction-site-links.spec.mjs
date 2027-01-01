@@ -36,6 +36,8 @@ const sections = new Set(
 const menuPages = new Set(
 	site.portal.residentMenu.groups
 		.flatMap((group) => group.items)
+		// A renamed entry ({item, name, names}) places its item as a plain name does.
+		.map((item) => (typeof item?.item === 'string' ? item.item : item))
 		.filter((item) => typeof item === 'string' && item.includes(':'))
 		.map((item) => `${ACCOUNT_ROUTE}/${item.replace(':', '/')}`),
 )
@@ -125,6 +127,9 @@ test('every Documenten folder opens a Documenten page of the site', () => {
 			'/documenten/contracten',
 			'/documenten/facturen',
 			'/documenten/strippenkaarten',
+			'/documenten/sla',
+			'/documenten/privacy',
+			'/documenten/rapportages',
 		])
 		for (const href of hrefs) {
 			assert.ok(pageRoutes.has(href), `${href} is a page of the site`)
@@ -139,11 +144,15 @@ test('every Documenten folder opens a Documenten page of the site', () => {
 
 test('each folder page lists exactly its own folder, in Dutch and English', () => {
 	// The contracts folder also lists the quotes waiting for a signature: a
-	// signed quote is the contract (contract-flow, 23 Dec 2026).
+	// signed quote is the contract (contract-flow, 23 Dec 2026). Beside them
+	// stand filinq's papers to sign (client-support-contract REQ-CSP-006).
 	for (const [route, collections] of [
 		[
 			'/documenten/contracten',
-			['pipelinq:myQuotes', 'pipelinq:clientContracts'],
+			[
+				'pipelinq:myQuotes,filinq:signerSigningRequests',
+				'pipelinq:clientContracts',
+			],
 		],
 		['/documenten/facturen', ['shillinq:salesInvoices']],
 	]) {
@@ -164,6 +173,11 @@ test('each folder page lists exactly its own folder, in Dutch and English', () =
 			const folders = page.body.widgets.find(
 				(widget) => widget.widgetKey === 'nlLinkList',
 			)
+			if (route === '/documenten/facturen') {
+				// Board conduction/PtInvoices draws no folder rail.
+				assert.equal(folders, undefined)
+				continue
+			}
 			assert.equal(
 				folders.props.links.find((link) => link.current === true).href,
 				route,
@@ -223,4 +237,17 @@ test('the account page (PtAccount) exists in Dutch and English and links to Team
 			)
 		}
 	}
+})
+
+test('the strip card on the overview links to all bookings, as board conduction/PtHome draws it', () => {
+	const card = site.portal.overview.find(
+		(block) => block.widget?.props?.collection === 'myStripCards',
+	)
+	assert.deepEqual(card.widget.props.link, {
+		label: 'Bekijk alle boekingen',
+		labels: { en: 'See all bookings' },
+		href: '/documenten/strippenkaarten',
+	})
+	const routes = site.pages.map((page) => page.route)
+	assert.ok(routes.includes(card.widget.props.link.href))
 })

@@ -15,16 +15,24 @@
 	widget shows a sign-in prompt and reads nothing (REQ-SNW-012).
 -->
 <template>
-	<div class="nl-own-facts" data-testid="nl-own-facts">
+	<div
+		class="nl-own-facts"
+		:class="{ 'nl-own-facts--card': card }"
+		data-testid="nl-own-facts">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
-		<template v-else-if="items.length > 0">
+		<template v-else>
+			<!-- The heading stands in every signed-in state, so an empty or
+			     failed block still says what it is (board commonground/PtStart). -->
 			<WidgetHeading
 				:label="label"
 				:labels="labels"
 				:link="link"
 				:language="language"
 				@navigate="$emit('navigate', $event)" />
-			<DescriptionList :items="items" itemTestid="nl-own-facts-item">
+			<DescriptionList
+				v-if="items.length > 0"
+				:items="items"
+				itemTestid="nl-own-facts-item">
 				<template
 					v-for="item in linkItems"
 					:key="item.key"
@@ -48,19 +56,19 @@
 					</span>
 				</template>
 			</DescriptionList>
+			<p
+				v-else-if="failed"
+				class="utrecht-paragraph"
+				data-testid="nl-own-facts-failed">
+				{{ tr('Not available right now.') }}
+			</p>
+			<p
+				v-else-if="!loading"
+				class="utrecht-paragraph"
+				data-testid="nl-own-facts-none">
+				{{ tr('There is nothing to show here yet.') }}
+			</p>
 		</template>
-		<p
-			v-else-if="failed"
-			class="utrecht-paragraph"
-			data-testid="nl-own-facts-failed">
-			{{ tr('Not available right now.') }}
-		</p>
-		<p
-			v-else-if="!loading"
-			class="utrecht-paragraph"
-			data-testid="nl-own-facts-none">
-			{{ tr('There is nothing to show here yet.') }}
-		</p>
 	</div>
 </template>
 
@@ -103,6 +111,8 @@ export default {
 		fields: { type: Array, default: () => [] },
 		/** The link beside the heading: `{label, labels?, href}`, a path in the site (board commonground/PtStart "Bekijken"). */
 		link: { type: Object, default: null },
+		/** Draws the facts inside a card, as board conduction/PtTeam draws its Organisatie block. */
+		card: { type: Boolean, default: false },
 	},
 
 	emits: ['navigate'],
@@ -230,6 +240,15 @@ export default {
 </script>
 
 <style scoped>
+/* Board conduction/PtTeam: the Organisatie block as a card; layout and theme
+   tokens only. Off by default, so other placements keep their look. */
+.nl-own-facts--card {
+	padding: 24px;
+	background: var(--utrecht-document-background-color, Canvas);
+	border: 1px solid var(--nldesign-color-border, currentcolor);
+	border-radius: 10px;
+}
+
 .nl-own-facts__value {
 	display: inline-flex;
 	flex-wrap: wrap;

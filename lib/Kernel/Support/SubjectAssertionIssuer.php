@@ -65,7 +65,7 @@ class SubjectAssertionIssuer {
 	 * plus `use: "assertion"`, which resolveFromBearer() rejects — an assertion
 	 * can never come back as a portal session (contract v2, A6).
 	 *
-	 * @param array<string, mixed> $subject The resolved subject (from resolveFromBearer).
+	 * @param array<string, mixed> $subject The resolved subject (from resolveFromBearer); a `clientRole` entry becomes the optional `clientRole` claim.
 	 * @param string $scopeClaim The action's declared scope claim, or ''.
 	 * @param string $scopeValue The server-resolved value of that claim, or ''.
 	 *
@@ -92,7 +92,7 @@ class SubjectAssertionIssuer {
 			jti: (string)($subject['jti'] ?? ''),
 			scopeClaim: $scopeClaim,
 			scopeValue: $scopeValue,
-			branch: (string)($subject['branch'] ?? '')
+			optional: ['branch' => (string)($subject['branch'] ?? ''), 'clientRole' => (string)($subject['clientRole'] ?? '')]
 		);
 	}//end issueAssertion()
 }//end class

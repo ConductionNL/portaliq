@@ -85,42 +85,74 @@ final class PortalBlockLayoutTyped {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
 	public function forEntry(array $entry, string $type): array {
-		if ($type === 'cases' && is_bool($entry['open'] ?? null) === true) {
+		return match ($type) {
+			'cases'  => $this->casesTyped(entry: $entry),
+			'tasks'  => $this->tasksTyped(entry: $entry),
+			// A steps block that draws only the steps reached so far, with a count
+			// line beside its heading (board kvk/PtStatus '5 van 5 stappen klaar').
+			'steps'  => $this->stepsReached(entry: $entry),
+			'detail' => $this->detailTyped(entry: $entry),
+			default  => $this->buttonOffOrList(entry: $entry, type: $type),
+		};
+	}//end forEntry()
+
+	/**
+	 * What a cases block takes: its open-only filter, kept only as a real
+	 * boolean; without one it keeps nothing.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, bool> The open filter, or empty.
+	 */
+	private function casesTyped(array $entry): array {
+		if (is_bool($entry['open'] ?? null) === true) {
 			return ['open' => $entry['open']];
 		}
 
-		if ($type === 'tasks') {
-			return $this->tasksTyped(entry: $entry);
-		}
+		return [];
+	}//end casesTyped()
 
-		// A documents block without its add button (board kvk/PtStatus), a
-		// case block without its withdraw button (board rijkshuisstijl/PtCase
-		// words the right to withdraw inside Uw rechten).
+	/**
+	 * What a detail block takes: the row it opens, its heading link, the
+	 * fields it leaves out or keeps, its copy flags, facts and value labels.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, mixed> The detail options, each only when kept.
+	 */
+	private function detailTyped(array $entry): array {
+		return array_merge(
+			$this->opensRow(when: ($entry['opensRow'] ?? null)),
+			$this->headingLink(link: ($entry['link'] ?? null)),
+			$this->omitted(omit: ($entry['omit'] ?? null)),
+			$this->omitted(omit: ($entry['only'] ?? null), key: 'only'),
+			(new PortalBlockLayoutFacts())->forEntry(entry: $entry),
+			(new PortalBlockLayoutValueLabels())->forEntry(entry: $entry)
+		);
+	}//end detailTyped()
+
+	/**
+	 * A block with a button it may go without, else a collection block.
+	 *
+	 * A documents block without its add button (board kvk/PtStatus), a case
+	 * block without its withdraw button (board rijkshuisstijl/PtCase words the
+	 * right to withdraw inside Uw rechten). Any other block is a collection
+	 * table drawn as a list: how its rows read (board zuidwaard/PtInvoices),
+	 * and the tabs over it; an action block's form behind its button.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 * @param string               $type  The block type.
+	 *
+	 * @return array<string, mixed> The button switched off, or the list options.
+	 */
+	private function buttonOffOrList(array $entry, string $type): array {
 		$button = (self::BUTTONS_OFF[$type] ?? null);
 		if ($button !== null && ($entry[$button] ?? null) === false) {
 			return [$button => false];
 		}
 
-		// A steps block that draws only the steps reached so far, with a count
-		// line beside its heading (board kvk/PtStatus '5 van 5 stappen klaar').
-		if ($type === 'steps') {
-			return $this->stepsReached(entry: $entry);
-		}
-
-		if ($type === 'detail') {
-			return array_merge(
-				$this->opensRow(when: ($entry['opensRow'] ?? null)),
-				$this->headingLink(link: ($entry['link'] ?? null)),
-				$this->omitted(omit: ($entry['omit'] ?? null)),
-				(new PortalBlockLayoutFacts())->forEntry(entry: $entry),
-				(new PortalBlockLayoutValueLabels())->forEntry(entry: $entry)
-			);
-		}
-
-		// A collection table drawn as a list: how its rows read (board zuidwaard/PtInvoices),
-		// and the tabs over it; an action block's form behind its button.
 		return $this->ticketList(entry: $entry, type: $type);
-	}//end forEntry()
+	}//end buttonOffOrList()
 
 	/**
 	 * What a tasks block takes: the unfinished forms too (`drafts`, kept only
@@ -177,14 +209,25 @@ final class PortalBlockLayoutTyped {
 			return [];
 		}
 
-		// An action block's form in the portal's own steps and words (board conduction/PtRequest).
+		return self::actionForm(entry: $entry);
+	}//end ticketList()
+
+	/**
+	 * An action block's form in the portal's own steps and words (board
+	 * conduction/PtRequest), and whether it sits behind a button.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, mixed> The form, with behindButton only when kept.
+	 */
+	private static function actionForm(array $entry): array {
 		$form = (new PortalBlockLayoutForm())->forEntry(entry: $entry);
 		if (($entry['behindButton'] ?? null) === true) {
 			return array_merge(['behindButton' => true], $form);
 		}
 
 		return $form;
-	}//end ticketList()
+	}//end actionForm()
 
 	/**
 	 * A detail block's `opensRow`: the field and the values of the row it
@@ -205,18 +248,34 @@ final class PortalBlockLayoutTyped {
 			return [];
 		}
 
-		$values = array_values(
-			array_filter(
-				$when['in'],
-				static fn (mixed $value): bool => is_string($value) === true || is_int($value) === true || is_bool($value) === true
-			)
-		);
-		if ($values === [] || count($values) > self::MAX_OPENS_ROW_VALUES) {
+		$values = $this->opensValues(values: $when['in']);
+		if ($values === []) {
 			return [];
 		}
 
 		return ['opensRow' => ['field' => $field, 'in' => $values]];
 	}//end opensRow()
+
+	/**
+	 * The strings, numbers and booleans of a list, or [] when there are none or more than the cap.
+	 *
+	 * @param array<mixed> $values The list as stored.
+	 *
+	 * @return list<mixed> The kept values.
+	 */
+	private function opensValues(array $values): array {
+		$kept = array_values(
+			array_filter(
+				$values,
+				static fn (mixed $value): bool => is_string($value) === true || is_int($value) === true || is_bool($value) === true
+			)
+		);
+		if ($kept === [] || count($kept) > self::MAX_OPENS_ROW_VALUES) {
+			return [];
+		}
+
+		return $kept;
+	}//end opensValues()
 
 	/**
 	 * A steps block's `reached` (kept only as true) and its count line
@@ -275,6 +334,24 @@ final class PortalBlockLayoutTyped {
 	}//end headingLink()
 
 	/**
+	 * Keeps `besideRecord` on a collection entry: the list stays beside an
+	 * opened record (board commonground/PtTickets).
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, bool> `besideRecord` when it is true, else nothing.
+	 *
+	 * @spec openspec/changes/list-beside-open-record/specs/portal-contribution-contract/spec.md
+	 */
+	private function besideRecordOf(array $entry): array {
+		if (($entry['besideRecord'] ?? null) === true) {
+			return ['besideRecord' => true];
+		}
+
+		return [];
+	}//end besideRecordOf()
+
+	/**
 	 * A collection table's rows, tabs, search field, filters, export button, paging, foot line, words per value and picked columns.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
@@ -285,6 +362,7 @@ final class PortalBlockLayoutTyped {
 	 */
 	private function collectionTable(array $entry): array {
 		return array_merge(
+			$this->besideRecordOf(entry: $entry),
 			(new PortalBlockLayoutRows())->forEntry(entry: $entry),
 			(new PortalBlockLayoutTabs())->forEntry(entry: $entry),
 			(new PortalBlockLayoutSearch())->forEntry(entry: $entry),
@@ -298,16 +376,17 @@ final class PortalBlockLayoutTyped {
 	}//end collectionTable()
 
 	/**
-	 * The fields a detail block leaves out (`omit`): field names only, each
-	 * once, at most twenty.
+	 * The fields a detail block leaves out (`omit`) or keeps (`only`): field
+	 * names only, each once, at most twenty.
 	 *
-	 * @param mixed $omit The list as stored.
+	 * @param mixed  $omit The names as stored.
+	 * @param string $key  The key the kept names go under: `omit`, or `only` for the fields a block keeps.
 	 *
-	 * @return array<string, array<int, string>> The omit list, or empty.
+	 * @return array<string, array<int, string>> The name list, or empty.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-leave-fields-out-of-a-detail-block
 	 */
-	private function omitted(mixed $omit): array {
+	private function omitted(mixed $omit, string $key = 'omit'): array {
 		if (is_array($omit) === false) {
 			return [];
 		}
@@ -323,7 +402,7 @@ final class PortalBlockLayoutTyped {
 			return [];
 		}
 
-		return ['omit' => array_slice($names, 0, 20)];
+		return [$key => array_slice($names, 0, 20)];
 	}//end omitted()
 
 	/**

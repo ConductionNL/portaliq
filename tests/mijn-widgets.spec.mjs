@@ -907,6 +907,13 @@ test('the own team block lists the people with role, last activity and seats in 
 
 	// An unknown limit shows the seats in use only, never a made-up limit.
 	assert.equal(seatsText({ people: [], seats: { inUse: 3, limit: null } }, tr), '3 seats in use')
+	// One person in use reads in the singular (portaliq#6037).
+	assert.equal(seatsText({ people: [], seats: { inUse: 1, limit: null } }, tr), '1 seat in use')
+	assert.equal(seatsText({ people: [], seats: { inUse: 1, limit: 5 } }, tr), '1 of 5 seats in use')
+	const { default: mijnStrings } = await import('../src/site/components/mijn/strings.js')
+	const trNl = (key, vars = {}) => tr(mijnStrings.nl[key] ?? key, vars)
+	assert.equal(seatsText({ people: [], seats: { inUse: 1, limit: null } }, trNl), '1 plek in gebruik')
+	assert.equal(seatsText({ people: [], seats: { inUse: 2, limit: null } }, trNl), '2 plekken in gebruik')
 	assert.equal(seatsText(null, tr), '')
 	assert.deepEqual(teamLines(null, tr, 'nl'), [])
 	assert.equal(lastActive('not a date', 'nl'), '')

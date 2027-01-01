@@ -10,18 +10,21 @@ A resident withdraws their own request from the case screen of the portal: a but
 The citizen case screen SHALL read the `withdrawal` state the server returns with the case. It SHALL show no withdrawal control when the case type declares none. It SHALL show "Aanvraag intrekken" (board Zaak) when the withdrawal is declared and open. It SHALL show the server's reason, and no button, when the withdrawal is declared and closed. This realises REQ-WOC-001 on the screen.
 
 #### Scenario: A resident sees the button
+
 - **GIVEN** a running request whose case type declares withdrawal open in its current status
 - **WHEN** the resident opens it on the portal case screen
 - **THEN** an "Aanvraag intrekken" button is shown
 - @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'the screen shows exactly what the server declares' and 'site: the case offers withdrawal exactly as the server declares, and shows the withdrawn state' (node)
 
 #### Scenario: A type without withdrawal shows nothing
+
 - **GIVEN** a request whose case type declares no withdrawal
 - **WHEN** the resident opens it
 - **THEN** no withdrawal button and no withdrawal sentence are shown
 - @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'the screen shows exactly what the server declares' and 'site: the case offers withdrawal exactly as the server declares, and shows the withdrawn state' (node)
 
 #### Scenario: A decided request says why
+
 - **GIVEN** a request past its withdrawal window
 - **WHEN** the resident opens it
 - **THEN** the case app's closed reason is shown and no button
@@ -32,16 +35,18 @@ The citizen case screen SHALL read the `withdrawal` state the server returns wit
 Pressing "Aanvraag intrekken" SHALL open a confirmation step (board WithdrawCase) that states what withdrawing means, in the case app's words when it supplies them, and offers an optional reason. The withdrawal SHALL be sent only when the resident confirms, with only the reason in the request. Cancelling SHALL send nothing. A refusal SHALL be shown as the server's sentence. This realises REQ-WOC-003 on the screen.
 
 #### Scenario: Cancelling changes nothing
+
 - **GIVEN** a resident on the confirmation step
 - **WHEN** they press "Aanvraag houden"
 - **THEN** no request is sent and the request is still running after a reload
 - @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'site: cancelling sends nothing and puts focus back on the withdraw button; confirming withdraws and reads the case again' (node)
 
 #### Scenario: A resident withdraws with a reason
+
 - **GIVEN** a resident on the confirmation step
 - **WHEN** they type "Ik ben toch niet verhuisd." and press "Withdraw request"
 - **THEN** the screen says "Your request has been withdrawn." and the case carries that reason
-- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'withdrawCitizenCase posts only the reason, with the bearer, to the withdraw route' and 'site: cancelling sends nothing and puts focus back on the withdraw button; confirming withdraws and reads the case again' (node)
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'withdrawCitizenCase posts only the reason, with the bearer, to the withdraw route' and 'site: the modal opens with focus on its heading and sends the trimmed reason only on confirm' (node)
 
 #### Scenario: The server refuses
 - **GIVEN** a window that closed while the resident had the screen open
@@ -54,6 +59,7 @@ Pressing "Aanvraag intrekken" SHALL open a confirmation step (board WithdrawCase
 After a withdrawal the case screen SHALL show the answers read-only, "Ingetrokken op {date}." (board CaseCompleted), and the reason when one was given. It SHALL NOT list the withdrawal fields as ordinary answers, and SHALL offer no control to undo, reopen or delete. This realises REQ-WOC-005 on the screen.
 
 #### Scenario: The withdrawn request after a reload
+
 - **GIVEN** a request the resident withdrew with a reason
 - **WHEN** they reload the case screen
 - **THEN** it shows the answers, "Ingetrokken op" with the date, and their reason, and no withdraw or undo control

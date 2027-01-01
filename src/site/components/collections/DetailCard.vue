@@ -32,7 +32,7 @@
 		<em>{{ t('Select an item.') }}</em>
 	</p>
 	<div
-		v-else-if="row"
+		v-else-if="row && !(quietWhenNoFacts && facts.length === 0)"
 		class="pq-detail"
 		:class="`pq-detail--${layout}`"
 		data-testid="detail-card">
@@ -121,6 +121,15 @@
 			<h3 v-if="table.label" class="utrecht-heading-4">
 				{{ table.label }}
 			</h3>
+			<!-- A table wider than a phone scrolls inside its own box, never
+			     the page (board commonground/PtEnvironment at 390 px); the box
+			     takes focus so the keyboard can scroll it too. -->
+			<div
+				class="pq-detail__lines-scroll"
+				tabindex="0"
+				role="region"
+				:aria-label="table.label || null"
+				data-testid="detail-card-lines-scroll">
 			<table class="utrecht-table pq-detail__lines-table">
 				<thead class="utrecht-table__header">
 					<tr class="utrecht-table__row">
@@ -132,7 +141,7 @@
 							:class="{
 								'pq-detail__num':
 									c > 0
-									&& !['text', 'chip'].includes(column.render),
+									&& !['text', 'chip', 'link'].includes(column.render),
 							}">
 							{{ column.label }}
 						</th>
@@ -151,7 +160,7 @@
 							:class="{
 								'pq-detail__num':
 									c > 0
-									&& !['text', 'chip'].includes(
+									&& !['text', 'chip', 'link'].includes(
 										table.columns[c].render,
 									),
 							}">
@@ -161,6 +170,11 @@
 								"
 								:text="cell"
 								:state="table.tones[r][c]" />
+							<a
+								v-else-if="table.links[r][c] !== '' && cell !== ''"
+								class="utrecht-link"
+								:href="table.links[r][c]"
+								data-testid="detail-card-line-link">{{ cell }}</a>
 							<template v-else>
 								{{ cell }}
 							</template>
@@ -168,6 +182,7 @@
 					</tr>
 				</tbody>
 			</table>
+			</div>
 			<dl v-if="table.totals.length > 0" class="pq-detail__totals">
 				<div
 					v-for="(total, i) in table.totals"
@@ -514,6 +529,8 @@ export default {
 		link: { type: Object, default: null },
 		/** The fields this card leaves out (blockLayout `omit`), so a fact a side note shows reads once. */
 		omit: { type: Array, default: () => [] },
+		/** Leaves the whole card out when none of its fields has a value (blockLayout `quietWhenNoFacts`). */
+		quietWhenNoFacts: { type: Boolean, default: false },
 		// The fields the card keeps alone; every field when empty (board
 		// commonground/PtStart 'Apps' draws one field of a record with many).
 		only: { type: Array, default: () => [] },
@@ -1145,12 +1162,28 @@ export default {
 	border-collapse: collapse;
 }
 
+.pq-detail__lines-scroll {
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+.pq-detail__lines-scroll:focus-visible {
+	outline: 2px solid var(--color-primary-element, #00679e);
+	outline-offset: 2px;
+}
+
 .pq-detail__lines-table th,
 .pq-detail__lines-table td {
 	padding-block: var(--utrecht-space-block-sm, 0.5rem);
 	text-align: start;
 	vertical-align: top;
 	border-block-end: 1px solid var(--color-border, #e4e6ea);
+}
+
+/* Columns keep a gap, so two headings never run together. */
+.pq-detail__lines-table th:not(:last-child),
+.pq-detail__lines-table td:not(:last-child) {
+	padding-inline-end: var(--utrecht-space-inline-md, 1rem);
 }
 
 .pq-detail__lines-table .pq-detail__num,

@@ -1,0 +1,5 @@
+- [x] Add a portal setting `installOffer` (default false) to the portal schema in `lib/Settings/portaliq_register.json`
+- [x] Hand it to the site's page config; in `src/site/App.vue` listen for `beforeinstallprompt` only when it is on
+- [x] Leave out the `<link rel="manifest">` from the served head when it is off
+- [x] Leave it off in `lib/Settings/sites/zuiddrecht.json` (no site definition turns it on today; none is meant to be installable yet)
+- [x] Tests: page config, register schema, manifest link guard and the listener guard

@@ -179,4 +179,33 @@ class PortalBlockLayoutColumnsTest extends TestCase {
 		);
 	}//end testColumnKeepsStrongEmphasisOnly()
 
+	/**
+	 * A column may write its date out with the month (board
+	 * conduction/PtEnvironment: Klant sinds 14 maart 2024); an unknown
+	 * render is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/collection-row-pairs/specs/portal-contribution-contract/spec.md#requirement-a-pairs-block-may-pick-its-own-facts
+	 */
+	public function testColumnKeepsALongDateRender(): void {
+		$out = (new PortalBlockLayoutColumns())->forEntry(
+			entry: [
+				'columns' => [
+					['field' => 'clientSince', 'label' => 'Klant sinds', 'render' => 'longDate'],
+					['field' => 'createdAt', 'render' => 'longdate'],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: ['columns' => [
+				['field' => 'clientSince', 'label' => 'Klant sinds', 'render' => 'longDate'],
+				['field' => 'createdAt'],
+			],
+			],
+			actual: $out
+		);
+	}//end testColumnKeepsALongDateRender()
+
 }//end class

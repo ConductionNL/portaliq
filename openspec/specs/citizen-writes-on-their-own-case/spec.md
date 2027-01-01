@@ -153,6 +153,7 @@ A case has ended when it carries `withdrawnAt`, or when the `closedField` its co
 - THEN the screen shows "Deze zaak is afgerond op 14 oktober 2026." with the status and the decision to download
 - AND it shows "Een vraag over deze zaak?" with a message field and "Bericht sturen"
 - AND it does not show "Wilt u iets aanvullen?" or a way to add a document or withdraw
+- @e2e exclude covered in part by tests/case-withdraw-screen.spec.mjs 'site: an ended case shows its state, never an invitation to add to it' and 'a withdrawn or closed case has ended; a running one has not' (node --test, run by check:specs: a case closed by staff shows no "already being handled" sentences and no withdraw control, and the case screen keeps its state); the "Deze zaak is afgerond op ..." sentence, the downloadable decision and the question box are not asserted for a closed case
 
 #### Scenario: A withdrawn Woo request takes no more changes
 - GIVEN a resident withdrew their Woo request in the portal
@@ -160,6 +161,7 @@ A case has ended when it carries `withdrawnAt`, or when the `closedField` its co
 - THEN the screen shows "Ingetrokken op" with the date and the status
 - AND it does not show "Wilt u iets aanvullen?"
 - AND it offers "Een vraag over deze zaak?" with "Bericht sturen", as a closed case does
+- @e2e exclude covered in part by tests/case-withdraw-screen.spec.mjs 'site: an ended case shows its state, never an invitation to add to it' and 'a withdrawn case offers no way to reverse it: no withdraw button, no closed notice, no dialog' (node --test, run by check:specs: a withdrawn case shows "Withdrawn on <date>" and its status and no invitation to add to it); the question box with "Bericht sturen" is not asserted for an ended case, and the screen's label reads "Ask a question about this case" (nl: "Stel een vraag over deze zaak"), not the spec's "Een vraag over deze zaak?"
 
 #### Scenario: A case closed by staff takes nothing more
 - GIVEN the collection declares `closedField: isFinalStatus` and the case's status is final

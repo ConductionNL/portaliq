@@ -13,7 +13,7 @@ process.env.TZ = 'Europe/Amsterdam'
 
 const { test } = await import('node:test')
 const assert = (await import('node:assert/strict')).default
-const { dayAndTime, statusText, subtitleOf } = await import(
+const { statusText, subtitleOf } = await import(
 	'../src/site/components/mijn/displays.js'
 )
 const { offersRowAction } = await import('../src/shared/rowAction.js')
@@ -52,7 +52,7 @@ test('Joris reads who viewed the item and when, and gets no reveal', () => {
 	)
 	assert.equal(
 		subtitleOf(shown, block, null, 'nl', now),
-		'Fatima el Idrissi · 23 december om 09:48',
+		'Fatima el Idrissi · 23 december 09:48',
 	)
 	assert.equal(offersRowAction(reveal, shown), false)
 })
@@ -72,18 +72,13 @@ test('an item still waiting reads its own sub line and offers the reveal', () =>
 	assert.equal(offersRowAction(reveal, sent), true)
 })
 
-test('a moment reads its day and time, a date its day, nothing else', () => {
-	const place = (field) => ({ field, locale: 'nl', now })
-	assert.equal(dayAndTime(shown, place('revealedAt')), '23 december om 09:48')
+test('the time place reads the same in English, and nothing when the moment is empty', () => {
 	assert.equal(
-		dayAndTime({ at: '2025-03-14T16:05:00+01:00' }, place('at')),
-		'14 maart 2025 om 16:05',
+		subtitleOf(shown, block, null, 'en', now),
+		'Fatima el Idrissi · 23 December 09:48',
 	)
-	assert.equal(dayAndTime({ at: '2026-12-23' }, place('at')), '23 december')
-	assert.equal(dayAndTime({ at: '' }, place('at')), '')
-	assert.equal(dayAndTime({ at: 'gisteren' }, place('at')), '')
 	assert.equal(
-		dayAndTime(shown, { field: 'revealedAt', locale: 'en', now }),
-		'23 December at 09:48',
+		subtitleOf({ ...shown, revealedAt: '' }, block, null, 'nl', now),
+		'Fatima el Idrissi',
 	)
 })

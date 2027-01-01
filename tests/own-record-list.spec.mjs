@@ -16,6 +16,7 @@ import {
 	countedLede,
 	emptyState,
 	hasAmounts,
+	headingIn,
 	kindIn,
 	recordCount,
 	recordRows,
@@ -175,9 +176,10 @@ test('mijn-conduction has a documents page in both languages over contracts, the
 				'pipelinq:clientContracts:Privacy',
 				'pipelinq:clientContracts:Rapportages',
 				'pipelinq:clientContracts',
+				'filinq:signerSigningRequests',
 				'shillinq:salesInvoices',
 			],
-			'the SLA, privacy and report papers on each contract are sources of the same table (task 4)',
+			'the SLA, privacy and report papers on each contract, and the papers to sign, are sources of the same table (task 4, REQ-CSP-006)',
 		)
 		const folders = page.body.widgets.find(
 			(widget) => widget.widgetKey === 'nlLinkList',
@@ -189,6 +191,9 @@ test('mijn-conduction has a documents page in both languages over contracts, the
 				'/documenten/contracten',
 				'/documenten/facturen',
 				'/documenten/strippenkaarten',
+				'/documenten/sla',
+				'/documenten/privacy',
+				'/documenten/rapportages',
 			],
 			'no folder without a source; each opens its own Documenten page (REQ-CDO-006, REQ-CDO-014)',
 		)
@@ -199,6 +204,58 @@ test('mijn-conduction has a documents page in both languages over contracts, the
 		(entry) => entry.title === 'Documenten',
 	)
 	assert.ok(group.items.some((item) => item?.link === '/documenten'))
+})
+
+test('SLA, Privacy and Rapportages each open their own Documenten page listing only that folder (REQ-CDO-006)', () => {
+	const site = JSON.parse(
+		readFileSync('lib/Settings/sites/mijn-conduction.json', 'utf8'),
+	)
+	const folders = {
+		sla: { group: 'SLA', nl: 'SLA', en: 'SLA' },
+		privacy: { group: 'Privacy', nl: 'Privacy', en: 'Privacy' },
+		rapportages: { group: 'Rapportages', nl: 'Rapportages', en: 'Reports' },
+	}
+	for (const [slug, folder] of Object.entries(folders)) {
+		const pages = site.pages.filter(
+			(entry) => entry.route === `/documenten/${slug}`,
+		)
+		assert.deepEqual(pages.map((entry) => entry.locale).sort(), ['en', 'nl'])
+		for (const page of pages) {
+			assert.equal(page.title, folder[page.locale])
+			const widgets = page.body.widgets
+			const list = widgets.find(
+				(widget) => widget.widgetKey === 'nlOwnRecordList',
+			)
+			assert.deepEqual(
+				list.props.sources.map((source) => [
+					source.app,
+					source.collection,
+					source.documents,
+				]),
+				[['pipelinq', 'clientContracts', folder.group]],
+				"only that folder's papers",
+			)
+			const links = widgets.find((widget) => widget.widgetKey === 'nlLinkList')
+				.props.links
+			assert.deepEqual(
+				links.filter((link) => link.current).map((link) => link.href),
+				[`/documenten/${slug}`],
+				'the folder on screen is the only one marked',
+			)
+			assert.doesNotMatch(JSON.stringify(page), /—/)
+		}
+	}
+	const ids = site.pages
+		.filter((entry) =>
+			[
+				'/documenten/sla',
+				'/documenten/privacy',
+				'/documenten/rapportages',
+			].includes(entry.route),
+		)
+		.flatMap((entry) => entry.body.widgets.map((widget) => widget.id))
+	assert.equal(ids.length, 24)
+	assert.equal(new Set(ids).size, ids.length, 'widget ids stay unique')
 })
 
 test('signed out the block shows a sign-in prompt; signed in it reads only the collections the visitor was handed', async () => {
@@ -598,5 +655,14 @@ test('every documents source of mijn-conduction names its file type (REQ-CDO-009
 		),
 	)
 	const kinds = JSON.stringify(site).match(/"kind":"PDF"/g) || []
-	assert.equal(kinds.length, 16)
+	// 22 sources on main, plus filinq's papers to sign in four lists and in the
+	// overview's "Te tekenen" list (client-support-contract REQ-CSP-006).
+	assert.equal(kinds.length, 27)
+})
+
+test('the heading follows the page language and falls back to the Dutch label', () => {
+	assert.equal(headingIn({ label: 'Te tekenen', labels: { en: 'To sign' } }, 'en'), 'To sign')
+	assert.equal(headingIn({ label: 'Te tekenen', labels: { en: 'To sign' } }, 'nl'), 'Te tekenen')
+	assert.equal(headingIn({ label: 'Te tekenen', labels: null }, 'en'), 'Te tekenen')
+	assert.equal(headingIn({ label: 'Te tekenen', labels: { en: '' } }, 'en'), 'Te tekenen')
 })

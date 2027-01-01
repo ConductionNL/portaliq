@@ -313,7 +313,6 @@ keep:
 - backport.yml
 - container-image.yml
 - documentation.yml
-- issue-triage.yml
 - merge-hygiene.yml
 - openspec-sync.yml
 - pull-request-lint-check.yaml

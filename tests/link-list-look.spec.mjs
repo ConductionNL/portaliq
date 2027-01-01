@@ -9,7 +9,7 @@
 // Usage:
 //   node --test tests/link-list-look.spec.mjs
 //
-// @spec openspec/changes/documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
+// @spec openspec/changes/archive/2026-12-31-documents-head-band/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-its-heading-as-an-eyebrow-an-icon-before-each-link-and-a-note-under-its-links
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -58,10 +58,13 @@ test('the widget draws the eyebrow, a hidden icon and the note after a rule', ()
 
 test('every mijn-conduction documents page draws its folders as the board does', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	// The invoices pages follow board conduction/PtInvoices, which draws no
+	// folder rail.
 	const pages = site.pages.filter((page) =>
-		(page.body?.bands ?? []).some((band) => band.tone === 'surface'),
+		(page.body?.bands ?? []).some((band) => band.tone === 'surface')
+		&& page.route !== '/documenten/facturen',
 	)
-	assert.equal(pages.length, 6)
+	assert.equal(pages.length, 4)
 	for (const page of pages) {
 		const folders = page.body.widgets.find(
 			(widget) =>

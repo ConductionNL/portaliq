@@ -431,6 +431,44 @@ class PortalShellTest extends TestCase {
 	}//end testTheOrganisationSwitchHoldsOnlyWithTheAccountMenu()
 
 	/**
+	 * The account part of the phone menu reaches the site only with the account menu and only as
+	 * true (board conduction/PtChromePhone).
+	 *
+	 * @return void
+	 */
+	public function testThePhoneMenuHoldsTheAccountOnlyWithTheAccountMenu(): void {
+		$shell = new PortalShell();
+
+		$tools = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'phoneMenuHoldsAccount' => true]])['headerTools'];
+		$this->assertTrue(condition: $tools['phoneMenuHoldsAccount']);
+
+		$noMenu = $shell->project(portal: ['headerTools' => ['phoneMenuHoldsAccount' => true]])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'phoneMenuHoldsAccount', array: $noMenu);
+
+		$notTrue = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'phoneMenuHoldsAccount' => 'yes']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'phoneMenuHoldsAccount', array: $notTrue);
+	}//end testThePhoneMenuHoldsTheAccountOnlyWithTheAccountMenu()
+
+	/**
+	 * The phone's menu as an icon on the logo row reaches the site only as true, with or without the
+	 * account menu (board conduction/PtHomePhone).
+	 *
+	 * @return void
+	 */
+	public function testTheCompactMenuHoldsOnlyAsTrue(): void {
+		$shell = new PortalShell();
+
+		$tools = $shell->project(portal: ['headerTools' => ['compactMenu' => true]])['headerTools'];
+		$this->assertTrue(condition: $tools['compactMenu']);
+
+		$notTrue = $shell->project(portal: ['headerTools' => ['compactMenu' => 'yes']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'compactMenu', array: $notTrue);
+
+		$unset = $shell->project(portal: ['headerTools' => ['accountMenu' => true]])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'compactMenu', array: $unset);
+	}//end testTheCompactMenuHoldsOnlyAsTrue()
+
+	/**
 	 * The page heads keep trimmed eyebrows and ledes per page key, and their translations.
 	 *
 	 * @return void

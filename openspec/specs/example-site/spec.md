@@ -45,6 +45,7 @@ website" SHALL link to it.
 - **GIVEN** opencatalogi reports "Woo-verzoek indienen" as Verstoring
 - **WHEN** a visitor opens /status
 - **THEN** the table lists "Woo-verzoek indienen" with its explanation and "Verstoring"
+- @e2e exclude covered by tests/site-service-status.spec.mjs 'a visitor reads the service, its explanation and its state under the column names Dienst, Toelichting and Status' (node --test, run by check:specs)
 
 ### Requirement: An example site can ship a form with the page that shows it
 
@@ -219,6 +220,7 @@ Rijksoverheid, and every name, number and organisation in it SHALL be fictional.
 - **GIVEN** the site is installed
 - **WHEN** a visitor opens `/index.php/apps/portaliq/site?portal=mijnoverheid-voorbeeld`
 - **THEN** the page shows "MijnOverheid (voorbeeld)", the button "Inloggen met DigiD" with the note that no real DigiD is used, and the footer's example statement
+- @e2e tests/e2e/mijnoverheid-start-page.spec.ts
 
 ### Requirement: Portaliq ships a customer portal example site for the business example (REQ-EXS-MZ-001)
 
@@ -230,12 +232,14 @@ is fictional, and every name, number and address in it SHALL be fictional.
 
 #### Scenario: Installing the customer portal site
 - **WHEN** an administrator runs `occ portaliq:example-site:install mijn-zuidwaard`
-- **THEN** the portal `mijn-zuidwaard`, its three menus and its 17 pages exist in Dutch and in English, and the list of installable sites names `mijn-zuidwaard`
+- **THEN** the portal `mijn-zuidwaard`, its three menus and its 18 pages exist in Dutch and in English, and the list of installable sites names `mijn-zuidwaard`
+- @e2e exclude covered by ShippedPortalSitesTest::testTheCustomerPortalHasItsMenusAndPagesInDutchAndEnglish (phpunit), which reads the declaration the install command installs
 
 #### Scenario: A visitor opens the customer portal start page
 - **GIVEN** the site is installed
 - **WHEN** a visitor opens `/index.php/apps/portaliq/site?portal=mijn-zuidwaard`
-- **THEN** the page shows "Mijn Zuidwaard", the sign-in card with the note that the demo signs in as Wilma Brands, and the footer's example statement
+- **THEN** the page shows "Mijn Zuidwaard", the sign-in card with the note that it is a demo and sends no real sign-in link, and the footer's example statement
+- @e2e tests/e2e/mijn-zuidwaard-start-page.spec.ts
 
 ### Requirement: The business example's client signs in with one click (REQ-EXS-MZ-002)
 
@@ -246,6 +250,7 @@ account on `mijn-zuidwaard`, an example-resident card, and the `nextcloud` way i
 - **GIVEN** the site and then the zuidwaard example set are installed, and `example_resident_demo_login` is `yes`
 - **WHEN** a visitor opens the sign-in page of `mijn-zuidwaard`
 - **THEN** it offers the card "Wilma Brands", and choosing it opens her signed-in overview
+- @e2e tests/e2e/sign-in-card-lists-the-ways-in.spec.ts ("without a session: the e-mail form, \"of\", then the demo card" and "signed in: the card shows one button to her own area"); also `ExampleResidentSignInTest::testTheUserIsTheInstalledResidentOfTheNamedPortal` in tests/Unit/Service/ExampleResident/ExampleResidentSignInTest.php (phpunit)
 
 ### Requirement: An example site may ship a page route in more than one locale
 
@@ -307,6 +312,7 @@ SHALL be fictional.
 #### Scenario: Installing the business portal site
 - **WHEN** an administrator runs `occ portaliq:example-site:install mijn-kvk`
 - **THEN** the portal `mijn-kvk` and its start page exist, and the list of installable sites names `mijn-kvk`
+- @e2e exclude covered by ShippedPortalSitesTest::testTheBusinessPortalHasItsPortalAndStartPage (phpunit), which reads the declaration the install command installs
 
 #### Scenario: A business signs in
 - **GIVEN** the site is installed and a clerk made an account for Bakkerij De Gouden Korst
@@ -314,6 +320,7 @@ SHALL be fictional.
 - **THEN** she lands on her overview of Mijn KVK
 
 #### Scenario: The overview names the organisation
+@e2e exclude covered in part by tests/Unit/Settings/MijnKvkOverviewNamesOrganisationTest.php::testTheResidentMenuOpensWithTheOrganisationsName (phpunit): the shipped mijn-kvk portal opens its resident menu with "Je bent ingelogd voor" and its greeting and company card read the organisation's name; the rendered menu itself is not exercised here
 - **GIVEN** Fenna signed in with the account made for Bakkerij De Gouden Korst
 - **WHEN** her overview opens
 - **THEN** the resident menu opens with "Je bent ingelogd voor" and "Bakkerij De Gouden Korst"
@@ -413,6 +420,7 @@ install SHALL NOT be changed.
 - **WHEN** an administrator installs `mijn-conduction` again
 - **THEN** its portal's `logo` is the address of `img/example-sites/conduction-emblem.svg`
 - **AND** a portal title the administrator changed stays as they set it
+- @e2e exclude covered in part by tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php::testAReinstallAddsAPortalKeyTheInstalledPortalLacks (phpunit: a reinstall writes a declared portal `logo` the installed portal lacks and keeps the title an administrator changed, and reports the portal as kept and updated); the resolution of `logoAsset` to the address of `img/example-sites/conduction-emblem.svg` is not asserted by that test (ExampleSitePortalBindingTest checks the bound `logoAsset` and that its file exists)
 
 #### Scenario: A portal that was there before is left alone
 - **GIVEN** a portal `zuiddrecht` that the site did not install
@@ -549,3 +557,30 @@ A reload, in any mode, MUST write over the stored portal object in place: it MUS
 - THEN `portal.error` names the failure, nothing is reported as applied, and the reload answers `success: false`
 - @e2e exclude service logic, covered by ExampleSitePortalReloaderTest::testAStorageErrorIsReportedAsAnError and SiteReloadControllerTest::testAPortalTheStoreDidNotTakeIsAnError (phpunit)
 
+
+### Requirement: The example set installs the example site
+
+When OpenRegister installs an example set whose portaliq fragment declares a seed with hook
+`OCA\Portaliq\Service\ExampleSite\ExampleSiteSeedHook`, portaliq MUST install the shipped
+example site named by the seed id, without changing content that already exists, and MUST
+record what it created so that removing the set removes the site.
+
+#### Scenario: The config line installs the Zuiddrecht site
+
+- GIVEN an instance with the `zuiddrecht` example set configured in `openregister.example_sets`
+- WHEN the trigger job runs the set's install
+- THEN the portal `zuiddrecht` exists and `/apps/portaliq/site?portal=zuiddrecht` shows "Gemeente Zuiddrecht"
+
+#### Scenario: A repeated run records nothing new
+
+- GIVEN the example site is already installed
+- WHEN the set runs again (daily refresh)
+- THEN the hook creates nothing and records nothing
+- @e2e exclude covered by `ExampleSiteSeedHookTest::testApplyRecordsNothingWhenEverythingWasAlreadyThere` in tests/Unit/Service/ExampleSite/ExampleSiteSeedHookTest.php (phpunit)
+
+#### Scenario: An unknown site fails the hook, not the set
+
+- GIVEN a seed id that names no shipped example site
+- WHEN the hook applies
+- THEN it fails with "No example site" and OpenRegister reports the seed as failed
+- @e2e exclude covered by `ExampleSiteSeedHookTest::testApplyRefusesAnUnknownSite` in tests/Unit/Service/ExampleSite/ExampleSiteSeedHookTest.php (phpunit)

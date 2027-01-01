@@ -101,7 +101,8 @@ class SiteShellTheme {
 	}//end parents()
 
 	/**
-	 * The serving portal's own token overrides as a `:root` block, or ''.
+	 * The serving portal's own token overrides as a `:root` block, followed by
+	 * its dark-scheme overrides, or ''.
 	 *
 	 * @return string The CSS.
 	 *
@@ -113,7 +114,9 @@ class SiteShellTheme {
 			return '';
 		}
 
-		return (new PortalTokenCss())->css(tokens: ($portal['tokens'] ?? null));
+		$tokenCss = new PortalTokenCss();
+
+		return $tokenCss->css(tokens: ($portal['tokens'] ?? null)) . $tokenCss->darkCss(tokens: ($portal['tokensDark'] ?? null));
 	}//end tokenCss()
 
 	/**

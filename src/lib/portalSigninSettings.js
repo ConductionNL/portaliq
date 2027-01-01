@@ -18,6 +18,8 @@
  * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
  */
 
+import { createSettingsEndpoint } from './settingsEndpoint.js'
+
 /**
  * The provider labels residents see on the login buttons.
  */
@@ -74,51 +76,11 @@ function trimmed(value) {
  * @return {object}
  * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
  */
-export function createPortalSigninSettings({ get, put, url }) {
-	return {
-		/**
-		 * The portal's sign-in settings.
-		 *
-		 * @param {string} slug The portal slug.
-		 * @return {Promise<object>} `{state, settings}`.
-		 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
-		 */
-		async load(slug) {
-			if (!slug) {
-				return { state: 'error', settings: null }
-			}
-			try {
-				const { data } = await get(
-					url('/api/portals/{slug}/signin', { slug }),
-				)
-				return { state: 'ready', settings: data }
-			} catch {
-				return { state: 'error', settings: null }
-			}
-		},
-
-		/**
-		 * Save. Answers `saved` with the settings, `incomplete` when a broker
-		 * route lacks a setting, or `failed`.
-		 *
-		 * @param {string} slug The portal slug.
-		 * @param {object} body The body from `saveBody()`.
-		 * @return {Promise<object>}
-		 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
-		 */
-		async save(slug, body) {
-			try {
-				const { data } = await put(
-					url('/api/portals/{slug}/signin', { slug }),
-					body,
-				)
-				return { outcome: 'saved', settings: data }
-			} catch (error) {
-				if (error?.response?.data?.error === 'broker_incomplete') {
-					return { outcome: 'incomplete' }
-				}
-				return { outcome: 'failed' }
-			}
-		},
-	}
+export function createPortalSigninSettings(deps) {
+	return createSettingsEndpoint(deps, {
+		path: '/api/portals/{slug}/signin',
+		refused: (error) => ({
+			outcome: error === 'broker_incomplete' ? 'incomplete' : 'failed',
+		}),
+	})
 }

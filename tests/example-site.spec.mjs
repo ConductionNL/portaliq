@@ -22,6 +22,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { resolveRelativeDates } from './support/relative-dates.mjs'
 
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
@@ -206,6 +207,7 @@ const publicMap = widgetGrid.slice(
 const blockComponents = {
 	hero: 'src/site/components/HeroBlock.vue',
 	federatedSearch: 'src/site/components/FederatedSearchBlock.vue',
+	nlSiteSearch: 'src/site/components/SiteSearchBlock.vue',
 	publicationDetail: 'src/site/components/PublicationDetailBlock.vue',
 	contactForm: 'src/site/components/ContactForm.vue',
 	publicRecords: 'src/site/components/PublicRecordsBlock.vue',
@@ -274,7 +276,9 @@ const { default: taskIcons } = await import(
 )
 
 /** The anchors a widget carries, for a fragment link on its page to jump to. */
-const WIDGET_ANCHORS = { nlOwnTeam: 'nl-own-team-invite' }
+const WIDGET_ANCHORS = {
+	nlOwnTeam: ['nl-own-team-invite', 'nl-own-team-roles-title'],
+}
 
 /**
  * Every address a declaration links to, with where it stands.
@@ -550,8 +554,17 @@ test('the Zuiddrecht site holds what the design shows', () => {
 	)
 	// Counts the installer's own test and the documentation name.
 	assert.equal(site.menus.length, 3)
-	assert.equal(site.pages.length, 58)
+	assert.equal(site.pages.length, 60)
 	assert.equal(site.news.length, 4)
+})
+
+test('the news placeholders resolve to dates relative to today', () => {
+	assert.match(resolveRelativeDates('{{date:-3}}'), /^\d{4}-\d{2}-\d{2}$/)
+	assert.ok(
+		!Number.isNaN(Date.parse(resolveRelativeDates('{{datetime:-21 09:00}}'))),
+	)
+	assert.equal(resolveRelativeDates('Sinds {{date:-3}}'), 'Sinds {{date:-3}}')
+	assert.equal(resolveRelativeDates('{{datetime:-3}}'), '{{datetime:-3}}')
 })
 
 for (const { file, site } of sites) {
@@ -576,12 +589,22 @@ for (const { file, site } of sites) {
 		)
 		site.news.forEach((item) =>
 			hold(
-				{ ...item, portal: site.portal.slug },
+				{ ...resolveRelativeDates(item), portal: site.portal.slug },
 				schemas.newsItem,
 				`news "${item.title}"`,
 				problems,
 			),
 		)
+		;(site.media || []).forEach((item, index) => {
+			const { file, ...stored } = item
+			assert.match(String(file), /^[A-Za-z0-9][A-Za-z0-9._-]*\.jpg$/)
+			hold(
+				{ ...stored, portal: site.portal.slug },
+				schemas.media,
+				`media[${index}]`,
+				problems,
+			)
+		})
 		for (const form of site.forms || []) {
 			hold(
 				{ ...form, portal: site.portal.slug },
@@ -607,8 +630,14 @@ for (const { file, site } of sites) {
 			site.portal.authentication.modes.includes('public'),
 			'without `public` the content API serves a visitor nothing',
 		)
-		// An install hook has no business claiming a hostname.
-		assert.deepEqual(site.portal.domains, [])
+		// An install hook has no business claiming a hostname: a domain it
+		// names stays unverified, and an unverified domain selects no portal
+		// until the instance's own DNS proof verifies it
+		// (short-paths-for-pages-and-records, zuiddrecht.nl).
+		assert.deepEqual(
+			(site.portal.domains || []).filter((domain) => domain.verified === true),
+			[],
+		)
 		assert.ok(
 			site.news.every(
 				(item) => item.public === true && item.status === 'published',
@@ -748,7 +777,7 @@ for (const { file, site } of sites) {
 						&& page.body.widgets.some(
 							(w) =>
 								w.id === href.slice(1)
-								|| WIDGET_ANCHORS[w.widgetKey] === href.slice(1),
+								|| (WIDGET_ANCHORS[w.widgetKey] || []).includes(href.slice(1)),
 						)
 					),
 			)

@@ -590,9 +590,6 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function readInboxCollection(array $subject, array $collection, string $contributingApp): array {
-		$scopeField = (string)($collection['scopeField'] ?? 'subjectRef');
-		$scopeClaim = (string)($collection['scopeClaim'] ?? '');
-		$via = ($collection['via'] ?? null);
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
 
 		// FAIL CLOSED. An inbox collection is subject data by definition, so a
@@ -621,18 +618,8 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 		// itself (readViaCollection returns before scopedFilters is reached).
 		// `scopeClaim` counts too: it resolves a server-side claim and returns []
 		// when the claim is absent.
-		$hasScope = ($scopeField !== '' || $scopeClaim !== '' || $via !== null);
-		if ($hasScope === false || $subjectRef === '') {
-			$this->logger?->warning(
-				'Portaliq: refusing an unscoped inbox read — the collection declares no scopeField, scopeClaim or via',
-				[
-					'app' => $contributingApp,
-					'collection' => (string)($collection['id'] ?? ''),
-					'register' => (string)($collection['register'] ?? ''),
-					'schema' => (string)($collection['schema'] ?? ''),
-					'hasSubject' => ($subjectRef !== ''),
-				]
-			);
+		if ($this->isScoped(collection: $collection) === false || $subjectRef === '') {
+			$this->refuseUnscoped(collection: $collection, context: ['app' => $contributingApp, 'hasSubject' => ($subjectRef !== '')]);
 			return [];
 		}
 
@@ -641,11 +628,50 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 			subject: $subject,
 			collection: $collection,
 			contributingApp: $contributingApp,
-			scope: ['field' => $scopeField, 'subjectRef' => $subjectRef, 'claim' => $scopeClaim, 'via' => $via]
+			scope: [
+				'field' => (string)($collection['scopeField'] ?? 'subjectRef'),
+				'subjectRef' => $subjectRef,
+				'claim' => (string)($collection['scopeClaim'] ?? ''),
+				'via' => ($collection['via'] ?? null),
+			]
 		);
 
 		return (new VisibleFromGate())->rows(rows: $rows, collection: $collection);
 	}//end readInboxCollection()
+
+	/**
+	 * Whether the collection declares a way to scope its rows: a scope field, a scope claim or a via.
+	 *
+	 * @param array<string, mixed> $collection The declared inbox collection.
+	 *
+	 * @return bool
+	 */
+	private function isScoped(array $collection): bool {
+		return (string)($collection['scopeField'] ?? 'subjectRef') !== ''
+			|| (string)($collection['scopeClaim'] ?? '') !== ''
+			|| ($collection['via'] ?? null) !== null;
+	}//end isScoped()
+
+	/**
+	 * Log that an unscoped inbox read is refused.
+	 *
+	 * @param array<string, mixed>                  $collection The declared inbox collection.
+	 * @param array{app: string, hasSubject: bool} $context    The owning app, and whether the subject names a reference.
+	 *
+	 * @return void
+	 */
+	private function refuseUnscoped(array $collection, array $context): void {
+		$this->logger?->warning(
+			'Portaliq: refusing an unscoped inbox read — the collection declares no scopeField, scopeClaim or via',
+			[
+				'app' => $context['app'],
+				'collection' => (string)($collection['id'] ?? ''),
+				'register' => (string)($collection['register'] ?? ''),
+				'schema' => (string)($collection['schema'] ?? ''),
+				'hasSubject' => $context['hasSubject'],
+			]
+		);
+	}//end refuseUnscoped()
 
 	/**
 	 * The scoped read of one inbox collection, before the visible-from gate.

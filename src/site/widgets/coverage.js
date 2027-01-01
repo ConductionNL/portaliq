@@ -1042,6 +1042,11 @@ export const SITE_COMPOSITIONS = [
 		why: "Storage and users in use in the signed-in visitor's own environment against the contract, above 90% an 'Almost full' data badge whose text says it and a link to extend (client-environment-status task 2, REQ-CES-006).",
 	},
 	{
+		key: 'nlOwnMonthBars',
+		composes: ['Table'],
+		why: "The sum of one field of the signed-in visitor's own rows per month of one year as bars, each month a list item that says the month and the amount (board commonground/PtInvoices 'Verbruik en kosten per maand', own-month-bars).",
+	},
+	{
 		key: 'nlOwnPrepaidHours',
 		composes: ['Data Badge'],
 		why: "Each prepaid hour bundle (strip card) of the signed-in visitor's own organisation as a card: hours left of the hours bought, a bar of what is used, the term and a state in a data badge whose text says it (board conduction/PtStripCards, client-documents-overview REQ-CDO-014).",
@@ -1065,6 +1070,11 @@ export const SITE_COMPOSITIONS = [
 		key: 'nlOwnTeam',
 		composes: ['Data Badge'],
 		why: "The people of the signed-in visitor's own organisation with their role in a data badge, last activity and the seats in use (client-organisation-users task 2, REQ-COU-002).",
+	},
+	{
+		key: 'nlOwnSignIn',
+		composes: ['Description List'],
+		why: "The identity provider, e-mail domain and date the signed-in visitor's own organisation signs in with, for its administrator, with a link to ask for a change as a ticket (client-organisation-users task 5, REQ-COU-006).",
 	},
 	{
 		key: 'nlOwnDomain',

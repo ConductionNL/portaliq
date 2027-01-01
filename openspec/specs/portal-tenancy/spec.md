@@ -13,6 +13,7 @@ A read or write that portaliq makes for a portal subject SHALL run inside OpenRe
 - **GIVEN** a resident of the portal of organisation `gemeente-a`
 - **WHEN** portaliq reads a collection, a page or one row for them, including the account claim and via reads it needs
 - **THEN** every OpenRegister call runs acting for the uuid of `gemeente-a`
+- @e2e exclude covered by tests/Unit/Service/PortalReadsActForTheOrganisationTest.php::testACollectionIsReadActingForThePortalOrganisation, ::testTheClaimReadAndTheCollectionReadBothActForTheOrganisation, ::testAScopedPageIsReadActingForThePortalOrganisation, ::testOneRowIsReadActingForThePortalOrganisation and ::testTheWriteScopeClaimIsResolvedActingForTheOrganisation (phpunit: each read of a collection, a page, one row, the account claim and the write scope claim runs acting for the uuid of `gemeente-a`)
 
 #### Scenario: A resident creates, changes or deletes a row
 - **GIVEN** the same resident

@@ -162,7 +162,68 @@
 			@edit="editStep" />
 
 		<template v-else>
+			<!-- One page (PtForm "Eén pagina"): every step at once, each a
+			     numbered block, one submit at the bottom. -->
+			<template v-if="presentationMode === 'one-page'">
+				<NumberedFieldset
+					v-for="block in pageBlocks"
+					:key="`block-${block.number}`"
+					:number="block.number"
+					:legend="block.legend"
+					:numberText="translate('Part {n}:', { n: block.number })">
+					<ActionFields
+						:action="action"
+						:fields="block.fields"
+						:values="values"
+						:options="options"
+						:files="files"
+						:fileKey="fileKey"
+						:errors="errors"
+						:idBase="`f-${action.id}`"
+						:t="t"
+						@update="(field, value) => (values[field] = value)"
+						@pick="pick" />
+				</NumberedFieldset>
+			</template>
+			<!-- Compact (PtForm "Compact"): the required questions, the rest
+			     behind one disclosure. -->
+			<template v-else-if="presentationMode === 'compact'">
+				<ActionFields
+					:action="action"
+					:fields="compactParts.required"
+					:values="values"
+					:options="options"
+					:files="files"
+					:fileKey="fileKey"
+					:errors="errors"
+					:idBase="`f-${action.id}`"
+					:t="t"
+					@update="(field, value) => (values[field] = value)"
+					@pick="pick" />
+				<details
+					v-if="compactParts.optional.length > 0"
+					ref="moreDetails"
+					class="pq-schema-form__more"
+					data-testid="schema-form-more-details">
+					<summary class="pq-schema-form__more-summary">
+						{{ translate('More details, optional') }}
+					</summary>
+					<ActionFields
+						:action="action"
+						:fields="compactParts.optional"
+						:values="values"
+						:options="options"
+						:files="files"
+						:fileKey="fileKey"
+						:errors="errors"
+						:idBase="`f-${action.id}`"
+						:t="t"
+						@update="(field, value) => (values[field] = value)"
+						@pick="pick" />
+				</details>
+			</template>
 			<ActionFields
+				v-else
 				:action="action"
 				:fields="shownFields"
 				:values="values"
@@ -202,6 +263,14 @@
 					<p v-if="currentStep.note.text !== ''" class="utrecht-paragraph">
 						{{ currentStep.note.text }}
 					</p>
+					<ol
+						v-if="currentStep.note.items && currentStep.note.items.length"
+						class="pq-schema-form__note-items"
+						data-testid="schema-form-step-note-items">
+						<li v-for="item in currentStep.note.items" :key="item">
+							{{ item }}
+						</li>
+					</ol>
 				</div>
 			</div>
 		</template>
@@ -254,7 +323,16 @@
 				:disabled="submitting"
 				data-testid="schema-form-cancel"
 				@click="$emit('cancel')">
-				{{ translate('Cancel') }}
+				{{ cancelLabel !== '' ? cancelLabel : translate('Cancel') }}
+			</button>
+			<button
+				v-if="canSaveDraft"
+				type="button"
+				class="utrecht-button utrecht-button--subtle"
+				:disabled="submitting"
+				data-testid="schema-form-save-draft"
+				@click="askingToSave = true">
+				{{ draftLabel }}
 			</button>
 			<button
 				v-if="hasSteps && !onReview"
@@ -290,15 +368,6 @@
 				data-testid="schema-form-skip-follow-up"
 				@click="saveOnly">
 				{{ followUp.skipLabel }}
-			</button>
-			<button
-				v-if="canSaveDraft"
-				type="button"
-				class="utrecht-button utrecht-button--subtle"
-				:disabled="submitting"
-				data-testid="schema-form-save-draft"
-				@click="askingToSave = true">
-				{{ draftLabel }}
 			</button>
 			<button
 				v-if="pending !== null"
@@ -352,6 +421,7 @@ import SaveDraftModal from '../../modals/forms/SaveDraftModal.vue'
 import FormHelp from '../FormHelp.vue'
 import ErrorSummary from '../forms/ErrorSummary.vue'
 import FormProgress from '../forms/FormProgress.vue'
+import NumberedFieldset from '../forms/NumberedFieldset.vue'
 import ReviewList from '../forms/ReviewList.vue'
 import ActionFields from './ActionFields.vue'
 import SchemaField from './SchemaField.vue'
@@ -366,12 +436,17 @@ import {
 	newSubmissionKey,
 } from '../../../shared/submissionKey.js'
 import { myCasesAddress } from '../../lib/myCasesAddress.js'
-import { isRangeEnd, rangeAnswer } from '../forms/dateRange.js'
+import { dayInWords, isRangeEnd, rangeAnswer } from '../forms/dateRange.js'
 import {
 	chosenTimeWords,
 	explainsOptional,
 	summaryEntries,
 } from '../forms/fields.js'
+import {
+	formPresentation,
+	numberedBlocks,
+	splitOptional,
+} from '../forms/presentation.js'
 import { filledFields, prefillFields, withProfile } from '../forms/profilePrefill.js'
 import stepFlow from '../forms/stepFlow.js'
 import {
@@ -418,6 +493,17 @@ function pageLanguage() {
 }
 
 /**
+ * The document's full language tag, for a date in words; Dutch outside a browser.
+ *
+ * @return {string} Such as 'nl' or 'en-GB'.
+ */
+function documentLanguage() {
+	return typeof document !== 'undefined' && document.documentElement
+		? document.documentElement.lang || 'nl'
+		: 'nl'
+}
+
+/**
  * A manifest-driven form (the Vue port of SchemaForm.jsx, which also replaces
  * ActionFieldsForm.jsx). It renders exactly the action's whitelisted `fields`,
  * shaped by `fieldConfigs` and `optionsProviders`: a static list, or a
@@ -444,6 +530,7 @@ export default {
 		ReviewList,
 		SaveDraftModal,
 		ActionFields,
+		NumberedFieldset,
 		SchemaField,
 	},
 
@@ -484,6 +571,8 @@ export default {
 		 * emits `cancel` and its host decides where that leads.
 		 */
 		cancellable: { type: Boolean, default: false },
+		/** The cancel button's own words; empty reads the shared "Cancel". */
+		cancelLabel: { type: String, default: '' },
 		/**
 		 * Show the steps as the stepper alone: no "Stap 1 van 3" line and the
 		 * step heading for screen readers only, where it still takes focus at
@@ -492,6 +581,13 @@ export default {
 		stepper: { type: Boolean, default: false },
 		/** The portal's help details (`help` on the site), for "Hulp nodig?". */
 		portalHelp: { type: Object, default: null },
+		/**
+		 * How the form is laid out: `steps` (default, the action's own steps),
+		 * `one-page` (every step at once as numbered blocks) or `compact`
+		 * (required questions, the rest behind "More details, optional").
+		 * The Dutch `stappen` and `een-pagina` are read too.
+		 */
+		presentation: { type: String, default: 'steps' },
 	},
 
 	emits: ['submitted', 'cancel'],
@@ -782,7 +878,50 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-run-in-steps-with-a-review-a-draft-and-a-confirmation-req-smf-020
 		 */
 		rawSteps() {
-			return this.action.steps
+			// Only the steps presentation walks the steps; the other two draw
+			// every question on one page.
+			return this.presentationMode === 'steps' ? this.action.steps : undefined
+		},
+
+		/**
+		 * @return {'steps'|'one-page'|'compact'} The presentation in use.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+		 */
+		presentationMode() {
+			return formPresentation(this.presentation)
+		},
+
+		/**
+		 * @return {Array<{number: number, legend: string, fields: string[]}>} The numbered blocks of a one-page form.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+		 */
+		pageBlocks() {
+			return numberedBlocks({
+				steps: this.action.steps,
+				fields: this.shownFields,
+				otherTitle: this.translate('Other questions'),
+			})
+		},
+
+		/**
+		 * @return {{required: string[], optional: string[]}} The fields of a compact form, in two parts.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+		 */
+		compactParts() {
+			return splitOptional(
+				this.shownFields,
+				(field) => this.configOf(field).required === true,
+			)
+		},
+
+		/**
+		 * @return {boolean} Whether an optional field holds an error, so the disclosure opens on it.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+		 */
+		optionalHasError() {
+			return this.compactParts.optional.some(
+				(field) => (this.errors[field] || '') !== '',
+			)
 		},
 
 		/**
@@ -922,6 +1061,21 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * Open the compact form's disclosure when one of its fields gets an
+		 * error; never close it, so clearing an error leaves it as the reader has it.
+		 *
+		 * @param {boolean} hasError Whether an optional field holds an error.
+		 * @return {void}
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+		 */
+		optionalHasError(hasError) {
+			const details = this.$refs.moreDetails
+			if (hasError && details) {
+				details.open = true
+			}
+		},
+
 		/**
 		 * A field that takes its options from the row another field chose
 		 * follows that choice; an answer the new row does not offer is cleared.
@@ -1148,7 +1302,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/action-field-visible-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
 		 */
 		async loadVisibleWhenCheck() {
 			const configs = Object.values(
@@ -1168,7 +1322,7 @@ export default {
 		 *
 		 * @return {object} The answers to send.
 		 *
-		 * @spec openspec/changes/action-field-visible-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
 		 */
 		shownValues() {
 			const values = { ...this.values }
@@ -1234,17 +1388,8 @@ export default {
 				)
 				return option ? String(option.label) : value
 			}
-			if (input === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-				const [year, month, day] = value.split('-').map(Number)
-				const lang =
-					typeof document !== 'undefined' && document.documentElement
-						? document.documentElement.lang || 'nl'
-						: 'nl'
-				return new Intl.DateTimeFormat(lang, {
-					day: 'numeric',
-					month: 'long',
-					year: 'numeric',
-				}).format(new Date(year, month - 1, day))
+			if (input === 'date') {
+				return dayInWords(value, documentLanguage()) ?? value
 			}
 			return value
 		},
@@ -1772,6 +1917,17 @@ export default {
 	font-weight: var(--utrecht-typography-weight-scale-bold, 600);
 }
 
+/* PtForm compact: the optional questions behind one disclosure. */
+.pq-schema-form__more {
+	margin-block: var(--utrecht-space-block-md, 16px);
+}
+
+.pq-schema-form__more-summary {
+	cursor: pointer;
+	min-block-size: 24px;
+	color: var(--utrecht-link-color, LinkText);
+}
+
 .pq-schema-form__note {
 	border: var(--nldesign-website-notice-border-width, 1px) solid
 		var(--nldesign-website-notice-border-color, #b9cbe2);
@@ -1781,6 +1937,11 @@ export default {
 
 .pq-schema-form__note-title {
 	font-weight: var(--utrecht-typography-weight-scale-bold, 600);
+}
+
+.pq-schema-form__note-items {
+	margin-block: 0;
+	padding-inline-start: var(--utrecht-space-inline-lg, 1.5rem);
 }
 
 .pq-schema-form__intro {

@@ -94,6 +94,7 @@ const SOURCE_FIELDS = [
 	'amount',
 	'size',
 	'download',
+	'ubl',
 	'share',
 	'date',
 	'until',
@@ -113,6 +114,7 @@ function sourceFields(entry) {
 	for (const name of SOURCE_FIELDS) {
 		fields[name] = fieldIn(entry[name])
 	}
+	fields.openStatuses = openStatusesIn(entry.openStatuses)
 	return fields
 }
 
@@ -141,6 +143,20 @@ function isReadableSource(entry) {
 		&& textIn(entry.collection) !== ''
 		&& fieldIn(entry.title) !== ''
 	)
+}
+
+/**
+ * The status values a source calls still to pay; a row in one of them draws
+ * its pay-by date in the warning tone.
+ *
+ * @param {unknown} value The authored `openStatuses`.
+ * @return {string[]} The status values, without blanks.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-an-open-invoice
+ */
+function openStatusesIn(value) {
+	return Array.isArray(value)
+		? value.map(textIn).filter((entry) => entry !== '')
+		: []
 }
 
 /**
@@ -478,8 +494,8 @@ function rowLines(source, row, locale) {
 		folder: source.folder,
 		amount: amountOf(source, row, locale),
 		size: source.size ? formatSize(row[source.size], locale) : '',
-		download: actionUrl(source.download, row),
-		share: actionUrl(source.share, row),
+		...fileActionsOf(source, row),
+		open: isOpenRow(source, row),
 		date: termText(dateText(dateValueOf(source, row), locale), end),
 		...dueAndDescriptionOf(source, { row, locale }),
 		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
@@ -497,6 +513,7 @@ function rowLines(source, row, locale) {
 function dueAndDescriptionOf(source, reading) {
 	return {
 		due: dueOf(source, reading),
+		dueTone: dueToneOf(source, reading.row),
 		description: descriptionOf(source, reading.row),
 	}
 }
@@ -509,6 +526,89 @@ function dueAndDescriptionOf(source, reading) {
  */
 function dueOf(source, { row, locale }) {
 	return source.due ? dateText(row[source.due], locale) : ''
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {string} 'warning' when the row has a pay-by date and its status is one the source calls open, else ''.
+ * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#scenario-an-open-invoice
+ */
+export function dueToneOf(source, row) {
+	const open = Array.isArray(source.openStatuses) ? source.openStatuses : []
+	const raw = statusOf(source, row)
+	return source.due && lineOf(row[source.due]) !== '' && open.includes(raw)
+		? 'warning'
+		: ''
+}
+
+/**
+ * The row's download, UBL and share addresses, each '' when it has none.
+ *
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {{download: string, ubl: string, share: string}} The addresses.
+ * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
+ */
+function fileActionsOf(source, row) {
+	return {
+		download: actionUrl(source.download, row),
+		ubl: actionUrl(source.ubl, row),
+		share: actionUrl(source.share, row),
+	}
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {boolean} Whether the row's status is one the source calls open (still to pay).
+ * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
+ */
+function isOpenRow(source, row) {
+	const open = Array.isArray(source.openStatuses) ? source.openStatuses : []
+	return open.length > 0 && open.includes(statusOf(source, row))
+}
+
+/**
+ * The rows a card display shows: only those whose status the source calls
+ * open, so a paid invoice never gets a card (board conduction/PtDocuments).
+ *
+ * @param {Array<{open?: boolean}>} rows The rows `recordRows` made.
+ * @return {Array<object>} The open rows, in the order given.
+ * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
+ */
+export function openRows(rows) {
+	return Array.isArray(rows) ? rows.filter((row) => row.open === true) : []
+}
+
+/**
+ * The displays a placement may choose: the table, one card per open row, or
+ * one card per row whatever its status.
+ *
+ * @param {unknown} value The authored `display`.
+ * @return {'table'|'open-cards'|'cards'} The display, the table when unknown.
+ * @spec openspec/changes/open-invoice-cards/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-each-open-row-as-a-card-req-cdo-015
+ * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-its-latest-rows-as-cards-req-cdo-017
+ */
+export function displayIn(value) {
+	return value === 'open-cards' || value === 'cards' ? value : 'table'
+}
+
+/**
+ * The rows a card display shows: for `cards` every row, for `open-cards` only
+ * the open ones (board conduction/PtDocuments draws paid invoices as cards too).
+ *
+ * @param {Array<{open?: boolean}>} rows The rows `recordRows` made.
+ * @param {unknown} display The authored `display`.
+ * @return {Array<object>} The rows to draw as cards, in the order given.
+ * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-its-latest-rows-as-cards-req-cdo-017
+ */
+export function cardRowsFor(rows, display) {
+	if (displayIn(display) === 'cards') {
+		return Array.isArray(rows) ? rows : []
+	}
+
+	return openRows(rows)
 }
 
 /**
@@ -641,12 +741,15 @@ function isActionAddress(url) {
  * Whether any row can be downloaded or shared, so the table only draws the
  * actions column when it has an action to show.
  *
- * @param {Array<{download: string, share: string}>} rows The rows `recordRows` made.
- * @return {boolean} True when a row has a download or a share address.
+ * @param {Array<{download: string, share: string, paper?: object}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has a download or a share address, or is a paper that downloads through the portal.
  * @spec openspec/changes/documents-size-column/specs/client-documents-overview/spec.md#requirement-a-document-row-may-download-and-share-req-cdo-011
  */
 export function hasActions(rows) {
-	return Array.isArray(rows) && rows.some((row) => row.download || row.share)
+	return (
+		Array.isArray(rows)
+		&& rows.some((row) => row.download || row.ubl || row.share || row.paper)
+	)
 }
 
 /**
@@ -826,6 +929,18 @@ export function emptyState(empty, action, locale = '') {
 }
 
 /**
+ * @param {{label: string, labels?: unknown}} heading The authored heading: Dutch `label`, and `labels` per page language (`{en: 'To sign'}`).
+ * @param {string} [locale] The page language.
+ * @return {string} The heading in the page language, `label` when that language has none.
+ * @spec openspec/changes/own-record-list-heading-language/specs/client-documents-overview/spec.md#requirement-the-own-record-list-heading-follows-the-page-language
+ */
+export function headingIn({ label, labels }, locale = '') {
+	const language = textLanguage(locale, MIJN_LANGUAGES)
+	const own = labels && typeof labels === 'object' ? textIn(labels[language]) : ''
+	return own || label
+}
+
+/**
  * @param {unknown} action The authored action.
  * @param {string} language The page language.
  * @return {{label: string, href: string, route: string}|null} The action, null without a label or a safe link.
@@ -879,4 +994,119 @@ function foldedText(text) {
 		.replace(/[\u0300-\u036f]/g, '')
 		.toLowerCase()
 		.trim()
+}
+
+/**
+ * @param {object} entry A document entry: `{title, mimeType?}`.
+ * @param {{mimes: Array<string>, extension: string}} kind The mime types and the file extension of one kind of file.
+ * @return {boolean} Whether the entry is of that kind, by mime type or else by file name.
+ */
+function isOfKind(entry, kind) {
+	const type = String(entry?.mimeType || '').toLowerCase()
+	if (type !== '') {
+		return kind.mimes.includes(type) || type.endsWith(`+${kind.extension}`)
+	}
+	return String(entry?.title || '')
+		.toLowerCase()
+		.endsWith(`.${kind.extension}`)
+}
+
+const PDF_FILE = { mimes: ['application/pdf'], extension: 'pdf' }
+
+const UBL_FILE = { mimes: ['application/xml', 'text/xml'], extension: 'xml' }
+
+/**
+ * The invoice pdf and the UBL file among one row's released documents: the
+ * first pdf and the first XML entry, by mime type or else by file name.
+ *
+ * @param {Array<object>|null} documents The row's documents: `{id, title, mimeType?}`.
+ * @return {{pdf: object|null, ubl: object|null}} The two entries, null when the row has none.
+ * @spec openspec/changes/open-invoice-card-files/specs/client-documents-overview/spec.md#requirement-an-open-card-opens-its-released-pdf-and-ubl-file-req-cdo-016
+ */
+export function cardFilesOf(documents) {
+	const list = Array.isArray(documents) ? documents : []
+	return {
+		pdf: list.find((entry) => isOfKind(entry, PDF_FILE)) || null,
+		ubl: list.find((entry) => isOfKind(entry, UBL_FILE)) || null,
+	}
+}
+
+/**
+ * The owner id of a table row: its key without the source prefix.
+ *
+ * @param {Object<string, object>|null} collections The collections per source key.
+ * @param {{key: string}} row A table row.
+ * @return {string} The owner id, '' when the row's source is unknown.
+ */
+function ownerOfRow(collections, row) {
+	const key = String(row?.key || '')
+	const source = Object.keys(collections || {}).find((name) =>
+		key.startsWith(`${name}:`),
+	)
+	return source ? key.slice(source.length + 1) : ''
+}
+
+/**
+ * The released pdf and UBL file of each card row, read through the portal
+ * api once per row; a row whose read fails, or an api that cannot list
+ * documents, gets no files.
+ *
+ * @param {{api: object|null, collections: Object<string, object>, rows: Array<{key: string}>}} read The portal api, the collections per source key and the card rows.
+ * @return {Promise<Object<string, {pdf: object|null, ubl: object|null}>>} The files per row key.
+ * @spec openspec/changes/open-invoice-card-files/specs/client-documents-overview/spec.md#requirement-an-open-card-opens-its-released-pdf-and-ubl-file-req-cdo-016
+ */
+export async function readCardFiles({ api, collections, rows }) {
+	const files = {}
+	if (!listsDocuments(api) || !Array.isArray(rows)) {
+		return files
+	}
+	const reads = await Promise.all(
+		rows.map((row) => readRowFiles({ api, collections }, row)),
+	)
+	rows.forEach((row, index) => {
+		if (reads[index] !== null) {
+			files[row.key] = reads[index]
+		}
+	})
+	return files
+}
+
+/**
+ * One card row's released pdf and UBL file; no files when the read fails.
+ *
+ * @param {{api: object, collections: Object<string, object>}} read The portal api and the collections per source key.
+ * @param {{key: string}} row A card row.
+ * @return {Promise<{pdf: object|null, ubl: object|null}|null>} The files, null when the row's source is unknown.
+ */
+async function readRowFiles({ api, collections }, row) {
+	const collection = collectionOfRow(collections, row)
+	const owner = ownerOfRow(collections, row)
+	if (!collection || owner === '') {
+		return null
+	}
+	const answer = await Promise.resolve()
+		.then(() => api.fetchCollectionDocuments(collection, owner))
+		.catch(() => null)
+	return cardFilesOf(answer?.documents)
+}
+
+/**
+ * Open one of a card's files through the portal api's download, which sends
+ * the bearer; a plain link would not.
+ *
+ * @param {{api: object|null, collections: Object<string, object>, row: {key: string}, entry: object|null}} open The portal api, the collections per source key, the card row and the file entry.
+ * @return {Promise<boolean>} Whether the download was asked.
+ * @spec openspec/changes/open-invoice-card-files/specs/client-documents-overview/spec.md#requirement-an-open-card-opens-its-released-pdf-and-ubl-file-req-cdo-016
+ */
+export async function downloadCardFile({ api, collections, row, entry }) {
+	const collection = collectionOfRow(collections, row)
+	const owner = ownerOfRow(collections, row)
+	if (!collection || owner === '' || !entry || !downloads(api)) {
+		return false
+	}
+	await api.downloadCollectionDocument(collection, owner, {
+		id: entry.id,
+		title: entry.title,
+	})
+	return true
 }

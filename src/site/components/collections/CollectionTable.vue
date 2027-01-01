@@ -331,6 +331,7 @@ import {
 	titled,
 	toneOf,
 } from '../mijn/displays.js'
+import { badgeTypography } from './badgeTypography.js'
 import {
 	badgeModifier,
 	columnValue,
@@ -426,7 +427,7 @@ export default {
 		 * Whether a list's rows lead with their place (`rows.numbered`).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/list-row-numbers/specs/portal-contribution-contract/spec.md#requirement-a-list-may-number-its-rows
+		 * @spec openspec/changes/archive/2026-12-26-list-row-numbers/specs/portal-contribution-contract/spec.md#requirement-a-list-may-number-its-rows
 		 */
 		numbered() {
 			return this.rowsLayout?.numbered === true
@@ -659,6 +660,7 @@ export default {
 				'--pq-badge-pill-padding': `var(--nldesign-website-table-badge-${field}-padding-inline, 0)`,
 				'--pq-badge-fill': `var(--nldesign-website-table-badge-${value}-background, transparent)`,
 				'--pq-badge-text': `var(--nldesign-website-table-badge-${value}-text-color, currentColor)`,
+				...badgeTypography(field),
 			}
 		},
 
@@ -738,7 +740,12 @@ export default {
 .pq-collection-table__list--tiles .pq-collection-table__item {
 	padding: 0.75rem;
 	border: 1px solid var(--color-border, #e4e6ea);
-	border-radius: var(--utrecht-border-radius-md, 6px);
+	/* A set may round its tiles less than its cards (board
+	   commonground/PtStart: 6px tiles inside 12px cards). */
+	border-radius: var(
+		--nldesign-website-collection-tile-border-radius,
+		var(--utrecht-border-radius-md, 6px)
+	);
 	font-size: 0.875rem;
 }
 
@@ -780,10 +787,19 @@ export default {
 
 .pq-collection-table__item-mark {
 	flex: none;
-	inline-size: 0.625rem;
-	block-size: 0.625rem;
-	margin-block-start: 0.375rem;
-	border-radius: 50%;
+	inline-size: var(--nldesign-website-collection-tile-mark-size, 0.625rem);
+	block-size: var(--nldesign-website-collection-tile-mark-size, 0.625rem);
+	margin-block-start: var(
+		--nldesign-website-collection-tile-mark-offset,
+		0.375rem
+	);
+	/* A set may size and place the mark (board commonground/PtStart: an
+	   8px diamond 2px below the title's top, so a tile's content starts
+	   33px in: 1px edge, 12px padding, 8px mark, 12px gap). */
+	/* A set may draw the mark in its own shape (board commonground/PtStart:
+	   the house diamond). */
+	border-radius: var(--nldesign-website-collection-tile-mark-radius, 50%);
+	clip-path: var(--nldesign-website-collection-tile-mark-clip-path, none);
 	background-color: var(--nldesign-color-text-muted, #6b6b6b);
 }
 
@@ -915,6 +931,14 @@ export default {
 	inline-size: 100%;
 }
 
+/* In a narrow table (a phone) the cells stay apart and a long word breaks
+   instead of running into the next column. */
+.pq-collection-table .utrecht-table__header-cell,
+.pq-collection-table .utrecht-table__cell {
+	padding-inline-end: var(--utrecht-space-inline-sm, 0.5rem);
+	overflow-wrap: anywhere;
+}
+
 /* A header cell centres by browser default; the values below it start at the
    inline edge, so the label sat over the gap between two columns. */
 .pq-collection-table .utrecht-table__header-cell {
@@ -944,9 +968,9 @@ export default {
 	flex: none;
 	align-items: center;
 	justify-content: center;
-	inline-size: 1.75rem;
-	block-size: 1.75rem;
-	border-radius: 50%;
+	inline-size: var(--nldesign-website-table-initials-size, 1.75rem);
+	block-size: var(--nldesign-website-table-initials-size, 1.75rem);
+	border-radius: var(--nldesign-website-table-initials-radius, 50%);
 	background: var(
 		--nldesign-color-primary-light,
 		var(--utrecht-color-grey-90, transparent)
@@ -1004,6 +1028,29 @@ export default {
 
 .pq-collection-table__action + .pq-collection-table__action {
 	margin-inline-start: var(--utrecht-space-inline-sm, 0.5rem);
+}
+
+/* A set draws the row height of its board (conduction/PtTickets: 119px); a
+   cell's height is a floor, so unset the rows keep their natural height. */
+.pq-collection-table .utrecht-table__body .utrecht-table__cell {
+	block-size: var(--nldesign-website-table-row-block-size, auto);
+}
+
+/* A set draws the cell metrics of its board (conduction/PtTickets: 18px text
+   lines, 14px above a body cell, a 10px head, a tinted body cell); each is
+   unset by default, so other sets keep the library look. */
+.pq-collection-table .utrecht-table__header-cell {
+	padding-block: var(--nldesign-website-table-head-padding-block, revert-layer);
+	line-height: var(--nldesign-website-table-line-height, inherit);
+}
+
+.pq-collection-table .utrecht-table__body .utrecht-table__cell {
+	padding-block-start: var(
+		--nldesign-website-table-cell-padding-block-start,
+		revert-layer
+	);
+	line-height: var(--nldesign-website-table-line-height, inherit);
+	background-color: var(--nldesign-website-table-cell-background, revert-layer);
 }
 
 /* A cell holding a list reads one value per line (cells.js joins with a
@@ -1086,6 +1133,11 @@ export default {
 	border-radius: var(--nldesign-website-table-badge-border-radius, 0);
 	background-color: var(--pq-badge-fill, transparent);
 	color: var(--pq-badge-text, currentColor);
+	font-family: var(--pq-badge-font-family, inherit);
+	font-size: var(--pq-badge-font-size, inherit);
+	font-weight: var(--pq-badge-font-weight, inherit);
+	letter-spacing: var(--pq-badge-letter-spacing, normal);
+	text-transform: var(--pq-badge-text-transform, none);
 }
 
 .pq-collection-table__badge::before {
