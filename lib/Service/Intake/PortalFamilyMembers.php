@@ -296,8 +296,34 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 */
 	private function fromFamilyLookup(object $provider, string $bsn, string $subjectRef, bool $atHomeOnly): ?array {
+		$results = $this->familyResults(provider: $provider, ask: ['bsn' => $bsn, 'atHomeOnly' => $atHomeOnly]);
+		if ($results === null) {
+			return null;
+		}
+
+		$members = [];
+		foreach ($results as $member) {
+			$shown = self::familyMember(member: $member, subjectRef: $subjectRef);
+			if ($shown !== null) {
+				$members[] = $shown;
+			}
+		}
+
+		return $members;
+	}//end fromFamilyLookup()
+
+	/**
+	 * The results of OpenRegister's family lookup, or null (logged) when it
+	 * is unavailable or answers without results.
+	 *
+	 * @param object                                $provider OpenRegister's person lookup.
+	 * @param array{bsn: string, atHomeOnly: bool} $ask      The resident's BSN, and whether only members at home count.
+	 *
+	 * @return array<int|string, mixed>|null
+	 */
+	private function familyResults(object $provider, array $ask): ?array {
 		try {
-			$answer = (array)$provider->lookupFamily($bsn, ['partner', 'child'], $atHomeOnly);
+			$answer = (array)$provider->lookupFamily($ask['bsn'], ['partner', 'child'], $ask['atHomeOnly']);
 		} catch (Throwable $failure) {
 			$answer = ['unavailable' => true, 'cause' => 'upstream_service_down'];
 		}
@@ -308,25 +334,33 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 			return null;
 		}
 
-		$members = [];
-		foreach ($answer['results'] as $member) {
-			$relation  = (string)($member['relation'] ?? '');
-			$reference = (string)($member['reference'] ?? '');
-			$name      = trim((string)($member['name'] ?? ''));
-			if (in_array($relation, ['partner', 'child'], true) === false || $reference === '' || $name === '') {
-				continue;
-			}
+		return $answer['results'];
+	}//end familyResults()
 
-			$members[] = [
-				'ref' => $relation . '-' . substr(hash('sha256', $subjectRef . '|' . $relation . '|' . $reference), 0, 20),
-				'name' => $name,
-				'relation' => $relation,
-				'birthYear' => (string)($member['birthYear'] ?? ''),
-			];
+	/**
+	 * One member of the family lookup as the form shows it, or null for a
+	 * member that is not a partner or child, or has no reference or name.
+	 *
+	 * @param mixed  $member     One result of the lookup.
+	 * @param string $subjectRef The session's subject, which the reference is bound to.
+	 *
+	 * @return array{ref: string, name: string, relation: string, birthYear: string}|null
+	 */
+	private static function familyMember(mixed $member, string $subjectRef): ?array {
+		$relation  = (string)($member['relation'] ?? '');
+		$reference = (string)($member['reference'] ?? '');
+		$name      = trim((string)($member['name'] ?? ''));
+		if (in_array($relation, ['partner', 'child'], true) === false || $reference === '' || $name === '') {
+			return null;
 		}
 
-		return $members;
-	}//end fromFamilyLookup()
+		return [
+			'ref' => $relation . '-' . substr(hash('sha256', $subjectRef . '|' . $relation . '|' . $reference), 0, 20),
+			'name' => $name,
+			'relation' => $relation,
+			'birthYear' => (string)($member['birthYear'] ?? ''),
+		];
+	}//end familyMember()
 
 	/**
 	 * A comparable key for where someone lives, or ''.
