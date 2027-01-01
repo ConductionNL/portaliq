@@ -65,6 +65,7 @@ proposal. Portaliq SHALL NOT call the owning app.
 - **WHEN** the reviewer accepts
 - **THEN** the case carries the proposed value, its audit trail names the reviewer, and the proposal is `accepted`
 - e2e: `tests/e2e/change-proposal-queue.spec.ts`
+- @e2e exclude the value on the case is asserted by tests/e2e/change-proposal-queue.spec.ts 'a citizen proposes a change, it queues, and a reviewer accepts it onto the record'; the proposal closing as `accepted` with the reviewer as `decidedBy` by tests/Unit/Service/Proposals/ProposalServiceTest.php::testAcceptingWritesTheRecordThenClosesTheProposal (phpunit). The case's audit trail entry is written by OpenRegister under the reviewer's session, and no portaliq test reads it
 
 #### Scenario: A reviewer without write rights is refused
 - **GIVEN** a queued proposal and a user with read only on the case
@@ -161,6 +162,7 @@ be withdrawable from the same surface via
 - **WHEN** they open the case
 - **THEN** the widget lists the queued proposal with accept and reject
 - e2e: `tests/e2e/change-proposals-reach-the-case-page.spec.ts`
+- @e2e exclude the handler's review right is asserted by tests/e2e/change-proposals-reach-the-case-page.spec.ts 'the colleague gets the form over the declared properties, the handler the queue' (`mayReview` true for the handler, false for the colleague), and the widget listing the queue with accept and reject by tests/proposal-queue-leaf.spec.mjs 'the queue is read for the host record' and 'accepting posts to the accept route' (node); no test renders the widget on a live case page
 
 #### Scenario: A user who may not read the record
 - **GIVEN** a user without read access to case 2026-0082
