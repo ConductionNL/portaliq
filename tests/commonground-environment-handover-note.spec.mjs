@@ -33,10 +33,12 @@ function siteNotes() {
 }
 
 const ENVIRONMENT = { app: 'stackiq', blocks: [{ type: 'collection', collection: 'clientEnvironments' }] }
-const handoverCard = (lang) =>
-	asideNotesFor(siteNotes(), ENVIRONMENT, lang).find(
+/** The environment page's side-column card that links to the access details. */
+function handoverCard(lang) {
+	return asideNotesFor(siteNotes(), ENVIRONMENT, lang).find(
 		(note) => note.route === '/mijn/keepiq/credentialHandovers',
 	)
+}
 
 test('the environment page side column says keys and passwords only come here, nl and en', () => {
 	const nl = handoverCard('nl')
