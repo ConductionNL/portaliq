@@ -29,13 +29,13 @@ be able to save and continue later. Sending MUST write one request for the opera
 what happens next. Board: commonground/Start.
 
 #### Scenario: A request is sent
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude the steps, presets and wording are site configuration proven by tests/environment-request-steps.spec.mjs; a browser run needs pipelinq's createRequest on a stack
 - GIVEN Sanne fills in Gemeente Noorderwaard, package Gemeente, 420 users, address `noorderwaard`, data in the Netherlands
 - WHEN she sends the request after step 3
 - THEN one request is written with those answers, and she reads that payment starts when the environment is live
 
 #### Scenario: Saved and continued later
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude the steps, presets and wording are site configuration proven by tests/environment-request-steps.spec.mjs; a browser run needs pipelinq's createRequest on a stack
 - GIVEN Sanne is at step 2
 - WHEN she saves and comes back later
 - THEN she continues at step 2 with her answers
