@@ -829,6 +829,7 @@ export default {
 				organisations: this.switchOrganisations,
 				organisationLabel: this.organisationLabel,
 				compactMenu: this.headerTools.compactMenu === true,
+				phoneMenuHoldsAccount: this.listsItemsOnPhone,
 			}
 		},
 
@@ -852,7 +853,6 @@ export default {
 				hasMenu: this.showNavigation && this.menus.length > 0,
 				menuOpen: this.menuOpen,
 				menuLabel: this.menuLabel,
-				phoneMenuHoldsAccount: this.listsItemsOnPhone,
 			}
 		},
 

@@ -42,11 +42,22 @@ export function personOf(session) {
 	if (!isShownName(name, session)) {
 		return null
 	}
-	const email = String(session.email || '').trim()
 	return {
 		name,
 		initials: initialsOf(name),
 		subline: String(session.organisationName || ''),
-		...(email !== '' ? { email } : {}),
+		...emailOf(session),
 	}
+}
+
+/**
+ * The session's email address as a field of the person, or no field when
+ * the session carries none.
+ *
+ * @param {object} session The portal session.
+ * @return {{email?: string}} The field, or nothing.
+ */
+function emailOf(session) {
+	const email = String(session.email || '').trim()
+	return email === '' ? {} : { email }
 }
