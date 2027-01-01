@@ -126,12 +126,34 @@ class PasswordResetController extends Controller {
 			return new JSONResponse(['error' => 'mode_not_offered'], Http::STATUS_NOT_FOUND);
 		}
 
-		$attempt = new PasswordSetAttempt(
+		return $this->answerForOutcome(outcome: $this->passwordSet->apply(attempt: $this->readSetAttempt()));
+	}//end set()
+
+	/**
+	 * Read the mailed link's account and token and the new password from the request.
+	 *
+	 * @return PasswordSetAttempt The values the set step works from.
+	 *
+	 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+	 */
+	private function readSetAttempt(): PasswordSetAttempt {
+		return new PasswordSetAttempt(
 			userId: (string)$this->request->getParam('userId', ''),
 			token: (string)$this->request->getParam('token', ''),
 			password: (string)$this->request->getParam('password', '')
 		);
-		$outcome = $this->passwordSet->apply(attempt: $attempt);
+	}//end readSetAttempt()
+
+	/**
+	 * Turn the outcome of the set step into its answer.
+	 *
+	 * @param string $outcome One of the PasswordSet outcome constants.
+	 *
+	 * @return JSONResponse `{done: true}`, or the error answer for the outcome.
+	 *
+	 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+	 */
+	private function answerForOutcome(string $outcome): JSONResponse {
 		if ($outcome === PasswordSet::INVALID) {
 			return new JSONResponse(['error' => 'invalid_link'], Http::STATUS_BAD_REQUEST);
 		}
@@ -141,5 +163,5 @@ class PasswordResetController extends Controller {
 		}
 
 		return new JSONResponse(['done' => true]);
-	}//end set()
+	}//end answerForOutcome()
 }//end class

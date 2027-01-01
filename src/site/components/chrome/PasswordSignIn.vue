@@ -330,7 +330,11 @@ export default {
 			return this.mailedLink
 		},
 
-		/** @return {string} What the new-password form says about a failed try. */
+		/**
+		 * @return {string} What the new-password form says about a failed try.
+		 *
+		 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+		 */
 		newPasswordMessage() {
 			if (this.newPasswordState === 'refused') {
 				return this.passwordRefusedLabel
@@ -504,6 +508,8 @@ export default {
 		 *
 		 * @param {SubmitEvent} event The submit.
 		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
 		 */
 		async send(event) {
 			if (this.token !== '') {
