@@ -249,6 +249,7 @@ account on `mijn-zuidwaard`, an example-resident card, and the `nextcloud` way i
 - **GIVEN** the site and then the zuidwaard example set are installed, and `example_resident_demo_login` is `yes`
 - **WHEN** a visitor opens the sign-in page of `mijn-zuidwaard`
 - **THEN** it offers the card "Wilma Brands", and choosing it opens her signed-in overview
+- @e2e tests/e2e/sign-in-card-lists-the-ways-in.spec.ts ("without a session: the e-mail form, \"of\", then the demo card" and "signed in: the card shows one button to her own area"); also `ExampleResidentSignInTest::testTheUserIsTheInstalledResidentOfTheNamedPortal` in tests/Unit/Service/ExampleResident/ExampleResidentSignInTest.php (phpunit)
 
 ### Requirement: An example site may ship a page route in more than one locale
 
@@ -573,9 +574,11 @@ record what it created so that removing the set removes the site.
 - GIVEN the example site is already installed
 - WHEN the set runs again (daily refresh)
 - THEN the hook creates nothing and records nothing
+- @e2e exclude covered by `ExampleSiteSeedHookTest::testApplyRecordsNothingWhenEverythingWasAlreadyThere` in tests/Unit/Service/ExampleSite/ExampleSiteSeedHookTest.php (phpunit)
 
 #### Scenario: An unknown site fails the hook, not the set
 
 - GIVEN a seed id that names no shipped example site
 - WHEN the hook applies
 - THEN it fails with "No example site" and OpenRegister reports the seed as failed
+- @e2e exclude covered by `ExampleSiteSeedHookTest::testApplyRefusesAnUnknownSite` in tests/Unit/Service/ExampleSite/ExampleSiteSeedHookTest.php (phpunit)
