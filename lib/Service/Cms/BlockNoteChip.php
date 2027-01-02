@@ -53,13 +53,25 @@ final class BlockNoteChip {
 		$app        = ($chip['app'] ?? null);
 		$collection = ($chip['collection'] ?? null);
 		$field      = ($chip['field'] ?? null);
-		if (is_string($app) === false || preg_match('/^[a-z][a-z0-9_]{0,63}$/', $app) !== 1
-			|| is_string($collection) === false || preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}$/', $collection) !== 1
-			|| is_string($field) === false || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $field) !== 1
-		) {
+		$valid = $this->isName(value: $app, pattern: '/^[a-z][a-z0-9_]{0,63}$/') === true
+			&& $this->isName(value: $collection, pattern: '/^[A-Za-z][A-Za-z0-9_-]{0,63}$/') === true
+			&& $this->isName(value: $field, pattern: '/^[A-Za-z][A-Za-z0-9_]{0,63}$/') === true;
+		if ($valid === false) {
 			return [];
 		}
 
 		return ['chip' => ['app' => $app, 'collection' => $collection, 'field' => $field]];
 	}//end project()
+
+	/**
+	 * Whether a value is a string that matches the name pattern.
+	 *
+	 * @param mixed  $value   The value as stored.
+	 * @param string $pattern The pattern a valid name matches.
+	 *
+	 * @return bool
+	 */
+	private function isName(mixed $value, string $pattern): bool {
+		return is_string($value) === true && preg_match($pattern, $value) === 1;
+	}//end isName()
 }//end class

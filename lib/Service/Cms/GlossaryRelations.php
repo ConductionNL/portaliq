@@ -69,20 +69,36 @@ class GlossaryRelations implements GlossaryRelationsInterface {
 				continue;
 			}
 
-			$self = [];
-			if (is_array($term['@self'] ?? null) === true) {
-				$self = $term['@self'];
-			}
-
-			foreach ([$term['id'] ?? null, $term['uuid'] ?? null, $self['id'] ?? null, $self['uuid'] ?? null] as $candidate) {
-				if ((is_string($candidate) === true || is_int($candidate) === true) && (string)$candidate !== '') {
-					$known[(string)$candidate] = true;
-				}
+			foreach ($this->idsOf(term: $term) as $id) {
+				$known[$id] = true;
 			}
 		}
 
 		return $known;
 	}//end knownIds()
+
+	/**
+	 * The non-empty ids a term answers to: its own and those of its @self block.
+	 *
+	 * @param array<string, mixed> $term The term as stored.
+	 *
+	 * @return string[]
+	 */
+	private function idsOf(array $term): array {
+		$self = $term['@self'] ?? null;
+		if (is_array($self) === false) {
+			$self = [];
+		}
+
+		$ids = [];
+		foreach ([$term['id'] ?? null, $term['uuid'] ?? null, $self['id'] ?? null, $self['uuid'] ?? null] as $candidate) {
+			if (is_string($candidate) === true || is_int($candidate) === true) {
+				$ids[] = (string)$candidate;
+			}
+		}
+
+		return array_values(array_filter($ids, static fn (string $id): bool => $id !== ''));
+	}//end idsOf()
 
 	/**
 	 * The text to show for a relation that does not resolve.

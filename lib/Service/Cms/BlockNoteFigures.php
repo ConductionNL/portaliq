@@ -94,7 +94,7 @@ final class BlockNoteFigures {
 	 * @return array<string, mixed>|null The count.
 	 */
 	private function count(mixed $name, mixed $count): ?array {
-		if (is_string($name) === false || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,31}$/', $name) !== 1 || is_array($count) === false) {
+		if ($this->isCountName(name: $name) === false || is_array($count) === false) {
 			return null;
 		}
 
@@ -114,6 +114,17 @@ final class BlockNoteFigures {
 
 		return $one;
 	}//end count()
+
+	/**
+	 * Whether a count's placeholder name is well formed.
+	 *
+	 * @param mixed $name The placeholder name.
+	 *
+	 * @return bool
+	 */
+	private function isCountName(mixed $name): bool {
+		return is_string($name) === true && preg_match('/^[A-Za-z][A-Za-z0-9_]{0,31}$/', $name) === 1;
+	}//end isCountName()
 
 	/**
 	 * A count's `where` part: `{field, in}`, or null when malformed.

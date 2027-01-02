@@ -103,7 +103,25 @@ class PortalBlockLayoutRows {
 			return [];
 		}
 
-		$out = array_merge($this->sentences(words: $rows), $this->pickFields(rows: $rows));
+		return array_merge(
+			$this->sentences(words: $rows),
+			$this->pickFields(rows: $rows),
+			$this->valueFields(rows: $rows),
+			$this->statusTones(rows: $rows),
+			$this->numbering(rows: $rows),
+			$this->translated(rows: $rows)
+		);
+	}//end project()
+
+	/**
+	 * The amount and status field names that are well formed.
+	 *
+	 * @param array<mixed> $rows The rows block as stored.
+	 *
+	 * @return array<string, string> The field names given.
+	 */
+	private function valueFields(array $rows): array {
+		$out = [];
 		foreach (['amountField', 'statusField'] as $key) {
 			$field = $this->text(value: ($rows[$key] ?? ''));
 			if (preg_match(self::FIELD, $field) === 1) {
@@ -111,25 +129,58 @@ class PortalBlockLayoutRows {
 			}
 		}
 
+		return $out;
+	}//end valueFields()
+
+	/**
+	 * The tone of each status, when any is well formed.
+	 *
+	 * @param array<mixed> $rows The rows block as stored.
+	 *
+	 * @return array<string, array<string, string>> The tones under `statusTones`, or none.
+	 */
+	private function statusTones(array $rows): array {
 		$tones = $this->byStatus(
 			values: ($rows['statusTones'] ?? null),
 			keep: fn (mixed $tone): ?string => $this->tone(value: $tone)
 		);
-		if ($tones !== []) {
-			$out['statusTones'] = $tones;
+		if ($tones === []) {
+			return [];
 		}
 
+		return ['statusTones' => $tones];
+	}//end statusTones()
+
+	/**
+	 * Whether the rows are numbered.
+	 *
+	 * @param array<mixed> $rows The rows block as stored.
+	 *
+	 * @return array<string, bool> `numbered` when switched on, or none.
+	 */
+	private function numbering(array $rows): array {
 		if (($rows['numbered'] ?? null) === true) {
-			$out['numbered'] = true;
+			return ['numbered' => true];
 		}
 
+		return [];
+	}//end numbering()
+
+	/**
+	 * The translations of the rows block, when any are well formed.
+	 *
+	 * @param array<mixed> $rows The rows block as stored.
+	 *
+	 * @return array<string, mixed> The translations under `translations`, or none.
+	 */
+	private function translated(array $rows): array {
 		$translations = $this->translations(translations: ($rows['translations'] ?? null));
-		if ($translations !== []) {
-			$out['translations'] = $translations;
+		if ($translations === []) {
+			return [];
 		}
 
-		return $out;
-	}//end project()
+		return ['translations' => $translations];
+	}//end translated()
 
 	/**
 	 * The sentences of one language: the title, the line and the line per status.
