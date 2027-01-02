@@ -113,7 +113,7 @@ class DestinationRules {
 	 * @return string|null The reason.
 	 */
 	private function problemOf(mixed $rule): ?string {
-		if (is_array($rule) === false || is_array($rule['when'] ?? null) === false || $rule['when'] === []) {
+		if (self::hasCondition(rule: $rule) === false) {
 			return 'This destination rule has no condition.';
 		}
 
@@ -121,16 +121,38 @@ class DestinationRules {
 			return 'The portal cannot check the condition of this destination rule.';
 		}
 
-		$destination = ($rule['destination'] ?? null);
-		if (is_array($destination) === false
-			|| trim((string)($destination['register'] ?? '')) === ''
-			|| trim((string)($destination['schema'] ?? '')) === ''
-		) {
+		if (self::namesTarget(destination: ($rule['destination'] ?? null)) === false) {
 			return 'This destination rule does not say which register and schema the answers go to.';
 		}
 
 		return null;
 	}//end problemOf()
+
+	/**
+	 * Whether a rule carries a non-empty `when` condition.
+	 *
+	 * @param mixed $rule The rule.
+	 *
+	 * @return bool True when it has a condition.
+	 */
+	private static function hasCondition(mixed $rule): bool {
+		return is_array($rule) === true && is_array($rule['when'] ?? null) === true && $rule['when'] !== [];
+	}//end hasCondition()
+
+	/**
+	 * Whether a destination names both a register and a schema.
+	 *
+	 * @param mixed $destination The destination.
+	 *
+	 * @return bool True when both are named.
+	 */
+	private static function namesTarget(mixed $destination): bool {
+		if (is_array($destination) === false) {
+			return false;
+		}
+
+		return trim((string)($destination['register'] ?? '')) !== '' && trim((string)($destination['schema'] ?? '')) !== '';
+	}//end namesTarget()
 
 	/**
 	 * The binding's rules, in order; none when it names no list.
