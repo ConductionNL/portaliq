@@ -97,45 +97,6 @@ class ProposalService implements ProposalServiceInterface {
 	/**
 	 * Queue a proposal against a record.
 	 *
-	 * @param array<string, string> $subject `register`, `schema` and `id`.
-	 * @param array<int, array<string, mixed>> $changes Each `property` and `proposedValue`.
-	 * @param array<int, string> $proposable The properties the contribution allows.
-	 * @param array<string, mixed> $subjectRow The record as it stands, for the snapshot.
-	 * @param string $proposedBy Who proposed it, from the session.
-	 * @param string $channel `portal` or `staff`.
-	 * @param string $note What the proposer said.
-	 *
-	 * @return array{proposal: array<string, mixed>}|array{error: string, property?: string}
-	 *
-	 * @spec openspec/specs/change-proposal-queue/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- the parameters are the
-	 * proposal's declared fields plus the allow-list it is judged against.
-	 */
-	public function propose(
-		array $subject,
-		array $changes,
-		array $proposable,
-		array $subjectRow,
-		string $proposedBy,
-		string $channel = 'portal',
-		string $note = '',
-	): array {
-		$request = new ChangeProposalRequest(
-			subject: $subject,
-			changes: $changes,
-			proposable: $proposable,
-			subjectRow: $subjectRow,
-			proposedBy: $proposedBy,
-			channel: $channel,
-			note: $note
-		);
-		return $this->proposeChange(request: $request);
-	}//end propose()
-
-	/**
-	 * Queue a proposal against a record.
-	 *
 	 * @param ChangeProposalRequest $request The record, the changes and who asks.
 	 *
 	 * @return array{proposal: array<string, mixed>}|array{error: string, property?: string}

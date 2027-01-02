@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Proposals;
 
+use OCA\Portaliq\Service\Proposals\ChangeProposalRequest;
 use OCA\Portaliq\Service\Proposals\ProposalQueueReader;
 use OCA\Portaliq\Service\Proposals\ProposalService;
 use OCA\Portaliq\Service\Proposals\ReviewerObjectWriter;
@@ -37,13 +38,13 @@ class ProposalServiceTest extends TestCase {
 	public function testAProposalRecordsWhatItSaw(): void {
 		$service = $this->service();
 
-		$result = $service->propose(
+		$result = $service->proposeChange(request: new ChangeProposalRequest(
 			subject: $this->subject(),
 			changes: [['property' => 'applicantPhone', 'proposedValue' => '0687654321']],
 			proposable: ['applicantPhone'],
 			subjectRow: ['applicantPhone' => '0612345678'],
 			proposedBy: 'subject-1'
-		);
+		));
 
 		$this->assertArrayNotHasKey('error', $result);
 		$row = $this->storedRows('changeProposal')[0];
@@ -57,13 +58,13 @@ class ProposalServiceTest extends TestCase {
 	public function testAPropertyTheContributionDoesNotListIsRefused(): void {
 		$service = $this->service();
 
-		$result = $service->propose(
+		$result = $service->proposeChange(request: new ChangeProposalRequest(
 			subject: $this->subject(),
 			changes: [['property' => 'status', 'proposedValue' => 'afgehandeld']],
 			proposable: ['applicantPhone'],
 			subjectRow: ['status' => 'ontvangen'],
 			proposedBy: 'subject-1'
-		);
+		));
 
 		$this->assertSame('property_not_proposable', $result['error']);
 		$this->assertSame([], $this->storedRows('changeProposal'));
@@ -72,13 +73,13 @@ class ProposalServiceTest extends TestCase {
 
 	public function testAcceptingWritesTheRecordThenClosesTheProposal(): void {
 		$service = $this->service();
-		$service->propose(
+		$service->proposeChange(request: new ChangeProposalRequest(
 			subject: $this->subject(),
 			changes: [['property' => 'applicantPhone', 'proposedValue' => '0687654321']],
 			proposable: ['applicantPhone'],
 			subjectRow: ['applicantPhone' => '0612345678'],
 			proposedBy: 'subject-1'
-		);
+		));
 		$proposal = $this->storedRows('changeProposal')[0];
 
 		$result = $service->accept(proposal: $proposal, subjectRow: ['applicantPhone' => '0612345678'], reviewer: 'handler-anna');
@@ -94,13 +95,13 @@ class ProposalServiceTest extends TestCase {
 
 	public function testAProposalIsNotClosedWhenTheRecordWriteDidNotLand(): void {
 		$service = $this->service(writeLands: false);
-		$service->propose(
+		$service->proposeChange(request: new ChangeProposalRequest(
 			subject: $this->subject(),
 			changes: [['property' => 'applicantPhone', 'proposedValue' => '0687654321']],
 			proposable: ['applicantPhone'],
 			subjectRow: ['applicantPhone' => '0612345678'],
 			proposedBy: 'subject-1'
-		);
+		));
 		$proposal = $this->storedRows('changeProposal')[0];
 
 		$result = $service->accept(proposal: $proposal, subjectRow: ['applicantPhone' => '0612345678'], reviewer: 'handler-anna');
@@ -114,13 +115,13 @@ class ProposalServiceTest extends TestCase {
 
 	public function testADriftedSnapshotStopsTheAcceptUntilItIsConfirmed(): void {
 		$service = $this->service();
-		$service->propose(
+		$service->proposeChange(request: new ChangeProposalRequest(
 			subject: $this->subject(),
 			changes: [['property' => 'applicantPhone', 'proposedValue' => '0687654321']],
 			proposable: ['applicantPhone'],
 			subjectRow: ['applicantPhone' => '0612345678'],
 			proposedBy: 'subject-1'
-		);
+		));
 		$proposal = $this->storedRows('changeProposal')[0];
 		$moved = ['applicantPhone' => '0611111111'];
 
@@ -141,13 +142,13 @@ class ProposalServiceTest extends TestCase {
 
 	public function testRejectingNeedsAReasonAndTouchesOnlyTheProposal(): void {
 		$service = $this->service();
-		$service->propose(
+		$service->proposeChange(request: new ChangeProposalRequest(
 			subject: $this->subject(),
 			changes: [['property' => 'applicantPhone', 'proposedValue' => '0687654321']],
 			proposable: ['applicantPhone'],
 			subjectRow: ['applicantPhone' => '0612345678'],
 			proposedBy: 'subject-1'
-		);
+		));
 		$proposal = $this->storedRows('changeProposal')[0];
 
 		$this->assertSame('reason_required', $service->reject(proposal: $proposal, reviewer: 'handler-anna', reason: '  ')['error']);
@@ -165,13 +166,13 @@ class ProposalServiceTest extends TestCase {
 
 	public function testOnlyItsOwnProposerMayWithdrawIt(): void {
 		$service = $this->service();
-		$service->propose(
+		$service->proposeChange(request: new ChangeProposalRequest(
 			subject: $this->subject(),
 			changes: [['property' => 'applicantPhone', 'proposedValue' => '0687654321']],
 			proposable: ['applicantPhone'],
 			subjectRow: ['applicantPhone' => '0612345678'],
 			proposedBy: 'subject-1'
-		);
+		));
 		$proposal = $this->storedRows('changeProposal')[0];
 
 		$this->assertSame('forbidden', $service->withdraw(proposal: $proposal, proposedBy: 'subject-2')['error']);
@@ -182,13 +183,13 @@ class ProposalServiceTest extends TestCase {
 
 	public function testADecidedProposalIsNotDecidedAgain(): void {
 		$service = $this->service();
-		$service->propose(
+		$service->proposeChange(request: new ChangeProposalRequest(
 			subject: $this->subject(),
 			changes: [['property' => 'applicantPhone', 'proposedValue' => '0687654321']],
 			proposable: ['applicantPhone'],
 			subjectRow: ['applicantPhone' => '0612345678'],
 			proposedBy: 'subject-1'
-		);
+		));
 		$proposal = $this->storedRows('changeProposal')[0];
 		$service->reject(proposal: $proposal, reviewer: 'handler-anna', reason: 'Nee.');
 		$closed = $this->storedRows('changeProposal')[0];
@@ -201,8 +202,8 @@ class ProposalServiceTest extends TestCase {
 
 	public function testTheQueueOnARecordListsOnlyThatRecordsProposals(): void {
 		$service = $this->service();
-		$service->propose(subject: $this->subject(), changes: [['property' => 'applicantPhone', 'proposedValue' => '1']], proposable: ['applicantPhone'], subjectRow: [], proposedBy: 'subject-1');
-		$service->propose(subject: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-2'], changes: [['property' => 'applicantPhone', 'proposedValue' => '2']], proposable: ['applicantPhone'], subjectRow: [], proposedBy: 'subject-1');
+		$service->proposeChange(request: new ChangeProposalRequest(subject: $this->subject(), changes: [['property' => 'applicantPhone', 'proposedValue' => '1']], proposable: ['applicantPhone'], subjectRow: [], proposedBy: 'subject-1'));
+		$service->proposeChange(request: new ChangeProposalRequest(subject: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-2'], changes: [['property' => 'applicantPhone', 'proposedValue' => '2']], proposable: ['applicantPhone'], subjectRow: [], proposedBy: 'subject-1'));
 
 		$queued = $service->forSubject(subject: $this->subject());
 
@@ -219,9 +220,9 @@ class ProposalServiceTest extends TestCase {
 	 */
 	public function testMineListsOnlyThatProposersProposalsAnyState(): void {
 		$service = $this->service();
-		$service->propose(subject: $this->subject(), changes: [['property' => 'applicantPhone', 'proposedValue' => '1']], proposable: ['applicantPhone'], subjectRow: [], proposedBy: 'guardian-1');
-		$service->propose(subject: ['register' => 'learniq', 'schema' => 'guardianProfile', 'id' => 'profile-9'], changes: [['property' => 'phone', 'proposedValue' => '2']], proposable: ['phone'], subjectRow: [], proposedBy: 'guardian-2');
-		$service->propose(subject: $this->subject(), changes: [['property' => 'applicantPhone', 'proposedValue' => '3']], proposable: ['applicantPhone'], subjectRow: [], proposedBy: 'guardian-1');
+		$service->proposeChange(request: new ChangeProposalRequest(subject: $this->subject(), changes: [['property' => 'applicantPhone', 'proposedValue' => '1']], proposable: ['applicantPhone'], subjectRow: [], proposedBy: 'guardian-1'));
+		$service->proposeChange(request: new ChangeProposalRequest(subject: ['register' => 'learniq', 'schema' => 'guardianProfile', 'id' => 'profile-9'], changes: [['property' => 'phone', 'proposedValue' => '2']], proposable: ['phone'], subjectRow: [], proposedBy: 'guardian-2'));
+		$service->proposeChange(request: new ChangeProposalRequest(subject: $this->subject(), changes: [['property' => 'applicantPhone', 'proposedValue' => '3']], proposable: ['applicantPhone'], subjectRow: [], proposedBy: 'guardian-1'));
 
 		$mine = $service->mine(proposedBy: 'guardian-1');
 
@@ -239,7 +240,7 @@ class ProposalServiceTest extends TestCase {
 	 */
 	public function testMineOfAnEmptyReferenceReturnsNothing(): void {
 		$service = $this->service();
-		$service->propose(subject: $this->subject(), changes: [['property' => 'applicantPhone', 'proposedValue' => '1']], proposable: ['applicantPhone'], subjectRow: [], proposedBy: 'guardian-1');
+		$service->proposeChange(request: new ChangeProposalRequest(subject: $this->subject(), changes: [['property' => 'applicantPhone', 'proposedValue' => '1']], proposable: ['applicantPhone'], subjectRow: [], proposedBy: 'guardian-1'));
 
 		$this->assertSame(expected: [], actual: $service->mine(proposedBy: ''));
 

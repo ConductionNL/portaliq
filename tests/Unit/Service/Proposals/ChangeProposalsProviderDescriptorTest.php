@@ -9,6 +9,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Proposals;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Integration\IntegrationProvider;
+use OCA\Portaliq\Service\Proposals\ChangeProposalRequest;
 use OCA\Portaliq\Service\Proposals\ChangeProposalsProvider;
 use OCA\Portaliq\Service\Proposals\ProposalService;
 use OCA\Portaliq\Service\Tasks\PortalCaseAccessGuard;
@@ -67,7 +68,7 @@ class ChangeProposalsProviderDescriptorTest extends TestCase {
 
 	public function testNobodySignedInCannotPropose(): void {
 		$provider = $this->provider(user: null);
-		$this->proposals->expects($this->never())->method('propose');
+		$this->proposals->expects($this->never())->method('proposeChange');
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('not_authenticated');
@@ -78,16 +79,14 @@ class ChangeProposalsProviderDescriptorTest extends TestCase {
 	public function testListsThatAreNotListsArriveEmptyAndKeyedListsArriveRenumbered(): void {
 		$provider = $this->provider(user: $this->user('colleague-bob'));
 		$this->proposals->expects($this->once())
-			->method('propose')
-			->with(
-				$this->equalTo(['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1']),
-				$this->identicalTo([]),
-				$this->identicalTo(['7', 'applicantPhone']),
-				$this->equalTo([]),
-				$this->equalTo('colleague-bob'),
-				$this->equalTo('staff'),
-				$this->identicalTo('')
-			)
+			->method('proposeChange')
+			->with($this->callback(static fn (ChangeProposalRequest $request): bool => $request->subject == ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1']
+				&& $request->changes === []
+				&& $request->proposable === ['7', 'applicantPhone']
+				&& $request->subjectRow == []
+				&& $request->proposedBy === 'colleague-bob'
+				&& $request->channel === 'staff'
+				&& $request->note === ''))
 			->willReturn(['error' => 'nothing_proposed']);
 
 		$this->expectException(InvalidArgumentException::class);
@@ -98,7 +97,7 @@ class ChangeProposalsProviderDescriptorTest extends TestCase {
 
 	public function testARefusalWithoutAReasonIsRefused(): void {
 		$provider = $this->provider(user: $this->user('colleague-bob'));
-		$this->proposals->method('propose')->willReturn([]);
+		$this->proposals->method('proposeChange')->willReturn([]);
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('refused');
@@ -117,7 +116,7 @@ class ChangeProposalsProviderDescriptorTest extends TestCase {
 	private function provider(?IUser $user, ?IL10N $l10n = null): ChangeProposalsProvider {
 		$this->proposals = $this->getMockBuilder(ProposalService::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['propose', 'forSubject'])
+			->onlyMethods(['proposeChange', 'forSubject'])
 			->getMock();
 
 		$guard = $this->getMockBuilder(PortalCaseAccessGuard::class)
