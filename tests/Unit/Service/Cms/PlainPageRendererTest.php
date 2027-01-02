@@ -63,6 +63,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(PlainRecordPager::class)]
 #[UsesClass(PlainQuery::class)]
 #[UsesClass(PlainReadWidgets::class)]
+#[UsesClass(\OCA\Portaliq\Service\Cms\PlainSiteSearch::class)]
+#[UsesClass(\OCA\Portaliq\Service\Cms\PlainSiteSearchReader::class)]
+#[UsesClass(\OCA\Portaliq\Service\Cms\PlainSiteSearchResults::class)]
 #[UsesClass(\OCA\Portaliq\Service\Cms\PlainPublicationReader::class)]
 class PlainPageRendererTest extends TestCase {
 
