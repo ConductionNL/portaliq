@@ -56,6 +56,7 @@ use OCP\IRequest;
  */
 class MessageGuardianController extends Controller implements PortalProtected {
 	use SessionSubjectAccess;
+	use MessageThreadAnswers;
 
 	/**
 	 * The longest first message.
@@ -194,11 +195,8 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	private function directThread(array $subject, string $staffRef): JSONResponse {
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
 		$id = $this->messaging->createThread(kind: 'direct', participantRefs: [$subjectRef, $staffRef], groupRef: null, createdBy: $subjectRef);
-		if ($id === null) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
-		}
 
-		return new JSONResponse(['id' => $id]);
+		return $this->createdThread(id: $id);
 	}//end directThread()
 
 	/**
@@ -279,11 +277,8 @@ class MessageGuardianController extends Controller implements PortalProtected {
 		}
 
 		$id = $this->messaging->createContactThread(subjectRef: (string)($subject['subjectRef'] ?? ''), contact: $contact, title: $title, body: $body);
-		if ($id === null) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
-		}
 
-		return new JSONResponse(['id' => $id]);
+		return $this->createdThread(id: $id);
 	}//end startConversation()
 
 	/**
@@ -429,11 +424,8 @@ class MessageGuardianController extends Controller implements PortalProtected {
 		}
 
 		$posted = $this->messaging->postMessage(threadId: $id, senderRef: (string)($subject['subjectRef'] ?? ''), senderIsStaff: false, body: $body);
-		if ($posted === false) {
-			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
-		}
 
-		return new JSONResponse([], Http::STATUS_NO_CONTENT);
+		return $this->doneOrNotFound(done: $posted);
 	}//end post()
 
 	/**
@@ -455,10 +447,7 @@ class MessageGuardianController extends Controller implements PortalProtected {
 		}
 
 		$marked = $this->messaging->markThreadRead(threadId: $id, subjectRef: (string)($subject['subjectRef'] ?? ''), isStaff: false);
-		if ($marked === false) {
-			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
-		}
 
-		return new JSONResponse([], Http::STATUS_NO_CONTENT);
+		return $this->doneOrNotFound(done: $marked);
 	}//end markRead()
 }//end class
