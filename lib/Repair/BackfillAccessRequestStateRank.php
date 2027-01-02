@@ -28,12 +28,9 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Repair;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Portaliq\Kernel\Contracts\PortalAccessRequestServiceInterface;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
-use Throwable;
 
 /**
  * Writes `stateRank` on access requests whose rank is missing or stale.
@@ -136,20 +133,15 @@ class BackfillAccessRequestStateRank extends RegisterRepairStep {
 			return false;
 		}
 
-		try {
-			unset($row['@self']);
-			$row['stateRank'] = $rank;
-			$objectService->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA), uuid: $uuid),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: an access request could not be ranked', ['uuid' => $uuid, 'reason' => $e->getMessage()]);
-			return false;
-		}
+		unset($row['@self']);
+		$row['stateRank'] = $rank;
 
-		return true;
+		return $this->storeRow(
+			objectService: $objectService,
+			row: $row,
+			uuid: $uuid,
+			target: ['register' => self::REGISTER, 'schema' => self::SCHEMA],
+			failureLog: 'Portaliq: an access request could not be ranked'
+		);
 	}//end stamp()
 }//end class

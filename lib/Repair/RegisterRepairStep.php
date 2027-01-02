@@ -22,10 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Repair;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Portaliq\Kernel\Contracts\PortalRegisterContextInterface;
 use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * A repair step that reads and writes rows of the portaliq register.
@@ -49,4 +52,35 @@ abstract class RegisterRepairStep implements IRepairStep {
 		protected readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * Write one row back to its schema, logging instead of throwing when it cannot be written.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $row           The row to store.
+	 * @param string               $uuid          The row's uuid.
+	 * @param array{register: string, schema: string} $target The register and schema the row belongs to.
+	 * @param string               $failureLog    The warning logged when the write fails.
+	 *
+	 * @return bool True when the row was written.
+	 */
+	protected function storeRow(object $objectService, array $row, string $uuid, array $target, string $failureLog): bool {
+		try {
+			$objectService->saveObject(
+				object: $row,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: $target['register'], schema: $target['schema']),
+					uuid: $uuid
+				),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning($failureLog, ['uuid' => $uuid, 'reason' => $e->getMessage()]);
+
+			return false;
+		}
+
+		return true;
+	}//end storeRow()
 }//end class
