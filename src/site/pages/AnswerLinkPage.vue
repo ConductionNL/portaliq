@@ -91,11 +91,20 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {string} The label of the answer action.
+		 * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
+		 */
 		heading() {
 			return (this.link.action && this.link.action.label) || ''
 		},
 	},
 
+	/**
+	 * Read the record once, through the declared read action.
+	 *
+	 * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
+	 */
 	async mounted() {
 		this.state = answerLinkState(await this.call(this.link.readAction), this.link.action)
 		this.given = this.state.body.myAnswer ? String(this.state.body.myAnswer) : ''
@@ -109,6 +118,7 @@ export default {
 		 * @param {object|null} action The action; null answers 404.
 		 * @param {object} extra More fields.
 		 * @return {Promise<{status: number, body: object}>} The answer.
+		 * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
 		 */
 		async call(action, extra = {}) {
 			if (!action) {
@@ -133,6 +143,7 @@ export default {
 		 *
 		 * @param {string} option The answer.
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
 		 */
 		async answer(option) {
 			this.busy = true
