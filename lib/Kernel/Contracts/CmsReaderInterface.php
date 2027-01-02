@@ -135,11 +135,9 @@ interface CmsReaderInterface {
 	 * Read one published page by route.
 	 *
 	 * @param string $portal  The portal slug.
-	 * @param string $route    The in-site route.
-	 * @param string $locale   The locale.
-	 * @param string $audience The requesting audience.
-	 * @param string $organisation The serving portal's organisation, for shared blocks; '' leaves them unexpanded.
-	 * @param string $defaultLocale The portal's default locale (its first), '' when unknown.
+	 * @param array{route: string, locale: string, audience: string, organisation?: string, defaultLocale?: string} $read What to read:
+	 *        the in-site route, the locale, the requesting audience, the serving portal's organisation for shared blocks
+	 *        ('' leaves them unexpanded) and the portal's default locale ('' when unknown).
 	 *
 	 * @return array|null The page, or null when there is no published page there.
 	 *
@@ -147,7 +145,7 @@ interface CmsReaderInterface {
 	 * @spec openspec/changes/site-shared-page-blocks/tasks.md#t02
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-content-must-be-served-in-the-language-the-visitor-asked-for
 	 */
-	public function page(string $portal, string $route, string $locale, string $audience, string $organisation='', string $defaultLocale=''): ?array;
+	public function page(string $portal, array $read): ?array;
 
 	/**
 	 * Read the published pages of a portal, without their bodies.
