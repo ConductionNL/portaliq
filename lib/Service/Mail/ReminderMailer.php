@@ -210,10 +210,10 @@ abstract class ReminderMailer {
 	/**
 	 * The mail layout: subject, heading, body and a button to the portal.
 	 *
-	 * @param array<string, string> $copy         The heading, subject and body of the reminder.
-	 * @param array<string, string> $text         The subject and body after the portal's template.
-	 * @param array<string, mixed>  $site         The portal slug, its name and the reader's translator.
-	 * @param string                $organisation The tenant.
+	 * @param array<string, string>                                  $copy         The heading, subject and body of the reminder.
+	 * @param array{subject: string, body: string, overridden: bool} $text         The subject and body after the portal's template.
+	 * @param array<string, mixed>                                   $site         The portal slug, its name and the reader's translator.
+	 * @param string                                                 $organisation The tenant.
 	 *
 	 * @return object The mail template.
 	 */
