@@ -102,7 +102,7 @@ final class PortalAuthConfig {
 		$modes = self::declaredModes(value: ($auth['modes'] ?? []));
 		$trust = ($auth['minTrust'] ?? null);
 		$oidc  = self::declaredOidc(value: ($auth['oidc'] ?? null));
-		if ($modes === null || $oidc === null || ($trust !== null && in_array($trust, self::TRUST_LEVELS, true) === false)) {
+		if ($modes === null || $oidc === null || self::isKnownTrust(value: $trust) === false) {
 			return self::malformed();
 		}
 
@@ -251,7 +251,7 @@ final class PortalAuthConfig {
 			return ['issuer' => null, 'clientId' => null];
 		}
 
-		if (is_array($value) === false || ($value !== [] && array_is_list($value) === true)) {
+		if (self::isNamedBlock(value: $value) === false) {
 			return null;
 		}
 
@@ -271,6 +271,28 @@ final class PortalAuthConfig {
 
 		return ['issuer' => $issuer, 'clientId' => $named['clientId']];
 	}//end declaredOidc()
+
+	/**
+	 * Whether a declared minimum trust is absent or one of the known levels.
+	 *
+	 * @param mixed $value The declared `minTrust`.
+	 *
+	 * @return bool
+	 */
+	private static function isKnownTrust(mixed $value): bool {
+		return $value === null || in_array($value, self::TRUST_LEVELS, true) === true;
+	}//end isKnownTrust()
+
+	/**
+	 * Whether a stored sub-block is an object with named keys (an empty one counts).
+	 *
+	 * @param mixed $value The stored sub-block.
+	 *
+	 * @return bool
+	 */
+	private static function isNamedBlock(mixed $value): bool {
+		return is_array($value) === true && ($value === [] || array_is_list($value) === false);
+	}//end isNamedBlock()
 
 	/**
 	 * The `issuer` and `clientId` of a stored `oidc` sub-block, each a
