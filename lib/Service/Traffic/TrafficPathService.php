@@ -181,7 +181,13 @@ class TrafficPathService implements TrafficPathServiceInterface {
 	private function answer(array $asked, array $setup): array {
 		$window = $this->window(retentionDays: (int)$setup['config']['retentionDays'], period: ['from' => $asked['from'], 'to' => $asked['to']]);
 		$read = $this->read(portal: $asked['portal'], scope: $window + ['segment' => $setup['definition'], 'config' => $setup['config']]);
-		$paths = $this->paths->explore(folded: $read['folded'], mode: $asked['mode'], anchor: $asked['anchor'], steps: $asked['steps'], trail: $asked['trail']);
+		$paths = $this->paths->explore(
+			folded: $read['folded'],
+			mode: $asked['mode'],
+			anchor: $asked['anchor'],
+			steps: $asked['steps'],
+			trail: $asked['trail']
+		);
 
 		return array_merge(array_diff_key($asked, ['trail' => true]), $this->coverage(window: $window, read: $read), $paths);
 	}
