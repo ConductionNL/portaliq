@@ -404,7 +404,10 @@ class PortalPlanService implements PortalPlanServiceInterface {
 		$data    = [];
 		foreach ($changes as $field => $value) {
 			$editor = $this->refOf(subject: $subject);
-			$result = $this->changes->change(plan: $plan, editor: $editor, isOwner: $isOwner, field: (string)$field, value: $value, today: $today);
+			$result = $this->changes->change(
+				plan: $plan,
+				edit: ['editor' => $editor, 'isOwner' => $isOwner, 'field' => (string)$field, 'value' => $value, 'today' => $today]
+			);
 			if ($result['status'] !== self::OK) {
 				return ['status' => $result['status'], 'data' => []];
 			}
