@@ -145,33 +145,61 @@ class PortalBlockLayoutForm {
 
 		$out = [];
 		foreach (array_slice(array_values($steps), 0, 8) as $step) {
-			if (is_array($step) === false || $this->isId(value: ($step['id'] ?? null)) === false) {
-				continue;
-			}
-
-			$kept = array_merge(['id' => $step['id']], $this->wordsOf(raw: $step, keys: self::STEP_WORDS));
-			if (isset($kept['title']) === false) {
-				continue;
-			}
-
-			if (($step['review'] ?? null) === true) {
-				$out[] = array_merge($kept, ['review' => true]);
-				continue;
-			}
-
-			$names = [];
-			if (is_array($step['fields'] ?? null) === true) {
-				$names = $step['fields'];
-			}
-
-			$fields = array_values(array_filter($names, fn (mixed $name): bool => $this->isId(value: $name)));
-			if ($fields !== []) {
-				$out[] = array_merge($kept, (new PortalBlockLayoutNote())->keep(note: ($step['note'] ?? null)), ['fields' => array_slice($fields, 0, 30)]);
+			$kept = $this->step(step: $step);
+			if ($kept !== null) {
+				$out[] = $kept;
 			}
 		}
 
 		return $out;
 	}//end steps()
+
+	/**
+	 * One step with an id and a title, and either `review: true` or field names;
+	 * null when it keeps neither.
+	 *
+	 * @param mixed $step The step as stored.
+	 *
+	 * @return array<string, mixed>|null The step.
+	 */
+	private function step(mixed $step): ?array {
+		if (is_array($step) === false || $this->isId(value: ($step['id'] ?? null)) === false) {
+			return null;
+		}
+
+		$kept = array_merge(['id' => $step['id']], $this->wordsOf(raw: $step, keys: self::STEP_WORDS));
+		if (isset($kept['title']) === false) {
+			return null;
+		}
+
+		if (($step['review'] ?? null) === true) {
+			return array_merge($kept, ['review' => true]);
+		}
+
+		return $this->fieldStep(kept: $kept, step: $step);
+	}//end step()
+
+	/**
+	 * A step with at most thirty field names and its note; null without a field name.
+	 *
+	 * @param array<string, mixed> $kept The step's id and words.
+	 * @param array<string, mixed> $step The step as stored.
+	 *
+	 * @return array<string, mixed>|null The step.
+	 */
+	private function fieldStep(array $kept, array $step): ?array {
+		$names = [];
+		if (is_array($step['fields'] ?? null) === true) {
+			$names = $step['fields'];
+		}
+
+		$fields = array_values(array_filter($names, fn (mixed $name): bool => $this->isId(value: $name)));
+		if ($fields === []) {
+			return null;
+		}
+
+		return array_merge($kept, (new PortalBlockLayoutNote())->keep(note: ($step['note'] ?? null)), ['fields' => array_slice($fields, 0, 30)]);
+	}//end fieldStep()
 
 	/**
 	 * At most thirty fields by name, each with its words, a known widget and its
