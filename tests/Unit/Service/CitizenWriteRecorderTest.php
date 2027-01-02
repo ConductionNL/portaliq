@@ -139,15 +139,13 @@ class CitizenWriteRecorderTest extends TestCase {
 		$captured = [];
 		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->expects($this->once())->method('record')->willReturnCallback(
-			function (
-				string $verb,
-				string $subjectRef,
-				string $organisation,
-				string $register,
-				string $schema,
-				string $id,
-				string $jti = '',
-			) use (&$captured): void {
+			function (string $verb, array $fact) use (&$captured): void {
+				$subjectRef = $fact['subjectRef'] ?? '';
+				$organisation = $fact['organisation'] ?? '';
+				$register = $fact['register'] ?? '';
+				$schema = $fact['schema'] ?? '';
+				$id = $fact['id'] ?? '';
+				$jti = $fact['jti'] ?? '';
 				$captured = compact('verb', 'subjectRef', 'organisation', 'register', 'schema', 'id', 'jti');
 			}
 		);

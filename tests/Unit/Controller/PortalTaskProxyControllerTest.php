@@ -301,7 +301,14 @@ class PortalTaskProxyControllerTest extends TestCase {
 		$audited = [];
 		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->expects($this->once())->method('record')->willReturnCallback(
-			function (string $verb, string $subjectRef, string $organisation, string $register, string $schema, string $id, string $jti = '', string $appId = 'portaliq') use (&$audited) {
+			function (string $verb, array $fact) use (&$audited) {
+				$subjectRef = $fact['subjectRef'] ?? '';
+				$organisation = $fact['organisation'] ?? '';
+				$register = $fact['register'] ?? '';
+				$schema = $fact['schema'] ?? '';
+				$id = $fact['id'] ?? '';
+				$jti = $fact['jti'] ?? '';
+				$appId = $fact['appId'] ?? \OCA\Portaliq\Kernel\AppIdentity::APP_ID;
 				$audited = compact('verb', 'subjectRef', 'organisation', 'register', 'schema', 'id', 'jti', 'appId');
 			}
 		);

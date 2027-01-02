@@ -1069,7 +1069,15 @@ class WaitingAccountInvitationTest extends TestCase {
 	private function service(?ISecureRandom $random = null): WaitingAccountInvitation {
 		$auditor = $this->getMockBuilder(AuditTrailService::class)->disableOriginalConstructor()->onlyMethods(['record'])->getMock();
 		$auditor->method('record')->willReturnCallback(
-			function (string $verb, string $subjectRef, string $organisation, string $register, string $schema, string $id, string $jti = '', string $appId = 'portaliq', array $detail = []): void {
+			function (string $verb, array $fact): void {
+				$subjectRef = $fact['subjectRef'] ?? '';
+				$organisation = $fact['organisation'] ?? '';
+				$register = $fact['register'] ?? '';
+				$schema = $fact['schema'] ?? '';
+				$id = $fact['id'] ?? '';
+				$jti = $fact['jti'] ?? '';
+				$appId = $fact['appId'] ?? \OCA\Portaliq\Kernel\AppIdentity::APP_ID;
+				$detail = $fact['detail'] ?? [];
 				$fact = [$verb, $subjectRef, $organisation, $register, $schema, $id, $jti];
 				if ($detail !== []) {
 					$fact[] = $detail;
