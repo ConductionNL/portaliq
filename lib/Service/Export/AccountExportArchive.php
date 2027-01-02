@@ -61,26 +61,7 @@ final class AccountExportArchive {
 		}
 
 		try {
-			$zip = new ZipArchive();
-			if ($zip->open($path, ZipArchive::OVERWRITE) !== true) {
-				throw new RuntimeException('The export zip cannot be opened');
-			}
-
-			$index = [];
-			foreach ($parts as $part) {
-				$file    = $this->fileName(part: $part, taken: array_column($index, 'file'));
-				$index[] = [
-					'file'       => $file,
-					'app'        => $part['app'],
-					'collection' => $part['collection'],
-					'title'      => $part['title'],
-					'count'      => count($part['rows']),
-				];
-				$zip->addFromString($file, json_encode(array_values($part['rows']), self::JSON_FLAGS));
-			}
-
-			$zip->addFromString('index.json', json_encode(['generatedAt' => $generatedAt, 'files' => $index], self::JSON_FLAGS));
-			$zip->close();
+			$this->write(path: $path, parts: $parts, generatedAt: $generatedAt);
 
 			return (string)file_get_contents($path);
 		} finally {
@@ -89,6 +70,53 @@ final class AccountExportArchive {
 			}
 		}
 	}//end build()
+
+	/**
+	 * Write the zip to a file: one JSON file per part and an index.
+	 *
+	 * @param string                                                                          $path        The file.
+	 * @param array<int, array{app: string, collection: string, title: string, rows: array}> $parts       The collections and their rows.
+	 * @param string                                                                          $generatedAt When it was made, ISO 8601.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the zip cannot be opened.
+	 */
+	private function write(string $path, array $parts, string $generatedAt): void {
+		$zip = new ZipArchive();
+		if ($zip->open($path, ZipArchive::OVERWRITE) !== true) {
+			throw new RuntimeException('The export zip cannot be opened');
+		}
+
+		$index = $this->addParts(zip: $zip, parts: $parts);
+		$zip->addFromString('index.json', json_encode(['generatedAt' => $generatedAt, 'files' => $index], self::JSON_FLAGS));
+		$zip->close();
+	}//end write()
+
+	/**
+	 * Add each part's rows as its own JSON file.
+	 *
+	 * @param ZipArchive                                                                      $zip   The open zip.
+	 * @param array<int, array{app: string, collection: string, title: string, rows: array}> $parts The collections and their rows.
+	 *
+	 * @return list<array{file: string, app: string, collection: string, title: string, count: int}> The index entries.
+	 */
+	private function addParts(ZipArchive $zip, array $parts): array {
+		$index = [];
+		foreach ($parts as $part) {
+			$file    = $this->fileName(part: $part, taken: array_column($index, 'file'));
+			$index[] = [
+				'file'       => $file,
+				'app'        => $part['app'],
+				'collection' => $part['collection'],
+				'title'      => $part['title'],
+				'count'      => count($part['rows']),
+			];
+			$zip->addFromString($file, json_encode(array_values($part['rows']), self::JSON_FLAGS));
+		}
+
+		return $index;
+	}//end addParts()
 
 	/**
 	 * A safe, unique file name for a part: <app>/<collection>.json.
