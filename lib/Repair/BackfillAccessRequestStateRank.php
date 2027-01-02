@@ -28,13 +28,10 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Repair;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Portaliq\Kernel\Contracts\PortalAccessRequestServiceInterface;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
-use Throwable;
 
 /**
  * Writes `stateRank` on access requests whose rank is missing or stale.
@@ -125,32 +122,21 @@ class BackfillAccessRequestStateRank extends RegisterRepairStep implements IRepa
 	 * @return bool True when the request was written.
 	 */
 	private function stamp(object $objectService, array $row): bool {
-		$self = [];
-		if (is_array($row['@self'] ?? null) === true) {
-			$self = $row['@self'];
-		}
-
-		$uuid  = (string)($self['uuid'] ?? $self['id'] ?? $row['id'] ?? '');
+		$uuid  = $this->storedUuid(row: $row);
 		$state = (string)($row['state'] ?? '');
 		$rank  = PortalAccessRequestServiceInterface::STATE_RANKS[$state] ?? null;
 		if ($uuid === '' || $rank === null || ($row['stateRank'] ?? null) === $rank) {
 			return false;
 		}
 
-		try {
-			unset($row['@self']);
-			$row['stateRank'] = $rank;
-			$objectService->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA), uuid: $uuid),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: an access request could not be ranked', ['uuid' => $uuid, 'reason' => $e->getMessage()]);
-			return false;
-		}
+		unset($row['@self']);
+		$row['stateRank'] = $rank;
 
-		return true;
+		return $this->saveRow(
+			objectService: $objectService,
+			row: $row,
+			uuid: $uuid,
+			failure: 'Portaliq: an access request could not be ranked'
+		);
 	}//end stamp()
 }//end class

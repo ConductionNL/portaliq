@@ -34,12 +34,9 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Repair;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
-use Throwable;
 
 /**
  * Moves `caseRegister`/`caseSchema` into `destination` on every form binding.
@@ -142,7 +139,7 @@ class MoveBindingDestination extends RegisterRepairStep implements IRepairStep {
 			$outcome = $this->repair(objectService: $objectService, row: $row);
 			$moved  += (int)($outcome === 'moved');
 			if ($outcome === 'without') {
-				$without[] = $this->uuidOf(row: $row);
+				$without[] = $this->storedUuid(row: $row);
 			}
 		}
 
@@ -217,7 +214,7 @@ class MoveBindingDestination extends RegisterRepairStep implements IRepairStep {
 			return 'kept';
 		}
 
-		if ($this->save(objectService: $objectService, row: $binding, uuid: $this->uuidOf(row: $row)) === true) {
+		if ($this->save(objectService: $objectService, row: $binding, uuid: $this->storedUuid(row: $row)) === true) {
 			return 'moved';
 		}
 
@@ -243,19 +240,6 @@ class MoveBindingDestination extends RegisterRepairStep implements IRepairStep {
 	}//end needsDestination()
 
 	/**
-	 * The binding's uuid, flat or in `@self`.
-	 *
-	 * @param array<string, mixed> $row The stored binding.
-	 *
-	 * @return string
-	 */
-	private function uuidOf(array $row): string {
-		$self = (array)($row['@self'] ?? []);
-
-		return (string)($self['uuid'] ?? $self['id'] ?? $row['id'] ?? '');
-	}//end uuidOf()
-
-	/**
 	 * Store a moved binding.
 	 *
 	 * @param object               $objectService OpenRegister's object service.
@@ -269,19 +253,11 @@ class MoveBindingDestination extends RegisterRepairStep implements IRepairStep {
 			return false;
 		}
 
-		try {
-			$objectService->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA), uuid: $uuid),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: a form binding could not have its destination moved', ['uuid' => $uuid, 'reason' => $e->getMessage()]);
-
-			return false;
-		}
-
-		return true;
+		return $this->saveRow(
+			objectService: $objectService,
+			row: $row,
+			uuid: $uuid,
+			failure: 'Portaliq: a form binding could not have its destination moved'
+		);
 	}//end save()
 }//end class

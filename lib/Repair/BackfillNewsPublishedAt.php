@@ -146,7 +146,7 @@ class BackfillNewsPublishedAt extends RegisterRepairStep implements IRepairStep 
 	private function stamp(object $objectService, array $row): bool {
 		$self = $this->selfOf(row: $row);
 
-		$uuid    = (string)($self['uuid'] ?? $self['id'] ?? $row['id'] ?? '');
+		$uuid    = $this->storedUuid(row: $row);
 		$created = $self['created'] ?? null;
 		if ($this->skips(row: $row, uuid: $uuid, created: $created) === true) {
 			return false;
