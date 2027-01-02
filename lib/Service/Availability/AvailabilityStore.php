@@ -245,7 +245,7 @@ class AvailabilityStore implements AvailabilityStoreInterface {
 		unset($row['@self'], $row['uuid'], $row['id']);
 
 		try {
-			return $this->write(objectService: $objectService, schema: $schema, row: $row, uuid: $uuid);
+			return $this->write(objectService: $objectService, save: ['schema' => $schema, 'row' => $row, 'uuid' => $uuid]);
 		} catch (Throwable $e) {
 			$this->logger->error('Portaliq: availability save failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
 
@@ -257,24 +257,22 @@ class AvailabilityStore implements AvailabilityStoreInterface {
 	 * Save one record in the tenant context: a new one without a uuid, else
 	 * the one it names.
 	 *
-	 * @param object               $objectService OpenRegister's object service.
-	 * @param string               $schema        The schema.
-	 * @param array<string, mixed> $row           The record, without its ids.
-	 * @param string               $uuid          The record to update, or '' for a new one.
+	 * @param object                                                   $objectService OpenRegister's object service.
+	 * @param array{schema: string, row: array<string, mixed>, uuid: string} $save          The schema, the record without
+	 *                                                                                      its ids, and the record to
+	 *                                                                                      update ('' for a new one).
 	 *
 	 * @return bool False when the tenant context cannot be applied.
 	 */
-	private function write(object $objectService, string $schema, array $row, string $uuid): bool {
+	private function write(object $objectService, array $save): bool {
+		['schema' => $schema, 'row' => $row, 'uuid' => $uuid] = $save;
 		if ($this->context->apply(objectService: $objectService, schemaSlug: $schema) === false) {
 			return false;
 		}
 
 		$objectService->saveObject(
 			object: $row,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::REGISTER, schema: $schema),
-				uuid: $this->existing(uuid: $uuid)
-			),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $schema), uuid: $this->existing(uuid: $uuid)),
 			_rbac: false,
 			_multitenancy: false
 		);

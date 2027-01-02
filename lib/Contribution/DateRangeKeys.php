@@ -115,7 +115,7 @@ class DateRangeKeys {
 	 */
 	private function fitOne(string $field, array $configs, array $fields): array {
 		$config = $configs[$field];
-		$fits   = $this->endFits(field: $field, configs: $configs, fields: $fields);
+		$fits   = $this->endFits(field: $field, action: ['configs' => $configs, 'fields' => $fields]);
 		if ($fits === false) {
 			unset($config['rangeEnd'], $config['openEndWhen']);
 			return $config;
@@ -132,21 +132,20 @@ class DateRangeKeys {
 	/**
 	 * Whether a start field's range end is a second date field of the action.
 	 *
-	 * @param string                              $field   The start field.
-	 * @param array<string, array<string, mixed>> $configs Every field config of the action.
-	 * @param array<int, string>                  $fields  The action's `fields`.
+	 * @param string                                                                                   $field  The start field.
+	 * @param array{configs: array<string, array<string, mixed>>, fields: array<int, string>} $action Every field config of the action, and its `fields`.
 	 *
 	 * @return bool True when the start is a date-choices date input and its end is another date input of the action.
 	 */
-	private function endFits(string $field, array $configs, array $fields): bool {
-		$config = $configs[$field];
+	private function endFits(string $field, array $action): bool {
+		$config = $action['configs'][$field];
 		$end    = $config['rangeEnd'];
 
 		return ($config['widget'] ?? null) === FieldWidgetNormaliser::DATE_CHOICES
 			&& ($config['input'] ?? null) === 'date'
 			&& $end !== $field
-			&& in_array($end, $fields, true) === true
-			&& (($configs[$end]['input'] ?? null) === 'date');
+			&& in_array($end, $action['fields'], true) === true
+			&& (($action['configs'][$end]['input'] ?? null) === 'date');
 	}//end endFits()
 
 	/**

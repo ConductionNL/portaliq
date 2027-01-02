@@ -210,11 +210,8 @@ class CmsReader implements CmsReaderInterface {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-content-must-be-served-in-the-language-the-visitor-asked-for
 	 */
 	public function page(string $portal, array $read): ?array {
-		$route         = (string)$read['route'];
-		$locale        = (string)$read['locale'];
-		$audience      = (string)$read['audience'];
-		$organisation  = (string)($read['organisation'] ?? '');
-		$defaultLocale = (string)($read['defaultLocale'] ?? '');
+		['route' => $route, 'locale' => $locale, 'audience' => $audience] = $read;
+		$organisation = (string)($read['organisation'] ?? '');
 
 		// The organisation is part of the key: a placed shared block expands for
 		// the organisation it is read for, and a read without one must not
@@ -227,8 +224,13 @@ class CmsReader implements CmsReaderInterface {
 			return $this->withArticle(page: $this->cachedPage(hit: $hit), portal: $portal, organisation: $organisation);
 		}
 
-		$page = $this->publishedPage(portal: $portal, route: $route, organisation: $organisation, locale: $locale, defaultLocale: $defaultLocale);
-
+		$page = $this->publishedPage(
+			portal: $portal,
+			route: $route,
+			organisation: $organisation,
+			locale: $locale,
+			defaultLocale: (string)($read['defaultLocale'] ?? '')
+		);
 		$this->cache->store($key, json_encode($page ?? []));
 
 		return $this->withArticle(page: $page, portal: $portal, organisation: $organisation);

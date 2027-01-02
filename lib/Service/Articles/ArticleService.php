@@ -162,7 +162,7 @@ class ArticleService implements ArticleServiceInterface {
 			return $refusal;
 		}
 
-		$record = $this->newRecord(clean: $clean, names: [$title, $slug, $legacyRef], authorUid: $authorUid, agent: $agent);
+		$record = $this->newRecord(clean: $clean, names: [$title, $slug, $legacyRef, $authorUid, $agent]);
 
 		return $this->stored(record: $record);
 	}//end createArticle()
@@ -190,29 +190,16 @@ class ArticleService implements ArticleServiceInterface {
 	/**
 	 * A new draft article: its writable fields, names, author and moments.
 	 *
-	 * @param array<string, mixed>                   $clean     The writable fields.
-	 * @param array{0: string, 1: string, 2: string} $names     The title, slug and legacy reference ('' for none).
-	 * @param string                                 $authorUid The author.
-	 * @param string                                 $agent     The agent that wrote it, or ''.
+	 * @param array<string, mixed>                                         $clean The writable fields.
+	 * @param array{0: string, 1: string, 2: string, 3: string, 4: string} $names Title, slug, legacy ref, author, agent.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function newRecord(array $clean, array $names, string $authorUid, string $agent): array {
-		[$title, $slug, $legacyRef] = $names;
+	private function newRecord(array $clean, array $names): array {
+		[$title, $slug, $legacyRef, $authorUid, $agent] = $names;
 		$now    = $this->now();
-		$record = array_merge(
-			$clean,
-			[
-				'title' => $title,
-				'slug' => $slug,
-				'status' => 'draft',
-				'author' => $authorUid,
-				'agentAuthored' => ($agent !== ''),
-				'agentAuthoredBy' => $agent,
-				'createdAt' => $now,
-				'updatedAt' => $now,
-			]
-		);
+		$record = array_merge($clean, ['title' => $title, 'slug' => $slug, 'status' => 'draft', 'author' => $authorUid]);
+		$record = array_merge($record, ['agentAuthored' => ($agent !== ''), 'agentAuthoredBy' => $agent, 'createdAt' => $now, 'updatedAt' => $now]);
 		if ($legacyRef !== '') {
 			$record['legacyRef'] = $legacyRef;
 		}
