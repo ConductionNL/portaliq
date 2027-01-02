@@ -275,7 +275,16 @@ class PortalSelfServiceServiceTest extends TestCase {
 		$this->seedAccount();
 		$waiting = $this->seedWaiting();
 		$auditor = $this->createMock(AuditTrailService::class);
-		$auditor->expects($this->once())->method('record')->with('claim', 'subject-1', 'gemeente-x', 'portaliq', 'portalAccount', $waiting);
+		$auditor->expects($this->once())->method('record')->with(
+			'claim',
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('subject-1')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('gemeente-x')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo('portaliq')->evaluate($fact['register'] ?? null, '', true) &&
+				$this->equalTo('portalAccount')->evaluate($fact['schema'] ?? null, '', true) &&
+				$this->equalTo($waiting)->evaluate($fact['id'] ?? null, '', true)
+			),
+		);
 		$service = $this->service(auditor: $auditor);
 		$changed = $service->updateDetails(subjectRef: 'subject-1', email: 'ouder@example.org');
 

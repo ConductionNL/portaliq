@@ -391,7 +391,17 @@ class PortalTaskProxyControllerTest extends TestCase {
 		);
 
 		$auditor = $this->createMock(AuditTrailService::class);
-		$auditor->expects($this->once())->method('record')->with('complete', 's1', 'org-1', 'openregister', 'portalTask', 't-9', 'jti-1');
+		$auditor->expects($this->once())->method('record')->with(
+			'complete',
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('s1')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('org-1')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo('openregister')->evaluate($fact['register'] ?? null, '', true) &&
+				$this->equalTo('portalTask')->evaluate($fact['schema'] ?? null, '', true) &&
+				$this->equalTo('t-9')->evaluate($fact['id'] ?? null, '', true) &&
+				$this->equalTo('jti-1')->evaluate($fact['jti'] ?? '', '', true)
+			),
+		);
 
 		$this->controller(subject: self::SUBJECT, gateway: $gateway, auditor: $auditor, receiptService: $receiptService)
 			->complete('t-9', 'rejected');
@@ -422,7 +432,17 @@ class PortalTaskProxyControllerTest extends TestCase {
 		);
 
 		$auditor = $this->createMock(AuditTrailService::class);
-		$auditor->expects($this->once())->method('record')->with('complete', 's1', 'org-1', 'openregister', 'portalTask', 't-9', 'jti-1');
+		$auditor->expects($this->once())->method('record')->with(
+			'complete',
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('s1')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('org-1')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo('openregister')->evaluate($fact['register'] ?? null, '', true) &&
+				$this->equalTo('portalTask')->evaluate($fact['schema'] ?? null, '', true) &&
+				$this->equalTo('t-9')->evaluate($fact['id'] ?? null, '', true) &&
+				$this->equalTo('jti-1')->evaluate($fact['jti'] ?? '', '', true)
+			),
+		);
 
 		$this->controller(subject: self::SUBJECT, gateway: $gateway, auditor: $auditor, receiptService: $receiptService)
 			->complete('t-9', '');

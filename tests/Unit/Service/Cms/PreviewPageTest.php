@@ -91,14 +91,14 @@ class PreviewPageTest extends TestCase {
 		)->willReturn([['id' => 'c1', 'title' => 'Vergunning']]);
 		$this->auditor->expects($this->once())->method('record')->with(
 			'preview',
-			'redacteur',
-			'org-1',
-			'dossiq',
-			'cases',
-			'example:kvk/sanne',
-			$this->anything(),
-			$this->anything(),
-			['account' => 'example:kvk/sanne', 'portal' => 'open-tilburg']
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('redacteur')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('org-1')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo('dossiq')->evaluate($fact['register'] ?? null, '', true) &&
+				$this->equalTo('cases')->evaluate($fact['schema'] ?? null, '', true) &&
+				$this->equalTo('example:kvk/sanne')->evaluate($fact['id'] ?? null, '', true) &&
+				$this->equalTo(['account' => 'example:kvk/sanne', 'portal' => 'open-tilburg'])->evaluate($fact['detail'] ?? [], '', true)
+			),
 		);
 
 		$read = $this->preview()->read($this->createMock(IRequest::class), self::PORTAL, self::EXAMPLE, self::TARGET);

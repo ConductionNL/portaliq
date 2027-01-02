@@ -279,14 +279,16 @@ class PortaliqToolProviderTest extends TestCase {
 			->willReturn(['revoked' => 3, 'failed' => 0, 'complete' => true, 'jti' => 'leak', 'claims' => ['sub' => 'x']]);
 		$this->auditor->expects($this->once())->method('record')->with(
 			'admin-revoke',
-			'admin',
-			'acme',
-			'portaliq',
-			'portalSession',
-			'',
-			'',
-			'portaliq',
-			['tool' => 'portaliq.revokeOrganisationSessions']
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('admin')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('acme')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo('portaliq')->evaluate($fact['register'] ?? null, '', true) &&
+				$this->equalTo('portalSession')->evaluate($fact['schema'] ?? null, '', true) &&
+				$this->equalTo('')->evaluate($fact['id'] ?? null, '', true) &&
+				$this->equalTo('')->evaluate($fact['jti'] ?? '', '', true) &&
+				$this->equalTo('portaliq')->evaluate($fact['appId'] ?? \OCA\Portaliq\Kernel\AppIdentity::APP_ID, '', true) &&
+				$this->equalTo(['tool' => 'portaliq.revokeOrganisationSessions'])->evaluate($fact['detail'] ?? [], '', true)
+			),
 		);
 
 		$result = $this->provider()->invokeTool('portaliq.revokeOrganisationSessions', ['organisation' => 'acme']);
@@ -330,14 +332,16 @@ class PortaliqToolProviderTest extends TestCase {
 			->willReturn(['id' => 'p1']);
 		$this->auditor->expects($this->once())->method('record')->with(
 			'update',
-			'editor',
-			'',
-			'portaliq',
-			'page',
-			'p1',
-			'',
-			'portaliq',
-			['tool' => 'portaliq.updatePortalContent']
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('editor')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo('portaliq')->evaluate($fact['register'] ?? null, '', true) &&
+				$this->equalTo('page')->evaluate($fact['schema'] ?? null, '', true) &&
+				$this->equalTo('p1')->evaluate($fact['id'] ?? null, '', true) &&
+				$this->equalTo('')->evaluate($fact['jti'] ?? '', '', true) &&
+				$this->equalTo('portaliq')->evaluate($fact['appId'] ?? \OCA\Portaliq\Kernel\AppIdentity::APP_ID, '', true) &&
+				$this->equalTo(['tool' => 'portaliq.updatePortalContent'])->evaluate($fact['detail'] ?? [], '', true)
+			),
 		);
 
 		$result = $this->provider()->invokeTool('portaliq.updatePortalContent', ['schema' => 'page', 'id' => 'p1', 'fields' => ['draftBody' => 'new']]);
@@ -513,14 +517,16 @@ class PortaliqToolProviderTest extends TestCase {
 			->willReturn(['@self' => ['id' => 'm-1']]);
 		$this->auditor->expects($this->once())->method('record')->with(
 			'create',
-			'admin',
-			'acme',
-			'portaliq',
-			'portalMessage',
-			'm-1',
-			'',
-			'portaliq',
-			['tool' => 'portaliq.sendPortalMessage']
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('admin')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('acme')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo('portaliq')->evaluate($fact['register'] ?? null, '', true) &&
+				$this->equalTo('portalMessage')->evaluate($fact['schema'] ?? null, '', true) &&
+				$this->equalTo('m-1')->evaluate($fact['id'] ?? null, '', true) &&
+				$this->equalTo('')->evaluate($fact['jti'] ?? '', '', true) &&
+				$this->equalTo('portaliq')->evaluate($fact['appId'] ?? \OCA\Portaliq\Kernel\AppIdentity::APP_ID, '', true) &&
+				$this->equalTo(['tool' => 'portaliq.sendPortalMessage'])->evaluate($fact['detail'] ?? [], '', true)
+			),
 		);
 
 		$result = $this->provider()->invokeTool('portaliq.sendPortalMessage', ['subjectRef' => 'dev-supplier', 'organisation' => 'acme', 'subject' => 'Hello', 'body' => 'Text']);
