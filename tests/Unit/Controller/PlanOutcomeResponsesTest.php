@@ -50,6 +50,29 @@ class PlanOutcomeResponsesTest extends TestCase {
 			public function respond(array $result): \OCP\AppFramework\Http\JSONResponse {
 				return $this->created(result: $result);
 			}//end respond()
+
+			/**
+			 * The allowed request fields.
+			 *
+			 * @param array<string, mixed> $params  The request parameters.
+			 * @param array<int, string>   $allowed The allowed field names.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function fields(array $params, array $allowed): array {
+				$this->request = new class ($params) {
+					public function __construct(private readonly array $params) {
+					}
+
+					public function getParams(): array {
+						return $this->params;
+					}
+				};
+
+				return $this->sent(allowed: $allowed);
+			}//end fields()
+
+			private object $request;
 		};
 	}//end responder()
 
@@ -76,4 +99,15 @@ class PlanOutcomeResponsesTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 		$this->assertArrayNotHasKey(key: 'id', array: (array)$response->getData());
 	}//end testARefusedCreateAnswersTheOutcome()
+
+	/**
+	 * Only the fields a route allows are taken from the request.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheAllowedRequestFieldsAreTaken(): void {
+		$taken = self::responder()->fields(['title' => 'a', 'id' => 'x', 'done' => true], ['title', 'done']);
+
+		$this->assertSame(expected: ['title' => 'a', 'done' => true], actual: $taken);
+	}//end testOnlyTheAllowedRequestFieldsAreTaken()
 }//end class

@@ -57,4 +57,17 @@ trait PlanOutcomeResponses {
 
 		return new JSONResponse(['id' => $result['id']], Http::STATUS_CREATED);
 	}//end created()
+
+	/**
+	 * The fields of the request that the route allows, nothing else.
+	 *
+	 * The using controller provides `$request`.
+	 *
+	 * @param array<int, string> $allowed The field names.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function sent(array $allowed): array {
+		return array_intersect_key($this->request->getParams(), array_flip($allowed));
+	}//end sent()
 }//end trait
