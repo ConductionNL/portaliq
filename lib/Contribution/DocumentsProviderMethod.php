@@ -54,7 +54,7 @@ class DocumentsProviderMethod {
 
 		$declared = $collection['documents'];
 		unset($collection['documents']);
-		if (is_array($declared) === false || (new TimelineProviderMethod())->accepts(name: ($declared['provider'] ?? null)) === false) {
+		if (is_array($declared) === false || ProviderMethodName::accepts(name: ($declared['provider'] ?? null)) === false) {
 			return $collection;
 		}
 
@@ -81,7 +81,7 @@ class DocumentsProviderMethod {
 	private function acceptedHooks(array $declared): array {
 		$hooks = [];
 		foreach (['opened', 'bundle', 'terms', 'accept'] as $hook) {
-			if (array_key_exists($hook, $declared) === true && (new TimelineProviderMethod())->accepts(name: $declared[$hook]) === true) {
+			if (array_key_exists($hook, $declared) === true && ProviderMethodName::accepts(name: $declared[$hook]) === true) {
 				$hooks[$hook] = $declared[$hook];
 			}
 		}

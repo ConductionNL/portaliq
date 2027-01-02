@@ -57,7 +57,7 @@ class CaseMessagesProviderMethod {
 		}
 
 		$declared = $collection[self::KEY];
-		if (is_array($declared) === false || (new TimelineProviderMethod())->accepts(name: ($declared['provider'] ?? null)) === false) {
+		if (is_array($declared) === false || ProviderMethodName::accepts(name: ($declared['provider'] ?? null)) === false) {
 			unset($collection[self::KEY]);
 			return $collection;
 		}

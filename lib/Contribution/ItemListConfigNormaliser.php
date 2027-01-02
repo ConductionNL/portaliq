@@ -71,7 +71,7 @@ class ItemListConfigNormaliser {
 	private function withItemList(array $collection, array $actions): array {
 		$declared = $collection[self::KEY];
 		unset($collection[self::KEY]);
-		if (is_array($declared) === false || (new TimelineProviderMethod())->accepts(name: ($declared['provider'] ?? null)) === false) {
+		if (is_array($declared) === false || ProviderMethodName::accepts(name: ($declared['provider'] ?? null)) === false) {
 			return $collection;
 		}
 

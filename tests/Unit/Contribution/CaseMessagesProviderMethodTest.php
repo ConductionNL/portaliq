@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Contribution;
 
 use OCA\Portaliq\Contribution\CaseMessagesProviderMethod;
-use OCA\Portaliq\Contribution\TimelineProviderMethod;
+use OCA\Portaliq\Contribution\ProviderMethodName;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
  */
 #[CoversClass(CaseMessagesProviderMethod::class)]
-#[UsesClass(TimelineProviderMethod::class)]
+#[UsesClass(ProviderMethodName::class)]
 class CaseMessagesProviderMethodTest extends TestCase {
 
 	public function testAWellFormedDeclarationIsKeptWithoutExtraKeys(): void {

@@ -61,7 +61,7 @@ class MessageBoxConfigNormaliser {
 		}
 
 		$method = ($declared['recipientProvider'] ?? null);
-		if ((new TimelineProviderMethod())->accepts(name: $method) === false) {
+		if (ProviderMethodName::accepts(name: $method) === false) {
 			return $collection;
 		}
 

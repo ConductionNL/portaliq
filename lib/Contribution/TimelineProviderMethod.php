@@ -40,11 +40,6 @@ use ReflectionMethod;
  */
 class TimelineProviderMethod implements TimelineProviderMethodInterface {
 	/**
-	 * The contract's own methods, which a timeline may never name.
-	 */
-	private const RESERVED = ['getContribution', 'getAudience', 'getAudiences', 'getPublicIndex'];
-
-	/**
 	 * Keep a well-formed `timeline` (`{label, provider}`) on a collection;
 	 * drop the key otherwise.
 	 *
@@ -90,11 +85,7 @@ class TimelineProviderMethod implements TimelineProviderMethodInterface {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md
 	 */
 	public function accepts(mixed $name): bool {
-		if (is_string($name) === false || preg_match('/^[a-z][A-Za-z0-9]*$/', $name) !== 1) {
-			return false;
-		}
-
-		return in_array($name, self::RESERVED, true) === false;
+		return ProviderMethodName::accepts(name: $name);
 	}//end accepts()
 
 	/**
