@@ -220,16 +220,7 @@ class PortalBlockLayoutForm {
 				continue;
 			}
 
-			$kept = $this->wordsOf(raw: $field, keys: self::FIELD_WORDS);
-			if (in_array(($field['widget'] ?? null), self::WIDGETS, true) === true) {
-				$kept['widget'] = $field['widget'];
-			}
-
-			$options = $this->options(options: ($field['options'] ?? null));
-			if ($options !== []) {
-				$kept['options'] = $options;
-			}
-
+			$kept = $this->fieldWords(field: $field);
 			if ($kept !== []) {
 				$out[$name] = $kept;
 			}
@@ -237,6 +228,27 @@ class PortalBlockLayoutForm {
 
 		return $out;
 	}//end fields()
+
+	/**
+	 * One field's words, widget and options, each only when known.
+	 *
+	 * @param array<string, mixed> $field The field as stored.
+	 *
+	 * @return array<string, mixed> What was kept; empty when nothing was.
+	 */
+	private function fieldWords(array $field): array {
+		$kept = $this->wordsOf(raw: $field, keys: self::FIELD_WORDS);
+		if (in_array(($field['widget'] ?? null), self::WIDGETS, true) === true) {
+			$kept['widget'] = $field['widget'];
+		}
+
+		$options = $this->options(options: ($field['options'] ?? null));
+		if ($options !== []) {
+			$kept['options'] = $options;
+		}
+
+		return $kept;
+	}//end fieldWords()
 
 	/**
 	 * At most twelve choice cards, each with a value and a label.

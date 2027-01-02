@@ -80,7 +80,7 @@ class PortalBlockLayoutFieldWords {
 
 		$kept = [];
 		foreach ($words as $field => $own) {
-			if (is_string($field) === false || preg_match(self::FIELD, $field) !== 1 || is_array($own) === false) {
+			if ($this->isFieldEntry(field: $field, own: $own) === false) {
 				continue;
 			}
 
@@ -92,6 +92,22 @@ class PortalBlockLayoutFieldWords {
 
 		return array_slice($kept, 0, self::MAX_FIELDS, true);
 	}//end forWords()
+
+	/**
+	 * Whether a key is a field name and its words are an array.
+	 *
+	 * @param mixed $field The key as stored.
+	 * @param mixed $own   The field's words as stored.
+	 *
+	 * @return bool
+	 */
+	private function isFieldEntry(mixed $field, mixed $own): bool {
+		if (is_string($field) === false || preg_match(self::FIELD, $field) !== 1) {
+			return false;
+		}
+
+		return is_array($own) === true;
+	}//end isFieldEntry()
 
 	/**
 	 * One field's label, labels per language, render, the note under a
@@ -157,11 +173,7 @@ class PortalBlockLayoutFieldWords {
 				continue;
 			}
 
-			$word = $this->text(value: $stored);
-			if (is_array($stored) === true) {
-				$word = $this->perLanguage(texts: $stored);
-			}
-
+			$word = $this->wordOf(stored: $stored);
 			if ($word !== '' && $word !== []) {
 				$out[$key] = $word;
 			}
@@ -173,6 +185,21 @@ class PortalBlockLayoutFieldWords {
 
 		return $out;
 	}//end valueWords()
+
+	/**
+	 * The words for one stored value: texts per language for an array, else plain text.
+	 *
+	 * @param mixed $stored The value's words as stored.
+	 *
+	 * @return array<string, string>|string
+	 */
+	private function wordOf(mixed $stored): array|string {
+		if (is_array($stored) === true) {
+			return $this->perLanguage(texts: $stored);
+		}
+
+		return $this->text(value: $stored);
+	}//end wordOf()
 
 	/**
 	 * Texts per language ('en', 'en-GB'), each kept only when it is usable text.

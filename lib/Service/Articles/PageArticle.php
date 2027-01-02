@@ -84,12 +84,7 @@ class PageArticle {
 		}
 
 		$article = $this->store->find(id: $ref);
-		if ($article === null || in_array(($article['status'] ?? ''), self::SHOWN, true) === false) {
-			return null;
-		}
-
-		$owner = (string) ($article['organisation'] ?? '');
-		if ($owner !== '' && $organisation !== '' && $owner !== $organisation) {
+		if ($this->isShownTo(article: $article, organisation: $organisation) === false) {
 			return null;
 		}
 
@@ -106,6 +101,25 @@ class PageArticle {
 	}//end shown()
 
 	/**
+	 * Whether an article may be shown: it exists, has a shown status, and belongs to the
+	 * asking organisation when both name one.
+	 *
+	 * @param array<string, mixed>|null $article      The stored article.
+	 * @param string                    $organisation The asking organisation, '' for any.
+	 *
+	 * @return bool
+	 */
+	private function isShownTo(?array $article, string $organisation): bool {
+		if ($article === null || in_array(($article['status'] ?? ''), self::SHOWN, true) === false) {
+			return false;
+		}
+
+		$owner = (string) ($article['organisation'] ?? '');
+
+		return $owner === '' || $organisation === '' || $owner === $organisation;
+	}//end isShownTo()
+
+	/**
 	 * The hero image: an app's own image, a media item or an address. A path
 	 * in someone's Files is not public, so it shows nothing.
 	 *
@@ -117,15 +131,7 @@ class PageArticle {
 	 */
 	private function hero(string $portal, mixed $value, string $title): ?array {
 		if (is_string($value) === true && preg_match(self::APP_IMAGE, $value, $match) === 1) {
-			if (str_contains($match[2], '..') === true) {
-				return null;
-			}
-
-			try {
-				return ['url' => $this->urls->imagePath(appName: $match[1], file: $match[2]), 'alt' => $title];
-			} catch (Throwable $e) {
-				return null;
-			}
+			return $this->appImage(app: $match[1], file: $match[2], title: $title);
 		}
 
 		$hero = $this->media->hero(portal: $portal, value: $value);
@@ -135,4 +141,25 @@ class PageArticle {
 
 		return $hero;
 	}//end hero()
+
+	/**
+	 * An app's own image as a hero, or null for a path that climbs out or cannot be built.
+	 *
+	 * @param string $app   The app id.
+	 * @param string $file  The file under the app's img folder.
+	 * @param string $title The article title, used as alt text.
+	 *
+	 * @return array<string, string>|null
+	 */
+	private function appImage(string $app, string $file, string $title): ?array {
+		if (str_contains($file, '..') === true) {
+			return null;
+		}
+
+		try {
+			return ['url' => $this->urls->imagePath(appName: $app, file: $file), 'alt' => $title];
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end appImage()
 }//end class

@@ -148,24 +148,17 @@ class PortalBlockLayout {
 		$name       = '/^[A-Za-z][A-Za-z0-9_-]*$/';
 		$type       = $this->text(value: ($entry['type'] ?? ''));
 		$collection = $this->text(value: ($entry['collection'] ?? ''));
-		if (preg_match($name, $type) !== 1 || ($collection !== '' && preg_match($name, $collection) !== 1)) {
+		if ($this->validNames(type: $type, collection: $collection, pattern: $name) === false) {
 			return null;
 		}
 
 		$out = ['type' => $type, 'collection' => $collection];
-		$app = $this->text(value: ($entry['app'] ?? ''));
-		if (preg_match('/^[a-z][a-z0-9_]*$/', $app) === 1) {
-			$out['app'] = $app;
-		}
-
-		$page = $this->text(value: ($entry['page'] ?? ''));
-		if (preg_match($name, $page) === 1) {
-			$out['page'] = $page;
-		}
-
-		$blockDisplay = $this->text(value: ($entry['blockDisplay'] ?? ''));
-		if (preg_match($name, $blockDisplay) === 1) {
-			$out['blockDisplay'] = $blockDisplay;
+		$optional = ['app' => '/^[a-z][a-z0-9_]*$/', 'page' => $name, 'blockDisplay' => $name];
+		foreach ($optional as $key => $pattern) {
+			$value = $this->text(value: ($entry[$key] ?? ''));
+			if (preg_match($pattern, $value) === 1) {
+				$out[$key] = $value;
+			}
 		}
 
 		if (is_bool($entry['blockTogether'] ?? null) === true) {
@@ -174,6 +167,23 @@ class PortalBlockLayout {
 
 		return $out;
 	}//end names()
+
+	/**
+	 * Whether the type is a name and the collection is empty or a name.
+	 *
+	 * @param string $type       The block type.
+	 * @param string $collection The collection, may be empty.
+	 * @param string $pattern    The name pattern.
+	 *
+	 * @return bool
+	 */
+	private function validNames(string $type, string $collection, string $pattern): bool {
+		if (preg_match($pattern, $type) !== 1) {
+			return false;
+		}
+
+		return $collection === '' || preg_match($pattern, $collection) === 1;
+	}//end validNames()
 
 	/**
 	 * How and where the block draws: a display its type knows and a known place.

@@ -101,22 +101,16 @@ class ReferenceLookup implements ReferenceLookupInterface {
 	public function answerFor(string $portal, string $app, string $reference, string $postcode, string $locale): ?array {
 		$reference = strtoupper(trim($reference));
 		$postcode  = self::postcode(value: $postcode);
-		if (preg_match(self::APP, $app) !== 1
-			|| preg_match(self::REFERENCE, $reference) !== 1
-			|| $postcode === null
-		) {
+		if ($this->accepts(app: $app, reference: $reference, postcode: $postcode) === false) {
 			return null;
 		}
 
-		$provider = $this->locator->locate(appId: $app);
-		if ($provider === null || method_exists($provider, self::METHOD) === false) {
+		$provider = $this->providerFor(app: $app);
+		if ($provider === null) {
 			return null;
 		}
 
-		$language = 'nl';
-		if (in_array($locale, self::LOCALES, true) === true) {
-			$language = $locale;
-		}
+		$language = $this->languageOf(locale: $locale);
 
 		try {
 			$answer = $provider->{self::METHOD}($portal, $reference, $postcode, $language);
@@ -127,6 +121,54 @@ class ReferenceLookup implements ReferenceLookupInterface {
 
 		return $this->kept(answer: $this->shape->detail(answer: $answer));
 	}//end answerFor()
+
+	/**
+	 * Whether the app, reference and postcode all have the shape a lookup needs.
+	 *
+	 * @param string      $app       The provider app id.
+	 * @param string      $reference The normalised reference.
+	 * @param string|null $postcode  The normalised postcode, null when it was not one.
+	 *
+	 * @return bool
+	 */
+	private function accepts(string $app, string $reference, ?string $postcode): bool {
+		if ($postcode === null) {
+			return false;
+		}
+
+		return preg_match(self::APP, $app) === 1 && preg_match(self::REFERENCE, $reference) === 1;
+	}//end accepts()
+
+	/**
+	 * The provider of an app when it answers reference lookups, else null.
+	 *
+	 * @param string $app The provider app id.
+	 *
+	 * @return object|null
+	 */
+	private function providerFor(string $app): ?object {
+		$provider = $this->locator->locate(appId: $app);
+		if ($provider === null || method_exists($provider, self::METHOD) === false) {
+			return null;
+		}
+
+		return $provider;
+	}//end providerFor()
+
+	/**
+	 * The visitor's locale when the portal has it, else Dutch.
+	 *
+	 * @param string $locale The requested locale.
+	 *
+	 * @return string
+	 */
+	private function languageOf(string $locale): string {
+		if (in_array($locale, self::LOCALES, true) === true) {
+			return $locale;
+		}
+
+		return 'nl';
+	}//end languageOf()
 
 	/**
 	 * A postcode as `1234AB`, or null when it is not one.

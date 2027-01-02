@@ -213,20 +213,50 @@ class MediaLibraryReader implements MediaLibraryReaderInterface {
 		$routes  = [];
 		foreach ($this->query(schema: 'page', filters: ['portal' => $portal, 'status' => 'published']) as $row) {
 			$route = (string)($row['route'] ?? '');
-			$used  = json_encode([$row['heroImage'] ?? null, $row['seoImage'] ?? null, $row['body'] ?? null]);
-			if ($route === '' || is_string($used) === false || preg_match_all($pattern, $used, $found) === 0) {
+			if ($route === '') {
 				continue;
 			}
 
-			foreach (array_unique($found[1]) as $id) {
-				if (isset($routes[$id]) === false || strcmp($route, $routes[$id]) < 0) {
-					$routes[$id] = $route;
-				}
+			foreach ($this->mediaIdsOf(row: $row, pattern: $pattern) as $id) {
+				$routes[$id] = $this->earlierRoute(current: ($routes[$id] ?? null), route: $route);
 			}
 		}
 
 		return $routes;
 	}//end pageRoutesByItem()
+
+	/**
+	 * The media item ids a page row references in its hero, SEO image and body.
+	 *
+	 * @param array<string, mixed> $row     The page row.
+	 * @param string               $pattern The media reference pattern, id in group 1.
+	 *
+	 * @return array<int, string>
+	 */
+	private function mediaIdsOf(array $row, string $pattern): array {
+		$used = json_encode([$row['heroImage'] ?? null, $row['seoImage'] ?? null, $row['body'] ?? null]);
+		if (is_string($used) === false || preg_match_all($pattern, $used, $found) === 0) {
+			return [];
+		}
+
+		return array_values(array_unique($found[1]));
+	}//end mediaIdsOf()
+
+	/**
+	 * The alphabetically first of the route already held and a candidate.
+	 *
+	 * @param string|null $current The route held so far, null for none.
+	 * @param string      $route   The candidate route.
+	 *
+	 * @return string
+	 */
+	private function earlierRoute(?string $current, string $route): string {
+		if ($current === null || strcmp($route, $current) < 0) {
+			return $route;
+		}
+
+		return $current;
+	}//end earlierRoute()
 
 	/**
 	 * Query one of this app's schemas, scoped to a portal, RBAC off (the
