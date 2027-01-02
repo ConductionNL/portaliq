@@ -236,11 +236,30 @@ class EventRsvpService implements EventRsvpServiceInterface {
 	 * @return bool False when the save failed.
 	 */
 	private function saveAnswer(object $objectService, ?array $existing, array $answer): bool {
-		$existingId = null;
-		if ($existing !== null) {
-			$existingId = $this->rowId(row: $existing);
+		try {
+			$objectService->saveObject(
+				object: $this->answerRow(answer: $answer),
+				options: $this->saveOptions(existing: $existing),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('Portaliq: event RSVP save failed', ['reason' => $e->getMessage()]);
+			return false;
 		}
 
+		return true;
+	}//end saveAnswer()
+
+	/**
+	 * The stored row of an answer, stamped with the time it was given; seats
+	 * only when the answer names them.
+	 *
+	 * @param array<string, mixed> $answer The event, guardian, child, response and seats.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function answerRow(array $answer): array {
 		$object = [
 			'eventRef' => $answer['eventId'],
 			'guardianRef' => $answer['subjectRef'],
@@ -252,23 +271,25 @@ class EventRsvpService implements EventRsvpServiceInterface {
 			$object['seats'] = $answer['seats'];
 		}
 
-		try {
-			$objectService->saveObject(
-				object: $object,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
-					uuid: $existingId
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: event RSVP save failed', ['reason' => $e->getMessage()]);
-			return false;
+		return $object;
+	}//end answerRow()
+
+	/**
+	 * Where an answer is saved: the RSVP schema, over the existing answer's
+	 * row when there is one.
+	 *
+	 * @param array<string, mixed>|null $existing The guardian's earlier answer, or null.
+	 *
+	 * @return ObjectSaveOptions
+	 */
+	private function saveOptions(?array $existing): ObjectSaveOptions {
+		$existingId = null;
+		if ($existing !== null) {
+			$existingId = $this->rowId(row: $existing);
 		}
 
-		return true;
-	}//end saveAnswer()
+		return new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA), uuid: $existingId);
+	}//end saveOptions()
 
 	/**
 	 * Whether this answer would take the event past its capacity. The
