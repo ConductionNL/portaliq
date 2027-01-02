@@ -98,7 +98,7 @@ class PortalTaskProxyController extends Controller implements PortalProtected {
 	public function index(int $limit = 25, int $offset = 0): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		return $this->relay(answer: $this->gateway->listTasks(subject: $subject, limit: $limit, offset: $offset));
@@ -119,7 +119,7 @@ class PortalTaskProxyController extends Controller implements PortalProtected {
 	public function show(string $uuid): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		return $this->relay(answer: $this->gateway->getTask(subject: $subject, uuid: $uuid));
@@ -154,7 +154,7 @@ class PortalTaskProxyController extends Controller implements PortalProtected {
 	public function complete(string $uuid, string $outcome = '', ?string $comment = null): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$run = new TaskCompletionRun(subject: $subject, uuid: $uuid);

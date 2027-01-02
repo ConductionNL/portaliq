@@ -71,6 +71,15 @@ class SessionSubjectAccessTest extends TestCase {
 			public function refuse(): JSONResponse {
 				return $this->unauthorized();
 			}//end refuse()
+
+			/**
+			 * The trait's signed-out answer, made callable.
+			 *
+			 * @return JSONResponse
+			 */
+			public function signedOut(): JSONResponse {
+				return $this->notAuthenticated();
+			}//end signedOut()
 		};
 	}//end guardian()
 
@@ -101,4 +110,18 @@ class SessionSubjectAccessTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
 		$this->assertSame(expected: ['error' => 'unauthorized'], actual: $response->getData());
 	}//end testNoSubjectAnswers401()
+
+	/**
+	 * A session route that reports sign-in state answers 401 with authenticated false.
+	 *
+	 * @return void
+	 */
+	public function testSessionRoutesReportNotAuthenticated(): void {
+		$session  = $this->createMock(type: BearerSessionResolverInterface::class);
+		$request  = $this->createMock(type: IRequest::class);
+		$response = self::guardian(session: $session, request: $request)->signedOut();
+
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
+		$this->assertSame(expected: ['authenticated' => false], actual: $response->getData());
+	}//end testSessionRoutesReportNotAuthenticated()
 }//end class

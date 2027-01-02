@@ -75,7 +75,7 @@ class SessionDevicesController extends Controller {
 	public function index(): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$devices = $this->sessions->listFor(subject: $subject);
@@ -101,7 +101,7 @@ class SessionDevicesController extends Controller {
 	public function destroy(string $id): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		if ($this->sessions->signOut(subject: $subject, id: trim($id)) === false) {
@@ -124,7 +124,7 @@ class SessionDevicesController extends Controller {
 	public function destroyAll(): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		return new JSONResponse($this->sessions->signOutEverywhere(subject: $subject));

@@ -717,7 +717,7 @@ class ContributionController extends Controller implements PortalProtected {
 	public function inbox(): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$aggregate = $this->registry->aggregateFor($subject);
@@ -755,7 +755,7 @@ class ContributionController extends Controller implements PortalProtected {
 	public function message(string $register, string $schema, string $id): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$notFound     = new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
@@ -1001,7 +1001,7 @@ class ContributionController extends Controller implements PortalProtected {
 	public function markRead(string $register, string $schema, string $id): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$match = $this->trustedInboxCollection(subject: $subject, register: $register, schema: $schema);
@@ -1037,7 +1037,7 @@ class ContributionController extends Controller implements PortalProtected {
 	public function markUnread(string $register, string $schema, string $id): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$match = $this->trustedInboxCollection(subject: $subject, register: $register, schema: $schema);
@@ -1153,7 +1153,7 @@ class ContributionController extends Controller implements PortalProtected {
 	private function setArchived(string $id, bool $archived): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$target = $this->routedMessage(id: $id);
@@ -1409,7 +1409,7 @@ class ContributionController extends Controller implements PortalProtected {
 	public function deleteMessage(string $register, string $schema, string $id): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$match = $this->deletableInboxCollection(subject: $subject, register: $register, schema: $schema);
@@ -1536,7 +1536,7 @@ class ContributionController extends Controller implements PortalProtected {
 	public function reply(string $register, string $schema, string $id): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$match = $this->trustedReplyInbox(subject: $subject, register: $register, schema: $schema);
@@ -1828,7 +1828,7 @@ class ContributionController extends Controller implements PortalProtected {
 		}
 
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		return $this->collectionRows(subject: $subject, target: ['register' => $register, 'schema' => $schema]);
@@ -1996,7 +1996,7 @@ class ContributionController extends Controller implements PortalProtected {
 	public function object(string $register, string $schema, string $id): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		// Defense in depth (contract v2, A3): the matched collection's minTrust
@@ -2173,7 +2173,7 @@ class ContributionController extends Controller implements PortalProtected {
 	public function uploadFile(string $register, string $schema, string $id): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$match = $this->uploadableCollection(subject: $subject, register: $register, schema: $schema);
@@ -2386,7 +2386,7 @@ class ContributionController extends Controller implements PortalProtected {
 	public function downloadFile(string $register, string $schema, string $id, string $fileId): Response {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$match = $this->downloadableCollection(subject: $subject, register: $register, schema: $schema);
@@ -3493,7 +3493,7 @@ class ContributionController extends Controller implements PortalProtected {
 	public function update(string $register, string $schema, string $id): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$target = $this->updateTarget(subject: $subject, register: $register, schema: $schema);
@@ -3856,7 +3856,7 @@ class ContributionController extends Controller implements PortalProtected {
 	public function action(string $appId, string $actionId): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$action = $this->authorisedEndpointAction(subject: $subject, appId: $appId, actionId: $actionId);
@@ -4329,7 +4329,7 @@ class ContributionController extends Controller implements PortalProtected {
 	public function exportCollectionPdf(string $register, string $schema): Response {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$match = $this->trustedCollection(subject: $subject, target: ['register' => $register, 'schema' => $schema]);
@@ -4388,7 +4388,7 @@ class ContributionController extends Controller implements PortalProtected {
 	public function exportObjectPdf(string $register, string $schema, string $id): Response {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$match = $this->trustedCollection(subject: $subject, target: ['register' => $register, 'schema' => $schema]);
@@ -4539,7 +4539,7 @@ class ContributionController extends Controller implements PortalProtected {
 	public function exportAll(): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		if ($this->accountExport === null) {
@@ -4654,7 +4654,7 @@ class ContributionController extends Controller implements PortalProtected {
 	public function downloadExport(string $token): Response {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$bytes = $this->accountExport?->take(subject: $subject, token: $token);

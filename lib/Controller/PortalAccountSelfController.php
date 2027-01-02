@@ -111,7 +111,7 @@ class PortalAccountSelfController extends Controller implements PortalProtected 
 	): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$change = new DetailsChange(
@@ -190,7 +190,7 @@ class PortalAccountSelfController extends Controller implements PortalProtected 
 	public function notificationPreferences(): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$preferences = $this->selfService->notificationPreferences(subjectRef: (string)($subject['subjectRef'] ?? ''));
@@ -217,7 +217,7 @@ class PortalAccountSelfController extends Controller implements PortalProtected 
 	public function updateNotificationPreferences(array $preferences = []): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$saved = $this->selfService->updateNotificationPreferences(subjectRef: (string)($subject['subjectRef'] ?? ''), asked: $preferences);
@@ -262,7 +262,7 @@ class PortalAccountSelfController extends Controller implements PortalProtected 
 	public function details(): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$details = $this->selfService->details(subjectRef: (string)($subject['subjectRef'] ?? ''));
@@ -314,7 +314,7 @@ class PortalAccountSelfController extends Controller implements PortalProtected 
 	public function removeAccount(): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$removed = $this->selfService->removeAccount(subjectRef: (string)($subject['subjectRef'] ?? ''));
@@ -341,7 +341,7 @@ class PortalAccountSelfController extends Controller implements PortalProtected 
 	public function requestAccess(string $onBehalfOf = '', string $reason = ''): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		if (trim($reason) === '') {
@@ -376,7 +376,7 @@ class PortalAccountSelfController extends Controller implements PortalProtected 
 	public function myAccessRequests(): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		return new JSONResponse(['requests' => $this->accessRequests->madeBy(subjectRef: (string)($subject['subjectRef'] ?? ''))]);

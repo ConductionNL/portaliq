@@ -223,7 +223,7 @@ class MandateController extends Controller implements PortalProtected {
 	public function accept(string $token = ''): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$result = $this->mandates->accept(token: $token, subject: $subject);
@@ -328,7 +328,7 @@ class MandateController extends Controller implements PortalProtected {
 	public function held(): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$holders = $this->mandateParties->holdersOf(subject: $subject);
@@ -352,7 +352,7 @@ class MandateController extends Controller implements PortalProtected {
 	public function stop(string $id): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		return $this->noContentOrMissing(
@@ -373,7 +373,7 @@ class MandateController extends Controller implements PortalProtected {
 	private function identify(): array {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return [null, '', new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED)];
+			return [null, '', $this->notAuthenticated()];
 		}
 
 		// A session acting under a mandate carries `mandate`: it manages nothing

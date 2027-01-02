@@ -84,7 +84,7 @@ class PortalContactAddressController extends Controller implements PortalProtect
 	public function add(string $kind = '', string $value = ''): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$added = $this->addresses->addAddress(subjectRef: (string)($subject['subjectRef'] ?? ''), kind: $kind, value: $value);
@@ -122,7 +122,7 @@ class PortalContactAddressController extends Controller implements PortalProtect
 	public function prefer(string $kind = '', string $value = ''): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		return $this->answer(
@@ -147,7 +147,7 @@ class PortalContactAddressController extends Controller implements PortalProtect
 	public function remove(string $kind = '', string $value = ''): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		return $this->answer(
@@ -171,7 +171,7 @@ class PortalContactAddressController extends Controller implements PortalProtect
 	public function channel(string $channel = ''): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->notAuthenticated();
 		}
 
 		$refusal = $this->addresses->chooseChannel(subjectRef: (string)($subject['subjectRef'] ?? ''), channel: $channel);

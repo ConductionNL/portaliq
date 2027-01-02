@@ -50,4 +50,13 @@ trait SessionSubjectAccess {
 	private function unauthorized(): JSONResponse {
 		return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 	}//end unauthorized()
+
+	/**
+	 * The 401 answer of a session route that reports whether the caller is signed in.
+	 *
+	 * @return JSONResponse
+	 */
+	private function notAuthenticated(): JSONResponse {
+		return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+	}//end notAuthenticated()
 }//end trait
