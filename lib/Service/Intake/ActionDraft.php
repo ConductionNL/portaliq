@@ -105,15 +105,33 @@ class ActionDraft implements ActionDraftInterface {
 				continue;
 			}
 
-			foreach ((array)($contribution['actions'] ?? []) as $action) {
-				if (is_array($action) === true && ($action['id'] ?? '') === $actionId && $this->isDraftable(action: $action, subject: $subject) === true) {
-					return ['action' => $action, 'app' => $appId];
-				}
+			$found = $this->draftableAction(contribution: $contribution, subject: $subject, actionId: $actionId);
+			if ($found !== null) {
+				return ['action' => $found, 'app' => $appId];
 			}
 		}
 
 		return null;
 	}//end actionFor()
+
+	/**
+	 * The action of a contribution with this id that can keep a draft, or null.
+	 *
+	 * @param array<mixed>         $contribution One app's contribution.
+	 * @param array<string, mixed> $subject      The resolved portal subject.
+	 * @param string               $actionId     The action id.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function draftableAction(array $contribution, array $subject, string $actionId): ?array {
+		foreach ((array)($contribution['actions'] ?? []) as $action) {
+			if (is_array($action) === true && ($action['id'] ?? '') === $actionId && $this->isDraftable(action: $action, subject: $subject) === true) {
+				return $action;
+			}
+		}
+
+		return null;
+	}//end draftableAction()
 
 	/**
 	 * The subject's live drafts, one per action that declares a draft and can

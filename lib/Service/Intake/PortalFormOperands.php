@@ -146,12 +146,24 @@ class PortalFormOperands {
 			return [$arg + 0];
 		}
 
-		if (array_key_exists($arg, $answers) === false || is_array($answers[$arg]) === true || $answers[$arg] === '') {
+		return $this->answerValues(name: $arg, answers: $answers);
+	}//end values()
+
+	/**
+	 * The answer to a named field as a list of one value, or none when it is missing, empty or a list.
+	 *
+	 * @param string               $name    The field name.
+	 * @param array<string, mixed> $answers The answers.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function answerValues(string $name, array $answers): array {
+		if (array_key_exists($name, $answers) === false || is_array($answers[$name]) === true || $answers[$name] === '') {
 			return [];
 		}
 
-		return [$answers[$arg]];
-	}//end values()
+		return [$answers[$name]];
+	}//end answerValues()
 
 	/**
 	 * The values of one sub-field across the rows of a group.
