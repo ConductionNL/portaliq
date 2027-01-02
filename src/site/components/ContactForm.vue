@@ -98,6 +98,7 @@ import {
 } from '../lib/authApi.js'
 import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
 import { findFormAction, valuesFromQuery } from '../lib/formAction.js'
+import { installedValues, withInstalledDisabled } from '../lib/installedOptions.js'
 import { blockLinkAddress } from '../lib/siteLink.js'
 import formStrings from '../pages/c/strings.js'
 import { pageLocale, withBundles } from '../pages/inbox/translate.js'
@@ -241,6 +242,13 @@ export default {
 		 * settings-change page attaches the settings as they are now.
 		 */
 		attach: { type: Object, default: null },
+		/**
+		 * Options the client already has, disabled in the form:
+		 * `{app, collection, field, option}` reads `field` of the client's own
+		 * `collection` rows and disables the `option` field's choices with those
+		 * values (an app request form disables the apps already installed).
+		 */
+		installed: { type: Object, default: null },
 		/** The shell's signed-in data, supplied by the host for `attach`. */
 		mijn: { type: Object, default: null },
 	},
@@ -435,6 +443,7 @@ export default {
 				this.resolved = null
 			}
 			await this.loadAttached()
+			await this.disableInstalled()
 			this.state = this.resolved ? 'ready' : 'missing'
 		},
 
@@ -459,6 +468,25 @@ export default {
 				window.location.assign(redirect)
 			}
 			return forwardResult(result)
+		},
+
+		/**
+		 * Disable the options the client already has, read from their own rows.
+		 * A read that fails disables nothing and the form still opens.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-client-asks-for-an-app-an-extra-environment-or-more-room-req-cpo-007
+		 */
+		async disableInstalled() {
+			const source = this.installed
+			if (!this.resolved || !source || !this.mijn || !source.option) {
+				return
+			}
+			const rows = await ownRows(this.mijn, ownCollection(this.mijn, source.app, source.collection))
+			this.resolved = withInstalledDisabled(this.resolved, {
+				field: source.option,
+				installed: installedValues(rows, source.field),
+			})
 		},
 
 		/**
