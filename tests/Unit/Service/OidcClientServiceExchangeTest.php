@@ -103,7 +103,10 @@ final class OidcClientServiceExchangeTest extends TestCase {
 	 * @return array<string, mixed>|null
 	 */
 	private static function exchange(OidcClientService $service): ?array {
-		return $service->exchangeCode(self::TOKEN_ENDPOINT, 'the-code', 'the-verifier', 'portal-client', 'portal-secret', 'https://portal.example/callback');
+		return $service->exchangeCode(
+			self::TOKEN_ENDPOINT,
+			['code' => 'the-code', 'codeVerifier' => 'the-verifier', 'clientId' => 'portal-client', 'clientSecret' => 'portal-secret', 'redirectUri' => 'https://portal.example/callback']
+		);
 
 	}//end exchange()
 

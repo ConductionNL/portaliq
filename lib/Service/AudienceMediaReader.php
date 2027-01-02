@@ -136,24 +136,57 @@ class AudienceMediaReader {
 	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
 	 */
 	public function open(array $subject, string $register, string $schema, string $id): ?StreamResponse {
-		$uid = $this->principal(subject: $subject);
-		$schemaEntity = $this->schemaEntity(schema: $schema);
-		if ($uid === null || $schemaEntity === null || $id === '') {
+		if ($this->mayOpen(subject: $subject, register: $register, schema: $schema, id: $id) === false) {
 			return null;
 		}
 
-		$object = $this->object(register: $register, schema: $schema, id: $id);
-		if ($object === null || $this->mayRead(object: $object, schemaEntity: $schemaEntity, uid: $uid) === false) {
-			return null;
-		}
-
-		$file = ($this->files->listFiles(register: $register, schema: $schema, id: $id)[0] ?? null);
-		if (is_array($file) === false || $file['id'] === null) {
+		$file = $this->firstFile(register: $register, schema: $schema, id: $id);
+		if ($file === null) {
 			return null;
 		}
 
 		return $this->files->streamFile(register: $register, schema: $schema, id: $id, fileId: (string)$file['id']);
 	}//end open()
+
+	/**
+	 * Whether the subject is a known reader of the object: a principal, a schema, an id, the object, and the right to read it.
+	 *
+	 * @param array<string, mixed> $subject  Who asks.
+	 * @param string               $register The register.
+	 * @param string               $schema   The schema.
+	 * @param string               $id       The object id.
+	 *
+	 * @return bool
+	 */
+	private function mayOpen(array $subject, string $register, string $schema, string $id): bool {
+		$uid          = $this->principal(subject: $subject);
+		$schemaEntity = $this->schemaEntity(schema: $schema);
+		if ($uid === null || $schemaEntity === null || $id === '') {
+			return false;
+		}
+
+		$object = $this->object(register: $register, schema: $schema, id: $id);
+
+		return $object !== null && $this->mayRead(object: $object, schemaEntity: $schemaEntity, uid: $uid) === true;
+	}//end mayOpen()
+
+	/**
+	 * The first file of the object that has an id, or null.
+	 *
+	 * @param string $register The register.
+	 * @param string $schema   The schema.
+	 * @param string $id       The object id.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function firstFile(string $register, string $schema, string $id): ?array {
+		$file = ($this->files->listFiles(register: $register, schema: $schema, id: $id)[0] ?? null);
+		if (is_array($file) === false || $file['id'] === null) {
+			return null;
+		}
+
+		return $file;
+	}//end firstFile()
 
 
 	/**

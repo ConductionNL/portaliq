@@ -167,19 +167,53 @@ class PortalAudienceMediaController extends Controller implements PortalProtecte
 		}
 
 		foreach ($pages as $page) {
-			foreach ((array)($page['blocks'] ?? []) as $block) {
-				if (($block['type'] ?? '') !== 'documents') {
-					continue;
-				}
-
-				foreach ((array)($block['extraGroups'] ?? []) as $group) {
-					if (($group['register'] ?? '') === $register && ($group['schema'] ?? '') === $schema) {
-						return true;
-					}
-				}
+			if ($this->pageNames(page: $page, register: $register, schema: $schema) === true) {
+				return true;
 			}
 		}
 
 		return false;
 	}//end names()
+
+	/**
+	 * Whether one page holds a documents block that names the register and schema.
+	 *
+	 * @param mixed  $page     The declared page.
+	 * @param string $register The register.
+	 * @param string $schema   The schema.
+	 *
+	 * @return bool
+	 */
+	private function pageNames(mixed $page, string $register, string $schema): bool {
+		foreach ((array)($page['blocks'] ?? []) as $block) {
+			if ($this->blockNames(block: $block, register: $register, schema: $schema) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end pageNames()
+
+	/**
+	 * Whether a documents block lists the register and schema among its extra groups.
+	 *
+	 * @param mixed  $block    The declared block.
+	 * @param string $register The register.
+	 * @param string $schema   The schema.
+	 *
+	 * @return bool
+	 */
+	private function blockNames(mixed $block, string $register, string $schema): bool {
+		if (($block['type'] ?? '') !== 'documents') {
+			return false;
+		}
+
+		foreach ((array)($block['extraGroups'] ?? []) as $group) {
+			if (($group['register'] ?? '') === $register && ($group['schema'] ?? '') === $schema) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end blockNames()
 }//end class

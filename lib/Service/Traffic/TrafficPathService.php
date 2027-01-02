@@ -164,32 +164,14 @@ class TrafficPathService implements TrafficPathServiceInterface {
 			return ['error' => 'unknown-segment'];
 		}
 
-		return $this->answer(
-			asked: compact('portal', 'from', 'to', 'segment', 'mode', 'anchor', 'steps', 'trail'),
-			setup: compact('config', 'definition')
-		);
-	}
+		$window = $this->window(retentionDays: (int)$config['retentionDays'], period: ['from' => $from, 'to' => $to]);
+		$read = $this->read(portal: $portal, scope: $window + ['segment' => $definition, 'config' => $config]);
 
-	/**
-	 * The answer to an exploration: what was asked, what the days read cover and the paths found.
-	 *
-	 * @param array<string, mixed> $asked The validated request, trail last.
-	 * @param array<string, mixed> $setup The portal's `config` and the resolved segment `definition`.
-	 *
-	 * @return array<string, mixed> The answer.
-	 */
-	private function answer(array $asked, array $setup): array {
-		$window = $this->window(retentionDays: (int)$setup['config']['retentionDays'], period: ['from' => $asked['from'], 'to' => $asked['to']]);
-		$read = $this->read(portal: $asked['portal'], scope: $window + ['segment' => $setup['definition'], 'config' => $setup['config']]);
-		$paths = $this->paths->explore(
-			folded: $read['folded'],
-			mode: $asked['mode'],
-			anchor: $asked['anchor'],
-			steps: $asked['steps'],
-			trail: $asked['trail']
+		return array_merge(
+			['portal' => $portal, 'from' => $from, 'to' => $to, 'segment' => $segment, 'mode' => $mode, 'anchor' => $anchor, 'steps' => $steps],
+			$this->coverage(window: $window, read: $read),
+			$this->paths->explore(folded: $read['folded'], mode: $mode, anchor: $anchor, steps: $steps, trail: $trail)
 		);
-
-		return array_merge(array_diff_key($asked, ['trail' => true]), $this->coverage(window: $window, read: $read), $paths);
 	}
 
 	/**
@@ -257,24 +239,25 @@ class TrafficPathService implements TrafficPathServiceInterface {
 			return $hit;
 		}
 
-		$out = $this->readDays(run: $this->newRun(portal: $portal, scope: $scope), range: $scope)['out'];
+		$out = $this->readDays(run: $this->newRun(portal: $portal, timeout: $timeout, scope: $scope), scope: $scope);
 		$this->remember(key: $key, value: $out);
 
 		return $out;
 	}
 
 	/**
-	 * A run that has read nothing yet.
+	 * The run that folds the visits: the portal, the session timeout, the segment, the goals and an empty fold.
 	 *
-	 * @param string               $portal The portal slug.
-	 * @param array<string, mixed> $scope  The window, the resolved segment and the portal's configuration.
+	 * @param string               $portal  The portal slug.
+	 * @param int                  $timeout The session timeout in minutes.
+	 * @param array<string, mixed> $scope   The window, the resolved segment and the portal's configuration.
 	 *
-	 * @return array<string, mixed> The portal, timeout, segment, goals and an empty fold.
+	 * @return array<string, mixed> The run.
 	 */
-	private function newRun(string $portal, array $scope): array {
+	private function newRun(string $portal, int $timeout, array $scope): array {
 		return [
 			'portal' => $portal,
-			'timeout' => (int)$scope['config']['sessionTimeoutMinutes'],
+			'timeout' => $timeout,
 			'segment' => $scope['segment'],
 			'goals' => (array)($scope['config']['goals'] ?? []),
 			'out' => ['folded' => [], 'coveredFrom' => null, 'coveredTo' => null, 'partialDay' => null, 'truncated' => false, 'scanned' => 0, 'sessions' => 0],
@@ -282,16 +265,15 @@ class TrafficPathService implements TrafficPathServiceInterface {
 	}
 
 	/**
-	 * Read the days from the range's `last` back to its `first`, newest first,
-	 * until the event cap cuts one short.
+	 * Read the days from the scope's last back to its first, newest first, until the event cap stops it.
 	 *
-	 * @param array<string, mixed> $run   The run so far.
-	 * @param array<string, mixed> $range The window with its `first` and `last` day.
+	 * @param array<string, mixed> $run   The run to fold into.
+	 * @param array<string, mixed> $scope The window's first and last day.
 	 *
-	 * @return array<string, mixed> The run.
+	 * @return array<string, mixed> The fold and what it covers.
 	 */
-	private function readDays(array $run, array $range): array {
-		for ($day = $range['last']; $day >= $range['first']; $day = $this->shift(day: $day, offset: '-1 day')) {
+	private function readDays(array $run, array $scope): array {
+		for ($day = $scope['last']; $day >= $scope['first']; $day = $this->shift(day: $day, offset: '-1 day')) {
 			// The cap was reached exactly at the end of the newer day: this
 			// day is not read at all, so it is not covered either.
 			if ($run['out']['scanned'] >= $this->maxEvents) {
@@ -305,7 +287,7 @@ class TrafficPathService implements TrafficPathServiceInterface {
 			}
 		}
 
-		return $run;
+		return $run['out'];
 	}
 
 	/**

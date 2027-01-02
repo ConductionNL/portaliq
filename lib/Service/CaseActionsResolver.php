@@ -112,14 +112,13 @@ class CaseActionsResolver {
 	 * @spec openspec/changes/archive/2026-11-24-case-page-objection-and-complaint/specs/citizen-case-objection-and-complaint/spec.md#requirement-the-server-fills-in-the-case-and-the-guard-still-runs-req-coc-004
 	 */
 	public function crossRefField(array $action, string $register, string $schema): ?string {
-		$onCase = ($action[OnCaseConfigNormaliser::KEY] ?? null);
-		if (($action['type'] ?? null) !== 'create' || is_array($onCase) === false) {
+		$field = $this->declaredCrossRef(action: $action);
+		if ($field === null) {
 			return null;
 		}
 
-		$field     = (string)($onCase['crossRef'] ?? '');
 		$reference = ($action['crossRefs'][$field] ?? null);
-		if ($field === '' || is_array($reference) === false) {
+		if (is_array($reference) === false) {
 			return null;
 		}
 
@@ -129,6 +128,27 @@ class CaseActionsResolver {
 
 		return $field;
 	}//end crossRefField()
+
+	/**
+	 * The cross reference a create action names on its case config, or null.
+	 *
+	 * @param array<string, mixed> $action The action.
+	 *
+	 * @return string|null
+	 */
+	private function declaredCrossRef(array $action): ?string {
+		$onCase = ($action[OnCaseConfigNormaliser::KEY] ?? null);
+		if (($action['type'] ?? null) !== 'create' || is_array($onCase) === false) {
+			return null;
+		}
+
+		$field = (string)($onCase['crossRef'] ?? '');
+		if ($field === '') {
+			return null;
+		}
+
+		return $field;
+	}//end declaredCrossRef()
 
 	/**
 	 * Whether the action is open on the case, and the last day it is.
