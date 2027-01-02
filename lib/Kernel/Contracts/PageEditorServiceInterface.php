@@ -24,8 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Kernel\Contracts;
 
-use OCP\IUser;
-
 /**
  * Contract of PageEditorService.
  *
@@ -37,7 +35,7 @@ use OCP\IUser;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface PageEditorServiceInterface {
+interface PageEditorServiceInterface extends PageEditAccessInterface {
 
 	/**
 	 * The app config key holding the editor groups, as a JSON array of gids.
@@ -63,21 +61,4 @@ interface PageEditorServiceInterface {
 	 * @spec openspec/specs/portal-page-designer/spec.md#requirement-who-may-edit-pages-must-be-configurable-and-enforced-at-the-write
 	 */
 	public function getEditorGroups(): array;
-
-	/**
-	 * Whether a user may edit portal pages.
-	 *
-	 * Fail-closed in both directions that matter: no session is never an
-	 * editor, and a configured-groups list that is empty leaves only the
-	 * administrators — it does not fall back to "everyone signed in", which is
-	 * what an empty authorization list would mean if this predicate were
-	 * written as "not restricted".
-	 *
-	 * @param IUser|null $user The user to test, or null for the current session.
-	 *
-	 * @return bool True when the user may edit.
-	 *
-	 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-site-must-offer-an-editing-entry-point-only-to-a-visitor-who-may-edit
-	 */
-	public function mayEdit(?IUser $user = null): bool;
 }//end interface
