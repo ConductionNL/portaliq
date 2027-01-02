@@ -43,6 +43,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-site
  */
 class ExampleSiteRemove extends Command {
+	use FindsShippedExampleSite;
+
 	/**
 	 * The word the output uses for each schema.
 	 */
@@ -105,10 +107,8 @@ class ExampleSiteRemove extends Command {
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$id   = trim((string)$input->getArgument('site'));
-		$site = $this->catalogue->byId(id: $id);
+		$site = $this->shippedSite(catalogue: $this->catalogue, id: $id, output: $output, listing: 'Sites this app ships');
 		if ($site === null) {
-			$output->writeln('<error>No example site "' . $id . '". Sites this app ships: ' . implode(', ', $this->catalogue->ids()) . '</error>');
-
 			return 1;
 		}
 
