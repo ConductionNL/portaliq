@@ -36,6 +36,7 @@ namespace OCA\Portaliq\Service\Identity;
 
 use DateTimeInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalIdentityMailerInterface;
+use OCA\Portaliq\Service\Mail\MailDelivery;
 use OCA\Portaliq\Service\Mail\MailLog;
 use OCA\Portaliq\Service\Mail\MailSite;
 use OCA\Portaliq\Service\Mail\MailTemplateRenderer;
@@ -370,11 +371,7 @@ class PortalIdentityMailer implements PortalIdentityMailerInterface {
 	 * @return array<int, string> The recipients the mail server refused.
 	 */
 	private function sendTo(string $email, IEMailTemplate $mail): array {
-		$message = $this->mailer->createMessage();
-		$message->setTo([$email]);
-		$message->useTemplate($mail);
-
-		return $this->mailer->send($message);
+		return MailDelivery::refused(mailer: $this->mailer, email: $email, mail: $mail);
 	}//end sendTo()
 
 	/**

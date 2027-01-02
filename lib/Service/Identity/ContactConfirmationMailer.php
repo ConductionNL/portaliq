@@ -25,6 +25,7 @@ namespace OCA\Portaliq\Service\Identity;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\ConfirmationMailKeysInterface;
 use OCA\Portaliq\Kernel\Contracts\ContactConfirmationMailerInterface;
+use OCA\Portaliq\Service\Mail\MailDelivery;
 use OCA\Portaliq\Service\Mail\MailLog;
 use OCA\Portaliq\Service\Mail\MailSite;
 use OCA\Portaliq\Service\Mail\MailTemplateRenderer;
@@ -239,11 +240,7 @@ class ContactConfirmationMailer implements ContactConfirmationMailerInterface {
 		$mail->addBodyButton($l10n->t('Open My questions'), $link);
 		$mail->addFooter();
 
-		$message = $this->mailer->createMessage();
-		$message->setTo([$email]);
-		$message->useTemplate($mail);
-
-		return (count($this->mailer->send($message)) === 0);
+		return MailDelivery::accepted(mailer: $this->mailer, email: $email, mail: $mail);
 	}//end sendMail()
 
 	/**

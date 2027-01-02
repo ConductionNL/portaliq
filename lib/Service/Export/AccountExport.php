@@ -28,6 +28,7 @@ namespace OCA\Portaliq\Service\Export;
 
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\AccountExportInterface;
+use OCA\Portaliq\Service\Mail\MailDelivery;
 use OCA\Portaliq\Service\Mail\MailLog;
 use OCA\Portaliq\Service\Mail\MailSite;
 use OCA\Portaliq\Service\PortalAccountService;
@@ -200,10 +201,7 @@ class AccountExport implements AccountExportInterface {
 		$mail->addBodyButton($l10n->t('Download your data'), $link);
 		$mail->addFooter();
 
-		$message = $this->mailer->createMessage();
-		$message->setTo([$email]);
-		$message->useTemplate($mail);
-		$sent = (count($this->mailer->send($message)) === 0);
+		$sent = MailDelivery::accepted(mailer: $this->mailer, email: $email, mail: $mail);
 		$this->mailLog?->record(portal: $slug, templateKey: self::TEMPLATE_KEY, email: $email, status: MailLog::statusFor(sent: $sent));
 
 		return $sent;
