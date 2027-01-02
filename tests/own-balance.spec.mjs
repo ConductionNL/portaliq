@@ -15,6 +15,7 @@ const {
 	balanceFigures,
 	balanceRow,
 	dayAfter,
+	dayMonthText,
 	figureText,
 	inLanguage,
 	pageLanguage,
@@ -293,8 +294,117 @@ test('every new card text is in the mijn strings of all four languages', () => {
 		for (const key of [
 			'{used} of {total} used',
 			'What you do not use lapses on {date}',
+			'Last booked: {hours} on {date}, {note}.',
+			'Last booked: {hours} on {date}.',
 		]) {
 			assert.ok(key in strings[lang], `${lang} lacks "${key}"`)
 		}
 	}
+})
+
+const booked = {
+	...pool,
+	lastHours: 1.5,
+	lastDate: '2026-12-12',
+	lastNote: 'koppeling zaaksysteem getest na de upgrade',
+}
+const lastBooking = {
+	hoursField: 'lastHours',
+	dateField: 'lastDate',
+	noteField: 'lastNote',
+}
+
+test('the card names itself by the field the placement names, in both languages', () => {
+	for (const [lang, unit] of [
+		['nl', 'uur'],
+		['en', 'hours'],
+	]) {
+		const card = cardOf(
+			[pool],
+			{ ...config, unit, referenceField: 'poolId' },
+			trIn(lang),
+			lang,
+		)
+		assert.equal(card.reference, 'SK-2026-B')
+	}
+})
+
+test('a placement without a reference field, or a row without the value, names no card', () => {
+	assert.equal(
+		cardOf([pool], { ...config, unit: 'uur' }, trIn('nl'), 'nl').reference,
+		'',
+	)
+	const bare = { ...pool, poolId: null }
+	assert.equal(
+		cardOf(
+			[bare],
+			{ ...config, unit: 'uur', referenceField: 'poolId' },
+			trIn('nl'),
+			'nl',
+		).reference,
+		'',
+	)
+})
+
+test('the last booking reads as the board in Dutch', () => {
+	const card = cardOf(
+		[booked],
+		{ ...config, unit: 'uur', lastBooking },
+		trIn('nl'),
+		'nl',
+	)
+	assert.equal(
+		card.lastBooking,
+		'Laatst geboekt: 1,5 uur op 12 december, koppeling zaaksysteem getest na de upgrade.',
+	)
+})
+
+test('the last booking reads English, and drops a missing note', () => {
+	const noNote = { ...booked, lastNote: '  ' }
+	const card = cardOf(
+		[noNote],
+		{ ...config, unit: 'hours', lastBooking },
+		trIn('en'),
+		'en',
+	)
+	assert.equal(card.lastBooking, 'Last booked: 1.5 hours on 12 December.')
+})
+
+test('a card without bookings says nothing about a last booking', () => {
+	const fresh = { ...pool, lastHours: null, lastDate: null, lastNote: null }
+	const card = cardOf(
+		[fresh],
+		{ ...config, unit: 'uur', lastBooking },
+		trIn('nl'),
+		'nl',
+	)
+	assert.equal(card.lastBooking, '')
+	assert.equal(
+		cardOf([booked], { ...config, unit: 'uur' }, trIn('nl'), 'nl').lastBooking,
+		'',
+	)
+	assert.equal(dayMonthText('', 'nl'), '')
+})
+
+test('mijn-conduction names the card reference on the Strippenkaart placement', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const found = []
+	;(function walk(node) {
+		if (node && typeof node === 'object') {
+			if (
+				node.widgetKey === 'nlOwnBalance'
+				&& node.props?.collection === 'myStripCards'
+			) {
+				found.push(node.props)
+			}
+			Object.values(node).forEach(walk)
+		}
+	})(site)
+	assert.equal(found.length, 1)
+	assert.equal(found[0].referenceField, 'poolId')
 })
