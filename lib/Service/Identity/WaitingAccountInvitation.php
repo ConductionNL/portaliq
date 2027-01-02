@@ -292,7 +292,10 @@ class WaitingAccountInvitation implements WaitingAccountInvitationInterface {
 				return self::CANNOT_RECEIVE;
 			}
 
-			return $this->redeemLocked(account: $account, accountId: $accountId, subject: $subject, secret: trim($secret), moment: $moment, lookup: $lookup);
+			return $this->redeemLocked(
+				account: $account,
+				attempt: ['accountId' => $accountId, 'subject' => $subject, 'secret' => trim($secret), 'moment' => $moment, 'lookup' => $lookup]
+			);
 		} finally {
 			$this->lock->release(accountId: $accountId);
 		}
@@ -302,22 +305,12 @@ class WaitingAccountInvitation implements WaitingAccountInvitationInterface {
 	 * The part of a redeem that runs while the caller's account is locked.
 	 *
 	 * @param array<string, mixed> $account The caller's account, read inside the lock.
-	 * @param string $accountId The caller's account row identifier.
-	 * @param array<string, mixed> $subject The session.
-	 * @param string $secret The secret, trimmed.
-	 * @param DateTimeImmutable $moment The moment.
-	 * @param PortalAccountLookup $lookup The account finder.
+	 * @param array<string, mixed> $attempt The accountId, subject, secret (trimmed), moment and lookup.
 	 *
 	 * @return string One of the redeem answers.
 	 */
-	private function redeemLocked(
-		array $account,
-		string $accountId,
-		array $subject,
-		#[SensitiveParameter] string $secret,
-		DateTimeImmutable $moment,
-		PortalAccountLookup $lookup,
-	): string {
+	private function redeemLocked(array $account, #[SensitiveParameter] array $attempt): string {
+		['accountId' => $accountId, 'subject' => $subject, 'secret' => $secret, 'moment' => $moment, 'lookup' => $lookup] = $attempt;
 		$jti = (string)($subject['jti'] ?? '');
 		if ($this->attempts->locked(account: $account, jti: $jti, now: $moment) === true) {
 			return self::LOCKED;
@@ -330,7 +323,10 @@ class WaitingAccountInvitation implements WaitingAccountInvitationInterface {
 			return self::NOT_VALID;
 		}
 
-		$result = $this->claimLocked(account: $account, waitingId: $waitingId, secret: $secret, moment: $moment, lookup: $lookup, subject: $subject);
+		$result = $this->claimLocked(
+			account: $account,
+			attempt: ['waitingId' => $waitingId, 'secret' => $secret, 'moment' => $moment, 'lookup' => $lookup, 'subject' => $subject]
+		);
 		return $this->settled(result: $result, account: $account, accountId: $accountId, waitingId: $waitingId, jti: $jti);
 	}//end redeemLocked()
 
@@ -359,32 +355,19 @@ class WaitingAccountInvitation implements WaitingAccountInvitationInterface {
 	/**
 	 * Claim the waiting account under its lock, released whatever happens; BUSY when another request holds it.
 	 *
-	 * @param array<string, mixed> $account   The caller's account.
-	 * @param string               $waitingId The waiting account the secret opened.
-	 * @param string               $secret    The secret, trimmed.
-	 * @param DateTimeImmutable    $moment    The moment.
-	 * @param PortalAccountLookup  $lookup    The account finder.
-	 * @param array<string, mixed> $subject   The session.
+	 * @param array<string, mixed> $account The caller's account.
+	 * @param array<string, mixed> $attempt The waitingId, secret (trimmed), moment, lookup and subject.
 	 *
 	 * @return string BUSY, or what the claim answers: CLAIMED, NOT_VALID or CONFLICT.
 	 */
-	private function claimLocked(
-		array $account,
-		string $waitingId,
-		#[SensitiveParameter] string $secret,
-		DateTimeImmutable $moment,
-		PortalAccountLookup $lookup,
-		array $subject,
-	): string {
+	private function claimLocked(array $account, #[SensitiveParameter] array $attempt): string {
+		$waitingId = $attempt['waitingId'];
 		if ($this->lock->acquire(accountId: $waitingId) === false) {
 			return self::BUSY;
 		}
 
 		try {
-			return $this->claims->claim(
-				account: $account,
-				attempt: ['waitingId' => $waitingId, 'secret' => $secret, 'moment' => $moment, 'lookup' => $lookup, 'subject' => $subject]
-			);
+			return $this->claims->claim(account: $account, attempt: $attempt);
 		} finally {
 			$this->lock->release(accountId: $waitingId);
 		}

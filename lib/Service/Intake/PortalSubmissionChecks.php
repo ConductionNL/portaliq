@@ -67,13 +67,9 @@ class PortalSubmissionChecks implements PortalSubmissionChecksInterface {
 	/**
 	 * Check a submission; the checked answers and what to record, or the refusal.
 	 *
-	 * @param array<string, mixed>      $render         What render() returned for the form.
-	 * @param array<string, mixed>      $site           The resolved portal.
-	 * @param string                    $route          The form page submitted.
-	 * @param array<string, mixed>      $answers        What the citizen answered.
-	 * @param array<string, mixed>|null $subject        The session's subject.
-	 * @param array<int, string>        $statements     The keys of the statements the citizen ticked.
-	 * @param array<string, string>     $verifiedEmails Proofs of verified e-mail addresses, by address.
+	 * @param array<string, mixed> $form The form: `render` (what render() returned), `site` (the resolved portal) and `route` (the page submitted).
+	 * @param array<string, mixed> $sent What was sent: `answers`, `subject` (the session's subject or null), `statements` (the ticked keys) and
+	 *                                   `verifiedEmails` (proofs of verified e-mail addresses, by address).
 	 *
 	 * @return array{
 	 *     answers: array<string, mixed>,
@@ -85,15 +81,9 @@ class PortalSubmissionChecks implements PortalSubmissionChecksInterface {
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
-	public function prepare(
-		array $render,
-		array $site,
-		string $route,
-		array $answers,
-		?array $subject,
-		array $statements,
-		array $verifiedEmails
-	): array|JSONResponse {
+	public function prepare(array $form, array $sent): array|JSONResponse {
+		['render' => $render, 'site' => $site, 'route' => $route] = $form;
+		['answers' => $answers, 'subject' => $subject, 'statements' => $statements, 'verifiedEmails' => $verifiedEmails] = $sent;
 		$validated = $this->checkedAnswers(render: $render, answers: $answers, subject: $subject);
 		if ($validated instanceof JSONResponse) {
 			return $validated;

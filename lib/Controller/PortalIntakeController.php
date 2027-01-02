@@ -506,15 +506,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @return array<string, mixed>|JSONResponse The prepared submission, or the per-field errors.
 	 */
 	private function prepared(array $form, array $sent): array|JSONResponse {
-		return $this->checks->prepare(
-			render: $form['render'],
-			site: $form['site'],
-			route: $form['route'],
-			answers: $sent['answers'],
-			subject: $sent['subject'],
-			statements: $sent['statements'],
-			verifiedEmails: $sent['verifiedEmails']
-		);
+		return $this->checks->prepare(form: $form, sent: $sent);
 	}//end prepared()
 
 	/**
