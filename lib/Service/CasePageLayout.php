@@ -104,12 +104,8 @@ class CasePageLayout {
 	 */
 	private function askLeaf(array $target, array $case): ?array {
 		try {
-			if ($this->container->has(self::CATALOGUE) === false) {
-				return null;
-			}
-
-			$leaf = $this->container->get(self::CATALOGUE)->get(self::LEAF_ID);
-			if ($leaf === null || method_exists($leaf, 'list') === false) {
+			$leaf = $this->leaf();
+			if ($leaf === null) {
 				return null;
 			}
 
@@ -119,6 +115,35 @@ class CasePageLayout {
 			return null;
 		}
 
+		return $this->firstItem(answer: $answer);
+	}//end askLeaf()
+
+	/**
+	 * The catalogue's layout leaf, or null when the catalogue or the leaf is not there.
+	 *
+	 * @return object|null The leaf, or null.
+	 */
+	private function leaf(): ?object {
+		if ($this->container->has(self::CATALOGUE) === false) {
+			return null;
+		}
+
+		$leaf = $this->container->get(self::CATALOGUE)->get(self::LEAF_ID);
+		if ($leaf === null || method_exists($leaf, 'list') === false) {
+			return null;
+		}
+
+		return $leaf;
+	}//end leaf()
+
+	/**
+	 * The first item of the leaf's answer, or null when it holds none.
+	 *
+	 * @param mixed $answer The leaf's answer.
+	 *
+	 * @return array<string, mixed>|null The item, or null.
+	 */
+	private function firstItem(mixed $answer): ?array {
 		if (is_array($answer) === false) {
 			return null;
 		}
@@ -129,7 +154,7 @@ class CasePageLayout {
 		}
 
 		return $item;
-	}//end askLeaf()
+	}//end firstItem()
 
 	/**
 	 * The header's field names the resident may already see, in the layout's order.
