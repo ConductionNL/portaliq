@@ -142,6 +142,32 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	private function payFound(array $subject, array $site, array $found, string $reference): JSONResponse {
+		$fee = $this->payableFee(found: $found);
+		if ($fee instanceof JSONResponse) {
+			return $fee;
+		}
+
+		$action = $this->caseApp->manifestAction(subject: $subject, actionId: $fee['payAction']);
+		if ($action === null) {
+			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		$context = ['action' => $action, 'subject' => $subject, 'site' => $site, 'binding' => $found['binding'], 'fee' => $fee, 'reference' => $reference];
+		$context['returnRoute'] = (string)($found['returnRoute'] ?? '');
+
+		return $this->forward(forwarder: $this->forwarder, fees: $this->fees, context: $context);
+	}//end payFound()
+
+	/**
+	 * The fee to charge for the found submission, or the refusal answer when there is none.
+	 *
+	 * @param array<string, mixed> $found The found submission.
+	 *
+	 * @return array<string, mixed>|JSONResponse The fee, or the answer that says why nothing is charged.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
+	 */
+	private function payableFee(array $found): array|JSONResponse {
 		$fee = $this->feeToPay(fees: $this->fees, found: $found);
 		if ($fee === null) {
 			return new JSONResponse(['error' => 'nothing_to_pay'], Http::STATUS_CONFLICT);
@@ -159,25 +185,8 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 			return new JSONResponse(['error' => 'payment_unavailable'], Http::STATUS_BAD_GATEWAY);
 		}
 
-		$action = $this->caseApp->manifestAction(subject: $subject, actionId: $fee['payAction']);
-		if ($action === null) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		return $this->forward(
-			forwarder: $this->forwarder,
-			fees: $this->fees,
-			context: [
-				'action' => $action,
-				'subject' => $subject,
-				'site' => $site,
-				'binding' => $found['binding'],
-				'fee' => $fee,
-				'reference' => $reference,
-				'returnRoute' => (string)($found['returnRoute'] ?? ''),
-			]
-		);
-	}//end payFound()
+		return $fee;
+	}//end payableFee()
 
 	/**
 	 * The fee the object's case type declares, or null when there is none or it is paid.
@@ -288,36 +297,84 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 * @return JSONResponse `{checkoutUrl}` or a 502.
 	 */
 	private function forward(PortalActionForwarderInterface $forwarder, PortalFeeInterface $fees, array $context): JSONResponse {
-		$fee      = $context['fee'];
 		$response = $forwarder->forward(
 			action: $context['action'],
 			subject: $context['subject'],
-			whitelisted: [
-				'reference' => $context['reference'],
-				'amount' => $fee['amount'],
-				'currency' => $fee['currency'],
-				'description' => $fee['description'],
-				'returnUrl' => $this->returnUrl(
-					slug: (string)($context['site']['slug'] ?? ''),
-					route: self::returnRouteOr(
-						asked: (string)($context['returnRoute'] ?? ''),
-						fallback: (string)($context['binding']['route'] ?? '')
-					),
-					reference: $context['reference']
-				),
-			]
+			whitelisted: $this->payment(context: $context)
 		);
 		if ($response === null || $response->getStatusCode() < 200 || $response->getStatusCode() > 299) {
 			return new JSONResponse(['error' => 'payment_unavailable'], Http::STATUS_BAD_GATEWAY);
 		}
 
+		return $this->checkoutAnswer(forwarder: $forwarder, fees: $fees, response: $response, context: $context);
+	}//end forward()
+
+	/**
+	 * The fields forwarded to the payment action: the reference, the fee and where the payer returns to.
+	 *
+	 * @param array<string, mixed> $context The action, subject, site, binding, fee, reference and return route.
+	 *
+	 * @return array<string, mixed> The whitelisted fields.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
+	 */
+	private function payment(array $context): array {
+		$fee = $context['fee'];
+
+		return [
+			'reference' => $context['reference'],
+			'amount' => $fee['amount'],
+			'currency' => $fee['currency'],
+			'description' => $fee['description'],
+			'returnUrl' => $this->returnUrlOf(context: $context),
+		];
+	}//end payment()
+
+	/**
+	 * Where the payer returns to: the asked route when it is allowed, else the form's own.
+	 *
+	 * @param array<string, mixed> $context The site, binding, reference and asked return route.
+	 *
+	 * @return string The URL.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
+	 */
+	private function returnUrlOf(array $context): string {
+		return $this->returnUrl(
+			slug: (string)($context['site']['slug'] ?? ''),
+			route: self::returnRouteOr(
+				asked: (string)($context['returnRoute'] ?? ''),
+				fallback: (string)($context['binding']['route'] ?? '')
+			),
+			reference: $context['reference']
+		);
+	}//end returnUrlOf()
+
+	/**
+	 * The answer for a successful forward: the checkout URL when the site allows its host, else payment unavailable.
+	 *
+	 * @param PortalActionForwarderInterface $forwarder The action forwarder.
+	 * @param PortalFeeInterface             $fees      The fee rules.
+	 * @param object                         $response  The forwarded action's response.
+	 * @param array<string, mixed>           $context   The action, subject, site, binding, fee, reference and return route.
+	 *
+	 * @return JSONResponse The answer.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
+	 */
+	private function checkoutAnswer(
+		PortalActionForwarderInterface $forwarder,
+		PortalFeeInterface $fees,
+		object $response,
+		array $context
+	): JSONResponse {
 		$checkout = ($forwarder->decodeBody($response)['checkoutUrl'] ?? null);
 		if ($fees->checkoutAllowed(url: $checkout, hosts: (array)($context['site']['paymentHosts'] ?? [])) === false) {
 			return new JSONResponse(['error' => 'payment_unavailable'], Http::STATUS_BAD_GATEWAY);
 		}
 
 		return new JSONResponse(['checkoutUrl' => $checkout]);
-	}//end forward()
+	}//end checkoutAnswer()
 
 	/**
 	 * The site route the payment returns to: the page the resident paid from

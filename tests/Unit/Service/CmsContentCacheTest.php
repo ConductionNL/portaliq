@@ -129,38 +129,38 @@ class CmsContentCacheTest extends TestCase {
 	public function testAnonymousAndAuthenticatedReadsNeverShareAnEntry(): void {
 		$this->store->rows = [$this->page()];
 
-		$this->reader->page('gemeente', '/over-ons', 'nl', 'anonymous');
+		$this->reader->page(portal: 'gemeente', read: ['route' => '/over-ons', 'locale' => 'nl', 'audience' => 'anonymous']);
 		$this->assertSame(1, $this->store->queries);
 
-		$this->reader->page('gemeente', '/over-ons', 'nl', 'anonymous');
+		$this->reader->page(portal: 'gemeente', read: ['route' => '/over-ons', 'locale' => 'nl', 'audience' => 'anonymous']);
 		$this->assertSame(1, $this->store->queries, 'a second anonymous read is served from the cache');
 
-		$this->reader->page('gemeente', '/over-ons', 'nl', 'authenticated');
+		$this->reader->page(portal: 'gemeente', read: ['route' => '/over-ons', 'locale' => 'nl', 'audience' => 'authenticated']);
 		$this->assertSame(2, $this->store->queries, 'an authenticated read does not reuse the anonymous entry');
 	}//end testAnonymousAndAuthenticatedReadsNeverShareAnEntry()
 
 	public function testANotFoundIsCachedAndAWriteMakesTheNewPageVisibleAtOnce(): void {
-		$this->assertNull($this->reader->page('gemeente', '/nieuw', 'nl', 'anonymous'));
+		$this->assertNull($this->reader->page(portal: 'gemeente', read: ['route' => '/nieuw', 'locale' => 'nl', 'audience' => 'anonymous']));
 
 		$this->store->rows = [$this->page('/nieuw')];
-		$this->assertNull($this->reader->page('gemeente', '/nieuw', 'nl', 'anonymous'), 'the 404 is cached until a write');
+		$this->assertNull($this->reader->page(portal: 'gemeente', read: ['route' => '/nieuw', 'locale' => 'nl', 'audience' => 'anonymous']), 'the 404 is cached until a write');
 
 		$this->reader->invalidate('gemeente');
 
-		$this->assertSame('Over ons', $this->reader->page('gemeente', '/nieuw', 'nl', 'anonymous')['title'] ?? null);
+		$this->assertSame('Over ons', $this->reader->page(portal: 'gemeente', read: ['route' => '/nieuw', 'locale' => 'nl', 'audience' => 'anonymous'])['title'] ?? null);
 	}//end testANotFoundIsCachedAndAWriteMakesTheNewPageVisibleAtOnce()
 
 	public function testAMenuWriteDropsThePageEntriesOfThatPortalOnly(): void {
 		$this->store->rows = [$this->page(), ['title' => 'Elders', 'route' => '/elders', 'status' => 'published', 'portal' => 'andere', 'body' => ['type' => 'markdown', 'markdown' => 'x']]];
-		$this->reader->page('gemeente', '/over-ons', 'nl', 'anonymous');
-		$this->reader->page('andere', '/elders', 'nl', 'anonymous');
+		$this->reader->page(portal: 'gemeente', read: ['route' => '/over-ons', 'locale' => 'nl', 'audience' => 'anonymous']);
+		$this->reader->page(portal: 'andere', read: ['route' => '/elders', 'locale' => 'nl', 'audience' => 'anonymous']);
 		$this->assertSame(2, $this->store->queries);
 
 		$this->reader->invalidate('gemeente');
 
-		$this->reader->page('andere', '/elders', 'nl', 'anonymous');
+		$this->reader->page(portal: 'andere', read: ['route' => '/elders', 'locale' => 'nl', 'audience' => 'anonymous']);
 		$this->assertSame(2, $this->store->queries, 'the other portal keeps its entry');
-		$this->reader->page('gemeente', '/over-ons', 'nl', 'anonymous');
+		$this->reader->page(portal: 'gemeente', read: ['route' => '/over-ons', 'locale' => 'nl', 'audience' => 'anonymous']);
 		$this->assertSame(3, $this->store->queries, 'the written portal is read again');
 	}//end testAMenuWriteDropsThePageEntriesOfThatPortalOnly()
 
@@ -168,9 +168,9 @@ class CmsContentCacheTest extends TestCase {
 		$this->store->rows = [$this->page()];
 		$this->assertSame(['hits' => 0, 'misses' => 0], $this->reader->cacheStats());
 
-		$this->reader->page('gemeente', '/over-ons', 'nl', 'anonymous');
-		$this->reader->page('gemeente', '/over-ons', 'nl', 'anonymous');
-		$this->reader->page('gemeente', '/over-ons', 'nl', 'anonymous');
+		$this->reader->page(portal: 'gemeente', read: ['route' => '/over-ons', 'locale' => 'nl', 'audience' => 'anonymous']);
+		$this->reader->page(portal: 'gemeente', read: ['route' => '/over-ons', 'locale' => 'nl', 'audience' => 'anonymous']);
+		$this->reader->page(portal: 'gemeente', read: ['route' => '/over-ons', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame(['hits' => 2, 'misses' => 1], $this->reader->cacheStats());
 

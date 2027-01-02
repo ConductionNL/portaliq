@@ -615,40 +615,64 @@ class PortalSessionService implements PortalSessionServiceInterface {
 		}
 
 		$subjectRef = self::REFERENCE_SUBJECT_PREFIX . hash('sha256', $linkId);
-		$jti = $this->newJti();
-		$now = new DateTimeImmutable();
-		$expiresAt = $now->add(new DateInterval('PT' . PortalJwtService::REFERENCE_TTL . 'S'));
+		$identity   = ['subjectRef' => $subjectRef, 'organisation' => $organisation, 'jti' => $this->newJti()];
+		$now        = new DateTimeImmutable();
+		$expiresAt  = $now->add(new DateInterval('PT' . PortalJwtService::REFERENCE_TTL . 'S'));
 
-		$token = $this->jwt->createReferenceSession(
-			subjectRef: $subjectRef,
-			organisation: $organisation,
-			caseReference: $caseReference,
-			register: $register,
-			schema: $schema,
-			jti: $jti
+		$token = $this->referenceToken(jwt: $this->jwt, identity: $identity, case: [$caseReference, $register, $schema]);
+		$this->storeReferenceSession(identity: $identity, times: [$now, $expiresAt]);
+
+		return ['token' => $token, 'jti' => $identity['jti'], 'expiresAt' => $expiresAt->format(DATE_ATOM)];
+	}//end issueReferenceSession()
+
+	/**
+	 * The signed token of a reference session.
+	 *
+	 * @param PortalJwtService                                            $jwt      The token signer.
+	 * @param array{subjectRef: string, organisation: string, jti: string} $identity The session's subject, organisation and id.
+	 * @param array{0: string, 1: string, 2: string}                      $case     The case reference, its register and schema.
+	 *
+	 * @return string
+	 */
+	private function referenceToken(PortalJwtService $jwt, array $identity, array $case): string {
+		return $jwt->createReferenceSession(
+			subjectRef: $identity['subjectRef'],
+			organisation: $identity['organisation'],
+			caseReference: $case[0],
+			register: $case[1],
+			schema: $case[2],
+			jti: $identity['jti']
 		);
+	}//end referenceToken()
 
+	/**
+	 * Store a reference session's row and record its login.
+	 *
+	 * @param array{subjectRef: string, organisation: string, jti: string} $identity The session's subject, organisation and id.
+	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable}            $times    Issued at, expires at.
+	 *
+	 * @return void
+	 */
+	private function storeReferenceSession(array $identity, array $times): void {
 		$this->writer->createObject(
 			register: self::SESSION_REGISTER,
 			schema: self::SESSION_SCHEMA,
 			scopeField: '',
-			subjectRef: $subjectRef,
-			organisation: $organisation,
-			data: $this->referenceRow(identity: ['subjectRef' => $subjectRef, 'organisation' => $organisation, 'jti' => $jti], times: [$now, $expiresAt])
+			subjectRef: $identity['subjectRef'],
+			organisation: $identity['organisation'],
+			data: $this->referenceRow(identity: $identity, times: $times)
 		);
 
 		$this->auditor->record(
 			verb: 'login',
-			subjectRef: $subjectRef,
-			organisation: $organisation,
+			subjectRef: $identity['subjectRef'],
+			organisation: $identity['organisation'],
 			register: self::SESSION_REGISTER,
 			schema: self::SESSION_SCHEMA,
-			id: $jti,
-			jti: $jti
+			id: $identity['jti'],
+			jti: $identity['jti']
 		);
-
-		return ['token' => $token, 'jti' => $jti, 'expiresAt' => $expiresAt->format(DATE_ATOM)];
-	}//end issueReferenceSession()
+	}//end storeReferenceSession()
 
 	/**
 	 * The stored row of a freshly minted reference session (low trust, client audience).

@@ -79,14 +79,11 @@ final class PortalHiddenFields {
 
 		$hidden = [];
 		foreach (array_slice($declared, 0, 20, true) as $name => $fields) {
-			if (is_string($name) === false || preg_match(self::COLLECTION, $name) !== 1 || is_array($fields) === false) {
+			if (self::isCollection(name: $name, fields: $fields) === false) {
 				continue;
 			}
 
-			$names = array_values(array_unique(array_filter(
-				array_slice($fields, 0, 20),
-				static fn (mixed $field): bool => is_string($field) === true && preg_match(self::FIELD, $field) === 1
-			)));
+			$names = self::fieldNames(fields: $fields);
 			if ($names !== []) {
 				$hidden[$name] = $names;
 			}
@@ -94,6 +91,34 @@ final class PortalHiddenFields {
 
 		return new self(hidden: $hidden);
 	}//end fromPortal()
+
+	/**
+	 * Whether a declared entry names a collection with a list of fields.
+	 *
+	 * @param mixed $name   The declared key.
+	 * @param mixed $fields The declared fields.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array<int|string, mixed> $fields
+	 */
+	private static function isCollection(mixed $name, mixed $fields): bool {
+		return is_string($name) === true && preg_match(self::COLLECTION, $name) === 1 && is_array($fields) === true;
+	}//end isCollection()
+
+	/**
+	 * The distinct valid field names of a declared list, capped at 20.
+	 *
+	 * @param array<int|string, mixed> $fields The declared fields.
+	 *
+	 * @return array<int, mixed> The field names.
+	 */
+	private static function fieldNames(array $fields): array {
+		return array_values(array_unique(array_filter(
+			array_slice($fields, 0, 20),
+			static fn (mixed $field): bool => is_string($field) === true && preg_match(self::FIELD, $field) === 1
+		)));
+	}//end fieldNames()
 
 	/**
 	 * The fields hidden on one collection.

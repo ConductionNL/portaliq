@@ -106,25 +106,29 @@ class DestinationIntake implements DestinationIntakeInterface {
 		$binding     = $this->withAccountValues(binding: $binding, subjectRef: $subjectRef);
 		$destination = $this->mapping->destinationOf(binding: $binding);
 		if ($destination === null) {
-			return $this->failed(
-				binding: $binding,
-				result: ['ok' => false, 'status' => 503, 'answer' => [], 'message' => 'The form names no destination.', 'errors' => []]
-			);
+			return $this->noDestination(binding: $binding);
 		}
 
 		$schema   = $this->schemas->readSchema(slug: $destination['schema']);
 		$gathered = $this->gatheredFor(form: ['binding' => $binding, 'render' => $render, 'answers' => $answers], schema: $schema);
-		$context  = [
-			'binding' => $binding,
-			'schema' => $schema,
-			'subjectRef' => $subjectRef,
-			'server' => $server,
-			'destination' => $destination,
-			'idempotencyKey' => $idempotencyKey,
-		];
+		$context  = compact('binding', 'schema', 'subjectRef', 'server', 'destination', 'idempotencyKey');
 
 		return $this->send(gathered: $gathered, context: $context);
 	}//end submit()
+
+	/**
+	 * The failure of a form that names no destination.
+	 *
+	 * @param array<string, mixed> $binding The form binding.
+	 *
+	 * @return array{ok: bool, status: int, answer: array<string, mixed>, message: string, errors: array<string, string>, code?: string}
+	 */
+	private function noDestination(array $binding): array {
+		return $this->failed(
+			binding: $binding,
+			result: ['ok' => false, 'status' => 503, 'answer' => [], 'message' => 'The form names no destination.', 'errors' => []]
+		);
+	}//end noDestination()
 
 	/**
 	 * Map the gathered answers onto the destination and submit them.

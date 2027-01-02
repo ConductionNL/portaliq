@@ -117,30 +117,57 @@ class CollectionDetailNotesKey {
 		}
 
 		$text  = ($note['textTemplate'] ?? null);
-		$label = ($note['label'] ?? '');
-		if ($this->isText(text: $text, projected: $projected) === false
-			|| is_string($label) === false || mb_strlen($label) > self::MAX_LABEL_LENGTH
-		) {
+		$label = $this->labelOf(label: ($note['label'] ?? ''));
+		if ($this->isText(text: $text, projected: $projected) === false || $label === null) {
 			return [];
 		}
 
 		$entry = ['textTemplate' => trim($text)];
-		if (trim($label) !== '') {
-			$entry = ['label' => trim($label)] + $entry;
+		if ($label !== '') {
+			$entry = ['label' => $label] + $entry;
 		}
 
-		if (array_key_exists('where', $note) === true) {
-			$where = $this->where(where: $note['where'], projected: $projected);
-			if ($where === []) {
-				// A condition that does not hold would show the note on every record.
-				return [];
-			}
-
-			$entry['where'] = $where;
-		}
-
-		return $entry;
+		return $this->withWhere(entry: $entry, note: $note, projected: $projected);
 	}//end note()
+
+	/**
+	 * A note's label, trimmed, or null when it is not text or is too long.
+	 *
+	 * @param mixed $label The declared label.
+	 *
+	 * @return string|null
+	 */
+	private function labelOf(mixed $label): ?string {
+		if (is_string($label) === false || mb_strlen($label) > self::MAX_LABEL_LENGTH) {
+			return null;
+		}
+
+		return trim($label);
+	}//end labelOf()
+
+	/**
+	 * The entry with the note's `where` condition, unchanged when the note has
+	 * none, or an empty entry when the condition does not hold (it would show
+	 * the note on every record).
+	 *
+	 * @param array<string, mixed> $entry     The entry built so far.
+	 * @param array<string, mixed> $note      The declared note.
+	 * @param mixed                $projected The collection's projected `fields`, or null.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withWhere(array $entry, array $note, mixed $projected): array {
+		if (array_key_exists('where', $note) === false) {
+			return $entry;
+		}
+
+		$where = $this->where(where: $note['where'], projected: $projected);
+		if ($where === []) {
+			return [];
+		}
+
+		return $entry + ['where' => $where];
+	}//end withWhere()
 
 	/**
 	 * Whether a value is a note's text: a string of at most 1000 characters,
@@ -195,19 +222,32 @@ class CollectionDetailNotesKey {
 			return [];
 		}
 
-		$values = [];
-		foreach (array_slice((array)($where['values'] ?? []), 0, self::MAX_VALUES) as $value) {
-			if (is_string($value) === true && $value !== '' && mb_strlen($value) <= self::MAX_LABEL_LENGTH) {
-				$values[] = $value;
-			}
-		}
-
+		$values = $this->keepValues(values: ($where['values'] ?? []));
 		if ($values === []) {
 			return [];
 		}
 
 		return ['field' => $where['field'], 'values' => $values];
 	}//end where()
+
+	/**
+	 * The declared values that are non-empty strings of allowed length, at most
+	 * the first MAX_VALUES declared.
+	 *
+	 * @param mixed $values The declared values.
+	 *
+	 * @return array<int, string>
+	 */
+	private function keepValues(mixed $values): array {
+		$kept = [];
+		foreach (array_slice((array)$values, 0, self::MAX_VALUES) as $value) {
+			if (is_string($value) === true && $value !== '' && mb_strlen($value) <= self::MAX_LABEL_LENGTH) {
+				$kept[] = $value;
+			}
+		}
+
+		return $kept;
+	}//end keepValues()
 
 	/**
 	 * Whether a value names a field the collection projects (any field name,

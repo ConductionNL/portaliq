@@ -737,7 +737,7 @@ class ContentControllerTest extends TestCase {
 		$this->resolver->method('resolve')->willReturn($this->portal());
 		$this->reader->expects($this->once())
 			->method('page')
-			->with('open-tilburg', '/over', 'en', 'anonymous', '', 'nl')
+			->with('open-tilburg', ['route' => '/over', 'locale' => 'en', 'audience' => 'anonymous', 'organisation' => '', 'defaultLocale' => 'nl'])
 			->willReturn(['route' => '/over']);
 
 		$this->controller()->page(route: 'over', portal: 'open-tilburg', locale: 'en');
@@ -753,7 +753,7 @@ class ContentControllerTest extends TestCase {
 		$this->resolver->method('resolve')->willReturn($this->portal());
 		$this->reader->expects($this->once())
 			->method('page')
-			->with(portal: 'open-tilburg', route: '/over-ons', locale: 'nl', audience: 'anonymous')
+			->with('open-tilburg', $this->callback(static fn (array $read): bool => $read['route'] === '/over-ons' && $read['locale'] === 'nl' && $read['audience'] === 'anonymous'))
 			->willReturn(['title' => 'Over ons']);
 
 		$this->controller()->page(route: 'over-ons');

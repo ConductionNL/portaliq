@@ -402,6 +402,26 @@ class ActionConfigNormaliserTest extends TestCase {
 	}//end testARequiredMessageIsKeptAsText()
 
 	/**
+	 * A declared flag reads as true for `true`, `'true'` and `1`, and as false
+	 * for any other value.
+	 *
+	 * @return void
+	 */
+	public function testAFlagReadsAsTrueOnlyForTrueTextTrueOrOne(): void {
+		$configs = $this->absenceConfigs(
+			[
+				'dateTo'     => ['visible' => 'true', 'disabled' => 1],
+				'reasonKind' => ['visible' => 'yes', 'disabled' => 0],
+			]
+		);
+
+		$this->assertTrue($configs['dateTo']['visible']);
+		$this->assertTrue($configs['dateTo']['disabled']);
+		$this->assertFalse($configs['reasonKind']['visible']);
+		$this->assertFalse($configs['reasonKind']['disabled']);
+	}//end testAFlagReadsAsTrueOnlyForTrueTextTrueOrOne()
+
+	/**
 	 * A step naming a field the action lacks is dropped, and its other
 	 * fields go to the last step, before the review (REQ-SMF-020).
 	 *

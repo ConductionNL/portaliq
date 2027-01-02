@@ -42,6 +42,22 @@ class PortalHiddenFieldsTest extends TestCase {
 		$this->assertSame(expected: ['hostingParty'], actual: PortalHiddenFields::fromPortal(portal: self::PORTAL)->fieldsFor(app: 'stackiq', collection: 'clientEnvironments'));
 	}//end testAMalformedDeclarationHidesNothing()
 
+	public function testOnlyValidCollectionsAndDistinctValidFieldNamesAreKept(): void {
+		$portal = ['hiddenFields' => [
+			'stackiq:clientEnvironments' => ['hostingParty', 'hostingParty', 'bad name!', 7, 'owner'],
+			'not a collection' => ['owner'],
+			'stackiq:notAList' => 'owner',
+			'stackiq:allInvalid' => ['bad name!', 7],
+			3 => ['owner'],
+		]];
+
+		$hidden = PortalHiddenFields::fromPortal(portal: $portal);
+
+		$this->assertSame(expected: ['hostingParty', 'owner'], actual: $hidden->fieldsFor(app: 'stackiq', collection: 'clientEnvironments'));
+		$this->assertSame(expected: [], actual: $hidden->fieldsFor(app: 'stackiq', collection: 'notAList'));
+		$this->assertSame(expected: [], actual: $hidden->fieldsFor(app: 'stackiq', collection: 'allInvalid'));
+	}//end testOnlyValidCollectionsAndDistinctValidFieldNamesAreKept()
+
 	public function testTheFieldLeavesTheRowsOfThatCollectionOnly(): void {
 		$hidden = PortalHiddenFields::fromPortal(portal: self::PORTAL);
 		$rows   = [['host' => 'noorderwaard.commonground.nu', 'hostingParty' => 'Conduction'], 'x'];

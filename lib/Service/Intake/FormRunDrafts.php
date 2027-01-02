@@ -115,28 +115,47 @@ class FormRunDrafts implements FormRunDraftsInterface {
 			return ['ok' => false, 'status' => 503, 'error' => 'drafts_unavailable'];
 		}
 
-		// A signed-in resident's run is theirs; a code plays no part.
-		$token = null;
-		if ($subjectRef === '') {
-			$token = self::orNull(value: trim($code));
+		$token = $this->tokenFor(subjectRef: $subjectRef, code: $code);
+
+		return $this->kept(run: compact('service', 'journey', 'submitter', 'token'), binding: $binding, render: $render, answers: $answers);
+	}//end save()
+
+	/**
+	 * The code that names an anonymous run. A signed-in resident's run is
+	 * theirs; a code plays no part.
+	 *
+	 * @param string $subjectRef The signed-in subject, or ''.
+	 * @param string $code       The resume code, or ''.
+	 *
+	 * @return string|null
+	 */
+	private function tokenFor(string $subjectRef, string $code): ?string {
+		if ($subjectRef !== '') {
+			return null;
 		}
 
+		return self::orNull(value: trim($code));
+	}//end tokenFor()
+
+	/**
+	 * Keep the visible answers in the run and answer how that went.
+	 *
+	 * @param array{service: object, journey: string, submitter: FormSubmitter, token: string|null} $run     The run to keep.
+	 * @param array<string, mixed>                                                                  $binding The form binding.
+	 * @param array<string, mixed>                                                                  $render  The rendered form.
+	 * @param array<string, mixed>                                                                  $answers The answers.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function kept(array $run, array $binding, array $render, array $answers): array {
 		try {
-			$saved = $this->keep(
-				run: [
-					'service'   => $service,
-					'journey'   => $journey,
-					'submitter' => $submitter,
-					'token'     => $token,
-					'answers'   => $this->visible->keptOf(render: $render, answers: $answers),
-				]
-			);
+			$saved = $this->keep(run: $run + ['answers' => $this->visible->keptOf(render: $render, answers: $answers)]);
 		} catch (Throwable $exception) {
 			return $this->refusalOf(exception: $exception);
 		}
 
 		return $this->savedOutcome(binding: $binding, saved: $saved);
-	}//end save()
+	}//end kept()
 
 	/**
 	 * Write the answers into the journey's run, starting or finding it first.

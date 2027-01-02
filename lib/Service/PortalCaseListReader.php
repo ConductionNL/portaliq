@@ -203,14 +203,14 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 			return [];
 		}
 
-		$rows = $this->readParty(
-			collection: $collection,
-			contributingApp: $source->appId,
-			mandateField: $mandateField,
-			party: substr($party, 4),
-			organisation: (string)($subject['organisation'] ?? ''),
-			audience: (string)($subject['audience'] ?? '')
-		);
+		$read = new PartyRead();
+		$read->collection = $collection;
+		$read->contributingApp = $source->appId;
+		$read->mandateField = $mandateField;
+		$read->party = substr($party, 4);
+		$read->organisation = (string)($subject['organisation'] ?? '');
+		$read->audience = (string)($subject['audience'] ?? '');
+		$rows = $this->readParty(read: $read);
 
 		return $this->branches->rows(subject: $subject, collection: $collection, rows: $rows);
 	}//end companyCases()
@@ -401,14 +401,14 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 	 */
 	private function mandatedRowsOfEntity(CaseListRun $run, MandatedRead $read): array {
 		$collection = $read->source->collection;
-		$partyRows  = $this->readParty(
-			collection: $collection,
-			contributingApp: $read->source->appId,
-			mandateField: (string)($collection['mandateField'] ?? ''),
-			party: $read->entity,
-			organisation: $read->described['organisation'],
-			audience: (string)($run->subject['audience'] ?? '')
-		);
+		$party = new PartyRead();
+		$party->collection = $collection;
+		$party->contributingApp = $read->source->appId;
+		$party->mandateField = (string)($collection['mandateField'] ?? '');
+		$party->party = $read->entity;
+		$party->organisation = $read->described['organisation'];
+		$party->audience = (string)($run->subject['audience'] ?? '');
+		$partyRows  = $this->readParty(read: $party);
 
 		return $this->stampMandatedRows(partyRows: $partyRows, read: $read);
 	}//end mandatedRowsOfEntity()
@@ -467,45 +467,30 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 	/**
 	 * Read one case collection by the party a mandate names.
 	 *
-	 * @param array<string, mixed> $collection The declared case collection.
-	 * @param string $contributingApp The owning app.
-	 * @param string $mandateField The field holding the party.
-	 * @param string $party The party the mandate is held for.
-	 * @param string $organisation The tenant of the mandate.
-	 * @param string $audience The subject's audience.
+	 * @param PartyRead $read The collection, party, organisation and audience to read.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- the parameters are
-	 * the scoping boundary itself; folding them away would hide it.
-	 *
 	 * @spec openspec/specs/portal-mandates/spec.md#requirement-a-mandated-case-list-reads-the-party-in-its-typed-and-its-bare-form-req-mtp-001
 	 */
-	private function readParty(
-		array $collection,
-		string $contributingApp,
-		string $mandateField,
-		string $party,
-		string $organisation,
-		string $audience,
-	): array {
+	private function readParty(PartyRead $read): array {
 		// A case app stores the party in the typed form a mandate names it in
 		// (`subject:<ref>`, `kvk:<8 digits>`); one written before the typed
 		// form stores it bare. Both are read, and a case found both ways is
 		// listed once (mandate-reads-the-typed-party REQ-MTP-001).
-		$forms = array_values(array_unique([(new MandateParties())->typed(value: $party), $party]));
+		$forms = array_values(array_unique([(new MandateParties())->typed(value: $read->party), $read->party]));
 		$reads = array_map(
 			fn (string $form): array => $this->reader->readCollection(
-				register: (string)($collection['register'] ?? ''),
-				schema: (string)($collection['schema'] ?? ''),
-				scopeField: $mandateField,
+				register: (string)($read->collection['register'] ?? ''),
+				schema: (string)($read->collection['schema'] ?? ''),
+				scopeField: $read->mandateField,
 				subjectRef: $form,
-				organisation: $organisation,
+				organisation: $read->organisation,
 				limit: self::ROW_LIMIT,
-				contributingApp: $contributingApp,
-				audience: $audience,
-				fields: ($collection['fields'] ?? null),
-				filter: (array)($collection['filter'] ?? [])
+				contributingApp: $read->contributingApp,
+				audience: $read->audience,
+				fields: ($read->collection['fields'] ?? null),
+				filter: (array)($read->collection['filter'] ?? [])
 			),
 			$forms
 		);

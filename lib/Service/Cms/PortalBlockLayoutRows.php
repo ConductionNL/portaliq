@@ -103,24 +103,28 @@ class PortalBlockLayoutRows {
 			return [];
 		}
 
+		$extras = [
+			'statusTones'  => $this->byStatus(values: ($rows['statusTones'] ?? null), keep: fn (mixed $tone): ?string => $this->tone(value: $tone)),
+			'numbered'     => (($rows['numbered'] ?? null) === true),
+			'translations' => $this->translations(translations: ($rows['translations'] ?? null)),
+		];
+
 		return array_merge(
 			$this->sentences(words: $rows),
 			$this->pickFields(rows: $rows),
-			$this->valueFields(rows: $rows),
-			$this->statusTones(rows: $rows),
-			$this->numbering(rows: $rows),
-			$this->translated(rows: $rows)
+			$this->namedFields(rows: $rows),
+			array_filter($extras, static fn (mixed $extra): bool => $extra !== [] && $extra !== false)
 		);
 	}//end project()
 
 	/**
-	 * The amount and status field names that are well formed.
+	 * The amount and status fields, each only when it is a plain field name.
 	 *
-	 * @param array<mixed> $rows The rows block as stored.
+	 * @param array<string, mixed> $rows The rows layout as stored.
 	 *
-	 * @return array<string, string> The field names given.
+	 * @return array<string, string>
 	 */
-	private function valueFields(array $rows): array {
+	private function namedFields(array $rows): array {
 		$out = [];
 		foreach (['amountField', 'statusField'] as $key) {
 			$field = $this->text(value: ($rows[$key] ?? ''));
@@ -130,57 +134,7 @@ class PortalBlockLayoutRows {
 		}
 
 		return $out;
-	}//end valueFields()
-
-	/**
-	 * The tone of each status, when any is well formed.
-	 *
-	 * @param array<mixed> $rows The rows block as stored.
-	 *
-	 * @return array<string, array<string, string>> The tones under `statusTones`, or none.
-	 */
-	private function statusTones(array $rows): array {
-		$tones = $this->byStatus(
-			values: ($rows['statusTones'] ?? null),
-			keep: fn (mixed $tone): ?string => $this->tone(value: $tone)
-		);
-		if ($tones === []) {
-			return [];
-		}
-
-		return ['statusTones' => $tones];
-	}//end statusTones()
-
-	/**
-	 * Whether the rows are numbered.
-	 *
-	 * @param array<mixed> $rows The rows block as stored.
-	 *
-	 * @return array<string, bool> `numbered` when switched on, or none.
-	 */
-	private function numbering(array $rows): array {
-		if (($rows['numbered'] ?? null) === true) {
-			return ['numbered' => true];
-		}
-
-		return [];
-	}//end numbering()
-
-	/**
-	 * The translations of the rows block, when any are well formed.
-	 *
-	 * @param array<mixed> $rows The rows block as stored.
-	 *
-	 * @return array<string, mixed> The translations under `translations`, or none.
-	 */
-	private function translated(array $rows): array {
-		$translations = $this->translations(translations: ($rows['translations'] ?? null));
-		if ($translations === []) {
-			return [];
-		}
-
-		return ['translations' => $translations];
-	}//end translated()
+	}//end namedFields()
 
 	/**
 	 * The sentences of one language: the title, the line and the line per status.

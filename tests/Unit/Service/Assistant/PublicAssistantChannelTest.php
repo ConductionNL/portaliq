@@ -201,6 +201,20 @@ class PublicAssistantChannelTest extends TestCase {
 
 	}//end testAnAnswerWithASourceIsShown()
 
+	/**
+	 * The first question of a visit carries no conversation token, not an empty one.
+	 *
+	 * @return void
+	 */
+	public function testTheFirstQuestionSendsNoConversationToken(): void {
+		$entry = $this->answered();
+		$this->channel($entry)->ask(portal: ['slug' => 'z'], question: 'Afval?', locale: 'nl');
+
+		$this->assertNull($entry->calls[0]['conversationToken']);
+		$this->assertSame(expected: 'Afval?', actual: $entry->calls[0]['question']);
+
+	}//end testTheFirstQuestionSendsNoConversationToken()
+
 	public function testAnAnswerWithoutAnAdmittedSourceIsAnAbstention(): void {
 		$entry        = new FakeAssistantEntry();
 		$entry->reply = [

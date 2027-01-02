@@ -152,40 +152,96 @@ abstract class ReminderMailer {
 		$name   = $this->site->name(portal: $portal, organisation: $organisation);
 		$slug   = trim((string)($portal['slug'] ?? ''));
 		$l10n   = $this->l10nFactory->get(AppIdentity::APP_ID, $this->site->language(portal: $portal));
-		$day    = strtotime($values['date']);
+		$values = $this->withLongDate(values: $values, l10n: $l10n);
+
+		$message = $this->message(recipient: ['email' => $email, 'organisation' => $organisation], site: compact('slug', 'name', 'l10n'), values: $values);
+		$sent    = (count($this->mailer->send($message)) === 0);
+
+		$this->mailLog->record(portal: $slug, templateKey: static::TEMPLATE, email: $email, status: $this->statusFor(sent: $sent), subjectRef: $subjectRef);
+
+		return $sent;
+	}//end mail()
+
+	/**
+	 * The values with their `date` written out in the reader's language; a date that cannot be read stays as it is.
+	 *
+	 * @param array<string, string> $values The values, with `date`.
+	 * @param object                $l10n   The reader's translator.
+	 *
+	 * @return array<string, string> The values.
+	 */
+	private function withLongDate(array $values, object $l10n): array {
+		$day = strtotime($values['date']);
 		if ($day !== false) {
 			$values['date'] = (string)$l10n->l('date', $day, ['width' => 'long']);
 		}
 
-		$copy = $this->text(l10n: $l10n, values: $values);
+		return $values;
+	}//end withLongDate()
+
+	/**
+	 * The mail to send: the portal's template filled in, with a button to the portal.
+	 *
+	 * @param array<string, string>  $recipient The address and the tenant.
+	 * @param array<string, mixed>   $site      The portal slug, its name and the reader's translator.
+	 * @param array<string, string>  $values    The values, with `date`.
+	 *
+	 * @return object The message.
+	 */
+	private function message(array $recipient, array $site, array $values): object {
+		$copy = $this->text(l10n: $site['l10n'], values: $values);
 		$text = $this->renderer->render(
-			portal: $slug,
+			portal: $site['slug'],
 			key: static::TEMPLATE,
-			values: ['portal' => $name] + $values,
+			values: ['portal' => $site['name']] + $values,
 			subject: $copy['subject'],
 			body: $copy['body']
 		);
 
-		$mail = $this->mailer->createEMailTemplate(static::MAIL_ID, []);
+		$mail = $this->mailTemplate(copy: $copy, text: $text, site: $site, organisation: $recipient['organisation']);
+
+		$message = $this->mailer->createMessage();
+		$message->setTo([$recipient['email']]);
+		$message->useTemplate($mail);
+
+		return $message;
+	}//end message()
+
+	/**
+	 * The mail layout: subject, heading, body and a button to the portal.
+	 *
+	 * @param array<string, string> $copy         The heading, subject and body of the reminder.
+	 * @param array<string, string> $text         The subject and body after the portal's template.
+	 * @param array<string, mixed>  $site         The portal slug, its name and the reader's translator.
+	 * @param string                $organisation The tenant.
+	 *
+	 * @return object The mail template.
+	 */
+	private function mailTemplate(array $copy, array $text, array $site, string $organisation): object {
+		$mail   = $this->mailer->createEMailTemplate(static::MAIL_ID, []);
+		$button = $this->deepLinks->forSite(portalSlug: $site['slug'], organisation: $organisation);
 		$mail->setSubject($text['subject']);
 		$mail->addHeader();
 		$mail->addHeading($copy['heading']);
 		$mail->addBodyText($text['body']);
-		$mail->addBodyButton($l10n->t('Go to %1$s', [$name]), $this->deepLinks->forSite(portalSlug: $slug, organisation: $organisation));
+		$mail->addBodyButton($site['l10n']->t('Go to %1$s', [$site['name']]), $button);
 		$mail->addFooter();
 
-		$message = $this->mailer->createMessage();
-		$message->setTo([$email]);
-		$message->useTemplate($mail);
+		return $mail;
+	}//end mailTemplate()
 
-		$sent   = (count($this->mailer->send($message)) === 0);
-		$status = 'failed';
+	/**
+	 * The log status of a send.
+	 *
+	 * @param bool $sent Whether the mailer took the message.
+	 *
+	 * @return string `delivered` or `failed`.
+	 */
+	private function statusFor(bool $sent): string {
 		if ($sent === true) {
-			$status = 'delivered';
+			return 'delivered';
 		}
 
-		$this->mailLog->record(portal: $slug, templateKey: static::TEMPLATE, email: $email, status: $status, subjectRef: $subjectRef);
-
-		return $sent;
-	}//end mail()
+		return 'failed';
+	}//end statusFor()
 }//end class

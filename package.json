@@ -336,6 +336,7 @@
     "check:site-shared-dossier": "node --test tests/site-shared-dossier.spec.mjs",
     "check:site-survey-answer": "node --test tests/site-survey-answer.spec.mjs",
     "check:visible-when-local": "node --test tests/visible-when-local.spec.mjs",
+    "check:answer-link": "node --test tests/answer-link.spec.mjs",
     "check:guest-action-page": "node --test tests/guest-action-page.spec.mjs",
     "check:ways-in-screens": "node --test tests/ways-in-screens.spec.mjs",
     "check:email-link-signin": "node --test tests/email-link-signin.spec.mjs",

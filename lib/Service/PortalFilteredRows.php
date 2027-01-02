@@ -55,35 +55,18 @@ class PortalFilteredRows {
 	/**
 	 * Ask OpenRegister for the outer rows of a via read.
 	 *
-	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param string $schema The target schema (register and schema are set by the caller).
-	 * @param string $scopeField The collection's own scope field.
-	 * @param array<string, true> $targets The verified target set.
-	 * @param string $match 'id' (forward) or 'scopeField' (reverse).
-	 * @param int $limit Maximum rows to return.
-	 * @param array<string, mixed> $filter The declared narrowing filter.
+	 * @param object         $objectService OpenRegister's ObjectService.
+	 * @param OuterRowsQuery $query         The outer query, its schema named in the log on failure.
 	 *
 	 * @return array<int, mixed>|null The raw rows, or null when the read failed.
 	 *
 	 * @spec openspec/changes/archive/2026-10-07-via-read-scoped-query/tasks.md#T1
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- one parameter per
-	 * part of the declared collection, as in PortalObjectReader.
-	 */
-	public function outerRows(
-		object $objectService,
-		string $schema,
-		string $scopeField,
-		array $targets,
-		string $match,
-		int $limit,
-		array $filter,
-	): ?array {
-		$query = new OuterRowsQuery(scopeField: $scopeField, targets: $targets, match: $match, limit: $limit, filter: $filter);
+	 *	 */
+	public function outerRows(object $objectService, OuterRowsQuery $query): ?array {
 		try {
 			return $this->readUpTo(objectService: $objectService, query: $query);
 		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: OR read failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
+			$this->logger->warning('Portaliq: OR read failed', ['schema' => $query->schema, 'reason' => $e->getMessage()]);
 			return null;
 		}
 	}//end outerRows()

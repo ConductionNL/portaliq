@@ -297,7 +297,7 @@ class NotificationRuleNormaliser implements NotificationRuleNormaliserInterface 
 	private function refusal(array $rule, array $collections, string $appId): ?string {
 		$ruleKey = ($rule['ruleKey'] ?? null);
 		$collectionId = ($rule['collection'] ?? null);
-		if (is_string($ruleKey) === false || $ruleKey === '' || is_string($collectionId) === false || $collectionId === '') {
+		if ($this->isName(value: $ruleKey) === false || $this->isName(value: $collectionId) === false) {
 			return 'a change rule needs a ruleKey and a collection';
 		}
 
@@ -307,15 +307,37 @@ class NotificationRuleNormaliser implements NotificationRuleNormaliserInterface 
 			return $label.': the collection is not one of this contribution\'s own';
 		}
 
-		// A record of a claim or via collection does not say whose it is,
-		// unless the rule names its recipients by a claim the record holds.
-		if ($this->scopedElsewhere(collection: $collection) === true && array_key_exists('recipients', $rule) === false) {
+		if ($this->leavesOwnerUnsaid(rule: $rule, collection: $collection) === true) {
 			return $label.': the collection is not scoped by the subject reference on the record';
 		}
 
 		return ($this->conditionRefusal(rule: $rule, collection: $collection, label: $label)
 			?? (new NoticeRecipientNormaliser())->refusal(rule: $rule, collection: $collection, appId: $appId, label: $label));
 	}//end refusal()
+
+	/**
+	 * Whether a value is a non-empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private function isName(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isName()
+
+	/**
+	 * Whether a record of the collection does not say whose it is: the collection
+	 * is scoped by a claim or a join, and the rule names no recipients by a claim.
+	 *
+	 * @param array<string, mixed> $rule       The rule.
+	 * @param array<string, mixed> $collection Its collection.
+	 *
+	 * @return bool
+	 */
+	private function leavesOwnerUnsaid(array $rule, array $collection): bool {
+		return $this->scopedElsewhere(collection: $collection) === true && array_key_exists('recipients', $rule) === false;
+	}//end leavesOwnerUnsaid()
 
 	/**
 	 * Whether a collection is scoped through a claim or a join rather than by

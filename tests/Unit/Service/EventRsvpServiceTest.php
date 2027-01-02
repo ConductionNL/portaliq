@@ -16,6 +16,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-event-is-authored-per-school-group-or-child-with-guardian-rsvp
  */
 class EventRsvpServiceTest extends TestCase {
+	use RsvpAttemptTrait;
+
 
 	private const OS = 'OCA\\OpenRegister\\Service\\ObjectService';
 
@@ -224,18 +226,18 @@ class EventRsvpServiceTest extends TestCase {
 		$event = ['id' => 'e1', 'rsvpEnabled' => true, 'askSeats' => true, 'capacity' => 300];
 
 		[$service, $store] = $this->serviceOver($event + ['rsvpBy' => ['guardian', 'learner']], [], false);
-		$this->assertNull($service->attempt('noor', 'e1', 'noor', 'yes', 2));
+		$this->assertNull($this->answerEvent($service, 'noor', 'e1', 'noor', 'yes', 2));
 		$this->assertSame(1, count($store->rows));
 		$this->assertSame(2, $store->rows[0]['seats']);
 		$this->assertSame('noor', $store->rows[0]['guardianRef']);
 		$this->assertSame(2, EventRsvpService::seatsTaken($store->rows), 'the seats taken rise by the answer');
 
 		[$guardianOnly, $untouched] = $this->serviceOver($event, [], false);
-		$this->assertSame(EventRsvpService::REASON_NOT_FOUND, $guardianOnly->attempt('noor', 'e1', 'noor', 'yes', 2), 'rsvpBy defaults to the guardian');
+		$this->assertSame(EventRsvpService::REASON_NOT_FOUND, $this->answerEvent($guardianOnly, 'noor', 'e1', 'noor', 'yes', 2), 'rsvpBy defaults to the guardian');
 		$this->assertSame([], $untouched->rows);
 
 		[$other, $none] = $this->serviceOver($event + ['rsvpBy' => ['learner']], [], false);
-		$this->assertSame(EventRsvpService::REASON_NOT_FOUND, $other->attempt('noor', 'e1', 'sami', 'yes', 1), 'a learner answers for herself, not another child');
+		$this->assertSame(EventRsvpService::REASON_NOT_FOUND, $this->answerEvent($other, 'noor', 'e1', 'sami', 'yes', 1), 'a learner answers for herself, not another child');
 		$this->assertSame([], $none->rows);
 	}//end testALearnerAnswersForHerselfOnlyWhenTheEventAllowsIt()
 
@@ -247,7 +249,7 @@ class EventRsvpServiceTest extends TestCase {
 		$rows  = [['id' => 'r1', 'eventRef' => 'e1', 'guardianRef' => 'noor', 'childRef' => 'noor', 'response' => 'yes', 'seats' => 2]];
 
 		[$service, $store] = $this->serviceOver($event, $rows);
-		$this->assertNull($service->attempt('erik', 'e1', 'noor', 'yes', 3));
+		$this->assertNull($this->answerEvent($service, 'erik', 'e1', 'noor', 'yes', 3));
 
 		$this->assertCount(1, $store->rows, 'still one answer for Noor');
 		$this->assertSame(3, $store->rows[0]['seats']);
@@ -266,15 +268,15 @@ class EventRsvpServiceTest extends TestCase {
 		];
 
 		[$service, $store] = $this->serviceOver($event, $rows);
-		$this->assertSame(EventRsvpService::REASON_SEATS, $service->attempt('g3', 'e1', 'c3', 'yes', 4), 'above the maximum per answer');
-		$this->assertSame(EventRsvpService::REASON_SEATS, $service->attempt('g3', 'e1', 'c3', 'yes', 0));
-		$this->assertSame(EventRsvpService::REASON_SEATS, $service->attempt('g3', 'e1', 'c3', 'yes', null));
-		$this->assertSame(EventRsvpService::REASON_FULL, $service->attempt('g3', 'e1', 'c3', 'yes', 3), '3 and 3 pass 5');
+		$this->assertSame(EventRsvpService::REASON_SEATS, $this->answerEvent($service, 'g3', 'e1', 'c3', 'yes', 4), 'above the maximum per answer');
+		$this->assertSame(EventRsvpService::REASON_SEATS, $this->answerEvent($service, 'g3', 'e1', 'c3', 'yes', 0));
+		$this->assertSame(EventRsvpService::REASON_SEATS, $this->answerEvent($service, 'g3', 'e1', 'c3', 'yes', null));
+		$this->assertSame(EventRsvpService::REASON_FULL, $this->answerEvent($service, 'g3', 'e1', 'c3', 'yes', 3), '3 and 3 pass 5');
 		$this->assertCount(2, $store->rows, 'a refused answer saves nothing');
 
-		$this->assertNull($service->attempt('g3', 'e1', 'c3', 'yes', 2), '3 and 2 reach 5');
-		$this->assertNull($service->attempt('g1', 'e1', 'c1', 'yes', 3), 'her own earlier answer does not count against her new one');
-		$this->assertNull($service->attempt('g4', 'e1', 'c4', 'no'), 'no needs no seats and no room');
+		$this->assertNull($this->answerEvent($service, 'g3', 'e1', 'c3', 'yes', 2), '3 and 2 reach 5');
+		$this->assertNull($this->answerEvent($service, 'g1', 'e1', 'c1', 'yes', 3), 'her own earlier answer does not count against her new one');
+		$this->assertNull($this->answerEvent($service, 'g4', 'e1', 'c4', 'no'), 'no needs no seats and no room');
 		$this->assertSame(0, $store->rows[3]['seats']);
 	}//end testSeatsAreHeldToTheMaximumAndTheCapacity()
 
@@ -285,13 +287,13 @@ class EventRsvpServiceTest extends TestCase {
 		$event = ['id' => 'e1', 'rsvpEnabled' => true, 'signupDeadline' => '2026-10-30'];
 
 		[$service, $store] = $this->serviceOver($event, []);
-		$this->assertNull($service->attempt('g1', 'e1', 'c1', 'yes', null, '2026-10-30T22:00:00+01:00'), 'the deadline day itself is open');
-		$this->assertSame(EventRsvpService::REASON_CLOSED, $service->attempt('g1', 'e1', 'c1', 'no', null, '2026-10-31T00:00:01+01:00'));
+		$this->assertNull($this->answerEvent($service, 'g1', 'e1', 'c1', 'yes', null, '2026-10-30T22:00:00+01:00'), 'the deadline day itself is open');
+		$this->assertSame(EventRsvpService::REASON_CLOSED, $this->answerEvent($service, 'g1', 'e1', 'c1', 'no', null, '2026-10-31T00:00:01+01:00'));
 		$this->assertSame('yes', $store->rows[0]['response'], 'a closed answer changes nothing');
 		$this->assertArrayNotHasKey('seats', $store->rows[0], 'an event without seats records none');
 
 		[$broken] = $this->serviceOver(['id' => 'e1', 'rsvpEnabled' => true, 'signupDeadline' => 'someday'], []);
-		$this->assertSame(EventRsvpService::REASON_CLOSED, $broken->attempt('g1', 'e1', 'c1', 'yes'), 'a deadline that does not parse closes the sign-up');
+		$this->assertSame(EventRsvpService::REASON_CLOSED, $this->answerEvent($broken, 'g1', 'e1', 'c1', 'yes'), 'a deadline that does not parse closes the sign-up');
 	}//end testAnswersAreRefusedAfterTheDeadline()
 
 	public function testRefusesWhenOpenRegisterIsNotThere(): void {

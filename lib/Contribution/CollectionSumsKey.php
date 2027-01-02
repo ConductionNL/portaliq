@@ -102,7 +102,7 @@ class CollectionSumsKey {
 
 		$label = ($sum['label'] ?? null);
 		$field = ($sum['field'] ?? null);
-		if (is_string($label) === false || trim($label) === '' || mb_strlen($label) > self::MAX_LABEL_LENGTH
+		if ($this->isLabel(label: $label) === false
 			|| (new CollectionDetailNotesKey())->isField(field: $field, projected: $projected) === false
 		) {
 			return [];
@@ -121,4 +121,17 @@ class CollectionSumsKey {
 
 		return $entry;
 	}//end sum()
+
+	/**
+	 * Whether a declared label is a non-empty string of at most the allowed length.
+	 *
+	 * @param mixed $label The declared label.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true string $label
+	 */
+	private function isLabel(mixed $label): bool {
+		return is_string($label) === true && trim($label) !== '' && mb_strlen($label) <= self::MAX_LABEL_LENGTH;
+	}//end isLabel()
 }//end class
