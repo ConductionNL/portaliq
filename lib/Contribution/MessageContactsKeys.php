@@ -79,7 +79,7 @@ class MessageContactsKeys implements MessageContactsKeysInterface {
 
 		$declared = $collection['contacts'];
 		unset($collection['contacts']);
-		if (is_array($declared) === false || (new TimelineProviderMethod())->accepts(name: ($declared['provider'] ?? null)) === false) {
+		if (is_array($declared) === false || (new ProviderMethodName())->accepts(name: ($declared['provider'] ?? null)) === false) {
 			return $collection;
 		}
 

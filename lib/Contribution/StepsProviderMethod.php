@@ -81,7 +81,7 @@ class StepsProviderMethod implements StepsProviderMethodInterface {
 	 * @return array<string, mixed>
 	 */
 	private function withSteps(array $collection, mixed $steps): array {
-		if (is_array($steps) === true && (new TimelineProviderMethod())->accepts(name: ($steps['provider'] ?? null)) === true) {
+		if (is_array($steps) === true && (new ProviderMethodName())->accepts(name: ($steps['provider'] ?? null)) === true) {
 			$label = ($steps['label'] ?? '');
 			if (is_string($label) === false) {
 				$label = '';
