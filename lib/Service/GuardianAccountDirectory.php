@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
+use OCA\Portaliq\Kernel\Support\RowMap;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -205,7 +206,7 @@ class GuardianAccountDirectory {
 	 * @return string|null
 	 */
 	private function activeGuardianRef(mixed $row): ?string {
-		$account = $this->accountRow(row: $row);
+		$account = RowMap::of(row: $row);
 		if ($account === null || $this->isActiveGuardian(account: $account) === false) {
 			return null;
 		}
@@ -217,26 +218,6 @@ class GuardianAccountDirectory {
 
 		return $ref;
 	}//end activeGuardianRef()
-
-	/**
-	 * An account row as a map: an entity through its jsonSerialize(), and
-	 * null for anything that is not or does not give a map.
-	 *
-	 * @param mixed $row The row as OpenRegister answered it.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function accountRow(mixed $row): ?array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$row = $row->jsonSerialize();
-		}
-
-		if (is_array($row) === false) {
-			return null;
-		}
-
-		return $row;
-	}//end accountRow()
 
 	/**
 	 * Whether an account is an active guardian's: the `parent` audience and
