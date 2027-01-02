@@ -24,6 +24,8 @@ use PHPUnit\Framework\TestCase;
  * Every refusal and the created write, recorded.
  */
 class PollCreateGoldenTest extends TestCase {
+	use PollDraftTrait;
+
 	/**
 	 * The writes the writer double was asked for.
 	 *
@@ -71,14 +73,14 @@ class PollCreateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreatedPollIsWrittenAsRecorded(): void {
-		$result = $this->service()->create(
-			question: 'Welke datum?',
-			options: [['id' => 'a', 'label' => 'Di'], 'junk', ['id' => '', 'label' => 'X'], ['id' => 'b', 'label' => 'Do', 'extra' => 1]],
-			audience: 'parent',
-			organisation: 'school-x',
-			closesAt: '2026-12-01T00:00:00+00:00',
-			createdBy: 'clerk-anna'
-		);
+		$result = $this->service()->create(draft: $this->draft([
+			'question' => 'Welke datum?',
+			'options' => [['id' => 'a', 'label' => 'Di'], 'junk', ['id' => '', 'label' => 'X'], ['id' => 'b', 'label' => 'Do', 'extra' => 1]],
+			'audience' => 'parent',
+			'organisation' => 'school-x',
+			'closesAt' => '2026-12-01T00:00:00+00:00',
+			'createdBy' => 'clerk-anna'
+		]));
 
 		$this->assertSame(['poll' => ['uuid' => 'poll-1']], $result);
 		$this->assertCount(1, $this->writes);
@@ -120,13 +122,14 @@ class PollCreateGoldenTest extends TestCase {
 			'noCreator'      => [['Q', $two, 'parent', 'school-x', '', ''], 'refused', 0],
 			'oneOption'      => [['Q', [$two[0], ['id' => 'c']], 'parent', 'school-x', '', 'anna'], 'needs_two_options', 0],
 		];
+		$names  = ['question', 'options', 'audience', 'organisation', 'closesAt', 'createdBy'];
 		$actual = [];
 		foreach ($cases as $name => [$arguments]) {
-			$actual[$name] = [$this->service()->create(...$arguments)['error'], count($this->writes)];
+			$actual[$name] = [$this->service()->create(draft: $this->draft(array_combine($names, $arguments)))['error'], count($this->writes)];
 		}
 
 		$service = $this->service(answer: null);
-		$actual['notWritten'] = [$service->create('Q', $two, 'parent', 'school-x', '', 'anna')['error'], count($this->writes)];
+		$actual['notWritten'] = [$service->create(draft: $this->draft(array_combine($names, ['Q', $two, 'parent', 'school-x', '', 'anna'])))['error'], count($this->writes)];
 
 		$expected = array_map(static fn (array $case): array => [$case[1], $case[2]], $cases) + ['notWritten' => ['not_created', 1]];
 		$this->assertSame($expected, $actual);
