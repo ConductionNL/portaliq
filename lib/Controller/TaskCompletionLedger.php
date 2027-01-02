@@ -101,14 +101,16 @@ class TaskCompletionLedger {
 
 		$task = $answer['body'];
 		$this->recorder->announce(
-			register: (string)($task['objectRegister'] ?? ''),
-			schema: (string)($task['objectSchema'] ?? ''),
-			caseId: (string)($task['objectId'] ?? $run->uuid),
-			act: PortalClientWriteEvent::ACT_TASK_ANSWER,
-			fields: array_map(strval(...), array_keys($run->answers)),
 			subject: $run->subject,
-			action: ['id' => 'portal-task', 'minTrust' => ''],
-			occurredAt: $this->recorder->now()
+			fact: [
+				'register' => (string)($task['objectRegister'] ?? ''),
+				'schema' => (string)($task['objectSchema'] ?? ''),
+				'caseId' => (string)($task['objectId'] ?? $run->uuid),
+				'act' => PortalClientWriteEvent::ACT_TASK_ANSWER,
+				'fields' => array_map(strval(...), array_keys($run->answers)),
+				'action' => ['id' => 'portal-task', 'minTrust' => ''],
+				'occurredAt' => $this->recorder->now(),
+			]
 		);
 	}//end announce()
 

@@ -52,11 +52,8 @@ class FormEmailCodeMailer extends FormMailer {
 			$l10n     = $this->l10nFor(site: $site);
 			$template = $this->template(l10n: $l10n, text: $this->text(l10n: $l10n, ask: ['code' => $code, 'site' => $site]));
 
-			$message = $this->mailer->createMessage();
-			$message->setTo([$email]);
-			$message->useTemplate($template);
 
-			return (count($this->mailer->send($message)) === 0);
+			return $this->dispatch(email: $email, mail: $template);
 		} catch (Throwable $failure) {
 			// The exception's own message is left out: a transport error may quote the recipient.
 			$this->logger->warning('Portaliq: form e-mail code not sent', ['exception' => get_class($failure), 'app' => AppIdentity::APP_ID]);

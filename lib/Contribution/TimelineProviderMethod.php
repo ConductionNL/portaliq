@@ -40,6 +40,14 @@ use ReflectionMethod;
  */
 class TimelineProviderMethod implements TimelineProviderMethodInterface {
 	/**
+	 * Builds the helper.
+	 *
+	 * @param ProviderMethodName $names The declared-name check.
+	 */
+	public function __construct(private readonly ProviderMethodName $names=new ProviderMethodName()) {
+	}//end __construct()
+
+	/**
 	 * Keep a well-formed `timeline` (`{label, provider}`) on a collection;
 	 * drop the key otherwise.
 	 *
@@ -85,7 +93,7 @@ class TimelineProviderMethod implements TimelineProviderMethodInterface {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md
 	 */
 	public function accepts(mixed $name): bool {
-		return ProviderMethodName::accepts(name: $name);
+		return $this->names->accepts(name: $name);
 	}//end accepts()
 
 	/**

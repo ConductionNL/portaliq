@@ -32,7 +32,6 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Refresh the geography database monthly.
@@ -45,6 +44,8 @@ use Throwable;
  * @spec openspec/specs/portal-traffic-visitors-and-geo/spec.md#requirement-the-geography-database-must-be-refreshed-without-an-operator-and-on-demand
  */
 class TrafficGeoRefreshJob extends TimedJob {
+
+	use GuardedGeoRefresh;
 
 	/**
 	 * Seconds between runs: thirty days.
@@ -85,10 +86,6 @@ class TrafficGeoRefreshJob extends TimedJob {
 	 * the signature; dropping the parameter breaks the override.
 	 */
 	protected function run($argument): void {
-		try {
-			$this->refresh->refresh();
-		} catch (Throwable $failure) {
-			$this->logger->error('[TrafficGeoRefreshJob] refresh failed: ' . $failure->getMessage(), ['exception' => $failure]);
-		}
+		$this->refreshGuarded(refresh: $this->refresh, logger: $this->logger, label: '[TrafficGeoRefreshJob] refresh failed');
 	}//end run()
 }//end class

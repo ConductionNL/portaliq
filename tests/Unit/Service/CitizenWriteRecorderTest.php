@@ -107,14 +107,16 @@ class CitizenWriteRecorderTest extends TestCase {
 		);
 
 		$this->recorder(dispatcher: $dispatcher)->announce(
-			register: 'zaken',
-			schema: 'zaak',
-			caseId: 'zaak-1',
-			act: PortalClientWriteEvent::ACT_AMENDMENT,
-			fields: ['omschrijving'],
 			subject: self::SUBJECT,
-			action: self::ACTION,
-			occurredAt: '2026-09-14T10:00:00+00:00'
+			fact: [
+				'register' => 'zaken',
+				'schema' => 'zaak',
+				'caseId' => 'zaak-1',
+				'act' => PortalClientWriteEvent::ACT_AMENDMENT,
+				'fields' => ['omschrijving'],
+				'action' => self::ACTION,
+				'occurredAt' => '2026-09-14T10:00:00+00:00',
+			]
 		);
 
 		$this->assertCount(1, $raised);
@@ -151,14 +153,16 @@ class CitizenWriteRecorderTest extends TestCase {
 		);
 
 		$this->recorder(auditor: $auditor)->announce(
-			register: 'zaken',
-			schema: 'zaak',
-			caseId: 'zaak-1',
-			act: PortalClientWriteEvent::ACT_DOCUMENT,
-			fields: ['aanvulling.pdf'],
 			subject: self::SUBJECT,
-			action: self::ACTION,
-			occurredAt: '2026-09-14T10:00:00+00:00'
+			fact: [
+				'register' => 'zaken',
+				'schema' => 'zaak',
+				'caseId' => 'zaak-1',
+				'act' => PortalClientWriteEvent::ACT_DOCUMENT,
+				'fields' => ['aanvulling.pdf'],
+				'action' => self::ACTION,
+				'occurredAt' => '2026-09-14T10:00:00+00:00',
+			]
 		);
 
 		$this->assertSame('bsn-hash-1', $captured['subjectRef']);
@@ -194,14 +198,16 @@ class CitizenWriteRecorderTest extends TestCase {
 			);
 
 		$this->recorder(dispatcher: $dispatcher)->announceWithdrawal(
-			register: 'reg-1',
-			schema: 'zaak',
-			caseId: 'case-1',
-			status: 'ingetrokken',
-			reason: 'niet meer nodig',
 			subject: ['subjectRef' => 'burger-1', 'organisation' => 'gemeente-x', 'jti' => 'jti-1'],
-			action: [],
-			occurredAt: '2026-09-18T10:00:00+00:00'
+			fact: [
+				'register' => 'reg-1',
+				'schema' => 'zaak',
+				'caseId' => 'case-1',
+				'status' => 'ingetrokken',
+				'reason' => 'niet meer nodig',
+				'action' => [],
+				'occurredAt' => '2026-09-18T10:00:00+00:00',
+			]
 		);
 
 		$this->assertInstanceOf(PortalClientWithdrawalEvent::class, $dispatched);
@@ -231,14 +237,16 @@ class CitizenWriteRecorderTest extends TestCase {
 		);
 
 		$this->recorder(dispatcher: $dispatcher)->announceWithdrawal(
-			register: 'reg-1',
-			schema: 'zaak',
-			caseId: 'case-1',
-			status: 'ingetrokken',
-			reason: 'niet meer nodig',
 			subject: ['subjectRef' => 'burger-1', 'organisation' => 'gemeente-x', 'jti' => 'jti-1'],
-			action: [],
-			occurredAt: '2026-09-18T10:00:00+00:00'
+			fact: [
+				'register' => 'reg-1',
+				'schema' => 'zaak',
+				'caseId' => 'case-1',
+				'status' => 'ingetrokken',
+				'reason' => 'niet meer nodig',
+				'action' => [],
+				'occurredAt' => '2026-09-18T10:00:00+00:00',
+			]
 		);
 
 		$this->assertSame('niet meer nodig', $dispatched->getReason());
@@ -268,11 +276,6 @@ class CitizenWriteRecorderTest extends TestCase {
 		);
 
 		$this->recorder(dispatcher: $dispatcher)->announceWithdrawal(
-			register: 'reg-1',
-			schema: 'zaak',
-			caseId: 'case-1',
-			status: 'ingetrokken',
-			reason: '',
 			subject: [
 				'subjectRef' => 'burger-1',
 				'audience' => 'citizen',
@@ -282,8 +285,15 @@ class CitizenWriteRecorderTest extends TestCase {
 				'actingUnderMandate' => 'mandate-3',
 				'actingForLabel' => ' Bakkerij Jansen ',
 			],
-			action: ['id' => 'withdraw', 'minTrust' => 'substantial'],
-			occurredAt: '2026-09-18T10:00:00+00:00'
+			fact: [
+				'register' => 'reg-1',
+				'schema' => 'zaak',
+				'caseId' => 'case-1',
+				'status' => 'ingetrokken',
+				'reason' => '',
+				'action' => ['id' => 'withdraw', 'minTrust' => 'substantial'],
+				'occurredAt' => '2026-09-18T10:00:00+00:00',
+			]
 		);
 
 		$this->assertInstanceOf(PortalClientWithdrawalEvent::class, $dispatched);
@@ -332,14 +342,16 @@ class CitizenWriteRecorderTest extends TestCase {
 			);
 
 		$this->recorder(auditor: $auditor)->announceWithdrawal(
-			register: 'reg-1',
-			schema: 'zaak',
-			caseId: 'case-1',
-			status: 'ingetrokken',
-			reason: '',
 			subject: ['subjectRef' => 'burger-1', 'organisation' => 'gemeente-x', 'jti' => 'jti-1'],
-			action: [],
-			occurredAt: '2026-09-18T10:00:00+00:00'
+			fact: [
+				'register' => 'reg-1',
+				'schema' => 'zaak',
+				'caseId' => 'case-1',
+				'status' => 'ingetrokken',
+				'reason' => '',
+				'action' => [],
+				'occurredAt' => '2026-09-18T10:00:00+00:00',
+			]
 		);
 	}//end testTheWithdrawalIsAuditedAgainstTheCitizen()
 

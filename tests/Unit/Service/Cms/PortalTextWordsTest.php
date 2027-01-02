@@ -51,4 +51,36 @@ class PortalTextWordsTest extends TestCase {
 
 		$this->assertSame(expected: ['en' => 'Open', 'nl-NL' => 'Geope'], actual: $result);
 	}//end testByLanguageKeepsWellFormedTagsWithText()
+
+	/**
+	 * Values the entry skips are left out, and the list stops at the maximum.
+	 *
+	 * @return void
+	 */
+	public function testCappedSkipsEntriesAndStopsAtTheMaximum(): void {
+		$entry = static function (mixed $value, mixed $stored): ?array {
+			if ($stored === '') {
+				return null;
+			}
+
+			return ['key' => (string)$value, 'word' => $stored];
+		};
+
+		$this->assertSame(
+			expected: ['a' => 'A', 'c' => 'C'],
+			actual: PortalTextWords::capped(values: ['a' => 'A', 'b' => '', 'c' => 'C', 'd' => 'D'], max: 2, entry: $entry)
+		);
+		$this->assertSame(expected: [], actual: PortalTextWords::capped(values: [], max: 2, entry: $entry));
+	}//end testCappedSkipsEntriesAndStopsAtTheMaximum()
+
+	/**
+	 * A repeated key overwrites its entry and does not use up the maximum.
+	 *
+	 * @return void
+	 */
+	public function testCappedCountsDistinctKeys(): void {
+		$entry = static fn (mixed $value, mixed $stored): array => ['key' => 'k', 'word' => (string)$stored];
+
+		$this->assertSame(expected: ['k' => 'z'], actual: PortalTextWords::capped(values: ['x', 'y', 'z'], max: 2, entry: $entry));
+	}//end testCappedCountsDistinctKeys()
 }//end class

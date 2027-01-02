@@ -69,4 +69,33 @@ final class PortalTextWords {
 
 		return $out;
 	}//end byLanguage()
+
+	/**
+	 * The first entries of a list of written values, as key and words, at most a maximum.
+	 *
+	 * @param array<mixed>                                                 $values The values as written, by value.
+	 * @param int                                                          $max    The most entries kept.
+	 * @param callable(mixed, mixed):(array{key: string, word: mixed}|null) $entry  One value's key and words, null to skip it.
+	 *
+	 * @return array<string, mixed> The words by key.
+	 *
+	 * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+	 */
+	public static function capped(array $values, int $max, callable $entry): array {
+		$out = [];
+		foreach ($values as $value => $stored) {
+			$found = $entry($value, $stored);
+			if ($found === null) {
+				continue;
+			}
+
+			$out[$found['key']] = $found['word'];
+
+			if (count($out) === $max) {
+				break;
+			}
+		}
+
+		return $out;
+	}//end capped()
 }//end class

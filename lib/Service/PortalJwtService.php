@@ -142,37 +142,67 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T10
 	 */
 	public function createSession(array $subject, array $options=[]): string {
-		$iat     = time();
-		$exp     = ($iat + ($options['ttl'] ?? self::DEFAULT_TTL));
-		$context = ($options['context'] ?? []);
-
-		$claims = [
-			'sub' => $subject['subjectRef'],
-			'audience' => $subject['audience'],
-			'organisation' => $subject['organisation'],
-			'trust' => ($options['trust'] ?? ''),
-			'roles' => array_values($options['roles'] ?? []),
-			'jti' => $subject['jti'],
-			'iat' => $iat,
-			'exp' => $exp,
-			'iss' => self::ISSUER,
+		$iat    = time();
+		$claims = $this->identityClaims(subject: $subject, trust: ($options['trust'] ?? ''))
+			+ ['roles' => array_values($options['roles'] ?? []), 'jti' => $subject['jti']]
+			+ $this->lifetimeClaims(iat: $iat, ttl: ($options['ttl'] ?? self::DEFAULT_TTL))
 			// The ORIGIN login's timestamp — unchanged by refresh — so the
 			// absolute session lifetime cap is measured from the true start of
 			// the session chain (portal-session-hardening-v2, design.md).
-			'authTime' => ($options['authTime'] ?? $iat),
-		];
+			+ ['authTime' => ($options['authTime'] ?? $iat)];
 
-		return $this->signed(
-			claims: array_replace(
-				$claims,
-				$this->branchClaims(context: $context),
-				$this->providerClaim(context: $context) + $this->wayInClaim(context: $context),
-				$this->kvkClaim(context: $context),
-				$this->attributesClaim(context: $context),
-				$this->portalClaim(context: $context)
-			)
-		);
+		return $this->signed(claims: array_replace($claims, $this->contextClaims(context: ($options['context'] ?? []))));
 	}//end createSession()
+
+	/**
+	 * The claims that name the subject, in the order both a session and an
+	 * assertion sign them: `sub`, `audience`, `organisation`, `trust`.
+	 *
+	 * @param array<string, mixed> $subject The `subjectRef`, `audience` and `organisation` of the subject.
+	 * @param mixed                $trust   The trust level to sign.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function identityClaims(array $subject, mixed $trust): array {
+		return [
+			'sub'          => $subject['subjectRef'],
+			'audience'     => $subject['audience'],
+			'organisation' => $subject['organisation'],
+			'trust'        => $trust,
+		];
+	}//end identityClaims()
+
+	/**
+	 * The lifetime claims, in signing order: `iat`, `exp` (iat plus the ttl)
+	 * and `iss`.
+	 *
+	 * @param int $iat The issue time.
+	 * @param int $ttl The lifetime in seconds.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function lifetimeClaims(int $iat, int $ttl): array {
+		return ['iat' => $iat, 'exp' => ($iat + $ttl), 'iss' => self::ISSUER];
+	}//end lifetimeClaims()
+
+	/**
+	 * The claims a login's context adds to a session: branch, provider and
+	 * way in, KvK number, attributes and portal, each only when set. Later
+	 * ones win on a shared key, as they did in one array_replace().
+	 *
+	 * @param array<string, mixed> $context The login's context.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function contextClaims(array $context): array {
+		return array_replace(
+			$this->branchClaims(context: $context),
+			$this->providerClaim(context: $context) + $this->wayInClaim(context: $context),
+			$this->kvkClaim(context: $context),
+			$this->attributesClaim(context: $context),
+			$this->portalClaim(context: $context)
+		);
+	}//end contextClaims()
 
 	/**
 	 * Change signin-eherkenning-branch: the branch in effect, and whether the
@@ -309,20 +339,9 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-frozen-assertion-wire-format
 	 */
 	public function createAssertion(array $subject, array $options = []): string {
-		$iat = time();
-		$exp = ($iat + ($options['ttl'] ?? self::ASSERTION_TTL));
-
-		$claims = [
-			'sub' => $subject['subjectRef'],
-			'audience' => $subject['audience'],
-			'organisation' => $subject['organisation'],
-			'trust' => $subject['trust'],
-			'jti' => $subject['jti'],
-			'use' => self::USE_ASSERTION,
-			'iat' => $iat,
-			'exp' => $exp,
-			'iss' => self::ISSUER,
-		];
+		$claims = $this->identityClaims(subject: $subject, trust: $subject['trust'])
+			+ ['jti' => $subject['jti'], 'use' => self::USE_ASSERTION]
+			+ $this->lifetimeClaims(iat: time(), ttl: ($options['ttl'] ?? self::ASSERTION_TTL));
 
 		$scope = $this->scopeClaim(scopeClaim: ($options['scopeClaim'] ?? ''), scopeValue: ($options['scopeValue'] ?? ''));
 

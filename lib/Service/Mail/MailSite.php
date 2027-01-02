@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Mail;
 
-use OCA\Portaliq\Service\PortalOrganisationConfigService;
+use OCA\Portaliq\Kernel\Contracts\PortalOrganisationConfigServiceInterface;
 use OCA\Portaliq\Service\PortalResolver;
 use Throwable;
 
@@ -49,11 +49,11 @@ class MailSite {
 	 * Constructor.
 	 *
 	 * @param PortalResolver                  $portals       Finds the tenant's portal.
-	 * @param PortalOrganisationConfigService $organisations Names the tenant.
+	 * @param PortalOrganisationConfigServiceInterface $organisations Names the tenant.
 	 */
 	public function __construct(
 		private readonly PortalResolver $portals,
-		private readonly PortalOrganisationConfigService $organisations,
+		private readonly PortalOrganisationConfigServiceInterface $organisations,
 	) {
 	}//end __construct()
 

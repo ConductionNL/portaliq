@@ -61,7 +61,7 @@ class MessageBoxConfigNormaliser {
 		}
 
 		$method = ($declared['recipientProvider'] ?? null);
-		if (ProviderMethodName::accepts(name: $method) === false) {
+		if ((new ProviderMethodName())->accepts(name: $method) === false) {
 			return $collection;
 		}
 

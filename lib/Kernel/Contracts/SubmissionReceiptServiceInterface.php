@@ -42,28 +42,28 @@ interface SubmissionReceiptServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const RECEIPT_PDF = 'ok';
+	public const RECEIPT_PDF = ReceiptPdfStatus::PDF;
 
 	/**
 	 * receiptPdf(): no receipt of this subject has that id.
 	 *
 	 * @var string
 	 */
-	public const RECEIPT_NOT_FOUND = 'not_found';
+	public const RECEIPT_NOT_FOUND = ReceiptPdfStatus::NOT_FOUND;
 
 	/**
 	 * receiptPdf(): OpenRegister cannot render a PDF here.
 	 *
 	 * @var string
 	 */
-	public const RECEIPT_PDF_UNAVAILABLE = 'pdf_unavailable';
+	public const RECEIPT_PDF_UNAVAILABLE = ReceiptPdfStatus::PDF_UNAVAILABLE;
 
 	/**
 	 * receiptPdf(): OpenRegister failed to render it.
 	 *
 	 * @var string
 	 */
-	public const RECEIPT_PDF_FAILED = 'pdf_failed';
+	public const RECEIPT_PDF_FAILED = ReceiptPdfStatus::PDF_FAILED;
 
 	/**
 	 * Record the WMEBV receipt + proof log for one successful create-action.

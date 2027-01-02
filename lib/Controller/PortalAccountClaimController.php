@@ -33,6 +33,7 @@ namespace OCA\Portaliq\Controller;
 use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\WaitingAccountClaimOutcome;
 use OCA\Portaliq\Kernel\Contracts\WaitingAccountInvitationInterface;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
 use OCP\AppFramework\Controller;
@@ -112,10 +113,10 @@ class PortalAccountClaimController extends Controller implements PortalProtected
 		} catch (Throwable $exception) {
 			// The class only: a message or a trace could carry the secret.
 			$this->logger->error('Portal invitation redeem failed', ['exception' => get_class($exception)]);
-			$result = WaitingAccountInvitationInterface::BUSY;
+			$result = WaitingAccountClaimOutcome::BUSY;
 		}
 
-		if ($result === WaitingAccountInvitationInterface::CLAIMED) {
+		if ($result === WaitingAccountClaimOutcome::CLAIMED) {
 			return new JSONResponse($this->claimed(subject: $subject));
 		}
 
@@ -165,11 +166,11 @@ class PortalAccountClaimController extends Controller implements PortalProtected
 	 */
 	private function answer(string $result): JSONResponse {
 		return match ($result) {
-			WaitingAccountInvitationInterface::CLAIMED => new JSONResponse(['claimed' => true]),
-			WaitingAccountInvitationInterface::LOCKED => new JSONResponse(['error' => 'too_many_attempts'], Http::STATUS_TOO_MANY_REQUESTS),
-			WaitingAccountInvitationInterface::CANNOT_RECEIVE => new JSONResponse(['error' => 'account_cannot_receive'], Http::STATUS_FORBIDDEN),
-			WaitingAccountInvitationInterface::CONFLICT => new JSONResponse(['error' => 'invitation_conflict'], Http::STATUS_CONFLICT),
-			WaitingAccountInvitationInterface::BUSY => new JSONResponse(['error' => 'try_again'], Http::STATUS_SERVICE_UNAVAILABLE),
+			WaitingAccountClaimOutcome::CLAIMED => new JSONResponse(['claimed' => true]),
+			WaitingAccountClaimOutcome::LOCKED => new JSONResponse(['error' => 'too_many_attempts'], Http::STATUS_TOO_MANY_REQUESTS),
+			WaitingAccountClaimOutcome::CANNOT_RECEIVE => new JSONResponse(['error' => 'account_cannot_receive'], Http::STATUS_FORBIDDEN),
+			WaitingAccountClaimOutcome::CONFLICT => new JSONResponse(['error' => 'invitation_conflict'], Http::STATUS_CONFLICT),
+			WaitingAccountClaimOutcome::BUSY => new JSONResponse(['error' => 'try_again'], Http::STATUS_SERVICE_UNAVAILABLE),
 			default => new JSONResponse(['error' => 'invitation_not_valid'], Http::STATUS_FORBIDDEN),
 		};
 	}//end answer()

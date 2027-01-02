@@ -71,14 +71,11 @@ class PagePortalGuardListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/specs/portaliq-cms/spec.md#requirement-publishing-must-refuse-content-that-would-render-broken
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatingEvent) === false && ($event instanceof ObjectUpdatingEvent) === false) {
+		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;
 		}
 
-		$entity = match (true) {
-			$event instanceof ObjectUpdatingEvent => $event->getNewObject(),
-			default => $event->getObject(),
-		};
+		$entity = $this->entityOf(event: $event);
 
 		$portal = ((array)($entity->getObject() ?? []))['portal'] ?? '';
 		if ($this->portalIsFine(event: $event, entity: $entity, portal: $portal) === true) {
@@ -88,6 +85,21 @@ class PagePortalGuardListener implements IEventListener {
 		$event->stopPropagation();
 		$event->setErrors(['message' => $this->l10n->t('There is no portal %s. Choose one of the existing portals.', [$portal])]);
 	}//end handle()
+
+	/**
+	 * The object a write event is about: the new state of an update, the object of a create.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The event.
+	 *
+	 * @return object The entity.
+	 */
+	private function entityOf(Event $event): object {
+		if ($event instanceof ObjectUpdatingEvent) {
+			return $event->getNewObject();
+		}
+
+		return $event->getObject();
+	}//end entityOf()
 
 	/**
 	 * Whether the write needs no refusal: not a page with a portal, or the portal exists or is kept.

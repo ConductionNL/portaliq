@@ -128,7 +128,7 @@ class ReportThreadFacts implements ReportThreadFactsInterface {
 			}
 
 			$method = ($contribution[self::KEY] ?? null);
-			if (ProviderMethodName::accepts(name: $method) === true) {
+			if ((new ProviderMethodName())->accepts(name: $method) === true) {
 				return ['app' => (string)($contribution['app'] ?? ''), 'method' => (string)$method];
 			}
 		}

@@ -3,10 +3,8 @@
 /**
  * Portaliq Provider Method Name
  *
- * Which method names a manifest may declare for a contributing app's provider
- * (timeline, messages, documents, steps, message box). The name comes from a
- * manifest, so it is held to a plain identifier and never to a method the
- * provider contract already gives a meaning.
+ * Whether a manifest-declared provider method name is one portaliq may call:
+ * a plain identifier that is not one of the contract's own methods.
  *
  * @category Contribution
  * @package  OCA\Portaliq\Contribution
@@ -28,13 +26,13 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Contribution;
 
 /**
- * The rule a declared provider method name must meet.
+ * Decides whether a declared provider method name is well formed and not reserved.
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md
  */
-final class ProviderMethodName {
+class ProviderMethodName {
 	/**
-	 * The contract's own methods, which a declared name may never take.
+	 * The contract's own methods, which a declared name may never use.
 	 */
 	private const RESERVED = ['getContribution', 'getAudience', 'getAudiences', 'getPublicIndex'];
 
@@ -47,7 +45,7 @@ final class ProviderMethodName {
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md
 	 */
-	public static function accepts(mixed $name): bool {
+	public function accepts(mixed $name): bool {
 		if (is_string($name) === false || preg_match('/^[a-z][A-Za-z0-9]*$/', $name) !== 1) {
 			return false;
 		}

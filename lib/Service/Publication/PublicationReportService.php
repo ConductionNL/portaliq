@@ -85,14 +85,14 @@ class PublicationReportService {
 	/**
 	 * The outcomes of submit() and close().
 	 */
-	public const OK              = 'ok';
-	public const OFF             = 'off';
-	public const UNKNOWN         = 'unknown';
-	public const INVALID         = 'invalid';
-	public const TOO_LONG        = 'too_long';
-	public const TOO_MANY        = 'too_many';
-	public const NOT_OWNER       = 'not_owner';
-	public const FAILED          = 'failed';
+	public const OK              = PublicationReportOutcome::OK;
+	public const OFF             = PublicationReportOutcome::OFF;
+	public const UNKNOWN         = PublicationReportOutcome::UNKNOWN;
+	public const INVALID         = PublicationReportOutcome::INVALID;
+	public const TOO_LONG        = PublicationReportOutcome::TOO_LONG;
+	public const TOO_MANY        = PublicationReportOutcome::TOO_MANY;
+	public const NOT_OWNER       = PublicationReportOutcome::NOT_OWNER;
+	public const FAILED          = PublicationReportOutcome::FAILED;
 
 	/**
 	 * Constructor.

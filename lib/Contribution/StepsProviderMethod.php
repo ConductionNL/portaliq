@@ -9,7 +9,7 @@
  * fields that hold the date the organisation answers by and whose turn it is.
  *
  * SECURITY: the provider name passes the same rule as a timeline provider
- * (ProviderMethodName), so a manifest can never make portaliq call one of
+ * (TimelineProviderMethod), so a manifest can never make portaliq call one of
  * the contract's own methods. A provider answer is held to a fixed shape and
  * an entry that does not fit is dropped, never passed on as it came.
  *
@@ -81,7 +81,7 @@ class StepsProviderMethod implements StepsProviderMethodInterface {
 	 * @return array<string, mixed>
 	 */
 	private function withSteps(array $collection, mixed $steps): array {
-		if (is_array($steps) === true && ProviderMethodName::accepts(name: ($steps['provider'] ?? null)) === true) {
+		if (is_array($steps) === true && (new ProviderMethodName())->accepts(name: ($steps['provider'] ?? null)) === true) {
 			$label = ($steps['label'] ?? '');
 			if (is_string($label) === false) {
 				$label = '';

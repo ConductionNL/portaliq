@@ -30,10 +30,10 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Notifications;
 
 use OCA\Portaliq\Kernel\Contracts\MessageBoxSenderInterface;
+use OCA\Portaliq\Kernel\Contracts\PortalOrganisationConfigServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalProviderLocatorInterface;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PortalObjectWriter;
-use OCA\Portaliq\Service\PortalOrganisationConfigService;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -58,7 +58,7 @@ class MessageBoxSender implements MessageBoxSenderInterface {
 	/**
 	 * Wire the sender.
 	 *
-	 * @param PortalOrganisationConfigService $orgConfig The organisation's source.
+	 * @param PortalOrganisationConfigServiceInterface $orgConfig The organisation's source.
 	 * @param PortalProviderLocatorInterface           $locator   Finds the case app's provider.
 	 * @param PortalObjectReader              $reader    Reads the message, scoped to the resident.
 	 * @param PortalObjectWriter              $writer    Writes the notification row.
@@ -67,7 +67,7 @@ class MessageBoxSender implements MessageBoxSenderInterface {
 	 * @param string                          $sendEvent The command's class (a seam for "integriq is absent").
 	 */
 	public function __construct(
-		private readonly PortalOrganisationConfigService $orgConfig,
+		private readonly PortalOrganisationConfigServiceInterface $orgConfig,
 		private readonly PortalProviderLocatorInterface $locator,
 		private readonly PortalObjectReader $reader,
 		private readonly PortalObjectWriter $writer,

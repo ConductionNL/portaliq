@@ -166,21 +166,11 @@ class PortalBlockLayoutFieldWords {
 			return [];
 		}
 
-		$out = [];
-		foreach ($values as $value => $stored) {
-			$entry = $this->valueEntry(value: $value, stored: $stored);
-			if ($entry === null) {
-				continue;
-			}
-
-			$out[$entry['key']] = $entry['word'];
-
-			if (count($out) === self::MAX_VALUES) {
-				break;
-			}
-		}
-
-		return $out;
+		return PortalTextWords::capped(
+			values: $values,
+			max: self::MAX_VALUES,
+			entry: fn (mixed $value, mixed $stored): ?array => $this->valueEntry(value: $value, stored: $stored)
+		);
 	}//end valueWords()
 
 	/**

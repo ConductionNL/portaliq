@@ -103,7 +103,7 @@ class TemplateNextKeys {
 	private function fieldKeys(array $next, mixed $projected): ?array {
 		$out = [];
 		foreach (['startField', 'titleField'] as $key) {
-			if ($this->isField(field: ($next[$key] ?? null), projected: $projected) === false) {
+			if ((new ProjectedFieldName())->isUsable(field: ($next[$key] ?? null), projected: $projected) === false) {
 				return null;
 			}
 
@@ -126,29 +126,13 @@ class TemplateNextKeys {
 	private function narrowing(array $next): array {
 		$out = [];
 		foreach (['recordField', 'recordGroupsField'] as $key) {
-			if ($this->isField(field: ($next[$key] ?? null), projected: null) === true) {
+			if ((new ProjectedFieldName())->isUsable(field: ($next[$key] ?? null), projected: null) === true) {
 				$out[$key] = $next[$key];
 			}
 		}
 
 		return $out;
 	}//end narrowing()
-
-	/**
-	 * Whether a value names a field the collection projects.
-	 *
-	 * @param mixed                   $field     The declared name.
-	 * @param array<int, string>|null $projected The projected fields, null when the collection names none.
-	 *
-	 * @return bool
-	 */
-	private function isField(mixed $field, ?array $projected): bool {
-		if (is_string($field) === false || preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,63}$/', $field) !== 1) {
-			return false;
-		}
-
-		return $projected === null || in_array($field, $projected, true) === true;
-	}//end isField()
 
 	/**
 	 * The projected fields of one collection, or null when it names none.

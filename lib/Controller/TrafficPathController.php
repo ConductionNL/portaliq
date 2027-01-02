@@ -79,35 +79,26 @@ class TrafficPathController extends Controller {
 	/**
 	 * The steps visitors took, from a start point or to an end point.
 	 *
-	 * @param string $portal  The portal slug.
-	 * @param string $from    The first day, YYYY-MM-DD.
-	 * @param string $to      The last day, YYYY-MM-DD.
-	 * @param string $segment The segment id, '' for all visits.
-	 * @param string $mode    `start` (forward) or `end` (backward); '' for start.
-	 * @param string $anchor  A page path, '' for the start or end of a visit.
-	 * @param string $steps   1 to 10 steps after the start or end point; '' for 3.
-	 * @param string $trail   A JSON list with the chosen page per step, null for none; '' for none at all.
+	 * The query carries `portal` (the portal slug), `from` and `to` (the first and
+	 * last day, YYYY-MM-DD), `segment` ('' for all visits), `mode` (`start` or `end`,
+	 * '' for start), `anchor` (a page path, '' for the start or end of a visit),
+	 * `steps` (1 to 10, '' for 3) and `trail` (a JSON list with the chosen page per
+	 * step). A missing or non-string field reads as an empty string.
 	 *
 	 * @return JSONResponse The explorer, or a 400/404 with a reason.
 	 *
 	 * @auth admin-only raw traffic events are an operator's surface, the same posture as the summary and the export
 	 *
 	 * @spec openspec/specs/portal-traffic-path-explorer/spec.md#requirement-the-paths-endpoint-must-count-each-visits-own-path-from-the-raw-events
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- one argument per
-	 * query parameter, which is how the framework hands them over.
 	 */
-	public function paths(
-		string $portal = '',
-		string $from = '',
-		string $to = '',
-		string $segment = '',
-		string $mode = '',
-		string $anchor = '',
-		string $steps = '',
-		string $trail = ''
-	): JSONResponse {
-		$raw = compact('portal', 'from', 'to', 'segment', 'mode', 'anchor', 'steps', 'trail');
+	public function paths(): JSONResponse {
+		$raw = array_fill_keys(['portal', 'from', 'to', 'segment', 'mode', 'anchor', 'steps', 'trail'], '');
+		foreach (array_keys($raw) as $key) {
+			$value = $this->request->getParam($key, '');
+			if (is_string($value) === true) {
+				$raw[$key] = $value;
+			}
+		}
 
 		return $this->explored(query: $this->pathQuery(raw: $raw));
 	}//end paths()

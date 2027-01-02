@@ -43,12 +43,12 @@ interface WaitingAccountInvitationInterface {
 	/**
 	 * The secret was right: the waiting account joined the caller's account.
 	 */
-	public const CLAIMED = 'claimed';
+	public const CLAIMED = WaitingAccountClaimOutcome::CLAIMED;
 
 	/**
 	 * The caller offered too many wrong secrets.
 	 */
-	public const LOCKED = 'locked';
+	public const LOCKED = WaitingAccountClaimOutcome::LOCKED;
 
 	/**
 	 * The caller's own account cannot take over a waiting account: it is not
@@ -56,20 +56,20 @@ interface WaitingAccountInvitationInterface {
 	 * another organisation. About the caller, never about the invitation,
 	 * and nothing is spent or counted (security review L6).
 	 */
-	public const CANNOT_RECEIVE = 'cannot_receive';
+	public const CANNOT_RECEIVE = WaitingAccountClaimOutcome::CANNOT_RECEIVE;
 
 	/**
 	 * The secret is right, but the waiting account carries a claim the
 	 * caller's account holds with another value. Nothing is spent, so the
 	 * invitation stays with its real holder (security review M1).
 	 */
-	public const CONFLICT = 'conflict';
+	public const CONFLICT = WaitingAccountClaimOutcome::CONFLICT;
 
 	/**
 	 * Another request holds the lock of the caller's or the waiting account
 	 * past a short wait. Nothing changed; trying again is safe.
 	 */
-	public const BUSY = 'busy';
+	public const BUSY = WaitingAccountClaimOutcome::BUSY;
 
 	/**
 	 * The audience the session's own account holds now, or '' when it has

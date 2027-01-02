@@ -135,15 +135,11 @@ class ReportController extends Controller {
 	/**
 	 * File a report. No session, no address, no verification.
 	 *
-	 * @param string $caseType The case type whose declaration governs it.
-	 * @param string $register The register the case type lives in.
-	 * @param string $schema The schema the case type lives in.
-	 * @param array<string, mixed> $report `subject`, `body` and the answers.
-	 * @param array<string, mixed> $contact What the reporter chose to give.
-	 * @param string $nonce The challenge nonce, when one was issued.
-	 * @param string $solution The solution to it.
-	 * @param int $expiresAt The expiry issued with the nonce.
-	 * @param string $signature This instance's signature over the nonce.
+	 * The request body carries `caseType` (the case type whose declaration governs
+	 * it), `register` and `schema` (where the case type lives), `report` (`subject`,
+	 * `body` and the answers), `contact` (what the reporter chose to give) and the
+	 * challenge: `nonce`, `solution`, `expiresAt` and `signature`. See filingFields()
+	 * for how a missing or wrongly typed field is read.
 	 *
 	 * @return JSONResponse The receipt code, once.
 	 *
@@ -152,30 +148,65 @@ class ReportController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 60)]
-	public function file(
-		string $caseType,
-		string $register = '',
-		string $schema = '',
-		array $report = [],
-		array $contact = [],
-		string $nonce = '',
-		string $solution = '',
-		int $expiresAt = 0,
-		string $signature = '',
-	): JSONResponse {
+	public function file(): JSONResponse {
+		$fields = $this->filingFields();
 		$site = $this->portals->resolve(request: $this->request, portalSlug: $this->requestedPortal->slug(request: $this->request));
 		if ($site === null) {
 			return new JSONResponse(['error' => 'portal_not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$filing = new ReportFiling(site: $site, report: $report);
-		$filing->contact   = $contact;
-		$filing->caseType  = $caseType;
-		$filing->register  = $register;
-		$filing->schema    = $schema;
-		$filing->challenge = ['nonce' => $nonce, 'solution' => $solution, 'expiresAt' => $expiresAt, 'signature' => $signature];
+		$filing = new ReportFiling(site: $site, report: $fields['report']);
+		$filing->contact   = $fields['contact'];
+		$filing->caseType  = $fields['caseType'];
+		$filing->register  = $fields['register'];
+		$filing->schema    = $fields['schema'];
+		$filing->challenge = $fields['challenge'];
 		return $this->fileReport(filing: $filing);
 	}//end file()
+
+	/**
+	 * The fields of a filing, read from the request.
+	 *
+	 * A missing or non-string text field reads as '', a missing or non-array
+	 * `report` or `contact` as [], and `expiresAt` as its integer value when it is
+	 * a whole number (as the framework cast it for the old int parameter), else 0.
+	 *
+	 * @return array<string, mixed> `caseType`, `register`, `schema`, `report`, `contact` and `challenge`
+	 *                              (`nonce`, `solution`, `expiresAt` and `signature`).
+	 */
+	private function filingFields(): array {
+		$text = [];
+		foreach (['caseType', 'register', 'schema', 'nonce', 'solution', 'signature'] as $key) {
+			$value      = $this->request->getParam($key, '');
+			$text[$key] = '';
+			if (is_string($value) === true) {
+				$text[$key] = $value;
+			}
+		}
+
+		$lists = [];
+		foreach (['report', 'contact'] as $key) {
+			$value       = $this->request->getParam($key, []);
+			$lists[$key] = [];
+			if (is_array($value) === true) {
+				$lists[$key] = $value;
+			}
+		}
+
+		$expiresAt = filter_var($this->request->getParam('expiresAt', 0), FILTER_VALIDATE_INT);
+		if ($expiresAt === false) {
+			$expiresAt = 0;
+		}
+
+		return [
+			'caseType'  => $text['caseType'],
+			'register'  => $text['register'],
+			'schema'    => $text['schema'],
+			'report'    => $lists['report'],
+			'contact'   => $lists['contact'],
+			'challenge' => ['nonce' => $text['nonce'], 'solution' => $text['solution'], 'expiresAt' => $expiresAt, 'signature' => $text['signature']],
+		];
+	}//end filingFields()
 
 	/**
 	 * File a report on a portal that exists: refused without the

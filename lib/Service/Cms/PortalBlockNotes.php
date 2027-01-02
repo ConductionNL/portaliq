@@ -187,7 +187,7 @@ class PortalBlockNotes {
 	 * @return array<string, mixed> ['translations' => ...], or nothing.
 	 */
 	private function translated(array $note): array {
-		$translations = $this->translations(translations: ($note['translations'] ?? null));
+		$translations = (new TranslatedWords())->keep(translations: ($note['translations'] ?? null), clean: $this->words(...));
 		if ($translations === []) {
 			return [];
 		}
@@ -417,31 +417,4 @@ class PortalBlockNotes {
 
 		return $link;
 	}//end link()
-
-	/**
-	 * The words per language: keys are language tags, values `{title?, text?, label?}`.
-	 *
-	 * @param mixed $translations The entry's `translations`.
-	 *
-	 * @return array<string, array<string, string>> The translations.
-	 */
-	private function translations(mixed $translations): array {
-		if (is_array($translations) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($translations as $locale => $words) {
-			if (is_string($locale) === false || preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) !== 1 || is_array($words) === false) {
-				continue;
-			}
-
-			$one = $this->words(words: $words);
-			if ($one !== []) {
-				$out[$locale] = $one;
-			}
-		}
-
-		return $out;
-	}//end translations()
 }//end class

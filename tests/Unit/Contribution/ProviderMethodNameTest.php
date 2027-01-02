@@ -1,71 +1,80 @@
 <?php
 
 /**
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * ProviderMethodName: which declared provider method names portaliq may call.
  *
- * @category Test
+ * @category Tests
  * @package  OCA\Portaliq\Tests\Unit\Contribution
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @link https://portaliq.app
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
  */
 
 declare(strict_types=1);
 
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
-
 namespace OCA\Portaliq\Tests\Unit\Contribution;
 
 use OCA\Portaliq\Contribution\ProviderMethodName;
-use PHPUnit\Framework\Attributes\CoversClass;
+use OCA\Portaliq\Contribution\TimelineProviderMethod;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A declared provider method name is a plain lower-camel identifier and never a method of the provider contract.
- *
- * @spec openspec/specs/portal-contribution-contract/spec.md
+ * The provider method name rules.
  */
-#[CoversClass(ProviderMethodName::class)]
 class ProviderMethodNameTest extends TestCase {
-
 	/**
-	 * @return array<string, array{0: mixed}>
+	 * Names and whether portaliq may call them.
+	 *
+	 * @return array<string, array{0: mixed, 1: bool}>
 	 */
-	public static function acceptedNames(): array {
-		return ['timeline' => ['caseTimeline'], 'single letter' => ['a'], 'digits' => ['list2']];
-	}//end acceptedNames()
-
-	/**
-	 * @return array<string, array{0: mixed}>
-	 */
-	public static function refusedNames(): array {
+	public static function names(): array {
 		return [
-			'contract method'     => ['getContribution'],
-			'audience method'     => ['getAudience'],
-			'audiences method'    => ['getAudiences'],
-			'public index method' => ['getPublicIndex'],
-			'magic method'        => ['__call'],
-			'upper camel'         => ['CaseTimeline'],
-			'dash'                => ['case-timeline'],
-			'empty'               => [''],
-			'not text'            => [12],
-			'null'                => [null],
+			'plain identifier'        => ['caseTimeline', true],
+			'with digits'             => ['events2', true],
+			'leading capital'         => ['CaseTimeline', false],
+			'leading digit'           => ['2events', false],
+			'contains a dash'         => ['case-timeline', false],
+			'magic method'            => ['__call', false],
+			'empty'                   => ['', false],
+			'reserved getContribution' => ['getContribution', false],
+			'reserved getAudience'    => ['getAudience', false],
+			'reserved getAudiences'   => ['getAudiences', false],
+			'reserved getPublicIndex' => ['getPublicIndex', false],
+			'not a string'            => [['events'], false],
+			'null'                    => [null, false],
 		];
-	}//end refusedNames()
+	}//end names()
 
-	#[DataProvider('acceptedNames')]
-	public function testAPlainIdentifierIsAccepted(mixed $name): void {
-		$this->assertTrue(ProviderMethodName::accepts($name));
-	}//end testAPlainIdentifierIsAccepted()
+	/**
+	 * Only a well-formed, non-reserved string is accepted.
+	 *
+	 * @param mixed $name     The declared name.
+	 * @param bool  $expected Whether it is accepted.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('names')]
+	public function testAcceptsOnlyAPlainNonReservedIdentifier(mixed $name, bool $expected): void {
+		$this->assertSame(expected: $expected, actual: (new ProviderMethodName())->accepts(name: $name));
+	}//end testAcceptsOnlyAPlainNonReservedIdentifier()
 
-	#[DataProvider('refusedNames')]
-	public function testAMalformedOrReservedNameIsRefused(mixed $name): void {
-		$this->assertFalse(ProviderMethodName::accepts($name));
-	}//end testAMalformedOrReservedNameIsRefused()
+	/**
+	 * The timeline helper answers exactly as the name check does.
+	 *
+	 * @param mixed $name     The declared name.
+	 * @param bool  $expected Whether it is accepted.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('names')]
+	public function testTheTimelineHelperAgrees(mixed $name, bool $expected): void {
+		$this->assertSame(expected: $expected, actual: (new TimelineProviderMethod())->accepts(name: $name));
+	}//end testTheTimelineHelperAgrees()
 }//end class
