@@ -45,7 +45,7 @@ class FormConfirmationMailerTest extends TestCase {
 	}//end setUp()
 
 	public function testTheMailGoesToTheFormsAddressWithTheReferenceAndTheSummary(): void {
-		$sent = $this->mailer()->send('sanne@example.nl', ['locales' => ['nl']], 'WOO-2026-4F7Q2D', 'Woo-verzoek', [['label' => 'Naam', 'value' => 'Sanne']]);
+		$sent = $this->mailer()->send('sanne@example.nl', ['site' => ['locales' => ['nl']], 'reference' => 'WOO-2026-4F7Q2D', 'formName' => 'Woo-verzoek', 'summary' => [['label' => 'Naam', 'value' => 'Sanne']]]);
 
 		$this->assertTrue($sent);
 		$this->assertSame(['sanne@example.nl'], $this->mailed['to']);
@@ -64,14 +64,14 @@ class FormConfirmationMailerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#2.4
 	 */
 	public function testTheMailNamesTheReceivedMomentTheTermAndTheDeadline(): void {
-		$this->mailer()->send('sanne@example.nl', ['locales' => ['nl']], '2026-0042', 'Bezwaar', [], ['receivedAt' => '2026-10-11T09:00:00+00:00', 'termStartsAt' => '2026-10-13T09:00:00+02:00', 'deadline' => '2026-11-24', 'identifier' => '2026-0042']);
+		$this->mailer()->send('sanne@example.nl', ['site' => ['locales' => ['nl']], 'reference' => '2026-0042', 'formName' => 'Bezwaar', 'summary' => [], 'moments' => ['receivedAt' => '2026-10-11T09:00:00+00:00', 'termStartsAt' => '2026-10-13T09:00:00+02:00', 'deadline' => '2026-11-24', 'identifier' => '2026-0042']]);
 
 		$this->assertContains('Received on 11-10-2026.', $this->mailed['texts']);
 		$this->assertContains('The term starts on 13-10-2026.', $this->mailed['texts']);
 		$this->assertContains('You can expect a decision by 24-11-2026.', $this->mailed['texts']);
 
 		$this->setUp();
-		$this->mailer()->send('sanne@example.nl', [], 'R', 'F', [], ['deadline' => 'not a date']);
+		$this->mailer()->send('sanne@example.nl', ['site' => [], 'reference' => 'R', 'formName' => 'F', 'summary' => [], 'moments' => ['deadline' => 'not a date']]);
 		$this->assertStringNotContainsString('decision', implode(' ', $this->mailed['texts']));
 	}//end testTheMailNamesTheReceivedMomentTheTermAndTheDeadline()
 
@@ -84,7 +84,7 @@ class FormConfirmationMailerTest extends TestCase {
 	}//end testTheAddressIsTheFirstValidEmailAnswer()
 
 	public function testARefusingMailServerIsAFalseAndTheTransportIsNotQuoted(): void {
-		$sent = $this->mailer(failWith: new RuntimeException('smtp down for sanne@example.nl'))->send('sanne@example.nl', [], 'R', 'F', []);
+		$sent = $this->mailer(failWith: new RuntimeException('smtp down for sanne@example.nl'))->send('sanne@example.nl', ['site' => [], 'reference' => 'R', 'formName' => 'F', 'summary' => []]);
 
 		$this->assertFalse($sent);
 		$this->assertNotSame([], $this->logged);
@@ -112,7 +112,7 @@ class FormConfirmationMailerTest extends TestCase {
 			)
 			->willReturn(['subject' => 'Ontvangen', 'body' => 'Wij hebben R-7 ontvangen.']);
 
-		$sent = $this->mailer(renderer: $renderer)->send('sanne@example.nl', ['slug' => ' gemeente ', 'title' => ' Gemeente Voorbeeld '], 'R-7', 'Woo-verzoek', []);
+		$sent = $this->mailer(renderer: $renderer)->send('sanne@example.nl', ['site' => ['slug' => ' gemeente ', 'title' => ' Gemeente Voorbeeld '], 'reference' => 'R-7', 'formName' => 'Woo-verzoek', 'summary' => []]);
 
 		$this->assertTrue($sent);
 		$this->assertSame('Ontvangen', $this->mailed['subject']);
@@ -134,8 +134,8 @@ class FormConfirmationMailerTest extends TestCase {
 			return true;
 		});
 
-		$this->assertTrue($this->mailer(mailLog: $log)->send('sanne@example.nl', ['slug' => ' gemeente '], 'R-1', 'F', []));
-		$this->assertFalse($this->mailer(failWith: new RuntimeException('down'), mailLog: $log)->send('piet@example.nl', ['slug' => 'dorp'], 'R-2', 'F', []));
+		$this->assertTrue($this->mailer(mailLog: $log)->send('sanne@example.nl', ['site' => ['slug' => ' gemeente '], 'reference' => 'R-1', 'formName' => 'F', 'summary' => []]));
+		$this->assertFalse($this->mailer(failWith: new RuntimeException('down'), mailLog: $log)->send('piet@example.nl', ['site' => ['slug' => 'dorp'], 'reference' => 'R-2', 'formName' => 'F', 'summary' => []]));
 
 		$this->assertSame([
 			['gemeente', 'form-confirmation', 'sanne@example.nl', 'delivered', 'R-1'],
@@ -147,7 +147,7 @@ class FormConfirmationMailerTest extends TestCase {
 		$log = $this->createMock(MailLog::class);
 		$log->expects($this->once())->method('record')->willThrowException(new RuntimeException('register down'));
 
-		$this->assertTrue($this->mailer(mailLog: $log)->send('sanne@example.nl', [], 'R', 'F', []));
+		$this->assertTrue($this->mailer(mailLog: $log)->send('sanne@example.nl', ['site' => [], 'reference' => 'R', 'formName' => 'F', 'summary' => []]));
 		$this->assertSame(1, $this->mailed['sent']);
 	}//end testALogThatFailsDoesNotFailTheMail()
 

@@ -52,16 +52,15 @@ interface FormConfirmationMailerInterface {
 	/**
 	 * Send the confirmation.
 	 *
-	 * @param string                                       $email     The address.
-	 * @param array<string, mixed>                         $site      The portal.
-	 * @param string                                       $reference The submission's reference.
-	 * @param string                                       $formName  The form's name.
-	 * @param array<int, array{label: string, value: string}> $summary   The answers to repeat.
-	 * @param array<string, mixed>                         $moments   The destination's confirmation moments: receivedAt, termStartsAt, deadline.
+	 * @param string               $email      The address.
+	 * @param array<string, mixed> $submission The submission: site (the portal), reference (the submission's
+	 *                                         reference), formName (the form's name), summary (the answers to
+	 *                                         repeat, as label and value pairs) and moments (the destination's
+	 *                                         confirmation moments: receivedAt, termStartsAt, deadline; optional).
 	 *
 	 * @return bool True when the mail server took it.
 	 *
 	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
-	public function send(string $email, array $site, string $reference, string $formName, array $summary, array $moments = []): bool;
+	public function send(string $email, array $submission): bool;
 }//end interface
