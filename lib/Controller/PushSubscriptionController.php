@@ -143,23 +143,44 @@ class PushSubscriptionController extends Controller implements PortalProtected {
 	 * @return JSONResponse 204 when stored, 500 when the save failed.
 	 */
 	private function saveSubscription(object $objectService, array $subscription, ?string $existingId): JSONResponse {
+		$row = $subscription + ['createdAt' => gmdate('c'), 'active' => true];
+
+		return $this->storeRow(objectService: $objectService, row: $row, target: ['id' => $existingId, 'failure' => 'Portaliq: push subscription save failed']);
+	}//end saveSubscription()
+
+	/**
+	 * Save a subscription row over the existing one, answering 204 or 500.
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param array<string, mixed> $row           The fields to save.
+	 * @param array{id: string|null, failure: string} $target The id of the stored row, or null, and the log line for a failed save.
+	 *
+	 * @return JSONResponse 204 when stored, 500 when the save failed.
+	 */
+	private function storeRow(object $objectService, array $row, array $target): JSONResponse {
 		try {
-			$objectService->saveObject(
-				object: $subscription + ['createdAt' => gmdate('c'), 'active' => true],
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
-					uuid: $existingId
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$objectService->saveObject(object: $row, options: $this->saveOptions(id: $target['id']), _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: push subscription save failed', ['reason' => $e->getMessage()]);
+			$this->logger->warning($target['failure'], ['reason' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'server_error'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return new JSONResponse([], Http::STATUS_NO_CONTENT);
-	}//end saveSubscription()
+	}//end storeRow()
+
+	/**
+	 * The save options for the subscription register and schema, over the stored row when there is one.
+	 *
+	 * @param string|null $id The id of the stored row, or null for a new one.
+	 *
+	 * @return ObjectSaveOptions
+	 */
+	private function saveOptions(?string $id): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
+			uuid: $id
+		);
+	}//end saveOptions()
 
 	/**
 	 * Deactivate the calling guardian's own subscription for an endpoint.
@@ -176,6 +197,29 @@ class PushSubscriptionController extends Controller implements PortalProtected {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
 	public function unsubscribe(string $endpoint): JSONResponse {
+		$caller = $this->callerContext();
+		if ($caller instanceof JSONResponse) {
+			return $caller;
+		}
+
+		$existingId = $this->findExistingId(objectService: $caller['objectService'], subjectRef: $caller['subjectRef'], endpoint: $endpoint);
+		if ($existingId === null) {
+			// Nothing to deactivate — the end state the caller wants is
+			// already true, so this is a success, not a 404.
+			return new JSONResponse([], Http::STATUS_NO_CONTENT);
+		}
+
+		$row = ['subjectRef' => $caller['subjectRef'], 'endpoint' => $endpoint, 'active' => false];
+
+		return $this->storeRow(objectService: $caller['objectService'], row: $row, target: ['id' => $existingId, 'failure' => 'Portaliq: push unsubscribe save failed']);
+	}//end unsubscribe()
+
+	/**
+	 * The resolved subject's reference and the object service, or the refusal: 401 without a subject, 500 without the service.
+	 *
+	 * @return array{objectService: object, subjectRef: string}|JSONResponse
+	 */
+	private function callerContext(): array|JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
 			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
@@ -186,31 +230,8 @@ class PushSubscriptionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'server_error'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		$subjectRef = (string)($subject['subjectRef'] ?? '');
-		$existingId = $this->findExistingId(objectService: $objectService, subjectRef: $subjectRef, endpoint: $endpoint);
-		if ($existingId === null) {
-			// Nothing to deactivate — the end state the caller wants is
-			// already true, so this is a success, not a 404.
-			return new JSONResponse([], Http::STATUS_NO_CONTENT);
-		}
-
-		try {
-			$objectService->saveObject(
-				object: ['subjectRef' => $subjectRef, 'endpoint' => $endpoint, 'active' => false],
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
-					uuid: $existingId
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: push unsubscribe save failed', ['reason' => $e->getMessage()]);
-			return new JSONResponse(['error' => 'server_error'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		return new JSONResponse([], Http::STATUS_NO_CONTENT);
-	}//end unsubscribe()
+		return ['objectService' => $objectService, 'subjectRef' => (string)($subject['subjectRef'] ?? '')];
+	}//end callerContext()
 
 	/**
 	 * Whether an endpoint is an https address on one of the browsers' push
