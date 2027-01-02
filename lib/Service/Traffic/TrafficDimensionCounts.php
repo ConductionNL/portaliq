@@ -372,7 +372,8 @@ class TrafficDimensionCounts {
 	 *
 	 * @spec openspec/changes/archive/2026-11-04-portal-traffic-analytics/specs/portal-traffic-analytics/spec.md#requirement-daily-rollups-must-be-readable-through-the-ordinary-object-api
 	 */
-	public function sessionSources(array $sessions): array {		return [
+	public function sessionSources(array $sessions): array {
+		return [
 			'referrers' => $this->perSession(
 				sessions: $sessions,
 				keys: ['referrerHost', 'channel'],
@@ -403,7 +404,8 @@ class TrafficDimensionCounts {
 	 *
 	 * @spec openspec/specs/portal-traffic-reporting/spec.md#requirement-the-roll-up-counts-searches-that-found-nothing-req-pzr-001
 	 */
-	public function eventSources(array $sessions): array {		$zeroResults = $this->zeroResults(sessions: $sessions);
+	public function eventSources(array $sessions): array {
+		$zeroResults = $this->zeroResults(sessions: $sessions);
 
 		return [
 			'searches' => $this->perEvent(sessions: $sessions, name: 'search', keys: ['searchTerm', 'params.search_term'], label: 'term'),
