@@ -150,3 +150,26 @@ export function inviteMessage(result, tr) {
 		text: tr(texts[result] || 'The invitation could not be sent.'),
 	}
 }
+
+/**
+ * The counted line under the team heading (board conduction/PtTeam: "Zes
+ * mensen uit je organisatie. Een beheerder nodigt uit en kent rollen toe.").
+ *
+ * @param {object|null} team The reader's answer.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {string} The line, or '' when the team is empty.
+ */
+export function teamLede(team, tr) {
+	const count = Array.isArray(team?.people) ? team.people.length : 0
+	if (count === 0) {
+		return ''
+	}
+	return count === 1
+		? tr(
+				'One person from your organisation. An administrator invites and assigns roles.',
+			)
+		: tr(
+				'{count} people from your organisation. An administrator invites and assigns roles.',
+				{ count },
+			)
+}

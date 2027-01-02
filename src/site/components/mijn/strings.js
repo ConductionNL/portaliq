@@ -236,6 +236,11 @@ export default {
 		'Last active': 'Laatst actief',
 		Action: 'Actie',
 		'Everything, the team too': 'Alles, ook het team',
+		'One person from your organisation. An administrator invites and assigns roles.':
+			'Eén persoon uit je organisatie. Een beheerder nodigt uit en kent rollen toe.',
+		'{count} people from your organisation. An administrator invites and assigns roles.':
+			'{count} mensen uit je organisatie. Een beheerder nodigt uit en kent rollen toe.',
+		'Only for administrators': 'Alleen voor beheerders',
 		'Everything except the team': 'Alles behalve het team',
 		Roles: 'Rollen',
 		'Everyone has one role. Change it in the table above.':
@@ -634,6 +639,11 @@ export default {
 		'Last active': 'Last active',
 		Action: 'Action',
 		'Everything, the team too': 'Everything, the team too',
+		'One person from your organisation. An administrator invites and assigns roles.':
+			'One person from your organisation. An administrator invites and assigns roles.',
+		'{count} people from your organisation. An administrator invites and assigns roles.':
+			'{count} people from your organisation. An administrator invites and assigns roles.',
+		'Only for administrators': 'Only for administrators',
 		'Everything except the team': 'Everything except the team',
 		Roles: 'Roles',
 		'Everyone has one role. Change it in the table above.':
@@ -1028,6 +1038,11 @@ export default {
 		'Last active': 'Dernière activité',
 		Action: 'Action',
 		'Everything, the team too': "Tout, l'équipe aussi",
+		'One person from your organisation. An administrator invites and assigns roles.':
+			'Une personne de votre organisation. Un administrateur invite et attribue les rôles.',
+		'{count} people from your organisation. An administrator invites and assigns roles.':
+			'{count} personnes de votre organisation. Un administrateur invite et attribue les rôles.',
+		'Only for administrators': 'Réservé aux administrateurs',
 		'Everything except the team': "Tout sauf l'équipe",
 		Roles: 'Rôles',
 		'Everyone has one role. Change it in the table above.':
@@ -1428,6 +1443,11 @@ export default {
 		'Last active': 'Zuletzt aktiv',
 		Action: 'Aktion',
 		'Everything, the team too': 'Alles, auch das Team',
+		'One person from your organisation. An administrator invites and assigns roles.':
+			'Eine Person aus Ihrer Organisation. Ein Administrator lädt ein und vergibt Rollen.',
+		'{count} people from your organisation. An administrator invites and assigns roles.':
+			'{count} Personen aus Ihrer Organisation. Ein Administrator lädt ein und vergibt Rollen.',
+		'Only for administrators': 'Nur für Administratoren',
 		'Everything except the team': 'Alles außer dem Team',
 		Roles: 'Rollen',
 		'Everyone has one role. Change it in the table above.':

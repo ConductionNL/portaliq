@@ -20,13 +20,26 @@
 					<h2 v-if="label" class="utrecht-heading-2 pq-team__title">
 						{{ label }}
 					</h2>
-					<span
-						v-if="seats"
-						class="pq-team__chip"
-						data-testid="nl-own-team-seats"
-						>{{ seats }}</span
-					>
+					<span class="pq-team__chips">
+						<span
+							class="pq-team__chip pq-team__chip--admin"
+							data-testid="nl-own-team-admin-only"
+							>{{ tr('Only for administrators') }}</span
+						>
+						<span
+							v-if="seats"
+							class="pq-team__chip"
+							data-testid="nl-own-team-seats"
+							>{{ seats }}</span
+						>
+					</span>
 				</div>
+				<p
+					v-if="lede"
+					class="utrecht-paragraph pq-team__lede"
+					data-testid="nl-own-team-lede">
+					{{ lede }}
+				</p>
 				<p
 					v-if="actionFailed"
 					class="utrecht-paragraph"
@@ -225,7 +238,13 @@ import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import { ownShell } from '../ownData.js'
 import ownRowsMixin from '../ownRowsMixin.js'
-import { inviteMessage, roleSummary, seatsText, teamLines } from './team.js'
+import {
+	inviteMessage,
+	roleSummary,
+	seatsText,
+	teamLede,
+	teamLines,
+} from './team.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -258,6 +277,14 @@ export default {
 		 */
 		lines() {
 			return teamLines(this.team, this.tr, this.mijn?.locale || this.locale)
+		},
+
+		/**
+		 * @return {string} The counted line under the heading.
+		 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-sees-the-portal-team-against-the-seats-req-cou-002
+		 */
+		lede() {
+			return teamLede(this.team, this.tr)
 		},
 
 		/**
@@ -422,6 +449,23 @@ export default {
 
 .pq-team__title {
 	margin: 0;
+}
+
+.pq-team__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.pq-team__chip--admin {
+	background-color: transparent;
+	border: 1px solid currentcolor;
+}
+
+/* Board conduction/PtTeam: the counted line under the heading, muted. */
+.pq-team__lede {
+	margin-block: 0 0.75rem;
+	color: var(--utrecht-document-muted-color, inherit);
 }
 
 .pq-team__chip {
