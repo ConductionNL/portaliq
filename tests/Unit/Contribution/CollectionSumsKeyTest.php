@@ -70,6 +70,25 @@ class CollectionSumsKeyTest extends TestCase {
 	}//end testNothingUsableLeavesNoKey()
 
 	/**
+	 * A label that is not a string, is blank or is over the length limit drops its sum.
+	 *
+	 * @return void
+	 */
+	public function testALabelThatIsNotAShortTextDropsItsSum(): void {
+		$key  = new CollectionSumsKey();
+		$sums = [
+			['label' => 5, 'field' => 'a'],
+			['label' => '   ', 'field' => 'a'],
+			['label' => str_repeat('x', 201), 'field' => 'a'],
+			['label' => str_repeat('x', 200), 'field' => 'a'],
+		];
+
+		$result = $key->normalise(collection: ['fields' => ['a'], 'sums' => $sums]);
+
+		$this->assertSame(expected: [['label' => str_repeat('x', 200), 'field' => 'a']], actual: $result['sums']);
+	}//end testALabelThatIsNotAShortTextDropsItsSum()
+
+	/**
 	 * Each malformed sum goes on its own: not a map, a field that is no field
 	 * name, a condition that is not a map, and a condition with no usable value.
 	 *
