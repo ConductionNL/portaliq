@@ -101,12 +101,8 @@ class ChangeRuleNoticesTest extends TestCase {
 
 		$collection = ['register' => 'reg', 'schema' => 'case', 'scopeField' => 'owner', 'scopeClaim' => 'kvk', 'via' => ['x'], 'fields' => ['title'], 'filter' => ['status' => 'open']];
 		$recipients = $this->notices->recipients(
-			appId: 'zaken',
-			field: 'kvkNumber',
-			claim: 'kvk',
-			collection: $collection,
-			data: ['kvkNumber' => '12345678'],
-			record: ['id' => 'r-9', 'organisation' => 'gemeente-x']
+			rule: ['appId' => 'zaken', 'field' => 'kvkNumber', 'claim' => 'kvk', 'collection' => $collection],
+			record: ['id' => 'r-9', 'organisation' => 'gemeente-x', 'data' => ['kvkNumber' => '12345678']]
 		);
 
 		$this->assertSame([['account' => $first, 'row' => ['id' => 'r-9', 'title' => 'Permit']]], $recipients);
@@ -126,7 +122,7 @@ class ChangeRuleNoticesTest extends TestCase {
 
 		$this->assertSame(
 			[['account' => $account, 'row' => ['id' => 'r-1']]],
-			$this->notices->recipients(appId: 'zaken', field: 'f', claim: 'bsn', collection: [], data: ['f' => 'v'], record: ['id' => 'r-1', 'organisation' => ''])
+			$this->notices->recipients(rule: ['appId' => 'zaken', 'field' => 'f', 'claim' => 'bsn', 'collection' => []], record: ['id' => 'r-1', 'organisation' => '', 'data' => ['f' => 'v']])
 		);
 	}//end testABareCollectionReadsWithTheDefaults()
 
@@ -139,10 +135,11 @@ class ChangeRuleNoticesTest extends TestCase {
 		$this->accounts->expects($this->never())->method('find');
 		$this->reader->expects($this->never())->method('readObject');
 		$record = ['id' => 'r-9', 'organisation' => ''];
+		$rule   = ['appId' => 'a', 'field' => 'f', 'claim' => 'c', 'collection' => []];
 
-		$this->assertSame([], $this->notices->recipients(appId: 'a', field: 'f', claim: 'c', collection: [], data: [], record: $record));
-		$this->assertSame([], $this->notices->recipients(appId: 'a', field: 'f', claim: 'c', collection: [], data: ['f' => 123], record: $record));
-		$this->assertSame([], $this->notices->recipients(appId: 'a', field: 'f', claim: 'c', collection: [], data: ['f' => ''], record: $record));
-		$this->assertSame([], $this->notices->recipients(appId: 'a', field: 'f', claim: 'c', collection: [], data: ['f' => 'v'], record: ['id' => '', 'organisation' => '']));
+		$this->assertSame([], $this->notices->recipients(rule: $rule, record: $record + ['data' => []]));
+		$this->assertSame([], $this->notices->recipients(rule: $rule, record: $record + ['data' => ['f' => 123]]));
+		$this->assertSame([], $this->notices->recipients(rule: $rule, record: $record + ['data' => ['f' => '']]));
+		$this->assertSame([], $this->notices->recipients(rule: $rule, record: ['id' => '', 'organisation' => '', 'data' => ['f' => 'v']]));
 	}//end testNoValueOrNoRecordIdMeansNoRecipients()
 }//end class
