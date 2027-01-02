@@ -98,6 +98,8 @@ abstract class FormMailer {
 	 * @param IEMailTemplate $mail  The finished mail.
 	 *
 	 * @return bool True when the mail server took it.
+	 *
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	protected function dispatch(string $email, IEMailTemplate $mail): bool {
 		$message = $this->mailer->createMessage();

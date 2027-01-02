@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Portaliq\Kernel\Contracts\PortalAccessRequestServiceInterface;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
+use OCP\Migration\IRepairStep;
 use Throwable;
 
 /**
@@ -40,7 +41,7 @@ use Throwable;
  *
  * @spec openspec/changes/access-requests-open-first/specs/portal-identity/spec.md#requirement-open-access-requests-come-first
  */
-class BackfillAccessRequestStateRank extends RegisterRepairStep {
+class BackfillAccessRequestStateRank extends RegisterRepairStep implements IRepairStep {
 	use ObjectServiceLookup;
 	use PagedSchemaRead;
 

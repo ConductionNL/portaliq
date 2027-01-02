@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Repair;
 
 use OCA\Portaliq\Kernel\Contracts\PortalRegisterContextInterface;
-use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -34,7 +33,7 @@ use Psr\Log\LoggerInterface;
  * object service may be absent), the context that points the object service at
  * a schema, and the logger that names a row that could not be written.
  */
-abstract class RegisterRepairStep implements IRepairStep {
+abstract class RegisterRepairStep {
 
 	/**
 	 * Constructor.

@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
+use OCP\Migration\IRepairStep;
 use Throwable;
 
 /**
@@ -42,7 +43,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-10-07-news-publish-date/tasks.md#T3
  */
-class BackfillNewsPublishedAt extends RegisterRepairStep {
+class BackfillNewsPublishedAt extends RegisterRepairStep implements IRepairStep {
 	use PagedSchemaRead;
 	use ObjectServiceLookup;
 
