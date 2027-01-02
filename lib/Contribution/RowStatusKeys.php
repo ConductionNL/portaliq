@@ -190,14 +190,10 @@ final class RowStatusKeys {
 	 * @spec openspec/changes/rows-status-note-per-state/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-say-a-different-note-per-status
 	 */
 	private function statusNotes(string $display, array $block, ?array $collection): array {
-		if ($display !== 'rows' || is_array($block['statusNotes'] ?? null) === false) {
-			return [];
-		}
-
 		$notes = array_filter(
 			array_map(
 				fn (mixed $note): ?array => $this->statusNote(note: $note, collection: $collection),
-				$block['statusNotes']
+				$this->declaredNotes(display: $display, block: $block)
 			),
 			fn (?array $kept, int|string $value): bool => $kept !== null && $this->isStatusValue(value: $value) === true,
 			ARRAY_FILTER_USE_BOTH
@@ -208,6 +204,23 @@ final class RowStatusKeys {
 
 		return ['statusNotes' => array_slice($notes, 0, self::MAX_TONES, true)];
 	}//end statusNotes()
+
+	/**
+	 * The notes a rows block declares, or none on any other display.
+	 *
+	 * @param string               $display The display.
+	 * @param array<string, mixed> $block   The declared block.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function declaredNotes(string $display, array $block): array {
+		$declared = ($block['statusNotes'] ?? null);
+		if ($display !== 'rows' || is_array($declared) === false) {
+			return [];
+		}
+
+		return $declared;
+	}//end declaredNotes()
 
 	/**
 	 * One status value's note: its name field (required, projected), its
@@ -225,18 +238,29 @@ final class RowStatusKeys {
 			return null;
 		}
 
-		$kept = ['field' => $note['field']];
+		return ['field' => $note['field']] + $this->optionalNoteKeys(note: $note, collection: $collection);
+	}//end statusNote()
+
+	/**
+	 * The moment field and template of a note, each kept only when valid.
+	 *
+	 * @param array<string, mixed>      $note       The declared note.
+	 * @param array<string, mixed>|null $collection The collection it reads.
+	 *
+	 * @return array<string, string>
+	 */
+	private function optionalNoteKeys(array $note, ?array $collection): array {
+		$kept = [];
 		if (($this->projects)($collection, ($note['atField'] ?? null)) === true) {
 			$kept['atField'] = $note['atField'];
 		}
 
-		$template = ($note['template'] ?? null);
-		if ($this->isText(text: $template) === true) {
-			$kept['template'] = trim($template);
+		if ($this->isText(text: ($note['template'] ?? null)) === true) {
+			$kept['template'] = trim($note['template']);
 		}
 
 		return $kept;
-	}//end statusNote()
+	}//end optionalNoteKeys()
 
 	/**
 	 * Whether a value is non-blank text of at most MAX_TEXT characters.

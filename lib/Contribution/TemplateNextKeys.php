@@ -51,8 +51,8 @@ class TemplateNextKeys {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-on-a-record-page-may-say-where-the-record-stands-today-and-what-comes-next
 	 */
 	public function keys(array $block, array $collectionIds, array $collections): array {
-		$next = ($block['next'] ?? null);
-		if (is_string($block['template'] ?? null) === false || is_array($next) === false) {
+		$next = $this->declaredNext(block: $block);
+		if ($next === null) {
 			return [];
 		}
 
@@ -74,6 +74,22 @@ class TemplateNextKeys {
 
 		return ['next' => array_merge(['collection' => $collection], $out, $narrowing)];
 	}//end keys()
+
+	/**
+	 * The block's `next` when it is an array on a text block with a template, else null.
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function declaredNext(array $block): ?array {
+		$next = ($block['next'] ?? null);
+		if (is_string($block['template'] ?? null) === false || is_array($next) === false) {
+			return null;
+		}
+
+		return $next;
+	}//end declaredNext()
 
 	/**
 	 * The collection `next` names, or null when it is not one of this contribution's.
