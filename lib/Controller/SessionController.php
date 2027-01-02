@@ -370,12 +370,11 @@ class SessionController extends Controller {
 	 * the tenant the portal belongs to (#802). An explicit `org` still wins,
 	 * so the portal SPA's `?org=` links are unchanged.
 	 *
-	 * @param string $org The `?org=` slug to log in to.
-	 * @param string $provider One of `digid|eherkenning|eidas|generic`.
-	 * @param string $portal The `?portal=` slug the public site sends when it names no org.
-	 * @param string $silent `1` asks the broker to sign in without a prompt
-	 *                       (signin-session-idle-warning-and-sso D5).
-	 * @param string $returnTo The site page to land on once signed in; only a page on the site route is kept.
+	 * The query carries `org` (the slug to log in to), `provider` (one of
+	 * `digid|eherkenning|eidas|generic`), `portal` (the slug the public site sends
+	 * when it names no org), `silent` (`1` asks the broker to sign in without a
+	 * prompt, signin-session-idle-warning-and-sso D5) and `returnTo` (the site page
+	 * to land on once signed in; only a page on the site route is kept).
 	 *
 	 * @return Response 302 to the broker, or the generic OIDC error.
 	 *
@@ -402,7 +401,9 @@ class SessionController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 30, period: 60)]
-	public function oidcStart(string $org = '', string $provider = '', string $portal = '', string $silent = '', string $returnTo = ''): Response {
+	public function oidcStart(): Response {
+		['org' => $org, 'provider' => $provider, 'portal' => $portal, 'silent' => $silent, 'returnTo' => $returnTo] = $this->oidcStartQuery();
+
 		// The serving portal, resolved once: it names the organisation when
 		// `?org=` is empty, and the login returns to it.
 		$site = $this->siteFor(portal: $portal);
@@ -427,6 +428,26 @@ class SessionController extends Controller {
 		$run->prompt     = $this->rules()->brokerPrompt(silent: $silent);
 		return $this->startOidcLogin(run: $run);
 	}//end oidcStart()
+
+	/**
+	 * The query of an OIDC start: `org`, `provider`, `portal`, `silent` and `returnTo`.
+	 *
+	 * A missing or non-string field reads as an empty string, as the route's old
+	 * parameter defaults did.
+	 *
+	 * @return array{org: string, provider: string, portal: string, silent: string, returnTo: string}
+	 */
+	private function oidcStartQuery(): array {
+		$query = ['org' => '', 'provider' => '', 'portal' => '', 'silent' => '', 'returnTo' => ''];
+		foreach (array_keys($query) as $key) {
+			$value = $this->request->getParam($key, '');
+			if (is_string($value) === true) {
+				$query[$key] = $value;
+			}
+		}
+
+		return $query;
+	}//end oidcStartQuery()
 
 	/**
 	 * Start the OIDC login once the organisation's policy allows the
