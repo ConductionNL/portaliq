@@ -77,17 +77,22 @@ class NextcloudSignInTest extends TestCase {
 		$this->assertSame('noor', $this->signIn->uid());
 	}//end testUidIsTheSignedInUsersUid()
 
-	public function testLoginRedirectSendsTheVisitorToTheLoginFormAndBack(): void {
-		$this->urls->expects($this->once())->method('linkToRoute')
-			->with('core.login.showLoginForm', ['redirect_url' => '/apps/portaliq/site'])
-			->willReturn('/login?redirect_url=%2Fapps%2Fportaliq%2Fsite');
+	public function testASignedOutVisitorGoesToThePortalsOwnSignInPageNeverTheWorkplaceLogin(): void {
+		$this->urls->expects($this->never())->method('linkToRoute');
 
-		$redirect = $this->signIn->loginRedirect('/apps/portaliq/site');
+		$redirect = $this->signIn->signInPageRedirect('/mijn/zaken');
 
 		$this->assertInstanceOf(RedirectResponse::class, $redirect);
 		$this->assertSame(Http::STATUS_FOUND, $redirect->getStatus());
-		$this->assertSame('/login?redirect_url=%2Fapps%2Fportaliq%2Fsite', $redirect->getRedirectURL());
-	}//end testLoginRedirectSendsTheVisitorToTheLoginFormAndBack()
+		$this->assertSame('/mijn?returnTo=%2Fmijn%2Fzaken', $redirect->getRedirectURL());
+	}//end testASignedOutVisitorGoesToThePortalsOwnSignInPageNeverTheWorkplaceLogin()
+
+	public function testTheSignInPageRedirectCarriesNoForeignOrEmptyReturnAddress(): void {
+		$this->assertSame('/mijn', $this->signIn->signInPageRedirect()->getRedirectURL());
+		$this->assertSame('/mijn', $this->signIn->signInPageRedirect('https://evil.example/x')->getRedirectURL());
+		$this->assertSame('/mijn', $this->signIn->signInPageRedirect('//evil.example/x')->getRedirectURL());
+		$this->assertSame('/mijn', $this->signIn->signInPageRedirect('/\\evil.example/x')->getRedirectURL());
+	}//end testTheSignInPageRedirectCarriesNoForeignOrEmptyReturnAddress()
 
 	public function testAnUnknownPortalAndAPortalWithoutTheModeAnswerTheSame404(): void {
 		$unknown = $this->signIn->portalOffering(null);

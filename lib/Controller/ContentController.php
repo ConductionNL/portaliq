@@ -40,6 +40,7 @@ use OCA\Portaliq\Kernel\Contracts\PublicAssistantChannelInterface;
 use OCA\Portaliq\Kernel\Contracts\PublicSourceScopeInterface;
 use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 use OCA\Portaliq\Kernel\Contracts\TrafficConfigResolverInterface;
+use OCA\Portaliq\Service\RetiredBundleAddress;
 use OCA\Portaliq\Service\PortalLocales;
 use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Service\Cms\ClosedPortal;
@@ -816,7 +817,8 @@ class ContentController extends Controller {
 
 	/**
 	 * The address behind "Wachtwoord vergeten", or '' when the portal does not
-	 * offer the Nextcloud account route. Portaliq adds no reset of its own.
+	 * offer the Nextcloud account route. It is the portal's own sign-in page,
+	 * whose card asks for the reset link; the platform's login form is never shown.
 	 *
 	 * @param array<string, mixed> $portal The portal.
 	 *
@@ -829,12 +831,7 @@ class ContentController extends Controller {
 			return '';
 		}
 
-		$back = $this->urlGenerator->linkToRoute(
-			'portaliq.session.nextcloud',
-			['portal' => (string)($portal['slug'] ?? '')]
-		);
-
-		return $this->urlGenerator->linkToRouteAbsolute('core.login.showLoginForm', ['redirect_url' => $back]);
+		return RetiredBundleAddress::OWN_AREA;
 	}//end lostPasswordUrl()
 
 	/**

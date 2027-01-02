@@ -59,7 +59,7 @@ class AccountInvitation {
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
 	 */
 	public function send(IUser $user, array $portal): bool {
-		$link = $this->links->linkFor(user: $user);
+		$link = $this->links->linkFor(user: $user, portalHost: $this->portalHost(portal: $portal));
 		if ($link === '') {
 			return false;
 		}
@@ -72,6 +72,30 @@ class AccountInvitation {
 			portal: $portal
 		);
 	}//end send()
+
+	/**
+	 * The portal's own host: its first verified domain with a valid hostname, or ''.
+	 *
+	 * @param array<string, mixed> $portal The portal.
+	 *
+	 * @return string The host, or '' when the portal has none (the link then stays Nextcloud's).
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 */
+	private function portalHost(array $portal): string {
+		foreach ((array)($portal['domains'] ?? []) as $domain) {
+			if (is_array($domain) === false || ($domain['verified'] ?? false) !== true) {
+				continue;
+			}
+
+			$host = (string)($domain['hostname'] ?? '');
+			if (preg_match('/^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$/', $host) === 1) {
+				return strtolower($host);
+			}
+		}
+
+		return '';
+	}//end portalHost()
 
 	/**
 	 * Whether the user still has to set a password: never signed in.

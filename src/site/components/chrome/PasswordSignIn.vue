@@ -9,10 +9,12 @@
 
 		The form posts straight to the instance's own sign-in (`/login`), never
 		to this app: the password is the platform's business, as it was when
-		the button led to its login page. The platform signs the visitor in and
-		sends the browser on to the account route (`redirect_url`), which mints
-		the portal session and returns to the site. A wrong password lands on
-		the platform's own sign-in page with its own message.
+		the button led to its login page. The post is made from this page
+		(`signInInPage`), so the visitor never meets the platform's page: a
+		signed-in visitor goes on to the account route, which mints the portal
+		session and returns to the site, and a wrong password shows the card's
+		own message here. An account with a second step continues on the
+		platform's challenge page and comes back to the account route.
 
 		The platform refuses a post without its request token, so the token is
 		read the moment the visitor sends from the platform's own sign-in page,
@@ -102,8 +104,53 @@
 				</a>
 			</div>
 			<p v-if="failed" class="pq-password-signin__error" role="alert">
-				{{ failedLabel }}
+				{{ failed === 'refused' ? wrongPasswordLabel : failedLabel }}
 			</p>
+		</form>
+		<form
+			v-if="resetLink && ownReset"
+			class="pq-password-signin pq-password-signin--set"
+			data-testid="site-signin-set-form"
+			@submit.prevent="sendNewPassword">
+			<p
+				v-if="newPasswordState === 'done'"
+				class="pq-password-signin__note"
+				role="status"
+				data-testid="site-signin-set-done">
+				{{ passwordSetLabel }}
+			</p>
+			<template v-else>
+				<div class="pq-password-signin__field">
+					<label class="pq-password-signin__label" :for="`${id}-new`">{{
+						newPasswordLabel
+					}}</label>
+					<input
+						:id="`${id}-new`"
+						v-model="newPassword"
+						class="pq-password-signin__input"
+						name="new-password"
+						type="password"
+						autocomplete="new-password"
+						required
+						data-testid="site-signin-set-password" />
+				</div>
+				<div class="pq-password-signin__row">
+					<button
+						type="submit"
+						class="pq-password-signin__button"
+						:disabled="newPasswordSending"
+						data-testid="site-signin-set-send">
+						{{ setPasswordButtonLabel }}
+					</button>
+				</div>
+				<p
+					v-if="newPasswordState !== ''"
+					class="pq-password-signin__error"
+					role="alert"
+					data-testid="site-signin-set-error">
+					{{ newPasswordMessage }}
+				</p>
+			</template>
 		</form>
 		<form
 			v-if="resetting"
@@ -157,10 +204,15 @@ import {
 	webauthnAddresses,
 } from '../../lib/passkeySignIn.js'
 import {
+	addressAfterSignIn,
+	blankCardState,
 	platformAddresses,
+	postSignIn,
 	requestReset,
 	requestTokenFromPage,
 	resetAddress,
+	setNewPassword,
+	takeResetLink,
 } from '../../lib/passwordSignIn.js'
 
 let counter = 0
@@ -196,6 +248,38 @@ export default {
 			default: 'Inloggen lukt nu niet. Probeer het later opnieuw.',
 		},
 
+		/** The new-password form's field label, for a person who opened the mailed link. */
+		newPasswordLabel: { type: String, default: 'Nieuw wachtwoord' },
+		/** The new-password form's button. */
+		setPasswordButtonLabel: { type: String, default: 'Wachtwoord opslaan' },
+
+		/** What the page says once the new password is set. */
+		passwordSetLabel: {
+			type: String,
+			default: 'Je nieuwe wachtwoord is opgeslagen. Je kunt nu inloggen.',
+		},
+
+		/** What the page says when the mailed link is used up, expired or wrong. */
+		invalidLinkLabel: {
+			type: String,
+			default:
+				'Deze link werkt niet meer. Vraag een nieuwe link aan via "Wachtwoord vergeten".',
+		},
+
+		/** What the page says when the platform's password rules refuse the new password. */
+		passwordRefusedLabel: {
+			type: String,
+			default:
+				'Dit wachtwoord is niet toegestaan. Kies een langer of moeilijker wachtwoord.',
+		},
+
+		/** What the card says when the platform did not accept the e-mail address and password. */
+		wrongPasswordLabel: {
+			type: String,
+			default:
+				'Het e-mailadres of het wachtwoord klopt niet. Controleer beide en probeer het opnieuw.',
+		},
+
 		/** The passkey button's text, from the card's `passkey`; empty when the card does not turn passkeys on. */
 		passkeyLabel: { type: String, default: '' },
 	},
@@ -204,15 +288,12 @@ export default {
 		counter += 1
 		return {
 			id: `pq-password-signin-${counter}`,
-			user: '',
-			token: '',
-			sending: false,
-			failed: false,
-			resetting: false,
-			resetEmail: '',
-			resetSending: false,
-			resetSent: false,
-			resetFailed: false,
+			// Read once, and taken out of the address bar, so the token does not stay in the page's address.
+			mailedLink: takeResetLink(
+				typeof window === 'undefined' ? undefined : window,
+			),
+
+			...blankCardState(),
 		}
 	},
 
@@ -239,6 +320,28 @@ export default {
 		 */
 		ownReset() {
 			return this.reset.url !== ''
+		},
+
+		/**
+		 * @return {{userId: string, token: string}|null} The mailed link's account and token from the page's address.
+		 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+		 */
+		resetLink() {
+			return this.mailedLink
+		},
+
+		/**
+		 * @return {string} What the new-password form says about a failed try.
+		 *
+		 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+		 */
+		newPasswordMessage() {
+			if (this.newPasswordState === 'refused') {
+				return this.passwordRefusedLabel
+			}
+			return this.newPasswordState === 'invalid'
+				? this.invalidLinkLabel
+				: this.failedLabel
 		},
 
 		/**
@@ -350,6 +453,27 @@ export default {
 		},
 
 		/**
+		 * Set the new password with the mailed link's token. A refused password
+		 * keeps the form for another try; a set password ends it.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
+		 */
+		async sendNewPassword() {
+			this.newPasswordSending = true
+			this.newPasswordState = ''
+			this.newPasswordState = await setNewPassword({
+				...this.reset,
+				...this.resetLink,
+				password: this.newPassword,
+			})
+			this.newPasswordSending = false
+			if (this.newPasswordState === 'done') {
+				this.newPassword = ''
+			}
+		},
+
+		/**
 		 * The request token from the platform's sign-in page, else from `/csrftoken`.
 		 *
 		 * @return {Promise<string>} The token, '' when neither gives one.
@@ -384,6 +508,8 @@ export default {
 		 *
 		 * @param {SubmitEvent} event The submit.
 		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-ways-in/spec.md
 		 */
 		async send(event) {
 			if (this.token !== '') {
@@ -399,7 +525,28 @@ export default {
 				return
 			}
 			await this.$nextTick()
-			this.$refs.form.submit()
+			await this.signInInPage()
+		},
+
+		/**
+		 * Post the card to the platform's sign-in from the page, so the visitor
+		 * never sees the platform's own page: a wrong password stays on this card,
+		 * a signed-in visitor goes on to the account route, and an account with a
+		 * second step continues on the platform's challenge page, which comes back
+		 * to the account route afterwards.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/portal-own-sign-in-page/specs/portal-nextcloud-account-login/spec.md#scenario-a-wrong-password-stays-on-the-portal-page
+		 */
+		async signInInPage() {
+			const result = await postSignIn({ login: this.addresses.login, form: this.$refs.form })
+			const next = addressAfterSignIn(result, this.redirectUrl || '/')
+			if (next === null) {
+				this.sending = false
+				this.failed = 'refused'
+				return
+			}
+			window.location.assign(next)
 		},
 	},
 }

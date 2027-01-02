@@ -73,6 +73,7 @@ class PortalSignInText {
 		'lostPasswordLabel',
 		'resetButtonLabel',
 		'resetSentLabel',
+		'wrongPasswordLabel',
 		'passkey',
 	];
 

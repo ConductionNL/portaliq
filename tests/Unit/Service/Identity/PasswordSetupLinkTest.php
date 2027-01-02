@@ -43,6 +43,23 @@ class PasswordSetupLinkTest extends TestCase {
 		);
 	}//end testTheLinkIsNextcloudsResetFormWithALostPasswordToken()
 
+	public function testWithAPortalHostTheLinkOpensThePortalsOwnSignInCard(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('j.bos@example.org');
+		$user->method('getEMailAddress')->willReturn('j.bos@example.org');
+
+		$tokens = $this->createMock(IVerificationToken::class);
+		$tokens->method('create')->willReturn('tok-1');
+
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->expects($this->never())->method('linkToRouteAbsolute');
+
+		$this->assertSame(
+			'https://zuiddrecht.nl/mijn#resetUser=j.bos%40example.org&resetToken=tok-1',
+			(new PasswordSetupLink(tokens: $tokens, urls: $urls))->linkFor(user: $user, portalHost: 'zuiddrecht.nl')
+		);
+	}//end testWithAPortalHostTheLinkOpensThePortalsOwnSignInCard()
+
 	public function testAUserWithoutAnAddressGetsNoLink(): void {
 		$user = $this->createMock(IUser::class);
 		$user->method('getEMailAddress')->willReturn(null);

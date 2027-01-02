@@ -70,7 +70,10 @@
                     "form": "password",
                     "userLabel": "E-mailadres",
                     "passwordLabel": "Wachtwoord",
-                    "lostPasswordLabel": "Wachtwoord vergeten"
+                    "lostPasswordLabel": "Wachtwoord vergeten",
+                    "resetButtonLabel": "Stuur mij een link",
+                    "resetSentLabel": "Hoort dit adres bij een account? Dan ontvangt u zo een e-mail met een link om een nieuw wachtwoord te kiezen.",
+                    "wrongPasswordLabel": "Het e-mailadres of het wachtwoord klopt niet. Controleert u beide en probeert u het opnieuw?"
                 }
             },
             "signInPage": {
@@ -103,7 +106,10 @@
                             "button": "Log in",
                             "userLabel": "E-mail address",
                             "passwordLabel": "Password",
-                            "lostPasswordLabel": "Forgot your password"
+                            "lostPasswordLabel": "Forgot your password",
+                            "resetButtonLabel": "Send me a link",
+                            "resetSentLabel": "Does this address belong to an account? Then you will receive an e-mail with a link to choose a new password shortly.",
+                            "wrongPasswordLabel": "The e-mail address or the password is not right. Please check both and try again."
                         }
                     },
                     "signInPage": {

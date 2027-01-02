@@ -29,7 +29,7 @@ class AccountInvitationTest extends TestCase {
 		$user->method('getEMailAddress')->willReturn('j.bos@example.org');
 
 		$links = $this->createMock(PasswordSetupLink::class);
-		$links->method('linkFor')->with($user)->willReturn('https://nc.example/lostpassword/reset/form/t/j.bos@example.org');
+		$links->method('linkFor')->with($user, '')->willReturn('https://nc.example/lostpassword/reset/form/t/j.bos@example.org');
 
 		$mailer = $this->createMock(PortalIdentityMailer::class);
 		$mailer->expects($this->once())->method('send')
@@ -38,6 +38,34 @@ class AccountInvitationTest extends TestCase {
 
 		$this->assertTrue((new AccountInvitation($links, $mailer))->send(user: $user, portal: self::PORTAL));
 	}//end testTheLinkGoesOutInThePasswordSetupMail()
+
+	public function testTheLinkUsesThePortalsFirstVerifiedHost(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getEMailAddress')->willReturn('j.bos@example.org');
+		$portal = self::PORTAL + ['domains' => [
+			['hostname' => 'pending.example', 'verified' => false],
+			['hostname' => 'Zuiddrecht.NL', 'verified' => true],
+		]];
+
+		$links = $this->createMock(PasswordSetupLink::class);
+		$links->expects($this->once())->method('linkFor')->with($user, 'zuiddrecht.nl')->willReturn('https://zuiddrecht.nl/mijn#resetUser=j&resetToken=t');
+		$mailer = $this->createMock(PortalIdentityMailer::class);
+		$mailer->method('send')->willReturn(true);
+
+		$this->assertTrue((new AccountInvitation($links, $mailer))->send(user: $user, portal: $portal));
+	}//end testTheLinkUsesThePortalsFirstVerifiedHost()
+
+	public function testAPortalWithoutAVerifiedHostKeepsNextcloudsLink(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getEMailAddress')->willReturn('j.bos@example.org');
+
+		$links = $this->createMock(PasswordSetupLink::class);
+		$links->expects($this->once())->method('linkFor')->with($user, '')->willReturn('https://nc.example/x');
+		$mailer = $this->createMock(PortalIdentityMailer::class);
+		$mailer->method('send')->willReturn(true);
+
+		$this->assertTrue((new AccountInvitation($links, $mailer))->send(user: $user, portal: self::PORTAL + ['domains' => [['hostname' => 'bad host!', 'verified' => true]]]));
+	}//end testAPortalWithoutAVerifiedHostKeepsNextcloudsLink()
 
 	public function testNoLinkMeansNoMail(): void {
 		$links = $this->createMock(PasswordSetupLink::class);
