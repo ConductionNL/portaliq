@@ -136,7 +136,7 @@
 				</button>
 			</footer>
 			<label class="pq-reveal__confirm" data-testid="sensitive-reveal-confirm">
-				<input v-model="saved" type="checkbox">
+				<input v-model="saved" type="checkbox" />
 				<span>{{
 					translate(
 						'I saved it in a password vault, not in mail, chat or a document.',

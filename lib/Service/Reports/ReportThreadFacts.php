@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Reports;
 
+use OCA\Portaliq\Contribution\ProviderMethodName;
 use OCA\Portaliq\Contribution\TimelineProviderMethod;
 use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalProviderLocatorInterface;
@@ -127,7 +128,7 @@ class ReportThreadFacts implements ReportThreadFactsInterface {
 			}
 
 			$method = ($contribution[self::KEY] ?? null);
-			if ((new TimelineProviderMethod())->accepts(name: $method) === true) {
+			if ((new ProviderMethodName())->accepts(name: $method) === true) {
 				return ['app' => (string)($contribution['app'] ?? ''), 'method' => (string)$method];
 			}
 		}

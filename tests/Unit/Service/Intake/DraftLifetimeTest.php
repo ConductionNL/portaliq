@@ -38,9 +38,9 @@ class DraftLifetimeTest extends TestCase {
 	 * @return DraftLifetime
 	 */
 	private function lifetime(?array $schema): DraftLifetime {
-		$schemas = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemas = $this->createMock(PortalSchemaReader::class);
 		$schemas->method('readSchema')->willReturn($schema);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable(datetime: '2026-12-30T10:00:00+00:00'));
 		return new DraftLifetime(schemas: $schemas, time: $time);
 	}//end lifetime()

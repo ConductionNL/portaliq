@@ -118,15 +118,11 @@ class CaseActionsResolver {
 		}
 
 		$reference = ($action['crossRefs'][$field] ?? null);
-		if (is_array($reference) === false) {
-			return null;
+		if (is_array($reference) === true && ($reference['register'] ?? null) === $register && ($reference['schema'] ?? null) === $schema) {
+			return $field;
 		}
 
-		if (($reference['register'] ?? null) !== $register || ($reference['schema'] ?? null) !== $schema) {
-			return null;
-		}
-
-		return $field;
+		return null;
 	}//end crossRefField()
 
 	/**

@@ -65,11 +65,47 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @link     https://github.com/ConductionNL/portaliq
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
  *
  * @spec exclude Structural contract wiring, no functional requirement.
  */
 final class ContributionContractRegistrar {
+
+	/**
+	 * Every contract and the class that implements it.
+	 *
+	 * @var array<class-string, class-string>
+	 */
+	private const ALIASES = [
+		AttachedActionResolverInterface::class => AttachedActionResolver::class,
+		CaseStatusLabelFieldInterface::class => CaseStatusLabelField::class,
+		CitizenDocumentUploadInterface::class => CitizenDocumentUpload::class,
+		CitizenWriteConfigNormaliserInterface::class => CitizenWriteConfigNormaliser::class,
+		ConfirmationMailKeysInterface::class => ConfirmationMailKeys::class,
+		CreateActionMatcherInterface::class => CreateActionMatcher::class,
+		CreateBodyInterface::class => CreateBody::class,
+		CrossRefConfigNormaliserInterface::class => CrossRefConfigNormaliser::class,
+		FileFieldConfigNormaliserInterface::class => FileFieldConfigNormaliser::class,
+		FormStepsNormaliserInterface::class => FormStepsNormaliser::class,
+		GuestActionRegistryInterface::class => GuestActionRegistry::class,
+		InboxMessageFieldsInterface::class => InboxMessageFields::class,
+		MessageContactsKeysInterface::class => MessageContactsKeys::class,
+		NoticeRecipientNormaliserInterface::class => NoticeRecipientNormaliser::class,
+		NotificationRuleNormaliserInterface::class => NotificationRuleNormaliser::class,
+		PageChoiceInterface::class => PageChoice::class,
+		PortalContributionFilterInterface::class => PortalContributionFilter::class,
+		PortalContributionRegistryInterface::class => PortalContributionRegistry::class,
+		PortalProviderLocatorInterface::class => PortalProviderLocator::class,
+		ProviderAudiencesInterface::class => ProviderAudiences::class,
+		PublicDetailShapeInterface::class => PublicDetailShape::class,
+		PublicIndexKindsInterface::class => PublicIndexKinds::class,
+		PublicRecordsNormaliserInterface::class => PublicRecordsNormaliser::class,
+		RowActionFilesInterface::class => RowActionFiles::class,
+		RowActionResolverInterface::class => RowActionResolver::class,
+		RowIdentifierInterface::class => RowIdentifier::class,
+		StepsProviderMethodInterface::class => StepsProviderMethod::class,
+		ThemeChoiceInterface::class => ThemeChoice::class,
+		TimelineProviderMethodInterface::class => TimelineProviderMethod::class,
+	];
 
 	/**
 	 * Alias every contract to its implementation.
@@ -81,34 +117,8 @@ final class ContributionContractRegistrar {
 	 * @spec exclude Structural contract wiring, no functional requirement.
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerServiceAlias(AttachedActionResolverInterface::class, AttachedActionResolver::class);
-		$context->registerServiceAlias(CaseStatusLabelFieldInterface::class, CaseStatusLabelField::class);
-		$context->registerServiceAlias(CitizenDocumentUploadInterface::class, CitizenDocumentUpload::class);
-		$context->registerServiceAlias(CitizenWriteConfigNormaliserInterface::class, CitizenWriteConfigNormaliser::class);
-		$context->registerServiceAlias(ConfirmationMailKeysInterface::class, ConfirmationMailKeys::class);
-		$context->registerServiceAlias(CreateActionMatcherInterface::class, CreateActionMatcher::class);
-		$context->registerServiceAlias(CreateBodyInterface::class, CreateBody::class);
-		$context->registerServiceAlias(CrossRefConfigNormaliserInterface::class, CrossRefConfigNormaliser::class);
-		$context->registerServiceAlias(FileFieldConfigNormaliserInterface::class, FileFieldConfigNormaliser::class);
-		$context->registerServiceAlias(FormStepsNormaliserInterface::class, FormStepsNormaliser::class);
-		$context->registerServiceAlias(GuestActionRegistryInterface::class, GuestActionRegistry::class);
-		$context->registerServiceAlias(InboxMessageFieldsInterface::class, InboxMessageFields::class);
-		$context->registerServiceAlias(MessageContactsKeysInterface::class, MessageContactsKeys::class);
-		$context->registerServiceAlias(NoticeRecipientNormaliserInterface::class, NoticeRecipientNormaliser::class);
-		$context->registerServiceAlias(NotificationRuleNormaliserInterface::class, NotificationRuleNormaliser::class);
-		$context->registerServiceAlias(PageChoiceInterface::class, PageChoice::class);
-		$context->registerServiceAlias(PortalContributionFilterInterface::class, PortalContributionFilter::class);
-		$context->registerServiceAlias(PortalContributionRegistryInterface::class, PortalContributionRegistry::class);
-		$context->registerServiceAlias(PortalProviderLocatorInterface::class, PortalProviderLocator::class);
-		$context->registerServiceAlias(ProviderAudiencesInterface::class, ProviderAudiences::class);
-		$context->registerServiceAlias(PublicDetailShapeInterface::class, PublicDetailShape::class);
-		$context->registerServiceAlias(PublicIndexKindsInterface::class, PublicIndexKinds::class);
-		$context->registerServiceAlias(PublicRecordsNormaliserInterface::class, PublicRecordsNormaliser::class);
-		$context->registerServiceAlias(RowActionFilesInterface::class, RowActionFiles::class);
-		$context->registerServiceAlias(RowActionResolverInterface::class, RowActionResolver::class);
-		$context->registerServiceAlias(RowIdentifierInterface::class, RowIdentifier::class);
-		$context->registerServiceAlias(StepsProviderMethodInterface::class, StepsProviderMethod::class);
-		$context->registerServiceAlias(ThemeChoiceInterface::class, ThemeChoice::class);
-		$context->registerServiceAlias(TimelineProviderMethodInterface::class, TimelineProviderMethod::class);
+		foreach (self::ALIASES as $contract => $implementation) {
+			$context->registerServiceAlias($contract, $implementation);
+		}
 	}//end register()
 }//end class

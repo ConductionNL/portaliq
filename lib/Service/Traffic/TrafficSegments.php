@@ -48,6 +48,8 @@ namespace OCA\Portaliq\Service\Traffic;
  */
 class TrafficSegments {
 
+	use TrafficDefinitionFields;
+
 	/**
 	 * The event fields a condition may read.
 	 *
@@ -140,23 +142,6 @@ class TrafficSegments {
 		return array_values($out);
 	}
 
-	/**
-	 * The ids of the portal's goals, as keys.
-	 *
-	 * @param array<int, array<string, mixed>> $goals The portal's resolved goals.
-	 *
-	 * @return array<string, true>
-	 */
-	private function goalIds(array $goals): array {
-		$goalIds = [];
-		foreach ($goals as $goal) {
-			if (is_array($goal) === true && isset($goal['id']) === true) {
-				$goalIds[(string)$goal['id']] = true;
-			}
-		}
-
-		return $goalIds;
-	}
 
 	/**
 	 * One configured row as a segment, or null when it cannot be acted on.

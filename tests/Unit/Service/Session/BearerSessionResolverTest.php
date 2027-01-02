@@ -44,11 +44,8 @@ class BearerSessionResolverTest extends TestCase {
 
 	public function testALiveSessionBearerResolvesToItsSubject(): void {
 		$token = (new PortalJwtService(signingSecret: self::SECRET))->createSession(
-			subjectRef: 's1',
-			audience: 'client',
-			organisation: 'org-1',
-			jti: 'live',
-			trust: 'substantial'
+			subject: ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'jti' => 'live'],
+			options: ['trust' => 'substantial']
 		);
 
 		$subject = $this->resolver(rows: ['live' => ['jti' => 'live', 'revoked' => false]])->resolveFromBearer('Bearer ' . $token);
@@ -61,9 +58,9 @@ class BearerSessionResolverTest extends TestCase {
 
 	public function testEveryOtherBearerIsRefused(): void {
 		$jwt = new PortalJwtService(signingSecret: self::SECRET);
-		$live = $jwt->createSession(subjectRef: 's1', audience: 'client', organisation: 'org-1', jti: 'live');
-		$revoked = $jwt->createSession(subjectRef: 's1', audience: 'client', organisation: 'org-1', jti: 'gone');
-		$unknown = $jwt->createSession(subjectRef: 's1', audience: 'client', organisation: 'org-1', jti: 'nobody');
+		$live = $jwt->createSession(subject: ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'jti' => 'live']);
+		$revoked = $jwt->createSession(subject: ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'jti' => 'gone']);
+		$unknown = $jwt->createSession(subject: ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'jti' => 'nobody']);
 		$resolver = $this->resolver(rows: ['live' => ['jti' => 'live'], 'gone' => ['jti' => 'gone', 'revoked' => 'yes']]);
 
 		foreach ([null, '', 'Bearer ', 'bearer ' . $live, 'Basic ' . $live, 'Bearer ' . $live . 'x', 'Bearer ' . $revoked, 'Bearer ' . $unknown] as $header) {
@@ -84,11 +81,8 @@ class BearerSessionResolverTest extends TestCase {
 	 */
 	public function testAPortalBoundSessionResolvesOnlyWhereItsPortalIsAdmitted(): void {
 		$token = (new PortalJwtService(signingSecret: self::SECRET))->createSession(
-			subjectRef: 's1',
-			audience: 'client',
-			organisation: 'org-1',
-			jti: 'live',
-			context: ['portal' => 'portal-a']
+			subject: ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'jti' => 'live'],
+			options: ['context' => ['portal' => 'portal-a']]
 		);
 		$rows = ['live' => ['jti' => 'live', 'revoked' => false]];
 
@@ -120,8 +114,8 @@ class BearerSessionResolverTest extends TestCase {
 	 */
 	public function testAPortalBoundSessionWithoutAScopeIsRefusedAndAnUnboundOneIsAskedWithItsTrust(): void {
 		$jwt   = new PortalJwtService(signingSecret: self::SECRET);
-		$bound = $jwt->createSession(subjectRef: 's1', audience: 'client', organisation: 'org-1', jti: 'bound', context: ['portal' => 'portal-a']);
-		$free  = $jwt->createSession(subjectRef: 's2', audience: 'client', organisation: 'org-1', jti: 'free');
+		$bound = $jwt->createSession(subject: ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'jti' => 'bound'], options: ['context' => ['portal' => 'portal-a']]);
+		$free  = $jwt->createSession(subject: ['subjectRef' => 's2', 'audience' => 'client', 'organisation' => 'org-1', 'jti' => 'free']);
 		$rows  = ['bound' => ['jti' => 'bound'], 'free' => ['jti' => 'free']];
 
 		$this->assertNull($this->resolver(rows: $rows)->resolveFromBearer('Bearer ' . $bound));
@@ -151,8 +145,8 @@ class BearerSessionResolverTest extends TestCase {
 	public function testASessionBelowTheServingPortalsFloorResolvesToNoSubject(): void {
 		$jwt  = new PortalJwtService(signingSecret: self::SECRET);
 		$bind = ['portal' => 'portal-a'];
-		$low  = $jwt->createSession(subjectRef: 's1', audience: 'client', organisation: 'org-1', jti: 'low', trust: 'low', context: $bind);
-		$high = $jwt->createSession(subjectRef: 's2', audience: 'client', organisation: 'org-1', jti: 'high', trust: 'substantial', context: $bind);
+		$low  = $jwt->createSession(subject: ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'jti' => 'low'], options: ['trust' => 'low', 'context' => $bind]);
+		$high = $jwt->createSession(subject: ['subjectRef' => 's2', 'audience' => 'client', 'organisation' => 'org-1', 'jti' => 'high'], options: ['trust' => 'substantial', 'context' => $bind]);
 		$rows = ['low' => ['jti' => 'low'], 'high' => ['jti' => 'high']];
 
 		$scope = $this->createMock(PortalSessionScope::class);
@@ -173,8 +167,8 @@ class BearerSessionResolverTest extends TestCase {
 	 */
 	public function testAnAdmittedSessionsCompanyIsKeptForTheRequest(): void {
 		$jwt = new PortalJwtService(signingSecret: self::SECRET);
-		$company = $jwt->createSession(subjectRef: 'emp-1', audience: 'employer', organisation: 'org-1', jti: 'live', context: ['kvk' => '12345678']);
-		$revoked = $jwt->createSession(subjectRef: 'emp-2', audience: 'employer', organisation: 'org-1', jti: 'gone', context: ['kvk' => '87654321']);
+		$company = $jwt->createSession(subject: ['subjectRef' => 'emp-1', 'audience' => 'employer', 'organisation' => 'org-1', 'jti' => 'live'], options: ['context' => ['kvk' => '12345678']]);
+		$revoked = $jwt->createSession(subject: ['subjectRef' => 'emp-2', 'audience' => 'employer', 'organisation' => 'org-1', 'jti' => 'gone'], options: ['context' => ['kvk' => '87654321']]);
 		$verified = new VerifiedSessionClaims();
 		$verified->forget();
 		$resolver = $this->resolver(rows: ['live' => ['jti' => 'live'], 'gone' => ['jti' => 'gone', 'revoked' => 'yes']]);

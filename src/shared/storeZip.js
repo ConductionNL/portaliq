@@ -47,7 +47,9 @@ export function zipEntryName(name, index) {
 		.filter((char) => char.charCodeAt(0) > 31)
 		.join('')
 		.trim()
-	return plain === '' || plain === '.' || plain === '..' ? `file-${index + 1}` : plain
+	return plain === '' || plain === '.' || plain === '..'
+		? `file-${index + 1}`
+		: plain
 }
 
 /**
@@ -142,7 +144,9 @@ function joinParts(parts) {
  * @return {Uint8Array} A zip holding the files, stored without compression.
  */
 export function buildZip(files) {
-	const names = uniqueNames(files.map((file, index) => zipEntryName(file.name, index)))
+	const names = uniqueNames(
+		files.map((file, index) => zipEntryName(file.name, index)),
+	)
 	const entries = files.map((file, index) => ({
 		name: ENCODER.encode(names[index]),
 		data: file.data,
@@ -154,6 +158,12 @@ export function buildZip(files) {
 		offsets.push(offset)
 		offset += local.length
 	}
-	const central = joinParts(entries.map((entry, i) => centralPart(entry, offsets[i])))
-	return joinParts([...locals, central, endPart(files.length, { size: central.length, offset })])
+	const central = joinParts(
+		entries.map((entry, i) => centralPart(entry, offsets[i])),
+	)
+	return joinParts([
+		...locals,
+		central,
+		endPart(files.length, { size: central.length, offset }),
+	])
 }

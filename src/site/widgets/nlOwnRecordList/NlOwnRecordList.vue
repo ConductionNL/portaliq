@@ -598,7 +598,10 @@ export default {
 		 * @spec openspec/changes/invoice-cards-any-state/specs/client-documents-overview/spec.md#requirement-a-placement-may-show-its-latest-rows-as-cards-req-cdo-017
 		 */
 		cardRows() {
-			return cardRowsFor(this.allRows, this.display).slice(0, rowLimit(this.limit))
+			return cardRowsFor(this.allRows, this.display).slice(
+				0,
+				rowLimit(this.limit),
+			)
 		},
 
 		/**

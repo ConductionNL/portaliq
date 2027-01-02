@@ -78,7 +78,7 @@ class TrafficPathExploreGoldenTest extends TestCase {
 			$service      = $this->service(traffic: $options['traffic'], maxEvents: $options['maxEvents']);
 			$answers      = [];
 			foreach ($calls as $call) {
-				$answers[] = $service->explore(...$call);
+				$answers[] = $service->explore($call[0], array_combine(['from', 'to', 'segment', 'mode', 'anchor', 'steps', 'trail'], array_slice($call, 1)));
 			}
 
 			$actual[$name] = ['answers' => $answers, 'asked' => $this->asked, 'cached' => array_values($this->cached)];

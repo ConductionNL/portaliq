@@ -48,7 +48,12 @@ function isName(value) {
  * @return {boolean} Whether it names an app, a collection and a condition.
  */
 function isGate(gate) {
-	return Boolean(gate) && isName(gate.app) && isName(gate.collection) && isCondition(gate.where)
+	return (
+		Boolean(gate)
+		&& isName(gate.app)
+		&& isName(gate.collection)
+		&& isCondition(gate.where)
+	)
 }
 
 /**

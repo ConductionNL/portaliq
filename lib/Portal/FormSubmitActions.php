@@ -234,17 +234,10 @@ final class FormSubmitActions {
 	 */
 	private function fileFieldConfigs(array $fields, bool $inGroup): array {
 		$configs = [];
-		foreach ($fields as $field) {
-			if (is_array($field) === false) {
-				continue;
-			}
-
-			if (($field['type'] ?? null) === 'group' && $inGroup === false) {
+		foreach (array_filter($fields, 'is_array') as $field) {
+			if ($inGroup === false && ($field['type'] ?? null) === 'group') {
 				$configs = array_merge($configs, $this->fileFieldConfigs(fields: (array)($field['fields'] ?? []), inGroup: true));
-				continue;
-			}
-
-			if ($this->isFileField(field: $field) === true) {
+			} elseif ($this->isFileField(field: $field) === true) {
 				$configs[$field['id']] = (new FileFieldConfigNormaliser())->apply(entry: [], config: $this->withAcceptList(field: $field), actionType: 'create');
 			}
 		}

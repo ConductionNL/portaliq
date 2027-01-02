@@ -89,7 +89,7 @@ class RunStateHoldersTest extends TestCase {
 	 */
 	public function testAPublicRecordsRunHasSeenNoIdsYet(): void {
 		$provider = new stdClass();
-		$methods  = $this->createMock(originalClassName: TimelineProviderMethod::class);
+		$methods  = $this->createMock(TimelineProviderMethod::class);
 		$run      = new PublicRecordsRun(provider: $provider, methods: $methods);
 
 		$this->assertSame(expected: $provider, actual: $run->provider);

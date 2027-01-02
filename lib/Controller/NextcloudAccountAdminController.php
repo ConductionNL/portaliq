@@ -30,7 +30,7 @@ namespace OCA\Portaliq\Controller;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\NextcloudAccountProvisionerInterface;
-use OCA\Portaliq\Kernel\StaffAction;
+use OCA\Portaliq\Kernel\ProvisionStaffAction;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -127,7 +127,7 @@ class NextcloudAccountAdminController extends Controller {
 		}
 
 		try {
-			$this->actionAuth->requireAction(user: $user, action: StaffAction::PROVISION);
+			$this->actionAuth->requireAction(user: $user, action: ProvisionStaffAction::PROVISION);
 		} catch (OCSForbiddenException $exception) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}

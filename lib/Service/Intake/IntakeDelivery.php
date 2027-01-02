@@ -67,27 +67,22 @@ class IntakeDelivery {
 	 * destination's refusal, or the reference and confirmation moments after
 	 * the confirmation mail went out.
 	 *
-	 * @param array<string, mixed> $binding The form binding.
-	 * @param array<string, mixed> $render The rendered form.
-	 * @param array<string, mixed> $prepared The checked answers and their server-side companions.
-	 * @param array<string, mixed>|null $subject The signed-in subject, if any.
-	 * @param array<string, mixed> $site The portal.
-	 * @param array<string, mixed> $extra More server values: `filledBy` and `applicant` for a desk employee's submission.
-	 * @param array<string, string> $request The request's `origin` and `idempotencyKey` headers.
+	 * @param array<string, mixed> $form The form: `binding` (the form binding), `render` (the rendered form) and `site` (the portal).
+	 * @param array<string, mixed> $sent What was sent: `prepared` (the checked answers and their server-side companions),
+	 *                                   `subject` (the signed-in subject, if any), `desk` (more server values: `filledBy` and
+	 *                                   `applicant` for a desk employee's submission) and `request` (the request's `origin`
+	 *                                   and `idempotencyKey` headers).
 	 *
 	 * @return JSONResponse The acknowledgement or the refusal.
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
-	public function deliver(
-		array $binding,
-		array $render,
-		array $prepared,
-		?array $subject,
-		array $site,
-		array $extra = [],
-		array $request = []
-	): JSONResponse {
+	public function deliver(array $form, array $sent): JSONResponse {
+		['binding' => $binding, 'render' => $render, 'site' => $site] = $form;
+		$prepared = $sent['prepared'];
+		$subject  = ($sent['subject'] ?? null);
+		$extra    = ($sent['desk'] ?? []);
+		$request  = ($sent['request'] ?? []);
 		$waiting = $this->caseCosign?->prepare(binding: $binding, render: $render, answers: $prepared['answers'], now: new DateTimeImmutable());
 		if ($this->cosignerMissing(binding: $binding, waiting: $waiting) === true) {
 			return $this->refusals->cosignerMissing(waiting: $waiting);
@@ -95,7 +90,7 @@ class IntakeDelivery {
 
 		$server    = $this->serverFacts(site: $site, prepared: $prepared, origin: (string)($request['origin'] ?? ''));
 		$server   += $extra + (array)($waiting['server'] ?? []);
-		$submitted = $this->submit(binding: $binding, render: $render, prepared: $prepared, subject: $subject, server: $server, request: $request);
+		$submitted = $this->submit(form: $form, sent: ($sent + ['server' => $server]));
 		if ($submitted === null || $submitted['ok'] === false) {
 			$refusal = (new DestinationRefusal())->forSubmission(submitted: $submitted);
 			return new JSONResponse($refusal['body'], $refusal['status']);
@@ -103,7 +98,8 @@ class IntakeDelivery {
 
 		$caseLink = $this->caseLinks?->forSubmission(subject: $subject, binding: $binding, answer: (array)($submitted['answer'] ?? []));
 
-		return $this->acknowledged(submitted: $submitted, site: $site, render: $render, prepared: $prepared, waiting: $waiting, caseLink: $caseLink);
+		$context = ['site' => $site, 'render' => $render, 'prepared' => $prepared, 'waiting' => $waiting, 'caseLink' => $caseLink];
+		return $this->acknowledged(submitted: $submitted, context: $context);
 	}//end deliver()
 
 	/**
@@ -127,25 +123,22 @@ class IntakeDelivery {
 	/**
 	 * Hand the answers to the destination intake.
 	 *
-	 * @param array<string, mixed>      $binding  The form binding.
-	 * @param array<string, mixed>      $render   The rendered form.
-	 * @param array<string, mixed>      $prepared The checked answers and their server-side companions.
-	 * @param array<string, mixed>|null $subject  The signed-in subject, if any.
-	 * @param array<string, mixed>      $server   What the server knows about the submission.
-	 * @param array<string, string>     $request  The request's `origin` and `idempotencyKey` headers.
+	 * @param array<string, mixed> $form The form: `binding` and `render`.
+	 * @param array<string, mixed> $sent What was sent: `prepared`, `subject` and `request`, as deliver() takes it, and
+	 *                                   `server` (what the server knows about the submission).
 	 *
 	 * @return array<string, mixed>|null The intake's answer, or null without an intake.
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
-	private function submit(array $binding, array $render, array $prepared, ?array $subject, array $server, array $request): ?array {
+	private function submit(array $form, array $sent): ?array {
 		return $this->intake?->submit(
-			binding: $binding,
-			render: $render,
-			answers: $prepared['answers'],
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			server: $server,
-			idempotencyKey: (string)($request['idempotencyKey'] ?? '')
+			binding: $form['binding'],
+			render: $form['render'],
+			answers: $sent['prepared']['answers'],
+			subjectRef: (string)($sent['subject']['subjectRef'] ?? ''),
+			server: $sent['server'],
+			idempotencyKey: (string)($sent['request']['idempotencyKey'] ?? '')
 		);
 	}//end submit()
 
@@ -175,25 +168,18 @@ class IntakeDelivery {
 	 * Send the confirmation mail and answer the citizen with the reference and the confirmation moments.
 	 *
 	 * @param array<string, mixed> $submitted The intake's accepted answer.
-	 * @param array<string, mixed> $site      The portal.
-	 * @param array<string, mixed> $render    The rendered form.
-	 * @param array<string, mixed> $prepared  The checked answers and their server-side companions.
-	 * @param array<string, mixed>|null $waiting The co-signer the case waits on (CaseCosign::prepare()), or null.
-	 * @param array<string, string>|null $caseLink The case the submission became, in the resident's own collections, or null.
+	 * @param array<string, mixed> $context   `site` (the portal), `render` (the rendered form), `prepared` (the checked
+	 *                                        answers and their server-side companions), `waiting` (the co-signer the case
+	 *                                        waits on, CaseCosign::prepare(), or null) and `caseLink` (the case the
+	 *                                        submission became, in the resident's own collections, or null).
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 * @spec openspec/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-opens-the-case-the-submission-became-req-fci-004
 	 */
-	private function acknowledged(
-		array $submitted,
-		array $site,
-		array $render,
-		array $prepared,
-		?array $waiting=null,
-		?array $caseLink=null
-	): JSONResponse {
+	private function acknowledged(array $submitted, array $context): JSONResponse {
+		['site' => $site, 'render' => $render, 'prepared' => $prepared, 'waiting' => $waiting, 'caseLink' => $caseLink] = $context;
 		$invited = $this->caseCosign?->invited(site: $site, render: $render, prepared: $waiting, submitted: $submitted, answers: $prepared['answers']);
 		[$prepared['answers'], $more] = ($invited ?? [$prepared['answers'], []]);
 		$answer    = $submitted['answer'];

@@ -175,15 +175,7 @@ class PortalFigureStateRules {
 			return [];
 		}
 
-		$out = [];
-		foreach ($states as $locale => $value) {
-			$value = $this->text(value: $value);
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $value !== '') {
-				$out[$locale] = $value;
-			}
-		}
-
-		return $out;
+		return PortalTextWords::byLanguage(texts: $states, clean: fn (mixed $text): string => $this->text(value: $text));
 	}//end states()
 
 	/**
@@ -194,10 +186,6 @@ class PortalFigureStateRules {
 	 * @return string The text.
 	 */
 	private function text(mixed $value): string {
-		if (is_scalar($value) === false || is_bool($value) === true) {
-			return '';
-		}
-
-		return mb_substr(trim((string)$value), 0, self::TEXT_LENGTH);
+		return PortalTextWords::cut(value: $value, max: self::TEXT_LENGTH);
 	}//end text()
 }//end class

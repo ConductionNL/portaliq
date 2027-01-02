@@ -37,9 +37,12 @@ export function stepButtonWords(own, address) {
  * @return {{label: string, href: string}|null} The link.
  */
 function backLink(back, address) {
-	const { label, href } = typeof back === 'object' ? backParts(back) : { label: '', href: '' }
+	const { label, href } =
+		typeof back === 'object' ? backParts(back) : { label: '', href: '' }
 
-	return (label !== '' && BACK_HREF.test(href)) ? { label, href: address(href) } : null
+	return label !== '' && BACK_HREF.test(href)
+		? { label, href: address(href) }
+		: null
 }
 
 /**
@@ -49,5 +52,8 @@ function backLink(back, address) {
  * @return {{label: string, href: string}} The parts.
  */
 function backParts(back) {
-	return { label: String(back?.label || '').trim(), href: String(back?.href || '') }
+	return {
+		label: String(back?.label || '').trim(),
+		href: String(back?.href || ''),
+	}
 }

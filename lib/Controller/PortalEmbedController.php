@@ -360,17 +360,19 @@ class PortalEmbedController extends Controller {
 			return new JSONResponse(['errors' => $validated['errors']], Http::STATUS_BAD_REQUEST);
 		}
 
-		return $this->send(site: $site, binding: $binding, render: $render, answers: $validated['answers'], origin: $origin);
+		return $this->send(
+			target: ['site' => $site, 'origin' => $origin],
+			submission: ['binding' => $binding, 'render' => $render, 'answers' => $validated['answers']]
+		);
 	}//end validatedSend()
 
 	/**
 	 * Submit the frame's validated answers into the binding's destination.
 	 *
-	 * @param array<string, mixed> $site    The portal.
-	 * @param array<string, mixed> $binding The binding.
-	 * @param array<string, mixed> $render  What the binding renders to.
-	 * @param array<string, mixed> $answers The answers the portal's checks accepted.
-	 * @param string               $origin  The framing origin.
+	 * `$submission` holds the binding, what it renders to and the answers the portal's checks accepted.
+	 *
+	 * @param array{site: array<string, mixed>, origin: string} $target     The portal and the framing origin.
+	 * @param array<string, array<string, mixed>>               $submission Its `binding`, `render` and `answers`.
 	 *
 	 * @return JSONResponse The reference, its moments and follow link, or the refusal.
 	 *
@@ -379,14 +381,15 @@ class PortalEmbedController extends Controller {
 	 * @SuppressWarnings(PHPMD.StaticAccess) -- DestinationIntake::refusal is the one
 	 * refusal shape the intake and the embed submit share.
 	 */
-	private function send(array $site, array $binding, array $render, array $answers, string $origin): JSONResponse {
+	private function send(array $target, array $submission): JSONResponse {
+		['binding' => $binding, 'render' => $render, 'answers' => $answers] = $submission;
 		// Nothing here reads a bearer: a submission from the frame is
 		// anonymous even when the visitor is signed in elsewhere.
 		$submitted = $this->intake->submit(
 			binding: $binding,
 			render: $render,
 			answers: $answers,
-			server: ['portal' => (string)($site['slug'] ?? ''), 'origin' => $origin],
+			server: ['portal' => (string)($target['site']['slug'] ?? ''), 'origin' => $target['origin']],
 			idempotencyKey: (string)$this->request->getHeader('Idempotency-Key')
 		);
 		if ($submitted['ok'] === false) {

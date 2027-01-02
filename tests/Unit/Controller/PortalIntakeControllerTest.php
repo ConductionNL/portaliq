@@ -42,6 +42,13 @@ class PortalIntakeControllerTest extends TestCase {
 	private array $doubles = [];
 
 	/**
+	 * The request fields the next submit reads.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $params = [];
+
+	/**
 	 * The status controller built beside the intake controller by controller().
 	 *
 	 * @var \OCA\Portaliq\Controller\PortalIntakeStatusController|null
@@ -84,7 +91,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$controller = $this->controller(render: $this->hostedForm());
 		$this->forbidSubmit = true;
 
-		$response = $controller->submit(route: 'aanvragen/verhuizing', answers: ['toelichting' => 'Ik verhuis.']);
+		$response = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['toelichting' => 'Ik verhuis.']])->submit();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertArrayHasKey('postcode', $response->getData()['errors']);
@@ -94,7 +101,7 @@ class PortalIntakeControllerTest extends TestCase {
 	public function testAValidSubmissionIsAcknowledgedWithTheFormsConfirmation(): void {
 		$controller = $this->controller(render: $this->hostedForm());
 
-		$data = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'])->getData();
+		$data = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit()->getData();
 
 		$this->assertSame('2026-0042', $data['reference']);
 		$this->assertSame('registered', $data['state']);
@@ -114,7 +121,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$controller = $this->controller(render: ['kind' => 'external', 'resolvesToNoForm' => false, 'destination' => 'formulieren.example.org', 'settings' => []]);
 		$this->forbidSubmit = true;
 
-		$response = $controller->submit(route: 'aanvragen/verhuizing', answers: []);
+		$response = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => []])->submit();
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 
@@ -124,7 +131,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$controller = $this->controller(render: ['kind' => 'hosted', 'resolvesToNoForm' => true, 'fields' => [], 'settings' => []]);
 		$this->forbidSubmit = true;
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->submit(route: 'aanvragen/verhuizing', answers: [])->getStatus());
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => []])->submit()->getStatus());
 
 	}//end testABindingThatResolvesToNoFormAcceptsNothing()
 
@@ -135,7 +142,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$this->doubles['challenge']->method('accepts')->willReturn(false);
 		$this->forbidSubmit = true;
 
-		$response = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'], nonce: 'nonce-1', solution: 'nonsense');
+		$response = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB'], 'nonce' => 'nonce-1', 'solution' => 'nonsense'])->submit();
 
 		$this->assertSame(['error' => 'challenge_failed'], $response->getData());
 
@@ -145,7 +152,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$controller = $this->controller(render: $this->hostedForm(), site: null);
 		$this->forbidSubmit = true;
 
-		$response = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB']);
+		$response = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit();
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertSame(['error' => 'portal_not_found'], $response->getData());
@@ -166,7 +173,7 @@ class PortalIntakeControllerTest extends TestCase {
 			'sig-1'
 		)->willReturn(true);
 
-		$data = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'], nonce: 'nonce-1', solution: 'solved', expiresAt: 1700000000, signature: 'sig-1')->getData();
+		$data = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB'], 'nonce' => 'nonce-1', 'solution' => 'solved', 'expiresAt' => 1700000000, 'signature' => 'sig-1'])->submit()->getData();
 
 		$this->assertSame('2026-0042', $data['reference']);
 		$this->assertSame('u-1', $data['id']);
@@ -174,11 +181,39 @@ class PortalIntakeControllerTest extends TestCase {
 
 	}//end testASolvedChallengeIsCheckedWithWhatWasSentAndTheSubmissionProceeds()
 
+	/**
+	 * The submission's fields arrive as the form posts them: an expiry as a
+	 * numeric string reaches the challenge as an integer, and a field of the
+	 * wrong type (a string sent as `answers`, a list sent as `nonce`) reads as
+	 * the old default, an empty list or an empty string.
+	 *
+	 * @return void
+	 */
+	public function testSubmittedFieldsReachTheChallengeInTheirTypes(): void {
+		$render = $this->hostedForm();
+		$render['settings']['challenge'] = true;
+		$controller = $this->controller(render: $render);
+		$this->doubles['challenge']->expects($this->once())->method('accepts')->with(
+			$this->anything(),
+			$this->identicalTo('form'),
+			$this->identicalTo([]),
+			$this->identicalTo(''),
+			$this->identicalTo('solved'),
+			$this->identicalTo(1700000000),
+			$this->identicalTo('sig-1')
+		)->willReturn(false);
+
+		$this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => 'postcode=1234AB', 'nonce' => ['nonce-1'], 'solution' => 'solved', 'expiresAt' => '1700000000', 'signature' => 'sig-1'])->submit();
+
+		$this->assertCount(0, $this->submit->calls);
+
+	}//end testSubmittedFieldsReachTheChallengeInTheirTypes()
+
 	public function testAnUnknownRouteIsNotAForm(): void {
 		$controller = $this->controller(render: $this->hostedForm(), binding: null);
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->form(route: 'aanvragen/bestaat-niet')->getStatus());
-		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->submit(route: 'aanvragen/bestaat-niet')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->asked(controller: $controller, params: ['route' => 'aanvragen/bestaat-niet'])->submit()->getStatus());
 
 	}//end testAnUnknownRouteIsNotAForm()
 
@@ -261,7 +296,7 @@ class PortalIntakeControllerTest extends TestCase {
 
 		$controller->catalogue(portal: 'gemeente-y');
 		$controller->form(route: 'aanvragen/verhuizing', portal: 'gemeente-y');
-		$controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'], portal: 'gemeente-y');
+		$this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB'], 'portal' => 'gemeente-y'])->submit();
 		$this->side($controller)->status(reference: 'AANVRAAG-1', portal: 'gemeente-y');
 
 	}//end testTheSiteNamesItsPortalBySlugOnEveryIntakeEndpoint()
@@ -320,7 +355,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$controller = $this->controller(render: $this->hostedForm() + ['minTrust' => 'substantial']);
 		$this->forbidSubmit = true;
 
-		$response = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB']);
+		$response = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit();
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame('sign_in_required', $response->getData()['error']);
@@ -334,7 +369,7 @@ class PortalIntakeControllerTest extends TestCase {
 		);
 		$this->forbidSubmit = true;
 
-		$response = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB']);
+		$response = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit();
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertSame('sign_in_required', $response->getData()['error']);
@@ -346,7 +381,7 @@ class PortalIntakeControllerTest extends TestCase {
 			render: $this->hostedForm() + ['minTrust' => 'substantial'],
 			subject: ['subjectRef' => 'bsn:999993653', 'trust' => 'substantial']
 		);
-		$data = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'])->getData();
+		$data = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit()->getData();
 
 		$this->assertSame('2026-0042', $data['reference']);
 		$this->assertSame('bsn:999993653', $this->submit->calls[0]['mapping']['fixed']['portalSubject']);
@@ -367,7 +402,7 @@ class PortalIntakeControllerTest extends TestCase {
 			'subject:bsn:999993653' => ['subjectRef' => 'bsn:999993653', 'trust' => 'substantial', 'provider' => 'digid'],
 		] as $party => $subject) {
 			$controller = $this->controller(render: $this->hostedForm(), binding: $binding, subject: $subject);
-			$controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB']);
+			$this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit();
 
 			$this->assertSame($party, $this->submit->calls[0]['mapping']['fixed']['portalParty']);
 		}
@@ -380,7 +415,7 @@ class PortalIntakeControllerTest extends TestCase {
 		);
 		$this->forbidSubmit = true;
 
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'])->getStatus());
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit()->getStatus());
 
 	}//end testAPortalRequiringIdentifiedIntakeAcceptsNothingAnonymous()
 
@@ -421,15 +456,15 @@ class PortalIntakeControllerTest extends TestCase {
 		);
 		$controller = $this->controller(render: $render, pay: ['verification' => $verification]);
 		$answers = ['postcode' => '1234 AB', 'mail' => 'Sanne@Example.nl'];
-		$none = $controller->submit(route: 'aanvragen/verhuizing', answers: $answers);
+		$none = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => $answers])->submit();
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $none->getStatus());
 		$this->assertArrayHasKey('mail', $none->getData()['errors']);
 
-		$foreign = $controller->submit(route: 'aanvragen/verhuizing', answers: $answers, verifiedEmails: ['sanne@example.nl' => '9999999999.bogus']);
+		$foreign = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => $answers, 'verifiedEmails' => ['sanne@example.nl' => '9999999999.bogus']])->submit();
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $foreign->getStatus());
 
 		$proof = $this->proofFor(verification: $verification, email: 'sanne@example.nl');
-		$ok = $controller->submit(route: 'aanvragen/verhuizing', answers: $answers, verifiedEmails: ['sanne@example.nl' => $proof]);
+		$ok = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => $answers, 'verifiedEmails' => ['sanne@example.nl' => $proof]])->submit();
 		$this->assertSame(Http::STATUS_OK, $ok->getStatus());
 		$this->assertCount(1, $this->submit->calls);
 		$this->assertSame('sanne@example.nl', $this->submit->calls[0]['mapping']['fixed']['verifiedEmails'][0]['address']);
@@ -447,6 +482,20 @@ class PortalIntakeControllerTest extends TestCase {
 		$method = new \ReflectionMethod($verification, 'proofFor');
 		return $method->invoke($verification, 'gemeente-x', 'aanvragen/verhuizing', $email, time());
 	}//end proofFor()
+
+	/**
+	 * Give the controller the request fields the next submit reads.
+	 *
+	 * @param PortalIntakeController $controller The controller under test.
+	 * @param array<string, mixed>   $params     The request fields.
+	 *
+	 * @return PortalIntakeController The same controller.
+	 */
+	private function asked(PortalIntakeController $controller, array $params): PortalIntakeController {
+		$this->params = $params;
+		return $controller;
+
+	}//end asked()
 
 	/**
 	 * The controller over doubles, with a real validator so the ordering test
@@ -483,6 +532,9 @@ class PortalIntakeControllerTest extends TestCase {
 	): PortalIntakeController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('');
+		$request->method('getParam')->willReturnCallback(
+			fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default)
+		);
 
 		$portals = $this->double(PortalResolver::class, ['resolve']);
 		$portals->method('resolve')->willReturn($site);
@@ -617,7 +669,7 @@ class PortalIntakeControllerTest extends TestCase {
 			onBehalf: $this->onBehalf()
 		);
 
-		$data = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'], onBehalf: ['kind' => 'bsn', 'value' => '999993653'])->getData();
+		$data = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB'], 'onBehalf' => ['kind' => 'bsn', 'value' => '999993653']])->submit()->getData();
 
 		$this->assertSame('2026-0042', $data['reference']);
 		$fixed = $this->submit->calls[0]['mapping']['fixed'];
@@ -639,7 +691,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$controller = $this->controller(render: $this->hostedForm(), binding: $desk['binding'], subject: $desk['subject'], site: $desk['site'], onBehalf: $this->onBehalf(inGroup: false));
 		$this->forbidSubmit = true;
 
-		$submit = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'], onBehalf: ['kind' => 'bsn', 'value' => '999993653']);
+		$submit = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB'], 'onBehalf' => ['kind' => 'bsn', 'value' => '999993653']])->submit();
 		$form = $controller->form(route: 'aanvragen/verhuizing');
 
 		$this->assertSame([Http::STATUS_FORBIDDEN, ['error' => 'staff_mode_refused']], [$submit->getStatus(), $submit->getData()]);
@@ -657,7 +709,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$controller = $this->controller(render: $this->hostedForm(), binding: $desk['binding'], subject: $desk['subject'], site: $desk['site'], onBehalf: $this->onBehalf());
 		$this->forbidSubmit = true;
 
-		$response = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'], onBehalf: ['kind' => 'bsn', 'value' => '999993653']);
+		$response = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB'], 'onBehalf' => ['kind' => 'bsn', 'value' => '999993653']])->submit();
 
 		$this->assertSame(['error' => 'staff_mode_refused'], $response->getData());
 	}//end testAFormThatDoesNotAllowStaffRefusesADeskSession()
@@ -673,11 +725,11 @@ class PortalIntakeControllerTest extends TestCase {
 		$resident = $this->controller(render: $this->hostedForm(), binding: $desk['binding'], subject: ['subjectRef' => 'bsn:999993653', 'trust' => 'substantial', 'provider' => 'digid'], site: $desk['site'], onBehalf: $this->onBehalf());
 		$this->forbidSubmit = true;
 
-		$asResident = $resident->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'], onBehalf: ['kind' => 'bsn', 'value' => '999993653']);
+		$asResident = $this->asked(controller: $resident, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB'], 'onBehalf' => ['kind' => 'bsn', 'value' => '999993653']])->submit();
 
 		$employee = $this->controller(render: $this->hostedForm(), binding: $desk['binding'], subject: $desk['subject'], site: $desk['site'], onBehalf: $this->onBehalf());
-		$badBsn = $employee->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'], onBehalf: ['kind' => 'bsn', 'value' => '123456789']);
-		$none = $employee->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB']);
+		$badBsn = $this->asked(controller: $employee, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB'], 'onBehalf' => ['kind' => 'bsn', 'value' => '123456789']])->submit();
+		$none = $this->asked(controller: $employee, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit();
 
 		$this->assertSame([Http::STATUS_FORBIDDEN, 'staff_mode_refused'], [$asResident->getStatus(), $asResident->getData()['error']]);
 		$this->assertSame([Http::STATUS_BAD_REQUEST, 'invalid_applicant'], [$badBsn->getStatus(), $badBsn->getData()['error']]);
@@ -844,7 +896,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$controller = $this->controller(render: $render, subject: ['subjectRef' => 'sub-1'], family: $family);
 		$this->forbidSubmit = true;
 
-		$response = $controller->submit('aanvragen/verhuizing', ['mee' => ['partner-aaaaaaaaaaaaaaaaaaaa']]);
+		$response = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['mee' => ['partner-aaaaaaaaaaaaaaaaaaaa']]])->submit();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertArrayHasKey('mee', $response->getData()['errors']);
@@ -885,7 +937,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$controller = $this->controller(render: $this->formWithStatements(), site: $this->wordedSite(), statements: new \OCA\Portaliq\Service\Intake\FormStatements($l10n));
 		$this->forbidSubmit = true;
 
-		$response = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'], statements: ['truth']);
+		$response = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB'], 'statements' => ['truth']])->submit();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['statement-privacy'], array_keys($response->getData()['errors']));
@@ -900,7 +952,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 		$controller = $this->controller(render: $this->formWithStatements(), site: $this->wordedSite(), statements: new \OCA\Portaliq\Service\Intake\FormStatements($l10n));
-		$controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'], statements: ['truth', 'privacy', 'invented']);
+		$this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB'], 'statements' => ['truth', 'privacy', 'invented']])->submit();
 		$recorded = $this->submit->calls[0]['mapping']['fixed']['statements'];
 
 		$this->assertSame(['truth', 'privacy'], array_column($recorded, 'key'));
@@ -919,7 +971,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$controller = $this->controller(render: $this->formWithStatements(), statements: new \OCA\Portaliq\Service\Intake\FormStatements($l10n));
 		$this->forbidSubmit = true;
 
-		$response = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'], statements: ['truth', 'privacy']);
+		$response = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB'], 'statements' => ['truth', 'privacy']])->submit();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertCount(2, $response->getData()['errors']);
@@ -940,15 +992,12 @@ class PortalIntakeControllerTest extends TestCase {
 			$mailer->method('addressIn')->willReturn('sanne@example.nl');
 			$mailer->expects($this->once())->method('send')->with(
 				'sanne@example.nl',
-				$this->anything(),
-				'2026-0042',
-				$this->anything(),
-				$this->anything(),
-				['identifier' => '2026-0042', 'receivedAt' => '2026-10-11T09:00:00+00:00', 'termStartsAt' => '2026-10-13T09:00:00+02:00', 'deadline' => '2026-11-24']
+				$this->callback(static fn (array $submission): bool => $submission['reference'] === '2026-0042'
+					&& $submission['moments'] === ['identifier' => '2026-0042', 'receivedAt' => '2026-10-11T09:00:00+00:00', 'termStartsAt' => '2026-10-13T09:00:00+02:00', 'deadline' => '2026-11-24'])
 			)->willReturn($sent);
 			$controller = $this->controller(render: $render, mailer: $mailer);
 
-			$data = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB', 'mail' => 'sanne@example.nl'])->getData();
+			$data = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB', 'mail' => 'sanne@example.nl']])->submit()->getData();
 
 			$this->assertSame($sent ? 'sanne@example.nl' : '', $data['mailedTo']);
 		}
@@ -964,7 +1013,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$mailer->expects($this->never())->method('send');
 		$controller = $this->controller(render: $this->hostedForm(), mailer: $mailer);
 
-		$data = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'])->getData();
+		$data = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit()->getData();
 
 		$this->assertSame('', $data['mailedTo']);
 	}//end testNoMailGoesWhenTheFormDoesNotAskForOne()
@@ -1025,7 +1074,7 @@ class PortalIntakeControllerTest extends TestCase {
 			calculator: new \OCA\Portaliq\Service\Intake\PortalFormCalculator(),
 			decision: $this->decisionAnswering('bedrijf')
 		);
-		$controller->submit(route: 'parkeren', answers: ['startdatum' => '2026-11-01', 'einddatum' => '2030-01-01', 'soortVergunning' => 'gehackt']);
+		$this->asked(controller: $controller, params: ['route' => 'parkeren', 'answers' => ['startdatum' => '2026-11-01', 'einddatum' => '2030-01-01', 'soortVergunning' => 'gehackt']])->submit();
 		$sent = $this->submit->calls[0];
 
 		$this->assertSame('2027-11-01', $sent['payload']['einddatum']);
@@ -1048,7 +1097,7 @@ class PortalIntakeControllerTest extends TestCase {
 		);
 		$this->forbidSubmit = true;
 
-		$response = $controller->submit(route: 'parkeren', answers: ['startdatum' => '2026-11-01']);
+		$response = $this->asked(controller: $controller, params: ['route' => 'parkeren', 'answers' => ['startdatum' => '2026-11-01']])->submit();
 
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
 		$this->assertSame(['error' => 'decision_unavailable'], $response->getData());
@@ -1396,12 +1445,12 @@ class PortalIntakeControllerTest extends TestCase {
 
 		$controller = $this->controller(render: $render, mailer: $mailer);
 		$this->submit->outcome = FormSubmitFake::refusal(status: 422, findings: [['property' => 'postcode', 'code' => 'pattern', 'message' => 'Dit is geen postcode.']]);
-		$refused = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB']);
+		$refused = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit();
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $refused->getStatus());
 		$this->assertSame(['postcode' => 'Dit is geen postcode.'], $refused->getData()['errors']);
 
 		$this->submit->outcome = new \RuntimeException('dossiq is down');
-		$down = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB']);
+		$down = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit();
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $down->getStatus());
 		$this->assertSame('try_again_later', $down->getData()['error']);
 	}//end testADestinationRefusalComesBackOnTheFieldAndAnOutageSaysTryAgain()
@@ -1416,7 +1465,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$controller = $this->controller(render: $this->hostedForm(), binding: ['portal' => 'gemeente-x', 'deliverTo' => 'wooRequest']);
 		$this->forbidSubmit = true;
 
-		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'])->getStatus());
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit()->getStatus());
 	}//end testABindingWithoutADestinationSendsNothing()
 
 	/**
@@ -1455,7 +1504,7 @@ class PortalIntakeControllerTest extends TestCase {
 			$form->getData()
 		);
 
-		$submit = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB']);
+		$submit = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit();
 		$this->assertSame(Http::STATUS_CONFLICT, $submit->getStatus());
 		$this->assertSame(['error' => 'form_unavailable', 'unavailable' => $situation], $submit->getData());
 		$this->assertSame([], $this->submit->calls);
@@ -1463,7 +1512,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$open = $this->createMock(\OCA\Portaliq\Service\Intake\PortalFormAvailability::class);
 		$open->method('unavailable')->willReturn(null);
 		$controller = $this->controller(render: $this->hostedForm(), availability: $open);
-		$this->assertSame(Http::STATUS_OK, $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'])->getStatus());
+		$this->assertSame(Http::STATUS_OK, $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit()->getStatus());
 		$this->assertCount(1, $this->submit->calls);
 	}//end testAnUnavailableFormShowsItsSituationAndRefusesSubmissions()
 	/**
@@ -1481,8 +1530,8 @@ class PortalIntakeControllerTest extends TestCase {
 		$controller         = $this->controller(render: $this->hostedForm(), binding: $binding, caseCosign: $cases);
 		$this->forbidSubmit = true;
 
-		$missing = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB']);
-		$down    = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB']);
+		$missing = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit();
+		$down    = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit();
 
 		$this->assertSame([Http::STATUS_BAD_REQUEST, ['errors' => ['partner' => 'Fill it in.']]], [$missing->getStatus(), $missing->getData()]);
 		$this->assertSame([Http::STATUS_SERVICE_UNAVAILABLE, ['error' => 'cosign_unavailable']], [$down->getStatus(), $down->getData()]);
@@ -1494,7 +1543,8 @@ class PortalIntakeControllerTest extends TestCase {
 	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testAFormWithoutCoSigningIsDelivered(): void {
-		$data = $this->controller(render: $this->hostedForm())->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'])->getData();
+		$hosted = $this->controller(render: $this->hostedForm());
+		$data = $this->asked(controller: $hosted, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB']])->submit()->getData();
 
 		$this->assertSame(['2026-0042', 'registered'], [$data['reference'], $data['state']]);
 		$this->assertCount(1, $this->submit->calls);
@@ -1520,7 +1570,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$binding    = ['portal' => 'gemeente-x', 'route' => 'aanvragen/verhuizing', 'cosign' => ['required' => true], 'destination' => ['register' => 'dossiq', 'schema' => 'case', 'subjectField' => 'portalSubject']];
 		$controller = $this->controller(render: $render, binding: $binding, subject: ['subjectRef' => 'bsn-sanne', 'trust' => 'substantial'], caseCosign: $cases);
 
-		$data = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB', 'partner' => 'henk@example.nl'])->getData();
+		$data = $this->asked(controller: $controller, params: ['route' => 'aanvragen/verhuizing', 'answers' => ['postcode' => '1234 AB', 'partner' => 'henk@example.nl']])->submit()->getData();
 
 		$this->assertSame(['2026-0042', 'awaiting-cosign'], [$data['reference'], $data['state']]);
 		$this->assertSame(['state' => 'awaiting', 'name' => 'Henk', 'deadline' => '2026-10-22'], $data['cosign']);

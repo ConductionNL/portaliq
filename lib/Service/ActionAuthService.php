@@ -185,17 +185,7 @@ class ActionAuthService implements ActionAuthServiceInterface {
 	private function storedMatrix(): array {
 		$json = $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '{}');
 
-		try {
-			$decoded = json_decode($json, associative: true, depth: 512, flags: JSON_THROW_ON_ERROR);
-		} catch (\JsonException $e) {
-			return [];
-		}
-
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		return $decoded;
+		return StoredJsonMap::decode(json: $json);
 	}//end storedMatrix()
 
 	/**

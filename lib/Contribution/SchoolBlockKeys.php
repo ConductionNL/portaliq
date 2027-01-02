@@ -109,37 +109,51 @@ class SchoolBlockKeys {
 	 * @spec openspec/changes/archive/2026-12-06-tasks-as-dated-rows/specs/portal-contribution-contract/spec.md#requirement-a-tasks-block-may-show-its-tasks-as-dated-rows
 	 */
 	private function datedRowKeys(array $block, array $collection, array $subtitleFields): array {
-		$out = $this->texts(block: $block, keys: ['badgeSoon', 'badgeLater']);
-		$text = array_values(
+		$kept = [
+			'textFields' => $this->projectedTextFields(block: $block, collection: $collection),
+			'subtitleFormats' => $this->subtitleFormats(declared: ($block['subtitleFormats'] ?? []), subtitleFields: $subtitleFields),
+			'soonDays' => $this->soonDays(declared: ($block['soonDays'] ?? null)),
+			'undatedWhen' => $this->undatedWhen(declared: ($block['undatedWhen'] ?? null), collection: $collection),
+		];
+
+		return $this->texts(block: $block, keys: ['badgeSoon', 'badgeLater'])
+			+ array_filter($kept, fn (mixed $value): bool => $value !== [] && $value !== null);
+	}//end datedRowKeys()
+
+	/**
+	 * The declared text fields the collection projects; a dotted path
+	 * (`missingItems.item`, task-rows-measures) is kept when the collection
+	 * projects its first field.
+	 *
+	 * @param array<string, mixed> $block      The declared block.
+	 * @param array<string, mixed> $collection The block's collection.
+	 *
+	 * @return list<string> The kept fields.
+	 */
+	private function projectedTextFields(array $block, array $collection): array {
+		return array_values(
 			array_filter(
 				(array)($block['textFields'] ?? []),
-				// A dotted path (`missingItems.item`, task-rows-measures) is
-				// kept when the collection projects its first field.
 				fn ($field): bool => is_string($field) === true
 					&& $this->projects(collection: $collection, field: explode('.', $field)[0])
 			)
 		);
-		if ($text !== []) {
-			$out['textFields'] = $text;
+	}//end projectedTextFields()
+
+	/**
+	 * The declared soon window in days, when it is a whole number from 1 to 365.
+	 *
+	 * @param mixed $declared The declared value.
+	 *
+	 * @return int|null The days, or null when the value is not usable.
+	 */
+	private function soonDays(mixed $declared): ?int {
+		if (is_int($declared) === true && $declared >= 1 && $declared <= 365) {
+			return $declared;
 		}
 
-		$formats = $this->subtitleFormats(declared: ($block['subtitleFormats'] ?? []), subtitleFields: $subtitleFields);
-		if ($formats !== []) {
-			$out['subtitleFormats'] = $formats;
-		}
-
-		$soon = ($block['soonDays'] ?? null);
-		if (is_int($soon) === true && $soon >= 1 && $soon <= 365) {
-			$out['soonDays'] = $soon;
-		}
-
-		$undated = $this->undatedWhen(declared: ($block['undatedWhen'] ?? null), collection: $collection);
-		if ($undated !== []) {
-			$out['undatedWhen'] = $undated;
-		}
-
-		return $out;
-	}//end datedRowKeys()
+		return null;
+	}//end soonDays()
 
 	/**
 	 * The subtitle formats of the block's subtitle fields: text with a
@@ -182,23 +196,51 @@ class SchoolBlockKeys {
 			return [];
 		}
 
-		$field = ($declared['field'] ?? null);
-		if (is_string($field) === false || $field === '' || $this->projects(collection: $collection, field: $field) === false) {
-			return [];
-		}
-
-		$values = array_values(
-			array_filter(
-				(array)($declared['in'] ?? []),
-				fn ($value): bool => is_string($value) === true && $value !== '' && mb_strlen($value) <= self::MAX_TEXT
-			)
-		);
-		if ($values === []) {
+		$field  = $this->projectedField(declared: $declared, collection: $collection);
+		$values = $this->shortTexts(values: (array)($declared['in'] ?? []));
+		if ($field === '' || $values === []) {
 			return [];
 		}
 
 		return ['field' => $field, 'in' => array_slice($values, 0, 20)];
 	}//end undatedWhen()
+
+	/**
+	 * The declared `field` of an `undatedWhen` when the collection projects it.
+	 *
+	 * @param array<string, mixed> $declared   The declared `undatedWhen`.
+	 * @param array<string, mixed> $collection The collection it reads.
+	 *
+	 * @return string The field, or '' when it is missing, not text or not projected.
+	 */
+	private function projectedField(array $declared, array $collection): string {
+		$field = ($declared['field'] ?? null);
+		if (is_string($field) === false || $field === '') {
+			return '';
+		}
+
+		if ($this->projects(collection: $collection, field: $field) === false) {
+			return '';
+		}
+
+		return $field;
+	}//end projectedField()
+
+	/**
+	 * The non-empty texts among the values that fit the text limit, in order.
+	 *
+	 * @param array<array-key, mixed> $values The declared values.
+	 *
+	 * @return list<string>
+	 */
+	private function shortTexts(array $values): array {
+		return array_values(
+			array_filter(
+				$values,
+				fn ($value): bool => is_string($value) === true && $value !== '' && mb_strlen($value) <= self::MAX_TEXT
+			)
+		);
+	}//end shortTexts()
 
 	/**
 	 * A kpi block's segmented keys, or [] when it declares no usable segment.

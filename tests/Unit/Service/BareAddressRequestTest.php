@@ -39,7 +39,7 @@ class BareAddressRequestTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(string $method='GET', string $script='/index.php', string $path='', string $accept='text/html'): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getMethod')->willReturn($method);
 		$request->method('getScriptName')->willReturn($script);
 		$request->method('getRawPathInfo')->willReturn($path);
@@ -89,7 +89,7 @@ class BareAddressRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadablePathDoesNotMatch(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getMethod')->willReturn('GET');
 		$request->method('getScriptName')->willReturn('/index.php');
 		$request->method('getRawPathInfo')->willThrowException(new \RuntimeException('no path'));

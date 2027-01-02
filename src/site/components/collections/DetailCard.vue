@@ -130,58 +130,65 @@
 				role="region"
 				:aria-label="table.label || null"
 				data-testid="detail-card-lines-scroll">
-			<table class="utrecht-table pq-detail__lines-table">
-				<thead class="utrecht-table__header">
-					<tr class="utrecht-table__row">
-						<th
-							v-for="(column, c) in table.columns"
-							:key="column.field"
-							scope="col"
-							class="utrecht-table__header-cell"
-							:class="{
-								'pq-detail__num':
-									c > 0
-									&& !['text', 'chip', 'link'].includes(column.render),
-							}">
-							{{ column.label }}
-						</th>
-					</tr>
-				</thead>
-				<tbody class="utrecht-table__body">
-					<tr
-						v-for="(cells, r) in table.rows"
-						:key="r"
-						class="utrecht-table__row"
-						data-testid="detail-card-line">
-						<td
-							v-for="(cell, c) in cells"
-							:key="c"
-							class="utrecht-table__cell"
-							:class="{
-								'pq-detail__num':
-									c > 0
-									&& !['text', 'chip', 'link'].includes(
-										table.columns[c].render,
-									),
-							}">
-							<DataBadge
-								v-if="
-									table.columns[c].render === 'chip' && cell !== ''
-								"
-								:text="cell"
-								:state="table.tones[r][c]" />
-							<a
-								v-else-if="table.links[r][c] !== '' && cell !== ''"
-								class="utrecht-link"
-								:href="table.links[r][c]"
-								data-testid="detail-card-line-link">{{ cell }}</a>
-							<template v-else>
-								{{ cell }}
-							</template>
-						</td>
-					</tr>
-				</tbody>
-			</table>
+				<table class="utrecht-table pq-detail__lines-table">
+					<thead class="utrecht-table__header">
+						<tr class="utrecht-table__row">
+							<th
+								v-for="(column, c) in table.columns"
+								:key="column.field"
+								scope="col"
+								class="utrecht-table__header-cell"
+								:class="{
+									'pq-detail__num':
+										c > 0
+										&& !['text', 'chip', 'link'].includes(
+											column.render,
+										),
+								}">
+								{{ column.label }}
+							</th>
+						</tr>
+					</thead>
+					<tbody class="utrecht-table__body">
+						<tr
+							v-for="(cells, r) in table.rows"
+							:key="r"
+							class="utrecht-table__row"
+							data-testid="detail-card-line">
+							<td
+								v-for="(cell, c) in cells"
+								:key="c"
+								class="utrecht-table__cell"
+								:class="{
+									'pq-detail__num':
+										c > 0
+										&& !['text', 'chip', 'link'].includes(
+											table.columns[c].render,
+										),
+								}">
+								<DataBadge
+									v-if="
+										table.columns[c].render === 'chip'
+										&& cell !== ''
+									"
+									:text="cell"
+									:state="table.tones[r][c]" />
+								<a
+									v-else-if="
+										table.links[r][c] !== '' && cell !== ''
+									"
+									class="utrecht-link"
+									:href="table.links[r][c]"
+									data-testid="detail-card-line-link"
+									>{{ cell }}</a
+								>
+								<template v-else>
+									{{ cell }}
+								</template>
+							</td>
+						</tr>
+					</tbody>
+				</table>
 			</div>
 			<dl v-if="table.totals.length > 0" class="pq-detail__totals">
 				<div
@@ -623,7 +630,12 @@ export default {
 		 */
 		offersCardAction() {
 			const card = this.cardAction
-			return Boolean(card && card.action && this.detailRow && offersRowAction(card.action, this.detailRow))
+			return Boolean(
+				card
+				&& card.action
+				&& this.detailRow
+				&& offersRowAction(card.action, this.detailRow),
+			)
 		},
 
 		/**
@@ -640,12 +652,19 @@ export default {
 			}
 			const card = this.cardAction
 			const words = this.cardWords
-			const button = this.fillTemplate(firstText(words.buttonTemplate, card.buttonTemplate))
+			const button = this.fillTemplate(
+				firstText(words.buttonTemplate, card.buttonTemplate),
+			)
 			if (button === '') {
 				return null
 			}
 			const text = this.fillTemplate(firstText(words.textTemplate, card.text))
-			return { action: card.action, label: firstText(words.label, card.label), text, button }
+			return {
+				action: card.action,
+				label: firstText(words.label, card.label),
+				text,
+				button,
+			}
 		},
 
 		/**
@@ -865,7 +884,10 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
 		 */
 		fillTemplate(template) {
-			return filled(template, this.detailRow, { locale: this.locale, t: this.t })
+			return filled(template, this.detailRow, {
+				locale: this.locale,
+				t: this.t,
+			})
 		},
 
 		/**

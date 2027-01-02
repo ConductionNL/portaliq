@@ -263,7 +263,30 @@ class PortalFieldFileController extends Controller implements PortalProtected {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-subject-must-be-able-to-upload-into-a-declared-file-field-of-an-object-they-own
 	 */
 	private function store(array $context, array $upload): JSONResponse {
-		$file = $this->fileWriter->attachFile(
+		$file   = $this->attach(context: $context, upload: $upload);
+		$fileId = $this->fileIdOf(file: $file);
+		if ($fileId === '') {
+			return new JSONResponse(['error' => 'upload_failed'], Http::STATUS_BAD_GATEWAY);
+		}
+
+		$value = $this->policy->mergedValue(config: $context['config'], current: $context['current'], fileId: $fileId, arrayProperty: $upload['arrayProperty']);
+		if ($this->writeReference(context: $context, value: $value) === false) {
+			return new JSONResponse(['error' => 'write_failed'], Http::STATUS_BAD_GATEWAY);
+		}
+
+		return $this->storedAnswer(context: $context, upload: $upload, stored: ['file' => $file, 'id' => $fileId, 'value' => $value]);
+	}//end store()
+
+	/**
+	 * Attach the uploaded file to the object.
+	 *
+	 * @param array<string, mixed> $context The upload context from authorise().
+	 * @param array{name: string, content: string, arrayProperty: bool|null} $upload The checked file.
+	 *
+	 * @return array<string, mixed>|null The file the writer returned: `{id, name, size}`, or null when it failed.
+	 */
+	private function attach(array $context, array $upload): ?array {
+		return $this->fileWriter->attachFile(
 			attachment: new FileAttachment(
 				register: $context['register'],
 				schema: $context['schema'],
@@ -272,33 +295,43 @@ class PortalFieldFileController extends Controller implements PortalProtected {
 				content: $upload['content']
 			)
 		);
-		$fileId = '';
-		if (is_array($file) === true && is_scalar($file['id'] ?? null) === true) {
-			$fileId = (string)$file['id'];
+	}//end attach()
+
+	/**
+	 * The id the writer gave the attached file, or '' when it gave none.
+	 *
+	 * @param array<string, mixed>|null $file What the writer returned.
+	 *
+	 * @return string The file id, or ''.
+	 */
+	private function fileIdOf(?array $file): string {
+		if ($file !== null && is_scalar($file['id'] ?? null) === true) {
+			return (string)$file['id'];
 		}
 
-		if ($fileId === '') {
-			return new JSONResponse(['error' => 'upload_failed'], Http::STATUS_BAD_GATEWAY);
-		}
+		return '';
+	}//end fileIdOf()
 
-		$value = $this->policy->mergedValue(
-			config: $context['config'],
-			current: $context['current'],
-			fileId: $fileId,
-			arrayProperty: $upload['arrayProperty']
-		);
-		if ($this->writeReference(context: $context, value: $value) === false) {
-			return new JSONResponse(['error' => 'write_failed'], Http::STATUS_BAD_GATEWAY);
-		}
+	/**
+	 * The answer for a stored upload: the file, the field and the value written into it.
+	 *
+	 * @param array<string, mixed> $context The upload context from authorise().
+	 * @param array{name: string, content: string, arrayProperty: bool|null} $upload The checked file.
+	 * @param array{file: array<string, mixed>|null, id: string, value: mixed} $stored The attached file, its id and the value written.
+	 *
+	 * @return JSONResponse `{file, field, value}`.
+	 */
+	private function storedAnswer(array $context, array $upload, array $stored): JSONResponse {
+		$file = $stored['file'];
 
 		return new JSONResponse(
 			[
-				'file' => ['id' => $fileId, 'name' => (string)($file['name'] ?? $upload['name']), 'size' => ($file['size'] ?? null)],
+				'file' => ['id' => $stored['id'], 'name' => (string)($file['name'] ?? $upload['name']), 'size' => ($file['size'] ?? null)],
 				'field' => $context['field'],
-				'value' => $value,
+				'value' => $stored['value'],
 			]
 		);
-	}//end store()
+	}//end storedAnswer()
 
 	/**
 	 * The subject's own create or update action named by `?action=`, with its
@@ -410,17 +443,8 @@ class PortalFieldFileController extends Controller implements PortalProtected {
 	 * @return bool Whether the reference was written.
 	 */
 	private function writeReference(array $context, array|string|null $value): bool {
-		$subject = $context['subject'];
 		try {
-			$updated = $this->writer->updateObject(
-				register: $context['register'],
-				schema: $context['schema'],
-				scopeField: $context['scope']['field'],
-				subjectRef: $context['scope']['value'],
-				organisation: (string)($subject['organisation'] ?? ''),
-				id: $context['id'],
-				data: [$context['field'] => $value]
-			);
+			$updated = $this->updateField(context: $context, value: $value);
 		} catch (Throwable $e) {
 			$this->logger->error('Portaliq: file field reference write failed: ' . $e->getMessage(), ['exception' => $e]);
 			return false;
@@ -430,6 +454,40 @@ class PortalFieldFileController extends Controller implements PortalProtected {
 			return false;
 		}
 
+		$this->recordUpdate(context: $context);
+
+		return true;
+	}//end writeReference()
+
+	/**
+	 * Write the field's new value through the ownership-checking writer.
+	 *
+	 * @param array<string, mixed> $context The upload context from authorise().
+	 * @param array<int, string>|string|null $value The field's new value.
+	 *
+	 * @return array<string, mixed>|null The updated object, or null when nothing was written.
+	 */
+	private function updateField(array $context, array|string|null $value): ?array {
+		return $this->writer->updateObject(
+			register: $context['register'],
+			schema: $context['schema'],
+			scopeField: $context['scope']['field'],
+			subjectRef: $context['scope']['value'],
+			organisation: (string)($context['subject']['organisation'] ?? ''),
+			id: $context['id'],
+			data: [$context['field'] => $value]
+		);
+	}//end updateField()
+
+	/**
+	 * Record the reference write in the audit trail.
+	 *
+	 * @param array<string, mixed> $context The upload context from authorise().
+	 *
+	 * @return void
+	 */
+	private function recordUpdate(array $context): void {
+		$subject = $context['subject'];
 		$this->auditor->record(
 			verb: 'update',
 			fact: [
@@ -441,7 +499,5 @@ class PortalFieldFileController extends Controller implements PortalProtected {
 				'jti' => (string)($subject['jti'] ?? ''),
 			],
 		);
-
-		return true;
-	}//end writeReference()
+	}//end recordUpdate()
 }//end class

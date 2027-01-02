@@ -47,7 +47,7 @@ class SiteDressingTest extends TestCase {
 	 * @return void
 	 */
 	public function testLanguageIsNullWithoutALanguageFactory(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->expects($this->never())->method('getUser');
 
 		$this->assertNull(actual: (new SiteDressing(userSession: $session))->userLanguage());
@@ -59,9 +59,9 @@ class SiteDressingTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignedOutReaderHasTheEmptyLanguage(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(value: null);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->expects($this->never())->method('getUserLanguage');
 
 		$dressing = new SiteDressing(userSession: $session, l10nFactory: $factory);
@@ -75,10 +75,10 @@ class SiteDressingTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignedInReaderGetsTheirNextcloudLanguage(): void {
-		$user    = $this->createMock(originalClassName: IUser::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user    = $this->createMock(IUser::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(value: $user);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->expects($this->once())->method('getUserLanguage')->with($user)->willReturn(value: 'nl');
 
 		$dressing = new SiteDressing(userSession: $session, l10nFactory: $factory);

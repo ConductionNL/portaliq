@@ -115,7 +115,10 @@ async function openTicket(
 								id: 'organisationRequests',
 								label: 'Tickets',
 								blocks: [
-									{ type: 'collection', collection: 'clientRequests' },
+									{
+										type: 'collection',
+										collection: 'clientRequests',
+									},
 								],
 							},
 						],

@@ -209,9 +209,11 @@
 				v-if="footerShown"
 				class="nl-link-list__footer"
 				data-testid="nl-link-list-footer">
-				<span v-if="footerShown.caption" class="nl-link-list__footer-caption">{{
-					footerShown.caption
-				}}</span>
+				<span
+					v-if="footerShown.caption"
+					class="nl-link-list__footer-caption"
+					>{{ footerShown.caption }}</span
+				>
 				<strong v-if="footerShown.text" class="nl-link-list__footer-text">{{
 					footerShown.text
 				}}</strong>
@@ -610,7 +612,11 @@ export default {
 		 * @spec openspec/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
 		 */
 		async readCount(source) {
-			const collection = ownCollection(this.mijn, source.app, source.collection)
+			const collection = ownCollection(
+				this.mijn,
+				source.app,
+				source.collection,
+			)
 			if (!collection) {
 				return null
 			}

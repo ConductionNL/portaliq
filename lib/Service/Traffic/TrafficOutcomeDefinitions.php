@@ -37,6 +37,8 @@ namespace OCA\Portaliq\Service\Traffic;
  */
 class TrafficOutcomeDefinitions {
 
+	use TrafficDefinitionFields;
+
 	/**
 	 * The scopes a custom dimension may have: counted once per session, or
 	 * once per event.
@@ -198,29 +200,9 @@ class TrafficOutcomeDefinitions {
 	 * @return array<int, array<string, mixed>> The rows.
 	 */
 	private function rows(mixed $value, int $max = self::MAX_DEFINITIONS): array {
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		$rows = array_values(array_filter($value, static fn ($row): bool => is_array($row)));
-
-		return array_slice($rows, 0, $max);
+		return $this->mapRows(value: $value, max: $max);
 	}
 
-	/**
-	 * A bounded token id, or ''.
-	 *
-	 * @param mixed $value The configured id.
-	 *
-	 * @return string The id.
-	 */
-	private function token(mixed $value): string {
-		if (is_string($value) === false || preg_match('/^[A-Za-z0-9_-]{1,64}$/', $value) !== 1) {
-			return '';
-		}
-
-		return $value;
-	}
 
 	/**
 	 * A bounded display name, falling back when none was given.
@@ -231,11 +213,7 @@ class TrafficOutcomeDefinitions {
 	 * @return string The name.
 	 */
 	private function name(mixed $value, string $fallback): string {
-		if (is_string($value) === false || trim($value) === '') {
-			return $fallback;
-		}
-
-		return mb_substr(trim($value), 0, self::MAX_NAME);
+		return $this->boundedName(value: $value, fallback: $fallback, max: self::MAX_NAME);
 	}
 
 	/**

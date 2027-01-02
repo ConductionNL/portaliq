@@ -44,6 +44,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class SessionControllerTest extends TestCase {
 
+	/**
+	 * The query fields the next oidcStart call reads.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $params = [];
+
+
 	private const SUBJECT = [
 		'subjectRef' => 's1',
 		'audience' => 'supplier',
@@ -81,6 +89,34 @@ class SessionControllerTest extends TestCase {
 		$this->assertSame(900, $data['idleTimeout']);
 
 	}//end testIndexCarriesWhenTheSessionEndsForASignedInResident()
+
+	/**
+	 * The signed-in answer is built from three parts (identity, profile, session
+	 * times); joined with array union, the keys must keep their order and none
+	 * may be dropped.
+	 */
+	public function testIndexAnswersEverySignedInKeyInItsOrder(): void {
+		$session = $this->createMock(PortalSessionService::class);
+		$session->method('resolveFromBearer')->willReturn(self::SUBJECT + ['branch' => 'b-7', 'branchRestricted' => true]);
+		$session->method('sessionTimes')->willReturn(['expiresAt' => 1000900, 'hardExpiresAt' => 1028800, 'idleTimeout' => 900]);
+
+		$data = $this->controller(session: $session)->index()->getData();
+
+		$this->assertSame(
+			[
+				'authenticated', 'subjectRef', 'displayName', 'audience', 'organisation', 'trust',
+				'branch', 'branchRestricted',
+				'contactPrompt', 'email', 'organisationName', 'organisationFacts',
+				'previousLoginAt', 'salutation', 'salutations',
+				'expiresAt', 'hardExpiresAt', 'idleTimeout',
+			],
+			array_keys($data)
+		);
+		$this->assertSame('b-7', $data['branch']);
+		$this->assertTrue($data['branchRestricted']);
+		$this->assertSame('', $data['email']);
+
+	}//end testIndexAnswersEverySignedInKeyInItsOrder()
 
 	public function testIndexReturns401ForAnInvalidBearer(): void {
 		$session = $this->createMock(PortalSessionService::class);
@@ -261,13 +297,33 @@ class SessionControllerTest extends TestCase {
 		$oidc = $this->createMock(OidcClientService::class);
 		$oidc->expects($this->never())->method('discover');
 
-		$response = $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc)
-			->oidcStart(org: 'gemeente-x', provider: 'eherkenning');
+		$response = $this->withParams(controller: $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc), params: ['org' => 'gemeente-x', 'provider' => 'eherkenning'])->oidcStart();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame('oidc_failed', $response->getData()['error']);
 
 	}//end testOidcStartFailsClosedWhenTheOrgProviderIsUnconfigured()
+
+	/**
+	 * A query field that is not a string reads as empty: a list sent as `provider`
+	 * reaches the provider check as '' and the start fails closed.
+	 *
+	 * @return void
+	 */
+	public function testOidcStartReadsANonStringProviderAsEmpty(): void {
+		$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
+		$orgConfig->expects($this->once())->method('isLoginProviderAllowed')->with('gemeente-x', '')->willReturn(false);
+		$orgConfig->expects($this->never())->method('resolveOidcConfig');
+
+		$oidc = $this->createMock(OidcClientService::class);
+		$oidc->expects($this->never())->method('discover');
+
+		$controller = $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc);
+		$response   = $this->withParams(controller: $controller, params: ['org' => 'gemeente-x', 'provider' => ['digid']])->oidcStart();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('oidc_failed', $response->getData()['error']);
+	}//end testOidcStartReadsANonStringProviderAsEmpty()
 
 	/**
 	 * The SECOND guard, reached only once the policy has already said yes.
@@ -294,8 +350,7 @@ class SessionControllerTest extends TestCase {
 		$oidc = $this->createMock(OidcClientService::class);
 		$oidc->expects($this->never())->method('discover');
 
-		$response = $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc)
-			->oidcStart(org: 'gemeente-x', provider: 'eherkenning');
+		$response = $this->withParams(controller: $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc), params: ['org' => 'gemeente-x', 'provider' => 'eherkenning'])->oidcStart();
 
 		// Byte-identical to the policy refusal above, deliberately.
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
@@ -311,8 +366,7 @@ class SessionControllerTest extends TestCase {
 		$oidc = $this->createMock(OidcClientService::class);
 		$oidc->method('discover')->willReturn(null);
 
-		$response = $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc)
-			->oidcStart(org: 'gemeente-x', provider: 'eherkenning');
+		$response = $this->withParams(controller: $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc), params: ['org' => 'gemeente-x', 'provider' => 'eherkenning'])->oidcStart();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame('oidc_failed', $response->getData()['error']);
@@ -332,8 +386,7 @@ class SessionControllerTest extends TestCase {
 		$stateStore = $this->createMock(OidcStateStoreService::class);
 		$stateStore->method('create')->willReturn(false);
 
-		$response = $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore)
-			->oidcStart(org: 'gemeente-x', provider: 'eherkenning');
+		$response = $this->withParams(controller: $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore), params: ['org' => 'gemeente-x', 'provider' => 'eherkenning'])->oidcStart();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame('oidc_failed', $response->getData()['error']);
@@ -373,13 +426,13 @@ class SessionControllerTest extends TestCase {
 		$portals = $this->createMock(PortalResolver::class);
 		$portals->method('resolve')->willReturn(['slug' => 'venray', 'organisation' => 'gemeente-x']);
 
-		$response = $this->controller(
+		$response = $this->withParams(controller: $this->controller(
 			session: $this->createMock(PortalSessionService::class),
 			orgConfig: $orgConfig,
 			urlGenerator: $urls,
 			portals: $portals,
 			loginConfig: $loginConfig
-		)->oidcStart(provider: 'digid', portal: 'venray');
+		), params: ['provider' => 'digid', 'portal' => 'venray'])->oidcStart();
 
 		$this->assertSame(Http::STATUS_FOUND, $response->getStatus());
 		// The resolved portal rides along, so the broker login returns to it
@@ -406,13 +459,13 @@ class SessionControllerTest extends TestCase {
 			static fn (IRequest $request, ?string $portalSlug = null): ?array => $portalSlug === 'venray' ? ['slug' => 'venray', 'organisation' => 'gemeente-x'] : null
 		);
 
-		$response = $this->controller(
+		$response = $this->withParams(controller: $this->controller(
 			session: $this->createMock(PortalSessionService::class),
 			urlGenerator: $urls,
 			portals: $portals,
 			loginConfig: $loginConfig,
 			portalHeader: 'venray'
-		)->oidcStart(provider: 'digid');
+		), params: ['provider' => 'digid'])->oidcStart();
 
 		$this->assertSame('/portaliq.brokerSession.start?org=gemeente-x&provider=digid&portal=venray', $response->getRedirectURL());
 	}//end testOidcStartTakesThePortalTheSiteNamesInItsHeader()
@@ -425,11 +478,11 @@ class SessionControllerTest extends TestCase {
 		$oidc = $this->createMock(OidcClientService::class);
 		$oidc->expects($this->never())->method('discover');
 
-		$response = $this->controller(
+		$response = $this->withParams(controller: $this->controller(
 			session: $this->createMock(PortalSessionService::class),
 			orgConfig: $orgConfig,
 			oidc: $oidc
-		)->oidcStart(org: 'gemeente-x', provider: 'eherkenning');
+		), params: ['org' => 'gemeente-x', 'provider' => 'eherkenning'])->oidcStart();
 
 		// The SAME generic error every other failure returns — an unknown org
 		// and a declined one must be indistinguishable, or the endpoint
@@ -459,8 +512,7 @@ class SessionControllerTest extends TestCase {
 		$stateStore = $this->createMock(OidcStateStoreService::class);
 		$stateStore->expects($this->once())->method('create')->with($this->callback(static fn (PendingLogin $l): bool => [$l->state, $l->nonce, $l->codeVerifier, $l->org, $l->provider, $l->silent, $l->portal] === ['state-1', 'nonce-1', 'verifier-1', 'gemeente-x', 'eherkenning', false, '']))->willReturn(true);
 
-		$response = $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore)
-			->oidcStart(org: 'gemeente-x', provider: 'eherkenning');
+		$response = $this->withParams(controller: $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore), params: ['org' => 'gemeente-x', 'provider' => 'eherkenning'])->oidcStart();
 
 		$this->assertSame(Http::STATUS_FOUND, $response->getStatus());
 
@@ -574,8 +626,10 @@ class SessionControllerTest extends TestCase {
 	 * @return \OCP\AppFramework\Http\Response The response.
 	 */
 	private function dispatch(SessionController $controller, string $method, array $params): \OCP\AppFramework\Http\Response {
-		$reflection = new \ReflectionMethod($controller, $method);
-		$arguments = [];
+		// An action that reads its fields from the request (oidcStart) sees them there.
+		$this->params = $params;
+		$reflection   = new \ReflectionMethod($controller, $method);
+		$arguments    = [];
 		foreach ($reflection->getParameters() as $parameter) {
 			$name = $parameter->getName();
 			$arguments[] = array_key_exists($name, $params) === true ? $params[$name] : $parameter->getDefaultValue();
@@ -1193,7 +1247,7 @@ class SessionControllerTest extends TestCase {
 		// subjectRefOverride MUST be null (the claim mapper said "derive") —
 		// never a value that could have come from a request parameter.
 		$accounts->expects($this->once())->method('findOrCreate')
-			->with('eherkenning', 'kvk-1', 'gemeente-x', 'supplier', null)
+			->with(['identityType' => 'eherkenning', 'identityRef' => 'kvk-1', 'organisation' => 'gemeente-x'], ['audience' => 'supplier', 'subjectRefOverride' => null, 'verifiedEmail' => ''])
 			->willReturn(['subjectRef' => 'server-derived-subject', 'isNew' => true]);
 
 		$session = $this->createMock(PortalSessionService::class);
@@ -1354,7 +1408,7 @@ class SessionControllerTest extends TestCase {
 
 		$accounts = $this->createMock(PortalAccountService::class);
 		$accounts->expects($this->once())->method('findOrCreate')
-			->with('eherkenning', 'kvk-1', 'gemeente-x', 'supplier', null, 'a@example.org')
+			->with(['identityType' => 'eherkenning', 'identityRef' => 'kvk-1', 'organisation' => 'gemeente-x'], ['audience' => 'supplier', 'subjectRefOverride' => null, 'verifiedEmail' => 'a@example.org'])
 			->willReturn(['subjectRef' => 'sub-9', 'isNew' => false]);
 
 		$session = $this->createMock(PortalSessionService::class);
@@ -1444,8 +1498,7 @@ class SessionControllerTest extends TestCase {
 				->with($this->callback(static fn (PendingLogin $l): bool => [$l->state, $l->nonce, $l->codeVerifier, $l->org, $l->provider, $l->silent] === ['state-1', 'nonce-1', 'verifier-1', 'gemeente-x', 'digid', $flag]))
 				->willReturn(true);
 
-			$response = $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore)
-				->oidcStart(org: 'gemeente-x', provider: 'digid', silent: (string)$silent);
+			$response = $this->withParams(controller: $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore), params: ['org' => 'gemeente-x', 'provider' => 'digid', 'silent' => (string)$silent])->oidcStart();
 
 			$this->assertSame(Http::STATUS_FOUND, $response->getStatus());
 		}
@@ -1487,8 +1540,7 @@ class SessionControllerTest extends TestCase {
 				->with($this->callback(static fn (PendingLogin $l): bool => [$l->state, $l->nonce, $l->codeVerifier, $l->org, $l->provider, $l->returnTo, $l->silent] === ['state-1', 'nonce-1', 'verifier-1', 'school-org', 'digid', $returnTo, false]))
 				->willReturn(true);
 
-			$this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore, urlGenerator: $urlGenerator, portals: $portals)
-				->oidcStart(org: 'school-org', provider: 'digid', portal: $slug);
+			$this->withParams(controller: $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore, urlGenerator: $urlGenerator, portals: $portals), params: ['org' => 'school-org', 'provider' => 'digid', 'portal' => $slug])->oidcStart();
 		}
 
 	}//end testALoginStartedFromAPortalReturnsToIt()
@@ -1528,8 +1580,7 @@ class SessionControllerTest extends TestCase {
 				->with($this->callback(static fn (PendingLogin $l): bool => [$l->state, $l->nonce, $l->codeVerifier, $l->org, $l->provider, $l->returnTo, $l->silent] === ['state-1', 'nonce-1', 'verifier-1', 'school-org', 'digid', $stored, false]))
 				->willReturn(true);
 
-			$this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore, urlGenerator: $urlGenerator, portals: $portals)
-				->oidcStart(provider: 'digid', portal: 'wilgenboom', returnTo: $returnTo);
+			$this->withParams(controller: $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore, urlGenerator: $urlGenerator, portals: $portals), params: ['provider' => 'digid', 'portal' => 'wilgenboom', 'returnTo' => $returnTo])->oidcStart();
 		}
 
 	}//end testALoginStartedOnTheSiteReturnsToThatPage()
@@ -1734,6 +1785,7 @@ class SessionControllerTest extends TestCase {
 		// assertion here assumes. `''` models the anonymous visitor who offers
 		// no credential at all — a different case, and now a different answer.
 		$request->method('getHeader')->willReturnMap([['Authorization', $authorization], ['X-Portaliq-Portal', $portalHeader], ['Accept', $accept]]);
+		$request->method('getParam')->willReturnCallback(fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default));
 
 		return new SessionController(
 			$request,
@@ -2096,11 +2148,11 @@ class SessionControllerTest extends TestCase {
 			static fn (string $route, array $parameters = []): string => $route === 'portaliq.portalPage.site' ? '/apps/portaliq/site' : '/'.$route.'?'.http_build_query($parameters)
 		);
 
-		$response = $this->controller(
+		$response = $this->withParams(controller: $this->controller(
 			session: $this->createMock(PortalSessionService::class),
 			urlGenerator: $urls,
 			loginConfig: $loginConfig
-		)->oidcStart(org: 'gemeente-x', provider: 'digid', returnTo: '/apps/portaliq/site?route=/mijn');
+		), params: ['org' => 'gemeente-x', 'provider' => 'digid', 'returnTo' => '/apps/portaliq/site?route=/mijn'])->oidcStart();
 
 		$this->assertSame(
 			'/portaliq.brokerSession.start?'.http_build_query(['org' => 'gemeente-x', 'provider' => 'digid', 'returnTo' => '/apps/portaliq/site?route=/mijn']),
@@ -2128,4 +2180,17 @@ class SessionControllerTest extends TestCase {
 
 		$this->assertStringStartsWith('https://broker.example/logout?realm=x&client_id=rp-client-1&', $data['logoutUrl']);
 	}//end testLogoutExtendsABrokerLogoutUrlThatHasAQuery()
+
+	/**
+	 * Give the next oidcStart call these query fields, as the route's request would.
+	 *
+	 * @param SessionController    $controller The controller to call.
+	 * @param array<string, mixed> $params     The query fields.
+	 *
+	 * @return SessionController The same controller.
+	 */
+	private function withParams(SessionController $controller, array $params): SessionController {
+		$this->params = $params;
+		return $controller;
+	}//end withParams()
 }//end class

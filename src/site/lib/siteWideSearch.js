@@ -14,7 +14,13 @@
 import { contentRoute, subjectSlug, toResult } from './federatedSearch.js'
 
 /** The kinds the site search lists, in the order the kind filter shows them. */
-export const KINDS = Object.freeze(['page', 'news', 'subject', 'product', 'publication'])
+export const KINDS = Object.freeze([
+	'page',
+	'news',
+	'subject',
+	'product',
+	'publication',
+])
 
 /** The words a kind is shown with when a placement names none. */
 export const KIND_LABELS = Object.freeze({
@@ -63,7 +69,11 @@ export function sourceUrl(read) {
  * @return {boolean}
  */
 function sameOrigin(endpoint) {
-	return endpoint.startsWith('/') && !endpoint.startsWith('//') && !endpoint.includes('\\')
+	return (
+		endpoint.startsWith('/')
+		&& !endpoint.startsWith('//')
+		&& !endpoint.includes('\\')
+	)
 }
 
 /**
@@ -84,7 +94,9 @@ function trimmed(value) {
  * @return {string}
  */
 function firstText(values, fallback) {
-	const found = values.find((value) => typeof value === 'string' && value.trim() !== '')
+	const found = values.find(
+		(value) => typeof value === 'string' && value.trim() !== '',
+	)
 	return found === undefined ? fallback : found
 }
 
@@ -121,7 +133,8 @@ export function contentResult(row, options = {}) {
 		return null
 	}
 
-	const kind = source.kind === 'news' ? 'news' : pageKind(href, options.productRoutes)
+	const kind =
+		source.kind === 'news' ? 'news' : pageKind(href, options.productRoutes)
 	return {
 		kind,
 		key: `${kind}:${firstText([source.id], href)}`,
@@ -266,7 +279,10 @@ export function kindCounts(results) {
 		counts.set(row.kind, (counts.get(row.kind) || 0) + 1)
 	}
 
-	return KINDS.filter((kind) => counts.has(kind)).map((kind) => ({ kind, count: counts.get(kind) }))
+	return KINDS.filter((kind) => counts.has(kind)).map((kind) => ({
+		kind,
+		count: counts.get(kind),
+	}))
 }
 
 /**

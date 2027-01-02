@@ -67,7 +67,7 @@ final class LabelledProviderKey {
 	 * @spec openspec/changes/client-support-contract/specs/portal-contribution-contract/spec.md#scenario-a-malformed-declaration-is-dropped
 	 */
 	private function held(mixed $declared): ?array {
-		if (is_array($declared) === false || (new TimelineProviderMethod())->accepts(name: ($declared['provider'] ?? null)) === false) {
+		if (is_array($declared) === false || (new ProviderMethodName())->accepts(name: ($declared['provider'] ?? null)) === false) {
 			return null;
 		}
 

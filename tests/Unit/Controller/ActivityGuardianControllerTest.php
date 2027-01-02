@@ -71,9 +71,10 @@ class ActivityGuardianControllerTest extends TestCase {
 	public function testSignupAnswersMapToTheContract(): void {
 		$signups = $this->createMock(ActivitySignupService::class);
 		$signups->method('signUp')->willReturnCallback(
-			function (string $subjectRef, string $activityId, string $childRef, string $note, string $acceptedStatement) {
+			function (string $subjectRef, array $signup) {
 				$this->assertSame('guardian-anna-devries', $subjectRef);
-				return match ($childRef) {
+				$acceptedStatement = $signup['acceptedStatement'];
+				return match ($signup['childRef']) {
 					'unconsented' => ['error' => ActivitySignupService::REASON_CONSENT_REQUIRED],
 					'consented' => ['status' => $acceptedStatement === 'Mijn kind mag mee.' ? 'confirmed' : 'wrong'],
 					'placed' => ['status' => 'confirmed'],

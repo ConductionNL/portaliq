@@ -74,10 +74,13 @@ class PortalPageResolver {
 			foreach ($pages as $page) {
 				$entry = $this->normalisePage(
 					page: $page,
-					collections: $collections,
-					actionIds: $actionIds,
-					index: count($out),
-					pageIds: $pageIds
+					run: new BlockResolveRun(
+						collectionIds: $this->ids(entries: $collections),
+						actionIds: $actionIds,
+						collections: $collections,
+						pageIds: $pageIds,
+						pageIndex: count($out)
+					)
 				);
 				if ($entry !== null) {
 					$out[] = $entry;
@@ -98,23 +101,24 @@ class PortalPageResolver {
 	 * (a-portal-restates-a-pages-blocks). Empty when none survive: the page
 	 * then keeps the blocks its app declared.
 	 *
-	 * @param array<string, mixed>             $page        The normalised page.
-	 * @param mixed                            $blocks      The blocks the portal declares for it.
-	 * @param array<int, array<string, mixed>> $collections The contribution's collections.
-	 * @param array<int, array<string, mixed>> $actions     The contribution's actions.
-	 * @param array<int, mixed>                $pages       The contribution's pages.
+	 * @param array<string, mixed> $page The normalised page.
+	 * @param array<string, mixed> $restatement The blocks the portal declares for it (`blocks`), and the
+	 *                                          contribution's `collections`, `actions` and `pages`.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-portal-may-restate-the-blocks-of-a-page-it-shows-req-pgc-005
 	 */
-	public function restatedBlocks(array $page, mixed $blocks, array $collections, array $actions, array $pages): array {
-		$resolved = $this->blocks->normaliseBlocks(
-			blocks: $blocks,
-			collectionIds: $this->ids(entries: $collections),
-			actionIds: $this->ids(entries: $actions),
-			collections: $collections,
-			pageIds: $this->ids(entries: array_filter($pages, 'is_array'))
+	public function restatedBlocks(array $page, array $restatement): array {
+		$collections = $restatement['collections'];
+		$resolved    = $this->blocks->normaliseBlocks(
+			blocks: $restatement['blocks'],
+			run: new BlockResolveRun(
+				collectionIds: $this->ids(entries: $collections),
+				actionIds: $this->ids(entries: $restatement['actions']),
+				collections: $collections,
+				pageIds: $this->ids(entries: array_filter($restatement['pages'], 'is_array')),
+			)
 		);
 		if ($resolved === []) {
 			return [];
@@ -132,35 +136,26 @@ class PortalPageResolver {
 	 * Resolve ONE declared page, or null when it is malformed or every one of
 	 * its blocks dropped.
 	 *
-	 * @param mixed $page The declared page.
-	 * @param array<int, array<string, mixed>> $collections The sanitised collections.
-	 * @param array<int, string> $actionIds The valid action ids.
-	 * @param int $index How many pages already survived
-	 *                   (drives the synthesised id).
-	 * @param array<int, string> $pageIds The contribution's page ids.
+	 * @param mixed           $page The declared page.
+	 * @param BlockResolveRun $run  The references its blocks resolve against and how many
+	 *                              pages already survived (drives the synthesised id).
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-place-itself-in-the-menu-per-record-or-as-home-req-smo-020
 	 */
-	private function normalisePage(mixed $page, array $collections, array $actionIds, int $index, array $pageIds=[]): ?array {
+	private function normalisePage(mixed $page, BlockResolveRun $run): ?array {
 		if (is_array($page) === false) {
 			return null;
 		}
 
-		$collectionIds = $this->ids(entries: $collections);
-		$blocks = $this->blocks->normaliseBlocks(
-			blocks: ($page['blocks'] ?? null),
-			collectionIds: $collectionIds,
-			actionIds: $actionIds,
-			collections: $collections,
-			pageIds: $pageIds
-		);
+		$collectionIds = $run->collectionIds;
+		$blocks        = $this->blocks->normaliseBlocks(blocks: ($page['blocks'] ?? null), run: $run);
 		if ($blocks === []) {
 			return null;
 		}
 
-		$entry = ['blocks' => $blocks] + $this->identity(page: $page, index: $index);
+		$entry = ['blocks' => $blocks] + $this->identity(page: $page, index: $run->pageIndex);
 
 		$entry += $this->menuGroup(group: ($page['group'] ?? null));
 

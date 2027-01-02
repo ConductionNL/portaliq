@@ -44,11 +44,11 @@ class OwnDisplaySchemeTest extends TestCase {
 	 * @return OwnDisplayScheme
 	 */
 	private function scheme(?array $account, ?PortalObjectWriter $writer = null): OwnDisplayScheme {
-		$lookup = $this->createMock(originalClassName: PortalAccountLookup::class);
+		$lookup = $this->createMock(PortalAccountLookup::class);
 		$lookup->method('bySubjectRef')->willReturnMap([['bsn-1', $account], ['bsn-2', null]]);
 
 		return new OwnDisplayScheme(
-			rows: new OwnAccountRows(accounts: $lookup, writer: ($writer ?? $this->createMock(originalClassName: PortalObjectWriter::class)))
+			rows: new OwnAccountRows(accounts: $lookup, writer: ($writer ?? $this->createMock(PortalObjectWriter::class)))
 		);
 	}//end scheme()
 
@@ -81,7 +81,7 @@ class OwnDisplaySchemeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAChoiceIsWrittenOnTheOwnAccount(): void {
-		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->expects($this->once())->method('updateObject')
 			->with('portaliq', 'portalAccount', '', '', '', 'a1', ['displayScheme' => 'dark'])
 			->willReturn(['id' => 'a1']);
@@ -96,12 +96,12 @@ class OwnDisplaySchemeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownSchemeOrAMissingAccountOrAFailedWriteIsRefused(): void {
-		$never = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$never = $this->createMock(PortalObjectWriter::class);
 		$never->expects($this->never())->method('updateObject');
 		$this->assertNull(actual: $this->scheme(account: ['id' => 'a1'], writer: $never)->choose(subjectRef: 'bsn-1', scheme: 'sepia'));
 		$this->assertNull(actual: $this->scheme(account: ['id' => 'a1'], writer: $never)->choose(subjectRef: 'bsn-2', scheme: 'light'));
 
-		$failing = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$failing = $this->createMock(PortalObjectWriter::class);
 		$failing->expects($this->once())->method('updateObject')->willReturn(null);
 		$this->assertNull(actual: $this->scheme(account: ['uuid' => 'a1'], writer: $failing)->choose(subjectRef: 'bsn-1', scheme: 'device'));
 	}//end testAnUnknownSchemeOrAMissingAccountOrAFailedWriteIsRefused()

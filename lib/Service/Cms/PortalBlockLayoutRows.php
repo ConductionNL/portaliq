@@ -106,7 +106,7 @@ class PortalBlockLayoutRows {
 		$extras = [
 			'statusTones'  => $this->byStatus(values: ($rows['statusTones'] ?? null), keep: fn (mixed $tone): ?string => $this->tone(value: $tone)),
 			'numbered'     => (($rows['numbered'] ?? null) === true),
-			'translations' => $this->translations(translations: ($rows['translations'] ?? null)),
+			'translations' => (new TranslatedWords())->keep(translations: ($rows['translations'] ?? null), clean: $this->sentences(...)),
 		];
 
 		return array_merge(
@@ -251,33 +251,6 @@ class PortalBlockLayoutRows {
 
 		return $out;
 	}//end byStatus()
-
-	/**
-	 * The sentences per language code (en, en-GB).
-	 *
-	 * @param mixed $translations The entry's translations.
-	 *
-	 * @return array<string, array<string, mixed>> The translations.
-	 */
-	private function translations(mixed $translations): array {
-		if (is_array($translations) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($translations as $locale => $words) {
-			if (is_string($locale) === false || preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) !== 1 || is_array($words) === false) {
-				continue;
-			}
-
-			$one = $this->sentences(words: $words);
-			if ($one !== []) {
-				$out[$locale] = $one;
-			}
-		}
-
-		return $out;
-	}//end translations()
 
 	/**
 	 * A known tone, or null.

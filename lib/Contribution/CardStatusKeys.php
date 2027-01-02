@@ -187,7 +187,7 @@ class CardStatusKeys {
 		$out = [];
 		foreach (['matchField', 'fromField', 'toField'] as $key) {
 			$field = ($status[$key] ?? null);
-			if ($this->isField(field: $field, projected: $projected) === false) {
+			if ((new ProjectedFieldName())->isUsable(field: $field, projected: $projected) === false) {
 				return null;
 			}
 
@@ -206,7 +206,7 @@ class CardStatusKeys {
 	 * @return array{field: string, in: array<int, string>}|null
 	 */
 	private function only(mixed $value, ?array $projected): ?array {
-		if (is_array($value) === false || $this->isField(field: ($value['field'] ?? null), projected: $projected) === false) {
+		if (is_array($value) === false || (new ProjectedFieldName())->isUsable(field: ($value['field'] ?? null), projected: $projected) === false) {
 			return null;
 		}
 
@@ -217,22 +217,6 @@ class CardStatusKeys {
 
 		return ['field' => $value['field'], 'in' => array_slice($values, 0, self::MAX_VALUES)];
 	}//end only()
-
-	/**
-	 * Whether a value names a field the collection projects.
-	 *
-	 * @param mixed                   $field     The declared name.
-	 * @param array<int, string>|null $projected The projected fields, null when the collection names none.
-	 *
-	 * @return bool
-	 */
-	private function isField(mixed $field, ?array $projected): bool {
-		if (is_string($field) === false || preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,63}$/', $field) !== 1) {
-			return false;
-		}
-
-		return $projected === null || in_array($field, $projected, true) === true;
-	}//end isField()
 
 	/**
 	 * The projected fields of one collection, or null when it names none.

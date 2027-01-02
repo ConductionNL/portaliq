@@ -104,37 +104,68 @@ trait SchemaRowAccess {
 	 * @return bool True when the row was written.
 	 */
 	private function writeFields(object $objectService, string $schema, array $row, array $fields): bool {
-		$self = [];
-		if (is_array($row['@self'] ?? null) === true) {
-			$self = $row['@self'];
-		}
-
-		$uuid = (string)($self['uuid'] ?? $self['id'] ?? $row['id'] ?? '');
+		$uuid = $this->rowUuid(row: $row);
 		if ($uuid === '') {
 			return false;
 		}
 
 		try {
-			if ($this->context->apply(objectService: $objectService, schemaSlug: $schema) === false) {
-				return false;
-			}
-
-			unset($row['@self']);
-			$objectService->saveObject(
-				object: array_merge($row, $fields),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: $schema),
-					uuid: $uuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$written = $this->saveRow(objectService: $objectService, target: ['schema' => $schema, 'uuid' => $uuid], row: array_merge($this->withoutSelf(row: $row), $fields));
 		} catch (Throwable $e) {
 			$this->logger->warning(self::WRITE_FAILED_LOG, ['uuid' => $uuid, 'schema' => $schema, 'reason' => $e->getMessage()]);
 
 			return false;
 		}
 
-		return true;
+		return $written;
 	}//end writeFields()
+
+	/**
+	 * The uuid of a stored row: its `@self` uuid or id, else its id; '' when it has none.
+	 *
+	 * @param array<string, mixed> $row The stored row.
+	 *
+	 * @return string The uuid, or ''.
+	 */
+	private function rowUuid(array $row): string {
+		$self = [];
+		if (is_array($row['@self'] ?? null) === true) {
+			$self = $row['@self'];
+		}
+
+		return (string)($self['uuid'] ?? $self['id'] ?? $row['id'] ?? '');
+	}//end rowUuid()
+
+	/**
+	 * The row without its `@self` envelope.
+	 *
+	 * @param array<string, mixed> $row The stored row.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function withoutSelf(array $row): array {
+		unset($row['@self']);
+
+		return $row;
+	}//end withoutSelf()
+
+	/**
+	 * Save the row over the stored one, once the schema's context applies.
+	 *
+	 * @param object                                $objectService OpenRegister's object service.
+	 * @param array{schema: string, uuid: string}   $target        The schema slug and the stored row's uuid.
+	 * @param array<string, mixed>                  $row           The row to save.
+	 *
+	 * @return bool False when the schema's context did not apply, true when the row was saved.
+	 */
+	private function saveRow(object $objectService, array $target, array $row): bool {
+		if ($this->context->apply(objectService: $objectService, schemaSlug: $target['schema']) === false) {
+			return false;
+		}
+
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $target['schema']), uuid: $target['uuid']);
+		$objectService->saveObject(object: $row, options: $options, _rbac: false, _multitenancy: false);
+
+		return true;
+	}//end saveRow()
 }//end trait

@@ -87,11 +87,9 @@ class ProposalController extends Controller {
 	/**
 	 * Propose a change from the portal, as the bearer's subject.
 	 *
-	 * @param string $register The register the record lives in.
-	 * @param string $schema The schema the record lives in.
-	 * @param string $id The record.
-	 * @param array<int, array<string, mixed>> $changes Each `property` and `proposedValue`.
-	 * @param string $note What the proposer says about it.
+	 * The request body carries `register`, `schema` and `id` (the record), `changes`
+	 * (each `property` and `proposedValue`) and `note` (what the proposer says about it);
+	 * see proposalInput() for how a missing field is read.
 	 *
 	 * @return JSONResponse The queued proposal, or a refusal.
 	 *
@@ -100,7 +98,9 @@ class ProposalController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
-	public function proposeFromPortal(string $register, string $schema, string $id, array $changes = [], string $note = ''): JSONResponse {
+	public function proposeFromPortal(): JSONResponse {
+		['register' => $register, 'schema' => $schema, 'id' => $id, 'changes' => $changes, 'note' => $note] = $this->proposalInput();
+
 		$subject = $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
 		if ($subject === null) {
 			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
@@ -134,11 +134,8 @@ class ProposalController extends Controller {
 	 * not a parameter and is never read: the caller does not choose its own
 	 * allow-list.
 	 *
-	 * @param string $register The register the record lives in.
-	 * @param string $schema The schema the record lives in.
-	 * @param string $id The record.
-	 * @param array<int, array<string, mixed>> $changes Each `property` and `proposedValue`.
-	 * @param string $note What the proposer says about it.
+	 * The request body carries `register`, `schema`, `id`, `changes` and `note`, read
+	 * as in proposalInput().
 	 *
 	 * @return JSONResponse The queued proposal, or a refusal.
 	 *
@@ -147,13 +144,50 @@ class ProposalController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
 	 */
 	#[NoAdminRequired]
-	public function proposeAsColleague(
-		string $register,
-		string $schema,
-		string $id,
-		array $changes = [],
-		string $note = '',
-	): JSONResponse {
+	public function proposeAsColleague(): JSONResponse {
+		['register' => $register, 'schema' => $schema, 'id' => $id, 'changes' => $changes, 'note' => $note] = $this->proposalInput();
+
+		$colleague = $this->colleagueOn(register: $register, schema: $schema, id: $id);
+		if ($colleague instanceof JSONResponse) {
+			return $colleague;
+		}
+
+		$subject = compact('register', 'schema', 'id');
+
+		return $this->proposeStaffChange(subject: $subject, proposal: ['changes' => $changes, 'proposable' => $colleague['proposable'], 'note' => $note], uid: $colleague['uid']);
+	}//end proposeAsColleague()
+
+	/**
+	 * The record and the proposed change, read from the request.
+	 *
+	 * A missing or non-string `register`, `schema`, `id` or `note` reads as an empty
+	 * string and a missing or non-array `changes` as an empty list, as the old
+	 * parameter defaults did.
+	 *
+	 * @return array{register: string, schema: string, id: string, changes: array<int, array<string, mixed>>, note: string}
+	 */
+	private function proposalInput(): array {
+		$input = ['register' => '', 'schema' => '', 'id' => '', 'changes' => [], 'note' => ''];
+		foreach ($input as $key => $default) {
+			$value = $this->request->getParam($key, $default);
+			if (gettype($value) === gettype($default)) {
+				$input[$key] = $value;
+			}
+		}
+
+		return $input;
+	}//end proposalInput()
+
+	/**
+	 * The signed-in user and the properties they may propose a change on for a record they can see, or the refusal.
+	 *
+	 * @param string $register The register the record lives in.
+	 * @param string $schema   The schema the record lives in.
+	 * @param string $id       The record.
+	 *
+	 * @return array{uid: string, proposable: array<int, string>}|JSONResponse 401 without a user, 403 when the user may not read the record, 403 when nothing is proposable.
+	 */
+	private function colleagueOn(string $register, string $schema, string $id): array|JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
@@ -170,27 +204,37 @@ class ProposalController extends Controller {
 			return new JSONResponse(['error' => 'not_proposable'], Http::STATUS_FORBIDDEN);
 		}
 
-		return $this->respond(
-			statuses: ['property_not_proposable' => Http::STATUS_UNPROCESSABLE_ENTITY],
-			fallback: Http::STATUS_BAD_REQUEST,
-			result: $this->proposals->proposeChange(request: new ChangeProposalRequest(
-				subject: ['register' => $register, 'schema' => $schema, 'id' => $id],
-				changes: $changes,
-				proposable: $proposable,
-				// The snapshot is what the record says now, read as the
-				// widget's context reads it. The accept compares the record
-				// with this snapshot (ProposalService::drift()): an empty
-				// snapshot made every property that had a value read as
-				// drifted, so no colleague's proposal could be accepted.
-				subjectRow: $this->subjectRowOf(
-					proposal: ['subjectRegister' => $register, 'subjectSchema' => $schema, 'subjectId' => $id]
-				),
-				proposedBy: $user->getUID(),
-				channel: 'staff',
-				note: $note
-			))
+		return ['uid' => $user->getUID(), 'proposable' => $proposable];
+	}//end colleagueOn()
+
+	/**
+	 * Queue a colleague's proposed change and answer with the proposal, or the reason it was refused.
+	 *
+	 * @param array{register: string, schema: string, id: string} $subject The record.
+	 * @param array{changes: array<string, mixed>, proposable: array<int, string>, note: string} $proposal The changes, the properties that may change and the note.
+	 * @param string $uid The proposing user.
+	 *
+	 * @return JSONResponse The proposal, 422 or 400.
+	 */
+	private function proposeStaffChange(array $subject, array $proposal, string $uid): JSONResponse {
+		// The snapshot is what the record says now, read as the
+		// widget's context reads it. The accept compares the record
+		// with this snapshot (ProposalService::drift()): an empty
+		// snapshot made every property that had a value read as
+		// drifted, so no colleague's proposal could be accepted.
+		$row     = $this->subjectRowOf(proposal: ['subjectRegister' => $subject['register'], 'subjectSchema' => $subject['schema'], 'subjectId' => $subject['id']]);
+		$request = new ChangeProposalRequest(
+			subject: $subject,
+			changes: $proposal['changes'],
+			proposable: $proposal['proposable'],
+			subjectRow: $row,
+			proposedBy: $uid,
+			channel: 'staff',
+			note: $proposal['note']
 		);
-	}//end proposeAsColleague()
+
+		return $this->respond(statuses: ['property_not_proposable' => Http::STATUS_UNPROCESSABLE_ENTITY], fallback: Http::STATUS_BAD_REQUEST, result: $this->proposals->proposeChange(request: $request));
+	}//end proposeStaffChange()
 
 	/**
 	 * What the queue widget shows this user on one record: whether they may

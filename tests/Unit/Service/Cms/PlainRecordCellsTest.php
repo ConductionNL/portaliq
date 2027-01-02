@@ -72,7 +72,7 @@ class PlainRecordCellsTest extends TestCase {
 	 * @return void
 	 */
 	public function testCellsFollowTheColumnsAndOnlyTheLinkColumnLinks(): void {
-		$address = $this->createMock(originalClassName: PlainAddress::class);
+		$address = $this->createMock(PlainAddress::class);
 		$address->method('authored')->willReturnCallback(static fn (string $link): string => '/plain' . $link);
 
 		$cells = (new PlainRecordCells())->cells(
@@ -97,7 +97,7 @@ class PlainRecordCellsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoRowsGiveNoCells(): void {
-		$address = $this->createMock(originalClassName: PlainAddress::class);
+		$address = $this->createMock(PlainAddress::class);
 
 		$this->assertSame(
 			expected: [],

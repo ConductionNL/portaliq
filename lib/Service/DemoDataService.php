@@ -116,41 +116,57 @@ class DemoDataService implements DemoDataServiceInterface {
 	 * @spec exclude Demo-data choice list; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
 	public function listChoices(): array {
-		$choices = [
-			[
-				'id'          => self::NONE_DATASET,
-				'label'       => 'None, I will set this up myself',
-				'description' => 'Nothing is imported. You start with an empty app and add your own data.',
-				'objectCount' => 0,
-				'icon'        => 'CloseCircleOutline',
-			],
-		];
-
+		$choices = [self::noneChoice()];
 		$objects = $this->shippedObjectCount();
 		if ($objects !== null) {
-			$choices[] = [
-				'id'    => self::DEMO_DATASET,
-				'label' => 'Example data',
-				// 🔴 NO NUMBER IN THIS SENTENCE. The wizard runs a card's
-				// description through the app's translation function, which is a
-				// literal lookup, so an interpolated count would make the string
-				// untranslatable and leave a Dutch operator reading English. The
-				// count travels as `objectCount` and the card renders it as a
-				// stat, with a label the library translates.
-				'description' => (
-					'Sample values for every schema this app supplies, generated from the schemas '
-					. 'themselves. It shows the lists, detail pages and dashboards working rather '
-					. 'than telling a story. Safe to run more than once, and you can delete it '
-					. 'afterwards.'
-				),
-				'objectCount' => $objects,
-				'icon'        => 'DatabaseOutline',
-			];
+			$choices[] = self::demoChoice(objectCount: $objects);
 		}
 
 		return $choices;
-
 	}//end listChoices()
+
+	/**
+	 * The card that imports nothing.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function noneChoice(): array {
+		return [
+			'id'          => self::NONE_DATASET,
+			'label'       => 'None, I will set this up myself',
+			'description' => 'Nothing is imported. You start with an empty app and add your own data.',
+			'objectCount' => 0,
+			'icon'        => 'CloseCircleOutline',
+		];
+	}//end noneChoice()
+
+	/**
+	 * The card that imports the generated example data.
+	 *
+	 * @param int $objectCount How many objects the shipped example data holds.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function demoChoice(int $objectCount): array {
+		return [
+			'id'          => self::DEMO_DATASET,
+			'label'       => 'Example data',
+			// 🔴 NO NUMBER IN THIS SENTENCE. The wizard runs a card's
+			// description through the app's translation function, which is a
+			// literal lookup, so an interpolated count would make the string
+			// untranslatable and leave a Dutch operator reading English. The
+			// count travels as `objectCount` and the card renders it as a
+			// stat, with a label the library translates.
+			'description' => (
+				'Sample values for every schema this app supplies, generated from the schemas '
+				. 'themselves. It shows the lists, detail pages and dashboards working rather '
+				. 'than telling a story. Safe to run more than once, and you can delete it '
+				. 'afterwards.'
+			),
+			'objectCount' => $objectCount,
+			'icon'        => 'DatabaseOutline',
+		];
+	}//end demoChoice()
 
 	/**
 	 * How many objects the shipped descriptor carries, or null when it ships none.

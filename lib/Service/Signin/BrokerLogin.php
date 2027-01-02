@@ -245,10 +245,8 @@ class BrokerLogin implements BrokerLoginInterface {
 		// The broker supplies no e-mail address, so no waiting account is
 		// claimed by address: only the identity reference matches.
 		$account = $this->accounts->findOrCreate(
-			identityType: $claims['provider'],
-			identityRef: $claims['sub'],
-			organisation: $pending['org'],
-			audience: $claims['audience']
+			identity: ['identityType' => $claims['provider'], 'identityRef' => $claims['sub'], 'organisation' => $pending['org']],
+			proposal: ['audience' => $claims['audience']]
 		);
 		if ($account === null) {
 			return null;

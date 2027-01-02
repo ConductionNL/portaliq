@@ -69,7 +69,9 @@ function rowOf(item) {
 	const id = String(cells.id ?? '').trim()
 	const kind = { option: 'options', plan: 'plans' }[cells.kind]
 	const entry = entryOf(id, cells)
-	return id === '' || kind === undefined || entry === null ? null : { kind, id, entry }
+	return id === '' || kind === undefined || entry === null
+		? null
+		: { kind, id, entry }
 }
 
 /**
@@ -86,7 +88,11 @@ function entryOf(id, cells) {
 	}
 	const yearly = wholeCents(cells.yearlyCents)
 	const entry = { id, label: String(cells.label ?? id), cents }
-	return { ...entry, ...(yearly === null ? {} : { yearlyCents: yearly }), ...(cells.unit === 'flat' ? { flat: true } : {}) }
+	return {
+		...entry,
+		...(yearly === null ? {} : { yearlyCents: yearly }),
+		...(cells.unit === 'flat' ? { flat: true } : {}),
+	}
 }
 
 /**
@@ -109,7 +115,9 @@ export function hasPrices(catalogue) {
  * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-visitor-compares-the-packages-and-works-out-a-price-req-cpo-001
  */
 export function hasYearly(catalogue) {
-	return Object.values(catalogue?.plans || {}).some((plan) => Number.isInteger(plan.yearlyCents))
+	return Object.values(catalogue?.plans || {}).some((plan) =>
+		Number.isInteger(plan.yearlyCents),
+	)
 }
 
 /**
@@ -142,7 +150,12 @@ export function quoteOf(catalogue, choice) {
 		return null
 	}
 	const totalCents = lines.reduce((sum, line) => sum + line.cents, 0)
-	const quote = { lines, term, totalCents, perUserCents: Math.round(totalCents / users) }
+	const quote = {
+		lines,
+		term,
+		totalCents,
+		perUserCents: Math.round(totalCents / users),
+	}
 	quote[term === 'year' ? 'yearlyCents' : 'monthlyCents'] = totalCents
 	return quote
 }
@@ -173,7 +186,11 @@ function planLine(catalogue, choice) {
 	if (cents === null || !(choice.users >= 1)) {
 		return null
 	}
-	return { id: plan.id, label: plan.label, cents: plan.flat === true ? cents : cents * choice.users }
+	return {
+		id: plan.id,
+		label: plan.label,
+		cents: plan.flat === true ? cents : cents * choice.users,
+	}
 }
 
 /**
@@ -185,7 +202,9 @@ function planLine(catalogue, choice) {
  */
 function optionLines(catalogue, choice) {
 	const ids = Array.isArray(choice.options) ? choice.options : []
-	const lines = ids.map((id) => optionLine(catalogue.options[String(id)], choice.term))
+	const lines = ids.map((id) =>
+		optionLine(catalogue.options[String(id)], choice.term),
+	)
 	return lines.includes(null) ? null : lines
 }
 

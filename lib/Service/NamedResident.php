@@ -117,24 +117,42 @@ class NamedResident {
 			return $this->refusal(field: $config['bsnField'], kind: 'invalid');
 		}
 
+		return $this->withNamedSubject(data: $data, config: $config, bsn: $bsn, session: ['subject' => $subject, 'app' => $app]);
+	}//end apply()
+
+	/**
+	 * The body with the subject of the person a valid number names, or the
+	 * refusal: a bad gateway when their account cannot be provisioned, and
+	 * `self` when the resident named themselves.
+	 *
+	 * @param array<string, mixed>                              $data    The body, number and client subject removed.
+	 * @param array<string, string>                             $config  The action's declaration.
+	 * @param string                                            $bsn     The normalised citizen service number.
+	 * @param array{subject: array<string, mixed>, app: string} $session The session and the contributing app.
+	 *
+	 * @return array<string, mixed>|JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-name-another-resident-by-their-citizen-service-number
+	 */
+	private function withNamedSubject(array $data, array $config, string $bsn, array $session): array|JSONResponse {
 		$person = [
 			'bsn' => $bsn,
 			'name' => $this->answer(data: $data, field: $config['nameField']),
 			'email' => $this->answer(data: $data, field: $config['emailField']),
 		];
-		$named  = $this->subjectOf(person: $person, session: $subject, app: $app);
+		$named  = $this->subjectOf(person: $person, session: $session['subject'], app: $session['app']);
 		if ($named === null) {
 			return new JSONResponse(['error' => 'write_failed'], Http::STATUS_BAD_GATEWAY);
 		}
 
-		if ($named === (string)($subject['subjectRef'] ?? '')) {
+		if ($named === (string)($session['subject']['subjectRef'] ?? '')) {
 			// The resident named themselves: nothing is shared with anyone.
 			return $this->refusal(field: $config['bsnField'], kind: 'self');
 		}
 
 		$data[$config['subjectField']] = $named;
 		return $data;
-	}//end apply()
+	}//end withNamedSubject()
 
 	/**
 	 * The action's declaration, or null when it has none or names an unusable field.
@@ -175,7 +193,7 @@ class NamedResident {
 	 */
 	private function subjectOf(array $person, array $session, string $app): ?string {
 		try {
-			$account = $this->accounts->provision(
+			$account = $this->accounts->provision(run: new AccountProvisionRun(
 				audience: (string)($session['audience'] ?? ''),
 				organisation: (string)($session['organisation'] ?? ''),
 				identityType: self::IDENTITY_TYPE,
@@ -184,7 +202,7 @@ class NamedResident {
 				verifiedEmail: false,
 				provisionedBy: $app,
 				displayName: $person['name']
-			);
+			));
 		} catch (Throwable $exception) {
 			$this->logger->error('Portaliq: a named resident could not be provisioned', ['exception' => get_class($exception)]);
 			return null;

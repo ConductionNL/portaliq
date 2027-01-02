@@ -69,7 +69,9 @@ function wordsIn(entry, languages) {
 	if (!words || typeof words !== 'object') {
 		return null
 	}
-	const own = languages.find((language) => typeof words[language] === 'string' && words[language] !== '')
+	const own = languages.find(
+		(language) => typeof words[language] === 'string' && words[language] !== '',
+	)
 	return own === undefined ? null : words[own]
 }
 

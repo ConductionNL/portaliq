@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Kernel\Contracts;
 
+use OCA\Portaliq\Service\Reports\RevealDecision;
 use OCP\IUser;
 
 /**
@@ -42,21 +43,13 @@ interface RevealServiceInterface {
 	/**
 	 * Answer a request: allow it and show what the reporter gave, or refuse it.
 	 *
-	 * @param array<string, mixed> $request The pending request.
-	 * @param array<string, mixed> $report The report it is about.
-	 * @param IUser $custodian The user answering.
-	 * @param array<string, mixed> $caseType The case type, for the declaration.
-	 * @param bool $allow Whether it is allowed.
-	 * @param string $reason What the custodian says about their answer.
+	 * @param RevealDecision $decision The request, the report, who answers and how.
 	 *
 	 * @return array{state: string, contact?: array<string, mixed>}|array{error: string}
 	 *
 	 * @spec openspec/specs/report-without-an-account/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- each parameter is part
-	 * of the record this decision writes.
 	 */
-	public function decide(array $request, array $report, IUser $custodian, array $caseType, bool $allow, string $reason = ''): array;
+	public function decideRequest(RevealDecision $decision): array;
 
 	/**
 	 * Whether this user is a custodian for this case type's reports.

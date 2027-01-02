@@ -352,16 +352,14 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	/**
 	 * Submit a form.
 	 *
-	 * @param string $route The form page submitted.
-	 * @param array<string, mixed> $answers What the citizen answered.
-	 * @param string $nonce The challenge nonce, when one was issued.
-	 * @param string $solution The solution to it.
-	 * @param int $expiresAt The expiry issued with the nonce.
-	 * @param string $signature This instance's signature over the nonce.
-	 * @param string $portal The portal's slug, as the site renderer names it inside Nextcloud; empty resolves the portal from the host.
-	 * @param array<int, string> $statements The keys of the statements the citizen ticked.
-	 * @param array<string, string> $verifiedEmails Proofs of verified e-mail addresses, by address.
-	 * @param array<string, mixed> $onBehalf The applicant a desk employee fills the form in for: `{kind, value}`.
+	 * The request carries `route` (the form page submitted), `answers` (what the
+	 * citizen answered), the challenge proof (`nonce`, `solution`, `expiresAt` and
+	 * this instance's `signature` over the nonce), `portal` (the portal's slug as
+	 * the site renderer names it inside Nextcloud; empty resolves the portal from
+	 * the host), `statements` (the keys of the statements the citizen ticked),
+	 * `verifiedEmails` (proofs of verified e-mail addresses, by address) and
+	 * `onBehalf` (the applicant a desk employee fills the form in for:
+	 * `{kind, value}`).
 	 *
 	 * @return JSONResponse The reference, the per-field errors, or a refusal.
 	 *
@@ -371,25 +369,17 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
-	public function submit(
-		string $route,
-		array $answers = [],
-		string $nonce = '',
-		string $solution = '',
-		int $expiresAt = 0,
-		string $signature = '',
-		string $portal = '',
-		array $statements = [],
-		array $verifiedEmails = [],
-		array $onBehalf = [],
-	): JSONResponse {
+	public function submit(): JSONResponse {
+		$sent = $this->submission();
+		['route' => $route, 'portal' => $portal] = $sent;
+
 		$bound = $this->bound(route: $route, portal: $portal);
 		if ($bound instanceof JSONResponse) {
 			return $bound;
 		}
 
 		[$site, $binding] = $bound;
-		$admitted         = $this->admitted(site: $site, binding: $binding, onBehalf: $onBehalf);
+		$admitted         = $this->admitted(site: $site, binding: $binding, onBehalf: $sent['onBehalf']);
 		if ($admitted instanceof JSONResponse) {
 			return $admitted;
 		}
@@ -398,16 +388,73 @@ class PortalIntakeController extends Controller implements PortalProtected {
 
 		return $this->accept(
 			form: ['site' => $site, 'binding' => $binding, 'render' => $render, 'route' => $route],
-			sent: [
-				'subject'        => $subject,
-				'desk'           => $desk,
-				'answers'        => $answers,
-				'statements'     => $statements,
-				'verifiedEmails' => $verifiedEmails,
-				'proof'          => ['nonce' => $nonce, 'solution' => $solution, 'expiresAt' => $expiresAt, 'signature' => $signature],
-			]
+			sent: $this->sentBy(
+				who: ['subject' => $subject, 'desk' => $desk],
+				content: ['answers' => $sent['answers'], 'statements' => $sent['statements'], 'verifiedEmails' => $sent['verifiedEmails']],
+				proof: ['nonce' => $sent['nonce'], 'solution' => $sent['solution'], 'expiresAt' => $sent['expiresAt'], 'signature' => $sent['signature']]
+			)
 		);
 	}//end submit()
+
+	/**
+	 * The fields of a form submission, read from the request. A missing field,
+	 * or one of the wrong type, reads as the route's old parameter default: an
+	 * empty string, an empty list or 0.
+	 *
+	 * @psalm-return array{route: string, portal: string, nonce: string, solution: string, signature: string, expiresAt: int,
+	 *     answers: array<string, mixed>, statements: array<int, string>, verifiedEmails: array<string, string>, onBehalf: array<string, mixed>}
+	 *
+	 * @return array<string, mixed> The submission's fields, by name.
+	 */
+	private function submission(): array {
+		$sent = [];
+		foreach (['route', 'portal', 'nonce', 'solution', 'signature'] as $key) {
+			$value = $this->request->getParam($key, '');
+			if (is_string($value) === false) {
+				$value = '';
+			}
+
+			$sent[$key] = $value;
+		}
+
+		foreach (['answers', 'statements', 'verifiedEmails', 'onBehalf'] as $key) {
+			$value = $this->request->getParam($key, []);
+			if (is_array($value) === false) {
+				$value = [];
+			}
+
+			$sent[$key] = $value;
+		}
+
+		$expiry = $this->request->getParam('expiresAt', 0);
+		if (is_numeric($expiry) === false) {
+			$expiry = 0;
+		}
+
+		$sent['expiresAt'] = (int) $expiry;
+
+		return $sent;
+	}//end submission()
+
+	/**
+	 * What one submission sent, in the shape accept() reads.
+	 *
+	 * @param array<string, mixed> $who     The admitted `subject` and the `desk`.
+	 * @param array<string, mixed> $content The `answers`, `statements` and `verifiedEmails`.
+	 * @param array<string, mixed> $proof   The anti-abuse `nonce`, `solution`, `expiresAt` and `signature`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function sentBy(array $who, array $content, array $proof): array {
+		return [
+			'subject'        => $who['subject'],
+			'desk'           => $who['desk'],
+			'answers'        => $content['answers'],
+			'statements'     => $content['statements'],
+			'verifiedEmails' => $content['verifiedEmails'],
+			'proof'          => $proof,
+		];
+	}//end sentBy()
 
 	/**
 	 * Check the challenge and the answers of an admitted submission and deliver it.
@@ -462,15 +509,9 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @return JSONResponse The reference or a refusal.
 	 */
 	private function deliver(array $form, array $sent): JSONResponse {
-		return $this->delivery->deliver(
-			binding: $form['binding'],
-			render: $form['render'],
-			prepared: $sent['prepared'],
-			subject: $sent['subject'],
-			site: $form['site'],
-			extra: $sent['desk'],
-			request: ['origin' => (string)$this->request->getHeader('Origin'), 'idempotencyKey' => (string)$this->request->getHeader('Idempotency-Key')]
-		);
+		$request = ['origin' => (string)$this->request->getHeader('Origin'), 'idempotencyKey' => (string)$this->request->getHeader('Idempotency-Key')];
+
+		return $this->delivery->deliver(form: $form, sent: ($sent + ['request' => $request]));
 	}//end deliver()
 
 	/**

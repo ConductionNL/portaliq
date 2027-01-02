@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
-use OCA\Portaliq\Auth\PortalAuthConfig;
+use OCA\Portaliq\Auth\PortalModeOffer;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\ExampleResidentSignInInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountLookupInterface;
@@ -259,6 +259,6 @@ class ExampleResidentController extends Controller {
 			return false;
 		}
 
-		return PortalAuthConfig::fromPortal(portal: $site)->offers(mode: 'nextcloud');
+		return PortalModeOffer::offers(portal: $site, mode: 'nextcloud');
 	}//end offersNextcloud()
 }//end class

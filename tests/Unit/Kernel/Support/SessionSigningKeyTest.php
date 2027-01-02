@@ -40,7 +40,7 @@ class SessionSigningKeyTest extends TestCase {
 	 * @return SessionSigningKey
 	 */
 	private function keyFor(string $secret): SessionSigningKey {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn($secret);
 
 		return new SessionSigningKey(appConfig: $config);
@@ -88,7 +88,7 @@ class SessionSigningKeyTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSecretIsReadFromTheSigningSecretValue(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->expects($this->once())->method('getValueString')->with('portaliq', 'jwt_signing_secret', '')->willReturn('');
 
 		new SessionSigningKey(appConfig: $config);

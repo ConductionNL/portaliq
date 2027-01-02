@@ -61,30 +61,12 @@ class CollectionSumsKey {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-close-its-table-with-sums
 	 */
 	public function normalise(array $collection): array {
-		if (array_key_exists(self::KEY, $collection) === false) {
-			return $collection;
-		}
-
-		$declared = $collection[self::KEY];
-		unset($collection[self::KEY]);
-		if (is_array($declared) === false || array_is_list($declared) === false) {
-			return $collection;
-		}
-
-		$projected = ($collection['fields'] ?? null);
-		$sums      = [];
-		foreach (array_slice($declared, 0, self::MAX_SUMS) as $sum) {
-			$entry = $this->sum(sum: $sum, projected: $projected);
-			if ($entry !== []) {
-				$sums[] = $entry;
-			}
-		}
-
-		if ($sums !== []) {
-			$collection[self::KEY] = $sums;
-		}
-
-		return $collection;
+		return (new BoundedListKey())->keep(
+			collection: $collection,
+			key: self::KEY,
+			max: self::MAX_SUMS,
+			entry: fn (mixed $sum, mixed $projected): array => $this->sum(sum: $sum, projected: $projected)
+		);
 	}//end normalise()
 
 	/**

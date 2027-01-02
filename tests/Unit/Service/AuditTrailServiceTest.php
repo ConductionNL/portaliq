@@ -48,7 +48,7 @@ class AuditTrailServiceTest extends TestCase {
 
 	public function testARecordIsOneOpenRegisterAuditRowWithNoPayload(): void {
 		$target = '5b0f7c2e-1d7e-4a8f-9c3b-2f6a1e0d4c11';
-		$this->service()->record('create', 'party:123', 'org-a', 'dossiq', 'cases', $target, 'jti-1', 'dossiq');
+		$this->service()->record('create', ['subjectRef' => 'party:123', 'organisation' => 'org-a', 'register' => 'dossiq', 'schema' => 'cases', 'id' => $target, 'jti' => 'jti-1', 'appId' => 'dossiq']);
 
 		$this->assertCount(1, $this->mapper->rows);
 		$row = $this->mapper->rows[0];
@@ -68,7 +68,7 @@ class AuditTrailServiceTest extends TestCase {
 	}
 
 	public function testTheDownloadHookCallShapeRecordsWithDefaults(): void {
-		$this->service()->record('login', 'party:9', 'org-b', 'portaliq', 'session', '');
+		$this->service()->record('login', ['subjectRef' => 'party:9', 'organisation' => 'org-b', 'register' => 'portaliq', 'schema' => 'session', 'id' => '']);
 
 		$row = $this->mapper->rows[0];
 		$this->assertSame('portaliq.login', $row->getAction());
@@ -101,15 +101,15 @@ class AuditTrailServiceTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
-		$this->service(logger: $logger, withOpenRegister: false)->record('create', 'party:1', 'org', 'r', 's', 'x');
+		$this->service(logger: $logger, withOpenRegister: false)->record('create', ['subjectRef' => 'party:1', 'organisation' => 'org', 'register' => 'r', 'schema' => 's', 'id' => 'x']);
 		$this->assertSame([], $this->mapper->rows);
 	}
 
 	public function testTheMetricsCountThePortalRowsPerVerb(): void {
 		$service = $this->service();
-		$service->record('login', 'party:1', 'org', 'portaliq', 'session', '');
-		$service->record('login', 'party:2', 'org', 'portaliq', 'session', '');
-		$service->record('download', 'party:1', 'org', 'dossiq', 'cases', 'x');
+		$service->record('login', ['subjectRef' => 'party:1', 'organisation' => 'org', 'register' => 'portaliq', 'schema' => 'session', 'id' => '']);
+		$service->record('login', ['subjectRef' => 'party:2', 'organisation' => 'org', 'register' => 'portaliq', 'schema' => 'session', 'id' => '']);
+		$service->record('download', ['subjectRef' => 'party:1', 'organisation' => 'org', 'register' => 'dossiq', 'schema' => 'cases', 'id' => 'x']);
 		// A row OpenRegister wrote itself for an object create is not a portal proof record.
 		$this->mapper->rows[] = $this->mapper->foreignRow('create');
 

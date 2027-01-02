@@ -16,6 +16,7 @@ use OCA\Portaliq\Service\Reports\ReportProjection;
 use OCA\Portaliq\Service\Reports\ReportTermsService;
 use OCA\Portaliq\Service\Reports\ReportThreadFacts;
 use OCA\Portaliq\Service\Reports\ReportThreadService;
+use OCA\Portaliq\Service\Reports\RevealDecision;
 use OCA\Portaliq\Service\Reports\RevealService;
 use OCP\AppFramework\Http;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -40,6 +41,14 @@ use OCA\Portaliq\Service\RequestedPortal;
 class ReportControllerTest extends TestCase {
 
 	/**
+	 * The body fields the next file call reads.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $params = [];
+
+
+	/**
 	 * The doubles the controller under test is built from.
 	 *
 	 * @var array<string, mixed>
@@ -57,7 +66,7 @@ class ReportControllerTest extends TestCase {
 		$controller = $this->controller(site: null);
 		$this->doubles['intake']->expects($this->never())->method('acceptSubmission');
 
-		$response = $controller->file(caseType: 'misstand');
+		$response = $this->withParams(controller: $controller, params: ['caseType' => 'misstand'])->file();
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertSame(['error' => 'portal_not_found'], $response->getData());
@@ -77,7 +86,7 @@ class ReportControllerTest extends TestCase {
 		);
 		$this->doubles['challenge']->method('accepts')->willReturn(false);
 
-		$controller->file(caseType: 'misstand', report: ['body' => 'Er klopt iets niet.']);
+		$this->withParams(controller: $controller, params: ['caseType' => 'misstand', 'report' => ['body' => 'Er klopt iets niet.']])->file();
 
 		$this->assertSame(['gemeente-y'], $this->resolvedSlugs);
 
@@ -91,12 +100,9 @@ class ReportControllerTest extends TestCase {
 	public function testAFilingWithoutTheHeaderResolvesThePortalParameter(): void {
 		$controller = $this->controller();
 		$this->doubles['request']->method('getHeader')->willReturn('');
-		$this->doubles['request']->method('getParam')->willReturnCallback(
-			static fn (string $key, mixed $default = null): mixed => $key === 'portal' ? 'gemeente-z' : $default
-		);
 		$this->doubles['challenge']->method('accepts')->willReturn(false);
 
-		$controller->file(caseType: 'misstand', report: ['body' => 'Er klopt iets niet.']);
+		$this->withParams(controller: $controller, params: ['portal' => 'gemeente-z', 'caseType' => 'misstand', 'report' => ['body' => 'Er klopt iets niet.']])->file();
 
 		$this->assertSame(['gemeente-z'], $this->resolvedSlugs);
 
@@ -107,7 +113,7 @@ class ReportControllerTest extends TestCase {
 		$this->doubles['challenge']->method('accepts')->willReturn(false);
 		$this->doubles['intake']->expects($this->never())->method('acceptSubmission');
 
-		$response = $controller->file(caseType: 'misstand', report: ['body' => 'Er klopt iets niet.']);
+		$response = $this->withParams(controller: $controller, params: ['caseType' => 'misstand', 'report' => ['body' => 'Er klopt iets niet.']])->file();
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertSame(['error' => 'challenge_failed'], $response->getData());
@@ -119,19 +125,34 @@ class ReportControllerTest extends TestCase {
 		$this->doubles['challenge']->method('accepts')->willReturn(true);
 		$this->doubles['intake']->expects($this->never())->method('acceptSubmission');
 
-		$response = $controller->file(caseType: 'misstand', report: ['body' => '   ']);
+		$response = $this->withParams(controller: $controller, params: ['caseType' => 'misstand', 'report' => ['body' => '   ']])->file();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['error' => 'report_empty'], $response->getData());
 
 	}//end testAnEmptyReportIsRefusedWithNothingRecorded()
 
+	/**
+	 * A `report` that is not an object reads as empty, so the filing is refused as empty.
+	 *
+	 * @return void
+	 */
+	public function testAReportThatIsNotAnObjectIsRefusedAsEmpty(): void {
+		$controller = $this->controller();
+		$this->doubles['challenge']->method('accepts')->willReturn(true);
+		$this->doubles['intake']->expects($this->never())->method('acceptSubmission');
+
+		$response = $this->withParams(controller: $controller, params: ['caseType' => 'misstand', 'report' => 'Er klopt iets niet.', 'expiresAt' => 'soon'])->file();
+
+		$this->assertSame(['error' => 'report_empty'], $response->getData());
+	}//end testAReportThatIsNotAnObjectIsRefusedAsEmpty()
+
 	public function testAnAcceptedFilingAnswersTheCodeOnceAndSaysItCannotBeRecovered(): void {
 		$controller = $this->controller();
 		$this->doubles['challenge']->method('accepts')->willReturn(true);
 		$this->doubles['intake']->method('acceptSubmission')->willReturn(['code' => 'MELD-7Q2X', 'id' => 'report-1']);
 
-		$data = $controller->file(caseType: 'misstand', report: ['body' => 'Er klopt iets niet.'])->getData();
+		$data = $this->withParams(controller: $controller, params: ['caseType' => 'misstand', 'report' => ['body' => 'Er klopt iets niet.']])->file()->getData();
 
 		$this->assertSame('MELD-7Q2X', $data['code']);
 		$this->assertTrue($data['codeShownOnce']);
@@ -157,17 +178,7 @@ class ReportControllerTest extends TestCase {
 				=== ['gemeente-x', 'misstand', ['body' => 'Er klopt iets niet.'], ['email' => 'a@example.org'], 'reg', 'sch']))
 			->willReturnOnConsecutiveCalls(['code' => 'MELD-1', 'id' => 'report-1'], null);
 
-		$filed = fn () => $controller->file(
-			caseType: 'misstand',
-			register: 'reg',
-			schema: 'sch',
-			report: ['body' => 'Er klopt iets niet.'],
-			contact: ['email' => 'a@example.org'],
-			nonce: 'n-1',
-			solution: 's-1',
-			expiresAt: 1700000000,
-			signature: 'sig-1'
-		);
+		$filed = fn () => $this->withParams(controller: $controller, params: ['caseType' => 'misstand', 'register' => 'reg', 'schema' => 'sch', 'report' => ['body' => 'Er klopt iets niet.'], 'contact' => ['email' => 'a@example.org'], 'nonce' => 'n-1', 'solution' => 's-1', 'expiresAt' => 1700000000, 'signature' => 'sig-1'])->file();
 
 		$this->assertSame(['code' => 'MELD-1', 'codeShownOnce' => true, 'recoverable' => false], $filed()->getData());
 		$refused = $filed();
@@ -360,7 +371,7 @@ class ReportControllerTest extends TestCase {
 		$controller = $this->controller();
 		$this->doubles['reader']->method('readObject')->willReturn(['reportRef' => 'report-1'] + $this->storedReport());
 		$this->doubles['reader']->method('readObjectAsUser')->willReturn($this->storedReport());
-		$this->doubles['reveals']->method('decide')->willReturn(['error' => 'not_custodian']);
+		$this->doubles['reveals']->method('decideRequest')->willReturn(['error' => 'not_custodian']);
 
 		$response = $controller->decideReveal(id: 'request-1', allow: true);
 
@@ -373,7 +384,7 @@ class ReportControllerTest extends TestCase {
 		$controller = $this->controller();
 		$this->doubles['reader']->method('readObject')->willReturn(['reportRef' => 'report-1'] + $this->storedReport());
 		$this->doubles['reader']->method('readObjectAsUser')->willReturn($this->storedReport());
-		$this->doubles['reveals']->method('decide')->willReturn(['error' => 'already_decided']);
+		$this->doubles['reveals']->method('decideRequest')->willReturn(['error' => 'already_decided']);
 
 		$this->assertSame(Http::STATUS_CONFLICT, $controller->decideReveal(id: 'request-1')->getStatus());
 
@@ -382,7 +393,7 @@ class ReportControllerTest extends TestCase {
 	public function testAnUnknownRevealRequestIsNotFound(): void {
 		$controller = $this->controller();
 		$this->doubles['reader']->method('readObject')->willReturn(null);
-		$this->doubles['reveals']->expects($this->never())->method('decide');
+		$this->doubles['reveals']->expects($this->never())->method('decideRequest');
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->decideReveal(id: 'request-bestaatniet')->getStatus());
 
@@ -396,15 +407,15 @@ class ReportControllerTest extends TestCase {
 	 */
 	public function testADecisionNeedsAUserAndCarriesTheAnswer(): void {
 		$anonymous = $this->controller(user: false);
-		$this->doubles['reveals']->expects($this->never())->method('decide');
+		$this->doubles['reveals']->expects($this->never())->method('decideRequest');
 		$response = $anonymous->decideReveal(id: 'request-1', allow: true, reason: 'x');
 		$this->assertSame([Http::STATUS_UNAUTHORIZED, ['error' => 'not_authenticated']], [$response->getStatus(), $response->getData()]);
 
 		$controller = $this->controller();
 		$this->doubles['reader']->method('readObject')->willReturn(['reportRef' => 'report-1'] + $this->storedReport());
 		$this->doubles['reader']->method('readObjectAsUser')->willReturn($this->storedReport());
-		$this->doubles['reveals']->expects($this->once())->method('decide')
-			->with($this->anything(), $this->anything(), $this->anything(), $this->anything(), true, 'Gegronde reden.')
+		$this->doubles['reveals']->expects($this->once())->method('decideRequest')
+			->with($this->callback(static fn (RevealDecision $decision): bool => $decision->allow === true && $decision->reason === 'Gegronde reden.'))
 			->willReturn(['state' => 'allowed', 'contact' => ['email' => 'a@example.org']]);
 
 		$allowed = $controller->decideReveal(id: 'request-1', allow: true, reason: 'Gegronde reden.');
@@ -522,6 +533,7 @@ class ReportControllerTest extends TestCase {
 	): ReportController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getRemoteAddress')->willReturn('203.0.113.9');
+		$request->method('getParam')->willReturnCallback(fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default));
 
 		$portals = $this->double(PortalResolver::class, ['resolve']);
 		$portals->method('resolve')->willReturnCallback(
@@ -553,7 +565,7 @@ class ReportControllerTest extends TestCase {
 			'threads' => $this->double(ReportThreadService::class, ['openByCode', 'messagesForReporter', 'allMessages', 'write', 'acknowledge', 'recordFeedback']),
 			'terms' => $this->double(ReportTermsService::class, ['forReport']),
 			'facts' => $this->double(ReportThreadFacts::class, ['forReport']),
-			'reveals' => $this->double(RevealService::class, ['request', 'decide', 'mayHandle']),
+			'reveals' => $this->double(RevealService::class, ['request', 'decideRequest', 'mayHandle']),
 			'reader' => $this->double(PortalObjectReader::class, ['readObject', 'readObjectAsUser']),
 			'writer' => $this->double(PortalObjectWriter::class, ['createObject', 'updateObject']),
 		];
@@ -625,7 +637,7 @@ class ReportControllerTest extends TestCase {
 		$controller = $this->controller();
 		$this->doubles['reader']->method('readObject')->willReturn(['reportRef' => 'report-weg']);
 		$this->doubles['reader']->method('readObjectAsUser')->willReturn(null);
-		$this->doubles['reveals']->expects($this->never())->method('decide');
+		$this->doubles['reveals']->expects($this->never())->method('decideRequest');
 
 		$response = $controller->decideReveal(id: 'request-1', allow: true);
 
@@ -642,4 +654,17 @@ class ReportControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->show(id: 'report-weg')->getStatus());
 	}//end testAnUnknownOrUnnamedReportIsNotFoundAndAnEmptyIdReadsNothing()
 
+
+	/**
+	 * Give the next file call these body fields, as the route's request would.
+	 *
+	 * @param ReportController     $controller The controller to call.
+	 * @param array<string, mixed> $params     The body fields.
+	 *
+	 * @return ReportController The same controller.
+	 */
+	private function withParams(ReportController $controller, array $params): ReportController {
+		$this->params = $params;
+		return $controller;
+	}//end withParams()
 }//end class

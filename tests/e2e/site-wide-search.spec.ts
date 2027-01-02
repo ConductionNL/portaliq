@@ -40,7 +40,9 @@ function zuiddrecht(route: string): string {
 
 test('Scenario: The header search searches the whole site', async ({ page }) => {
 	await page.goto(zuiddrecht('/'))
-	const box = page.getByRole('banner').getByRole('searchbox', { name: 'Zoeken op de website' })
+	const box = page
+		.getByRole('banner')
+		.getByRole('searchbox', { name: 'Zoeken op de website' })
 	await box.fill('afval')
 	await box.press('Enter')
 
@@ -49,26 +51,44 @@ test('Scenario: The header search searches the whole site', async ({ page }) => 
 	await expect(results.first()).toBeVisible()
 	// The kind filter names every kind the search found, with its count.
 	const kinds = page.getByRole('group', { name: 'Soort resultaat' })
-	await expect(kinds.getByRole('button', { name: /^Alles \(\d+\)$/ })).toBeVisible()
-	await expect(kinds.getByRole('button', { name: /^Pagina \(\d+\)$/ })).toBeVisible()
+	await expect(
+		kinds.getByRole('button', { name: /^Alles \(\d+\)$/ }),
+	).toBeVisible()
+	await expect(
+		kinds.getByRole('button', { name: /^Pagina \(\d+\)$/ }),
+	).toBeVisible()
 	// Every result links to a page on this site.
-	const hrefs = await results.locator('h3 a').evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).href))
+	const hrefs = await results
+		.locator('h3 a')
+		.evaluateAll((links) =>
+			links.map((link) => (link as HTMLAnchorElement).href),
+		)
 	for (const href of hrefs) {
 		expect(new URL(href).origin).toBe(new URL(page.url()).origin)
 	}
 })
 
 test('Scenario: No results says so', async ({ page }) => {
-	await page.goto(`${zuiddrecht('/zoeken')}&_search=${encodeURIComponent('qqxzv-niets-hier')}`)
+	await page.goto(
+		`${zuiddrecht('/zoeken')}&_search=${encodeURIComponent('qqxzv-niets-hier')}`,
+	)
 
 	await expect(page.getByRole('heading', { name: 'Niets gevonden' })).toBeVisible()
-	await expect(page.getByRole('link', { name: 'Neem contact met ons op' })).toBeVisible()
+	await expect(
+		page.getByRole('link', { name: 'Neem contact met ons op' }),
+	).toBeVisible()
 })
 
 test('Scenario: The Woo search is its own page', async ({ page }) => {
 	await page.goto(zuiddrecht('/'))
-	await page.getByRole('navigation').getByRole('link', { name: 'Woo-publicaties' }).first().click()
+	await page
+		.getByRole('navigation')
+		.getByRole('link', { name: 'Woo-publicaties' })
+		.first()
+		.click()
 
 	await expect(page).toHaveURL(/woo-publicaties/)
-	await expect(page.getByRole('heading', { name: 'Zoeken in Woo-publicaties' })).toBeVisible()
+	await expect(
+		page.getByRole('heading', { name: 'Zoeken in Woo-publicaties' }),
+	).toBeVisible()
 })

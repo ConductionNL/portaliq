@@ -79,55 +79,48 @@ class TrafficPathController extends Controller {
 	/**
 	 * The steps visitors took, from a start point or to an end point.
 	 *
-	 * @param string $portal  The portal slug.
-	 * @param string $from    The first day, YYYY-MM-DD.
-	 * @param string $to      The last day, YYYY-MM-DD.
-	 * @param string $segment The segment id, '' for all visits.
-	 * @param string $mode    `start` (forward) or `end` (backward); '' for start.
-	 * @param string $anchor  A page path, '' for the start or end of a visit.
-	 * @param string $steps   1 to 10 steps after the start or end point; '' for 3.
-	 * @param string $trail   A JSON list with the chosen page per step, null for none; '' for none at all.
+	 * The query carries `portal` (the portal slug), `from` and `to` (the first and
+	 * last day, YYYY-MM-DD), `segment` ('' for all visits), `mode` (`start` or `end`,
+	 * '' for start), `anchor` (a page path, '' for the start or end of a visit),
+	 * `steps` (1 to 10, '' for 3) and `trail` (a JSON list with the chosen page per
+	 * step). A missing or non-string field reads as an empty string.
 	 *
 	 * @return JSONResponse The explorer, or a 400/404 with a reason.
 	 *
 	 * @auth admin-only raw traffic events are an operator's surface, the same posture as the summary and the export
 	 *
 	 * @spec openspec/specs/portal-traffic-path-explorer/spec.md#requirement-the-paths-endpoint-must-count-each-visits-own-path-from-the-raw-events
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- one argument per
-	 * query parameter, which is how the framework hands them over.
 	 */
-	public function paths(
-		string $portal = '',
-		string $from = '',
-		string $to = '',
-		string $segment = '',
-		string $mode = '',
-		string $anchor = '',
-		string $steps = '',
-		string $trail = ''
-	): JSONResponse {
-		if ($mode === '') {
-			$mode = 'start';
+	public function paths(): JSONResponse {
+		$raw = array_fill_keys(['portal', 'from', 'to', 'segment', 'mode', 'anchor', 'steps', 'trail'], '');
+		foreach (array_keys($raw) as $key) {
+			$value = $this->request->getParam($key, '');
+			if (is_string($value) === true) {
+				$raw[$key] = $value;
+			}
 		}
 
-		if ($steps === '') {
-			$steps = (string)self::DEFAULT_STEPS;
-		}
-
-		$query = new PathQuery(
-			portal: $portal,
-			from: $from,
-			to: $to,
-			segment: $segment,
-			mode: $mode,
-			anchor: $anchor,
-			steps: $steps,
-			trail: $this->trail(value: $trail, steps: (int)$steps)
-		);
-
-		return $this->explored(query: $query);
+		return $this->explored(query: $this->pathQuery(raw: $raw));
 	}//end paths()
+
+	/**
+	 * The query for the raw request values: the start mode and the default step count when none were given, and the trail decoded.
+	 *
+	 * @param array{portal: string, from: string, to: string, segment: string, mode: string, anchor: string, steps: string, trail: string} $raw The request values.
+	 *
+	 * @return PathQuery The query.
+	 */
+	private function pathQuery(array $raw): PathQuery {
+		if ($raw['mode'] === '') {
+			$raw['mode'] = 'start';
+		}
+
+		if ($raw['steps'] === '') {
+			$raw['steps'] = (string)self::DEFAULT_STEPS;
+		}
+
+		return new PathQuery(...[...$raw, 'trail' => $this->trail(value: $raw['trail'], steps: (int)$raw['steps'])]);
+	}//end pathQuery()
 
 
 	/**
@@ -159,13 +152,15 @@ class TrafficPathController extends Controller {
 	private function explore(PathQuery $query): array {
 		return $this->paths->explore(
 			portal: $query->portal,
-			from: $query->from,
-			to: $query->to,
-			segment: $query->segment,
-			mode: $query->mode,
-			anchor: $query->anchor,
-			steps: (int)$query->steps,
-			trail: (array)$query->trail
+			request: [
+				'from' => $query->from,
+				'to' => $query->to,
+				'segment' => $query->segment,
+				'mode' => $query->mode,
+				'anchor' => $query->anchor,
+				'steps' => (int)$query->steps,
+				'trail' => (array)$query->trail,
+			]
 		);
 	}//end explore()
 
@@ -219,12 +214,9 @@ class TrafficPathController extends Controller {
 			return 'missing-portal';
 		}
 
-		if ($this->isDay(value: $query->from) === false || $this->isDay(value: $query->to) === false || $query->from > $query->to) {
-			return 'invalid-range';
-		}
-
-		if ((strtotime($query->to) - strtotime($query->from)) / 86400 >= self::MAX_DAYS) {
-			return 'range-too-long';
+		$rangeRefusal = $this->rangeRefusal(query: $query);
+		if ($rangeRefusal !== null) {
+			return $rangeRefusal;
 		}
 
 		if ($query->segment !== '' && preg_match('/^[A-Za-z0-9_-]{1,64}$/', $query->segment) !== 1) {
@@ -233,6 +225,25 @@ class TrafficPathController extends Controller {
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Why the query's day range is refused, or null when it is fine.
+	 *
+	 * @param PathQuery $query The query.
+	 *
+	 * @return string|null The refusal code, or null.
+	 */
+	private function rangeRefusal(PathQuery $query): ?string {
+		if ($this->isDay(value: $query->from) === false || $this->isDay(value: $query->to) === false || $query->from > $query->to) {
+			return 'invalid-range';
+		}
+
+		if ((strtotime($query->to) - strtotime($query->from)) / 86400 >= self::MAX_DAYS) {
+			return 'range-too-long';
+		}
+
+		return null;
+	}//end rangeRefusal()
 
 
 	/**
@@ -251,7 +262,7 @@ class TrafficPathController extends Controller {
 			return 'invalid-anchor';
 		}
 
-		if (preg_match('/^\d{1,2}$/', $query->steps) !== 1 || (int)$query->steps < 1 || (int)$query->steps > TrafficPathsInterface::MAX_STEPS) {
+		if ($this->stepsValid(steps: $query->steps) === false) {
 			return 'invalid-steps';
 		}
 
@@ -261,6 +272,21 @@ class TrafficPathController extends Controller {
 
 		return null;
 	}//end explorerRefusal()
+
+	/**
+	 * Whether the steps value is a whole number from 1 up to the most steps allowed.
+	 *
+	 * @param string $steps The steps value.
+	 *
+	 * @return bool
+	 */
+	private function stepsValid(string $steps): bool {
+		if (preg_match('/^\d{1,2}$/', $steps) !== 1) {
+			return false;
+		}
+
+		return (int)$steps >= 1 && (int)$steps <= TrafficPathsInterface::MAX_STEPS;
+	}//end stepsValid()
 
 
 	/**
@@ -282,10 +308,8 @@ class TrafficPathController extends Controller {
 			return null;
 		}
 
-		foreach ($parsed as $choice) {
-			if ($this->isChoice(choice: $choice) === false) {
-				return null;
-			}
+		if (array_filter($parsed, fn ($choice): bool => $this->isChoice(choice: $choice) === false) !== []) {
+			return null;
 		}
 
 		return $parsed;

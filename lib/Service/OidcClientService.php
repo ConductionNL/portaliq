@@ -329,17 +329,7 @@ class OidcClientService implements OidcClientServiceInterface {
 	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-portaliq-conn-003-a-broker-call-reports-what-the-broker-answered-throttled
 	 */
 	public function exchangeCode(string $tokenEndpoint, array $grant): ?array {
-		$response = $this->tokenResponse(
-			tokenEndpoint: $tokenEndpoint,
-			form: [
-				'grant_type' => 'authorization_code',
-				'code' => $grant['code'],
-				'redirect_uri' => $grant['redirectUri'],
-				'client_id' => $grant['clientId'],
-				'client_secret' => $grant['clientSecret'],
-				'code_verifier' => $grant['codeVerifier'],
-			]
-		);
+		$response = $this->tokenResponse(tokenEndpoint: $tokenEndpoint, form: $this->codeGrantForm(grant: $grant));
 		if ($response === null) {
 			return null;
 		}
@@ -354,6 +344,24 @@ class OidcClientService implements OidcClientServiceInterface {
 
 		return $decoded;
 	}//end exchangeCode()
+
+	/**
+	 * The token request form of an authorization code grant.
+	 *
+	 * @param array{code: string, codeVerifier: string, clientId: string, clientSecret: string, redirectUri: string} $grant The callback's grant.
+	 *
+	 * @return array<string, string>
+	 */
+	private function codeGrantForm(array $grant): array {
+		return [
+			'grant_type' => 'authorization_code',
+			'code' => $grant['code'],
+			'redirect_uri' => $grant['redirectUri'],
+			'client_id' => $grant['clientId'],
+			'client_secret' => $grant['clientSecret'],
+			'code_verifier' => $grant['codeVerifier'],
+		];
+	}//end codeGrantForm()
 
 	/**
 	 * Post the token request; null (reported) on a transport failure.

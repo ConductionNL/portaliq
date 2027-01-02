@@ -29,6 +29,7 @@ namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
+use OCA\Portaliq\Service\Publication\PublicationReportOutcome;
 use OCA\Portaliq\Service\Publication\PublicationReportService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -79,11 +80,10 @@ class PublicationReportController extends Controller {
 	 * publication took its reports this hour. The address and the user agent
 	 * are never stored.
 	 *
-	 * @param string $portal       The portal slug.
-	 * @param string $publication  The publication id.
-	 * @param string $description  What is wrong.
-	 * @param string $document     The document it is about, if any.
-	 * @param string $contactEmail An address for a reply, if any.
+	 * The request body carries `portal` (the portal slug), `publication` (the
+	 * publication id), `description` (what is wrong), `document` (the document it
+	 * is about, if any) and `contactEmail` (an address for a reply, if any). A
+	 * missing or non-string field reads as an empty string.
 	 *
 	 * @return JSONResponse
 	 *
@@ -93,40 +93,56 @@ class PublicationReportController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 5, period: 60)]
 	#[BruteForceProtection(action: 'portaliq-publication-report')]
-	public function create(
-		string $portal='',
-		string $publication='',
-		string $description='',
-		string $document='',
-		string $contactEmail=''
-	): JSONResponse {
-		$record = $this->portals->resolve(request: $this->request, portalSlug: self::slugOrNull(portal: $portal));
+	public function create(): JSONResponse {
+		$input  = $this->reportInput();
+		$record = $this->portals->resolve(request: $this->request, portalSlug: self::slugOrNull(portal: $input['portal']));
 		if ($record === null) {
 			return $this->notFound();
 		}
 
-		$result = $this->reports->submit(
-			portal: $record,
-			input: [
-				'publication'  => $publication,
-				'description'  => $description,
-				'document'     => $document,
-				'contactEmail' => $contactEmail,
-			]
-		);
+		unset($input['portal']);
+		$result = $this->reports->submit(portal: $record, input: $input);
 
-		return match ($result['outcome']) {
-			PublicationReportService::OK => new JSONResponse(
+		return $this->createAnswer(outcome: $result['outcome']);
+	}//end create()
+
+	/**
+	 * The fields of a report, read from the request; a missing or non-string field is an empty string.
+	 *
+	 * @return array{portal: string, publication: string, description: string, document: string, contactEmail: string}
+	 */
+	private function reportInput(): array {
+		$input = ['portal' => '', 'publication' => '', 'description' => '', 'document' => '', 'contactEmail' => ''];
+		foreach (array_keys($input) as $key) {
+			$value = $this->request->getParam($key, '');
+			if (is_string($value) === true) {
+				$input[$key] = $value;
+			}
+		}
+
+		return $input;
+	}//end reportInput()
+
+	/**
+	 * The answer for the outcome of a submitted report.
+	 *
+	 * @param string $outcome One of the PublicationReportService outcomes.
+	 *
+	 * @return JSONResponse 201, 400, 413, 429, 502, or 404 for any other outcome.
+	 */
+	private function createAnswer(string $outcome): JSONResponse {
+		return match ($outcome) {
+			PublicationReportOutcome::OK => new JSONResponse(
 				['message' => $this->l10n->t('Thank you. Your report was sent to the people who publish this.')],
 				Http::STATUS_CREATED
 			),
-			PublicationReportService::INVALID => new JSONResponse(['error' => 'invalid'], Http::STATUS_BAD_REQUEST),
-			PublicationReportService::TOO_LONG => new JSONResponse(['error' => 'too_long'], Http::STATUS_REQUEST_ENTITY_TOO_LARGE),
-			PublicationReportService::TOO_MANY => new JSONResponse(['error' => 'too_many'], Http::STATUS_TOO_MANY_REQUESTS),
-			PublicationReportService::FAILED => new JSONResponse(['error' => 'not_stored'], Http::STATUS_BAD_GATEWAY),
+			PublicationReportOutcome::INVALID => new JSONResponse(['error' => 'invalid'], Http::STATUS_BAD_REQUEST),
+			PublicationReportOutcome::TOO_LONG => new JSONResponse(['error' => 'too_long'], Http::STATUS_REQUEST_ENTITY_TOO_LARGE),
+			PublicationReportOutcome::TOO_MANY => new JSONResponse(['error' => 'too_many'], Http::STATUS_TOO_MANY_REQUESTS),
+			PublicationReportOutcome::FAILED => new JSONResponse(['error' => 'not_stored'], Http::STATUS_BAD_GATEWAY),
 			default => $this->notFound(),
 		};
-	}//end create()
+	}//end createAnswer()
 
 	/**
 	 * Close one report as `handled` or `not-applicable`. Only the portal's
@@ -151,9 +167,9 @@ class PublicationReportController extends Controller {
 		$result = $this->reports->close(portal: $record, id: $id, status: $status, userId: $user->getUID());
 
 		return match ($result['outcome']) {
-			PublicationReportService::OK => new JSONResponse(['report' => ($result['report'] ?? [])]),
-			PublicationReportService::NOT_OWNER => new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN),
-			PublicationReportService::INVALID => new JSONResponse(['error' => 'invalid'], Http::STATUS_BAD_REQUEST),
+			PublicationReportOutcome::OK => new JSONResponse(['report' => ($result['report'] ?? [])]),
+			PublicationReportOutcome::NOT_OWNER => new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN),
+			PublicationReportOutcome::INVALID => new JSONResponse(['error' => 'invalid'], Http::STATUS_BAD_REQUEST),
 			default => new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND),
 		};
 	}//end close()

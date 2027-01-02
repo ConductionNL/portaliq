@@ -1674,7 +1674,10 @@ function summaryLine(key, describe) {
 	const { texts, counts } = describe.summaries[key]
 	const rows = summarisedRows(key, describe)
 	const values = summaryValues(rows, counts)
-	const text = summaryWording(declaredSummaryText(texts, localeChain(describe.locale)), values)
+	const text = summaryWording(
+		declaredSummaryText(texts, localeChain(describe.locale)),
+		values,
+	)
 	return text === '' ? '' : filledSummary(text, values)
 }
 

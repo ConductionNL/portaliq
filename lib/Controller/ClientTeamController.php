@@ -129,13 +129,8 @@ class ClientTeamController extends Controller implements PortalProtected {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
 	public function changeRole(string $subjectRef, string $role = ''): JSONResponse {
-		$context = $this->context();
-		if ($context instanceof JSONResponse) {
-			return $context;
-		}
-
-		return $this->answer(
-			result: $this->team->changeRole(
+		return $this->actOnTeam(
+			call: fn (array $context): string => $this->team->changeRole(
 				actor: $context['actor'],
 				organisation: $context['clientOrganisation'],
 				team: $context['team'],
@@ -158,13 +153,8 @@ class ClientTeamController extends Controller implements PortalProtected {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
 	public function withdraw(string $subjectRef): JSONResponse {
-		$context = $this->context();
-		if ($context instanceof JSONResponse) {
-			return $context;
-		}
-
-		return $this->answer(
-			result: $this->team->withdraw(
+		return $this->actOnTeam(
+			call: fn (array $context): string => $this->team->withdraw(
 				actor: $context['actor'],
 				organisation: $context['clientOrganisation'],
 				team: $context['team'],
@@ -199,6 +189,22 @@ class ClientTeamController extends Controller implements PortalProtected {
 
 		return $this->invitedBy(context: $context, email: $email, role: $role);
 	}//end invite()
+
+	/**
+	 * Resolve the request context, run one team action with it and answer with its result.
+	 *
+	 * @param callable $call Takes the context array and returns a ClientTeamService result code.
+	 *
+	 * @return JSONResponse The context failure, or the answer for the action's result.
+	 */
+	private function actOnTeam(callable $call): JSONResponse {
+		$context = $this->context();
+		if ($context instanceof JSONResponse) {
+			return $context;
+		}
+
+		return $this->answer(result: $call($context));
+	}//end actOnTeam()
 
 	/**
 	 * Invite an address into the team and mail the invitation.

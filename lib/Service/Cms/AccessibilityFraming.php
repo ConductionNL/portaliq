@@ -29,7 +29,7 @@ use OCA\Portaliq\Service\ActionAuthService;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\IRequest;
 use OCP\IUserSession;
-use OCA\Portaliq\Kernel\StaffAction;
+use OCA\Portaliq\Kernel\AccessibilityStaffAction;
 
 /**
  * The site is never framed, with one exception: a request that asks for the
@@ -96,6 +96,6 @@ class AccessibilityFraming implements AccessibilityFramingInterface {
 			return false;
 		}
 
-		return $this->actionAuth->can(user: $user, action: StaffAction::MEASURE_ACCESSIBILITY);
+		return $this->actionAuth->can(user: $user, action: AccessibilityStaffAction::MEASURE_ACCESSIBILITY);
 	}//end allowsSelf()
 }//end class

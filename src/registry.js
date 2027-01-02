@@ -525,7 +525,11 @@ export default {
 	'article-create-modal': {
 		kind: 'modal',
 		component: ArticleEditModal,
-		navigateOn: { event: 'saved', route: 'ArticleDetail', params: { id: '@payload.id' } },
+		navigateOn: {
+			event: 'saved',
+			route: 'ArticleDetail',
+			params: { id: '@payload.id' },
+		},
 		propsSchema: {
 			type: 'object',
 			properties: {

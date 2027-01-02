@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Contribution;
 
+use OCA\Portaliq\Contribution\BlockResolveRun;
 use OCA\Portaliq\Contribution\PortalBlockResolver;
 use PHPUnit\Framework\TestCase;
 
@@ -133,7 +134,7 @@ JSON;
 
 		$this->assertSame(
 			json_decode($expected, true),
-			(new PortalBlockResolver())->normaliseBlocks($in['blocks'], $in['collectionIds'], $in['actionIds'], $in['collections'], $in['pageIds'])
+			(new PortalBlockResolver())->normaliseBlocks($in['blocks'], new BlockResolveRun($in['collectionIds'], $in['actionIds'], $in['collections'], $in['pageIds']))
 		);
 	}//end testEveryBlockTypeResolvesAsRecorded()
 
@@ -147,8 +148,8 @@ JSON;
 		$resolver = new PortalBlockResolver();
 		$block    = ['type' => 'cta', 'label' => 'Help', 'page' => 'help'];
 
-		$this->assertSame([['type' => 'cta', 'page' => 'help', 'label' => 'Help']], $resolver->normaliseBlocks([$block], [], [], [], ['help']));
-		$this->assertSame((new PortalBlockResolver())->normaliseBlocks([$block], [], []), $resolver->normaliseBlocks([$block], [], []));
-		$this->assertSame([], $resolver->normaliseBlocks('x', [], [], [], ['help']));
+		$this->assertSame([['type' => 'cta', 'page' => 'help', 'label' => 'Help']], $resolver->normaliseBlocks([$block], new BlockResolveRun([], [], [], ['help'])));
+		$this->assertSame((new PortalBlockResolver())->normaliseBlocks([$block], new BlockResolveRun([], [], [], [])), $resolver->normaliseBlocks([$block], new BlockResolveRun([], [], [], [])));
+		$this->assertSame([], $resolver->normaliseBlocks('x', new BlockResolveRun([], [], [], ['help'])));
 	}//end testEachListSeesOnlyItsOwnPages()
 }//end class

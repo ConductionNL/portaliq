@@ -104,10 +104,12 @@ final class ArrangeRun {
 
 			$blocks = $resolver->restatedBlocks(
 				page: $page,
-				blocks: $this->blocks[$key],
-				collections: (array)($contribution['collections'] ?? []),
-				actions: (array)($contribution['actions'] ?? []),
-				pages: (array)($contribution['pages'] ?? [])
+				restatement: [
+					'blocks'      => $this->blocks[$key],
+					'collections' => (array)($contribution['collections'] ?? []),
+					'actions'     => (array)($contribution['actions'] ?? []),
+					'pages'       => (array)($contribution['pages'] ?? []),
+				]
 			);
 			if ($blocks !== []) {
 				$pages[$i]['blocks'] = $blocks;

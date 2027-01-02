@@ -28,7 +28,7 @@ namespace OCA\Portaliq\Service;
 use OCA\Portaliq\Kernel\Contracts\PortalObjectReaderInterface;
 use Closure;
 use OCA\Portaliq\Kernel\Contracts\PortalPdfExportInterface;
-use OCA\Portaliq\Kernel\Contracts\SubmissionReceiptServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\ReceiptPdfStatus;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -86,11 +86,11 @@ final class SubmissionReceiptPdf {
 	public function pdfFor(array $subject, string $id, IL10N $l10n, string $subjectKey, Closure $readable): array {
 		$message = $this->ownReceipt(subject: $subject, id: $id);
 		if ($message === null) {
-			return ['status' => SubmissionReceiptServiceInterface::RECEIPT_NOT_FOUND];
+			return ['status' => ReceiptPdfStatus::NOT_FOUND];
 		}
 
 		if ($this->available() === false) {
-			return ['status' => SubmissionReceiptServiceInterface::RECEIPT_PDF_UNAVAILABLE];
+			return ['status' => ReceiptPdfStatus::PDF_UNAVAILABLE];
 		}
 
 		$document = $this->document(
@@ -101,10 +101,10 @@ final class SubmissionReceiptPdf {
 		);
 		$bytes    = $this->render(document: $document);
 		if ($bytes === null) {
-			return ['status' => SubmissionReceiptServiceInterface::RECEIPT_PDF_FAILED];
+			return ['status' => ReceiptPdfStatus::PDF_FAILED];
 		}
 
-		return ['status' => SubmissionReceiptServiceInterface::RECEIPT_PDF, 'bytes' => $bytes, 'name' => $document['title']];
+		return ['status' => ReceiptPdfStatus::PDF, 'bytes' => $bytes, 'name' => $document['title']];
 	}//end pdfFor()
 
 	/**

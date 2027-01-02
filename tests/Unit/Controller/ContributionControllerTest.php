@@ -677,7 +677,10 @@ class ContributionControllerTest extends TestCase {
 		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->expects($this->never())->method('readCollection');
 		$reader->expects($this->once())->method('readPublicCollection')
-			->with('decidiq', 'publication-payload', 'org-1', 200, ['title'], ['oriType' => 'Vergadering'])
+			->with(
+				['register' => 'decidiq', 'schema' => 'publication-payload', 'organisation' => 'org-1'],
+				['limit' => 200, 'fields' => ['title'], 'filter' => ['oriType' => 'Vergadering']]
+			)
 			->willReturn([['title' => 'Raadsvergadering']]);
 
 		$response = $this->controller(aggregate: $aggregate, reader: $reader)->collection('decidiq', 'publication-payload');

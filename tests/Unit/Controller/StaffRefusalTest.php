@@ -13,7 +13,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\StaffRefusal;
 use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
-use OCA\Portaliq\Kernel\StaffAction;
+use OCA\Portaliq\Kernel\ProvisionStaffAction;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
@@ -53,7 +53,7 @@ class StaffRefusalTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$auth = $this->createMock(ActionAuthServiceInterface::class);
-		$auth->expects($this->once())->method('requireAction')->with($user, StaffAction::PROVISION);
+		$auth->expects($this->once())->method('requireAction')->with($user, ProvisionStaffAction::PROVISION);
 
 		$this->assertNull((new StaffRefusal($auth, $session))->forAccounts());
 	}//end testAUserWithTheProvisionActionIsNotRefused()

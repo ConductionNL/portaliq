@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Kernel\Contracts;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
+
 /**
  * Contract of PortalAccountService.
  *
@@ -134,15 +136,12 @@ interface PortalAccountServiceInterface {
 	 * session would name an audience no account and no provider answers to.
 	 * Only a NEW account takes the proposed audience.
 	 *
-	 * @param string $identityType One of the register's identityType enum.
-	 * @param string $identityRef The IdP's pseudonymous identity reference.
-	 * @param string $organisation The tenant slug.
-	 * @param string $audience The external audience ("supplier"|"client"|...).
-	 * @param string|null $subjectRefOverride A validated-claim subjectRef for a
-	 *                                        NEW account (null = mint one server-side).
-	 * @param string $verifiedEmail An address the broker itself says it
-	 *                              verified, used only to claim a pending
-	 *                              account (empty = no second pass).
+	 * @param array{identityType: string, identityRef: string, organisation: string} $identity The register's
+	 *        identityType, the IdP's pseudonymous identity reference and the tenant slug.
+	 * @param array{audience: string, subjectRefOverride?: string|null, verifiedEmail?: string} $proposal The external
+	 *        audience ("supplier"|"client"|...), a validated-claim subjectRef for a NEW account (absent or null = mint
+	 *        one server-side) and an address the broker itself says it verified, used only to claim a pending account
+	 *        (absent or empty = no second pass).
 	 *
 	 * @return array{subjectRef: string, isNew: bool, audience: string}|null Null when OpenRegister
 	 *                                                     is unavailable or the
@@ -154,14 +153,7 @@ interface PortalAccountServiceInterface {
 	 * @spec openspec/specs/portal-identity-space/spec.md
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-an-existing-accounts-audience-wins-over-the-sign-in-routes
 	 */
-	public function findOrCreate(
-		string $identityType,
-		string $identityRef,
-		string $organisation,
-		string $audience,
-		?string $subjectRefOverride = null,
-		string $verifiedEmail = '',
-	): ?array;
+	public function findOrCreate(array $identity, array $proposal): ?array;
 
 	/**
 	 * Provision an account before any login (REQ-PIS-001).
@@ -171,39 +163,14 @@ interface PortalAccountServiceInterface {
 	 * identity reference nor an email is refused, because such a row could
 	 * never be matched by anything and would only be a dangling subjectRef.
 	 *
-	 * @param string $audience The external audience ("client"|"supplier"|...).
-	 * @param string $organisation The tenant slug.
-	 * @param string $identityType One of the register's identityType enum, or ''.
-	 * @param string $identityRef The identity reference, or '' when unknown.
-	 * @param string $email A contact address, or '' when none is known.
-	 * @param bool $verifiedEmail True when that address was verified out of band.
-	 * @param string $provisionedBy The staff user id or app id that asked.
-	 * @param string $displayName The name to greet the person by, or ''.
+	 * @param AccountProvisionRun $run The audience, tenant, identity, contact address, who asked and the name to greet.
 	 *
 	 * @return array{subjectRef: string, isNew: bool, status: string}|null Null
 	 *         when the call is refused or OpenRegister is unavailable.
 	 *
 	 * @spec openspec/specs/portal-identity-space/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- one parameter per
-	 * declared field of the provisioned row; an options array would lose the
-	 * type safety on the identity boundary.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) -- `verifiedEmail` is a
-	 * field OF the account, not a mode this method runs in. It is carried to
-	 * the stored row and nothing ever branches on it: one write, no condition.
-	 * Splitting the method in two would give two methods differing in a literal.
 	 */
-	public function provision(
-		string $audience,
-		string $organisation,
-		string $identityType = '',
-		string $identityRef = '',
-		string $email = '',
-		bool $verifiedEmail = false,
-		string $provisionedBy = '',
-		string $displayName = '',
-	): ?array;
+	public function provision(AccountProvisionRun $run): ?array;
 
 	/**
 	 * Stamp a sign-in that did not pass through findOrCreate(), such as the

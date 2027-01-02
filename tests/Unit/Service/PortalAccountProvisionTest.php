@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
 use OCA\Portaliq\Service\Identity\ContactAddressValues;
 use OCA\Portaliq\Service\PortalAccountService;
 use OCA\Portaliq\Service\PortalObjectReader;
@@ -31,13 +32,13 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testProvisioningOnAnIdentityReferenceCreatesOnePendingAccount(): void {
 		$service = $this->service();
 
-		$account = $service->provision(
+		$account = $service->provision(run: new AccountProvisionRun(
 			audience: 'client',
 			organisation: 'gemeente-x',
 			identityType: 'digid',
 			identityRef: 'bsn-pseudonym-1',
 			provisionedBy: 'clerk-anna'
-		);
+		));
 
 		$this->assertNotNull($account);
 		$this->assertTrue($account['isNew']);
@@ -53,8 +54,8 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testProvisioningTwiceOnTheSameIdentityReturnsTheSameAccount(): void {
 		$service = $this->service();
 
-		$first = $service->provision(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1');
-		$second = $service->provision(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1');
+		$first = $service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1'));
+		$second = $service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1'));
 
 		$this->assertSame($first['subjectRef'], $second['subjectRef']);
 		$this->assertFalse($second['isNew']);
@@ -65,9 +66,9 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testProvisioningWithNeitherReferenceNorEmailIsRefused(): void {
 		$service = $this->service();
 
-		$this->assertNull($service->provision(audience: 'client', organisation: 'gemeente-x'));
-		$this->assertNull($service->provision(audience: '', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1'));
-		$this->assertNull($service->provision(audience: 'client', organisation: '', identityType: 'digid', identityRef: 'bsn-1'));
+		$this->assertNull($service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x')));
+		$this->assertNull($service->provision(run: new AccountProvisionRun(audience: '', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1')));
+		$this->assertNull($service->provision(run: new AccountProvisionRun(audience: 'client', organisation: '', identityType: 'digid', identityRef: 'bsn-1')));
 		$this->assertSame([], $this->store);
 
 	}//end testProvisioningWithNeitherReferenceNorEmailIsRefused()
@@ -79,7 +80,7 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testAProvisionedRowHasItsFieldsInOrder(): void {
 		$service = $this->service();
 
-		$withIdentity = $service->provision(
+		$withIdentity = $service->provision(run: new AccountProvisionRun(
 			audience: 'client',
 			organisation: 'gemeente-x',
 			identityType: 'digid',
@@ -88,7 +89,7 @@ class PortalAccountProvisionTest extends TestCase {
 			verifiedEmail: true,
 			provisionedBy: 'clerk-anna',
 			displayName: 'Ans'
-		);
+		));
 		$row = $this->rowBySubjectRef($withIdentity['subjectRef']);
 		$this->assertSame(
 			['identityType', 'identityRef', 'audience', 'subjectRef', 'organisation', 'displayName', 'email', 'verifiedEmail', 'status', 'provisionedBy', 'provisionedAt'],
@@ -97,13 +98,13 @@ class PortalAccountProvisionTest extends TestCase {
 		$this->assertSame(['subjectRef' => $withIdentity['subjectRef'], 'isNew' => true, 'status' => 'pending'], $withIdentity);
 		$this->assertSame(['digid', 'bsn-1', 'client', 'gemeente-x', 'Ans', 'ans@example.org', true, 'pending', 'clerk-anna'], [$row['identityType'], $row['identityRef'], $row['audience'], $row['organisation'], $row['displayName'], $row['email'], $row['verifiedEmail'], $row['status'], $row['provisionedBy']]);
 
-		$addressOnly = $service->provision(audience: 'client', organisation: 'gemeente-x', email: 'bob@example.org');
+		$addressOnly = $service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', email: 'bob@example.org'));
 		$row = $this->rowBySubjectRef($addressOnly['subjectRef']);
 		$this->assertArrayNotHasKey('identityType', $row);
 		$this->assertArrayNotHasKey('identityRef', $row);
 		$this->assertFalse($row['verifiedEmail']);
 
-		$again = $service->provision(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1');
+		$again = $service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1'));
 		$this->assertSame(['subjectRef' => $withIdentity['subjectRef'], 'isNew' => false, 'status' => 'pending'], $again);
 
 	}//end testAProvisionedRowHasItsFieldsInOrder()
@@ -111,8 +112,8 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testTheProvisionedCitizensFirstLoginActivatesTheirOwnAccount(): void {
 		$service = $this->service();
 
-		$provisioned = $service->provision(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-X');
-		$login = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-X', organisation: 'gemeente-x', audience: 'client');
+		$provisioned = $service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-X'));
+		$login = $service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-X', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'client']);
 
 		$this->assertSame($provisioned['subjectRef'], $login['subjectRef']);
 		$this->assertFalse($login['isNew']);
@@ -124,8 +125,8 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testADifferentPersonDoesNotInheritThePendingAccount(): void {
 		$service = $this->service();
 
-		$provisioned = $service->provision(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-X');
-		$other = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-Y', organisation: 'gemeente-x', audience: 'client');
+		$provisioned = $service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-X'));
+		$other = $service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-Y', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'client']);
 
 		$this->assertNotSame($provisioned['subjectRef'], $other['subjectRef']);
 		$this->assertCount(2, $this->store);
@@ -136,13 +137,10 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testAVerifiedEmailMatchesAnEmailOnlyPendingAccount(): void {
 		$service = $this->service();
 
-		$provisioned = $service->provision(audience: 'client', organisation: 'gemeente-x', email: 'ans@example.org', verifiedEmail: true);
+		$provisioned = $service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', email: 'ans@example.org', verifiedEmail: true));
 		$login = $service->findOrCreate(
-			identityType: 'digid',
-			identityRef: 'bsn-Z',
-			organisation: 'gemeente-x',
-			audience: 'client',
-			verifiedEmail: 'ans@example.org'
+			identity: ['identityType' => 'digid', 'identityRef' => 'bsn-Z', 'organisation' => 'gemeente-x'],
+			proposal: ['audience' => 'client', 'verifiedEmail' => 'ans@example.org']
 		);
 
 		$this->assertSame($provisioned['subjectRef'], $login['subjectRef']);
@@ -155,13 +153,10 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testAnUnverifiedAddressMatchesNothing(): void {
 		$service = $this->service();
 
-		$provisioned = $service->provision(audience: 'client', organisation: 'gemeente-x', email: 'ans@example.org', verifiedEmail: false);
+		$provisioned = $service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', email: 'ans@example.org', verifiedEmail: false));
 		$login = $service->findOrCreate(
-			identityType: 'digid',
-			identityRef: 'bsn-Z',
-			organisation: 'gemeente-x',
-			audience: 'client',
-			verifiedEmail: 'ans@example.org'
+			identity: ['identityType' => 'digid', 'identityRef' => 'bsn-Z', 'organisation' => 'gemeente-x'],
+			proposal: ['audience' => 'client', 'verifiedEmail' => 'ans@example.org']
 		);
 
 		$this->assertNotSame($provisioned['subjectRef'], $login['subjectRef']);
@@ -172,20 +167,17 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testAnAddressNeverClaimsAnAccountProvisionedOnAnIdentityReference(): void {
 		$service = $this->service();
 
-		$provisioned = $service->provision(
+		$provisioned = $service->provision(run: new AccountProvisionRun(
 			audience: 'client',
 			organisation: 'gemeente-x',
 			identityType: 'digid',
 			identityRef: 'bsn-X',
 			email: 'ans@example.org',
 			verifiedEmail: true
-		);
+		));
 		$login = $service->findOrCreate(
-			identityType: 'digid',
-			identityRef: 'bsn-SOMEONE-ELSE',
-			organisation: 'gemeente-x',
-			audience: 'client',
-			verifiedEmail: 'ans@example.org'
+			identity: ['identityType' => 'digid', 'identityRef' => 'bsn-SOMEONE-ELSE', 'organisation' => 'gemeente-x'],
+			proposal: ['audience' => 'client', 'verifiedEmail' => 'ans@example.org']
 		);
 
 		$this->assertNotSame($provisioned['subjectRef'], $login['subjectRef']);
@@ -204,16 +196,13 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testAnInvitationAfterASignInJoinsTheAccountThatSignedIn(): void {
 		$service = $this->service();
 
-		$signedIn = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-G', organisation: 'gemeente-x', audience: 'parent');
-		$waiting  = $service->provision(audience: 'parent', organisation: 'gemeente-x', email: 'g@example.org', verifiedEmail: true);
+		$signedIn = $service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-G', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'parent']);
+		$waiting  = $service->provision(run: new AccountProvisionRun(audience: 'parent', organisation: 'gemeente-x', email: 'g@example.org', verifiedEmail: true));
 		$this->assertTrue($service->claim(subjectRef: $waiting['subjectRef'], appId: 'learniq', claimName: 'guardianRef', value: 'guardian-7'));
 
 		$login = $service->findOrCreate(
-			identityType: 'digid',
-			identityRef: 'bsn-G',
-			organisation: 'gemeente-x',
-			audience: 'parent',
-			verifiedEmail: 'g@example.org'
+			identity: ['identityType' => 'digid', 'identityRef' => 'bsn-G', 'organisation' => 'gemeente-x'],
+			proposal: ['audience' => 'parent', 'verifiedEmail' => 'g@example.org']
 		);
 
 		$this->assertSame($signedIn['subjectRef'], $login['subjectRef']);
@@ -234,20 +223,20 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testAJoinNeedsAVerifiedAddressOnBothSidesAndTheSameOrganisation(): void {
 		$service = $this->service();
 
-		$signedIn   = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-G', organisation: 'gemeente-x', audience: 'parent');
-		$unverified = $service->provision(audience: 'parent', organisation: 'gemeente-x', email: 'u@example.org', verifiedEmail: false);
+		$signedIn   = $service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-G', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'parent']);
+		$unverified = $service->provision(run: new AccountProvisionRun(audience: 'parent', organisation: 'gemeente-x', email: 'u@example.org', verifiedEmail: false));
 		$service->claim(subjectRef: $unverified['subjectRef'], appId: 'learniq', claimName: 'guardianRef', value: 'guardian-u');
-		$onIdentity = $service->provision(audience: 'parent', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-OTHER', email: 'i@example.org', verifiedEmail: true);
+		$onIdentity = $service->provision(run: new AccountProvisionRun(audience: 'parent', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-OTHER', email: 'i@example.org', verifiedEmail: true));
 		$service->claim(subjectRef: $onIdentity['subjectRef'], appId: 'learniq', claimName: 'guardianRef', value: 'guardian-i');
-		$elsewhere = $service->provision(audience: 'parent', organisation: 'gemeente-y', email: 'e@example.org', verifiedEmail: true);
+		$elsewhere = $service->provision(run: new AccountProvisionRun(audience: 'parent', organisation: 'gemeente-y', email: 'e@example.org', verifiedEmail: true));
 		$service->claim(subjectRef: $elsewhere['subjectRef'], appId: 'learniq', claimName: 'guardianRef', value: 'guardian-e');
-		$noAddress = $service->provision(audience: 'parent', organisation: 'gemeente-x', email: 'n@example.org', verifiedEmail: true);
+		$noAddress = $service->provision(run: new AccountProvisionRun(audience: 'parent', organisation: 'gemeente-x', email: 'n@example.org', verifiedEmail: true));
 
 		foreach (['u@example.org', 'i@example.org', 'e@example.org'] as $address) {
-			$service->findOrCreate(identityType: 'digid', identityRef: 'bsn-G', organisation: 'gemeente-x', audience: 'parent', verifiedEmail: $address);
+			$service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-G', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'parent', 'verifiedEmail' => $address]);
 		}
 
-		$service->findOrCreate(identityType: 'digid', identityRef: 'bsn-G', organisation: 'gemeente-x', audience: 'parent');
+		$service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-G', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'parent']);
 
 		$this->assertArrayNotHasKey('claims', $this->rowBySubjectRef($signedIn['subjectRef']));
 		foreach ([$unverified, $onIdentity, $elsewhere, $noAddress] as $account) {
@@ -267,13 +256,13 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testAJoinNeverOverwritesAClaimTheAccountAlreadyHolds(): void {
 		$service = $this->service();
 
-		$signedIn = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-G', organisation: 'gemeente-x', audience: 'parent');
+		$signedIn = $service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-G', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'parent']);
 		$service->claim(subjectRef: $signedIn['subjectRef'], appId: 'learniq', claimName: 'guardianRef', value: 'guardian-1');
-		$waiting = $service->provision(audience: 'parent', organisation: 'gemeente-x', email: 'g@example.org', verifiedEmail: true);
+		$waiting = $service->provision(run: new AccountProvisionRun(audience: 'parent', organisation: 'gemeente-x', email: 'g@example.org', verifiedEmail: true));
 		$service->claim(subjectRef: $waiting['subjectRef'], appId: 'learniq', claimName: 'guardianRef', value: 'guardian-2');
 		$service->claim(subjectRef: $waiting['subjectRef'], appId: 'dossiq', claimName: 'linkedRequesterId', value: 'requester-9');
 
-		$service->findOrCreate(identityType: 'digid', identityRef: 'bsn-G', organisation: 'gemeente-x', audience: 'parent', verifiedEmail: 'g@example.org');
+		$service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-G', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'parent', 'verifiedEmail' => 'g@example.org']);
 
 		$this->assertSame(['learniq' => ['guardianRef' => 'guardian-1']], $this->rowBySubjectRef($signedIn['subjectRef'])['claims']);
 		$this->assertSame('pending', $this->rowBySubjectRef($waiting['subjectRef'])['status']);
@@ -292,10 +281,10 @@ class PortalAccountProvisionTest extends TestCase {
 
 		// The supplier signed in before; the join (not the activation of
 		// REQ-PIS-002, which is not this change's) is what is under test.
-		$supplier = $service->findOrCreate(identityType: 'eherkenning', identityRef: 'kvk-1', organisation: 'gemeente-x', audience: 'supplier');
-		$waiting  = $service->provision(audience: 'parent', organisation: 'gemeente-x', email: 'g@example.org', verifiedEmail: true);
+		$supplier = $service->findOrCreate(identity: ['identityType' => 'eherkenning', 'identityRef' => 'kvk-1', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'supplier']);
+		$waiting  = $service->provision(run: new AccountProvisionRun(audience: 'parent', organisation: 'gemeente-x', email: 'g@example.org', verifiedEmail: true));
 		$service->claim(subjectRef: $waiting['subjectRef'], appId: 'learniq', claimName: 'guardianRef', value: 'guardian-7');
-		$service->findOrCreate(identityType: 'eherkenning', identityRef: 'kvk-1', organisation: 'gemeente-x', audience: 'supplier', verifiedEmail: 'g@example.org');
+		$service->findOrCreate(identity: ['identityType' => 'eherkenning', 'identityRef' => 'kvk-1', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'supplier', 'verifiedEmail' => 'g@example.org']);
 
 		$this->assertArrayNotHasKey('learniq', (array)($this->rowBySubjectRef($supplier['subjectRef'])['claims'] ?? []));
 		$this->assertSame('pending', $this->rowBySubjectRef($waiting['subjectRef'])['status']);
@@ -318,13 +307,13 @@ class PortalAccountProvisionTest extends TestCase {
 		$service = $this->service();
 		$values  = new ContactAddressValues();
 
-		$signedIn = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-G', organisation: 'gemeente-x', audience: 'parent');
+		$signedIn = $service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-G', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'parent']);
 		$this->assertTrue($values->needsContactPrompt(account: $this->rowBySubjectRef($signedIn['subjectRef'])), 'with no address the portal does ask');
 
-		$waiting = $service->provision(audience: 'parent', organisation: 'gemeente-x', email: 'guardian@example.org', verifiedEmail: true);
+		$waiting = $service->provision(run: new AccountProvisionRun(audience: 'parent', organisation: 'gemeente-x', email: 'guardian@example.org', verifiedEmail: true));
 		$service->claim(subjectRef: $waiting['subjectRef'], appId: 'learniq', claimName: 'guardianRef', value: 'guardian-7');
 
-		$service->findOrCreate(identityType: 'digid', identityRef: 'bsn-G', organisation: 'gemeente-x', audience: 'parent', verifiedEmail: 'guardian@example.org');
+		$service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-G', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'parent', 'verifiedEmail' => 'guardian@example.org']);
 
 		$row = $this->rowBySubjectRef($signedIn['subjectRef']);
 		$this->assertSame('guardian@example.org', $row['email'], 'the address the invitation carried is hers now');
@@ -342,17 +331,17 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testTheJoinKeepsAnAddressTheAccountAlreadyHas(): void {
 		$service = $this->service();
 
-		$signedIn = $service->provision(
+		$signedIn = $service->provision(run: new AccountProvisionRun(
 			audience: 'parent',
 			organisation: 'gemeente-x',
 			identityType: 'digid',
 			identityRef: 'bsn-H',
 			email: 'hers@example.org'
-		);
-		$waiting = $service->provision(audience: 'parent', organisation: 'gemeente-x', email: 'invited@example.org', verifiedEmail: true);
+		));
+		$waiting = $service->provision(run: new AccountProvisionRun(audience: 'parent', organisation: 'gemeente-x', email: 'invited@example.org', verifiedEmail: true));
 		$service->claim(subjectRef: $waiting['subjectRef'], appId: 'learniq', claimName: 'guardianRef', value: 'guardian-8');
 
-		$service->findOrCreate(identityType: 'digid', identityRef: 'bsn-H', organisation: 'gemeente-x', audience: 'parent', verifiedEmail: 'invited@example.org');
+		$service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-H', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'parent', 'verifiedEmail' => 'invited@example.org']);
 
 		$row = $this->rowBySubjectRef($signedIn['subjectRef']);
 		$this->assertSame('hers@example.org', $row['email']);
@@ -363,7 +352,7 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testAClaimIsWrittenUnderTheDispatchingAppsOwnId(): void {
 		$service = $this->service();
 
-		$account = $service->provision(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-X');
+		$account = $service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-X'));
 		$written = $service->claim(subjectRef: $account['subjectRef'], appId: 'dossiq', claimName: 'linkedRequesterId', value: 'requester-77');
 
 		$this->assertTrue($written);
@@ -382,10 +371,10 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testAVoidedPendingAccountNeverMatchesALoginAgain(): void {
 		$service = $this->service();
 
-		$provisioned = $service->provision(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-X');
+		$provisioned = $service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-X'));
 		$this->assertTrue($service->voidPending(subjectRef: $provisioned['subjectRef'], reason: 'Provisioned on a mistyped BSN', voidedBy: 'clerk-anna'));
 
-		$login = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-X', organisation: 'gemeente-x', audience: 'client');
+		$login = $service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-X', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'client']);
 
 		$this->assertNotSame($provisioned['subjectRef'], $login['subjectRef']);
 		$this->assertSame('void', $this->rowBySubjectRef($provisioned['subjectRef'])['status']);
@@ -396,7 +385,7 @@ class PortalAccountProvisionTest extends TestCase {
 	public function testAnActiveAccountCannotBeVoided(): void {
 		$service = $this->service();
 
-		$account = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-live', organisation: 'gemeente-x', audience: 'client');
+		$account = $service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-live', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'client']);
 
 		$this->assertFalse($service->voidPending(subjectRef: $account['subjectRef'], reason: 'because'));
 		$this->assertFalse($service->voidPending(subjectRef: $account['subjectRef'], reason: ''));
@@ -414,7 +403,7 @@ class PortalAccountProvisionTest extends TestCase {
 		$service = $this->service();
 		$closer  = new \OCA\Portaliq\Service\Identity\PortalAccountCloser(accounts: $service, sessions: $this->createMock(\OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface::class));
 
-		$account = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-close', organisation: 'gemeente-x', audience: 'client');
+		$account = $service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-close', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'client']);
 
 		$this->assertNull($closer->closeActive(subjectRef: $account['subjectRef'], reason: '  '));
 		$closed = $closer->closeActive(subjectRef: $account['subjectRef'], reason: 'Test account, cleaned up');
@@ -425,10 +414,10 @@ class PortalAccountProvisionTest extends TestCase {
 		$this->assertSame('Test account, cleaned up', $this->rowBySubjectRef($account['subjectRef'])['voidReason']);
 		$this->assertNull($closer->closeActive(subjectRef: $account['subjectRef'], reason: 'again'));
 
-		$login = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-close', organisation: 'gemeente-x', audience: 'client');
+		$login = $service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-close', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'client']);
 		$this->assertNotSame($account['subjectRef'], $login['subjectRef']);
 
-		$pending = $service->provision(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-pending');
+		$pending = $service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-pending'));
 		$this->assertNull($closer->closeActive(subjectRef: $pending['subjectRef'], reason: 'because'));
 		$this->assertNull($closer->closeActive(subjectRef: 'no-such-subject', reason: 'because'));
 
@@ -443,8 +432,8 @@ class PortalAccountProvisionTest extends TestCase {
 	 */
 	public function testAPendingSelfRegistrationIsApprovedAndNothingElseIs(): void {
 		$service = $this->service();
-		$registered = $service->provision(audience: 'client', organisation: 'gemeente-x', email: 'ans@example.org', provisionedBy: 'self-registration');
-		$byClerk = $service->provision(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-clerk', provisionedBy: 'clerk-anna');
+		$registered = $service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', email: 'ans@example.org', provisionedBy: 'self-registration'));
+		$byClerk = $service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-clerk', provisionedBy: 'clerk-anna'));
 
 		$this->assertTrue($service->approvePending(subjectRef: $registered['subjectRef']));
 		$this->assertSame('active', $this->rowBySubjectRef($registered['subjectRef'])['status']);
@@ -462,7 +451,7 @@ class PortalAccountProvisionTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSubjectReferenceOrAFailedWriteCreatesNoAccount(): void {
-		$this->assertNull($this->service()->findOrCreate(identityType: 'digid', identityRef: 'bsn-1', organisation: 'gemeente-x', audience: 'client', subjectRefOverride: ''));
+		$this->assertNull($this->service()->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-1', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'client', 'subjectRefOverride' => '']));
 		$this->assertSame([], $this->store);
 
 		$reader = $this->getMockBuilder(PortalObjectReader::class)->disableOriginalConstructor()->onlyMethods(['readCollection'])->getMock();
@@ -473,8 +462,8 @@ class PortalAccountProvisionTest extends TestCase {
 		$random->method('generate')->willReturnOnConsecutiveCalls('', 'minted-ref');
 		$service = new PortalAccountService($reader, $writer, $random);
 
-		$this->assertNull($service->provision(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1'), 'nothing minted');
-		$this->assertNull($service->provision(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1'), 'write failed');
+		$this->assertNull($service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1')), 'nothing minted');
+		$this->assertNull($service->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1')), 'write failed');
 
 	}//end testNoSubjectReferenceOrAFailedWriteCreatesNoAccount()
 

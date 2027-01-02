@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCA\Portaliq\Service\NamedResident;
 use OCP\AppFramework\Http\JSONResponse;
@@ -87,16 +88,7 @@ class NamedResidentTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheNumberBecomesTheNamedPersonsSubject(): void {
-		$this->accounts->expects($this->once())->method('provision')->with(
-			'client',
-			'zuiddrecht',
-			'digid',
-			self::BSN,
-			'jan@example.org',
-			false,
-			'dossiq',
-			'Jan Jansen'
-		)->willReturn(['subjectRef' => 'subject-co', 'isNew' => true, 'status' => 'pending']);
+		$this->accounts->expects($this->once())->method('provision')->with($this->equalTo(new AccountProvisionRun(audience: 'client', organisation: 'zuiddrecht', identityType: 'digid', identityRef: self::BSN, email: 'jan@example.org', verifiedEmail: false, provisionedBy: 'dossiq', displayName: 'Jan Jansen')))->willReturn(['subjectRef' => 'subject-co', 'isNew' => true, 'status' => 'pending']);
 
 		$body = ['title' => 'Samen', 'coApplicantBsn' => ' ' . self::BSN . ' ', 'coApplicantName' => 'Jan Jansen', 'coApplicantEmail' => 'jan@example.org'];
 

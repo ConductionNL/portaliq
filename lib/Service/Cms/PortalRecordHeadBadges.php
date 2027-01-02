@@ -155,21 +155,30 @@ class PortalRecordHeadBadges {
 	 * @return array<string, mixed> Per value its label, or its labels per language.
 	 */
 	private function values(array $values): array {
-		$out = [];
-		foreach ($values as $value => $label) {
-			$key  = $this->text(value: $value);
-			$word = $this->word(label: $label);
-			if ($key !== '' && $word !== null) {
-				$out[$key] = $word;
-			}
+		return PortalTextWords::capped(
+			values: $values,
+			max: self::MAX_VALUES,
+			entry: fn (mixed $value, mixed $label): ?array => $this->badgeEntry(value: $value, label: $label)
+		);
+	}//end values()
 
-			if (count($out) === self::MAX_VALUES) {
-				break;
-			}
+	/**
+	 * One value's key and worded label, or null when it has no key or no label.
+	 *
+	 * @param mixed $value The value as written.
+	 * @param mixed $label The label as written.
+	 *
+	 * @return array{key: string, word: string|array<string, string>}|null
+	 */
+	private function badgeEntry(mixed $value, mixed $label): ?array {
+		$key  = $this->text(value: $value);
+		$word = $this->word(label: $label);
+		if ($key === '' || $word === null) {
+			return null;
 		}
 
-		return $out;
-	}//end values()
+		return ['key' => $key, 'word' => $word];
+	}//end badgeEntry()
 
 	/**
 	 * One label: a text, or texts per language tag; null when nothing is left.
@@ -204,15 +213,7 @@ class PortalRecordHeadBadges {
 	 * @return array<string, string> The texts by language tag.
 	 */
 	private function languageTexts(array $label): array {
-		$out = [];
-		foreach ($label as $locale => $text) {
-			$text = $this->text(value: $text);
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
-				$out[$locale] = $text;
-			}
-		}
-
-		return $out;
+		return PortalTextWords::byLanguage(texts: $label, clean: fn (mixed $text): string => $this->text(value: $text));
 	}//end languageTexts()
 
 	/**
@@ -234,10 +235,6 @@ class PortalRecordHeadBadges {
 	 * @return string The text.
 	 */
 	private function text(mixed $value): string {
-		if (is_scalar($value) === false || is_bool($value) === true) {
-			return '';
-		}
-
-		return mb_substr(trim((string) $value), 0, self::TEXT_LENGTH);
+		return PortalTextWords::cut(value: $value, max: self::TEXT_LENGTH);
 	}//end text()
 }//end class

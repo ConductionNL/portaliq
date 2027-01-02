@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Listener;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
 use OCA\Portaliq\Event\PortalAccountClaimRequestedEvent;
 use OCA\Portaliq\Event\PortalAccountProvisionRequestedEvent;
 use OCA\Portaliq\Listener\PortalAccountClaimListener;
@@ -65,16 +66,7 @@ class PortalAccountEventListenerTest extends TestCase {
 		$accounts = $this->accounts();
 		$accounts->expects($this->once())
 			->method('provision')
-			->with(
-				$this->equalTo('client'),
-				$this->equalTo('gemeente-x'),
-				$this->equalTo('digid'),
-				$this->equalTo('bsn-1'),
-				$this->equalTo(''),
-				$this->equalTo(false),
-				$this->equalTo('dossiq'),
-				$this->equalTo('')
-			)
+			->with($this->equalTo(new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1', email: '', verifiedEmail: false, provisionedBy: 'dossiq', displayName: '')))
 			->willReturn(['subjectRef' => 'subject-1', 'isNew' => true, 'status' => 'pending']);
 		$event = new PortalAccountProvisionRequestedEvent(appId: 'dossiq', audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1');
 

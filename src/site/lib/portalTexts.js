@@ -178,7 +178,9 @@ function wordedLineParts(config, word) {
 		parts.text = word(config.text)
 	}
 	if (Array.isArray(config.columns)) {
-		parts.columns = config.columns.map((column) => wordedFieldConfig(column, word))
+		parts.columns = config.columns.map((column) =>
+			wordedFieldConfig(column, word),
+		)
 	}
 	return parts
 }
@@ -255,7 +257,10 @@ function wordedAction(action, word) {
 	if (!isObject(action)) {
 		return action
 	}
-	const changed = wordedTexts(action, { names: ['label', 'submitLabel', 'successMessage'], word })
+	const changed = wordedTexts(action, {
+		names: ['label', 'submitLabel', 'successMessage'],
+		word,
+	})
 	if (isObject(action.fieldConfigs)) {
 		changed.fieldConfigs = wordedConfigs(action.fieldConfigs, word)
 	}
@@ -272,7 +277,8 @@ function wordedAction(action, word) {
 function hasCollectionsAndWords(contribution, own) {
 	return (
 		Boolean(contribution)
-		&& (Array.isArray(contribution.collections) || Array.isArray(contribution.actions))
+		&& (Array.isArray(contribution.collections)
+			|| Array.isArray(contribution.actions))
 		&& Object.keys(own).length > 0
 	)
 }

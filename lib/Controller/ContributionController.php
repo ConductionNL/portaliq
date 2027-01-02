@@ -337,11 +337,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 * that cannot be added without tripping the complexity budget is a guard
 	 * that gets left out.
 	 *
-	 * @param string $register The register to write to.
-	 * @param string $schema The schema to write to.
-	 * @param string $scopeField The field carrying the ownership scope.
-	 * @param string $subjectRef The resolved ownership scope value.
-	 * @param string $organisation The subject's organisation.
+	 * @param array{register: string, schema: string, scopeField: string, subjectRef: string, organisation: string} $scope The register and schema to write to, the field carrying the ownership scope, its resolved value and the subject's organisation.
 	 * @param string $id The object id (never trusted; ownership re-checked in the writer).
 	 * @param array<string, mixed>|\Closure $data The literal fields to write, or a closure that returns them from the verified row.
 	 * @param string $context Short label naming the caller, for the log line only.
@@ -349,48 +345,56 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @return array<string, mixed>|JSONResponse The updated object, or the response to return.
 	 * @spec openspec/specs/site-forms/spec.md#requirement-a-refused-answer-must-say-in-plain-words-which-field-to-change
 	 */
-	private function writeScoped(
-		string $register,
-		string $schema,
-		string $scopeField,
-		string $subjectRef,
-		string $organisation,
-		string $id,
-		array|\Closure $data,
-		string $context,
-	): array|JSONResponse {
-		try {
-			$updated = $this->writer->updateObject(
-				register: $register,
-				schema: $schema,
-				scopeField: $scopeField,
-				subjectRef: $subjectRef,
-				organisation: $organisation,
-				id: $id,
-				data: $data
-			);
-		} catch (\Throwable $e) {
-			$this->logger->error($context . ' failed: ' . $e->getMessage(), ['exception' => $e]);
-			return new JSONResponse(['error' => 'server_error'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
+	private function writeScoped(array $scope, string $id, array|\Closure $data, string $context): array|JSONResponse {
+		$updated = $this->attemptUpdate(scope: $scope, id: $id, data: $data, context: $context);
 
 		// Null = ownership re-verification failed OR the row does not exist —
 		// a single 404, indistinguishable, and nothing was written. Only a
 		// value the store refused on the owned row names its field
 		// (site-action-forms).
 		if ($updated === null) {
-			// A closure names no fields up front, so nothing can be reported invalid.
-			$named = [];
-			if (is_array($data) === true) {
-				$named = $data;
-			}
-
-			return $this->writeRefusal->response(failure: $this->writer->lastFailure(), data: $named)
-				?? new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+			return $this->refusedWrite(data: $data);
 		}
 
 		return $updated;
 	}//end writeScoped()
+
+	/**
+	 * Write through the scoped writer, answering a 500 when it throws.
+	 *
+	 * @param array{register: string, schema: string, scopeField: string, subjectRef: string, organisation: string} $scope Where to write and the ownership scope.
+	 * @param string $id The object id (never trusted; ownership re-checked in the writer).
+	 * @param array<string, mixed>|\Closure $data The literal fields to write, or a closure that returns them from the verified row.
+	 * @param string $context Short label naming the caller, for the log line only.
+	 *
+	 * @return array<string, mixed>|JSONResponse|null The updated object, the 500, or null when nothing was written.
+	 */
+	private function attemptUpdate(array $scope, string $id, array|\Closure $data, string $context): array|JSONResponse|null {
+		try {
+			return $this->writer->updateObject(...$scope, id: $id, data: $data);
+		} catch (\Throwable $e) {
+			$this->logger->error($context . ' failed: ' . $e->getMessage(), ['exception' => $e]);
+			return new JSONResponse(['error' => 'server_error'], Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+	}//end attemptUpdate()
+
+	/**
+	 * The answer for a write the store did not take: the field it refused, else a 404.
+	 *
+	 * @param array<string, mixed>|\Closure $data The literal fields that were to be written, or a closure.
+	 *
+	 * @return JSONResponse The refusal naming the field, or 404.
+	 */
+	private function refusedWrite(array|\Closure $data): JSONResponse {
+		// A closure names no fields up front, so nothing can be reported invalid.
+		$named = [];
+		if (is_array($data) === true) {
+			$named = $data;
+		}
+
+		return $this->writeRefusal->response(failure: $this->writer->lastFailure(), data: $named)
+			?? new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+	}//end refusedWrite()
 
 	/**
 	 * List the contributions the authenticated subject may see — or, when no
@@ -856,6 +860,32 @@ class ContributionController extends Controller implements PortalProtected {
 	}//end inboxScope()
 
 	/**
+	 * Read one object of a collection under the subject's scope, or null when it is not theirs.
+	 *
+	 * @param array<string, mixed>                                $subject    The resolved subject.
+	 * @param array<string, mixed>                                $collection The collection.
+	 * @param array{register: string, schema: string, id: string} $target     The requested object.
+	 * @param string                                              $app        The app that contributed the collection.
+	 * @param boolean                                             $filtered   Whether the collection's own filter narrows the read.
+	 *
+	 * @return array<string, mixed>|null The object, or null.
+	 */
+	private function scopedObject(array $subject, array $collection, array $target, string $app, bool $filtered): ?array {
+		$scope = $this->inboxScope(subject: $subject, collection: $collection);
+		if ($filtered === false) {
+			unset($scope['filter']);
+		}
+
+		return $this->reader->readObject(
+			...$scope,
+			register: $target['register'],
+			schema: $target['schema'],
+			id: $target['id'],
+			contributingApp: $app
+		);
+	}//end scopedObject()
+
+	/**
 	 * Whether the session's trust meets the collection's minTrust.
 	 *
 	 * @param array<string, mixed> $subject    The portal subject.
@@ -1058,11 +1088,13 @@ class ContributionController extends Controller implements PortalProtected {
 	 */
 	private function writeUnread(array $subject, array $match, string $scopeValue, array $ask): array|JSONResponse {
 		return $this->writeScoped(
-			register: $ask['register'],
-			schema: $ask['schema'],
-			scopeField: (string)($match['collection']['scopeField'] ?? 'subjectRef'),
-			subjectRef: $scopeValue,
-			organisation: (string)($subject['organisation'] ?? ''),
+			scope: [
+				'register'     => $ask['register'],
+				'schema'       => $ask['schema'],
+				'scopeField'   => (string)($match['collection']['scopeField'] ?? 'subjectRef'),
+				'subjectRef'   => $scopeValue,
+				'organisation' => (string)($subject['organisation'] ?? ''),
+			],
 			id: $ask['id'],
 			data: ['read' => false],
 			context: 'markUnread'
@@ -1197,14 +1229,16 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$write = [
-			...$target,
+		$scope = [
+			'register'     => $target['register'],
+			'schema'       => $target['schema'],
 			'scopeField'   => (string)($owner['inbox']['collection']['scopeField'] ?? 'subjectRef'),
 			'subjectRef'   => $scopeValue,
 			'organisation' => (string)($owner['subject']['organisation'] ?? ''),
-			'context'      => 'archiveMessage',
 		];
-		return $this->objectResponse(updated: $this->writeScoped(...$write));
+		$written = $this->writeScoped(scope: $scope, id: $target['id'], data: $target['data'], context: 'archiveMessage');
+
+		return $this->objectResponse(updated: $written);
 	}//end writeOwnMessage()
 
 	/**
@@ -1318,11 +1352,13 @@ class ContributionController extends Controller implements PortalProtected {
 		$payload = $this->readMarkPayload(collection: $collection);
 
 		return $this->writeScoped(
-			register: $target['register'],
-			schema: $target['schema'],
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: $scopeValue,
-			organisation: (string)($subject['organisation'] ?? ''),
+			scope: [
+				'register'     => $target['register'],
+				'schema'       => $target['schema'],
+				'scopeField'   => (string)($collection['scopeField'] ?? 'subjectRef'),
+				'subjectRef'   => $scopeValue,
+				'organisation' => (string)($subject['organisation'] ?? ''),
+			],
 			id: $target['id'],
 			data: $payload,
 			context: 'markRead'
@@ -1632,18 +1668,12 @@ class ContributionController extends Controller implements PortalProtected {
 	private function readReplyMessage(array $subject, array $match, array $target): ?array {
 		$collection = $match['collection'];
 
-		return $this->reader->readObject(
-			register: $target['register'],
-			schema: $target['schema'],
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			id: $target['id'],
-			organisation: (string)($subject['organisation'] ?? ''),
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $match['app'],
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null)
+		return $this->scopedObject(
+			subject: $subject,
+			collection: $collection,
+			target: $target,
+			app: $match['app'],
+			filtered: false
 		);
 	}//end readReplyMessage()
 
@@ -1682,15 +1712,32 @@ class ContributionController extends Controller implements PortalProtected {
 				continue;
 			}
 
-			foreach (($contribution['actions'] ?? []) as $action) {
-				if (is_array($action) === true && ($action['id'] ?? null) === $actionId && ($action['type'] ?? '') === 'create') {
-					return $action;
-				}
+			$action = $this->createActionNamed(actions: ($contribution['actions'] ?? []), actionId: $actionId);
+			if ($action !== null) {
+				return $action;
 			}
 		}
 
 		return null;
 	}//end replyAction()
+
+	/**
+	 * The `create` action with the given id among a contribution's actions.
+	 *
+	 * @param mixed  $actions  The contribution's declared actions.
+	 * @param string $actionId The action id to find.
+	 *
+	 * @return array<string, mixed>|null The action, or null when none matches.
+	 */
+	private function createActionNamed(mixed $actions, string $actionId): ?array {
+		foreach ($actions as $action) {
+			if (is_array($action) === true && ($action['id'] ?? null) === $actionId && ($action['type'] ?? '') === 'create') {
+				return $action;
+			}
+		}
+
+		return null;
+	}//end createActionNamed()
 
 	/**
 	 * Find a `kind: inbox` collection matching (register, schema) in the
@@ -1714,16 +1761,37 @@ class ContributionController extends Controller implements PortalProtected {
 			return $match;
 		}
 
-		// Portaliq's own notices are an inbox source of every resident
-		// (PortalInboxReaderInterface::OWN_MESSAGES), declared or not. The write that
-		// follows is still scoped on the bearer's own subjectRef.
-		$own = PortalInboxReaderInterface::OWN_MESSAGES;
-		if ($match === null && $register === $own['register'] && $schema === $own['schema'] && in_array($collectionId, ['', $own['id']], true) === true) {
-			return ['collection' => $own, 'app' => 'portaliq'];
+		if ($match === null) {
+			return $this->ownInboxCollection(register: $register, schema: $schema, collectionId: $collectionId);
 		}
 
 		return null;
 	}//end authorisedInboxCollection()
+
+	/**
+	 * Portaliq's own notices as an inbox collection, when the request names them.
+	 *
+	 * They are an inbox source of every resident (PortalInboxReaderInterface::OWN_MESSAGES),
+	 * declared or not. The write that follows is still scoped on the bearer's own subjectRef.
+	 *
+	 * @param string $register     The requested register.
+	 * @param string $schema       The requested schema.
+	 * @param string $collectionId The requested collection id, or '' for none.
+	 *
+	 * @return array{collection: array<string, mixed>, app: string}|null
+	 */
+	private function ownInboxCollection(string $register, string $schema, string $collectionId): ?array {
+		$own = PortalInboxReaderInterface::OWN_MESSAGES;
+		if ($register !== $own['register'] || $schema !== $own['schema']) {
+			return null;
+		}
+
+		if (in_array($collectionId, ['', $own['id']], true) === false) {
+			return null;
+		}
+
+		return ['collection' => $own, 'app' => 'portaliq'];
+	}//end ownInboxCollection()
 
 	/**
 	 * Read the objects in one contribution collection, scoped to the subject.
@@ -2052,19 +2120,12 @@ class ContributionController extends Controller implements PortalProtected {
 	 */
 	private function readScreenObject(array $subject, array $own, array $target): array|null {
 		$collection = $own['collection'];
-		return $this->reader->readObject(
-			register: $target['register'],
-			schema: $target['schema'],
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			id: $target['id'],
-			organisation: (string)($subject['organisation'] ?? ''),
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $own['app'],
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null),
-			filter: (array)($collection['filter'] ?? [])
+		return $this->scopedObject(
+			subject: $subject,
+			collection: $collection,
+			target: $target,
+			app: $own['app'],
+			filtered: true
 		);
 	}//end readScreenObject()
 
@@ -2490,18 +2551,12 @@ class ContributionController extends Controller implements PortalProtected {
 	private function ownsDownloadObject(array $subject, array $match, array $target): bool {
 		$collection = $match['collection'];
 
-		return $this->reader->readObject(
-			register: $target['register'],
-			schema: $target['schema'],
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			id: $target['id'],
-			organisation: (string)($subject['organisation'] ?? ''),
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $match['app'],
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null)
+		return $this->scopedObject(
+			subject: $subject,
+			collection: $collection,
+			target: $target,
+			app: $match['app'],
+			filtered: false
 		) !== null;
 	}//end ownsDownloadObject()
 
@@ -2675,12 +2730,27 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @spec openspec/specs/site-forms/spec.md#requirement-a-refusal-by-the-records-own-app-must-read-as-no-longer-possible-req-orr-001
 	 */
 	private function createFrom(array $subject, array $match, string $register, string $schema, array $carried=[], ?string $party=null): JSONResponse {
-		$action = $match['action'];
-		$data   = $this->checkedBody(subject: $subject, match: $match + ['carried' => $carried]);
+		$data = $this->checkedBody(subject: $subject, match: $match + ['carried' => $carried]);
 		if ($data instanceof JSONResponse) {
 			return $data;
 		}
 
+		$stamped = $this->withParty(subject: $subject, action: $match['action'], data: $data, party: $party);
+
+		return $this->createScoped(subject: $subject, match: $match, target: ['register' => $register, 'schema' => $schema], data: $stamped);
+	}//end createFrom()
+
+	/**
+	 * The body with the party the session files for, over the client's own values.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array<string, mixed> $action  The matched create action.
+	 * @param array<string, mixed> $data    The checked body.
+	 * @param string|null          $party   The party a create under a mandate files for; null files for the session.
+	 *
+	 * @return array<string, mixed> The body with the party stamped.
+	 */
+	private function withParty(array $subject, array $action, array $data, ?string $party): array {
 		// The party the session files for lands in the field the action names,
 		// over the client's body (session-party-reaches-the-case-app).
 		$data = (new SessionPartyField())->stamp(action: $action, subject: $subject, data: $data);
@@ -2688,13 +2758,43 @@ class ContributionController extends Controller implements PortalProtected {
 			$data = $this->mandatedFiling->stamp(action: $action, data: $data, party: $party);
 		}
 
+		return $data;
+	}//end withParty()
+
+	/**
+	 * Resolve the scope value of a create and write it, or refuse when the scope claim is absent.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array{action: array<string, mixed>, app: string} $match The matched create action.
+	 * @param array{register: string, schema: string} $target Where to write.
+	 * @param array<string, mixed> $data The checked body with the session party stamped.
+	 *
+	 * @return JSONResponse The created object, or the refusal.
+	 */
+	private function createScoped(array $subject, array $match, array $target, array $data): JSONResponse {
 		// The scope field carries the declared `scopeClaim` resolved server
 		// side, else the subjectRef; an absent claim refuses the write
 		// (claim-scoped-create-stamps-the-claim).
-		$stamp = (new ActionScopeResolver(reader: $this->reader))->createStamp(action: $action, subject: $subject, appId: $match['app']);
+		$stamp = (new ActionScopeResolver(reader: $this->reader))->createStamp(action: $match['action'], subject: $subject, appId: $match['app']);
 		if ($stamp === null) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
+
+		return $this->createStamped(subject: $subject, match: $match, target: $target + ['stamp' => $stamp], data: $data);
+	}//end createScoped()
+
+	/**
+	 * Write a checked, stamped create: land it on the branch, send a live draft or create the object, then audit it.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array{action: array<string, mixed>, app: string} $match The matched create action.
+	 * @param array{register: string, schema: string, stamp: string} $target Where to write and the scope value to stamp.
+	 * @param array<string, mixed> $data The checked body with the session party stamped.
+	 *
+	 * @return JSONResponse The created object, or the refusal.
+	 */
+	private function createStamped(array $subject, array $match, array $target, array $data): JSONResponse {
+		$action = $match['action'];
 
 		// Change signin-eherkenning-branch D2: a case filed in a branch session
 		// lands on that branch.
@@ -2702,33 +2802,60 @@ class ContributionController extends Controller implements PortalProtected {
 
 		// A saved draft of this action is the object itself, in status draft:
 		// sending it moves it out of draft instead of writing a second object.
-		$sent = $this->sendLiveDraft(subject: $subject, action: $action, stamp: $stamp, data: $branched);
+		$sent = $this->sendLiveDraft(subject: $subject, action: $action, stamp: $target['stamp'], data: $branched);
 		if ($sent instanceof JSONResponse) {
 			return $sent;
 		}
 
-		$created = ($sent ?? $this->writer->createObject(
-			register: $register,
-			schema: $schema,
-			scopeField: (string)($action['scopeField'] ?? 'subjectRef'),
-			subjectRef: $stamp,
-			organisation: (string)($subject['organisation'] ?? ''),
-			data: $branched
-		));
-
+		$created = ($sent ?? $this->storeCreate(subject: $subject, action: $action, target: $target, data: $branched));
 		if ($created === null) {
 			return $this->failedCreate(data: $data);
 		}
 
+		return $this->confirmCreated(subject: $subject, match: $match, target: $target, created: ['row' => $created, 'data' => $data]);
+	}//end createStamped()
+
+	/**
+	 * Create the object in the action's register and schema, stamped with the scope value.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array<string, mixed> $action  The matched create action.
+	 * @param array{register: string, schema: string, stamp: string} $target Where to write and the scope value to stamp.
+	 * @param array<string, mixed> $data    The body, on its branch.
+	 *
+	 * @return array<string, mixed>|null The created object, or null when the store did not take it.
+	 */
+	private function storeCreate(array $subject, array $action, array $target, array $data): ?array {
+		return $this->writer->createObject(
+			register: $target['register'],
+			schema: $target['schema'],
+			scopeField: (string)($action['scopeField'] ?? 'subjectRef'),
+			subjectRef: $target['stamp'],
+			organisation: (string)($subject['organisation'] ?? ''),
+			data: $data
+		);
+	}//end storeCreate()
+
+	/**
+	 * Audit and acknowledge a create that was taken.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array{action: array<string, mixed>, app: string} $match The matched create action.
+	 * @param array{register: string, schema: string, stamp: string} $target Where it was written.
+	 * @param array{row: array<string, mixed>, data: array<string, mixed>} $created The object that was created and the body it came from.
+	 *
+	 * @return JSONResponse The created object.
+	 */
+	private function confirmCreated(array $subject, array $match, array $target, array $created): JSONResponse {
 		$this->afterCreate(
 			subject: $subject,
 			match: $match,
-			target: ['register' => $register, 'schema' => $schema, 'id' => $this->extractId(row: $created)],
-			data: $data
+			target: ['register' => $target['register'], 'schema' => $target['schema'], 'id' => $this->extractId(row: $created['row'])],
+			data: $created['data']
 		);
 
-		return new JSONResponse(['object' => $created]);
-	}//end createFrom()
+		return new JSONResponse(['object' => $created['row']]);
+	}//end confirmCreated()
 
 	/**
 	 * The answer for a create the store did not take.
@@ -3481,11 +3608,13 @@ class ContributionController extends Controller implements PortalProtected {
 	private function scopedUpdate(array $subject, array $resolved, array $object, array $data): array|JSONResponse {
 		['action' => $action, 'scopeValue' => $scopeValue] = $resolved;
 		return $this->writeScoped(
-			register: $object['register'],
-			schema: $object['schema'],
-			scopeField: (string)($action['scopeField'] ?? 'subjectRef'),
-			subjectRef: $scopeValue,
-			organisation: (string)($subject['organisation'] ?? ''),
+			scope: [
+				'register'     => $object['register'],
+				'schema'       => $object['schema'],
+				'scopeField'   => (string)($action['scopeField'] ?? 'subjectRef'),
+				'subjectRef'   => $scopeValue,
+				'organisation' => (string)($subject['organisation'] ?? ''),
+			],
 			id: $object['id'],
 			data: $data,
 			context: 'update'
@@ -4346,6 +4475,20 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'pdf_failed'], Http::STATUS_BAD_GATEWAY);
 		}
 
+		$this->auditDownload(subject: $subject, target: $target);
+
+		return new PdfDownloadResponse(bytes: $bytes, name: (string)($collection['label'] ?? 'export'));
+	}//end pdfResponse()
+
+	/**
+	 * Record that the subject downloaded the row.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array{register: string, schema: string, id: string} $target What the audit entry names.
+	 *
+	 * @return void
+	 */
+	private function auditDownload(array $subject, array $target): void {
 		$this->auditHook->download(
 			subjectRef: (string)($subject['subjectRef'] ?? ''),
 			organisation: (string)($subject['organisation'] ?? ''),
@@ -4353,9 +4496,7 @@ class ContributionController extends Controller implements PortalProtected {
 			schema: $target['schema'],
 			id: $target['id']
 		);
-
-		return new PdfDownloadResponse(bytes: $bytes, name: (string)($collection['label'] ?? 'export'));
-	}//end pdfResponse()
+	}//end auditDownload()
 
 	/**
 	 * Render the collection's rows as a PDF titled with its label, the organisation and today's date.

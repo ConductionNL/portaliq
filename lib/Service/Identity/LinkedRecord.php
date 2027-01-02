@@ -172,6 +172,20 @@ class LinkedRecord {
 	 * @return string|null
 	 */
 	private static function momentOf(object $entity, string $method, array $self, string $key): ?string {
+		return self::formattedMoment(value: self::rawMoment(entity: $entity, method: $method, self: $self, key: $key));
+	}//end momentOf()
+
+	/**
+	 * The moment as the entity holds it, else as its metadata holds it.
+	 *
+	 * @param object               $entity The entity.
+	 * @param string               $method The entity's getter for the moment.
+	 * @param array<string, mixed> $self   The object's `@self` metadata.
+	 * @param string               $key    The metadata key, updated or created.
+	 *
+	 * @return mixed
+	 */
+	private static function rawMoment(object $entity, string $method, array $self, string $key): mixed {
 		$value = null;
 		if (method_exists($entity, $method) === true) {
 			$value = $entity->$method();
@@ -181,6 +195,17 @@ class LinkedRecord {
 			$value = ($self[$key] ?? null);
 		}
 
+		return $value;
+	}//end rawMoment()
+
+	/**
+	 * A moment as an ATOM date string, or null when it is none.
+	 *
+	 * @param mixed $value A date object or a date string.
+	 *
+	 * @return string|null
+	 */
+	private static function formattedMoment(mixed $value): ?string {
 		if ($value instanceof DateTimeInterface) {
 			return $value->format(DateTimeInterface::ATOM);
 		}
@@ -190,5 +215,5 @@ class LinkedRecord {
 		}
 
 		return null;
-	}//end momentOf()
+	}//end formattedMoment()
 }//end class

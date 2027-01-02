@@ -71,4 +71,39 @@ final class PortalPageResolverTest extends TestCase {
 			$pages
 		);
 	}//end testNonMapPagesFallBackToDefaultPages()
+
+	/**
+	 * Restated blocks resolve against the contribution's own references, and
+	 * an unresolvable block is dropped.
+	 *
+	 * @return void
+	 */
+	public function testRestatedBlocksResolveAgainstTheContribution(): void {
+		$resolver = new PortalPageResolver(new PortalBlockResolver());
+		$blocks   = $resolver->restatedBlocks(
+			['id' => 'home'],
+			[
+				'blocks'      => [
+					['type' => 'collection', 'collection' => 'cases'],
+					['type' => 'collection', 'collection' => 'unknown'],
+				],
+				'collections' => [['id' => 'cases', 'schema' => 'case']],
+				'actions'     => [],
+				'pages'       => [],
+			]
+		);
+
+		$this->assertSame([['type' => 'collection', 'collection' => 'cases']], $blocks);
+	}//end testRestatedBlocksResolveAgainstTheContribution()
+
+	/**
+	 * Restating nothing that survives gives no blocks.
+	 *
+	 * @return void
+	 */
+	public function testRestatedBlocksAreEmptyWhenNoneSurvive(): void {
+		$resolver = new PortalPageResolver(new PortalBlockResolver());
+
+		$this->assertSame([], $resolver->restatedBlocks(['id' => 'home'], ['blocks' => 'x', 'collections' => [], 'actions' => [], 'pages' => []]));
+	}//end testRestatedBlocksAreEmptyWhenNoneSurvive()
 }//end class

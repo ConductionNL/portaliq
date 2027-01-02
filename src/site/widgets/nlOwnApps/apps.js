@@ -99,7 +99,8 @@ function appRow(line, fmt) {
  * @return {string} The address, or ''.
  */
 export function releaseNotesUrl(value) {
-	return typeof value === 'string' && value.startsWith('https://apps.nextcloud.com/apps/')
+	return typeof value === 'string'
+		&& value.startsWith('https://apps.nextcloud.com/apps/')
 		? value
 		: ''
 }

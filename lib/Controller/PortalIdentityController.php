@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\CaseTypeReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountActivationServiceInterface;
@@ -137,11 +138,9 @@ class PortalIdentityController extends Controller {
 	/**
 	 * Ask for a one-time link to a case, on its number and an address.
 	 *
-	 * @param string $register The register the case type lives in.
-	 * @param string $schema The schema the case type lives in.
-	 * @param string $caseType The case type.
-	 * @param string $caseReference The case number.
-	 * @param string $email The address the link goes to.
+	 * The request carries `register` and `schema` (where the case type lives),
+	 * `caseType`, `caseReference` (the case number) and `email` (the address the
+	 * link goes to).
 	 *
 	 * @return JSONResponse Whether a link was issued, or a refusal.
 	 *
@@ -151,7 +150,7 @@ class PortalIdentityController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 60)]
-	public function requestReferenceLink(string $register, string $schema, string $caseType, string $caseReference, string $email): JSONResponse {
+	public function requestReferenceLink(): JSONResponse {
 		$site = $this->site();
 		if ($site === null) {
 			return new JSONResponse(['error' => 'portal_not_found'], Http::STATUS_NOT_FOUND);
@@ -159,7 +158,7 @@ class PortalIdentityController extends Controller {
 
 		$run = new ReferenceLinkRun(
 			site: $site,
-			asked: ['register' => $register, 'schema' => $schema, 'caseType' => $caseType, 'caseReference' => $caseReference, 'email' => $email]
+			asked: $this->stringParams(keys: ['register', 'schema', 'caseType', 'caseReference', 'email'])
 		);
 		return $this->referenceLinkAnswer(run: $run);
 	}//end requestReferenceLink()
@@ -396,13 +395,11 @@ class PortalIdentityController extends Controller {
 	/**
 	 * Register on this portal, under its policy.
 	 *
-	 * @param string $email The address registering.
-	 * @param string $displayName The name to greet them by.
-	 * @param string $nonce The challenge nonce they were issued.
-	 * @param string $solution Their solution to it.
-	 * @param int $expiresAt The expiry issued with the nonce.
-	 * @param string $signature This instance's signature over the nonce.
-	 * @param string $contactInvitation The secret of a contact invitation the visitor followed, or ''.
+	 * The request carries `email` (the address registering), `displayName` (the
+	 * name to greet them by), the challenge they solved (`nonce`, `solution`,
+	 * `expiresAt` and this instance's `signature` over the nonce) and
+	 * `contactInvitation` (the secret of a contact invitation the visitor
+	 * followed, or '').
 	 *
 	 * @return JSONResponse What became of the registration.
 	 *
@@ -412,26 +409,51 @@ class PortalIdentityController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 60)]
-	public function register(
-		string $email,
-		string $displayName = '',
-		string $nonce = '',
-		string $solution = '',
-		int $expiresAt = 0,
-		string $signature = '',
-		string $contactInvitation = '',
-	): JSONResponse {
+	public function register(): JSONResponse {
 		$site = $this->site();
 		if ($site === null) {
 			return new JSONResponse(['error' => 'portal_not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$run = new RegistrationRun(site: $site, email: $email);
-		$run->displayName       = $displayName;
-		$run->contactInvitation = $contactInvitation;
-		$run->challenge         = ['nonce' => $nonce, 'solution' => $solution, 'expiresAt' => $expiresAt, 'signature' => $signature];
+		$fields = $this->stringParams(keys: ['email', 'displayName', 'nonce', 'solution', 'signature', 'contactInvitation']);
+		$expiry = $this->request->getParam('expiresAt', 0);
+		if (is_numeric($expiry) === false) {
+			$expiry = 0;
+		}
+
+		$run = new RegistrationRun(site: $site, email: $fields['email']);
+		$run->displayName       = $fields['displayName'];
+		$run->contactInvitation = $fields['contactInvitation'];
+		$run->challenge         = [
+			'nonce'     => $fields['nonce'],
+			'solution'  => $fields['solution'],
+			'expiresAt' => (int) $expiry,
+			'signature' => $fields['signature'],
+		];
 		return $this->registerOnPortal(run: $run);
 	}//end register()
+
+	/**
+	 * The named request fields as strings: a missing or non-string field reads
+	 * as an empty string, as the route's old parameter defaults did.
+	 *
+	 * @param array<int, string> $keys The field names.
+	 *
+	 * @return array<string, string> Each field name with its value.
+	 */
+	private function stringParams(array $keys): array {
+		$fields = [];
+		foreach ($keys as $key) {
+			$value = $this->request->getParam($key, '');
+			if (is_string($value) === false) {
+				$value = '';
+			}
+
+			$fields[$key] = $value;
+		}
+
+		return $fields;
+	}//end stringParams()
 
 	/**
 	 * Register on a portal that exists: refused when the portal offers no
@@ -517,7 +539,7 @@ class PortalIdentityController extends Controller {
 	 * @return array<string, mixed>|null
 	 */
 	private function selfRegisteredAccount(RegistrationRun $run): ?array {
-		return $this->accounts->provision(
+		return $this->accounts->provision(run: new AccountProvisionRun(
 			audience: 'client',
 			organisation: (string)($run->site['organisation'] ?? ''),
 			email: $run->email,
@@ -526,7 +548,7 @@ class PortalIdentityController extends Controller {
 			verifiedEmail: false,
 			provisionedBy: PortalAccountServiceInterface::SELF_REGISTRATION,
 			displayName: $run->displayName
-		);
+		));
 	}//end selfRegisteredAccount()
 
 	/**

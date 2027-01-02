@@ -45,7 +45,7 @@ class PlainSitePageTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutARendererThePageIsNotFound(): void {
-		$page = new PlainSitePage(urlGenerator: $this->createMock(originalClassName: IURLGenerator::class));
+		$page = new PlainSitePage(urlGenerator: $this->createMock(IURLGenerator::class));
 
 		$this->assertSame(
 			expected: ['status' => 404, 'title' => '', 'summary' => '', 'blocks' => [], 'menu' => []],
@@ -59,13 +59,13 @@ class PlainSitePageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRendererAnswersForTheAskedPortalRouteAndLocale(): void {
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRoute')->with('portaliq.portalPage.site')->willReturn('https://portal.example/site');
 		$asked = $this->asked();
 		$answer = ['status' => 200, 'title' => 'Nieuws', 'summary' => '', 'blocks' => [], 'menu' => []];
 
 		$seen = [];
-		$renderer = $this->createMock(originalClassName: PlainPageRendererInterface::class);
+		$renderer = $this->createMock(PlainPageRendererInterface::class);
 		$renderer->expects($this->once())->method('render')->willReturnCallback(
 			function (?array $portal, string $route, string $locale, array $askedBack, PlainAddress $address) use (&$seen, $answer): array {
 				$seen = ['portal' => $portal, 'route' => $route, 'locale' => $locale, 'asked' => $askedBack, 'plain' => $address->plain(route: '/x')];
