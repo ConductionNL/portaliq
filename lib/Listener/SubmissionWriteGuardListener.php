@@ -106,8 +106,7 @@ class SubmissionWriteGuardListener implements IEventListener {
 
 		$changed = self::changedProofFields(before: (array)($previous->getObject() ?? []), after: (array)($entity->getObject() ?? []));
 		if ($changed !== []) {
-			$event->stopPropagation();
-			$event->setErrors(['message' => $this->l10n->t('The proof of a submission cannot be changed.'), 'fields' => $changed]);
+			$this->refuse(event: $event, errors: ['message' => $this->l10n->t('The proof of a submission cannot be changed.'), 'fields' => $changed]);
 		}
 	}//end check()
 
