@@ -63,17 +63,29 @@ class DocumentsProviderMethod {
 			$label = '';
 		}
 
-		$collection['documents'] = ['label' => $label, 'provider' => $declared['provider']];
-		// The hooks are kept only as plain method names; a malformed one is dropped and
-		// the key stays without it: `opened` (site-member-voting-record-and-confidential-papers),
-		// `bundle` (documents-grouped-per-record, the one file of every listed document),
-		// `terms` and `accept` (document-download-terms, a document's download conditions).
-		foreach (['opened', 'bundle', 'terms', 'accept'] as $hook) {
-			if (array_key_exists($hook, $declared) === true && (new TimelineProviderMethod())->accepts(name: $declared[$hook]) === true) {
-				$collection['documents'][$hook] = $declared[$hook];
-			}
-		}
+		$collection['documents'] = (['label' => $label, 'provider' => $declared['provider']] + $this->acceptedHooks(declared: $declared));
 
 		return $collection;
 	}//end normalise()
+
+	/**
+	 * The hooks kept only as plain method names; a malformed one is dropped and the
+	 * key stays without it: `opened` (site-member-voting-record-and-confidential-papers),
+	 * `bundle` (documents-grouped-per-record, the one file of every listed document),
+	 * `terms` and `accept` (document-download-terms, a document's download conditions).
+	 *
+	 * @param array<string, mixed> $declared The declared `documents` block.
+	 *
+	 * @return array<string, mixed> The accepted hooks by name, in the order `opened`, `bundle`, `terms`, `accept`.
+	 */
+	private function acceptedHooks(array $declared): array {
+		$hooks = [];
+		foreach (['opened', 'bundle', 'terms', 'accept'] as $hook) {
+			if (array_key_exists($hook, $declared) === true && (new TimelineProviderMethod())->accepts(name: $declared[$hook]) === true) {
+				$hooks[$hook] = $declared[$hook];
+			}
+		}
+
+		return $hooks;
+	}//end acceptedHooks()
 }//end class
