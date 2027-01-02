@@ -110,17 +110,34 @@ class PortalPageGrids {
 		}
 
 		foreach ($aggregate['contributions'] as $c => $contribution) {
-			$app = (string)($contribution['app'] ?? '');
-			foreach ((array)($contribution['pages'] ?? []) as $p => $page) {
-				$key = $app.'/'.(string)($page['id'] ?? '');
-				if (isset($grids[$key]) === true && is_array($page) === true) {
-					$aggregate['contributions'][$c]['pages'][$p]['grid'] = self::arranged(body: $grids[$key], page: $page, app: $app);
-				}
+			foreach (self::gridsOfPages(contribution: $contribution, grids: $grids) as $p => $grid) {
+				$aggregate['contributions'][$c]['pages'][$p]['grid'] = $grid;
 			}
 		}
 
 		return $aggregate;
 	}//end withGrids()
+
+	/**
+	 * The arranged grid of each page of a contribution that has a published grid.
+	 *
+	 * @param mixed                $contribution One contribution of the aggregate.
+	 * @param array<string, mixed> $grids        The published grids by `app/pageId`.
+	 *
+	 * @return array<int|string, mixed> The arranged grid by page index.
+	 */
+	private static function gridsOfPages(mixed $contribution, array $grids): array {
+		$app = (string)($contribution['app'] ?? '');
+		$out = [];
+		foreach ((array)($contribution['pages'] ?? []) as $p => $page) {
+			$key = $app.'/'.(string)($page['id'] ?? '');
+			if (isset($grids[$key]) === true && is_array($page) === true) {
+				$out[$p] = self::arranged(body: $grids[$key], page: $page, app: $app);
+			}
+		}
+
+		return $out;
+	}//end gridsOfPages()
 
 	/**
 	 * One page's grid for an editor who passed `mayEdit()`: its id and `@self.updated`
@@ -335,16 +352,34 @@ class PortalPageGrids {
 			return self::unreferenced(widget: $widget);
 		}
 
+		if (self::claimBlock(ref: $ref, page: $page, app: $app, used: $used) === false) {
+			return null;
+		}
+
+		return array_intersect_key($widget, array_flip(self::WIDGET_KEYS));
+	}//end kept()
+
+	/**
+	 * Mark the first unused block of a page that a widget's block reference matches.
+	 *
+	 * @param array<string, mixed> $ref  The widget's block reference.
+	 * @param array<string, mixed> $page The page.
+	 * @param string               $app  The app id.
+	 * @param array<int, bool>     $used The block indexes already claimed; the match is added.
+	 *
+	 * @return bool Whether a block was claimed.
+	 */
+	private static function claimBlock(array $ref, array $page, string $app, array &$used): bool {
 		$pageId = (string)($page['id'] ?? '');
 		foreach (self::blocksOf(page: $page) as $index => $block) {
 			if (isset($used[$index]) === false && (new GridBlockReference())->matches(ref: $ref, block: $block, app: $app, pageId: $pageId) === true) {
 				$used[$index] = true;
-				return array_intersect_key($widget, array_flip(self::WIDGET_KEYS));
+				return true;
 			}
 		}
 
-		return null;
-	}//end kept()
+		return false;
+	}//end claimBlock()
 
 	/**
 	 * A widget that names no block, in its stored shape; a `mijn` widget never stands without one.

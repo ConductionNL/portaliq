@@ -148,16 +148,28 @@ class PortalBlockLayoutFacts {
 			}
 
 			$route = $this->text(value: $route);
-			if (str_starts_with($route, '/') === true
-				&& str_starts_with($route, '//') === false
-				&& str_contains($route, '\\') === false
-			) {
+			if ($this->isLocalPath(route: $route) === true) {
 				$kept[$kind] = $route;
 			}
 		}
 
 		return array_slice($kept, 0, 10, true);
 	}//end kindRoutes()
+
+	/**
+	 * Whether a route is a path on this site: it starts with one slash and has no backslash.
+	 *
+	 * @param string $route The route.
+	 *
+	 * @return bool
+	 */
+	private function isLocalPath(string $route): bool {
+		if (str_starts_with($route, '/') === false || str_starts_with($route, '//') === true) {
+			return false;
+		}
+
+		return str_contains($route, '\\') === false;
+	}//end isLocalPath()
 
 	/**
 	 * The names of a fieldOrder: each a field or `<field>:<label>`, once, at
@@ -263,15 +275,30 @@ class PortalBlockLayoutFacts {
 		$out = [];
 		foreach ($texts as $locale => $text) {
 			$text = $this->text(value: $text);
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1
-				&& $text !== '' && ($must === '' || str_contains($text, $must) === true)
-			) {
+			if ($this->isLocaleText(locale: $locale, text: $text, must: $must) === true) {
 				$out[$locale] = $text;
 			}
 		}
 
 		return $out;
 	}//end perLanguage()
+
+	/**
+	 * Whether a key is a locale code and its text is not empty and holds the required part.
+	 *
+	 * @param mixed  $locale The key as stored.
+	 * @param string $text   The trimmed text.
+	 * @param string $must   A substring the text must hold, '' for none.
+	 *
+	 * @return bool
+	 */
+	private function isLocaleText(mixed $locale, string $text, string $must): bool {
+		if (is_string($locale) === false || preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) !== 1 || $text === '') {
+			return false;
+		}
+
+		return $must === '' || str_contains($text, $must) === true;
+	}//end isLocaleText()
 
 	/**
 	 * A scalar as trimmed text, '' when it is too long or no scalar.

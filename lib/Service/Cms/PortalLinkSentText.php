@@ -131,13 +131,8 @@ class PortalLinkSentText {
 				continue;
 			}
 
-			$link = [];
-			if (is_array($item) === true) {
-				$link = $this->texts(source: ($item['link'] ?? null), keys: ['label', 'href']);
-			}
-
-			if ($withLink === true && ($link['label'] ?? '') !== '' && $this->followable(href: ($link['href'] ?? '')) === true) {
-				$one['link'] = $link;
+			if ($withLink === true) {
+				$one = $this->withLink(one: $one, item: $item);
 			}
 
 			$kept[] = $one;
@@ -148,6 +143,27 @@ class PortalLinkSentText {
 
 		return $kept;
 	}//end items()
+
+	/**
+	 * An item with its link added when the link has a label and a followable address.
+	 *
+	 * @param array<string, mixed> $one  The item's texts.
+	 * @param mixed                $item The item as stored.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withLink(array $one, mixed $item): array {
+		if (is_array($item) === false) {
+			return $one;
+		}
+
+		$link = $this->texts(source: ($item['link'] ?? null), keys: ['label', 'href']);
+		if (($link['label'] ?? '') !== '' && $this->followable(href: ($link['href'] ?? '')) === true) {
+			$one['link'] = $link;
+		}
+
+		return $one;
+	}//end withLink()
 
 	/**
 	 * The named keys of an authored block that hold text, trimmed.
