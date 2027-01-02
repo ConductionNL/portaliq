@@ -125,24 +125,52 @@ class NewsController extends Controller {
 		string $eventRef=''
 	): JSONResponse {
 		$authorRef = $this->requireAuthenticatedStaff();
+		$fields    = compact('title', 'body', 'target', 'photoRefs', 'public', 'portal', 'audienceLabel', 'eventRef');
 
+		return $this->refusalOfEmptyItem(title: $title, body: $body, target: $target)
+			?? $this->createRow(object: $this->draftItem(fields: $fields, authorRef: $authorRef), failure: 'Portaliq: news item create failed');
+	}//end create()
+
+	/**
+	 * The refusal of a news item without a title, a body or an audience.
+	 *
+	 * @param string               $title  The title.
+	 * @param string               $body   The body.
+	 * @param array<string, mixed> $target The target (schoolRef/groupRefs/childRefs).
+	 *
+	 * @return JSONResponse|null The 400, or null when the item can be created.
+	 */
+	private function refusalOfEmptyItem(string $title, string $body, array $target): ?JSONResponse {
 		if ($title === '' || $body === '' || $this->hasAnyTarget(target: $target) === false) {
 			return new JSONResponse(['error' => 'invalid_target'], Http::STATUS_BAD_REQUEST);
 		}
 
-		return $this->createRow(
-			object: [
-				'title' => $title,
-				'body' => $body,
-				'target' => $target,
-				'authorRef' => $authorRef,
-				'status' => 'draft',
-				'photoRefs' => $photoRefs,
-				'readReceipts' => [],
-			] + $this->website(public: $public, portal: $portal, audienceLabel: $audienceLabel) + ['eventRef' => $this->eventRef(value: $eventRef)],
-			failure: 'Portaliq: news item create failed'
-		);
-	}//end create()
+		return null;
+	}//end refusalOfEmptyItem()
+
+	/**
+	 * The object stored for a new draft news item.
+	 *
+	 * @param array<string, mixed> $fields    The request's fields, named as the create endpoint's parameters.
+	 * @param string               $authorRef The signed-in staff member, never a value from the request.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function draftItem(array $fields, string $authorRef): array {
+		$item = [
+			'title' => $fields['title'],
+			'body' => $fields['body'],
+			'target' => $fields['target'],
+			'authorRef' => $authorRef,
+			'status' => 'draft',
+			'photoRefs' => $fields['photoRefs'],
+			'readReceipts' => [],
+		];
+
+		$website = $this->website(public: $fields['public'], portal: $fields['portal'], audienceLabel: $fields['audienceLabel']);
+
+		return $item + $website + ['eventRef' => $this->eventRef(value: $fields['eventRef'])];
+	}//end draftItem()
 
 	/**
 	 * Change a news item's title, body and audience. The status, the author,
