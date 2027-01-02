@@ -77,30 +77,12 @@ class CollectionDetailNotesKey {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-close-a-records-card-with-notes
 	 */
 	public function normalise(array $collection): array {
-		if (array_key_exists(self::KEY, $collection) === false) {
-			return $collection;
-		}
-
-		$declared = $collection[self::KEY];
-		unset($collection[self::KEY]);
-		if (is_array($declared) === false || array_is_list($declared) === false) {
-			return $collection;
-		}
-
-		$projected = ($collection['fields'] ?? null);
-		$notes     = [];
-		foreach (array_slice($declared, 0, self::MAX_NOTES) as $note) {
-			$entry = $this->note(note: $note, projected: $projected);
-			if ($entry !== []) {
-				$notes[] = $entry;
-			}
-		}
-
-		if ($notes !== []) {
-			$collection[self::KEY] = $notes;
-		}
-
-		return $collection;
+		return (new BoundedListKey())->keep(
+			collection: $collection,
+			key: self::KEY,
+			max: self::MAX_NOTES,
+			entry: fn (mixed $note, mixed $projected): array => $this->note(note: $note, projected: $projected)
+		);
 	}//end normalise()
 
 	/**
