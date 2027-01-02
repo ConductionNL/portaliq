@@ -75,9 +75,7 @@ class ExampleSiteSeedHook {
 			throw new RuntimeException('No example site "'.$seed.'".');
 		}
 
-		$mode = new ExampleSiteReloadMode(replacesUnrecorded: (($options['replaceUnrecorded'] ?? false) === true));
-
-		$report = $this->installer->install(site: $site, mode: $mode);
+		$report = $this->installer->install(site: $site, mode: $this->reloadMode(options: $options));
 		if ($report['ok'] === false) {
 			throw new RuntimeException('The example site "'.$seed.'" is not complete: '.(string) ($report['refusal'] ?? ''));
 		}
@@ -89,6 +87,17 @@ class ExampleSiteSeedHook {
 
 		return ['site' => $seed, 'portal' => (string) $report['portal']];
 	}//end apply()
+
+	/**
+	 * The reload mode a run installs with: objects with no fingerprint are replaced only on an exact `replaceUnrecorded: true`.
+	 *
+	 * @param array<string, mixed> $options The run's options.
+	 *
+	 * @return ExampleSiteReloadMode The mode.
+	 */
+	private function reloadMode(array $options): ExampleSiteReloadMode {
+		return new ExampleSiteReloadMode(replacesUnrecorded: (($options['replaceUnrecorded'] ?? false) === true));
+	}//end reloadMode()
 
 	/**
 	 * Remove the example site an earlier apply installed.
