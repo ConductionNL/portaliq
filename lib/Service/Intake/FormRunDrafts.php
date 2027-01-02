@@ -307,7 +307,11 @@ class FormRunDrafts implements FormRunDraftsInterface {
 			return null;
 		}
 
-		return is_array($run) === true ? $run : null;
+		if (is_array($run) === true) {
+			return $run;
+		}
+
+		return null;
 	}//end savedRun()
 
 	/**
