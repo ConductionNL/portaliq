@@ -338,23 +338,49 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 		}
 
 		$match = $this->trustedCollection(subject: $subject, register: $register, schema: $schema);
-		$notFound = new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		if ($match === null) {
-			return $notFound;
+			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
+		return $this->provenMatch(subject: $subject, match: $match, ask: ['register' => $register, 'schema' => $schema, 'id' => $id]);
+	}//end proven()
+
+	/**
+	 * The proven match when its collection declares documents and the subject owns the object.
+	 *
+	 * @param array<string, mixed> $subject The bearer's subject.
+	 * @param array<string, mixed> $match   The trusted collection and its contributing app.
+	 * @param array<string, string> $ask    The register, schema and object id asked for.
+	 *
+	 * @return JSONResponse|array{subject: array<string, mixed>, app: string, documents: array<string, mixed>} The 404, or the proven match.
+	 */
+	private function provenMatch(array $subject, array $match, array $ask): JSONResponse|array {
+		$documents = $this->documentsOf(collection: $match['collection']);
+		if ($documents === null || $this->readOwned(subject: $subject, match: $match, ask: $ask) === null) {
+			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+		}
+
+		return ['subject' => $subject, 'app' => $match['app'], 'documents' => $documents];
+	}//end provenMatch()
+
+	/**
+	 * Read the object by id within the subject's own scope.
+	 *
+	 * @param array<string, mixed> $subject The bearer's subject.
+	 * @param array<string, mixed> $match   The trusted collection and its contributing app.
+	 * @param array<string, string> $ask    The register, schema and object id asked for.
+	 *
+	 * @return mixed The object, or null when the subject does not own it.
+	 */
+	private function readOwned(array $subject, array $match, array $ask): mixed {
 		$collection = $match['collection'];
-		$documents  = $this->documentsOf(collection: $collection);
-		if ($documents === null) {
-			return $notFound;
-		}
 
-		$owned = $this->reader->readObject(
-			register: $register,
-			schema: $schema,
+		return $this->reader->readObject(
+			register: $ask['register'],
+			schema: $ask['schema'],
 			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
 			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			id: $id,
+			id: $ask['id'],
 			organisation: (string)($subject['organisation'] ?? ''),
 			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
 			contributingApp: $match['app'],
@@ -362,12 +388,7 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 			audience: (string)($subject['audience'] ?? ''),
 			fields: ($collection['fields'] ?? null)
 		);
-		if ($owned === null) {
-			return $notFound;
-		}
-
-		return ['subject' => $subject, 'app' => $match['app'], 'documents' => $documents];
-	}//end proven()
+	}//end readOwned()
 
 	/**
 	 * The subject's own collection for a register and schema, when the session meets its trust level.

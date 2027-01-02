@@ -4270,16 +4270,7 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'pdf_unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		$title = $this->pdf->title(
-			label: (string)($collection['label'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			date: gmdate('Y-m-d')
-		);
-		$bytes = $this->pdf->render(
-			title: $title,
-			columns: array_map(static fn (array $c): array => ['key' => $c['key'], 'label' => $c['label']], $columns),
-			rows: $this->pdf->textRows(columns: $columns, rows: array_values(array_filter($rows, 'is_array')))
-		);
+		$bytes = $this->renderedPdf(subject: $subject, collection: $collection, columns: $columns, rows: $rows);
 		if ($bytes === PortalPdfExportInterface::TOO_LARGE) {
 			return new JSONResponse(['error' => 'too_large'], Http::STATUS_BAD_REQUEST);
 		}
@@ -4298,6 +4289,30 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return new PdfDownloadResponse(bytes: $bytes, name: (string)($collection['label'] ?? 'export'));
 	}//end pdfResponse()
+
+	/**
+	 * Render the collection's rows as a PDF titled with its label, the organisation and today's date.
+	 *
+	 * @param array<string, mixed>              $subject    The bearer's subject.
+	 * @param array<string, mixed>              $collection The collection.
+	 * @param array<int, array<string, string>> $columns    The exported columns.
+	 * @param array<int, mixed>                 $rows       The rows.
+	 *
+	 * @return string|null The PDF bytes, the too-large marker, or null when rendering failed.
+	 */
+	private function renderedPdf(array $subject, array $collection, array $columns, array $rows): ?string {
+		$title = $this->pdf->title(
+			label: (string)($collection['label'] ?? ''),
+			organisation: (string)($subject['organisation'] ?? ''),
+			date: gmdate('Y-m-d')
+		);
+
+		return $this->pdf->render(
+			title: $title,
+			columns: array_map(static fn (array $c): array => ['key' => $c['key'], 'label' => $c['label']], $columns),
+			rows: $this->pdf->textRows(columns: $columns, rows: array_values(array_filter($rows, 'is_array')))
+		);
+	}//end renderedPdf()
 	/**
 	 * Ask for everything the portal shows this resident, as one zip behind a
 	 * link mailed to the account (board zuidwaard/PtAccount, "Alles
