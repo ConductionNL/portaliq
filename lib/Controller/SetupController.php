@@ -312,6 +312,32 @@ class SetupController extends Controller {
 			return $picked;
 		}
 
+		$routed = $this->pickedSetResponse(picked: $picked);
+		if ($routed !== null) {
+			return $routed;
+		}
+
+		$imported = $this->import();
+		if ($imported instanceof JSONResponse) {
+			return $imported;
+		}
+
+		// Loading IS choosing the set, so the pick is recorded too.
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DATASET_KEY, $picked);
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, 'installed');
+
+		return new JSONResponse(data: ['success' => true, 'message' => self::importedMessage(imported: $imported)]);
+	}//end loadDataset()
+
+	/**
+	 * The answer for a pick that is not the plain demo import: none picked, the none set, a site or an
+	 * example set; null for the plain import.
+	 *
+	 * @param string $picked The picked dataset.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function pickedSetResponse(string $picked): ?JSONResponse {
 		// 🔴 NO SILENT DEFAULT. Importing here because the operator clicked Run
 		// one step early would plant example objects nobody asked for, which is
 		// the failure this whole step exists to avoid.
@@ -326,6 +352,17 @@ class SetupController extends Controller {
 			return $this->skipped();
 		}
 
+		return $this->siteOrExampleResponse(picked: $picked);
+	}//end pickedSetResponse()
+
+	/**
+	 * The answer for a pick that names a site or a known example set, else null.
+	 *
+	 * @param string $picked The picked dataset.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function siteOrExampleResponse(string $picked): ?JSONResponse {
 		if (str_starts_with($picked, self::SITE_PREFIX) === true && $this->sites !== null) {
 			return $this->loadSite(id: substr($picked, strlen(self::SITE_PREFIX)), picked: $picked);
 		}
@@ -334,17 +371,8 @@ class SetupController extends Controller {
 			return $this->loadExampleSet(set: $picked);
 		}
 
-		$imported = $this->import();
-		if ($imported instanceof JSONResponse) {
-			return $imported;
-		}
-
-		// Loading IS choosing the set, so the pick is recorded too.
-		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DATASET_KEY, $picked);
-		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, 'installed');
-
-		return new JSONResponse(data: ['success' => true, 'message' => self::importedMessage(imported: $imported)]);
-	}//end loadDataset()
+		return null;
+	}//end siteOrExampleResponse()
 
 	/**
 	 * Every dataset the wizard offers: the app's own answers, the OpenRegister

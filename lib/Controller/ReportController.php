@@ -534,6 +534,21 @@ class ReportController extends Controller {
 			return new JSONResponse(['error' => 'not_written'], Http::STATUS_BAD_REQUEST);
 		}
 
+		$this->recordReplyTerms(report: $report, visibleToReporter: $visibleToReporter, isFeedback: $isFeedback);
+
+		return new JSONResponse(['written' => true]);
+	}//end reply()
+
+	/**
+	 * Meet the terms a written reply meets: the acknowledgement and the feedback.
+	 *
+	 * @param array<string, mixed> $report            The report.
+	 * @param bool                 $visibleToReporter Whether the reporter may read the reply.
+	 * @param bool                 $isFeedback        Whether the handler marked it as the feedback.
+	 *
+	 * @return void
+	 */
+	private function recordReplyTerms(array $report, bool $visibleToReporter, bool $isFeedback): void {
 		// The first message the reporter may read acknowledges the report:
 		// the acknowledgement term is met (REQ-RWA-006).
 		if ($visibleToReporter === true) {
@@ -545,9 +560,7 @@ class ReportController extends Controller {
 		if ($isFeedback === true) {
 			$this->threads->recordFeedback(report: $report);
 		}
-
-		return new JSONResponse(['written' => true]);
-	}//end reply()
+	}//end recordReplyTerms()
 
 	/**
 	 * Ask to learn who filed a report.

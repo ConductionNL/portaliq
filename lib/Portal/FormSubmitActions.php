@@ -132,11 +132,7 @@ final class FormSubmitActions {
 	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
 	 */
 	private function endpointDestination(array $destination, array $row, string $formId): ?array {
-		$endpoint = '';
-		if (is_string($destination['endpoint']) === true) {
-			$endpoint = trim($destination['endpoint']);
-		}
-
+		$endpoint = $this->endpointOf(destination: $destination);
 		if ((new LocalEndpoint())->isLocal(endpoint: $endpoint) === false) {
 			$this->logger->warning(
 				'Portaliq: a landing-page form posts to an address that is not on this instance and cannot be submitted',
@@ -150,7 +146,33 @@ final class FormSubmitActions {
 			return null;
 		}
 
-		$kept = ['endpoint' => $endpoint];
+		return ['endpoint' => $endpoint, ...$this->endpointOptions(destination: $destination)];
+	}//end endpointDestination()
+
+	/**
+	 * The trimmed endpoint of a destination, empty when it is not text.
+	 *
+	 * @param array<string, mixed> $destination The destination as stored.
+	 *
+	 * @return string
+	 */
+	private function endpointOf(array $destination): string {
+		if (is_string($destination['endpoint']) === true) {
+			return trim($destination['endpoint']);
+		}
+
+		return '';
+	}//end endpointOf()
+
+	/**
+	 * The optional body key and fixed values of an endpoint destination, each only when set.
+	 *
+	 * @param array<string, mixed> $destination The destination as stored.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function endpointOptions(array $destination): array {
+		$kept = [];
 		if (is_string($destination['bodyKey'] ?? null) === true && trim($destination['bodyKey']) !== '') {
 			$kept['bodyKey'] = trim($destination['bodyKey']);
 		}
@@ -160,7 +182,7 @@ final class FormSubmitActions {
 		}
 
 		return $kept;
-	}//end endpointDestination()
+	}//end endpointOptions()
 
 	/**
 	 * The anonymous create action for a form.
@@ -222,14 +244,26 @@ final class FormSubmitActions {
 				continue;
 			}
 
-			$fieldId = ($field['id'] ?? null);
-			if (($field['type'] ?? null) === FileFieldConfigNormaliser::TYPE_FILE && is_string($fieldId) === true && $fieldId !== '') {
-				$configs[$fieldId] = (new FileFieldConfigNormaliser())->apply(entry: [], config: $this->withAcceptList(field: $field), actionType: 'create');
+			if ($this->isFileField(field: $field) === true) {
+				$configs[$field['id']] = (new FileFieldConfigNormaliser())->apply(entry: [], config: $this->withAcceptList(field: $field), actionType: 'create');
 			}
 		}
 
 		return $configs;
 	}//end fileFieldConfigs()
+
+	/**
+	 * Whether a field is a file field with an id.
+	 *
+	 * @param array<string, mixed> $field The field as stored.
+	 *
+	 * @return bool
+	 */
+	private function isFileField(array $field): bool {
+		$fieldId = ($field['id'] ?? null);
+
+		return ($field['type'] ?? null) === FileFieldConfigNormaliser::TYPE_FILE && is_string($fieldId) === true && $fieldId !== '';
+	}//end isFileField()
 
 	/**
 	 * The field with its `accept` as a list: the inspector keeps it as one
