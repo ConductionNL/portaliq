@@ -2952,54 +2952,6 @@
 				"labels": {
 					"en": "At a glance"
 				},
-				"fieldOrder": [
-					"startDate",
-					"endDate",
-					"responseTimeHours",
-					"availability",
-					"valuePerInterval",
-					"paymentTermDays"
-				],
-				"fieldWords": {
-					"startDate": {
-						"label": "Looptijd vanaf",
-						"labels": {
-							"en": "Term from"
-						},
-						"render": "date"
-					},
-					"endDate": {
-						"label": "Looptijd tot",
-						"labels": {
-							"en": "Term until"
-						},
-						"render": "date"
-					},
-					"responseTimeHours": {
-						"label": "Reactietijd (uur)",
-						"labels": {
-							"en": "Response time (hours)"
-						}
-					},
-					"availability": {
-						"label": "Beschikbaarheid (%)",
-						"labels": {
-							"en": "Availability (%)"
-						}
-					},
-					"valuePerInterval": {
-						"label": "Prijs per maand",
-						"labels": {
-							"en": "Price per month"
-						}
-					},
-					"paymentTermDays": {
-						"label": "Betaaltermijn (dagen)",
-						"labels": {
-							"en": "Payment term (days)"
-						}
-					}
-				},
 				"place": "main",
 				"omit": [
 					"title",
@@ -3021,7 +2973,13 @@
 					"autoRenew",
 					"noticePeriodDays",
 					"purchaseOrderNumber",
-					"processingAgreementSignedOn"
+					"processingAgreementSignedOn",
+					"startDate",
+					"endDate",
+					"responseTimeHours",
+					"availability",
+					"valuePerInterval",
+					"paymentTermDays"
 				]
 			}
 		],
@@ -3838,6 +3796,95 @@
 						}
 					}
 				]
+			},
+			{
+				"type": "detail",
+				"collection": "clientContracts",
+				"app": "pipelinq",
+				"place": "aside",
+				"fromRecord": true,
+				"title": "In het kort",
+				"translations": {
+					"en": {
+						"title": "At a glance"
+					}
+				},
+				"widget": [
+					{
+						"widgetKey": "nlOwnFacts",
+						"props": {
+							"ofOpenRecord": true,
+							"app": "pipelinq",
+							"collection": "clientContracts",
+							"fields": [
+								{
+									"field": "startDate",
+									"label": "Looptijd",
+									"labels": {
+										"en": "Term"
+									},
+									"render": "date",
+									"prefix": "van",
+									"prefixes": {
+										"en": "from"
+									},
+									"and": {
+										"field": "endDate",
+										"prefix": "tot",
+										"prefixes": {
+											"en": "until"
+										}
+									}
+								},
+								{
+									"field": "responseTimeHours",
+									"label": "Reactietijd",
+									"labels": {
+										"en": "Response time"
+									},
+									"suffix": "uur",
+									"suffixes": {
+										"en": "hours"
+									}
+								},
+								{
+									"field": "availability",
+									"label": "Beschikbaarheid",
+									"labels": {
+										"en": "Availability"
+									},
+									"suffix": "% per maand",
+									"suffixes": {
+										"en": "% per month"
+									}
+								},
+								{
+									"field": "valuePerInterval",
+									"label": "Prijs",
+									"labels": {
+										"en": "Price"
+									},
+									"render": "currency",
+									"suffix": "per maand",
+									"suffixes": {
+										"en": "per month"
+									}
+								},
+								{
+									"field": "paymentTermDays",
+									"label": "Betaaltermijn",
+									"labels": {
+										"en": "Payment term"
+									},
+									"suffix": "dagen",
+									"suffixes": {
+										"en": "days"
+									}
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"recordHeads": [
@@ -3975,9 +4022,24 @@
 				"app": "pipelinq",
 				"hint": false,
 				"badgeFields": [
+					"signatureStatus",
 					"status"
 				],
 				"badgeLabels": {
+					"signatureStatus": {
+						"awaiting": {
+							"nl": "Wacht op je handtekening",
+							"en": "Waiting for your signature"
+						},
+						"signed": {
+							"nl": "Getekend",
+							"en": "Signed"
+						},
+						"refused": {
+							"nl": "Geweigerd",
+							"en": "Refused"
+						}
+					},
 					"status": {
 						"draft": {
 							"nl": "Concept",

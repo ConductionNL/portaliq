@@ -75,25 +75,38 @@ test('the contract head names its trail and its moment', () => {
 	assert.deepEqual(head.moments, ['preparedAt'])
 })
 
-test('"In het kort" lists the terms in the board order, in both languages', () => {
-	const detail = portal.blockLayout.find(
-		(entry) => entry.type === 'detail' && entry.collection === 'clientContracts',
+test('"In het kort" words the terms in the board order, in both languages', () => {
+	const note = portal.blockNotes.find(
+		(entry) => entry.collection === 'clientContracts' && entry.title === 'In het kort',
 	)
-	assert.deepEqual(detail.fieldOrder, [
-		'startDate',
-		'endDate',
-		'responseTimeHours',
-		'availability',
-		'valuePerInterval',
-		'paymentTermDays',
-	])
-	for (const field of detail.fieldOrder) {
-		assert.ok(detail.fieldWords[field].label, `${field} has a Dutch label`)
-		assert.ok(
-			detail.fieldWords[field].labels.en,
-			`${field} has an English label`,
-		)
+	const fields = note.widget[0].props.fields
+	assert.deepEqual(
+		fields.map((fact) => fact.field),
+		['startDate', 'responseTimeHours', 'availability', 'valuePerInterval', 'paymentTermDays'],
+	)
+	assert.equal(fields[0].label, 'Looptijd')
+	assert.equal(fields[0].and.field, 'endDate')
+	for (const fact of fields) {
+		assert.ok(fact.labels.en, `${fact.field} has an English label`)
 	}
+	assert.equal(fields[2].suffix, '% per maand')
+	assert.equal(fields[3].render, 'currency')
+	assert.equal(fields[4].suffixes.en, 'days')
+})
+
+test('an awaiting contract says in its head that it waits for the signature', () => {
+	const head = portal.recordHeads.find(
+		(entry) => entry.collection === 'clientContracts',
+	)
+	assert.ok(head.badgeFields.includes('signatureStatus'))
+	assert.equal(
+		head.badgeLabels.signatureStatus.awaiting.nl,
+		'Wacht op je handtekening',
+	)
+	assert.equal(
+		head.badgeLabels.signatureStatus.awaiting.en,
+		'Waiting for your signature',
+	)
 })
 
 const contractsPage = {

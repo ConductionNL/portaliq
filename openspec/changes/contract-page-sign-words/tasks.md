@@ -1,0 +1,3 @@
+- [x] Head badge for an awaiting contract (`signatureStatus` with words in both languages).
+- [x] Worded "In het kort" values and one "Looptijd" row.
+- [ ] English label for pipelinq's contract papers block (ConductionNL/pipelinq, follow-up).
