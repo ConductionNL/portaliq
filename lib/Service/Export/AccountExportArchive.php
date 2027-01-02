@@ -61,7 +61,7 @@ final class AccountExportArchive {
 		}
 
 		try {
-			$this->write(path: $path, parts: $parts, generatedAt: $generatedAt);
+			$this->write(path: $path, content: ['parts' => $parts, 'generatedAt' => $generatedAt]);
 
 			return (string)file_get_contents($path);
 		} finally {
@@ -74,22 +74,21 @@ final class AccountExportArchive {
 	/**
 	 * Write the zip to a file: one JSON file per part and an index.
 	 *
-	 * @param string                                                                          $path        The file.
-	 * @param array<int, array{app: string, collection: string, title: string, rows: array}> $parts       The collections and their rows.
-	 * @param string                                                                          $generatedAt When it was made, ISO 8601.
+	 * @param string                                                 $path    The file.
+	 * @param array{parts: array<int, array<string, mixed>>, generatedAt: string} $content The collections and their rows, and when it was made.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When the zip cannot be opened.
 	 */
-	private function write(string $path, array $parts, string $generatedAt): void {
+	private function write(string $path, array $content): void {
 		$zip = new ZipArchive();
 		if ($zip->open($path, ZipArchive::OVERWRITE) !== true) {
 			throw new RuntimeException('The export zip cannot be opened');
 		}
 
-		$index = $this->addParts(zip: $zip, parts: $parts);
-		$zip->addFromString('index.json', json_encode(['generatedAt' => $generatedAt, 'files' => $index], self::JSON_FLAGS));
+		$index = $this->addParts(zip: $zip, parts: $content['parts']);
+		$zip->addFromString('index.json', json_encode(['generatedAt' => $content['generatedAt'], 'files' => $index], self::JSON_FLAGS));
 		$zip->close();
 	}//end write()
 

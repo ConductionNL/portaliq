@@ -306,7 +306,11 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 			return new JSONResponse(['error' => 'payment_unavailable'], Http::STATUS_BAD_GATEWAY);
 		}
 
-		return $this->checkoutAnswer(forwarder: $forwarder, fees: $fees, response: $response, context: $context);
+		$checkout = [
+			'url'   => ($forwarder->decodeBody($response)['checkoutUrl'] ?? null),
+			'hosts' => (array)($context['site']['paymentHosts'] ?? []),
+		];
+		return $this->checkoutAnswer(fees: $fees, checkout: $checkout);
 	}//end forward()
 
 	/**
@@ -353,27 +357,19 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	/**
 	 * The answer for a successful forward: the checkout URL when the site allows its host, else payment unavailable.
 	 *
-	 * @param PortalActionForwarderInterface $forwarder The action forwarder.
-	 * @param PortalFeeInterface             $fees      The fee rules.
-	 * @param object                         $response  The forwarded action's response.
-	 * @param array<string, mixed>           $context   The action, subject, site, binding, fee, reference and return route.
+	 * @param PortalFeeInterface                 $fees     The fee rules.
+	 * @param array{url: mixed, hosts: array} $checkout The checkout URL the action answered and the site's payment hosts.
 	 *
 	 * @return JSONResponse The answer.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
-	private function checkoutAnswer(
-		PortalActionForwarderInterface $forwarder,
-		PortalFeeInterface $fees,
-		object $response,
-		array $context
-	): JSONResponse {
-		$checkout = ($forwarder->decodeBody($response)['checkoutUrl'] ?? null);
-		if ($fees->checkoutAllowed(url: $checkout, hosts: (array)($context['site']['paymentHosts'] ?? [])) === false) {
+	private function checkoutAnswer(PortalFeeInterface $fees, array $checkout): JSONResponse {
+		if ($fees->checkoutAllowed(url: $checkout['url'], hosts: $checkout['hosts']) === false) {
 			return new JSONResponse(['error' => 'payment_unavailable'], Http::STATUS_BAD_GATEWAY);
 		}
 
-		return new JSONResponse(['checkoutUrl' => $checkout]);
+		return new JSONResponse(['checkoutUrl' => $checkout['url']]);
 	}//end checkoutAnswer()
 
 	/**

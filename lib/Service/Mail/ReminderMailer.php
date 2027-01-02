@@ -154,7 +154,7 @@ abstract class ReminderMailer {
 		$l10n   = $this->l10nFactory->get(AppIdentity::APP_ID, $this->site->language(portal: $portal));
 		$values = $this->withLongDate(values: $values, l10n: $l10n);
 
-		$message = $this->message(recipient: ['email' => $email, 'organisation' => $organisation], site: compact('slug', 'name', 'l10n'), values: $values);
+		$message = $this->message(site: compact('slug', 'name', 'l10n', 'organisation', 'email'), values: $values);
 		$sent    = (count($this->mailer->send($message)) === 0);
 
 		$this->mailLog->record(portal: $slug, templateKey: static::TEMPLATE, email: $email, status: $this->statusFor(sent: $sent), subjectRef: $subjectRef);
@@ -182,13 +182,12 @@ abstract class ReminderMailer {
 	/**
 	 * The mail to send: the portal's template filled in, with a button to the portal.
 	 *
-	 * @param array<string, string>  $recipient The address and the tenant.
-	 * @param array<string, mixed>   $site      The portal slug, its name and the reader's translator.
-	 * @param array<string, string>  $values    The values, with `date`.
+	 * @param array<string, mixed>  $site   The portal slug, its name, the reader's translator, the tenant and the recipient's address.
+	 * @param array<string, string> $values The values, with `date`.
 	 *
 	 * @return object The message.
 	 */
-	private function message(array $recipient, array $site, array $values): object {
+	private function message(array $site, array $values): object {
 		$copy = $this->text(l10n: $site['l10n'], values: $values);
 		$text = $this->renderer->render(
 			portal: $site['slug'],
@@ -198,10 +197,10 @@ abstract class ReminderMailer {
 			body: $copy['body']
 		);
 
-		$mail = $this->mailTemplate(copy: $copy, text: $text, site: $site, organisation: $recipient['organisation']);
+		$mail = $this->mailTemplate(site: $site, content: ['heading' => $copy['heading'], 'subject' => $text['subject'], 'body' => $text['body']]);
 
 		$message = $this->mailer->createMessage();
-		$message->setTo([$recipient['email']]);
+		$message->setTo([$site['email']]);
 		$message->useTemplate($mail);
 
 		return $message;
@@ -210,20 +209,18 @@ abstract class ReminderMailer {
 	/**
 	 * The mail layout: subject, heading, body and a button to the portal.
 	 *
-	 * @param array<string, string>                                  $copy         The heading, subject and body of the reminder.
-	 * @param array{subject: string, body: string, overridden: bool} $text         The subject and body after the portal's template.
-	 * @param array<string, mixed>                                   $site         The portal slug, its name and the reader's translator.
-	 * @param string                                                 $organisation The tenant.
+	 * @param array<string, mixed>                                  $site    The portal slug, its name, the reader's translator and the tenant.
+	 * @param array{heading: string, subject: string, body: string} $content The heading, and the subject and body after the portal's template.
 	 *
 	 * @return object The mail template.
 	 */
-	private function mailTemplate(array $copy, array $text, array $site, string $organisation): object {
+	private function mailTemplate(array $site, array $content): object {
 		$mail   = $this->mailer->createEMailTemplate(static::MAIL_ID, []);
-		$button = $this->deepLinks->forSite(portalSlug: $site['slug'], organisation: $organisation);
-		$mail->setSubject($text['subject']);
+		$button = $this->deepLinks->forSite(portalSlug: $site['slug'], organisation: $site['organisation']);
+		$mail->setSubject($content['subject']);
 		$mail->addHeader();
-		$mail->addHeading($copy['heading']);
-		$mail->addBodyText($text['body']);
+		$mail->addHeading($content['heading']);
+		$mail->addBodyText($content['body']);
 		$mail->addBodyButton($site['l10n']->t('Go to %1$s', [$site['name']]), $button);
 		$mail->addFooter();
 

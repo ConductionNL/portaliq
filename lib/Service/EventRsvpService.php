@@ -128,12 +128,7 @@ class EventRsvpService implements EventRsvpServiceInterface {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
 	 */
 	public function attempt(RsvpAnswer $answer): ?string {
-		$event = $this->eligibility->answerableEvent(
-			subjectRef: $answer->subjectRef,
-			eventId: $answer->eventId,
-			childRef: $answer->childRef,
-			response: $answer->response
-		);
+		$event = $this->answerableEventFor(answer: $answer);
 		if ($event === null) {
 			return self::REASON_NOT_FOUND;
 		}
@@ -147,15 +142,41 @@ class EventRsvpService implements EventRsvpServiceInterface {
 			return self::REASON_NOT_FOUND;
 		}
 
-		$ask = [
+		return $this->record(objectService: $objectService, ask: ['event' => $event] + self::askOf(answer: $answer));
+	}//end attempt()
+
+	/**
+	 * The event this answer is for, when the person may answer it for the child.
+	 *
+	 * @param RsvpAnswer $answer The person, event, child and response.
+	 *
+	 * @return array<string, mixed>|null The event, or null when it cannot be answered.
+	 */
+	private function answerableEventFor(RsvpAnswer $answer): ?array {
+		return $this->eligibility->answerableEvent(
+			subjectRef: $answer->subjectRef,
+			eventId: $answer->eventId,
+			childRef: $answer->childRef,
+			response: $answer->response
+		);
+	}//end answerableEventFor()
+
+	/**
+	 * The answer's fields as the record step reads them.
+	 *
+	 * @param RsvpAnswer $answer The person, event, child, response and seats.
+	 *
+	 * @return array<string, mixed> The subjectRef, eventId, childRef, response and seats asked.
+	 */
+	private static function askOf(RsvpAnswer $answer): array {
+		return [
 			'subjectRef' => $answer->subjectRef,
 			'eventId'    => $answer->eventId,
 			'childRef'   => $answer->childRef,
 			'response'   => $answer->response,
 			'seats'      => $answer->seats,
 		];
-		return $this->record(objectService: $objectService, ask: ['event' => $event] + $ask);
-	}//end attempt()
+	}//end askOf()
 
 	/**
 	 * Record an answer to an event that is open: its seats, whether they fit,
