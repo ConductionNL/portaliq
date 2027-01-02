@@ -56,19 +56,14 @@ class TemplateNextKeys {
 			return [];
 		}
 
-		$collection = ($next['collection'] ?? null);
-		if (is_string($collection) === false || in_array($collection, $collectionIds, true) === false) {
+		$collection = $this->declaredCollection(next: $next, collectionIds: $collectionIds);
+		if ($collection === null) {
 			return [];
 		}
 
-		$projected = $this->projected(collections: $collections, id: $collection);
-		$out       = ['collection' => $collection];
-		foreach (['startField', 'titleField'] as $key) {
-			if ($this->isField(field: ($next[$key] ?? null), projected: $projected) === false) {
-				return [];
-			}
-
-			$out[$key] = $next[$key];
+		$out = $this->fieldKeys(next: $next, projected: $this->projected(collections: $collections, id: $collection));
+		if ($out === null) {
+			return [];
 		}
 
 		// Narrowed to the open record, or to its groups; one of the two is needed.
@@ -77,8 +72,46 @@ class TemplateNextKeys {
 			return [];
 		}
 
-		return ['next' => array_merge($out, $narrowing)];
+		return ['next' => array_merge(['collection' => $collection], $out, $narrowing)];
 	}//end keys()
+
+	/**
+	 * The collection `next` names, or null when it is not one of this contribution's.
+	 *
+	 * @param array<string, mixed> $next          The declared `next`.
+	 * @param array<int, string>   $collectionIds The collections of this contribution.
+	 *
+	 * @return string|null
+	 */
+	private function declaredCollection(array $next, array $collectionIds): ?string {
+		$collection = ($next['collection'] ?? null);
+		if (is_string($collection) === false || in_array($collection, $collectionIds, true) === false) {
+			return null;
+		}
+
+		return $collection;
+	}//end declaredCollection()
+
+	/**
+	 * The start and title fields of `next`, or null when either is not a projected field.
+	 *
+	 * @param array<string, mixed> $next      The declared `next`.
+	 * @param mixed                $projected The projected fields of the collection.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function fieldKeys(array $next, mixed $projected): ?array {
+		$out = [];
+		foreach (['startField', 'titleField'] as $key) {
+			if ($this->isField(field: ($next[$key] ?? null), projected: $projected) === false) {
+				return null;
+			}
+
+			$out[$key] = $next[$key];
+		}
+
+		return $out;
+	}//end fieldKeys()
 
 	/**
 	 * The keys that narrow `next` to the open record or to its groups, [] when

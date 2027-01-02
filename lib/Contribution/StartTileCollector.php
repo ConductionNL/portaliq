@@ -148,14 +148,30 @@ class StartTileCollector {
 				continue;
 			}
 
-			foreach ((array)($page['blocks'] ?? []) as $block) {
-				$action = (string)($block['action'] ?? '');
-				if (($block['type'] ?? '') === 'action' && $action !== '' && isset($out[$action]) === false) {
-					$out[$action] = $pageId;
-				}
+			foreach ($this->actionsOf(page: $page) as $action) {
+				$out[$action] = ($out[$action] ?? $pageId);
 			}
 		}
 
 		return $out;
 	}//end pageOfAction()
+
+	/**
+	 * The action ids the blocks of a page offer.
+	 *
+	 * @param array<string, mixed> $page The page.
+	 *
+	 * @return array<int, string>
+	 */
+	private function actionsOf(array $page): array {
+		$actions = [];
+		foreach ((array)($page['blocks'] ?? []) as $block) {
+			$action = (string)($block['action'] ?? '');
+			if (($block['type'] ?? '') === 'action' && $action !== '') {
+				$actions[] = $action;
+			}
+		}
+
+		return $actions;
+	}//end actionsOf()
 }//end class

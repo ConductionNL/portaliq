@@ -48,4 +48,26 @@ class TemplateNextKeysTest extends TestCase {
 		$this->assertSame(['next' => ['collection' => 'steps', 'startField' => 'start', 'titleField' => 'title', 'recordField' => 'zaak']], $open);
 		$this->assertSame([], $narrow);
 	}//end testProjectedFieldsNarrowOnlyWhenDeclared()
+
+	/**
+	 * A block without a text template, a `next` that is not a list, a collection of another
+	 * contribution and a `next` that narrows to no record all answer no keys.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedNextAnswersNoKeys(): void {
+		$next  = ['collection' => 'steps', 'startField' => 'start', 'titleField' => 'title', 'recordField' => 'zaak'];
+		$keys  = new TemplateNextKeys();
+		$cases = [
+			'no template'      => [['next' => $next], ['steps']],
+			'next not a list'  => [['template' => 'x', 'next' => 'steps'], ['steps']],
+			'foreign collection' => [['template' => 'x', 'next' => $next], ['other']],
+			'no narrowing'     => [['template' => 'x', 'next' => ['collection' => 'steps', 'startField' => 'start', 'titleField' => 'title']], ['steps']],
+			'title not a field' => [['template' => 'x', 'next' => array_merge($next, ['titleField' => '1bad'])], ['steps']],
+		];
+
+		foreach ($cases as $name => [$block, $ids]) {
+			$this->assertSame(expected: [], actual: $keys->keys(block: $block, collectionIds: $ids, collections: []), message: $name);
+		}
+	}//end testAMalformedNextAnswersNoKeys()
 }//end class
