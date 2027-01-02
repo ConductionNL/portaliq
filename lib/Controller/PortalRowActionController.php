@@ -347,7 +347,10 @@ class PortalRowActionController extends Controller implements PortalProtected {
 		$actionApp = (string)$this->request->getParam('actionApp', '');
 		if ($actionApp !== '') {
 			$target = ['collection' => $collection, 'app' => (string)($contribution['app'] ?? '')];
-			return $this->attachedMatch(contributions: $contributions, subject: $subject, target: $target, actionApp: $actionApp, actionId: $actionId);
+			return $this->attachedMatch(
+				scope: ['contributions' => $contributions, 'subject' => $subject, 'target' => $target],
+				requested: ['app' => $actionApp, 'id' => $actionId]
+			);
 		}
 
 		return $this->ownRowAction(contribution: $contribution, collection: $collection, subject: $subject, actionId: $actionId);
@@ -419,30 +422,31 @@ class PortalRowActionController extends Controller implements PortalProtected {
 	 * The row is still read through THIS collection's scope (`rowApp`); the
 	 * action is forwarded to its own app (`app`).
 	 *
-	 * @param array<int, array<string, mixed>> $contributions The subject's aggregate.
-	 * @param array<string, mixed> $subject The resolved subject.
-	 * @param array{collection: array<string, mixed>, app: string} $target The target collection and its app.
-	 * @param string $actionApp The app of the action.
-	 * @param string $actionId The action id.
+	 * `$scope` holds the subject's aggregate (`contributions`), the resolved
+	 * `subject` and the `target` collection with its app; `$requested` names the
+	 * action's `app` and its `id`.
+	 *
+	 * @param array<string, mixed>          $scope     The contributions, the subject and the target.
+	 * @param array{app: string, id: string} $requested The app of the action and the action id.
 	 *
 	 * @return array{collection: array<string, mixed>, action: array<string, mixed>, app: string, rowApp: string}|null
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-action-must-be-able-to-attach-to-another-apps-collection-req-wje-004
 	 */
-	private function attachedMatch(array $contributions, array $subject, array $target, string $actionApp, string $actionId): ?array {
-		$collection = $target['collection'];
-		$collectionApp = $target['app'];
+	private function attachedMatch(array $scope, array $requested): ?array {
+		$collection = $scope['target']['collection'];
+		$collectionApp = $scope['target']['app'];
 		$action = $this->kit->attachedActions->attachedAction(
-			contributions: $contributions,
+			contributions: $scope['contributions'],
 			target: ['app' => $collectionApp, 'collection' => $collection],
-			actionApp: $actionApp,
-			actionId: $actionId
+			actionApp: $requested['app'],
+			actionId: $requested['id']
 		);
-		if ($action === null || $this->trustAndEndpointHold(subject: $subject, collection: $collection, action: $action) === false) {
+		if ($action === null || $this->trustAndEndpointHold(subject: $scope['subject'], collection: $collection, action: $action) === false) {
 			return null;
 		}
 
-		return ['collection' => $collection, 'action' => $action, 'app' => $actionApp, 'rowApp' => $collectionApp];
+		return ['collection' => $collection, 'action' => $action, 'app' => $requested['app'], 'rowApp' => $collectionApp];
 	}//end attachedMatch()
 
 	/**
