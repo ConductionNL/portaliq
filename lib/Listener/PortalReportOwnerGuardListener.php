@@ -83,14 +83,14 @@ class PortalReportOwnerGuardListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-error-reports-are-opt-in-and-need-a-named-owner-req-per-001
 	 */
 	protected function check(ObjectCreatingEvent|ObjectUpdatingEvent $event, object $entity): void {
-		if ($this->guardsSchema(schema: (string)$entity->getSchema()) === false) {
+		$portal = $this->guardedContent(entity: $entity);
+		if ($portal === null) {
 			return;
 		}
 
-		$refusal = $this->owners->refusal(portal: (array)($entity->getObject() ?? []));
+		$refusal = $this->owners->refusal(portal: $portal);
 		if ($refusal !== null) {
-			$event->stopPropagation();
-			$event->setErrors(['message' => $refusal]);
+			$this->refuse(event: $event, errors: ['message' => $refusal]);
 		}
 	}//end check()
 }//end class

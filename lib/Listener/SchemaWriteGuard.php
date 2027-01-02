@@ -78,4 +78,36 @@ trait SchemaWriteGuard {
 			return false;
 		}
 	}//end guardsSchema()
+
+	/**
+	 * The content of an object written to the guarded schema, or null for any other schema.
+	 *
+	 * @param object $entity The object being written.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec exclude shared schema recognition of the schema guards
+	 */
+	private function guardedContent(object $entity): ?array {
+		if ($this->guardsSchema(schema: (string)$entity->getSchema()) === false) {
+			return null;
+		}
+
+		return (array)($entity->getObject() ?? []);
+	}//end guardedContent()
+
+	/**
+	 * Veto the write: stop the event and hand the refusal to the caller.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The pre-write event.
+	 * @param array<string, mixed>                    $errors The refusal, with its message.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude shared refusal of the schema guards
+	 */
+	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $errors): void {
+		$event->stopPropagation();
+		$event->setErrors($errors);
+	}//end refuse()
 }//end trait

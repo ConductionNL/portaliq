@@ -7,6 +7,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Listener;
 
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Portaliq\Listener\SchemaWriteGuard;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -44,6 +46,29 @@ final class SchemaWriteGuardProbe {
 	 */
 	public function applies(string $schema): bool {
 		return $this->guardsSchema(schema: $schema);
+	}
+
+	/**
+	 * The content of an object written to the guarded schema, or null.
+	 *
+	 * @param object $entity The object being written.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public function content(object $entity): ?array {
+		return $this->guardedContent(entity: $entity);
+	}
+
+	/**
+	 * Veto a write.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The event.
+	 * @param array<string, mixed>                    $errors The refusal.
+	 *
+	 * @return void
+	 */
+	public function veto(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $errors): void {
+		$this->refuse(event: $event, errors: $errors);
 	}
 }//end class
 
@@ -171,4 +196,65 @@ class SchemaWriteGuardLookupTest extends TestCase {
 
 		$this->assertFalse($guard->applies('42'));
 	}//end testAFailingLookupIsLoggedAndGuardsNothing()
+
+	/**
+	 * The content of an object of the guarded schema is handed over; any other schema gives null.
+	 *
+	 * @return void
+	 */
+	public function testGuardedContentIsTheObjectOfTheGuardedSchemaOnly(): void {
+		$asked = [];
+		$guard = new SchemaWriteGuardProbe($this->container(self::schema(42), null, $asked), $this->createMock(LoggerInterface::class));
+		$entity = static fn (string $schema, ?array $content): object => new class($schema, $content) {
+			/**
+			 * Constructor.
+			 *
+			 * @param string     $schema  The schema id.
+			 * @param array|null $content The content.
+			 */
+			public function __construct(private string $schema, private ?array $content) {
+			}
+
+			/**
+			 * The schema id.
+			 *
+			 * @return string
+			 */
+			public function getSchema(): string {
+				return $this->schema;
+			}
+
+			/**
+			 * The content.
+			 *
+			 * @return array|null
+			 */
+			public function getObject(): ?array {
+				return $this->content;
+			}
+		};
+
+		$this->assertSame(['portal' => 'p1'], $guard->content($entity('42', ['portal' => 'p1'])));
+		$this->assertSame([], $guard->content($entity('42', null)));
+		$this->assertNull($guard->content($entity('7', ['portal' => 'p1'])));
+	}//end testGuardedContentIsTheObjectOfTheGuardedSchemaOnly()
+
+	/**
+	 * A refusal stops the event and carries the errors to the caller.
+	 *
+	 * @return void
+	 */
+	public function testARefusalStopsTheEventAndSetsTheErrors(): void {
+		if (class_exists(ObjectCreatingEvent::class) === false) {
+			$this->markTestSkipped('OpenRegister events need a Nextcloud server tree.');
+		}
+
+		$asked = [];
+		$guard = new SchemaWriteGuardProbe($this->container(self::schema(42), null, $asked), $this->createMock(LoggerInterface::class));
+		$event = $this->createMock(ObjectCreatingEvent::class);
+		$event->expects($this->once())->method('stopPropagation');
+		$event->expects($this->once())->method('setErrors')->with(['message' => 'no', 'fields' => ['a']]);
+
+		$guard->veto($event, ['message' => 'no', 'fields' => ['a']]);
+	}//end testARefusalStopsTheEventAndSetsTheErrors()
 }//end class
