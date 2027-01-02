@@ -91,7 +91,11 @@ class NewsPhotoConsentGate {
 				continue;
 			}
 
-			if ($this->audienceReader->childPhotoConsentGranted(childRef: $childRef, purpose: GuardianAudienceFixtureReaderInterface::PURPOSE_NEWS) === false) {
+			$granted = $this->audienceReader->childPhotoConsentGranted(
+				childRef: $childRef,
+				purpose: GuardianAudienceFixtureReaderInterface::PURPOSE_NEWS
+			);
+			if ($granted === false) {
 				return true;
 			}
 		}
