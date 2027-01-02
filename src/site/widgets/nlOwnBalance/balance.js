@@ -237,7 +237,7 @@ function referenceText(row, view) {
  * @return {string} The line, or '' when the row names no last booking.
  */
 function lastBookingText(row, view) {
-	const booking = bookingParts(row, view)
+	const booking = view.lastBooking ? bookingParts(row, view) : null
 	if (!booking) {
 		return ''
 	}
@@ -253,14 +253,11 @@ function lastBookingText(row, view) {
  * The parts of the last booking as the line names them.
  *
  * @param {object} row The row.
- * @param {{lastBooking?: {hoursField: string, dateField: string, noteField?: string}|null, unit: string, locale: string}} view The placement and page language.
+ * @param {{lastBooking: {hoursField: string, dateField: string, noteField?: string}, unit: string, locale: string}} view The placement, with its last-booking fields, and page language.
  * @return {{hours: string, date: string, note: string}|null} The parts, or null without hours or a date.
  */
 function bookingParts(row, view) {
 	const fields = view.lastBooking
-	if (!fields) {
-		return null
-	}
 	const hours = numberOf(valueAt(row, fields.hoursField))
 	const date = dayMonthText(valueAt(row, fields.dateField), view.locale)
 	if (hours === null || !date) {
