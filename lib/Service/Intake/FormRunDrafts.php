@@ -277,6 +277,26 @@ class FormRunDrafts implements FormRunDraftsInterface {
 			return null;
 		}
 
+		$run = $this->savedRun(service: $service, journey: $journey, token: $token, submitter: $submitter);
+		if ($run === null) {
+			return null;
+		}
+
+		return ['answers' => $this->visible->keptOf(render: $render, answers: (array)($run['answers'] ?? []))]
+			+ $this->lifetime->datesOf(binding: $binding, savedAt: ($run['updatedAt'] ?? null));
+	}//end resumed()
+
+	/**
+	 * The saved run of a journey, or null when there is none or it cannot be read.
+	 *
+	 * @param object        $service   The journey run service.
+	 * @param string        $journey   The journey.
+	 * @param string|null   $token     The anonymous visitor's code, or null.
+	 * @param FormSubmitter $submitter The signed-in subject's or the anonymous submitter.
+	 *
+	 * @return array<string, mixed>|null The run.
+	 */
+	private function savedRun(object $service, string $journey, ?string $token, FormSubmitter $submitter): ?array {
 		try {
 			$run = $service->resume(run: new JourneyRunLookup(journeyId: $journey, token: $token), submitter: $submitter);
 		} catch (Throwable $exception) {
@@ -287,13 +307,8 @@ class FormRunDrafts implements FormRunDraftsInterface {
 			return null;
 		}
 
-		if (is_array($run) === false) {
-			return null;
-		}
-
-		return ['answers' => $this->visible->keptOf(render: $render, answers: (array)($run['answers'] ?? []))]
-			+ $this->lifetime->datesOf(binding: $binding, savedAt: ($run['updatedAt'] ?? null));
-	}//end resumed()
+		return is_array($run) === true ? $run : null;
+	}//end savedRun()
 
 	/**
 	 * The run an earlier save of the same owner made, so a second save updates it; null for a first save.
