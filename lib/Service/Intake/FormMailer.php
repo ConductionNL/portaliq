@@ -26,6 +26,7 @@ namespace OCA\Portaliq\Service\Intake;
 use OCA\Portaliq\Service\Mail\MailTemplateRenderer;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use OCP\Mail\IEMailTemplate;
 use OCP\Mail\IMailer;
 use Psr\Log\LoggerInterface;
 
@@ -89,4 +90,20 @@ abstract class FormMailer {
 			body: $default['body']
 		);
 	}//end portalText()
+
+	/**
+	 * Address the mail to one recipient and hand it to the mail server.
+	 *
+	 * @param string         $email The address.
+	 * @param IEMailTemplate $mail  The finished mail.
+	 *
+	 * @return bool True when the mail server took it.
+	 */
+	protected function dispatch(string $email, IEMailTemplate $mail): bool {
+		$message = $this->mailer->createMessage();
+		$message->setTo([$email]);
+		$message->useTemplate($mail);
+
+		return (count($this->mailer->send($message)) === 0);
+	}//end dispatch()
 }//end class
