@@ -479,15 +479,9 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @return JSONResponse The reference or a refusal.
 	 */
 	private function deliver(array $form, array $sent): JSONResponse {
-		return $this->delivery->deliver(
-			binding: $form['binding'],
-			render: $form['render'],
-			prepared: $sent['prepared'],
-			subject: $sent['subject'],
-			site: $form['site'],
-			extra: $sent['desk'],
-			request: ['origin' => (string)$this->request->getHeader('Origin'), 'idempotencyKey' => (string)$this->request->getHeader('Idempotency-Key')]
-		);
+		$request = ['origin' => (string)$this->request->getHeader('Origin'), 'idempotencyKey' => (string)$this->request->getHeader('Idempotency-Key')];
+
+		return $this->delivery->deliver(form: $form, sent: ($sent + ['request' => $request]));
 	}//end deliver()
 
 	/**
