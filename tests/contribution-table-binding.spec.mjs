@@ -48,7 +48,8 @@ test('a collection table gets the block collection, its state and the page trans
 	assert.equal(binding.collection.id, 'parentGrades')
 	assert.equal(binding.loading, true, 'still loading')
 	assert.equal(binding.selectable, true)
-	assert.equal(binding.rowActions, item.tableActions)
+	// The buttons are the block's actions minus a note's log action (handover-log-block): a new array, equal here.
+	assert.deepEqual(binding.rowActions, item.tableActions)
 	assert.equal(binding.offers, page.offers)
 	assert.equal(binding.locale, 'nl')
 	assert.equal(binding.tiles, true, 'display: tiles draws tiles')
