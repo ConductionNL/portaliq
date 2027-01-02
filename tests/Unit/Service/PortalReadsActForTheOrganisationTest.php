@@ -121,7 +121,7 @@ class PortalReadsActForTheOrganisationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAScopedPageIsReadActingForThePortalOrganisation(): void {
-		$page = $this->reader()->readScopedPage('portaliq', 'portalMessage', 'subjectRef', 's1', 'gemeente-a', [], 10, 0);
+		$page = $this->reader()->readScopedPage(['register' => 'portaliq', 'schema' => 'portalMessage', 'scopeField' => 'subjectRef', 'scopeValue' => 's1', 'organisation' => 'gemeente-a'], ['filter' => [], 'limit' => 10, 'offset' => 0]);
 
 		$this->assertSame(expected: ['m-1'], actual: array_column($page['rows'], 'id'));
 		$this->assertSame(expected: ['uuid-a'], actual: $this->objectService->actedFor(method: 'findAll'));
@@ -186,7 +186,7 @@ class PortalReadsActForTheOrganisationTest extends TestCase {
 		$reader = $this->reader();
 
 		$this->assertSame(expected: [], actual: $reader->readCollection('portaliq', 'portalMessage', 'subjectRef', 's1', 'onbekend'));
-		$this->assertNull(actual: $reader->readScopedPage('portaliq', 'portalMessage', 'subjectRef', 's1', 'onbekend', [], 10, 0));
+		$this->assertNull(actual: $reader->readScopedPage(['register' => 'portaliq', 'schema' => 'portalMessage', 'scopeField' => 'subjectRef', 'scopeValue' => 's1', 'organisation' => 'onbekend'], ['filter' => [], 'limit' => 10, 'offset' => 0]));
 		$this->assertNull(actual: $reader->readObject('portaliq', 'portalMessage', 'subjectRef', 's1', 'm-1', 'onbekend'));
 		$this->assertSame(expected: [], actual: $this->objectService->calls);
 	}//end testASlugThatNamesNoOrganisationReadsNothing()

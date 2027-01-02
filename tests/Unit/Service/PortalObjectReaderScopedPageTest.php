@@ -25,7 +25,7 @@ class PortalObjectReaderScopedPageTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('OR not installed'));
 
-		$this->assertNull($this->reader($container)->readScopedPage('r', 's', 'organisation', 'org-1', 'org-1', [], 10, 0));
+		$this->assertNull($this->reader($container)->readScopedPage(['register' => 'r', 'schema' => 's', 'scopeField' => 'organisation', 'scopeValue' => 'org-1', 'organisation' => 'org-1'], ['filter' => [], 'limit' => 10, 'offset' => 0]));
 	}//end testWithoutOpenRegisterThereIsNoPage()
 
 	public function testThePageIsFilteredByScopeAndDeclaredFilterAndForeignRowsAreDropped(): void {
@@ -36,7 +36,7 @@ class PortalObjectReaderScopedPageTest extends TestCase {
 			]
 		);
 
-		$page = $this->reader($this->container($service))->readScopedPage('portaliq', 'portalSession', 'organisation', 'org-1', 'org-1', ['revoked' => false, '' => 'dropped'], 25, 50);
+		$page = $this->reader($this->container($service))->readScopedPage(['register' => 'portaliq', 'schema' => 'portalSession', 'scopeField' => 'organisation', 'scopeValue' => 'org-1', 'organisation' => 'org-1'], ['filter' => ['revoked' => false, '' => 'dropped'], 'limit' => 25, 'offset' => 50]);
 
 		$this->assertNotNull($page);
 		$this->assertSame(2, $page['read']);
@@ -55,14 +55,14 @@ class PortalObjectReaderScopedPageTest extends TestCase {
 		$service = $this->service([]);
 		$service->throw = true;
 
-		$this->assertNull($this->reader($this->container($service))->readScopedPage('r', 's', 'organisation', 'org-1', 'org-1', [], 10, 0));
+		$this->assertNull($this->reader($this->container($service))->readScopedPage(['register' => 'r', 'schema' => 's', 'scopeField' => 'organisation', 'scopeValue' => 'org-1', 'organisation' => 'org-1'], ['filter' => [], 'limit' => 10, 'offset' => 0]));
 	}//end testAFailingReadIsNullNotAnEmptyPage()
 
 	public function testANonListAnswerIsNull(): void {
 		$service = $this->service([]);
 		$service->answer = 'nope';
 
-		$this->assertNull($this->reader($this->container($service))->readScopedPage('r', 's', 'organisation', 'org-1', 'org-1', [], 10, 0));
+		$this->assertNull($this->reader($this->container($service))->readScopedPage(['register' => 'r', 'schema' => 's', 'scopeField' => 'organisation', 'scopeValue' => 'org-1', 'organisation' => 'org-1'], ['filter' => [], 'limit' => 10, 'offset' => 0]));
 	}//end testANonListAnswerIsNull()
 
 	private function reader(ContainerInterface $container): PortalObjectReader {

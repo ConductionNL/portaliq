@@ -152,7 +152,8 @@ class PortalSessionRevokerTest extends TestCase {
 
 		$offsets = [];
 		$this->reader->method('readScopedPage')->willReturnCallback(
-			function (string $register, string $schema, string $scopeField, string $scopeValue, string $organisation, array $filter, int $limit, int $offset) use ($full, &$offsets): array {
+			function (array $target, array $page) use ($full, &$offsets): array {
+				$offset    = $page['offset'];
 				$offsets[] = $offset;
 				if ($offset === 0) {
 					return ['rows' => $full, 'read' => 500];

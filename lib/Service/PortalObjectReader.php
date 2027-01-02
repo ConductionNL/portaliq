@@ -526,14 +526,10 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * narrows, the scope filter always wins, and every row is verified on its
 	 * scope value and organisation like readCollection().
 	 *
-	 * @param string $register The register slug.
-	 * @param string $schema The schema slug.
-	 * @param string $scopeField The row field that must equal the scope value.
-	 * @param string $scopeValue The scope value.
-	 * @param string $organisation The tenant to constrain to (may be empty).
-	 * @param array<string, mixed> $filter A narrowing filter.
-	 * @param int $limit Rows per page.
-	 * @param int $offset Rows to skip.
+	 * @param array<string, string> $target The `register` and `schema` slugs, the `scopeField` (the row field
+	 *        that must equal the scope value), the `scopeValue` and the `organisation` to constrain to (may be empty).
+	 * @param array<string, mixed>  $page   A narrowing `filter`, the `limit` (rows per page) and the `offset`
+	 *        (rows to skip).
 	 *
 	 * @return array{rows: array<int, array<string, mixed>>, read: int}|null The page's
 	 *         verified rows and how many rows OpenRegister returned before
@@ -541,16 +537,19 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 *
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#3.2
 	 */
-	public function readScopedPage(
-		string $register,
-		string $schema,
-		string $scopeField,
-		string $scopeValue,
-		string $organisation,
-		array $filter,
-		int $limit,
-		int $offset,
-	): ?array {
+	public function readScopedPage(array $target, array $page): ?array {
+		[
+			'register'     => $register,
+			'schema'       => $schema,
+			'scopeField'   => $scopeField,
+			'scopeValue'   => $scopeValue,
+			'organisation' => $organisation,
+		] = $target;
+
+		$filter = (array) $page['filter'];
+		$limit  = (int) $page['limit'];
+		$offset = (int) $page['offset'];
+
 		$objectService = $this->actingObjectService(organisation: $organisation);
 		if ($objectService === null) {
 			return null;
