@@ -223,7 +223,7 @@ class PortalContactService implements PortalContactServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t03
 	 */
 	public function withdraw(array $subject, string $id): string {
-		return $this->endLink(subject: $subject, id: $id, from: ['invited'], to: 'withdrawn', theirs: 'requested');
+		return $this->endLink(subject: $subject, ending: ['id' => $id, 'from' => ['invited'], 'to' => 'withdrawn', 'theirs' => 'requested']);
 	}//end withdraw()
 
 	/**
@@ -237,7 +237,7 @@ class PortalContactService implements PortalContactServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t03
 	 */
 	public function remove(array $subject, string $id): string {
-		return $this->endLink(subject: $subject, id: $id, from: ['approved'], to: 'withdrawn', theirs: 'approved');
+		return $this->endLink(subject: $subject, ending: ['id' => $id, 'from' => ['approved'], 'to' => 'withdrawn', 'theirs' => 'approved']);
 	}//end remove()
 
 	/**
@@ -256,10 +256,13 @@ class PortalContactService implements PortalContactServiceInterface {
 	 */
 	public function respond(array $subject, string $id, bool $accept): string {
 		if ($accept === true) {
-			return $this->endLink(subject: $subject, id: $id, from: ['requested'], to: 'approved', theirs: 'invited');
+			return $this->endLink(subject: $subject, ending: ['id' => $id, 'from' => ['requested'], 'to' => 'approved', 'theirs' => 'invited']);
 		}
 
-		return $this->endLink(subject: $subject, id: $id, from: ['requested'], to: 'withdrawn', theirs: 'invited', theirTo: 'declined');
+		return $this->endLink(
+			subject: $subject,
+			ending: ['id' => $id, 'from' => ['requested'], 'to' => 'withdrawn', 'theirs' => 'invited', 'theirTo' => 'declined']
+		);
 	}//end respond()
 
 	/**
@@ -581,27 +584,30 @@ class PortalContactService implements PortalContactServiceInterface {
 	 * End both sides of a link: the resident's row and the other side's.
 	 *
 	 * @param array<string, mixed> $subject The resident.
-	 * @param string $id The resident's row.
-	 * @param array<int, string> $from The states the row may be in.
-	 * @param string $to The state both rows end in.
-	 * @param string $theirs The state the other side's row is expected to hold.
-	 * @param string $theirTo The state the other side's row ends in, when it is not $to.
+	 * @param array{id: string, from: array<int, string>, to: string, theirs: string, theirTo?: string} $ending How the
+	 *        link ends: the resident's row (`id`), the states it may be in (`from`), the state both rows end in
+	 *        (`to`), the state the other side's row is expected to hold (`theirs`) and the state it ends in when
+	 *        that is not `to` (`theirTo`).
 	 *
 	 * @return string SENT or NOT_FOUND.
 	 */
-	private function endLink(array $subject, string $id, array $from, string $to, string $theirs, string $theirTo=''): string {
-		$row = $this->rows->ownRow(subject: $subject, id: $id, states: $from);
+	private function endLink(array $subject, array $ending): string {
+		$id  = $ending['id'];
+		$to  = $ending['to'];
+		$row = $this->rows->ownRow(subject: $subject, id: $id, states: $ending['from']);
 		if ($row === null) {
 			return self::NOT_FOUND;
 		}
 
 		$this->update(subject: $subject, id: $id, data: ['state' => $to, 'tokenHash' => '']);
-		$other = (string)($row['contactRef'] ?? '');
+		$other   = (string)($row['contactRef'] ?? '');
+		$theirTo = (string)($ending['theirTo'] ?? '');
 		if ($theirTo === '') {
 			$theirTo = $to;
 		}
 
-		$this->endCounterparts(subject: $subject, other: $other, theirs: $theirs, theirTo: $theirTo);
+
+		$this->endCounterparts(subject: $subject, other: $other, theirs: $ending['theirs'], theirTo: $theirTo);
 
 		return self::SENT;
 	}//end endLink()
