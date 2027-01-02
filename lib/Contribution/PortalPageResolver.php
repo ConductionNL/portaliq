@@ -318,17 +318,34 @@ class PortalPageResolver {
 		}
 
 		foreach ($actions as $action) {
-			$id = ($action['id'] ?? null);
-			if (($action['type'] ?? null) === 'create'
-				&& (string)($action['schema'] ?? '') === $schema
-				&& is_string($id) === true && $id !== ''
-			) {
+			$id = $this->createIdIn(schema: $schema, action: $action);
+			if ($id !== null) {
 				return $id;
 			}
 		}
 
 		return null;
 	}//end createActionFor()
+
+	/**
+	 * The id of an action when it is a `type: create` action for the schema, or null.
+	 *
+	 * @param string               $schema The collection schema.
+	 * @param array<string, mixed> $action The action.
+	 *
+	 * @return string|null
+	 */
+	private function createIdIn(string $schema, array $action): ?string {
+		$id = ($action['id'] ?? null);
+		if (($action['type'] ?? null) === 'create'
+			&& (string)($action['schema'] ?? '') === $schema
+			&& is_string($id) === true && $id !== ''
+		) {
+			return $id;
+		}
+
+		return null;
+	}//end createIdIn()
 
 	/**
 	 * Collect the non-empty string `id`s from a list of entries.

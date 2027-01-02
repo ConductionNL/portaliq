@@ -278,23 +278,52 @@ class PortalNavigationCatalogue implements PortalNavigationCatalogueInterface {
 				$entry = (array)$entry;
 			}
 
-			$page = null;
-			if (is_array($entry) === true) {
-				$page = ($entry['page'] ?? null);
-			}
-
-			if (is_string($page) === false || preg_match(self::PAGE_KEY, $page) !== 1 || isset($out[$page]) === true) {
+			if (is_array($entry) === false) {
 				continue;
 			}
 
-			$out[$page] = ['page' => $page, 'hidden' => (($entry['hidden'] ?? false) === true)];
-			// The blocks a portal restates for the page travel with it
-			// (a-portal-restates-a-pages-blocks); the editor never sends them.
-			if (is_array($entry['blocks'] ?? null) === true && $entry['blocks'] !== []) {
-				$out[$page]['blocks'] = array_values($entry['blocks']);
+			$page = $this->pageKey(entry: $entry);
+			if ($page === null || isset($out[$page]) === true) {
+				continue;
 			}
+
+			$out[$page] = $this->entryFor(page: $page, entry: $entry);
 		}
 
 		return array_values($out);
 	}//end entries()
+
+	/**
+	 * The page key of a declared entry, or null when it is missing or malformed.
+	 *
+	 * @param array<mixed> $entry The declared entry.
+	 *
+	 * @return string|null
+	 */
+	private function pageKey(array $entry): ?string {
+		$page = ($entry['page'] ?? null);
+		if (is_string($page) === false || preg_match(self::PAGE_KEY, $page) !== 1) {
+			return null;
+		}
+
+		return $page;
+	}//end pageKey()
+
+	/**
+	 * One well-formed entry; the blocks a portal restates for the page travel
+	 * with it (a-portal-restates-a-pages-blocks), the editor never sends them.
+	 *
+	 * @param string       $page  The page key.
+	 * @param array<mixed> $entry The declared entry.
+	 *
+	 * @return array{page: string, hidden: bool, blocks?: list<mixed>}
+	 */
+	private function entryFor(string $page, array $entry): array {
+		$out = ['page' => $page, 'hidden' => (($entry['hidden'] ?? false) === true)];
+		if (is_array($entry['blocks'] ?? null) === true && $entry['blocks'] !== []) {
+			$out['blocks'] = array_values($entry['blocks']);
+		}
+
+		return $out;
+	}//end entryFor()
 }//end class

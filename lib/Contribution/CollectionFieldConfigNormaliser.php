@@ -283,15 +283,11 @@ class CollectionFieldConfigNormaliser {
 	 */
 	private function lineEntry(array $item, bool $withEmphasis): ?array {
 		$field = ($item['field'] ?? null);
-		if (is_string($field) === false || preg_match('/^[A-Za-z0-9_.@-]{1,100}$/', $field) !== 1) {
+		if ($this->isPlainFieldName(field: $field) === false) {
 			return null;
 		}
 
-		$line  = ['field' => $field];
-		$label = ($item['label'] ?? null);
-		if (is_string($label) === true && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
-			$line['label'] = $label;
-		}
+		$line = (['field' => $field] + $this->labelEntry(item: $item));
 
 		if (in_array(($item['render'] ?? null), self::LINE_RENDERS, true) === true) {
 			$line = $this->withRender(line: $line, item: $item);
@@ -303,6 +299,35 @@ class CollectionFieldConfigNormaliser {
 
 		return $line;
 	}//end lineEntry()
+
+	/**
+	 * Whether a declared field is a plain name (letters, digits and `_.@-`, at most 100 characters).
+	 *
+	 * @param mixed $field The declared field.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true string $field
+	 */
+	private function isPlainFieldName(mixed $field): bool {
+		return is_string($field) === true && preg_match('/^[A-Za-z0-9_.@-]{1,100}$/', $field) === 1;
+	}//end isPlainFieldName()
+
+	/**
+	 * The `label` of a declared entry as a one-key array, or [] when it is not a short string.
+	 *
+	 * @param array<mixed> $item The declared entry.
+	 *
+	 * @return array<string, string>
+	 */
+	private function labelEntry(array $item): array {
+		$label = ($item['label'] ?? null);
+		if (is_string($label) === true && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
+			return ['label' => $label];
+		}
+
+		return [];
+	}//end labelEntry()
 
 	/**
 	 * One entry of a line field's `columns` or `totals`, a column with its

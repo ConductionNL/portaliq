@@ -67,12 +67,8 @@ class ContributionPageOutline {
 	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-6
 	 */
 	public function outline(string $app, string $page): ?array {
-		if ($app === '' || $page === '' || in_array($app, $this->appManager->getInstalledApps(), true) === false) {
-			return null;
-		}
-
-		$provider = $this->locator->locate(appId: $app);
-		if ($provider === null || method_exists($provider, 'getContribution') === false) {
+		$provider = $this->contributingProvider(app: $app, page: $page);
+		if ($provider === null) {
 			return null;
 		}
 
@@ -86,6 +82,27 @@ class ContributionPageOutline {
 
 		return null;
 	}//end outline()
+
+	/**
+	 * The provider of an installed app that can contribute pages, or null.
+	 *
+	 * @param string $app  The contributing app.
+	 * @param string $page The page id.
+	 *
+	 * @return object|null
+	 */
+	private function contributingProvider(string $app, string $page): ?object {
+		if ($app === '' || $page === '' || in_array($app, $this->appManager->getInstalledApps(), true) === false) {
+			return null;
+		}
+
+		$provider = $this->locator->locate(appId: $app);
+		if ($provider === null || method_exists($provider, 'getContribution') === false) {
+			return null;
+		}
+
+		return $provider;
+	}//end contributingProvider()
 
 	/**
 	 * The app's normalised contribution for one audience, or [] when it fails.
