@@ -69,4 +69,19 @@ class TrafficGeoJobsTest extends TestCase {
 		$this->assertFalse($first->getAllowParallelRuns());
 		(new ReflectionMethod($first, 'run'))->invoke($first, null);
 	}//end testAThrowingRefreshIsLoggedNotRethrown()
+
+	/**
+	 * The shared guard names the failing job and what it was doing in the log.
+	 *
+	 * @return void
+	 */
+	public function testTheLogLineNamesTheJobAndTheFailure(): void {
+		$service = $this->createMock(GeoRefreshService::class);
+		$service->method('refresh')->willThrowException(new RuntimeException('disk full'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with('[TrafficGeoFirstDownloadJob] download failed: disk full');
+
+		$first = new TrafficGeoFirstDownloadJob($this->createMock(ITimeFactory::class), $service, $logger);
+		(new ReflectionMethod($first, 'run'))->invoke($first, null);
+	}//end testTheLogLineNamesTheJobAndTheFailure()
 }//end class

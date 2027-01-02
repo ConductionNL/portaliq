@@ -31,7 +31,6 @@ use OCA\Portaliq\Kernel\Contracts\GeoRefreshServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Fetch the geography database once, then leave the schedule to the
@@ -40,6 +39,8 @@ use Throwable;
  * @spec openspec/specs/portal-traffic-visitors-and-geo/spec.md#requirement-the-geography-database-must-be-refreshed-without-an-operator-and-on-demand
  */
 class TrafficGeoFirstDownloadJob extends QueuedJob {
+
+	use GuardedGeoRefresh;
 
 	/**
 	 * Constructor.
@@ -73,10 +74,6 @@ class TrafficGeoFirstDownloadJob extends QueuedJob {
 	 * the signature; dropping the parameter breaks the override.
 	 */
 	protected function run($argument): void {
-		try {
-			$this->refresh->refresh();
-		} catch (Throwable $failure) {
-			$this->logger->error('[TrafficGeoFirstDownloadJob] download failed: ' . $failure->getMessage(), ['exception' => $failure]);
-		}
+		$this->refreshGuarded(refresh: $this->refresh, logger: $this->logger, label: '[TrafficGeoFirstDownloadJob] download failed');
 	}//end run()
 }//end class

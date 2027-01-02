@@ -347,11 +347,7 @@ class PortalBlockLayoutForm {
 	 * @return string The text, or '' for anything else.
 	 */
 	private function text(mixed $value): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return mb_substr(trim((string) $value), 0, self::TEXT_LENGTH);
+		return PortalTextWords::cut(value: $value, max: self::TEXT_LENGTH);
 	}//end text()
 
 	/**

@@ -47,6 +47,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
  */
 class DestinationDraft implements DestinationDraftInterface {
+
+	use ResolvesContainerService;
 	/**
 	 * OpenRegister's submit service.
 	 */
@@ -342,25 +344,4 @@ class DestinationDraft implements DestinationDraftInterface {
 
 		return $errors;
 	}//end errorsOf()
-
-	/**
-	 * An OpenRegister service by name, or null when it is not there.
-	 *
-	 * @param string $name The class name.
-	 *
-	 * @return object|null
-	 */
-	private function resolve(string $name): ?object {
-		try {
-			$service = $this->container->get($name);
-		} catch (Throwable) {
-			return null;
-		}
-
-		if (is_object($service) === false) {
-			return null;
-		}
-
-		return $service;
-	}//end resolve()
 }//end class

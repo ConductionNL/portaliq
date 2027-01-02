@@ -42,6 +42,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-site-with-one-command
  */
 class ExampleSiteInstall extends Command {
+	use FindsShippedExampleSite;
+
 	/**
 	 * The word the output uses for each schema.
 	 */
@@ -95,10 +97,8 @@ class ExampleSiteInstall extends Command {
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$id   = trim((string)$input->getArgument('site'));
-		$site = $this->catalogue->byId(id: $id);
+		$site = $this->shippedSite(catalogue: $this->catalogue, id: $id, output: $output, listing: 'Sites you can install');
 		if ($site === null) {
-			$output->writeln('<error>No example site "' . $id . '". Sites you can install: ' . implode(', ', $this->catalogue->ids()) . '</error>');
-
 			return 1;
 		}
 
