@@ -151,12 +151,8 @@ class ChoiceCardKeys {
 
 		$out = [];
 		foreach ($value as $entry) {
-			if (is_string($entry) === false && is_int($entry) === false) {
-				continue;
-			}
-
-			$text = (string)$entry;
-			if ($text === '' || mb_strlen($text) > self::MAX_VALUE_LENGTH || in_array($text, $out, true) === true) {
+			$text = $this->optionText(entry: $entry);
+			if ($text === null || in_array($text, $out, true) === true) {
 				continue;
 			}
 
@@ -168,4 +164,24 @@ class ChoiceCardKeys {
 
 		return $out;
 	}//end choiceOptions()
+
+	/**
+	 * One declared option as text, or null when it cannot be an option.
+	 *
+	 * @param mixed $entry The declared entry.
+	 *
+	 * @return string|null The text, or null for a non-scalar, an empty or an over-long value.
+	 */
+	private function optionText(mixed $entry): ?string {
+		if (is_string($entry) === false && is_int($entry) === false) {
+			return null;
+		}
+
+		$text = (string)$entry;
+		if ($text === '' || mb_strlen($text) > self::MAX_VALUE_LENGTH) {
+			return null;
+		}
+
+		return $text;
+	}//end optionText()
 }//end class
