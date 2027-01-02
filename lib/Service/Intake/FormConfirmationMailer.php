@@ -44,7 +44,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
  */
-class FormConfirmationMailer implements FormConfirmationMailerInterface {
+class FormConfirmationMailer extends FormMailer implements FormConfirmationMailerInterface {
 	/**
 	 * Constructor.
 	 *
@@ -55,12 +55,13 @@ class FormConfirmationMailer implements FormConfirmationMailerInterface {
 	 * @param MailLog|null    $mailLog     Logs each send, with the address masked.
 	 */
 	public function __construct(
-		private readonly IMailer $mailer,
-		private readonly IFactory $l10nFactory,
-		private readonly LoggerInterface $logger,
-		private readonly ?MailTemplateRenderer $renderer=null,
+		IMailer $mailer,
+		IFactory $l10nFactory,
+		LoggerInterface $logger,
+		?MailTemplateRenderer $renderer=null,
 		private readonly ?MailLog $mailLog=null,
 	) {
+		parent::__construct(mailer: $mailer, l10nFactory: $l10nFactory, logger: $logger, renderer: $renderer);
 	}//end __construct()
 
 	/**
@@ -123,18 +124,6 @@ class FormConfirmationMailer implements FormConfirmationMailerInterface {
 		}
 	}//end send()
 
-	/**
-	 * The portal's language: its first locale, or the default.
-	 *
-	 * @param array<string, mixed> $site The portal.
-	 *
-	 * @return IL10N
-	 *
-	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
-	 */
-	private function l10nFor(array $site): IL10N {
-		return (new FormSiteLanguage(l10nFactory: $this->l10nFactory))->l10n(site: $site);
-	}//end l10nFor()
 
 	/**
 	 * The confirmation's subject and body, through the portal's mail template when one renders.
@@ -149,22 +138,15 @@ class FormConfirmationMailer implements FormConfirmationMailerInterface {
 	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	private function confirmationText(IL10N $l10n, array $site, string $reference, string $formName): array {
-		$slug = trim((string)($site['slug'] ?? ''));
-		$text = [
-			'subject' => $l10n->t('We have received your request'),
-			'body' => $l10n->t('Your request %1$s has been received under reference %2$s.', [$formName, $reference]),
-		];
-		if ($this->renderer !== null) {
-			$text = $this->renderer->render(
-				portal: $slug,
-				key: 'form-confirmation',
-				values: ['portal' => trim((string)($site['title'] ?? '')), 'reference' => $reference, 'formName' => $formName],
-				subject: $text['subject'],
-				body: $text['body']
-			);
-		}
-
-		return $text;
+		return $this->portalText(
+			site: $site,
+			key: 'form-confirmation',
+			values: ['portal' => trim((string)($site['title'] ?? '')), 'reference' => $reference, 'formName' => $formName],
+			default: [
+				'subject' => $l10n->t('We have received your request'),
+				'body' => $l10n->t('Your request %1$s has been received under reference %2$s.', [$formName, $reference]),
+			]
+		);
 	}//end confirmationText()
 
 	/**

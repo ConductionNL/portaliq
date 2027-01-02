@@ -36,6 +36,8 @@ namespace OCA\Portaliq\Service\Traffic;
  */
 class TrafficExperimentDefinitions {
 
+	use TrafficDefinitionFields;
+
 	/**
 	 * The statuses an experiment may have.
 	 *
@@ -270,20 +272,6 @@ class TrafficExperimentDefinitions {
 		return $out;
 	}
 
-	/**
-	 * A bounded token id, or ''.
-	 *
-	 * @param mixed $value The configured id.
-	 *
-	 * @return string The id.
-	 */
-	private function token(mixed $value): string {
-		if (is_string($value) === false || preg_match('/^[A-Za-z0-9_-]{1,64}$/', $value) !== 1) {
-			return '';
-		}
-
-		return $value;
-	}
 
 	/**
 	 * An in-site route: starts with a slash, no query, trailing slash

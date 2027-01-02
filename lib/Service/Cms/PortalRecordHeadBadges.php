@@ -204,15 +204,7 @@ class PortalRecordHeadBadges {
 	 * @return array<string, string> The texts by language tag.
 	 */
 	private function languageTexts(array $label): array {
-		$out = [];
-		foreach ($label as $locale => $text) {
-			$text = $this->text(value: $text);
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
-				$out[$locale] = $text;
-			}
-		}
-
-		return $out;
+		return PortalTextWords::byLanguage(texts: $label, clean: fn (mixed $text): string => $this->text(value: $text));
 	}//end languageTexts()
 
 	/**
@@ -234,10 +226,6 @@ class PortalRecordHeadBadges {
 	 * @return string The text.
 	 */
 	private function text(mixed $value): string {
-		if (is_scalar($value) === false || is_bool($value) === true) {
-			return '';
-		}
-
-		return mb_substr(trim((string) $value), 0, self::TEXT_LENGTH);
+		return PortalTextWords::cut(value: $value, max: self::TEXT_LENGTH);
 	}//end text()
 }//end class

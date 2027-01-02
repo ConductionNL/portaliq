@@ -215,15 +215,7 @@ class PortalBlockLayoutFieldWords {
 			return [];
 		}
 
-		$out = [];
-		foreach ($texts as $locale => $text) {
-			$text = $this->text(value: $text);
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
-				$out[$locale] = $text;
-			}
-		}
-
-		return $out;
+		return PortalTextWords::byLanguage(texts: $texts, clean: fn (mixed $text): string => $this->text(value: $text));
 	}//end perLanguage()
 
 	/**
