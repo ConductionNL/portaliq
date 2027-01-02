@@ -370,10 +370,31 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
 	public function submit(): JSONResponse {
-		$sent = $this->submission();
-		['route' => $route, 'portal' => $portal] = $sent;
+		$sent  = $this->submission();
+		$entry = $this->entryFor(sent: $sent);
+		if ($entry instanceof JSONResponse) {
+			return $entry;
+		}
 
-		$bound = $this->bound(route: $route, portal: $portal);
+		return $this->accept(
+			form: $entry['form'],
+			sent: $this->sentBy(
+				who: $entry['who'],
+				content: ['answers' => $sent['answers'], 'statements' => $sent['statements'], 'verifiedEmails' => $sent['verifiedEmails']],
+				proof: ['nonce' => $sent['nonce'], 'solution' => $sent['solution'], 'expiresAt' => $sent['expiresAt'], 'signature' => $sent['signature']]
+			)
+		);
+	}//end submit()
+
+	/**
+	 * The form a submission is for and who may submit it: the portal and binding the route names, and the admitted subject.
+	 *
+	 * @param array<string, mixed> $sent The submission's fields, by name.
+	 *
+	 * @return array{form: array<string, mixed>, who: array<string, mixed>}|JSONResponse The form and who submits it, or the refusal.
+	 */
+	private function entryFor(array $sent): array|JSONResponse {
+		$bound = $this->bound(route: $sent['route'], portal: $sent['portal']);
 		if ($bound instanceof JSONResponse) {
 			return $bound;
 		}
@@ -386,15 +407,11 @@ class PortalIntakeController extends Controller implements PortalProtected {
 
 		[$render, $subject, $desk] = $admitted;
 
-		return $this->accept(
-			form: ['site' => $site, 'binding' => $binding, 'render' => $render, 'route' => $route],
-			sent: $this->sentBy(
-				who: ['subject' => $subject, 'desk' => $desk],
-				content: ['answers' => $sent['answers'], 'statements' => $sent['statements'], 'verifiedEmails' => $sent['verifiedEmails']],
-				proof: ['nonce' => $sent['nonce'], 'solution' => $sent['solution'], 'expiresAt' => $sent['expiresAt'], 'signature' => $sent['signature']]
-			)
-		);
-	}//end submit()
+		return [
+			'form' => ['site' => $site, 'binding' => $binding, 'render' => $render, 'route' => $sent['route']],
+			'who'  => ['subject' => $subject, 'desk' => $desk],
+		];
+	}//end entryFor()
 
 	/**
 	 * The fields of a form submission, read from the request. A missing field,
