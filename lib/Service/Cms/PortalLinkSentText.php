@@ -126,18 +126,9 @@ class PortalLinkSentText {
 	private function items(mixed $source, bool $withLink): array {
 		$kept = [];
 		foreach ((array)($source ?? []) as $item) {
-			$one = $this->texts(source: $item, keys: ['title', 'text']);
-			if (($one['title'] ?? '') === '') {
+			$one = $this->item(item: $item, withLink: $withLink);
+			if ($one === []) {
 				continue;
-			}
-
-			$link = [];
-			if (is_array($item) === true) {
-				$link = $this->texts(source: ($item['link'] ?? null), keys: ['label', 'href']);
-			}
-
-			if ($withLink === true && ($link['label'] ?? '') !== '' && $this->followable(href: ($link['href'] ?? '')) === true) {
-				$one['link'] = $link;
 			}
 
 			$kept[] = $one;
@@ -147,6 +138,32 @@ class PortalLinkSentText {
 		}
 
 		return $kept;
+	}//end items()
+
+	/**
+	 * One step or tile, or [] when it has no title.
+	 *
+	 * @param mixed $item     The authored item.
+	 * @param bool  $withLink Whether the item may carry a link.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function item(mixed $item, bool $withLink): array {
+		$one = $this->texts(source: $item, keys: ['title', 'text']);
+		if (($one['title'] ?? '') === '') {
+			return [];
+		}
+
+		$link = [];
+		if (is_array($item) === true) {
+			$link = $this->texts(source: ($item['link'] ?? null), keys: ['label', 'href']);
+		}
+
+		if ($withLink === true && ($link['label'] ?? '') !== '' && $this->followable(href: ($link['href'] ?? '')) === true) {
+			$one['link'] = $link;
+		}
+
+		return $one;
 	}//end items()
 
 	/**
