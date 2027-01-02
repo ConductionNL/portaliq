@@ -142,6 +142,32 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	private function payFound(array $subject, array $site, array $found, string $reference): JSONResponse {
+		$fee = $this->payableFee(found: $found);
+		if ($fee instanceof JSONResponse) {
+			return $fee;
+		}
+
+		$action = $this->caseApp->manifestAction(subject: $subject, actionId: $fee['payAction']);
+		if ($action === null) {
+			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		$context = ['action' => $action, 'subject' => $subject, 'site' => $site, 'binding' => $found['binding'], 'fee' => $fee, 'reference' => $reference];
+		$context['returnRoute'] = (string)($found['returnRoute'] ?? '');
+
+		return $this->forward(forwarder: $this->forwarder, fees: $this->fees, context: $context);
+	}//end payFound()
+
+	/**
+	 * The fee to charge for the found submission, or the refusal answer when there is none.
+	 *
+	 * @param array<string, mixed> $found The found submission.
+	 *
+	 * @return array<string, mixed>|JSONResponse The fee, or the answer that says why nothing is charged.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
+	 */
+	private function payableFee(array $found): array|JSONResponse {
 		$fee = $this->feeToPay(fees: $this->fees, found: $found);
 		if ($fee === null) {
 			return new JSONResponse(['error' => 'nothing_to_pay'], Http::STATUS_CONFLICT);
@@ -159,25 +185,8 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 			return new JSONResponse(['error' => 'payment_unavailable'], Http::STATUS_BAD_GATEWAY);
 		}
 
-		$action = $this->caseApp->manifestAction(subject: $subject, actionId: $fee['payAction']);
-		if ($action === null) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		return $this->forward(
-			forwarder: $this->forwarder,
-			fees: $this->fees,
-			context: [
-				'action' => $action,
-				'subject' => $subject,
-				'site' => $site,
-				'binding' => $found['binding'],
-				'fee' => $fee,
-				'reference' => $reference,
-				'returnRoute' => (string)($found['returnRoute'] ?? ''),
-			]
-		);
-	}//end payFound()
+		return $fee;
+	}//end payableFee()
 
 	/**
 	 * The fee the object's case type declares, or null when there is none or it is paid.
