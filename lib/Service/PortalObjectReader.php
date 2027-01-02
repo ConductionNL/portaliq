@@ -1276,6 +1276,35 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * @return array<string, mixed>|null
 	 */
 	private function fetchOwnAccount(object $objectService, string $subjectRef, string $audience, string $organisation): ?array {
+		$rows = $this->accountRows(objectService: $objectService, subjectRef: $subjectRef, audience: $audience);
+		if ($rows === null) {
+			return null;
+		}
+
+		$accounts = $this->verifyScope(
+			rows: $rows,
+			scopeField: 'subjectRef',
+			subjectRef: $subjectRef,
+			organisation: $organisation,
+			schema: 'portalAccount'
+		);
+		if (count($accounts) === 0) {
+			return null;
+		}
+
+		return $accounts[0];
+	}//end fetchOwnAccount()
+
+	/**
+	 * Read at most two portal account rows of a subject; null when the read fails or answers no list.
+	 *
+	 * @param object $objectService The OpenRegister object service.
+	 * @param string $subjectRef    The subject's reference.
+	 * @param string $audience      The subject's audience.
+	 *
+	 * @return array<int, mixed>|null
+	 */
+	private function accountRows(object $objectService, string $subjectRef, string $audience): ?array {
 		try {
 			$objectService->setRegister(register: 'portaliq');
 			$objectService->setSchema(schema: 'portalAccount');
@@ -1300,19 +1329,8 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 			return null;
 		}
 
-		$accounts = $this->verifyScope(
-			rows: $rows,
-			scopeField: 'subjectRef',
-			subjectRef: $subjectRef,
-			organisation: $organisation,
-			schema: 'portalAccount'
-		);
-		if (count($accounts) === 0) {
-			return null;
-		}
-
-		return $accounts[0];
-	}//end fetchOwnAccount()
+		return $rows;
+	}//end accountRows()
 
 	/**
 	 * Read a collection through its one-hop `via` join (contract v2, A5;
