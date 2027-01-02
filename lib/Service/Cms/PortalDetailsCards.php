@@ -118,7 +118,7 @@ class PortalDetailsCards {
 
 		$words = array_merge($words, $this->cardLink(card: $card));
 
-		$translations = $this->translations(translations: ($card['translations'] ?? null));
+		$translations = (new TranslatedWords())->keep(translations: ($card['translations'] ?? null), clean: $this->translation(...));
 		if ($translations !== []) {
 			$words['translations'] = $translations;
 		}
@@ -212,37 +212,6 @@ class PortalDetailsCards {
 
 		return $one;
 	}//end row()
-
-	/**
-	 * The words per language: heading, rows (title and line, by position) and
-	 * closing line, plus the link's label.
-	 *
-	 * @param mixed $translations The card's `translations`.
-	 *
-	 * @return array<string, array<string, mixed>> The translations.
-	 */
-	private function translations(mixed $translations): array {
-		if (is_array($translations) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($translations as $locale => $words) {
-			if (is_string($locale) === false
-				|| preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) !== 1
-				|| is_array($words) === false
-			) {
-				continue;
-			}
-
-			$one = $this->translation(words: $words);
-			if ($one !== []) {
-				$out[$locale] = $one;
-			}
-		}
-
-		return $out;
-	}//end translations()
 
 	/**
 	 * One language's words, or [] when it words nothing.
