@@ -1907,6 +1907,7 @@
 						},
 						"app": "shillinq",
 						"collection": "myStripCards",
+						"referenceField": "poolId",
 						"valueField": "remainingHours",
 						"totalField": "purchasedHours",
 						"untilField": "bundles.0.validUntil",
