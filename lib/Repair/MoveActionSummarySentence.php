@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
+use OCP\Migration\IRepairStep;
 use Throwable;
 
 /**
@@ -41,7 +42,7 @@ use Throwable;
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
  */
-class MoveActionSummarySentence extends RegisterRepairStep {
+class MoveActionSummarySentence extends RegisterRepairStep implements IRepairStep {
 	use PagedSchemaRead;
 	use ObjectServiceLookup;
 

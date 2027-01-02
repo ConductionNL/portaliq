@@ -35,13 +35,14 @@ namespace OCA\Portaliq\Repair;
 
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
+use OCP\Migration\IRepairStep;
 
 /**
  * Assigns the only portal to content that has none.
  *
  * @spec openspec/changes/archive/2026-10-09-portal-cms-content-model/tasks.md#task-4
  */
-class BackfillCmsPortalReference extends RegisterRepairStep {
+class BackfillCmsPortalReference extends RegisterRepairStep implements IRepairStep {
 	use ObjectServiceLookup;
 	use SchemaRowAccess;
 
