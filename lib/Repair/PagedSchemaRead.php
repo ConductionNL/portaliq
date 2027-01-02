@@ -57,6 +57,25 @@ trait PagedSchemaRead {
 	}//end eachPage()
 
 	/**
+	 * Apply a write to each row and count the rows it reports as written.
+	 *
+	 * @param array<int, array<string, mixed>> $rows  The rows of one page.
+	 * @param callable(array<string, mixed>): bool $write Writes one row, true when it was written.
+	 *
+	 * @return int How many rows were written.
+	 */
+	private function countWritten(array $rows, callable $write): int {
+		$written = 0;
+		foreach ($rows as $row) {
+			if ($write($row) === true) {
+				$written++;
+			}
+		}
+
+		return $written;
+	}//end countWritten()
+
+	/**
 	 * One page of the step's schema: how many rows OpenRegister returned
 	 * (the paging offset moves by that count) and those rows as arrays.
 	 * Rows that are not arrays are dropped from `rows` but still counted in
