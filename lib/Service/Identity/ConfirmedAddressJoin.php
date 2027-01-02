@@ -157,11 +157,13 @@ class ConfirmedAddressJoin {
 		// the account that confirmed, its target the account withdrawn.
 		$this->auditor?->record(
 			verb: self::AUDIT_VERB,
-			subjectRef: (string)($account['subjectRef'] ?? ''),
-			organisation: $organisation,
-			register: self::REGISTER,
-			schema: self::SCHEMA,
-			id: $joined
+			fact: [
+				'subjectRef' => (string)($account['subjectRef'] ?? ''),
+				'organisation' => $organisation,
+				'register' => self::REGISTER,
+				'schema' => self::SCHEMA,
+				'id' => $joined,
+			],
 		);
 	}//end recordJoin()
 

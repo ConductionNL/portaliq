@@ -278,12 +278,14 @@ class CitizenWriteRecorder implements CitizenWriteRecorderInterface {
 	private function recordUpdate(array $subject, array $target): void {
 		$this->auditor->record(
 			verb: 'update',
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			register: $target['register'],
-			schema: $target['schema'],
-			id: $target['id'],
-			jti: (string)($subject['jti'] ?? '')
+			fact: [
+				'subjectRef' => (string)($subject['subjectRef'] ?? ''),
+				'organisation' => (string)($subject['organisation'] ?? ''),
+				'register' => $target['register'],
+				'schema' => $target['schema'],
+				'id' => $target['id'],
+				'jti' => (string)($subject['jti'] ?? ''),
+			],
 		);
 	}//end recordUpdate()
 

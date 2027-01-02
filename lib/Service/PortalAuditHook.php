@@ -89,11 +89,13 @@ class PortalAuditHook implements PortalAuditHookInterface {
 		try {
 			$service->record(
 				verb: 'download',
-				subjectRef: $subjectRef,
-				organisation: $organisation,
-				register: $register,
-				schema: $schema,
-				id: $id
+				fact: [
+					'subjectRef' => $subjectRef,
+					'organisation' => $organisation,
+					'register' => $register,
+					'schema' => $schema,
+					'id' => $id,
+				],
 			);
 		} catch (Throwable $e) {
 			// Failure isolation: the download already succeeded — an audit

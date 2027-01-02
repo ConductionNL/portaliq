@@ -74,30 +74,15 @@ interface AuditTrailServiceInterface {
 	 * Record one audit fact. NEVER throws.
 	 *
 	 * @param string $verb One of self::VERBS.
-	 * @param string $subjectRef The subject the event belongs to.
-	 * @param string $organisation The subject's tenant.
-	 * @param string $register The target register (or the app id of a forwarded action).
-	 * @param string $schema The target schema (or the action id).
-	 * @param string $id The target object id (may be empty for session events).
-	 * @param string $jti The acting session's token id, when known.
-	 * @param string $appId The contributing app id recording the entry.
-	 * @param array<string, string> $detail What changed, when the verb needs it
-	 *                                      (an `audience` row: `from` and `to`).
+	 * @param array{subjectRef: string, organisation: string, register: string, schema: string, id: string, jti?: string, appId?: string, detail?: array<string, string>} $fact
+	 *        The fact: subject and tenant, target register, schema and object
+	 *        id; optionally the session's token id, the contributing app id
+	 *        and what changed.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-consume-or-audit-trail-proof-records/tasks.md#T01
 	 * @spec openspec/specs/portal-identity-space/spec.md
 	 */
-	public function record(
-		string $verb,
-		string $subjectRef,
-		string $organisation,
-		string $register,
-		string $schema,
-		string $id,
-		string $jti = '',
-		string $appId = AppIdentity::APP_ID,
-		array $detail = [],
-	): void;
+	public function record(string $verb, array $fact): void;
 }//end interface

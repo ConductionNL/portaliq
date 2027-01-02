@@ -2834,12 +2834,14 @@ class ContributionController extends Controller implements PortalProtected {
 
 		$this->auditor->record(
 			verb: 'create',
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			register: $register,
-			schema: $schema,
-			id: $target['id'],
-			jti: (string)($subject['jti'] ?? '')
+			fact: [
+				'subjectRef' => (string)($subject['subjectRef'] ?? ''),
+				'organisation' => (string)($subject['organisation'] ?? ''),
+				'register' => $register,
+				'schema' => $schema,
+				'id' => $target['id'],
+				'jti' => (string)($subject['jti'] ?? ''),
+			],
 		);
 
 		// WMEBV (wmebv-submission-receipts): the domain create is already
@@ -3507,12 +3509,14 @@ class ContributionController extends Controller implements PortalProtected {
 	private function recordUpdate(array $subject, array $object): void {
 		$this->auditor->record(
 			verb: 'update',
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			register: $object['register'],
-			schema: $object['schema'],
-			id: $object['id'],
-			jti: (string)($subject['jti'] ?? '')
+			fact: [
+				'subjectRef' => (string)($subject['subjectRef'] ?? ''),
+				'organisation' => (string)($subject['organisation'] ?? ''),
+				'register' => $object['register'],
+				'schema' => $object['schema'],
+				'id' => $object['id'],
+				'jti' => (string)($subject['jti'] ?? ''),
+			],
 		);
 	}//end recordUpdate()
 
@@ -3877,12 +3881,14 @@ class ContributionController extends Controller implements PortalProtected {
 		// in their place (design.md).
 		$this->auditor->record(
 			verb: 'forward',
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			register: $appId,
-			schema: $actionId,
-			id: '',
-			jti: (string)($subject['jti'] ?? '')
+			fact: [
+				'subjectRef' => (string)($subject['subjectRef'] ?? ''),
+				'organisation' => (string)($subject['organisation'] ?? ''),
+				'register' => $appId,
+				'schema' => $actionId,
+				'id' => '',
+				'jti' => (string)($subject['jti'] ?? ''),
+			],
 		);
 	}//end recordForward()
 

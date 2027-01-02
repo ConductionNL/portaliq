@@ -104,12 +104,14 @@ class ClientTeamService {
 
 		$this->audit->record(
 			verb: 'update',
-			subjectRef: (string)($actor['subjectRef'] ?? ''),
-			organisation: $organisation,
-			register: 'portaliq',
-			schema: 'portalAccount',
-			id: $subject,
-			detail: ['clientRole.from' => $from, 'clientRole.to' => $newRole]
+			fact: [
+				'subjectRef' => (string)($actor['subjectRef'] ?? ''),
+				'organisation' => $organisation,
+				'register' => 'portaliq',
+				'schema' => 'portalAccount',
+				'id' => $subject,
+				'detail' => ['clientRole.from' => $from, 'clientRole.to' => $newRole],
+			],
 		);
 
 		return self::CHANGED;
@@ -150,12 +152,14 @@ class ClientTeamService {
 		$this->sessions->revokeAll(organisation: $tenant, admin: $actorRef, subjectRef: $subject);
 		$this->audit->record(
 			verb: 'update',
-			subjectRef: $actorRef,
-			organisation: $organisation,
-			register: 'portaliq',
-			schema: 'portalAccount',
-			id: $subject,
-			detail: ['status.from' => 'active', 'status.to' => 'void']
+			fact: [
+				'subjectRef' => $actorRef,
+				'organisation' => $organisation,
+				'register' => 'portaliq',
+				'schema' => 'portalAccount',
+				'id' => $subject,
+				'detail' => ['status.from' => 'active', 'status.to' => 'void'],
+			],
 		);
 
 		return self::CHANGED;
@@ -233,12 +237,14 @@ class ClientTeamService {
 
 		$this->audit->record(
 			verb: 'create',
-			subjectRef: $actorRef,
-			organisation: $organisation,
-			register: 'portaliq',
-			schema: 'portalAccount',
-			id: $subjectRef,
-			detail: ['invited' => 'true', 'clientRole.to' => $newRole]
+			fact: [
+				'subjectRef' => $actorRef,
+				'organisation' => $organisation,
+				'register' => 'portaliq',
+				'schema' => 'portalAccount',
+				'id' => $subjectRef,
+				'detail' => ['invited' => 'true', 'clientRole.to' => $newRole],
+			],
 		);
 
 		return ['result' => self::INVITED, 'subjectRef' => $subjectRef];

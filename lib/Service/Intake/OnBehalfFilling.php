@@ -210,12 +210,14 @@ class OnBehalfFilling implements OnBehalfFillingInterface {
 
 		$this->audit->record(
 			verb: self::LOOKUP_VERB,
-			subjectRef: $employee['uid'],
-			organisation: (string)($site['organisation'] ?? ''),
-			register: $register,
-			schema: $applicant['kind'],
-			id: '',
-			detail: ['employee' => $employee['uid'], 'kind' => $applicant['kind'], 'value' => $applicant['value']]
+			fact: [
+				'subjectRef' => $employee['uid'],
+				'organisation' => (string)($site['organisation'] ?? ''),
+				'register' => $register,
+				'schema' => $applicant['kind'],
+				'id' => '',
+				'detail' => ['employee' => $employee['uid'], 'kind' => $applicant['kind'], 'value' => $applicant['value']],
+			],
 		);
 
 		[$answer, $record, $map] = $this->source(applicant: $applicant);

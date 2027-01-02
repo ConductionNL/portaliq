@@ -136,13 +136,15 @@ class AudienceMove {
 		$organisation = (string)($account['organisation'] ?? '');
 		$this->auditor->record(
 			verb: self::AUDIT_VERB,
-			subjectRef: (string)($account['subjectRef'] ?? ''),
-			organisation: $organisation,
-			register: 'portaliq',
-			schema: 'portalAccount',
-			id: $accountId,
-			jti: $jti,
-			detail: ['from' => (string)($account['audience'] ?? ''), 'to' => (string)($waiting['audience'] ?? '')]
+			fact: [
+				'subjectRef' => (string)($account['subjectRef'] ?? ''),
+				'organisation' => $organisation,
+				'register' => 'portaliq',
+				'schema' => 'portalAccount',
+				'id' => $accountId,
+				'jti' => $jti,
+				'detail' => ['from' => (string)($account['audience'] ?? ''), 'to' => (string)($waiting['audience'] ?? '')],
+			],
 		);
 
 		$invited = trim((string)($waiting['email'] ?? ''));
