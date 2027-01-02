@@ -93,6 +93,22 @@ class PollController extends Controller {
 		string $organisation = '',
 		string $closesAt = '',
 	): JSONResponse {
+		$refused = $this->createRefusal();
+		if ($refused !== null) {
+			return $refused;
+		}
+
+		$fields = ['question' => $question, 'options' => $options, 'audience' => $audience, 'organisation' => $organisation, 'closesAt' => $closesAt];
+
+		return $this->createAnswer(result: $this->polls->create(draft: $this->draftOf(fields: $fields)));
+	}//end create()
+
+	/**
+	 * The refusal of a create: no staff user, or a staff user the action is not open to.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the caller may create a poll.
+	 */
+	private function createRefusal(): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
@@ -104,20 +120,42 @@ class PollController extends Controller {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
+		return null;
+	}//end createRefusal()
+
+	/**
+	 * The draft of a poll made by the calling staff member.
+	 *
+	 * @param array<string, mixed> $fields The question, options, audience, organisation and closing time.
+	 *
+	 * @return PollDraft
+	 */
+	private function draftOf(array $fields): PollDraft {
 		$draft = new PollDraft();
-		$draft->question = $question;
-		$draft->options = $options;
-		$draft->audience = $audience;
-		$draft->organisation = $organisation;
-		$draft->closesAt = $closesAt;
-		$draft->createdBy = $user->getUID();
-		$result = $this->polls->create(draft: $draft);
+		$draft->question = $fields['question'];
+		$draft->options = $fields['options'];
+		$draft->audience = $fields['audience'];
+		$draft->organisation = $fields['organisation'];
+		$draft->closesAt = $fields['closesAt'];
+		$draft->createdBy = $this->userSession->getUser()?->getUID() ?? '';
+
+		return $draft;
+	}//end draftOf()
+
+	/**
+	 * The response to a poll creation: the poll, or its refusal with the status that fits.
+	 *
+	 * @param array<string, mixed> $result What the poll service answered.
+	 *
+	 * @return JSONResponse
+	 */
+	private function createAnswer(array $result): JSONResponse {
 		if (isset($result['error']) === true) {
 			return new JSONResponse($result, $this->createStatusFor(error: (string)$result['error']));
 		}
 
 		return new JSONResponse($result);
-	}//end create()
+	}//end createAnswer()
 
 	/**
 	 * The HTTP status a `create()` refusal answers with.

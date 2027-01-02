@@ -90,25 +90,7 @@ class HealthController extends Controller {
 	#[AnonRateLimit(limit: 240, period: 60)]
 	public function index(): JSONResponse {
 		try {
-			$openRegister = $this->settingsService->isOpenRegisterAvailable();
-			$status = 'degraded';
-			$httpStatus = Http::STATUS_SERVICE_UNAVAILABLE;
-			if ($openRegister === true) {
-				$status = 'ok';
-				$httpStatus = Http::STATUS_OK;
-			}
-
-			return new JSONResponse(
-				[
-					'status' => $status,
-					'app' => AppIdentity::APP_ID,
-					'version' => '0.1.0',
-					'dependencies' => [
-						'openregister' => $openRegister,
-					],
-				],
-				$httpStatus
-			);
+			return $this->report(openRegister: $this->settingsService->isOpenRegisterAvailable());
 		} catch (\Throwable $e) {
 			$this->logger->error('Portaliq: health check failed', ['exception' => $e]);
 			return new JSONResponse(
@@ -117,4 +99,21 @@ class HealthController extends Controller {
 			);
 		}//end try
 	}//end index()
+
+	/**
+	 * The health report for whether OpenRegister is available: ok (200) or degraded (503).
+	 *
+	 * @param bool $openRegister Whether OpenRegister is available.
+	 *
+	 * @return JSONResponse
+	 */
+	private function report(bool $openRegister): JSONResponse {
+		$healthy = ($openRegister === true);
+		$body    = ['status' => 'degraded', 'app' => AppIdentity::APP_ID, 'version' => '0.1.0', 'dependencies' => ['openregister' => $openRegister]];
+		if ($healthy === true) {
+			$body['status'] = 'ok';
+		}
+
+		return new JSONResponse($body, ($healthy === true) ? Http::STATUS_OK : Http::STATUS_SERVICE_UNAVAILABLE);
+	}//end report()
 }//end class
