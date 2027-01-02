@@ -29,6 +29,7 @@ namespace OCA\Portaliq\BackgroundJob;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\Portaliq\Kernel\AvailabilityCheck;
 use OCA\Portaliq\Kernel\Contracts\AvailabilityProbeInterface;
 use OCA\Portaliq\Kernel\Contracts\AvailabilityRollupInterface;
 use OCA\Portaliq\Kernel\Contracts\AvailabilityStoreInterface;
@@ -121,12 +122,8 @@ class AvailabilityProbeJob extends TimedJob {
 		$days = $this->recentDays(slug: $slug, now: $now);
 
 		$result = $this->rollup->record(
-			portal: $slug,
-			checkedAt: $now,
-			status: $check['status'],
-			cause: $check['cause'],
-			days: $days,
-			openOutage: $this->store->openOutage(portal: $slug)
+			check: new AvailabilityCheck(portal: $slug, at: $now, status: $check['status'], cause: $check['cause']),
+			stored: ['days' => $days, 'open' => $this->store->openOutage(portal: $slug)]
 		);
 
 		$this->saveChanges(result: $result, days: $days);
