@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Identity;
 
 use OCA\Portaliq\Event\PortalClaimScopeEvent;
+use OCA\Portaliq\Kernel\Support\RowMap;
 use OCA\Portaliq\Service\Tenancy\ActsForTheOrganisation;
 use OCA\Portaliq\Service\Tenancy\ClaimScopeCheck;
 use Psr\Container\ContainerInterface;
@@ -254,7 +255,7 @@ class PortalAccountsByClaim {
 	 * @return array<string, mixed>|null
 	 */
 	private function activeAccount(mixed $row): ?array {
-		$row = $this->rowArray(row: $row);
+		$row = RowMap::of(row: $row);
 		if ($row === null || ($row['status'] ?? null) !== 'active') {
 			return null;
 		}
@@ -266,23 +267,4 @@ class PortalAccountsByClaim {
 
 		return $row;
 	}//end activeAccount()
-
-	/**
-	 * The row as an array: a row entity is serialised, anything else that is no array gives null.
-	 *
-	 * @param mixed $row A mapper row.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function rowArray(mixed $row): ?array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$row = $row->jsonSerialize();
-		}
-
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		return null;
-	}//end rowArray()
 }//end class
