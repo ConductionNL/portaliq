@@ -79,7 +79,9 @@
 						data-testid="nl-own-security-device">
 						<span class="nl-own-security__text">
 							<strong>{{ row.title }}</strong>
-							<span v-if="row.meta" class="nl-own-security__line">{{ row.meta }}</span>
+							<span v-if="row.meta" class="nl-own-security__line">{{
+								row.meta
+							}}</span>
 						</span>
 						<span
 							v-if="row.current"

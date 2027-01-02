@@ -65,7 +65,9 @@
 					:lostPasswordLabel="t('Forgot your password?')"
 					:registerLabel="t('Create an account')"
 					:followCaseHref="ways.reference ? '#pq-way-in-reference' : ''"
-					:followCaseLabel="(waysT || t)('Follow a case with its case number')"
+					:followCaseLabel="
+						(waysT || t)('Follow a case with its case number')
+					"
 					:noWayLabel="
 						t('No login method is configured for this organisation yet.')
 					" />

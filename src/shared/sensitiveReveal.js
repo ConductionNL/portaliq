@@ -78,7 +78,8 @@ export function revealedNote(body) {
 	if (text === '') {
 		return null
 	}
-	const author = typeof note.author === 'string' ? note.author.trim().slice(0, 120) : ''
+	const author =
+		typeof note.author === 'string' ? note.author.trim().slice(0, 120) : ''
 	return { author, text }
 }
 
@@ -117,7 +118,11 @@ export function revealContext(body) {
  * @spec openspec/changes/reveal-card-board/specs/portal-contribution-contract/spec.md#requirement-the-reveal-card-shows-the-senders-note-and-the-trail
  */
 export function revealState(outcome) {
-	return { fields: outcome.revealed, note: outcome.note || null, trail: outcome.trail || [] }
+	return {
+		fields: outcome.revealed,
+		note: outcome.note || null,
+		trail: outcome.trail || [],
+	}
 }
 
 /**

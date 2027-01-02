@@ -704,11 +704,16 @@ export default {
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-self-hosted-client-sees-apps-against-the-app-store-only-req-ces-012
 		 */
 		async loadGate(source) {
-			const collection = figureCollectionOf(source, this.contributions?.contributions)
+			const collection = figureCollectionOf(
+				source,
+				this.contributions?.contributions,
+			)
 			let answer = null
 			if (collection && typeof this.api?.fetchCollection === 'function') {
 				try {
-					answer = await this.api.fetchCollection(collection, { orNull: true })
+					answer = await this.api.fetchCollection(collection, {
+						orNull: true,
+					})
 				} catch {
 					answer = null
 				}

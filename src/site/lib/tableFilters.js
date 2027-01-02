@@ -189,7 +189,11 @@ export function chosenWithPressed({ filters, chosen, session }) {
  * @return {boolean} Whether it is a pressed `mine` chip nobody has chosen yet.
  */
 function startsPressed(filter, chosen) {
-	return filter?.mine === true && filter?.pressed === true && !(filter.field in chosen)
+	return (
+		filter?.mine === true
+		&& filter?.pressed === true
+		&& !(filter.field in chosen)
+	)
 }
 
 /**

@@ -126,7 +126,9 @@ export function seatsText(team, tr) {
 	const limit = team.seats.limit
 	return Number.isFinite(limit)
 		? tr('{used} of {limit} seats in use', { used: inUse, limit })
-		: tr(inUse === 1 ? '{used} seat in use' : '{used} seats in use', { used: inUse })
+		: tr(inUse === 1 ? '{used} seat in use' : '{used} seats in use', {
+				used: inUse,
+			})
 }
 
 /**

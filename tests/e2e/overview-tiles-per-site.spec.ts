@@ -91,9 +91,7 @@ async function openOverview(
 }
 
 test.describe('overview tiles per portal', () => {
-	test('mijn-conduction shows its four tiles in order', async ({
-		page,
-	}) => {
+	test('mijn-conduction shows its four tiles in order', async ({ page }) => {
 		// @e2e client-environment-status::two-portals-two-rows-of-tiles-one-code-path
 		await openOverview(page, 'mijn-conduction')
 		const tiles = page.getByTestId('mijn-figure')

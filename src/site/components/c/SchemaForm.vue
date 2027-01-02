@@ -264,7 +264,9 @@
 						{{ currentStep.note.text }}
 					</p>
 					<ol
-						v-if="currentStep.note.items && currentStep.note.items.length"
+						v-if="
+							currentStep.note.items && currentStep.note.items.length
+						"
 						class="pq-schema-form__note-items"
 						data-testid="schema-form-step-note-items">
 						<li v-for="item in currentStep.note.items" :key="item">

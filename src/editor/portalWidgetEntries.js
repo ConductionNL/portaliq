@@ -147,8 +147,20 @@ export const PORTAL_BLOCKS = {
 			sampleAnswer: {
 				content: {
 					results: [
-						{ id: 'sample-1', kind: 'page', title: 'Afvalkalender', summary: 'Wanneer wordt uw afval opgehaald?', route: '/afval' },
-						{ id: 'sample-2', kind: 'news', title: 'Nieuwe afvalpas', summary: 'Vanaf maart met de nieuwe pas.', route: '/nieuws' },
+						{
+							id: 'sample-1',
+							kind: 'page',
+							title: 'Afvalkalender',
+							summary: 'Wanneer wordt uw afval opgehaald?',
+							route: '/afval',
+						},
+						{
+							id: 'sample-2',
+							kind: 'news',
+							title: 'Nieuwe afvalpas',
+							summary: 'Vanaf maart met de nieuwe pas.',
+							route: '/nieuws',
+						},
 					],
 				},
 			},

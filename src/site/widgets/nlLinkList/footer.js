@@ -33,7 +33,10 @@ export function listFooter(footer, reading) {
 		return null
 	}
 	const caption = wordsOf({ part: footer, key: 'caption' }, language)
-	const text = eyebrowLine(wordsOf({ part: footer, key: 'text' }, language), organisation)
+	const text = eyebrowLine(
+		wordsOf({ part: footer, key: 'text' }, language),
+		organisation,
+	)
 	const link = footerLink(footer.link, language)
 	if (caption === '' && text === '' && link === null) {
 		return null
@@ -68,7 +71,9 @@ function footerLink(link, language) {
  */
 function wordsOf(place, language) {
 	const { part, key } = place
-	const own = isPlainObject(part[`${key}s`]) ? part[`${key}s`][language] : undefined
+	const own = isPlainObject(part[`${key}s`])
+		? part[`${key}s`][language]
+		: undefined
 	const words = typeof own === 'string' && own.trim() !== '' ? own : part[key]
 	return typeof words === 'string' ? words.trim() : ''
 }

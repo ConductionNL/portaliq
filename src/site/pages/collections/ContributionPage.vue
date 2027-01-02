@@ -376,7 +376,11 @@
 				     commonground/PtCredentials: the line counting what waits,
 				     what rotates and what expired, over the list). -->
 					<template
-						v-if="item.kind === 'table' || item.kind === 'detail' || item.kind === 'recordNotes'">
+						v-if="
+							item.kind === 'table'
+							|| item.kind === 'detail'
+							|| item.kind === 'recordNotes'
+						">
 						<template
 							v-for="(note, n) in blockNotesAbove(item)"
 							:key="`note-above-${n}`">
@@ -384,7 +388,9 @@
 								:note="note"
 								data-testid="contribution-page-note-above"
 								@navigate="$emit('navigate', $event)"
-								@action="(name) => openNoteRowAction(item, note, name)" />
+								@action="
+									(name) => openNoteRowAction(item, note, name)
+								" />
 							<!-- The merged log of the block's rows (`log`), under its note. -->
 							<LogLines
 								v-if="note.log && handoverLogs[logKey(item, note)]"
@@ -851,8 +857,8 @@
 						<p
 							v-if="
 								groupsOf(item).length === 0
-									&& tableWindow(item).more
-									&& !item.block.headLink
+								&& tableWindow(item).more
+								&& !item.block.headLink
 							"
 							class="utrecht-paragraph pq-contribution-page__more"
 							data-testid="contribution-page-more">
@@ -1298,7 +1304,9 @@
 			     card); it shows only where its block shows. -->
 					<BlockNote
 						v-if="
-							(item.kind === 'table' || item.kind === 'detail' || item.kind === 'recordNotes')
+							(item.kind === 'table'
+								|| item.kind === 'detail'
+								|| item.kind === 'recordNotes')
 							&& blockNoteUnder(item)
 						"
 						:note="blockNoteUnder(item)"
@@ -1534,7 +1542,12 @@ import {
 	mineChoice,
 	rowsChosen,
 } from '../../lib/tableFilters.js'
-import { footDownload, footLine, footMonths, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
+import {
+	footDownload,
+	footLine,
+	footMonths,
+	withoutSumsTheFootSays,
+} from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -1796,7 +1809,10 @@ export default {
 			if (!this.recordPage || !this.activeRecord) {
 				return []
 			}
-			return pageHeadFor(this.portal?.pageHeads, this.entry, this.lang)?.tabs || []
+			return (
+				pageHeadFor(this.portal?.pageHeads, this.entry, this.lang)?.tabs
+				|| []
+			)
 		},
 
 		/**
@@ -2625,8 +2641,13 @@ export default {
 			// record ("Opgeslagen en bevestigd", board conduction/PtCredentialDone)
 			// still stand on it, in a notes-only slot.
 			const listBlock = this.blocks.find(isList)
-			const slot = listBlock && !staysBesideRecord(listBlock) ? { ...listBlock, kind: 'recordNotes' } : null
-			return slot && this.blockNotesOf(slot).length > 0 ? [slot, ...shown] : shown
+			const slot =
+				listBlock && !staysBesideRecord(listBlock)
+					? { ...listBlock, kind: 'recordNotes' }
+					: null
+			return slot && this.blockNotesOf(slot).length > 0
+				? [slot, ...shown]
+				: shown
 		},
 
 		openRecordGroups() {
@@ -2859,11 +2880,13 @@ export default {
 				notesAt(this.asideNoteSource, {
 					app: this.currentContribution?.app || '',
 					// The list's notes-only slot on an open record places no side notes.
-					blocks: this.visibleBlocks.filter((item) => item.kind !== 'recordNotes').map((item) => ({
-						type: item.block?.type || '',
-						collection:
-							item.collection?.id || item.block?.collection || '',
-					})),
+					blocks: this.visibleBlocks
+						.filter((item) => item.kind !== 'recordNotes')
+						.map((item) => ({
+							type: item.block?.type || '',
+							collection:
+								item.collection?.id || item.block?.collection || '',
+						})),
 					locale: this.lang,
 					place,
 				})
@@ -3398,7 +3421,11 @@ export default {
 			const target = headRowActionTarget(
 				{
 					parts: this.parts,
-					rowsOf: (item) => this.countedRowsOf({ collection: item.collection?.id || '', counts: true }),
+					rowsOf: (item) =>
+						this.countedRowsOf({
+							collection: item.collection?.id || '',
+							counts: true,
+						}),
 				},
 				headButton,
 			)
@@ -3445,13 +3472,15 @@ export default {
 		askForExplanation({ message }) {
 			const items = (this.parts || []).flatMap((part) => part.items || [])
 			const ask = items.find(
-				(item) => item.kind === 'messages' && item.action && item.block?.askAction,
+				(item) =>
+					item.kind === 'messages' && item.action && item.block?.askAction,
 			)
 			if (!ask) {
 				return
 			}
 			const fields = ask.action.fields || []
-			const field = fields.find((name) => name !== ask.action.recordField) || ''
+			const field =
+				fields.find((name) => name !== ask.action.recordField) || ''
 			this.headPick = {
 				key: '',
 				action: String(ask.block.askAction),
@@ -4273,35 +4302,52 @@ export default {
 		 */
 		blockNotesOf(item) {
 			const rows = () =>
-				this.countedRowsOf({ collection: item.collection?.id || '', counts: true })
-			return blockNotesFor(
-				this.portal?.blockNotes,
-				{
+				this.countedRowsOf({
+					collection: item.collection?.id || '',
+					counts: true,
+				})
+			return (
+				blockNotesFor(this.portal?.blockNotes, {
 					app: this.currentContribution?.app || '',
 					collection: item.collection?.id || '',
 					type: item.block?.type || '',
 					locale: this.lang,
-				},
+				})
+					// The list's notes-only slot on an open record keeps only the notes
+					// that speak of that record: filled from it, or filled from a row but
+					// shown for its states ("Nog één gegeven staat klaar").
+					.filter(
+						(note) =>
+							item.kind !== 'recordNotes'
+							|| speaksOfTheOpenRecord(note),
+					)
+					// A note counting its block's rows draws only once they are known.
+					.map((note) =>
+						noteWithCounts(
+							note,
+							this.countedRowsOf(note),
+							new Date(),
+							this.lang,
+						),
+					)
+					// A note filled from the first row that matches ("Staat klaar").
+					.map((note) =>
+						note?.fromRow ? this.noteFromRow(note, rows()) : note,
+					)
+					// A note filled from the open record, in its states only ("Opgeslagen en bevestigd").
+					.map((note) =>
+						note?.fromRecord && !note.fromRow
+							? this.noteFromOpenRecord(note)
+							: note,
+					)
+					// Cards split their lines into rows, as an aside note's do.
+					.map((note) =>
+						note?.display === 'cards'
+							? noteForRecord(note, null, { locale: this.lang })
+							: note,
+					)
+					.filter((note) => note !== null)
 			)
-				// The list's notes-only slot on an open record keeps only the notes
-				// that speak of that record: filled from it, or filled from a row but
-				// shown for its states ("Nog één gegeven staat klaar").
-				.filter((note) => item.kind !== 'recordNotes' || speaksOfTheOpenRecord(note))
-				// A note counting its block's rows draws only once they are known.
-				.map((note) =>
-					noteWithCounts(note, this.countedRowsOf(note), new Date(), this.lang),
-				)
-				// A note filled from the first row that matches ("Staat klaar").
-				.map((note) => (note?.fromRow ? this.noteFromRow(note, rows()) : note))
-				// A note filled from the open record, in its states only ("Opgeslagen en bevestigd").
-				.map((note) => (note?.fromRecord && !note.fromRow ? this.noteFromOpenRecord(note) : note))
-				// Cards split their lines into rows, as an aside note's do.
-				.map((note) =>
-					note?.display === 'cards'
-						? noteForRecord(note, null, { locale: this.lang })
-						: note,
-				)
-				.filter((note) => note !== null)
 		},
 
 		/**
@@ -4457,7 +4503,10 @@ export default {
 		 * @spec openspec/changes/block-note-above-its-block/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-above-a-contributed-block
 		 */
 		blockNoteUnder(item) {
-			return this.blockNotesOf(item).find((note) => !noteStandsAbove(note)) || null
+			return (
+				this.blockNotesOf(item).find((note) => !noteStandsAbove(note))
+				|| null
+			)
 		},
 
 		/**
@@ -5113,8 +5162,14 @@ export default {
 	align-items: baseline;
 	justify-content: space-between;
 	gap: 0.5rem;
-	padding-block-end: var(--nldesign-website-collection-table-head-padding-block-end, 0);
-	border-block-end: var(--nldesign-website-collection-table-head-border-block-end, 0);
+	padding-block-end: var(
+		--nldesign-website-collection-table-head-padding-block-end,
+		0
+	);
+	border-block-end: var(
+		--nldesign-website-collection-table-head-border-block-end,
+		0
+	);
 }
 
 .pq-contribution-page__table-head > :is(h2, h3, h4, h5) {

@@ -552,13 +552,11 @@ export default {
 
 	.pq-action-block__form--open
 		:deep(.pq-schema-form > .pq-field:has(input[type='file'])),
-	.pq-action-block__form--open
-		:deep(.pq-schema-form > .pq-schema-form__buttons) {
+	.pq-action-block__form--open :deep(.pq-schema-form > .pq-schema-form__buttons) {
 		grid-column: 1;
 	}
 
-	.pq-action-block__form--open
-		:deep(.pq-schema-form > .pq-schema-form__buttons) {
+	.pq-action-block__form--open :deep(.pq-schema-form > .pq-schema-form__buttons) {
 		margin-block-start: var(--utrecht-space-block-md, 1rem);
 	}
 }

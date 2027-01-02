@@ -176,7 +176,9 @@ export function linkHref(value, column) {
  */
 function linkTemplate(column) {
 	const href = column.render === 'link' ? column.href : undefined
-	return typeof href === 'string' && SAFE_HREF.test(href) && href.includes('{value}')
+	return typeof href === 'string'
+		&& SAFE_HREF.test(href)
+		&& href.includes('{value}')
 		? href
 		: ''
 }
