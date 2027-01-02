@@ -13,6 +13,7 @@ use OCA\Portaliq\Controller\FormUploadController;
 use OCA\Portaliq\Kernel\Contracts\FormUploadGrantsInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFileFieldPolicyInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFileWriterInterface;
+use OCA\Portaliq\Service\FileAttachment;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -120,7 +121,7 @@ class FormUploadControllerTest extends TestCase {
 		$this->policy->method('refusal')->willReturn(null);
 		$this->grants->expects($this->once())->method('use')->with('tok-abc', 'photo')->willReturn(true);
 		$this->files->expects($this->once())->method('attachFile')
-			->with('pipelinq', 'lead', 'uuid-1', 'foto.jpg', 'bytes', ['portaliq-form-field:photo'])
+			->with(new FileAttachment(register: 'pipelinq', schema: 'lead', id: 'uuid-1', fileName: 'foto.jpg', content: 'bytes', tags: ['portaliq-form-field:photo']))
 			->willReturn(['id' => 42, 'name' => 'foto.jpg', 'size' => 5]);
 
 		$response = $this->controller()->upload(field: 'photo');

@@ -7,6 +7,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Controller\PortalFieldFileController;
 use OCA\Portaliq\Service\AuditTrailService;
+use OCA\Portaliq\Service\FileAttachment;
 use OCA\Portaliq\Service\PortalFileFieldPolicy;
 use OCA\Portaliq\Service\PortalFileWriter;
 use OCA\Portaliq\Service\PortalObjectReader;
@@ -122,7 +123,7 @@ class PortalFieldFileControllerTest extends TestCase {
 
 		$fileWriter = $this->createMock(PortalFileWriter::class);
 		$fileWriter->expects($this->once())->method('attachFile')
-			->with('learniq', 'submission', 'submission-1', 'essay.txt', "Mijn werkstuk.\n")
+			->with(new FileAttachment(register: 'learniq', schema: 'submission', id: 'submission-1', fileName: 'essay.txt', content: "Mijn werkstuk.\n"))
 			->willReturn(['id' => 4711, 'name' => 'essay.txt', 'size' => 15]);
 
 		$writer = $this->createMock(PortalObjectWriter::class);

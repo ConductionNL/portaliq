@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Plans;
 
 use OCA\Portaliq\Contribution\CitizenDocumentUpload;
+use OCA\Portaliq\Service\FileAttachment;
 use OCA\Portaliq\Service\Identity\PortalAccountLookup;
 use OCA\Portaliq\Service\Identity\PortalContactService;
 use OCA\Portaliq\Service\Plans\PlanFiles;
@@ -486,7 +487,8 @@ class PortalPlanServiceTest extends TestCase {
 		);
 		$writer = $this->createMock(PortalFileWriter::class);
 		$writer->method('attachFile')->willReturnCallback(
-			function (string $register, string $schema, string $id, string $fileName): array {
+			function (FileAttachment $attachment): array {
+				[$register, $schema, $id, $fileName] = [$attachment->register, $attachment->schema, $attachment->id, $attachment->fileName];
 				$fileId = 'f'.(count($this->stored) + 1);
 				$this->stored[$fileId] = $fileName;
 				return ['id' => $fileId, 'name' => $fileName];

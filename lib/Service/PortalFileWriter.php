@@ -89,26 +89,13 @@ class PortalFileWriter implements PortalFileWriterInterface {
 	 * bypassed (Portaliq is the trusted scoper). Fails closed to null on any OR
 	 * error.
 	 *
-	 * @param string $register The register slug/id.
-	 * @param string $schema The schema slug.
-	 * @param string $id The owned object's id (ownership already verified).
-	 * @param string $fileName The sanitised upload filename.
-	 * @param string $content The raw file bytes.
-	 * @param array<int, string> $tags Tags OpenRegister puts on the file, such as TAG_FROM_APPLICANT.
+	 * @param FileAttachment $attachment What to attach: register, schema, owned object id, file name, bytes and tags.
 	 *
 	 * @return array<string, mixed>|null The attached file's metadata, or null on failure.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-file-attachment-on-a-subject-owned-object
 	 */
-	public function attachFile(
-		string $register,
-		string $schema,
-		string $id,
-		string $fileName,
-		string $content,
-		array $tags = [],
-	): ?array {
-		$attachment = new FileAttachment(register: $register, schema: $schema, id: $id, fileName: $fileName, content: $content, tags: $tags);
+	public function attachFile(FileAttachment $attachment): ?array {
 		$fileService = $this->fileService();
 		if ($fileService === null) {
 			return null;

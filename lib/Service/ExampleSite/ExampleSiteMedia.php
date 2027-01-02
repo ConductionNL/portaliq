@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\ExampleSite;
 
+use OCA\Portaliq\Service\FileAttachment;
 use OCA\Portaliq\Service\PortalFileWriter;
 use OCA\Portaliq\Service\PortalRegisterContext;
 
@@ -90,11 +91,13 @@ class ExampleSiteMedia {
 		}
 
 		$attached = $this->files->attachFile(
-			register: PortalRegisterContext::REGISTER,
-			schema: 'media',
-			id: $id,
-			fileName: basename($path),
-			content: $bytes
+			attachment: new FileAttachment(
+				register: PortalRegisterContext::REGISTER,
+				schema: 'media',
+				id: $id,
+				fileName: basename($path),
+				content: $bytes
+			)
 		);
 
 		return $attached !== null;

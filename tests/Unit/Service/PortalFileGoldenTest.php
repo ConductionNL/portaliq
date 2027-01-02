@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service;
 
+use OCA\Portaliq\Service\FileAttachment;
 use OCA\Portaliq\Service\PortalFileReader;
 use OCA\Portaliq\Service\PortalFileWriter;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -68,8 +69,8 @@ class PortalFileGoldenTest extends TestCase {
 				'listReleasedFiles' => $this->outcome(situation: $situation, call: static fn (PortalFileReader $r): mixed => $r->listReleasedFiles(register: 'reg', schema: 'sch', id: 'obj-1')),
 				'listTaggedFiles' => $this->outcome(situation: $situation, call: static fn (PortalFileReader $r): mixed => $r->listTaggedFiles(register: 'reg', schema: 'sch', id: 'obj-1', tag: 'keep')),
 				'streamFile' => $this->outcome(situation: $situation, call: static fn (PortalFileReader $r): mixed => $r->streamFile(register: 'reg', schema: 'sch', id: 'obj-1', fileId: '7')),
-				'attachFile' => $this->outcome(situation: $situation, call: static fn (PortalFileWriter $w): mixed => $w->attachFile(register: 'reg', schema: 'sch', id: 'obj-1', fileName: 'upload.pdf', content: 'abc', tags: ['t'])),
-				'attachFileBare' => $this->outcome(situation: $situation . ':bare', call: static fn (PortalFileWriter $w): mixed => $w->attachFile(register: 'reg', schema: 'sch', id: 'obj-1', fileName: 'upload.pdf', content: 'abc')),
+				'attachFile' => $this->outcome(situation: $situation, call: static fn (PortalFileWriter $w): mixed => $w->attachFile(attachment: new FileAttachment(register: 'reg', schema: 'sch', id: 'obj-1', fileName: 'upload.pdf', content: 'abc', tags: ['t']))),
+				'attachFileBare' => $this->outcome(situation: $situation . ':bare', call: static fn (PortalFileWriter $w): mixed => $w->attachFile(attachment: new FileAttachment(register: 'reg', schema: 'sch', id: 'obj-1', fileName: 'upload.pdf', content: 'abc'))),
 			];
 		}
 

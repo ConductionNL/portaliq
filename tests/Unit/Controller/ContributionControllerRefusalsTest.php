@@ -16,6 +16,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalCrossRefGuardInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalRateLimitInterface;
 use OCA\Portaliq\Service\AuditTrailService;
 use OCA\Portaliq\Service\CaseRowMarker;
+use OCA\Portaliq\Service\FileAttachment;
 use OCA\Portaliq\Service\NotificationDispatchService;
 use OCA\Portaliq\Service\PortalActionForwarder;
 use OCA\Portaliq\Service\PortalAuditHook;
@@ -270,7 +271,7 @@ class ContributionControllerRefusalsTest extends TestCase {
 		$tmp = tempnam(sys_get_temp_dir(), 'portaliq-refusal');
 		file_put_contents($tmp, 'bytes');
 		$fileWriter = $this->createMock(PortalFileWriter::class);
-		$fileWriter->expects($this->once())->method('attachFile')->with('portaliq', 'doc', 'd-1', 'a.pdf', 'bytes')->willReturn(null);
+		$fileWriter->expects($this->once())->method('attachFile')->with(new FileAttachment(register: 'portaliq', schema: 'doc', id: 'd-1', fileName: 'a.pdf', content: 'bytes'))->willReturn(null);
 		$failed = $this->controller(aggregate: $aggregate, with: ['reader' => $reader, 'fileWriter' => $fileWriter], upload: ['name' => 'a.pdf', 'tmp_name' => $tmp, 'error' => 0])->uploadFile('portaliq', 'doc', 'd-1');
 		@unlink($tmp);
 		$this->assertSame(Http::STATUS_BAD_GATEWAY, $failed->getStatus());
