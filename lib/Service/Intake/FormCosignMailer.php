@@ -140,11 +140,8 @@ class FormCosignMailer extends FormMailer {
 	private function deliver(string $email, array $text, array $layout): bool {
 		try {
 			$mail = $this->template(text: $text, layout: $layout);
-			$message = $this->mailer->createMessage();
-			$message->setTo([$email]);
-			$message->useTemplate($mail);
 
-			return (count($this->mailer->send($message)) === 0);
+			return $this->dispatch(email: $email, mail: $mail);
 		} catch (Throwable $failure) {
 			// The exception's own message is left out: a transport error may quote the recipient.
 			$this->logger->warning('Portaliq: co-sign mail not sent', ['exception' => get_class($failure), 'app' => AppIdentity::APP_ID]);

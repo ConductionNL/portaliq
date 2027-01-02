@@ -205,11 +205,7 @@ class FormConfirmationMailer extends FormMailer implements FormConfirmationMaile
 	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	private function deliver(IEMailTemplate $mail, string $email, string $slug, string $reference): bool {
-		$message = $this->mailer->createMessage();
-		$message->setTo([$email]);
-		$message->useTemplate($mail);
-
-		$sent = (count($this->mailer->send($message)) === 0);
+		$sent = $this->dispatch(email: $email, mail: $mail);
 		$this->logSend(slug: $slug, email: $email, reference: $reference, sent: $sent);
 
 		return $sent;
