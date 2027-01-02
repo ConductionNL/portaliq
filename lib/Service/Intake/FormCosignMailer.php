@@ -32,12 +32,8 @@ namespace OCA\Portaliq\Service\Intake;
 
 use DateTimeImmutable;
 use OCA\Portaliq\Kernel\AppIdentity;
-use OCA\Portaliq\Service\Mail\MailTemplateRenderer;
 use OCP\IL10N;
-use OCP\L10N\IFactory;
 use OCP\Mail\IEMailTemplate;
-use OCP\Mail\IMailer;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -45,22 +41,7 @@ use Throwable;
  *
  * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
-class FormCosignMailer {
-	/**
-	 * Constructor.
-	 *
-	 * @param IMailer                   $mailer      Sends the mail.
-	 * @param IFactory                  $l10nFactory Gives the portal's language.
-	 * @param LoggerInterface           $logger      Logs a mail that was not sent.
-	 * @param MailTemplateRenderer|null $renderer    Swaps in a portal's own text.
-	 */
-	public function __construct(
-		private readonly IMailer $mailer,
-		private readonly IFactory $l10nFactory,
-		private readonly LoggerInterface $logger,
-		private readonly ?MailTemplateRenderer $renderer=null,
-	) {
-	}//end __construct()
+class FormCosignMailer extends FormMailer {
 
 	/**
 	 * Invite the co-signer: a personal link to the co-sign page, and the deadline.
@@ -113,7 +94,7 @@ class FormCosignMailer {
 	private function inviteText(array $site, array $invite): array {
 		$request = $invite['request'];
 
-		return $this->text(
+		return $this->portalText(
 			site: $site,
 			key: 'form-cosign-invite',
 			values: [
@@ -142,29 +123,6 @@ class FormCosignMailer {
 		];
 	}//end inviteDefault()
 
-	/**
-	 * The subject and body: the portal's own text when it wrote one, else the default.
-	 *
-	 * @param array<string, mixed>                 $site    The portal.
-	 * @param string                               $key     The template key.
-	 * @param array<string, string>                $values  The template's variables.
-	 * @param array{subject: string, body: string} $default The default text.
-	 *
-	 * @return array{subject: string, body: string}
-	 */
-	private function text(array $site, string $key, array $values, array $default): array {
-		if ($this->renderer === null) {
-			return $default;
-		}
-
-		return $this->renderer->render(
-			portal: trim((string)($site['slug'] ?? '')),
-			key: $key,
-			values: $values,
-			subject: $default['subject'],
-			body: $default['body']
-		);
-	}//end text()
 
 	/**
 	 * Write and send one mail; a failure is logged without the recipient.
@@ -254,14 +212,4 @@ class FormCosignMailer {
 		}
 	}//end dayOf()
 
-	/**
-	 * The portal's first language, or Dutch.
-	 *
-	 * @param array<string, mixed> $site The portal.
-	 *
-	 * @return IL10N
-	 */
-	private function l10nFor(array $site): IL10N {
-		return (new FormSiteLanguage(l10nFactory: $this->l10nFactory))->l10n(site: $site);
-	}//end l10nFor()
 }//end class
