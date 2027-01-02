@@ -168,15 +168,12 @@ class PortalBlockLayoutFieldWords {
 
 		$out = [];
 		foreach ($values as $value => $stored) {
-			$key = $this->text(value: (string) $value);
-			if ($key === '') {
+			$entry = $this->valueEntry(value: $value, stored: $stored);
+			if ($entry === null) {
 				continue;
 			}
 
-			$word = $this->wordOf(stored: $stored);
-			if ($word !== '' && $word !== []) {
-				$out[$key] = $word;
-			}
+			$out[$entry['key']] = $entry['word'];
 
 			if (count($out) === self::MAX_VALUES) {
 				break;
@@ -185,6 +182,28 @@ class PortalBlockLayoutFieldWords {
 
 		return $out;
 	}//end valueWords()
+
+	/**
+	 * One value's key and words, or null when it has no key or no words.
+	 *
+	 * @param mixed $value  The value as stored.
+	 * @param mixed $stored The value's words as stored.
+	 *
+	 * @return array{key: string, word: array<string, string>|string}|null
+	 */
+	private function valueEntry(mixed $value, mixed $stored): ?array {
+		$key = $this->text(value: (string) $value);
+		if ($key === '') {
+			return null;
+		}
+
+		$word = $this->wordOf(stored: $stored);
+		if ($word === '' || $word === []) {
+			return null;
+		}
+
+		return ['key' => $key, 'word' => $word];
+	}//end valueEntry()
 
 	/**
 	 * The words for one stored value: texts per language for an array, else plain text.
