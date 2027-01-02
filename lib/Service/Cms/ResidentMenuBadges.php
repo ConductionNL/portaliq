@@ -129,18 +129,7 @@ final class ResidentMenuBadges {
 
 		$out = [];
 		foreach (array_slice($declared, 0, 5, true) as $field => $values) {
-			if (is_string($field) === false || preg_match('/^[A-Za-z0-9_]{1,80}$/', $field) !== 1 || is_array($values) === false) {
-				continue;
-			}
-
-			$kept = [];
-			foreach (array_slice($values, 0, 20) as $value) {
-				$text = $this->text(value: $value);
-				if ($text !== '') {
-					$kept[] = $text;
-				}
-			}
-
+			$kept = $this->keptValues(field: $field, values: $values);
 			if ($kept !== []) {
 				$out[$field] = $kept;
 			}
@@ -148,6 +137,30 @@ final class ResidentMenuBadges {
 
 		return $out;
 	}//end where()
+
+	/**
+	 * The plain values of one filter field: at most 20, none when the field or its list is not usable.
+	 *
+	 * @param mixed $field  The field name.
+	 * @param mixed $values The field's values.
+	 *
+	 * @return array<int, string> The kept values.
+	 */
+	private function keptValues(mixed $field, mixed $values): array {
+		if (is_string($field) === false || preg_match('/^[A-Za-z0-9_]{1,80}$/', $field) !== 1 || is_array($values) === false) {
+			return [];
+		}
+
+		$kept = [];
+		foreach (array_slice($values, 0, 20) as $value) {
+			$text = $this->text(value: $value);
+			if ($text !== '') {
+				$kept[] = $text;
+			}
+		}
+
+		return $kept;
+	}//end keptValues()
 
 	/**
 	 * Whether a value names a menu item (`app:page`, or a theme item).
