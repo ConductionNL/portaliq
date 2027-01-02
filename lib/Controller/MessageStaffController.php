@@ -48,6 +48,8 @@ use OCP\IUserSession;
  * @spec openspec/changes/archive/2026-09-28-guardian-direct-messages/design.md#api-design
  */
 class MessageStaffController extends Controller {
+	use MessageThreadAnswers;
+
 	/**
 	 * Constructor.
 	 *
@@ -94,11 +96,8 @@ class MessageStaffController extends Controller {
 		$this->requireAuthenticatedStaff();
 		$staffRef = $this->staffRef();
 		$id = $this->messaging->createThread(kind: 'group', participantRefs: [], groupRef: $groupRef, createdBy: $staffRef);
-		if ($id === null) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
-		}
 
-		return new JSONResponse(['id' => $id]);
+		return $this->createdThread(id: $id);
 	}//end createGroupThread()
 
 	/**
@@ -204,11 +203,8 @@ class MessageStaffController extends Controller {
 	public function post(string $id, string $body): JSONResponse {
 		$this->requireAuthenticatedStaff();
 		$posted = $this->messaging->postMessage(threadId: $id, senderRef: $this->staffRef(), senderIsStaff: true, body: $body);
-		if ($posted === false) {
-			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
-		}
 
-		return new JSONResponse([], Http::STATUS_NO_CONTENT);
+		return $this->doneOrNotFound(done: $posted);
 	}//end post()
 
 	/**
@@ -224,11 +220,8 @@ class MessageStaffController extends Controller {
 	public function markRead(string $id): JSONResponse {
 		$this->requireAuthenticatedStaff();
 		$marked = $this->messaging->markThreadRead(threadId: $id, subjectRef: $this->staffRef(), isStaff: true);
-		if ($marked === false) {
-			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
-		}
 
-		return new JSONResponse([], Http::STATUS_NO_CONTENT);
+		return $this->doneOrNotFound(done: $marked);
 	}//end markRead()
 
 	/**
