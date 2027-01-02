@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
+use OCA\Portaliq\Kernel\Contracts\PortalOrganisationConfigServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 
 /**
@@ -39,10 +40,10 @@ class SiteOrganisation implements SiteOrganisationInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param PortalOrganisationConfigService $organisations Resolves an organisation by its slug.
+	 * @param PortalOrganisationConfigServiceInterface $organisations Resolves an organisation by its slug.
 	 */
 	public function __construct(
-		private readonly PortalOrganisationConfigService $organisations,
+		private readonly PortalOrganisationConfigServiceInterface $organisations,
 	) {
 	}//end __construct()
 

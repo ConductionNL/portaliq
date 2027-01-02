@@ -29,8 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Notifications;
 
+use OCA\Portaliq\Kernel\Contracts\PortalOrganisationConfigServiceInterface;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
-use OCA\Portaliq\Service\PortalOrganisationConfigService;
 
 /**
  * Adds the delivery line's data to inbox rows.
@@ -50,11 +50,11 @@ class MessageBoxDeliveries {
 	 * Wire the deliveries.
 	 *
 	 * @param ScopedCollectionReaderInterface              $reader    Reads the resident's account and log.
-	 * @param PortalOrganisationConfigService $orgConfig Whether the organisation offers the channel.
+	 * @param PortalOrganisationConfigServiceInterface $orgConfig Whether the organisation offers the channel.
 	 */
 	public function __construct(
 		private readonly ScopedCollectionReaderInterface $reader,
-		private readonly PortalOrganisationConfigService $orgConfig,
+		private readonly PortalOrganisationConfigServiceInterface $orgConfig,
 	) {
 	}//end __construct()
 
