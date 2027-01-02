@@ -9,6 +9,7 @@ use OCA\Portaliq\Kernel\Contracts\DestinationMappingInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalApplicantPrefillInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFormBindingResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalIntakeConfirmationInterface;
+use OCA\Portaliq\Service\Intake\CaseCosign;
 use OCA\Portaliq\Service\Intake\IntakeDelivery;
 use OCA\Portaliq\Service\Intake\IntakeRefusals;
 use PHPUnit\Framework\TestCase;
@@ -32,10 +33,11 @@ class IntakeDeliveryTest extends TestCase {
 	 * Build the delivery around a fake intake answering $answer.
 	 *
 	 * @param array<string, mixed>|null $answer What the intake answers, null for no intake.
+	 * @param CaseCosign|null           $cosign The co-sign step, if any.
 	 *
 	 * @return IntakeDelivery
 	 */
-	private function delivery(?array $answer): IntakeDelivery {
+	private function delivery(?array $answer, ?CaseCosign $cosign=null): IntakeDelivery {
 		$mapping = $this->createMock(DestinationMappingInterface::class);
 		$mapping->method('fieldMeta')->willReturn(['f' => 'meta']);
 		$confirmation = $this->createMock(PortalIntakeConfirmationInterface::class);
@@ -55,7 +57,7 @@ class IntakeDeliveryTest extends TestCase {
 			);
 		}
 
-		return new IntakeDelivery($refusals, $mapping, $confirmation, null, null, $intake);
+		return new IntakeDelivery($refusals, $mapping, $confirmation, null, $cosign, $intake);
 	}//end delivery()
 
 	/** @return array<string, mixed> */
@@ -119,4 +121,27 @@ class IntakeDeliveryTest extends TestCase {
 		$this->assertSame(503, $response->getStatus());
 		$this->assertSame('cosign_unavailable', $response->getData()['error']);
 	}//end testARequiredCosignerWithoutACosignStepRefusesTheSubmission()
+
+	public function testACosignerWithErrorsRefusesTheSubmissionWithThoseErrors(): void {
+		$cosign = $this->createMock(CaseCosign::class);
+		$cosign->method('prepare')->willReturn(['errors' => ['cosigner' => 'missing']]);
+
+		$response = $this->delivery(['ok' => true, 'status' => 201, 'answer' => []], $cosign)->deliver(['cosign' => ['required' => true]], [], $this->prepared(), null, []);
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['cosigner' => 'missing'], $response->getData()['errors']);
+		$this->assertSame([], $this->received);
+	}//end testACosignerWithErrorsRefusesTheSubmissionWithThoseErrors()
+
+	public function testAPreparedCosignerReachesTheDestinationAndTheAcknowledgement(): void {
+		$cosign = $this->createMock(CaseCosign::class);
+		$cosign->method('prepare')->willReturn(['server' => ['cosigner' => 'ben@example.test']]);
+		$cosign->method('invited')->willReturn([['a' => 1], ['cosignInvited' => true]]);
+
+		$response = $this->delivery(['ok' => true, 'status' => 201, 'answer' => ['reference' => 'R-9']], $cosign)->deliver(['cosign' => ['required' => true]], [], $this->prepared(), null, []);
+
+		$this->assertSame('ben@example.test', $this->received['server']['cosigner']);
+		$this->assertSame('R-9', $response->getData()['reference']);
+		$this->assertTrue($response->getData()['cosignInvited']);
+	}//end testAPreparedCosignerReachesTheDestinationAndTheAcknowledgement()
 }//end class
