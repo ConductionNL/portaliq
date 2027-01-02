@@ -26,7 +26,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 use OCA\Portaliq\Controller\PortalAccountContactLinkController;
 use OCA\Portaliq\Controller\StaffRefusal;
 use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
-use OCA\Portaliq\Kernel\StaffAction;
+use OCA\Portaliq\Kernel\ProvisionStaffAction;
 use OCA\Portaliq\Service\Identity\PortalAccountContactLink;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSForbiddenException;
@@ -86,7 +86,7 @@ class PortalAccountContactLinkControllerTest extends TestCase {
 	public function testTheProvisionActionIsTheOneRequiredAndALinkIsMade(): void {
 		$this->signedIn();
 		$this->actionAuth->expects($this->once())->method('requireAction')
-			->with($this->isInstanceOf(IUser::class), StaffAction::PROVISION);
+			->with($this->isInstanceOf(IUser::class), ProvisionStaffAction::PROVISION);
 		$this->link->expects($this->once())->method('link')->with('sub-1', 'c-1')->willReturn('');
 
 		$response = $this->controller()->link(subjectRef: 'sub-1', contactId: ' c-1 ');
