@@ -37,6 +37,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Portaliq\Kernel\Contracts\PortalFileWriterInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -140,12 +142,8 @@ class PortalFileWriter implements PortalFileWriterInterface {
 
 		try {
 			$file = $this->insideWriteContext(write: static fn () => $fileService->addFile(
-				objectEntity: $entity,
-				fileName: $attachment->fileName,
-				content: $attachment->content,
-				tags: $attachment->tags,
-				_schema: $attachment->schema,
-				_register: $attachment->register
+				target: new FileTarget(object: $entity),
+				upload: new FileUpload(fileName: $attachment->fileName, content: $attachment->content, share: false, tags: $attachment->tags)
 			));
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: OR file attach failed', ['schema' => $attachment->schema, 'reason' => $e->getMessage()]);

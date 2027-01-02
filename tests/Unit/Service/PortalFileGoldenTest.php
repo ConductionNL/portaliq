@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Portaliq\Service\PortalFileReader;
 use OCA\Portaliq\Service\PortalFileWriter;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -145,8 +147,18 @@ class PortalFileGoldenTest extends TestCase {
 				return new StreamResponse('x');
 			}
 
-			public function addFile(mixed $objectEntity, string $fileName, mixed $content, bool $share = false, array $tags = [], mixed $_schema = null, mixed $_register = null): mixed {
-				$this->test->note(['addFile' => ['object' => $objectEntity->id, 'fileName' => $fileName, 'content' => $content, 'tags' => $tags, '_schema' => $_schema, '_register' => $_register]]);
+			public function addFile(FileTarget $target, FileUpload $upload): mixed {
+				$this->test->note(
+					[
+						'addFile' => [
+							'object' => $target->object->id,
+							'fileName' => $upload->fileName,
+							'content' => $upload->content,
+							'tags' => $upload->tags,
+							'share' => $upload->share,
+						],
+					]
+				);
 				if ($this->bare === true) {
 					return new \stdClass();
 				}
@@ -170,7 +182,7 @@ class PortalFileGoldenTest extends TestCase {
 					return 'nope';
 				}
 
-				$entity = new \stdClass();
+				$entity = PortalFileWriterTest::entity();
 				$entity->id = $id;
 				return $entity;
 			}
