@@ -132,7 +132,16 @@ export default {
 		},
 
 		/**
+		 * @return {string} The unit in the page language.
+		 * @spec openspec/changes/overview-strip-card/specs/site-mijn-omgeving/spec.md#requirement-the-overview-may-show-a-balance-of-the-visitors-own-record
+		 */
+		unitText() {
+			return inLanguage({ plain: this.unit, all: this.units }, this.language)
+		},
+
+		/**
 		 * @return {{referenceField: string, lastBooking: object|null}} The placement's fields for the card's reference and last booking.
+		 * @spec openspec/changes/overview-strip-card/specs/site-mijn-omgeving/spec.md#requirement-the-overview-may-show-a-balance-of-the-visitors-own-record
 		 */
 		identityView() {
 			return {
@@ -153,10 +162,7 @@ export default {
 				lapseField: this.lapseField,
 				display: this.display,
 				...this.identityView,
-				unit: inLanguage(
-					{ plain: this.unit, all: this.units },
-					this.language,
-				),
+				unit: this.unitText,
 				tr: this.tr,
 				locale: this.mijn?.locale || this.locale,
 			})
