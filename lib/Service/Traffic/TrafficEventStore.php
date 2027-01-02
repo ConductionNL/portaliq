@@ -503,7 +503,10 @@ class TrafficEventStore implements TrafficEventStoreInterface {
 				return [];
 			}
 
-			return $this->pages(objectService: $objectService, schema: $schema, filters: $filters, limit: $limit, order: $order, shape: $shape);
+			return $this->pages(
+				objectService: $objectService,
+				read: ['schema' => $schema, 'filters' => $filters, 'limit' => $limit, 'order' => $order, 'shape' => $shape]
+			);
 		} catch (Throwable $e) {
 			$this->logger->error('Portaliq: traffic read failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
 
@@ -514,17 +517,17 @@ class TrafficEventStore implements TrafficEventStoreInterface {
 	/**
 	 * Page through a query until it runs dry or the limit is reached.
 	 *
-	 * @param object                $objectService OpenRegister's object service.
-	 * @param string                $schema        The schema slug.
-	 * @param array<string, mixed>  $filters       The filters.
-	 * @param int                   $limit         The most rows wanted.
-	 * @param array<string, string> $order         Sort, field => ASC|DESC.
-	 * @param ?\Closure             $shape         Reshapes each row as it arrives, or null to keep it.
+	 * @param object $objectService OpenRegister's object service.
+	 * @param array{schema: string, filters: array<string, mixed>, limit: int, order: array<string, string>, shape?: ?\Closure} $read The
+	 *        schema slug, the filters, the most rows wanted, the sort (field => ASC|DESC) and, optionally, a closure that
+	 *        reshapes each row as it arrives.
 	 *
 	 * @return array<int, array<string, mixed>> The rows, as arrays.
 	 */
-	private function pages(object $objectService, string $schema, array $filters, int $limit, array $order, ?\Closure $shape = null): array {
-		$out = [];
+	private function pages(object $objectService, array $read): array {
+		['schema' => $schema, 'filters' => $filters, 'limit' => $limit, 'order' => $order] = $read;
+		$shape = ($read['shape'] ?? null);
+		$out   = [];
 		for ($offset = 0; $offset < $limit; $offset += self::PAGE) {
 			$config = $this->pageConfig(filters: $filters, limit: $limit, offset: $offset, order: $order);
 			$rows   = $this->page(objectService: $objectService, schema: $schema, config: $config);
