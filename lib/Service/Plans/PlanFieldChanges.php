@@ -43,18 +43,16 @@ class PlanFieldChanges {
 	/**
 	 * Check one requested change and say what to write.
 	 *
-	 * @param array<string, mixed> $plan    The plan row.
-	 * @param string               $editor  The editor's subject reference, for the note.
-	 * @param bool                 $isOwner Whether the viewer made the plan.
-	 * @param string               $field   The field.
-	 * @param mixed                $value   The new value.
-	 * @param string               $today   Today, `Y-m-d`.
+	 * @param array<string, mixed> $plan The plan row.
+	 * @param array{editor: string, isOwner: bool, field: string, value: mixed, today: string} $edit The editor's subject
+	 *        reference (for the note), whether the viewer made the plan, the field, the new value and today (`Y-m-d`).
 	 *
 	 * @return array{status: string, data: array<string, mixed>}
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 	 */
-	public function change(array $plan, string $editor, bool $isOwner, string $field, mixed $value, string $today): array {
+	public function change(array $plan, array $edit): array {
+		['editor' => $editor, 'isOwner' => $isOwner, 'field' => $field, 'value' => $value, 'today' => $today] = $edit;
 		if (in_array($field, ['title', 'endDate', 'status'], true) === true && $isOwner === false) {
 			return ['status' => PortalPlanService::FORBIDDEN, 'data' => []];
 		}
