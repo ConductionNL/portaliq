@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Kernel\AppIdentity;
-use OCA\Portaliq\Kernel\Contracts\PageEditorServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\PageEditAccessInterface;
 use OCA\Portaliq\Kernel\Contracts\PageHistoryInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -48,12 +48,12 @@ class PageHistoryController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest          $request    The request.
-	 * @param PageEditorServiceInterface $pageEditor Decides who is a page editor.
+	 * @param PageEditAccessInterface $pageEditor Decides who is a page editor.
 	 * @param PageHistoryInterface       $history    The versions.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly PageEditorServiceInterface $pageEditor,
+		private readonly PageEditAccessInterface $pageEditor,
 		private readonly PageHistoryInterface $history,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
