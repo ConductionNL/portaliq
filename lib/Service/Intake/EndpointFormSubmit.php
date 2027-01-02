@@ -271,6 +271,22 @@ final class EndpointFormSubmit {
 	 * @return array<string, string>
 	 */
 	private function errorsOf(array $body): array {
+		$errors = $this->fieldErrors(body: $body);
+		if ($errors === [] && is_string($body['message'] ?? null) === true && $body['message'] !== '') {
+			$errors['_form'] = $body['message'];
+		}
+
+		return $errors;
+	}//end errorsOf()
+
+	/**
+	 * The per-field messages of an endpoint's `errors` map: named fields with a text message.
+	 *
+	 * @param array<mixed> $body The endpoint's decoded body.
+	 *
+	 * @return array<string, string>
+	 */
+	private function fieldErrors(array $body): array {
 		$errors = [];
 		foreach ((array)($body['errors'] ?? []) as $field => $message) {
 			if (is_string($field) === true && $field !== '' && is_string($message) === true && $message !== '') {
@@ -278,12 +294,8 @@ final class EndpointFormSubmit {
 			}
 		}
 
-		if ($errors === [] && is_string($body['message'] ?? null) === true && $body['message'] !== '') {
-			$errors['_form'] = $body['message'];
-		}
-
 		return $errors;
-	}//end errorsOf()
+	}//end fieldErrors()
 
 	/**
 	 * The refusal that keeps the answers and says to try again later.

@@ -154,22 +154,48 @@ class PortalCosignFlow {
 				continue;
 			}
 
-			$name   = (string)($field['name'] ?? '');
-			$answer = self::answerOf(answers: $answers, name: $name);
-			if (($field['cosignerName'] ?? false) === true && $found['name'] === '') {
-				$found['name'] = $answer;
-			}
-
-			if (($field['type'] ?? '') === 'email' && ($field['cosigner'] ?? false) === true && $found['email'] === '') {
-				$found['field'] = $name;
-				if (filter_var($answer, FILTER_VALIDATE_EMAIL) !== false) {
-					$found['email'] = $answer;
-				}
-			}
+			$found = self::withField(found: $found, field: $field, answers: $answers);
 		}
 
 		return $found;
 	}//end invitee()
+
+	/**
+	 * The invitee found so far, with what one field adds: the co-signer's name, or the address of the first co-signer email field.
+	 *
+	 * @param array{email: string, field: string, name: string} $found   The invitee found so far.
+	 * @param array<mixed>                                      $field   One field of the form.
+	 * @param array<string, mixed>                              $answers The answers.
+	 *
+	 * @return array{email: string, field: string, name: string}
+	 */
+	private static function withField(array $found, array $field, array $answers): array {
+		$name   = (string)($field['name'] ?? '');
+		$answer = self::answerOf(answers: $answers, name: $name);
+		if (($field['cosignerName'] ?? false) === true && $found['name'] === '') {
+			$found['name'] = $answer;
+		}
+
+		if (self::isCosignerEmail(field: $field) === true && $found['email'] === '') {
+			$found['field'] = $name;
+			if (filter_var($answer, FILTER_VALIDATE_EMAIL) !== false) {
+				$found['email'] = $answer;
+			}
+		}
+
+		return $found;
+	}//end withField()
+
+	/**
+	 * Whether a field is an email field that asks for the co-signer's address.
+	 *
+	 * @param array<mixed> $field One field of the form.
+	 *
+	 * @return bool
+	 */
+	private static function isCosignerEmail(array $field): bool {
+		return ($field['type'] ?? '') === 'email' && ($field['cosigner'] ?? false) === true;
+	}//end isCosignerEmail()
 
 	/**
 	 * A text answer, trimmed; '' for anything else.
