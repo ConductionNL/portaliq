@@ -51,6 +51,7 @@ use OCP\IRequest;
  * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-each-person-keeps-their-own-details-and-second-step-req-cou-005
  */
 class ClientOwnCardController extends Controller implements PortalProtected {
+	use BearerSubjectAccess;
 
 	/**
 	 * Constructor.
@@ -82,9 +83,9 @@ class ClientOwnCardController extends Controller implements PortalProtected {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function show(): JSONResponse {
-		$subject = $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
+		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(data: ['authenticated' => false], statusCode: Http::STATUS_UNAUTHORIZED);
+			return $this->unauthenticated();
 		}
 
 		$account = $this->accounts->findBySubjectRef(subjectRef: (string)($subject['subjectRef'] ?? ''));

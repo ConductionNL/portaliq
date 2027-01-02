@@ -31,7 +31,6 @@ use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCA\Portaliq\Service\Identity\OwnSignInSecurity;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
@@ -44,6 +43,8 @@ use OCP\IRequest;
  * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
  */
 class PortalAccountSecurityController extends Controller implements PortalProtected {
+	use BearerSubjectAccess;
+
 
 	/**
 	 * Constructor.
@@ -71,9 +72,9 @@ class PortalAccountSecurityController extends Controller implements PortalProtec
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function security(): JSONResponse {
-		$subject = $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
+		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthenticated();
 		}
 
 		return new JSONResponse($this->security->protectionOf(subject: $subject));
