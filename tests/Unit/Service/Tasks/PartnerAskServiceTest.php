@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Tasks;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
 use OCA\Portaliq\Service\PortalAccountService;
 use OCA\Portaliq\Service\PortalTaskGateway;
 use OCA\Portaliq\Service\Tasks\PartnerAskService;
@@ -35,16 +36,7 @@ class PartnerAskServiceTest extends TestCase {
 		$accounts = $this->accounts();
 		$accounts->expects($this->once())
 			->method('provision')
-			->with(
-				$this->equalTo('partner'),
-				$this->equalTo('gemeente-x'),
-				$this->equalTo('eherkenning'),
-				$this->equalTo('12345678'),
-				$this->equalTo('welstand@example.org'),
-				$this->equalTo(false),
-				$this->equalTo('handler-anna'),
-				$this->equalTo('Welstandscommissie')
-			)
+			->with($this->equalTo(new AccountProvisionRun(audience: 'partner', organisation: 'gemeente-x', identityType: 'eherkenning', identityRef: '12345678', email: 'welstand@example.org', verifiedEmail: false, provisionedBy: 'handler-anna', displayName: 'Welstandscommissie')))
 			->willReturn(['subjectRef' => 'partner-subject', 'isNew' => true, 'status' => 'pending']);
 
 		$asked = $this->service(accounts: $accounts)->ask(
@@ -292,7 +284,8 @@ class PartnerAskServiceTest extends TestCase {
 			}
 		);
 		$accounts->method('provision')->willReturnCallback(
-			static function (...$args) use (&$calls): ?array {
+			static function (AccountProvisionRun $run) use (&$calls): ?array {
+				$args    = [$run->audience, $run->organisation, $run->identityType, $run->identityRef, $run->email, $run->verifiedEmail, $run->provisionedBy, $run->displayName];
 				$calls[] = 'provision ' . json_encode($args);
 				return match ($args[3] . '|' . $args[4]) {
 					'|only@mail.example' => ['subjectRef' => 'mail-only', 'isNew' => false, 'status' => 'pending'],

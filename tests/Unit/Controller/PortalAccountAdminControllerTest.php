@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
 use OCA\Portaliq\Controller\PortalAccountAdminController;
 use OCA\Portaliq\Service\ActionAuthService;
 use OCA\Portaliq\Service\Identity\EmailLink\SignInAddressChange;
@@ -54,16 +55,7 @@ class PortalAccountAdminControllerTest extends TestCase {
 		$accounts = $this->accounts();
 		$accounts->expects($this->once())
 			->method('provision')
-			->with(
-				$this->equalTo('client'),
-				$this->equalTo('gemeente-x'),
-				$this->equalTo('digid'),
-				$this->equalTo('bsn-1'),
-				$this->equalTo(''),
-				$this->equalTo(false),
-				$this->equalTo('clerk-anna'),
-				$this->equalTo('')
-			)
+			->with($this->equalTo(new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1', email: '', verifiedEmail: false, provisionedBy: 'clerk-anna', displayName: '')))
 			->willReturn(['subjectRef' => 'subject-1', 'isNew' => true, 'status' => 'pending']);
 		$controller = $this->controller(accounts: $accounts, allowed: true, user: $this->user('clerk-anna'));
 

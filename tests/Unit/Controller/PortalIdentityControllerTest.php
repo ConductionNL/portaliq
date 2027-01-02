@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
 use OCA\Portaliq\Controller\PortalIdentityController;
 use OCA\Portaliq\Service\CaseTypeReader;
 use OCA\Portaliq\Service\Identity\PortalAccountActivationService;
@@ -184,7 +185,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->doubles['challenge']->method('accepts')->willReturn(true);
 		$this->doubles['policy']->method('decide')->willReturn(['accepted' => true, 'reason' => 'activation', 'status' => 'pending']);
 		$this->doubles['accounts']->expects($this->once())->method('provision')
-			->with('client', 'gemeente-x', '', '', 'ans@example.org', false, PortalAccountService::SELF_REGISTRATION, 'Ans')
+			->with($this->equalTo(new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', identityType: '', identityRef: '', email: 'ans@example.org', verifiedEmail: false, provisionedBy: PortalAccountService::SELF_REGISTRATION, displayName: 'Ans')))
 			->willReturn(null);
 		$this->doubles['contacts']->expects($this->never())->method('holdForRegistration');
 		$this->doubles['activation']->expects($this->never())->method('issue');

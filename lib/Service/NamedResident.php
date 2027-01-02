@@ -175,7 +175,7 @@ class NamedResident {
 	 */
 	private function subjectOf(array $person, array $session, string $app): ?string {
 		try {
-			$account = $this->accounts->provision(
+			$account = $this->accounts->provision(run: new AccountProvisionRun(
 				audience: (string)($session['audience'] ?? ''),
 				organisation: (string)($session['organisation'] ?? ''),
 				identityType: self::IDENTITY_TYPE,
@@ -184,7 +184,7 @@ class NamedResident {
 				verifiedEmail: false,
 				provisionedBy: $app,
 				displayName: $person['name']
-			);
+			));
 		} catch (Throwable $exception) {
 			$this->logger->error('Portaliq: a named resident could not be provisioned', ['exception' => get_class($exception)]);
 			return null;

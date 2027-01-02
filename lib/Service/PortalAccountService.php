@@ -237,46 +237,14 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	 * identity reference nor an email is refused, because such a row could
 	 * never be matched by anything and would only be a dangling subjectRef.
 	 *
-	 * @param string $audience The external audience ("client"|"supplier"|...).
-	 * @param string $organisation The tenant slug.
-	 * @param string $identityType One of the register's identityType enum, or ''.
-	 * @param string $identityRef The identity reference, or '' when unknown.
-	 * @param string $email A contact address, or '' when none is known.
-	 * @param bool $verifiedEmail True when that address was verified out of band.
-	 * @param string $provisionedBy The staff user id or app id that asked.
-	 * @param string $displayName The name to greet the person by, or ''.
+	 * @param AccountProvisionRun $run The audience, tenant, identity, contact address, who asked and the name to greet.
 	 *
 	 * @return array{subjectRef: string, isNew: bool, status: string}|null Null
 	 *         when the call is refused or OpenRegister is unavailable.
 	 *
 	 * @spec openspec/specs/portal-identity-space/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- one parameter per
-	 * declared field of the provisioned row; an options array would lose the
-	 * type safety on the identity boundary.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) -- `verifiedEmail` is a
-	 * field OF the account, not a mode this method runs in. It is carried to
-	 * the stored row and nothing ever branches on it: one write, no condition.
-	 * Splitting the method in two would give two methods differing in a literal.
 	 */
-	public function provision(
-		string $audience,
-		string $organisation,
-		string $identityType = '',
-		string $identityRef = '',
-		string $email = '',
-		bool $verifiedEmail = false,
-		string $provisionedBy = '',
-		string $displayName = '',
-	): ?array {
-		$run = new AccountProvisionRun(audience: $audience, organisation: $organisation);
-		$run->identityType  = $identityType;
-		$run->identityRef   = $identityRef;
-		$run->email         = $email;
-		$run->verifiedEmail = $verifiedEmail;
-		$run->provisionedBy = $provisionedBy;
-		$run->displayName   = $displayName;
+	public function provision(AccountProvisionRun $run): ?array {
 		return $this->provisioner()->provision(run: $run);
 	}//end provision()
 
