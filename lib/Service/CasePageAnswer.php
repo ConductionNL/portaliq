@@ -65,6 +65,19 @@ class CasePageAnswer {
 	 * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md (17.3)
 	 */
 	public function build(array $context, array $visible, array $target): array {
+		return $this->caseFacts(context: $context, visible: $visible, target: $target) + $this->pageParts(context: $context, visible: $visible, target: $target);
+	}//end build()
+
+	/**
+	 * The case itself: what the visitor may see, what they may write, how they may end it and its documents.
+	 *
+	 * @param array<string, mixed>  $context The resolved case context.
+	 * @param array<string, mixed>  $visible The case as the visitor may see it.
+	 * @param array<string, string> $target  The register, schema and id of the case.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function caseFacts(array $context, array $visible, array $target): array {
 		return [
 			'case' => $visible,
 			'writableSet' => $context['set'],
@@ -76,13 +89,22 @@ class CasePageAnswer {
 				case: $context['case'],
 				closedField: (string)($context['closedField'] ?? '')
 			),
-			'documents' => $this->documents->listFor(
-				context: $context,
-				register: $target['register'],
-				schema: $target['schema'],
-				id: $target['id']
-			),
+			'documents' => $this->documents->listFor(context: $context, register: $target['register'], schema: $target['schema'], id: $target['id']),
 			'documentsLabel' => (string)($context['documents']['label'] ?? ''),
+		];
+	}//end caseFacts()
+
+	/**
+	 * What the page shows around the case: its open questions, its actions, its outcome and its layout.
+	 *
+	 * @param array<string, mixed>  $context The resolved case context.
+	 * @param array<string, mixed>  $visible The case as the visitor may see it.
+	 * @param array<string, string> $target  The register, schema and id of the case.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function pageParts(array $context, array $visible, array $target): array {
+		return [
 			// The open questions of the case's app on this case, each with the
 			// row action that answers it (woo-dossier-in-my-cases REQ-WDM-001).
 			'questions' => $this->pages->questionsFor(registry: $this->registry, context: $context),
@@ -102,5 +124,5 @@ class CasePageAnswer {
 			// visitor (competitor-parity-2026-09 17.3); null renders as today.
 			'layout' => $this->pages->pageLayout?->forCase(target: $target, case: $context['case'], visible: $visible),
 		];
-	}//end build()
+	}//end pageParts()
 }//end class
