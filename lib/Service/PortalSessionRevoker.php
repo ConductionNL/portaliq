@@ -217,14 +217,14 @@ class PortalSessionRevoker {
 	private function sessionPage(SessionRevokeRun $run): ?array {
 		$scope = $this->revokeScope(run: $run);
 		return $this->reader->readScopedPage(
-			register: PortalSessionService::SESSION_REGISTER,
-			schema: PortalSessionService::SESSION_SCHEMA,
-			scopeField: $scope[0],
-			scopeValue: $scope[1],
-			organisation: $run->organisation,
-			filter: ['revoked' => false],
-			limit: self::REVOKE_PAGE,
-			offset: $run->offset
+			target: [
+				'register'     => PortalSessionService::SESSION_REGISTER,
+				'schema'       => PortalSessionService::SESSION_SCHEMA,
+				'scopeField'   => $scope[0],
+				'scopeValue'   => $scope[1],
+				'organisation' => $run->organisation,
+			],
+			page: ['filter' => ['revoked' => false], 'limit' => self::REVOKE_PAGE, 'offset' => $run->offset]
 		);
 	}//end sessionPage()
 

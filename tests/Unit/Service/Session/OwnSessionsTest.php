@@ -154,7 +154,8 @@ class OwnSessionsTest extends TestCase {
 	private function sessions(bool $down = false): OwnSessions {
 		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->method('readScopedPage')->willReturnCallback(
-			function (string $register, string $schema, string $scopeField, string $scopeValue) use ($down): ?array {
+			function (array $target, array $page) use ($down): ?array {
+				['scopeField' => $scopeField, 'scopeValue' => $scopeValue] = $target;
 				if ($down === true) {
 					return null;
 				}

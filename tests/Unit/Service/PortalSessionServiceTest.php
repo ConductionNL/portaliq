@@ -1583,7 +1583,9 @@ class PortalSessionServiceTest extends TestCase {
 		// One page of a scoped read, as OpenRegister pages it: the filter
 		// narrows, then offset and limit apply; null when OpenRegister is down.
 		$reader->method('readScopedPage')->willReturnCallback(
-			function (string $register, string $schema, string $scopeField, string $scopeValue, string $organisation, array $filter, int $limit, int $offset) use (&$store, $orDown) {
+			function (array $target, array $page) use (&$store, $orDown) {
+				['scopeField' => $scopeField, 'scopeValue' => $scopeValue] = $target;
+				['filter' => $filter, 'limit' => $limit, 'offset' => $offset] = $page;
 				if ($orDown === true) {
 					return null;
 				}

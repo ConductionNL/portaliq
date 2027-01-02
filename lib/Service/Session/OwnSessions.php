@@ -194,14 +194,14 @@ final class OwnSessions implements OwnSessionsInterface {
 	 */
 	private function sessionPage(string $subjectRef, string $organisation): ?array {
 		return $this->reader->readScopedPage(
-			register: PortalSessionService::SESSION_REGISTER,
-			schema: PortalSessionService::SESSION_SCHEMA,
-			scopeField: 'subjectRef',
-			scopeValue: $subjectRef,
-			organisation: $organisation,
-			filter: ['revoked' => false],
-			limit: self::PAGE,
-			offset: 0
+			target: [
+				'register'     => PortalSessionService::SESSION_REGISTER,
+				'schema'       => PortalSessionService::SESSION_SCHEMA,
+				'scopeField'   => 'subjectRef',
+				'scopeValue'   => $subjectRef,
+				'organisation' => $organisation,
+			],
+			page: ['filter' => ['revoked' => false], 'limit' => self::PAGE, 'offset' => 0]
 		);
 	}//end sessionPage()
 
