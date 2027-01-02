@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Identity;
 
-use OCA\Portaliq\Kernel\Contracts\EmailLinkSettingInterface;
+use OCA\Portaliq\Kernel\Contracts\EmailLinkSettingKeys;
 use OCA\Portaliq\Kernel\Contracts\OidcClientServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalOrganisationConfigServiceInterface;
 use OCP\IURLGenerator;
@@ -107,7 +107,7 @@ class BrokerLogout {
 	private function config(array $subject): array|null {
 		$provider = (string)($subject['provider'] ?? '');
 		// An e-mail link session has no broker to sign out of (REQ-IWI-011).
-		if ($provider === '' || $provider === EmailLinkSettingInterface::MODE) {
+		if ($provider === '' || $provider === EmailLinkSettingKeys::MODE) {
 			return null;
 		}
 

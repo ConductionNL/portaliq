@@ -26,6 +26,7 @@ namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\EmailLinkSettingInterface;
+use OCA\Portaliq\Kernel\Contracts\EmailLinkSettingKeys;
 use OCA\Portaliq\Kernel\Contracts\InternalBaseUrlInterface;
 use OCA\Portaliq\Kernel\Contracts\PageEditorServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\SettingsServiceInterface;
@@ -97,7 +98,7 @@ class SettingsController extends Controller {
 		// The e-mail link switch (decision 127): off until an administrator
 		// turns it on after the security review. Administrators only.
 		if ($isAdmin === true && $this->emailLinks !== null) {
-			$settings[EmailLinkSettingInterface::SETTINGS_KEY] = $this->emailLinks->isEnabled();
+			$settings[EmailLinkSettingKeys::SETTINGS_KEY] = $this->emailLinks->isEnabled();
 		}
 
 		return new JSONResponse($settings);
@@ -194,9 +195,9 @@ class SettingsController extends Controller {
 	 */
 	private function withEmailLinks(array $config, array $data): array {
 		// Only a real boolean switches the e-mail link sign-in.
-		if ($this->emailLinks !== null && is_bool($data[EmailLinkSettingInterface::SETTINGS_KEY] ?? null) === true) {
-			$this->emailLinks->setEnabled(enabled: $data[EmailLinkSettingInterface::SETTINGS_KEY]);
-			$config[EmailLinkSettingInterface::SETTINGS_KEY] = $this->emailLinks->isEnabled();
+		if ($this->emailLinks !== null && is_bool($data[EmailLinkSettingKeys::SETTINGS_KEY] ?? null) === true) {
+			$this->emailLinks->setEnabled(enabled: $data[EmailLinkSettingKeys::SETTINGS_KEY]);
+			$config[EmailLinkSettingKeys::SETTINGS_KEY] = $this->emailLinks->isEnabled();
 		}
 
 		return $config;
