@@ -167,7 +167,7 @@ class ExampleSiteStore {
 
 		$rows = $this->rowsOf(objectService: $objectService, schema: $schema, filters: $filters);
 
-		return $this->plain(rows: $rows);
+		return $this->normalisedRows(rows: $rows);
 	}//end find()
 
 	/**
@@ -216,25 +216,6 @@ class ExampleSiteStore {
 			_multitenancy: false
 		);
 	}//end query()
-
-	/**
-	 * The rows as plain arrays.
-	 *
-	 * @param array<mixed> $rows The rows as read.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function plain(array $rows): array {
-		$plain = [];
-		foreach ($rows as $row) {
-			$row = $this->normalise(row: $row);
-			if ($row !== null) {
-				$plain[] = $row;
-			}
-		}
-
-		return $plain;
-	}//end plain()
 
 	/**
 	 * Write one row and return its id, or null when the write failed.
