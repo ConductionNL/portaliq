@@ -32,8 +32,8 @@ namespace OCA\Portaliq\Service\Notifications;
 
 use OCA\Portaliq\BackgroundJob\MessageBoxDispatchJob;
 use OCA\Portaliq\Kernel\Contracts\MessageBoxChannelInterface;
+use OCA\Portaliq\Kernel\Contracts\PortalOrganisationConfigServiceInterface;
 use OCA\Portaliq\Service\NotificationDispatchService;
-use OCA\Portaliq\Service\PortalOrganisationConfigService;
 use OCP\BackgroundJob\IJobList;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -48,12 +48,12 @@ class MessageBoxChannel implements MessageBoxChannelInterface {
 	/**
 	 * Wire the channel.
 	 *
-	 * @param PortalOrganisationConfigService $orgConfig Whether the organisation offers it.
+	 * @param PortalOrganisationConfigServiceInterface $orgConfig Whether the organisation offers it.
 	 * @param IJobList                        $jobList   Queues the send.
 	 * @param LoggerInterface                 $logger    The logger.
 	 */
 	public function __construct(
-		private readonly PortalOrganisationConfigService $orgConfig,
+		private readonly PortalOrganisationConfigServiceInterface $orgConfig,
 		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
 	) {

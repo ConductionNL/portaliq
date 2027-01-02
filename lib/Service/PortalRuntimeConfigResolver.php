@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
+use OCA\Portaliq\Kernel\Contracts\PortalOrganisationConfigServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalRuntimeConfigResolverInterface;
 use OCA\Portaliq\Service\ExampleResident\ExampleResidentSignIn;
 use OCA\Portaliq\Service\ExampleResident\ExampleSetResidents;
@@ -71,7 +72,7 @@ class PortalRuntimeConfigResolver implements PortalRuntimeConfigResolverInterfac
 	 * Constructor.
 	 *
 	 * @param PortalResolver                  $portalResolver Resolves which portal serves this request.
-	 * @param PortalOrganisationConfigService $orgResolver    Supplies the neutral default and the
+	 * @param PortalOrganisationConfigServiceInterface $orgResolver    Supplies the neutral default and the
 	 *                                                        OIDC provider list.
 	 * @param PortalThemeResolver             $themeResolver  Maps a portal's theme reference onto a
 	 *                                                        real thematiq token stylesheet.
@@ -85,7 +86,7 @@ class PortalRuntimeConfigResolver implements PortalRuntimeConfigResolverInterfac
 	 */
 	public function __construct(
 		private readonly PortalResolver $portalResolver,
-		private readonly PortalOrganisationConfigService $orgResolver,
+		private readonly PortalOrganisationConfigServiceInterface $orgResolver,
 		private readonly PortalThemeResolver $themeResolver,
 		private readonly ?IConfig $config=null,
 		private readonly ?PortalWaysInResolver $waysIn=null,
