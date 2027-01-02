@@ -196,6 +196,19 @@ export function balanceCard(rows, view) {
 		share: left / total,
 		used: lines.used,
 		until: endText(row, view),
+		...identityLines(row, view),
+	}
+}
+
+/**
+ * What names the card and its last booking.
+ *
+ * @param {object} row The row.
+ * @param {object} view The placement, translator and page language.
+ * @return {{reference: string, lastBooking: string}} The two texts.
+ */
+function identityLines(row, view) {
+	return {
 		reference: referenceText(row, view),
 		lastBooking: lastBookingText(row, view),
 	}
@@ -224,21 +237,63 @@ function referenceText(row, view) {
  * @return {string} The line, or '' when the row names no last booking.
  */
 function lastBookingText(row, view) {
+	const booking = bookingParts(row, view)
+	if (!booking) {
+		return ''
+	}
+	return view.tr(
+		booking.note
+			? 'Last booked: {hours} on {date}, {note}.'
+			: 'Last booked: {hours} on {date}.',
+		booking,
+	)
+}
+
+/**
+ * The parts of the last booking as the line names them.
+ *
+ * @param {object} row The row.
+ * @param {{lastBooking?: {hoursField: string, dateField: string, noteField?: string}|null, unit: string, locale: string}} view The placement and page language.
+ * @return {{hours: string, date: string, note: string}|null} The parts, or null without hours or a date.
+ */
+function bookingParts(row, view) {
 	const fields = view.lastBooking
 	if (!fields) {
-		return ''
+		return null
 	}
 	const hours = numberOf(valueAt(row, fields.hoursField))
 	const date = dayMonthText(valueAt(row, fields.dateField), view.locale)
 	if (hours === null || !date) {
-		return ''
+		return null
 	}
+	return {
+		hours: amountText(hours, view),
+		date,
+		note: noteText(row, fields.noteField),
+	}
+}
+
+/**
+ * The trimmed text of a note field.
+ *
+ * @param {object} row The row.
+ * @param {string|undefined} field The note field, or nothing.
+ * @return {string} The note, or ''.
+ */
+function noteText(row, field) {
+	return String(valueAt(row, field) ?? '').trim()
+}
+
+/**
+ * A figure with the unit behind it.
+ *
+ * @param {number} value The figure.
+ * @param {{unit: string, locale: string}} view The placement and page language.
+ * @return {string} The figure and unit ("1,5 uur").
+ */
+function amountText(value, view) {
 	const unit = view.unit ? ` ${view.unit}` : ''
-	const note = String(valueAt(row, fields.noteField) ?? '').trim()
-	const vars = { hours: `${figureText(hours, view.locale)}${unit}`, date, note }
-	return note
-		? view.tr('Last booked: {hours} on {date}, {note}.', vars)
-		: view.tr('Last booked: {hours} on {date}.', vars)
+	return `${figureText(value, view.locale)}${unit}`
 }
 
 /**

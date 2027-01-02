@@ -132,6 +132,16 @@ export default {
 		},
 
 		/**
+		 * @return {{referenceField: string, lastBooking: object|null}} The placement's fields for the card's reference and last booking.
+		 */
+		identityView() {
+			return {
+				referenceField: this.referenceField,
+				lastBooking: this.lastBooking,
+			}
+		},
+
+		/**
 		 * @return {object|null} The card's figures, or null without a balance.
 		 * @spec openspec/changes/overview-strip-card/specs/site-mijn-omgeving/spec.md#requirement-the-overview-may-show-a-balance-of-the-visitors-own-record
 		 */
@@ -142,8 +152,7 @@ export default {
 				untilField: this.untilField,
 				lapseField: this.lapseField,
 				display: this.display,
-				referenceField: this.referenceField,
-				lastBooking: this.lastBooking,
+				...this.identityView,
 				unit: inLanguage(
 					{ plain: this.unit, all: this.units },
 					this.language,
