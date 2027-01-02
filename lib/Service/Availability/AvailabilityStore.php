@@ -242,34 +242,58 @@ class AvailabilityStore implements AvailabilityStoreInterface {
 		}
 
 		$uuid = $this->uuidOf(row: $row);
-		if ($uuid === '') {
-			$uuid = null;
-		}
-
 		unset($row['@self'], $row['uuid'], $row['id']);
 
 		try {
-			if ($this->context->apply(objectService: $objectService, schemaSlug: $schema) === false) {
-				return false;
-			}
-
-			$objectService->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: $schema),
-					uuid: $uuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-
-			return true;
+			return $this->write(objectService: $objectService, save: ['schema' => $schema, 'row' => $row, 'uuid' => $uuid]);
 		} catch (Throwable $e) {
 			$this->logger->error('Portaliq: availability save failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
 
 			return false;
 		}
 	}//end save()
+
+	/**
+	 * Save one record in the tenant context: a new one without a uuid, else
+	 * the one it names.
+	 *
+	 * @param object                                                   $objectService OpenRegister's object service.
+	 * @param array{schema: string, row: array<string, mixed>, uuid: string} $save          The schema, the record without
+	 *                                                                                      its ids, and the record to
+	 *                                                                                      update ('' for a new one).
+	 *
+	 * @return bool False when the tenant context cannot be applied.
+	 */
+	private function write(object $objectService, array $save): bool {
+		['schema' => $schema, 'row' => $row, 'uuid' => $uuid] = $save;
+		if ($this->context->apply(objectService: $objectService, schemaSlug: $schema) === false) {
+			return false;
+		}
+
+		$objectService->saveObject(
+			object: $row,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $schema), uuid: $this->existing(uuid: $uuid)),
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		return true;
+	}//end write()
+
+	/**
+	 * A uuid to update in place, or null to create a new record.
+	 *
+	 * @param string $uuid The record's uuid, or ''.
+	 *
+	 * @return string|null
+	 */
+	private function existing(string $uuid): ?string {
+		if ($uuid === '') {
+			return null;
+		}
+
+		return $uuid;
+	}//end existing()
 
 	/**
 	 * Delete every daily record before a date and every outage that started

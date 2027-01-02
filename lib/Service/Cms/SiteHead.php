@@ -67,13 +67,8 @@ class SiteHead implements SiteHeadInterface {
 		}
 
 		$locales = array_values((array)($portal['locales'] ?? []));
-		$page    = $this->reader->page(
-			portal: $slug,
-			route: $this->normalise(route: $route),
-			locale: $locale,
-			audience: 'anonymous',
-			defaultLocale: (string)($locales[0] ?? '')
-		);
+		$read    = ['route' => $this->normalise(route: $route), 'locale' => $locale, 'audience' => 'anonymous'];
+		$page    = $this->reader->page(portal: $slug, read: $read + ['defaultLocale' => (string)($locales[0] ?? '')]);
 		if ($page === null) {
 			return $head;
 		}

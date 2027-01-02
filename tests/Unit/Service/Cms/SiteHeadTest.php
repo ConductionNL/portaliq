@@ -61,7 +61,7 @@ class SiteHeadTest extends TestCase {
 		$reader = $this->getMockBuilder(CmsReader::class)->disableOriginalConstructor()->onlyMethods(['page'])->getMock();
 		$reader->expects($this->once())
 			->method('page')
-			->with($this->equalTo('gemeente'), $this->equalTo('/contact'), $this->equalTo('nl'), $this->equalTo('anonymous'))
+			->with($this->equalTo('gemeente'), $this->equalTo(['route' => '/contact', 'locale' => 'nl', 'audience' => 'anonymous', 'defaultLocale' => '']))
 			->willReturn(null);
 
 		(new SiteHead($reader))->for(portal: self::PORTAL, route: 'contact/', locale: 'nl', canonical: '');
@@ -71,7 +71,7 @@ class SiteHeadTest extends TestCase {
 		$reader = $this->getMockBuilder(CmsReader::class)->disableOriginalConstructor()->onlyMethods(['page'])->getMock();
 		$reader->expects($this->once())
 			->method('page')
-			->with('gemeente', '/contact', 'en', 'anonymous', '', 'nl')
+			->with('gemeente', ['route' => '/contact', 'locale' => 'en', 'audience' => 'anonymous', 'defaultLocale' => 'nl'])
 			->willReturn(null);
 
 		(new SiteHead($reader))->for(portal: self::PORTAL + ['locales' => ['nl', 'en']], route: '/contact', locale: 'en', canonical: '');

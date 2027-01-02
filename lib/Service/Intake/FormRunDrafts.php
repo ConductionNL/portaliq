@@ -115,28 +115,46 @@ class FormRunDrafts implements FormRunDraftsInterface {
 			return ['ok' => false, 'status' => 503, 'error' => 'drafts_unavailable'];
 		}
 
-		// A signed-in resident's run is theirs; a code plays no part.
-		$token = null;
-		if ($subjectRef === '') {
-			$token = self::orNull(value: trim($code));
+		$token = $this->tokenFor(subjectRef: $subjectRef, code: $code);
+
+		return $this->kept(run: compact('service', 'journey', 'submitter', 'token'), form: compact('binding', 'render', 'answers'));
+	}//end save()
+
+	/**
+	 * The code that names an anonymous run. A signed-in resident's run is
+	 * theirs; a code plays no part.
+	 *
+	 * @param string $subjectRef The signed-in subject, or ''.
+	 * @param string $code       The resume code, or ''.
+	 *
+	 * @return string|null
+	 */
+	private function tokenFor(string $subjectRef, string $code): ?string {
+		if ($subjectRef !== '') {
+			return null;
 		}
 
+		return self::orNull(value: trim($code));
+	}//end tokenFor()
+
+	/**
+	 * Keep the visible answers in the run and answer how that went.
+	 *
+	 * @param array{service: object, journey: string, submitter: FormSubmitter, token: string|null} $run  The run to keep.
+	 * @param array{binding: array<string, mixed>, render: array<string, mixed>, answers: array<string, mixed>} $form The form
+	 *        binding, the rendered form and the answers.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function kept(array $run, array $form): array {
 		try {
-			$saved = $this->keep(
-				run: [
-					'service'   => $service,
-					'journey'   => $journey,
-					'submitter' => $submitter,
-					'token'     => $token,
-					'answers'   => $this->visible->keptOf(render: $render, answers: $answers),
-				]
-			);
+			$saved = $this->keep(run: $run + ['answers' => $this->visible->keptOf(render: $form['render'], answers: $form['answers'])]);
 		} catch (Throwable $exception) {
 			return $this->refusalOf(exception: $exception);
 		}
 
-		return $this->savedOutcome(binding: $binding, saved: $saved);
-	}//end save()
+		return $this->savedOutcome(binding: $form['binding'], saved: $saved);
+	}//end kept()
 
 	/**
 	 * Write the answers into the journey's run, starting or finding it first.

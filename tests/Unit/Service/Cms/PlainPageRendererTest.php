@@ -333,11 +333,11 @@ class PlainPageRendererTest extends TestCase {
 	private function renderer(array $pages, bool $keepReader = false, ?array $menus = null): PlainPageRenderer {
 		$reader = $this->getMockBuilder(CmsReader::class)->disableOriginalConstructor()->onlyMethods(['page', 'menus'])->getMock();
 		$reader->method('page')->willReturnCallback(
-			function (string $portal, string $route, string $locale, string $audience) use ($pages): ?array {
-				$this->assertSame('anonymous', $audience);
+			function (string $portal, array $read) use ($pages): ?array {
+				$this->assertSame('anonymous', $read['audience']);
 				$this->assertSame('demo', $portal);
 
-				return ($pages[$route] ?? null);
+				return ($pages[$read['route']] ?? null);
 			}
 		);
 		$reader->method('menus')->willReturnCallback(
