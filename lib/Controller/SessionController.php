@@ -491,13 +491,15 @@ class SessionController extends Controller {
 	private function authorizationUrl(OidcStartRun $run): string {
 		return $this->oidc->buildAuthorizationUrl(
 			authorizeEndpoint: $run->endpoints['authorization_endpoint'],
-			clientId: (string)$run->config['clientId'],
-			redirectUri: $this->signInReturn()->oidcRedirectUri(),
-			scopes: (array)$run->config['scopes'],
-			state: $run->state,
-			nonce: $run->nonce,
-			codeChallenge: $run->pkce['challenge'],
-			prompt: $run->prompt
+			request: [
+				'clientId' => (string)$run->config['clientId'],
+				'redirectUri' => $this->signInReturn()->oidcRedirectUri(),
+				'scopes' => (array)$run->config['scopes'],
+				'state' => $run->state,
+				'nonce' => $run->nonce,
+				'codeChallenge' => $run->pkce['challenge'],
+				'prompt' => $run->prompt,
+			]
 		);
 	}//end authorizationUrl()
 

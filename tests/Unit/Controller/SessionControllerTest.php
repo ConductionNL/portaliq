@@ -450,12 +450,10 @@ class SessionControllerTest extends TestCase {
 		$oidc->method('generatePkce')->willReturn(['verifier' => 'verifier-1', 'challenge' => 'challenge-1']);
 		$oidc->expects($this->once())->method('buildAuthorizationUrl')->with(
 			'https://broker.example/authorize',
-			'rp-client-1',
-			$this->anything(),
-			['openid'],
-			'state-1',
-			'nonce-1',
-			'challenge-1'
+			$this->callback(
+				static fn (array $request): bool => array_diff_key($request, ['redirectUri' => 0, 'prompt' => 0])
+					=== ['clientId' => 'rp-client-1', 'scopes' => ['openid'], 'state' => 'state-1', 'nonce' => 'nonce-1', 'codeChallenge' => 'challenge-1']
+			)
 		)->willReturn('https://broker.example/authorize?state=state-1&nonce=nonce-1&code_challenge=challenge-1');
 
 		$stateStore = $this->createMock(OidcStateStoreService::class);
@@ -1435,7 +1433,7 @@ class SessionControllerTest extends TestCase {
 			$oidc->method('generateToken')->willReturnOnConsecutiveCalls('state-1', 'nonce-1');
 			$oidc->method('generatePkce')->willReturn(['verifier' => 'verifier-1', 'challenge' => 'challenge-1']);
 			$oidc->expects($this->once())->method('buildAuthorizationUrl')
-				->with($this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), $prompt)
+				->with($this->anything(), $this->callback(static fn (array $request): bool => ($request['prompt'] ?? '') === $prompt))
 				->willReturn('https://broker.example/authorize?state=state-1');
 
 			$stateStore = $this->createMock(OidcStateStoreService::class);

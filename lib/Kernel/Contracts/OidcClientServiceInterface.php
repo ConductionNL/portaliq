@@ -41,29 +41,15 @@ interface OidcClientServiceInterface {
 	 * Build the authorization-request URL (RFC 6749 + PKCE).
 	 *
 	 * @param string $authorizeEndpoint The broker's authorization endpoint.
-	 * @param string $clientId This RP's client id.
-	 * @param string $redirectUri The callback URL.
-	 * @param array<int, string> $scopes Requested scopes.
-	 * @param string $state The CSRF state token.
-	 * @param string $nonce The replay nonce.
-	 * @param string $codeChallenge The PKCE S256 code challenge.
-	 * @param string $prompt The OIDC `prompt` value (`none` for a silent sign-in), or '' to send none.
+	 * @param array<string, mixed> $request The RP's `clientId`, the callback `redirectUri`, the requested `scopes`, the CSRF `state`,
+	 *        the replay `nonce`, the PKCE S256 `codeChallenge`, and optionally the OIDC `prompt` (`none` for a silent sign-in).
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/changes/archive/2026-07-24-portal-oidc-broker-login/tasks.md#T03
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T07
 	 */
-	public function buildAuthorizationUrl(
-		string $authorizeEndpoint,
-		string $clientId,
-		string $redirectUri,
-		array $scopes,
-		string $state,
-		string $nonce,
-		string $codeChallenge,
-		string $prompt = '',
-	): string;
+	public function buildAuthorizationUrl(string $authorizeEndpoint, array $request): string;
 
 	/**
 	 * Resolve the broker's OIDC discovery document (`.well-known/openid-
