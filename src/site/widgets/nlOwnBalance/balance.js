@@ -124,6 +124,24 @@ export function untilText(value, locale) {
 }
 
 /**
+ * A date as a sentence says it: day and long month, no year ("12 december").
+ *
+ * @param {unknown} value The stored date.
+ * @param {string} locale The page language.
+ * @return {string} The date, or '' when it is none.
+ */
+export function dayMonthText(value, locale) {
+	const date = toDate(value)
+	if (!date) {
+		return ''
+	}
+	const month = new Intl.DateTimeFormat(dateLocale(locale), {
+		month: 'long',
+	}).format(date)
+	return `${date.getDate()} ${month}`
+}
+
+/**
  * What is left and the total of a row, the left part held between 0 and the total.
  *
  * @param {object} row The row.
@@ -158,9 +176,13 @@ export function dayAfter(value) {
  * lapses: the day after that field's date, so a December bundle lapses on
  * 1 January (client-support-contract REQ-CSP-009).
  *
+ * `referenceField` names the field with the card's own reference
+ * ("SK-2026-B"); `lastBooking` names the fields of its last booking. A card
+ * whose row has no value there shows nothing: nothing is made up.
+ *
  * @param {Array<object>} rows The visitor's own rows.
- * @param {{valueField: string, totalField: string, untilField: string, lapseField?: string, display?: string, unit: string, tr: (key: string, vars?: object) => string, locale: string}} view The placement, translator and page language.
- * @return {{figure: string, share: number, used: string, until: string}|null} The card.
+ * @param {{valueField: string, totalField: string, untilField: string, lapseField?: string, display?: string, referenceField?: string, lastBooking?: {hoursField: string, dateField: string, noteField?: string}|null, unit: string, tr: (key: string, vars?: object) => string, locale: string}} view The placement, translator and page language.
+ * @return {{figure: string, share: number, used: string, until: string, reference: string, lastBooking: string}|null} The card.
  */
 export function balanceCard(rows, view) {
 	const row = balanceRow(rows, view.totalField)
@@ -174,7 +196,49 @@ export function balanceCard(rows, view) {
 		share: left / total,
 		used: lines.used,
 		until: endText(row, view),
+		reference: referenceText(row, view),
+		lastBooking: lastBookingText(row, view),
 	}
+}
+
+/**
+ * The card's own reference, from the field the placement names.
+ *
+ * @param {object} row The row.
+ * @param {{referenceField?: string}} view The placement.
+ * @return {string} The reference, or '' when there is none.
+ */
+function referenceText(row, view) {
+	const value = view.referenceField ? valueAt(row, view.referenceField) : ''
+	return value === null || value === undefined ? '' : String(value).trim()
+}
+
+/**
+ * The line on the last booking: hours, day and note ("1,5 uur op 12 december, koppeling getest.").
+ *
+ * Without hours or a date nothing is said, and a booking without a note drops
+ * the note instead of inventing one.
+ *
+ * @param {object} row The row.
+ * @param {{lastBooking?: {hoursField: string, dateField: string, noteField?: string}|null, unit: string, tr: (key: string, vars?: object) => string, locale: string}} view The placement, translator and page language.
+ * @return {string} The line, or '' when the row names no last booking.
+ */
+function lastBookingText(row, view) {
+	const fields = view.lastBooking
+	if (!fields) {
+		return ''
+	}
+	const hours = numberOf(valueAt(row, fields.hoursField))
+	const date = dayMonthText(valueAt(row, fields.dateField), view.locale)
+	if (hours === null || !date) {
+		return ''
+	}
+	const unit = view.unit ? ` ${view.unit}` : ''
+	const note = String(valueAt(row, fields.noteField) ?? '').trim()
+	const vars = { hours: `${figureText(hours, view.locale)}${unit}`, date, note }
+	return note
+		? view.tr('Last booked: {hours} on {date}, {note}.', vars)
+		: view.tr('Last booked: {hours} on {date}.', vars)
 }
 
 /**

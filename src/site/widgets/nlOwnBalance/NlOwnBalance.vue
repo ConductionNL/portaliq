@@ -28,6 +28,12 @@
 			<h2 v-if="heading" class="pq-balance__eyebrow">
 				{{ heading }}
 			</h2>
+			<p
+				v-if="card.reference"
+				class="pq-balance__reference"
+				data-testid="nl-own-balance-reference">
+				{{ card.reference }}
+			</p>
 			<p class="pq-balance__figure" data-testid="nl-own-balance-figure">
 				{{ card.figure }}
 			</p>
@@ -43,6 +49,12 @@
 				<span v-if="card.until" data-testid="nl-own-balance-until">{{
 					card.until
 				}}</span>
+			</p>
+			<p
+				v-if="card.lastBooking"
+				class="pq-balance__last-booking"
+				data-testid="nl-own-balance-last-booking">
+				{{ card.lastBooking }}
 			</p>
 			<a
 				v-if="footLink"
@@ -88,6 +100,10 @@ export default {
 		lapseField: { type: String, default: '' },
 		/** `left` draws what is left over the total (`14,5 / 40 uur`); `used` draws what was used of it (`3 van 8 uur gebruikt`). */
 		display: { type: String, default: 'left' },
+		/** The field with the card's own reference (`poolId`), shown under the heading, or ''. */
+		referenceField: { type: String, default: '' },
+		/** The fields of the last booking, `{hoursField, dateField, noteField?}`; the line is left out when the row has none. */
+		lastBooking: { type: Object, default: null },
 		/** The unit after each figure (`uur`). */
 		unit: { type: String, default: '' },
 		/** The unit per language (`{en: 'hours'}`); `unit` stays the fallback. */
@@ -126,6 +142,8 @@ export default {
 				untilField: this.untilField,
 				lapseField: this.lapseField,
 				display: this.display,
+				referenceField: this.referenceField,
+				lastBooking: this.lastBooking,
 				unit: inLanguage(
 					{ plain: this.unit, all: this.units },
 					this.language,
@@ -181,6 +199,17 @@ export default {
 	text-transform: uppercase;
 	letter-spacing: 0.04em;
 	color: var(--utrecht-document-muted-color, inherit);
+}
+
+.pq-balance__reference {
+	margin: 0 0 0.25rem;
+	font-size: 0.875rem;
+	color: var(--utrecht-document-muted-color, inherit);
+}
+
+.pq-balance__last-booking {
+	margin: 0.75rem 0 0;
+	font-size: 0.875rem;
 }
 
 .pq-balance__figure {

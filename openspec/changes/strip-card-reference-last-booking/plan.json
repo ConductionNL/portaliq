@@ -1,0 +1,15 @@
+{
+  "change": "strip-card-reference-last-booking",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 6109,
+  "feature_branch": "feature/6109/strip-card-reference-last-booking",
+  "created": "2027-01-02",
+  "tasks": [
+    {"id": 1, "title": "1. Check which fields shillinq's myStripCards exposes", "status": "done"},
+    {"id": 2, "title": "2. nlOwnBalance referenceField and lastBooking", "status": "done"},
+    {"id": 3, "title": "3. mijn-conduction names poolId as the reference", "status": "done"},
+    {"id": 4, "title": "4. Name the last booking fields once shillinq exposes them", "status": "pending"}
+  ]
+}
