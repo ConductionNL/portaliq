@@ -61,17 +61,32 @@ class PlanOutcomeResponsesTest extends TestCase {
 			 */
 			public function fields(array $params, array $allowed): array {
 				$this->request = new class ($params) {
+					/**
+					 * Constructor.
+					 *
+					 * @param array<string, mixed> $params The request parameters.
+					 */
 					public function __construct(private readonly array $params) {
-					}
+					}//end __construct()
 
+					/**
+					 * The request parameters.
+					 *
+					 * @return array<string, mixed>
+					 */
 					public function getParams(): array {
 						return $this->params;
-					}
+					}//end getParams()
 				};
 
 				return $this->sent(allowed: $allowed);
 			}//end fields()
 
+			/**
+			 * The request the trait reads.
+			 *
+			 * @var object
+			 */
 			private object $request;
 		};
 	}//end responder()
