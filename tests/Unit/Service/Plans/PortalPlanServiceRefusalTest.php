@@ -105,7 +105,7 @@ class PortalPlanServiceRefusalTest extends TestCase {
 			['owner' => 'sanne', 'participants' => [], 'title' => 'Mijn plan', 'status' => 'running', 'template' => '']
 		);
 
-		$this->assertSame(['status' => PortalPlanService::FAILED, 'id' => ''], $service->start(self::sanne(), 'zuid', '', 'Mijn plan', [], '2026-09-01'));
+		$this->assertSame(['status' => PortalPlanService::FAILED, 'id' => ''], $service->start(self::sanne(), ['portal' => 'zuid', 'templateId' => '', 'title' => 'Mijn plan', 'contactIds' => [], 'today' => '2026-09-01']));
 	}
 
 	public function testAnUpdateWithNothingToChangeIsInvalidAndWritesNothing(): void {
