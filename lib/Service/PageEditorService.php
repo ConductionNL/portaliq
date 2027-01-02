@@ -365,19 +365,13 @@ class PageEditorService implements PageEditorServiceInterface {
 			return;
 		}
 
-		$authorization = ($schema->getAuthorization() ?? []);
-		if (is_array($authorization) === false) {
-			$authorization = [];
-		}
+		$authorization = $this->authorizationOf(schema: $schema);
 
 		foreach (self::WRITE_ACTIONS as $action) {
 			$authorization[$action] = array_values($groups);
 		}
 
-		$authorization['read'] = $this->readRule(rules: (array)($authorization['read'] ?? []), groups: $groups, previous: $previous);
-
-		$schema->setAuthorization($authorization);
-		$mapper->update($schema);
+		$this->saveAuthorization(mapper: $mapper, schema: $schema, authorization: $authorization, groups: $groups, previous: $previous);
 	}//end governGrid()
 
 	/**
@@ -393,10 +387,7 @@ class PageEditorService implements PageEditorServiceInterface {
 	 * @spec openspec/changes/close-portaliq-register-to-staff/specs/admin-ui/spec.md#requirement-only-staff-may-open-portaliqs-nextcloud-app-and-read-its-register
 	 */
 	private function grantWrites(object $mapper, object $schema, array $groups, array $previous=[]): void {
-		$authorization = ($schema->getAuthorization() ?? []);
-		if (is_array($authorization) === false) {
-			$authorization = [];
-		}
+		$authorization = $this->authorizationOf(schema: $schema);
 
 		// A portal's own administrators keep their grants on that portal's rows
 		// (operate-portals-per-organisation REQ-OPO-005).
@@ -404,11 +395,42 @@ class PageEditorService implements PageEditorServiceInterface {
 			$authorization[$action] = array_merge(array_values($groups), (new PortalGrantRules())->grantsIn(rules: ($authorization[$action] ?? [])));
 		}
 
+		$this->saveAuthorization(mapper: $mapper, schema: $schema, authorization: $authorization, groups: $groups, previous: $previous);
+	}//end grantWrites()
+
+	/**
+	 * A schema's authorization as an array, empty when it has none.
+	 *
+	 * @param object $schema The schema entity.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function authorizationOf(object $schema): array {
+		$authorization = ($schema->getAuthorization() ?? []);
+		if (is_array($authorization) === false) {
+			return [];
+		}
+
+		return $authorization;
+	}//end authorizationOf()
+
+	/**
+	 * Put the editor groups in the read rule, then store the authorization on the schema.
+	 *
+	 * @param object               $mapper        The schema mapper.
+	 * @param object               $schema        The schema entity.
+	 * @param array<string, mixed> $authorization The authorization with its write rules already set.
+	 * @param array<string>        $groups        The normalised group ids.
+	 * @param array<string>        $previous      The groups configured before, which leave the read rule.
+	 *
+	 * @return void
+	 */
+	private function saveAuthorization(object $mapper, object $schema, array $authorization, array $groups, array $previous): void {
 		$authorization['read'] = $this->readRule(rules: (array)($authorization['read'] ?? []), groups: $groups, previous: $previous);
 
 		$schema->setAuthorization($authorization);
 		$mapper->update($schema);
-	}//end grantWrites()
+	}//end saveAuthorization()
 
 	/**
 	 * The read rule with the editor groups in it.
