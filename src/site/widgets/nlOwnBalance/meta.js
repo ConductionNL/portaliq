@@ -44,6 +44,16 @@ export const metaOf = {
 			kind: 'string',
 			label: 'Toon wat over is (left) of wat gebruikt is (used)',
 		},
+		{
+			name: 'referenceField',
+			kind: 'string',
+			label: 'Veld met het kaartnummer',
+		},
+		{
+			name: 'lastBooking',
+			kind: 'json',
+			label: 'Velden van de laatste boeking (hoursField, dateField, noteField)',
+		},
 		{ name: 'unit', kind: 'string', label: 'Eenheid (uur)' },
 		{ name: 'units', kind: 'json', label: 'Eenheid per taal ({en: "hours"})' },
 		{
