@@ -282,12 +282,13 @@ class OidcClientServiceTest extends TestCase {
 	 */
 	public function testSilentAuthorizationUrlCarriesPromptNone(): void {
 		$service = $this->service();
-		$args = ['authorizeEndpoint' => 'https://broker.example/authorize', 'clientId' => 'rp', 'redirectUri' => 'https://portal.example/cb', 'scopes' => ['openid'], 'state' => 's', 'nonce' => 'n', 'codeChallenge' => 'c'];
+		$endpoint = 'https://broker.example/authorize';
+		$request = ['clientId' => 'rp', 'redirectUri' => 'https://portal.example/cb', 'scopes' => ['openid'], 'state' => 's', 'nonce' => 'n', 'codeChallenge' => 'c'];
 
-		parse_str((string)parse_url($service->buildAuthorizationUrl(...$args, prompt: 'none'), PHP_URL_QUERY), $silent);
+		parse_str((string)parse_url($service->buildAuthorizationUrl($endpoint, $request + ['prompt' => 'none']), PHP_URL_QUERY), $silent);
 		$this->assertSame('none', $silent['prompt']);
 
-		parse_str((string)parse_url($service->buildAuthorizationUrl(...$args), PHP_URL_QUERY), $plain);
+		parse_str((string)parse_url($service->buildAuthorizationUrl($endpoint, $request), PHP_URL_QUERY), $plain);
 		$this->assertArrayNotHasKey('prompt', $plain);
 
 	}//end testSilentAuthorizationUrlCarriesPromptNone()

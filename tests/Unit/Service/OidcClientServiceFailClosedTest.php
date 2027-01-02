@@ -136,12 +136,7 @@ final class OidcClientServiceFailClosedTest extends TestCase {
 	public function testAnAuthorizeEndpointWithAQueryGetsTheParametersAppended(): void {
 		$url = $this->service($this->createMock(IClient::class))->buildAuthorizationUrl(
 			authorizeEndpoint: 'https://broker.example/authorize?realm=demo',
-			clientId: 'rp',
-			redirectUri: 'https://portal.example/cb',
-			scopes: ['openid'],
-			state: 's',
-			nonce: 'n',
-			codeChallenge: 'c'
+			request: ['clientId' => 'rp', 'redirectUri' => 'https://portal.example/cb', 'scopes' => ['openid'], 'state' => 's', 'nonce' => 'n', 'codeChallenge' => 'c']
 		);
 
 		$this->assertStringStartsWith('https://broker.example/authorize?realm=demo&', $url);
