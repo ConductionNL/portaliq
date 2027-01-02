@@ -245,6 +245,19 @@ class PublicationReportControllerTest extends TestCase {
 	}//end testANonStringDescriptionIsRefused()
 
 	/**
+	 * A number sent for a text field is stored as its string form, as the old `string` parameters bound it.
+	 *
+	 * @return void
+	 */
+	public function testANumberForATextFieldReadsAsItsString(): void {
+		$controller = $this->controller(portal: PublicationReportFixture::portal());
+		$params     = ['portal' => 'zuiddrecht', 'publication' => self::PUBLISHED, 'description' => 'Bijlage 2 is de conceptversie', 'document' => 2, 'contactEmail' => 'h.bakker@example.nl'];
+
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $this->withParams(controller: $controller, params: $params)->create()->getStatus());
+		$this->assertSame(expected: '2', actual: $this->fixture->created[0][2]['document']);
+	}//end testANumberForATextFieldReadsAsItsString()
+
+	/**
 	 * The stored report holds the declared fields and nothing of the request:
 	 * no IP address, no user agent.
 	 *

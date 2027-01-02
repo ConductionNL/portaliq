@@ -78,6 +78,26 @@ class ProposalControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}//end testMalformedBodyFieldsReachTheQueueAsTheirDefaults()
 
+	/**
+	 * A number sent for a text field reaches the queue as its string form, as the old
+	 * `string` parameters bound it, and a list sent for one still reads as the default.
+	 *
+	 * @return void
+	 */
+	public function testANumberForATextFieldReachesTheQueueAsItsString(): void {
+		$aggregate  = ['contributions' => [['app' => 'dossiq', 'actions' => [['id' => 'propose-change', 'type' => 'propose-change', 'register' => '12', 'schema' => '3.5', 'scopeField' => 'subjectRef', 'proposable' => ['applicantPhone']]]]]];
+		$controller = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x', 'audience' => 'client'], aggregate: $aggregate);
+		$this->doubles['proposals']->expects($this->once())
+			->method('proposeChange')
+			->with($this->callback(static fn (ChangeProposalRequest $request): bool => $request->subject === ['register' => '12', 'schema' => '3.5', 'id' => '']
+				&& $request->note === '7'))
+			->willReturn(['error' => 'no_changes']);
+
+		$response = $this->withParams(controller: $controller, params: ['register' => 12, 'schema' => 3.5, 'id' => ['zaak-1'], 'changes' => [], 'note' => 7])->proposeFromPortal();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+	}//end testANumberForATextFieldReachesTheQueueAsItsString()
+
 	public function testACallerWithNoSessionProposesNothing(): void {
 		$controller = $this->controller(subject: null);
 		$this->doubles['proposals']->expects($this->never())->method('proposeChange');

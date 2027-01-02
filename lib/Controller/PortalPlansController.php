@@ -421,17 +421,6 @@ class PortalPlansController extends Controller implements PortalProtected {
 	}//end file()
 
 	/**
-	 * The fields of the request that the route allows, nothing else.
-	 *
-	 * @param array<int, string> $allowed The field names.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function sent(array $allowed): array {
-		return array_intersect_key($this->request->getParams(), array_flip($allowed));
-	}//end sent()
-
-	/**
 	 * Today in the Netherlands, as `Y-m-d`.
 	 *
 	 * @return string

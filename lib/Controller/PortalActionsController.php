@@ -106,7 +106,7 @@ class PortalActionsController extends Controller implements PortalProtected {
 			return $this->unauthenticated();
 		}
 
-		$result = $this->actions->create(subject: $subject, data: $this->sent());
+		$result = $this->actions->create(subject: $subject, data: $this->sent(allowed: self::FIELDS));
 		return $this->created(result: $result);
 	}//end create()
 
@@ -129,7 +129,7 @@ class PortalActionsController extends Controller implements PortalProtected {
 			return $this->unauthenticated();
 		}
 
-		return $this->answer(result: $this->actions->update(subject: $subject, id: $id, data: $this->sent(), planId: $plan));
+		return $this->answer(result: $this->actions->update(subject: $subject, id: $id, data: $this->sent(allowed: self::FIELDS), planId: $plan));
 	}//end update()
 
 	/**
@@ -226,13 +226,4 @@ class PortalActionsController extends Controller implements PortalProtected {
 
 		return ($this->actions->file(subject: $subject, id: $id, planId: $plan) ?? $this->answer(result: PortalPlanServiceInterface::NOT_FOUND));
 	}//end file()
-
-	/**
-	 * The action fields of the request, nothing else.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function sent(): array {
-		return array_intersect_key($this->request->getParams(), array_flip(self::FIELDS));
-	}//end sent()
 }//end class

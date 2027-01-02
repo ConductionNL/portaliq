@@ -43,6 +43,15 @@ class PortalAccountSecurityControllerTest extends TestCase {
 		$this->assertSame(expected: ['authenticated' => false], actual: $response->getData());
 	}//end testWithoutABearerNothingIsRead()
 
+	public function testASubjectNamingNoOneIsTreatedAsNoSession(): void {
+		$users = $this->createMock(IUserManager::class);
+		$users->expects($this->never())->method('get');
+
+		$response = $this->controller(subject: ['provider' => 'nextcloud', 'subjectRef' => ''], users: $users)->security();
+
+		$this->assertSame(expected: 401, actual: $response->getStatus());
+	}//end testASubjectNamingNoOneIsTreatedAsNoSession()
+
 	public function testTheBearersOwnSignInIsAnswered(): void {
 		$users = $this->createMock(IUserManager::class);
 		$users->expects($this->once())->method('get')->with('fatima')->willReturn($this->createMock(IUser::class));

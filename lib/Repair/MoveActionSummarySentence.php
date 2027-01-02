@@ -32,13 +32,14 @@ namespace OCA\Portaliq\Repair;
 
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
+use OCP\Migration\IRepairStep;
 
 /**
  * Moves the old object `summary` of stored actions to `answerSummary`.
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
  */
-class MoveActionSummarySentence extends RegisterRepairStep {
+class MoveActionSummarySentence extends RegisterRepairStep implements IRepairStep {
 	use PagedSchemaRead;
 	use ObjectServiceLookup;
 

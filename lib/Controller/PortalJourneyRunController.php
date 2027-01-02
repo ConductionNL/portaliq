@@ -91,10 +91,7 @@ class PortalJourneyRunController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
 	public function answer(string $journeyId): JSONResponse {
-		$key = trim($this->request->getHeader('Idempotency-Key'));
-		if ($key === '') {
-			$key = null;
-		}
+		$key = self::nullWhenBlank(value: $this->request->getHeader('Idempotency-Key'));
 
 		return self::answered(
 			outcome: $this->runs->answer(
@@ -141,13 +138,26 @@ class PortalJourneyRunController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function resume(string $journeyId): JSONResponse {
-		$runId = trim($this->stringParam(name: 'run'));
-		if ($runId === '') {
-			$runId = null;
-		}
+		$runId = self::nullWhenBlank(value: $this->stringParam(name: 'run'));
 
 		return self::answered(outcome: $this->runs->resume(journeyId: $journeyId, subjectRef: $this->subjectRef(), runId: $runId));
 	}//end resume()
+
+	/**
+	 * A trimmed value, or null when it is blank.
+	 *
+	 * @param string $value The raw value.
+	 *
+	 * @return string|null
+	 */
+	private static function nullWhenBlank(string $value): ?string {
+		$trimmed = trim($value);
+		if ($trimmed === '') {
+			return null;
+		}
+
+		return $trimmed;
+	}//end nullWhenBlank()
 
 	/**
 	 * The service's outcome as a response.

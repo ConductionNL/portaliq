@@ -72,6 +72,8 @@ use OCA\Portaliq\Service\Reports\RevealDecision;
  * step of a report's life, for the reporter and for the staff lists.
  */
 class ReportController extends Controller {
+	use RefusesHandlerReply;
+
 	/**
 	 * The register reports live in.
 	 */
@@ -167,7 +169,7 @@ class ReportController extends Controller {
 	/**
 	 * The fields of a filing, read from the request.
 	 *
-	 * A missing or non-string text field reads as '', a missing or non-array
+	 * A number for a text field reads as its string form, a missing or other non-string one as '', a missing or non-array
 	 * `report` or `contact` as [], and `expiresAt` as its integer value when it is
 	 * a whole number (as the framework cast it for the old int parameter), else 0.
 	 *
@@ -178,6 +180,10 @@ class ReportController extends Controller {
 		$text = [];
 		foreach (['caseType', 'register', 'schema', 'nonce', 'solution', 'signature'] as $key) {
 			$value      = $this->request->getParam($key, '');
+			if (is_int($value) === true || is_float($value) === true) {
+				$value = (string) $value;
+			}
+
 			$text[$key] = '';
 			if (is_string($value) === true) {
 				$text[$key] = $value;
@@ -544,32 +550,17 @@ class ReportController extends Controller {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$report = $this->handledReport(id: $id, user: $user);
-		if ($report === null) {
-			return new JSONResponse(['error' => 'report_not_found'], Http::STATUS_NOT_FOUND);
+		$report  = $this->handledReport(id: $id, user: $user);
+		$refusal = $this->replyRefusal(report: $report, hiddenFeedback: ($isFeedback === true && $visibleToReporter === false))
+			?? $this->writeReply(
+				id: $id,
+				reply: ['body' => $body, 'visibleToReporter' => $visibleToReporter, 'authorName' => $user->getDisplayName()]
+			);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		// Feedback the reporter cannot read meets no term: refused before
-		// anything lands, so the handler can correct the choice.
-		if ($isFeedback === true && $visibleToReporter === false) {
-			return new JSONResponse(['error' => 'feedback_must_be_visible'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$written = $this->threads->write(
-			reportId: $id,
-			author: 'handler',
-			body: $body,
-			// A note is internal unless the handler says otherwise. On this
-			// surface the safe default is the one that does not reach the
-			// reporter.
-			visibleToReporter: $visibleToReporter,
-			authorName: $user->getDisplayName()
-		);
-		if ($written === false) {
-			return new JSONResponse(['error' => 'not_written'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$this->recordReplyTerms(report: $report, visibleToReporter: $visibleToReporter, isFeedback: $isFeedback);
+		$this->recordReplyTerms(report: ($report ?? []), visibleToReporter: $visibleToReporter, isFeedback: $isFeedback);
 
 		return new JSONResponse(['written' => true]);
 	}//end reply()

@@ -38,13 +38,14 @@ namespace OCA\Portaliq\Repair;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCA\Portaliq\Service\Tenancy\SchemaTenancy;
 use OCP\Migration\IOutput;
+use OCP\Migration\IRepairStep;
 
 /**
  * Stamps a missing organisation from the row's portal, or reports the row.
  *
  * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t03
  */
-class StampMissingOrganisation extends RegisterRepairStep {
+class StampMissingOrganisation extends RegisterRepairStep implements IRepairStep {
 	use ObjectServiceLookup;
 	use SchemaRowAccess;
 

@@ -36,13 +36,14 @@ namespace OCA\Portaliq\Repair;
 
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
+use OCP\Migration\IRepairStep;
 
 /**
  * Moves `caseRegister`/`caseSchema` into `destination` on every form binding.
  *
  * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#1.1
  */
-class MoveBindingDestination extends RegisterRepairStep {
+class MoveBindingDestination extends RegisterRepairStep implements IRepairStep {
 	use PagedSchemaRead;
 	use ObjectServiceLookup;
 
