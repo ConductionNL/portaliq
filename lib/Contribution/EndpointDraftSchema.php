@@ -129,10 +129,7 @@ class EndpointDraftSchema {
 	 */
 	private function declared(array $action): ?array {
 		$declared = ($action['draftSchema'] ?? null);
-		$endpoint = ($action['endpoint'] ?? null);
-		if (($action['type'] ?? '') === 'create' || is_string($endpoint) === false || $endpoint === ''
-			|| is_array($declared) === false
-		) {
+		if ($this->hasEndpoint(action: $action) === false || is_array($declared) === false) {
 			return null;
 		}
 
@@ -144,6 +141,19 @@ class EndpointDraftSchema {
 
 		return ['register' => $register, 'schema' => $schema];
 	}//end declared()
+
+	/**
+	 * Whether the action is not a create and names an endpoint.
+	 *
+	 * @param array<string, mixed> $action The action.
+	 *
+	 * @return bool
+	 */
+	private function hasEndpoint(array $action): bool {
+		$endpoint = ($action['endpoint'] ?? null);
+
+		return ($action['type'] ?? '') !== 'create' && is_string($endpoint) === true && $endpoint !== '';
+	}//end hasEndpoint()
 
 	/**
 	 * Whether a value is a register or schema slug.
