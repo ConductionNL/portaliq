@@ -4177,6 +4177,12 @@
 							"action": "createRequest",
 							"intro": "Wat wil je aanpassen aan je omgeving?",
 							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"installed": {
+								"app": "stackiq",
+								"collection": "clientEnvironments",
+								"field": "apps",
+								"option": "appToInstall"
+							},
 							"preset": {
 								"category": "Sales",
 								"requestType": "aanvraag",

@@ -72,3 +72,23 @@ test('without the pills widget the same field stays a select', async () => {
 	assert.doesNotMatch(html, /data-testid="choice-pills"/)
 	assert.match(html, /utrecht-select--html-select/)
 })
+
+test('an option marked disabled draws a disabled pill, the others stay pickable', async () => {
+	const options = [
+		{ value: 'dossiq', label: 'Dossiq', disabled: true },
+		{ value: 'decidiq', label: 'Decidiq' },
+	]
+	const html = await renderSfc('src/site/components/c/SchemaField.vue', { ...props(''), options })
+	assert.match(html, /<input[^>]*value="dossiq"[^>]*disabled|<input[^>]*disabled[^>]*value="dossiq"/)
+	assert.doesNotMatch(html, /<input[^>]*value="decidiq"[^>]*disabled|<input[^>]*disabled[^>]*value="decidiq"/)
+})
+
+test('a plain select draws an option marked disabled as disabled', async () => {
+	const options = [
+		{ value: 'dossiq', label: 'Dossiq', disabled: true },
+		{ value: 'decidiq', label: 'Decidiq' },
+	]
+	const html = await renderSfc('src/site/components/c/SchemaField.vue', { ...props('', {}), options })
+	assert.match(html, /<option[^>]*value="dossiq"[^>]*disabled/)
+	assert.doesNotMatch(html, /<option[^>]*value="decidiq"[^>]*disabled/)
+})

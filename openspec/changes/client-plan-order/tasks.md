@@ -7,6 +7,6 @@
 - [ ] 4. Approval limit per organisation as configuration, waiting orders, approval by a second administrator (REQ-CPO-004). Started: `OrderApprovalRule` (decide over cents, approvers, mayApprove; no limit set places alone) is built and unit tested; configuration, waiting-order storage and the page are open.
 - [ ] 5. Agreeing in a ticket places the waiting order (REQ-CPO-005).
 - [ ] 6. Quote request from the three places (REQ-CPO-006).
-- [ ] 7. App request form with installed apps disabled (REQ-CPO-007).
+- [ ] 7. App request form with installed apps disabled (REQ-CPO-007). Started: the contact form takes `installed` (`{app, collection, field, option}`) and disables the options the client already has, unit tested (`installed-options.spec.mjs`). Open: the three-step request form as site configuration (users, start month, linked apps, the consultant named), which needs the pipelinq action to declare those fields and a source for the installed apps on the environment row.
 - [ ] 8. "Pakket wijzigen" link to the order page (REQ-CPO-008).
 - [ ] 9. Tests: PHPUnit for the sum, the proration and the approval rule, Playwright per scenario; drop each `@e2e exclude` line as its test lands.
