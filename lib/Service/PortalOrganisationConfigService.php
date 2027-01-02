@@ -626,17 +626,7 @@ class PortalOrganisationConfigService implements PortalOrganisationConfigService
 			'{}'
 		);
 
-		try {
-			$decoded = json_decode($json, associative: true, depth: 512, flags: JSON_THROW_ON_ERROR);
-		} catch (\JsonException $e) {
-			return [];
-		}
-
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		return $decoded;
+		return StoredJsonMap::decode(json: $json);
 	}//end presentationOverrides()
 
 	/**
