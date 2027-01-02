@@ -54,8 +54,8 @@ class TrafficPathControllerTest extends TestCase {
 	private function controller(?string $error = null): TrafficPathController {
 		$service = $this->createMock(TrafficPathService::class);
 		$service->method('explore')->willReturnCallback(
-			function (string $portal, string $from, string $to, string $segment, string $mode, string $anchor, int $steps, array $trail) use ($error): array {
-				$this->calls[] = compact('portal', 'from', 'to', 'segment', 'mode', 'anchor', 'steps', 'trail');
+			function (string $portal, array $request) use ($error): array {
+				$this->calls[] = ['portal' => $portal] + $request;
 				if ($error !== null) {
 					return ['error' => $error];
 				}

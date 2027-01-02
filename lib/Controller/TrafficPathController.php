@@ -161,13 +161,15 @@ class TrafficPathController extends Controller {
 	private function explore(PathQuery $query): array {
 		return $this->paths->explore(
 			portal: $query->portal,
-			from: $query->from,
-			to: $query->to,
-			segment: $query->segment,
-			mode: $query->mode,
-			anchor: $query->anchor,
-			steps: (int)$query->steps,
-			trail: (array)$query->trail
+			request: [
+				'from' => $query->from,
+				'to' => $query->to,
+				'segment' => $query->segment,
+				'mode' => $query->mode,
+				'anchor' => $query->anchor,
+				'steps' => (int)$query->steps,
+				'trail' => (array)$query->trail,
+			]
 		);
 	}//end explore()
 
