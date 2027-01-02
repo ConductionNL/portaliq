@@ -90,8 +90,7 @@ class PortalOrganisationTypeListener implements IEventListener {
 
 		$settled = $this->types->settle(portal: (array)($entity->getObject() ?? []), old: $old);
 		if ($settled['refusal'] !== null) {
-			$event->stopPropagation();
-			$event->setErrors(['message' => $settled['refusal']]);
+			$this->refuse(event: $event, errors: ['message' => $settled['refusal']]);
 			return;
 		}
 
