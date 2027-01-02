@@ -167,7 +167,7 @@ class ReportController extends Controller {
 	/**
 	 * The fields of a filing, read from the request.
 	 *
-	 * A missing or non-string text field reads as '', a missing or non-array
+	 * A number for a text field reads as its string form, a missing or other non-string one as '', a missing or non-array
 	 * `report` or `contact` as [], and `expiresAt` as its integer value when it is
 	 * a whole number (as the framework cast it for the old int parameter), else 0.
 	 *
@@ -178,6 +178,10 @@ class ReportController extends Controller {
 		$text = [];
 		foreach (['caseType', 'register', 'schema', 'nonce', 'solution', 'signature'] as $key) {
 			$value      = $this->request->getParam($key, '');
+			if (is_int($value) === true || is_float($value) === true) {
+				$value = (string) $value;
+			}
+
 			$text[$key] = '';
 			if (is_string($value) === true) {
 				$text[$key] = $value;

@@ -187,6 +187,24 @@ class ReportControllerTest extends TestCase {
 
 	}//end testAFilingHandsEveryValueOnAndAnUnacceptedOneIs503()
 
+	/**
+	 * A number sent for a text field of a filing reaches the intake as its string form, and a
+	 * list sent for one reads as an empty string.
+	 *
+	 * @return void
+	 */
+	public function testANumberForATextFieldOfAFilingReachesTheIntakeAsItsString(): void {
+		$controller = $this->controller();
+		$this->doubles['challenge']->method('accepts')->willReturn(true);
+		$this->doubles['intake']->expects($this->once())->method('acceptSubmission')
+			->with($this->callback(static fn (ReportSubmission $submission): bool => [$submission->caseType, $submission->caseTypeRegister, $submission->caseTypeSchema] === ['17', '4', '']))
+			->willReturn(['code' => 'MELD-2', 'id' => 'report-2']);
+
+		$response = $this->withParams(controller: $controller, params: ['caseType' => 17, 'register' => 4, 'schema' => ['sch'], 'report' => ['body' => 'Er klopt iets niet.']])->file();
+
+		$this->assertSame(['code' => 'MELD-2', 'codeShownOnce' => true, 'recoverable' => false], $response->getData());
+	}//end testANumberForATextFieldOfAFilingReachesTheIntakeAsItsString()
+
 	public function testACodeThatOpensNothingIsAnsweredExactlyLikeAWrongOne(): void {
 		$controller = $this->controller();
 		$this->doubles['threads']->method('openByCode')->willReturn(null);
