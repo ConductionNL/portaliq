@@ -477,17 +477,8 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 			return [];
 		}
 
-		try {
-			$objectService->setRegister(register: $register);
-			$objectService->setSchema(schema: $schema);
-			$filters = $this->rowRefs()->scopedFilters(filter: $filter, scopeField: '', scopeValue: '');
-			$rows    = $objectService->findAll(config: ['filters' => $filters, 'limit' => $limit, 'offset' => 0], _rbac: true, _multitenancy: true);
-		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: OR public read failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
-			return [];
-		}
-
-		if (is_array($rows) === false) {
+		$rows = $this->publicRows(objectService: $objectService, target: ['register' => $register, 'schema' => $schema], filter: $filter, limit: $limit);
+		if ($rows === null) {
 			return [];
 		}
 
@@ -495,6 +486,34 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 
 		return $this->projector->projectRows(rows: $verified, fields: $fields);
 	}//end readPublicCollection()
+
+	/**
+	 * Read a collection without a scope field; null when the read fails or answers no list.
+	 *
+	 * @param object                                  $objectService The OpenRegister object service.
+	 * @param array{register: string, schema: string} $target        The register and schema.
+	 * @param array<string, mixed>                    $filter        The extra filter.
+	 * @param int                                     $limit         The most rows to read.
+	 *
+	 * @return array<int, mixed>|null
+	 */
+	private function publicRows(object $objectService, array $target, array $filter, int $limit): ?array {
+		try {
+			$objectService->setRegister(register: $target['register']);
+			$objectService->setSchema(schema: $target['schema']);
+			$filters = $this->rowRefs()->scopedFilters(filter: $filter, scopeField: '', scopeValue: '');
+			$rows    = $objectService->findAll(config: ['filters' => $filters, 'limit' => $limit, 'offset' => 0], _rbac: true, _multitenancy: true);
+		} catch (Throwable $e) {
+			$this->logger->warning('Portaliq: OR public read failed', ['schema' => $target['schema'], 'reason' => $e->getMessage()]);
+			return null;
+		}
+
+		if (is_array($rows) === false) {
+			return null;
+		}
+
+		return $rows;
+	}//end publicRows()
 
 	/**
 	 * The normalised rows that belong to the tenant.
