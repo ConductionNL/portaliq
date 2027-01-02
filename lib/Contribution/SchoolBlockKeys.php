@@ -182,23 +182,51 @@ class SchoolBlockKeys {
 			return [];
 		}
 
-		$field = ($declared['field'] ?? null);
-		if (is_string($field) === false || $field === '' || $this->projects(collection: $collection, field: $field) === false) {
-			return [];
-		}
-
-		$values = array_values(
-			array_filter(
-				(array)($declared['in'] ?? []),
-				fn ($value): bool => is_string($value) === true && $value !== '' && mb_strlen($value) <= self::MAX_TEXT
-			)
-		);
-		if ($values === []) {
+		$field  = $this->projectedField(declared: $declared, collection: $collection);
+		$values = $this->shortTexts(values: (array)($declared['in'] ?? []));
+		if ($field === '' || $values === []) {
 			return [];
 		}
 
 		return ['field' => $field, 'in' => array_slice($values, 0, 20)];
 	}//end undatedWhen()
+
+	/**
+	 * The declared `field` of an `undatedWhen` when the collection projects it.
+	 *
+	 * @param array<string, mixed> $declared   The declared `undatedWhen`.
+	 * @param array<string, mixed> $collection The collection it reads.
+	 *
+	 * @return string The field, or '' when it is missing, not text or not projected.
+	 */
+	private function projectedField(array $declared, array $collection): string {
+		$field = ($declared['field'] ?? null);
+		if (is_string($field) === false || $field === '') {
+			return '';
+		}
+
+		if ($this->projects(collection: $collection, field: $field) === false) {
+			return '';
+		}
+
+		return $field;
+	}//end projectedField()
+
+	/**
+	 * The non-empty texts among the values that fit the text limit, in order.
+	 *
+	 * @param array<array-key, mixed> $values The declared values.
+	 *
+	 * @return list<string>
+	 */
+	private function shortTexts(array $values): array {
+		return array_values(
+			array_filter(
+				$values,
+				fn ($value): bool => is_string($value) === true && $value !== '' && mb_strlen($value) <= self::MAX_TEXT
+			)
+		);
+	}//end shortTexts()
 
 	/**
 	 * A kpi block's segmented keys, or [] when it declares no usable segment.
