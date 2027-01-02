@@ -860,6 +860,32 @@ class ContributionController extends Controller implements PortalProtected {
 	}//end inboxScope()
 
 	/**
+	 * Read one object of a collection under the subject's scope, or null when it is not theirs.
+	 *
+	 * @param array<string, mixed>                                $subject    The resolved subject.
+	 * @param array<string, mixed>                                $collection The collection.
+	 * @param array{register: string, schema: string, id: string} $target     The requested object.
+	 * @param string                                              $app        The app that contributed the collection.
+	 * @param boolean                                             $filtered   Whether the collection's own filter narrows the read.
+	 *
+	 * @return array<string, mixed>|null The object, or null.
+	 */
+	private function scopedObject(array $subject, array $collection, array $target, string $app, bool $filtered): ?array {
+		$scope = $this->inboxScope(subject: $subject, collection: $collection);
+		if ($filtered === false) {
+			unset($scope['filter']);
+		}
+
+		return $this->reader->readObject(
+			...$scope,
+			register: $target['register'],
+			schema: $target['schema'],
+			id: $target['id'],
+			contributingApp: $app
+		);
+	}//end scopedObject()
+
+	/**
 	 * Whether the session's trust meets the collection's minTrust.
 	 *
 	 * @param array<string, mixed> $subject    The portal subject.
@@ -1642,18 +1668,12 @@ class ContributionController extends Controller implements PortalProtected {
 	private function readReplyMessage(array $subject, array $match, array $target): ?array {
 		$collection = $match['collection'];
 
-		return $this->reader->readObject(
-			register: $target['register'],
-			schema: $target['schema'],
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			id: $target['id'],
-			organisation: (string)($subject['organisation'] ?? ''),
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $match['app'],
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null)
+		return $this->scopedObject(
+			subject: $subject,
+			collection: $collection,
+			target: $target,
+			app: $match['app'],
+			filtered: false
 		);
 	}//end readReplyMessage()
 
@@ -2100,19 +2120,12 @@ class ContributionController extends Controller implements PortalProtected {
 	 */
 	private function readScreenObject(array $subject, array $own, array $target): array|null {
 		$collection = $own['collection'];
-		return $this->reader->readObject(
-			register: $target['register'],
-			schema: $target['schema'],
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			id: $target['id'],
-			organisation: (string)($subject['organisation'] ?? ''),
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $own['app'],
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null),
-			filter: (array)($collection['filter'] ?? [])
+		return $this->scopedObject(
+			subject: $subject,
+			collection: $collection,
+			target: $target,
+			app: $own['app'],
+			filtered: true
 		);
 	}//end readScreenObject()
 
@@ -2538,18 +2551,12 @@ class ContributionController extends Controller implements PortalProtected {
 	private function ownsDownloadObject(array $subject, array $match, array $target): bool {
 		$collection = $match['collection'];
 
-		return $this->reader->readObject(
-			register: $target['register'],
-			schema: $target['schema'],
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			id: $target['id'],
-			organisation: (string)($subject['organisation'] ?? ''),
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $match['app'],
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null)
+		return $this->scopedObject(
+			subject: $subject,
+			collection: $collection,
+			target: $target,
+			app: $match['app'],
+			filtered: false
 		) !== null;
 	}//end ownsDownloadObject()
 
