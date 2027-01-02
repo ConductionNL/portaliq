@@ -35,20 +35,16 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Repair;
 
-use OCA\Portaliq\Kernel\Contracts\PortalRegisterContextInterface;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCA\Portaliq\Service\Tenancy\SchemaTenancy;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * Stamps a missing organisation from the row's portal, or reports the row.
  *
  * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t03
  */
-class StampMissingOrganisation implements IRepairStep {
+class StampMissingOrganisation extends RegisterRepairStep {
 	use ObjectServiceLookup;
 	use SchemaRowAccess;
 
@@ -86,20 +82,6 @@ class StampMissingOrganisation implements IRepairStep {
 	 * Logged when a row cannot be written.
 	 */
 	private const WRITE_FAILED_LOG = 'Portaliq: a row could not be given its organisation';
-
-	/**
-	 * Constructor.
-	 *
-	 * @param ContainerInterface             $container Resolves OpenRegister's object service, which may be absent.
-	 * @param PortalRegisterContextInterface $context   Points the object service at a schema.
-	 * @param LoggerInterface                $logger    Names a row that could not be written.
-	 */
-	public function __construct(
-		private readonly ContainerInterface $container,
-		private readonly PortalRegisterContextInterface $context,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
 
 	/**
 	 * The step's name.
