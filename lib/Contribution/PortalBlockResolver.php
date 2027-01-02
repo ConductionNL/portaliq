@@ -92,26 +92,23 @@ class PortalBlockResolver {
 	/**
 	 * Filter a page's blocks to the registry with resolvable references.
 	 *
-	 * @param mixed $blocks The declared blocks.
-	 * @param array<int, string> $collectionIds The valid collection ids.
-	 * @param array<int, string> $actionIds The valid action ids.
-	 * @param array<int, array<string, mixed>> $collections The sanitised collections
-	 *                                                      (the `tasks` and `inbox`
-	 *                                                      blocks read their kind
-	 *                                                      and projected fields).
-	 * @param array<int, string> $pageIds The contribution's page ids (a `cta` may name one).
+	 * @param mixed           $blocks The declared blocks.
+	 * @param BlockResolveRun $run    The references a block may resolve against (the
+	 *                                valid collection and action ids, the sanitised
+	 *                                collections the `tasks` and `inbox` blocks read
+	 *                                their kind and projected fields from, and the
+	 *                                contribution's page ids a `cta` may name).
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-contribution-manifest-v3/tasks.md#T2
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
 	 */
-	public function normaliseBlocks(mixed $blocks, array $collectionIds, array $actionIds, array $collections=[], array $pageIds=[]): array {
+	public function normaliseBlocks(mixed $blocks, BlockResolveRun $run): array {
 		if (is_array($blocks) === false) {
 			return [];
 		}
 
-		$run = new BlockResolveRun(collectionIds: $collectionIds, actionIds: $actionIds, collections: $collections, pageIds: $pageIds);
 		$out = [];
 		foreach ($blocks as $block) {
 			$entry = $this->normaliseBlock(run: $run, block: $block);
