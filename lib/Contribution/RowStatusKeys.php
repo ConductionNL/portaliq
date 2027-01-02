@@ -87,23 +87,45 @@ final class RowStatusKeys {
 	 * @return array<string, array<string, string>>
 	 */
 	private function tones(string $display, array $block): array {
-		if (in_array($display, ['rows', 'cards'], true) === false || is_array($block['statusTones'] ?? null) === false) {
+		if ($this->declaresMap(display: $display, block: $block, key: 'statusTones') === false) {
 			return [];
 		}
 
-		$tones = [];
-		foreach ($block['statusTones'] as $value => $tone) {
-			if (is_string($value) === true && $value !== '' && in_array($tone, self::TONES, true) === true) {
-				$tones[$value] = $tone;
-			}
-		}
-
+		$tones = array_filter(
+			$block['statusTones'],
+			fn (mixed $tone, int|string $value): bool => $this->isStatusValue(value: $value) === true && in_array($tone, self::TONES, true) === true,
+			ARRAY_FILTER_USE_BOTH
+		);
 		if ($tones === []) {
 			return [];
 		}
 
 		return ['statusTones' => array_slice($tones, 0, self::MAX_TONES, true)];
 	}//end tones()
+
+	/**
+	 * Whether a rows or cards block declares a map under a key.
+	 *
+	 * @param string               $display The display.
+	 * @param array<string, mixed> $block   The declared block.
+	 * @param string               $key     The block key.
+	 *
+	 * @return bool
+	 */
+	private function declaresMap(string $display, array $block, string $key): bool {
+		return in_array($display, ['rows', 'cards'], true) === true && is_array($block[$key] ?? null) === true;
+	}//end declaresMap()
+
+	/**
+	 * Whether a stored status value is a non-empty string.
+	 *
+	 * @param int|string $value The stored status value.
+	 *
+	 * @return bool
+	 */
+	private function isStatusValue(int|string $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isStatusValue()
 
 	/**
 	 * The words of each status value on rows and cards: `statusLabels`, a map
@@ -119,7 +141,7 @@ final class RowStatusKeys {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-name-the-words-of-its-status
 	 */
 	private function statusLabels(string $display, array $block): array {
-		if (in_array($display, ['rows', 'cards'], true) === false || is_array($block['statusLabels'] ?? null) === false) {
+		if ($this->declaresMap(display: $display, block: $block, key: 'statusLabels') === false) {
 			return [];
 		}
 
@@ -172,14 +194,14 @@ final class RowStatusKeys {
 			return [];
 		}
 
-		$notes = [];
-		foreach ($block['statusNotes'] as $value => $note) {
-			$kept = $this->statusNote(note: $note, collection: $collection);
-			if (is_string($value) === true && $value !== '' && $kept !== null) {
-				$notes[$value] = $kept;
-			}
-		}
-
+		$notes = array_filter(
+			array_map(
+				fn (mixed $note): ?array => $this->statusNote(note: $note, collection: $collection),
+				$block['statusNotes']
+			),
+			fn (?array $kept, int|string $value): bool => $kept !== null && $this->isStatusValue(value: $value) === true,
+			ARRAY_FILTER_USE_BOTH
+		);
 		if ($notes === []) {
 			return [];
 		}
@@ -209,10 +231,21 @@ final class RowStatusKeys {
 		}
 
 		$template = ($note['template'] ?? null);
-		if (is_string($template) === true && trim($template) !== '' && mb_strlen($template) <= self::MAX_TEXT) {
+		if ($this->isText(text: $template) === true) {
 			$kept['template'] = trim($template);
 		}
 
 		return $kept;
 	}//end statusNote()
+
+	/**
+	 * Whether a value is non-blank text of at most MAX_TEXT characters.
+	 *
+	 * @param mixed $text The declared text.
+	 *
+	 * @return bool
+	 */
+	private function isText(mixed $text): bool {
+		return is_string($text) === true && trim($text) !== '' && mb_strlen($text) <= self::MAX_TEXT;
+	}//end isText()
 }//end class
