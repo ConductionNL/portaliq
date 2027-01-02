@@ -179,7 +179,7 @@ class MediaLibraryReader implements MediaLibraryReaderInterface {
 			return [];
 		}
 
-		$pattern = '/'.preg_quote(MediaReferences::PREFIX.$id, '/').'(?![A-Za-z0-9-])/';
+		$pattern = '/'.preg_quote(MediaReferencePrefix::VALUE.$id, '/').'(?![A-Za-z0-9-])/';
 		$routes  = [];
 		foreach ($this->query(schema: 'page', filters: ['portal' => $portal, 'status' => 'published']) as $row) {
 			$used = json_encode([$row['heroImage'] ?? null, $row['seoImage'] ?? null, $row['body'] ?? null]);
@@ -209,7 +209,7 @@ class MediaLibraryReader implements MediaLibraryReaderInterface {
 			return [];
 		}
 
-		$pattern = '/'.preg_quote(MediaReferences::PREFIX, '/').'([A-Za-z0-9-]+)/';
+		$pattern = '/'.preg_quote(MediaReferencePrefix::VALUE, '/').'([A-Za-z0-9-]+)/';
 		$routes  = [];
 		foreach ($this->query(schema: 'page', filters: ['portal' => $portal, 'status' => 'published']) as $row) {
 			$route = (string)($row['route'] ?? '');

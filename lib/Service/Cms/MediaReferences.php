@@ -42,7 +42,7 @@ class MediaReferences {
 	/**
 	 * The reference prefix.
 	 */
-	public const PREFIX = 'media:';
+	public const PREFIX = MediaReferencePrefix::VALUE;
 
 	/**
 	 * Constructor.
