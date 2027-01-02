@@ -150,25 +150,56 @@ class AppStoreVersions {
 	public static function newestOf(array $apps): array {
 		$newest = [];
 		foreach ($apps as $app) {
-			$id = null;
-			if (is_array($app) === true) {
-				$id = ($app['id'] ?? null);
-			}
-
-			if (is_string($id) === false || $id === '') {
+			$id = self::appId(app: $app);
+			if ($id === null) {
 				continue;
 			}
 
 			foreach ((array)($app['releases'] ?? []) as $release) {
-				$version = self::stableVersion(release: $release);
-				if ($version !== null && (isset($newest[$id]) === false || version_compare($version, $newest[$id], '>') === true)) {
-					$newest[$id] = $version;
-				}
+				$newest = self::withRelease(newest: $newest, id: $id, release: $release);
 			}
 		}
 
 		return $newest;
 	}//end newestOf()
+
+	/**
+	 * The id of an app entry, or null when it has none.
+	 *
+	 * @param mixed $app The app entry.
+	 *
+	 * @return string|null The id, or null.
+	 */
+	private static function appId(mixed $app): ?string {
+		$id = null;
+		if (is_array($app) === true) {
+			$id = ($app['id'] ?? null);
+		}
+
+		if (is_string($id) === false || $id === '') {
+			return null;
+		}
+
+		return $id;
+	}//end appId()
+
+	/**
+	 * The newest-versions map, with the release counted when it is a newer stable version of the app.
+	 *
+	 * @param array<string, string> $newest  The newest versions so far.
+	 * @param string                $id      The app id.
+	 * @param mixed                 $release The release entry.
+	 *
+	 * @return array<string, string> The newest versions.
+	 */
+	private static function withRelease(array $newest, string $id, mixed $release): array {
+		$version = self::stableVersion(release: $release);
+		if ($version !== null && (isset($newest[$id]) === false || version_compare($version, $newest[$id], '>') === true)) {
+			$newest[$id] = $version;
+		}
+
+		return $newest;
+	}//end withRelease()
 
 	/**
 	 * A release's version when it is a stable one, null for a nightly, a

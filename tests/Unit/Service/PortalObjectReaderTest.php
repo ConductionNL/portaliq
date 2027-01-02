@@ -308,12 +308,8 @@ class PortalObjectReaderTest extends TestCase {
 
 		$reader = new PortalObjectReader($this->container($objectService), $this->createMock(LoggerInterface::class), $this->projector());
 		$rows = $reader->readPublicCollection(
-			register: 'decidiq',
-			schema: 'publication-payload',
-			organisation: 'org-1',
-			limit: 200,
-			fields: ['title'],
-			filter: ['oriType' => 'Vergadering']
+			target: ['register' => 'decidiq', 'schema' => 'publication-payload', 'organisation' => 'org-1'],
+			read: ['limit' => 200, 'fields' => ['title'], 'filter' => ['oriType' => 'Vergadering']]
 		);
 
 		$this->assertTrue($objectService->rbac, 'OpenRegister decides what the caller may read');

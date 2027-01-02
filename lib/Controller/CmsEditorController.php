@@ -30,7 +30,7 @@ namespace OCA\Portaliq\Controller;
 use OCA\Portaliq\Contribution\ContributionPageOutline;
 use OCA\Portaliq\Kernel\Contracts\CmsPublishValidatorInterface;
 use OCA\Portaliq\Kernel\Contracts\CmsReaderInterface;
-use OCA\Portaliq\Kernel\Contracts\PageEditorServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\PageEditAccessInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Service\Cms\CmsPublishValidator;
 use OCA\Portaliq\Service\Cms\PortalPageGrids;
@@ -71,7 +71,7 @@ class CmsEditorController extends Controller {
 	 * @param IRequest          $request    The request.
 	 * @param PortalResolverInterface    $resolver   Resolves the serving portal, exactly as the content API does.
 	 * @param CmsReaderInterface         $reader     Resolves a route to the page behind it.
-	 * @param PageEditorServiceInterface $pageEditor Decides whether this caller may edit.
+	 * @param PageEditAccessInterface $pageEditor Decides whether this caller may edit.
 	 * @param IURLGenerator     $urls       Builds the links into the app.
 	 * @param CmsPublishValidatorInterface $publishValidator Finds what would render broken before publishing.
 	 * @param PortalAdminScope|null        $scope            The portal's own administrators, who edit that portal only.
@@ -85,7 +85,7 @@ class CmsEditorController extends Controller {
 		IRequest $request,
 		private readonly PortalResolverInterface $resolver,
 		private readonly CmsReaderInterface $reader,
-		private readonly PageEditorServiceInterface $pageEditor,
+		private readonly PageEditAccessInterface $pageEditor,
 		private readonly IURLGenerator $urls,
 		private readonly CmsPublishValidatorInterface $publishValidator = new CmsPublishValidator(),
 		private readonly ?PortalAdminScope $scope = null,

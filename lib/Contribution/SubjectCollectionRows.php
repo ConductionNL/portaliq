@@ -199,12 +199,12 @@ class SubjectCollectionRows {
 	 */
 	private function publicRows(array $collection, array $target): array {
 		return $this->reader->readPublicCollection(
-			register: $target['register'],
-			schema: $target['schema'],
-			organisation: $target['organisation'],
-			limit: 200,
-			fields: ($collection['fields'] ?? null),
-			filter: (array)($collection['filter'] ?? [])
+			target: $target,
+			read: [
+				'limit'  => 200,
+				'fields' => ($collection['fields'] ?? null),
+				'filter' => (array)($collection['filter'] ?? []),
+			]
 		);
 	}//end publicRows()
 }//end class

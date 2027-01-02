@@ -33,12 +33,8 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Portaliq\Kernel\Contracts\PortalRegisterContextInterface;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -46,7 +42,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-10-07-news-publish-date/tasks.md#T3
  */
-class BackfillNewsPublishedAt implements IRepairStep {
+class BackfillNewsPublishedAt extends RegisterRepairStep {
 	use PagedSchemaRead;
 	use ObjectServiceLookup;
 
@@ -79,20 +75,6 @@ class BackfillNewsPublishedAt implements IRepairStep {
 	 * Logged when the schema cannot be read.
 	 */
 	private const EMPTY_PAGE_LOG = 'Portaliq: no news items to stamp';
-
-	/**
-	 * Constructor.
-	 *
-	 * @param ContainerInterface $container Resolves OpenRegister's object service, which may be absent.
-	 * @param PortalRegisterContextInterface $context Points the object service at the news item schema.
-	 * @param LoggerInterface $logger Names an item that could not be stamped.
-	 */
-	public function __construct(
-		private readonly ContainerInterface $container,
-		private readonly PortalRegisterContextInterface $context,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
 
 	/**
 	 * The step's name.

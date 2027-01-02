@@ -32,12 +32,8 @@ namespace OCA\Portaliq\Repair;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Portaliq\Kernel\Contracts\PortalRegisterContextInterface;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -45,7 +41,7 @@ use Throwable;
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
  */
-class MoveActionSummarySentence implements IRepairStep {
+class MoveActionSummarySentence extends RegisterRepairStep {
 	use PagedSchemaRead;
 	use ObjectServiceLookup;
 
@@ -78,20 +74,6 @@ class MoveActionSummarySentence implements IRepairStep {
 	 * Logged when the schema cannot be read.
 	 */
 	private const EMPTY_PAGE_LOG = 'Portaliq: no portal pages to repair';
-
-	/**
-	 * Constructor.
-	 *
-	 * @param ContainerInterface $container The container (OpenRegister is optional).
-	 * @param PortalRegisterContextInterface $context Points the object service at a portaliq schema.
-	 * @param LoggerInterface $logger The logger.
-	 */
-	public function __construct(
-		private readonly ContainerInterface $container,
-		private readonly PortalRegisterContextInterface $context,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
 
 	/**
 	 * The step's name.

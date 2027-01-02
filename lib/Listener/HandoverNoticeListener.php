@@ -85,14 +85,8 @@ class HandoverNoticeListener implements IEventListener {
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
 	 */
 	public function handle(Event $event): void {
-		if (is_a($event, self::EVENT) === false) {
+		if ($this->canBeRead(event: $event) === false) {
 			return;
-		}
-
-		foreach (['getKind', 'getClientOrganisationId', 'getRecipientRefs'] as $method) {
-			if (method_exists($event, $method) === false) {
-				return;
-			}
 		}
 
 		$kind   = call_user_func([$event, 'getKind']);
@@ -105,6 +99,27 @@ class HandoverNoticeListener implements IEventListener {
 			$this->notify(subjectRef: $subjectRef, client: $client, kind: $kind);
 		}
 	}//end handle()
+
+	/**
+	 * Whether the event is the handover event and offers every getter the listener reads.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return bool
+	 */
+	private function canBeRead(Event $event): bool {
+		if (is_a($event, self::EVENT) === false) {
+			return false;
+		}
+
+		foreach (['getKind', 'getClientOrganisationId', 'getRecipientRefs'] as $method) {
+			if (method_exists($event, $method) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end canBeRead()
 
 	/**
 	 * Send one recipient the notice, when their account acts for the client.
