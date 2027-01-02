@@ -112,8 +112,28 @@ class FileAnswer {
 	 * @return string|null
 	 */
 	private function fileError(mixed $file): ?string {
-		if (is_array($file) === false) {
+		$bytes = $this->decodedBytes(file: $file);
+		if ($bytes === null) {
 			return $this->l10n->t('Choose the files again.');
+		}
+
+		if (strlen($bytes) > PortalFormValidator::MAX_FILE_BYTES) {
+			return $this->l10n->t('The file %s is larger than 2 MB. Choose a smaller file.', [(string)(((array)$file)['name'] ?? '')]);
+		}
+
+		return null;
+	}//end fileError()
+
+	/**
+	 * The bytes of one submitted file, or null when it has no name or is not a base64 data URL.
+	 *
+	 * @param mixed $file One submitted file.
+	 *
+	 * @return string|null
+	 */
+	private function decodedBytes(mixed $file): ?string {
+		if (is_array($file) === false) {
+			return null;
 		}
 
 		$name = ($file['name'] ?? null);
@@ -121,18 +141,14 @@ class FileAnswer {
 		if (is_string($name) === false || trim($name) === '' || is_string($data) === false
 			|| preg_match('/^data:[A-Za-z0-9.+\/-]*;base64,/', $data, $match) !== 1
 		) {
-			return $this->l10n->t('Choose the files again.');
+			return null;
 		}
 
 		$bytes = base64_decode(substr($data, strlen($match[0])), true);
 		if ($bytes === false) {
-			return $this->l10n->t('Choose the files again.');
+			return null;
 		}
 
-		if (strlen($bytes) > PortalFormValidator::MAX_FILE_BYTES) {
-			return $this->l10n->t('The file %s is larger than 2 MB. Choose a smaller file.', [$name]);
-		}
-
-		return null;
-	}//end fileError()
+		return $bytes;
+	}//end decodedBytes()
 }//end class
