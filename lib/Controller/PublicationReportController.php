@@ -29,6 +29,7 @@ namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
+use OCA\Portaliq\Service\Publication\PublicationReportOutcome;
 use OCA\Portaliq\Service\Publication\PublicationReportService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -131,14 +132,14 @@ class PublicationReportController extends Controller {
 	 */
 	private function createAnswer(string $outcome): JSONResponse {
 		return match ($outcome) {
-			PublicationReportService::OK => new JSONResponse(
+			PublicationReportOutcome::OK => new JSONResponse(
 				['message' => $this->l10n->t('Thank you. Your report was sent to the people who publish this.')],
 				Http::STATUS_CREATED
 			),
-			PublicationReportService::INVALID => new JSONResponse(['error' => 'invalid'], Http::STATUS_BAD_REQUEST),
-			PublicationReportService::TOO_LONG => new JSONResponse(['error' => 'too_long'], Http::STATUS_REQUEST_ENTITY_TOO_LARGE),
-			PublicationReportService::TOO_MANY => new JSONResponse(['error' => 'too_many'], Http::STATUS_TOO_MANY_REQUESTS),
-			PublicationReportService::FAILED => new JSONResponse(['error' => 'not_stored'], Http::STATUS_BAD_GATEWAY),
+			PublicationReportOutcome::INVALID => new JSONResponse(['error' => 'invalid'], Http::STATUS_BAD_REQUEST),
+			PublicationReportOutcome::TOO_LONG => new JSONResponse(['error' => 'too_long'], Http::STATUS_REQUEST_ENTITY_TOO_LARGE),
+			PublicationReportOutcome::TOO_MANY => new JSONResponse(['error' => 'too_many'], Http::STATUS_TOO_MANY_REQUESTS),
+			PublicationReportOutcome::FAILED => new JSONResponse(['error' => 'not_stored'], Http::STATUS_BAD_GATEWAY),
 			default => $this->notFound(),
 		};
 	}//end createAnswer()
@@ -166,9 +167,9 @@ class PublicationReportController extends Controller {
 		$result = $this->reports->close(portal: $record, id: $id, status: $status, userId: $user->getUID());
 
 		return match ($result['outcome']) {
-			PublicationReportService::OK => new JSONResponse(['report' => ($result['report'] ?? [])]),
-			PublicationReportService::NOT_OWNER => new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN),
-			PublicationReportService::INVALID => new JSONResponse(['error' => 'invalid'], Http::STATUS_BAD_REQUEST),
+			PublicationReportOutcome::OK => new JSONResponse(['report' => ($result['report'] ?? [])]),
+			PublicationReportOutcome::NOT_OWNER => new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN),
+			PublicationReportOutcome::INVALID => new JSONResponse(['error' => 'invalid'], Http::STATUS_BAD_REQUEST),
 			default => new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND),
 		};
 	}//end close()
