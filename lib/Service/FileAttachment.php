@@ -47,7 +47,7 @@ final class FileAttachment {
 		public readonly string $id,
 		public readonly string $fileName,
 		public readonly string $content,
-		public readonly array $tags,
+		public readonly array $tags=[],
 	) {
 	}//end __construct()
 }//end class

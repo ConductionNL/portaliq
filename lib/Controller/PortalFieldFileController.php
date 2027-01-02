@@ -44,6 +44,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalObjectReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalObjectWriterInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
+use OCA\Portaliq\Service\FileAttachment;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -263,11 +264,13 @@ class PortalFieldFileController extends Controller implements PortalProtected {
 	 */
 	private function store(array $context, array $upload): JSONResponse {
 		$file = $this->fileWriter->attachFile(
-			register: $context['register'],
-			schema: $context['schema'],
-			id: $context['id'],
-			fileName: $upload['name'],
-			content: $upload['content']
+			attachment: new FileAttachment(
+				register: $context['register'],
+				schema: $context['schema'],
+				id: $context['id'],
+				fileName: $upload['name'],
+				content: $upload['content']
+			)
 		);
 		$fileId = '';
 		if (is_array($file) === true && is_scalar($file['id'] ?? null) === true) {

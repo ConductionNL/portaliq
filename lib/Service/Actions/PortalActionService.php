@@ -28,6 +28,7 @@ namespace OCA\Portaliq\Service\Actions;
 
 use OCA\Portaliq\Kernel\Contracts\CitizenDocumentUploadInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalActionServiceInterface;
+use OCA\Portaliq\Service\FileAttachment;
 use OCA\Portaliq\Service\Identity\PortalAccountLookup;
 use OCA\Portaliq\Service\Identity\PortalContactService;
 use OCA\Portaliq\Service\Plans\PlanActionFields;
@@ -347,14 +348,16 @@ class PortalActionService implements PortalActionServiceInterface {
 	 */
 	private function attachUpload(string $id, array $file): string {
 		$attached = $this->fileWriter->attachFile(
-			register: PortalPlanService::REGISTER,
-			schema: self::SCHEMA,
-			id: $id,
-			fileName: $this->upload->uniqueName(
-				existing: $this->fileReader->listFiles(register: PortalPlanService::REGISTER, schema: self::SCHEMA, id: $id),
-				fileName: $file['name']
-			),
-			content: $file['content']
+			attachment: new FileAttachment(
+				register: PortalPlanService::REGISTER,
+				schema: self::SCHEMA,
+				id: $id,
+				fileName: $this->upload->uniqueName(
+					existing: $this->fileReader->listFiles(register: PortalPlanService::REGISTER, schema: self::SCHEMA, id: $id),
+					fileName: $file['name']
+				),
+				content: $file['content']
+			)
 		);
 
 		return (string)($attached['id'] ?? '');

@@ -57,6 +57,7 @@ use OCA\Portaliq\Contribution\ActionScopeResolver;
 use OCA\Portaliq\Contribution\FieldMap;
 use OCA\Portaliq\Contribution\SessionPartyField;
 use OCA\Portaliq\Contribution\SubjectCollectionRows;
+use OCA\Portaliq\Service\FileAttachment;
 use OCA\Portaliq\Service\FirstOpenMark;
 use OCA\Portaliq\Service\Identity\MandatedFiling;
 use OCA\Portaliq\Contribution\RowActionFiles;
@@ -2197,11 +2198,13 @@ class ContributionController extends Controller implements PortalProtected {
 	 */
 	private function attachedFile(string $register, string $schema, string $id, array $upload): JSONResponse {
 		$result = $this->fileWriter->attachFile(
-			register: $register,
-			schema: $schema,
-			id: $id,
-			fileName: $upload['name'],
-			content: $upload['content']
+			attachment: new FileAttachment(
+				register: $register,
+				schema: $schema,
+				id: $id,
+				fileName: $upload['name'],
+				content: $upload['content']
+			)
 		);
 		if ($result === null) {
 			return new JSONResponse(['error' => 'upload_failed'], Http::STATUS_BAD_GATEWAY);

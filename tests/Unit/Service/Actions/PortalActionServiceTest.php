@@ -25,6 +25,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Actions;
 use OCA\Portaliq\Contribution\CitizenDocumentUpload;
 use OCA\Portaliq\Service\Actions\ActionHistory;
 use OCA\Portaliq\Service\Actions\PortalActionService;
+use OCA\Portaliq\Service\FileAttachment;
 use OCA\Portaliq\Service\Identity\PortalAccountLookup;
 use OCA\Portaliq\Service\Identity\PortalContactService;
 use OCA\Portaliq\Service\Plans\PortalPlanService;
@@ -166,7 +167,8 @@ class PortalActionServiceTest extends TestCase {
 
 		$fileWriter = $this->createMock(PortalFileWriter::class);
 		$fileWriter->method('attachFile')->willReturnCallback(
-			function (string $register, string $schema, string $id, string $fileName, string $content): array {
+			function (FileAttachment $attachment): array {
+				[$register, $schema, $id, $fileName, $content] = [$attachment->register, $attachment->schema, $attachment->id, $attachment->fileName, $attachment->content];
 				if ($this->failWrites === true) {
 					return [];
 				}

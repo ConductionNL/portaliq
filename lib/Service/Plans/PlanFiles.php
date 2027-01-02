@@ -29,6 +29,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Portaliq\Kernel\Contracts\CitizenDocumentUploadInterface;
 use OCA\Portaliq\Kernel\Contracts\PlanFilesInterface;
+use OCA\Portaliq\Service\FileAttachment;
 use OCA\Portaliq\Service\PortalFileReader;
 use OCA\Portaliq\Service\PortalFileWriter;
 use OCP\AppFramework\Http\StreamResponse;
@@ -174,14 +175,16 @@ class PlanFiles implements PlanFilesInterface {
 	 */
 	private function attach(string $id, array $file): string {
 		$attached = $this->writer->attachFile(
-			register: PortalPlanService::REGISTER,
-			schema: self::SCHEMA,
-			id: $id,
-			fileName: $this->upload->uniqueName(
-				existing: $this->reader->listFiles(register: PortalPlanService::REGISTER, schema: self::SCHEMA, id: $id),
-				fileName: $file['name']
-			),
-			content: $file['content']
+			attachment: new FileAttachment(
+				register: PortalPlanService::REGISTER,
+				schema: self::SCHEMA,
+				id: $id,
+				fileName: $this->upload->uniqueName(
+					existing: $this->reader->listFiles(register: PortalPlanService::REGISTER, schema: self::SCHEMA, id: $id),
+					fileName: $file['name']
+				),
+				content: $file['content']
+			)
 		);
 
 		return (string)($attached['id'] ?? '');

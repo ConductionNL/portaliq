@@ -8,6 +8,7 @@ use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Controller\ContributionController;
 use OCA\Portaliq\Service\AuditTrailService;
 use OCA\Portaliq\Service\CaseTypeVisibility;
+use OCA\Portaliq\Service\FileAttachment;
 use OCA\Portaliq\Service\InstanceLoopback;
 use OCA\Portaliq\Service\InternalBaseUrl;
 use OCA\Portaliq\Service\NotificationDispatchService;
@@ -2991,7 +2992,8 @@ class ContributionControllerTest extends TestCase {
 		$captured = [];
 		$fileWriter = $this->createMock(PortalFileWriter::class);
 		$fileWriter->method('attachFile')->willReturnCallback(
-			function (string $register, string $schema, string $id, string $fileName, string $content) use (&$captured) {
+			function (FileAttachment $attachment) use (&$captured) {
+				[$register, $schema, $id, $fileName, $content] = [$attachment->register, $attachment->schema, $attachment->id, $attachment->fileName, $attachment->content];
 				$captured = ['id' => $id, 'fileName' => $fileName, 'content' => $content];
 				return ['id' => 7, 'name' => $fileName, 'size' => strlen($content)];
 			}

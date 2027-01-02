@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service;
 
+use OCA\Portaliq\Service\FileAttachment;
 use OCA\Portaliq\Service\PortalFileWriter;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -98,8 +99,8 @@ class PortalFileWriterTest extends TestCase {
 		);
 		$writer = new PortalFileWriter($container, $this->createMock(LoggerInterface::class));
 
-		$this->assertNotNull($writer->attachFile(register: 'zaken', schema: 'zaak', id: 'z-1', fileName: 'bewijs.pdf', content: 'data', tags: [PortalFileWriter::TAG_FROM_APPLICANT]));
-		$writer->attachFile(register: 'zaken', schema: 'zaak', id: 'z-1', fileName: 'other.pdf', content: 'data');
+		$this->assertNotNull($writer->attachFile(attachment: new FileAttachment(register: 'zaken', schema: 'zaak', id: 'z-1', fileName: 'bewijs.pdf', content: 'data', tags: [PortalFileWriter::TAG_FROM_APPLICANT])));
+		$writer->attachFile(attachment: new FileAttachment(register: 'zaken', schema: 'zaak', id: 'z-1', fileName: 'other.pdf', content: 'data'));
 
 		$this->assertSame([['portal:from-applicant'], []], $fileService->tags);
 	}//end testCitizenUploadIsTagged()
@@ -151,7 +152,7 @@ class PortalFileWriterTest extends TestCase {
 			->with('Portaliq: OR file attach failed', ['schema' => 'zaak', 'reason' => 'disk full']);
 		$writer = new PortalFileWriter($this->containerWith($fileService), $logger);
 
-		$this->assertNull($writer->attachFile(register: 'zaken', schema: 'zaak', id: 'z-1', fileName: 'a.pdf', content: 'x'));
+		$this->assertNull($writer->attachFile(attachment: new FileAttachment(register: 'zaken', schema: 'zaak', id: 'z-1', fileName: 'a.pdf', content: 'x')));
 	}//end testFailedAttachIsLoggedAndReturnsNull()
 
 	/**
@@ -187,7 +188,7 @@ class PortalFileWriterTest extends TestCase {
 		};
 		$writer = new PortalFileWriter($this->containerWith($fileService), $this->createMock(LoggerInterface::class), $context);
 
-		$writer->attachFile(register: 'zaken', schema: 'zaak', id: 'z-1', fileName: 'a.pdf', content: 'x');
+		$writer->attachFile(attachment: new FileAttachment(register: 'zaken', schema: 'zaak', id: 'z-1', fileName: 'a.pdf', content: 'x'));
 
 		$this->assertTrue($fileService->inside);
 		$this->assertFalse($context->isActive());

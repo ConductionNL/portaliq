@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\ExampleSite;
 
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteMedia;
+use OCA\Portaliq\Service\FileAttachment;
 use OCA\Portaliq\Service\PortalFileWriter;
 use PHPUnit\Framework\TestCase;
 
@@ -57,7 +58,8 @@ class ExampleSiteMediaTest extends TestCase {
 		$attached = [];
 		$writer   = $this->createMock(PortalFileWriter::class);
 		$writer->method('attachFile')->willReturnCallback(
-			function (string $register, string $schema, string $id, string $fileName, string $content) use (&$attached): array {
+			function (FileAttachment $attachment) use (&$attached): array {
+				[$register, $schema, $id, $fileName, $content] = [$attachment->register, $attachment->schema, $attachment->id, $attachment->fileName, $attachment->content];
 				$attached[] = [$schema, $id, $fileName];
 
 				return ['id' => 1];

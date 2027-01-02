@@ -27,6 +27,7 @@ use OCA\Portaliq\Service\CitizenWritableSetResolver;
 use OCA\Portaliq\Service\CitizenWriteRecorder;
 use OCA\Portaliq\Service\CitizenCaseDocuments;
 use OCA\Portaliq\Service\CitizenWriteThrottle;
+use OCA\Portaliq\Service\FileAttachment;
 use OCA\Portaliq\Service\MandatedCaseReader;
 use OCA\Portaliq\Contribution\PortalProviderLocator;
 use OCA\Portaliq\Contribution\RowActionResolver;
@@ -1043,7 +1044,8 @@ class CitizenCaseControllerTest extends TestCase {
 
 		$fileWriter = $this->createMock(PortalFileWriter::class);
 		$fileWriter->method('attachFile')->willReturnCallback(
-			function (string $register, string $schema, string $id, string $fileName, string $content = '', array $tags = []) {
+			function (FileAttachment $attachment) {
+				[$register, $schema, $id, $fileName, $content, $tags] = [$attachment->register, $attachment->schema, $attachment->id, $attachment->fileName, $attachment->content, $attachment->tags];
 				if ($this->attachFails === true) {
 					return null;
 				}

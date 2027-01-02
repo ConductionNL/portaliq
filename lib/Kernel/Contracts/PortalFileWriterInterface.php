@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Kernel\Contracts;
 
+use OCA\Portaliq\Service\FileAttachment;
+
 /**
  * Contract of PortalFileWriter.
  *
@@ -55,23 +57,11 @@ interface PortalFileWriterInterface {
 	 * bypassed (Portaliq is the trusted scoper). Fails closed to null on any OR
 	 * error.
 	 *
-	 * @param string $register The register slug/id.
-	 * @param string $schema The schema slug.
-	 * @param string $id The owned object's id (ownership already verified).
-	 * @param string $fileName The sanitised upload filename.
-	 * @param string $content The raw file bytes.
-	 * @param array<int, string> $tags Tags OpenRegister puts on the file, such as TAG_FROM_APPLICANT.
+	 * @param FileAttachment $attachment What to attach: register, schema, owned object id, file name, bytes and tags.
 	 *
 	 * @return array<string, mixed>|null The attached file's metadata, or null on failure.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-file-attachment-on-a-subject-owned-object
 	 */
-	public function attachFile(
-		string $register,
-		string $schema,
-		string $id,
-		string $fileName,
-		string $content,
-		array $tags = [],
-	): ?array;
+	public function attachFile(FileAttachment $attachment): ?array;
 }//end interface

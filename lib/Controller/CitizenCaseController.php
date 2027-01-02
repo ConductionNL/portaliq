@@ -56,6 +56,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Support\PortalBranchScope;
 use OCA\Portaliq\Service\CasePageAnswer;
 use OCA\Portaliq\Service\CasePageReaders;
+use OCA\Portaliq\Service\FileAttachment;
 use OCA\Portaliq\Service\Identity\CaseActingAs;
 use OCA\Portaliq\Service\Identity\CaseRefusals;
 use OCA\Portaliq\Service\Identity\CaseWriteContext;
@@ -401,17 +402,19 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 */
 	private function attachedUpload(CaseWriteRun $write, array $upload): ?array {
 		return $this->fileWriter->attachFile(
-			register: $write->register,
-			schema: $write->schema,
-			id: $write->id,
-			fileName: $this->upload->uniqueName(
-				existing: $this->fileReader->listFiles(register: $write->register, schema: $write->schema, id: $write->id),
-				fileName: $upload['name']
-			),
-			content: $upload['content'],
-			// Tagged, so the case screen lists it under "Sent by you" and
-			// nothing else from the folder (cases-documents-on-the-case).
-			tags: [PortalFileWriterInterface::TAG_FROM_APPLICANT]
+			attachment: new FileAttachment(
+				register: $write->register,
+				schema: $write->schema,
+				id: $write->id,
+				fileName: $this->upload->uniqueName(
+					existing: $this->fileReader->listFiles(register: $write->register, schema: $write->schema, id: $write->id),
+					fileName: $upload['name']
+				),
+				content: $upload['content'],
+				// Tagged, so the case screen lists it under "Sent by you" and
+				// nothing else from the folder (cases-documents-on-the-case).
+				tags: [PortalFileWriterInterface::TAG_FROM_APPLICANT]
+			)
 		);
 	}//end attachedUpload()
 

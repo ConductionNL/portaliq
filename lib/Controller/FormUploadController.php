@@ -30,6 +30,7 @@ use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\FormUploadGrantsInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFileFieldPolicyInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFileWriterInterface;
+use OCA\Portaliq\Service\FileAttachment;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -133,12 +134,14 @@ class FormUploadController extends Controller {
 	 */
 	private function attached(array $target, string $field, array $upload): JSONResponse {
 		$file = $this->fileWriter->attachFile(
-			register: $target['register'],
-			schema: $target['schema'],
-			id: $target['id'],
-			fileName: $upload['name'],
-			content: $upload['content'],
-			tags: [self::FIELD_TAG . $field]
+			attachment: new FileAttachment(
+				register: $target['register'],
+				schema: $target['schema'],
+				id: $target['id'],
+				fileName: $upload['name'],
+				content: $upload['content'],
+				tags: [self::FIELD_TAG . $field]
+			)
 		);
 		if (is_array($file) === false || is_scalar($file['id'] ?? null) === false) {
 			return new JSONResponse(['error' => 'upload_failed'], Http::STATUS_BAD_GATEWAY);

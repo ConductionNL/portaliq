@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Plans;
 
 use OCA\Portaliq\Contribution\CitizenDocumentUpload;
+use OCA\Portaliq\Service\FileAttachment;
 use OCA\Portaliq\Service\Plans\PlanFiles;
 use OCA\Portaliq\Service\Plans\PortalPlanService;
 use OCA\Portaliq\Service\PortalFileReader;
@@ -113,7 +114,7 @@ class PlanFilesTest extends TestCase {
 		$files = $this->files(self::plan(), isOwner: false);
 		$this->reader->method('listFiles')->with('portaliq', 'portalPlan', 'p1')->willReturn([['name' => 'begroting.pdf']]);
 		$this->writer->expects($this->once())->method('attachFile')
-			->with('portaliq', 'portalPlan', 'p1', 'begroting-2.pdf', 'bytes of begroting.pdf')->willReturn(['id' => 'f2']);
+			->with(new FileAttachment(register: 'portaliq', schema: 'portalPlan', id: 'p1', fileName: 'begroting-2.pdf', content: 'bytes of begroting.pdf'))->willReturn(['id' => 'f2']);
 		$saved = null;
 		$this->plans->expects($this->once())->method('saveFiles')->willReturnCallback(
 			static function (array $subject, array $plan, bool $isOwner, array $list) use (&$saved): string {
