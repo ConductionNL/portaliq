@@ -34,11 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Repair;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
-use Throwable;
 
 /**
  * Moves `caseRegister`/`caseSchema` into `destination` on every form binding.
@@ -268,19 +265,11 @@ class MoveBindingDestination extends RegisterRepairStep {
 			return false;
 		}
 
-		try {
-			$objectService->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA), uuid: $uuid),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: a form binding could not have its destination moved', ['uuid' => $uuid, 'reason' => $e->getMessage()]);
-
-			return false;
-		}
-
-		return true;
+		return $this->saveRow(
+			objectService: $objectService,
+			row: $row,
+			uuid: $uuid,
+			failure: 'Portaliq: a form binding could not have its destination moved'
+		);
 	}//end save()
 }//end class

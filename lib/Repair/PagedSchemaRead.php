@@ -22,14 +22,16 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Repair;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Throwable;
 
 /**
  * One page of a repair step's schema, as arrays.
  *
  * The using step provides `$context` (PortalRegisterContext), `$logger`,
- * `SCHEMA`, `PAGE`, `MAX_PAGES` and `EMPTY_PAGE_LOG`, the line logged when the
- * schema cannot be read.
+ * `REGISTER`, `SCHEMA`, `PAGE`, `MAX_PAGES` and `EMPTY_PAGE_LOG`, the line
+ * logged when the schema cannot be read.
  *
  * @spec exclude Shared paging helper of the repair steps; the @spec of each step covers what it repairs.
  */
@@ -90,4 +92,31 @@ trait PagedSchemaRead {
 
 		return ['read' => count($serialised), 'rows' => array_values(array_filter($serialised, 'is_array'))];
 	}//end page()
+
+	/**
+	 * Store one row of the step's schema under its uuid; a refusal is logged, not thrown.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $row           The row to store.
+	 * @param string               $uuid          Its uuid.
+	 * @param string               $failure       The warning logged when the store fails.
+	 *
+	 * @return bool True when the row was stored.
+	 */
+	private function saveRow(object $objectService, array $row, string $uuid, string $failure): bool {
+		try {
+			$objectService->saveObject(
+				object: $row,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA), uuid: $uuid),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning($failure, ['uuid' => $uuid, 'reason' => $e->getMessage()]);
+
+			return false;
+		}
+
+		return true;
+	}//end saveRow()
 }//end trait

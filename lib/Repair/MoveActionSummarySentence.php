@@ -30,11 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Repair;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
-use Throwable;
 
 /**
  * Moves the old object `summary` of stored actions to `answerSummary`.
@@ -234,21 +231,14 @@ class MoveActionSummarySentence extends RegisterRepairStep {
 			return false;
 		}
 
-		try {
-			unset($row['@self']);
-			$row['actions'] = $actions;
-			$objectService->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA), uuid: $uuid),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: a portal page could not have its action sentence moved', ['uuid' => $uuid, 'reason' => $e->getMessage()]);
+		unset($row['@self']);
+		$row['actions'] = $actions;
 
-			return false;
-		}
-
-		return true;
+		return $this->saveRow(
+			objectService: $objectService,
+			row: $row,
+			uuid: $uuid,
+			failure: 'Portaliq: a portal page could not have its action sentence moved'
+		);
 	}//end move()
 }//end class
