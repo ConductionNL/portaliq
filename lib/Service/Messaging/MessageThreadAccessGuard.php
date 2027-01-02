@@ -29,8 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Messaging;
 
+use OCA\Portaliq\Kernel\Contracts\GuardianAudienceFixtureReaderInterface;
 use OCA\Portaliq\Service\GroupStaffFixtureReader;
-use OCA\Portaliq\Service\GuardianAudienceFixtureReader;
 
 /**
  * @spec openspec/changes/archive/2026-09-28-guardian-direct-messages/design.md#participation-model
@@ -41,11 +41,11 @@ class MessageThreadAccessGuard {
 	/**
 	 * Constructor.
 	 *
-	 * @param GuardianAudienceFixtureReader $audienceReader Which groups a guardian reaches.
+	 * @param GuardianAudienceFixtureReaderInterface $audienceReader Which groups a guardian reaches.
 	 * @param GroupStaffFixtureReader $staffReader Which groups a staff member teaches.
 	 */
 	public function __construct(
-		private readonly GuardianAudienceFixtureReader $audienceReader,
+		private readonly GuardianAudienceFixtureReaderInterface $audienceReader,
 		private readonly GroupStaffFixtureReader $staffReader,
 	) {
 	}//end __construct()
